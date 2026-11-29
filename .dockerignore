@@ -34,6 +34,8 @@ coverage
 # Docs
 /docs/
 *.md
+# Skill and template markdown is read by the catalog generator (Dockerfile "catalog" stage, Dockerfile.web).
+!/catalog/**/*.md
 
 # Dockerfile.web and Dockerfile.collab need their workspaces and root
 # dependency patch inputs. Dockerfile.landing needs the landing workspace.
