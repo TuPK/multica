@@ -292,7 +292,7 @@ Hợp đồng sync: `scripts/sync/fork-contract.json`, mục `durable-effect-log
 - Gateway (MCP): nội dung lỗi bắt đầu bằng `effect_blocked:`. Quy tắc tài khoản vẫn giữ nội dung cũ `blocked:`.
 - Không đổi: duyệt yêu cầu app (trả dòng yêu cầu với `status` và `error`, không có HTTP lỗi), publish và kênh chat (không có phản hồi HTTP gửi cho người gọi).
 
-Test: `TestEffectCLIBlockedAnswersEffectBlocked`, `TestPluginActionBlockAnswersEffectBlocked` (`handler/effect_blocked_fork_test.go`); `TestGateEffectMarksOnlyEffectBlocks`, `TestBlockedRefusalTextNamesEffectBlockedCode` (`connectedapps/effect_blocked_fork_test.go`). Chưa chạy Go test (theo yêu cầu, chờ bước kiểm cuối).
+Test: `TestEffectCLIBlockedAnswersEffectBlocked`, `TestPluginActionBlockAnswersEffectBlocked` (`handler/effect_blocked_fork_test.go`); `TestGateEffectMarksOnlyEffectBlocks`, `TestBlockedRefusalTextNamesEffectBlockedCode` (`connectedapps/effect_blocked_fork_test.go`); `TestWebhookWorkerDispatchLogsOneEffect`, `TestWebhookWorkerPacedDeliveryLogsOnlyWhenDispatched` (`handler/webhook_delivery_effect_fork_test.go`). Chưa chạy Go test (theo yêu cầu, chờ bước kiểm cuối).
 
 **Interfaces:**
 - Consumes: `DecideEffect` (B1), mức tự chủ squad (cache 60 giây).
