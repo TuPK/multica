@@ -55,7 +55,7 @@ func newPrincipalFixture(t *testing.T) (principalFixture, string) {
 	n := principalSeq.Add(1)
 	fx := testutil.New(pool, "", "")
 	ownerUserID := fx.User(t, "principal owner", fmt.Sprintf("principal-owner-%d-%s@multica.test", n, uuid.NewString()[:8]))
-	workspaceID := fx.Workspace(t, "principal ws", fmt.Sprintf("principal-ws-%d", n))
+	workspaceID := fx.Workspace(t, "principal ws", fmt.Sprintf("principal-ws-%d-%s", n, uuid.NewString()[:8]))
 	fx.Member(t, workspaceID, ownerUserID, "owner")
 	fx.WorkspaceID = workspaceID
 	fx.UserID = ownerUserID

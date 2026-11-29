@@ -47,7 +47,9 @@ func IsolatedDB(t *testing.T, dsn string) *pgxpool.Pool {
 		t.Fatalf("create isolated test database: %v", err)
 	}
 	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		// DROP ... WITH (FORCE) waits for the test's connections to close; a loaded database
+		// can take longer than the 10s that suffices on an idle one.
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if _, err := admin.Exec(ctx, "DROP DATABASE "+ident+" WITH (FORCE)"); err != nil {
 			t.Errorf("drop isolated test database %s: %v", name, err)
