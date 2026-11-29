@@ -36,7 +36,7 @@ export const EffectSchema = z
     target: str,
     effect_class: enumOr(EFFECT_CLASSES, "write"),
     reversibility: enumOr(REVERSIBILITIES, "irreversible"),
-    decision: enumOr(DECISIONS, "block"),
+    decision: enumOr(DECISIONS, "confirm"),
     status: enumOr(EFFECT_STATUSES, "awaiting"),
     summary: str,
     task_id: nullableStr,

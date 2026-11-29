@@ -69,7 +69,7 @@ describe("effect schemas", () => {
       { effects: [{ ...effectRow, decision: "approve_everything", status: "mystery", source: "new_source" }] },
       "GET /api/effects",
     );
-    expect(effect).toMatchObject({ decision: "block", status: "awaiting", source: "connected_app" });
+    expect(effect).toMatchObject({ decision: "confirm", status: "awaiting", source: "connected_app" });
   });
 
   it("drops a malformed effect and keeps the rest of the list", () => {
