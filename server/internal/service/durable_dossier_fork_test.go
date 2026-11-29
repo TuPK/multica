@@ -109,7 +109,7 @@ func newDossierFixture(t *testing.T, flagOn bool) dossierFixture {
 	f, _ := companyWorkspace(t)
 	runtime := f.Runtime(t, "dossier runtime", testutil.Cols{"provider": "anthropic"})
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: flagOn})
+	setDurableFlag(provider, featureflags.DurableSeats, flagOn)
 	flags := featureflag.NewService(provider)
 	bus := events.New()
 	tasks := &TaskService{Queries: f.q, TxStarter: f.Pool, Bus: bus}

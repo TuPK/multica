@@ -12,7 +12,6 @@ import (
 	"github.com/multica-ai/multica/server/internal/testutil"
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
 )
 
 // shadowTestTicks is one USD: the cost of one task in the shadow run's cost tests.
@@ -278,7 +277,7 @@ func TestShadowReconcileUnjudgedPairs(t *testing.T) {
 	pairIDStr := util.UUIDToString(pair.ID)
 
 	// Turn durable_seats off before both tasks complete so the completion hook skips settlement.
-	sf.provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: false})
+	setDurableFlag(sf.provider, featureflags.DurableSeats, false)
 	sf.completeTask(t, util.UUIDToString(primary.ID), "primary answer")
 	sf.completeTask(t, util.UUIDToString(pair.ShadowTaskID), "shadow answer")
 
@@ -301,7 +300,7 @@ func TestShadowReconcileUnjudgedPairs(t *testing.T) {
 	}
 
 	// Flag back on: reconciliation opens the juror panel once.
-	sf.provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(sf.provider, featureflags.DurableSeats, true)
 	if _, err := sf.svc.ReconcileUnjudgedPairs(ctx); err != nil {
 		t.Fatalf("first reconcile: %v", err)
 	}

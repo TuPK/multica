@@ -155,7 +155,7 @@ func newShadowFixture(t *testing.T, flagOn bool) shadowFixture {
 	t.Helper()
 	f, _ := companyWorkspace(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: flagOn})
+	setDurableFlag(provider, featureflags.DurableSeats, flagOn)
 	runtime := f.Runtime(t, "shadow primary runtime")
 	candidate := f.Runtime(t, "shadow candidate runtime", testutil.Cols{"provider": "openai"})
 	sf := shadowFixture{
@@ -218,7 +218,7 @@ func TestShadowFlagOffStopsWrites(t *testing.T) {
 	sf.start(t)
 	task := sf.primaryTask(t)
 	// The run is running when the owner turns the flag off.
-	sf.provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: false})
+	setDurableFlag(sf.provider, featureflags.DurableSeats, false)
 
 	if err := sf.svc.OnPrimaryClaimed(context.Background(), task); err != nil {
 		t.Fatalf("OnPrimaryClaimed: %v", err)

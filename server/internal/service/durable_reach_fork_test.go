@@ -115,14 +115,14 @@ var reachFixedNow = time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
 // flagsOpen is a flag service with durable_open on or off.
 func flagsOpen(on bool) *featureflag.Service {
 	p := featureflag.NewStaticProvider()
-	p.Set(featureflags.DurableOpen, featureflag.Rule{Default: on})
+	setDurableFlag(p, featureflags.DurableOpen, on)
 	return featureflag.NewService(p)
 }
 
 // flagsOpenAndOutcomes turns on the Reach Map and the outcome writes a gap criterion needs.
 func flagsOpenAndOutcomes() *featureflag.Service {
 	p := featureflag.NewStaticProvider()
-	p.Set(featureflags.DurableOpen, featureflag.Rule{Default: true})
+	setDurableFlag(p, featureflags.DurableOpen, true)
 	p.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: true})
 	return featureflag.NewService(p)
 }
@@ -608,8 +608,11 @@ func TestCloseGapAtomicAndConcurrent(t *testing.T) {
 		if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
 			t.Fatalf("snapshot: %v", err)
 		}
-		// Turn durable_outcomes off so adding the metric criterion fails.
-		e.reach.Verification.Flags = flagsOpen(true)
+		// Turn durable_outcomes off so adding the metric criterion fails. The Reach Map keeps its
+		// flags; only the verification service reads outcomes off.
+		outcomesOff := featureflag.NewStaticProvider()
+		outcomesOff.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: false})
+		e.reach.Verification.Flags = featureflag.NewService(outcomesOff)
 		if _, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad); !errors.Is(err, ErrOutcomesOff) {
 			t.Fatalf("CloseGap err = %v, want ErrOutcomesOff", err)
 		}

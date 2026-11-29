@@ -37,7 +37,7 @@ func newSeatOfferEnv(t *testing.T, flagOn bool) seatOfferEnv {
 	t.Helper()
 	e := newOrgEnv(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableOpen, featureflag.Rule{Default: flagOn})
+	setDurableFlag(provider, featureflags.DurableOpen, flagOn)
 	provider.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: flagOn})
 	flags := featureflag.NewService(provider)
 	// seat_offer has no foreign keys, so the workspace teardown leaves its rows behind.
@@ -218,8 +218,13 @@ func TestOfferScopedToHubOrg(t *testing.T) {
 	offerID := mustUUID(t, e.post(t))
 
 	otherOrg := pgtype.UUID{Bytes: uuid.New(), Valid: true}
-	if _, err := e.svc.Hire(ctx, otherOrg, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}); err != ErrSeatOfferNotFound {
-		t.Fatalf("hire from another Hub org = %v, want ErrSeatOfferNotFound", err)
+	// Hire checks the caller's role in the Hub org first, so a caller outside it is refused as a
+	// non-boss. Apply, which has no role check, finds no offer in that org.
+	if _, err := e.svc.Hire(ctx, otherOrg, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}); err != ErrGovernanceActorNotBoss {
+		t.Fatalf("hire from another Hub org = %v, want ErrGovernanceActorNotBoss", err)
+	}
+	if _, err := e.svc.Apply(ctx, otherOrg, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}); err != ErrSeatOfferNotFound {
+		t.Fatalf("apply to another Hub org = %v, want ErrSeatOfferNotFound", err)
 	}
 	if _, err := e.svc.Get(ctx, otherOrg, offerID); err != ErrSeatOfferNotFound {
 		t.Fatalf("get from another Hub org = %v, want ErrSeatOfferNotFound", err)

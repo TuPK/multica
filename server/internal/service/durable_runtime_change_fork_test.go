@@ -59,7 +59,7 @@ func newRuntimeChangeEnv(t *testing.T, autoPromote bool) runtimeChangeEnv {
 	t.Helper()
 	e := newOrgEnv(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(provider, featureflags.DurableSeats, true)
 	flags := featureflag.NewService(provider)
 	e.changes.Flags = flags
 	from := e.fx.Runtime(t, "seat runtime", testutil.Cols{"provider": "anthropic"})

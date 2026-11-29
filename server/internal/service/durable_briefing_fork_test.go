@@ -25,7 +25,7 @@ func TestEffectDeclarationBriefingFollowsFlag(t *testing.T) {
 		t.Run(fmt.Sprintf("enabled=%t", enabled), func(t *testing.T) {
 			provider := featureflag.NewStaticProvider()
 			provider.Set(featureflags.DurableEffects, featureflag.Rule{Default: enabled})
-			provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: false})
+			setDurableFlag(provider, featureflags.DurableSeats, false)
 			task := db.AgentTaskQueue{AgentID: util.MustParseUUID("11111111-1111-1111-1111-111111111111")}
 			blocks := DurableBriefingBlocks(context.Background(), nil, featureflag.NewService(provider), task)
 			if !enabled {

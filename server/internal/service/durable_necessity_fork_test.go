@@ -130,7 +130,7 @@ func newNecessityEnv(t *testing.T, flagOn bool) necessityEnv {
 	t.Helper()
 	e := newOrgEnv(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: flagOn})
+	setDurableFlag(provider, featureflags.DurableSeats, flagOn)
 	flags := featureflag.NewService(provider)
 	seat := util.UUIDToString(e.subject)
 	runtime := e.fx.Runtime(t, "necessity runtime")

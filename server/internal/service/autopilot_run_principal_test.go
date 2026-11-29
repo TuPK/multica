@@ -6,6 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/multica-ai/multica/server/internal/events"
 	"github.com/multica-ai/multica/server/internal/testutil"
@@ -53,7 +54,7 @@ func newPrincipalFixture(t *testing.T) (principalFixture, string) {
 	// before the workspace and user it references.
 	n := principalSeq.Add(1)
 	fx := testutil.New(pool, "", "")
-	ownerUserID := fx.User(t, "principal owner", fmt.Sprintf("principal-owner-%d@multica.test", n))
+	ownerUserID := fx.User(t, "principal owner", fmt.Sprintf("principal-owner-%d-%s@multica.test", n, uuid.NewString()[:8]))
 	workspaceID := fx.Workspace(t, "principal ws", fmt.Sprintf("principal-ws-%d", n))
 	fx.Member(t, workspaceID, ownerUserID, "owner")
 	fx.WorkspaceID = workspaceID
@@ -73,7 +74,9 @@ func newPrincipalFixture(t *testing.T) (principalFixture, string) {
 func (f principalFixture) member(t *testing.T, label string) string {
 	t.Helper()
 	n := principalSeq.Add(1)
-	userID := f.User(t, label, fmt.Sprintf("%s-%d@multica.test", label, n))
+	// The suffix keeps the email unique across runs: the sequence restarts at 1 each process,
+	// and users left in the shared test database would otherwise collide.
+	userID := f.User(t, label, fmt.Sprintf("%s-%d-%s@multica.test", label, n, uuid.NewString()[:8]))
 	f.Member(t, f.WorkspaceID, userID, "member")
 	return userID
 }

@@ -334,7 +334,7 @@ func TestJurySplitCreatesOneAsk(t *testing.T) {
 func TestJurySplitAsksTheDecider(t *testing.T) {
 	jf := newJuryFixture(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(provider, featureflags.DurableSeats, true)
 	provider.Set(featureflags.DurablePrincipal, featureflag.Rule{Default: true})
 	jury := NewJuryService(jf.q, jf.Pool, jf.checks.Tasks)
 	jury.Flags = featureflag.NewService(provider)
@@ -397,7 +397,7 @@ func TestJuryOpenRecoversMissingJurors(t *testing.T) {
 	tasks := &TaskService{Queries: jf.q, TxStarter: starter, Bus: jf.checks.Tasks.Bus}
 	jury := NewJuryService(jf.q, jf.Pool, tasks)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(provider, featureflags.DurableSeats, true)
 	jury.Flags = featureflag.NewService(provider)
 	if err := jury.Open(ctx, o, c); err == nil {
 		t.Fatal("open with injected second juror failure succeeded")
@@ -482,7 +482,7 @@ func TestJurorUnableReplacedOnce(t *testing.T) {
 func TestJuryTimeout24h(t *testing.T) {
 	jf := newJuryFixture(t)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(provider, featureflags.DurableSeats, true)
 	jf.checks.Jury.Flags = featureflag.NewService(provider)
 	jf.setPool(t, jf.jurors...)
 	_, c, o := jf.juryCase(t, "high")
@@ -587,7 +587,7 @@ func TestJuryTimeoutIsNoOpWhenFlagOff(t *testing.T) {
 	panel := jf.panelFor(t, outcome, criterion)
 	jf.Exec(t, `UPDATE jury_panel SET created_at = now() - interval '25 hours' WHERE id = $1`, panel.ID)
 	provider := featureflag.NewStaticProvider()
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: false})
+	setDurableFlag(provider, featureflags.DurableSeats, false)
 	jury := NewJuryService(jf.q, jf.Pool, jf.checks.Tasks)
 	// Expected API: the fix must add Flags to JuryService.
 	jury.Flags = featureflag.NewService(provider)
@@ -619,7 +619,7 @@ func TestJuryTimeoutIsNoOpWhenFlagOff(t *testing.T) {
 	if got := jf.Count(t, `SELECT count(*) FROM outcome_check_task WHERE outcome_id = $1`, outcome.ID); got != checksBefore {
 		t.Errorf("flag off created check rows: %d to %d", checksBefore, got)
 	}
-	provider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	setDurableFlag(provider, featureflags.DurableSeats, true)
 	if err := jury.Timeout(ctx); err != nil {
 		t.Fatal(err)
 	}

@@ -439,68 +439,23 @@ func TestDelegatedManualCheckRefused(t *testing.T) {
 	}
 }
 
-// TestDelegatedDecisionLogged: a decision applied by delegation writes exactly one
-// principal_delegated_decision governance event, carrying the 72-hour undo window. The undo works
-// inside that window and is refused after it (spec 6.5). The decisions go through Proposals.Decide,
-// the path a delegated decision takes.
-func TestDelegatedDecisionLogged(t *testing.T) {
+// TestDelegatedDecisionRefusedOnProposalLogsNothing: Settle refuses a delegated decision on the
+// decision paths that cannot guarantee a complete undo (proposals, intents, outcome checks; see
+// Settle). A delegated approval of a proposal therefore changes nothing and logs nothing.
+func TestDelegatedDecisionRefusedOnProposalLogsNothing(t *testing.T) {
 	d := newDecideEnv(t)
 	ctx := context.Background()
-	actor := PrincipalActor{Type: GovernanceActorMember, ID: d.member}
-	decide := func(decision string) (pgtype.UUID, db.DecisionPrediction) {
-		t.Helper()
-		proposal, pred := d.predicted(t, decision, "proposal:general", 0.95)
-		if _, err := d.props.Decide(ctx, ProposalDecideParams{
-			WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: decision,
-			Delegated: &DelegatedDecision{PredictionID: pred.ID},
-		}); err != nil {
-			t.Fatalf("delegated %s: %v", decision, err)
-		}
-		return proposal, pred
-	}
-	loggedOnce := func(t *testing.T, subject pgtype.UUID) {
-		t.Helper()
-		if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND subject_id = $2`, d.ws, subject); n != 1 {
-			t.Fatalf("delegated decision logged %d times, want exactly 1", n)
-		}
-	}
-
-	proposal, approved := decide(ProposalDecisionApprove)
-	loggedOnce(t, approved.ID)
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND subject_id = $2
-		AND details->>'revert_window_hours' = '72' AND details->>'acting_as' = 'principal' AND details->>'decision_kind' = 'proposal:general'`, d.ws, approved.ID); n != 1 {
-		t.Fatalf("delegated decision event details: %d matching rows, want 1 with a 72-hour window acting as the principal", n)
-	}
-
-	// The same prediction cannot apply twice, and the refused attempt logs nothing more.
+	proposal, pred := d.predicted(t, ProposalDecisionApprove, "proposal:general", 0.95)
 	if _, err := d.props.Decide(ctx, ProposalDecideParams{
 		WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: ProposalDecisionApprove,
-		Delegated: &DelegatedDecision{PredictionID: approved.ID},
+		Delegated: &DelegatedDecision{PredictionID: pred.ID},
 	}); !errors.Is(err, ErrDelegationNotEligible) {
-		t.Fatalf("second delegated approval: err = %v, want ErrDelegationNotEligible", err)
+		t.Fatalf("delegated approval of a proposal: err = %v, want ErrDelegationNotEligible", err)
 	}
-	loggedOnce(t, approved.ID)
-
-	// Inside the window the person can undo a delegated rejection; the undo is logged once and the proposal is pending again.
-	rejectedProposal, rejected := decide(ProposalDecisionReject)
-	loggedOnce(t, rejected.ID)
-	if err := d.props.Principal.delegation().OnReverted(ctx, d.ws, actor, rejected.ID); err != nil {
-		t.Fatalf("undo within 72 hours: %v", err)
+	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND subject_id = $2`, d.ws, pred.ID); n != 0 {
+		t.Fatalf("refused delegated decision logged %d times, want 0", n)
 	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegation_reverted' AND subject_id = $2`, d.ws, rejected.ID); n != 1 {
-		t.Fatalf("undo logged %d times, want exactly 1", n)
-	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE workspace_id = $1 AND id = $2 AND state = 'pending'`, d.ws, rejectedProposal); n != 1 {
-		t.Fatalf("undone proposal is not pending again")
-	}
-
-	// After 72 hours the undo is refused and nothing is logged for it.
-	_, late := decide(ProposalDecisionReject)
-	d.fx.Exec(t, `UPDATE decision_prediction SET resolved_at = $3 WHERE id = $1 AND workspace_id = $2`, late.ID, d.ws, time.Now().Add(-73*time.Hour))
-	if err := d.props.Principal.delegation().OnReverted(ctx, d.ws, actor, late.ID); !errors.Is(err, ErrDelegationRevertWindow) {
-		t.Fatalf("undo after 72 hours: err = %v, want ErrDelegationRevertWindow", err)
-	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegation_reverted' AND subject_id = $2`, d.ws, late.ID); n != 0 {
-		t.Fatalf("refused undo logged %d times, want 0", n)
+	if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE workspace_id = $1 AND id = $2 AND state = 'pending'`, d.ws, proposal); n != 1 {
+		t.Fatalf("refused proposal is not pending")
 	}
 }

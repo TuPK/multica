@@ -421,7 +421,7 @@ func TestListIntentsHidesPrivateProjectIssues(t *testing.T) {
 	listFor := func(userID string) map[string]bool {
 		t.Helper()
 		rec := httptest.NewRecorder()
-		req := effectAPIRequest(t, http.MethodGet, "/api/intents?limit=200", userID, "", nil)
+		req := effectAPIRequest(t, http.MethodGet, "/api/intents?limit=100", userID, "", nil)
 		f.h.ListIntents(rec, req)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("ListIntents(%s): %d %s", userID, rec.Code, rec.Body.String())
