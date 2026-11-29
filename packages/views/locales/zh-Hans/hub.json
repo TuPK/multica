@@ -8,7 +8,8 @@
     "files": "文件",
     "overview": "概览",
     "versions": "版本",
-    "usage": "使用情况"
+    "usage": "使用情况",
+    "seat_offers": "席位招募"
   },
   "kinds": {
     "all": "全部",

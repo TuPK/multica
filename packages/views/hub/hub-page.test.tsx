@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { HubSource } from "@multica/core/hub";
 import type { PluginPackage, SkillSummary } from "@multica/core/types";
@@ -54,6 +54,11 @@ vi.mock("@tanstack/react-query", () => ({
     refetch: vi.fn(),
   }),
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+const flags = vi.hoisted(() => ({ durableOpen: false }));
+vi.mock("@multica/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@multica/core/config")>()),
+  useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_open" ? flags.durableOpen : fallback),
 }));
 vi.mock("@multica/core/permissions", () => ({
   useCurrentMember: () => ({ userId: "u1", role: mocks.role, member: null, isLoading: false }),
@@ -133,6 +138,7 @@ beforeEach(() => {
     filters: EMPTY_HUB_LIST_FILTERS,
     search: "",
   });
+  flags.durableOpen = false;
   mocks.skillsError = false;
   mocks.role = "member";
   mocks.quota = null;
@@ -319,5 +325,15 @@ describe("HubPage", () => {
     mocks.skillsError = true;
     renderPage();
     expect(screen.getByText("Couldn't load the Hub")).toBeInTheDocument();
+  });
+
+  it("offers the Seat offers tab only while the durable open flag is on", () => {
+    renderPage();
+    expect(screen.queryByRole("button", { name: "Seat offers" })).not.toBeInTheDocument();
+    cleanup();
+
+    flags.durableOpen = true;
+    renderPage();
+    expect(screen.getByRole("button", { name: "Seat offers" })).toBeInTheDocument();
   });
 });

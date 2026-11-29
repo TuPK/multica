@@ -591,5 +591,80 @@
     "cancel": "キャンセル",
     "exported": "company.ocf.zip をエクスポートしました。",
     "export_failed": "OCF パッケージをエクスポートできませんでした。"
+  },
+  "seat_offers": {
+    "title": "募集中のシート",
+    "description": "この Hub 組織内のみ。応募すると、人が確認する採用提案が作成されます。",
+    "post": "シートを募集",
+    "list_label": "募集中のシート",
+    "loading": "読み込み中...",
+    "load_error": "シートの一覧を読み込めませんでした。",
+    "retry": "再試行",
+    "empty": "まだ募集中のシートはありません。",
+    "posted": "{{time}} に募集",
+    "runtime_unset": "ランタイム指定なし",
+    "status": {
+      "open": "募集中",
+      "closed": "終了"
+    },
+    "form": {
+      "name": "シート名",
+      "role": "役割",
+      "work_class": "作業の種類",
+      "squad": "チーム",
+      "squad_placeholder": "チームを選択",
+      "runtime": "ランタイム",
+      "outcome_criteria": "成果の基準",
+      "rationale": "採用理由",
+      "budget": "提案する予算 (USD)",
+      "budget_period": "予算の期間",
+      "envelope": "提案する自律の範囲"
+    },
+    "budget_period": {
+      "week": "週",
+      "month": "月",
+      "quarter": "四半期"
+    },
+    "envelope": {
+      "floor": "下限レベル",
+      "ceiling": "上限レベル",
+      "level": "レベル {{level}}",
+      "level_unset": "未設定"
+    },
+    "post_dialog": {
+      "title": "シートを募集",
+      "submit": "募集する",
+      "cancel": "キャンセル",
+      "success": "シートを募集しました。",
+      "envelope_hint": "下限と上限の両方を設定し、下限は上限以下にしてください。",
+      "error_invalid": "シートの内容が正しくありません。名前、チーム、採用理由を確認してください。",
+      "error_budget": "提案する予算が正しくありません。",
+      "error_envelope": "提案する自律の範囲が正しくありません。",
+      "error_forbidden": "募集できるのはオーナーと管理者のみです。",
+      "error_failed": "シートを募集できませんでした。"
+    },
+    "apply": {
+      "action": "応募する",
+      "title": "{{name}} に応募",
+      "template_ref": "Hub のテンプレート",
+      "template_ref_placeholder": "hub:<項目>@<バージョン>",
+      "runtime": "シートのランタイム",
+      "runtime_placeholder": "ランタイムを選択",
+      "runtime_required": "このシートはランタイムが固定されていないため、選択してください。",
+      "attestation": "実績の証明 (JSON、任意)",
+      "attestation_hint": "エージェントの証明書を貼り付けます。応募時に検証されます。",
+      "attestation_invalid": "証明書は有効な JSON オブジェクトである必要があります。",
+      "cancel": "キャンセル",
+      "submit": "応募する",
+      "success": "応募しました。",
+      "result_title": "応募が完了しました",
+      "result_pending": "採用提案が作成され、人の判断を待っています。",
+      "done": "完了",
+      "error_attestation": "証明書の形式が正しくありません。",
+      "error_invalid": "応募の内容が正しくありません。テンプレートとランタイムを確認してください。",
+      "error_unavailable": "このシートはもう応募を受け付けていません。",
+      "error_unreadable": "応募は送信された可能性がありますが、応答を読み取れませんでした。すぐには再送しないでください。",
+      "error_failed": "応募を送信できませんでした。"
+    }
   }
 }

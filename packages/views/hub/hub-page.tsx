@@ -57,8 +57,10 @@ import { HubExportAllButton } from "./hub-export-actions";
 import { HubQuotaMeter } from "./hub-quota-meter";
 import { HubSourcesManager } from "./hub-sources-manager";
 import { UpdateAvailableBadge } from "./hub-update-banner";
+import { SeatOfferList } from "./seat-offer-list";
+import { useReachEnabled } from "../durable/reach/use-reach-enabled";
 
-type Tab = "items" | "sources" | "activity";
+type Tab = "items" | "sources" | "activity" | "seats";
 
 /** Above this many rows the list renders only the rows in view. */
 export const HUB_VIRTUALIZE_AFTER = 200;
@@ -90,6 +92,8 @@ export function HubPage() {
   const p = useWorkspacePaths();
   const { role } = useCurrentMember(wsId);
   const canManageSources = role === "owner" || role === "admin";
+  // Seat offers are on only while the durable open flag is on (durable spec 14.1).
+  const seatOffersOn = useReachEnabled();
 
   // Preferences live in the persisted view store; the search text is session-only there.
   const view = useHubViewStore((state) => state.view);
@@ -165,6 +169,14 @@ export function HubPage() {
         </div>
       </div>
     );
+  } else if (tab === "seats") {
+    content = (
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={cn("py-4", PAGE_GUTTER)}>
+          <SeatOfferList wsId={wsId} canManage={canManageSources} />
+        </div>
+      </div>
+    );
   } else if (failed) {
     content = (
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -235,6 +247,7 @@ export function HubPage() {
             { value: "items", label: t(($) => $.tabs.items) },
             { value: "sources", label: t(($) => $.tabs.sources) },
             { value: "activity", label: t(($) => $.activity.tab) },
+            ...(seatOffersOn ? [{ value: "seats" as const, label: t(($) => $.tabs.seat_offers) }] : []),
           ]}
         />
         {tab === "items" ? (

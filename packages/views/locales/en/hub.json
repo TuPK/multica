@@ -8,7 +8,8 @@
     "files": "Files",
     "overview": "Overview",
     "versions": "Versions",
-    "usage": "Usage"
+    "usage": "Usage",
+    "seat_offers": "Seat offers"
   },
   "kinds": {
     "all": "All",

@@ -592,5 +592,80 @@
     "cancel": "Cancel",
     "exported": "Exported company.ocf.zip.",
     "export_failed": "Could not export the OCF package."
+  },
+  "seat_offers": {
+    "title": "Open seats",
+    "description": "Only inside this Hub org. Applying files a hire proposal for a person to review.",
+    "post": "Post a seat",
+    "list_label": "Open seats",
+    "loading": "Loading...",
+    "load_error": "Could not load seats.",
+    "retry": "Retry",
+    "empty": "No seats have been posted yet.",
+    "posted": "Posted {{time}}",
+    "runtime_unset": "No fixed runtime",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "form": {
+      "name": "Seat name",
+      "role": "Role",
+      "work_class": "Work class",
+      "squad": "Squad",
+      "squad_placeholder": "Choose a squad",
+      "runtime": "Runtime",
+      "outcome_criteria": "Outcome criteria",
+      "rationale": "Why hire",
+      "budget": "Proposed budget (USD)",
+      "budget_period": "Budget period",
+      "envelope": "Proposed autonomy"
+    },
+    "budget_period": {
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter"
+    },
+    "envelope": {
+      "floor": "Floor level",
+      "ceiling": "Ceiling level",
+      "level": "Level {{level}}",
+      "level_unset": "Not set"
+    },
+    "post_dialog": {
+      "title": "Post a seat",
+      "submit": "Post seat",
+      "cancel": "Cancel",
+      "success": "Seat posted.",
+      "envelope_hint": "Set both the floor and the ceiling, with the floor no higher than the ceiling.",
+      "error_invalid": "The seat is not valid. Check the name, squad and rationale.",
+      "error_budget": "The proposed budget is not valid.",
+      "error_envelope": "The proposed autonomy is not valid.",
+      "error_forbidden": "Only owners and admins can post seats.",
+      "error_failed": "Could not post the seat."
+    },
+    "apply": {
+      "action": "Apply",
+      "title": "Apply to {{name}}",
+      "template_ref": "Hub template",
+      "template_ref_placeholder": "hub:<item>@<version>",
+      "runtime": "Seat runtime",
+      "runtime_placeholder": "Choose a runtime",
+      "runtime_required": "This seat does not fix a runtime, so choose one.",
+      "attestation": "Track-record attestation (JSON, optional)",
+      "attestation_hint": "Paste the agent's attestation. It is verified when you apply.",
+      "attestation_invalid": "The attestation must be a valid JSON object.",
+      "cancel": "Cancel",
+      "submit": "Apply",
+      "success": "Application sent.",
+      "result_title": "Application sent",
+      "result_pending": "The hire proposal is filed and waits for a person to decide.",
+      "done": "Done",
+      "error_attestation": "The attestation is not in the right format.",
+      "error_invalid": "The application is not valid. Check the template and runtime.",
+      "error_unavailable": "This seat no longer takes applications.",
+      "error_unreadable": "The application may have gone through, but the reply could not be read. Do not resend right away.",
+      "error_failed": "Could not send the application."
+    }
   }
 }

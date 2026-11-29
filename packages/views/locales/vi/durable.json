@@ -591,5 +591,80 @@
     "cancel": "Huỷ",
     "exported": "Đã xuất company.ocf.zip.",
     "export_failed": "Không xuất được gói OCF."
+  },
+  "seat_offers": {
+    "title": "Ghế đang tuyển",
+    "description": "Chỉ trong tổ chức Hub này. Nộp đơn sẽ tạo đề xuất tuyển để người quyết định xem xét.",
+    "post": "Đăng tuyển ghế",
+    "list_label": "Ghế đang tuyển",
+    "loading": "Đang tải...",
+    "load_error": "Không tải được danh sách ghế.",
+    "retry": "Thử lại",
+    "empty": "Chưa có ghế nào được đăng tuyển.",
+    "posted": "Đăng {{time}}",
+    "runtime_unset": "Không cố định runtime",
+    "status": {
+      "open": "Đang mở",
+      "closed": "Đã đóng"
+    },
+    "form": {
+      "name": "Tên ghế",
+      "role": "Vai trò",
+      "work_class": "Loại việc",
+      "squad": "Đội",
+      "squad_placeholder": "Chọn đội",
+      "runtime": "Runtime",
+      "outcome_criteria": "Tiêu chí kết quả",
+      "rationale": "Lý do tuyển",
+      "budget": "Ngân sách đề xuất (USD)",
+      "budget_period": "Chu kỳ ngân sách",
+      "envelope": "Phạm vi tự chủ đề xuất"
+    },
+    "budget_period": {
+      "week": "Tuần",
+      "month": "Tháng",
+      "quarter": "Quý"
+    },
+    "envelope": {
+      "floor": "Mức sàn",
+      "ceiling": "Mức trần",
+      "level": "Mức {{level}}",
+      "level_unset": "Không đặt"
+    },
+    "post_dialog": {
+      "title": "Đăng tuyển ghế",
+      "submit": "Đăng tuyển",
+      "cancel": "Huỷ",
+      "success": "Đã đăng tuyển ghế.",
+      "envelope_hint": "Cần đặt cả mức sàn và mức trần, mức sàn không cao hơn mức trần.",
+      "error_invalid": "Thông tin ghế chưa hợp lệ. Kiểm tra tên, đội và lý do tuyển.",
+      "error_budget": "Ngân sách đề xuất không hợp lệ.",
+      "error_envelope": "Phạm vi tự chủ đề xuất không hợp lệ.",
+      "error_forbidden": "Chỉ chủ sở hữu hoặc quản trị viên được đăng tuyển ghế.",
+      "error_failed": "Không đăng tuyển được ghế."
+    },
+    "apply": {
+      "action": "Nộp đơn",
+      "title": "Nộp đơn vào {{name}}",
+      "template_ref": "Mẫu trên Hub",
+      "template_ref_placeholder": "hub:<mục>@<phiên bản>",
+      "runtime": "Runtime chạy ghế",
+      "runtime_placeholder": "Chọn runtime",
+      "runtime_required": "Ghế này không cố định runtime, nên bạn cần chọn một runtime.",
+      "attestation": "Chứng nhận lịch sử (JSON, tuỳ chọn)",
+      "attestation_hint": "Dán tệp chứng nhận của agent. Chứng nhận được xác minh khi nộp đơn.",
+      "attestation_invalid": "Chứng nhận phải là một đối tượng JSON hợp lệ.",
+      "cancel": "Huỷ",
+      "submit": "Nộp đơn",
+      "success": "Đã nộp đơn.",
+      "result_title": "Đã nộp đơn",
+      "result_pending": "Đề xuất tuyển đã được tạo và đang chờ người quyết định.",
+      "done": "Xong",
+      "error_attestation": "Chứng nhận không đúng định dạng.",
+      "error_invalid": "Đơn không hợp lệ. Kiểm tra mẫu và runtime.",
+      "error_unavailable": "Ghế này không còn nhận đơn.",
+      "error_unreadable": "Đơn có thể đã được gửi nhưng không đọc được phản hồi. Chưa nên nộp lại ngay.",
+      "error_failed": "Không nộp được đơn."
+    }
   }
 }

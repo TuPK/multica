@@ -8,7 +8,8 @@
     "files": "Archivos",
     "overview": "Resumen",
     "versions": "Versiones",
-    "usage": "Uso"
+    "usage": "Uso",
+    "seat_offers": "Puestos"
   },
   "kinds": {
     "all": "Todo",

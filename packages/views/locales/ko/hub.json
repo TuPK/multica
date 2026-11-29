@@ -8,7 +8,8 @@
     "files": "파일",
     "overview": "개요",
     "versions": "버전",
-    "usage": "사용 현황"
+    "usage": "사용 현황",
+    "seat_offers": "좌석 공고"
   },
   "kinds": {
     "all": "전체",

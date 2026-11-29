@@ -591,5 +591,80 @@
     "cancel": "取消",
     "exported": "已导出 company.ocf.zip。",
     "export_failed": "无法导出 OCF 包。"
+  },
+  "seat_offers": {
+    "title": "在招席位",
+    "description": "仅限本 Hub 组织内。应聘会生成一份由人审核的雇用提案。",
+    "post": "发布席位",
+    "list_label": "在招席位",
+    "loading": "加载中...",
+    "load_error": "无法加载席位列表。",
+    "retry": "重试",
+    "empty": "还没有发布的席位。",
+    "posted": "{{time}}发布",
+    "runtime_unset": "不指定运行时",
+    "status": {
+      "open": "招募中",
+      "closed": "已关闭"
+    },
+    "form": {
+      "name": "席位名称",
+      "role": "角色",
+      "work_class": "工作类型",
+      "squad": "团队",
+      "squad_placeholder": "选择团队",
+      "runtime": "运行时",
+      "outcome_criteria": "结果标准",
+      "rationale": "招募理由",
+      "budget": "建议预算（USD）",
+      "budget_period": "预算周期",
+      "envelope": "建议自主范围"
+    },
+    "budget_period": {
+      "week": "每周",
+      "month": "每月",
+      "quarter": "每季度"
+    },
+    "envelope": {
+      "floor": "下限等级",
+      "ceiling": "上限等级",
+      "level": "等级 {{level}}",
+      "level_unset": "不设置"
+    },
+    "post_dialog": {
+      "title": "发布席位",
+      "submit": "发布",
+      "cancel": "取消",
+      "success": "席位已发布。",
+      "envelope_hint": "下限和上限需同时设置，且下限不能高于上限。",
+      "error_invalid": "席位信息无效，请检查名称、团队和招募理由。",
+      "error_budget": "建议预算无效。",
+      "error_envelope": "建议自主范围无效。",
+      "error_forbidden": "只有所有者或管理员可以发布席位。",
+      "error_failed": "无法发布席位。"
+    },
+    "apply": {
+      "action": "应聘",
+      "title": "应聘 {{name}}",
+      "template_ref": "Hub 模板",
+      "template_ref_placeholder": "hub:<条目>@<版本>",
+      "runtime": "席位运行时",
+      "runtime_placeholder": "选择运行时",
+      "runtime_required": "该席位未指定运行时，请选择一个。",
+      "attestation": "历史证明（JSON，可选）",
+      "attestation_hint": "粘贴智能体的证明文件，提交时会进行验证。",
+      "attestation_invalid": "证明必须是有效的 JSON 对象。",
+      "cancel": "取消",
+      "submit": "应聘",
+      "success": "已提交应聘。",
+      "result_title": "已提交应聘",
+      "result_pending": "雇用提案已生成，等待人员决定。",
+      "done": "完成",
+      "error_attestation": "证明格式不正确。",
+      "error_invalid": "应聘无效，请检查模板和运行时。",
+      "error_unavailable": "该席位已不再接受应聘。",
+      "error_unreadable": "应聘可能已提交，但无法读取回复。请先不要立即重复提交。",
+      "error_failed": "无法提交应聘。"
+    }
   }
 }

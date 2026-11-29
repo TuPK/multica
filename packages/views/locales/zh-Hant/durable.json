@@ -591,5 +591,80 @@
     "cancel": "取消",
     "exported": "已匯出 company.ocf.zip。",
     "export_failed": "無法匯出 OCF 封包。"
+  },
+  "seat_offers": {
+    "title": "招募中的席位",
+    "description": "僅限本 Hub 組織內。應徵會建立一份由人審核的聘用提案。",
+    "post": "發布席位",
+    "list_label": "招募中的席位",
+    "loading": "載入中...",
+    "load_error": "無法載入席位列表。",
+    "retry": "重試",
+    "empty": "還沒有發布的席位。",
+    "posted": "{{time}}發布",
+    "runtime_unset": "不指定執行環境",
+    "status": {
+      "open": "招募中",
+      "closed": "已關閉"
+    },
+    "form": {
+      "name": "席位名稱",
+      "role": "角色",
+      "work_class": "工作類型",
+      "squad": "團隊",
+      "squad_placeholder": "選擇團隊",
+      "runtime": "執行環境",
+      "outcome_criteria": "結果標準",
+      "rationale": "招募理由",
+      "budget": "建議預算（USD）",
+      "budget_period": "預算週期",
+      "envelope": "建議自主範圍"
+    },
+    "budget_period": {
+      "week": "每週",
+      "month": "每月",
+      "quarter": "每季"
+    },
+    "envelope": {
+      "floor": "下限等級",
+      "ceiling": "上限等級",
+      "level": "等級 {{level}}",
+      "level_unset": "不設定"
+    },
+    "post_dialog": {
+      "title": "發布席位",
+      "submit": "發布",
+      "cancel": "取消",
+      "success": "席位已發布。",
+      "envelope_hint": "下限與上限需同時設定，且下限不能高於上限。",
+      "error_invalid": "席位資訊無效，請檢查名稱、團隊與招募理由。",
+      "error_budget": "建議預算無效。",
+      "error_envelope": "建議自主範圍無效。",
+      "error_forbidden": "只有擁有者或管理員可以發布席位。",
+      "error_failed": "無法發布席位。"
+    },
+    "apply": {
+      "action": "應徵",
+      "title": "應徵 {{name}}",
+      "template_ref": "Hub 範本",
+      "template_ref_placeholder": "hub:<項目>@<版本>",
+      "runtime": "席位執行環境",
+      "runtime_placeholder": "選擇執行環境",
+      "runtime_required": "此席位未指定執行環境，請選擇一個。",
+      "attestation": "歷史證明（JSON，選填）",
+      "attestation_hint": "貼上智能體的證明檔，提交時會進行驗證。",
+      "attestation_invalid": "證明必須是有效的 JSON 物件。",
+      "cancel": "取消",
+      "submit": "應徵",
+      "success": "已送出應徵。",
+      "result_title": "已送出應徵",
+      "result_pending": "聘用提案已建立，等待人員決定。",
+      "done": "完成",
+      "error_attestation": "證明格式不正確。",
+      "error_invalid": "應徵無效，請檢查範本與執行環境。",
+      "error_unavailable": "此席位已不再接受應徵。",
+      "error_unreadable": "應徵可能已送出，但無法讀取回覆。請先不要立即重送。",
+      "error_failed": "無法送出應徵。"
+    }
   }
 }

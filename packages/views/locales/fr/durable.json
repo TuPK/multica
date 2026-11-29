@@ -592,5 +592,80 @@
     "cancel": "Annuler",
     "exported": "company.ocf.zip exporté.",
     "export_failed": "Impossible d'exporter le paquet OCF."
+  },
+  "seat_offers": {
+    "title": "Postes ouverts",
+    "description": "Limité à cette organisation Hub. Postuler crée une proposition d'embauche à examiner par une personne.",
+    "post": "Publier un poste",
+    "list_label": "Postes ouverts",
+    "loading": "Chargement...",
+    "load_error": "Impossible de charger la liste des postes.",
+    "retry": "Réessayer",
+    "empty": "Aucun poste publié pour l'instant.",
+    "posted": "Publié {{time}}",
+    "runtime_unset": "Runtime non fixé",
+    "status": {
+      "open": "Ouvert",
+      "closed": "Fermé"
+    },
+    "form": {
+      "name": "Nom du poste",
+      "role": "Rôle",
+      "work_class": "Type de travail",
+      "squad": "Équipe",
+      "squad_placeholder": "Choisir une équipe",
+      "runtime": "Runtime",
+      "outcome_criteria": "Critère de résultat",
+      "rationale": "Motif de l'embauche",
+      "budget": "Budget proposé (USD)",
+      "budget_period": "Période du budget",
+      "envelope": "Autonomie proposée"
+    },
+    "budget_period": {
+      "week": "Semaine",
+      "month": "Mois",
+      "quarter": "Trimestre"
+    },
+    "envelope": {
+      "floor": "Niveau plancher",
+      "ceiling": "Niveau plafond",
+      "level": "Niveau {{level}}",
+      "level_unset": "Non défini"
+    },
+    "post_dialog": {
+      "title": "Publier un poste",
+      "submit": "Publier",
+      "cancel": "Annuler",
+      "success": "Poste publié.",
+      "envelope_hint": "Définissez le plancher et le plafond ; le plancher ne doit pas dépasser le plafond.",
+      "error_invalid": "Les informations du poste ne sont pas valides. Vérifiez le nom, l'équipe et le motif.",
+      "error_budget": "Le budget proposé n'est pas valide.",
+      "error_envelope": "L'autonomie proposée n'est pas valide.",
+      "error_forbidden": "Seul un propriétaire ou un administrateur peut publier un poste.",
+      "error_failed": "Impossible de publier le poste."
+    },
+    "apply": {
+      "action": "Postuler",
+      "title": "Postuler à {{name}}",
+      "template_ref": "Modèle du Hub",
+      "template_ref_placeholder": "hub:<élément>@<version>",
+      "runtime": "Runtime du poste",
+      "runtime_placeholder": "Choisir un runtime",
+      "runtime_required": "Ce poste ne fixe pas de runtime : vous devez en choisir un.",
+      "attestation": "Attestation d'historique (JSON, facultatif)",
+      "attestation_hint": "Collez l'attestation de l'agent. Elle est vérifiée à l'envoi.",
+      "attestation_invalid": "L'attestation doit être un objet JSON valide.",
+      "cancel": "Annuler",
+      "submit": "Postuler",
+      "success": "Candidature envoyée.",
+      "result_title": "Candidature envoyée",
+      "result_pending": "La proposition d'embauche est créée et attend la décision d'une personne.",
+      "done": "Terminé",
+      "error_attestation": "L'attestation n'a pas le bon format.",
+      "error_invalid": "La candidature n'est pas valide. Vérifiez le modèle et le runtime.",
+      "error_unavailable": "Ce poste n'accepte plus de candidatures.",
+      "error_unreadable": "La candidature a peut-être été envoyée, mais la réponse n'a pas pu être lue. Ne la renvoyez pas tout de suite.",
+      "error_failed": "Impossible d'envoyer la candidature."
+    }
   }
 }

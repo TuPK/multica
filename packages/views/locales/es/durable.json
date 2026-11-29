@@ -592,5 +592,80 @@
     "cancel": "Cancelar",
     "exported": "Se exportó company.ocf.zip.",
     "export_failed": "No se pudo exportar el paquete OCF."
+  },
+  "seat_offers": {
+    "title": "Puestos en oferta",
+    "description": "Solo dentro de esta organización del Hub. Postularse crea una propuesta de contratación para que una persona la revise.",
+    "post": "Publicar puesto",
+    "list_label": "Puestos en oferta",
+    "loading": "Cargando...",
+    "load_error": "No se pudo cargar la lista de puestos.",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay puestos publicados.",
+    "posted": "Publicado {{time}}",
+    "runtime_unset": "Sin runtime fijo",
+    "status": {
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "form": {
+      "name": "Nombre del puesto",
+      "role": "Rol",
+      "work_class": "Tipo de trabajo",
+      "squad": "Equipo",
+      "squad_placeholder": "Elegir equipo",
+      "runtime": "Runtime",
+      "outcome_criteria": "Criterio de resultado",
+      "rationale": "Motivo de la contratación",
+      "budget": "Presupuesto propuesto (USD)",
+      "budget_period": "Periodo del presupuesto",
+      "envelope": "Autonomía propuesta"
+    },
+    "budget_period": {
+      "week": "Semana",
+      "month": "Mes",
+      "quarter": "Trimestre"
+    },
+    "envelope": {
+      "floor": "Nivel mínimo",
+      "ceiling": "Nivel máximo",
+      "level": "Nivel {{level}}",
+      "level_unset": "Sin definir"
+    },
+    "post_dialog": {
+      "title": "Publicar puesto",
+      "submit": "Publicar",
+      "cancel": "Cancelar",
+      "success": "Puesto publicado.",
+      "envelope_hint": "Define el nivel mínimo y el máximo; el mínimo no puede superar al máximo.",
+      "error_invalid": "Los datos del puesto no son válidos. Revisa nombre, equipo y motivo.",
+      "error_budget": "El presupuesto propuesto no es válido.",
+      "error_envelope": "La autonomía propuesta no es válida.",
+      "error_forbidden": "Solo el propietario o un administrador puede publicar puestos.",
+      "error_failed": "No se pudo publicar el puesto."
+    },
+    "apply": {
+      "action": "Postularse",
+      "title": "Postularse a {{name}}",
+      "template_ref": "Plantilla del Hub",
+      "template_ref_placeholder": "hub:<elemento>@<versión>",
+      "runtime": "Runtime del puesto",
+      "runtime_placeholder": "Elegir runtime",
+      "runtime_required": "Este puesto no fija un runtime, así que debes elegir uno.",
+      "attestation": "Certificado de historial (JSON, opcional)",
+      "attestation_hint": "Pega el certificado del agente. Se verifica al postularse.",
+      "attestation_invalid": "El certificado debe ser un objeto JSON válido.",
+      "cancel": "Cancelar",
+      "submit": "Postularse",
+      "success": "Postulación enviada.",
+      "result_title": "Postulación enviada",
+      "result_pending": "La propuesta de contratación se creó y espera a que una persona la revise.",
+      "done": "Listo",
+      "error_attestation": "El certificado no tiene el formato correcto.",
+      "error_invalid": "La postulación no es válida. Revisa la plantilla y el runtime.",
+      "error_unavailable": "Este puesto ya no acepta postulaciones.",
+      "error_unreadable": "La postulación pudo enviarse, pero no se pudo leer la respuesta. No la envíes de nuevo todavía.",
+      "error_failed": "No se pudo enviar la postulación."
+    }
   }
 }
