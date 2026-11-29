@@ -9,14 +9,14 @@ import { durableRefreshers } from "./realtime";
 import { trackRecordKeys } from "./track-records/queries";
 
 // The keys each durable notice kind owns, for one workspace.
-const ownKeys: Record<string, (ws: string) => readonly unknown[][]> = {
+const ownKeys: Record<string, (ws: string) => ReadonlyArray<readonly unknown[]>> = {
   outcome: (ws) => [outcomeKeys.detail(ws, "o1"), ["durable", ws, "criteria", "issue-1"]],
   effect_intent: (ws) => [intentKeys.list(ws, "pending"), effectKeys.list(ws, {})],
   attention: (ws) => [governanceKeys.attention(ws), governanceKeys.attentionQueued(ws)],
   track_record: (ws) => [trackRecordKeys.list(ws, {}), ["durable", ws, "envelope", "squad-1"]],
 };
 
-function seed(keys: readonly unknown[][]): QueryClient {
+function seed(keys: ReadonlyArray<readonly unknown[]>): QueryClient {
   const qc = new QueryClient();
   for (const key of keys) qc.setQueryData(key, { seeded: true });
   return qc;

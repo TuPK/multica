@@ -185,6 +185,7 @@ function PostSeatOfferForm({ wsId, onDone }: { wsId: string; onDone: () => void 
             id="seat-offer-work-class"
             value={workClass}
             maxLength={SEAT_OFFER_WORK_CLASS_MAX}
+            // eslint-disable-next-line no-restricted-syntax -- a work class id example, not copy
             placeholder="area:support"
             disabled={create.isPending}
             onChange={(e) => setWorkClass(e.target.value)}

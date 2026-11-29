@@ -106,7 +106,11 @@ describe("downloadOCFExport", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: "Bad Request", json: () => Promise.resolve(["bad"]),
     }));
-    const error = await downloadOCFExport("ws-1", { history: false }).catch((err: ApiError) => err);
-    expect(error.body).toEqual({});
+    const error = await downloadOCFExport("ws-1", { history: false }).then(
+      () => null,
+      (err: ApiError) => err,
+    );
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).body).toEqual({});
   });
 });
