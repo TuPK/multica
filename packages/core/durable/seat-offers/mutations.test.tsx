@@ -3,7 +3,12 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useApplySeatOffer, useCreateSeatOffer, type CreateSeatOfferRequest } from "./mutations";
+import {
+  useApplySeatOffer,
+  useCreateSeatOffer,
+  useHireSeatOffer,
+  type CreateSeatOfferRequest,
+} from "./mutations";
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../../api", async (importOriginal) => ({
@@ -145,5 +150,43 @@ describe("useApplySeatOffer", () => {
     });
 
     expect(applied).toBeNull();
+  });
+});
+
+describe("useHireSeatOffer", () => {
+  it("posts the hire to the offer's hire route with the application body", async () => {
+    request.mockResolvedValueOnce({
+      proposal_id: "p-9",
+      offer_id: "o-1",
+      status: "pending",
+      attestation_verified: false,
+    });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useHireSeatOffer(), { wrapper });
+
+    let hired: unknown;
+    await act(async () => {
+      hired = await result.current.mutateAsync({
+        offerId: "o-1",
+        body: { template_ref: "hub:skill-a@1.0.0", runtime_id: "rt-1" },
+      });
+    });
+
+    expect(request).toHaveBeenCalledWith("/api/hub/seat-offers/o-1/hire", expect.objectContaining({ method: "POST" }));
+    expect(bodyOf(0)).toEqual({ template_ref: "hub:skill-a@1.0.0", runtime_id: "rt-1" });
+    expect(hired).toMatchObject({ proposal_id: "p-9", attestation_verified: false });
+  });
+
+  it("reads a malformed hire reply as not confirmed", async () => {
+    request.mockResolvedValueOnce({ status: "pending" });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useHireSeatOffer(), { wrapper });
+
+    let hired: unknown = "unset";
+    await act(async () => {
+      hired = await result.current.mutateAsync({ offerId: "o-1", body: { template_ref: "hub:a@1", runtime_id: "" } });
+    });
+
+    expect(hired).toBeNull();
   });
 });

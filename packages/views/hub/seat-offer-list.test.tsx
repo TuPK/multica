@@ -116,6 +116,19 @@ describe("SeatOfferList", () => {
     await waitFor(() => expect(screen.getByText("Chăm sóc khách hàng")).toBeTruthy());
   });
 
+  it("offers Hire on open offers only to owners and admins", async () => {
+    request.mockResolvedValue({ offers: [openOffer, closedOffer] });
+    renderList(false);
+    await screen.findByText("Chăm sóc khách hàng");
+    expect(screen.queryByRole("button", { name: "Hire" })).toBeNull();
+    cleanup();
+
+    renderList(true);
+    await screen.findByText("Chăm sóc khách hàng");
+    expect(screen.getAllByRole("button", { name: "Hire" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Apply" })).toHaveLength(1);
+  });
+
   it("renders nothing while the durable open flag is off", () => {
     flags.open = false;
     renderList(true);

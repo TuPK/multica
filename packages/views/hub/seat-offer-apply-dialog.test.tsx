@@ -194,3 +194,46 @@ describe("ApplySeatOfferDialog", () => {
     expect(await screen.findByText("This seat no longer takes applications.")).toBeTruthy();
   });
 });
+
+describe("ApplySeatOfferDialog in hire mode", () => {
+  function renderHire(offer: SeatOffer) {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    renderWithI18n(
+      <QueryClientProvider client={qc}>
+        <ApplySeatOfferDialog offer={offer} wsId="ws-1" mode="hire" onOpenChange={vi.fn()} />
+      </QueryClientProvider>,
+      { locale: "en" },
+    );
+  }
+
+  it("files the hire on the hire route and shows the server's verification result", async () => {
+    request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/api/attestations/verify")) return { valid: false };
+      return { proposal_id: "p-7", offer_id: "o-1", status: "pending", attestation_verified: true };
+    });
+    const user = userEvent.setup();
+    renderHire(pinnedOffer);
+
+    expect(screen.getByText("Hire Chăm sóc khách hàng")).toBeTruthy();
+    await user.type(screen.getByRole("textbox", { name: "Hub template" }), "hub:skill-a@1.0.0");
+    await user.click(screen.getByRole("button", { name: "Hire" }));
+
+    expect(await screen.findByText("Verified")).toBeTruthy();
+    expect(request).toHaveBeenCalledWith("/api/hub/seat-offers/o-1/hire", expect.objectContaining({ method: "POST" }));
+    expect(request.mock.calls.some(([p]) => String(p).endsWith("/apply"))).toBe(false);
+  });
+
+  it("explains that only owners and admins can hire when the server refuses", async () => {
+    request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/api/attestations/verify")) return { valid: false };
+      throw new ApiError("forbidden", 403, "Forbidden", { error: "forbidden" });
+    });
+    const user = userEvent.setup();
+    renderHire(pinnedOffer);
+
+    await user.type(screen.getByRole("textbox", { name: "Hub template" }), "hub:skill-a@1.0.0");
+    await user.click(screen.getByRole("button", { name: "Hire" }));
+
+    expect(await screen.findByText("Only owners and admins can hire.")).toBeTruthy();
+  });
+});

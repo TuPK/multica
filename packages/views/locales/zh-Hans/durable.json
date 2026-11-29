@@ -665,6 +665,17 @@
       "error_unavailable": "该席位已不再接受应聘。",
       "error_unreadable": "应聘可能已提交，但无法读取回复。请先不要立即重复提交。",
       "error_failed": "无法提交应聘。"
+    },
+    "hire": {
+      "action": "录用",
+      "title": "录用 {{name}}",
+      "submit": "录用",
+      "success": "已提交录用提案。",
+      "result_title": "已提交录用提案",
+      "result_pending": "录用提案已提交。",
+      "error_forbidden": "只有所有者或管理员可以录用。",
+      "error_failed": "无法提交录用。",
+      "error_unreadable": "录用可能已提交，但无法读取回复。请先不要立即重复提交。"
     }
   }
 }

@@ -665,6 +665,17 @@
       "error_unavailable": "Ghế này không còn nhận đơn.",
       "error_unreadable": "Đơn có thể đã được gửi nhưng không đọc được phản hồi. Chưa nên nộp lại ngay.",
       "error_failed": "Không nộp được đơn."
+    },
+    "hire": {
+      "action": "Tuyển",
+      "title": "Tuyển {{name}}",
+      "submit": "Tuyển",
+      "success": "Đã tạo đề xuất tuyển.",
+      "result_title": "Đã tạo đề xuất tuyển",
+      "result_pending": "Đề xuất tuyển đã được tạo.",
+      "error_forbidden": "Chỉ chủ sở hữu hoặc quản trị viên được tuyển.",
+      "error_failed": "Không tạo được đề xuất tuyển.",
+      "error_unreadable": "Đề xuất tuyển có thể đã được tạo nhưng không đọc được phản hồi. Chưa nên gửi lại ngay."
     }
   }
 }

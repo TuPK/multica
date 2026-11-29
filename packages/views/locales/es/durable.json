@@ -666,6 +666,17 @@
       "error_unavailable": "Este puesto ya no acepta postulaciones.",
       "error_unreadable": "La postulación pudo enviarse, pero no se pudo leer la respuesta. No la envíes de nuevo todavía.",
       "error_failed": "No se pudo enviar la postulación."
+    },
+    "hire": {
+      "action": "Contratar",
+      "title": "Contratar a {{name}}",
+      "submit": "Contratar",
+      "success": "Propuesta de contratación enviada.",
+      "result_title": "Propuesta de contratación enviada",
+      "result_pending": "La propuesta de contratación quedó registrada.",
+      "error_forbidden": "Solo el propietario o un administrador puede contratar.",
+      "error_failed": "No se pudo registrar la contratación.",
+      "error_unreadable": "La contratación pudo registrarse, pero no se pudo leer la respuesta. No la envíes de nuevo todavía."
     }
   }
 }

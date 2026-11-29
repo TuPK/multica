@@ -56,14 +56,27 @@ export function useCreateSeatOffer(wsId: string) {
  * query is invalidated.
  */
 export function useApplySeatOffer() {
+  return useFileSeatOffer("apply");
+}
+
+/**
+ * Hires a candidate from an open seat offer (POST /api/hub/seat-offers/{id}/hire). Owners and
+ * admins only. It files the same hire proposal as an application, with the same body and reply.
+ */
+export function useHireSeatOffer() {
+  return useFileSeatOffer("hire");
+}
+
+// Apply and hire share one body and one reply; only the route differs.
+function useFileSeatOffer(action: "apply" | "hire") {
   return useMutation<SeatOfferApplyResult | null, Error, { offerId: string; body: ApplySeatOfferRequest }>({
     mutationFn: async ({ offerId, body }) =>
       parseSeatOfferApplyResult(
-        await api.request(`/api/hub/seat-offers/${encodeURIComponent(offerId)}/apply`, {
+        await api.request(`/api/hub/seat-offers/${encodeURIComponent(offerId)}/${action}`, {
           method: "POST",
           body: JSON.stringify(body),
         }),
-        "POST /api/hub/seat-offers/:id/apply",
+        `POST /api/hub/seat-offers/:id/${action}`,
       ),
   });
 }

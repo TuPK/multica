@@ -665,6 +665,17 @@
       "error_unavailable": "此席位已不再接受應徵。",
       "error_unreadable": "應徵可能已送出，但無法讀取回覆。請先不要立即重送。",
       "error_failed": "無法送出應徵。"
+    },
+    "hire": {
+      "action": "錄用",
+      "title": "錄用 {{name}}",
+      "submit": "錄用",
+      "success": "已提交錄用提案。",
+      "result_title": "已提交錄用提案",
+      "result_pending": "錄用提案已提交。",
+      "error_forbidden": "只有擁有者或管理員可以錄用。",
+      "error_failed": "無法提交錄用。",
+      "error_unreadable": "錄用可能已提交，但無法讀取回覆。請先不要立即重送。"
     }
   }
 }

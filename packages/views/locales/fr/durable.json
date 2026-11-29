@@ -666,6 +666,17 @@
       "error_unavailable": "Ce poste n'accepte plus de candidatures.",
       "error_unreadable": "La candidature a peut-être été envoyée, mais la réponse n'a pas pu être lue. Ne la renvoyez pas tout de suite.",
       "error_failed": "Impossible d'envoyer la candidature."
+    },
+    "hire": {
+      "action": "Recruter",
+      "title": "Recruter pour {{name}}",
+      "submit": "Recruter",
+      "success": "Proposition de recrutement enregistrée.",
+      "result_title": "Proposition de recrutement enregistrée",
+      "result_pending": "La proposition de recrutement est enregistrée.",
+      "error_forbidden": "Seul un propriétaire ou un administrateur peut recruter.",
+      "error_failed": "Impossible d'enregistrer le recrutement.",
+      "error_unreadable": "Le recrutement a peut-être été enregistré, mais la réponse n'a pas pu être lue. Ne le renvoyez pas tout de suite."
     }
   }
 }

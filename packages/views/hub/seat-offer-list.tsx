@@ -15,8 +15,8 @@ import { ApplySeatOfferDialog } from "./seat-offer-apply-dialog";
 import { PostSeatOfferDialog } from "./seat-offer-post-dialog";
 
 /**
- * Seat offers of this Hub org (durable spec 13.3). Owners and admins post offers; any member can
- * apply to an open one. Applying files a hire proposal for a person to decide.
+ * Seat offers of this Hub org (durable spec 13.3). Owners and admins post offers and hire from an
+ * open one; any member can apply to it. Both file a hire proposal for a person to decide.
  */
 export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: boolean }) {
   const { t } = useT("durable");
@@ -26,7 +26,7 @@ export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: bo
   const squads = useQuery(squadListOptions(wsId));
   const runtimes = useQuery(runtimeListOptions(wsId));
   const [posting, setPosting] = useState(false);
-  const [applyingTo, setApplyingTo] = useState<SeatOffer | null>(null);
+  const [filing, setFiling] = useState<{ offer: SeatOffer; mode: "apply" | "hire" } | null>(null);
 
   if (!enabled) return null;
 
@@ -79,9 +79,16 @@ export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: bo
                 </p>
               </div>
               {offer.status === "open" ? (
-                <Button variant="outline" size="sm" onClick={() => setApplyingTo(offer)}>
-                  {t(($) => $.seat_offers.apply.action)}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setFiling({ offer, mode: "apply" })}>
+                    {t(($) => $.seat_offers.apply.action)}
+                  </Button>
+                  {canManage ? (
+                    <Button size="sm" onClick={() => setFiling({ offer, mode: "hire" })}>
+                      {t(($) => $.seat_offers.hire.action)}
+                    </Button>
+                  ) : null}
+                </div>
               ) : null}
             </li>
           );
@@ -110,12 +117,13 @@ export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: bo
       {canManage ? (
         <PostSeatOfferDialog open={posting} onOpenChange={setPosting} wsId={wsId} />
       ) : null}
-      {applyingTo ? (
+      {filing ? (
         <ApplySeatOfferDialog
-          offer={applyingTo}
+          offer={filing.offer}
+          mode={filing.mode}
           wsId={wsId}
           onOpenChange={(open) => {
-            if (!open) setApplyingTo(null);
+            if (!open) setFiling(null);
           }}
         />
       ) : null}

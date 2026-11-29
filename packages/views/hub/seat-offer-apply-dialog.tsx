@@ -7,6 +7,7 @@ import { ApiError, errorCode } from "@multica/core/api";
 import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
 import {
   useApplySeatOffer,
+  useHireSeatOffer,
   type SeatOffer,
   type SeatOfferApplyResult,
 } from "@multica/core/durable/seat-offers";
@@ -28,16 +29,20 @@ import { AttestationBadge, AttestationStatusBadge } from "../durable/open/attest
 import { parseAttestationInput, SEAT_OFFER_UNSET } from "./seat-offer-form";
 
 /**
- * Applies to an open seat offer (durable spec 13.3). The candidate's attestation is optional; the
- * server verifies it and reports the result, and the application files a hire proposal for a person to decide.
+ * Files a hire proposal for a seat offer (durable spec 13.3). "apply" is a candidate's own
+ * application (any member or agent); "hire" is the owner's or admin's choice of that candidate.
+ * Both send the same body, carry the candidate's optional attestation, and show the server's
+ * verification result. A person still decides on the proposal.
  */
 export function ApplySeatOfferDialog({
   offer,
   wsId,
+  mode = "apply",
   onOpenChange,
 }: {
   offer: SeatOffer;
   wsId: string;
+  mode?: "apply" | "hire";
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useT("durable");
@@ -49,8 +54,28 @@ export function ApplySeatOfferDialog({
 
   const runtimes = useQuery(runtimeListOptions(wsId));
   const apply = useApplySeatOffer();
+  const hire = useHireSeatOffer();
+  const submitter = mode === "hire" ? hire : apply;
+  const hiring = mode === "hire";
 
-  // An offer that names no runtime leaves the choice to the applicant.
+  // Copy differs only where the owner's hire is worded differently from an application.
+  const copy = {
+    title: hiring
+      ? t(($) => $.seat_offers.hire.title, { name: offer.name })
+      : t(($) => $.seat_offers.apply.title, { name: offer.name }),
+    submit: hiring ? t(($) => $.seat_offers.hire.submit) : t(($) => $.seat_offers.apply.submit),
+    success: hiring ? t(($) => $.seat_offers.hire.success) : t(($) => $.seat_offers.apply.success),
+    resultTitle: hiring ? t(($) => $.seat_offers.hire.result_title) : t(($) => $.seat_offers.apply.result_title),
+    resultPending: hiring
+      ? t(($) => $.seat_offers.hire.result_pending)
+      : t(($) => $.seat_offers.apply.result_pending),
+    unreadable: hiring
+      ? t(($) => $.seat_offers.hire.error_unreadable)
+      : t(($) => $.seat_offers.apply.error_unreadable),
+    failed: hiring ? t(($) => $.seat_offers.hire.error_failed) : t(($) => $.seat_offers.apply.error_failed),
+  };
+
+  // An offer that names no runtime leaves the choice to the applicant (or the hirer).
   const needsRuntime = !offer.runtime_id;
   const runtimeItems = [
     { value: SEAT_OFFER_UNSET, label: t(($) => $.seat_offers.apply.runtime_placeholder) },
@@ -62,21 +87,24 @@ export function ApplySeatOfferDialog({
     templateRef.trim() !== "" &&
     (!needsRuntime || runtimeId !== SEAT_OFFER_UNSET) &&
     attestation.valid &&
-    !apply.isPending;
+    !submitter.isPending;
 
   const mapError = (err: unknown): string => {
     const code = errorCode(err);
     if (code === "attestation_malformed") return t(($) => $.seat_offers.apply.error_attestation);
     if (code === "seat_offer_invalid") return t(($) => $.seat_offers.apply.error_invalid);
+    if (err instanceof ApiError && err.status === 403 && hiring) {
+      return t(($) => $.seat_offers.hire.error_forbidden);
+    }
     if (err instanceof ApiError && err.status === 404) return t(($) => $.seat_offers.apply.error_unavailable);
-    return t(($) => $.seat_offers.apply.error_failed);
+    return copy.failed;
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!canSubmit || !attestation.valid) return;
     setServerError(null);
-    apply
+    submitter
       .mutateAsync({
         offerId: offer.id,
         body: {
@@ -86,15 +114,14 @@ export function ApplySeatOfferDialog({
         },
       })
       .then(
-        (applied) => {
-          if (applied) {
-            setResult(applied);
-            toast.success(t(($) => $.seat_offers.apply.success));
+        (filed) => {
+          if (filed) {
+            setResult(filed);
+            toast.success(copy.success);
           } else {
             // The server may have filed the proposal even though its reply did not read back.
-            const msg = t(($) => $.seat_offers.apply.error_unreadable);
-            setServerError(msg);
-            toast.error(msg);
+            setServerError(copy.unreadable);
+            toast.error(copy.unreadable);
           }
         },
         (err: unknown) => {
@@ -110,9 +137,9 @@ export function ApplySeatOfferDialog({
       <Dialog open onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t(($) => $.seat_offers.apply.result_title)}</DialogTitle>
+            <DialogTitle>{copy.resultTitle}</DialogTitle>
           </DialogHeader>
-          <p className="text-caption text-muted-foreground">{t(($) => $.seat_offers.apply.result_pending)}</p>
+          <p className="text-caption text-muted-foreground">{copy.resultPending}</p>
           <div>
             <AttestationStatusBadge status={result.attestation_verified ? "verified" : "unverified"} />
           </div>
@@ -131,7 +158,7 @@ export function ApplySeatOfferDialog({
       <DialogContent className="max-h-[85%] overflow-y-auto">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{t(($) => $.seat_offers.apply.title, { name: offer.name })}</DialogTitle>
+            <DialogTitle>{copy.title}</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-1.5">
@@ -140,7 +167,7 @@ export function ApplySeatOfferDialog({
               id="seat-offer-template"
               value={templateRef}
               placeholder={t(($) => $.seat_offers.apply.template_ref_placeholder)}
-              disabled={apply.isPending}
+              disabled={submitter.isPending}
               onChange={(e) => setTemplateRef(e.target.value)}
             />
           </div>
@@ -151,7 +178,7 @@ export function ApplySeatOfferDialog({
               <Select
                 items={runtimeItems}
                 value={runtimeId}
-                disabled={apply.isPending}
+                disabled={submitter.isPending}
                 onValueChange={(next) => {
                   if (next) setRuntimeId(next);
                 }}
@@ -179,7 +206,7 @@ export function ApplySeatOfferDialog({
               value={attestationText}
               aria-invalid={!attestation.valid}
               aria-describedby="seat-offer-attestation-hint"
-              disabled={apply.isPending}
+              disabled={submitter.isPending}
               onChange={(e) => setAttestationText(e.target.value)}
             />
             <p
@@ -207,8 +234,8 @@ export function ApplySeatOfferDialog({
             <DialogClose render={<Button variant="outline" type="button" />}>
               {t(($) => $.seat_offers.apply.cancel)}
             </DialogClose>
-            <Button type="submit" disabled={!canSubmit} aria-busy={apply.isPending}>
-              {t(($) => $.seat_offers.apply.submit)}
+            <Button type="submit" disabled={!canSubmit} aria-busy={submitter.isPending}>
+              {copy.submit}
             </Button>
           </DialogFooter>
         </form>

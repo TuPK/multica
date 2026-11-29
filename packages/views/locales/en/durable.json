@@ -666,6 +666,17 @@
       "error_unavailable": "This seat no longer takes applications.",
       "error_unreadable": "The application may have gone through, but the reply could not be read. Do not resend right away.",
       "error_failed": "Could not send the application."
+    },
+    "hire": {
+      "action": "Hire",
+      "title": "Hire {{name}}",
+      "submit": "Hire",
+      "success": "Hire proposal filed.",
+      "result_title": "Hire proposal filed",
+      "result_pending": "The hire proposal is filed.",
+      "error_forbidden": "Only owners and admins can hire.",
+      "error_failed": "Could not file the hire.",
+      "error_unreadable": "The hire may have gone through, but the reply could not be read. Do not resend right away."
     }
   }
 }

@@ -665,6 +665,17 @@
       "error_unavailable": "이 좌석은 더 이상 지원을 받지 않습니다.",
       "error_unreadable": "지원은 전송됐을 수 있지만 응답을 읽지 못했습니다. 바로 다시 보내지 마세요.",
       "error_failed": "지원을 보내지 못했습니다."
+    },
+    "hire": {
+      "action": "채용",
+      "title": "{{name}} 채용",
+      "submit": "채용하기",
+      "success": "채용 제안을 등록했습니다.",
+      "result_title": "채용 제안 등록 완료",
+      "result_pending": "채용 제안이 등록되었습니다.",
+      "error_forbidden": "소유자나 관리자만 채용할 수 있습니다.",
+      "error_failed": "채용을 등록하지 못했습니다.",
+      "error_unreadable": "채용은 등록됐을 수 있지만 응답을 읽지 못했습니다. 바로 다시 보내지 마세요."
     }
   }
 }
