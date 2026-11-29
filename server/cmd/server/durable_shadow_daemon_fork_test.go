@@ -139,6 +139,9 @@ func TestShadowRunThroughTheRealDaemonAndRouter(t *testing.T) {
 
 	flagProvider := featureflag.NewStaticProvider()
 	flagProvider.Set(featureflags.DurableSeats, featureflag.Rule{Default: true})
+	// durable_seats needs durable_outcomes and durable_effects on (featureflags.DurableSeatsEnabled).
+	flagProvider.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: true})
+	flagProvider.Set(featureflags.DurableEffects, featureflag.Rule{Default: true})
 	router, _ := NewRouterWithOptions(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil,
 		RouterOptions{FeatureFlags: featureflag.NewService(flagProvider)})
 

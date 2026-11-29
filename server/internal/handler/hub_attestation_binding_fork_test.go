@@ -34,7 +34,10 @@ func TestHubAttestationTemplateAndFlag(t *testing.T) {
 		return &service.WellKnownKeyFetcher{Own: &service.KeySet{Host: "example.test", Keys: map[string]ed25519.PublicKey{"k1": priv.Public().(ed25519.PublicKey)}}}
 	}
 	provider := featureflag.NewStaticProvider()
+	// durable_open needs durable_effects and durable_outcomes on (featureflags.DurableOpenEnabled).
 	provider.Set(featureflags.DurableOpen, featureflag.Rule{Default: true})
+	provider.Set(featureflags.DurableEffects, featureflag.Rule{Default: true})
+	provider.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: true})
 	h := &Handler{HubStorage: store, FeatureFlags: featureflag.NewService(provider)}
 	item := db.HubItem{Kind: string(hub.KindAgent), BundleKey: "bundle", SourceRef: "hub:reviewer@1"}
 	got := h.hubItemAttestation(context.Background(), item)

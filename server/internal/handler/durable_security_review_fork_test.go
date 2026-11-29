@@ -256,7 +256,7 @@ func TestHubAgentBundleHonorsDurableOpenFlag(t *testing.T) {
 	})
 
 	// Flag off: both bundle endpoints and hubItemForRef answer not found.
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, false)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, false)
 
 	bundleReq := withURLParams(hubTestRequest(http.MethodGet, "/api/hub/items/agent/"+refID+"/bundle", nil, f.ws, f.owner), "kind", string(hub.KindAgent), "id", refID)
 	testutil.Call(t, testHandler.GetHubItemBundle, bundleReq).Want(http.StatusNotFound)
@@ -269,7 +269,7 @@ func TestHubAgentBundleHonorsDurableOpenFlag(t *testing.T) {
 	}
 
 	// Flag on: both bundle endpoints succeed.
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, true)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, true)
 
 	bundleReqOn := withURLParams(hubTestRequest(http.MethodGet, "/api/hub/items/agent/"+refID+"/bundle", nil, f.ws, f.owner), "kind", string(hub.KindAgent), "id", refID)
 	testutil.Call(t, testHandler.GetHubItemBundle, bundleReqOn).Want(http.StatusOK)
@@ -291,7 +291,7 @@ func TestVerifyAttestationRejectsInvalidIssuerHost(t *testing.T) {
 	srvHost := strings.TrimPrefix(srv.URL, "https://")
 
 	h := &Handler{}
-	withFeatureFlag(t, h, featureflags.DurableOpen, true)
+	withDurableFlag(t, h, featureflags.DurableOpen, true)
 
 	badHosts := []string{
 		srvHost + "/any/path?x=1#",

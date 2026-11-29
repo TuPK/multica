@@ -32,7 +32,7 @@ func seatEntryBody(text string) map[string]any {
 
 // The dossier routes answer 404 while durable_seats is off.
 func TestSeatDossier_NotFoundWhileFlagOff(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, false)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, false)
 	e := newDigestEnv(t)
 
 	w := httptest.NewRecorder()
@@ -47,7 +47,7 @@ func TestSeatDossier_NotFoundWhileFlagOff(t *testing.T) {
 // A member and the seat's own agent write entries; each entry records its origin. Only a
 // member retires a member's entry, and an agent is refused it.
 func TestSeatDossier_OriginAndRetireRules(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	path := "/api/agents/" + e.AgentID + "/dossier"
 

@@ -21,7 +21,10 @@ import (
 // durableOpenFlags turns durable_open on or off for a handler under test.
 func durableOpenFlags(on bool) *featureflag.Service {
 	p := featureflag.NewStaticProvider()
-	p.Set(featureflags.DurableOpen, featureflag.Rule{Default: on})
+	// durable_open needs durable_effects and durable_outcomes on (featureflags.DurableOpenEnabled).
+	for _, key := range []string{featureflags.DurableOpen, featureflags.DurableEffects, featureflags.DurableOutcomes} {
+		p.Set(key, featureflag.Rule{Default: on})
+	}
 	return featureflag.NewService(p)
 }
 

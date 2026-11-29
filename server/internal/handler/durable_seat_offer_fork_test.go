@@ -34,7 +34,7 @@ func newSeatOfferHandlerFixture(t *testing.T, flagOn bool) seatOfferHandlerFixtu
 	leader := wsfx.Agent(t, "seat-offer-leader", runtime)
 	squad := wsfx.Squad(t, "Seat Offer Squad", leader)
 	wsfx.Cleanup(t, `DELETE FROM seat_offer WHERE workspace_id = $1`, fx.ID)
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, flagOn)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, flagOn)
 	seed := []byte("delegora-handler-seat-seed-00001")
 	return seatOfferHandlerFixture{
 		fx:      fx,

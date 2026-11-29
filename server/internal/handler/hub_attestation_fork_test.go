@@ -30,7 +30,7 @@ type hubAttestationFixture struct {
 func newHubAttestationFixture(t *testing.T) hubAttestationFixture {
 	t.Helper()
 	setupHubImportTest(t)
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, true)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, true)
 
 	ws := dbfx.Workspace(t, hubTestLabel(t, "att-ws"), hubTestSlug(t))
 	owner := dbfx.User(t, hubTestLabel(t, "att-owner"), hubTestEmail(t))
@@ -338,7 +338,7 @@ func TestHubItemAttestation_FlagOff(t *testing.T) {
 	f := newHubAttestationFixture(t)
 	signed := f.signAttestation(t, f.remoteHost, "acme/code-reviewer@1.0.0")
 	ref, _ := f.insertAgentItem(t, map[string][]byte{"attestations/a.json": signed})
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, false)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, false)
 	f.getHubItemRaw(t, string(hub.KindAgent), ref).Want(http.StatusNotFound)
 	listed := listHubItemsForTest(t, f.ws, f.owner)
 	item, ok := findHubItemResponse(listed, ref)

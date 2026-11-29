@@ -37,7 +37,7 @@ func shadowSeatWithHistory(t *testing.T) (digestEnv, string) {
 }
 
 func TestShadowRun_EstimateShowsTheWarning(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e, _ := shadowSeatWithHistory(t)
 
 	w := httptest.NewRecorder()
@@ -56,7 +56,7 @@ func TestShadowRun_EstimateShowsTheWarning(t *testing.T) {
 // A start over the budget is refused with shadow_cost_confirmation_required and starts nothing;
 // with confirm_cost it starts (201).
 func TestShadowRun_StartNeedsConfirmationOverBudget(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e, candidate := shadowSeatWithHistory(t)
 	path := "/api/agents/" + e.AgentID + "/shadow"
 	body := map[string]any{"candidate_runtime_id": candidate, "candidate_model": "gpt-candidate", "sample_rate": 1, "target_pairs": 20}
@@ -88,7 +88,7 @@ func TestShadowRun_StartNeedsConfirmationOverBudget(t *testing.T) {
 
 // The start is refused while the seat has a running shadow run (409 shadow_already_running).
 func TestShadowRun_SecondStartIsRefused(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e, candidate := shadowSeatWithHistory(t)
 	path := "/api/agents/" + e.AgentID + "/shadow"
 	body := map[string]any{"candidate_runtime_id": candidate, "candidate_model": "gpt-candidate", "sample_rate": 1, "target_pairs": 20, "confirm_cost": true}
@@ -105,7 +105,7 @@ func TestShadowRun_SecondStartIsRefused(t *testing.T) {
 
 // The shadow routes answer 404 while durable_seats is off.
 func TestShadowRun_NotFoundWhileFlagOff(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, false)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, false)
 	e := newDigestEnv(t)
 	w := httptest.NewRecorder()
 	req := seatRequest("GET", "/api/agents/"+e.AgentID+"/shadow/estimate", e.WorkspaceID, nil, "")

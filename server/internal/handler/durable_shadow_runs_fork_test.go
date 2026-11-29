@@ -13,7 +13,7 @@ import (
 // person's to read, so an agent caller is refused.
 
 func TestSeatShadowRuns_NotFoundWhileFlagOff(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, false)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, false)
 	e := newDigestEnv(t)
 
 	w := httptest.NewRecorder()
@@ -26,7 +26,7 @@ func TestSeatShadowRuns_NotFoundWhileFlagOff(t *testing.T) {
 }
 
 func TestSeatShadowRuns_AgentCallerRefused(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 
 	w := httptest.NewRecorder()
@@ -41,7 +41,7 @@ func TestSeatShadowRuns_AgentCallerRefused(t *testing.T) {
 // A member sees the run a person started, newest first, with its report. A fresh run has no
 // compared pairs yet, so its report is zero and it is still running.
 func TestSeatShadowRuns_MemberSeesStartedRun(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e, candidate := shadowSeatWithHistory(t)
 	path := "/api/agents/" + e.AgentID + "/shadow"
 

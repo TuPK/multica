@@ -39,7 +39,7 @@ func rawBodyRequest(method, path, userID, workspaceID string, raw []byte, agentI
 
 // TestSeatDossierListLimitIsCappedAt100 refuses a page past 100 and a malformed limit.
 func TestSeatDossierListLimitIsCappedAt100(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	path := "/api/agents/" + e.AgentID + "/dossier"
 
@@ -68,10 +68,12 @@ func TestTrackRecordListReturnsAtMost100(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.DurableOutcomes, true)
 	e := newDigestEnv(t)
 	for i := 0; i < 101; i++ {
-		dbfx.Insert(t, "track_record", testutil.Cols{
-			"workspace_id": e.WorkspaceID, "agent_id": e.AgentID, "work_class": fmt.Sprintf("wc-%03d", i),
+		wc := fmt.Sprintf("wc-%03d", i)
+		// track_record has no id column, so the fixture writes it as a join-style row.
+		dbfx.InsertNoID(t, "track_record", testutil.Cols{
+			"workspace_id": e.WorkspaceID, "agent_id": e.AgentID, "work_class": wc,
 			"window_days": 30, "model": "", "verification_mode": "full",
-		})
+		}, "workspace_id = $1 AND agent_id = $2 AND work_class = $3", e.WorkspaceID, e.AgentID, wc)
 	}
 
 	w := httptest.NewRecorder()
@@ -92,7 +94,7 @@ func TestTrackRecordListReturnsAtMost100(t *testing.T) {
 // TestSeatDossierWritesRefuseMalformedAndOversizedBodies: an entry write or a retire past 16 KiB
 // answers 413, and a body that is not JSON answers 400.
 func TestSeatDossierWritesRefuseMalformedAndOversizedBodies(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	entryID := uuid.NewString()
 	add := "/api/agents/" + e.AgentID + "/dossier"
@@ -135,7 +137,7 @@ func TestSeatDossierWritesRefuseMalformedAndOversizedBodies(t *testing.T) {
 // TestSeatShadowAndNecessityStartRefuseMalformedAndOversizedBodies covers the two seat starts that
 // now read their body under the 16 KiB cap.
 func TestSeatShadowAndNecessityStartRefuseMalformedAndOversizedBodies(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 
 	cases := []struct {
@@ -234,7 +236,7 @@ func TestHumanOnlyDurableRoutesRefuseMachineActors(t *testing.T) {
 // TestShadowAutoPromoteRefusedForPlainMember: a plain member may start a shadow run, but not with
 // auto-promotion on; that is for an owner or an admin (spec 9.6).
 func TestShadowAutoPromoteRefusedForPlainMember(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	member := dbfx.User(t, "Shadow member "+uuid.NewString(), "shadow-member-"+uuid.NewString()+"@example.com")
 	dbfx.Member(t, e.WorkspaceID, member, "member")

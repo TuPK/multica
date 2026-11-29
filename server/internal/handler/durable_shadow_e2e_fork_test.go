@@ -37,7 +37,7 @@ func TestShadowRunFromTheClaimToItsVerdictAndCompletion(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	shadowE2EWireFlags(t)
 	ctx := context.Background()
 	suffix := uuid.NewString()[:8]
@@ -300,7 +300,7 @@ func TestShadowClaimSkillsPolicyInHandler(t *testing.T) {
 		if testHandler == nil || testPool == nil {
 			t.Skip("database not available")
 		}
-		withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+		withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 		shadowE2EWireFlags(t)
 		ctx := context.Background()
 		suffix := uuid.NewString()[:8]

@@ -13,7 +13,7 @@ import (
 
 func TestVerifyAttestationMalformedBody(t *testing.T) {
 	h := &Handler{}
-	withFeatureFlag(t, h, featureflags.DurableOpen, true)
+	withDurableFlag(t, h, featureflags.DurableOpen, true)
 
 	cases := []struct {
 		name       string
@@ -80,7 +80,7 @@ func TestVerifyAttestationMalformedBody(t *testing.T) {
 
 func TestVerifyAttestationFlagOffReturns404(t *testing.T) {
 	h := &Handler{}
-	withFeatureFlag(t, h, featureflags.DurableOpen, false)
+	withDurableFlag(t, h, featureflags.DurableOpen, false)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/attestations/verify", strings.NewReader("not json"))
 	rec := httptest.NewRecorder()

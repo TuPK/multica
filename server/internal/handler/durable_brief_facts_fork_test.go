@@ -28,6 +28,10 @@ func TestDurableBriefBodyFlowStageCandidates(t *testing.T) {
 	handlerWithSeats := func(on bool) *Handler {
 		p := featureflag.NewStaticProvider()
 		p.Set(featureflags.DurableSeats, featureflag.Rule{Default: on})
+		// durable_seats needs durable_outcomes and durable_effects on (featureflags.DurableSeatsEnabled).
+		// They stay on in both handlers, so the seat flag is the only difference between them.
+		p.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: true})
+		p.Set(featureflags.DurableEffects, featureflag.Rule{Default: true})
 		h := *testHandler
 		h.FeatureFlags = featureflag.NewService(p)
 		return &h
@@ -35,13 +39,15 @@ func TestDurableBriefBodyFlowStageCandidates(t *testing.T) {
 
 	hOn := handlerWithSeats(true)
 
-	// No candidates yet: the brief stays unchanged and has no flow-stage section.
+	// No candidates yet: the seat flag leaves the brief as it is with the seat flag off, and
+	// there is no flow-stage section.
 	withoutCandidates := hOn.durableBriefBody(ctx, wsUUID, briefScopeCompany, baseBody, start, now)
 	if strings.Contains(withoutCandidates, "Ứng viên gộp hoặc bỏ cổng") {
 		t.Fatalf("brief without candidates unexpectedly included flow-stage section:\n%s", withoutCandidates)
 	}
-	if withoutCandidates != baseBody {
-		t.Fatalf("brief without candidates changed:\ngot:\n%s\nwant:\n%s", withoutCandidates, baseBody)
+	seatOff := handlerWithSeats(false).durableBriefBody(ctx, wsUUID, briefScopeCompany, baseBody, start, now)
+	if withoutCandidates != seatOff {
+		t.Fatalf("brief without candidates changed:\ngot:\n%s\nwant:\n%s", withoutCandidates, seatOff)
 	}
 
 	// Seed 30 round-0 verdicts (29 approved, 1 rejected -> 96.7%) for review:gate_check, plus
@@ -90,9 +96,9 @@ func TestDurableBriefBodyFlowStageCandidates(t *testing.T) {
 		t.Fatalf("floor brief was modified:\n%s", floorBody)
 	}
 
-	// With durable_seats off, no flow-stage section is added.
+	// With durable_seats off, no flow-stage section is added even though the candidates exist.
 	hOff := handlerWithSeats(false)
-	if offBody := hOff.durableBriefBody(ctx, wsUUID, briefScopeCompany, baseBody, start, now); offBody != baseBody {
-		t.Fatalf("brief with durable_seats off was modified:\n%s", offBody)
+	if offBody := hOff.durableBriefBody(ctx, wsUUID, briefScopeCompany, baseBody, start, now); strings.Contains(offBody, "Ứng viên gộp hoặc bỏ cổng") {
+		t.Fatalf("brief with durable_seats off includes the flow-stage section:\n%s", offBody)
 	}
 }

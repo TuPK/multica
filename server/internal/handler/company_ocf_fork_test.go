@@ -18,7 +18,7 @@ func TestOCFHandlerPrincipalExportConsent(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, true)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, true)
 	e := newDigestEnv(t)
 	other := dbfx.User(t, "Other Principal", uuid.NewString()+"@example.test")
 	dbfx.Member(t, e.WorkspaceID, other, "admin")
@@ -64,7 +64,7 @@ func TestOCFHandlerPrincipalExportConsent(t *testing.T) {
 			t.Errorf("%s: principal file present = %v, want %v", tc.query, found, tc.want)
 		}
 	}
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, false)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, false)
 	w := httptest.NewRecorder()
 	testHandler.serveOCFExport(w, seatRequest("GET", "/api/company/export?format=ocf&history=true", e.WorkspaceID, nil, ""))
 	if w.Code != http.StatusNotFound {
@@ -76,7 +76,7 @@ func TestOCFPrincipalExportRejectsMachineCredentials(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	withFeatureFlag(t, testHandler, featureflags.DurableOpen, true)
+	withDurableFlag(t, testHandler, featureflags.DurableOpen, true)
 	e := newDigestEnv(t)
 	// A cloud PAT is an owner's credential: the plain export works, the principal
 	// export is refused. A task token is an agent, which is not an owner or admin,

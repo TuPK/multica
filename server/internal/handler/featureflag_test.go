@@ -21,8 +21,33 @@ func withPluginsV1Flag(t *testing.T, h *Handler, enabled bool) {
 
 func withFeatureFlag(t *testing.T, h *Handler, key string, enabled bool) {
 	t.Helper()
+	withFeatureFlags(t, h, map[string]bool{key: enabled})
+}
+
+// withDurableFlag turns a durable flag on together with the flags it depends on: a durable
+// gate reads as off while any flag it needs is off (featureflags.durableFlagEnabled).
+func withDurableFlag(t *testing.T, h *Handler, key string, enabled bool) {
+	t.Helper()
+	flags := map[string]bool{key: enabled}
+	if enabled {
+		addDurableDependencies(key, flags)
+	}
+	withFeatureFlags(t, h, flags)
+}
+
+func addDurableDependencies(key string, flags map[string]bool) {
+	for _, dep := range featureflags.DurableDependencies()[key] {
+		flags[dep] = true
+		addDurableDependencies(dep, flags)
+	}
+}
+
+func withFeatureFlags(t *testing.T, h *Handler, enabled map[string]bool) {
+	t.Helper()
 	provider := featureflag.NewStaticProvider()
-	provider.Set(key, featureflag.Rule{Default: enabled})
+	for key, on := range enabled {
+		provider.Set(key, featureflag.Rule{Default: on})
+	}
 	flags := featureflag.NewService(provider)
 
 	origHandlerFlags := h.FeatureFlags

@@ -13,7 +13,7 @@ import (
 // Moving a squad member to another runtime is a seat change (durable spec 9.3): with
 // durable_seats on it writes seat_model_changed for that agent.
 func TestSetSquadRuntime_LogsSeatChangeWhenFlagOn(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	squad := e.squad(t, "Seat batch")
 	target := dbfx.Runtime(t, "Seat target "+uuid.NewString(), testutil.Cols{

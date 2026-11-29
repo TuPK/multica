@@ -15,7 +15,7 @@ import (
 // (201). The seat's list shows it, and a second start on the same skill is refused while the first
 // runs (409 necessity_test_running, spec 10.3).
 func TestNecessityRoute_StartAndList(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	squad := e.squad(t, "necessity route squad")
 	dbfx.Exec(t, `UPDATE agent SET home_squad_id = $2 WHERE id = $1`, e.AgentID, squad)
@@ -59,7 +59,7 @@ func TestNecessityRoute_StartAndList(t *testing.T) {
 // instruction_block is refused (400), a heading the seat does not have is refused (422), and a
 // second start on the same block is refused while the first runs (409, spec 10.2).
 func TestNecessityRoute_StartInstructionBlock(t *testing.T) {
-	withFeatureFlag(t, testHandler, featureflags.DurableSeats, true)
+	withDurableFlag(t, testHandler, featureflags.DurableSeats, true)
 	e := newDigestEnv(t)
 	squad := e.squad(t, "necessity block route squad")
 	dbfx.Exec(t, `UPDATE agent SET home_squad_id = $2, instructions = $3 WHERE id = $1`, e.AgentID, squad,
