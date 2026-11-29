@@ -11,8 +11,25 @@ DEPLOY=/etc/nginx/deploy
 CONF=/etc/nginx/conf.d/default.conf
 CERT_DIR="/etc/letsencrypt/live/$TLS_DOMAIN"
 
+# Tests the candidate config $1 before it can replace the live one. nginx -t reads
+# the config that nginx.conf includes, so this runs a minimal main config that
+# includes $1 in place of conf.d. The http-level includes match the image's nginx.conf.
+CHECK=/tmp/nginx-candidate.conf
+check_candidate() {
+  printf '%s\n' \
+    'pid /tmp/nginx-candidate.pid;' \
+    'events { worker_connections 1024; }' \
+    'http {' \
+    '  include /etc/nginx/mime.types;' \
+    '  default_type application/octet-stream;' \
+    "  include $1;" \
+    '}' > "$CHECK"
+  nginx -t -c "$CHECK"
+}
+
 # Writes the config for the current certificate state. Returns 0 only when the
-# content changed and nginx accepted it.
+# content changed and nginx accepted it. A rejected candidate is logged and the
+# previous config stays in place.
 apply() {
   if [ -s "$CERT_DIR/fullchain.pem" ] && [ -s "$CERT_DIR/privkey.pem" ]; then
     template="$DEPLOY/site.conf.template"
@@ -25,8 +42,12 @@ apply() {
     rm -f "$CONF.next"
     return 1
   fi
+  if ! check_candidate "$CONF.next"; then
+    echo "nginx: REJECTED the configuration rendered from $template (nginx -t failed, see the errors above). Keeping the previous configuration in $CONF." >&2
+    rm -f "$CONF.next"
+    return 1
+  fi
   mv "$CONF.next" "$CONF"
-  nginx -t
 }
 
 apply || true
