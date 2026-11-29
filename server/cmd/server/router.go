@@ -1519,7 +1519,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 							Bus:           bus,
 							Effects:       h.DurableEffects(),
 							Intents:       h.DurableIntents(),
-							Attention:     &service.AttentionService{Queries: queries, Flags: opts.FeatureFlags},
+							Attention:     &service.AttentionService{Queries: queries, TxStarter: pool, Tasks: h.TaskService, Flags: opts.FeatureFlags},
 						}
 						// Monthly app calls (MUL-10047) are metered only
 						// while Delegora Cloud is connected.

@@ -18,6 +18,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -792,14 +793,80 @@ func ImportOCF(ctx context.Context, q *db.Queries, txStarter TxStarter, ws pgtyp
 	if err := json.Unmarshal(files["structure.json"], &doc); err != nil {
 		return ImportReport{}, fmt.Errorf("read structure: %w", err)
 	}
+	if err := ValidateCompanyExport(doc); err != nil {
+		return ImportReport{}, err
+	}
+	if err := preflightOCFHistoryStrings(files, m.Parts); err != nil {
+		return ImportReport{}, err
+	}
+	if err := preflightOCFDossiers(ctx, q, ws, m, files, doc, opts); err != nil {
+		return ImportReport{}, err
+	}
 	report, err := ImportCompany(ctx, q, txStarter, ws, doc, opts)
 	if err != nil {
 		return ImportReport{}, err
 	}
 	if err := importOCFHistory(ctx, q, txStarter, ws, m, files, opts, &report); err != nil {
-		return ImportReport{}, err
+		if opts.DryRun {
+			return ImportReport{}, err
+		}
+		return report, fmt.Errorf("package partially imported: structure committed, history import failed; retry the same package: %w", err)
 	}
 	return report, nil
+}
+
+// PostgreSQL JSONB rejects NUL in strings and object keys, including nested values.
+func preflightOCFHistoryStrings(files map[string][]byte, parts []string) error {
+	var containsNUL func(any) bool
+	containsNUL = func(value any) bool {
+		switch value := value.(type) {
+		case string:
+			return strings.ContainsRune(value, 0)
+		case []any:
+			for _, item := range value {
+				if containsNUL(item) {
+					return true
+				}
+			}
+		case map[string]any:
+			for key, item := range value {
+				if strings.ContainsRune(key, 0) || containsNUL(item) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if body, ok := files["structure.json"]; ok {
+		var value any
+		if err := json.Unmarshal(body, &value); err != nil {
+			return fmt.Errorf("read structure: %w", err)
+		}
+		if containsNUL(value) {
+			return errors.New("import structure: strings and object keys cannot contain NUL")
+		}
+	}
+	for _, part := range parts {
+		switch part {
+		case ocfPartOutcomes, ocfPartTrackRecords, ocfPartGovernance, ocfPartDossiers:
+		default:
+			continue
+		}
+		rows, err := ndjsonLines(files[ocfPartFile(part)])
+		if err != nil {
+			return fmt.Errorf("read %s: %w", part, err)
+		}
+		for _, row := range rows {
+			var value any
+			if err := json.Unmarshal(row, &value); err != nil {
+				return fmt.Errorf("read %s: %w", part, err)
+			}
+			if containsNUL(value) {
+				return fmt.Errorf("import %s: strings and object keys cannot contain NUL", part)
+			}
+		}
+	}
+	return nil
 }
 
 // readOCFPackage reads the zip's files, refusing a package that is too large.
@@ -847,31 +914,138 @@ func readOCFPackage(r io.ReaderAt, size int64) (map[string][]byte, error) {
 	return files, nil
 }
 
+// ocfHistoryAlreadyImported checks every page so older imports remain idempotent.
+func ocfHistoryAlreadyImported(ctx context.Context, q *db.Queries, ws pgtype.UUID, exportedAt string) (bool, error) {
+	params := db.ListGovernanceEventsParams{WorkspaceID: ws, Kind: pgtype.Text{String: ocfHistoryImportedKind, Valid: true}, RowLimit: 1000}
+	for {
+		marked, err := q.ListGovernanceEvents(ctx, params)
+		if err != nil {
+			return false, fmt.Errorf("check earlier history import: %w", err)
+		}
+		for _, e := range marked {
+			var d map[string]any
+			if json.Unmarshal(e.Details, &d) == nil && d["exported_at"] == exportedAt {
+				return true, nil
+			}
+		}
+		if len(marked) < int(params.RowLimit) {
+			return false, nil
+		}
+		last := marked[len(marked)-1]
+		params.BeforeCreatedAt, params.BeforeID = last.CreatedAt, last.ID
+	}
+}
+
+// preflightOCFDossiers checks projected agents and all rows before structure is written.
+func preflightOCFDossiers(ctx context.Context, q *db.Queries, ws pgtype.UUID, m ocfManifest, files map[string][]byte, doc CompanyExport, opts ImportOptions) error {
+	present := false
+	for _, part := range m.Parts {
+		if part == ocfPartDossiers {
+			present = true
+			break
+		}
+	}
+	if !present {
+		return nil
+	}
+	imported, err := ocfHistoryAlreadyImported(ctx, q, ws, m.ExportedAt.UTC().Format(time.RFC3339Nano))
+	if err != nil || imported {
+		return err
+	}
+	rows, err := ndjsonLines(files[ocfPartFile(ocfPartDossiers)])
+	if err != nil {
+		return fmt.Errorf("read dossiers: %w", err)
+	}
+	if len(rows) == 0 {
+		return nil
+	}
+	agents, err := q.ListAgents(ctx, ws)
+	if err != nil {
+		return fmt.Errorf("list dossier agents: %w", err)
+	}
+	seats := make(map[string]pgtype.UUID, len(agents)+len(doc.Agents))
+	for _, agent := range agents {
+		seats[agent.Name] = agent.ID
+	}
+	if opts.RuntimeID.Valid {
+		for _, agent := range doc.Agents {
+			if _, ok := seats[agent.Name]; !ok {
+				seats[agent.Name] = pgtype.UUID{}
+			}
+		}
+	}
+	counts := make(map[string]int32)
+	for _, row := range rows {
+		var entry ocfDossierEntry
+		if err := json.Unmarshal(row, &entry); err != nil {
+			return fmt.Errorf("read dossier row: %w", err)
+		}
+		if err := validateOCFDossierInsert(entry); err != nil {
+			return fmt.Errorf("import dossier for %q: %w", entry.Agent, err)
+		}
+		seat, ok := seats[entry.Agent]
+		if !ok {
+			return fmt.Errorf("import dossier: agent %q not found", entry.Agent)
+		}
+		count, seen := counts[entry.Agent]
+		if !seen && seat.Valid {
+			count, err = q.CountActiveSeatDossierEntries(ctx, db.CountActiveSeatDossierEntriesParams{WorkspaceID: ws, AgentID: seat})
+			if err != nil {
+				return fmt.Errorf("count dossier entries: %w", err)
+			}
+		}
+		if count >= dossierMaxActive {
+			return fmt.Errorf("import dossier for %q: %w", entry.Agent, ErrDossierFull)
+		}
+		counts[entry.Agent] = count + 1
+	}
+	return nil
+}
+
+// The schema validates kind, text length, origin and evidence; PostgreSQL also
+// limits work_class and rejects NUL in text and JSONB strings.
+func validateOCFDossierInsert(entry ocfDossierEntry) error {
+	if utf8.RuneCountInString(entry.WorkClass) > maxWorkClassLen {
+		return fmt.Errorf("%w: work class must be at most %d characters", ErrDossierInvalid, maxWorkClassLen)
+	}
+	if strings.ContainsRune(entry.Text, 0) || strings.ContainsRune(entry.WorkClass, 0) {
+		return fmt.Errorf("%w: text and work class cannot contain NUL", ErrDossierInvalid)
+	}
+	var evidence []struct {
+		Type string `json:"type"`
+		Ref  string `json:"ref"`
+	}
+	if err := json.Unmarshal(entry.Evidence, &evidence); err != nil {
+		return fmt.Errorf("%w: invalid evidence: %v", ErrDossierInvalid, err)
+	}
+	for _, item := range evidence {
+		if strings.ContainsRune(item.Type, 0) || strings.ContainsRune(item.Ref, 0) {
+			return fmt.Errorf("%w: evidence cannot contain NUL", ErrDossierInvalid)
+		}
+	}
+	return nil
+}
+
 // importOCFHistory writes history as marked governance events and restores dossier
 // entries. A package already imported (the same exported_at) writes nothing.
 func importOCFHistory(ctx context.Context, q *db.Queries, txStarter TxStarter, ws pgtype.UUID, m ocfManifest, files map[string][]byte, opts ImportOptions, report *ImportReport) error {
 	exportedAt := m.ExportedAt.UTC().Format(time.RFC3339Nano)
-	marked, err := q.ListGovernanceEvents(ctx, db.ListGovernanceEventsParams{
-		WorkspaceID: ws, Kind: pgtype.Text{String: ocfHistoryImportedKind, Valid: true}, RowLimit: 1000,
-	})
+	imported, err := ocfHistoryAlreadyImported(ctx, q, ws, exportedAt)
 	if err != nil {
-		return fmt.Errorf("check earlier history import: %w", err)
+		return err
 	}
-	for _, e := range marked {
-		var d map[string]any
-		if json.Unmarshal(e.Details, &d) == nil && d["exported_at"] == exportedAt {
-			for _, part := range m.Parts {
-				switch part {
-				case ocfPartOutcomes, ocfPartTrackRecords, ocfPartGovernance, ocfPartDossiers:
-					report.add("history", part, ImportExists, "imported before")
-				case ocfPartPrincipals:
-					report.add("history", part, ImportSkipped, "member identity and consent cannot be established for import")
-				case ocfPartAttestations:
-					report.add("history", part, ImportSkipped, "signature verification is not available for import")
-				}
+	if imported {
+		for _, part := range m.Parts {
+			switch part {
+			case ocfPartOutcomes, ocfPartTrackRecords, ocfPartGovernance, ocfPartDossiers:
+				report.add("history", part, ImportExists, "imported before")
+			case ocfPartPrincipals:
+				report.add("history", part, ImportSkipped, "member identity and consent cannot be established for import")
+			case ocfPartAttestations:
+				report.add("history", part, ImportSkipped, "signature verification is not available for import")
 			}
-			return nil
 		}
+		return nil
 	}
 
 	var writes []func(q *db.Queries) error

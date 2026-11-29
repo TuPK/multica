@@ -210,8 +210,10 @@ type AskInput struct {
 // AttentionService keeps the ledger and admits each question. Flags is read on every call,
 // so the flag can change while the service runs.
 type AttentionService struct {
-	Queries *db.Queries
-	Flags   *featureflag.Service
+	Queries   *db.Queries
+	TxStarter TxStarter
+	Tasks     *TaskService
+	Flags     *featureflag.Service
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
 }
@@ -235,6 +237,15 @@ func (s *AttentionService) on(ctx context.Context) bool {
 func (s *AttentionService) Admit(ctx context.Context, ask AskInput) (string, error) {
 	if !s.on(ctx) {
 		return AttentionDelivered, nil
+	}
+	if predictionSubjectTypes[ask.SubjectType] && ask.SubjectID.Valid {
+		_, subjectAsk, found, err := lookupSubjectDecisionKind(ctx, s.Queries, ask.WorkspaceID, ask.SubjectType, ask.SubjectID)
+		if err != nil {
+			return "", err
+		}
+		if found && subjectAsk.AboutMember.Valid {
+			ask.AboutMember = subjectAsk.AboutMember
+		}
 	}
 	reason := ask.Reason
 	if ask.ByAgent {
@@ -271,24 +282,27 @@ func (s *AttentionService) Admit(ctx context.Context, ask AskInput) (string, err
 	}
 
 	stored, err := s.Queries.InsertAttentionLedger(ctx, db.InsertAttentionLedgerParams{
-		ID:               dbid.NewV7(),
-		WorkspaceID:      ask.WorkspaceID,
-		SquadID:          ask.SquadID,
-		SubjectType:      ask.SubjectType,
-		SubjectID:        ask.SubjectID,
-		Reason:           reason,
-		EstimatedMinutes: minutes,
-		State:            state,
-		WeekStart:        pgtype.Date{Time: week, Valid: true},
+		ID:                      dbid.NewV7(),
+		WorkspaceID:             ask.WorkspaceID,
+		SquadID:                 ask.SquadID,
+		SubjectType:             ask.SubjectType,
+		SubjectID:               ask.SubjectID,
+		Reason:                  reason,
+		EstimatedMinutes:        minutes,
+		State:                   state,
+		WeekStart:               pgtype.Date{Time: week, Valid: true},
+		PredictionAboutMemberID: ask.AboutMember,
 	})
 	if err != nil {
 		return "", fmt.Errorf("record attention ask: %w", err)
 	}
 	// A question put to the deciders gets their predictions (durable spec 6.4). A failure here
 	// must not refuse the question itself.
-	pred := &PredictionService{Queries: s.Queries, Flags: s.Flags}
-	if err := pred.Request(ctx, ask); err != nil {
-		slog.Warn("attention ledger: predictions not requested", "subject_id", util.UUIDToString(ask.SubjectID), "error", err)
+	if s.TxStarter != nil {
+		pred := &PredictionService{Queries: s.Queries, TxStarter: s.TxStarter, Tasks: s.Tasks, Flags: s.Flags}
+		if err := pred.Request(ctx, ask); err != nil {
+			slog.Warn("attention ledger: predictions not requested", "subject_id", util.UUIDToString(ask.SubjectID), "error", err)
+		}
 	}
 	return stored, nil
 }
@@ -501,7 +515,7 @@ func (s *AttentionService) agentSquad(ctx context.Context, ws, agent pgtype.UUID
 // admitIntent puts a rehearsed call's intent in the ledger: a person approves or rejects it.
 // The reason is the call's reversibility; the rationale is what the agent gave for it.
 func (s *IntentService) admitIntent(ctx context.Context, in connectedapps.EffectRequest, intentID pgtype.UUID, call connectedapps.CanonicalCall, rationale string) {
-	att := &AttentionService{Queries: s.Queries, Flags: s.Flags}
+	att := &AttentionService{Queries: s.Queries, TxStarter: s.TxStarter, Tasks: s.Tasks, Flags: s.Flags}
 	if !att.on(ctx) {
 		return
 	}
@@ -525,7 +539,7 @@ func (s *IntentService) admitIntent(ctx context.Context, in connectedapps.Effect
 // One question per outcome, whatever the number of manual criteria, because the ledger keeps
 // one row per subject.
 func (s *VerificationService) admitManualCheck(ctx context.Context, o db.WorkOutcome) {
-	att := &AttentionService{Queries: s.Queries, Flags: s.Flags}
+	att := &AttentionService{Queries: s.Queries, TxStarter: s.TxStarter, Tasks: s.Tasks, Flags: s.Flags}
 	if !att.on(ctx) {
 		return
 	}

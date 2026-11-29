@@ -795,6 +795,9 @@ func (s *KnowledgeService) DeleteDocument(ctx context.Context, workspaceID, link
 	return s.remove(ctx, workspaceID, link)
 }
 
+// ErrKnowledgeDeleteUncertain means the external deletion may have taken effect.
+var ErrKnowledgeDeleteUncertain = errors.New("knowledge deletion result is uncertain")
+
 func (s *KnowledgeService) remove(ctx context.Context, workspaceID pgtype.UUID, link db.KnowledgeLink) error {
 	// A draft URL and a write WeKnora never accepted exist only here.
 	if link.WeknoraKnowledgeID != "" {
@@ -803,10 +806,13 @@ func (s *KnowledgeService) remove(ctx context.Context, workspaceID pgtype.UUID, 
 			return err
 		}
 		if err := ws.Delete(ctx, link.WeknoraKnowledgeID); err != nil && !errors.Is(err, knowledge.ErrNotFound) {
-			return err
+			return fmt.Errorf("%w: %w", ErrKnowledgeDeleteUncertain, err)
 		}
 	}
 	if _, err := s.Queries.DeleteKnowledgeLink(ctx, db.DeleteKnowledgeLinkParams{ID: link.ID, WorkspaceID: workspaceID}); err != nil {
+		if link.WeknoraKnowledgeID != "" {
+			return fmt.Errorf("%w: delete knowledge record: %w", ErrKnowledgeDeleteUncertain, err)
+		}
 		return fmt.Errorf("delete knowledge record: %w", err)
 	}
 	return nil

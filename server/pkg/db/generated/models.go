@@ -354,19 +354,20 @@ type Attachment struct {
 }
 
 type AttentionLedger struct {
-	ID               pgtype.UUID        `json:"id"`
-	WorkspaceID      pgtype.UUID        `json:"workspace_id"`
-	MemberID         pgtype.UUID        `json:"member_id"`
-	SquadID          pgtype.UUID        `json:"squad_id"`
-	SubjectType      string             `json:"subject_type"`
-	SubjectID        pgtype.UUID        `json:"subject_id"`
-	Reason           string             `json:"reason"`
-	EstimatedMinutes pgtype.Numeric     `json:"estimated_minutes"`
-	ActualSeconds    pgtype.Int4        `json:"actual_seconds"`
-	State            string             `json:"state"`
-	WeekStart        pgtype.Date        `json:"week_start"`
-	CreatedAt        pgtype.Timestamptz `json:"created_at"`
-	AnsweredAt       pgtype.Timestamptz `json:"answered_at"`
+	ID                      pgtype.UUID        `json:"id"`
+	WorkspaceID             pgtype.UUID        `json:"workspace_id"`
+	MemberID                pgtype.UUID        `json:"member_id"`
+	SquadID                 pgtype.UUID        `json:"squad_id"`
+	SubjectType             string             `json:"subject_type"`
+	SubjectID               pgtype.UUID        `json:"subject_id"`
+	Reason                  string             `json:"reason"`
+	EstimatedMinutes        pgtype.Numeric     `json:"estimated_minutes"`
+	ActualSeconds           pgtype.Int4        `json:"actual_seconds"`
+	State                   string             `json:"state"`
+	WeekStart               pgtype.Date        `json:"week_start"`
+	CreatedAt               pgtype.Timestamptz `json:"created_at"`
+	AnsweredAt              pgtype.Timestamptz `json:"answered_at"`
+	PredictionAboutMemberID pgtype.UUID        `json:"prediction_about_member_id"`
 }
 
 type AuditEvent struct {

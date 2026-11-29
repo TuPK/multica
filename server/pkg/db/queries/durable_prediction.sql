@@ -8,6 +8,22 @@ VALUES (sqlc.arg(id), sqlc.arg(workspace_id), sqlc.arg(member_id), sqlc.arg(subj
         sqlc.arg(decision_kind))
 ON CONFLICT (subject_type, subject_id, member_id) DO NOTHING;
 
+-- name: ListUnqueuedPendingPredictions :many
+SELECT member_id FROM decision_prediction
+WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type)
+  AND subject_id = sqlc.arg(subject_id) AND decision_kind = sqlc.arg(decision_kind)
+  AND member_id = ANY(sqlc.arg(member_ids)::uuid[])
+  AND predictor_task_id IS NULL AND resolved_at IS NULL AND predicted = ''
+ORDER BY member_id;
+
+-- name: ClearFinishedPredictionTasks :execrows
+UPDATE decision_prediction d SET predictor_task_id = NULL
+WHERE d.workspace_id = sqlc.arg(workspace_id) AND d.subject_type = sqlc.arg(subject_type)
+  AND d.subject_id = sqlc.arg(subject_id) AND d.predicted = '' AND d.resolved_at IS NULL
+  AND EXISTS (SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+              WHERE t.id = d.predictor_task_id AND a.workspace_id = d.workspace_id
+                AND t.status IN ('failed', 'cancelled', 'completed'));
+
 -- name: ListProfiledDeciders :many
 -- The members who decide for the workspace (owners and admins) and have an active profile.
 SELECT p.member_id FROM principal_profile p
@@ -49,7 +65,7 @@ WHERE workspace_id = sqlc.arg(workspace_id)
   AND subject_type = sqlc.arg(subject_type)
   AND subject_id = sqlc.arg(subject_id)
   AND member_id = ANY(sqlc.arg(member_ids)::uuid[])
-  AND predictor_task_id IS NULL;
+  AND predictor_task_id IS NULL AND predicted = '' AND resolved_at IS NULL;
 
 -- name: ListRecentResolvedDecisionsForKind :many
 -- The last ten resolved decisions of one kind for the Secretary prediction task context (spec 6.4).
@@ -66,18 +82,18 @@ WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
   AND subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id);
 
 -- name: ResolveDecisionPredictions :execrows
--- The person decided the question: every open row for this subject is resolved. Rows that
+-- The person decided the question: their open row for this subject is resolved. Rows that
 -- carried a prediction record whether it matched; pending rows with no prediction keep
 -- matched = NULL so they do not skew accuracy, while resolved_at blocks late writes.
 UPDATE decision_prediction
 SET actual = sqlc.arg(actual),
     matched = CASE WHEN predicted <> '' THEN (predicted = sqlc.arg(actual)) ELSE NULL END,
     resolved_at = now()
-WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type)
-  AND subject_id = sqlc.arg(subject_id) AND resolved_at IS NULL;
+WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
+  AND subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id) AND resolved_at IS NULL;
 
 -- name: InsertResolvedPredictionTombstones :execrows
--- Persists the decision outcome for every active profiled member who has no resolved row
+-- Persists the decision outcome for the active profiled decider who has no resolved row
 -- yet for this subject, so a late Record after Resolve is refused (V1.8). Race-safe with
 -- concurrent Record via ON CONFLICT (subject_type, subject_id, member_id).
 INSERT INTO decision_prediction (
@@ -88,7 +104,7 @@ SELECT gen_random_uuid(), p.workspace_id, p.member_id,
        sqlc.arg(subject_type), sqlc.arg(subject_id), 'general',
        '', sqlc.arg(actual), NULL, now()
 FROM principal_profile p
-WHERE p.workspace_id = sqlc.arg(workspace_id) AND p.status = 'active'
+WHERE p.workspace_id = sqlc.arg(workspace_id) AND p.member_id = sqlc.arg(member_id) AND p.status = 'active'
 ON CONFLICT (subject_type, subject_id, member_id) DO UPDATE SET
     actual = EXCLUDED.actual,
     matched = CASE WHEN decision_prediction.predicted <> '' THEN (decision_prediction.predicted = EXCLUDED.actual) ELSE NULL END,
@@ -97,8 +113,8 @@ WHERE decision_prediction.resolved_at IS NULL;
 
 -- name: ListResolvedPredictionOwnersForSubject :many
 SELECT DISTINCT member_id, decision_kind FROM decision_prediction
-WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type)
-  AND subject_id = sqlc.arg(subject_id) AND resolved_at IS NOT NULL AND matched IS NOT NULL;
+WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
+  AND subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id) AND resolved_at IS NOT NULL AND matched IS NOT NULL;
 
 -- name: ListRecentResolvedPredictions :many
 -- The last resolved predictions of one kind, newest first, for the accuracy window (spec 6.4).
@@ -117,21 +133,29 @@ WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id);
 -- The unconsumed decisions, oldest first, for one profile update batch (spec 6.3).
 SELECT id, subject_type, subject_id, decision_kind, predicted, actual, matched, resolved_at
 FROM decision_prediction
-WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
-  AND resolved_at IS NOT NULL
-  AND learning_task_id IS NULL
-ORDER BY resolved_at ASC, id ASC
+WHERE decision_prediction.workspace_id = sqlc.arg(workspace_id) AND decision_prediction.member_id = sqlc.arg(member_id)
+  AND decision_prediction.resolved_at IS NOT NULL
+  AND (learning_task_id IS NULL OR EXISTS (
+      SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+      WHERE t.id = decision_prediction.learning_task_id AND a.workspace_id = decision_prediction.workspace_id
+        AND t.status IN ('failed', 'cancelled')
+  ))
+ORDER BY decision_prediction.resolved_at ASC, decision_prediction.id ASC
 LIMIT 20;
 
 -- name: MarkPredictionsLearned :execrows
--- Stamps each resolved decision with the routine task that picked it up. The NULL guard keeps
--- concurrent runs from enqueuing a second task for the same decisions.
+-- Stamps decisions with the task picking them up. Active and completed tasks retain their claim;
+-- failed and cancelled tasks release it for a later batch.
 UPDATE decision_prediction
 SET learning_task_id = sqlc.arg(learning_task_id)
-WHERE workspace_id = sqlc.arg(workspace_id)
-  AND member_id = sqlc.arg(member_id)
-  AND id = ANY(sqlc.arg(ids)::uuid[])
-  AND learning_task_id IS NULL;
+WHERE decision_prediction.workspace_id = sqlc.arg(workspace_id)
+  AND decision_prediction.member_id = sqlc.arg(member_id)
+  AND decision_prediction.id = ANY(sqlc.arg(ids)::uuid[])
+  AND (learning_task_id IS NULL OR EXISTS (
+      SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+      WHERE t.id = decision_prediction.learning_task_id AND a.workspace_id = decision_prediction.workspace_id
+        AND t.status IN ('failed', 'cancelled')
+  ));
 
 -- name: ClearPredictionsLearned :execrows
 -- Releases the learning marker if task enqueue fails outside a transaction.
@@ -190,3 +214,26 @@ SELECT DISTINCT decision_kind FROM decision_prediction
 WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
 ORDER BY decision_kind;
 
+
+-- name: ResolvePredictionSubjectMember :one
+SELECT user_id FROM member
+WHERE workspace_id = sqlc.arg(workspace_id)
+  AND (id = sqlc.arg(member_id) OR user_id = sqlc.arg(member_id))
+ORDER BY (user_id = sqlc.arg(member_id)) DESC LIMIT 1;
+
+-- name: GetPredictionInquiryQuestion :one
+SELECT question FROM brief_inquiry
+WHERE workspace_id = sqlc.arg(workspace_id) AND id = sqlc.arg(id);
+
+-- name: ListPredictionOutcomeCriteria :many
+SELECT c.text, COALESCE(v.result, 'pending')::text AS status
+FROM acceptance_criterion c
+LEFT JOIN LATERAL (
+    SELECT ov.result FROM outcome_verification ov
+    WHERE ov.workspace_id = sqlc.arg(workspace_id) AND ov.outcome_id = sqlc.arg(outcome_id)
+      AND ov.criterion_id = c.id
+    ORDER BY ov.created_at DESC, ov.id DESC LIMIT 1
+) v ON true
+WHERE c.workspace_id = sqlc.arg(workspace_id) AND c.issue_id = sqlc.arg(issue_id)
+  AND c.archived_at IS NULL
+ORDER BY c.position, c.created_at, c.id;

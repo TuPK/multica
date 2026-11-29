@@ -2,18 +2,24 @@ package connectedapps
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+var ErrUndoAccountUnknown = errors.New("original account is unknown")
+
 // ExecuteUndo runs the inverse call of an executed effect (durable spec 4.6) with the
 // account the member acted with. Who may undo is the caller's check. It returns the
 // tool's data.
 func (s *Service) ExecuteUndo(ctx context.Context, workspaceID, memberID pgtype.UUID, target string, spec UndoSpec) (map[string]any, error) {
+	if strings.TrimSpace(spec.AccountID) == "" {
+		return nil, fmt.Errorf("%w: %w", ErrIntentNotSent, ErrUndoAccountUnknown)
+	}
 	toolkit := strings.SplitN(target, "/", 2)[0]
-	data, _, err := s.executeAs(ctx, workspaceID, memberID, toolkit, spec.Tool, "", spec.Args)
+	data, _, err := s.executeAs(ctx, workspaceID, memberID, toolkit, spec.Tool, spec.AccountID, spec.Args)
 	if err != nil {
 		return nil, fmt.Errorf("undo: %w", err)
 	}
@@ -34,14 +40,14 @@ func (s *Service) executeAs(ctx context.Context, workspaceID, memberID pgtype.UU
 	}
 	acct, err := s.resolveAccount(ctx, workspaceID, memberID, slug, scope)
 	if err != nil {
-		return nil, "", fmt.Errorf("resolve account: %w", err)
+		return nil, "", fmt.Errorf("%w: resolve account: %w", ErrIntentNotSent, err)
 	}
 	if expectedAccountID != "" && acct.connectedAccountID != expectedAccountID {
-		return nil, acct.connectedAccountID, ErrIntentAccountChanged
+		return nil, acct.connectedAccountID, fmt.Errorf("%w: %w", ErrIntentNotSent, ErrIntentAccountChanged)
 	}
 	t, err := s.composio.GetTool(ctx, slug, tool)
 	if err != nil {
-		return nil, acct.connectedAccountID, fmt.Errorf("load tool: %w", err)
+		return nil, acct.connectedAccountID, fmt.Errorf("%w: load tool: %w", ErrIntentNotSent, err)
 	}
 	resp, err := s.composio.ExecuteTool(ctx, acct.connectedAccountID, acct.composioUserID, *t, args)
 	s.touch(ctx, workspaceID, acct)

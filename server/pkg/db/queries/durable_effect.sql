@@ -120,8 +120,7 @@ SELECT * FROM effect_event
 WHERE id = sqlc.arg('id')::uuid AND workspace_id = sqlc.arg('workspace_id')::uuid;
 
 -- name: ListEffectEvents :many
--- Newest first, filtered by any of the optional filters. before is the created_at of
--- the last row of the previous page.
+-- Newest first, with an optional exclusive (created_at, id) cursor.
 SELECT * FROM effect_event
 WHERE workspace_id = sqlc.arg('workspace_id')::uuid
     AND (sqlc.narg('effect_class')::text IS NULL OR effect_class = sqlc.narg('effect_class')::text)
@@ -129,8 +128,22 @@ WHERE workspace_id = sqlc.arg('workspace_id')::uuid
     AND (sqlc.narg('decision')::text IS NULL OR decision = sqlc.narg('decision')::text)
     AND (sqlc.narg('agent_id')::uuid IS NULL OR agent_id = sqlc.narg('agent_id')::uuid)
     AND (sqlc.narg('task_id')::uuid IS NULL OR task_id = sqlc.narg('task_id')::uuid)
-    AND (sqlc.narg('before')::timestamptz IS NULL OR created_at < sqlc.narg('before')::timestamptz)
-ORDER BY created_at DESC
+    AND (sqlc.narg('before')::timestamptz IS NULL OR created_at < sqlc.narg('before')::timestamptz
+        OR (sqlc.narg('before_id')::uuid IS NOT NULL AND created_at = sqlc.narg('before')::timestamptz AND id < sqlc.narg('before_id')::uuid))
+    AND (sqlc.arg('allow_unresolved')::boolean OR task_id IS NULL OR EXISTS (
+        SELECT 1 FROM agent_task_queue t
+        JOIN agent a ON a.id = t.agent_id AND a.workspace_id = effect_event.workspace_id
+        LEFT JOIN issue i ON i.id = t.issue_id AND i.workspace_id = effect_event.workspace_id
+        WHERE t.id = effect_event.task_id AND (t.issue_id IS NULL OR i.id IS NOT NULL)
+    ))
+    AND (sqlc.narg('hidden_project_ids')::uuid[] IS NULL OR NOT (COALESCE(
+        (SELECT i.project_id FROM agent_task_queue t
+         JOIN agent a ON a.id = t.agent_id AND a.workspace_id = effect_event.workspace_id
+         JOIN issue i ON i.id = t.issue_id AND i.workspace_id = effect_event.workspace_id
+         WHERE t.id = effect_event.task_id),
+        '00000000-0000-0000-0000-000000000000'::uuid
+    ) = ANY(sqlc.narg('hidden_project_ids')::uuid[])))
+ORDER BY created_at DESC, id DESC
 LIMIT sqlc.arg('row_limit')::integer;
 
 -- name: ClaimEffectEventUndo :execrows

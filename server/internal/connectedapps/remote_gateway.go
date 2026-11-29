@@ -156,6 +156,7 @@ func (s *Service) remoteRun(ctx context.Context, rn *run, app RemoteApp, name st
 		return textResult("could not resolve the account for this app", true)
 	}
 	effect := s.gateEffect(ctx, rn, app.Slug, tool.Name, class, app.Name+" "+tool.Name, policy)
+	effect.accountID = acct.connectedAccountID
 	if effect.policy == PolicyRehearse {
 		return s.rehearseCall(ctx, effect, app.Slug, tool.Name, acct.connectedAccountID, args, rationale)
 	}

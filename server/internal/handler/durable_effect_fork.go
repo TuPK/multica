@@ -172,11 +172,12 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListEffects returns the workspace's effect events, newest first (GET /api/effects).
-// Filters: effect_class, source, decision, agent_id, task_id, before (RFC 3339, the
-// created_at of the last row of the previous page), limit (1 to 200, default 50).
+// Filters: effect_class, source, decision, agent_id, task_id, before (next_cursor
+// or legacy RFC 3339 timestamp), limit (1 to 200, default 50).
 func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)
-	if _, ok := h.workspaceMember(w, r, workspaceID); !ok {
+	member, ok := h.workspaceMember(w, r, workspaceID)
+	if !ok {
 		return
 	}
 	wsUUID, ok := parseUUIDOrBadRequest(w, workspaceID, "workspace_id")
@@ -209,7 +210,19 @@ func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 		params.TaskID = id
 	}
 	if v := q.Get("before"); v != "" {
-		t, err := time.Parse(time.RFC3339Nano, v)
+		parts := strings.Split(v, "|")
+		if len(parts) > 2 {
+			writeError(w, http.StatusBadRequest, "invalid before cursor")
+			return
+		}
+		if len(parts) == 2 {
+			id, ok := parseUUIDOrBadRequest(w, parts[1], "before id")
+			if !ok {
+				return
+			}
+			params.BeforeID = id
+		}
+		t, err := time.Parse(time.RFC3339Nano, parts[0])
 		if err != nil {
 			writeError(w, http.StatusBadRequest, "before must be an RFC 3339 time")
 			return
@@ -224,6 +237,13 @@ func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 		}
 		params.RowLimit = int32(n)
 	}
+	hidden, err := h.hiddenProjects(r, workspaceID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list effects")
+		return
+	}
+	params.HiddenProjectIds = hidden.Param()
+	params.AllowUnresolved = member.Role == "owner" || member.Role == "admin"
 	rows, err := h.Queries.ListEffectEvents(r.Context(), params)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to list effects")
@@ -234,7 +254,12 @@ func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 	for _, ev := range rows {
 		out = append(out, effectResponseOf(ev, now))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"effects": out})
+	nextCursor := ""
+	if len(rows) == int(params.RowLimit) {
+		last := rows[len(rows)-1]
+		nextCursor = last.CreatedAt.Time.Format(time.RFC3339Nano) + "|" + util.UUIDToString(last.ID)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"effects": out, "next_cursor": nextCursor})
 }
 
 // UndoEffect takes back an executed effect (POST /api/effects/{id}/undo, durable spec
@@ -276,12 +301,16 @@ func (h *Handler) UndoEffect(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load effect")
 		return
 	}
-	if h.effectHiddenFrom(r, workspaceID, ev) {
+	if h.effectHiddenFrom(r, workspaceID, ev, member) {
 		writeError(w, http.StatusNotFound, "effect not found")
 		return
 	}
 	if member.Role != "owner" && member.Role != "admin" && member.UserID != ev.MemberID {
 		writeError(w, http.StatusForbidden, "only the owner, an admin, or the member who acted can undo this")
+		return
+	}
+	if ev.Status == "undoing" {
+		writeErrorCode(w, http.StatusConflict, "undo_in_progress", "the undo is in progress or its result is unknown; manual reconciliation is required")
 		return
 	}
 	if ev.Status != "executed" {
@@ -320,11 +349,24 @@ func (h *Handler) UndoEffect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := h.ConnectedApps.ExecuteUndo(r.Context(), wsUUID, ev.MemberID, ev.Target, spec); err != nil {
-		if _, revertErr := h.Queries.RevertEffectEventUndo(r.Context(), db.RevertEffectEventUndoParams{ID: id, WorkspaceID: wsUUID}); revertErr != nil {
-			slog.Error("undo effect: revert claim", "error", revertErr, "effect_id", uuidToString(id))
-		}
 		slog.Error("undo effect", "error", err, "effect_id", uuidToString(id))
-		writeError(w, http.StatusBadGateway, "the undo call failed; the effect is unchanged")
+		if errors.Is(err, connectedapps.ErrIntentNotSent) {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
+			defer cancel()
+			reverted, revertErr := h.Queries.RevertEffectEventUndo(ctx, db.RevertEffectEventUndoParams{ID: id, WorkspaceID: wsUUID})
+			if revertErr != nil || reverted == 0 {
+				slog.Error("undo effect: revert claim", "error", revertErr, "updated", reverted, "effect_id", uuidToString(id))
+				writeError(w, http.StatusInternalServerError, "the undo was not sent, but the effect could not be made available for retry")
+				return
+			}
+			if errors.Is(err, connectedapps.ErrUndoAccountUnknown) || errors.Is(err, connectedapps.ErrIntentAccountChanged) {
+				writeError(w, http.StatusConflict, "the undo was not sent: the original account is unknown or no longer connected")
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "the undo was not sent; try again")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "the undo result is unknown; manual reconciliation is required")
 		return
 	}
 	updated, err := h.Queries.MarkEffectEventUndone(r.Context(), db.MarkEffectEventUndoneParams{ID: id, WorkspaceID: wsUUID})
@@ -416,6 +458,11 @@ func (h *Handler) undoInternalEffect(w http.ResponseWriter, r *http.Request, wsU
 
 	undoErr := h.applyInternalUndo(r.Context(), wsUUID, member, spec, targetID)
 	if undoErr != nil {
+		if errors.Is(undoErr, service.ErrKnowledgeDeleteUncertain) {
+			slog.Error("undo internal effect: result unknown", "error", undoErr, "effect_id", uuidToString(id))
+			writeError(w, http.StatusInternalServerError, "the undo result is unknown; manual reconciliation is required")
+			return
+		}
 		if _, revertErr := h.Queries.RevertEffectEventUndo(r.Context(), db.RevertEffectEventUndoParams{ID: id, WorkspaceID: wsUUID}); revertErr != nil {
 			slog.Error("undo internal effect: revert claim", "error", revertErr, "effect_id", uuidToString(id))
 		}
@@ -553,18 +600,25 @@ func truncateEffectSummary(s string) string {
 
 // effectHiddenFrom reports whether the effect was taken by a task on an issue in a project the
 // caller cannot see. An effect with no task belongs to no project. A hidden effect is answered as
-// a missing one, and a project that cannot be resolved is treated as hidden.
-func (h *Handler) effectHiddenFrom(r *http.Request, workspaceID string, ev db.EffectEvent) bool {
+// a missing one; only an owner, admin, or actor may undo an unresolved effect.
+func (h *Handler) effectHiddenFrom(r *http.Request, workspaceID string, ev db.EffectEvent, member db.Member) bool {
+	unresolvedHidden := member.Role != "owner" && member.Role != "admin" && member.UserID != ev.MemberID
 	if !ev.TaskID.Valid {
 		return false
 	}
 	task, err := h.Queries.GetAgentTask(r.Context(), ev.TaskID)
-	if err != nil || !task.IssueID.Valid {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return unresolvedHidden
+	}
+	if err != nil {
+		return true
+	}
+	if !task.IssueID.Valid {
 		return false
 	}
-	projectID, err := h.Queries.GetIssueProjectID(r.Context(), task.IssueID)
+	issue, err := h.Queries.GetIssueInWorkspace(r.Context(), db.GetIssueInWorkspaceParams{ID: task.IssueID, WorkspaceID: ev.WorkspaceID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false
+		return unresolvedHidden
 	}
 	if err != nil {
 		return true
@@ -573,5 +627,5 @@ func (h *Handler) effectHiddenFrom(r *http.Request, workspaceID string, ev db.Ef
 	if err != nil {
 		return true
 	}
-	return !hidden.CanSeeProject(projectID)
+	return !hidden.CanSeeProject(issue.ProjectID)
 }

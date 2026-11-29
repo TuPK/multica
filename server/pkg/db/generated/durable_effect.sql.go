@@ -312,24 +312,40 @@ WHERE workspace_id = $1::uuid
     AND ($4::text IS NULL OR decision = $4::text)
     AND ($5::uuid IS NULL OR agent_id = $5::uuid)
     AND ($6::uuid IS NULL OR task_id = $6::uuid)
-    AND ($7::timestamptz IS NULL OR created_at < $7::timestamptz)
-ORDER BY created_at DESC
-LIMIT $8::integer
+    AND ($7::timestamptz IS NULL OR created_at < $7::timestamptz
+        OR ($8::uuid IS NOT NULL AND created_at = $7::timestamptz AND id < $8::uuid))
+    AND ($9::boolean OR task_id IS NULL OR EXISTS (
+        SELECT 1 FROM agent_task_queue t
+        JOIN agent a ON a.id = t.agent_id AND a.workspace_id = effect_event.workspace_id
+        LEFT JOIN issue i ON i.id = t.issue_id AND i.workspace_id = effect_event.workspace_id
+        WHERE t.id = effect_event.task_id AND (t.issue_id IS NULL OR i.id IS NOT NULL)
+    ))
+    AND ($10::uuid[] IS NULL OR NOT (COALESCE(
+        (SELECT i.project_id FROM agent_task_queue t
+         JOIN agent a ON a.id = t.agent_id AND a.workspace_id = effect_event.workspace_id
+         JOIN issue i ON i.id = t.issue_id AND i.workspace_id = effect_event.workspace_id
+         WHERE t.id = effect_event.task_id),
+        '00000000-0000-0000-0000-000000000000'::uuid
+    ) = ANY($10::uuid[])))
+ORDER BY created_at DESC, id DESC
+LIMIT $11::integer
 `
 
 type ListEffectEventsParams struct {
-	WorkspaceID pgtype.UUID        `json:"workspace_id"`
-	EffectClass pgtype.Text        `json:"effect_class"`
-	Source      pgtype.Text        `json:"source"`
-	Decision    pgtype.Text        `json:"decision"`
-	AgentID     pgtype.UUID        `json:"agent_id"`
-	TaskID      pgtype.UUID        `json:"task_id"`
-	Before      pgtype.Timestamptz `json:"before"`
-	RowLimit    int32              `json:"row_limit"`
+	WorkspaceID      pgtype.UUID        `json:"workspace_id"`
+	EffectClass      pgtype.Text        `json:"effect_class"`
+	Source           pgtype.Text        `json:"source"`
+	Decision         pgtype.Text        `json:"decision"`
+	AgentID          pgtype.UUID        `json:"agent_id"`
+	TaskID           pgtype.UUID        `json:"task_id"`
+	Before           pgtype.Timestamptz `json:"before"`
+	BeforeID         pgtype.UUID        `json:"before_id"`
+	AllowUnresolved  bool               `json:"allow_unresolved"`
+	HiddenProjectIds []pgtype.UUID      `json:"hidden_project_ids"`
+	RowLimit         int32              `json:"row_limit"`
 }
 
-// Newest first, filtered by any of the optional filters. before is the created_at of
-// the last row of the previous page.
+// Newest first, with an optional exclusive (created_at, id) cursor.
 func (q *Queries) ListEffectEvents(ctx context.Context, arg ListEffectEventsParams) ([]EffectEvent, error) {
 	rows, err := q.db.Query(ctx, listEffectEvents,
 		arg.WorkspaceID,
@@ -339,6 +355,9 @@ func (q *Queries) ListEffectEvents(ctx context.Context, arg ListEffectEventsPara
 		arg.AgentID,
 		arg.TaskID,
 		arg.Before,
+		arg.BeforeID,
+		arg.AllowUnresolved,
+		arg.HiddenProjectIds,
 		arg.RowLimit,
 	)
 	if err != nil {

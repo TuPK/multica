@@ -29,6 +29,25 @@ func (q *Queries) GetAgentHomeSquadID(ctx context.Context, arg GetAgentHomeSquad
 	return home_squad_id, err
 }
 
+const getAttentionPredictionSubject = `-- name: GetAttentionPredictionSubject :one
+SELECT prediction_about_member_id FROM attention_ledger
+WHERE workspace_id = $1 AND subject_type = $2
+  AND subject_id = $3
+`
+
+type GetAttentionPredictionSubjectParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	SubjectType string      `json:"subject_type"`
+	SubjectID   pgtype.UUID `json:"subject_id"`
+}
+
+func (q *Queries) GetAttentionPredictionSubject(ctx context.Context, arg GetAttentionPredictionSubjectParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, getAttentionPredictionSubject, arg.WorkspaceID, arg.SubjectType, arg.SubjectID)
+	var prediction_about_member_id pgtype.UUID
+	err := row.Scan(&prediction_about_member_id)
+	return prediction_about_member_id, err
+}
+
 const getWorkspaceAttentionSettings = `-- name: GetWorkspaceAttentionSettings :one
 SELECT attention_minutes_per_week, attention_split FROM workspace
 WHERE id = $1
@@ -48,25 +67,26 @@ func (q *Queries) GetWorkspaceAttentionSettings(ctx context.Context, workspaceID
 
 const insertAttentionLedger = `-- name: InsertAttentionLedger :one
 
-INSERT INTO attention_ledger (id, workspace_id, squad_id, subject_type, subject_id, reason, estimated_minutes, state, week_start)
+INSERT INTO attention_ledger (id, workspace_id, squad_id, subject_type, subject_id, reason, estimated_minutes, state, week_start, prediction_about_member_id)
 VALUES (
     $1, $2, $3, $4, $5,
-    $6, $7::float8, $8, $9
+    $6, $7::float8, $8, $9, $10
 )
 ON CONFLICT (subject_type, subject_id) DO UPDATE SET subject_type = EXCLUDED.subject_type
 RETURNING state
 `
 
 type InsertAttentionLedgerParams struct {
-	ID               pgtype.UUID `json:"id"`
-	WorkspaceID      pgtype.UUID `json:"workspace_id"`
-	SquadID          pgtype.UUID `json:"squad_id"`
-	SubjectType      string      `json:"subject_type"`
-	SubjectID        pgtype.UUID `json:"subject_id"`
-	Reason           string      `json:"reason"`
-	EstimatedMinutes float64     `json:"estimated_minutes"`
-	State            string      `json:"state"`
-	WeekStart        pgtype.Date `json:"week_start"`
+	ID                      pgtype.UUID `json:"id"`
+	WorkspaceID             pgtype.UUID `json:"workspace_id"`
+	SquadID                 pgtype.UUID `json:"squad_id"`
+	SubjectType             string      `json:"subject_type"`
+	SubjectID               pgtype.UUID `json:"subject_id"`
+	Reason                  string      `json:"reason"`
+	EstimatedMinutes        float64     `json:"estimated_minutes"`
+	State                   string      `json:"state"`
+	WeekStart               pgtype.Date `json:"week_start"`
+	PredictionAboutMemberID pgtype.UUID `json:"prediction_about_member_id"`
 }
 
 // The attention ledger (durable spec 7.3, F6). Every query filters by workspace_id; there
@@ -85,10 +105,62 @@ func (q *Queries) InsertAttentionLedger(ctx context.Context, arg InsertAttention
 		arg.EstimatedMinutes,
 		arg.State,
 		arg.WeekStart,
+		arg.PredictionAboutMemberID,
 	)
 	var state string
 	err := row.Scan(&state)
 	return state, err
+}
+
+const listAttentionPredictionRetries = `-- name: ListAttentionPredictionRetries :many
+SELECT a.subject_type, a.subject_id, a.prediction_about_member_id
+FROM attention_ledger a
+WHERE a.workspace_id = $1
+  AND a.state IN ('queued', 'delivered')
+  AND a.subject_type IN ('proposal', 'effect_intent', 'outcome_check', 'inquiry')
+  AND EXISTS (
+    SELECT 1 FROM principal_profile p
+    JOIN member m ON m.workspace_id = p.workspace_id AND m.user_id = p.member_id
+    WHERE p.workspace_id = a.workspace_id AND p.status = 'active' AND m.role IN ('owner', 'admin')
+      AND p.member_id IS DISTINCT FROM a.prediction_about_member_id
+      AND NOT EXISTS (
+        SELECT 1 FROM decision_prediction d
+        WHERE d.workspace_id = a.workspace_id AND d.subject_type = a.subject_type
+          AND d.subject_id = a.subject_id AND d.member_id = p.member_id
+          AND (d.resolved_at IS NOT NULL OR d.predicted <> '' OR (d.predictor_task_id IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM agent_task_queue t JOIN agent ag ON ag.id = t.agent_id
+            WHERE t.id = d.predictor_task_id AND ag.workspace_id = d.workspace_id
+              AND t.status IN ('failed', 'cancelled', 'completed')
+          )))
+      )
+  )
+ORDER BY a.created_at, a.subject_id
+`
+
+type ListAttentionPredictionRetriesRow struct {
+	SubjectType             string      `json:"subject_type"`
+	SubjectID               pgtype.UUID `json:"subject_id"`
+	PredictionAboutMemberID pgtype.UUID `json:"prediction_about_member_id"`
+}
+
+func (q *Queries) ListAttentionPredictionRetries(ctx context.Context, workspaceID pgtype.UUID) ([]ListAttentionPredictionRetriesRow, error) {
+	rows, err := q.db.Query(ctx, listAttentionPredictionRetries, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAttentionPredictionRetriesRow{}
+	for rows.Next() {
+		var i ListAttentionPredictionRetriesRow
+		if err := rows.Scan(&i.SubjectType, &i.SubjectID, &i.PredictionAboutMemberID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listLiveSquadAttentionWeights = `-- name: ListLiveSquadAttentionWeights :many

@@ -14,6 +14,7 @@ import (
 
 	"github.com/multica-ai/multica/server/internal/featureflags"
 	"github.com/multica-ai/multica/server/internal/issueposition"
+	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/dbid"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
@@ -429,14 +430,25 @@ func (s *ReachService) CloseGap(ctx context.Context, ws pgtype.UUID, actor Gover
 	}); err != nil {
 		return db.Issue{}, fmt.Errorf("add gap criterion: %w", err)
 	}
-	if err := qtx.SetReachGapIssue(ctx, db.SetReachGapIssueParams{
-		GapIssueID: issue.ID, WorkspaceID: ws, Surface: surface,
-	}); err != nil {
+	n, err := qtx.SetReachGapIssue(ctx, db.SetReachGapIssueParams{
+		GapIssueID: issue.ID, WorkspaceID: ws, Surface: surface, SnapshotDate: row.SnapshotDate,
+	})
+	if err != nil {
 		return db.Issue{}, fmt.Errorf("record gap issue: %w", err)
+	}
+	if n != 1 {
+		return db.Issue{}, fmt.Errorf("record gap issue: updated %d snapshot rows", n)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return db.Issue{}, fmt.Errorf("commit gap issue: %w", err)
 	}
+	actorID := util.UUIDToString(actor.ID)
+	opts := IssueCreateOpts{}
+	s.Issues.publishIssueCreated(issue, nil, nil, actor.Type, actorID, opts)
+	s.Issues.captureCreatedAnalytics(issue, actor.Type, actorID, opts)
+	enqueueCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), issueEnqueueTimeout)
+	defer cancel()
+	s.Issues.maybeEnqueueOnAssign(enqueueCtx, issue, actor.Type, actorID, time.Time{})
 	return issue, nil
 }
 

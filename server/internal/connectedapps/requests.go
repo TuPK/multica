@@ -458,6 +458,7 @@ func (s *Service) executeApproved(ctx context.Context, req db.AppActionRequest) 
 		return fail("a rule now blocks this call")
 	}
 	effect := s.gateApprovedEffect(ctx, req, class)
+	effect.accountID = acct.connectedAccountID
 	if effect.policy == PolicyBlock {
 		return fail("the effect policy now blocks this call")
 	}

@@ -41,6 +41,7 @@ const intentSweepBatch = 100
 
 const intentInterruptedNote = "interrupted before confirmation; the action may or may not have run; verify the account before retrying"
 const intentHashMismatchNote = "call hash mismatch"
+const intentProviderUnknownNote = "the action may or may not have run; verify the account before retrying"
 
 // intentEditableArgs are the arguments a person may change before approving: the text
 // of a message or a post (durable spec 5.3). Other arguments are the call itself.
@@ -138,8 +139,8 @@ func (s *IntentService) Get(ctx context.Context, ws, id pgtype.UUID) (db.EffectI
 }
 
 // List returns the workspace's intents, newest first, optionally of one state.
-func (s *IntentService) List(ctx context.Context, ws pgtype.UUID, state string, limit int32) ([]db.EffectIntent, error) {
-	params := db.ListEffectIntentsParams{WorkspaceID: ws, RowLimit: limit}
+func (s *IntentService) List(ctx context.Context, ws pgtype.UUID, state string, limit int32, hiddenProjectIDs []pgtype.UUID, allowUnresolved bool) ([]db.EffectIntent, error) {
+	params := db.ListEffectIntentsParams{WorkspaceID: ws, RowLimit: limit, HiddenProjectIds: hiddenProjectIDs, AllowUnresolved: allowUnresolved}
 	if state != "" {
 		params.State = pgtype.Text{String: state, Valid: true}
 	}
@@ -171,11 +172,16 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 
 	outcome := "executed"
 	var resultNote string
+	var outcomeUnknown bool
 	var result map[string]any
 	if s.Apps == nil {
 		outcome, resultNote = "failed", "the platform cannot run approved calls"
 	} else if r, err := s.Apps.ExecuteIntent(ctx, ws, s.memberOf(ctx, it), intentToolkit(it.Target), call); err != nil {
 		outcome, resultNote = "failed", err.Error()
+		if !errors.Is(err, connectedapps.ErrIntentAccountChanged) && !errors.Is(err, connectedapps.ErrIntentNotSent) {
+			outcomeUnknown = true
+			resultNote += "; " + intentProviderUnknownNote
+		}
 	} else {
 		result = r
 	}
@@ -197,12 +203,19 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 		}
 		return s.Get(ctx, ws, id)
 	}
+	if outcomeUnknown {
+		if _, err := tx.Exec(ctx, `UPDATE effect_intent SET decision_note = concat_ws('; ', nullif(decision_note, ''), $3::text)
+			WHERE id = $1 AND workspace_id = $2`, id, ws, intentProviderUnknownNote); err != nil {
+			return db.EffectIntent{}, err
+		}
+	}
 	finish := db.FinishEffectEventForIntentParams{Status: outcome, IntentID: id, WorkspaceID: ws}
 	if outcome == "executed" {
 		// The undo is resolved from this call's result, as the gateway does for its own
 		// calls, so a later revert can take the effect back (durable spec 4.4, 6.5).
 		_, spec := connectedapps.ToolEffect(intentToolkit(it.Target), call.Tool, it.EffectClass)
 		if undo := connectedapps.ResolveUndo(spec, result); undo != nil {
+			undo.AccountID = call.AccountID
 			raw, err := json.Marshal(undo)
 			if err != nil {
 				return db.EffectIntent{}, fmt.Errorf("encode undo: %w", err)
@@ -218,14 +231,18 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 			finish.Result = raw
 		}
 	}
-	if _, err := q.FinishEffectEventForIntent(ctx, finish); err != nil {
-		return db.EffectIntent{}, err
+	if !outcomeUnknown {
+		if _, err := q.FinishEffectEventForIntent(ctx, finish); err != nil {
+			return db.EffectIntent{}, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return db.EffectIntent{}, err
 	}
 	if outcome == "executed" {
 		s.postIntentComment(ctx, it, outcome, wasEdited, "")
+	} else if outcomeUnknown {
+		s.postIntentComment(ctx, it, outcome, wasEdited, intentProviderUnknownNote)
 	}
 	wakeNote := "approved and run"
 	if outcome == "failed" {

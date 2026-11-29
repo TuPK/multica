@@ -114,22 +114,19 @@ func (h *Handler) intentDecider(w http.ResponseWriter, r *http.Request, workspac
 // intentHiddenFrom reports whether the intent names an issue in a project the caller cannot see.
 // The decider's role check admits an owner or admin outside the project, so the project check
 // is separate. A hidden intent is answered as a missing one.
-func (h *Handler) intentHiddenFrom(r *http.Request, workspaceID string, wsUUID, id pgtype.UUID) bool {
+func (h *Handler) intentHiddenFrom(r *http.Request, workspaceID string, wsUUID, id pgtype.UUID, member db.Member) bool {
 	it, err := h.Queries.GetEffectIntent(r.Context(), db.GetEffectIntentParams{ID: id, WorkspaceID: wsUUID})
 	if err != nil || !it.IssueID.Valid {
 		return false
 	}
 	hidden, hiddenErr := h.hiddenProjects(r, workspaceID)
-	return h.intentIssueHidden(r, wsUUID, it.IssueID, hidden, hiddenErr)
+	return h.intentIssueHidden(r, wsUUID, it.IssueID, hidden, hiddenErr, member.Role == "owner" || member.Role == "admin")
 }
 
-func (h *Handler) intentIssueHidden(r *http.Request, wsUUID, issueID pgtype.UUID, hidden projectaccess.Hidden, hiddenErr error) bool {
-	if hiddenErr == nil && hidden.Empty() {
-		return false
-	}
+func (h *Handler) intentIssueHidden(r *http.Request, wsUUID, issueID pgtype.UUID, hidden projectaccess.Hidden, hiddenErr error, allowUnresolved bool) bool {
 	issue, err := h.Queries.GetIssueInWorkspace(r.Context(), db.GetIssueInWorkspaceParams{ID: issueID, WorkspaceID: wsUUID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false
+		return hiddenErr != nil || !allowUnresolved
 	}
 	if err != nil || hiddenErr != nil {
 		return true // fail closed: answer as a missing intent
@@ -157,7 +154,8 @@ func (h *Handler) mayDecideIntent(r *http.Request, member db.Member, id pgtype.U
 // state filters by one state; limit is 1 to 200, default 50.
 func (h *Handler) ListIntents(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)
-	if _, ok := h.workspaceMember(w, r, workspaceID); !ok {
+	member, ok := h.workspaceMember(w, r, workspaceID)
+	if !ok {
 		return
 	}
 	if h.durable.Intents == nil {
@@ -177,36 +175,17 @@ func (h *Handler) ListIntents(w http.ResponseWriter, r *http.Request) {
 		}
 		limit = int32(n)
 	}
-	rows, err := h.durable.Intents.List(r.Context(), wsUUID, r.URL.Query().Get("state"), limit)
+	hidden, ok := h.requestHiddenProjects(w, r, workspaceID)
+	if !ok {
+		return
+	}
+	rows, err := h.durable.Intents.List(r.Context(), wsUUID, r.URL.Query().Get("state"), limit, hidden.Param(), member.Role == "owner" || member.Role == "admin")
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to list intents")
 		return
 	}
-	var (
-		hiddenLoaded bool
-		hidden       projectaccess.Hidden
-		hiddenErr    error
-		issueHidden  map[[16]byte]bool
-	)
 	out := make([]IntentResponse, 0, len(rows))
 	for _, it := range rows {
-		if it.IssueID.Valid {
-			if !hiddenLoaded {
-				hidden, hiddenErr = h.hiddenProjects(r, workspaceID)
-				hiddenLoaded = true
-			}
-			if issueHidden == nil {
-				issueHidden = make(map[[16]byte]bool)
-			}
-			blocked, seen := issueHidden[it.IssueID.Bytes]
-			if !seen {
-				blocked = h.intentIssueHidden(r, wsUUID, it.IssueID, hidden, hiddenErr)
-				issueHidden[it.IssueID.Bytes] = blocked
-			}
-			if blocked {
-				continue
-			}
-		}
 		out = append(out, intentResponseOf(it))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"intents": out})
@@ -232,7 +211,7 @@ func (h *Handler) ApproveIntent(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if h.intentHiddenFrom(r, workspaceID, wsUUID, id) {
+	if h.intentHiddenFrom(r, workspaceID, wsUUID, id, member) {
 		writeError(w, http.StatusNotFound, "intent not found")
 		return
 	}
@@ -278,7 +257,7 @@ func (h *Handler) RejectIntent(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if h.intentHiddenFrom(r, workspaceID, wsUUID, id) {
+	if h.intentHiddenFrom(r, workspaceID, wsUUID, id, member) {
 		writeError(w, http.StatusNotFound, "intent not found")
 		return
 	}
@@ -351,7 +330,7 @@ func (h *Handler) ApproveIntentBatch(w http.ResponseWriter, r *http.Request) {
 			out = append(out, result{ID: raw, Error: "invalid id", Status: http.StatusBadRequest})
 			continue
 		}
-		if h.intentHiddenFrom(r, workspaceID, wsUUID, id) {
+		if h.intentHiddenFrom(r, workspaceID, wsUUID, id, member) {
 			out = append(out, result{ID: raw, Error: "intent not found", Status: http.StatusNotFound})
 			continue
 		}

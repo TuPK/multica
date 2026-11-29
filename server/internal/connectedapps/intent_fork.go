@@ -20,6 +20,9 @@ const RationaleParam = "_rationale"
 // one the member would act through. The call is not run; the agent asks again.
 var ErrIntentAccountChanged = errors.New("the account for this call changed since it was rehearsed")
 
+// ErrIntentNotSent identifies an error before the provider was asked to run the call.
+var ErrIntentNotSent = errors.New("the call was not sent to the provider")
+
 // CanonicalCall is one tool call as the platform runs it (durable spec 5.2): the tool,
 // the connected account, and the arguments. An approval binds to the SHA-256 of its
 // JSON, so the call that runs is the call that was approved.

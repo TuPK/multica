@@ -63,11 +63,13 @@ var (
 	// ErrDelegationRevertWindow: the 72 hours to undo a delegated decision have passed.
 	ErrDelegationRevertWindow = errors.New("a delegated decision can be reverted within 72 hours")
 	// ErrDelegationUndoInProgress: another request is undoing this decision's effect now.
-	ErrDelegationUndoInProgress = errors.New("the undo of this delegated decision is already in progress")
+	ErrDelegationUndoInProgress = errors.New("the undo of this delegated decision is in progress or its provider result is unknown; manual reconciliation is required")
 	// ErrDelegationNotUndoable: the effect has no recorded undo, so it cannot be taken back.
 	// ErrDelegationOutcomeSettled: a settled outcome's verdict is set again by hand, not reverted.
-	ErrDelegationOutcomeSettled = errors.New("a settled outcome's verdict must be set again by hand")
-	ErrDelegationNotUndoable    = errors.New("this delegated decision's effect cannot be undone")
+	ErrDelegationOutcomeSettled   = errors.New("a settled outcome's verdict must be set again by hand")
+	ErrDelegationNotUndoable      = errors.New("this delegated decision's effect cannot be undone")
+	ErrDelegationNotReversible    = errors.New("the proposal decision has already been applied")
+	ErrDelegationUndoWindowClosed = errors.New("the undo window for this effect has closed")
 )
 
 // forbiddenDelegationTerms are the words of a kind that never delegate: budget, autonomy, envelope,
@@ -213,6 +215,12 @@ type DelegatedDecision struct {
 func (s *DelegationService) Settle(ctx context.Context, ws pgtype.UUID, d *DelegatedDecision, subjectType string, subjectID, decider pgtype.UUID, decision string, ask AskInput, decide func() error) error {
 	var pred db.DecisionPrediction
 	if d != nil {
+		// These paths cannot guarantee a complete undo: proposals have kind-specific
+		// effects, intents wake agents or invoke providers, and checks lack a link
+		// from the prediction to the verification it created.
+		if subjectType == "proposal" || subjectType == "effect_intent" || subjectType == "outcome_check" {
+			return ErrDelegationNotEligible
+		}
 		var err error
 		if pred, err = s.eligible(ctx, ws, d.PredictionID, subjectID, subjectType, decider, decision, ask); err != nil {
 			return err
@@ -221,7 +229,11 @@ func (s *DelegationService) Settle(ctx context.Context, ws pgtype.UUID, d *Deleg
 	if err := decide(); err != nil {
 		return err
 	}
-	s.resolve(ctx, ws, subjectType, subjectID, decision)
+	member := decider
+	if d != nil {
+		member = pred.MemberID
+	}
+	s.resolve(ctx, ws, member, subjectType, subjectID, decision)
 	if d == nil {
 		return nil
 	}
@@ -279,11 +291,11 @@ func (s *DelegationService) eligible(ctx context.Context, ws, predID, subjectID 
 
 // resolve records the decision against the predictions made for the question. The decision stands
 // if this fails, so the failure is logged and not returned.
-func (s *DelegationService) resolve(ctx context.Context, ws pgtype.UUID, subjectType string, subjectID pgtype.UUID, decision string) {
+func (s *DelegationService) resolve(ctx context.Context, ws, decider pgtype.UUID, subjectType string, subjectID pgtype.UUID, decision string) {
 	if s.Predictions == nil {
 		return
 	}
-	if err := s.Predictions.Resolve(ctx, ws, subjectType, subjectID, decision); err != nil {
+	if err := s.Predictions.Resolve(ctx, ws, decider, subjectType, subjectID, decision); err != nil {
 		slog.Warn("decision predictions not resolved", "subject_type", subjectType, "subject_id", util.UUIDToString(subjectID), "error", err)
 	}
 }
@@ -331,9 +343,6 @@ func (s *DelegationService) OnReverted(ctx context.Context, ws pgtype.UUID, acto
 		if actor.Type != GovernanceActorMember || !principalSameUUID(actor.ID, pred.MemberID) {
 			return false, ErrPrincipalForbidden
 		}
-		if !pred.ResolvedAt.Valid || time.Since(pred.ResolvedAt.Time) > delegationRevertWindow {
-			return false, ErrDelegationRevertWindow
-		}
 		reverted, err := q.HasDelegationRevertEvent(ctx, db.HasDelegationRevertEventParams{
 			WorkspaceID: ws, SubjectID: pred.ID,
 		})
@@ -342,6 +351,9 @@ func (s *DelegationService) OnReverted(ctx context.Context, ws pgtype.UUID, acto
 		}
 		if reverted {
 			return true, nil
+		}
+		if !pred.ResolvedAt.Valid || time.Since(pred.ResolvedAt.Time) > delegationRevertWindow {
+			return false, ErrDelegationRevertWindow
 		}
 		switch pred.SubjectType {
 		case "inquiry":
@@ -392,46 +404,10 @@ func (s *DelegationService) OnReverted(ctx context.Context, ws pgtype.UUID, acto
 			return err
 		}
 	}
-	if alreadyReverted {
-		return nil
-	}
-	if needsExternalUndo {
-		// External effect undo runs outside the DB lock transaction so the provider call never
-		// holds a row lock, then we re-check idempotency and log the revert event.
+	if !alreadyReverted && needsExternalUndo {
+		// The provider call runs outside the lock; finalization records both changes atomically.
 		if err := s.revertDelegatedEffectIntent(ctx, ws, pred); err != nil {
 			return err
-		}
-		if s.TxStarter != nil {
-			tx, err := s.TxStarter.Begin(ctx)
-			if err != nil {
-				return fmt.Errorf("begin delegation revert log tx: %w", err)
-			}
-			defer tx.Rollback(ctx)
-			qtx := s.Queries.WithTx(tx)
-			if _, err := qtx.LockDecisionPredictionByID(ctx, db.LockDecisionPredictionByIDParams{ID: predID, WorkspaceID: ws}); err != nil {
-				return fmt.Errorf("lock delegated prediction: %w", err)
-			}
-			reverted, err := qtx.HasDelegationRevertEvent(ctx, db.HasDelegationRevertEventParams{
-				WorkspaceID: ws, SubjectID: pred.ID,
-			})
-			if err != nil {
-				return fmt.Errorf("check delegation revert: %w", err)
-			}
-			if reverted {
-				return nil
-			}
-			if err := s.logEventWith(ctx, qtx, ws, pred.MemberID, GovernanceKindPrincipalDelegationRevert,
-				"decision_prediction", pred.ID, map[string]any{"decision_kind": pred.DecisionKind, "subject_type": pred.SubjectType}); err != nil {
-				return err
-			}
-			if err := tx.Commit(ctx); err != nil {
-				return fmt.Errorf("commit delegation revert log tx: %w", err)
-			}
-		} else {
-			if err := s.logEvent(ctx, ws, pred.MemberID, GovernanceKindPrincipalDelegationRevert,
-				"decision_prediction", pred.ID, map[string]any{"decision_kind": pred.DecisionKind, "subject_type": pred.SubjectType}); err != nil {
-				return err
-			}
 		}
 	}
 
@@ -465,6 +441,10 @@ func (s *DelegationService) revertDelegatedProposal(ctx context.Context, q *db.Q
 	if prop.State == ProposalStatePending {
 		return nil
 	}
+	// Approval runs kind.Apply in the same transaction, including handoff project creation.
+	if prop.State == ProposalStateApproved {
+		return ErrDelegationNotReversible
+	}
 	if _, err := q.RevertProposalDecision(ctx, db.RevertProposalDecisionParams{ID: prop.ID, WorkspaceID: ws}); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("revert delegated proposal: %w", err)
 	}
@@ -490,14 +470,13 @@ func (s *DelegationService) revertDelegatedProposal(ctx context.Context, q *db.Q
 func (s *DelegationService) revertDelegatedEffectIntent(ctx context.Context, ws pgtype.UUID, pred db.DecisionPrediction) error {
 	it, err := s.Queries.GetEffectIntent(ctx, db.GetEffectIntentParams{ID: pred.SubjectID, WorkspaceID: ws})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil
+		return ErrDelegationNotUndoable
 	}
 	if err != nil {
 		return fmt.Errorf("load delegated intent: %w", err)
 	}
 	if it.State != "executed" {
-		// Nothing ran on the provider, so there is nothing to take back.
-		return nil
+		return ErrDelegationNotUndoable
 	}
 	if it.Reversibility != "reversible" {
 		return ErrDelegationNotUndoable
@@ -515,9 +494,15 @@ func (s *DelegationService) revertDelegatedEffectIntent(ctx context.Context, ws 
 	if ev.Status != "executed" || len(ev.Undo) == 0 || s.AppsUndo == nil {
 		return ErrDelegationNotUndoable
 	}
+	if !ev.UndoUntil.Valid || !time.Now().Before(ev.UndoUntil.Time) {
+		return ErrDelegationUndoWindowClosed
+	}
 	var spec connectedapps.UndoSpec
 	if err := json.Unmarshal(ev.Undo, &spec); err != nil || spec.Tool == "" {
 		return ErrDelegationNotUndoable
+	}
+	if s.TxStarter == nil {
+		return fmt.Errorf("delegated effect undo requires a transaction")
 	}
 	claimed, err := s.Queries.ClaimEffectEventUndo(ctx, db.ClaimEffectEventUndoParams{ID: ev.ID, WorkspaceID: ws})
 	if err != nil {
@@ -528,70 +513,57 @@ func (s *DelegationService) revertDelegatedEffectIntent(ctx context.Context, ws 
 		return ErrDelegationUndoInProgress
 	}
 	if _, err := s.AppsUndo.ExecuteUndo(ctx, ws, ev.MemberID, ev.Target, spec); err != nil {
-		_, _ = s.Queries.RevertEffectEventUndo(ctx, db.RevertEffectEventUndoParams{ID: ev.ID, WorkspaceID: ws})
-		return fmt.Errorf("execute delegated intent undo: %w", err)
+		return fmt.Errorf("execute delegated intent undo (provider result uncertain; effect remains undoing): %w", err)
 	}
-	if _, err := s.Queries.MarkEffectEventUndone(ctx, db.MarkEffectEventUndoneParams{ID: ev.ID, WorkspaceID: ws}); err != nil {
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin delegated undo finalization: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	q := s.Queries.WithTx(tx)
+	if _, err := q.LockDecisionPredictionByID(ctx, db.LockDecisionPredictionByIDParams{ID: pred.ID, WorkspaceID: ws}); err != nil {
+		return fmt.Errorf("lock delegated prediction: %w", err)
+	}
+	n, err := q.MarkEffectEventUndone(ctx, db.MarkEffectEventUndoneParams{ID: ev.ID, WorkspaceID: ws})
+	if err != nil {
 		return fmt.Errorf("mark delegated effect undone: %w", err)
 	}
-	userID, _ := resolvePrincipalUserID(ctx, s.Queries, ws, pred.MemberID)
-	if _, err := s.Queries.InsertEffectEvent(ctx, db.InsertEffectEventParams{
-		WorkspaceID:   ws,
-		MemberID:      userID,
-		Source:        connectedapps.SourceConnectedApp,
-		Target:        ev.Target,
-		EffectClass:   ev.EffectClass,
-		Reversibility: ev.Reversibility,
-		Decision:      connectedapps.PolicyAllow,
-		Status:        "executed",
-		Summary:       effectTruncate("Hoàn tác "+util.UUIDToString(ev.ID), effectSummaryMax),
+	if n != 1 {
+		return ErrDelegationUndoInProgress
+	}
+	userID, _ := resolvePrincipalUserID(ctx, q, ws, pred.MemberID)
+	if _, err := q.InsertEffectEvent(ctx, db.InsertEffectEventParams{
+		WorkspaceID: ws, MemberID: userID, Source: connectedapps.SourceConnectedApp,
+		Target: ev.Target, EffectClass: ev.EffectClass, Reversibility: ev.Reversibility,
+		Decision: connectedapps.PolicyAllow, Status: "executed",
+		Summary: effectTruncate("Hoàn tác "+util.UUIDToString(ev.ID), effectSummaryMax),
 	}); err != nil {
-		slog.Warn("delegated intent undo: record undo event", "error", err, "effect_id", util.UUIDToString(ev.ID))
+		return fmt.Errorf("record delegated undo effect: %w", err)
+	}
+	if err := s.logEventWith(ctx, q, ws, pred.MemberID, GovernanceKindPrincipalDelegationRevert,
+		"decision_prediction", pred.ID, map[string]any{"decision_kind": pred.DecisionKind, "subject_type": pred.SubjectType}); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit delegated undo finalization: %w", err)
 	}
 	return nil
 }
 
-// revertDelegatedOutcomeCheck undoes a delegated manual outcome verification (durable spec 6.5).
-// Because outcome_verification is append-only (spec 2.3), an unsettled outcome receives a newer
-// member verification with result "unable" (which does not count at settle time), while a settled
-// outcome is overridden through the standard member override path (spec 2.6).
+// revertDelegatedOutcomeCheck cannot identify the verification created by a prediction.
+// Guessing from its author could overwrite a separate manual check.
 func (s *DelegationService) revertDelegatedOutcomeCheck(ctx context.Context, q *db.Queries, ws pgtype.UUID, pred db.DecisionPrediction) error {
 	o, err := q.GetWorkOutcomeInWorkspace(ctx, db.GetWorkOutcomeInWorkspaceParams{ID: pred.SubjectID, WorkspaceID: ws})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil
+		return ErrDelegationNotUndoable
 	}
 	if err != nil {
 		return fmt.Errorf("load delegated outcome: %w", err)
 	}
-	userID, err := resolvePrincipalUserID(ctx, q, ws, pred.MemberID)
-	if err != nil {
-		return fmt.Errorf("resolve principal user: %w", err)
+	if o.SettledAt.Valid {
+		return ErrDelegationOutcomeSettled
 	}
-	if !o.SettledAt.Valid {
-		latest, err := q.ListLatestCriterionVerifications(ctx, o.ID)
-		if err != nil {
-			return fmt.Errorf("list outcome verifications: %w", err)
-		}
-		var criterionID pgtype.UUID
-		for _, v := range latest {
-			if v.VerifierType == verifierTypeMember && principalSameUUID(v.VerifierID, userID) {
-				criterionID = v.CriterionID
-				break
-			}
-		}
-		if _, err := q.InsertOutcomeVerification(ctx, verificationParams(ws, o.ID, VerificationInput{
-			CriterionID: criterionID,
-			Result:      "unable",
-			Note:        "Reverted delegated verification",
-		}, verifierTypeMember, userID, pgtype.UUID{})); err != nil {
-			return fmt.Errorf("append reverted outcome verification: %w", err)
-		}
-		return nil
-	}
-	// A settled outcome cannot be reverted automatically: the platform does not keep the
-	// verdict it had before the delegated decision, and picking one could flip a failed
-	// criterion to pass. The person sets the verdict again through the outcome override.
-	return ErrDelegationOutcomeSettled
+	return ErrDelegationNotUndoable
 }
 
 // ReviewAccuracy turns a delegation off when the kind's accuracy over the last 50 resolved predictions
@@ -761,7 +733,16 @@ func (s *IntentService) delegation() *DelegationService {
 // delegated checks of that kind (spec 6.5).
 func (s *VerificationService) RecordAsPrincipal(ctx context.Context, ws, decider, outcomeID pgtype.UUID, in VerificationInput, d DelegatedDecision) (db.OutcomeVerification, error) {
 	var out db.OutcomeVerification
-	err := s.delegation().Settle(ctx, ws, &d, "outcome_check", outcomeID, decider, in.Result, AskInput{}, func() error {
+	ask := AskInput{Urgent: true}
+	if outcome, err := s.Queries.GetWorkOutcomeInWorkspace(ctx, db.GetWorkOutcomeInWorkspaceParams{ID: outcomeID, WorkspaceID: ws}); err == nil {
+		if issue, err := s.Queries.GetIssueInWorkspace(ctx, db.GetIssueInWorkspaceParams{ID: outcome.IssueID, WorkspaceID: ws}); err == nil {
+			switch issue.Priority {
+			case "none", "low", "medium", "high":
+				ask.Urgent = false
+			}
+		}
+	}
+	err := s.delegation().Settle(ctx, ws, &d, "outcome_check", outcomeID, decider, in.Result, ask, func() error {
 		var err error
 		out, err = s.Record(ctx, ws, GovernanceActor{Type: GovernanceActorMember, ID: decider}, outcomeID, in)
 		return err
@@ -774,20 +755,18 @@ func (s *VerificationService) delegation() *DelegationService {
 	return &DelegationService{Queries: s.Queries, TxStarter: s.TxStarter, Flags: s.Flags, Predictions: &PredictionService{Queries: s.Queries, TxStarter: s.TxStarter, Flags: s.Flags}}
 }
 
-// maybeAutoDelegate applies a newly recorded prediction automatically when the person has enabled
-// delegation for that kind and all eligibility rules hold (durable spec 6.5).
-func (s *PredictionService) maybeAutoDelegate(ctx context.Context, pred db.DecisionPrediction) db.DecisionPrediction {
+// maybeAutoDelegate applies eligible predictions. Inquiries remain open for the squad leader;
+// a prediction is not an answer and cannot independently establish its own accuracy.
+func (s *PredictionService) maybeAutoDelegate(ctx context.Context, pred db.DecisionPrediction) (db.DecisionPrediction, error) {
 	switch pred.SubjectType {
-	case "inquiry":
-		return s.delegateInquiry(ctx, pred)
 	case "proposal":
-		return s.delegateProposal(ctx, pred)
+		return s.delegateProposal(ctx, pred), nil
 	case "effect_intent":
-		return s.delegateIntent(ctx, pred)
+		return s.delegateIntent(ctx, pred), nil
 	case "outcome_check":
-		return s.delegateOutcomeCheck(ctx, pred)
+		return s.delegateOutcomeCheck(ctx, pred), nil
 	default:
-		return pred
+		return pred, nil
 	}
 }
 
@@ -872,10 +851,15 @@ func (s *PredictionService) delegateOutcomeCheck(ctx context.Context, pred db.De
 	}); err == nil {
 		for _, c := range criteria {
 			if !c.ArchivedAt.Valid && c.CheckKind == CheckKindManual {
+				if criterionID.Valid {
+					return pred
+				}
 				criterionID = c.ID
-				break
 			}
 		}
+	}
+	if !criterionID.Valid {
+		return pred
 	}
 	_, err = s.Checks.RecordAsPrincipal(ctx, pred.WorkspaceID, userID, pred.SubjectID, VerificationInput{
 		CriterionID: criterionID,
@@ -891,39 +875,7 @@ func (s *PredictionService) delegateOutcomeCheck(ctx context.Context, pred db.De
 	return pred
 }
 
-// delegateInquiry answers an open inquiry as the person's own decision, when the person delegated
-// inquiries and the prediction the Secretary recorded for them is eligible (durable spec 6.5). The
-// predicted answer is the answer. Without an eligible prediction the inquiry stays with its squad
-// leader, and no principal actor is recorded. It returns the prediction as it stands afterwards.
-func (s *PredictionService) delegateInquiry(ctx context.Context, pred db.DecisionPrediction) db.DecisionPrediction {
-	userID, err := resolvePrincipalUserID(ctx, s.Queries, pred.WorkspaceID, pred.MemberID)
-	if err != nil {
-		slog.Warn("inquiry delegation skipped", "prediction_id", util.UUIDToString(pred.ID), "error", err)
-		return pred
-	}
-	err = s.delegation().Settle(ctx, pred.WorkspaceID, &DelegatedDecision{PredictionID: pred.ID},
-		"inquiry", pred.SubjectID, userID, pred.Predicted, AskInput{}, func() error {
-			n, err := s.Queries.AnswerBriefInquiryAsPrincipal(ctx, db.AnswerBriefInquiryAsPrincipalParams{
-				ID: pred.SubjectID, WorkspaceID: pred.WorkspaceID, AnswerExcerpt: briefInquiryExcerptText(pred.Predicted),
-			})
-			if err != nil {
-				return fmt.Errorf("answer inquiry: %w", err)
-			}
-			if n == 0 {
-				return ErrDelegationNotEligible
-			}
-			return nil
-		})
-	if err != nil && !errors.Is(err, ErrDelegationNotEligible) {
-		slog.Warn("inquiry delegation failed", "prediction_id", util.UUIDToString(pred.ID), "error", err)
-	}
-	if fresh, err := s.Queries.GetDecisionPredictionByID(ctx, db.GetDecisionPredictionByIDParams{ID: pred.ID, WorkspaceID: pred.WorkspaceID}); err == nil {
-		return fresh
-	}
-	return pred
-}
-
-// briefInquiryExcerptText is the answer excerpt a delegated inquiry answer stores.
+// briefInquiryExcerptText identifies a historical delegated answer when reopening an inquiry.
 func briefInquiryExcerptText(predicted string) pgtype.Text {
 	return pgtype.Text{String: briefInquiryExcerpt(predicted), Valid: true}
 }

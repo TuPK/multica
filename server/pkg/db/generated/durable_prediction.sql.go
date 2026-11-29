@@ -11,6 +11,29 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const clearFinishedPredictionTasks = `-- name: ClearFinishedPredictionTasks :execrows
+UPDATE decision_prediction d SET predictor_task_id = NULL
+WHERE d.workspace_id = $1 AND d.subject_type = $2
+  AND d.subject_id = $3 AND d.predicted = '' AND d.resolved_at IS NULL
+  AND EXISTS (SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+              WHERE t.id = d.predictor_task_id AND a.workspace_id = d.workspace_id
+                AND t.status IN ('failed', 'cancelled', 'completed'))
+`
+
+type ClearFinishedPredictionTasksParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	SubjectType string      `json:"subject_type"`
+	SubjectID   pgtype.UUID `json:"subject_id"`
+}
+
+func (q *Queries) ClearFinishedPredictionTasks(ctx context.Context, arg ClearFinishedPredictionTasksParams) (int64, error) {
+	result, err := q.db.Exec(ctx, clearFinishedPredictionTasks, arg.WorkspaceID, arg.SubjectType, arg.SubjectID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const clearPredictionsLearned = `-- name: ClearPredictionsLearned :execrows
 UPDATE decision_prediction
 SET learning_task_id = NULL
@@ -240,6 +263,23 @@ func (q *Queries) GetDecisionPrediction(ctx context.Context, arg GetDecisionPred
 	return i, err
 }
 
+const getPredictionInquiryQuestion = `-- name: GetPredictionInquiryQuestion :one
+SELECT question FROM brief_inquiry
+WHERE workspace_id = $1 AND id = $2
+`
+
+type GetPredictionInquiryQuestionParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ID          pgtype.UUID `json:"id"`
+}
+
+func (q *Queries) GetPredictionInquiryQuestion(ctx context.Context, arg GetPredictionInquiryQuestionParams) (string, error) {
+	row := q.db.QueryRow(ctx, getPredictionInquiryQuestion, arg.WorkspaceID, arg.ID)
+	var question string
+	err := row.Scan(&question)
+	return question, err
+}
+
 const insertPendingPrediction = `-- name: InsertPendingPrediction :execrows
 
 INSERT INTO decision_prediction (id, workspace_id, member_id, subject_type, subject_id, decision_kind)
@@ -284,7 +324,7 @@ SELECT gen_random_uuid(), p.workspace_id, p.member_id,
        $1, $2, 'general',
        '', $3, NULL, now()
 FROM principal_profile p
-WHERE p.workspace_id = $4 AND p.status = 'active'
+WHERE p.workspace_id = $4 AND p.member_id = $5 AND p.status = 'active'
 ON CONFLICT (subject_type, subject_id, member_id) DO UPDATE SET
     actual = EXCLUDED.actual,
     matched = CASE WHEN decision_prediction.predicted <> '' THEN (decision_prediction.predicted = EXCLUDED.actual) ELSE NULL END,
@@ -297,9 +337,10 @@ type InsertResolvedPredictionTombstonesParams struct {
 	SubjectID   pgtype.UUID `json:"subject_id"`
 	Actual      pgtype.Text `json:"actual"`
 	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	MemberID    pgtype.UUID `json:"member_id"`
 }
 
-// Persists the decision outcome for every active profiled member who has no resolved row
+// Persists the decision outcome for the active profiled decider who has no resolved row
 // yet for this subject, so a late Record after Resolve is refused (V1.8). Race-safe with
 // concurrent Record via ON CONFLICT (subject_type, subject_id, member_id).
 func (q *Queries) InsertResolvedPredictionTombstones(ctx context.Context, arg InsertResolvedPredictionTombstonesParams) (int64, error) {
@@ -308,6 +349,7 @@ func (q *Queries) InsertResolvedPredictionTombstones(ctx context.Context, arg In
 		arg.SubjectID,
 		arg.Actual,
 		arg.WorkspaceID,
+		arg.MemberID,
 	)
 	if err != nil {
 		return 0, err
@@ -385,6 +427,51 @@ func (q *Queries) ListPredictionKinds(ctx context.Context, arg ListPredictionKin
 			return nil, err
 		}
 		items = append(items, decision_kind)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPredictionOutcomeCriteria = `-- name: ListPredictionOutcomeCriteria :many
+SELECT c.text, COALESCE(v.result, 'pending')::text AS status
+FROM acceptance_criterion c
+LEFT JOIN LATERAL (
+    SELECT ov.result FROM outcome_verification ov
+    WHERE ov.workspace_id = $1 AND ov.outcome_id = $2
+      AND ov.criterion_id = c.id
+    ORDER BY ov.created_at DESC, ov.id DESC LIMIT 1
+) v ON true
+WHERE c.workspace_id = $1 AND c.issue_id = $3
+  AND c.archived_at IS NULL
+ORDER BY c.position, c.created_at, c.id
+`
+
+type ListPredictionOutcomeCriteriaParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	OutcomeID   pgtype.UUID `json:"outcome_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+type ListPredictionOutcomeCriteriaRow struct {
+	Text   string `json:"text"`
+	Status string `json:"status"`
+}
+
+func (q *Queries) ListPredictionOutcomeCriteria(ctx context.Context, arg ListPredictionOutcomeCriteriaParams) ([]ListPredictionOutcomeCriteriaRow, error) {
+	rows, err := q.db.Query(ctx, listPredictionOutcomeCriteria, arg.WorkspaceID, arg.OutcomeID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListPredictionOutcomeCriteriaRow{}
+	for rows.Next() {
+		var i ListPredictionOutcomeCriteriaRow
+		if err := rows.Scan(&i.Text, &i.Status); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -511,12 +598,13 @@ func (q *Queries) ListRecentResolvedPredictions(ctx context.Context, arg ListRec
 
 const listResolvedPredictionOwnersForSubject = `-- name: ListResolvedPredictionOwnersForSubject :many
 SELECT DISTINCT member_id, decision_kind FROM decision_prediction
-WHERE workspace_id = $1 AND subject_type = $2
-  AND subject_id = $3 AND resolved_at IS NOT NULL AND matched IS NOT NULL
+WHERE workspace_id = $1 AND member_id = $2
+  AND subject_type = $3 AND subject_id = $4 AND resolved_at IS NOT NULL AND matched IS NOT NULL
 `
 
 type ListResolvedPredictionOwnersForSubjectParams struct {
 	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	MemberID    pgtype.UUID `json:"member_id"`
 	SubjectType string      `json:"subject_type"`
 	SubjectID   pgtype.UUID `json:"subject_id"`
 }
@@ -527,7 +615,12 @@ type ListResolvedPredictionOwnersForSubjectRow struct {
 }
 
 func (q *Queries) ListResolvedPredictionOwnersForSubject(ctx context.Context, arg ListResolvedPredictionOwnersForSubjectParams) ([]ListResolvedPredictionOwnersForSubjectRow, error) {
-	rows, err := q.db.Query(ctx, listResolvedPredictionOwnersForSubject, arg.WorkspaceID, arg.SubjectType, arg.SubjectID)
+	rows, err := q.db.Query(ctx, listResolvedPredictionOwnersForSubject,
+		arg.WorkspaceID,
+		arg.MemberID,
+		arg.SubjectType,
+		arg.SubjectID,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -549,10 +642,14 @@ func (q *Queries) ListResolvedPredictionOwnersForSubject(ctx context.Context, ar
 const listUnlearnedResolvedPredictions = `-- name: ListUnlearnedResolvedPredictions :many
 SELECT id, subject_type, subject_id, decision_kind, predicted, actual, matched, resolved_at
 FROM decision_prediction
-WHERE workspace_id = $1 AND member_id = $2
-  AND resolved_at IS NOT NULL
-  AND learning_task_id IS NULL
-ORDER BY resolved_at ASC, id ASC
+WHERE decision_prediction.workspace_id = $1 AND decision_prediction.member_id = $2
+  AND decision_prediction.resolved_at IS NOT NULL
+  AND (learning_task_id IS NULL OR EXISTS (
+      SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+      WHERE t.id = decision_prediction.learning_task_id AND a.workspace_id = decision_prediction.workspace_id
+        AND t.status IN ('failed', 'cancelled')
+  ))
+ORDER BY decision_prediction.resolved_at ASC, decision_prediction.id ASC
 LIMIT 20
 `
 
@@ -602,13 +699,60 @@ func (q *Queries) ListUnlearnedResolvedPredictions(ctx context.Context, arg List
 	return items, nil
 }
 
+const listUnqueuedPendingPredictions = `-- name: ListUnqueuedPendingPredictions :many
+SELECT member_id FROM decision_prediction
+WHERE workspace_id = $1 AND subject_type = $2
+  AND subject_id = $3 AND decision_kind = $4
+  AND member_id = ANY($5::uuid[])
+  AND predictor_task_id IS NULL AND resolved_at IS NULL AND predicted = ''
+ORDER BY member_id
+`
+
+type ListUnqueuedPendingPredictionsParams struct {
+	WorkspaceID  pgtype.UUID   `json:"workspace_id"`
+	SubjectType  string        `json:"subject_type"`
+	SubjectID    pgtype.UUID   `json:"subject_id"`
+	DecisionKind string        `json:"decision_kind"`
+	MemberIds    []pgtype.UUID `json:"member_ids"`
+}
+
+func (q *Queries) ListUnqueuedPendingPredictions(ctx context.Context, arg ListUnqueuedPendingPredictionsParams) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, listUnqueuedPendingPredictions,
+		arg.WorkspaceID,
+		arg.SubjectType,
+		arg.SubjectID,
+		arg.DecisionKind,
+		arg.MemberIds,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []pgtype.UUID{}
+	for rows.Next() {
+		var member_id pgtype.UUID
+		if err := rows.Scan(&member_id); err != nil {
+			return nil, err
+		}
+		items = append(items, member_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const markPredictionsLearned = `-- name: MarkPredictionsLearned :execrows
 UPDATE decision_prediction
 SET learning_task_id = $1
-WHERE workspace_id = $2
-  AND member_id = $3
-  AND id = ANY($4::uuid[])
-  AND learning_task_id IS NULL
+WHERE decision_prediction.workspace_id = $2
+  AND decision_prediction.member_id = $3
+  AND decision_prediction.id = ANY($4::uuid[])
+  AND (learning_task_id IS NULL OR EXISTS (
+      SELECT 1 FROM agent_task_queue t JOIN agent a ON a.id = t.agent_id
+      WHERE t.id = decision_prediction.learning_task_id AND a.workspace_id = decision_prediction.workspace_id
+        AND t.status IN ('failed', 'cancelled')
+  ))
 `
 
 type MarkPredictionsLearnedParams struct {
@@ -618,8 +762,8 @@ type MarkPredictionsLearnedParams struct {
 	Ids            []pgtype.UUID `json:"ids"`
 }
 
-// Stamps each resolved decision with the routine task that picked it up. The NULL guard keeps
-// concurrent runs from enqueuing a second task for the same decisions.
+// Stamps decisions with the task picking them up. Active and completed tasks retain their claim;
+// failed and cancelled tasks release it for a later batch.
 func (q *Queries) MarkPredictionsLearned(ctx context.Context, arg MarkPredictionsLearnedParams) (int64, error) {
 	result, err := q.db.Exec(ctx, markPredictionsLearned,
 		arg.LearningTaskID,
@@ -713,24 +857,26 @@ UPDATE decision_prediction
 SET actual = $1,
     matched = CASE WHEN predicted <> '' THEN (predicted = $1) ELSE NULL END,
     resolved_at = now()
-WHERE workspace_id = $2 AND subject_type = $3
-  AND subject_id = $4 AND resolved_at IS NULL
+WHERE workspace_id = $2 AND member_id = $3
+  AND subject_type = $4 AND subject_id = $5 AND resolved_at IS NULL
 `
 
 type ResolveDecisionPredictionsParams struct {
 	Actual      pgtype.Text `json:"actual"`
 	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	MemberID    pgtype.UUID `json:"member_id"`
 	SubjectType string      `json:"subject_type"`
 	SubjectID   pgtype.UUID `json:"subject_id"`
 }
 
-// The person decided the question: every open row for this subject is resolved. Rows that
+// The person decided the question: their open row for this subject is resolved. Rows that
 // carried a prediction record whether it matched; pending rows with no prediction keep
 // matched = NULL so they do not skew accuracy, while resolved_at blocks late writes.
 func (q *Queries) ResolveDecisionPredictions(ctx context.Context, arg ResolveDecisionPredictionsParams) (int64, error) {
 	result, err := q.db.Exec(ctx, resolveDecisionPredictions,
 		arg.Actual,
 		arg.WorkspaceID,
+		arg.MemberID,
 		arg.SubjectType,
 		arg.SubjectID,
 	)
@@ -740,6 +886,25 @@ func (q *Queries) ResolveDecisionPredictions(ctx context.Context, arg ResolveDec
 	return result.RowsAffected(), nil
 }
 
+const resolvePredictionSubjectMember = `-- name: ResolvePredictionSubjectMember :one
+SELECT user_id FROM member
+WHERE workspace_id = $1
+  AND (id = $2 OR user_id = $2)
+ORDER BY (user_id = $2) DESC LIMIT 1
+`
+
+type ResolvePredictionSubjectMemberParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	MemberID    pgtype.UUID `json:"member_id"`
+}
+
+func (q *Queries) ResolvePredictionSubjectMember(ctx context.Context, arg ResolvePredictionSubjectMemberParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, resolvePredictionSubjectMember, arg.WorkspaceID, arg.MemberID)
+	var user_id pgtype.UUID
+	err := row.Scan(&user_id)
+	return user_id, err
+}
+
 const setPendingPredictionTaskID = `-- name: SetPendingPredictionTaskID :execrows
 UPDATE decision_prediction
 SET predictor_task_id = $1
@@ -747,7 +912,7 @@ WHERE workspace_id = $2
   AND subject_type = $3
   AND subject_id = $4
   AND member_id = ANY($5::uuid[])
-  AND predictor_task_id IS NULL
+  AND predictor_task_id IS NULL AND predicted = '' AND resolved_at IS NULL
 `
 
 type SetPendingPredictionTaskIDParams struct {

@@ -292,7 +292,7 @@ const listRecentDelegatedPredictionIDs = `-- name: ListRecentDelegatedPrediction
 SELECT id FROM decision_prediction
 WHERE workspace_id = $1 AND member_id = $2
   AND decision_kind = $3 AND applied_by_delegation = true
-ORDER BY created_at DESC, id DESC
+ORDER BY resolved_at DESC NULLS LAST, id DESC
 LIMIT 20
 `
 
@@ -365,7 +365,7 @@ UPDATE decision_prediction
 SET applied_by_delegation = true,
     actual = COALESCE(actual, predicted),
     matched = COALESCE(matched, true),
-    resolved_at = COALESCE(resolved_at, now())
+    resolved_at = now()
 WHERE id = $1 AND workspace_id = $2 AND applied_by_delegation = false
 `
 

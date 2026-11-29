@@ -19,7 +19,7 @@ import (
 
 // attentionService is the attention ledger over the handler's queries and flags.
 func (h *Handler) attentionService() *service.AttentionService {
-	return &service.AttentionService{Queries: h.Queries, Flags: h.FeatureFlags}
+	return &service.AttentionService{Queries: h.Queries, TxStarter: h.TxStarter, Tasks: h.TaskService, Flags: h.FeatureFlags}
 }
 
 // allowAgentAsk writes the 422 an agent's question gets without its reason, why_not_decide or

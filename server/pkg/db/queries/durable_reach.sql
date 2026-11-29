@@ -99,14 +99,12 @@ WHERE workspace_id = sqlc.arg(workspace_id) AND surface = sqlc.arg(surface) AND 
 ORDER BY snapshot_date DESC
 LIMIT 1;
 
--- name: SetReachGapIssue :exec
--- Records the gap issue on the surface's row of the newest snapshot day.
+-- name: SetReachGapIssue :execrows
+-- Records the gap issue on the snapshot row locked by CloseGap.
 UPDATE reach_snapshot r SET gap_issue_id = sqlc.arg(gap_issue_id)
 WHERE r.workspace_id = sqlc.arg(workspace_id)
     AND r.surface = sqlc.arg(surface)
-    AND r.snapshot_date = (
-        SELECT MAX(l.snapshot_date) FROM reach_snapshot l WHERE l.workspace_id = sqlc.arg(workspace_id)
-    );
+    AND r.snapshot_date = sqlc.arg(snapshot_date);
 
 -- name: LockReachSnapshotRowsForSurface :many
 -- Serializes CloseGap for one surface in a workspace so concurrent calls open at most one issue.

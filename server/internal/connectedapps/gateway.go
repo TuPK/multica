@@ -508,6 +508,7 @@ func (s *Service) toolRun(ctx context.Context, rn *run, toolSlug string, args ma
 		return textResult("could not resolve the account for this app", true)
 	}
 	effect := s.gateEffect(ctx, rn, slug, tool.Slug, class, summary, policy)
+	effect.accountID = acct.connectedAccountID
 	if effect.policy == PolicyRehearse {
 		return s.rehearseCall(ctx, effect, slug, tool.Slug, acct.connectedAccountID, args, rationale)
 	}

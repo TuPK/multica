@@ -46,7 +46,7 @@ UPDATE decision_prediction
 SET applied_by_delegation = true,
     actual = COALESCE(actual, predicted),
     matched = COALESCE(matched, true),
-    resolved_at = COALESCE(resolved_at, now())
+    resolved_at = now()
 WHERE id = sqlc.arg(id) AND workspace_id = sqlc.arg(workspace_id) AND applied_by_delegation = false;
 
 -- name: ListRecentDelegatedPredictionIDs :many
@@ -54,7 +54,7 @@ WHERE id = sqlc.arg(id) AND workspace_id = sqlc.arg(workspace_id) AND applied_by
 SELECT id FROM decision_prediction
 WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
   AND decision_kind = sqlc.arg(decision_kind) AND applied_by_delegation = true
-ORDER BY created_at DESC, id DESC
+ORDER BY resolved_at DESC NULLS LAST, id DESC
 LIMIT 20;
 
 -- name: CountDelegationReverts :one

@@ -15,10 +15,11 @@ type effectResultFinisher interface {
 // effectTicket is one gated call: the decision to enforce, and the event and undo
 // to settle once the call has run.
 type effectTicket struct {
-	policy string
-	ws     pgtype.UUID
-	event  pgtype.UUID
-	undo   *UndoSpec
+	policy    string
+	ws        pgtype.UUID
+	event     pgtype.UUID
+	undo      *UndoSpec
+	accountID string
 	// req is the request the gate decided on, kept for an intent a rehearsal makes.
 	req EffectRequest
 }
@@ -79,6 +80,9 @@ func (s *Service) settleEffect(ctx context.Context, t effectTicket, outcome stri
 	var undo *UndoSpec
 	if outcome == "executed" {
 		undo = ResolveUndo(t.undo, result)
+		if undo != nil {
+			undo.AccountID = t.accountID
+		}
 	}
 	var err error
 	if f, ok := s.effects.(effectResultFinisher); ok {

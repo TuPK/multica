@@ -38,6 +38,15 @@ FOR UPDATE;
 SELECT * FROM effect_intent
 WHERE workspace_id = sqlc.arg('workspace_id')::uuid
     AND (sqlc.narg('state')::text IS NULL OR state = sqlc.narg('state')::text)
+    AND (sqlc.arg('allow_unresolved')::boolean OR issue_id IS NULL OR EXISTS (
+        SELECT 1 FROM issue i
+        WHERE i.id = effect_intent.issue_id AND i.workspace_id = effect_intent.workspace_id
+    ))
+    AND (sqlc.narg('hidden_project_ids')::uuid[] IS NULL OR NOT EXISTS (
+        SELECT 1 FROM issue i
+        WHERE i.id = effect_intent.issue_id AND i.workspace_id = effect_intent.workspace_id
+          AND i.project_id = ANY(sqlc.narg('hidden_project_ids')::uuid[])
+    ))
 ORDER BY created_at DESC
 LIMIT sqlc.arg('row_limit')::integer;
 

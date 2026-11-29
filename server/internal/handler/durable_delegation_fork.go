@@ -137,6 +137,12 @@ func (h *Handler) RevertDelegatedDecision(w http.ResponseWriter, r *http.Request
 	case errors.Is(err, service.ErrDelegationUndoInProgress):
 		writeErrorCode(w, http.StatusConflict, "undo_in_progress", err.Error())
 		return
+	case errors.Is(err, service.ErrDelegationNotReversible):
+		writeErrorCode(w, http.StatusConflict, "not_reversible", err.Error())
+		return
+	case errors.Is(err, service.ErrDelegationUndoWindowClosed):
+		writeErrorCode(w, http.StatusConflict, "undo_window_closed", err.Error())
+		return
 	case errors.Is(err, service.ErrDelegationNotUndoable):
 		writeErrorCode(w, http.StatusConflict, "not_undoable", err.Error())
 		return

@@ -359,25 +359,32 @@ func (q *Queries) ReachEffectCounts(ctx context.Context, arg ReachEffectCountsPa
 	return items, nil
 }
 
-const setReachGapIssue = `-- name: SetReachGapIssue :exec
+const setReachGapIssue = `-- name: SetReachGapIssue :execrows
 UPDATE reach_snapshot r SET gap_issue_id = $1
 WHERE r.workspace_id = $2
     AND r.surface = $3
-    AND r.snapshot_date = (
-        SELECT MAX(l.snapshot_date) FROM reach_snapshot l WHERE l.workspace_id = $2
-    )
+    AND r.snapshot_date = $4
 `
 
 type SetReachGapIssueParams struct {
-	GapIssueID  pgtype.UUID `json:"gap_issue_id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	Surface     string      `json:"surface"`
+	GapIssueID   pgtype.UUID `json:"gap_issue_id"`
+	WorkspaceID  pgtype.UUID `json:"workspace_id"`
+	Surface      string      `json:"surface"`
+	SnapshotDate pgtype.Date `json:"snapshot_date"`
 }
 
-// Records the gap issue on the surface's row of the newest snapshot day.
-func (q *Queries) SetReachGapIssue(ctx context.Context, arg SetReachGapIssueParams) error {
-	_, err := q.db.Exec(ctx, setReachGapIssue, arg.GapIssueID, arg.WorkspaceID, arg.Surface)
-	return err
+// Records the gap issue on the snapshot row locked by CloseGap.
+func (q *Queries) SetReachGapIssue(ctx context.Context, arg SetReachGapIssueParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setReachGapIssue,
+		arg.GapIssueID,
+		arg.WorkspaceID,
+		arg.Surface,
+		arg.SnapshotDate,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const upsertReachSnapshotRow = `-- name: UpsertReachSnapshotRow :exec

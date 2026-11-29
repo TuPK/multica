@@ -5,10 +5,10 @@
 -- name: InsertAttentionLedger :one
 -- A question's row. A question already in the ledger keeps its row and state, so admitting
 -- it again changes nothing and returns the state it has.
-INSERT INTO attention_ledger (id, workspace_id, squad_id, subject_type, subject_id, reason, estimated_minutes, state, week_start)
+INSERT INTO attention_ledger (id, workspace_id, squad_id, subject_type, subject_id, reason, estimated_minutes, state, week_start, prediction_about_member_id)
 VALUES (
     sqlc.arg(id), sqlc.arg(workspace_id), sqlc.narg(squad_id), sqlc.arg(subject_type), sqlc.arg(subject_id),
-    sqlc.arg(reason), sqlc.arg(estimated_minutes)::float8, sqlc.arg(state), sqlc.arg(week_start)
+    sqlc.arg(reason), sqlc.arg(estimated_minutes)::float8, sqlc.arg(state), sqlc.arg(week_start), sqlc.narg(prediction_about_member_id)
 )
 ON CONFLICT (subject_type, subject_id) DO UPDATE SET subject_type = EXCLUDED.subject_type
 RETURNING state;
@@ -90,3 +90,32 @@ WHERE workspace_id = sqlc.arg(workspace_id) AND state = 'queued'
   AND (member_id = sqlc.arg(member_id) OR (sqlc.arg(include_unassigned)::boolean AND member_id IS NULL))
 ORDER BY created_at, subject_id
 LIMIT sqlc.arg(row_limit);
+
+-- name: ListAttentionPredictionRetries :many
+SELECT a.subject_type, a.subject_id, a.prediction_about_member_id
+FROM attention_ledger a
+WHERE a.workspace_id = sqlc.arg(workspace_id)
+  AND a.state IN ('queued', 'delivered')
+  AND a.subject_type IN ('proposal', 'effect_intent', 'outcome_check', 'inquiry')
+  AND EXISTS (
+    SELECT 1 FROM principal_profile p
+    JOIN member m ON m.workspace_id = p.workspace_id AND m.user_id = p.member_id
+    WHERE p.workspace_id = a.workspace_id AND p.status = 'active' AND m.role IN ('owner', 'admin')
+      AND p.member_id IS DISTINCT FROM a.prediction_about_member_id
+      AND NOT EXISTS (
+        SELECT 1 FROM decision_prediction d
+        WHERE d.workspace_id = a.workspace_id AND d.subject_type = a.subject_type
+          AND d.subject_id = a.subject_id AND d.member_id = p.member_id
+          AND (d.resolved_at IS NOT NULL OR d.predicted <> '' OR (d.predictor_task_id IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM agent_task_queue t JOIN agent ag ON ag.id = t.agent_id
+            WHERE t.id = d.predictor_task_id AND ag.workspace_id = d.workspace_id
+              AND t.status IN ('failed', 'cancelled', 'completed')
+          )))
+      )
+  )
+ORDER BY a.created_at, a.subject_id;
+
+-- name: GetAttentionPredictionSubject :one
+SELECT prediction_about_member_id FROM attention_ledger
+WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type)
+  AND subject_id = sqlc.arg(subject_id);

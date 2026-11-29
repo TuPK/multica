@@ -21,8 +21,9 @@ const (
 // is a string starting with "result." is a path into the forward call's result,
 // resolved when the forward call succeeds (ResolveUndo).
 type UndoSpec struct {
-	Tool string         `json:"tool"`
-	Args map[string]any `json:"args"`
+	Tool      string         `json:"tool"`
+	Args      map[string]any `json:"args"`
+	AccountID string         `json:"account_id,omitempty"`
 }
 
 // EffectRequest is one action as the gate sees it.

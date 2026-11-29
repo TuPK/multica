@@ -438,18 +438,35 @@ const listEffectIntents = `-- name: ListEffectIntents :many
 SELECT id, workspace_id, task_id, agent_id, issue_id, source, target, effect_class, reversibility, call, call_sha256, preview, rationale, predicted, state, decided_by, decided_at, decision_note, expires_at, batch_key, created_at FROM effect_intent
 WHERE workspace_id = $1::uuid
     AND ($2::text IS NULL OR state = $2::text)
+    AND ($3::boolean OR issue_id IS NULL OR EXISTS (
+        SELECT 1 FROM issue i
+        WHERE i.id = effect_intent.issue_id AND i.workspace_id = effect_intent.workspace_id
+    ))
+    AND ($4::uuid[] IS NULL OR NOT EXISTS (
+        SELECT 1 FROM issue i
+        WHERE i.id = effect_intent.issue_id AND i.workspace_id = effect_intent.workspace_id
+          AND i.project_id = ANY($4::uuid[])
+    ))
 ORDER BY created_at DESC
-LIMIT $3::integer
+LIMIT $5::integer
 `
 
 type ListEffectIntentsParams struct {
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	State       pgtype.Text `json:"state"`
-	RowLimit    int32       `json:"row_limit"`
+	WorkspaceID      pgtype.UUID   `json:"workspace_id"`
+	State            pgtype.Text   `json:"state"`
+	AllowUnresolved  bool          `json:"allow_unresolved"`
+	HiddenProjectIds []pgtype.UUID `json:"hidden_project_ids"`
+	RowLimit         int32         `json:"row_limit"`
 }
 
 func (q *Queries) ListEffectIntents(ctx context.Context, arg ListEffectIntentsParams) ([]EffectIntent, error) {
-	rows, err := q.db.Query(ctx, listEffectIntents, arg.WorkspaceID, arg.State, arg.RowLimit)
+	rows, err := q.db.Query(ctx, listEffectIntents,
+		arg.WorkspaceID,
+		arg.State,
+		arg.AllowUnresolved,
+		arg.HiddenProjectIds,
+		arg.RowLimit,
+	)
 	if err != nil {
 		return nil, err
 	}
