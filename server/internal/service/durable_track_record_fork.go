@@ -72,9 +72,15 @@ func (s *TrackRecordService) Recompute(ctx context.Context, ws, agentID pgtype.U
 	if !featureflags.DurableOutcomesEnabled(ctx, s.Flags) {
 		return nil
 	}
-	return s.inTx(ctx, func(q *db.Queries) error {
+	if err := s.inTx(ctx, func(q *db.Queries) error {
 		return recordTrack(ctx, q, ws, agentID, workClass, s.now())
-	})
+	}); err != nil {
+		return err
+	}
+	notices := durablePending{}
+	notices.addTrack(ws, agentID, workClass, "recomputed")
+	notices.publish()
+	return nil
 }
 
 // RecomputeAll is the nightly job. It recomputes every pair with an outcome settled in the
@@ -147,7 +153,11 @@ func (s *TrackRecordService) Pin(ctx context.Context, ws pgtype.UUID, actor Gove
 		}
 		return nil
 	})
-	return out, err
+	if err != nil {
+		return out, err
+	}
+	publishDurable(trackEvent(ws, agentID, workClass, "pinned"))
+	return out, nil
 }
 
 func (s *TrackRecordService) inTx(ctx context.Context, fn func(q *db.Queries) error) error {

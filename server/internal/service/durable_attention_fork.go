@@ -296,6 +296,7 @@ func (s *AttentionService) Admit(ctx context.Context, ask AskInput) (string, err
 	if err != nil {
 		return "", fmt.Errorf("record attention ask: %w", err)
 	}
+	publishDurable(attentionEvent(ask.WorkspaceID, ask.SubjectType, ask.SubjectID, "asked"))
 	// A question put to the deciders gets their predictions (durable spec 6.4). A failure here
 	// must not refuse the question itself.
 	if s.TxStarter != nil {
@@ -409,6 +410,7 @@ func (s *AttentionService) SetBudget(ctx context.Context, ws pgtype.UUID, minute
 	}); err != nil {
 		return AttentionBudget{}, fmt.Errorf("save attention budget: %w", err)
 	}
+	publishDurable(attentionEvent(ws, "workspace", ws, "budget_set"))
 	return s.Budget(ctx, ws)
 }
 
@@ -422,13 +424,46 @@ func (s *AttentionService) Answered(ctx context.Context, subjectType string, sub
 	if actualSeconds != nil {
 		seconds = pgtype.Int4{Int32: int32(min(max(*actualSeconds, 0), attentionMaxSeconds)), Valid: true}
 	}
-	_, err := s.Queries.MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
+	ws, open, err := s.openQuestionWorkspace(ctx, subjectType, subjectID)
+	if err != nil {
+		return err
+	}
+	_, err = s.Queries.MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
 		SubjectType: subjectType, SubjectID: subjectID, ActualSeconds: seconds,
 	})
 	if err != nil {
 		return fmt.Errorf("record attention answer: %w", err)
 	}
+	if open {
+		publishDurable(attentionEvent(ws, subjectType, subjectID, "answered"))
+	}
 	return nil
+}
+
+// openQuestionWorkspace reads the workspace of a question the ledger still holds open. The
+// generated answer query returns no workspace, and the notice needs one to reach the right
+// room, so this reads it first through the transaction starter, as the other raw statements
+// of the durable services do. Without a starter nothing is announced.
+func (s *AttentionService) openQuestionWorkspace(ctx context.Context, subjectType string, subjectID pgtype.UUID) (pgtype.UUID, bool, error) {
+	if s.TxStarter == nil {
+		return pgtype.UUID{}, false, nil
+	}
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return pgtype.UUID{}, false, fmt.Errorf("begin attention read: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	var ws pgtype.UUID
+	err = tx.QueryRow(ctx, `SELECT workspace_id FROM attention_ledger
+		WHERE subject_type = $1 AND subject_id = $2 AND state IN ('queued', 'delivered')
+		LIMIT 1`, subjectType, subjectID).Scan(&ws)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return pgtype.UUID{}, false, nil
+	}
+	if err != nil {
+		return pgtype.UUID{}, false, fmt.Errorf("read attention question: %w", err)
+	}
+	return ws, true, nil
 }
 
 // AnswerAppRequest records that a person decided an app action request, with the measured

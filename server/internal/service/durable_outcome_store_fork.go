@@ -189,6 +189,7 @@ func (s *OutcomeService) applyPage(ctx context.Context, afterSeq int64, cursor o
 	}
 
 	page := outcomePage{read: len(rows), lastSeq: afterSeq, cursor: cursor}
+	var pending durablePending
 	for _, r := range rows {
 		if r.Seq > page.lastSeq {
 			page.lastSeq = r.Seq
@@ -206,11 +207,13 @@ func (s *OutcomeService) applyPage(ctx context.Context, afterSeq int64, cursor o
 		if _, err := tx.Exec(ctx, "SAVEPOINT outcome_transition"); err != nil {
 			return outcomePage{}, err
 		}
+		mark := len(pending)
 		claimed, err := q.ClaimOutcomeTransition(ctx, r.ID)
 		if err == nil && claimed != 0 {
-			err = s.apply(ctx, q, r)
+			err = s.apply(ctx, q, r, &pending)
 		}
 		if err != nil {
+			pending = pending[:mark]
 			if _, rollbackErr := tx.Exec(ctx, "ROLLBACK TO SAVEPOINT outcome_transition"); rollbackErr != nil {
 				return outcomePage{}, fmt.Errorf("rollback transition %s: %w", util.UUIDToString(r.ID), rollbackErr)
 			}
@@ -256,13 +259,14 @@ func (s *OutcomeService) applyPage(ctx context.Context, afterSeq int64, cursor o
 	if err := tx.Commit(ctx); err != nil {
 		return outcomePage{}, fmt.Errorf("commit outcome page: %w", err)
 	}
+	pending.publish()
 	return page, nil
 }
 
 // apply reads one transition by lifecycle category (D32). Entering done opens an
 // outcome. Leaving done for an unfinished category reopens the current outcome,
 // and leaving done for cancelled reverts it. Any other change is not an outcome event.
-func (s *OutcomeService) apply(ctx context.Context, q *db.Queries, r db.ListIssueTransitionsAfterCursorRow) error {
+func (s *OutcomeService) apply(ctx context.Context, q *db.Queries, r db.ListIssueTransitionsAfterCursorRow, pending *durablePending) error {
 	if s.testApplyErr != nil {
 		if err := s.testApplyErr(r); err != nil {
 			return err
@@ -275,24 +279,30 @@ func (s *OutcomeService) apply(ctx context.Context, q *db.Queries, r db.ListIssu
 	to := LifecycleCategoryOf(r.ToCatalogCategory, r.ToStatusKey)
 	switch {
 	case to == "done" && from != "done":
-		return s.enterDone(ctx, q, r)
+		return s.enterDone(ctx, q, r, pending)
 	case from == "done" && to == "closed":
 		if _, err := q.RevertCurrentWorkOutcome(ctx, db.RevertCurrentWorkOutcomeParams{
 			WorkspaceID: r.WorkspaceID, IssueID: r.IssueID,
 		}); err != nil {
 			return err
 		}
-		return s.recordCurrentTrack(ctx, q, r.WorkspaceID, r.IssueID)
+		return s.recordCurrentTrack(ctx, q, r.WorkspaceID, r.IssueID, pending)
 	case from == "done" && to != "done":
-		_, err := q.ReopenCurrentWorkOutcome(ctx, db.ReopenCurrentWorkOutcomeParams{
+		if _, err := q.ReopenCurrentWorkOutcome(ctx, db.ReopenCurrentWorkOutcomeParams{
 			WorkspaceID: r.WorkspaceID, IssueID: r.IssueID,
-		})
-		return err
+		}); err != nil {
+			return err
+		}
+		o, found, err := currentOutcome(ctx, q, r.WorkspaceID, r.IssueID)
+		if err != nil || !found {
+			return err
+		}
+		pending.add(outcomeEvent(o.WorkspaceID, o.ID, "reopened"))
 	}
 	return nil
 }
 
-func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.ListIssueTransitionsAfterCursorRow) error {
+func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.ListIssueTransitionsAfterCursorRow, pending *durablePending) error {
 	if r.OutcomesDisabled {
 		return nil
 	}
@@ -388,20 +398,35 @@ func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.List
 	}); err != nil {
 		return fmt.Errorf("supersede previous outcome: %w", err)
 	}
+	pending.add(outcomeEvent(outcome.WorkspaceID, outcome.ID, "opened"))
 	return nil
+}
+
+// currentOutcome reads the issue's current outcome, if it has one.
+func currentOutcome(ctx context.Context, q *db.Queries, ws, issue pgtype.UUID) (db.WorkOutcome, bool, error) {
+	o, err := q.GetCurrentWorkOutcomeForIssue(ctx, db.GetCurrentWorkOutcomeForIssueParams{WorkspaceID: ws, IssueID: issue})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return db.WorkOutcome{}, false, nil
+	}
+	if err != nil {
+		return db.WorkOutcome{}, false, fmt.Errorf("read current outcome: %w", err)
+	}
+	return o, true, nil
 }
 
 // recordCurrentTrack recomputes the pair of the issue's current outcome, when it has one.
 // A revert settles that outcome (spec 2.4), so its pair moves too.
-func (s *OutcomeService) recordCurrentTrack(ctx context.Context, q *db.Queries, ws, issue pgtype.UUID) error {
-	o, err := q.GetCurrentWorkOutcomeForIssue(ctx, db.GetCurrentWorkOutcomeForIssueParams{WorkspaceID: ws, IssueID: issue})
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil
+func (s *OutcomeService) recordCurrentTrack(ctx context.Context, q *db.Queries, ws, issue pgtype.UUID, pending *durablePending) error {
+	o, found, err := currentOutcome(ctx, q, ws, issue)
+	if err != nil || !found {
+		return err
 	}
-	if err != nil {
-		return fmt.Errorf("read current outcome: %w", err)
+	if err := recordTrack(ctx, q, o.WorkspaceID, o.AgentID, o.WorkClass, s.now()); err != nil {
+		return err
 	}
-	return recordTrack(ctx, q, o.WorkspaceID, o.AgentID, o.WorkClass, s.now())
+	pending.add(outcomeEvent(o.WorkspaceID, o.ID, "reverted"))
+	pending.addTrack(o.WorkspaceID, o.AgentID, o.WorkClass, "recomputed")
+	return nil
 }
 
 // ScheduleChecks gives the current outcomes their checks (spec 2.5). It is a no-op while
@@ -490,12 +515,15 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 	if err != nil {
 		return 0, fmt.Errorf("settle outcome %s: %w", util.UUIDToString(o.ID), err)
 	}
+	var pending durablePending
 	if n == 1 {
+		pending.add(outcomeEvent(o.WorkspaceID, o.ID, "settled"))
 		// A settled result moves its pair's record and mode at once, so a high fail
 		// takes effect with the verdict (spec 3.2).
 		if err := recordTrack(ctx, q, o.WorkspaceID, o.AgentID, o.WorkClass, s.now()); err != nil {
 			return 0, err
 		}
+		pending.addTrack(o.WorkspaceID, o.AgentID, o.WorkClass, "recomputed")
 		// A settled high fail drops its squad one level in this transaction (spec 3.4).
 		settled := o
 		settled.Verdict, settled.Severity = v.Verdict, v.Severity
@@ -511,6 +539,7 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 	if err := tx.Commit(ctx); err != nil {
 		return 0, fmt.Errorf("commit settle: %w", err)
 	}
+	pending.publish()
 	if n == 1 && s.Dossier != nil {
 		// The lesson task comes after the verdict commits. A failure is logged, not returned,
 		// because the verdict stands either way.

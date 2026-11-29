@@ -439,6 +439,7 @@ func (s *VerificationService) Record(ctx context.Context, ws pgtype.UUID, actor 
 	if err != nil {
 		return out, err
 	}
+	publishDurable(outcomeEvent(ws, out.OutcomeID, "verified"))
 	if out.VerifierType == verifierTypeAgent && out.CriterionID.Valid && s.Jury != nil {
 		if err := s.Jury.OnVote(ctx, out); err != nil {
 			return out, fmt.Errorf("jury vote: %w", err)
@@ -599,7 +600,13 @@ func (s *VerificationService) Override(ctx context.Context, ws pgtype.UUID, acto
 		out, err = q.GetWorkOutcomeInWorkspace(ctx, db.GetWorkOutcomeInWorkspaceParams{ID: o.ID, WorkspaceID: ws})
 		return err
 	})
-	return out, err
+	if err != nil {
+		return out, err
+	}
+	notices := durablePending{outcomeEvent(ws, out.ID, "overridden")}
+	notices.addTrack(ws, out.AgentID, out.WorkClass, "recomputed")
+	notices.publish()
+	return out, nil
 }
 
 // PickVerifier chooses the agent that checks an outcome whose doer is doer, in the order

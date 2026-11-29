@@ -34,6 +34,7 @@ import { labelKeys } from "../labels/queries";
 import { propertyKeys } from "../properties/queries";
 import { issueStatusKeys } from "../issue-statuses/queries";
 import { flowDraftKeys } from "../flow-drafts/queries";
+import { durableRefreshers } from "../durable/realtime";
 import { issueFlowKeys, issueWorkflowKeys } from "../issue-workflows/queries";
 import { issueViewKeys } from "../issue-views/queries";
 import { issueViewPrefKeys } from "../issue-views/preferences";
@@ -910,6 +911,7 @@ export function useRealtimeSync(
     });
 
     const refreshMap: Record<string, () => void> = {
+      ...durableRefreshers(qc, getCurrentWsId),
       inbox: () => {
         const wsId = getCurrentWsId();
         if (wsId) void onInboxInvalidate(qc, wsId);

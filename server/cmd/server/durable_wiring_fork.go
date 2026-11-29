@@ -11,6 +11,8 @@ import (
 )
 
 func registerDurableWiring(schedulerMgr *scheduler.Manager, queries *db.Queries, pool *pgxpool.Pool, taskSvc *service.TaskService, h *handler.Handler, flags *featureflag.Service) {
+	// The durable services announce their changes on the server's bus (spec 14.5).
+	service.SetDurableEventBus(taskSvc.Bus)
 	// Every minute: a transition into done opens a work outcome, and due outcomes are settled (durable spec 2.4).
 	durableJury := service.NewJuryService(queries, pool, taskSvc)
 	durableJury.Flags = flags

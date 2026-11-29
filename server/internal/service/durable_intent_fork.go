@@ -131,6 +131,7 @@ func (s *IntentService) Rehearse(ctx context.Context, eventID pgtype.UUID, in co
 			return pgtype.UUID{}, fmt.Errorf("link effect to intent: %w", err)
 		}
 	}
+	publishDurable(intentEvent(in.WS, row.ID, "proposed"))
 	s.admitIntent(ctx, in, row.ID, call, rationale)
 	return row.ID, nil
 }
@@ -158,6 +159,14 @@ func (s *IntentService) List(ctx context.Context, ws pgtype.UUID, state string, 
 // approval, or one after a rejection or expiry, returns ErrIntentNotPending and runs
 // nothing.
 func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, edited *connectedapps.CanonicalCall, note string) (db.EffectIntent, error) {
+	it, err := s.approve(ctx, ws, actor, id, edited, note)
+	if err == nil {
+		publishDurable(intentEvent(ws, id, "approved"))
+	}
+	return it, err
+}
+
+func (s *IntentService) approve(ctx context.Context, ws, actor, id pgtype.UUID, edited *connectedapps.CanonicalCall, note string) (db.EffectIntent, error) {
 	if !s.enabled(ctx) {
 		return db.EffectIntent{}, ErrEffectsOff
 	}
@@ -482,6 +491,7 @@ func (s *IntentService) Reject(ctx context.Context, ws, actor, id pgtype.UUID, n
 	if err := tx.Commit(ctx); err != nil {
 		return db.EffectIntent{}, err
 	}
+	publishDurable(intentEvent(ws, id, "rejected"))
 	s.wake(ctx, it, actor, "rejected: "+note)
 	return s.Get(ctx, ws, id)
 }
@@ -505,6 +515,7 @@ func (s *IntentService) Expire(ctx context.Context) (int, error) {
 			return total, err
 		}
 		for _, it := range rows {
+			publishDurable(intentEvent(it.WorkspaceID, it.ID, "expired"))
 			s.wake(ctx, it, pgtype.UUID{}, "expired without a decision after 72 hours; the action was not run")
 		}
 		total += len(rows)
@@ -586,6 +597,7 @@ func (s *IntentService) reviewStaleApprovals(ctx context.Context) error {
 		return err
 	}
 	for _, it := range intents {
+		publishDurable(intentEvent(it.WorkspaceID, it.ID, "failed"))
 		s.postIntentComment(ctx, it, "failed", false, intentInterruptedNote)
 		s.wake(ctx, it, it.DecidedBy, intentInterruptedNote)
 	}
