@@ -33,6 +33,13 @@ COPY packages/ui/ packages/ui/
 COPY packages/tsconfig/ packages/tsconfig/
 COPY packages/vitest-setup/ packages/vitest-setup/
 COPY platform-management/console/ platform-management/console/
+# @multica/core imports the catalog's generated code, which is not committed. Generate it
+# before the build, as Dockerfile.web does.
+COPY catalog/ catalog/
+COPY scripts/catalog/ scripts/catalog/
+COPY scripts/lib/ scripts/lib/
+COPY scripts/generate-kitviet-pack.mjs scripts/generate-kitviet-pack.mjs
+RUN node scripts/catalog/cli.mjs build --target ts
 RUN pnpm --filter @multica/platform-console build
 
 # --- Build stage ---
