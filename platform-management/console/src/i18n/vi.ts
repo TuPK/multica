@@ -2,6 +2,16 @@
 // back to English, so a new English string never renders blank. Placeholders
 // {0}, {1}, ... keep their position in the translated sentence.
 export const vi: Record<string, string> = {
+  "Signup approvals": "Duyệt đăng ký",
+  "Waiting for approval": "Đang chờ duyệt",
+  "Loading signups...": "Đang tải các đăng ký...",
+  "Failed to load signups": "Không tải được các đăng ký",
+  "No signups waiting for approval": "Không có đăng ký nào đang chờ duyệt",
+  "New public signups appear here until an operator approves or rejects them.": "Đăng ký công khai mới sẽ hiện ở đây cho đến khi quản trị viên duyệt hoặc từ chối.",
+  "Signed up": "Đăng ký lúc",
+  "signup for {0}": "đăng ký của {0}",
+  "This account has already been decided.": "Tài khoản này đã được quyết định trước đó.",
+  "Failed to record the decision": "Không ghi được quyết định",
   " ({0} subscribers)": " ({0} người đăng ký)",
   " (approved {0})": " (đã duyệt {0})",
   ", requested": ", đã yêu cầu",

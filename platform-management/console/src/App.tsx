@@ -29,6 +29,7 @@ import { RuntimeDetail } from "./screens/RuntimeDetail";
 import { TenantPolicy } from "./screens/TenantPolicy";
 import { QuotaRequests } from "./screens/QuotaRequests";
 import { Approvals } from "./screens/Approvals";
+import { SignupApprovals } from "./screens/SignupApprovals";
 import { LegalHolds } from "./screens/LegalHolds";
 import { t } from "./i18n";
 
@@ -46,6 +47,7 @@ type Screen =
   | "runtime-detail"
   | "quota-requests"
   | "approvals"
+  | "signup-approvals"
   | "legal-holds"
   | "payment-notices"
   | "einvoices"
@@ -83,6 +85,7 @@ const SCREEN_PATHS: Record<
   runtimes: "/runtimes",
   "quota-requests": "/quota-requests",
   approvals: "/approvals",
+  "signup-approvals": "/signup-approvals",
   "legal-holds": "/legal-holds",
   orders: "/orders",
   "payment-notices": "/payment-notices",
@@ -204,6 +207,7 @@ function canAccessScreen(screen: string, role: StaffRole): boolean {
     screen === "accounts" ||
     screen === "resources" ||
     screen === "approvals" ||
+    screen === "signup-approvals" ||
     screen === "legal-holds"
   ) {
     return role === "system_admin";
@@ -470,6 +474,8 @@ export function App() {
         return <QuotaRequests userRole={me.role} />;
       case "approvals":
         return <Approvals userRole={me.role} />;
+      case "signup-approvals":
+        return <SignupApprovals userRole={me.role} />;
       case "legal-holds":
         return <LegalHolds userRole={me.role} />;
       case "deletion-requests":

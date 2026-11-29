@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-query";
 import { PlatformApiError, platformFetch, platformFetchText, type PlatformTextResponse } from "./client";
 import {
+  parseSignupApprovalList,
+  type SignupApprovalUser,
   parseAuditPage,
   parseMe,
   parseNotePage,
@@ -356,6 +358,7 @@ export const platformKeys = {
     ["platform", "quota-requests", "list", clean(filters)] as const,
   quotaRequest: (id: string) => ["platform", "quota-requests", "detail", id] as const,
   approvals: () => ["platform", "approvals"] as const,
+  signupApprovals: () => ["platform", "signup-approvals"] as const,
   legalHolds: () => ["platform", "legal-holds"] as const,
   workspace: (id: string) => ["platform", "workspaces", "detail", id] as const,
   workspaceUsage: (id: string) => ["platform", "workspaces", "usage", id] as const,
@@ -2469,5 +2472,32 @@ export function useExportAudit() {
           accept: vars.format === "csv" ? "text/csv" : "application/x-ndjson",
         },
       ),
+  });
+}
+
+/** Public signups waiting for an operator decision, oldest first. */
+export function useSignupApprovals(enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.signupApprovals(),
+    enabled,
+    queryFn: async ({ signal }): Promise<SignupApprovalUser[]> =>
+      parseSignupApprovalList(await platformFetch("/signup-approvals", { signal })),
+  });
+}
+
+/**
+ * Approve or reject a pending public signup. A decided account answers 409 and
+ * is not changed again; the queue is refetched either way.
+ */
+export function useDecideSignupApproval() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { id: string; decision: "approve" | "reject" }): Promise<void> => {
+      await platformFetch(`/signup-approvals/${pathSegment(vars.id)}/${vars.decision}`, {
+        method: "POST",
+      });
+    },
+    onSuccess: () =>
+      invalidateAll(queryClient, [platformKeys.signupApprovals(), platformKeys.audits()]),
   });
 }

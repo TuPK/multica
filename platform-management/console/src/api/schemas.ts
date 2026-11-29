@@ -1944,3 +1944,29 @@ export function parseLegalHoldList(data: unknown): LegalHoldList {
     { endpoint: "GET /api/platform/legal-holds" },
   );
 }
+
+// Operator queue of public signups. A status outside the three known states
+// reads as pending, so an unknown value is never shown as decided.
+export const SignupApprovalUserSchema = z.object({
+  id: z.string(),
+  email: z.string().default(""),
+  name: z.string().default(""),
+  approval_status: z.enum(["pending", "approved", "rejected"]).catch("pending"),
+  created_at: z.string().default(""),
+  decided_at: z.string().nullable().default(null),
+  decided_by: z.string().default(""),
+});
+export type SignupApprovalUser = z.output<typeof SignupApprovalUserSchema>;
+
+export const SignupApprovalListSchema = z.object({
+  users: nullableArray(SignupApprovalUserSchema),
+});
+
+export function parseSignupApprovalList(data: unknown): SignupApprovalUser[] {
+  return parseWithFallback<{ users: SignupApprovalUser[] }>(
+    data,
+    SignupApprovalListSchema,
+    { users: [] },
+    { endpoint: "GET /api/platform/signup-approvals" },
+  ).users;
+}
