@@ -313,7 +313,7 @@ function AgentChannelRow({
                   <DropdownMenuItem
                     onClick={() =>
                       openExternal(
-                        `https://multica.ai/docs${docsLocalePrefix(i18n.language)}/lark-bot-integration`,
+                        `https://delegora.io.vn/docs${docsLocalePrefix(i18n.language)}/lark-bot-integration`,
                       )
                     }
                   >

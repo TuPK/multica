@@ -9,22 +9,22 @@ describe("sitemap.xml", () => {
 
   it("lists every released marketing route, including /download", () => {
     const live = siteRoutes().filter(isLiveRoute);
-    expect(urls).toEqual(live.map((route) => (route === "/" ? "https://www.multica.ai" : `https://www.multica.ai${route}`)));
-    expect(urls).toContain("https://www.multica.ai/download");
-    expect(urls).not.toContain("https://www.multica.ai/usecases");
+    expect(urls).toEqual(live.map((route) => (route === "/" ? "https://delegora.io.vn" : `https://delegora.io.vn${route}`)));
+    expect(urls).toContain("https://delegora.io.vn/download");
+    expect(urls).not.toContain("https://delegora.io.vn/usecases");
   });
 
   it("dates only the pages that change with each release", () => {
     const dated = entries.filter((entry) => entry.lastModified).map((entry) => entry.url);
-    expect(dated).toEqual(["https://www.multica.ai", "https://www.multica.ai/changelog"]);
+    expect(dated).toEqual(["https://delegora.io.vn", "https://delegora.io.vn/changelog"]);
   });
 
   it("declares every language version", () => {
     const download = entries.find((entry) => entry.url.endsWith("/download"));
     expect(download?.alternates?.languages).toMatchObject({
-      en: "https://www.multica.ai/download",
-      "zh-Hans": "https://www.multica.ai/zh/download",
-      "x-default": "https://www.multica.ai/download",
+      en: "https://delegora.io.vn/download",
+      "zh-Hans": "https://delegora.io.vn/zh/download",
+      "x-default": "https://delegora.io.vn/download",
     });
   });
 });

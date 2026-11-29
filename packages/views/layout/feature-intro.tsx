@@ -27,7 +27,7 @@ export type FeatureDocsSlug =
   | "issue-wakeups";
 
 export function featureDocsHref(slug: FeatureDocsSlug, language?: string): string {
-  return `https://multica.ai/docs${docsLocalePrefix(language)}/${slug}`;
+  return `https://delegora.io.vn/docs${docsLocalePrefix(language)}/${slug}`;
 }
 
 interface FeatureIntroProps {

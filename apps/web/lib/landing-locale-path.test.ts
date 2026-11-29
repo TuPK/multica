@@ -61,12 +61,12 @@ describe("landing locale paths", () => {
   });
 
   it("lists every language's URL with English as the default", () => {
-    expect(landingAlternates("/", "https://www.multica.ai")).toEqual({
-      en: "https://www.multica.ai/",
-      "zh-Hans": "https://www.multica.ai/zh",
-      ko: "https://www.multica.ai/ko",
-      ja: "https://www.multica.ai/ja",
-      "x-default": "https://www.multica.ai/",
+    expect(landingAlternates("/", "https://delegora.io.vn")).toEqual({
+      en: "https://delegora.io.vn/",
+      "zh-Hans": "https://delegora.io.vn/zh",
+      ko: "https://delegora.io.vn/ko",
+      ja: "https://delegora.io.vn/ja",
+      "x-default": "https://delegora.io.vn/",
     });
     expect(landingAlternates("/download")).toMatchObject({ "zh-Hans": "/zh/download", "x-default": "/download" });
   });

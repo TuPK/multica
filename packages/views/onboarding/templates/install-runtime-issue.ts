@@ -41,7 +41,7 @@ That gives you the project-management layer first. Once a runtime is connected, 
 
 ## Install your first agent runtime
 
-Full guide: https://multica.ai/docs/install-agent-runtime
+Full guide: https://delegora.io.vn/docs/install-agent-runtime
 
 For English users, the fastest first path is Codex:
 
@@ -83,7 +83,7 @@ const zh = `欢迎来到 Delegora。
 
 ## 安装第一个 Agent 运行时
 
-完整文档:https://multica.ai/docs/install-agent-runtime
+完整文档:https://delegora.io.vn/docs/install-agent-runtime
 
 中文用户建议先装 Kimi Code CLI（旧版 Kimi CLI 已停止维护）。
 
@@ -127,7 +127,7 @@ runtime이 준비되기 전에는 다음을 해볼 수 있습니다:
 
 ## 첫 agent runtime 설치하기
 
-전체 가이드: https://multica.ai/docs/install-agent-runtime
+전체 가이드: https://delegora.io.vn/docs/install-agent-runtime
 
 한국어 사용자는 Codex로 시작하는 것이 가장 빠릅니다:
 
@@ -169,7 +169,7 @@ runtime が準備できる前に、次のことを試せます:
 
 ## 最初の agent runtime をインストールする
 
-詳しいガイド: https://multica.ai/docs/install-agent-runtime
+詳しいガイド: https://delegora.io.vn/docs/install-agent-runtime
 
 日本語ユーザーには、Codex で始めるのが最も速い経路です:
 

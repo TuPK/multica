@@ -108,7 +108,7 @@ function ChannelConnectSteps({
   };
   const openGuide = () =>
     openExternal(
-      `https://multica.ai/docs${docsLocalePrefix(i18n.language)}/${channel}-bot-integration`,
+      `https://delegora.io.vn/docs${docsLocalePrefix(i18n.language)}/${channel}-bot-integration`,
     );
   const scanWecom =
     channel === "wecom" &&

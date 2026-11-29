@@ -60,12 +60,12 @@ export function WebhookEventFilterSection({
   const payloadSupported = useConfigStore((state) => state.webhookPayloadConditionsSupported);
   const { errors } = resolveEventFilterDrafts(drafts);
   const docsHref = isTraditionalChinese(i18n.language)
-    ? `https://multica.ai/docs/zh-Hant/autopilots#${encodeURIComponent("事件過濾")}`
+    ? `https://delegora.io.vn/docs/zh-Hant/autopilots#${encodeURIComponent("事件過濾")}`
     : i18n.language?.startsWith("zh")
-      ? `https://multica.ai/docs/zh/autopilots#${encodeURIComponent("事件过滤")}`
+      ? `https://delegora.io.vn/docs/zh/autopilots#${encodeURIComponent("事件过滤")}`
       : i18n.language?.startsWith("fr")
-        ? `https://multica.ai/docs/fr/autopilots#${encodeURIComponent("filtres-dévénements")}`
-        : "https://multica.ai/docs/autopilots#event-filters";
+        ? `https://delegora.io.vn/docs/fr/autopilots#${encodeURIComponent("filtres-dévénements")}`
+        : "https://delegora.io.vn/docs/autopilots#event-filters";
 
   // A blocked save lands the user on the first field that blocked it.
   useEffect(() => {
