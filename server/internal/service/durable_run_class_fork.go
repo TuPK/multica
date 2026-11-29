@@ -43,6 +43,11 @@ func durableRunClassOf(taskContext []byte) RunClass {
 	return ""
 }
 
+// IsShadowRunContext reports whether a task's context marks it a shadow run (durable spec 9.4).
+func IsShadowRunContext(taskContext []byte) bool {
+	return durableRunClassOf(taskContext) == RunClassShadow
+}
+
 // budgetHoldsClass reports whether a budget's classes hold class. The verification and
 // shadow classes were added after budgets existed, and a migration cannot update the
 // budget table (its number sorts before the table's creation), so a budget that lists

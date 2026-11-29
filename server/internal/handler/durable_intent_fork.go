@@ -231,7 +231,7 @@ func (h *Handler) ApproveIntent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "intents are not configured")
 		return
 	}
-	it, err := h.durable.Intents.Approve(r.Context(), wsUUID, member.UserID, id, req.EditedCall, strings.TrimSpace(req.Note))
+	it, err := h.durable.Intents.ApproveAsPerson(r.Context(), wsUUID, member.UserID, id, req.EditedCall, strings.TrimSpace(req.Note))
 	if err != nil {
 		intentError(w, err)
 		return
@@ -274,7 +274,7 @@ func (h *Handler) RejectIntent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "intents are not configured")
 		return
 	}
-	it, err := h.durable.Intents.Reject(r.Context(), wsUUID, member.UserID, id, req.Note)
+	it, err := h.durable.Intents.RejectAsPerson(r.Context(), wsUUID, member.UserID, id, req.Note)
 	if err != nil {
 		intentError(w, err)
 		return
@@ -341,7 +341,7 @@ func (h *Handler) ApproveIntentBatch(w http.ResponseWriter, r *http.Request) {
 			out = append(out, result{ID: raw, Error: "only the owner, an admin, or the member whose action this is can decide on it", Status: http.StatusForbidden})
 			continue
 		}
-		it, err := h.durable.Intents.Approve(r.Context(), wsUUID, member.UserID, id, nil, "")
+		it, err := h.durable.Intents.ApproveAsPerson(r.Context(), wsUUID, member.UserID, id, nil, "")
 		if err != nil {
 			status := http.StatusInternalServerError
 			switch {

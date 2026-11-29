@@ -648,3 +648,26 @@ func intentToolkit(target string) string {
 	toolkit, _, _ := strings.Cut(target, "/")
 	return toolkit
 }
+
+// ApproveAsPerson approves an intent as the person's own decision. It resolves the predictions
+// made for the intent, so the Secretary's accuracy counts the decision (durable spec 6.2).
+func (s *IntentService) ApproveAsPerson(ctx context.Context, ws, actor, id pgtype.UUID, edited *connectedapps.CanonicalCall, note string) (db.EffectIntent, error) {
+	var out db.EffectIntent
+	err := s.delegation().Settle(ctx, ws, nil, "effect_intent", id, actor, "approve", AskInput{}, func() error {
+		var err error
+		out, err = s.Approve(ctx, ws, actor, id, edited, note)
+		return err
+	})
+	return out, err
+}
+
+// RejectAsPerson rejects an intent as the person's own decision and resolves its predictions.
+func (s *IntentService) RejectAsPerson(ctx context.Context, ws, actor, id pgtype.UUID, note string) (db.EffectIntent, error) {
+	var out db.EffectIntent
+	err := s.delegation().Settle(ctx, ws, nil, "effect_intent", id, actor, "reject", AskInput{}, func() error {
+		var err error
+		out, err = s.Reject(ctx, ws, actor, id, note)
+		return err
+	})
+	return out, err
+}

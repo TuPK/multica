@@ -36,11 +36,19 @@ ORDER BY s.id;
 
 -- name: MarkAttentionAnswered :execrows
 -- The person decided the question. A question with no row, or one already answered, is
--- left as it is.
+-- left as it is. A question the Secretary predicted at 0.8 or more costs half its estimate
+-- (spec 7.2); the estimate is halved here, once, because the state guard stops a second answer.
 UPDATE attention_ledger
-SET state = 'answered', answered_at = now(), actual_seconds = sqlc.narg(actual_seconds)::integer
+SET state = 'answered', answered_at = now(), actual_seconds = sqlc.narg(actual_seconds)::integer,
+    estimated_minutes = CASE WHEN sqlc.arg(predicted_discount)::boolean THEN estimated_minutes * 0.5 ELSE estimated_minutes END
 WHERE subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id)
   AND state IN ('queued', 'delivered');
+
+-- name: MaxPredictionConfidenceForSubject :one
+-- The highest confidence predicted for a question in the workspace, 0 when none was predicted.
+SELECT COALESCE(MAX(confidence), 0)::float8 AS max_confidence
+FROM decision_prediction
+WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id);
 
 -- name: ListQueuedAttentionAsks :many
 -- The questions waiting for the budget, in the order the brief shows them: the reasons that

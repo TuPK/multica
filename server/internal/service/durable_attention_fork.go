@@ -428,8 +428,19 @@ func (s *AttentionService) Answered(ctx context.Context, subjectType string, sub
 	if err != nil {
 		return err
 	}
+	// The Secretary may predict a question after it was asked, so the discount is decided here.
+	discount := false
+	if open {
+		conf, err := s.Queries.MaxPredictionConfidenceForSubject(ctx, db.MaxPredictionConfidenceForSubjectParams{
+			WorkspaceID: ws, SubjectType: subjectType, SubjectID: subjectID,
+		})
+		if err != nil {
+			return fmt.Errorf("load prediction confidence: %w", err)
+		}
+		discount = conf >= attentionPredictedConfidence
+	}
 	_, err = s.Queries.MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
-		SubjectType: subjectType, SubjectID: subjectID, ActualSeconds: seconds,
+		SubjectType: subjectType, SubjectID: subjectID, ActualSeconds: seconds, PredictedDiscount: discount,
 	})
 	if err != nil {
 		return fmt.Errorf("record attention answer: %w", err)

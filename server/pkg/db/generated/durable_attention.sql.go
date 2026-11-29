@@ -334,25 +334,53 @@ func (q *Queries) ListQueuedAttentionForMember(ctx context.Context, arg ListQueu
 
 const markAttentionAnswered = `-- name: MarkAttentionAnswered :execrows
 UPDATE attention_ledger
-SET state = 'answered', answered_at = now(), actual_seconds = $1::integer
-WHERE subject_type = $2 AND subject_id = $3
+SET state = 'answered', answered_at = now(), actual_seconds = $1::integer,
+    estimated_minutes = CASE WHEN $2::boolean THEN estimated_minutes * 0.5 ELSE estimated_minutes END
+WHERE subject_type = $3 AND subject_id = $4
   AND state IN ('queued', 'delivered')
 `
 
 type MarkAttentionAnsweredParams struct {
-	ActualSeconds pgtype.Int4 `json:"actual_seconds"`
-	SubjectType   string      `json:"subject_type"`
-	SubjectID     pgtype.UUID `json:"subject_id"`
+	ActualSeconds     pgtype.Int4 `json:"actual_seconds"`
+	PredictedDiscount bool        `json:"predicted_discount"`
+	SubjectType       string      `json:"subject_type"`
+	SubjectID         pgtype.UUID `json:"subject_id"`
 }
 
 // The person decided the question. A question with no row, or one already answered, is
-// left as it is.
+// left as it is. A question the Secretary predicted at 0.8 or more costs half its estimate
+// (spec 7.2); the estimate is halved here, once, because the state guard stops a second answer.
 func (q *Queries) MarkAttentionAnswered(ctx context.Context, arg MarkAttentionAnsweredParams) (int64, error) {
-	result, err := q.db.Exec(ctx, markAttentionAnswered, arg.ActualSeconds, arg.SubjectType, arg.SubjectID)
+	result, err := q.db.Exec(ctx, markAttentionAnswered,
+		arg.ActualSeconds,
+		arg.PredictedDiscount,
+		arg.SubjectType,
+		arg.SubjectID,
+	)
 	if err != nil {
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const maxPredictionConfidenceForSubject = `-- name: MaxPredictionConfidenceForSubject :one
+SELECT COALESCE(MAX(confidence), 0)::float8 AS max_confidence
+FROM decision_prediction
+WHERE workspace_id = $1 AND subject_type = $2 AND subject_id = $3
+`
+
+type MaxPredictionConfidenceForSubjectParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	SubjectType string      `json:"subject_type"`
+	SubjectID   pgtype.UUID `json:"subject_id"`
+}
+
+// The highest confidence predicted for a question in the workspace, 0 when none was predicted.
+func (q *Queries) MaxPredictionConfidenceForSubject(ctx context.Context, arg MaxPredictionConfidenceForSubjectParams) (float64, error) {
+	row := q.db.QueryRow(ctx, maxPredictionConfidenceForSubject, arg.WorkspaceID, arg.SubjectType, arg.SubjectID)
+	var max_confidence float64
+	err := row.Scan(&max_confidence)
+	return max_confidence, err
 }
 
 const setWorkspaceAttentionBudget = `-- name: SetWorkspaceAttentionBudget :one

@@ -143,6 +143,10 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 	}
 	if task, ok := h.taskFromRequestHeader(r); ok {
 		in.TaskID, in.AgentID = task.ID, task.AgentID
+		// A shadow run may only read (durable spec D18): any other class it declares is blocked.
+		if service.IsShadowRunContext(task.Context) && req.Class != connectedapps.EffectRead {
+			in.Prior = connectedapps.PolicyBlock
+		}
 	}
 	ticket, err := h.durable.Effects.Gate(r.Context(), in)
 	if err != nil {

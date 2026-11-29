@@ -13,6 +13,9 @@ import (
 // refused with (durable spec 9.4 (d)). A shadow run reads; every change answers 403.
 const shadowTaskCode = "shadow_task"
 
+// shadowEffectDeclarePath is the route an agent declares an effect on.
+const shadowEffectDeclarePath = "/api/effects/declare"
+
 // shadowRunKind is the durable kind a shadow task's context carries.
 const shadowRunKind = "shadow"
 
@@ -34,6 +37,11 @@ func shadowMutationRefused(method string, taskContext []byte) bool {
 func shadowTaskMutationRefused(w http.ResponseWriter, r *http.Request, q *db.Queries, taskID pgtype.UUID) bool {
 	switch r.Method {
 	case http.MethodGet, http.MethodHead, http.MethodOptions:
+		return false
+	}
+	// A declaration is the effect registry's decision, not a change: the handler blocks any class
+	// a shadow run declares other than read, and records the rest (durable spec D18).
+	if r.URL.Path == shadowEffectDeclarePath {
 		return false
 	}
 	task, err := q.GetAgentTask(r.Context(), taskID)
