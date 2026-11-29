@@ -389,3 +389,23 @@ func BenchmarkGate(b *testing.B) {
 	b.StopTimer()
 	b.ReportMetric(float64(reads), "reads/op")
 }
+
+func TestFinishWithResultRedactsProviderSecrets(t *testing.T) {
+	fx := newEffectFixture(t, "")
+	svc, _ := effectService(t, fx.principalFixture, true)
+	ctx := context.Background()
+	event, err := svc.Gate(ctx, fx.request(connectedapps.SourceConnectedApp, connectedapps.EffectWrite, connectedapps.ReversibilityReversible))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.FinishWithResult(ctx, util.MustParseUUID(fx.WorkspaceID), event.EventID, "executed", nil, map[string]any{"access_token": "provider-secret", "message": "ordinary content"}); err != nil {
+		t.Fatal(err)
+	}
+	var result []byte
+	if err := fx.Pool.QueryRow(ctx, `SELECT result FROM effect_event WHERE workspace_id=$1 AND id=$2`, fx.WorkspaceID, event.EventID).Scan(&result); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(result), "provider-secret") || !strings.Contains(string(result), "ordinary content") {
+		t.Fatalf("unexpected result: %s", result)
+	}
+}

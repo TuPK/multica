@@ -7,12 +7,13 @@ import (
 	"testing"
 
 	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 func TestPredictionRedactsCommonKeySeparators(t *testing.T) {
 	for _, key := range []string{"api.key", "x-api-key", "access.token", "api/key", "api:key"} {
 		t.Run(key, func(t *testing.T) {
-			if !predictionSensitiveKey(key) {
+			if !redact.Sensitive(key) {
 				t.Errorf("key %q was not identified as sensitive", key)
 			}
 			preview := Preview{Fields: []PreviewField{{Label: "config", After: key + "=abc123"}, {Label: "json", After: `{"` + key + `":"abc123","region":"safe-marker"}`}}}

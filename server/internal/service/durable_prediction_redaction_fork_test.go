@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 func TestIntentPredictionSubjectRedactsNestedPreviewSecrets(t *testing.T) {
@@ -75,7 +76,7 @@ func TestSanitizePredictionTextPlainText(t *testing.T) {
 		{"ordinary content", "ordinary content"},
 	} {
 		t.Run(tc.input, func(t *testing.T) {
-			if got := sanitizePredictionText(tc.input); got != tc.want {
+			if got := redact.String(tc.input); got != tc.want {
 				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
@@ -121,7 +122,8 @@ func TestPredictionSubjectsRedactFreeText(t *testing.T) {
 	leader := pt.Agent(t, "redaction leader", "")
 	squad := pt.Squad(t, "redaction squad", leader)
 	issue := pt.Issue(t, "API_TOKEN=title-secret")
-	pt.Exec(t, `UPDATE issue SET description='API_TOKEN=description-secret' WHERE workspace_id=$1 AND id=$2`, pt.ws, issue)
+	pt.Exec(t, `UPDATE issue SET description='API_TOKEN=description-secret
+Dùng ghp_abc123def456ghi789jkl012mno345pqr678' WHERE workspace_id=$1 AND id=$2`, pt.ws, issue)
 	proposal := realProposal(t, pt)
 	pt.Exec(t, `UPDATE proposal SET issue_id=$3 WHERE workspace_id=$1 AND id=$2`, pt.ws, proposal, issue)
 	outcome, inquiry, criterion := dbid.NewV7(), dbid.NewV7(), dbid.NewV7()
@@ -141,12 +143,42 @@ func TestPredictionSubjectsRedactFreeText(t *testing.T) {
 			}
 			var raw []byte
 			pt.QueryRow(t, `SELECT t.context FROM agent_task_queue t JOIN decision_prediction p ON p.predictor_task_id=t.id WHERE p.workspace_id=$1 AND p.subject_type=$2 AND p.subject_id=$3`, pt.ws, tc.kind, tc.id).Scan(&raw)
-			if strings.Contains(string(raw), "-secret") {
+			if strings.Contains(string(raw), "-secret") || strings.Contains(string(raw), "ghp_abc123def456ghi789jkl012mno345pqr678") {
 				t.Fatalf("secret in context: %s", raw)
 			}
 			if !strings.Contains(string(raw), "[redacted]") {
 				t.Fatalf("missing redaction: %s", raw)
 			}
 		})
+	}
+}
+
+func TestPredictionTextRedactsStandaloneTokens(t *testing.T) {
+	// The shared policy masks each token format with its own placeholder, so the check is
+	// that the credential is gone and the surrounding text is kept.
+	for _, tc := range []struct{ input, token, keep string }{
+		{"Dùng ghp_abc123def456ghi789jkl012mno345pqr678", "ghp_abc123def456ghi789jkl012mno345pqr678", "Dùng"},
+		{"key sk-abcdefghijklmnopqrstuvwxyz", "sk-abcdefghijklmnopqrstuvwxyz", "key"},
+		{"gho_abcdefghijklmnopqrstuvwxyz1234567890", "gho_abcdefghijklmnopqrstuvwxyz1234567890", ""},
+		{"github_pat_abcdefghijklmnopqrstuvwxyz1234567890", "github_pat_abcdefghijklmnopqrstuvwxyz1234567890", ""},
+		{"AWS AKIA1234567890ABCDEF", "AKIA1234567890ABCDEF", "AWS"},
+		{"Slack xoxb-1234567890abcdef", "xoxb-1234567890abcdef", "Slack"},
+		{"JWT eyJabcdefghijk.eyJabcdefghijk.abcdefghijk", "eyJabcdefghijk.eyJabcdefghijk.abcdefghijk", "JWT"},
+	} {
+		got := redact.String(tc.input)
+		if strings.Contains(got, tc.token) {
+			t.Errorf("sanitize %q kept the token: %q", tc.input, got)
+		}
+		if tc.keep != "" && !strings.Contains(got, tc.keep) {
+			t.Errorf("sanitize %q lost its surrounding text %q: %q", tc.input, tc.keep, got)
+		}
+	}
+	for _, tc := range []struct{ input, want string }{
+		{"ordinary content", "ordinary content"},
+		{"Bearer abc123", "[redacted]"},
+	} {
+		if got := redact.String(tc.input); got != tc.want {
+			t.Errorf("sanitize %q = %q, want %q", tc.input, got, tc.want)
+		}
 	}
 }
