@@ -72,6 +72,11 @@ describe("effect schemas", () => {
     expect(effect).toMatchObject({ decision: "confirm", status: "awaiting", source: "connected_app" });
   });
 
+  it("unknown decision falls back to confirm", () => {
+    const [effect] = parseEffectList({ effects: [{ ...effectRow, decision: "approve_everything" }] }, "GET /api/effects");
+    expect(effect).toMatchObject({ decision: "confirm" });
+  });
+
   it("drops a malformed effect and keeps the rest of the list", () => {
     const effects = parseEffectList({ effects: [null, 42, effectRow] }, "GET /api/effects");
     expect(effects.map((e) => e.id)).toEqual(["e-1"]);
