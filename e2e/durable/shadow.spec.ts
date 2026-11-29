@@ -7,6 +7,9 @@ import { apiRaw, sessionOf, type Session } from "../phase4-helpers";
 
 // Spec 17.2 (3). Run with durable_seats, durable_effects and their dependencies enabled.
 // The fake daemon drives the real claim and completion routes; no agent CLI is launched.
+// Each pair: the primary is claimed, its shadow is claimed on the candidate runtime (only by a daemon that
+// advertises shadow-v1), the shadow may only read (spec 9.4 (d): its write is refused 403 shadow_task), the
+// blind juror's verdict compares the two, and after 20 compared pairs the runtime change is filed and approved.
 const PAIRS = 20;
 
 type Task = { id: string; agent_id: string; auth_token: string; shadow: boolean };
@@ -59,9 +62,12 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
       sample_rate: 1, target_pairs: PAIRS, confirm_cost: true,
     });
     const shadowTasks: string[] = [];
+    const issues: { id: string; title: string }[] = [];
 
     for (let i = 0; i < PAIRS; i++) {
-      const issue = await client.createIssue(`Shadow pair ${i + 1} ${suffix}`, { status: "in_progress" });
+      const title = `Shadow pair ${i + 1} ${suffix}`;
+      const issue = await client.createIssue(title, { status: "in_progress" });
+      issues.push({ id: issue.id, title });
       const [queued] = await client.queryDb(
         `INSERT INTO agent_task_queue (agent_id, runtime_id, issue_id, status, priority)
          VALUES ($1, $2, $3, 'queued', 0) RETURNING id::text`,
@@ -79,6 +85,13 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
       expect(shadow?.id).toBe(pair.shadow_task_id);
       expect(shadow.shadow).toBe(true);
       shadowTasks.push(shadow.id);
+
+      // Spec 9.4 (d) and 9.7 (3): a shadow task's change to the issue is refused 403 shadow_task.
+      const write = await apiRaw({ ...owner, token: shadow.auth_token }, "PUT", `/api/issues/${issue.id}`, {
+        title: `Shadow rename ${i + 1} ${suffix}`,
+      }, { "X-Task-ID": shadow.id, "X-Agent-ID": shadow.agent_id });
+      expect(write.status).toBe(403);
+      expect(await write.text()).toContain("shadow_task");
 
       await start(owner, primary);
       await start(owner, shadow);
@@ -110,11 +123,30 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
     );
     expect(events).toHaveLength(PAIRS);
     expect(events.every((event) => event.effect_class === "read")).toBe(true);
+
+    // The refused writes left the issues as they were: a shadow run changes nothing it was asked to read.
+    const titles = await client.queryDb(`SELECT id::text, title FROM issue WHERE workspace_id = $1 AND id = ANY($2::uuid[])`, [
+      workspace.id,
+      issues.map((issue) => issue.id),
+    ]);
+    expect(new Map(titles.map((row) => [row.id, row.title]))).toEqual(new Map(issues.map((issue) => [issue.id, issue.title])));
+
     const listRes = await apiRaw(owner, "GET", `/api/agents/${seat.id}/shadow`);
     expect(listRes.ok).toBe(true);
     const list = await listRes.json();
     const run = list.runs.find((item: { id: string }) => item.id === config.id);
-    expect(run).toMatchObject({ state: "completed", report: { pairs: PAIRS, shadow: PAIRS, tie: 0, primary: 0 } });
+    // Spec 9.4: the report carries every figure a person decides on: the counts, the Wilson bound and both sides' cost.
+    expect(run).toMatchObject({ state: "completed" });
+    expect(run.report).toEqual({
+      pairs: PAIRS,
+      shadow: PAIRS,
+      tie: 0,
+      primary: 0,
+      unable: 0,
+      not_losing_lower: expect.any(Number),
+      primary_cost_avg_micros: expect.any(Number),
+      shadow_cost_avg_micros: expect.any(Number),
+    });
     expect(run.report.not_losing_lower).toBeGreaterThanOrEqual(0.5);
 
     const [proposal] = await client.queryDb(
@@ -122,7 +154,17 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
        WHERE workspace_id = $1 AND squad_id = $2 AND payload->>'shadow_config_id' = $3`,
       [workspace.id, squad.id, config.id],
     );
-    expect(proposal).toMatchObject({ state: "pending", kind: "org_change", payload: { type: "runtime_change", agent_id: seat.id, to_runtime_id: candidateRuntime, to_model: model } });
+    expect(proposal).toMatchObject({
+      state: "pending",
+      kind: "org_change",
+      payload: {
+        type: "runtime_change",
+        agent_id: seat.id,
+        to_runtime_id: candidateRuntime,
+        to_model: model,
+        report: { pairs: PAIRS, shadow: PAIRS },
+      },
+    });
     await client.decideProposal(proposal.id as string, "approve", "Approve the tested model");
     const [application] = await client.queryDb(
       `SELECT change_type, subject_id::text, probation_ends_at, applied_at FROM org_change_application

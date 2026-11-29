@@ -608,6 +608,8 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
     const card = intentCard(page, subject);
     await expect(card).toBeVisible({ timeout: 120000 });
     await expect(card).toContainText("90%");
+    // The preview shows the draft as the agent wrote it, before the person edits it (spec 17.2 (2)).
+    await expect(card).toContainText(BODY_DRAFT);
     await card.getByRole("button", { name: "Edit and approve", exact: true }).click();
     await card.getByLabel("Message text").fill(BODY_EDITED);
     await page.clock.setFixedTime(openedAt + 30_000);
@@ -615,6 +617,19 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
     await expect(page.getByText("Approved. The action runs once.")).toBeVisible({ timeout: 30000 });
 
     expect(await executedSends(subject)).toEqual([expect.objectContaining({ arguments: expect.objectContaining({ body: BODY_EDITED }) })]);
+
+    // The email is irreversible, so the sent row has no undo (spec 17.2 (2)).
+    const [sent] = await api.queryDb(
+      `SELECT id FROM effect_event WHERE intent_id = $1 AND status = 'executed'`,
+      [held.intentId],
+    );
+    const refused = await apiCall("POST", `/api/effects/${sent.id}/undo`, {});
+    expect(refused.status).toBe(422);
+    expect(refused.text).toContain("not_undoable");
+
+    // Spec 17.2 (2) reads "ledger ghi 0.5 phút": the 30 seconds the person took are 0.5 minutes, measured.
+    // The estimate is the irreversible send's 2 minutes (spec 7.2: 1, +1 irreversible) halved by a prediction of
+    // at least 0.8 confidence, so 1 minute. Spend counts the estimate, so the week's spend rises by 1.
     const ledger = await api.queryDb(
       `SELECT state, actual_seconds, estimated_minutes::float8 AS estimated_minutes FROM attention_ledger WHERE workspace_id = $1 AND subject_type = 'effect_intent' AND subject_id = $2`,
       [workspaceId, held.intentId],
