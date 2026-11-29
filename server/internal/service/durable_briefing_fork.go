@@ -137,6 +137,9 @@ func verificationBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQ
 	outcome := util.UUIDToString(o.ID)
 	b.WriteString("Bạn kiểm kết quả của issue này. Bạn không làm việc đó. Kiểm từng tiêu chí riêng.\n")
 	fmt.Fprintf(&b, "Kết quả cần kiểm: %s\n\n", outcome)
+	// The data label sits directly above the people's text, so it covers the title,
+	// description, comments and criteria that follow it, not the platform's instructions.
+	b.WriteString(briefingDataNote + "\n")
 	fmt.Fprintf(&b, "Tiêu đề: %s\n", oneBriefingLine(issue.Title))
 	b.WriteString("Mô tả:\n" + quoteBriefingText(issue.Description.String) + "\n")
 	b.WriteString("Comment của người:\n")
@@ -152,7 +155,7 @@ func verificationBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQ
 		b.WriteString("> (không có)\n")
 	}
 
-	b.WriteString("\nTiêu chí cần kiểm:\n")
+	b.WriteString("\n" + briefingDataNote + "\nTiêu chí cần kiểm:\n")
 	for _, c := range criteria {
 		if c.ArchivedAt.Valid || (c.CheckKind != CheckKindAgentJudgment && c.CheckKind != CheckKindCommand) {
 			continue
@@ -181,8 +184,7 @@ func verificationBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQ
 
 	b.WriteString("\nGhi mỗi lần kiểm một lần, kèm id tiêu chí:\n\n")
 	fmt.Fprintf(&b, "    multica outcome verify --outcome %s --criterion <criterion-id> --result pass|partial|fail|unable --note \"<lý do>\"\n\n", outcome)
-	b.WriteString("Dùng unable khi bạn không kiểm được. Không đổi trạng thái issue.\n\n")
-	b.WriteString(briefingDataNote)
+	b.WriteString("Dùng unable khi bạn không kiểm được. Không đổi trạng thái issue.\n")
 	return []BriefingBlock{{Title: briefingVerificationTitle, Body: b.String()}}
 }
 
