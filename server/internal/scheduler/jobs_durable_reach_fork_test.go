@@ -5,6 +5,14 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/multica-ai/multica/server/internal/featureflags"
+	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/multica-ai/multica/server/internal/testutil"
+	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/multica-ai/multica/server/pkg/featureflag"
 )
 
 type fakeReachRunner struct {
@@ -43,5 +51,51 @@ func TestDurableReachJobReturnsRunnerError(t *testing.T) {
 	spec := DurableReachJob(runner)
 	if _, err := spec.Handler(context.Background(), HandlerInput{}); !errors.Is(err, boom) {
 		t.Fatalf("handler err = %v, want %v", err, boom)
+	}
+}
+
+// TestDurableReachNightlyWritesEveryFixtureWorkspace runs the real reach runner over three fixture
+// workspaces and checks that each one gets today's snapshot rows. The assertions read this test's
+// own workspaces. The runner lists every workspace in the database, so its total is not asserted
+// (spec 14.7). The runner loads the workspace list in one query and does not page it yet.
+func TestDurableReachNightlyWritesEveryFixtureWorkspace(t *testing.T) {
+	pool := integrationPool(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	now := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
+	day := now.Format("2006-01-02")
+
+	owner := testutil.New(pool, "", "").User(t, "Reach Nightly Owner", testutil.UniqueEmail("reach-nightly-owner"))
+	fx := testutil.New(pool, "", owner)
+
+	var wsIDs []string
+	for i := 0; i < 3; i++ {
+		ws := fx.Workspace(t, "Reach nightly", "reach-nightly-"+uuid.NewString())
+		fx.Cleanup(t, `DELETE FROM reach_snapshot WHERE workspace_id = $1`, ws)
+		fx.Cleanup(t, `DELETE FROM effect_event WHERE workspace_id = $1`, ws)
+		// One effect inside the window per workspace; Snapshot files a row only for a surface with activity.
+		fx.Exec(t, `INSERT INTO effect_event (workspace_id, agent_id, source, target, effect_class, reversibility, decision, status, created_at)
+			VALUES ($1, NULL, 'declared', 'https://example.com/nightly', 'write', 'reversible', 'allow', 'executed', $2)`,
+			ws, now.AddDate(0, 0, -2))
+		wsIDs = append(wsIDs, ws)
+	}
+
+	// durable_open depends on durable_effects and durable_outcomes (spec 14.1), so all three are on.
+	p := featureflag.NewStaticProvider()
+	for _, k := range []string{featureflags.DurableOpen, featureflags.DurableEffects, featureflags.DurableOutcomes} {
+		p.Set(k, featureflag.Rule{Default: true})
+	}
+	reach := &service.ReachService{Queries: db.New(pool), Flags: featureflag.NewService(p), Now: func() time.Time { return now }}
+
+	if _, err := DurableReachJob(reach).Handler(ctx, HandlerInput{}); err != nil {
+		t.Fatalf("nightly run: %v", err)
+	}
+
+	for i, ws := range wsIDs {
+		n := fx.Count(t, `SELECT COUNT(*) FROM reach_snapshot WHERE workspace_id = $1 AND snapshot_date = $2::date`, ws, day)
+		if n < 1 {
+			t.Errorf("fixture workspace %d: reach_snapshot rows for %s = %d, want at least 1", i, day, n)
+		}
 	}
 }
