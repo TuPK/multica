@@ -26,8 +26,6 @@ NS="${DEPLOY_NS:-tupk}"
 REMOTE_DIR="${DEPLOY_DIR:-delegora}"
 TARGET="${DEPLOY_USER:+$DEPLOY_USER@}$HOST"
 TAG="${DEPLOY_TAG:-$(git describe --always --dirty --abbrev=7)}"
-COMMIT="$(git rev-parse --short HEAD)"
-BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 echo "==> Checking SSH access and server architecture: $TARGET"
 ARCH="$(ssh "$TARGET" uname -m)" || { echo "Cannot reach $TARGET over SSH." >&2; exit 1; }
@@ -41,28 +39,8 @@ if ! ssh "$TARGET" "test -f $REMOTE_DIR/.env"; then
   exit 1
 fi
 
-echo "==> Building and pushing $NS/*:$TAG for $PLATFORM"
-# Builds can fail on transient network resets while fetching modules or base
-# images, so each image gets up to three attempts.
-build() {
-  local name="$1" dockerfile="$2" attempt
-  shift 2
-  for attempt in 1 2 3; do
-    if docker buildx build --platform "$PLATFORM" --push --network=host \
-      -f "$dockerfile" -t "$NS/$name:$TAG" "$@" .; then
-      return 0
-    fi
-    echo "Build of $name failed (attempt $attempt of 3)" >&2
-  done
-  echo "Giving up on $name" >&2
-  return 1
-}
-build multica-backend Dockerfile \
-  --build-arg VERSION="$TAG" --build-arg COMMIT="$COMMIT" --build-arg DATE="$BUILD_DATE"
-build multica-web Dockerfile.web --build-arg NEXT_PUBLIC_APP_VERSION="$TAG"
-build multica-collab Dockerfile.collab
-build multica-landing Dockerfile.landing
-build multica-platform platform-management/Dockerfile
+echo "==> Building and pushing $NS/multica-*:$TAG for $PLATFORM"
+TAG="$TAG" bash scripts/build-images.sh push "$NS" "$PLATFORM"
 
 echo "==> Copying docker-compose.selfhost.yml to $TARGET:$REMOTE_DIR"
 ssh "$TARGET" "mkdir -p $REMOTE_DIR"

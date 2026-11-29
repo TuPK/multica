@@ -1,4 +1,4 @@
-.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build multica build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop deploy up down status list destroy gc env-exe
+.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build multica build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop deploy build-all stack-start up down status list destroy gc env-exe
 
 MAIN_ENV_FILE ?= .env
 WORKTREE_ENV_FILE ?= .env.worktree
@@ -169,6 +169,25 @@ selfhost-build-start:
 	@echo "==> Building Delegora from the current checkout..."
 	$(COMPOSE) -f docker-compose.selfhost.yml -f docker-compose.selfhost.build.yml up -d --build
 	@bash scripts/selfhost-wait.sh build
+
+stack-start: ## Start the self-hosted stack from the images make build-all built, without rebuilding them
+	$(REQUIRE_COMPOSE)
+	@if [ ! -f .env ]; then \
+		echo "No .env yet. Run 'make selfhost' once to create it with generated secrets, then run make stack-start again."; \
+		exit 1; \
+	fi
+	@echo "==> Starting Delegora from local images (multica-*:local)..."
+	MULTICA_IMAGE_TAG=local \
+	MULTICA_BACKEND_IMAGE=multica-backend \
+	MULTICA_WEB_IMAGE=multica-web \
+	MULTICA_COLLAB_IMAGE=multica-collab \
+	MULTICA_LANDING_IMAGE=multica-landing \
+	MULTICA_PLATFORM_IMAGE=multica-platform \
+	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
+	@bash scripts/selfhost-wait.sh official
+
+build-all: ## Build the self-hosted stack's custom images for this machine, tagged multica-<name>:local
+	@bash scripts/build-images.sh local
 
 deploy: ## Build and push the production images to Docker Hub, then pull and start the stack on the server ENV=<ip>
 	@test -n "$(ENV)" || { echo "usage: make deploy ENV=<server-ip>"; exit 1; }
