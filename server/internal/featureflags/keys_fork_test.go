@@ -108,6 +108,62 @@ func TestValidateDurableFlagsFromService(t *testing.T) {
 	}
 }
 
+// The read helpers apply the dependency table: a dependent flag reads as off
+// while a flag it needs is off, even when the flag itself is on.
+func TestDurableEnabledHelpersApplyDependencies(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name    string
+		on      []string
+		seats   bool
+		open    bool
+		outcome bool
+	}{
+		{"nothing on", nil, false, false, false},
+		{"outcomes alone", []string{DurableOutcomes}, false, false, true},
+		{"seats without effects reads off", []string{DurableOutcomes, DurableSeats}, false, false, true},
+		{"seats without outcomes reads off", []string{DurableEffects, DurableSeats}, false, false, false},
+		{"seats with both prerequisites", []string{DurableOutcomes, DurableEffects, DurableSeats}, true, false, true},
+		{"open without outcomes reads off", []string{DurableEffects, DurableOpen}, false, false, false},
+		{"open with both prerequisites", []string{DurableOutcomes, DurableEffects, DurableOpen}, false, true, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sp := featureflag.NewStaticProvider()
+			for _, k := range c.on {
+				sp.Set(k, featureflag.Rule{Default: true})
+			}
+			flags := featureflag.NewService(sp)
+			if got := DurableSeatsEnabled(ctx, flags); got != c.seats {
+				t.Errorf("DurableSeatsEnabled = %v, want %v", got, c.seats)
+			}
+			if got := DurableOpenEnabled(ctx, flags); got != c.open {
+				t.Errorf("DurableOpenEnabled = %v, want %v", got, c.open)
+			}
+			if got := DurableOutcomesEnabled(ctx, flags); got != c.outcome {
+				t.Errorf("DurableOutcomesEnabled = %v, want %v", got, c.outcome)
+			}
+		})
+	}
+}
+
+// A per-request rule can turn seats on for one workspace while effects is off
+// there. The raw flag is on; the read helper must still report seats as off.
+func TestDurableSeatsOffWhenDependencyOffForRequest(t *testing.T) {
+	sp := featureflag.NewStaticProvider()
+	sp.Set(DurableOutcomes, featureflag.Rule{Default: true})
+	sp.Set(DurableSeats, featureflag.Rule{Allow: []string{"ws-1"}, AllowBy: "workspace_id"})
+	flags := featureflag.NewService(sp)
+
+	ctx := featureflag.WithEvalContext(context.Background(), featureflag.EvalContext{WorkspaceID: "ws-1"})
+	if !flags.IsEnabled(ctx, DurableSeats, false) {
+		t.Fatal("precondition: the raw durable_seats rule must be on for ws-1")
+	}
+	if DurableSeatsEnabled(ctx, flags) {
+		t.Fatal("durable_seats must read as off while durable_effects is off")
+	}
+}
+
 // The clients read the durable flags from the published set, off by default.
 func TestDurableFlagsPublishedOffByDefault(t *testing.T) {
 	out := EvaluateFrontendPublicFlags(context.Background(), featureflag.NewService(featureflag.NewStaticProvider()))

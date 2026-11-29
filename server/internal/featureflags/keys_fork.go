@@ -24,40 +24,61 @@ const (
 // views can gate the durable screens. A missing key reads as off on the client.
 var durableFrontendFlags = []string{DurableOutcomes, DurableEffects, DurablePrincipal, DurableSeats, DurableOpen}
 
-// DurableDependencies maps each durable flag to the flags it needs on. The
-// server refuses to turn a flag on while one of its dependencies is off; that
-// check belongs to the write path, not to this table.
+// durableDependencyTable is read-only; DurableDependencies exposes it.
 //
 // durable_principal depends on nothing: F6 works without F5, and only its
 // prediction part needs F5.
-func DurableDependencies() map[string][]string {
-	return map[string][]string{
-		DurableOutcomes:  nil,
-		DurableEffects:   nil,
-		DurablePrincipal: nil,
-		DurableSeats:     {DurableOutcomes, DurableEffects},
-		DurableOpen:      {DurableEffects, DurableOutcomes},
-	}
+var durableDependencyTable = map[string][]string{
+	DurableOutcomes:  nil,
+	DurableEffects:   nil,
+	DurablePrincipal: nil,
+	DurableSeats:     {DurableOutcomes, DurableEffects},
+	DurableOpen:      {DurableEffects, DurableOutcomes},
 }
 
+// DurableDependencies maps each durable flag to the flags it needs on. Callers
+// must not mutate the result.
+func DurableDependencies() map[string][]string {
+	return durableDependencyTable
+}
+
+// The Enabled helpers are the read path every durable gate uses. They evaluate
+// the flag and its dependencies, so a flag reads as off while any flag it needs
+// is off. Startup already refuses that configuration (ValidateDurableFlags);
+// this check also covers a per-request rule (EvalContext, for example an allow
+// list by workspace) that turns a dependent flag on for one request only.
 func DurableOutcomesEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DurableOutcomes, false)
+	return durableFlagEnabled(ctx, flags, DurableOutcomes)
 }
 
 func DurableEffectsEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DurableEffects, false)
+	return durableFlagEnabled(ctx, flags, DurableEffects)
 }
 
 func DurablePrincipalEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DurablePrincipal, false)
+	return durableFlagEnabled(ctx, flags, DurablePrincipal)
 }
 
 func DurableSeatsEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DurableSeats, false)
+	return durableFlagEnabled(ctx, flags, DurableSeats)
 }
 
 func DurableOpenEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DurableOpen, false)
+	return durableFlagEnabled(ctx, flags, DurableOpen)
+}
+
+// durableFlagEnabled reports whether key and every flag it transitively depends
+// on are on. The dependency table is acyclic, so the recursion terminates.
+func durableFlagEnabled(ctx context.Context, flags *featureflag.Service, key string) bool {
+	if !flags.IsEnabled(ctx, key, false) {
+		return false
+	}
+	for _, dep := range durableDependencyTable[key] {
+		if !durableFlagEnabled(ctx, flags, dep) {
+			return false
+		}
+	}
+	return true
 }
 
 // ValidateDurableFlags refuses a configuration that turns a durable flag on
