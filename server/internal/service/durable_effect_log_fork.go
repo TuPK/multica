@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,6 +16,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 // EffectInput is one action the gate decides on.
@@ -100,7 +102,7 @@ func (s *EffectService) Gate(ctx context.Context, in EffectInput) (EffectDecisio
 		Target:        effectTruncate(in.Target, effectTargetMax),
 		EffectClass:   in.Class,
 		Reversibility: rev,
-		Summary:       effectTruncate(in.Summary, effectSummaryMax),
+		Summary:       effectTruncate(redact.FreeText(in.Summary), effectSummaryMax),
 		AppToolCallID: in.AppToolCallID,
 		BaseDecision:  baseDecision,
 	})
@@ -144,6 +146,15 @@ func (s *EffectService) FinishWithResult(ctx context.Context, workspaceID, event
 	}
 	if result != nil && outcome == "executed" {
 		raw, err := json.Marshal(result)
+		if err == nil {
+			var decoded any
+			decoder := json.NewDecoder(bytes.NewReader(raw))
+			decoder.UseNumber()
+			err = decoder.Decode(&decoded)
+			if err == nil {
+				raw, err = json.Marshal(redact.Value(decoded))
+			}
+		}
 		if err != nil || len(raw) > effectResultMaxBytes {
 			raw = []byte(`{"truncated":true}`)
 		}

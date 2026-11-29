@@ -79,7 +79,7 @@ func (s *Service) settleEffect(ctx context.Context, t effectTicket, outcome stri
 	}
 	var undo *UndoSpec
 	if outcome == "executed" {
-		undo = ResolveUndo(t.undo, result)
+		undo = ResolveStoredUndo(t.undo, result)
 		if undo != nil {
 			undo.AccountID = t.accountID
 		}
@@ -95,11 +95,12 @@ func (s *Service) settleEffect(ctx context.Context, t effectTicket, outcome stri
 	}
 }
 
-// settleRefusal records a gated call that an later check stopped. Only an allowed
-// call still awaits an outcome here: a blocked one is already settled, and a
-// rehearsed or confirmed one waits for the person.
+// settleRefusal records a gated call that a later check stopped. A blocked call is
+// already settled at the gate. A rehearsed call is held as an intent, which settles
+// the event later. A confirmed call has no approval path, so it closes as blocked
+// rather than waiting forever.
 func (s *Service) settleRefusal(ctx context.Context, t effectTicket) {
-	if t.policy == PolicyAllow {
+	if t.policy == PolicyAllow || t.policy == PolicyConfirm {
 		s.settleEffect(ctx, t, "blocked", nil)
 	}
 }

@@ -7,10 +7,8 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
-	"regexp"
 	"strings"
 	"time"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
@@ -23,6 +21,7 @@ import (
 	"github.com/multica-ai/multica/server/pkg/dbid"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
 	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 // Decision predictions (durable spec 6.4, F5). When a question is admitted, each owner or admin with
@@ -36,7 +35,8 @@ const (
 	// predictionReasonMax bounds the why of a prediction (spec 6.2).
 	predictionReasonMax = 1000
 	// predictionValueMax bounds the predicted outcome text.
-	predictionValueMax = 64
+	predictionValueMax            = 64
+	attentionPredictionRetryLimit = 100
 	// wilsonZ is the z of a 95% interval.
 	wilsonZ = 1.959963984540054
 )
@@ -331,7 +331,7 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 		return struct {
 			Title       string `json:"title"`
 			Description string `json:"description"`
-		}{sanitizePredictionText(issue.Title), sanitizePredictionText(issue.Description.String)}, nil
+		}{redact.String(issue.Title), redact.String(issue.Description.String)}, nil
 	case "effect_intent":
 		intent, err := q.GetEffectIntent(ctx, db.GetEffectIntentParams{ID: ask.SubjectID, WorkspaceID: ask.WorkspaceID})
 		if err != nil {
@@ -352,7 +352,7 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 			return nil, err
 		}
 		for i := range criteria {
-			criteria[i].Text = sanitizePredictionText(criteria[i].Text)
+			criteria[i].Text = redact.String(criteria[i].Text)
 		}
 		return struct {
 			Verdict  string                                `json:"verdict"`
@@ -365,109 +365,18 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 		}
 		return struct {
 			Question string `json:"question"`
-		}{sanitizePredictionText(question)}, nil
+		}{redact.String(question)}, nil
 	default:
 		return nil, ErrPredictionInvalid
 	}
 }
 
-func predictionSensitiveKey(key string) bool {
-	key = strings.ToLower(key)
-	key = strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			return r
-		}
-		return -1
-	}, key)
-	for _, word := range []string{"secret", "token", "password", "passwd", "apikey", "authorization", "cookie", "credential", "privatekey", "accesskey", "session", "bearer"} {
-		if strings.Contains(key, word) {
-			return true
-		}
-	}
-	return false
-}
-
-var predictionTextPair = regexp.MustCompile(`([a-zA-Z0-9_.-]+)\s*[:=]\s*`)
-var predictionBearer = regexp.MustCompile(`(?i)\bbearer\s+`)
-
-func sanitizePredictionPlainText(value string) string {
-	lines := strings.Split(value, "\n")
-	for i, line := range lines {
-		if !predictionSensitiveKey(line) {
-			continue
-		}
-		redacted := false
-		for _, match := range predictionTextPair.FindAllStringSubmatchIndex(line, -1) {
-			if predictionSensitiveKey(line[match[2]:match[3]]) && !predictionSensitiveKey(line[:match[0]]) {
-				lines[i] = line[:match[1]] + "[redacted]"
-				redacted = true
-				break
-			}
-		}
-		if redacted {
-			continue
-		}
-		if match := predictionBearer.FindStringIndex(line); match != nil && !predictionSensitiveKey(line[:match[0]]) {
-			lines[i] = line[:match[0]] + "[redacted]"
-			continue
-		}
-		// An unstructured sensitive value cannot be safely separated from its surroundings.
-		return "[redacted]"
-	}
-	return strings.Join(lines, "\n")
-}
-
-// Preview values can contain JSON encoded as strings, including within other JSON values.
-func sanitizePredictionValue(value any) any {
-	switch v := value.(type) {
-	case map[string]any:
-		for key, item := range v {
-			if predictionSensitiveKey(key) {
-				delete(v, key)
-			} else {
-				v[key] = sanitizePredictionValue(item)
-			}
-		}
-		return v
-	case []any:
-		for i, item := range v {
-			v[i] = sanitizePredictionValue(item)
-		}
-		return v
-	case string:
-		trimmed := strings.TrimSpace(v)
-		if len(trimmed) == 0 || (trimmed[0] != '{' && trimmed[0] != '[' && trimmed[0] != '"') {
-			return sanitizePredictionPlainText(v)
-		}
-		var decoded any
-		if err := json.Unmarshal([]byte(trimmed), &decoded); err != nil {
-			// previewValue may have truncated a JSON object before its secret key.
-			if trimmed[0] == '{' || trimmed[0] == '[' || strings.HasPrefix(trimmed, `"{`) || strings.HasPrefix(trimmed, `"[`) {
-				return "[redacted]"
-			}
-			return sanitizePredictionPlainText(v)
-		}
-		cleaned := sanitizePredictionValue(decoded)
-		raw, err := json.Marshal(cleaned)
-		if err != nil {
-			return "[redacted]"
-		}
-		return string(raw)
-	default:
-		return v
-	}
-}
-
-func sanitizePredictionText(value string) string {
-	return sanitizePredictionValue(value).(string)
-}
-
 // intentPredictionSubject includes preview content, but never the underlying call or secret fields.
 func intentPredictionSubject(preview Preview, target, class string) any {
-	preview.Title = sanitizePredictionText(preview.Title)
-	preview.BodyMarkdown = sanitizePredictionText(preview.BodyMarkdown)
+	preview.Title = redact.String(preview.Title)
+	preview.BodyMarkdown = redact.String(preview.BodyMarkdown)
 	for i, recipient := range preview.Recipients {
-		preview.Recipients[i] = sanitizePredictionText(recipient)
+		preview.Recipients[i] = redact.String(recipient)
 	}
 	body := []rune(preview.BodyMarkdown)
 	if len(body) > 800 {
@@ -475,12 +384,12 @@ func intentPredictionSubject(preview Preview, target, class string) any {
 	}
 	fields := make([]PreviewField, 0, len(preview.Fields))
 	for _, field := range preview.Fields {
-		if predictionSensitiveKey(field.Label) {
+		if redact.Sensitive(field.Label) {
 			continue
 		}
-		field.Label = sanitizePredictionText(field.Label)
-		field.Before = sanitizePredictionText(field.Before)
-		field.After = sanitizePredictionText(field.After)
+		field.Label = redact.String(field.Label)
+		field.Before = redact.String(field.Before)
+		field.After = redact.String(field.After)
 		fields = append(fields, field)
 	}
 	return struct {
@@ -695,16 +604,30 @@ func (s *PredictionService) Resolve(ctx context.Context, ws, member pgtype.UUID,
 	if actual == "" || !predictionSubjectTypes[subjectType] || !subjectID.Valid || !member.Valid {
 		return ErrPredictionInvalid
 	}
+	if s.TxStarter == nil {
+		return fmt.Errorf("prediction resolve requires a transaction")
+	}
 	actualText := pgtype.Text{String: actual, Valid: true}
-	if _, err := s.Queries.ResolveDecisionPredictions(ctx, db.ResolveDecisionPredictionsParams{
+	// The resolution and its tombstone commit together: a tombstone-less resolution would
+	// let a late Record reopen a decision that was already answered.
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	q := s.Queries.WithTx(tx)
+	if _, err := q.ResolveDecisionPredictions(ctx, db.ResolveDecisionPredictionsParams{
 		Actual: actualText, WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID,
 	}); err != nil {
 		return fmt.Errorf("resolve predictions: %w", err)
 	}
-	if _, err := s.Queries.InsertResolvedPredictionTombstones(ctx, db.InsertResolvedPredictionTombstonesParams{
+	if _, err := q.InsertResolvedPredictionTombstones(ctx, db.InsertResolvedPredictionTombstonesParams{
 		WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID, Actual: actualText,
 	}); err != nil {
 		return fmt.Errorf("record resolved decision outcome: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return err
 	}
 	owners, err := s.Queries.ListResolvedPredictionOwnersForSubject(ctx, db.ListResolvedPredictionOwnersForSubjectParams{
 		WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID,
@@ -869,14 +792,14 @@ func (s *PredictionService) LearnBatches(ctx context.Context, now time.Time) (in
 			continue
 		}
 		seen[p.WorkspaceID] = true
-		asks, err := s.Queries.ListAttentionPredictionRetries(ctx, p.WorkspaceID)
+		asks, err := s.Queries.ListAttentionPredictionRetries(ctx, db.ListAttentionPredictionRetriesParams{WorkspaceID: p.WorkspaceID, RowLimit: attentionPredictionRetryLimit})
 		if err != nil {
 			retryErr = errors.Join(retryErr, fmt.Errorf("list prediction retries: %w", err))
 			continue
 		}
 		for _, ask := range asks {
 			if err := s.Request(ctx, AskInput{WorkspaceID: p.WorkspaceID, SubjectType: ask.SubjectType, SubjectID: ask.SubjectID, AboutMember: ask.PredictionAboutMemberID}); err != nil {
-				retryErr = errors.Join(retryErr, err)
+				slog.Warn("prediction retry failed", "workspace_id", util.UUIDToString(p.WorkspaceID), "subject_type", ask.SubjectType, "subject_id", util.UUIDToString(ask.SubjectID), "error", redact.String(err.Error()))
 			}
 		}
 	}

@@ -27,6 +27,7 @@ import (
 
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 //go:embed durable_ocf_v1.schema.json
@@ -225,9 +226,9 @@ func ExportOCF(ctx context.Context, q *db.Queries, ws pgtype.UUID, opts ExportOp
 			if err != nil {
 				return nil, fmt.Errorf("export principal traits: %w", err)
 			}
-			principal := OCFPrincipal{Member: user.Name, ConsentAt: profile.ConsentAt.Time, Status: profile.Status, ShareWithOwners: profile.ShareWithOwners, Version: int(profile.Version), Summary: profile.Summary, Traits: []OCFPrincipalTrait{}}
+			principal := OCFPrincipal{Member: user.Name, ConsentAt: profile.ConsentAt.Time, Status: profile.Status, ShareWithOwners: profile.ShareWithOwners, Version: int(profile.Version), Summary: redact.FreeText(profile.Summary), Traits: []OCFPrincipalTrait{}}
 			for _, trait := range traits {
-				principal.Traits = append(principal.Traits, OCFPrincipalTrait{DecisionKind: trait.DecisionKind, Statement: trait.Statement, Origin: trait.Origin, CreatedAt: trait.CreatedAt.Time})
+				principal.Traits = append(principal.Traits, OCFPrincipalTrait{DecisionKind: trait.DecisionKind, Statement: redact.FreeText(trait.Statement), Origin: trait.Origin, CreatedAt: trait.CreatedAt.Time})
 			}
 			opts.Principals = append(opts.Principals, principal)
 		}
@@ -394,7 +395,7 @@ func ocfHistoryFiles(ctx context.Context, q *db.Queries, ws pgtype.UUID, princip
 			return nil, fmt.Errorf("export dossier entries: %w", err)
 		}
 		for _, entry := range entries {
-			dossierLines = append(dossierLines, ocfDossierEntry{agent.Name, entry.Kind, sanitizePredictionText(entry.Text), entry.WorkClass, json.RawMessage(sanitizePredictionText(string(entry.Evidence))), entry.Origin, entry.Uses, entry.CreatedAt.Time})
+			dossierLines = append(dossierLines, ocfDossierEntry{agent.Name, entry.Kind, redact.String(entry.Text), entry.WorkClass, json.RawMessage(redact.String(string(entry.Evidence))), entry.Origin, entry.Uses, entry.CreatedAt.Time})
 		}
 	}
 

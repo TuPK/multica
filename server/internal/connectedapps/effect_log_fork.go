@@ -1,9 +1,12 @@
 package connectedapps
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 // Sources of an effect event (durable spec 4.5).
@@ -81,4 +84,26 @@ func ResolveUndo(spec *UndoSpec, result map[string]any) *UndoSpec {
 		out.Args[k] = val
 	}
 	return out
+}
+
+// ResolveStoredUndo is ResolveUndo for an undo that will be stored. The forward result
+// can carry credentials, and a stored undo must not carry them, so the undo is kept only
+// when the redacted result resolves to the same undo. A redacted value cannot name the
+// object to undo safely, so the effect then keeps no undo.
+func ResolveStoredUndo(spec *UndoSpec, result map[string]any) *UndoSpec {
+	undo := ResolveUndo(spec, result)
+	if undo == nil {
+		return nil
+	}
+	clean, _ := redact.Value(result).(map[string]any)
+	cleanUndo := ResolveUndo(spec, clean)
+	if cleanUndo == nil {
+		return nil
+	}
+	raw, errRaw := json.Marshal(undo)
+	cleanRaw, errClean := json.Marshal(cleanUndo)
+	if errRaw != nil || errClean != nil || !bytes.Equal(raw, cleanRaw) {
+		return nil
+	}
+	return undo
 }

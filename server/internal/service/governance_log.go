@@ -15,6 +15,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 // The governance log (spec 4.5). Every action that changes how the company is
@@ -144,7 +145,9 @@ func (GovernanceLog) Record(ctx context.Context, q *db.Queries, ev GovernanceEve
 	if !ev.WorkspaceID.Valid || ev.SubjectType == "" {
 		return fmt.Errorf("%w: workspace and subject type are required", ErrGovernanceEventInvalid)
 	}
-	details := ev.Details
+	// Details and summaries are free text in places (a note, a provider error), so they
+	// pass the durable redaction policy before they are stored.
+	details, _ := redact.Value(ev.Details).(map[string]any)
 	if details == nil {
 		details = map[string]any{}
 	}
@@ -160,7 +163,7 @@ func (GovernanceLog) Record(ctx context.Context, q *db.Queries, ev GovernanceEve
 		ActorID:     ev.ActorID,
 		SubjectType: ev.SubjectType,
 		SubjectID:   ev.SubjectID,
-		Summary:     TruncateGovernanceSummary(ev.Summary),
+		Summary:     TruncateGovernanceSummary(redact.FreeText(ev.Summary)),
 		Details:     raw,
 	}); err != nil {
 		return fmt.Errorf("record governance event: %w", err)

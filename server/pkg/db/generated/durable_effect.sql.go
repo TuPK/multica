@@ -33,6 +33,22 @@ func (q *Queries) ClaimEffectEventUndo(ctx context.Context, arg ClaimEffectEvent
 	return result.RowsAffected(), nil
 }
 
+const closeOrphanAwaitingEffects = `-- name: CloseOrphanAwaitingEffects :execrows
+UPDATE effect_event SET status = 'failed'
+WHERE status = 'awaiting' AND intent_id IS NULL AND created_at < $1::timestamptz
+`
+
+// A system sweep, not a workspace query. An awaiting event with no intent whose settle step
+// never ran (the process stopped, or the write failed after the call) has an unknown
+// outcome, so it closes as failed and keeps no undo. The threshold is longer than any call.
+func (q *Queries) CloseOrphanAwaitingEffects(ctx context.Context, before pgtype.Timestamptz) (int64, error) {
+	result, err := q.db.Exec(ctx, closeOrphanAwaitingEffects, before)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const countAgentSendsSince = `-- name: CountAgentSendsSince :one
 SELECT count(*)::integer FROM effect_event
 WHERE workspace_id = $1::uuid

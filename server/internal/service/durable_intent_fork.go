@@ -19,6 +19,7 @@ import (
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/dbid"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/multica-ai/multica/server/pkg/redact"
 )
 
 // Errors the intent API answers with.
@@ -35,6 +36,10 @@ var (
 const intentTTL = 72 * time.Hour
 
 const intentApprovedStaleAfter = 10 * time.Minute
+
+// orphanAwaitingAfter is how long an awaiting event with no intent may wait for its
+// settle step. It is longer than any single call, so a live call is never closed.
+const orphanAwaitingAfter = time.Hour
 
 // intentSweepBatch bounds how many intents one sweep touches, so a backlog never holds
 // a long transaction or floods the agent wake-ups in one run.
@@ -178,7 +183,7 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 	if s.Apps == nil {
 		outcome, resultNote = "failed", "the platform cannot run approved calls"
 	} else if r, err := s.Apps.ExecuteIntent(ctx, ws, s.memberOf(ctx, it), intentToolkit(it.Target), call); err != nil {
-		outcome, resultNote = "failed", err.Error()
+		outcome, resultNote = "failed", redact.FreeText(err.Error())
 		if !errors.Is(err, connectedapps.ErrIntentAccountChanged) && !errors.Is(err, connectedapps.ErrIntentNotSent) {
 			outcomeUnknown = true
 			resultNote += "; " + intentProviderUnknownNote
@@ -228,36 +233,21 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 		// The undo is resolved from this call's result, as the gateway does for its own
 		// calls, so a later revert can take the effect back (durable spec 4.4, 6.5).
 		_, spec := connectedapps.ToolEffect(intentToolkit(it.Target), call.Tool, it.EffectClass)
-		undo := connectedapps.ResolveUndo(spec, result)
-		var undoRaw []byte
-		if undo != nil {
+		if undo := connectedapps.ResolveStoredUndo(spec, result); undo != nil {
 			undo.AccountID = call.AccountID
-			undoRaw, err = json.Marshal(undo)
+			undoRaw, err := json.Marshal(undo)
 			if err != nil {
 				return db.EffectIntent{}, fmt.Errorf("encode undo: %w", err)
 			}
+			finish.Undo = undoRaw
+			finish.UndoUntil = pgtype.Timestamptz{Time: s.now().Add(effectUndoWindow), Valid: true}
 		}
 		if result != nil {
-			raw, err := json.Marshal(sanitizePredictionValue(result))
+			raw, err := json.Marshal(redact.Value(result))
 			if err != nil {
 				return db.EffectIntent{}, fmt.Errorf("encode result: %w", err)
 			}
 			finish.Result = raw
-		}
-		if undo != nil {
-			cleanUndo := connectedapps.ResolveUndo(spec, result)
-			if cleanUndo != nil {
-				cleanUndo.AccountID = call.AccountID
-				cleanRaw, err := json.Marshal(cleanUndo)
-				if err != nil {
-					return db.EffectIntent{}, fmt.Errorf("encode undo: %w", err)
-				}
-				// A redacted provider value cannot safely identify the object to undo.
-				if bytes.Equal(undoRaw, cleanRaw) {
-					finish.Undo = undoRaw
-					finish.UndoUntil = pgtype.Timestamptz{Time: s.now().Add(effectUndoWindow), Valid: true}
-				}
-			}
 		}
 	}
 	if !outcomeUnknown {
@@ -275,7 +265,7 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 	}
 	wakeNote := "approved and run"
 	if outcome == "executed" && len(finish.Result) > 0 {
-		wakeNote += "; result: " + effectTruncate(sanitizePredictionText(string(finish.Result)), 4000)
+		wakeNote += "; result: " + effectTruncate(redact.String(string(finish.Result)), 4000)
 	}
 	if outcome == "failed" {
 		wakeNote = "approved, but the call failed: " + resultNote
@@ -505,20 +495,16 @@ func (s *IntentService) Expire(ctx context.Context) (int, error) {
 	if err := s.reviewStaleApprovals(ctx); err != nil {
 		return 0, err
 	}
+	if _, err := s.Queries.CloseOrphanAwaitingEffects(ctx, pgtype.Timestamptz{Time: s.now().Add(-orphanAwaitingAfter), Valid: true}); err != nil {
+		return 0, err
+	}
 	total := 0
 	for {
-		rows, err := s.Queries.ExpirePendingEffectIntents(ctx, db.ExpirePendingEffectIntentsParams{
-			Now: pgtype.Timestamptz{Time: s.now(), Valid: true}, RowLimit: intentSweepBatch,
-		})
+		rows, err := s.expireBatch(ctx)
 		if err != nil {
 			return total, err
 		}
 		for _, it := range rows {
-			if _, err := s.Queries.CancelEffectEventForIntent(ctx, db.CancelEffectEventForIntentParams{
-				IntentID: it.ID, WorkspaceID: it.WorkspaceID,
-			}); err != nil {
-				slog.Error("intent: cancel event on expiry", "error", err, "intent_id", util.UUIDToString(it.ID))
-			}
 			s.wake(ctx, it, pgtype.UUID{}, "expired without a decision after 72 hours; the action was not run")
 		}
 		total += len(rows)
@@ -526,6 +512,34 @@ func (s *IntentService) Expire(ctx context.Context) (int, error) {
 			return total, nil
 		}
 	}
+}
+
+// expireBatch moves one batch of overdue intents to expired and cancels their awaiting
+// events in the same transaction, so an expired intent never leaves its event awaiting.
+func (s *IntentService) expireBatch(ctx context.Context) ([]db.EffectIntent, error) {
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	q := s.Queries.WithTx(tx)
+	rows, err := q.ExpirePendingEffectIntents(ctx, db.ExpirePendingEffectIntentsParams{
+		Now: pgtype.Timestamptz{Time: s.now(), Valid: true}, RowLimit: intentSweepBatch,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, it := range rows {
+		if _, err := q.CancelEffectEventForIntent(ctx, db.CancelEffectEventForIntentParams{
+			IntentID: it.ID, WorkspaceID: it.WorkspaceID,
+		}); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	return rows, nil
 }
 
 func (s *IntentService) reviewStaleApprovals(ctx context.Context) error {

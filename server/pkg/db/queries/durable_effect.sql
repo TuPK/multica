@@ -167,3 +167,10 @@ UPDATE effect_event SET status = 'undone'
 WHERE id = sqlc.arg('id')::uuid
     AND workspace_id = sqlc.arg('workspace_id')::uuid
     AND status = 'undoing';
+
+-- name: CloseOrphanAwaitingEffects :execrows
+-- A system sweep, not a workspace query. An awaiting event with no intent whose settle step
+-- never ran (the process stopped, or the write failed after the call) has an unknown
+-- outcome, so it closes as failed and keeps no undo. The threshold is longer than any call.
+UPDATE effect_event SET status = 'failed'
+WHERE status = 'awaiting' AND intent_id IS NULL AND created_at < sqlc.arg('before')::timestamptz;

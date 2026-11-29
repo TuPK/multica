@@ -118,6 +118,17 @@ FROM attention_ledger a
 WHERE a.workspace_id = $1
   AND a.state IN ('queued', 'delivered')
   AND a.subject_type IN ('proposal', 'effect_intent', 'outcome_check', 'inquiry')
+  AND (
+    (a.subject_type = 'proposal' AND EXISTS (
+      SELECT 1 FROM proposal p JOIN issue i ON i.id = p.issue_id AND i.workspace_id = p.workspace_id
+      WHERE p.id = a.subject_id AND p.workspace_id = a.workspace_id))
+    OR (a.subject_type = 'effect_intent' AND EXISTS (
+      SELECT 1 FROM effect_intent e WHERE e.id = a.subject_id AND e.workspace_id = a.workspace_id))
+    OR (a.subject_type = 'outcome_check' AND EXISTS (
+      SELECT 1 FROM work_outcome o WHERE o.id = a.subject_id AND o.workspace_id = a.workspace_id))
+    OR (a.subject_type = 'inquiry' AND EXISTS (
+      SELECT 1 FROM brief_inquiry b WHERE b.id = a.subject_id AND b.workspace_id = a.workspace_id))
+  )
   AND EXISTS (
     SELECT 1 FROM principal_profile p
     JOIN member m ON m.workspace_id = p.workspace_id AND m.user_id = p.member_id
@@ -135,7 +146,13 @@ WHERE a.workspace_id = $1
       )
   )
 ORDER BY a.created_at, a.subject_id
+LIMIT $2
 `
+
+type ListAttentionPredictionRetriesParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	RowLimit    int32       `json:"row_limit"`
+}
 
 type ListAttentionPredictionRetriesRow struct {
 	SubjectType             string      `json:"subject_type"`
@@ -143,8 +160,8 @@ type ListAttentionPredictionRetriesRow struct {
 	PredictionAboutMemberID pgtype.UUID `json:"prediction_about_member_id"`
 }
 
-func (q *Queries) ListAttentionPredictionRetries(ctx context.Context, workspaceID pgtype.UUID) ([]ListAttentionPredictionRetriesRow, error) {
-	rows, err := q.db.Query(ctx, listAttentionPredictionRetries, workspaceID)
+func (q *Queries) ListAttentionPredictionRetries(ctx context.Context, arg ListAttentionPredictionRetriesParams) ([]ListAttentionPredictionRetriesRow, error) {
+	rows, err := q.db.Query(ctx, listAttentionPredictionRetries, arg.WorkspaceID, arg.RowLimit)
 	if err != nil {
 		return nil, err
 	}
