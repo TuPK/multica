@@ -8,14 +8,15 @@
 #
 # Environment:
 #   DEPLOY_NS    Docker Hub namespace for the images (default: tupk)
-#   DEPLOY_DIR   directory on the server holding docker-compose.selfhost.yml and
-#                .env (default: delegora, relative to the SSH user's home)
+#   DEPLOY_DIR   directory on the server holding docker-compose.selfhost.yml,
+#                deploy/nginx and .env (default: delegora, relative to the SSH user's home)
 #   DEPLOY_USER  SSH user (default: the ssh config or the local user)
 #   DEPLOY_TAG   image tag (default: git describe, e.g. 32fd0e4 or 32fd0e4-dirty)
 #
 # The server's .env must exist before the first deploy. It holds the server's own
-# secrets and URLs, so this script never copies the local .env. The image names
-# and tag are passed to compose as shell variables, which override .env.
+# secrets and URLs, so this script never copies the local .env. It is checked
+# with scripts/deploy-preflight.sh before any image is built or pushed. The image
+# names and tag are passed to compose as shell variables, which override .env.
 set -euo pipefail
 
 HOST="${1:?usage: scripts/deploy.sh <server-ip>}"
@@ -39,12 +40,17 @@ if ! ssh "$TARGET" "test -f $REMOTE_DIR/.env"; then
   exit 1
 fi
 
+echo "==> Checking the production config in $TARGET:$REMOTE_DIR/.env"
+ssh "$TARGET" "cat $REMOTE_DIR/.env" | bash scripts/deploy-preflight.sh -
+
 echo "==> Building and pushing $NS/multica-*:$TAG for $PLATFORM"
 TAG="$TAG" bash scripts/build-images.sh push "$NS" "$PLATFORM"
 
-echo "==> Copying docker-compose.selfhost.yml to $TARGET:$REMOTE_DIR"
+echo "==> Copying docker-compose.selfhost.yml and deploy/nginx to $TARGET:$REMOTE_DIR"
 ssh "$TARGET" "mkdir -p $REMOTE_DIR"
+ssh "$TARGET" "mkdir -p $REMOTE_DIR/deploy"
 scp -q docker-compose.selfhost.yml "$TARGET:$REMOTE_DIR/"
+scp -r deploy/nginx "$TARGET:$REMOTE_DIR/deploy/"
 
 echo "==> Pulling and starting the stack on $TARGET"
 ssh "$TARGET" bash -s <<EOF
@@ -56,7 +62,6 @@ export MULTICA_WEB_IMAGE="$NS/multica-web"
 export MULTICA_COLLAB_IMAGE="$NS/multica-collab"
 export MULTICA_LANDING_IMAGE="$NS/multica-landing"
 export MULTICA_PLATFORM_IMAGE="$NS/multica-platform"
-export KNOWLEDGE_IMAGE_NAMESPACE="$NS"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull
 \$COMPOSE up -d
