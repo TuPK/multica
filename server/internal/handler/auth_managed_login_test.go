@@ -56,7 +56,7 @@ func TestSendCodeRefusesUnregisteredEmail(t *testing.T) {
 	email := testutil.UniqueEmail("unregistered")
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, email)
 
-	resp := testutil.Call(t, loginHandler(t).SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusForbidden).Map()
+	resp := testutil.Call(t, signupHandler(t, false).SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusForbidden).Map()
 	if resp["error"] != ErrAccountNotRegistered.Error() {
 		t.Fatalf("error = %v, want %q", resp["error"], ErrAccountNotRegistered.Error())
 	}
@@ -74,7 +74,7 @@ func TestVerifyCodeRefusesUnregisteredEmailWithoutCreatingAccount(t *testing.T) 
 	email := testutil.UniqueEmail("unregistered-verify")
 	dbfx.Cleanup(t, `DELETE FROM "user" WHERE email = $1`, email)
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, email)
-	h := loginHandler(t)
+	h := signupHandler(t, false)
 	const code = "424242"
 	if _, err := h.Queries.CreateVerificationCode(context.Background(), db.CreateVerificationCodeParams{
 		Email:     email,

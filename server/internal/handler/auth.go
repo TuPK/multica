@@ -19,17 +19,21 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/multica-ai/multica/platform-management/accountdeletion"
 	"github.com/multica-ai/multica/platform-management/accountguard"
 	"github.com/multica-ai/multica/platform-management/consent"
 	"github.com/multica-ai/multica/server/internal/auth"
 	"github.com/multica-ai/multica/server/internal/logger"
+	"github.com/multica-ai/multica/server/internal/planlimit"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 )
 
-// Login never creates an account. Platform management registers the people
-// who may use the service, and only those whose account is active can sign in.
+// Sign-in creates an account only through public signup (signupOpenFor). A new
+// account starts with approval_status 'pending' and cannot enter a workspace
+// until an operator approves it in platform management. Accounts made by
+// platform management and invitations never pass through here.
 var (
 	ErrAccountNotRegistered = errors.New("this account is not registered to use the service")
 	ErrAccountNotActive     = errors.New("this account is not active")
@@ -86,6 +90,10 @@ type UserResponse struct {
 	// DeletionScheduledAt is set by GET /api/me only, and only while the
 	// account is waiting to be deleted (RFC 3339, UTC).
 	DeletionScheduledAt *string `json:"deletion_scheduled_at,omitempty"`
+	// ApprovalStatus is pending, approved or rejected (public signup needs operator
+	// approval). Always serialized. Clients treat a missing key as approved (an
+	// older server has no gate) and an unknown value as pending.
+	ApprovalStatus string `json:"approval_status"`
 }
 
 // MaxProfileDescriptionLen caps the user-supplied profile_description body.
@@ -118,6 +126,7 @@ func (h *Handler) userToResponse(u db.User) UserResponse {
 		StarPromptStarredAt:     timestampToPtr(u.StarPromptStarredAt),
 		CreatedAt:               timestampToString(u.CreatedAt),
 		UpdatedAt:               timestampToString(u.UpdatedAt),
+		ApprovalStatus:          u.ApprovalStatus,
 	}
 }
 
@@ -249,6 +258,56 @@ func (h *Handler) findManagedUser(ctx context.Context, email string) (db.User, e
 	return user, nil
 }
 
+// signupOpenFor reports whether an unregistered email may open a new account
+// through the email code sign-in. A domain on SIGNUP_BLOCKED_EMAIL_DOMAINS (the list
+// platform management applies to account requests) never may. A listed address or
+// domain may. With an allowlist configured nobody else may. Otherwise ALLOW_SIGNUP
+// decides.
+func (h *Handler) signupOpenFor(email string) bool {
+	if planlimit.EmailDomainBlocked(email, planlimit.ParseBlockedDomains(os.Getenv(planlimit.BlockedDomainsEnv))) {
+		return false
+	}
+	if h.emailAllowlisted(email) {
+		return true
+	}
+	// With an allowlist configured, only listed addresses and domains may open an account.
+	if len(h.cfg.AllowedEmails) > 0 || len(h.cfg.AllowedEmailDomains) > 0 {
+		return false
+	}
+	return h.cfg.AllowSignup
+}
+
+// emailAllowlisted reports whether ALLOWED_EMAILS or ALLOWED_EMAIL_DOMAINS lists the address.
+func (h *Handler) emailAllowlisted(email string) bool {
+	if contains(h.cfg.AllowedEmails, email) {
+		return true
+	}
+	at := strings.LastIndexByte(email, '@')
+	if at < 0 {
+		return false
+	}
+	return contains(h.cfg.AllowedEmailDomains, email[at+1:])
+}
+
+// createPendingSignupUser creates the account for a public signup. The name is
+// the part of the email before @, as the other provisioning paths name a user.
+// A concurrent sign-in that created the same account first is reused.
+func (h *Handler) createPendingSignupUser(ctx context.Context, email string) (db.User, error) {
+	name := email
+	if at := strings.IndexByte(email, '@'); at > 0 {
+		name = email[:at]
+	}
+	user, err := h.Queries.CreateSignupUser(ctx, db.CreateSignupUserParams{Name: name, Email: email})
+	if err == nil {
+		return user, nil
+	}
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return h.findManagedUser(ctx, email)
+	}
+	return db.User{}, err
+}
+
 func contains(slice []string, s string) bool {
 	for _, item := range slice {
 		if strings.EqualFold(item, s) {
@@ -272,7 +331,7 @@ func (h *Handler) SendCode(w http.ResponseWriter, r *http.Request) {
 	}
 	// Only a registered, active account gets a code. Refusing here means no
 	// email is sent to an address that cannot sign in.
-	if _, err := h.findManagedUser(r.Context(), email); err != nil {
+	if _, err := h.findManagedUser(r.Context(), email); err != nil && !(errors.Is(err, ErrAccountNotRegistered) && h.signupOpenFor(email)) {
 		switch {
 		case errors.Is(err, auth.ErrTemporarilyDisabledUser):
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
@@ -357,6 +416,9 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, err := h.findManagedUser(r.Context(), email)
+	if errors.Is(err, ErrAccountNotRegistered) && h.signupOpenFor(email) {
+		user, err = h.createPendingSignupUser(r.Context(), email)
+	}
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrTemporarilyDisabledUser):
