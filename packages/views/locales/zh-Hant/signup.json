@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "等待審核",
+    "description": "你的帳號已建立，正在等待 Delegora 營運人員審核。審核通過後即可開啟或加入工作區。",
+    "check_again": "重新檢查"
+  },
+  "rejected": {
+    "title": "你的帳號未通過審核",
+    "description": "此帳號無法開啟或加入工作區。如果你認為這是誤判，請聯絡 Delegora 團隊。"
+  },
+  "sign_out": "登出"
+}

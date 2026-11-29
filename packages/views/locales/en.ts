@@ -31,6 +31,7 @@ import enPipeline from "./en/pipeline.json";
 import enGovernance from "./en/governance.json";
 import enCompany from "./en/company.json";
 import enWorkflow from "./en/workflow.json";
+import enSignup from "./en/signup.json";
 
 const resources: LocaleResources = {
   docs: enDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: enGovernance,
   company: enCompany,
   workflow: enWorkflow,
+  signup: enSignup,
 };
 
 export default resources;

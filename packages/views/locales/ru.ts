@@ -31,6 +31,7 @@ import ruPipeline from "./ru/pipeline.json";
 import ruGovernance from "./ru/governance.json";
 import ruCompany from "./ru/company.json";
 import ruWorkflow from "./ru/workflow.json";
+import ruSignup from "./ru/signup.json";
 
 const resources: LocaleResources = {
   docs: ruDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: ruGovernance,
   company: ruCompany,
   workflow: ruWorkflow,
+  signup: ruSignup,
 };
 
 export default resources;

@@ -31,6 +31,7 @@ import jaPipeline from "./ja/pipeline.json";
 import jaGovernance from "./ja/governance.json";
 import jaCompany from "./ja/company.json";
 import jaWorkflow from "./ja/workflow.json";
+import jaSignup from "./ja/signup.json";
 
 const resources: LocaleResources = {
   docs: jaDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: jaGovernance,
   company: jaCompany,
   workflow: jaWorkflow,
+  signup: jaSignup,
 };
 
 export default resources;

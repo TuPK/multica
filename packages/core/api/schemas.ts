@@ -3508,6 +3508,17 @@ export const EMPTY_WEBHOOK_DELIVERY: WebhookDelivery = {
 // the schema defaults to `""` too — keeps the type tight without
 // breaking older backends that don't return the column yet.
 
+// Operator approval of public signup (server: user.approval_status). A key the
+// server does not send comes from an older server with no gate, so the account
+// is approved. A known state passes through. Anything else is pending, so a
+// malformed value keeps the account out until the app knows better.
+export const APPROVAL_STATUSES = ["pending", "approved", "rejected"] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
+
+function isApprovalStatus(value: unknown): value is ApprovalStatus {
+  return typeof value === "string" && (APPROVAL_STATUSES as readonly string[]).includes(value);
+}
+
 export const UserSchema = z.object({
   id: z.string(),
   name: z.string().default(""),
@@ -3529,6 +3540,12 @@ export const UserSchema = z.object({
   star_prompt_shown_count: z.number().int().nonnegative().optional().catch(undefined),
   star_prompt_last_shown_at: z.string().nullable().optional().catch(undefined),
   star_prompt_starred_at: z.string().nullable().optional().catch(undefined),
+  approval_status: z
+    .unknown()
+    .transform((value): ApprovalStatus => {
+      if (value === undefined) return "approved";
+      return isApprovalStatus(value) ? value : "pending";
+    }),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -3542,6 +3559,9 @@ export const EMPTY_USER: User = {
   language: null,
   profile_description: "",
   timezone: null,
+  // EMPTY_USER stands in for an unreadable /api/me, so it must not pass the
+  // approval screen.
+  approval_status: "pending",
   created_at: "",
   updated_at: "",
 };

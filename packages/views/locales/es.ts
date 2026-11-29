@@ -31,6 +31,7 @@ import esPipeline from "./es/pipeline.json";
 import esGovernance from "./es/governance.json";
 import esCompany from "./es/company.json";
 import esWorkflow from "./es/workflow.json";
+import esSignup from "./es/signup.json";
 
 const resources: LocaleResources = {
   docs: esDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: esGovernance,
   company: esCompany,
   workflow: esWorkflow,
+  signup: esSignup,
 };
 
 export default resources;

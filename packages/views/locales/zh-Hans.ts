@@ -31,6 +31,7 @@ import zhHansPipeline from "./zh-Hans/pipeline.json";
 import zhHansGovernance from "./zh-Hans/governance.json";
 import zhHansCompany from "./zh-Hans/company.json";
 import zhHansWorkflow from "./zh-Hans/workflow.json";
+import zhHansSignup from "./zh-Hans/signup.json";
 
 const resources: LocaleResources = {
   docs: zhHansDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: zhHansGovernance,
   company: zhHansCompany,
   workflow: zhHansWorkflow,
+  signup: zhHansSignup,
 };
 
 export default resources;

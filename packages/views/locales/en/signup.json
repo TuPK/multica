@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "Waiting for approval",
+    "description": "Your account was created and is waiting for a Delegora operator to approve it. You can open a workspace once it is approved.",
+    "check_again": "Check again"
+  },
+  "rejected": {
+    "title": "Your account was not approved",
+    "description": "This account cannot open or join workspaces. If you think this is a mistake, contact the Delegora team."
+  },
+  "sign_out": "Sign out"
+}

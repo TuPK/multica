@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "等待审批",
+    "description": "你的账号已创建，正在等待 Delegora 运营人员审批。审批通过后即可打开或加入工作区。",
+    "check_again": "重新检查"
+  },
+  "rejected": {
+    "title": "你的账号未通过审批",
+    "description": "该账号无法打开或加入工作区。如果你认为这是误判，请联系 Delegora 团队。"
+  },
+  "sign_out": "退出登录"
+}

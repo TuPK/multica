@@ -31,6 +31,7 @@ import koPipeline from "./ko/pipeline.json";
 import koGovernance from "./ko/governance.json";
 import koCompany from "./ko/company.json";
 import koWorkflow from "./ko/workflow.json";
+import koSignup from "./ko/signup.json";
 
 const resources: LocaleResources = {
   docs: koDocs,
@@ -65,6 +66,7 @@ const resources: LocaleResources = {
   governance: koGovernance,
   company: koCompany,
   workflow: koWorkflow,
+  signup: koSignup,
 };
 
 export default resources;
