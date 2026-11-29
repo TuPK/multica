@@ -57,27 +57,23 @@ func (dt delegationTest) seedResolved(t *testing.T, kind string, ago int, matche
 // wait for a decision (autonomy level 1), so a delegated approval is the only one made.
 type decideEnv struct {
 	*policyEnv
-	member pgtype.UUID // the boss's member row, which the predictions and the delegation name
+	member pgtype.UUID // the boss's user ID, which the predictions and the delegation name
 }
 
 func newDecideEnv(t *testing.T) decideEnv {
 	t.Helper()
 	ctx := context.Background()
 	e := newPolicyEnv(t)
-	e.props.Principal = &PredictionService{Queries: e.q, Flags: flagsWith(true)}
-	boss, err := e.q.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{UserID: e.owner, WorkspaceID: e.ws})
-	if err != nil {
-		t.Fatalf("boss member: %v", err)
-	}
-	d := decideEnv{policyEnv: e, member: boss.ID}
+	e.props.Principal = &PredictionService{Queries: e.q, TxStarter: sharedTestPool(t), Flags: flagsWith(true), Proposals: e.props}
+	d := decideEnv{policyEnv: e, member: e.owner}
 	e.fx.Exec(t, `UPDATE workspace SET secretary_agent_id = $2 WHERE id = $1`, e.wsID, e.agent)
-	e.fx.Exec(t, `INSERT INTO principal_profile (workspace_id, member_id, status, consent_at, share_with_owners) VALUES ($1, $2, 'active', now(), false)`, e.wsID, boss.ID)
+	e.fx.Exec(t, `INSERT INTO principal_profile (workspace_id, member_id, status, consent_at, share_with_owners) VALUES ($1, $2, 'active', now(), false)`, e.wsID, d.member)
 	e.fx.Cleanup(t, `DELETE FROM principal_delegation WHERE workspace_id = $1`, e.wsID)
 	e.fx.Cleanup(t, `DELETE FROM decision_prediction WHERE workspace_id = $1`, e.wsID)
 	e.fx.Cleanup(t, `DELETE FROM principal_profile WHERE workspace_id = $1`, e.wsID)
 	e.fx.Cleanup(t, `DELETE FROM governance_event WHERE workspace_id = $1`, e.wsID)
 	d.seedResolved(t, "proposal:general", 1, trueN(25))
-	if err := d.props.Principal.delegation().Enable(ctx, PrincipalActor{Type: GovernanceActorMember, ID: boss.ID}, e.ws, boss.ID, "proposal:general", 0.9); err != nil {
+	if err := d.props.Principal.delegation().Enable(ctx, PrincipalActor{Type: GovernanceActorMember, ID: d.member}, e.ws, d.member, "proposal:general", 0.9); err != nil {
 		t.Fatalf("enable: %v", err)
 	}
 	return d
@@ -132,17 +128,29 @@ func (d decideEnv) predicted(t *testing.T, decision, kind string, confidence flo
 	return proposal, pred
 }
 
-// delegatedApproval has the Secretary predict an approval at 0.95 and the boss's delegation decide
-// it. It returns the prediction, which is the delegated decision.
+// delegatedApproval seeds a historical delegated approval for undo tests.
 func (d decideEnv) delegatedApproval(t *testing.T) db.DecisionPrediction {
 	t.Helper()
 	proposal, pred := d.predicted(t, ProposalDecisionApprove, "proposal:general", 0.95)
 	if _, err := d.props.Decide(context.Background(), ProposalDecideParams{
 		WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: ProposalDecisionApprove,
-		Delegated: &DelegatedDecision{PredictionID: pred.ID},
 	}); err != nil {
 		t.Fatalf("delegated approve: %v", err)
 	}
+	d.fx.Exec(t, `UPDATE decision_prediction SET applied_by_delegation = true WHERE id = $1 AND workspace_id = $2`, pred.ID, d.ws)
+	return pred
+}
+
+// delegatedRejection seeds a historical delegated rejection for undo tests.
+func (d decideEnv) delegatedRejection(t *testing.T) db.DecisionPrediction {
+	t.Helper()
+	proposal, pred := d.predicted(t, ProposalDecisionReject, "proposal:general", 0.95)
+	if _, err := d.props.Decide(context.Background(), ProposalDecideParams{
+		WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: ProposalDecisionReject,
+	}); err != nil {
+		t.Fatalf("delegated reject: %v", err)
+	}
+	d.fx.Exec(t, `UPDATE decision_prediction SET applied_by_delegation = true WHERE id = $1 AND workspace_id = $2`, pred.ID, d.ws)
 	return pred
 }
 
@@ -224,35 +232,21 @@ func TestOnlyProfileOwnerEnables(t *testing.T) {
 	}
 }
 
-func TestDelegatedDecisionLogged(t *testing.T) {
+func TestDelegatedProposalDecisionRefused(t *testing.T) {
 	d := newDecideEnv(t)
-	ctx := context.Background()
-	proposal, pred := d.predicted(t, ProposalDecisionApprove, "proposal:general", 0.95)
-	res, err := d.props.Decide(ctx, ProposalDecideParams{
-		WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: ProposalDecisionApprove,
-		Delegated: &DelegatedDecision{PredictionID: pred.ID},
-	})
-	if err != nil {
-		t.Fatalf("delegated approve: %v", err)
-	}
-	if res.Proposal.State != ProposalStateApproved {
-		t.Fatalf("proposal state = %q, want approved", res.Proposal.State)
-	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE id = $1 AND applied_by_delegation = true AND matched = true AND resolved_at IS NOT NULL`, pred.ID); n != 1 {
-		t.Fatalf("prediction not marked applied by delegation and resolved")
-	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND actor_type = 'member' AND actor_id = $2 AND subject_id = $3`,
-		d.wsID, d.member, pred.ID); n != 1 {
-		t.Fatalf("%d delegated-decision events for the principal, want 1", n)
-	}
-	if err := d.props.Principal.delegation().OnReverted(ctx, d.ws, PrincipalActor{Type: GovernanceActorMember, ID: d.member}, pred.ID); err != nil {
-		t.Fatalf("revert inside 72 hours: %v", err)
+	for _, decision := range []string{ProposalDecisionApprove, ProposalDecisionReject} {
+		proposal, pred := d.predicted(t, decision, "proposal:general", 0.95)
+		_, err := d.props.Decide(context.Background(), ProposalDecideParams{WorkspaceID: d.ws, ProposalID: proposal, DeciderID: d.owner, Decision: decision, Delegated: &DelegatedDecision{PredictionID: pred.ID}})
+		if !errors.Is(err, ErrDelegationNotEligible) {
+			t.Fatalf("%s: %v", decision, err)
+		}
+		if n := d.fx.Count(t, `SELECT count(*) FROM proposal WHERE workspace_id=$1 AND id=$2 AND state='pending'`, d.ws, proposal); n != 1 {
+			t.Fatalf("%s changed proposal", decision)
+		}
 	}
 }
 
-// A delegated decision goes through only when every rule holds: the same decision as predicted, a
-// confident prediction, a kind the boss delegated, a kind that may be delegated, and the boss as decider.
-// A refused decision is not made, and its prediction stays open.
+// Eligibility requires the predicted decision, sufficient confidence, an enabled kind, and its owner.
 func TestDelegatedDecisionRefusedWhenIneligible(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {
@@ -261,12 +255,14 @@ func TestDelegatedDecisionRefusedWhenIneligible(t *testing.T) {
 		kind     string
 		conf     float64
 		decider  func(d decideEnv) pgtype.UUID
+		wantErr  error
 	}{
-		{"a different decision", ProposalDecisionReject, "proposal:general", 0.95, nil},
-		{"a low confidence", ProposalDecisionApprove, "proposal:general", 0.5, nil},
-		{"a kind never delegated", ProposalDecisionApprove, "proposal:goal", 0.95, nil},
+		{"eligible", ProposalDecisionApprove, "proposal:general", 0.95, nil, nil},
+		{"a different decision", ProposalDecisionReject, "proposal:general", 0.95, nil, ErrDelegationNotEligible},
+		{"a low confidence", ProposalDecisionApprove, "proposal:general", 0.5, nil, ErrDelegationNotEligible},
+		{"a kind never delegated", ProposalDecisionApprove, "proposal:goal", 0.95, nil, ErrDelegationNotEligible},
 		{"a decider who is not the boss", ProposalDecisionApprove, "proposal:general", 0.95,
-			func(d decideEnv) pgtype.UUID { return dbid.NewV7() }},
+			func(d decideEnv) pgtype.UUID { return dbid.NewV7() }, ErrPrincipalForbidden},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -276,17 +272,27 @@ func TestDelegatedDecisionRefusedWhenIneligible(t *testing.T) {
 			if c.decider != nil {
 				decider = c.decider(d)
 			}
-			_, err := d.props.Decide(ctx, ProposalDecideParams{
-				WorkspaceID: d.ws, ProposalID: proposal, DeciderID: decider, Decision: c.decision,
-				Delegated: &DelegatedDecision{PredictionID: pred.ID},
-			})
-			if err == nil {
-				t.Fatalf("the decision was made")
+			del := d.props.Principal.delegation()
+			ask := AskInput{SubjectType: "proposal"}
+			got, err := del.eligible(ctx, d.ws, pred.ID, proposal, "proposal", decider, c.decision, ask)
+			if !errors.Is(err, c.wantErr) {
+				t.Fatalf("eligible: err = %v, want %v", err, c.wantErr)
 			}
-			if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE id = $1 AND state = 'pending'`, proposal); n != 1 {
+			if c.wantErr == nil && got.ID != pred.ID {
+				t.Fatalf("eligible: prediction ID = %v, want %v", got.ID, pred.ID)
+			}
+			decided := false
+			err = del.Settle(ctx, d.ws, &DelegatedDecision{PredictionID: pred.ID}, "proposal", proposal, decider, c.decision, ask, func() error {
+				decided = true
+				return nil
+			})
+			if !errors.Is(err, ErrDelegationNotEligible) || decided {
+				t.Fatalf("Settle: err = %v, decide called = %v; want refusal without deciding", err, decided)
+			}
+			if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE workspace_id = $1 AND id = $2 AND state = 'pending'`, d.ws, proposal); n != 1 {
 				t.Fatalf("the refused proposal is no longer pending")
 			}
-			if n := d.fx.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE id = $1 AND applied_by_delegation = false AND resolved_at IS NULL`, pred.ID); n != 1 {
+			if n := d.fx.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND id = $2 AND applied_by_delegation = false AND resolved_at IS NULL`, d.ws, pred.ID); n != 1 {
 				t.Fatalf("the refused prediction was resolved or applied")
 			}
 		})
@@ -297,8 +303,8 @@ func TestAutoDisableOnTwoReverts(t *testing.T) {
 	d := newDecideEnv(t)
 	ctx := context.Background()
 	del := d.props.Principal.delegation()
-	first := d.delegatedApproval(t)
-	second := d.delegatedApproval(t)
+	first := d.delegatedRejection(t)
+	second := d.delegatedRejection(t)
 
 	if err := del.OnReverted(ctx, d.ws, PrincipalActor{Type: GovernanceActorMember, ID: d.member}, first.ID); err != nil {
 		t.Fatalf("first revert: %v", err)
@@ -385,8 +391,8 @@ func TestDeleteRemovesDelegations(t *testing.T) {
 	}
 }
 
-// A manual check the boss delegated is recorded as the boss's verdict, through the check path.
-func TestDelegatedManualCheckLogged(t *testing.T) {
+// Delegated checks stay open until their verification can be reverted safely.
+func TestDelegatedManualCheckRefused(t *testing.T) {
 	vf := newVerificationFixture(t)
 	ctx := context.Background()
 	boss, err := vf.q.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{UserID: vf.member.ID, WorkspaceID: vf.ws})
@@ -409,7 +415,7 @@ func TestDelegatedManualCheckLogged(t *testing.T) {
 	p.Set(featureflags.DurableOutcomes, featureflag.Rule{Default: true})
 	flags := featureflag.NewService(p)
 	vf.checks.Flags = flags
-	predictions := &PredictionService{Queries: vf.q, Flags: flags}
+	predictions := &PredictionService{Queries: vf.q, TxStarter: sharedTestPool(t), Flags: flags}
 	if err := predictions.delegation().Enable(ctx, PrincipalActor{Type: GovernanceActorMember, ID: boss.ID}, vf.ws, boss.ID, "outcome", 0.9); err != nil {
 		t.Fatalf("enable: %v", err)
 	}
@@ -425,18 +431,10 @@ func TestDelegatedManualCheckLogged(t *testing.T) {
 		t.Fatalf("record: %v", err)
 	}
 	if _, err := vf.checks.RecordAsPrincipal(ctx, vf.ws, vf.member.ID, outcome.ID,
-		VerificationInput{CriterionID: c.ID, Result: "pass"}, DelegatedDecision{PredictionID: pred.ID}); err != nil {
+		VerificationInput{CriterionID: c.ID, Result: "pass"}, DelegatedDecision{PredictionID: pred.ID}); !errors.Is(err, ErrDelegationNotEligible) {
 		t.Fatalf("delegated check: %v", err)
 	}
-	if n := vf.Count(t, `SELECT COUNT(*) FROM outcome_verification WHERE outcome_id = $1 AND criterion_id = $2 AND verifier_type = 'member' AND verifier_id = $3 AND result = 'pass'`,
-		outcome.ID, c.ID, vf.member.ID); n != 1 {
-		t.Fatalf("%d member verifications, want 1", n)
-	}
-	if n := vf.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE id = $1 AND applied_by_delegation = true AND resolved_at IS NOT NULL`, pred.ID); n != 1 {
-		t.Fatalf("prediction not applied by delegation")
-	}
-	if n := vf.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND subject_id = $2`,
-		vf.WorkspaceID, pred.ID); n != 1 {
-		t.Fatalf("%d delegated-decision events, want 1", n)
+	if n := vf.Count(t, `SELECT COUNT(*) FROM outcome_verification WHERE workspace_id=$1 AND outcome_id=$2`, vf.ws, outcome.ID); n != 0 {
+		t.Fatalf("verifications = %d", n)
 	}
 }

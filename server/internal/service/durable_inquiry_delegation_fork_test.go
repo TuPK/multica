@@ -54,6 +54,7 @@ func (d decideEnv) predictInquiry(t *testing.T, inquiry pgtype.UUID, answer stri
 func newInquiryEnv(t *testing.T, delegate bool) decideEnv {
 	t.Helper()
 	d := newDecideEnv(t)
+	d.props.Principal.TxStarter = sharedTestPool(t)
 	if !delegate {
 		return d
 	}
@@ -71,33 +72,48 @@ func (d decideEnv) inquiryAnswered(t *testing.T, inquiry pgtype.UUID, answer str
 		util.UUIDToString(inquiry), answer) == 1
 }
 
-// A predicted answer that is eligible answers the inquiry as the boss's own decision, is logged with
-// the boss as the actor, and can be undone for 72 hours, which reopens the inquiry for the leader.
+// Even an eligible prediction leaves the inquiry for the squad leader and does not
+// resolve any principal's prediction against an invented answer.
 func TestInquiryDelegatedAnswerAsPrincipal(t *testing.T) {
 	d := newInquiryEnv(t, true)
 	ctx := context.Background()
 	inquiry := d.askInquiry(t)
-	const answer = "Yes, ship it today."
-	pred := d.predictInquiry(t, inquiry.ID, answer, 0.95)
+	other, err := d.q.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{UserID: d.policyEnv.member, WorkspaceID: d.ws})
+	if err != nil {
+		t.Fatalf("other member: %v", err)
+	}
+	d.fx.Exec(t, `INSERT INTO decision_prediction (id, workspace_id, member_id, subject_type, subject_id, decision_kind, predicted, confidence) VALUES ($1, $2, $3, 'inquiry', $4, 'inquiry', 'no', 0.95)`, dbid.NewV7(), d.ws, other.ID, inquiry.ID)
+	const predicted = "Yes, ship it today."
+	pred := d.predictInquiry(t, inquiry.ID, predicted, 0.95)
 
-	if !d.inquiryAnswered(t, inquiry.ID, answer) {
-		t.Fatalf("inquiry not answered with the delegated prediction")
+	if pred.AppliedByDelegation || pred.ResolvedAt.Valid {
+		t.Fatalf("prediction was applied or resolved: %+v", pred)
 	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE id = $1 AND applied_by_delegation = true AND matched = true AND resolved_at IS NOT NULL`, pred.ID); n != 1 {
-		t.Fatalf("prediction not marked applied by delegation and resolved")
+	if n := d.fx.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_type = 'inquiry' AND subject_id = $2 AND NOT applied_by_delegation AND resolved_at IS NULL AND actual IS NULL AND matched IS NULL`, d.ws, inquiry.ID); n != 2 {
+		t.Fatalf("unresolved predictions = %d, want 2", n)
 	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND actor_type = 'member' AND actor_id = $2 AND subject_id = $3`,
-		d.wsID, d.member, pred.ID); n != 1 {
-		t.Fatalf("%d delegated-decision events for the principal, want 1", n)
+	if n := d.fx.Count(t, `SELECT COUNT(*) FROM brief_inquiry WHERE workspace_id = $1 AND id = $2 AND answered_at IS NULL AND answer_excerpt IS NULL`, d.ws, inquiry.ID); n != 1 {
+		t.Fatal("inquiry did not remain unanswered")
 	}
-	if err := d.props.Principal.delegation().OnReverted(ctx, d.ws, PrincipalActor{Type: GovernanceActorMember, ID: d.member}, pred.ID); err != nil {
-		t.Fatalf("revert inside 72 hours: %v", err)
+	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegated_decision' AND subject_id = $2`, d.ws, pred.ID); n != 0 {
+		t.Fatalf("delegated-decision events = %d, want 0", n)
 	}
-	if d.inquiryAnswered(t, inquiry.ID, answer) {
-		t.Fatalf("inquiry still answered after the revert; it must reopen for the squad leader")
+	matched, total, _, err := d.props.Principal.Accuracy(ctx, d.ws, d.member, "inquiry")
+	if err != nil || matched != 25 || total != 25 {
+		t.Fatalf("accuracy = %d/%d, err = %v; want 25/25", matched, total, err)
 	}
-	if n := d.fx.Count(t, `SELECT COUNT(*) FROM governance_event WHERE workspace_id = $1 AND kind = 'principal_delegation_reverted' AND subject_id = $2`, d.wsID, pred.ID); n != 1 {
-		t.Fatalf("%d revert events, want 1", n)
+
+	var leader pgtype.UUID
+	if err := sharedTestPool(t).QueryRow(ctx, `SELECT leader_id FROM squad WHERE workspace_id = $1 AND id = $2`, d.ws, inquiry.SquadID).Scan(&leader); err != nil {
+		t.Fatalf("load squad leader: %v", err)
+	}
+	d.fx.SquadMember(t, util.UUIDToString(inquiry.SquadID), "agent", util.UUIDToString(leader))
+	const actual = "Not today; the research is incomplete."
+	if err := RecordBriefInquiryAnswer(ctx, d.q, d.ws, inquiry.IssueID, leader, actual); err != nil {
+		t.Fatalf("record squad leader reply: %v", err)
+	}
+	if !d.inquiryAnswered(t, inquiry.ID, actual) {
+		t.Fatal("inquiry did not retain the squad leader's actual reply")
 	}
 }
 

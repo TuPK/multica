@@ -188,6 +188,17 @@ func TestOCFDossierHistoryRoundTrip(t *testing.T) {
 	if len(imported) != 1 || imported[0]["imported"] != true || imported[0]["text"] != "active lesson" {
 		t.Fatalf("imported dossiers = %v", imported)
 	}
+	var importedAgent string
+	if err := dst.Pool.QueryRow(context.Background(), `SELECT id FROM agent WHERE workspace_id = $1 AND name = 'Dossier Seat'`, dst.WorkspaceID).Scan(&importedAgent); err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i < dossierMaxActive; i++ {
+		dst.Insert(t, "seat_dossier_entry", testutil.Cols{
+			"workspace_id": dst.WorkspaceID, "agent_id": importedAgent, "kind": "lesson",
+			"text": "later lesson", "status": "active", "origin": "member",
+			"evidence": testutil.Raw(`'[{"type":"document","ref":"source"}]'::jsonb`),
+		})
+	}
 	if _, err := importOCF(t, dst, dst.Runtime(t, "dossier repeat runtime"), data); err != nil {
 		t.Fatal(err)
 	}
@@ -498,4 +509,125 @@ func ocfKindNames(m map[string][]map[string]any) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+func TestOCFDossierBusinessErrorsLeaveStructureUnchanged(t *testing.T) {
+	for _, scenario := range []string{"missing agent", "full dossier", "existing and package exceed limit", "package exceeds limit", "long work class"} {
+		t.Run(scenario, func(t *testing.T) {
+			src, _ := ocfSourceCompany(t)
+			_, agent := ownerAndLeader(t, src, "Dossier Validation Seat")
+			src.Insert(t, "seat_dossier_entry", testutil.Cols{
+				"workspace_id": src.WorkspaceID, "agent_id": agent, "kind": "lesson",
+				"text": "lesson", "status": "active", "origin": "member",
+				"evidence": testutil.Raw(`'[{"type":"document","ref":"source"}]'::jsonb`),
+			})
+			files := readOCFZip(t, exportOCF(t, src, ExportOptions{History: true}))
+			if scenario == "missing agent" {
+				files["history/dossiers.ndjson"] = bytes.Replace(files["history/dossiers.ndjson"], []byte("Dossier Validation Seat"), []byte("Missing Seat"), 1)
+			}
+			if scenario == "existing and package exceed limit" {
+				files["history/dossiers.ndjson"] = bytes.Repeat(files["history/dossiers.ndjson"], 2)
+			}
+			if scenario == "package exceeds limit" {
+				files["history/dossiers.ndjson"] = bytes.Repeat(files["history/dossiers.ndjson"], dossierMaxActive+1)
+			}
+			if scenario == "long work class" {
+				if !bytes.Contains(files["history/dossiers.ndjson"], []byte(`"work_class":""`)) {
+					t.Fatal("expected empty work class in exported dossier")
+				}
+				files["history/dossiers.ndjson"] = bytes.Replace(files["history/dossiers.ndjson"], []byte(`"work_class":""`), []byte(`"work_class":"`+strings.Repeat("x", 201)+`"`), 1)
+			}
+			dst, _ := companyWorkspace(t)
+			runtimeID := dst.Runtime(t, "validation runtime")
+			if scenario == "full dossier" || scenario == "existing and package exceed limit" {
+				_, existing := ownerAndLeader(t, dst, "Dossier Validation Seat")
+				limit := dossierMaxActive
+				if scenario == "existing and package exceed limit" {
+					limit--
+				}
+				for i := 0; i < limit; i++ {
+					dst.Insert(t, "seat_dossier_entry", testutil.Cols{
+						"workspace_id": dst.WorkspaceID, "agent_id": existing, "kind": "lesson",
+						"text": "existing", "status": "active", "origin": "member",
+						"evidence": testutil.Raw(`'[{"type":"document","ref":"source"}]'::jsonb`),
+					})
+				}
+			}
+			data := writeOCFZip(t, files)
+			if scenario == "long work class" {
+				_, err := ImportOCF(context.Background(), dst.q, dst.Pool, util.MustParseUUID(dst.WorkspaceID), bytes.NewReader(data), int64(len(data)), ImportOptions{DryRun: true, ActorID: util.MustParseUUID(dst.UserID), RuntimeID: util.MustParseUUID(runtimeID)})
+				if !errors.Is(err, ErrDossierInvalid) || !strings.Contains(err.Error(), "work class") {
+					t.Fatalf("dry-run error = %v", err)
+				}
+			}
+			_, err := importOCF(t, dst, runtimeID, data)
+			if err == nil || (scenario != "missing agent" && scenario != "long work class" && !errors.Is(err, ErrDossierFull)) || (scenario == "long work class" && (!errors.Is(err, ErrDossierInvalid) || !strings.Contains(err.Error(), "work class"))) {
+				t.Fatalf("import error = %v", err)
+			}
+			if n := dst.Count(t, `SELECT count(*) FROM agent WHERE workspace_id = $1 AND name = 'OCF Lead'`, dst.WorkspaceID); n != 0 {
+				t.Fatalf("structure was written: %d agents", n)
+			}
+			if n := dst.Count(t, `SELECT count(*) FROM squad WHERE workspace_id = $1 AND name = 'OCF Squad'`, dst.WorkspaceID); n != 0 {
+				t.Fatalf("structure was written: %d squads", n)
+			}
+		})
+	}
+}
+
+func TestOCFDossierInsertValidation(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		entry   ocfDossierEntry
+		invalid bool
+	}{
+		{"200 unicode characters", ocfDossierEntry{WorkClass: strings.Repeat("界", 200), Text: "lesson", Evidence: json.RawMessage(`[{"type":"document","ref":"source"}]`)}, false},
+		{"201 unicode characters", ocfDossierEntry{WorkClass: strings.Repeat("界", 201), Text: "lesson", Evidence: json.RawMessage(`[{"type":"document","ref":"source"}]`)}, true},
+		{"nul in text", ocfDossierEntry{Text: "a\x00b", Evidence: json.RawMessage(`[{"type":"document","ref":"source"}]`)}, true},
+		{"nul in work class", ocfDossierEntry{Text: "lesson", WorkClass: "a\x00b", Evidence: json.RawMessage(`[{"type":"document","ref":"source"}]`)}, true},
+		{"nul in evidence", ocfDossierEntry{Text: "lesson", Evidence: json.RawMessage(`[{"type":"document","ref":"a\u0000b"}]`)}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateOCFDossierInsert(tc.entry)
+			if (err != nil) != tc.invalid || (err != nil && !errors.Is(err, ErrDossierInvalid)) {
+				t.Fatalf("validation error = %v, invalid = %v", err, tc.invalid)
+			}
+		})
+	}
+}
+
+func TestOCFHistoryFailureReportsPartialAndRetryIsIdempotent(t *testing.T) {
+	src, _ := ocfSourceCompany(t)
+	data := exportOCF(t, src, ExportOptions{History: true})
+	dst, _ := companyWorkspace(t)
+	runtimeID := dst.Runtime(t, "partial import runtime")
+	opts := ImportOptions{ActorID: util.MustParseUUID(dst.UserID), RuntimeID: util.MustParseUUID(runtimeID)}
+	starter := &failNthBeginTxStarter{inner: dst.Pool, failOn: 2}
+	_, err := ImportOCF(context.Background(), dst.q, starter, util.MustParseUUID(dst.WorkspaceID), bytes.NewReader(data), int64(len(data)), opts)
+	if err == nil || !strings.Contains(err.Error(), "partially imported") {
+		t.Fatalf("expected partial import error, got %v", err)
+	}
+	for i := 0; i < 2; i++ {
+		if _, err := importOCF(t, dst, runtimeID, data); err != nil {
+			t.Fatalf("retry %d: %v", i, err)
+		}
+	}
+	if n := dst.Count(t, `SELECT count(*) FROM agent WHERE workspace_id = $1 AND name = 'OCF Lead'`, dst.WorkspaceID); n != 1 {
+		t.Fatalf("imported agents = %d, want 1", n)
+	}
+	if n := len(ocfGovernanceByKind(t, dst)["ocf.history_imported"]); n != 1 {
+		t.Fatalf("history markers = %d, want 1", n)
+	}
+}
+
+func TestOCFHistoryMarkerBeyondFirstPage(t *testing.T) {
+	dst, _ := companyWorkspace(t)
+	dst.Exec(t, `INSERT INTO governance_event (id, workspace_id, kind, actor_type, subject_type, summary, details, created_at)
+		VALUES (gen_random_uuid(), $1, 'ocf.history_imported', 'member', 'workspace', 'old import', '{"exported_at":"2026-01-01T00:00:00Z"}', now() - interval '1 day')`, dst.WorkspaceID)
+	dst.Exec(t, `INSERT INTO governance_event (id, workspace_id, kind, actor_type, subject_type, summary, details)
+		SELECT gen_random_uuid(), $1, 'ocf.history_imported', 'member', 'workspace', 'new import', '{}'::jsonb FROM generate_series(1, 1000)`, dst.WorkspaceID)
+	dst.Cleanup(t, `DELETE FROM governance_event WHERE workspace_id = $1`, dst.WorkspaceID)
+	found, err := ocfHistoryAlreadyImported(context.Background(), dst.q, util.MustParseUUID(dst.WorkspaceID), "2026-01-01T00:00:00Z")
+	if err != nil || !found {
+		t.Fatalf("old history marker found = %v, err = %v", found, err)
+	}
 }

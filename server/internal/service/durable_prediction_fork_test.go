@@ -70,7 +70,7 @@ func TestResolveSetsMatch(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("record: %v", err)
 	}
-	if err := pt.pred().Resolve(ctx, pt.ws, "proposal", subject, "approve"); err != nil {
+	if err := pt.pred().Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "approve"); err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
 	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE subject_id = $1 AND matched = true AND resolved_at IS NOT NULL`,
@@ -175,7 +175,7 @@ func TestDeleteKeepsMatchCountsOnly(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("record: %v", err)
 	}
-	if err := pt.pred().Resolve(ctx, pt.ws, "proposal", subject, "approve"); err != nil {
+	if err := pt.pred().Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "approve"); err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
 	if err := pt.svc.Delete(ctx, pt.owner, pt.ws, pt.owner.ID); err != nil {
@@ -408,7 +408,7 @@ func TestPredictionResolveBeforeRecord(t *testing.T) {
 		if err := pt.pred().Request(ctx, predictionAsk(pt, subject)); err != nil {
 			t.Fatalf("request: %v", err)
 		}
-		if err := pt.pred().Resolve(ctx, pt.ws, "proposal", subject, "approve"); err != nil {
+		if err := pt.pred().Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "approve"); err != nil {
 			t.Fatalf("resolve: %v", err)
 		}
 		_, err := pt.pred().Record(ctx, pt.secretary, PredictionInput{
@@ -436,7 +436,7 @@ func TestPredictionResolveBeforeRecord(t *testing.T) {
 		pt.enable(t)
 		ctx := context.Background()
 		subject := realProposal(t, pt)
-		if err := pt.pred().Resolve(ctx, pt.ws, "proposal", subject, "reject"); err != nil {
+		if err := pt.pred().Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "reject"); err != nil {
 			t.Fatalf("resolve: %v", err)
 		}
 		_, err := pt.pred().Record(ctx, pt.secretary, PredictionInput{
@@ -473,7 +473,7 @@ func TestPredictionRecordBeforeResolveAndSecondRecordAfterResolve(t *testing.T) 
 	}); err != nil {
 		t.Fatalf("first record: %v", err)
 	}
-	if err := pt.pred().Resolve(ctx, pt.ws, "proposal", subject, "approve"); err != nil {
+	if err := pt.pred().Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "approve"); err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
 	_, err := pt.pred().Record(ctx, pt.secretary, PredictionInput{
@@ -500,7 +500,7 @@ func TestPredictionResolveAndRecordFlagOff(t *testing.T) {
 	ctx := context.Background()
 	pred := &PredictionService{Queries: pt.q, Flags: flagsWith(false)}
 	subject := realProposal(t, pt)
-	if err := pred.Resolve(ctx, pt.ws, "proposal", subject, "approve"); err != nil {
+	if err := pred.Resolve(ctx, pt.ws, pt.owner.ID, "proposal", subject, "approve"); err != nil {
 		t.Fatalf("resolve with flag off: %v", err)
 	}
 	if _, err := pred.Record(ctx, pt.secretary, PredictionInput{
@@ -524,4 +524,33 @@ func realProposal(t *testing.T, pt principalTest) pgtype.UUID {
 		"workspace_id": util.UUIDToString(pt.ws), "squad_id": squad, "issue_id": issue,
 		"created_by_type": "member", "created_by_id": util.UUIDToString(pt.owner.ID), "kind": "budget",
 	}))
+}
+
+func TestProfileUpdateJobRetriesFailedLearningTask(t *testing.T) {
+	for _, status := range []string{"failed", "cancelled"} {
+		t.Run(status, func(t *testing.T) {
+			pt := newPrincipalTest(t, true)
+			pt.enable(t)
+			pt.Cleanup(t, `DELETE FROM agent_task_queue WHERE agent_id = $1`, pt.secretary.ID)
+			pt.Exec(t, `INSERT INTO decision_prediction (workspace_id, member_id, subject_type, subject_id, decision_kind, predicted, actual, matched, resolved_at) VALUES ($1,$2,'proposal',gen_random_uuid(),'proposal:general','approve','approve',true,now())`, pt.ws, pt.owner.ID)
+			ctx := context.Background()
+			if ok, err := pt.pred().learnBatch(ctx, pt.ws, pt.owner.ID, time.Now()); err != nil || !ok {
+				t.Fatalf("first batch: %v, %v", ok, err)
+			}
+			var first string
+			pt.QueryRow(t, `SELECT learning_task_id::text FROM decision_prediction WHERE workspace_id=$1 AND member_id=$2`, pt.ws, pt.owner.ID).Scan(&first)
+			pt.Exec(t, `UPDATE agent_task_queue SET status=$2 WHERE id=$1`, first, status)
+			if ok, err := pt.pred().learnBatch(ctx, pt.ws, pt.owner.ID, time.Now()); err != nil || !ok {
+				t.Fatalf("retry: %v, %v", ok, err)
+			}
+			var second string
+			pt.QueryRow(t, `SELECT learning_task_id::text FROM decision_prediction WHERE workspace_id=$1 AND member_id=$2`, pt.ws, pt.owner.ID).Scan(&second)
+			if first == second {
+				t.Fatalf("failed task %s still owns decision", first)
+			}
+			if ok, err := pt.pred().learnBatch(ctx, pt.ws, pt.owner.ID, time.Now()); err != nil || ok {
+				t.Fatalf("queued retry duplicated: %v, %v", ok, err)
+			}
+		})
+	}
 }

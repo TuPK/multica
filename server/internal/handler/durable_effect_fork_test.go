@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -137,7 +138,8 @@ func seedGmailDraftEffect(t *testing.T, f *appsFixture, undoUntil time.Time, und
 	t.Helper()
 	undoJSON := ""
 	if undo {
-		undoJSON = `{"tool":"GMAIL_DELETE_DRAFT","args":{"draft_id":"d-1"}}`
+		// The undo binds to the account that made the draft, as the gateway records it.
+		undoJSON = fmt.Sprintf(`{"tool":"GMAIL_DELETE_DRAFT","args":{"draft_id":"d-1"},"account_id":%q}`, testGmailAccount(t))
 	}
 	id := dbfx.Insert(t, "effect_event", testutil.Cols{
 		"workspace_id": testWorkspaceID, "task_id": f.taskID, "agent_id": f.agentID, "member_id": testUserID,
@@ -173,7 +175,7 @@ func TestUndoCallsInverseTool(t *testing.T) {
 	id := seedGmailDraftEffect(t, f, time.Now().Add(time.Hour), true)
 
 	// The inverse call goes through the gateway as the member who acted.
-	spec := connectedapps.UndoSpec{Tool: "GMAIL_DELETE_DRAFT", Args: map[string]any{"draft_id": "d-1"}}
+	spec := connectedapps.UndoSpec{Tool: "GMAIL_DELETE_DRAFT", Args: map[string]any{"draft_id": "d-1"}, AccountID: testGmailAccount(t)}
 	data, err := f.h.ConnectedApps.ExecuteUndo(context.Background(), parseUUID(testWorkspaceID), parseUUID(testUserID), "gmail/GMAIL_CREATE_DRAFT", spec)
 	if err != nil {
 		t.Fatalf("ExecuteUndo: %v", err)
@@ -310,21 +312,37 @@ func TestUndoFlagOffDoesNotCallProvider(t *testing.T) {
 	}
 }
 
-func TestUndoProviderFailureLeavesEffectExecuted(t *testing.T) {
+func TestUndoProviderFailureLeavesEffectUndoing(t *testing.T) {
 	withGmailDraftTools(t)
 	f := effectsOnFixture(t)
-	id := seedGmailDraftEffect(t, f, time.Now().Add(time.Hour), true)
-	f.sdk.toolError = "provider failed"
-	w := httptest.NewRecorder()
-	f.h.UndoEffect(w, effectUndoRequest(t, id, testUserID))
-	if w.Code != http.StatusBadGateway {
-		t.Errorf("undo status = %d, want 502", w.Code)
-	}
-	if n := len(f.sdk.executions()); n != 1 {
-		t.Errorf("provider calls = %d, want 1", n)
-	}
-	if n := dbfx.Count(t, `SELECT count(*) FROM effect_event WHERE id=$1 AND status='executed'`, id); n != 1 {
-		t.Error("effect did not remain executed")
+	for _, failure := range []string{"timeout", "provider error"} {
+		t.Run(failure, func(t *testing.T) {
+			id := seedGmailDraftEffect(t, f, time.Now().Add(time.Hour), true)
+			f.sdk.executeErr = nil
+			f.sdk.toolError = ""
+			if failure == "timeout" {
+				f.sdk.executeErr = context.DeadlineExceeded
+			} else {
+				f.sdk.toolError = "provider failed"
+			}
+			before := len(f.sdk.executions())
+			w := httptest.NewRecorder()
+			f.h.UndoEffect(w, effectUndoRequest(t, id, testUserID))
+			if w.Code != http.StatusInternalServerError || !strings.Contains(w.Body.String(), "unknown") {
+				t.Fatalf("undo status = %d %s, want 500 with unknown result", w.Code, w.Body.String())
+			}
+			if n := dbfx.Count(t, `SELECT count(*) FROM effect_event WHERE workspace_id=$1 AND id=$2 AND status='undoing'`, testWorkspaceID, id); n != 1 {
+				t.Error("effect did not remain undoing")
+			}
+			w = httptest.NewRecorder()
+			f.h.UndoEffect(w, effectUndoRequest(t, id, testUserID))
+			if w.Code != http.StatusConflict {
+				t.Errorf("retry status = %d, want 409: %s", w.Code, w.Body.String())
+			}
+			if n := len(f.sdk.executions()) - before; n != 1 {
+				t.Errorf("provider calls = %d, want 1", n)
+			}
+		})
 	}
 }
 
@@ -463,4 +481,15 @@ func TestUndoInternalRevisionKinds(t *testing.T) {
 			}
 		}
 	})
+}
+
+// testGmailAccount is the connected Gmail account of the test user, the account an undo must use.
+func testGmailAccount(t *testing.T) string {
+	t.Helper()
+	var account string
+	if err := testPool.QueryRow(context.Background(), `SELECT connected_account_id FROM user_composio_connection
+		WHERE user_id = $1 AND toolkit_slug = 'gmail' AND status = 'active' ORDER BY id LIMIT 1`, testUserID).Scan(&account); err != nil {
+		t.Fatalf("load gmail account: %v", err)
+	}
+	return account
 }

@@ -3,17 +3,21 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/multica-ai/multica/server/internal/events"
 	"github.com/multica-ai/multica/server/internal/featureflags"
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/dbid"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/multica-ai/multica/server/pkg/protocol"
 )
 
 func TestSurfaceOf(t *testing.T) {
@@ -300,6 +304,47 @@ func TestCloseGapCreatesIssueWithMetricCriterion(t *testing.T) {
 	}
 }
 
+func TestCloseGapPublishesCreationAndEnqueuesSquadLeader(t *testing.T) {
+	e := newReachEnv(t, true)
+	ctx := context.Background()
+	runtimeID := e.fx.Runtime(t, "reach runtime")
+	leaderID := e.fx.Agent(t, "reach leader", runtimeID)
+	e.fx.Exec(t, `UPDATE squad SET leader_id = $1 WHERE id = $2 AND workspace_id = $3`, leaderID, util.UUIDToString(e.squad), e.wsID)
+	bus := events.New()
+	var created []events.Event
+	bus.Subscribe(protocol.EventIssueCreated, func(event events.Event) { created = append(created, event) })
+	pool := sharedTestPool(t)
+	tasks := NewTaskService(e.q, pool, nil, bus)
+	e.reach.Issues = NewIssueService(e.q, pool, bus, nil, tasks)
+	e.ask(t, "connected_app", "jira_create", "missing_access")
+	if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+		t.Fatalf("snapshot: %v", err)
+	}
+	issue, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad)
+	if err != nil {
+		t.Fatalf("close gap: %v", err)
+	}
+	if len(created) != 1 {
+		t.Fatalf("issue created events = %d, want 1", len(created))
+	}
+	payload, ok := created[0].Payload.(map[string]any)
+	if !ok || payload["issue_id"] != util.UUIDToString(issue.ID) || created[0].WorkspaceID != e.wsID || created[0].ActorType != "member" || created[0].ActorID != e.ownerID {
+		t.Errorf("unexpected creation event: %+v", created[0])
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM agent_task_queue t JOIN issue i ON i.id = t.issue_id WHERE i.workspace_id = $1 AND t.issue_id = $2 AND t.agent_id = $3 AND t.is_leader_task`, e.wsID, util.UUIDToString(issue.ID), leaderID); n != 1 {
+		t.Errorf("squad leader tasks = %d, want 1", n)
+	}
+	if _, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad); err != nil {
+		t.Fatalf("close existing gap: %v", err)
+	}
+	if len(created) != 1 {
+		t.Errorf("issue created events after retry = %d, want 1", len(created))
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM agent_task_queue t JOIN issue i ON i.id = t.issue_id WHERE i.workspace_id = $1 AND t.issue_id = $2 AND t.agent_id = $3 AND t.is_leader_task`, e.wsID, util.UUIDToString(issue.ID), leaderID); n != 1 {
+		t.Errorf("squad leader tasks after retry = %d, want 1", n)
+	}
+}
+
 // A second close opens nothing new: it returns the issue already open for the surface.
 func TestCloseGapTwiceOpensExisting(t *testing.T) {
 	e := newReachEnv(t, true)
@@ -572,4 +617,63 @@ func TestCloseGapAtomicAndConcurrent(t *testing.T) {
 			t.Fatalf("orphan gap issues = %d, want 0", n)
 		}
 	})
+}
+
+// A new snapshot day can appear after CloseGap checks the day but before it links the issue.
+func TestCloseGapSnapshotChangesDuringIssueCreation(t *testing.T) {
+	e := newReachEnv(t, true)
+	ctx := context.Background()
+	e.ask(t, "connected_app", "jira_create", "missing_access")
+	if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+		t.Fatal(err)
+	}
+	installReachTestTrigger(t, e, "issue", "AFTER INSERT", `
+		INSERT INTO reach_snapshot (workspace_id, snapshot_date, surface, state)
+		VALUES (NEW.workspace_id, '2026-11-21', 'app:other', 'unknown');
+		RETURN NEW;`)
+
+	first, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad)
+	if err != nil {
+		t.Fatalf("close gap: %v", err)
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM reach_snapshot WHERE workspace_id = $1 AND surface = 'app:jira' AND snapshot_date = '2026-11-20' AND gap_issue_id = $2`, e.wsID, util.UUIDToString(first.ID)); n != 1 {
+		t.Fatalf("locked snapshot links = %d, want 1", n)
+	}
+	e.fx.Exec(t, `INSERT INTO reach_snapshot (workspace_id, snapshot_date, surface, state) VALUES ($1, '2026-11-21', 'app:jira', 'unknown')`, e.wsID)
+	second, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad)
+	if err != nil || second.ID != first.ID {
+		t.Fatalf("retry issue = %v, err = %v, want %v", second.ID, err, first.ID)
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM issue WHERE workspace_id = $1 AND title = 'Lấp khoảng trống: app:jira'`, e.wsID); n != 1 {
+		t.Fatalf("gap issues = %d, want 1", n)
+	}
+}
+
+func TestCloseGapRollsBackWhenSnapshotLinkUpdatesNoRows(t *testing.T) {
+	e := newReachEnv(t, true)
+	ctx := context.Background()
+	e.ask(t, "connected_app", "jira_create", "missing_access")
+	if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+		t.Fatal(err)
+	}
+	installReachTestTrigger(t, e, "reach_snapshot", "BEFORE UPDATE OF gap_issue_id", `RETURN NULL;`)
+	if _, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad); err == nil {
+		t.Fatal("close gap succeeded despite a missing snapshot link")
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM issue WHERE workspace_id = $1 AND title = 'Lấp khoảng trống: app:jira'`, e.wsID); n != 0 {
+		t.Fatalf("orphan gap issues = %d, want 0", n)
+	}
+}
+
+func installReachTestTrigger(t *testing.T, e reachEnv, table, event, body string) {
+	t.Helper()
+	name := "reach_test_" + strings.ReplaceAll(e.wsID, "-", "")
+	function := quoteIdent(name)
+	trigger := quoteIdent(name)
+	e.fx.Exec(t, fmt.Sprintf(`CREATE FUNCTION %s() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN %s END $$`, function, body))
+	t.Cleanup(func() {
+		e.fx.Exec(t, fmt.Sprintf(`DROP TRIGGER IF EXISTS %s ON %s`, trigger, quoteIdent(table)))
+		e.fx.Exec(t, fmt.Sprintf(`DROP FUNCTION IF EXISTS %s()`, function))
+	})
+	e.fx.Exec(t, fmt.Sprintf(`CREATE TRIGGER %s %s ON %s FOR EACH ROW WHEN (NEW.workspace_id = %s::uuid) EXECUTE FUNCTION %s()`, trigger, event, quoteIdent(table), quoteLiteral(e.wsID), function))
 }

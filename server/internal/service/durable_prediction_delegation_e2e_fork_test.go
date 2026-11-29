@@ -3,9 +3,12 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/multica-ai/multica/server/internal/connectedapps"
@@ -89,7 +92,8 @@ func TestPredictionRequestEnqueuesSecretaryTask(t *testing.T) {
 			})
 		}
 
-		subject := util.MustParseUUID(pt.Issue(t, "ask with active profile"))
+		subject := realProposal(t, pt)
+		pt.Exec(t, `UPDATE proposal SET kind = 'decision' WHERE id = $1 AND workspace_id = $2`, subject, pt.ws)
 		ask := AskInput{WorkspaceID: pt.ws, SubjectType: "proposal", SubjectID: subject, Reason: "judgment"}
 		if err := pt.pred().Request(ctx, ask); err != nil {
 			t.Fatalf("first request: %v", err)
@@ -118,6 +122,9 @@ func TestPredictionRequestEnqueuesSecretaryTask(t *testing.T) {
 		if payload.Kind != principalPredictionKind || payload.DecisionKind != "proposal:general" {
 			t.Fatalf("payload kind=%q decision_kind=%q", payload.Kind, payload.DecisionKind)
 		}
+		if len(payload.Targets) != 1 || !strings.Contains(payload.Prompt, "--member <member_id>") || !strings.Contains(payload.Prompt, "--kind "+payload.DecisionKind) || !strings.Contains(payload.Prompt, "targets") || payload.Targets[0].MemberID != util.UUIDToString(pt.owner.ID) {
+			t.Fatalf("prompt does not identify CLI member and kind: %+v", payload)
+		}
 		if len(payload.Targets) != 1 || len(payload.Targets[0].Traits) != 2 || len(payload.Targets[0].RecentDecisions) != 10 {
 			t.Fatalf("unexpected targets: %+v", payload.Targets)
 		}
@@ -129,7 +136,7 @@ func TestPredictionRequestEnqueuesSecretaryTask(t *testing.T) {
 }
 
 func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
-	t.Run("proposal auto-applied when eligible and skipped when ineligible", func(t *testing.T) {
+	t.Run("proposal stays pending with either confidence", func(t *testing.T) {
 		d := newDecideEnv(t)
 		ctx := context.Background()
 		secID := util.UUIDToString(d.agent)
@@ -156,7 +163,7 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 			t.Fatalf("enable delegation: %v", err)
 		}
 
-		// Eligible proposal: Request -> task -> Record -> auto-approved.
+		// Eligible prediction remains pending because approval cannot be undone.
 		squad := d.squad("AutoProp "+util.UUIDToString(dbid.NewV7()), AutonomyLevelWork)
 		prop1 := d.file(squad, "", "{}", false).Proposal.ID
 		if err := d.props.Principal.Request(ctx, AskInput{WorkspaceID: d.ws, SubjectType: "proposal", SubjectID: prop1}); err != nil {
@@ -172,11 +179,11 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 		if err != nil {
 			t.Fatalf("record prop1: %v", err)
 		}
-		if !pred1.AppliedByDelegation {
-			t.Fatalf("expected prop1 prediction to be applied_by_delegation")
+		if pred1.AppliedByDelegation {
+			t.Fatalf("proposal prediction was applied")
 		}
-		if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE id = $1 AND state = 'approved'`, prop1); n != 1 {
-			t.Fatalf("prop1 was not auto-approved")
+		if n := d.fx.Count(t, `SELECT COUNT(*) FROM proposal WHERE id = $1 AND state = 'pending'`, prop1); n != 1 {
+			t.Fatalf("prop1 did not remain pending")
 		}
 
 		// Ineligible (low confidence): stays pending.
@@ -196,7 +203,7 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 		}
 	})
 
-	t.Run("effect_intent auto-applied when reversible and skipped when irreversible", func(t *testing.T) {
+	t.Run("effect_intent stays pending", func(t *testing.T) {
 		pt := newPrincipalTest(t, true)
 		pt.enable(t)
 		ctx := context.Background()
@@ -226,7 +233,7 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 			t.Fatalf("enable effect:write delegation: %v", err)
 		}
 
-		// Reversible intent -> auto-approved & executed once.
+		// A reversible intent can still lack a usable undo.
 		call := connectedapps.CanonicalCall{Tool: "GMAIL_CREATE_DRAFT", AccountID: "acc1", Args: map[string]any{"body": "hi"}}
 		evID, err := pt.q.InsertEffectEvent(ctx, db.InsertEffectEventParams{
 			WorkspaceID: pt.ws, MemberID: pt.owner.ID, Source: connectedapps.SourceConnectedApp,
@@ -255,15 +262,34 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 		if err != nil {
 			t.Fatalf("record reversible intent prediction: %v", err)
 		}
-		if !pred.AppliedByDelegation {
-			t.Fatalf("reversible intent prediction was not applied_by_delegation")
+		if pred.AppliedByDelegation {
+			t.Fatalf("reversible intent prediction was applied")
 		}
-		if len(exec.calls) != 1 {
-			t.Fatalf("executor calls = %d, want 1", len(exec.calls))
+		if len(exec.calls) != 0 {
+			t.Fatalf("executor calls = %d, want 0", len(exec.calls))
 		}
 		gotIntent, err := intents.Get(ctx, pt.ws, intentID)
-		if err != nil || gotIntent.State != "executed" {
-			t.Fatalf("intent state = %q (err=%v), want executed", gotIntent.State, err)
+		if err != nil || gotIntent.State != "pending" {
+			t.Fatalf("intent state = %q (err=%v), want pending", gotIntent.State, err)
+		}
+
+		rejectedID, err := intents.Rehearse(ctx, pgtype.UUID{}, connectedapps.EffectRequest{
+			WS: pt.ws, AgentID: pt.secretary.ID, MemberID: pt.owner.ID, Source: connectedapps.SourceConnectedApp,
+			Target: "gmail/GMAIL_CREATE_DRAFT", Class: "write", Reversibility: "reversible", Summary: "draft email",
+		}, call, "draft")
+		if err != nil {
+			t.Fatalf("rehearse rejection: %v", err)
+		}
+		rejectPred, err := predSvc.Record(ctx, pt.secretary, PredictionInput{
+			WorkspaceID: pt.ws, MemberID: pt.owner.ID, SubjectType: "effect_intent", SubjectID: rejectedID,
+			DecisionKind: "effect:write", Predicted: "reject", Confidence: 0.95,
+		})
+		if err != nil || rejectPred.AppliedByDelegation {
+			t.Fatalf("rejection applied=%v err=%v", rejectPred.AppliedByDelegation, err)
+		}
+		rejectedIntent, err := intents.Get(ctx, pt.ws, rejectedID)
+		if err != nil || rejectedIntent.State != "pending" {
+			t.Fatalf("rejection intent state=%q err=%v", rejectedIntent.State, err)
 		}
 
 		// Irreversible intent -> never auto-applied even with high confidence.
@@ -284,12 +310,12 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 		if predIrrev.AppliedByDelegation {
 			t.Fatalf("irreversible intent must never auto-apply")
 		}
-		if len(exec.calls) != 1 {
-			t.Fatalf("executor calls after irreversible = %d, want still 1", len(exec.calls))
+		if len(exec.calls) != 0 {
+			t.Fatalf("executor calls after irreversible = %d, want 0", len(exec.calls))
 		}
 	})
 
-	t.Run("outcome_check auto-applied when eligible", func(t *testing.T) {
+	t.Run("outcome_check stays pending when eligible", func(t *testing.T) {
 		vf := newVerificationFixture(t)
 		ctx := context.Background()
 		vf.Exec(t, `UPDATE workspace SET secretary_agent_id = $2 WHERE id = $1`, vf.WorkspaceID, util.MustParseUUID(vf.verifier))
@@ -332,12 +358,12 @@ func TestPredictionRecordAutoDelegatesEndToEnd(t *testing.T) {
 		if err != nil {
 			t.Fatalf("record outcome prediction: %v", err)
 		}
-		if !pred.AppliedByDelegation {
-			t.Fatalf("outcome_check prediction was not applied_by_delegation")
+		if pred.AppliedByDelegation {
+			t.Fatalf("outcome_check prediction was applied")
 		}
 		if n := vf.Count(t, `SELECT COUNT(*) FROM outcome_verification WHERE outcome_id = $1 AND criterion_id = $2 AND verifier_type = 'member' AND result = 'pass'`,
-			outcome.ID, c.ID); n != 1 {
-			t.Fatalf("member verifications = %d, want 1", n)
+			outcome.ID, c.ID); n != 0 {
+			t.Fatalf("member verifications = %d, want 0", n)
 		}
 	})
 }
@@ -348,7 +374,7 @@ func TestOnRevertedIdempotentAndRevertsSubjects(t *testing.T) {
 		ctx := context.Background()
 		del := d.props.Principal.delegation()
 		del.TxStarter = d.fx.Pool
-		pred := d.delegatedApproval(t)
+		pred := d.delegatedRejection(t)
 		actor := PrincipalActor{Type: GovernanceActorMember, ID: d.member}
 
 		if err := del.OnReverted(ctx, d.ws, actor, pred.ID); err != nil {
@@ -428,9 +454,13 @@ func TestOnRevertedIdempotentAndRevertsSubjects(t *testing.T) {
 			WorkspaceID: pt.ws, MemberID: pt.owner.ID, SubjectType: "effect_intent", SubjectID: intentID,
 			DecisionKind: "effect:write", Predicted: "approve", Confidence: 0.95, Why: "reversible",
 		})
-		if err != nil || !pred.AppliedByDelegation {
-			t.Fatalf("delegated intent approve failed: applied=%v err=%v", pred.AppliedByDelegation, err)
+		if err != nil || pred.AppliedByDelegation {
+			t.Fatalf("record intent prediction: applied=%v err=%v", pred.AppliedByDelegation, err)
 		}
+		if _, err := intents.Approve(ctx, pt.ws, pt.owner.ID, intentID, nil, ""); err != nil {
+			t.Fatalf("seed historical executed intent: %v", err)
+		}
+		pt.Exec(t, `UPDATE decision_prediction SET applied_by_delegation=true, resolved_at=now() WHERE id=$1 AND workspace_id=$2`, pred.ID, pt.ws)
 
 		del := &DelegationService{Queries: pt.q, TxStarter: pt.Pool, Flags: flags, Predictions: predSvc, AppsUndo: undoExec}
 		if err := del.OnReverted(ctx, pt.ws, pt.owner, pred.ID); err != nil {
@@ -448,7 +478,7 @@ func TestOnRevertedIdempotentAndRevertsSubjects(t *testing.T) {
 		}
 	})
 
-	t.Run("outcome_check revert neutralizes unsettled verification", func(t *testing.T) {
+	t.Run("outcome_check with two manual criteria is never applied by delegation", func(t *testing.T) {
 		vf := newVerificationFixture(t)
 		ctx := context.Background()
 		vf.Exec(t, `UPDATE workspace SET secretary_agent_id = $2 WHERE id = $1`, vf.WorkspaceID, util.MustParseUUID(vf.verifier))
@@ -477,34 +507,114 @@ func TestOnRevertedIdempotentAndRevertsSubjects(t *testing.T) {
 
 		issue := vf.doneIssue(t, vf.doer)
 		c := vf.addCriterion(t, issue, "Manual check", CheckKindManual, map[string]any{})
+		other := vf.addCriterion(t, issue, "Other manual check", CheckKindManual, map[string]any{})
 		outcome := vf.currentOutcome(t, issue)
 		pred, err := predSvc.Record(ctx, PrincipalActor{Type: GovernanceActorAgent, ID: util.MustParseUUID(vf.verifier)}, PredictionInput{
 			WorkspaceID: vf.ws, MemberID: vf.member.ID, SubjectType: "outcome_check", SubjectID: outcome.ID,
 			DecisionKind: "outcome", Predicted: "pass", Confidence: 0.95, Why: "ok",
 		})
-		if err != nil || !pred.AppliedByDelegation {
-			t.Fatalf("delegated outcome check failed: applied=%v err=%v", pred.AppliedByDelegation, err)
-		}
-
-		del := predSvc.delegation()
-		if err := del.OnReverted(ctx, vf.ws, PrincipalActor{Type: GovernanceActorMember, ID: vf.member.ID}, pred.ID); err != nil {
-			t.Fatalf("revert outcome check: %v", err)
-		}
-		latest, err := vf.q.ListLatestCriterionVerifications(ctx, outcome.ID)
 		if err != nil {
-			t.Fatalf("list latest verifications: %v", err)
+			t.Fatalf("record: %v", err)
 		}
-		found := false
-		for _, v := range latest {
-			if v.CriterionID == c.ID {
-				found = true
-				if v.Result != "unable" {
-					t.Fatalf("latest verification after revert = %q, want unable", v.Result)
-				}
-			}
+		// A delegation can settle an outcome only when exactly one manual criterion is open;
+		// with two, the person decides, so nothing is applied and nothing can be reverted.
+		if pred.AppliedByDelegation {
+			t.Fatalf("outcome with two manual criteria was applied by delegation")
 		}
-		if !found {
-			t.Fatalf("expected verification row for criterion %s", util.UUIDToString(c.ID))
+		if n := vf.Count(t, `SELECT count(*) FROM outcome_verification WHERE outcome_id = $1 AND verifier_type = 'member' AND verifier_id = $2`, outcome.ID, vf.member.ID); n != 0 {
+			t.Fatalf("delegation recorded %d verifications on a multi-criterion outcome", n)
 		}
+		_ = c
+		_ = other
 	})
+}
+
+func TestPredictionRequestRetriesWhenSecretaryHasNoRuntime(t *testing.T) {
+	pt := newPrincipalTest(t, true)
+	pt.enable(t)
+	ctx := context.Background()
+	sec := util.UUIDToString(pt.secretary.ID)
+	var runtime string
+	pt.QueryRow(t, `SELECT runtime_id::text FROM agent WHERE id = $1`, sec).Scan(&runtime)
+	pt.Exec(t, `UPDATE agent SET runtime_id = NULL WHERE id = $1`, sec)
+	subject := realProposal(t, pt)
+	ask := predictionAsk(pt, subject)
+	if err := pt.pred().Request(ctx, ask); err != nil {
+		t.Fatal(err)
+	}
+	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_id = $2 AND predictor_task_id IS NULL`, pt.WorkspaceID, util.UUIDToString(subject)); n != 1 {
+		t.Fatalf("pending predictions = %d, want 1", n)
+	}
+	pt.Exec(t, `UPDATE agent SET runtime_id = $1 WHERE id = $2`, runtime, sec)
+	if err := pt.pred().Request(ctx, ask); err != nil {
+		t.Fatal(err)
+	}
+	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_id = $2 AND predictor_task_id IS NOT NULL`, pt.WorkspaceID, util.UUIDToString(subject)); n != 1 {
+		t.Fatalf("linked predictions = %d, want 1", n)
+	}
+}
+
+type predictionFailEnqueueStarter struct{ TxStarter }
+type predictionFailEnqueueTx struct{ pgx.Tx }
+type predictionFailRow struct{}
+
+func (predictionFailRow) Scan(...any) error { return errors.New("injected enqueue failure") }
+func (s predictionFailEnqueueStarter) Begin(ctx context.Context) (pgx.Tx, error) {
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return predictionFailEnqueueTx{tx}, nil
+}
+func (tx predictionFailEnqueueTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	if strings.Contains(sql, "INSERT INTO agent_task_queue") {
+		return predictionFailRow{}
+	}
+	return tx.Tx.QueryRow(ctx, sql, args...)
+}
+func TestPredictionRequestRollsBackOnEnqueueError(t *testing.T) {
+	pt := newPrincipalTest(t, true)
+	pt.enable(t)
+	ctx := context.Background()
+	subject := realProposal(t, pt)
+	pred := pt.pred()
+	pred.TxStarter = predictionFailEnqueueStarter{pt.Pool}
+	if err := pred.Request(ctx, predictionAsk(pt, subject)); err == nil {
+		t.Fatal("expected enqueue error")
+	}
+	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_id = $2`, pt.WorkspaceID, util.UUIDToString(subject)); n != 0 {
+		t.Fatalf("orphan pending predictions = %d", n)
+	}
+	if err := pt.pred().Request(ctx, predictionAsk(pt, subject)); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_id = $2 AND predictor_task_id IS NOT NULL`, pt.WorkspaceID, util.UUIDToString(subject)); n != 1 {
+		t.Fatalf("linked predictions after retry = %d, want 1", n)
+	}
+}
+
+type predictionFailEnqueueDB struct{ db.DBTX }
+
+func (d predictionFailEnqueueDB) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	if strings.Contains(sql, "INSERT INTO agent_task_queue") {
+		return predictionFailRow{}
+	}
+	return d.DBTX.QueryRow(ctx, sql, args...)
+}
+
+func TestPredictionRequestRequiresTransactionForEnqueue(t *testing.T) {
+	pt := newPrincipalTest(t, true)
+	pt.enable(t)
+	ctx := context.Background()
+	subject := realProposal(t, pt)
+	pred := &PredictionService{Queries: db.New(predictionFailEnqueueDB{pt.Pool}), Flags: pt.svc.Flags}
+	if err := pred.Request(ctx, predictionAsk(pt, subject)); err == nil {
+		t.Fatal("expected enqueue error")
+	}
+	if err := pt.pred().Request(ctx, predictionAsk(pt, subject)); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+	if n := pt.Count(t, `SELECT COUNT(*) FROM decision_prediction WHERE workspace_id = $1 AND subject_id = $2 AND predictor_task_id IS NOT NULL`, pt.WorkspaceID, util.UUIDToString(subject)); n != 1 {
+		t.Fatalf("linked predictions after retry = %d, want 1", n)
+	}
 }

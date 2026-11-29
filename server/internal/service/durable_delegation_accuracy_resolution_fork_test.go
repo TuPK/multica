@@ -24,7 +24,7 @@ func TestResolvingPredictionReviewsDelegationAccuracy(t *testing.T) {
 		"subject_type": "proposal", "subject_id": util.UUIDToString(subject),
 		"decision_kind": kind, "predicted": "approve", "confidence": 0.9,
 	})
-	if err := dt.pred().Resolve(ctx, dt.ws, "proposal", subject, "reject"); err != nil {
+	if err := dt.pred().Resolve(ctx, dt.ws, dt.owner.ID, "proposal", subject, "reject"); err != nil {
 		t.Fatalf("resolve prediction: %v", err)
 	}
 	if n := dt.Count(t, `SELECT COUNT(*) FROM principal_delegation WHERE workspace_id = $1 AND member_id = $2 AND decision_kind = $3 AND disabled_at IS NULL`, dt.WorkspaceID, dt.owner.ID, kind); n != 0 {

@@ -162,6 +162,67 @@ func TestEditedApproveRehashesAndComments(t *testing.T) {
 	}
 }
 
+func TestApproveProviderErrorWarnsAndCannotRunAgain(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	ctx := context.Background()
+	id, _ := fx.rehearseEmail(t, "Send once")
+	fx.exec.err = errors.New("provider response lost")
+
+	it, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, "approved by user")
+	if err != nil {
+		t.Fatalf("Approve: %v", err)
+	}
+	if it.State != "failed" || !strings.Contains(it.DecisionNote, "action may or may not have run") || !strings.Contains(it.DecisionNote, "verify the account before retrying") || !strings.Contains(it.DecisionNote, "approved by user") {
+		t.Fatalf("intent state = %q, decision note = %q", it.State, it.DecisionNote)
+	}
+	if n := fx.Count(t, `SELECT count(*) FROM effect_event WHERE intent_id = $1 AND workspace_id = $2 AND status = 'awaiting'`, id, fx.ws); n != 1 {
+		t.Fatalf("awaiting events = %d, want 1", n)
+	}
+	var comment string
+	if err := fx.Pool.QueryRow(ctx, `SELECT content FROM comment WHERE issue_id = $1 AND workspace_id = $2 AND author_type = 'system' ORDER BY created_at DESC LIMIT 1`, fx.issue, fx.ws).Scan(&comment); err != nil {
+		t.Fatalf("read system comment: %v", err)
+	}
+	if !strings.Contains(comment, "verify the account before retrying") {
+		t.Fatalf("system comment = %q, missing warning", comment)
+	}
+	if _, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, ""); !errors.Is(err, ErrIntentNotPending) {
+		t.Fatalf("re-approve error = %v, want ErrIntentNotPending", err)
+	}
+	if len(fx.exec.calls) != 1 {
+		t.Fatalf("provider calls = %d, want 1", len(fx.exec.calls))
+	}
+}
+
+func TestApproveChangedAccountFailsBeforeProvider(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	ctx := context.Background()
+	id, _ := fx.rehearseEmail(t, "Send once")
+	fx.exec.err = connectedapps.ErrIntentAccountChanged
+
+	it, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, "")
+	if err != nil || it.State != "failed" || strings.Contains(it.DecisionNote, "action may or may not have run") {
+		t.Fatalf("intent state = %q, decision note = %q, error = %v", it.State, it.DecisionNote, err)
+	}
+	if n := fx.Count(t, `SELECT count(*) FROM effect_event WHERE intent_id = $1 AND workspace_id = $2 AND status = 'failed'`, id, fx.ws); n != 1 {
+		t.Fatalf("failed events = %d, want 1", n)
+	}
+}
+
+func TestApprovePreSendErrorFailsEvent(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	ctx := context.Background()
+	id, _ := fx.rehearseEmail(t, "Send once")
+	fx.exec.err = connectedapps.ErrIntentNotSent
+
+	it, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, "")
+	if err != nil || it.State != "failed" || strings.Contains(it.DecisionNote, "action may or may not have run") {
+		t.Fatalf("intent state = %q, decision note = %q, error = %v", it.State, it.DecisionNote, err)
+	}
+	if n := fx.Count(t, `SELECT count(*) FROM effect_event WHERE intent_id = $1 AND workspace_id = $2 AND status = 'failed'`, id, fx.ws); n != 1 {
+		t.Fatalf("failed events = %d, want 1", n)
+	}
+}
+
 // TestExpireWakesAgentOnce: after 72 hours a pending intent moves to expired, its effect
 // event becomes blocked, and the agent is woken exactly once even if Expire runs again
 // (durable spec 5.3, 5.6 item 4, plan B4).
