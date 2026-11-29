@@ -208,6 +208,13 @@ func (s *ReachService) Snapshot(ctx context.Context, ws pgtype.UUID, day time.Ti
 		}
 		return a
 	}
+	tracked, err := s.Queries.ListTrackedReachSurfaces(ctx, ws)
+	if err != nil {
+		return fmt.Errorf("list tracked reach surfaces: %w", err)
+	}
+	for _, surface := range tracked {
+		acc(surface)
+	}
 	for _, e := range effects {
 		a := acc(SurfaceOf(EffectRef{Source: e.Source, Target: e.Target}))
 		a.stats.Effects30d += int(e.N)
@@ -464,9 +471,17 @@ func (s *ReachService) topGapSquadWith(ctx context.Context, q *db.Queries, ws pg
 	if err != nil {
 		return pgtype.UUID{}, fmt.Errorf("count asks: %w", err)
 	}
+	squads, err := q.ListSquads(ctx, ws)
+	if err != nil {
+		return pgtype.UUID{}, fmt.Errorf("list active squads: %w", err)
+	}
+	active := make(map[pgtype.UUID]bool, len(squads))
+	for _, squad := range squads {
+		active[squad.ID] = true
+	}
 	counts := map[pgtype.UUID]int64{}
 	for _, k := range rows {
-		if !k.SquadID.Valid || SurfaceOf(EffectRef{Source: k.Source, Target: k.Target}) != surface {
+		if !active[k.SquadID] || SurfaceOf(EffectRef{Source: k.Source, Target: k.Target}) != surface {
 			continue
 		}
 		if k.Reason == "missing_access" || k.Reason == "missing_info" {

@@ -149,6 +149,36 @@ func (q *Queries) ListReachSnapshotDay(ctx context.Context, arg ListReachSnapsho
 	return items, nil
 }
 
+const listTrackedReachSurfaces = `-- name: ListTrackedReachSurfaces :many
+SELECT DISTINCT COALESCE(check_spec->>'surface', '')::text AS surface
+FROM acceptance_criterion
+WHERE workspace_id = $1
+    AND archived_at IS NULL
+    AND check_kind = 'metric'
+    AND check_spec->>'metric_key' = 'reach.gap_asks_30d'
+    AND COALESCE(check_spec->>'surface', '') <> ''
+`
+
+func (q *Queries) ListTrackedReachSurfaces(ctx context.Context, workspaceID pgtype.UUID) ([]string, error) {
+	rows, err := q.db.Query(ctx, listTrackedReachSurfaces, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var surface string
+		if err := rows.Scan(&surface); err != nil {
+			return nil, err
+		}
+		items = append(items, surface)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockReachSnapshotRowsForSurface = `-- name: LockReachSnapshotRowsForSurface :many
 SELECT workspace_id, snapshot_date, surface, state, effects_30d, agent_effects_30d, human_minutes_30d, gap_asks_30d, top_ask_ids, gap_issue_id, computed_at FROM reach_snapshot
 WHERE workspace_id = $1 AND surface = $2

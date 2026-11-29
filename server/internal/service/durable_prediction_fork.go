@@ -331,7 +331,7 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 		return struct {
 			Title       string `json:"title"`
 			Description string `json:"description"`
-		}{issue.Title, issue.Description.String}, nil
+		}{sanitizePredictionText(issue.Title), sanitizePredictionText(issue.Description.String)}, nil
 	case "effect_intent":
 		intent, err := q.GetEffectIntent(ctx, db.GetEffectIntentParams{ID: ask.SubjectID, WorkspaceID: ask.WorkspaceID})
 		if err != nil {
@@ -351,6 +351,9 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 		if err != nil {
 			return nil, err
 		}
+		for i := range criteria {
+			criteria[i].Text = sanitizePredictionText(criteria[i].Text)
+		}
 		return struct {
 			Verdict  string                                `json:"verdict"`
 			Criteria []db.ListPredictionOutcomeCriteriaRow `json:"criteria"`
@@ -362,7 +365,7 @@ func predictionSubjectContext(ctx context.Context, q *db.Queries, ask AskInput) 
 		}
 		return struct {
 			Question string `json:"question"`
-		}{question}, nil
+		}{sanitizePredictionText(question)}, nil
 	default:
 		return nil, ErrPredictionInvalid
 	}

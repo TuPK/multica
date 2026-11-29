@@ -126,3 +126,12 @@ SELECT MAX(gap_asks_30d)::numeric AS best FROM reach_snapshot
 WHERE workspace_id = sqlc.arg(workspace_id)
     AND surface = sqlc.arg(surface)
     AND computed_at >= sqlc.arg(since)::timestamptz;
+
+-- name: ListTrackedReachSurfaces :many
+SELECT DISTINCT COALESCE(check_spec->>'surface', '')::text AS surface
+FROM acceptance_criterion
+WHERE workspace_id = sqlc.arg(workspace_id)
+    AND archived_at IS NULL
+    AND check_kind = 'metric'
+    AND check_spec->>'metric_key' = 'reach.gap_asks_30d'
+    AND COALESCE(check_spec->>'surface', '') <> '';

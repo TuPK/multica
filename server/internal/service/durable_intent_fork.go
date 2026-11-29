@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -185,6 +186,19 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 	} else {
 		result = r
 	}
+	if result != nil {
+		raw, err := json.Marshal(result)
+		if err != nil {
+			return db.EffectIntent{}, fmt.Errorf("encode result: %w", err)
+		}
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.UseNumber()
+		var decoded map[string]any
+		if err := decoder.Decode(&decoded); err != nil {
+			return db.EffectIntent{}, fmt.Errorf("decode result: %w", err)
+		}
+		result = stripIntentNUL(decoded).(map[string]any)
+	}
 	tx, err := s.TxStarter.Begin(ctx)
 	if err != nil {
 		return db.EffectIntent{}, err
@@ -214,21 +228,36 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 		// The undo is resolved from this call's result, as the gateway does for its own
 		// calls, so a later revert can take the effect back (durable spec 4.4, 6.5).
 		_, spec := connectedapps.ToolEffect(intentToolkit(it.Target), call.Tool, it.EffectClass)
-		if undo := connectedapps.ResolveUndo(spec, result); undo != nil {
+		undo := connectedapps.ResolveUndo(spec, result)
+		var undoRaw []byte
+		if undo != nil {
 			undo.AccountID = call.AccountID
-			raw, err := json.Marshal(undo)
+			undoRaw, err = json.Marshal(undo)
 			if err != nil {
 				return db.EffectIntent{}, fmt.Errorf("encode undo: %w", err)
 			}
-			finish.Undo = raw
-			finish.UndoUntil = pgtype.Timestamptz{Time: s.now().Add(effectUndoWindow), Valid: true}
 		}
 		if result != nil {
-			raw, err := json.Marshal(result)
+			raw, err := json.Marshal(sanitizePredictionValue(result))
 			if err != nil {
 				return db.EffectIntent{}, fmt.Errorf("encode result: %w", err)
 			}
 			finish.Result = raw
+		}
+		if undo != nil {
+			cleanUndo := connectedapps.ResolveUndo(spec, result)
+			if cleanUndo != nil {
+				cleanUndo.AccountID = call.AccountID
+				cleanRaw, err := json.Marshal(cleanUndo)
+				if err != nil {
+					return db.EffectIntent{}, fmt.Errorf("encode undo: %w", err)
+				}
+				// A redacted provider value cannot safely identify the object to undo.
+				if bytes.Equal(undoRaw, cleanRaw) {
+					finish.Undo = undoRaw
+					finish.UndoUntil = pgtype.Timestamptz{Time: s.now().Add(effectUndoWindow), Valid: true}
+				}
+			}
 		}
 	}
 	if !outcomeUnknown {
@@ -245,6 +274,9 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 		s.postIntentComment(ctx, it, outcome, wasEdited, intentProviderUnknownNote)
 	}
 	wakeNote := "approved and run"
+	if outcome == "executed" && len(finish.Result) > 0 {
+		wakeNote += "; result: " + effectTruncate(sanitizePredictionText(string(finish.Result)), 4000)
+	}
 	if outcome == "failed" {
 		wakeNote = "approved, but the call failed: " + resultNote
 	}
@@ -253,6 +285,24 @@ func (s *IntentService) Approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 	}
 	s.wake(ctx, it, actor, wakeNote)
 	return s.Get(ctx, ws, id)
+}
+
+func stripIntentNUL(value any) any {
+	switch v := value.(type) {
+	case string:
+		return strings.ReplaceAll(v, "\x00", "")
+	case []any:
+		for i := range v {
+			v[i] = stripIntentNUL(v[i])
+		}
+	case map[string]any:
+		clean := make(map[string]any, len(v))
+		for key, item := range v {
+			clean[strings.ReplaceAll(key, "\x00", "")] = stripIntentNUL(item)
+		}
+		return clean
+	}
+	return value
 }
 
 // postIntentComment leaves the system comment on the issue after an approved intent runs

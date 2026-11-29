@@ -42,6 +42,10 @@ func (h *Handler) serveOCFExport(w http.ResponseWriter, r *http.Request) bool {
 	}
 	opts := service.ExportOptions{History: r.URL.Query().Get("history") == "true", Now: time.Now()}
 	if r.URL.Query().Get("include_principal") == "true" {
+		if isMachineCredentialActor(r) {
+			writeError(w, http.StatusForbidden, "this endpoint is only available to human actors")
+			return true
+		}
 		opts.PrincipalMember = actor.ID
 	}
 	pkg, err := service.ExportOCF(r.Context(), h.Queries, wsUUID, opts)

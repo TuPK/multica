@@ -358,13 +358,28 @@ func ocfHistoryFiles(ctx context.Context, q *db.Queries, ws pgtype.UUID, princip
 	}
 	var govLines []ocfGovernanceEvent
 	for _, e := range events {
-		details := json.RawMessage(e.Details)
-		if !isJSONObject(details) {
-			details = json.RawMessage("{}")
+		details := map[string]string{}
+		if e.Kind == GovernanceKindOutcomeOverridden {
+			var source map[string]json.RawMessage
+			if json.Unmarshal(e.Details, &source) == nil {
+				for _, key := range []string{"from", "to"} {
+					var value string
+					if json.Unmarshal(source[key], &value) == nil {
+						switch value {
+						case "pass", "partial", "fail", "unverified":
+							details[key] = value
+						}
+					}
+				}
+			}
+		}
+		detailJSON, err := json.Marshal(details)
+		if err != nil {
+			return nil, err
 		}
 		govLines = append(govLines, ocfGovernanceEvent{
-			Kind: e.Kind, ActorType: e.ActorType, SubjectType: e.SubjectType, Summary: e.Summary,
-			Details: details, CreatedAt: e.CreatedAt.Time.UTC().Format(time.RFC3339Nano),
+			Kind: e.Kind, ActorType: e.ActorType, SubjectType: e.SubjectType, Summary: "Governance event.",
+			Details: detailJSON, CreatedAt: e.CreatedAt.Time.UTC().Format(time.RFC3339Nano),
 		})
 	}
 
@@ -379,7 +394,7 @@ func ocfHistoryFiles(ctx context.Context, q *db.Queries, ws pgtype.UUID, princip
 			return nil, fmt.Errorf("export dossier entries: %w", err)
 		}
 		for _, entry := range entries {
-			dossierLines = append(dossierLines, ocfDossierEntry{agent.Name, entry.Kind, entry.Text, entry.WorkClass, entry.Evidence, entry.Origin, entry.Uses, entry.CreatedAt.Time})
+			dossierLines = append(dossierLines, ocfDossierEntry{agent.Name, entry.Kind, sanitizePredictionText(entry.Text), entry.WorkClass, json.RawMessage(sanitizePredictionText(string(entry.Evidence))), entry.Origin, entry.Uses, entry.CreatedAt.Time})
 		}
 	}
 
@@ -440,12 +455,6 @@ func ndjson[T any](rows []T) ([]byte, error) {
 		}
 	}
 	return buf.Bytes(), nil
-}
-
-// isJSONObject reports whether raw is a JSON object.
-func isJSONObject(raw []byte) bool {
-	trimmed := bytes.TrimSpace(raw)
-	return len(trimmed) > 0 && trimmed[0] == '{'
 }
 
 // zipOCF packs the files of a package. The map's order does not matter: the zip

@@ -369,14 +369,22 @@ func (h *Handler) UndoEffect(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "the undo result is unknown; manual reconciliation is required")
 		return
 	}
-	updated, err := h.Queries.MarkEffectEventUndone(r.Context(), db.MarkEffectEventUndoneParams{ID: id, WorkspaceID: wsUUID})
-	if err != nil || updated == 0 {
-		slog.Error("undo effect: mark undone", "error", err, "updated", updated, "effect_id", uuidToString(id))
-		writeError(w, http.StatusInternalServerError, "the undo ran but the effect could not be marked undone")
+	ctx := r.Context()
+	tx, err := h.TxStarter.Begin(ctx)
+	if err != nil {
+		slog.Error("undo effect: begin finalization", "error", err, "effect_id", uuidToString(id))
+		writeError(w, http.StatusInternalServerError, "the undo ran but finalization failed; manual reconciliation is required")
 		return
 	}
-	undoEventID := ""
-	if undoID, err := h.Queries.InsertEffectEvent(r.Context(), db.InsertEffectEventParams{
+	defer tx.Rollback(ctx)
+	q := h.Queries.WithTx(tx)
+	updated, err := q.MarkEffectEventUndone(ctx, db.MarkEffectEventUndoneParams{ID: id, WorkspaceID: wsUUID})
+	if err != nil || updated != 1 {
+		slog.Error("undo effect: mark undone", "error", err, "updated", updated, "effect_id", uuidToString(id))
+		writeError(w, http.StatusInternalServerError, "the undo ran but finalization failed; manual reconciliation is required")
+		return
+	}
+	undoID, err := q.InsertEffectEvent(ctx, db.InsertEffectEventParams{
 		WorkspaceID:   wsUUID,
 		MemberID:      member.UserID,
 		Source:        connectedapps.SourceConnectedApp,
@@ -386,11 +394,18 @@ func (h *Handler) UndoEffect(w http.ResponseWriter, r *http.Request) {
 		Decision:      connectedapps.PolicyAllow,
 		Status:        "executed",
 		Summary:       truncateEffectSummary("Hoàn tác " + uuidToString(id)),
-	}); err != nil {
+	})
+	if err != nil {
 		slog.Error("undo effect: record undo event", "error", err, "effect_id", uuidToString(id))
-	} else {
-		undoEventID = uuidToString(undoID)
+		writeError(w, http.StatusInternalServerError, "the undo ran but finalization failed; manual reconciliation is required")
+		return
 	}
+	if err := tx.Commit(ctx); err != nil {
+		slog.Error("undo effect: commit finalization", "error", err, "effect_id", uuidToString(id))
+		writeError(w, http.StatusInternalServerError, "the undo ran but finalization failed; manual reconciliation is required")
+		return
+	}
+	undoEventID := uuidToString(undoID)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"effect_id":     uuidToString(id),
 		"status":        "undone",

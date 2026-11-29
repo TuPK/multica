@@ -192,16 +192,23 @@ func (h *Handler) openGraphTasks(ctx context.Context, run *flowRun, rows []flowT
 		stage = int32(i + 1)
 	}
 	round := run.round()
-	var opened []string
-	for _, a := range plan {
+	allowed := make([]bool, len(plan))
+	for i, a := range plan {
 		o := a.open
 		if ok, stop, err := h.flowTaskMayOpen(ctx, run, o.Key, o.Task.Effects); err != nil {
 			return advanceOutcome{}, err
 		} else if stop != nil {
 			return *stop, nil
-		} else if !ok {
+		} else {
+			allowed[i] = ok
+		}
+	}
+	var opened []string
+	for i, a := range plan {
+		if !allowed[i] {
 			continue
 		}
+		o := a.open
 		title := fmt.Sprintf("%s · %s", stepName, o.Task.Title)
 		if o.Count > 0 {
 			title += fmt.Sprintf(" · %d/%d", o.Index, o.Count)

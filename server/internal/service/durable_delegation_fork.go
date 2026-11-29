@@ -357,10 +357,14 @@ func (s *DelegationService) OnReverted(ctx context.Context, ws pgtype.UUID, acto
 		}
 		switch pred.SubjectType {
 		case "inquiry":
-			if _, err := q.ReopenBriefInquiryAnswer(ctx, db.ReopenBriefInquiryAnswerParams{
+			n, err := q.ReopenBriefInquiryAnswer(ctx, db.ReopenBriefInquiryAnswerParams{
 				ID: pred.SubjectID, WorkspaceID: ws, AnswerExcerpt: briefInquiryExcerptText(pred.Predicted),
-			}); err != nil {
+			})
+			if err != nil {
 				return false, fmt.Errorf("reopen inquiry: %w", err)
+			}
+			if n != 1 {
+				return false, ErrDelegationNotUndoable
 			}
 		case "proposal":
 			if err := s.revertDelegatedProposal(ctx, q, ws, pred, inTx); err != nil {
@@ -513,6 +517,18 @@ func (s *DelegationService) revertDelegatedEffectIntent(ctx context.Context, ws 
 		return ErrDelegationUndoInProgress
 	}
 	if _, err := s.AppsUndo.ExecuteUndo(ctx, ws, ev.MemberID, ev.Target, spec); err != nil {
+		if errors.Is(err, connectedapps.ErrIntentNotSent) {
+			revertCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+			n, revertErr := s.Queries.RevertEffectEventUndo(revertCtx, db.RevertEffectEventUndoParams{ID: ev.ID, WorkspaceID: ws})
+			if revertErr != nil {
+				return fmt.Errorf("undo was not sent but the claim could not be released: %w", revertErr)
+			}
+			if n != 1 {
+				return fmt.Errorf("undo was not sent but the claim could not be released: updated %d effects", n)
+			}
+			return fmt.Errorf("delegated intent undo was not sent; retry is available: %w", err)
+		}
 		return fmt.Errorf("execute delegated intent undo (provider result uncertain; effect remains undoing): %w", err)
 	}
 	tx, err := s.TxStarter.Begin(ctx)
