@@ -32,6 +32,7 @@ var forkConcurrentIndexCleanups = map[string]string{
 	"1037_quota_request_live_uidx":                    "quota_request_live_uidx",
 	"1039_legal_hold_live_uidx":                       "legal_hold_live_uidx",
 	"1040_squad_live_leader_uidx":                     "squad_live_leader_uidx",
+	"1042_user_signup_approval_pending_idx":           "user_signup_approval_pending_idx",
 	"666_platform_workspace_uidx":                     "platform_workspace_uidx",
 	"667_platform_workspace_status_idx":               "platform_workspace_status_idx",
 	"669_platform_note_workspace_idx":                 "platform_note_workspace_idx",
