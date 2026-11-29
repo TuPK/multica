@@ -66,6 +66,8 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-${API_PORT:-${SERVER_PORT:-${PORT:-8080}}}}:8080"
     volumes:
       - backend_uploads:/app/data/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
       DATABASE_MAX_CONNS: ${DATABASE_MAX_CONNS:-}
@@ -227,6 +229,9 @@ services:
       MULTICA_VCS_INTEGRATION_ENABLED: ${MULTICA_VCS_INTEGRATION_ENABLED:-true}
       # VCS integration at-rest encryption key for token-based providers
       MULTICA_VCS_SECRET_KEY: ${MULTICA_VCS_SECRET_KEY:-}
+      # Seals the TOTP second-factor secrets. The platform service reads the same
+      # variable and value, so it can check staff codes (see .env.example).
+      MULTICA_MFA_SECRET_KEY: ${MULTICA_MFA_SECRET_KEY:-}
       # Community theme store (Settings → Appearance → Manage). Always on; the
       # registry URL points it at another registry's index.json.
       MULTICA_THEME_REGISTRY_URL: ${MULTICA_THEME_REGISTRY_URL:-}
@@ -416,6 +421,12 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS:?PLATFORM_ADMIN_EMAILS must list the staff who may sign in to the console, comma-separated}
+      PLATFORM_SESSION_SECRET: ${PLATFORM_SESSION_SECRET:?PLATFORM_SESSION_SECRET must be set — generate one with 'openssl rand -hex 32'}
+      MULTICA_MFA_SECRET_KEY: ${MULTICA_MFA_SECRET_KEY:?MULTICA_MFA_SECRET_KEY must be set to the same value as the backend — generate one with 'openssl rand -base64 32'}
+      PLATFORM_APP_URL: ${PLATFORM_APP_URL:?PLATFORM_APP_URL must be the web app origin, e.g. https://app.delegora.io.vn}
+      PLATFORM_CONSOLE_ORIGIN: ${PLATFORM_CONSOLE_ORIGIN:-http://localhost:30001}
+      PLATFORM_SECURE_COOKIES: ${PLATFORM_SECURE_COOKIES:-true}
       PLATFORM_WEBHOOK_PORT: ${PLATFORM_WEBHOOK_PORT:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-noreply@multica.ai}
