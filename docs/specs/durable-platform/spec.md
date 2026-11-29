@@ -1220,7 +1220,7 @@ Mỗi hook vào file upstream được thêm vào hợp đồng `pnpm sync:contr
 - Mọi JSON giao diện dùng đi qua schema zod và `parseWithFallback` (`packages/core/api/schema.ts` hoặc schema cục bộ trong `packages/core/durable/`); enum lạ có giá trị dự phòng (`verdict` lạ → `unverified`, `effect_class` lạ → `write`, `decision` lạ → `confirm`).
 - Mỗi endpoint mới có test phản hồi sai dạng.
 - Capability của daemon: `DaemonCapabilityShadowV1` gửi qua header `X-Client-Capabilities`. Task bóng và danh sách skill bị bỏ (`omit_skills`) chỉ gửi cho daemon có capability này (D30). Không dựa vào trường lạ trong payload.
-- Danh sách phân trang con trỏ, tối đa 100. Thân yêu cầu tối đa 16 KiB (32 KiB cho preview của ý định).
+- Danh sách phân trang con trỏ, tối đa 100. Thân yêu cầu tối đa 16 KiB (32 KiB cho preview của ý định). Ngoại lệ đã chấp nhận: seat-offer apply và attestation verify tối đa 256 KiB, vì thân của chúng chứa attestation đầy đủ.
 - Lỗi có `code` máy đọc được: `outcome_settled`, `verifier_is_doer`, `envelope_violation`, `effect_blocked`, `intent_not_pending`, `profile_consent_required`, `delegation_forbidden_kind`, `attention_reason_required`, `shadow_task`, `attestation_sample_too_small`.
 
 ### 14.5 Giao diện
