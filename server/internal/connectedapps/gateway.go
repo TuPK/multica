@@ -512,7 +512,7 @@ func (s *Service) toolRun(ctx context.Context, rn *run, toolSlug string, args ma
 	if effect.policy == PolicyRehearse {
 		return s.rehearseCall(ctx, effect, slug, tool.Slug, acct.connectedAccountID, args, rationale)
 	}
-	if refusal := s.refuseCall(ctx, rn, app, &call, effect.policy); refusal != nil {
+	if refusal := s.refuseCall(ctx, rn, app, &call, effect.policy, effect.effectBlocked); refusal != nil {
 		s.settleRefusal(ctx, effect)
 		return refusal
 	}
@@ -542,7 +542,7 @@ func (s *Service) toolRun(ctx context.Context, rn *run, toolSlug string, args ma
 // call: a blocking rule, the run losing access, the account's rate limit, and
 // the workspace's monthly app call allowance.
 // It records and returns the refusal, or nil when the call may run.
-func (s *Service) refuseCall(ctx context.Context, rn *run, app db.AgentApp, call *toolCall, policy string) map[string]any {
+func (s *Service) refuseCall(ctx context.Context, rn *run, app db.AgentApp, call *toolCall, policy string, effectBlocked bool) map[string]any {
 	if policy == PolicyRehearse || policy == PolicyConfirm {
 		return textResult(fmt.Sprintf("this %s call needs the person's approval before it runs, so it was not sent. Do not retry; tell the person what you would have done.", call.tool), true)
 	}
@@ -558,7 +558,7 @@ func (s *Service) refuseCall(ctx context.Context, rn *run, app db.AgentApp, call
 				ToolkitSlug: call.toolkit, ToolSlug: call.tool, ActionClass: call.class,
 			}, NotifActionResult)
 		}
-		return textResult(fmt.Sprintf("blocked: %s calls (%s) are not allowed for you on %s. Do not work around this; tell the person what you would have done.", call.class, call.tool, call.toolkit), true)
+		return textResult(blockedRefusalText(effectBlocked, call), true)
 	}
 	// Tool lookup may involve a network call, and one gateway request may
 	// contain a batch. Check again immediately before allowing execution.

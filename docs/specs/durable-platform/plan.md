@@ -42,7 +42,7 @@ Bảng này ghi trạng thái theo mã nhánh trên `durable-platform` (tip `181
 | P0.1–P0.3 | Xong | `p0-findings.md`, `packages/core/durable/flags.ts` |
 | A1–A9 | Đã merge | `packages/views/durable/outcomes`, `e2e/durable/outcomes.spec.ts`. Trigger và truy vấn transition có (migration 1044, `durable_transition.sql`). Đã có và xanh: `TestEveryStatusWriterRecordsOneTransition`, `TestEveryWriterSetsActorSession`, `TestTransitionNotRecordedWhenFlagOff`, `TestReopenDetected` (`server/internal/service/durable_transition_fork_test.go`), `TestOutcomeLifecycle` (`server/internal/service/durable_outcome_lifecycle_fork_test.go`), `TestOutcomeVerificationAppendOnly` (`server/internal/migrations/durable_append_only_test.go`). Việc tạo issue không ghi transition (quyết định, xem commit tiếp theo) |
 | B1 | Đã merge | `effect_policy_fork.go`, `effect_fork.go`, `effect_policy_fork_test.go`, `effect_fork_test.go` |
-| B2 | Đã xong (commit `f64b18d642`, `6c4f86d5ab`) | `durable_effect_log_fork.go`, `TestEachSourceLogsOneEvent`, `TestShadowTaskGatewayWriteBlocked`, `TestEffectEventNoDelete`, `BenchmarkGate`, `TestGateReadBudget` (`durable_effect_log_fork_test.go`) |
+| B2 | Đã xong (commit `f64b18d642`, `6c4f86d5ab`; sáu nguồn có hook; mã `effect_blocked` và hợp đồng sync, xem mục B2 trong plan) | `durable_effect_log_fork.go`, `TestEachSourceLogsOneEvent`, `TestShadowTaskGatewayWriteBlocked`, `TestEffectEventNoDelete`, `BenchmarkGate`, `TestGateReadBudget` (`durable_effect_log_fork_test.go`) |
 | B3 | Đã xong (commit `f64b18d642`) | `cmd_effect_fork.go`, `durable_effect_fork.go`: hoàn tác `write_internal` cho ba loại revision v1 (`issue_description`, `agent_instruction`, `knowledge_draft`; loại khác 422 "không hoàn tác được"); test `TestUndoInternalRevisionKinds`, `TestUndoCallsInverseTool`, `TestUndoAfterWindow409` (`durable_effect_fork_test.go`) |
 | B4 | Đã xong (commit `f64b18d642`) | `durable_intent_fork.go`, `durable_intent_fork_test.go`, `connected_apps_intent_fork_test.go`: đủ `TestApproveIntentConcurrentlyExecutesOnce`, `TestEditedApproveRehashesAndComments`, `TestExpireWakesAgentOnce`, `TestBatchApproveFive`, `TestIntentFlagOffStopsWrites` |
 | B5 | Đã xong (commit `f951a1b1a4` trên nhánh, chưa push) | Trường `effects` trong `DocTask` (`flowdoc.go`) và schema 1 `Task` (`flow.go`), lift `liftTask`, kiểm tra `validateFlow` trong `scripts/catalog/lib/build-workflows.mjs`, giữ task ở cả hai đường mở (`flowTaskMayOpen`, `HoldFlowTask` theo vòng). Test: `TestExternalFlowTaskWaitsForApproval`, `TestHoldFlowTask*`, `TestLift_CarriesEffectsMark`, catalog `marks a task … external`. Ghi chú: duyệt mở task ở lượt sweep kế tiếp (≤30 giây); intent bị từ chối giữ bước chờ, chưa có đường dừng |
@@ -273,6 +273,26 @@ Ghi kết quả từng mục vào `docs/specs/durable-platform/p0-findings.md` (
 - Create: migration `effect_event` + chỉ mục; `server/pkg/db/queries/durable_effect.sql`; `server/internal/service/durable_effect_log_fork.go`
 - Modify (một dòng mỗi nguồn, theo P0 U3): gateway connected apps (local và remote), Action API plugin, gửi kênh chat, `webhook_delivery_worker`, publish channel, các lệnh CLI ghi qua middleware handler
 - Test: `durable_effect_log_fork_test.go`
+
+**Đối chiếu nguồn với code (cập nhật):** cả sáu nguồn đã có hook. Không cần thêm hook mới; reconciliation mục 2 và 7 ghi "Action API và webhook chưa có hook" là sai, vì đã đối chiếu lại với code.
+
+| Nguồn | Hook | Vị trí |
+|---|---|---|
+| Gateway connected apps (local và remote) | `gateEffect` | `connectedapps/gateway.go` (local), `connectedapps/remote_gateway.go` (remote) |
+| Action API | `pluginWriteGate` ở 4 handler ghi: PATCH issue, POST comment, PUT và DELETE storage | `handler/plugin_action.go`, định nghĩa ở `handler/effect_sources_fork.go` |
+| Kênh chat | `gateReply` (2 chỗ gọi) | `integrations/channel/engine/router.go`, định nghĩa ở `engine/effect_fork.go` |
+| `webhook_delivery_worker` | `gateWebhookDispatch` trong `ProcessNext` | `handler/webhook_delivery_worker.go`. Đây là worker nhận delivery webhook đầu vào và khởi chạy autopilot run. Fork không có đường gửi webhook đi (outbound), nên không tạo worker mới |
+| Publish channel | `gateAttempt` | `publish/publisher.go`, định nghĩa ở `publish/effect_fork.go` |
+| CLI | `EffectCLIMiddleware` | `cmd/server/router.go` (`r.Use`), định nghĩa ở `handler/effect_sources_fork.go` |
+
+Hợp đồng sync: `scripts/sync/fork-contract.json`, mục `durable-effect-log-sources`, khoá sáu hook trên và mã `effect_blocked`.
+
+**Mã `effect_blocked` (spec 14.4):** trả khi chính sách hiệu lực chặn (không phải quy tắc tài khoản). Ba đường:
+- CLI và Action API: 403 với `{"error", "code": "effect_blocked"}`, không đổi trường khác.
+- Gateway (MCP): nội dung lỗi bắt đầu bằng `effect_blocked:`. Quy tắc tài khoản vẫn giữ nội dung cũ `blocked:`.
+- Không đổi: duyệt yêu cầu app (trả dòng yêu cầu với `status` và `error`, không có HTTP lỗi), publish và kênh chat (không có phản hồi HTTP gửi cho người gọi).
+
+Test: `TestEffectCLIBlockedAnswersEffectBlocked`, `TestPluginActionBlockAnswersEffectBlocked` (`handler/effect_blocked_fork_test.go`); `TestGateEffectMarksOnlyEffectBlocks`, `TestBlockedRefusalTextNamesEffectBlockedCode` (`connectedapps/effect_blocked_fork_test.go`). Chưa chạy Go test (theo yêu cầu, chờ bước kiểm cuối).
 
 **Interfaces:**
 - Consumes: `DecideEffect` (B1), mức tự chủ squad (cache 60 giây).

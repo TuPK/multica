@@ -84,7 +84,7 @@ func (h *Handler) EffectCLIMiddleware(next http.Handler) http.Handler {
 			return
 		}
 		if ticket.Decision == connectedapps.PolicyBlock {
-			writeError(w, http.StatusForbidden, "this request is blocked by the effect policy")
+			writeErrorCode(w, http.StatusForbidden, connectedapps.EffectBlockedCode, "this request is blocked by the effect policy")
 			return
 		}
 		rec := &effectStatusRecorder{ResponseWriter: w}
@@ -136,7 +136,7 @@ func (h *Handler) pluginWriteGate(w http.ResponseWriter, r *http.Request, ws pgt
 		return nil, nil, false
 	}
 	if ticket.Decision == connectedapps.PolicyBlock {
-		writeError(w, http.StatusForbidden, "this request is blocked by the effect policy")
+		writeErrorCode(w, http.StatusForbidden, connectedapps.EffectBlockedCode, "this request is blocked by the effect policy")
 		return nil, nil, false
 	}
 	if ticket.Decision == connectedapps.PolicyConfirm || ticket.Decision == connectedapps.PolicyRehearse {

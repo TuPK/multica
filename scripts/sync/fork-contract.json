@@ -238,6 +238,20 @@
         { "kind": "exists", "path": "scripts/sync/merge-json.mjs" },
         { "kind": "matches", "path": ".gitattributes", "pattern": "merge=jsonmerge" }
       ]
+    },
+    {
+      "id": "durable-effect-log-sources",
+      "why": "Each source of a consequence writes exactly one effect event (durable spec 4.5, B2), and a policy block answers with the effect_blocked code (spec 14.4). A merge must keep every call site, or the log loses events.",
+      "checks": [
+        { "kind": "hookCall", "path": "server/internal/handler/plugin_action.go", "symbol": "pluginWriteGate", "count": 4 },
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "r\\.Use\\(h\\.EffectCLIMiddleware\\)" },
+        { "kind": "hookCall", "path": "server/internal/handler/webhook_delivery_worker.go", "symbol": "gateWebhookDispatch", "count": 1 },
+        { "kind": "hookCall", "path": "server/internal/connectedapps/gateway.go", "symbol": "gateEffect", "count": 1 },
+        { "kind": "hookCall", "path": "server/internal/publish/publisher.go", "symbol": "gateAttempt", "count": 1 },
+        { "kind": "hookCall", "path": "server/internal/integrations/channel/engine/router.go", "symbol": "gateReply", "count": 2 },
+        { "kind": "matches", "path": "server/internal/handler/effect_sources_fork.go", "pattern": "writeErrorCode\\(w, http\\.StatusForbidden, connectedapps\\.EffectBlockedCode" },
+        { "kind": "matches", "path": "server/internal/connectedapps/effect_blocked_fork.go", "pattern": "EffectBlockedCode = \"effect_blocked\"" }
+      ]
     }
   ]
 }

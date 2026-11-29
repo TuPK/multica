@@ -20,6 +20,9 @@ type effectTicket struct {
 	event     pgtype.UUID
 	undo      *UndoSpec
 	accountID string
+	// effectBlocked is set when the effect policy, not the account rule, blocked the
+	// call. The refusal then answers with the effect_blocked code.
+	effectBlocked bool
 	// req is the request the gate decided on, kept for an intent a rehearsal makes.
 	req EffectRequest
 }
@@ -53,7 +56,14 @@ func (s *Service) gateEffect(ctx context.Context, rn *run, toolkit, tool, class,
 		slog.Error("effect gate failed; blocking the app call", "error", err, "toolkit", toolkit, "tool", tool)
 		return effectTicket{policy: PolicyBlock, ws: rn.workspaceID}
 	}
-	return effectTicket{policy: rec.Decision, ws: rn.workspaceID, event: rec.EventID, undo: undo, req: req}
+	return effectTicket{
+		policy:        rec.Decision,
+		ws:            rn.workspaceID,
+		event:         rec.EventID,
+		undo:          undo,
+		effectBlocked: rec.Decision == PolicyBlock && prior != PolicyBlock,
+		req:           req,
+	}
 }
 
 // gateApprovedEffect routes an already-approved app action request through the

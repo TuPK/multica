@@ -160,7 +160,7 @@ func (s *Service) remoteRun(ctx context.Context, rn *run, app RemoteApp, name st
 	if effect.policy == PolicyRehearse {
 		return s.rehearseCall(ctx, effect, app.Slug, tool.Name, acct.connectedAccountID, args, rationale)
 	}
-	if refusal := s.refuseCall(ctx, rn, agentApp, &call, effect.policy); refusal != nil {
+	if refusal := s.refuseCall(ctx, rn, agentApp, &call, effect.policy, effect.effectBlocked); refusal != nil {
 		s.settleRefusal(ctx, effect)
 		return refusal
 	}
