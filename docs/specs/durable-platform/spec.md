@@ -311,7 +311,7 @@ CLI (`server/cmd/multica/cmd_outcome_fork.go` (mới)): `multica issue criteria 
 4. Tiêu chí `artifact` qua khi tài liệu đúng kind được publish; `metric` qua khi reading đạt ngưỡng trong hạn, `fail` khi quá hạn.
 5. Người làm không bao giờ được giao task kiểm chứng việc của chính mình (test thử cả đường cài đặt verifier trùng).
 6. Kết luận đã chốt không đổi được qua API nào ngoài `override`; `override` để lại governance event.
-7. Tắt `durable_outcomes`: không ghi gì vào bốn bảng mới, scorecard trả đúng các trường của Phase 4.
+7. Tắt `durable_outcomes`: không ghi gì vào bốn bảng kết luận (`acceptance_criterion`, `work_outcome`, `outcome_verification`, `track_record`), scorecard trả đúng các trường của Phase 4. Lịch sử chuyển trạng thái `issue_status_transition` vẫn được ghi khi cờ tắt, vì D3 và D26 yêu cầu một trigger bắt mọi đường ghi; cờ chỉ tạm dừng xử lý kết luận. Quyết định này do người điều phối chọn theo ủy quyền của người chủ, ghi để người chủ rà lại.
 
 ## 3. F2 Track Record và Autonomy Envelope
 
@@ -1235,6 +1235,7 @@ Mỗi hook vào file upstream được thêm vào hợp đồng `pnpm sync:contr
 
 - Preview và lý do của agent hiện như Markdown trơ. Nội dung lấy từ bên ngoài trong briefing (hồ sơ ghế, trait) đánh dấu là dữ liệu, không phải chỉ dẫn.
 - Gateway thực thi ý định đã duyệt kiểm `call_sha256` và trạng thái trong cùng giao dịch khoá dòng ý định (`FOR UPDATE`), để hai lần duyệt đồng thời không gọi hai lần.
+- Giả định (chưa được xác nhận): nếu lời gọi ra ngoài thất bại sau khi ý định đã ghi `approved`, ý định không được chạy lại, vì gateway hiện không có khoá idempotency phía đối tác. Ý định chuyển sang trạng thái cần đối soát và ghi một governance event. Xem mục 15 để xác nhận.
 - Attestation: chuẩn hoá RFC 8785 trước khi ký; từ chối khoá không thuộc host của `issuer`.
 - Rà soát bảo mật trước khi bật mỗi cờ mặc định (`/security-review` trên nhánh).
 
