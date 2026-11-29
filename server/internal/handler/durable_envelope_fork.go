@@ -138,7 +138,10 @@ func (h *Handler) SetSquadEnvelope(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, service.ErrOutcomesOff):
 		writeError(w, http.StatusServiceUnavailable, err.Error())
 		return
-	case errors.Is(err, service.ErrEnvelopeInvalid), errors.Is(err, service.ErrAutonomyReasonRequired):
+	case errors.Is(err, service.ErrEnvelopeInvalid):
+		writeErrorCode(w, http.StatusBadRequest, "envelope_violation", err.Error())
+		return
+	case errors.Is(err, service.ErrAutonomyReasonRequired):
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	case errors.Is(err, service.ErrAutonomySquadNotFound):

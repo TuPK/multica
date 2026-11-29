@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -269,5 +270,29 @@ func TestManualChangeOutsideEnvelopeWidensIt(t *testing.T) {
 	vf.QueryRow(t, `SELECT floor_level, ceiling_level FROM squad_autonomy_envelope WHERE squad_id = $1`, squad).Scan(&floor, &ceiling)
 	if floor != 1 || ceiling != 3 {
 		t.Fatalf("envelope after the boss set L3 is [%d, %d], want [1, 3]", floor, ceiling)
+	}
+}
+
+// TestEnvelopeInvertedBoundsRefused: a floor above its ceiling, or a bound outside 0 to 3,
+// is refused with ErrEnvelopeInvalid (the handler reports it as envelope_violation) and
+// writes no envelope row.
+func TestEnvelopeInvertedBoundsRefused(t *testing.T) {
+	vf := newVerificationFixture(t)
+	ctx := context.Background()
+	squad := squadFixture(t, vf, 1)
+	svc := envelopeService(t, vf.principalFixture, true)
+	sq := util.MustParseUUID(squad)
+
+	for _, b := range []struct{ floor, ceiling int }{{2, 1}, {0, 4}, {-1, 2}} {
+		_, err := svc.Set(ctx, vf.ws, sq, b.floor, b.ceiling, "bounds that do not fit", vf.member)
+		if !errors.Is(err, ErrEnvelopeInvalid) {
+			t.Fatalf("Set(floor=%d, ceiling=%d) error = %v, want ErrEnvelopeInvalid", b.floor, b.ceiling, err)
+		}
+	}
+
+	var rows int
+	vf.QueryRow(t, `SELECT count(*) FROM squad_autonomy_envelope WHERE squad_id = $1`, squad).Scan(&rows)
+	if rows != 0 {
+		t.Fatalf("envelope rows after refused bounds = %d, want none", rows)
 	}
 }
