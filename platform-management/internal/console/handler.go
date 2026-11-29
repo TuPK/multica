@@ -87,6 +87,8 @@ type Deps struct {
 	Deletions DeletionRequests
 	// Quota serves the quota requests of QT7 (spec R6 section 3c.5).
 	Quota QuotaRequests
+	// SignupApprovals serves the operator queue of public signups.
+	SignupApprovals SignupApprovals
 	// TenantStatuses locks and unlocks whole tenants (spec R6 section 3c.9).
 	TenantStatuses TenantStatuses
 	// LegalHolds places and releases legal holds (spec R6 section 3c.7).
@@ -203,6 +205,9 @@ func routeTable() []routeSpec {
 		{base + "/quota-requests/{id}/approve", staff.ActionQuotaRequestDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).approveQuotaRequest}},
 		{base + "/quota-requests/{id}/deny", staff.ActionQuotaRequestDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).denyQuotaRequest}},
 		{base + "/workspaces/{id}/quota-requests", staff.ActionQuotaRequestCreate, nil, map[string]handlerFunc{http.MethodPost: (*Handler).createQuotaRequest}},
+		{base + "/signup-approvals", staff.ActionSignupApprovalsRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listSignupApprovals}},
+		{base + "/signup-approvals/{id}/approve", staff.ActionSignupApprovalsDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).approveSignupApproval}},
+		{base + "/signup-approvals/{id}/reject", staff.ActionSignupApprovalsDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).rejectSignupApproval}},
 		{base + "/audit-events/export", staff.ActionAuditExport, nil, map[string]handlerFunc{http.MethodGet: (*Handler).exportAudit}},
 		{base + "/tenants/{id}/resources", staff.ActionTenantResourcesRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getTenantResources}},
 		{base + "/resources", staff.ActionSystemResourcesRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getSystemResources}},

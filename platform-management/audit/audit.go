@@ -80,6 +80,8 @@ const (
 	ActionQuotaRequestApproved                = "quota.request_approved"
 	ActionQuotaRequestDenied                  = "quota.request_denied"
 	ActionQuotaRequestCreated                 = "quota.request_created"
+	ActionSignupApproved                      = "user.signup_approved"
+	ActionSignupRejected                      = "user.signup_rejected"
 	ActionAuditExported                       = "audit.exported"
 	ActionTenantStatusChanged                 = "tenant.status_changed"
 	ActionDeletionNoticeSent                  = "deletion.notice_sent"
@@ -213,6 +215,8 @@ var Catalog = []string{
 	ActionRuntimeUnregisterRequested,
 	ActionTenantPolicyChanged,
 	ActionQuotaRequestCreated,
+	ActionSignupApproved,
+	ActionSignupRejected,
 	ActionAuditExported,
 	ActionTenantStatusChanged,
 	ActionDeletionNoticeSent,
