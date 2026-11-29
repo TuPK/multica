@@ -179,6 +179,48 @@ func (q *Queries) ListTrackedReachSurfaces(ctx context.Context, workspaceID pgty
 	return items, nil
 }
 
+const listWorkspacesPageAfter = `-- name: ListWorkspacesPageAfter :many
+SELECT id, created_at FROM workspace
+WHERE ($1::timestamptz IS NULL
+       OR (created_at, id) > ($1::timestamptz, $2::uuid))
+ORDER BY created_at, id
+LIMIT $3
+`
+
+type ListWorkspacesPageAfterParams struct {
+	AfterCreatedAt pgtype.Timestamptz `json:"after_created_at"`
+	AfterID        pgtype.UUID        `json:"after_id"`
+	RowLimit       int32              `json:"row_limit"`
+}
+
+type ListWorkspacesPageAfterRow struct {
+	ID        pgtype.UUID        `json:"id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+// One page of workspaces after a (created_at, id) key, oldest first, for the nightly reach run
+// (spec 14.7). The run pages through all of them: a page that stopped at the first rows would
+// leave the workspaces behind it without a map.
+func (q *Queries) ListWorkspacesPageAfter(ctx context.Context, arg ListWorkspacesPageAfterParams) ([]ListWorkspacesPageAfterRow, error) {
+	rows, err := q.db.Query(ctx, listWorkspacesPageAfter, arg.AfterCreatedAt, arg.AfterID, arg.RowLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListWorkspacesPageAfterRow{}
+	for rows.Next() {
+		var i ListWorkspacesPageAfterRow
+		if err := rows.Scan(&i.ID, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockReachSnapshotRowsForSurface = `-- name: LockReachSnapshotRowsForSurface :many
 SELECT workspace_id, snapshot_date, surface, state, effects_30d, agent_effects_30d, human_minutes_30d, gap_asks_30d, top_ask_ids, gap_issue_id, computed_at FROM reach_snapshot
 WHERE workspace_id = $1 AND surface = $2

@@ -135,3 +135,13 @@ WHERE workspace_id = sqlc.arg(workspace_id)
     AND check_kind = 'metric'
     AND check_spec->>'metric_key' = 'reach.gap_asks_30d'
     AND COALESCE(check_spec->>'surface', '') <> '';
+
+-- name: ListWorkspacesPageAfter :many
+-- One page of workspaces after a (created_at, id) key, oldest first, for the nightly reach run
+-- (spec 14.7). The run pages through all of them: a page that stopped at the first rows would
+-- leave the workspaces behind it without a map.
+SELECT id, created_at FROM workspace
+WHERE (sqlc.narg(after_created_at)::timestamptz IS NULL
+       OR (created_at, id) > (sqlc.narg(after_created_at)::timestamptz, sqlc.narg(after_id)::uuid))
+ORDER BY created_at, id
+LIMIT sqlc.arg(row_limit);

@@ -57,7 +57,8 @@ func TestDurableReachJobReturnsRunnerError(t *testing.T) {
 // TestDurableReachNightlyWritesEveryFixtureWorkspace runs the real reach runner over three fixture
 // workspaces and checks that each one gets today's snapshot rows. The assertions read this test's
 // own workspaces. The runner lists every workspace in the database, so its total is not asserted
-// (spec 14.7). The runner loads the workspace list in one query and does not page it yet.
+// (spec 14.7). The runner pages through the workspaces; PageSize 2 makes the three fixtures cross
+// a page boundary, so a run that stopped after the first page would miss one of them.
 func TestDurableReachNightlyWritesEveryFixtureWorkspace(t *testing.T) {
 	pool := integrationPool(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -86,7 +87,7 @@ func TestDurableReachNightlyWritesEveryFixtureWorkspace(t *testing.T) {
 	for _, k := range []string{featureflags.DurableOpen, featureflags.DurableEffects, featureflags.DurableOutcomes} {
 		p.Set(k, featureflag.Rule{Default: true})
 	}
-	reach := &service.ReachService{Queries: db.New(pool), Flags: featureflag.NewService(p), Now: func() time.Time { return now }}
+	reach := &service.ReachService{Queries: db.New(pool), Flags: featureflag.NewService(p), Now: func() time.Time { return now }, PageSize: 2}
 
 	if _, err := DurableReachJob(reach).Handler(ctx, HandlerInput{}); err != nil {
 		t.Fatalf("nightly run: %v", err)

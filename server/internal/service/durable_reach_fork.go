@@ -142,7 +142,12 @@ type ReachService struct {
 	Flags        *featureflag.Service
 	// Now is the clock for the snapshot day. Nil means time.Now.
 	Now func() time.Time
+	// PageSize bounds the workspaces one page of the nightly run loads. Zero means reachNightlyPageSize.
+	PageSize int
 }
+
+// reachNightlyPageSize is the workspaces the nightly run loads at a time (spec 14.7).
+const reachNightlyPageSize = 200
 
 func (s *ReachService) now() time.Time {
 	if s.Now != nil {
@@ -286,22 +291,39 @@ func (s *ReachService) reachAsks(ctx context.Context, ws pgtype.UUID, start, end
 }
 
 // Nightly writes today's map of every workspace and drops snapshots older than 400 days. It
-// returns the number of workspaces written, and writes nothing while durable_open is off.
+// pages through the workspaces by (created_at, id), one page at a time, and snapshots each one
+// on its own. It returns the number of workspaces written, and writes nothing while durable_open
+// is off.
 func (s *ReachService) Nightly(ctx context.Context) (int, error) {
 	if !s.on(ctx) {
 		return 0, nil
 	}
-	ids, err := s.Queries.ListAllWorkspaceIDs(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("list workspaces: %w", err)
+	pageSize := s.PageSize
+	if pageSize <= 0 {
+		pageSize = reachNightlyPageSize
 	}
 	today := reachDay(s.now())
 	n := 0
-	for _, ws := range ids {
-		if err := s.Snapshot(ctx, ws, today); err != nil {
-			return n, err
+	var afterAt pgtype.Timestamptz
+	var afterID pgtype.UUID
+	for {
+		page, err := s.Queries.ListWorkspacesPageAfter(ctx, db.ListWorkspacesPageAfterParams{
+			AfterCreatedAt: afterAt, AfterID: afterID, RowLimit: int32(pageSize),
+		})
+		if err != nil {
+			return n, fmt.Errorf("list workspaces: %w", err)
 		}
-		n++
+		for _, ws := range page {
+			if err := s.Snapshot(ctx, ws.ID, today); err != nil {
+				return n, err
+			}
+			n++
+		}
+		if len(page) < pageSize {
+			break
+		}
+		last := page[len(page)-1]
+		afterAt, afterID = last.CreatedAt, last.ID
 	}
 	cutoff := today.AddDate(0, 0, -reachRetentionDays)
 	if _, err := s.Queries.DeleteReachSnapshotsBefore(ctx, pgtype.Date{Time: cutoff, Valid: true}); err != nil {
