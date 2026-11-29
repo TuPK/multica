@@ -424,15 +424,32 @@ func (s *AttentionService) Answered(ctx context.Context, subjectType string, sub
 	if actualSeconds != nil {
 		seconds = pgtype.Int4{Int32: int32(min(max(*actualSeconds, 0), attentionMaxSeconds)), Valid: true}
 	}
-	ws, open, err := s.openQuestionWorkspace(ctx, subjectType, subjectID)
+	if s.TxStarter == nil {
+		if _, err := s.Queries.MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
+			SubjectType: subjectType, SubjectID: subjectID, ActualSeconds: seconds,
+		}); err != nil {
+			return fmt.Errorf("record attention answer: %w", err)
+		}
+		return nil
+	}
+	// The workspace is read and the row closed in one transaction. The read locks the open row,
+	// so two answers to one question cannot both announce it.
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin attention answer: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	ws, open, err := openQuestionWorkspace(ctx, tx, subjectType, subjectID)
 	if err != nil {
 		return err
 	}
-	_, err = s.Queries.MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
+	if _, err := s.Queries.WithTx(tx).MarkAttentionAnswered(ctx, db.MarkAttentionAnsweredParams{
 		SubjectType: subjectType, SubjectID: subjectID, ActualSeconds: seconds,
-	})
-	if err != nil {
+	}); err != nil {
 		return fmt.Errorf("record attention answer: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit attention answer: %w", err)
 	}
 	if open {
 		publishDurable(attentionEvent(ws, subjectType, subjectID, "answered"))
@@ -440,23 +457,14 @@ func (s *AttentionService) Answered(ctx context.Context, subjectType string, sub
 	return nil
 }
 
-// openQuestionWorkspace reads the workspace of a question the ledger still holds open. The
-// generated answer query returns no workspace, and the notice needs one to reach the right
-// room, so this reads it first through the transaction starter, as the other raw statements
-// of the durable services do. Without a starter nothing is announced.
-func (s *AttentionService) openQuestionWorkspace(ctx context.Context, subjectType string, subjectID pgtype.UUID) (pgtype.UUID, bool, error) {
-	if s.TxStarter == nil {
-		return pgtype.UUID{}, false, nil
-	}
-	tx, err := s.TxStarter.Begin(ctx)
-	if err != nil {
-		return pgtype.UUID{}, false, fmt.Errorf("begin attention read: %w", err)
-	}
-	defer tx.Rollback(ctx)
+// openQuestionWorkspace locks the ledger row of a question still open and returns its
+// workspace. The generated answer query returns no workspace, and the notice needs one to reach
+// the right room. A question with no open row reports false, and the answer leaves it alone.
+func openQuestionWorkspace(ctx context.Context, tx pgx.Tx, subjectType string, subjectID pgtype.UUID) (pgtype.UUID, bool, error) {
 	var ws pgtype.UUID
-	err = tx.QueryRow(ctx, `SELECT workspace_id FROM attention_ledger
+	err := tx.QueryRow(ctx, `SELECT workspace_id FROM attention_ledger
 		WHERE subject_type = $1 AND subject_id = $2 AND state IN ('queued', 'delivered')
-		LIMIT 1`, subjectType, subjectID).Scan(&ws)
+		LIMIT 1 FOR UPDATE`, subjectType, subjectID).Scan(&ws)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return pgtype.UUID{}, false, nil
 	}

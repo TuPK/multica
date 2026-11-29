@@ -53,14 +53,15 @@ func TestDurableNoticesNameTheirIdsAndNoContent(t *testing.T) {
 	const wsID = "11111111-1111-4111-8111-111111111111"
 	ws := realtimeTestUUID(t, wsID)
 	id := realtimeTestUUID(t, "22222222-2222-4222-8222-222222222222")
+	issue := realtimeTestUUID(t, "44444444-4444-4444-8444-444444444444")
 	cases := []struct {
 		name  string
 		event events.Event
 		typ   string
 		keys  []string
 	}{
-		{"outcome", outcomeEvent(ws, id, "settled"), protocol.EventOutcomeChanged, []string{"outcome_id", "action"}},
-		{"intent", intentEvent(ws, id, "approved"), protocol.EventEffectIntentChanged, []string{"intent_id", "action"}},
+		{"outcome", outcomeEvent(ws, id, issue, "settled"), protocol.EventOutcomeChanged, []string{"outcome_id", "issue_id", "action"}},
+		{"intent", intentEvent(ws, id, issue, "approved"), protocol.EventEffectIntentChanged, []string{"intent_id", "issue_id", "action"}},
 		{"attention", attentionEvent(ws, "outcome_check", id, "asked"), protocol.EventAttentionChanged, []string{"subject_type", "subject_id", "action"}},
 		{"track record", trackEvent(ws, id, "code", "pinned"), protocol.EventTrackRecordChanged, []string{"agent_id", "work_class", "action"}},
 	}
@@ -97,9 +98,9 @@ func TestRolledBackNoticeIsNotPublished(t *testing.T) {
 	rolled := realtimeTestUUID(t, "33333333-3333-4333-8333-333333333333")
 
 	var pending durablePending
-	pending.add(outcomeEvent(ws, kept, "opened"))
+	pending.add(outcomeEvent(ws, kept, ws, "opened"))
 	mark := len(pending)
-	pending.add(outcomeEvent(ws, rolled, "reverted"))
+	pending.add(outcomeEvent(ws, rolled, ws, "reverted"))
 	pending = pending[:mark]
 	pending.publish()
 
