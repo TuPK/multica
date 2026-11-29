@@ -164,6 +164,7 @@ func EvaluateFrontendPublicFlags(ctx context.Context, flags *featureflag.Service
 	for _, key := range frontendPublicFlags {
 		out[key] = flags.IsEnabled(ctx, key, false)
 	}
+	applyDurableFrontendDependencies(ctx, flags, out) // fork hook: keys_fork.go
 	out[DashboardHistory365d] = DashboardHistory365dEnabled(ctx, flags)
 	out[agentBuilderCompat] = true
 	out[agentSkillTogglesCompat] = true

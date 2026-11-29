@@ -122,3 +122,12 @@ func RequireDurableDependencies(ctx context.Context, flags *featureflag.Service)
 		os.Exit(1)
 	}
 }
+
+// applyDurableFrontendDependencies reports each durable flag the clients read as
+// the read helpers do: on only while every flag it depends on is on (spec 14.1).
+// The raw flag alone would show a dependent screen with its prerequisite off.
+func applyDurableFrontendDependencies(ctx context.Context, flags *featureflag.Service, out map[string]bool) {
+	for _, key := range durableFrontendFlags {
+		out[key] = durableFlagEnabled(ctx, flags, key)
+	}
+}

@@ -177,3 +177,42 @@ func TestDurableFlagsPublishedOffByDefault(t *testing.T) {
 		}
 	}
 }
+
+// The published set follows the dependency table, not the raw flags: a client
+// never reads a dependent durable flag as on while a flag it needs is off (spec 14.1).
+func TestDurableFlagsPublishedRespectDependencies(t *testing.T) {
+	cases := []struct {
+		name string
+		on   []string
+		want map[string]bool
+	}{
+		{"nothing on", nil,
+			map[string]bool{DurableOutcomes: false, DurableEffects: false, DurablePrincipal: false, DurableSeats: false, DurableOpen: false}},
+		{"seats raw on without prerequisites", []string{DurableSeats},
+			map[string]bool{DurableOutcomes: false, DurableEffects: false, DurablePrincipal: false, DurableSeats: false, DurableOpen: false}},
+		{"seats with outcomes only", []string{DurableOutcomes, DurableSeats},
+			map[string]bool{DurableOutcomes: true, DurableEffects: false, DurablePrincipal: false, DurableSeats: false, DurableOpen: false}},
+		{"seats with both prerequisites", []string{DurableOutcomes, DurableEffects, DurableSeats},
+			map[string]bool{DurableOutcomes: true, DurableEffects: true, DurablePrincipal: false, DurableSeats: true, DurableOpen: false}},
+		{"open with effects only", []string{DurableEffects, DurableOpen},
+			map[string]bool{DurableOutcomes: false, DurableEffects: true, DurablePrincipal: false, DurableSeats: false, DurableOpen: false}},
+		{"open with both prerequisites", []string{DurableOutcomes, DurableEffects, DurableOpen},
+			map[string]bool{DurableOutcomes: true, DurableEffects: true, DurablePrincipal: false, DurableSeats: false, DurableOpen: true}},
+		{"principal needs nothing", []string{DurablePrincipal},
+			map[string]bool{DurableOutcomes: false, DurableEffects: false, DurablePrincipal: true, DurableSeats: false, DurableOpen: false}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sp := featureflag.NewStaticProvider()
+			for _, k := range c.on {
+				sp.Set(k, featureflag.Rule{Default: true})
+			}
+			out := EvaluateFrontendPublicFlags(context.Background(), featureflag.NewService(sp))
+			for key, want := range c.want {
+				if got := out[key]; got != want {
+					t.Errorf("published %s = %v, want %v", key, got, want)
+				}
+			}
+		})
+	}
+}
