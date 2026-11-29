@@ -278,8 +278,9 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 			r.Post("/sync", h.SyncHubSource)
 		})
 		// Seat offers on the Hub (durable spec 13.3, F12). Reads are for workspace
-		// members. Posting and closing an offer are for owners and admins, as a person.
-		// Applying files a hire proposal into the offer's squad.
+		// members. Posting, closing and hiring from an offer are for owners and admins, as
+		// a person. Applying (a candidate's application) files a hire proposal into the
+		// offer's squad for any member or agent.
 		r.Route("/seat-offers", func(r chi.Router) {
 			r.Get("/", h.ListSeatOffers)
 			r.Get("/{id}", h.GetSeatOffer)
@@ -289,6 +290,7 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 				r.Use(middleware.RequireWorkspaceRole(queries, "owner", "admin"))
 				r.Post("/", h.CreateSeatOffer)
 				r.Post("/{id}/close", h.CloseSeatOffer)
+				r.Post("/{id}/hire", h.HireSeatOffer)
 			})
 		})
 	})

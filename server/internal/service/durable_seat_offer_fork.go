@@ -202,15 +202,19 @@ func (s *SeatOfferService) Close(ctx context.Context, ws pgtype.UUID, actor Gove
 	return offer, err
 }
 
-// Hire files a hire proposal for a candidate from an open offer in the workspace. templateRef is
-// the instruction template the candidate brings, as a hire names it. attestation is the
-// candidate's signed track record, or nil when it has none. The proposal holds the attestation
-// as filed; whether it verifies is read with SeatAttestationVerified or VerifySeatAttestation.
-func (s *SeatOfferService) Hire(ctx context.Context, ws pgtype.UUID, actor GovernanceActor, offerID pgtype.UUID, templateRef string, attestation []byte) (db.Proposal, error) {
-	return s.Apply(ctx, ws, actor, offerID, SeatOfferApplyInput{
-		TemplateRef: templateRef,
-		Attestation: attestation,
-	})
+// Hire is the owner's or admin's choice of a candidate for an open offer (spec 13.3, "tuyển"). It
+// files the same hire proposal Apply files for an applicant, but only an owner or admin may hire:
+// a candidate's own application (Apply) is open to any member or agent, the hire is not. The
+// proposal holds the attestation as filed; whether it verifies is read with SeatAttestationVerified
+// or VerifySeatAttestation.
+func (s *SeatOfferService) Hire(ctx context.Context, ws pgtype.UUID, actor GovernanceActor, offerID pgtype.UUID, in SeatOfferApplyInput) (db.Proposal, error) {
+	if !s.on(ctx) {
+		return db.Proposal{}, ErrSeatOffersDisabled
+	}
+	if err := requireGovernanceBoss(ctx, s.Queries, ws, actor); err != nil {
+		return db.Proposal{}, err
+	}
+	return s.Apply(ctx, ws, actor, offerID, in)
 }
 
 // Apply files a hire proposal for a candidate from an open offer in the workspace. When the offer

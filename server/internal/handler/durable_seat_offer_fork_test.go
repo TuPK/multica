@@ -255,6 +255,66 @@ func TestSeatOfferHandler_ApplyWithRemoteWellKnownAndMalformedAttestation(t *tes
 	}
 }
 
+// TestSeatOfferHandler_HireOwnerOrAdminOnly: hiring from an offer is the owner's or admin's choice.
+// A member and an agent are refused; a malformed attestation body is refused before anything is filed.
+func TestSeatOfferHandler_HireOwnerOrAdminOnly(t *testing.T) {
+	f := newSeatOfferHandlerFixture(t, true)
+	task := f.wsfx.Task(t, f.agent, testutil.Cols{"status": "running", "runtime_id": f.runtime})
+
+	// The attestation's host is this server's own key set, so it verifies without a network fetch.
+	pub := f.priv.Public().(ed25519.PublicKey)
+	own := service.KeySet{Host: "hub.example.test", Keys: map[string]ed25519.PublicKey{"k1": pub}}
+	prevFetcher := seatOfferKeyFetcherFor
+	t.Cleanup(func() { seatOfferKeyFetcherFor = prevFetcher })
+	seatOfferKeyFetcherFor = func(*Handler) service.AttestationKeyResolver {
+		return &service.WellKnownKeyFetcher{Own: &own}
+	}
+
+	createReq := companyReq(f.fx.Owner, f.fx.ID, http.MethodPost, "/api/hub/seat-offers", map[string]any{
+		"name": "Hire seat", "squad_id": f.squad, "runtime_id": f.runtime, "rationale": "Hire from the owner.",
+	})
+	var offer SeatOfferResponse
+	testutil.Call(t, testHandler.CreateSeatOffer, createReq).Want(http.StatusCreated).JSON(&offer)
+
+	hireURL := "/api/hub/seat-offers/" + offer.ID + "/hire"
+	body := map[string]any{
+		"template_ref": "critic",
+		"attestation":  json.RawMessage(f.signAttestation(t, "hub.example.test")),
+	}
+
+	memberHire := testutil.WithURLParams(companyReq(f.fx.Member, f.fx.ID, http.MethodPost, hireURL, body), "id", offer.ID)
+	testutil.Call(t, testHandler.HireSeatOffer, memberHire).Want(http.StatusForbidden)
+
+	agentHire := testutil.WithURLParams(agentReq(t, f.fx.ID, f.fx.Owner, f.agent, task, http.MethodPost, hireURL, body), "id", offer.ID)
+	testutil.Call(t, testHandler.HireSeatOffer, agentHire).Want(http.StatusForbidden)
+
+	ownerHire := testutil.WithURLParams(companyReq(f.fx.Owner, f.fx.ID, http.MethodPost, hireURL, body), "id", offer.ID)
+	var hired ApplySeatOfferResponse
+	testutil.Call(t, testHandler.HireSeatOffer, ownerHire).Want(http.StatusCreated).JSON(&hired)
+	if hired.ProposalID == "" || hired.OfferID != offer.ID || !hired.AttestationVerified {
+		t.Fatalf("owner hire response = %+v, want a filed proposal with a verified attestation", hired)
+	}
+
+	malformedBodies := []struct {
+		name string
+		raw  string
+	}{
+		{"broken json body", `{"template_ref":"critic","attestation":{bad}`},
+		{"attestation array", `{"template_ref":"critic","attestation":[1,2]}`},
+		{"attestation string", `{"template_ref":"critic","attestation":"not-an-object"}`},
+		{"attestation null", `{"template_ref":"critic","attestation":null}`},
+		{"attestation number", `{"template_ref":"critic","attestation":42}`},
+	}
+	for _, tc := range malformedBodies {
+		t.Run(tc.name, func(t *testing.T) {
+			req := companyReq(f.fx.Owner, f.fx.ID, http.MethodPost, hireURL, nil)
+			req.Body = io.NopCloser(strings.NewReader(tc.raw))
+			req = testutil.WithURLParams(req, "id", offer.ID)
+			testutil.Call(t, testHandler.HireSeatOffer, req).Want(http.StatusBadRequest)
+		})
+	}
+}
+
 func TestSeatOfferHandler_FlagOffReturns404(t *testing.T) {
 	f := newSeatOfferHandlerFixture(t, false)
 	createReq := companyReq(f.fx.Owner, f.fx.ID, http.MethodPost, "/api/hub/seat-offers", map[string]any{

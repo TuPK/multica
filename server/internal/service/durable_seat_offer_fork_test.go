@@ -84,7 +84,7 @@ func TestHireFromOfferFilesHireProposalWithAttestation(t *testing.T) {
 	ctx := context.Background()
 	offerID := mustUUID(t, e.post(t))
 
-	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, "critic", e.signed)
+	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed})
 	if err != nil {
 		t.Fatalf("hire: %v", err)
 	}
@@ -131,7 +131,7 @@ func TestHiredSeatStartsFull(t *testing.T) {
 		t.Fatalf("post offer: %v", err)
 	}
 
-	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offer.ID, "critic", e.signed)
+	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offer.ID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed})
 	if err != nil {
 		t.Fatalf("hire: %v", err)
 	}
@@ -188,7 +188,7 @@ func TestInvalidAttestationShownAsUnverified(t *testing.T) {
 	if bytes.Equal(tampered, e.signed) {
 		t.Fatal("test setup: the attestation has no n:64 to tamper with")
 	}
-	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, "critic", tampered)
+	p, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: tampered})
 	if err != nil {
 		t.Fatalf("hire with a tampered attestation: %v", err)
 	}
@@ -201,7 +201,7 @@ func TestInvalidAttestationShownAsUnverified(t *testing.T) {
 		t.Fatalf("attestation against a foreign host = (%v, %v), want unverified", ok, err)
 	}
 
-	bare, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, "critic", nil)
+	bare, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: nil})
 	if err != nil {
 		t.Fatalf("hire without an attestation: %v", err)
 	}
@@ -218,7 +218,7 @@ func TestOfferScopedToHubOrg(t *testing.T) {
 	offerID := mustUUID(t, e.post(t))
 
 	otherOrg := pgtype.UUID{Bytes: uuid.New(), Valid: true}
-	if _, err := e.svc.Hire(ctx, otherOrg, e.boss(), offerID, "critic", e.signed); err != ErrSeatOfferNotFound {
+	if _, err := e.svc.Hire(ctx, otherOrg, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}); err != ErrSeatOfferNotFound {
 		t.Fatalf("hire from another Hub org = %v, want ErrSeatOfferNotFound", err)
 	}
 	if _, err := e.svc.Get(ctx, otherOrg, offerID); err != ErrSeatOfferNotFound {
@@ -228,7 +228,7 @@ func TestOfferScopedToHubOrg(t *testing.T) {
 	if _, err := e.svc.Close(ctx, e.ws, e.boss(), offerID); err != nil {
 		t.Fatalf("close offer: %v", err)
 	}
-	if _, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, "critic", e.signed); err != ErrSeatOfferNotFound {
+	if _, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}); err != ErrSeatOfferNotFound {
 		t.Fatalf("hire from a closed offer = %v, want ErrSeatOfferNotFound", err)
 	}
 }
@@ -245,7 +245,7 @@ func TestSeatOffersOffWithFlag(t *testing.T) {
 	if _, err := e.svc.List(ctx, e.ws, "", 10); err != ErrSeatOffersDisabled {
 		t.Fatalf("list with the flag off = %v, want ErrSeatOffersDisabled", err)
 	}
-	if _, err := e.svc.Hire(ctx, e.ws, e.boss(), pgtype.UUID{Bytes: uuid.New(), Valid: true}, "critic", nil); err != ErrSeatOffersDisabled {
+	if _, err := e.svc.Hire(ctx, e.ws, e.boss(), pgtype.UUID{Bytes: uuid.New(), Valid: true}, SeatOfferApplyInput{TemplateRef: "critic"}); err != ErrSeatOffersDisabled {
 		t.Fatalf("hire with the flag off = %v, want ErrSeatOffersDisabled", err)
 	}
 }
@@ -268,7 +268,7 @@ func TestMalformedAttestationRefused(t *testing.T) {
 		{"whitespace", []byte("   ")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, "critic", tc.raw); err != ErrSeatAttestationMalformed {
+			if _, err := e.svc.Hire(ctx, e.ws, e.boss(), offerID, SeatOfferApplyInput{TemplateRef: "critic", Attestation: tc.raw}); err != ErrSeatAttestationMalformed {
 				t.Fatalf("malformed attestation (%s) = %v, want ErrSeatAttestationMalformed", tc.name, err)
 			}
 		})
@@ -374,6 +374,21 @@ func TestSeatOfferOwnerOrAdminRequired(t *testing.T) {
 	offer, err := e.svc.Post(ctx, e.ws, adminActor, in)
 	if err != nil {
 		t.Fatalf("admin Post failed: %v", err)
+	}
+
+	// Hiring from an offer is the boss's choice; a candidate's application (Apply) is open to a member.
+	hire := SeatOfferApplyInput{TemplateRef: "critic", Attestation: e.signed}
+	if _, err := e.svc.Hire(ctx, e.ws, memberActor, offer.ID, hire); !errors.Is(err, ErrGovernanceActorNotBoss) {
+		t.Fatalf("member Hire = %v, want ErrGovernanceActorNotBoss", err)
+	}
+	if _, err := e.svc.Hire(ctx, e.ws, agentActor, offer.ID, hire); !errors.Is(err, ErrGovernanceActorNotBoss) {
+		t.Fatalf("agent Hire = %v, want ErrGovernanceActorNotBoss", err)
+	}
+	if _, err := e.svc.Apply(ctx, e.ws, memberActor, offer.ID, hire); err != nil {
+		t.Fatalf("member Apply failed: %v", err)
+	}
+	if _, err := e.svc.Hire(ctx, e.ws, adminActor, offer.ID, hire); err != nil {
+		t.Fatalf("admin Hire failed: %v", err)
 	}
 
 	if _, err := e.svc.Close(ctx, e.ws, memberActor, offer.ID); !errors.Is(err, ErrGovernanceActorNotBoss) {

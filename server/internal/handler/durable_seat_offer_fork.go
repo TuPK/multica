@@ -352,32 +352,89 @@ func (h *Handler) ApplySeatOffer(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	req, ok := readSeatOfferApplyBody(w, r)
+	if !ok {
+		return
+	}
+	in, ok := seatOfferApplyInput(w, req)
+	if !ok {
+		return
+	}
+	proposal, err := h.seatOfferService().Apply(r.Context(), wsUUID, caller.actor, offerID, in)
+	h.writeSeatOfferFiled(w, r, offerID, proposal, err)
+}
+
+// HireSeatOffer handles POST /api/hub/seat-offers/{id}/hire. Owners and admins only, as a person:
+// the hire is the boss's choice of a candidate, and files the same hire proposal an application does.
+func (h *Handler) HireSeatOffer(w http.ResponseWriter, r *http.Request) {
+	if h.seatOfferOff(w, r) {
+		return
+	}
+	workspaceID := h.resolveWorkspaceID(r)
+	actor, ok := h.governanceBossFor(w, r, workspaceID)
+	if !ok {
+		return
+	}
+	wsUUID, ok := parseUUIDOrBadRequest(w, workspaceID, "workspace_id")
+	if !ok {
+		return
+	}
+	offerID, ok := parseUUIDOrBadRequest(w, chi.URLParam(r, "id"), "offer id")
+	if !ok {
+		return
+	}
+	req, ok := readSeatOfferApplyBody(w, r)
+	if !ok {
+		return
+	}
+	in, ok := seatOfferApplyInput(w, req)
+	if !ok {
+		return
+	}
+	proposal, err := h.seatOfferService().Hire(r.Context(), wsUUID, actor, offerID, in)
+	h.writeSeatOfferFiled(w, r, offerID, proposal, err)
+}
+
+// readSeatOfferApplyBody reads a bounded JSON body. A body that is not a JSON object, or an
+// attestation that is not one (null, an array, a string, a number), is refused before anything
+// is filed.
+func readSeatOfferApplyBody(w http.ResponseWriter, r *http.Request) (ApplySeatOfferRequest, bool) {
 	rawBody, err := io.ReadAll(io.LimitReader(r.Body, seatOfferApplyBodyLimit+1))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "could not read request body")
-		return
+		return ApplySeatOfferRequest{}, false
 	}
 	if len(rawBody) > seatOfferApplyBodyLimit {
 		writeError(w, http.StatusRequestEntityTooLarge, "request body is too large")
-		return
+		return ApplySeatOfferRequest{}, false
 	}
 	var req ApplySeatOfferRequest
 	if err := json.Unmarshal(rawBody, &req); err != nil {
 		writeErrorCode(w, http.StatusBadRequest, "attestation_malformed", "invalid request body")
-		return
+		return ApplySeatOfferRequest{}, false
 	}
-	var runtimeID pgtype.UUID
-	if strings.TrimSpace(req.RuntimeID) != "" {
-		runtimeID, ok = parseUUIDOrBadRequest(w, req.RuntimeID, "runtime_id")
-		if !ok {
-			return
-		}
-	}
-	proposal, err := h.seatOfferService().Apply(r.Context(), wsUUID, caller.actor, offerID, service.SeatOfferApplyInput{
+	return req, true
+}
+
+// seatOfferApplyInput turns an application body into the service input, parsing runtime_id when set.
+func seatOfferApplyInput(w http.ResponseWriter, req ApplySeatOfferRequest) (service.SeatOfferApplyInput, bool) {
+	in := service.SeatOfferApplyInput{
 		TemplateRef: strings.TrimSpace(req.TemplateRef),
-		RuntimeID:   runtimeID,
 		Attestation: req.Attestation,
-	})
+	}
+	if strings.TrimSpace(req.RuntimeID) != "" {
+		runtimeID, ok := parseUUIDOrBadRequest(w, req.RuntimeID, "runtime_id")
+		if !ok {
+			return in, false
+		}
+		in.RuntimeID = runtimeID
+	}
+	return in, true
+}
+
+// writeSeatOfferFiled answers a filed hire proposal with 201 and the attestation's verification as
+// read now, or maps the filing error.
+func (h *Handler) writeSeatOfferFiled(w http.ResponseWriter, r *http.Request, offerID pgtype.UUID, proposal db.Proposal, err error) {
 	var perr *service.ProposalPayloadError
 	switch {
 	case err == nil:
@@ -390,6 +447,8 @@ func (h *Handler) ApplySeatOffer(w http.ResponseWriter, r *http.Request) {
 		})
 	case errors.Is(err, service.ErrSeatOffersDisabled), errors.Is(err, service.ErrSeatOfferNotFound):
 		writeError(w, http.StatusNotFound, "seat offer not found")
+	case errors.Is(err, service.ErrGovernanceActorNotBoss):
+		writeError(w, http.StatusForbidden, err.Error())
 	case errors.Is(err, service.ErrSeatAttestationMalformed):
 		writeErrorCode(w, http.StatusBadRequest, "attestation_malformed", err.Error())
 	case errors.Is(err, service.ErrSeatOfferRuntimeRequired),
@@ -399,7 +458,7 @@ func (h *Handler) ApplySeatOffer(w http.ResponseWriter, r *http.Request) {
 	case errors.As(err, &perr):
 		writeErrorCode(w, http.StatusBadRequest, "seat_offer_invalid", perr.Error())
 	default:
-		slog.Warn("apply seat offer failed", append(logger.RequestAttrs(r), "error", err)...)
+		slog.Warn("file seat offer hire failed", append(logger.RequestAttrs(r), "error", err)...)
 		writeError(w, http.StatusInternalServerError, "failed to file hire proposal")
 	}
 }
