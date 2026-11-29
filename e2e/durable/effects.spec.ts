@@ -221,6 +221,8 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
   });
 
   test.afterAll(async () => {
+    // beforeAll may fail before the API client exists; there is nothing to clean up then.
+    if (!api) return;
     if (workspaceId) {
       await api.queryDb(`DELETE FROM effect_event WHERE workspace_id = $1`, [workspaceId]);
       await api.queryDb(`DELETE FROM effect_intent WHERE workspace_id = $1`, [workspaceId]);

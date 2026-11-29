@@ -51,8 +51,9 @@ afterEach(() => request.mockReset());
 describe("GovernanceEffectsTab", () => {
   it("loads full pages until a short page and retains all effects", async () => {
     const pages = [
-      Array.from({ length: 200 }, (_, i) => effect(`first-${i}`, { created_at: `2026-11-25T08:00:00Z` })),
-      Array.from({ length: 200 }, (_, i) => effect(`second-${i}`, { created_at: `2026-11-24T08:00:00Z` })),
+      // A full page is the server's cap of 100 (spec 14.4); a page of that size asks for the next one.
+      Array.from({ length: 100 }, (_, i) => effect(`first-${i}`, { created_at: `2026-11-25T08:00:00Z` })),
+      Array.from({ length: 100 }, (_, i) => effect(`second-${i}`, { created_at: `2026-11-24T08:00:00Z` })),
       [effect("last", { created_at: "2026-11-23T08:00:00Z", source: "declared" })],
     ];
     request.mockImplementation((path) => {
@@ -66,7 +67,7 @@ describe("GovernanceEffectsTab", () => {
     expect(await screen.findByText("Summary second-0")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Load more" }));
     expect(await screen.findByText("Summary last")).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(401);
+    expect(screen.getAllByRole("listitem")).toHaveLength(201);
     expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
   });
 

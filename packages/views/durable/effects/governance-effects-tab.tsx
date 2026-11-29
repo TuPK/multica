@@ -33,7 +33,7 @@ export function GovernanceEffectsTab() {
   const [effectClass, setEffectClass] = useState("all");
   const [source, setSource] = useState("all");
   const log = useEffectsInfinite(wsId, {
-    limit: 200,
+    limit: 100,
     effect_class: effectClass === "all" ? undefined : effectClass as EffectClass,
     source: source === "all" ? undefined : source as EffectSource,
   });
