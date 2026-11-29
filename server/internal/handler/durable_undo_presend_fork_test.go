@@ -2,11 +2,14 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func TestUndoNotSentCanBeRetried(t *testing.T) {
@@ -77,5 +80,48 @@ func TestUndoNotSentReleasesClaimAfterRequestCancellation(t *testing.T) {
 	}
 	if n := len(f.sdk.executions()); n != 0 {
 		t.Errorf("provider calls = %d, want 0", n)
+	}
+}
+
+type failUndoEventStarter struct{ inner txStarter }
+
+func (s failUndoEventStarter) Begin(ctx context.Context) (pgx.Tx, error) {
+	tx, err := s.inner.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &failUndoEventTx{Tx: tx}, nil
+}
+
+type failUndoEventTx struct{ pgx.Tx }
+
+func (tx *failUndoEventTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
+	if strings.Contains(sql, "name: InsertEffectEvent") {
+		return failUndoEventRow{}
+	}
+	return tx.Tx.QueryRow(ctx, sql, args...)
+}
+
+type failUndoEventRow struct{}
+
+func (failUndoEventRow) Scan(...any) error { return errors.New("injected undo event failure") }
+
+func TestUndoEventFailureRequiresReconciliation(t *testing.T) {
+	withGmailDraftTools(t)
+	f := effectsOnFixture(t)
+	id := seedGmailDraftEffect(t, f, time.Now().Add(time.Hour), true)
+	f.h.TxStarter = failUndoEventStarter{inner: f.h.TxStarter}
+	w := httptest.NewRecorder()
+	f.h.UndoEffect(w, effectUndoRequest(t, id, testUserID))
+	if w.Code == http.StatusOK || !strings.Contains(w.Body.String(), "manual reconciliation") {
+		t.Fatalf("undo = %d %s", w.Code, w.Body.String())
+	}
+	if dbfx.Count(t, `SELECT count(*) FROM effect_event WHERE workspace_id=$1 AND id=$2 AND status='undoing'`, testWorkspaceID, id) != 1 {
+		t.Fatal("effect must remain undoing")
+	}
+	w = httptest.NewRecorder()
+	f.h.UndoEffect(w, effectUndoRequest(t, id, testUserID))
+	if w.Code != http.StatusConflict || len(f.sdk.executions()) != 1 {
+		t.Fatalf("retry = %d, provider calls = %d", w.Code, len(f.sdk.executions()))
 	}
 }

@@ -677,3 +677,88 @@ func installReachTestTrigger(t *testing.T, e reachEnv, table, event, body string
 	})
 	e.fx.Exec(t, fmt.Sprintf(`CREATE TRIGGER %s %s ON %s FOR EACH ROW WHEN (NEW.workspace_id = %s::uuid) EXECUTE FUNCTION %s()`, trigger, event, quoteIdent(table), quoteLiteral(e.wsID), function))
 }
+
+func TestCloseGapSkipsArchivedSquads(t *testing.T) {
+	for _, active := range []bool{true, false} {
+		t.Run(fmt.Sprint(active), func(t *testing.T) {
+			e := newReachEnv(t, true)
+			e.ask(t, "connected_app", "jira_create", "missing_access")
+			e.ask(t, "connected_app", "jira_create", "missing_access")
+			archived := e.squad
+			e.fx.Exec(t, `UPDATE squad SET archived_at=now() WHERE workspace_id=$1 AND id=$2`, e.ws, archived)
+			if active {
+				e.squad = e.policyEnv.squad("active", AutonomyLevelWork)
+				e.ask(t, "connected_app", "jira_create", "missing_access")
+			}
+			ctx := context.Background()
+			if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+				t.Fatal(err)
+			}
+			issue, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", pgtype.UUID{})
+			if active {
+				if err != nil || issue.AssigneeID != e.squad {
+					t.Fatalf("assignee=%v err=%v", issue.AssigneeID, err)
+				}
+			} else if !errors.Is(err, ErrReachNoSquad) {
+				t.Fatalf("error=%v, want ErrReachNoSquad", err)
+			}
+			if !active {
+				var count int
+				e.fx.Pool.QueryRow(ctx, `SELECT count(*) FROM issue WHERE workspace_id=$1 AND title=$2`, e.ws, "Lấp khoảng trống: app:jira").Scan(&count)
+				if count != 0 {
+					t.Fatalf("created %d issues", count)
+				}
+			}
+		})
+	}
+}
+
+func TestReachGapMetricPassesWhenOnlyAskAgesOut(t *testing.T) {
+	e := newReachEnv(t, true)
+	ctx := context.Background()
+	e.ask(t, "connected_app", "jira_create", "missing_access")
+	if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+		t.Fatal(err)
+	}
+	issue, err := e.reach.CloseGap(ctx, e.ws, e.boss(), "app:jira", e.squad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.fx.Exec(t, `UPDATE issue SET status = 'done' WHERE workspace_id = $1 AND id = $2`, e.ws, issue.ID)
+	outcomes := &OutcomeService{Queries: e.q, TxStarter: e.fx.Pool, Flags: flagsOpenAndOutcomes(), Verification: e.reach.Verification}
+	if _, err := outcomes.ProcessTransitions(ctx); err != nil {
+		t.Fatal(err)
+	}
+	outcome, err := e.q.GetCurrentWorkOutcomeForIssue(ctx, db.GetCurrentWorkOutcomeForIssueParams{WorkspaceID: e.ws, IssueID: issue.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	since := time.Now().Add(-time.Minute)
+	e.reach.Now = func() time.Time { return time.Now() }
+	if err := e.reach.Snapshot(ctx, e.ws, reachFixedNow); err != nil {
+		t.Fatal(err)
+	}
+	day := reachFixedNow.AddDate(0, 0, 30)
+	if err := e.reach.Snapshot(ctx, e.ws, day); err != nil {
+		t.Fatal(err)
+	}
+	row, ok := e.snapshotRows(t, day)["app:jira"]
+	if !ok || row.GapAsks30d != 0 {
+		t.Fatalf("aged-out surface: present=%v gap=%d, want zero snapshot", ok, row.GapAsks30d)
+	}
+	if _, err := e.reach.Verification.CheckMetrics(ctx, time.Now().Add(31*24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.fx.Count(t, `SELECT count(*) FROM outcome_verification WHERE workspace_id = $1 AND outcome_id = $2 AND verifier_type = 'metric' AND result = 'pass'`, e.ws, outcome.ID); n != 1 {
+		t.Fatalf("metric pass verifications = %d, want 1", n)
+	}
+	for _, tc := range []struct {
+		op   string
+		want bool
+	}{{"<=", true}, {">=", true}} {
+		got, err := e.reach.Verification.metricReached(ctx, e.ws, metricCheckSpec{MetricKey: "reach.gap_asks_30d", Surface: "app:jira", Op: tc.op, Value: 0.5}, since)
+		if err != nil || got != tc.want {
+			t.Errorf("%s reached=%v err=%v, want %v", tc.op, got, err, tc.want)
+		}
+	}
+}

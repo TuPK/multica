@@ -631,3 +631,30 @@ func TestOCFHistoryMarkerBeyondFirstPage(t *testing.T) {
 		t.Fatalf("old history marker found = %v, err = %v", found, err)
 	}
 }
+
+func TestExportGovernanceOmitsFreeTextDetails(t *testing.T) {
+	src, _ := ocfSourceCompany(t)
+	src.Exec(t, `INSERT INTO governance_event (id, workspace_id, kind, actor_type, subject_type, summary, details)
+ VALUES (gen_random_uuid(), $1, 'outcome_overridden', 'member', 'outcome', 'Outcome overridden.', '{"from":"fail","to":"pass","note":"API_TOKEN=secret-value"}'::jsonb)`, src.WorkspaceID)
+	history := readOCFZip(t, exportOCF(t, src, ExportOptions{History: true}))["history/governance.ndjson"]
+	if bytes.Contains(history, []byte("secret-value")) {
+		t.Fatal("governance history contains secret note")
+	}
+	if !bytes.Contains(history, []byte(`"kind":"outcome_overridden"`)) || !bytes.Contains(history, []byte(`"from":"fail"`)) || !bytes.Contains(history, []byte(`"to":"pass"`)) {
+		t.Fatalf("missing structural fields: %s", history)
+	}
+}
+
+func TestOCFDossierHistoryRedactsSensitiveTextAndEvidence(t *testing.T) {
+	src, _ := ocfSourceCompany(t)
+	_, agent := ownerAndLeader(t, src, "Dossier Secret Seat")
+	src.Insert(t, "seat_dossier_entry", testutil.Cols{
+		"workspace_id": src.WorkspaceID, "agent_id": agent, "kind": "lesson",
+		"text": "password=hunter2", "status": "active", "origin": "member",
+		"evidence": testutil.Raw(`'[{"type":"document","ref":"password=hunter2"}]'::jsonb`),
+	})
+	body := readOCFZip(t, exportOCF(t, src, ExportOptions{History: true}))["history/dossiers.ndjson"]
+	if bytes.Contains(body, []byte("hunter2")) || !bytes.Contains(body, []byte("[redacted]")) || !bytes.Contains(body, []byte(`"type":"document"`)) {
+		t.Fatalf("dossier history = %s", body)
+	}
+}

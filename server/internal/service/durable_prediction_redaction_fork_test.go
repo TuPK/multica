@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/multica-ai/multica/server/pkg/dbid"
 )
 
@@ -111,5 +112,41 @@ func TestPredictionTaskRedactsNestedIntentPreviewSecrets(t *testing.T) {
 		if !strings.Contains(string(taskContext), safe) {
 			t.Errorf("prediction context missing %q: %s", safe, taskContext)
 		}
+	}
+}
+
+func TestPredictionSubjectsRedactFreeText(t *testing.T) {
+	pt := newPrincipalTest(t, true)
+	pt.enable(t)
+	leader := pt.Agent(t, "redaction leader", "")
+	squad := pt.Squad(t, "redaction squad", leader)
+	issue := pt.Issue(t, "API_TOKEN=title-secret")
+	pt.Exec(t, `UPDATE issue SET description='API_TOKEN=description-secret' WHERE workspace_id=$1 AND id=$2`, pt.ws, issue)
+	proposal := realProposal(t, pt)
+	pt.Exec(t, `UPDATE proposal SET issue_id=$3 WHERE workspace_id=$1 AND id=$2`, pt.ws, proposal, issue)
+	outcome, inquiry, criterion := dbid.NewV7(), dbid.NewV7(), dbid.NewV7()
+	pt.Cleanup(t, `DELETE FROM acceptance_criterion WHERE workspace_id=$1`, pt.ws)
+	pt.Cleanup(t, `DELETE FROM work_outcome WHERE workspace_id=$1`, pt.ws)
+	pt.Cleanup(t, `DELETE FROM brief_inquiry WHERE workspace_id=$1`, pt.ws)
+	pt.Exec(t, `INSERT INTO work_outcome (id,workspace_id,issue_id,done_transition_id,work_class,verification_mode,sampled,verdict,settle_at) VALUES ($1,$2,$3,$4,'work','full',true,'pending',now()+interval '1 day')`, outcome, pt.ws, issue, dbid.NewV7())
+	pt.Exec(t, `INSERT INTO acceptance_criterion (id,workspace_id,issue_id,text,check_kind,source,created_by_type) VALUES ($1,$2,$3,'API_TOKEN=criterion-secret','manual','member','member')`, criterion, pt.ws, issue)
+	pt.Exec(t, `INSERT INTO brief_inquiry (id,workspace_id,asked_by_agent_id,squad_id,question,asked_on) VALUES ($1,$2,$3,$4,'API_TOKEN=inquiry-secret',current_date)`, inquiry, pt.ws, pt.secretary.ID, squad)
+	for _, tc := range []struct {
+		kind string
+		id   pgtype.UUID
+	}{{"proposal", proposal}, {"outcome_check", outcome}, {"inquiry", inquiry}} {
+		t.Run(tc.kind, func(t *testing.T) {
+			if err := pt.pred().Request(context.Background(), AskInput{WorkspaceID: pt.ws, SubjectType: tc.kind, SubjectID: tc.id}); err != nil {
+				t.Fatal(err)
+			}
+			var raw []byte
+			pt.QueryRow(t, `SELECT t.context FROM agent_task_queue t JOIN decision_prediction p ON p.predictor_task_id=t.id WHERE p.workspace_id=$1 AND p.subject_type=$2 AND p.subject_id=$3`, pt.ws, tc.kind, tc.id).Scan(&raw)
+			if strings.Contains(string(raw), "-secret") {
+				t.Fatalf("secret in context: %s", raw)
+			}
+			if !strings.Contains(string(raw), "[redacted]") {
+				t.Fatalf("missing redaction: %s", raw)
+			}
+		})
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/multica-ai/multica/server/internal/service"
@@ -49,6 +50,52 @@ func TestPluginActionWritesLogOneEvent(t *testing.T) {
 			})
 			if class != "write_internal" || status != "executed" {
 				t.Fatalf("event class=%q status=%q, want write_internal/executed", class, status)
+			}
+		})
+	}
+}
+
+func TestPluginActionStorageRequiresApproval(t *testing.T) {
+	installationID := installPluginForAction(t, []string{"storage:user"})
+	ctx := context.Background()
+	params := map[string]string{"scope": "user", "key": "approval-test"}
+	for _, decision := range []string{"confirm", "rehearse"} {
+		t.Run(decision, func(t *testing.T) {
+			h := *testHandler
+			h.durable.Effects = &service.EffectService{Queries: h.Queries, Flags: effectFlagsOn()}
+			initial := httptest.NewRecorder()
+			testHandler.PutPluginStorage(initial, pluginActionRequest(http.MethodPut, "/v1/storage", installationID, map[string]any{"value": "original"}, params))
+			if initial.Code != http.StatusNoContent {
+				t.Fatalf("seed: %d %s", initial.Code, initial.Body.String())
+			}
+			_, err := testPool.Exec(ctx, `INSERT INTO effect_policy_override (workspace_id, autonomy_level, effect_class, reversibility, decision, set_by) VALUES ($1, 3, 'write_internal', 'reversible', $2, $3) ON CONFLICT (workspace_id, autonomy_level, effect_class, reversibility) DO UPDATE SET decision=EXCLUDED.decision`, testWorkspaceID, decision, testUserID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer testPool.Exec(ctx, `DELETE FROM effect_policy_override WHERE workspace_id=$1 AND autonomy_level=3 AND effect_class='write_internal' AND reversibility='reversible'`, testWorkspaceID)
+			for _, tc := range []struct {
+				method, target string
+				handle         http.HandlerFunc
+				body           any
+			}{
+				{http.MethodPut, "PUT plugin storage", h.PutPluginStorage, map[string]any{"value": "changed"}},
+				{http.MethodDelete, "DELETE plugin storage", h.DeletePluginStorage, nil},
+			} {
+				rec := httptest.NewRecorder()
+				tc.handle(rec, pluginActionRequest(tc.method, "/v1/storage", installationID, tc.body, params))
+				if rec.Code != http.StatusForbidden {
+					t.Errorf("%s status=%d, want 403: %s", tc.method, rec.Code, rec.Body.String())
+				}
+				var status string
+				err := testPool.QueryRow(ctx, `SELECT status FROM effect_event WHERE workspace_id=$1 AND source='plugin_action' AND target=$2 ORDER BY created_at DESC LIMIT 1`, testWorkspaceID, tc.target).Scan(&status)
+				if err != nil || status != "blocked" {
+					t.Errorf("%s event status=%q err=%v", tc.method, status, err)
+				}
+				read := httptest.NewRecorder()
+				h.GetPluginStorage(read, pluginActionRequest(http.MethodGet, "/v1/storage", installationID, nil, params))
+				if read.Code != http.StatusOK || !strings.Contains(read.Body.String(), "original") {
+					t.Errorf("%s changed storage: %d %s", tc.method, read.Code, read.Body.String())
+				}
 			}
 		})
 	}

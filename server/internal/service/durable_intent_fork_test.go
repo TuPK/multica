@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -18,14 +20,69 @@ import (
 )
 
 type fakeIntentExecutor struct {
-	calls []connectedapps.CanonicalCall
-	err   error
+	calls       []connectedapps.CanonicalCall
+	err         error
+	result      map[string]any
+	emptyResult bool
+}
+
+func TestApproveProviderResultWithNUL(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	ctx := context.Background()
+	if err := json.Unmarshal([]byte(`{"id":"draft\u0000id","nested":[{"bad\u0000key":"a\u0000b","literal":"\\u0000"}]}`), &fx.exec.result); err != nil {
+		t.Fatal(err)
+	}
+	req := connectedapps.EffectRequest{
+		WS: fx.ws, TaskID: util.MustParseUUID(fx.task), AgentID: util.MustParseUUID(fx.agent),
+		MemberID: fx.user, IssueID: util.MustParseUUID(fx.issue), Source: connectedapps.SourceConnectedApp,
+		Target: "gmail/GMAIL_CREATE_DRAFT", Class: connectedapps.EffectWrite,
+		Reversibility: connectedapps.ReversibilityReversible, Summary: "Create draft", Prior: connectedapps.PolicyAllow,
+	}
+	ticket, err := fx.effects.Gate(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	call := connectedapps.CanonicalCall{Tool: "GMAIL_CREATE_DRAFT", AccountID: "acc-1", Args: map[string]any{}}
+	id, err := fx.intents.Rehearse(ctx, ticket.EventID, req, call, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	it, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, "")
+	if err != nil || it.State != "executed" {
+		t.Fatalf("Approve state=%q err=%v", it.State, err)
+	}
+	var status string
+	var rawResult, rawUndo []byte
+	if err := fx.Pool.QueryRow(ctx, `SELECT status, result, undo FROM effect_event WHERE workspace_id=$1 AND intent_id=$2`, fx.ws, id).Scan(&status, &rawResult, &rawUndo); err != nil {
+		t.Fatal(err)
+	}
+	var result, undo map[string]any
+	if err := json.Unmarshal(rawResult, &result); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(rawUndo, &undo); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"id": "draftid", "nested": []any{map[string]any{"badkey": "ab", "literal": `\u0000`}}}
+	if status != "executed" || !reflect.DeepEqual(result, want) {
+		t.Fatalf("event status=%q result=%#v", status, result)
+	}
+	args, ok := undo["args"].(map[string]any)
+	if !ok || undo["tool"] != "GMAIL_DELETE_DRAFT" || args["draft_id"] != "draftid" {
+		t.Fatalf("undo=%#v", undo)
+	}
 }
 
 func (f *fakeIntentExecutor) ExecuteIntent(_ context.Context, _, _ pgtype.UUID, _ string, call connectedapps.CanonicalCall) (map[string]any, error) {
 	f.calls = append(f.calls, call)
 	if f.err != nil {
 		return nil, f.err
+	}
+	if f.emptyResult {
+		return nil, nil
+	}
+	if f.result != nil {
+		return f.result, nil
 	}
 	return map[string]any{"ok": true}, nil
 }
@@ -460,5 +517,89 @@ func TestLateApprovalOutcomeDoesNotOverwriteReview(t *testing.T) {
 	}
 	if n := fx.Count(t, `SELECT count(*) FROM effect_event WHERE intent_id = $1 AND workspace_id = $2 AND status = 'awaiting'`, id, fx.ws); n != 1 {
 		t.Fatalf("events awaiting reconciliation = %d; want 1", n)
+	}
+}
+
+func TestIntentApprovalWakeContainsSanitizedResult(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	fx.exec.result = map[string]any{"message": "result-marker", "api_token": "secret-marker", "z_long": strings.Repeat("x", 10000)}
+	id, _ := fx.rehearseEmail(t, "body")
+	if _, err := fx.intents.Approve(context.Background(), fx.ws, fx.user, id, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	var note string
+	if err := fx.Pool.QueryRow(context.Background(), `SELECT t.handoff_note FROM agent_task_queue t JOIN issue i ON i.id=t.issue_id WHERE i.workspace_id=$1 AND t.trigger_evidence_kind='effect_intent' AND t.trigger_evidence_ref_id=$2`, fx.ws, id).Scan(&note); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(note, "result-marker") || strings.Contains(note, "secret-marker") || len([]rune(note)) > 4200 {
+		t.Fatalf("unexpected wake note: %s", note)
+	}
+}
+
+func TestIntentApprovalWakeWithoutResult(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	fx.exec.emptyResult = true
+	id, _ := fx.rehearseEmail(t, "body")
+	if _, err := fx.intents.Approve(context.Background(), fx.ws, fx.user, id, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	var note string
+	if err := fx.Pool.QueryRow(context.Background(), `SELECT t.handoff_note FROM agent_task_queue t JOIN issue i ON i.id=t.issue_id WHERE i.workspace_id=$1 AND t.trigger_evidence_kind='effect_intent' AND t.trigger_evidence_ref_id=$2`, fx.ws, id).Scan(&note); err != nil {
+		t.Fatal(err)
+	}
+	if note != "approved and run" {
+		t.Fatalf("wake note = %q", note)
+	}
+}
+
+func TestIntentApprovalRedactsStoredProviderResult(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	fx.exec.result = map[string]any{"access_token": "abc", "items": []any{map[string]any{"name": "kept", "password": "hunter2"}}}
+	id, _ := fx.rehearseEmail(t, "body")
+	ctx := context.Background()
+	if _, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	var raw []byte
+	if err := fx.Pool.QueryRow(ctx, `SELECT result FROM effect_event WHERE workspace_id=$1 AND intent_id=$2`, fx.ws, id).Scan(&raw); err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"items": []any{map[string]any{"name": "kept"}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("result = %s, want redacted structure", raw)
+	}
+}
+
+func TestIntentApprovalOmitsUndoWithSensitiveProviderValue(t *testing.T) {
+	fx := newIntentServiceFixture(t)
+	fx.exec.result = map[string]any{"id": "password=hunter2"}
+	ctx := context.Background()
+	req := connectedapps.EffectRequest{
+		WS: fx.ws, TaskID: util.MustParseUUID(fx.task), AgentID: util.MustParseUUID(fx.agent),
+		MemberID: fx.user, IssueID: util.MustParseUUID(fx.issue), Source: connectedapps.SourceConnectedApp,
+		Target: "gmail/GMAIL_CREATE_DRAFT", Class: connectedapps.EffectWrite,
+		Reversibility: connectedapps.ReversibilityReversible, Summary: "Create draft", Prior: connectedapps.PolicyAllow,
+	}
+	ticket, err := fx.effects.Gate(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := fx.intents.Rehearse(ctx, ticket.EventID, req, connectedapps.CanonicalCall{Tool: "GMAIL_CREATE_DRAFT", AccountID: "acc-1", Args: map[string]any{}}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fx.intents.Approve(ctx, fx.ws, fx.user, id, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	var undo []byte
+	if err := fx.Pool.QueryRow(ctx, `SELECT undo FROM effect_event WHERE workspace_id=$1 AND intent_id=$2`, fx.ws, id).Scan(&undo); err != nil {
+		t.Fatal(err)
+	}
+	if len(undo) != 0 {
+		t.Fatalf("sensitive undo stored: %s", undo)
 	}
 }

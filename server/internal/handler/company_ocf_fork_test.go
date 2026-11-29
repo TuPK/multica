@@ -71,3 +71,36 @@ func TestOCFHandlerPrincipalExportConsent(t *testing.T) {
 		t.Fatalf("flag off: status %d, want 404", w.Code)
 	}
 }
+
+func TestOCFPrincipalExportRejectsMachineCredentials(t *testing.T) {
+	if testHandler == nil || testPool == nil {
+		t.Skip("database not available")
+	}
+	withFeatureFlag(t, testHandler, featureflags.DurableOpen, true)
+	e := newDigestEnv(t)
+	// A cloud PAT is an owner's credential: the plain export works, the principal
+	// export is refused. A task token is an agent, which is not an owner or admin,
+	// so it is refused before the principal check runs.
+	for _, tc := range []struct {
+		source, agentID string
+		principal       bool
+		want            int
+	}{
+		{"cloud_pat", "", false, http.StatusOK},
+		{"cloud_pat", "", true, http.StatusForbidden},
+		{"task_token", e.AgentID, false, http.StatusForbidden},
+		{"task_token", e.AgentID, true, http.StatusForbidden},
+	} {
+		query := "?format=ocf&history=true"
+		if tc.principal {
+			query += "&include_principal=true"
+		}
+		req := seatRequest("GET", "/api/company/export"+query, e.WorkspaceID, nil, tc.agentID)
+		req.Header.Set("X-Actor-Source", tc.source)
+		w := httptest.NewRecorder()
+		testHandler.serveOCFExport(w, req)
+		if w.Code != tc.want {
+			t.Errorf("%s principal=%v: got %d, want %d", tc.source, tc.principal, w.Code, tc.want)
+		}
+	}
+}
