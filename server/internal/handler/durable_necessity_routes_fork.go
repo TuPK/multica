@@ -86,8 +86,7 @@ func (h *Handler) StartNecessityTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req NecessityTestRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !readCappedJSON(w, r, durableRequestBodyLimit, &req, "invalid request body") {
 		return
 	}
 	var test db.NecessityTest

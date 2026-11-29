@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -109,8 +108,7 @@ func (h *Handler) StartShadowRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req ShadowRunRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !readCappedJSON(w, r, durableRequestBodyLimit, &req, "invalid request body") {
 		return
 	}
 	candidate, ok := parseUUIDOrBadRequest(w, req.CandidateRuntimeID, "candidate_runtime_id")

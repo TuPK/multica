@@ -236,10 +236,8 @@ func (h *Handler) CreateSeatOffer(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, seatOfferCreateBodyLimit)
 	var req CreateSeatOfferRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !readCappedJSON(w, r, seatOfferCreateBodyLimit, &req, "invalid request body") {
 		return
 	}
 	squadID, ok := parseUUIDOrBadRequest(w, req.SquadID, "squad_id")

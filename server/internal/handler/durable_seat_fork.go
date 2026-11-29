@@ -105,8 +105,11 @@ func writeSeatDossierError(w http.ResponseWriter, err error) {
 	}
 }
 
+// seatDossierListMax bounds one listing of a seat's dossier (spec 14.4).
+const seatDossierListMax = 100
+
 // ListSeatDossier returns a seat's entries (GET /api/agents/{id}/dossier). status is active
-// (the default), retired or all; limit is 1 to 200, default 100.
+// (the default), retired or all; limit is 1 to 100, default 100 (spec 14.4).
 func (h *Handler) ListSeatDossier(w http.ResponseWriter, r *http.Request) {
 	ws, _, ok := h.seatDossierCaller(w, r)
 	if !ok {
@@ -130,8 +133,8 @@ func (h *Handler) ListSeatDossier(w http.ResponseWriter, r *http.Request) {
 	limit := int32(100)
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		n, err := strconv.Atoi(raw)
-		if err != nil || n < 1 || n > 200 {
-			writeError(w, http.StatusBadRequest, "limit must be 1 to 200")
+		if err != nil || n < 1 || n > seatDossierListMax {
+			writeError(w, http.StatusBadRequest, "limit must be 1 to "+strconv.Itoa(seatDossierListMax))
 			return
 		}
 		limit = int32(n)
@@ -159,8 +162,7 @@ func (h *Handler) AddSeatDossierEntries(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var req AddSeatDossierRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !readCappedJSON(w, r, durableRequestBodyLimit, &req, "invalid request body") {
 		return
 	}
 	in := make([]service.DossierEntryInput, 0, len(req.Entries))
@@ -195,8 +197,7 @@ func (h *Handler) RetireSeatDossierEntry(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	var req RetireSeatDossierRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if !readCappedJSON(w, r, durableRequestBodyLimit, &req, "invalid request body") {
 		return
 	}
 	e, err := h.seatDossierService().Retire(r.Context(), ws, seat, entryID, actor, req.Reason)

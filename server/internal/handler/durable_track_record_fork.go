@@ -17,8 +17,8 @@ import (
 // Track records and verification modes over HTTP (durable spec 3.5). Reads are for
 // members and agents. Only an owner or an admin, as a person, pins a mode.
 
-// trackRecordPageMax bounds one track record listing.
-const trackRecordPageMax int32 = 200
+// trackRecordPageMax bounds one track record listing (spec 14.4: at most 100).
+const trackRecordPageMax int32 = 100
 
 // TrackRecordResponse is one window of an agent's track record for one work class.
 type TrackRecordResponse struct {
