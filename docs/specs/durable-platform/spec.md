@@ -1204,7 +1204,7 @@ Server từ chối bật cờ khi cờ phụ thuộc đang tắt.
 | CLI | `server/cmd/multica/cmd_<name>_fork.go` |
 | Core | `packages/core/durable/<name>/` (schema zod, queries, mutations) |
 | Views | `packages/views/durable/<name>/`, gắn vào `packages/views/governance/governance-page.tsx` bằng một dòng |
-| Bản dịch | `packages/views/locales/<locale>/durable.ts` (mới) cho mọi locale có trong `packages/views/locales/` (en, es, fr, ja, ko, ru, vi, zh-Hans, zh-Hant) |
+| Bản dịch | `packages/views/locales/<locale>/durable.json` cho mọi locale có trong `packages/views/locales/` (en, es, fr, ja, ko, ru, vi, zh-Hans, zh-Hant). Theo đúng kiểu file JSON theo namespace đang dùng trong repo; `parity.test.ts` kiểm tra đủ khoá giữa các locale |
 
 Mỗi hook vào file upstream được thêm vào hợp đồng `pnpm sync:contract` / `sync:coverage` trong cùng PR.
 
