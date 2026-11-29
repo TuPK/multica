@@ -65,21 +65,16 @@ func durableEvent(eventType string, ws pgtype.UUID, payload map[string]any) even
 	}
 }
 
-// outcomeEvent and intentEvent name the issue the row belongs to. The private-project audience
-// reads a top-level issue_id and narrows the notice to that project's members; without it the
-// notice would reach the whole workspace.
-func outcomeEvent(ws, outcomeID, issueID pgtype.UUID, action string) events.Event {
+func outcomeEvent(ws, outcomeID pgtype.UUID, action string) events.Event {
 	return durableEvent(protocol.EventOutcomeChanged, ws, map[string]any{
 		"outcome_id": util.UUIDToString(outcomeID),
-		"issue_id":   util.UUIDToString(issueID),
 		"action":     action,
 	})
 }
 
-func intentEvent(ws, intentID, issueID pgtype.UUID, action string) events.Event {
+func intentEvent(ws, intentID pgtype.UUID, action string) events.Event {
 	return durableEvent(protocol.EventEffectIntentChanged, ws, map[string]any{
 		"intent_id": util.UUIDToString(intentID),
-		"issue_id":  util.UUIDToString(issueID),
 		"action":    action,
 	})
 }

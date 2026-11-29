@@ -402,13 +402,11 @@ func (s *VerificationService) Record(ctx context.Context, ws pgtype.UUID, actor 
 		return db.OutcomeVerification{}, ErrOutcomesOff
 	}
 	var out db.OutcomeVerification
-	var issueID pgtype.UUID
 	err := s.inTx(ctx, func(q *db.Queries) error {
 		o, err := q.GetWorkOutcomeInWorkspace(ctx, db.GetWorkOutcomeInWorkspaceParams{ID: outcomeID, WorkspaceID: ws})
 		if err != nil {
 			return mapNoRows(err, ErrOutcomeNotFound, "load outcome")
 		}
-		issueID = o.IssueID
 		if o.SettledAt.Valid {
 			return ErrOutcomeSettled
 		}
@@ -441,7 +439,7 @@ func (s *VerificationService) Record(ctx context.Context, ws pgtype.UUID, actor 
 	if err != nil {
 		return out, err
 	}
-	publishDurable(outcomeEvent(ws, out.OutcomeID, issueID, "verified"))
+	publishDurable(outcomeEvent(ws, out.OutcomeID, "verified"))
 	if out.VerifierType == verifierTypeAgent && out.CriterionID.Valid && s.Jury != nil {
 		if err := s.Jury.OnVote(ctx, out); err != nil {
 			return out, fmt.Errorf("jury vote: %w", err)
@@ -605,7 +603,7 @@ func (s *VerificationService) Override(ctx context.Context, ws pgtype.UUID, acto
 	if err != nil {
 		return out, err
 	}
-	notices := durablePending{outcomeEvent(ws, out.ID, out.IssueID, "overridden")}
+	notices := durablePending{outcomeEvent(ws, out.ID, "overridden")}
 	notices.addTrack(ws, out.AgentID, out.WorkClass, "recomputed")
 	notices.publish()
 	return out, nil

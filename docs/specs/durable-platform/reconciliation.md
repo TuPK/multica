@@ -281,7 +281,7 @@ Lưu ý khi dán: các bảng trạng thái "Đã xong" không thay checkbox. Ch
 - **14.4 mã lỗi:** `envelope_violation` và `effect_blocked` không có trong code và test. Plan không có task cho hai mã này.
 - **14.4 enum:** `decision` lạ → `confirm` không thấy trong `packages/core/durable/intents/schemas.ts`. `verdict` lạ → `unverified` và `effect_class` lạ → `write` có.
 - **14.4 phân trang và kích thước:** con trỏ tối đa 100, thân 16 KiB (32 KiB cho preview). Không có task, không có test tên tương ứng.
-- **14.5 WebSocket:** đã làm. Bốn sự kiện `outcome:changed`, `effect_intent:changed`, `attention:changed`, `track_record:changed` (hằng số trong `server/pkg/protocol/events_fork.go`) phát từ service sau commit (`server/internal/service/durable_realtime_fork.go`); client chỉ invalidate, khai báo ở `packages/core/durable/realtime.ts`. Outcome và intent mang `issue_id` để bộ lọc dự án riêng thu hẹp người nhận. Còn lại: `attention:changed` không có `issue_id` (`AskInput` không có trường issue), nên câu hỏi về dự án riêng vẫn đến mọi thành viên, chỉ kèm id, không có nội dung. Chưa chạy test (go test, vitest).
+- **14.5 WebSocket:** không tìm thấy chuỗi `outcome:*`, `effect_intent:*`, `attention:*`, `track_record:*` ở server và packages (grep rỗng với tiền tố `"outcome:"` …). Cần xác nhận cách đặt tên sự kiện thực tế.
 - **14.6 dữ liệu ngoài:** nội dung lấy từ bên ngoài trong briefing (hồ sơ ghế, trait) được đánh dấu là dữ liệu. Không có task và không có test.
 - **14.7 job đêm:** phân trang theo workspace, không có test tên riêng.
 - **17.1 tầng test:** đủ cho Go đơn vị, Go DB, core và views. E2E: kịch bản 1 có, kịch bản 2 một phần (F3–F4 có, F5–F6 thiếu), kịch bản 3 thiếu.

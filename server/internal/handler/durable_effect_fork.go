@@ -171,9 +171,12 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// effectListPageMax bounds one listing of the effect log (spec 14.4).
+const effectListPageMax = 100
+
 // ListEffects returns the workspace's effect events, newest first (GET /api/effects).
 // Filters: effect_class, source, decision, agent_id, task_id, before (next_cursor
-// or legacy RFC 3339 timestamp), limit (1 to 200, default 50).
+// or legacy RFC 3339 timestamp), limit (1 to 100, default 50).
 func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)
 	member, ok := h.workspaceMember(w, r, workspaceID)
@@ -231,8 +234,8 @@ func (h *Handler) ListEffects(w http.ResponseWriter, r *http.Request) {
 	}
 	if v := q.Get("limit"); v != "" {
 		n, err := strconv.Atoi(v)
-		if err != nil || n < 1 || n > 200 {
-			writeError(w, http.StatusBadRequest, "limit must be between 1 and 200")
+		if err != nil || n < 1 || n > effectListPageMax {
+			writeError(w, http.StatusBadRequest, "limit must be between 1 and "+strconv.Itoa(effectListPageMax))
 			return
 		}
 		params.RowLimit = int32(n)

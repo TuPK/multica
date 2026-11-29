@@ -297,7 +297,7 @@ func (s *OutcomeService) apply(ctx context.Context, q *db.Queries, r db.ListIssu
 		if err != nil || !found {
 			return err
 		}
-		pending.add(outcomeEvent(o.WorkspaceID, o.ID, o.IssueID, "reopened"))
+		pending.add(outcomeEvent(o.WorkspaceID, o.ID, "reopened"))
 	}
 	return nil
 }
@@ -398,7 +398,7 @@ func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.List
 	}); err != nil {
 		return fmt.Errorf("supersede previous outcome: %w", err)
 	}
-	pending.add(outcomeEvent(outcome.WorkspaceID, outcome.ID, outcome.IssueID, "opened"))
+	pending.add(outcomeEvent(outcome.WorkspaceID, outcome.ID, "opened"))
 	return nil
 }
 
@@ -424,7 +424,7 @@ func (s *OutcomeService) recordCurrentTrack(ctx context.Context, q *db.Queries, 
 	if err := recordTrack(ctx, q, o.WorkspaceID, o.AgentID, o.WorkClass, s.now()); err != nil {
 		return err
 	}
-	pending.add(outcomeEvent(o.WorkspaceID, o.ID, o.IssueID, "reverted"))
+	pending.add(outcomeEvent(o.WorkspaceID, o.ID, "reverted"))
 	pending.addTrack(o.WorkspaceID, o.AgentID, o.WorkClass, "recomputed")
 	return nil
 }
@@ -517,7 +517,7 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 	}
 	var pending durablePending
 	if n == 1 {
-		pending.add(outcomeEvent(o.WorkspaceID, o.ID, o.IssueID, "settled"))
+		pending.add(outcomeEvent(o.WorkspaceID, o.ID, "settled"))
 		// A settled result moves its pair's record and mode at once, so a high fail
 		// takes effect with the verdict (spec 3.2).
 		if err := recordTrack(ctx, q, o.WorkspaceID, o.AgentID, o.WorkClass, s.now()); err != nil {

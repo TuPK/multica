@@ -150,8 +150,11 @@ func (h *Handler) mayDecideIntent(r *http.Request, member db.Member, id pgtype.U
 	return err == nil && ev.MemberID == member.UserID
 }
 
+// intentListPageMax bounds one listing of intents (spec 14.4).
+const intentListPageMax = 100
+
 // ListIntents returns the workspace's intents, newest first (GET /api/intents).
-// state filters by one state; limit is 1 to 200, default 50.
+// state filters by one state; limit is 1 to 100, default 50.
 func (h *Handler) ListIntents(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)
 	member, ok := h.workspaceMember(w, r, workspaceID)
@@ -169,8 +172,8 @@ func (h *Handler) ListIntents(w http.ResponseWriter, r *http.Request) {
 	limit := int32(50)
 	if v := r.URL.Query().Get("limit"); v != "" {
 		n, err := strconv.Atoi(v)
-		if err != nil || n < 1 || n > 200 {
-			writeError(w, http.StatusBadRequest, "limit must be between 1 and 200")
+		if err != nil || n < 1 || n > intentListPageMax {
+			writeError(w, http.StatusBadRequest, "limit must be between 1 and "+strconv.Itoa(intentListPageMax))
 			return
 		}
 		limit = int32(n)

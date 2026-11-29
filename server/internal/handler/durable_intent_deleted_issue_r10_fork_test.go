@@ -34,7 +34,7 @@ func TestIntentDeletedIssueVisibilityAndDecision(t *testing.T) {
 			var out struct {
 				Intents []IntentResponse `json:"intents"`
 			}
-			testutil.Call(t, f.h.ListIntents, effectAPIRequest(t, http.MethodGet, "/api/intents?limit=200", tc.user, "", nil)).Want(http.StatusOK).JSON(&out)
+			testutil.Call(t, f.h.ListIntents, effectAPIRequest(t, http.MethodGet, "/api/intents?limit=100", tc.user, "", nil)).Want(http.StatusOK).JSON(&out)
 			found := false
 			for _, it := range out.Intents {
 				if it.ID == id {
