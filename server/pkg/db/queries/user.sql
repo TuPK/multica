@@ -111,3 +111,15 @@ UPDATE "user" SET
     updated_at = now()
 WHERE id = $1
 RETURNING *;
+
+-- name: GetUserApprovalStatus :one
+-- The signup approval gate reads only the status, on every user-scoped request.
+SELECT approval_status FROM "user" WHERE id = $1;
+
+-- name: CreateSignupUser :one
+-- A user created by public signup waits for operator approval before it can
+-- enter a workspace. Admin and invitation paths keep CreateUser, which defaults
+-- to 'approved'.
+INSERT INTO "user" (name, email, approval_status)
+VALUES ($1, $2, 'pending')
+RETURNING *;

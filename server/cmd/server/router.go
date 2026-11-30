@@ -2012,6 +2012,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// /v1 prevents the Public API from accepting session cookies.
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Auth(queries, patCache, cloudPATVerifier, cfSigner, accountGuard))
+		r.Use(middleware.RequireApprovedUser(queries))
 		r.Route(pluginBridgePrefix, func(r chi.Router) {
 			registerPluginActionRoutes(r, h)
 			// ui / manual only. `event` is dispatched by the host off the event
@@ -2022,6 +2023,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Auth(queries, patCache, cloudPATVerifier, cfSigner, accountGuard))
+		// Signup approval: a pending or rejected user gets only /api/me and the
+		// workspace list. See middleware.RequireApprovedUser.
+		r.Use(middleware.RequireApprovedUser(queries))
 		r.Use(middleware.RefreshCloudFrontCookies(cfSigner))
 		// Writes from the multica CLI are logged as effects (durable spec 4.5). The
 		// group is authenticated, so the requesting member is known.

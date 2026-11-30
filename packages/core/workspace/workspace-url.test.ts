@@ -29,9 +29,9 @@ describe("workspaceUrlHost", () => {
   });
 
   it("falls back to the brand host when no app URL is configured", () => {
-    expect(workspaceUrlHost("")).toBe("multica.ai");
-    expect(workspaceUrlHost("   ")).toBe("multica.ai");
-    expect(workspaceUrlHost(null)).toBe("multica.ai");
-    expect(workspaceUrlHost(undefined)).toBe("multica.ai");
+    expect(workspaceUrlHost("")).toBe("app.delegora.io.vn");
+    expect(workspaceUrlHost("   ")).toBe("app.delegora.io.vn");
+    expect(workspaceUrlHost(null)).toBe("app.delegora.io.vn");
+    expect(workspaceUrlHost(undefined)).toBe("app.delegora.io.vn");
   });
 });

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/multica-ai/multica/platform-management/internal/legalhold"
 	"github.com/multica-ai/multica/platform-management/internal/quota"
+	"github.com/multica-ai/multica/platform-management/internal/signupapproval"
 	"github.com/multica-ai/multica/platform-management/internal/tenantstatus"
 	"log/slog"
 	"net"
@@ -295,10 +296,11 @@ func run() error {
 			Runner: memberrequest.NewPgxRunner(pool), Reader: memberrequest.NewPgxReader(pool),
 			Seats: memberSeats{seat.NewService(seat.NewPgxRunner(pool), time.Now)}, Log: slog.Default(),
 		}),
-		Deletions:      deletions,
-		Quota:          quota.New(quota.Deps{Pool: pool, Cache: policy}),
-		TenantStatuses: tenantstatus.New(pool, guard),
-		LegalHolds:     legalhold.New(pool),
+		Deletions:       deletions,
+		Quota:           quota.New(quota.Deps{Pool: pool, Cache: policy}),
+		SignupApprovals: signupapproval.New(signupapproval.Deps{Pool: pool}),
+		TenantStatuses:  tenantstatus.New(pool, guard),
+		LegalHolds:      legalhold.New(pool),
 		Accounts: accountrequest.New(accountrequest.Deps{
 			Runner: accountrequest.NewPgxRunner(pool), Reader: accountrequest.NewPgxReader(pool),
 			Plans: plan.NewPgxReader(pool), Limiter: platformauth.NewRedisLimiter(rdb),

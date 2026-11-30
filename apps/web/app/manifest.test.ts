@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { proxy } from "../proxy";
 import manifest, { PWA_START_URL } from "./manifest";
 
-function launch(cookies: Record<string, string>, host = "www.multica.ai") {
+function launch(cookies: Record<string, string>, host = "delegora.io.vn") {
   const cookieHeader = Object.entries(cookies)
     .map(([key, value]) => `${key}=${value}`)
     .join("; ");
@@ -43,7 +43,7 @@ describe("web app manifest", () => {
     const target = launch({ multica_logged_in: "1" });
 
     expect(target).toContain("/login");
-    expect(new URL(target ?? "", "https://www.multica.ai").pathname).not.toBe(
+    expect(new URL(target ?? "", "https://delegora.io.vn").pathname).not.toBe(
       "/",
     );
   });
@@ -55,7 +55,7 @@ describe("web app manifest", () => {
     for (const shortcut of shortcuts) {
       const resolve = (cookie: string) =>
         proxy(
-          new NextRequest(`https://www.multica.ai${shortcut.url}`, {
+          new NextRequest(`https://delegora.io.vn${shortcut.url}`, {
             headers: { cookie },
           }),
         ).headers.get("location");

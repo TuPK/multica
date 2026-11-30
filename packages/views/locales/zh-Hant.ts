@@ -32,6 +32,7 @@ import zhHantGovernance from "./zh-Hant/governance.json";
 import zhHantDurable from "./zh-Hant/durable.json";
 import zhHantCompany from "./zh-Hant/company.json";
 import zhHantWorkflow from "./zh-Hant/workflow.json";
+import zhHantSignup from "./zh-Hant/signup.json";
 
 const resources: LocaleResources = {
   docs: zhHantDocs,
@@ -67,6 +68,7 @@ const resources: LocaleResources = {
   durable: zhHantDurable,
   company: zhHantCompany,
   workflow: zhHantWorkflow,
+  signup: zhHantSignup,
 };
 
 export default resources;

@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "Esperando aprobación",
+    "description": "Tu cuenta se ha creado y espera la aprobación de un operador de Delegora. Podrás abrir un espacio de trabajo cuando se apruebe.",
+    "check_again": "Volver a comprobar"
+  },
+  "rejected": {
+    "title": "Tu cuenta no fue aprobada",
+    "description": "Esta cuenta no puede abrir ni unirse a espacios de trabajo. Si crees que es un error, contacta con el equipo de Delegora."
+  },
+  "sign_out": "Cerrar sesión"
+}

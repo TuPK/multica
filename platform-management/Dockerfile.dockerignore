@@ -7,7 +7,14 @@
 !/pnpm-workspace.yaml
 !/.npmrc
 !/apps/mobile/patches
+!/patches
 !/packages/core
+# The console imports the catalog's generated code, which the console stage generates (never a local copy).
+!/catalog
+!/scripts/catalog
+!/scripts/lib
+!/scripts/generate-kitviet-pack.mjs
+/packages/core/catalog/generated
 !/packages/ui
 !/packages/tsconfig
 !/packages/vitest-setup

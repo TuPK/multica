@@ -60,6 +60,10 @@ export function useDashboardGuard() {
       replace(paths.login());
       return;
     }
+    // A user waiting for or refused by operator approval has no workspace to go
+    // to, and onboarding would let it create one. DashboardGuard shows the
+    // approval screen instead.
+    if (user.approval_status !== "approved") return;
     if (!workspaceListReady) return;
     if (!workspace) {
       replace(resolvePostAuthDestination(workspaces, hasOnboarded));

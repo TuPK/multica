@@ -66,6 +66,8 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-${API_PORT:-${SERVER_PORT:-${PORT:-8080}}}}:8080"
     volumes:
       - backend_uploads:/app/data/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
       DATABASE_MAX_CONNS: ${DATABASE_MAX_CONNS:-}
@@ -227,6 +229,9 @@ services:
       MULTICA_VCS_INTEGRATION_ENABLED: ${MULTICA_VCS_INTEGRATION_ENABLED:-true}
       # VCS integration at-rest encryption key for token-based providers
       MULTICA_VCS_SECRET_KEY: ${MULTICA_VCS_SECRET_KEY:-}
+      # Seals the TOTP second-factor secrets. The platform service reads the same
+      # variable and value, so it can check staff codes (see .env.example).
+      MULTICA_MFA_SECRET_KEY: ${MULTICA_MFA_SECRET_KEY:-}
       # Community theme store (Settings → Appearance → Manage). Always on; the
       # registry URL points it at another registry's index.json.
       MULTICA_THEME_REGISTRY_URL: ${MULTICA_THEME_REGISTRY_URL:-}
@@ -380,9 +385,10 @@ services:
     restart: unless-stopped
 
   # Marketing landing page (apps/landing), a static Astro build served by nginx.
-  # There is no published image yet, so it is built from this checkout by
-  # Dockerfile.landing; `pull` skips it and `up` builds it when it is missing.
+  # Built from this checkout by Dockerfile.landing when no image is present;
+  # `make deploy` pushes it to Docker Hub under MULTICA_LANDING_IMAGE.
   landing:
+    image: ${MULTICA_LANDING_IMAGE:-multica-landing}:${MULTICA_IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile.landing
@@ -415,6 +421,12 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS:?PLATFORM_ADMIN_EMAILS must list the staff who may sign in to the console, comma-separated}
+      PLATFORM_SESSION_SECRET: ${PLATFORM_SESSION_SECRET:?PLATFORM_SESSION_SECRET must be set — generate one with 'openssl rand -hex 32'}
+      MULTICA_MFA_SECRET_KEY: ${MULTICA_MFA_SECRET_KEY:?MULTICA_MFA_SECRET_KEY must be set to the same value as the backend — generate one with 'openssl rand -base64 32'}
+      PLATFORM_APP_URL: ${PLATFORM_APP_URL:?PLATFORM_APP_URL must be the web app origin, e.g. https://app.delegora.io.vn}
+      PLATFORM_CONSOLE_ORIGIN: ${PLATFORM_CONSOLE_ORIGIN:-http://localhost:30001}
+      PLATFORM_SECURE_COOKIES: ${PLATFORM_SECURE_COOKIES:-true}
       PLATFORM_WEBHOOK_PORT: ${PLATFORM_WEBHOOK_PORT:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-noreply@multica.ai}
@@ -440,6 +452,43 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  # Public entry point (profile "proxy": COMPOSE_PROFILES=proxy with TLS_DOMAIN
+  # and TLS_EMAIL in .env). Routes TLS_DOMAIN to the landing page,
+  # app.TLS_DOMAIN to the web app and API, and platform.TLS_DOMAIN to the platform
+  # console. It is the only service that publishes ports 80 and 443 on all
+  # interfaces; the loopback mappings above stay for local use. See
+  # deploy/nginx/README.md.
+  nginx:
+    image: ${NGINX_IMAGE:-nginx:1.27-alpine}
+    profiles: ["proxy"]
+    entrypoint: ["/bin/sh", "/etc/nginx/deploy/entrypoint.sh"]
+    environment:
+      TLS_DOMAIN: ${TLS_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx:/etc/nginx/deploy:ro
+      - certbot-www:/var/www/certbot:ro
+      - certbot-conf:/etc/letsencrypt:ro
+    restart: unless-stopped
+
+  # Let's Encrypt client for nginx's HTTP-01 challenge (profile "proxy"). It
+  # obtains the certificate on first start, retries until DNS points here, and
+  # renews it twice a day. nginx picks up renewed files on its own reload.
+  certbot:
+    image: ${CERTBOT_IMAGE:-certbot/certbot:v2.11.0}
+    profiles: ["proxy"]
+    entrypoint: ["/bin/sh", "/deploy/certbot.sh"]
+    environment:
+      TLS_DOMAIN: ${TLS_DOMAIN:-}
+      TLS_EMAIL: ${TLS_EMAIL:-}
+    volumes:
+      - ./deploy/nginx:/deploy:ro
+      - certbot-www:/var/www/certbot
+      - certbot-conf:/etc/letsencrypt
+    restart: unless-stopped
 
   # ---------------------------------------------------------------------------
   # Company knowledge base: a pinned WeKnora sidecar. Opt-in:
@@ -488,7 +537,7 @@ services:
 
   knowledge-docreader:
     profiles: ["knowledge"]
-    image: wechatopenai/weknora-docreader:${KNOWLEDGE_VERSION:-v0.9.0}
+    image: ${KNOWLEDGE_IMAGE_NAMESPACE:-wechatopenai}/weknora-docreader:${KNOWLEDGE_VERSION:-v0.9.0}
     environment:
       TZ: ${TZ:-UTC}
       DOCREADER_IMAGE_OUTPUT_DIR: /tmp/docreader
@@ -508,7 +557,7 @@ services:
 
   knowledge-app:
     profiles: ["knowledge"]
-    image: wechatopenai/weknora-app:${KNOWLEDGE_VERSION:-v0.9.0}
+    image: ${KNOWLEDGE_IMAGE_NAMESPACE:-wechatopenai}/weknora-app:${KNOWLEDGE_VERSION:-v0.9.0}
     # Refuse to boot without the at-rest encryption key: WeKnora encrypts API
     # keys and model credentials with it, and losing or changing it later makes
     # them unrecoverable. (A compose `:?` check would also break the default
@@ -602,7 +651,7 @@ services:
 
   knowledge-ui:
     profiles: ["knowledge"]
-    image: wechatopenai/weknora-ui:${KNOWLEDGE_VERSION:-v0.9.0}
+    image: ${KNOWLEDGE_IMAGE_NAMESPACE:-wechatopenai}/weknora-ui:${KNOWLEDGE_VERSION:-v0.9.0}
     depends_on:
       knowledge-app:
         condition: service_healthy
@@ -625,6 +674,9 @@ volumes:
   backend_uploads:
   seaweedfs-data:
   redis-data:
+  # Certificate state and the ACME webroot shared by nginx and certbot (profile "proxy").
+  certbot-conf:
+  certbot-www:
   # Knowledge sidecar. Back up knowledge-postgres-data and knowledge-data-files
   # together (and keep KNOWLEDGE_SYSTEM_AES_KEY); see SELF_HOSTING.md.
   knowledge-postgres-data:

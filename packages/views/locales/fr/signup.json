@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "En attente d'approbation",
+    "description": "Votre compte a été créé et attend l'approbation d'un opérateur Delegora. Vous pourrez ouvrir un espace de travail une fois le compte approuvé.",
+    "check_again": "Vérifier à nouveau"
+  },
+  "rejected": {
+    "title": "Votre compte n'a pas été approuvé",
+    "description": "Ce compte ne peut pas ouvrir ni rejoindre d'espaces de travail. Si vous pensez qu'il s'agit d'une erreur, contactez l'équipe Delegora."
+  },
+  "sign_out": "Se déconnecter"
+}

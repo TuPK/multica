@@ -101,7 +101,7 @@ describe("proxy legacy workspace route redirects", () => {
     ).toBe("https://app.multica.test/login");
   });
 
-  it.each(["multica.ai", "www.multica.ai"])(
+  it.each(["delegora.io.vn"])(
     "resolves a slugless session off the marketing host %s instead of stranding it",
     (host) => {
       expect(
@@ -120,7 +120,7 @@ describe("proxy legacy workspace route redirects", () => {
     );
   });
 
-  it.each(["multica.ai", "www.multica.ai"])(
+  it.each(["delegora.io.vn"])(
     "does not redirect public marketing root on %s",
     (host) => {
       expect(redirectLocation("/", sessionCookies, host)).toBeNull();
@@ -128,8 +128,8 @@ describe("proxy legacy workspace route redirects", () => {
   );
 
   it("still redirects explicit legacy app routes on the public marketing host", () => {
-    expect(redirectLocation("/issues/ABC-123", sessionCookies, "multica.ai")).toBe(
-      "https://multica.ai/acme/issues/ABC-123",
+    expect(redirectLocation("/issues/ABC-123", sessionCookies, "delegora.io.vn")).toBe(
+      "https://delegora.io.vn/acme/issues/ABC-123",
     );
   });
 });
@@ -293,7 +293,7 @@ describe("proxy root and locale handling", () => {
 describe("proxy marketing-site language URLs", () => {
   const localeOf = (res: Response) => res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`);
   const withAcceptLanguage = (path: string, acceptLanguage: string) =>
-    new NextRequest(`https://www.multica.ai${path}`, { headers: { "accept-language": acceptLanguage } });
+    new NextRequest(`https://delegora.io.vn${path}`, { headers: { "accept-language": acceptLanguage } });
 
   it.each([
     ["/zh", "/", "zh-Hans"],
@@ -328,7 +328,7 @@ describe("proxy marketing-site language URLs", () => {
     ["/download?started=mac", { "multica-locale": "ko" }, "/ko/download?started=mac"],
     ["/about", { "multica-locale": "zh-Hant" }, "/zh/about"],
   ])("sends %s to the language the visitor picked", (path, cookies, location) => {
-    expect(redirectLocation(path, cookies, "www.multica.ai")).toBe(`https://www.multica.ai${location}`);
+    expect(redirectLocation(path, cookies, "delegora.io.vn")).toBe(`https://delegora.io.vn${location}`);
   });
 
   it("leaves app routes under a language-like slug to the app", () => {
@@ -360,7 +360,7 @@ describe("upload route bypasses the buffering proxy", () => {
 
 describe("proxy AI visit log", () => {
   const CLAUDE_BOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)";
-  const visit = (path: string, headers: Record<string, string>, host = "www.multica.ai") =>
+  const visit = (path: string, headers: Record<string, string>, host = "delegora.io.vn") =>
     proxy(new NextRequest(`https://${host}${path}`, { headers }));
   const loggedLines = (info: { mock: { calls: unknown[][] } }) =>
     info.mock.calls.map((call) => JSON.parse(String(call[0])) as Record<string, unknown>);
@@ -393,7 +393,7 @@ describe("proxy AI visit log", () => {
 
   it("trusts the Host header over the address the server is bound to", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    visit("/llms.txt", { "user-agent": CLAUDE_BOT, host: "multica.ai" }, "localhost:3000");
+    visit("/llms.txt", { "user-agent": CLAUDE_BOT, host: "delegora.io.vn" }, "localhost:3000");
     visit("/llms.txt", { "user-agent": CLAUDE_BOT, host: "localhost:3000" }, "localhost:3000");
     expect(loggedLines(info)).toEqual([expect.objectContaining({ path: "/llms.txt", agent: "ClaudeBot" })]);
   });
@@ -404,7 +404,7 @@ describe("proxy AI visit log", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
     const waitUntil = vi.fn();
     try {
-      const req = new NextRequest("https://www.multica.ai/llms.txt", { headers: { "user-agent": CLAUDE_BOT } });
+      const req = new NextRequest("https://delegora.io.vn/llms.txt", { headers: { "user-agent": CLAUDE_BOT } });
       proxy(req, { waitUntil } as unknown as NextFetchEvent);
     } finally {
       vi.unstubAllEnvs();

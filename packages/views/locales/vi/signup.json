@@ -1,0 +1,12 @@
+{
+  "pending": {
+    "title": "Đang chờ duyệt",
+    "description": "Tài khoản của bạn đã được tạo và đang chờ quản trị viên Delegora duyệt. Sau khi được duyệt, bạn có thể mở hoặc tham gia không gian làm việc.",
+    "check_again": "Kiểm tra lại"
+  },
+  "rejected": {
+    "title": "Tài khoản chưa được duyệt",
+    "description": "Tài khoản này không thể mở hoặc tham gia không gian làm việc. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ đội ngũ Delegora."
+  },
+  "sign_out": "Đăng xuất"
+}

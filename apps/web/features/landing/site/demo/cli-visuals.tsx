@@ -62,13 +62,15 @@ function Cursor() {
   );
 }
 
+// Illustrative transcript: the hosts are the Delegora Cloud defaults; the user,
+// version and pid are example values.
 function SetupSession({ compact }: { compact?: boolean }) {
   return (
     <>
       <Cmd>multica setup</Cmd>
-      <p>Configured for Delegora Cloud (https://multica.ai).</p>
-      <p>{"  server_url: https://api.multica.ai"}</p>
-      <p>{"  app_url:    https://multica.ai"}</p>
+      <p>Configured for Delegora Cloud (https://app.delegora.io.vn).</p>
+      <p>{"  server_url: https://app.delegora.io.vn"}</p>
+      <p>{"  app_url:    https://app.delegora.io.vn"}</p>
       <Gap />
       <p>Opening browser to authenticate...</p>
       <p>Authenticated as Leo Park (leo@acme.dev)</p>

@@ -126,6 +126,7 @@ export function Layout({
           ? [{ id: "tenant-policy", label: t("Policy"), icon: SlidersHorizontal }]
           : []),
         ...(canSeeApprovals ? [{ id: "approvals", label: t("Approvals"), icon: ShieldCheck }] : []),
+        ...(isSystemAdmin ? [{ id: "signup-approvals", label: t("Signup approvals"), icon: ShieldCheck }] : []),
         ...(canSeeLegalHolds ? [{ id: "legal-holds", label: t("Legal holds"), icon: Lock }] : []),
         ...(canSeeDeletionRequests
           ? [{ id: "deletion-requests", label: t("Deletion requests"), icon: Trash2 }]

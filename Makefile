@@ -1,4 +1,4 @@
-.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build multica build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop up down status list destroy gc env-exe
+.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build multica build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop deploy build-all stack-start up down status list destroy gc env-exe
 
 MAIN_ENV_FILE ?= .env
 WORKTREE_ENV_FILE ?= .env.worktree
@@ -27,7 +27,7 @@ MULTICA_SERVER_URL ?= ws://localhost:$(PORT)/ws
 # Local dev default only. Compose passes LOCAL_UPLOAD_BASE_URL to the self-host
 # backend, where unset keeps upload URLs relative to the API origin; matching on
 # the goal (not the variable's origin) also covers the nested selfhost-*start.
-ifeq ($(filter selfhost%,$(MAKECMDGOALS)),)
+ifeq ($(filter selfhost% stack-start,$(MAKECMDGOALS)),)
 LOCAL_UPLOAD_BASE_URL ?= http://localhost:$(PORT)
 endif
 
@@ -110,18 +110,27 @@ selfhost: ## Create .env if needed, then pull and start the official self-hosted
 		JWT=$$(openssl rand -hex 32); \
 		PGPASS=$$(openssl rand -hex 24); \
 		VCSKEY=$$(openssl rand -base64 32); \
+		HUBS3=$$(openssl rand -hex 24); \
+		MFA=$$(openssl rand -base64 32); \
+		SESS=$$(openssl rand -hex 32); \
 		if [ "$$(uname)" = "Darwin" ]; then \
 			sed -i '' "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i '' -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
 			sed -i '' "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i '' "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
+			sed -i '' "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i '' "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		else \
 			sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
 			sed -i "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
+			sed -i "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		fi; \
-		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, and MULTICA_VCS_SECRET_KEY"; \
+		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, MULTICA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, MULTICA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
 	fi
 	@$(MAKE) --no-print-directory selfhost-start ENV_FILE=.env
 
@@ -130,7 +139,7 @@ selfhost: ## Create .env if needed, then pull and start the official self-hosted
 # ENV_FILE is pinned because Compose reads .env even when .env.worktree exists.
 selfhost-start:
 	@echo "==> Pulling official Delegora images..."
-	@if ! $(COMPOSE) -f docker-compose.selfhost.yml pull; then \
+	@if ! $(COMPOSE) -f docker-compose.selfhost.yml pull --ignore-buildable; then \
 		echo ""; \
 		echo "Official images for tag '$${MULTICA_IMAGE_TAG:-latest}' are not published yet."; \
 		echo "If this is before the first GHCR release, build from the current checkout:"; \
@@ -149,18 +158,27 @@ selfhost-build: ## Build backend/web from the current checkout and start the sel
 		JWT=$$(openssl rand -hex 32); \
 		PGPASS=$$(openssl rand -hex 24); \
 		VCSKEY=$$(openssl rand -base64 32); \
+		HUBS3=$$(openssl rand -hex 24); \
+		MFA=$$(openssl rand -base64 32); \
+		SESS=$$(openssl rand -hex 32); \
 		if [ "$$(uname)" = "Darwin" ]; then \
 			sed -i '' "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i '' -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
 			sed -i '' "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i '' "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
+			sed -i '' "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i '' "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		else \
 			sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
 			sed -i "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
+			sed -i "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		fi; \
-		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, and MULTICA_VCS_SECRET_KEY"; \
+		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, MULTICA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, MULTICA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
 	fi
 	@$(MAKE) --no-print-directory selfhost-build-start ENV_FILE=.env
 
@@ -169,6 +187,29 @@ selfhost-build-start:
 	@echo "==> Building Delegora from the current checkout..."
 	$(COMPOSE) -f docker-compose.selfhost.yml -f docker-compose.selfhost.build.yml up -d --build
 	@bash scripts/selfhost-wait.sh build
+
+stack-start: ## Start the self-hosted stack from the images make build-all built, without rebuilding them
+	$(REQUIRE_COMPOSE)
+	@if [ ! -f .env ]; then \
+		echo "No .env yet. Run 'make selfhost' once to create it with generated secrets, then run make stack-start again."; \
+		exit 1; \
+	fi
+	@echo "==> Starting Delegora from local images (multica-*:local)..."
+	MULTICA_IMAGE_TAG=local \
+	MULTICA_BACKEND_IMAGE=multica-backend \
+	MULTICA_WEB_IMAGE=multica-web \
+	MULTICA_COLLAB_IMAGE=multica-collab \
+	MULTICA_LANDING_IMAGE=multica-landing \
+	MULTICA_PLATFORM_IMAGE=multica-platform \
+	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
+	@bash scripts/selfhost-wait.sh official
+
+build-all: ## Build the self-hosted stack's custom images for this machine, tagged multica-<name>:local
+	@bash scripts/build-images.sh local
+
+deploy: ## Build and push the production images to Docker Hub, then pull and start the stack on the server ENV=<ip>
+	@test -n "$(ENV)" || { echo "usage: make deploy ENV=<server-ip>"; exit 1; }
+	@bash scripts/deploy.sh "$(ENV)"
 
 selfhost-stop: ## Stop the self-hosted Docker Compose stack
 	$(REQUIRE_COMPOSE)

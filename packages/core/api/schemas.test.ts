@@ -3262,3 +3262,38 @@ describe("Issue requester compatibility", () => {
     expect(IssueSchema.parse({ ...baseIssue, requester_id: 42 }).requester_id).toBeUndefined();
   });
 });
+
+// Operator approval of public signup. A key the server does not send is an older
+// server with no gate, so the account is approved. Any value outside the three
+// known states is treated as pending, so it stays out until the app knows better.
+describe("UserSchema approval_status", () => {
+  const base = {
+    id: "11111111-1111-1111-1111-111111111111",
+    name: "Ada",
+    email: "ada@example.com",
+  };
+
+  it("treats a missing key as approved (older server, no gate)", () => {
+    expect(UserSchema.parse(base).approval_status).toBe("approved");
+  });
+
+  it.each(["pending", "approved", "rejected"] as const)("keeps the known state %s", (state) => {
+    expect(UserSchema.parse({ ...base, approval_status: state }).approval_status).toBe(state);
+  });
+
+  it.each([
+    ["an unknown string", "archived"],
+    ["null", null],
+    ["a number", 1],
+    ["an object", { state: "approved" }],
+  ])("treats %s as pending, not approved", (_label, value) => {
+    expect(UserSchema.parse({ ...base, approval_status: value }).approval_status).toBe("pending");
+  });
+
+  it("keeps the rest of the user when approval_status is malformed", () => {
+    const parsed = UserSchema.parse({ ...base, approval_status: 42, timezone: "Asia/Tokyo" });
+    expect(parsed.name).toBe("Ada");
+    expect(parsed.timezone).toBe("Asia/Tokyo");
+    expect(parsed.approval_status).toBe("pending");
+  });
+});

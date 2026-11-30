@@ -127,14 +127,14 @@ describe("HelpLauncher", () => {
   it("links to the download page on web", () => {
     render(<HelpLauncher />);
     const link = screen.getByRole("link", { name: /Desktop app/ });
-    expect(link).toHaveAttribute("href", "https://multica.ai/download");
+    expect(link).toHaveAttribute("href", "https://delegora.io.vn/download");
   });
 
   it.each([
-    ["en", "https://multica.ai/docs"],
-    ["zh-Hans", "https://multica.ai/docs/zh"],
-    ["zh-Hant", "https://multica.ai/docs/zh-Hant"],
-    ["fr", "https://multica.ai/docs/fr"],
+    ["en", "https://delegora.io.vn/docs"],
+    ["zh-Hans", "https://delegora.io.vn/docs/zh"],
+    ["zh-Hant", "https://delegora.io.vn/docs/zh-Hant"],
+    ["fr", "https://delegora.io.vn/docs/fr"],
   ])("links Docs to the %s docs", (language, href) => {
     i18nState.language = language;
     render(<HelpLauncher />);
