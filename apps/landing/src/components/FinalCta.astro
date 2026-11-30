@@ -1,4 +1,5 @@
 ---
+import { getLandingUrls } from "../config/urls";
 import { getDict, type Lang } from "../i18n";
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getDict(lang).finalCta;
+const urls = getLandingUrls();
 ---
 
 <section id="dang-ky" class="final" style="border-top:1px solid var(--line)">
@@ -17,7 +19,8 @@ const t = getDict(lang).finalCta;
     <h2 class="rv">{t.h2}</h2>
     <p class="rv">{t.p}</p>
     <div class="btns rv">
-      <a class="btn btn-primary" href="#nganh">{t.btn1}</a>
+      <a class="btn btn-primary" href={urls.appSignup}>{t.cta}</a>
+      <a class="btn btn-ghost" href="#nganh">{t.btn1}</a>
       <a class="btn btn-ghost" href="#cho-ai">{t.btn2}</a>
     </div>
   </div>

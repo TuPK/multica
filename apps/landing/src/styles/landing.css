@@ -1,8 +1,8 @@
 /* Landing page styles. Everything sits under .mc, which the layout puts on <body>. */
 
-/* Theme tokens. Dark is the default; [data-theme="light"] on <html> switches to the light palette. */
-:root{color-scheme:dark;--bg:#06080c;--panel:#0b1018;--line:#1a2330;--line2:#243247;--line3:#2a364a;--ink:#eef2f7;--muted:#8b97a8;--soft:#b9c3d1;--green:#3ddc97;--amber:#ffb547;--accent:#4f9cff;--on-accent:#05070a;--deep:#080c12;--surf:#0d1521;--hot:#0e1826;--hot2:#10203a;--glow:#101c2e;--warn-bg:#15130c;--ok-bg:#0a1612;--dot:#2a3648;--bar:rgba(6,8,12,.78);--chip:rgba(11,16,24,.94);--amber-ink:#ffe0ac;--green-ink:#c9f7e3;--shadow:rgba(0,0,0,.95);--grid:rgba(255,255,255,.035);--grid2:rgba(255,255,255,.025)}
-:root[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--line:#e2e8f0;--line2:#d0d9e6;--line3:#bfcadb;--ink:#0c1421;--muted:#566377;--soft:#35425a;--green:#1fbf80;--amber:#d98200;--accent:#1f6feb;--on-accent:#ffffff;--deep:#eef2f8;--surf:#f4f7fb;--hot:#e7f0ff;--hot2:#e2edff;--glow:#e4eeff;--warn-bg:#fff6e4;--ok-bg:#e9f9f1;--dot:#c3cddb;--bar:rgba(245,247,251,.84);--chip:rgba(255,255,255,.96);--amber-ink:#8a5200;--green-ink:#0b6b46;--shadow:rgba(30,50,90,.28);--grid:rgba(12,20,33,.05);--grid2:rgba(12,20,33,.04)}
+/* Theme tokens. Light is the default; [data-theme="dark"] on <html> switches to the dark palette. */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#06080c;--panel:#0b1018;--line:#1a2330;--line2:#243247;--line3:#2a364a;--ink:#eef2f7;--muted:#8b97a8;--soft:#b9c3d1;--green:#3ddc97;--amber:#ffb547;--accent:#4f9cff;--on-accent:#05070a;--deep:#080c12;--surf:#0d1521;--hot:#0e1826;--hot2:#10203a;--glow:#101c2e;--warn-bg:#15130c;--ok-bg:#0a1612;--dot:#2a3648;--bar:rgba(6,8,12,.78);--chip:rgba(11,16,24,.94);--amber-ink:#ffe0ac;--green-ink:#c9f7e3;--shadow:rgba(0,0,0,.95);--grid:rgba(255,255,255,.035);--grid2:rgba(255,255,255,.025)}
+:root{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--line:#e2e8f0;--line2:#d0d9e6;--line3:#bfcadb;--ink:#0c1421;--muted:#566377;--soft:#35425a;--green:#1fbf80;--amber:#d98200;--accent:#1f6feb;--on-accent:#ffffff;--deep:#eef2f8;--surf:#f4f7fb;--hot:#e7f0ff;--hot2:#e2edff;--glow:#e4eeff;--warn-bg:#fff6e4;--ok-bg:#e9f9f1;--dot:#c3cddb;--bar:rgba(245,247,251,.84);--chip:rgba(255,255,255,.96);--amber-ink:#8a5200;--green-ink:#0b6b46;--shadow:rgba(30,50,90,.28);--grid:rgba(12,20,33,.05);--grid2:rgba(12,20,33,.04)}
 body{margin:0;background:var(--bg)}
 .mc{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:17px;width:100%;overflow-x:clip;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
 .mc *{box-sizing:border-box}
@@ -60,15 +60,15 @@ body{margin:0;background:var(--bg)}
 .mc .nav-links{display:flex;gap:22px;font-size:15px;color:var(--soft);font-weight:500}
 .mc .nav-links a{white-space:nowrap}
 .mc .nav-links a:hover{color:var(--ink)}
-.mc .nav-cta{height:44px;padding:0 22px;font-size:15px;border-radius:12px}
-.mc .nav-right{display:flex;align-items:center;gap:16px}
+.mc .nav-cta{height:44px;padding:0 22px;font-size:15px;border-radius:12px;white-space:nowrap}
+.mc .nav-right{display:flex;align-items:center;gap:12px}
 .mc .theme-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--soft);display:inline-grid;place-items:center;cursor:pointer;transition:border-color .2s ease,color .2s ease}
 .mc .theme-btn:hover{border-color:var(--accent);color:var(--ink)}
 .mc .theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .mc .theme-btn svg{width:18px;height:18px}
-.mc .theme-btn .moon{display:none}
-:root[data-theme="light"] .mc .theme-btn .sun{display:none}
-:root[data-theme="light"] .mc .theme-btn .moon{display:block}
+.mc .theme-btn .sun{display:none}
+:root[data-theme="dark"] .mc .theme-btn .sun{display:block}
+:root[data-theme="dark"] .mc .theme-btn .moon{display:none}
 .mc .lang{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px}
 .mc .lang a{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);padding:6px 12px;border-radius:999px}
 .mc .lang a:hover{color:var(--ink)}
@@ -301,7 +301,9 @@ body{margin:0;background:var(--bg)}
 .mc footer{border-top:1px solid var(--line);padding:44px 0;font-size:14px;color:var(--muted)}
 .mc footer .row2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
 .mc footer nav{display:flex;flex-wrap:wrap;gap:24px}
-.mc footer nav a:hover{color:var(--ink)}
+.mc footer nav a:hover,.mc footer .footer-admin:hover{color:var(--ink)}
+.mc footer .footer-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mc footer .footer-admin{color:var(--muted);font-size:13px}
 
 /* ----- responsive ----- */
 @media (max-width:1100px){
@@ -339,9 +341,9 @@ body{margin:0;background:var(--bg)}
   .mc .stats{grid-template-columns:1fr 1fr}
   .mc .stat b{font-size:44px}
   .mc .btn{width:100%}
-  .mc .topbar .nav-cta{padding:0 14px;width:auto}
-  .mc .topbar .wrap{gap:12px}
-  .mc .nav-right{gap:10px}
+  .mc .topbar .nav-cta{padding:0 12px;font-size:14px;width:auto}
+  .mc .topbar .wrap{gap:10px}
+  .mc .nav-right{gap:8px}
   .mc .lang a{padding:6px 10px}
   .mc .logo .logo-word{display:none}
   .mc .ind{grid-template-columns:1fr 1fr;gap:10px}

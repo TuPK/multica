@@ -21,6 +21,7 @@ export const en: Dict = {
       { href: "#gia", label: "Pricing" },
       { href: "/en/guide/", label: "Guide" },
     ],
+    login: "Sign in",
     cta: "Try it",
     langAria: "Language",
     themeAria: "Switch between light and dark theme",
@@ -503,6 +504,7 @@ export const en: Dict = {
   finalCta: {
     h2: "Don't just have AI. Have a team.",
     p: "Choose your first team, connect the AI accounts you already have, and let the team handle the repetitive work. You just sign.",
+    cta: "Try it",
     btn1: "Choose your teams",
     btn2: "Book a consultation",
   },
@@ -516,6 +518,7 @@ export const en: Dict = {
       { href: "/en/guide/", label: "Guide" },
       { href: "#dang-ky", label: "Contact" },
     ],
+    platformAdmin: "Platform console",
     copyright: "© 2026 Delegora",
   },
 };

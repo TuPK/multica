@@ -1,4 +1,5 @@
 ---
+import { getLandingUrls } from "../config/urls";
 import { getDict, type Lang } from "../i18n";
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getDict(lang).pricing;
+const urls = getLandingUrls();
 const p = t.personal;
 const b = t.business;
 const e = t.enterprise;
@@ -29,7 +31,7 @@ const e = t.enterprise;
         <ul>
           {p.items.map((x) => <li>{x}</li>)}
         </ul>
-        <a class="btn btn-ghost" href="#dang-ky">{p.btn}</a>
+        <a class="btn btn-ghost" href={urls.appSignup}>{p.btn}</a>
       </div>
       <div class="price hi rv">
         <div class="plan">{b.plan}</div>
@@ -37,7 +39,7 @@ const e = t.enterprise;
         <ul>
           {b.items.map((x) => <li>{x}</li>)}
         </ul>
-        <a class="btn btn-primary" href="#dang-ky">{b.btn}</a>
+        <a class="btn btn-primary" href={urls.appSignup}>{b.btn}</a>
       </div>
       <div class="price rv">
         <div class="plan">{e.plan}</div>
@@ -45,7 +47,7 @@ const e = t.enterprise;
         <ul>
           {e.items.map((x) => <li>{x}</li>)}
         </ul>
-        <a class="btn btn-ghost" href="#dang-ky">{e.btn}</a>
+        <a class="btn btn-ghost" href={urls.appSignup}>{e.btn}</a>
       </div>
     </div>
   </div>

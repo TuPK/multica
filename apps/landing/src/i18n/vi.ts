@@ -19,6 +19,7 @@ export const vi = {
       { href: "#gia", label: "Giá" },
       { href: "/huong-dan/", label: "Hướng dẫn" },
     ],
+    login: "Đăng nhập",
     cta: "Dùng thử",
     langAria: "Ngôn ngữ",
     themeAria: "Chuyển giao diện sáng hoặc tối",
@@ -501,6 +502,7 @@ export const vi = {
   finalCta: {
     h2: "Đừng chỉ có AI. Hãy có một đội.",
     p: "Chọn phòng đầu tiên, nối tài khoản AI bạn đang có, và để đội làm phần việc lặp lại. Bạn chỉ việc ký.",
+    cta: "Dùng thử",
     btn1: "Chọn phòng ban",
     btn2: "Đặt lịch tư vấn",
   },
@@ -514,6 +516,7 @@ export const vi = {
       { href: "/huong-dan/", label: "Hướng dẫn" },
       { href: "#dang-ky", label: "Liên hệ" },
     ],
+    platformAdmin: "Quản trị nền tảng",
     copyright: "© 2026 Delegora",
   },
 };

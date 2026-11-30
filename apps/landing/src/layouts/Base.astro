@@ -36,9 +36,9 @@ const pageDescription = description ?? meta.description;
       rel="stylesheet"
     />
     <script is:inline>
-      // Apply the saved theme before first paint to avoid a flash. Default is dark.
+      // Apply the saved theme before first paint to avoid a flash. Default is light.
       try {
-        if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+        if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
       } catch (e) {}
     </script>
     <title>{pageTitle}</title>

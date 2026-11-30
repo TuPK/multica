@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "astro preview"
+    "start": "astro preview",
+    "test": "node --test src/config/urls.test.mjs"
   },
   "dependencies": {
     "astro": "^6.4.8"

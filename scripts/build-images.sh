@@ -60,5 +60,7 @@ build backend Dockerfile \
   --build-arg VERSION="$TAG" --build-arg COMMIT="$COMMIT" --build-arg DATE="$BUILD_DATE"
 build web Dockerfile.web --build-arg NEXT_PUBLIC_APP_VERSION="$TAG"
 build collab Dockerfile.collab
-build landing Dockerfile.landing
+build landing Dockerfile.landing \
+  --build-arg PUBLIC_APP_URL="${PUBLIC_APP_URL:-http://localhost:30000}" \
+  --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-http://localhost:30001}"
 build platform platform-management/Dockerfile

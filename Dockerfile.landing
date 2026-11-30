@@ -19,6 +19,11 @@ COPY patches/ patches/
 COPY apps/landing/ apps/landing/
 RUN pnpm install --frozen-lockfile --filter @multica/landing...
 
+ARG PUBLIC_APP_URL=http://localhost:30000
+ARG PUBLIC_PLATFORM_URL=http://localhost:30001
+ENV PUBLIC_APP_URL=${PUBLIC_APP_URL}
+ENV PUBLIC_PLATFORM_URL=${PUBLIC_PLATFORM_URL}
+
 RUN pnpm --filter @multica/landing build
 
 # --- Runtime ---

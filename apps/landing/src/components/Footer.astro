@@ -1,4 +1,5 @@
 ---
+import { getLandingUrls } from "../config/urls";
 import { getDict, type Lang } from "../i18n";
 import Logo from "./Logo.astro";
 
@@ -8,6 +9,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getDict(lang).footer;
+const urls = getLandingUrls();
 ---
 
 <footer>
@@ -16,6 +18,10 @@ const t = getDict(lang).footer;
     <nav aria-label={t.navAria}>
       {t.items.map((i) => <a href={i.href}>{i.label}</a>)}
     </nav>
-    <div>{t.copyright}</div>
+    <div class="footer-meta">
+      <span>{t.copyright}</span>
+      <span aria-hidden="true">·</span>
+      <a class="footer-admin" href={urls.platformLogin}>{t.platformAdmin}</a>
+    </div>
   </div>
 </footer>
