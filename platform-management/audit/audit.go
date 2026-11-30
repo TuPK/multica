@@ -54,6 +54,7 @@ const (
 	ActionSubscriptionLimitOverrideChanged = "subscription.limit_override_changed"
 	ActionPlanChanged                      = "plan.changed"
 	ActionUserMFAReset                     = "user.mfa_reset"
+	ActionUserCreated                      = "user.created"
 )
 
 // Staff add-member actions (spec R6 section 4.5). member.staff_added has
@@ -207,6 +208,7 @@ var Catalog = []string{
 	ActionStaffRemoved,
 	ActionStaffRoleChanged,
 	ActionStaffTenantAssigned,
+	ActionUserCreated,
 	ActionMemberStaffAddRequested,
 	ActionMemberStaffAdded,
 	ActionMemberStaffAddFailed,

@@ -1129,4 +1129,10 @@ export const vi: Record<string, string> = {
   "Active legal holds": "Lưu giữ pháp lý đang hiệu lực",
   "Open": "Mở",
   "Open {0}": "Mở {0}",
+  "Create user": "Tạo người dùng",
+  "No staff role": "Không có vai trò nhân viên",
+  "Name (optional)": "Tên (không bắt buộc)",
+  "Creates an admin of your tenant.": "Tạo một quản trị viên của tenant của bạn.",
+  "A staff role gives console access. Without one, the account has no console access.": "Vai trò nhân viên cấp quyền truy cập console. Không chọn vai trò thì tài khoản không có quyền truy cập console.",
+  "Failed to create user": "Không tạo được người dùng",
 };

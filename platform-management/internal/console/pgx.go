@@ -830,6 +830,20 @@ func (t *pgxTx) InsertNote(ctx context.Context, workspaceID, authorID, body stri
 	return uuidText(row.ID), row.CreatedAt.Time, nil
 }
 
+// CreateUser runs the same insert as the seed of the first administrators, which
+// does nothing for an email that already has an account.
+func (t *pgxTx) CreateUser(ctx context.Context, name, email string) (string, bool, error) {
+	n, err := t.q.CreateSeedUser(ctx, db.CreateSeedUserParams{Name: name, Email: email})
+	if err != nil || n == 0 {
+		return "", false, err
+	}
+	id, err := t.q.GetUserIDByEmail(ctx, email)
+	if err != nil {
+		return "", false, err
+	}
+	return uuidText(id), true, nil
+}
+
 func (t *pgxTx) UserIDByEmail(ctx context.Context, email string) (string, bool, error) {
 	id, err := t.q.GetUserIDByEmail(ctx, email)
 	if errors.Is(err, pgx.ErrNoRows) {

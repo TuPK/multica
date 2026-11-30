@@ -341,6 +341,7 @@ func TestRouteRoles(t *testing.T) {
 	methodRoles := map[string][]staff.Role{
 		"GET /api/platform/tenants/{id}/policy": {sa, ta, support},
 		"POST /api/platform/tenants":            systemOnly,
+		"POST /api/platform/users":              {sa, ta},
 	}
 	seen := map[string]bool{}
 	for _, rt := range routeTable() {
