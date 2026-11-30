@@ -41,6 +41,9 @@ func TestConsoleRoutesDoNotReadWorkspaceContent(t *testing.T) {
 		"policy": true,
 		// Tenant resources (spec R6 section 3b.4, M38) count workspace totals, not content.
 		"resources": true,
+		// Tenant membership and bulk status (tenant-members) link a workspace to a
+		// tenant or move it, and write its status; they read no workspace content.
+		"workspaces": true, "bulk-status": true,
 	}
 	for _, pattern := range patterns {
 		rest, ok := strings.CutPrefix(pattern, "/api/platform/")
