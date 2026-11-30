@@ -22,7 +22,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   const [locale, setLocale] = useState<SupportedLocale | null>(null);
-  const copy = EMERGENCY_COPY[locale ?? "en"];
+  const copy = EMERGENCY_COPY[locale ?? "vi"];
 
   useEffect(() => {
     captureException(error, { source: "global-error", digest: error.digest });

@@ -11,6 +11,7 @@ import {
 import { Button } from "@multica/ui/components/ui/button";
 import { useT } from "../i18n";
 import { formatCliCallbackHost } from "./cli-callback";
+import { AUTH_BACKDROP_CLASS } from "./email-auth-parts";
 
 export interface CliAuthorizeCardProps {
   logo?: ReactNode;
@@ -37,8 +38,8 @@ export function CliAuthorizeCard({
   const callbackHost = formatCliCallbackHost(callbackUrl);
 
   return (
-    <div className="flex min-h-svh items-center justify-center">
-      <Card className="w-full max-w-sm">
+    <div className={AUTH_BACKDROP_CLASS}>
+      <Card className="w-full max-w-sm shadow-sm">
         <CardHeader className="text-center">
           {logo && <div className="mx-auto mb-4">{logo}</div>}
           <CardTitle className="text-display-sm">

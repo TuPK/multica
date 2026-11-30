@@ -16,12 +16,14 @@ function matchSupportedLocale(raw: string): SupportedLocale {
       .some((sub) => sub === "hant" || sub === "tw" || sub === "hk" || sub === "mo");
     return isTraditional ? "zh-Hant" : "zh-Hans";
   }
+  if (lang === "vi") return "vi";
+  if (lang === "en") return "en";
   if (lang === "ja") return "ja";
   if (lang === "ko") return "ko";
   if (lang === "fr") return "fr";
   if (lang === "es") return "es";
   if (lang === "ru") return "ru";
-  return "en";
+  return "vi";
 }
 
 function readStoredLocale(): string | null {
@@ -45,12 +47,12 @@ export function resolveDesktopEmergencyLocale(
   if (systemLocale) return matchSupportedLocale(systemLocale);
   const docLang =
     typeof document !== "undefined" ? document.documentElement.lang : "";
-  if (docLang && docLang.toLowerCase() !== "en") {
+  if (docLang && docLang.toLowerCase() !== "vi") {
     return matchSupportedLocale(docLang);
   }
   const navLang =
     typeof navigator !== "undefined" ? navigator.language : "";
-  return matchSupportedLocale(navLang || docLang || "en");
+  return matchSupportedLocale(navLang || docLang || "vi");
 }
 
 export const DESKTOP_EMERGENCY_COPY: Record<

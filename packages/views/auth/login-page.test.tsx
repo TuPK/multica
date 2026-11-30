@@ -1,27 +1,43 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { ApiError } from "@multica/core/api";
 import { I18nProvider } from "@multica/core/i18n/react";
+import { NavigationProvider } from "../navigation";
 import enCommon from "../locales/en/common.json";
 import enAuth from "../locales/en/auth.json";
 import enSettings from "../locales/en/settings.json";
+import viCommon from "../locales/vi/common.json";
+import viAuth from "../locales/vi/auth.json";
+import viSettings from "../locales/vi/settings.json";
+import { SignupPage } from "./signup-page";
 
 const TEST_RESOURCES = {
   en: { common: enCommon, auth: enAuth, settings: enSettings },
+  vi: { common: viCommon, auth: viAuth, settings: viSettings },
 };
 
-function I18nWrapper({ children }: { children: ReactNode }) {
+function I18nWrapper({
+  children,
+  locale = "en",
+}: {
+  children: ReactNode;
+  locale?: "en" | "vi";
+}) {
   return (
-    <I18nProvider locale="en" resources={TEST_RESOURCES}>
+    <I18nProvider locale={locale} resources={TEST_RESOURCES}>
       {children}
     </I18nProvider>
   );
 }
 
-function renderWithI18n(ui: ReactElement) {
-  return render(ui, { wrapper: I18nWrapper });
+function renderWithI18n(ui: ReactElement, locale: "en" | "vi" = "en") {
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <I18nWrapper locale={locale}>{children}</I18nWrapper>
+    ),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1202,6 +1218,92 @@ describe("LoginPage", () => {
       expect(
         screen.getByText(/single sign-on failed/i),
       ).toBeInTheDocument();
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Delegora branding, removed download link, and signup navigation
+  // -------------------------------------------------------------------------
+
+  describe("branding, backdrop, and signup navigation", () => {
+    it("renders the Delegora logo and backdrop by default and omits the desktop download link", () => {
+      const { container } = renderWithI18n(<LoginPage onSuccess={onSuccess} />);
+
+      expect(container.firstElementChild).toHaveClass("auth-backdrop");
+      expect(screen.getByRole("img", { name: "Delegora" })).toBeInTheDocument();
+      expect(screen.queryByText(/prefer the desktop app/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /download/i })).not.toBeInTheDocument();
+      expect(document.querySelector('a[href="/download"]')).toBeNull();
+    });
+
+    it("renders Vietnamese login copy and signup prompt", () => {
+      renderWithI18n(<LoginPage onSuccess={onSuccess} />, "vi");
+
+      expect(screen.getByText("Đăng nhập vào Delegora")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
+      expect(screen.getByText(/Chưa có tài khoản\?/i)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Đăng ký" })).toHaveAttribute(
+        "href",
+        "/signup",
+      );
+      expect(
+        screen.queryByText(/Bạn muốn dùng ứng dụng máy tính/i),
+      ).not.toBeInTheDocument();
+    });
+
+    it("navigates from the Sign up link to SignupPage when clicked and renders signup form", async () => {
+      function AuthRouterHarness() {
+        const [pathname, setPathname] = useState("/login");
+        const nav = {
+          push: (path: string) => setPathname(path),
+          replace: (path: string) => setPathname(path),
+          back: () => setPathname("/login"),
+          pathname,
+          searchParams: new URLSearchParams(),
+          hash: "",
+          getShareableUrl: (path: string) => `https://app.delegora.io.vn${path}`,
+        };
+        return (
+          <NavigationProvider value={nav}>
+            {pathname === "/signup" ? (
+              <SignupPage onSuccess={onSuccess} />
+            ) : (
+              <LoginPage onSuccess={onSuccess} />
+            )}
+          </NavigationProvider>
+        );
+      }
+
+      renderWithI18n(<AuthRouterHarness />, "vi");
+
+      const user = userEvent.setup();
+      const signupLink = screen.getByRole("link", { name: "Đăng ký" });
+      expect(signupLink).toHaveAttribute("href", "/signup");
+
+      await user.click(signupLink);
+
+      expect(screen.getByText("Tạo tài khoản Delegora")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Đăng ký" })).toBeInTheDocument();
+      expect(document.getElementById("signup-email")).toBeInTheDocument();
+
+      const signinLink = screen.getByRole("link", { name: "Đăng nhập" });
+      expect(signinLink).toHaveAttribute("href", "/login");
+      await user.click(signinLink);
+
+      expect(screen.getByText("Đăng nhập vào Delegora")).toBeInTheDocument();
+    });
+
+    it("calls onSignupClick when inline switching is provided", async () => {
+      const onSignupClick = vi.fn();
+      renderWithI18n(
+        <LoginPage onSuccess={onSuccess} onSignupClick={onSignupClick} />,
+        "vi",
+      );
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+      expect(onSignupClick).toHaveBeenCalledTimes(1);
     });
   });
 

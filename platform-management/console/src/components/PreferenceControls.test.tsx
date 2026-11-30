@@ -21,39 +21,39 @@ function renderLayout() {
 
 describe("header language and theme switches", () => {
   afterEach(() => {
-    setLanguage("en");
+    setLanguage("vi");
     setTheme("blue-white");
     window.localStorage.clear();
   });
 
-  it("starts in English on the blue-white palette", () => {
+  it("starts in Vietnamese on the blue-white palette", () => {
     initTheme();
     renderLayout();
 
-    expect(getLanguage()).toBe("en");
-    expect(document.documentElement.dataset.theme).toBe("blue-white");
-    expect(screen.getByRole("radio", { name: "EN" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
-  });
-
-  it("switches the interface to Vietnamese and remembers the choice", () => {
-    renderLayout();
-
-    fireEvent.click(screen.getByRole("radio", { name: "VI" }));
-
     expect(getLanguage()).toBe("vi");
+    expect(document.documentElement.dataset.theme).toBe("blue-white");
     expect(screen.getByRole("radio", { name: "VI" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("button", { name: "Đăng xuất" })).toBeInTheDocument();
-    expect(window.localStorage.getItem("platform-console.language")).toBe("vi");
+  });
+
+  it("switches the interface to English and remembers the choice", () => {
+    renderLayout();
+
+    fireEvent.click(screen.getByRole("radio", { name: "EN" }));
+
+    expect(getLanguage()).toBe("en");
+    expect(screen.getByRole("radio", { name: "EN" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("platform-console.language")).toBe("en");
   });
 
   it("applies the selected theme to the root element and remembers it", () => {
     renderLayout();
 
-    const theme = screen.getByRole("radiogroup", { name: "Theme" });
-    fireEvent.click(within(theme).getByRole("radio", { name: "Dark" }));
+    const theme = screen.getByRole("radiogroup", { name: "Giao diện" });
+    fireEvent.click(within(theme).getByRole("radio", { name: "Tối" }));
 
-    expect(within(theme).getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+    expect(within(theme).getByRole("radio", { name: "Tối" })).toHaveAttribute("aria-checked", "true");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(window.localStorage.getItem("platform-console.theme")).toBe("dark");
   });

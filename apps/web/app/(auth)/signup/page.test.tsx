@@ -1,0 +1,171 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { configStore } from "@multica/core/config";
+import { I18nProvider } from "@multica/core/i18n/react";
+import { WebNavigationProvider } from "@/platform/navigation";
+import enCommon from "@multica/views/locales/en/common.json";
+import enAuth from "@multica/views/locales/en/auth.json";
+import enSettings from "@multica/views/locales/en/settings.json";
+import viCommon from "@multica/views/locales/vi/common.json";
+import viAuth from "@multica/views/locales/vi/auth.json";
+import viSettings from "@multica/views/locales/vi/settings.json";
+import type { ReactNode } from "react";
+
+const TEST_RESOURCES = {
+  en: { common: enCommon, auth: enAuth, settings: enSettings },
+  vi: { common: viCommon, auth: viAuth, settings: viSettings },
+};
+
+function createWrapper(locale: "en" | "vi" = "vi") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => (
+    <I18nProvider locale={locale} resources={TEST_RESOURCES}>
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    </I18nProvider>
+  );
+}
+
+const {
+  mockSendCode,
+  mockVerifyCode,
+  mockListWorkspaces,
+  mockListMyInvitations,
+  mockPush,
+  mockReplace,
+  searchParamsState,
+  authStateRef,
+} = vi.hoisted(() => ({
+  mockSendCode: vi.fn(),
+  mockVerifyCode: vi.fn(),
+  mockListWorkspaces: vi.fn(),
+  mockListMyInvitations: vi.fn(),
+  mockPush: vi.fn(),
+  mockReplace: vi.fn(),
+  searchParamsState: { params: new URLSearchParams() },
+  authStateRef: {
+    state: {
+      sendCode: vi.fn(),
+      verifyCode: vi.fn(),
+      user: null as null | { id: string; email: string; onboarded_at?: string | null },
+      isLoading: false,
+    },
+  },
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => "/signup",
+  useSearchParams: () => searchParamsState.params,
+}));
+
+vi.mock("@multica/core/auth", async () => {
+  const actual =
+    await vi.importActual<typeof import("@multica/core/auth")>(
+      "@multica/core/auth",
+    );
+  const useAuthStore = Object.assign(
+    (selector: (s: typeof authStateRef.state) => unknown) =>
+      selector(authStateRef.state),
+    {
+      getState: () => ({
+        ...authStateRef.state,
+        sendCode: mockSendCode,
+        verifyCode: mockVerifyCode,
+      }),
+    },
+  );
+  return { ...actual, useAuthStore };
+});
+
+vi.mock("@/features/auth/auth-cookie", () => ({
+  setLoggedInCookie: vi.fn(),
+}));
+
+vi.mock("@multica/core/api", () => ({
+  api: {
+    listWorkspaces: mockListWorkspaces,
+    listMyInvitations: mockListMyInvitations,
+  },
+}));
+
+import SignupWebPage from "./page";
+
+describe("Web SignupPage (/signup)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    configStore.setState({ configStatus: "ready", googleClientId: "" });
+    searchParamsState.params = new URLSearchParams();
+    authStateRef.state.user = null;
+    authStateRef.state.isLoading = false;
+    mockListWorkspaces.mockResolvedValue([]);
+    mockListMyInvitations.mockResolvedValue([]);
+  });
+
+  it("renders Delegora logo, backdrop, Vietnamese signup copy, and link back to /login", async () => {
+    const BaseWrapper = createWrapper("vi");
+    const { container } = render(<SignupWebPage />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <BaseWrapper>
+          <WebNavigationProvider>{children}</WebNavigationProvider>
+        </BaseWrapper>
+      ),
+    });
+
+    expect(container.firstElementChild).toHaveClass("auth-backdrop");
+    expect(screen.getByRole("img", { name: "Delegora" })).toBeInTheDocument();
+    expect(screen.getByText("Tạo tài khoản Delegora")).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    const loginLink = screen.getByRole("link", { name: "Đăng nhập" });
+    expect(loginLink).toHaveAttribute("href", "/login");
+    await user.click(loginLink);
+
+    expect(mockPush).toHaveBeenCalledWith("/login");
+  });
+
+  it("completes email OTP signup and routes new users to /onboarding", async () => {
+    mockSendCode.mockResolvedValueOnce(undefined);
+    mockVerifyCode.mockResolvedValueOnce({
+      kind: "session",
+      user: { id: "u-new", email: "new@example.com", onboarded_at: null },
+    });
+
+    render(<SignupWebPage />, { wrapper: createWrapper("vi") });
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Email"), "new@example.com");
+    await user.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Kiểm tra email của bạn")).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByRole("textbox"), "123456");
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith("/onboarding");
+    });
+  });
+
+  it("redirects already authenticated arrival visitors without resetting form login ownership", async () => {
+    const wrapper = createWrapper("vi");
+    const { rerender } = render(<SignupWebPage />, { wrapper });
+    authStateRef.state.user = {
+      id: "u1",
+      email: "user@delegora.io.vn",
+      onboarded_at: "2026-01-01T00:00:00Z",
+    };
+    rerender(<SignupWebPage />);
+
+    await act(async () => {});
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+});

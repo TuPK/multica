@@ -5,10 +5,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Shield } from "@multica/ui/icons";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@multica/ui/components/ui/input-otp";
 import { useSendCode, useVerifyCode } from "../api/hooks";
-import { t } from "../i18n";
+import { t, useLanguage } from "../i18n";
+import { useTheme } from "../theme";
 
 interface LoginProps {
   onSuccess: () => void;
@@ -112,13 +112,22 @@ export function Login({ onSuccess }: LoginProps) {
     setInfoMessage(null);
   };
 
+  const theme = useTheme();
+  useLanguage();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-app-shell p-4">
+    <div className="console-auth-backdrop flex min-h-screen items-center justify-center bg-app-shell px-4 py-8">
       <Card padding={6} elevation="low" className="w-full max-w-sm space-y-5">
         <div className="space-y-1.5 text-center">
-          <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Shield className="size-5" aria-hidden="true" />
-          </div>
+          <img
+            src={
+              theme === "dark"
+                ? "/brand/delegora-logo-on-dark.svg"
+                : "/brand/delegora-logo-on-light.svg"
+            }
+            alt={t("Delegora")}
+            className="mx-auto mb-3 h-8 w-auto"
+          />
           <Heading level={1} justify="center">
             {t("Platform Console")}
           </Heading>

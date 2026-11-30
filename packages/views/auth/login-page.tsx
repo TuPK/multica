@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import {
-  Card,
   CardHeader,
   CardTitle,
   CardDescription,
@@ -14,16 +12,10 @@ import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
 import { Input } from "@multica/ui/components/ui/input";
 import { Button } from "@multica/ui/components/ui/button";
 import { Label } from "@multica/ui/components/ui/label";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@multica/ui/components/ui/input-otp";
 import { useAuthStore } from "@multica/core/auth";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { api, errorCode } from "@multica/core/api";
+import { paths } from "@multica/core/paths";
+import { api } from "@multica/core/api";
 import type { User } from "@multica/core/types";
-import { useT } from "../i18n";
 import { openExternal } from "../platform";
 import {
   validateCliCallback,
@@ -32,30 +24,22 @@ import {
 } from "./cli-callback";
 import { CliAuthorizeCard } from "./cli-authorize-card";
 import {
-  createGoogleOAuthState,
-  type GoogleOAuthStateMetadata,
-} from "./google-oauth-state";
+  AuthGoogleButton,
+  AuthScreenShell,
+  AuthSwitchLink,
+  DefaultAuthLogo,
+  MfaStepCard,
+  VerifyCodeStepCard,
+  startGoogleOAuthLogin,
+  useEmailOtpFlow,
+  type CliCallbackConfig,
+  type GoogleAuthConfig,
+} from "./email-auth-parts";
 
 export { validateCliCallback, formatCliCallbackHost, redirectToCliCallback };
 
-// Types
-
-interface GoogleAuthConfig {
-  clientId: string;
-  redirectUri: string;
-  /** Metadata stored in browser sessionStorage bound to the random OAuth CSRF state. */
-  statePayload?: GoogleOAuthStateMetadata;
-}
-
-interface CliCallbackConfig {
-  /** Validated localhost callback URL */
-  url: string;
-  /** Opaque state to pass back to CLI */
-  state: string;
-}
-
 interface LoginPageProps {
-  /** Logo element rendered above the title */
+  /** Logo element rendered above the title; defaults to the Delegora mark. */
   logo?: ReactNode;
   /** Called after successful login. The workspace list is seeded into React
    *  Query before this fires, so the caller can compute a destination URL. */
@@ -68,34 +52,18 @@ interface LoginPageProps {
   onTokenObtained?: () => void;
   /** Override Google login handler (e.g. desktop opens browser externally). When provided, renders the Google button even if `google` config is omitted. */
   onGoogleLogin?: () => void;
-  /** Slot rendered at the bottom of the sign-in card, below the
-   *  Google button. The web shell uses it for a "Prefer the desktop
-   *  app?" prompt; desktop omits it (a download prompt inside the app
-   *  would be absurd). */
+  /** Optional slot rendered at the bottom of the sign-in card. */
   extra?: ReactNode;
   /** Whether workspace SSO discovery is enabled on the email step (web only). */
   ssoEnabled?: boolean;
+  /** Optional handler to switch inline to sign-up (e.g. Desktop). */
+  onSignupClick?: () => void;
+  /** Route for the sign-up link when using standard link navigation. */
+  signupHref?: string;
 }
-
-function readErrorCode(err: unknown): string | undefined {
-  if (typeof errorCode === "function") {
-    const code = errorCode(err);
-    if (code) return code;
-  }
-  if (err && typeof err === "object" && "body" in err) {
-    const body = (err as { body?: unknown }).body;
-    if (body && typeof body === "object") {
-      const code = (body as { code?: unknown }).code;
-      if (typeof code === "string" && code.length > 0) return code;
-    }
-  }
-  return undefined;
-}
-
-// Component
 
 export function LoginPage({
-  logo,
+  logo = <DefaultAuthLogo />,
   onSuccess,
   google,
   cliCallback,
@@ -103,38 +71,69 @@ export function LoginPage({
   onGoogleLogin,
   extra,
   ssoEnabled = false,
+  onSignupClick,
+  signupHref = paths.signup(),
 }: LoginPageProps) {
-  const { t } = useT("auth");
-  const qc = useQueryClient();
-  const [step, setStep] = useState<"email" | "code" | "mfa" | "cli_confirm">("email");
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [mfaCode, setMfaCode] = useState("");
-  // Keep the short-lived MFA challenge token in React state only.
-  const [mfaChallenge, setMfaChallenge] = useState<{
-    token: string;
-    expiresIn: number;
-  } | null>(null);
-  const [ssoStartUrl, setSsoStartUrl] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sendingCode, setSendingCode] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
   const [existingUser, setExistingUser] = useState<User | null>(null);
-  const tRef = useRef(t);
-  tRef.current = t;
-  // Tracks how the existing session was detected so handleCliAuthorize
-  // uses the matching token source (cookie → issueCliToken, localStorage → direct).
-  // Tracks how the session was detected so handleCliAuthorize uses the matching
-  // token source (cookie → issueCliToken, localStorage → stored token,
-  // verified → freshly verified OTP token awaiting explicit CLI confirmation).
+  // Tracks how the existing session was detected so handleCliAuthorize uses the matching
+  // token source (cookie -> issueCliToken, localStorage -> stored token,
+  // verified -> freshly verified OTP token awaiting explicit CLI confirmation).
   const authSourceRef = useRef<"cookie" | "localStorage" | "verified">("cookie");
   const pendingCliTokenRef = useRef<string | null>(null);
   // The last session ended because the server rejected its credential, not
-  // because the user asked to leave. Without saying so, landing here reads as
-  // the app having lost their work for no reason.
+  // because the user asked to leave.
   const sessionExpired = useAuthStore((state) => state.expired);
   const accessNotAllowed = useAuthStore((state) => state.accessNotAllowed);
+
+  const handleCliToken = useCallback(
+    (token: string, user: User) => {
+      localStorage.setItem("multica_token", token);
+      api.setToken(token);
+      onTokenObtained?.();
+      pendingCliTokenRef.current = token;
+      authSourceRef.current = "verified";
+      setExistingUser(user);
+    },
+    [onTokenObtained],
+  );
+
+  const flow = useEmailOtpFlow({
+    onSuccess,
+    onTokenObtained,
+    cliCallback,
+    ssoEnabled,
+    onCliToken: (token, user) => {
+      handleCliToken(token, user);
+      flow.setStep("cli_confirm");
+      flow.setLoading(false);
+    },
+  });
+
+  const {
+    t,
+    tRef,
+    step,
+    setStep,
+    email,
+    setEmail,
+    code,
+    setCode,
+    mfaCode,
+    setMfaCode,
+    ssoStartUrl,
+    setSsoStartUrl,
+    error,
+    setError,
+    loading,
+    sendingCode,
+    cooldown,
+    returnToEmailStep,
+    handleSendCode,
+    handleEmailCodeFallback,
+    handleVerify,
+    handleVerifyMfa,
+    handleResend,
+  } = flow;
 
   // Read ?sso_error=<code> once on mount.
   useEffect(() => {
@@ -145,7 +144,7 @@ export function LoginPage({
     if (ssoError) {
       setError(tRef.current(($) => $.errors.sso_failed));
     }
-  }, []);
+  }, [setError, tRef]);
 
   // Check for existing session when CLI callback is present.
   // Prioritises cookie auth (= current browser session) to avoid authorising
@@ -155,11 +154,8 @@ export function LoginPage({
 
     // Snapshot the token before probing. The probe below is *expected* to 401
     // for a token-mode session, and a 401 ends the session — clearing this
-    // very key — so reading it after the probe would always come back null
-    // and the fallback could never run.
+    // very key — so reading it after the probe would always come back null.
     const storedToken = localStorage.getItem("multica_token");
-
-    // Ensure no stale bearer token interferes — we want to test the cookie first.
     api.setToken(null);
 
     api
@@ -170,7 +166,6 @@ export function LoginPage({
         setStep("cli_confirm");
       })
       .catch(() => {
-        // Cookie auth failed — fall back to the token this browser had.
         if (!storedToken) return;
 
         localStorage.setItem("multica_token", storedToken);
@@ -187,225 +182,11 @@ export function LoginPage({
             localStorage.removeItem("multica_token");
           });
       });
-  }, [cliCallback]);
-
-  // Cooldown timer for resend
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-
-  const returnToEmailStep = useCallback((nextError = "") => {
-    setStep("email");
-    setCode("");
-    setMfaCode("");
-    setMfaChallenge(null);
-    setSsoStartUrl(null);
-    setError(nextError);
-    setLoading(false);
-  }, []);
-
-  const enterMfaStep = useCallback((mfaToken: string, expiresIn: number) => {
-    setMfaChallenge({ token: mfaToken, expiresIn });
-    setMfaCode("");
-    setCode("");
-    setStep("mfa");
-    setLoading(false);
-  }, []);
-
-  const finishNormalLogin = useCallback(async () => {
-    // Seed the workspace list into the Query cache so the caller's onSuccess
-    // can read it synchronously to compute a destination URL (first workspace's
-    // slug, or /workspaces/new for zero-workspace users).
-    const wsList = await api.listWorkspaces();
-    qc.setQueryData(workspaceKeys.list(), wsList);
-    onTokenObtained?.();
-    onSuccess();
-  }, [onSuccess, onTokenObtained, qc]);
-
-  // Stores the verified token and moves to the confirmation step. The token
-  // reaches the CLI only after the person authorizes it on that step.
-  const holdCliToken = useCallback(
-    (token: string, user: User) => {
-      localStorage.setItem("multica_token", token);
-      api.setToken(token);
-      onTokenObtained?.();
-      pendingCliTokenRef.current = token;
-      authSourceRef.current = "verified";
-      setExistingUser(user);
-      setStep("cli_confirm");
-      setLoading(false);
-    },
-    [onTokenObtained],
-  );
-
-  const sendEmailCode = useCallback(async () => {
-    setSendingCode(true);
-    try {
-      await useAuthStore.getState().sendCode(email);
-      setSsoStartUrl(null);
-      setMfaChallenge(null);
-      setMfaCode("");
-      setStep("code");
-      setCode("");
-      setCooldown(60);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : `${t(($) => $.errors.send_failed)} ${t(($) => $.errors.server_unreachable)}`,
-      );
-    } finally {
-      setSendingCode(false);
-      setLoading(false);
-    }
-  }, [email, t]);
-
-  const handleSendCode = useCallback(
-    async (e?: React.FormEvent) => {
-      e?.preventDefault();
-      if (!email) {
-        setError(t(($) => $.common.email_required));
-        return;
-      }
-      if (ssoStartUrl) {
-        openExternal(ssoStartUrl, { webTarget: "same-tab" });
-        return;
-      }
-      setLoading(true);
-      setError("");
-      if (ssoEnabled) {
-        const discovery = await api
-          .discoverSSO(email)
-          .catch(() => ({ sso: false, start_url: null }));
-        if (discovery.sso && discovery.start_url) {
-          setSsoStartUrl(discovery.start_url);
-          setLoading(false);
-          return;
-        }
-      }
-      await sendEmailCode();
-    },
-    [email, sendEmailCode, ssoEnabled, ssoStartUrl, t],
-  );
-
-  const handleEmailCodeFallback = useCallback(async () => {
-    if (!email) {
-      setError(t(($) => $.common.email_required));
-      return;
-    }
-    setLoading(true);
-    setError("");
-    await sendEmailCode();
-  }, [email, sendEmailCode, t]);
-
-  const handleVerify = useCallback(
-    async (value: string) => {
-      if (value.length !== 6) return;
-      setLoading(true);
-      setError("");
-      try {
-        if (cliCallback) {
-          // CLI path: verify credentials, then require an explicit confirmation
-          // step showing the target callback host before redirecting the token.
-          const attempt = await api.attemptLoginCode(email, value);
-          if (attempt.kind === "mfa") {
-            enterMfaStep(attempt.mfaToken, attempt.expiresIn);
-            return;
-          }
-          holdCliToken(attempt.token, attempt.user);
-          return;
-          return;
-        }
-
-        const result = await useAuthStore.getState().verifyCode(email, value);
-        if (result.kind === "mfa") {
-          enterMfaStep(result.mfaToken, result.expiresIn);
-          return;
-        }
-        await finishNormalLogin();
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : t(($) => $.errors.code_invalid),
-        );
-        setCode("");
-        setLoading(false);
-      }
-    },
-    [email, cliCallback, enterMfaStep, holdCliToken, finishNormalLogin, t],
-  );
-
-  const handleVerifyMfa = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = mfaCode.trim();
-      if (!trimmed || !mfaChallenge) return;
-      setLoading(true);
-      setError("");
-      try {
-        if (cliCallback) {
-          const { token, user } = await api.verifyMFALogin(
-            mfaChallenge.token,
-            trimmed,
-          );
-          holdCliToken(token, user);
-          return;
-        }
-        await useAuthStore.getState().verifyMFA(mfaChallenge.token, trimmed);
-        await finishNormalLogin();
-      } catch (err) {
-        const errCode = readErrorCode(err);
-        if (errCode === "mfa_token_invalid") {
-          returnToEmailStep(t(($) => $.errors.mfa_token_invalid));
-          return;
-        }
-        if (errCode === "mfa_token_failed") {
-          returnToEmailStep(t(($) => $.errors.mfa_token_failed));
-          return;
-        }
-        setMfaCode("");
-        setLoading(false);
-        if (errCode === "invalid_code") {
-          setError(t(($) => $.errors.code_invalid));
-          return;
-        }
-        setError(
-          err instanceof Error
-            ? err.message
-            : t(($) => $.errors.code_invalid),
-        );
-      }
-    },
-    [
-      mfaCode,
-      mfaChallenge,
-      cliCallback,
-      holdCliToken,
-      finishNormalLogin,
-      returnToEmailStep,
-      t,
-    ],
-  );
-
-  const handleResend = async () => {
-    if (cooldown > 0) return;
-    setError("");
-    try {
-      await useAuthStore.getState().sendCode(email);
-      setCooldown(60);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : t(($) => $.errors.resend_failed),
-      );
-    }
-  };
+  }, [cliCallback, setStep]);
 
   const handleCliAuthorize = async () => {
     if (!cliCallback) return;
-    setLoading(true);
+    flow.setLoading(true);
 
     try {
       let token: string;
@@ -415,12 +196,10 @@ export function LoginPage({
         if (!verifiedToken) throw new Error("token missing");
         token = verifiedToken;
       } else if (authSourceRef.current === "localStorage") {
-        // Session was detected via localStorage — reuse that token directly.
         const stored = localStorage.getItem("multica_token");
         if (!stored) throw new Error("token missing");
         token = stored;
       } else {
-        // Session was detected via cookie — obtain a bearer token from the server.
         const res = await api.issueCliToken();
         token = res.token;
       }
@@ -441,21 +220,8 @@ export function LoginPage({
       return;
     }
     if (!google) return;
-    const state = createGoogleOAuthState(google.statePayload);
-    const params = new URLSearchParams({
-      client_id: google.clientId,
-      redirect_uri: google.redirectUri,
-      response_type: "code",
-      scope: "openid email profile",
-      access_type: "offline",
-      prompt: "select_account",
-      state,
-    });
-    // eslint-disable-next-line no-restricted-syntax -- web OAuth redirect; Desktop passes onGoogleLogin and returns above
-    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+    startGoogleOAuthLogin(google);
   };
-
-  // CLI confirm step
 
   if (step === "cli_confirm" && existingUser && cliCallback) {
     return (
@@ -477,252 +243,131 @@ export function LoginPage({
     );
   }
 
-  // Code verification step
-
   if (step === "code") {
     return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Card className="w-full max-w-sm">
-          <CardHeader className="text-center">
-            {logo && <div className="mx-auto mb-4">{logo}</div>}
-            <CardTitle className="text-display-sm">
-              {t(($) => $.verify.title)}
-            </CardTitle>
-            <CardDescription>
-              {t(($) => $.verify.description, { email })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center gap-4">
-            <InputOTP
-              autoFocus
-              maxLength={6}
-              value={code}
-              onChange={(value) => {
-                setCode(value);
-                if (value.length === 6) handleVerify(value);
-              }}
-              disabled={loading}
-            >
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-            {error && (
-              <p className="text-body text-destructive">{error}</p>
-            )}
-            <div className="flex items-center gap-2 text-body text-muted-foreground">
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={cooldown > 0}
-                className="text-primary underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline disabled:cursor-not-allowed"
-              >
-                {cooldown > 0
-                  ? t(($) => $.verify.resend_cooldown, { seconds: cooldown })
-                  : t(($) => $.verify.resend)}
-              </button>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={() => returnToEmailStep()}
-            >
-              {t(($) => $.common.back)}
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+      <VerifyCodeStepCard
+        logo={logo}
+        email={email}
+        code={code}
+        error={error}
+        loading={loading}
+        cooldown={cooldown}
+        onCodeChange={(value) => {
+          setCode(value);
+          if (value.length === 6) void handleVerify(value);
+        }}
+        onResend={() => void handleResend()}
+        onBack={() => returnToEmailStep()}
+      />
     );
   }
-
-  // Two-step MFA verification step
 
   if (step === "mfa") {
     return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Card className="w-full max-w-sm">
-          <CardHeader className="text-center">
-            {logo && <div className="mx-auto mb-4">{logo}</div>}
-            <CardTitle className="text-display-sm">
-              {t(($) => $.mfa.title)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={handleVerifyMfa} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="login-mfa-code">
-                  {t(($) => $.mfa.code_label)}
-                </Label>
-                <Input
-                  id="login-mfa-code"
-                  type="text"
-                  autoComplete="one-time-code"
-                  maxLength={32}
-                  value={mfaCode}
-                  onChange={(e) => setMfaCode(e.target.value)}
-                  placeholder={t(($) => $.mfa.code_placeholder)}
-                  disabled={loading}
-                  autoFocus
-                  className="font-mono"
-                />
-              </div>
-              {error && (
-                <p className="text-body text-destructive">{error}</p>
-              )}
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={!mfaCode.trim() || loading}
-                aria-busy={loading || undefined}
-              >
-                {loading
-                  ? t(($) => $.mfa.verifying)
-                  : t(($) => $.mfa.verify)}
-              </Button>
-            </form>
-          </CardContent>
-          <CardFooter>
+      <MfaStepCard
+        logo={logo}
+        mfaCode={mfaCode}
+        error={error}
+        loading={loading}
+        onMfaCodeChange={setMfaCode}
+        onSubmit={handleVerifyMfa}
+        onBack={() => returnToEmailStep()}
+      />
+    );
+  }
+
+  return (
+    <AuthScreenShell>
+      <CardHeader className="text-center">
+        {logo && <div className="mx-auto mb-4">{logo}</div>}
+        <CardTitle className="text-display-sm">
+          {t(($) => $.signin.title)}
+        </CardTitle>
+        <CardDescription>{t(($) => $.signin.description)}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {sessionExpired && (
+          <Alert>
+            <AlertDescription>
+              {accessNotAllowed
+                ? t(($) => $.errors.access_not_allowed)
+                : t(($) => $.errors.session_expired)}
+            </AlertDescription>
+          </Alert>
+        )}
+        <form id="login-form" onSubmit={handleSendCode} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="login-email">{t(($) => $.common.email)}</Label>
+            <Input
+              id="login-email"
+              type="email"
+              placeholder={t(($) => $.common.email_placeholder)}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (ssoStartUrl) setSsoStartUrl(null);
+              }}
+              autoFocus
+              required
+            />
+          </div>
+          {error && <p className="text-body text-destructive">{error}</p>}
+        </form>
+      </CardContent>
+      <CardFooter className="flex flex-col gap-3">
+        {ssoStartUrl ? (
+          <>
+            <Button
+              type="button"
+              className="w-full"
+              size="lg"
+              disabled={loading}
+              onClick={() => openExternal(ssoStartUrl, { webTarget: "same-tab" })}
+            >
+              {t(($) => $.signin.sso_continue)}
+            </Button>
             <Button
               type="button"
               variant="ghost"
               className="w-full"
               disabled={loading}
-              onClick={() => returnToEmailStep()}
-            >
-              {t(($) => $.common.back)}
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
-
-  // Email step
-
-  return (
-    <div className="flex min-h-svh items-center justify-center">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          {logo && <div className="mx-auto mb-4">{logo}</div>}
-          <CardTitle className="text-display-sm">
-            {t(($) => $.signin.title)}
-          </CardTitle>
-          <CardDescription>
-            {t(($) => $.signin.description)}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {sessionExpired && (
-            <Alert>
-              <AlertDescription>
-                {accessNotAllowed
-                  ? t(($) => $.errors.access_not_allowed)
-                  : t(($) => $.errors.session_expired)}
-              </AlertDescription>
-            </Alert>
-          )}
-          <form id="login-form" onSubmit={handleSendCode} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="login-email">{t(($) => $.common.email)}</Label>
-              <Input
-                id="login-email"
-                type="email"
-                placeholder={t(($) => $.common.email_placeholder)}
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (ssoStartUrl) setSsoStartUrl(null);
-                }}
-                autoFocus
-                required
-              />
-            </div>
-            {error && (
-              <p className="text-body text-destructive">{error}</p>
-            )}
-          </form>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-3">
-          {ssoStartUrl ? (
-            <>
-              <Button
-                type="button"
-                className="w-full"
-                size="lg"
-                disabled={loading}
-                onClick={() => openExternal(ssoStartUrl, { webTarget: "same-tab" })}
-              >
-                {t(($) => $.signin.sso_continue)}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full"
-                disabled={loading}
-                aria-busy={sendingCode || undefined}
-                onClick={handleEmailCodeFallback}
-              >
-                {sendingCode
-                  ? t(($) => $.signin.sending)
-                  : t(($) => $.signin.sso_email_instead)}
-              </Button>
-            </>
-          ) : (
-            <Button
-              type="submit"
-              form="login-form"
-              className="w-full"
-              size="lg"
-              disabled={!email || loading}
-              aria-busy={loading || undefined}
+              aria-busy={sendingCode || undefined}
+              onClick={handleEmailCodeFallback}
             >
               {sendingCode
                 ? t(($) => $.signin.sending)
-                : t(($) => $.signin.continue)}
+                : t(($) => $.signin.sso_email_instead)}
             </Button>
-          )}
-          {(google || onGoogleLogin) && (
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              size="lg"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-            >
-              <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
-                <path
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  fill="#EA4335"
-                />
-              </svg>
-              {t(($) => $.signin.google)}
-            </Button>
-          )}
-          {extra && <div className="w-full pt-1 text-center">{extra}</div>}
-        </CardFooter>
-      </Card>
-    </div>
+          </>
+        ) : (
+          <Button
+            type="submit"
+            form="login-form"
+            className="w-full"
+            size="lg"
+            disabled={!email || loading}
+            aria-busy={loading || undefined}
+          >
+            {sendingCode
+              ? t(($) => $.signin.sending)
+              : t(($) => $.signin.continue)}
+          </Button>
+        )}
+        {(google || onGoogleLogin) && (
+          <AuthGoogleButton
+            label={t(($) => $.signin.google)}
+            disabled={loading}
+            onClick={handleGoogleLogin}
+          />
+        )}
+        <AuthSwitchLink
+          prompt={t(($) => $.signin.no_account)}
+          linkText={t(($) => $.signin.sign_up)}
+          href={signupHref}
+          onClick={onSignupClick}
+        />
+        {extra && <div className="w-full pt-1 text-center">{extra}</div>}
+      </CardFooter>
+    </AuthScreenShell>
   );
 }

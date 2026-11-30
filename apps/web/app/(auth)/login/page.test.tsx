@@ -1,21 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configStore } from "@multica/core/config";
 import { I18nProvider } from "@multica/core/i18n/react";
+import { WebNavigationProvider } from "@/platform/navigation";
 import enCommon from "@multica/views/locales/en/common.json";
 import enAuth from "@multica/views/locales/en/auth.json";
 import enSettings from "@multica/views/locales/en/settings.json";
+import viCommon from "@multica/views/locales/vi/common.json";
+import viAuth from "@multica/views/locales/vi/auth.json";
+import viSettings from "@multica/views/locales/vi/settings.json";
 import type { ReactNode } from "react";
 
 const TEST_RESOURCES = {
   en: { common: enCommon, auth: enAuth, settings: enSettings },
+  vi: { common: viCommon, auth: viAuth, settings: viSettings },
 };
 
-function createWrapper() {
+function createWrapper(locale: "en" | "vi" = "en") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return ({ children }: { children: ReactNode }) => (
-    <I18nProvider locale="en" resources={TEST_RESOURCES}>
+    <I18nProvider locale={locale} resources={TEST_RESOURCES}>
       <QueryClientProvider client={qc}>{children}</QueryClientProvider>
     </I18nProvider>
   );
@@ -49,7 +55,13 @@ const {
 // Mock next/navigation — router spies are hoisted so tests can assert
 // which navigation (if any) the page issued.
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
   usePathname: () => "/login",
   useSearchParams: () => searchParamsState.params,
 }));
@@ -302,6 +314,41 @@ describe("LoginPage", () => {
         expect(mockReplace).toHaveBeenCalledWith("/invite/abc");
       });
       expect(mockListWorkspaces).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("branding, removed desktop download link, and signup navigation", () => {
+    it("renders the Delegora logo and backdrop, omits the desktop download link, and renders Vietnamese copy", () => {
+      const { container } = render(<LoginPage />, {
+        wrapper: createWrapper("vi"),
+      });
+
+      expect(container.firstElementChild).toHaveClass("auth-backdrop");
+      expect(screen.getByRole("img", { name: "Delegora" })).toBeInTheDocument();
+      expect(screen.getByText("Đăng nhập vào Delegora")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /download|tải xuống/i }),
+      ).not.toBeInTheDocument();
+      expect(document.querySelector('a[href="/download"]')).toBeNull();
+
+      const signupLink = screen.getByRole("link", { name: "Đăng ký" });
+      expect(signupLink).toHaveAttribute("href", "/signup");
+    });
+
+    it("navigates to /signup through WebNavigationProvider when Sign up is clicked", async () => {
+      const BaseWrapper = createWrapper("vi");
+      render(<LoginPage />, {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BaseWrapper>
+            <WebNavigationProvider>{children}</WebNavigationProvider>
+          </BaseWrapper>
+        ),
+      });
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("link", { name: "Đăng ký" }));
+
+      expect(mockPush).toHaveBeenCalledWith("/signup");
     });
   });
 });

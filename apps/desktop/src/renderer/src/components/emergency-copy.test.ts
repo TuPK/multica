@@ -7,7 +7,7 @@ describe("resolveDesktopEmergencyLocale", () => {
 
   beforeEach(() => {
     window.localStorage.clear();
-    document.documentElement.lang = "en";
+    document.documentElement.lang = "vi";
     window.desktopAPI = {
       ...(originalDesktopAPI ?? {}),
       systemLocale: "",
@@ -24,12 +24,12 @@ describe("resolveDesktopEmergencyLocale", () => {
     expect(resolveDesktopEmergencyLocale("ja")).toBe("ja");
   });
 
-  it("prefers persisted multica-locale over index.html hardcoded lang='en'", () => {
+  it("prefers persisted multica-locale over index.html hardcoded lang='vi'", () => {
     window.localStorage.setItem("multica-locale", "zh-Hans");
     expect(resolveDesktopEmergencyLocale()).toBe("zh-Hans");
   });
 
-  it("falls back to desktopAPI.systemLocale before hardcoded lang='en'", () => {
+  it("falls back to desktopAPI.systemLocale before hardcoded lang='vi'", () => {
     window.desktopAPI = {
       ...(window.desktopAPI ?? {}),
       systemLocale: "zh_TW",
@@ -42,6 +42,6 @@ describe("resolveDesktopEmergencyLocale", () => {
       ...(window.desktopAPI ?? {}),
       systemLocale: "kok-IN",
     } as typeof window.desktopAPI;
-    expect(resolveDesktopEmergencyLocale()).toBe("en");
+    expect(resolveDesktopEmergencyLocale()).toBe("vi");
   });
 });
