@@ -44,6 +44,14 @@ SET state = 'answered', answered_at = now(), actual_seconds = sqlc.narg(actual_s
 WHERE subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id)
   AND state IN ('queued', 'delivered');
 
+-- name: MarkAttentionDelegated :execrows
+-- A question the person's delegation decided spends no minutes (spec 6.5). Only an open question
+-- takes it, so a question already answered or delegated is left as it is.
+UPDATE attention_ledger
+SET state = 'delegated', estimated_minutes = 0
+WHERE workspace_id = sqlc.arg(workspace_id) AND subject_type = sqlc.arg(subject_type)
+  AND subject_id = sqlc.arg(subject_id) AND state IN ('queued', 'delivered');
+
 -- name: MaxPredictionConfidenceForSubject :one
 -- The highest confidence predicted for a question in the workspace, 0 when none was predicted.
 SELECT COALESCE(MAX(confidence), 0)::float8 AS max_confidence

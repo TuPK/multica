@@ -363,6 +363,29 @@ func (q *Queries) MarkAttentionAnswered(ctx context.Context, arg MarkAttentionAn
 	return result.RowsAffected(), nil
 }
 
+const markAttentionDelegated = `-- name: MarkAttentionDelegated :execrows
+UPDATE attention_ledger
+SET state = 'delegated', estimated_minutes = 0
+WHERE workspace_id = $1 AND subject_type = $2
+  AND subject_id = $3 AND state IN ('queued', 'delivered')
+`
+
+type MarkAttentionDelegatedParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	SubjectType string      `json:"subject_type"`
+	SubjectID   pgtype.UUID `json:"subject_id"`
+}
+
+// A question the person's delegation decided spends no minutes (spec 6.5). Only an open question
+// takes it, so a question already answered or delegated is left as it is.
+func (q *Queries) MarkAttentionDelegated(ctx context.Context, arg MarkAttentionDelegatedParams) (int64, error) {
+	result, err := q.db.Exec(ctx, markAttentionDelegated, arg.WorkspaceID, arg.SubjectType, arg.SubjectID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const maxPredictionConfidenceForSubject = `-- name: MaxPredictionConfidenceForSubject :one
 SELECT COALESCE(MAX(confidence), 0)::float8 AS max_confidence
 FROM decision_prediction

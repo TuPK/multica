@@ -565,6 +565,7 @@ const listRecentResolvedPredictions = `-- name: ListRecentResolvedPredictions :m
 SELECT matched FROM decision_prediction
 WHERE workspace_id = $1 AND member_id = $2
   AND decision_kind = $3 AND resolved_at IS NOT NULL AND matched IS NOT NULL
+  AND applied_by_delegation = false
 ORDER BY resolved_at DESC
 LIMIT 50
 `
@@ -575,7 +576,8 @@ type ListRecentResolvedPredictionsParams struct {
 	DecisionKind string      `json:"decision_kind"`
 }
 
-// The last resolved predictions of one kind, newest first, for the accuracy window (spec 6.4).
+// The last resolved predictions of one kind, newest first, for the accuracy window (spec 6.4). A
+// delegated decision is not counted: it is copied from its prediction, so it always matches.
 func (q *Queries) ListRecentResolvedPredictions(ctx context.Context, arg ListRecentResolvedPredictionsParams) ([]pgtype.Bool, error) {
 	rows, err := q.db.Query(ctx, listRecentResolvedPredictions, arg.WorkspaceID, arg.MemberID, arg.DecisionKind)
 	if err != nil {

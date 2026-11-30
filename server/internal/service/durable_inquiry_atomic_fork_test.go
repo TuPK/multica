@@ -46,7 +46,9 @@ func (tx inquiryFailureTx) QueryRow(ctx context.Context, sql string, args ...any
 	return tx.Tx.QueryRow(ctx, sql, args...)
 }
 
-func TestInquiryPredictionDoesNotAttemptDelegationTransaction(t *testing.T) {
+// A failure at any step of a delegated inquiry answer leaves the inquiry open, the prediction unapplied
+// and no delegation entry: the answer, the resolution, the applied mark and the log commit together.
+func TestInquiryDelegationIsAtomic(t *testing.T) {
 	for _, step := range []string{"resolve", "mark", "event"} {
 		t.Run(step, func(t *testing.T) {
 			d := newInquiryEnv(t, true)

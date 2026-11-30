@@ -607,7 +607,6 @@ func (s *PredictionService) Resolve(ctx context.Context, ws, member pgtype.UUID,
 	if s.TxStarter == nil {
 		return fmt.Errorf("prediction resolve requires a transaction")
 	}
-	actualText := pgtype.Text{String: actual, Valid: true}
 	// The resolution and its tombstone commit together: a tombstone-less resolution would
 	// let a late Record reopen a decision that was already answered.
 	tx, err := s.TxStarter.Begin(ctx)
@@ -615,16 +614,8 @@ func (s *PredictionService) Resolve(ctx context.Context, ws, member pgtype.UUID,
 		return err
 	}
 	defer tx.Rollback(ctx)
-	q := s.Queries.WithTx(tx)
-	if _, err := q.ResolveDecisionPredictions(ctx, db.ResolveDecisionPredictionsParams{
-		Actual: actualText, WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID,
-	}); err != nil {
-		return fmt.Errorf("resolve predictions: %w", err)
-	}
-	if _, err := q.InsertResolvedPredictionTombstones(ctx, db.InsertResolvedPredictionTombstonesParams{
-		WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID, Actual: actualText,
-	}); err != nil {
-		return fmt.Errorf("record resolved decision outcome: %w", err)
+	if err := resolvePredictionsIn(ctx, s.Queries.WithTx(tx), ws, member, subjectType, subjectID, actual); err != nil {
+		return err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return err
@@ -639,6 +630,23 @@ func (s *PredictionService) Resolve(ctx context.Context, ws, member pgtype.UUID,
 		if err := s.delegation().ReviewAccuracy(ctx, ws, owner.MemberID, owner.DecisionKind); err != nil {
 			return fmt.Errorf("review delegation accuracy: %w", err)
 		}
+	}
+	return nil
+}
+
+// resolvePredictionsIn records the decision against the person's predictions of a question, and writes
+// the tombstone for it. q may be bound to a transaction; the caller commits.
+func resolvePredictionsIn(ctx context.Context, q *db.Queries, ws, member pgtype.UUID, subjectType string, subjectID pgtype.UUID, actual string) error {
+	actualText := pgtype.Text{String: actual, Valid: true}
+	if _, err := q.ResolveDecisionPredictions(ctx, db.ResolveDecisionPredictionsParams{
+		Actual: actualText, WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID,
+	}); err != nil {
+		return fmt.Errorf("resolve predictions: %w", err)
+	}
+	if _, err := q.InsertResolvedPredictionTombstones(ctx, db.InsertResolvedPredictionTombstonesParams{
+		WorkspaceID: ws, MemberID: member, SubjectType: subjectType, SubjectID: subjectID, Actual: actualText,
+	}); err != nil {
+		return fmt.Errorf("record resolved decision outcome: %w", err)
 	}
 	return nil
 }

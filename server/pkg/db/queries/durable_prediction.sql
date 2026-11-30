@@ -117,10 +117,12 @@ WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
   AND subject_type = sqlc.arg(subject_type) AND subject_id = sqlc.arg(subject_id) AND resolved_at IS NOT NULL AND matched IS NOT NULL;
 
 -- name: ListRecentResolvedPredictions :many
--- The last resolved predictions of one kind, newest first, for the accuracy window (spec 6.4).
+-- The last resolved predictions of one kind, newest first, for the accuracy window (spec 6.4). A
+-- delegated decision is not counted: it is copied from its prediction, so it always matches.
 SELECT matched FROM decision_prediction
 WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id)
   AND decision_kind = sqlc.arg(decision_kind) AND resolved_at IS NOT NULL AND matched IS NOT NULL
+  AND applied_by_delegation = false
 ORDER BY resolved_at DESC
 LIMIT 50;
 

@@ -303,7 +303,12 @@ func (s *DelegationService) resolve(ctx context.Context, ws, decider pgtype.UUID
 // applied marks a delegated prediction as applied and logs the decision with the principal as the
 // one who made it. The person can revert it for 72 hours from the moment it resolved.
 func (s *DelegationService) applied(ctx context.Context, pred db.DecisionPrediction) error {
-	n, err := s.Queries.MarkPredictionAppliedByDelegation(ctx, db.MarkPredictionAppliedByDelegationParams{
+	return s.appliedIn(ctx, s.Queries, pred)
+}
+
+// appliedIn is applied through q, which may be bound to a transaction.
+func (s *DelegationService) appliedIn(ctx context.Context, q *db.Queries, pred db.DecisionPrediction) error {
+	n, err := q.MarkPredictionAppliedByDelegation(ctx, db.MarkPredictionAppliedByDelegationParams{
 		ID: pred.ID, WorkspaceID: pred.WorkspaceID,
 	})
 	if err != nil {
@@ -312,11 +317,67 @@ func (s *DelegationService) applied(ctx context.Context, pred db.DecisionPredict
 	if n == 0 {
 		return ErrDelegationNotEligible
 	}
-	return s.logEvent(ctx, pred.WorkspaceID, pred.MemberID, GovernanceKindPrincipalDelegated,
+	return s.logEventWith(ctx, q, pred.WorkspaceID, pred.MemberID, GovernanceKindPrincipalDelegated,
 		"decision_prediction", pred.ID, map[string]any{
 			"decision_kind": pred.DecisionKind, "decision": pred.Predicted, "subject_type": pred.SubjectType,
 			"acting_as": "principal", "revert_window_hours": int(delegationRevertWindow / time.Hour),
 		})
+}
+
+// MaybeApply answers an open inquiry with its prediction as the person's own answer (durable spec 6.5).
+// It reports whether the inquiry was answered. An ineligible prediction, or an inquiry someone already
+// answered, changes nothing and reports false without an error. The answer, the resolution of the
+// person's predictions of the question, the delegated-decision entry and the attention entry commit
+// together, so a failure in any of them leaves the inquiry for the squad leader.
+func (s *DelegationService) MaybeApply(ctx context.Context, pred db.DecisionPrediction, ask AskInput) (bool, error) {
+	if s.TxStarter == nil {
+		return false, fmt.Errorf("inquiry delegation requires a transaction")
+	}
+	decider, err := resolvePrincipalUserID(ctx, s.Queries, pred.WorkspaceID, pred.MemberID)
+	if err != nil {
+		return false, err
+	}
+	if _, err := s.eligible(ctx, pred.WorkspaceID, pred.ID, pred.SubjectID, "inquiry", decider, pred.Predicted, ask); errors.Is(err, ErrDelegationNotEligible) {
+		return false, nil
+	} else if err != nil {
+		return false, err
+	}
+
+	tx, err := s.TxStarter.Begin(ctx)
+	if err != nil {
+		return false, fmt.Errorf("begin inquiry delegation tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	q := s.Queries.WithTx(tx)
+	n, err := q.AnswerBriefInquiryAsPrincipal(ctx, db.AnswerBriefInquiryAsPrincipalParams{
+		ID: pred.SubjectID, WorkspaceID: pred.WorkspaceID, AnswerExcerpt: briefInquiryExcerptText(pred.Predicted),
+	})
+	if err != nil {
+		return false, fmt.Errorf("answer inquiry as principal: %w", err)
+	}
+	if n != 1 {
+		// Someone answered the inquiry after the prediction was recorded.
+		return false, nil
+	}
+	if err := resolvePredictionsIn(ctx, q, pred.WorkspaceID, pred.MemberID, "inquiry", pred.SubjectID, pred.Predicted); err != nil {
+		return false, err
+	}
+	if err := s.appliedIn(ctx, q, pred); err != nil {
+		return false, err
+	}
+	if _, err := q.MarkAttentionDelegated(ctx, db.MarkAttentionDelegatedParams{
+		WorkspaceID: pred.WorkspaceID, SubjectType: "inquiry", SubjectID: pred.SubjectID,
+	}); err != nil {
+		return false, fmt.Errorf("mark inquiry attention delegated: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("commit inquiry delegation: %w", err)
+	}
+	// The resolved prediction counts toward the kind's accuracy, which may turn the delegation off.
+	if err := s.ReviewAccuracy(ctx, pred.WorkspaceID, pred.MemberID, pred.DecisionKind); err != nil {
+		return true, fmt.Errorf("review delegation accuracy: %w", err)
+	}
+	return true, nil
 }
 
 // OnReverted records that the person undid a delegated decision, within 72 hours of it. Two such
@@ -771,8 +832,8 @@ func (s *VerificationService) delegation() *DelegationService {
 	return &DelegationService{Queries: s.Queries, TxStarter: s.TxStarter, Flags: s.Flags, Predictions: &PredictionService{Queries: s.Queries, TxStarter: s.TxStarter, Flags: s.Flags}}
 }
 
-// maybeAutoDelegate applies eligible predictions. Inquiries remain open for the squad leader;
-// a prediction is not an answer and cannot independently establish its own accuracy.
+// maybeAutoDelegate applies a new prediction as the person's decision when its kind is delegated and
+// the prediction is eligible (durable spec 6.5).
 func (s *PredictionService) maybeAutoDelegate(ctx context.Context, pred db.DecisionPrediction) (db.DecisionPrediction, error) {
 	switch pred.SubjectType {
 	case "proposal":
@@ -781,9 +842,22 @@ func (s *PredictionService) maybeAutoDelegate(ctx context.Context, pred db.Decis
 		return s.delegateIntent(ctx, pred), nil
 	case "outcome_check":
 		return s.delegateOutcomeCheck(ctx, pred), nil
+	case "inquiry":
+		return s.delegateInquiry(ctx, pred), nil
 	default:
 		return pred, nil
 	}
+}
+
+// delegateInquiry answers an open inquiry with an eligible prediction via DelegationService.MaybeApply.
+func (s *PredictionService) delegateInquiry(ctx context.Context, pred db.DecisionPrediction) db.DecisionPrediction {
+	if _, err := s.delegation().MaybeApply(ctx, pred, AskInput{}); err != nil {
+		slog.Warn("inquiry delegation failed", "prediction_id", util.UUIDToString(pred.ID), "error", err)
+	}
+	if fresh, err := s.Queries.GetDecisionPredictionByID(ctx, db.GetDecisionPredictionByIDParams{ID: pred.ID, WorkspaceID: pred.WorkspaceID}); err == nil {
+		return fresh
+	}
+	return pred
 }
 
 // delegateProposal applies an eligible prediction for a pending proposal via ProposalService.Decide.
