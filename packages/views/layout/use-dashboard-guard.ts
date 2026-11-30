@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { useNavigationStore } from "@multica/core/navigation";
-import { useAuthStore } from "@multica/core/auth";
+import { useNavigationStore } from "@delegora/core/navigation";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   paths,
   resolvePostAuthDestination,
   useCurrentWorkspace,
   useHasOnboarded,
-} from "@multica/core/paths";
-import { useWorkspaceList } from "@multica/core/workspace";
-import { useIsGuest } from "@multica/core/permissions";
-import { useRecentIssuesStore } from "@multica/core/issues/stores";
-import { useRecentVisitsStore } from "@multica/core/command-bar";
+} from "@delegora/core/paths";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import { useIsGuest } from "@delegora/core/permissions";
+import { useRecentIssuesStore } from "@delegora/core/issues/stores";
+import { useRecentVisitsStore } from "@delegora/core/command-bar";
 import { useNavigation } from "../navigation";
 
 /**

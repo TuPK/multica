@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // The Bot API responses below are the shapes Telegram returns for the calls the

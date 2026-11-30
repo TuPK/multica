@@ -8,17 +8,17 @@ import {
   Check,
   Copy,
   FileText,
-} from "@multica/ui/icons";
-import { api } from "@multica/core/api";
-import { useCurrentWorkspace } from "@multica/core/paths";
+} from "@delegora/ui/icons";
+import { api } from "@delegora/core/api";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+} from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useLocale, useT } from "../i18n";
 import { useNavigation } from "../navigation";
 import { formatStripeMinorAmount } from "../settings/components/billing-format";

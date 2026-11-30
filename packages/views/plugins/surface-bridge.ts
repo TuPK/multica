@@ -1,4 +1,4 @@
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 
 /**
  * The host half of the bridge.
@@ -13,7 +13,7 @@ import { api } from "@multica/core/api";
  */
 
 const BRIDGE_PROTOCOL_VERSION = 2;
-const BRIDGE_CONNECT_MESSAGE = "multica:plugin-bridge-connect";
+const BRIDGE_CONNECT_MESSAGE = "delegora:plugin-bridge-connect";
 
 type BridgeMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 

@@ -6,16 +6,16 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
 )
 
 // The Research Lab settings service is built by the router, and its three routes exist. Without the
 // service every research endpoint would answer 503, and nothing else in this package would notice.
 func TestRouterWiresTheResearchSettings(t *testing.T) {
 	t.Setenv("JWT_SECRET", "router-test-secret")
-	t.Setenv("MULTICA_RESEARCH_SECRET_KEY", "")
+	t.Setenv("DELEGORA_RESEARCH_SECRET_KEY", "")
 	router, h := NewRouterWithOptions(nil, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil, RouterOptions{})
 
 	if h.Research == nil {

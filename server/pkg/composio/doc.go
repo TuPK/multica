@@ -1,6 +1,6 @@
 // Package composio provides a standalone client for the Composio REST API.
 // It covers connection management, toolkit/auth-config discovery, MCP sessions,
-// tool execution, and webhook verification without Multica-specific dependencies.
+// tool execution, and webhook verification without Delegora-specific dependencies.
 //
 // Non-2xx responses return an APIError with upstream status, slug, and message;
 // transport errors remain inspectable with errors.Is/As. VerifyWebhook checks

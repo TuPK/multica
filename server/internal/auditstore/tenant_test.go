@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/platform-management/audit"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/audit"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // A tenant-scoped entry keeps its tenant_id; an entry with none stores NULL.

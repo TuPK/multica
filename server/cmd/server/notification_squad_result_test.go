@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/inbox"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/inbox"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // TestNotification_SquadResult posts a handoff on a squad's issue, completes
@@ -24,12 +24,12 @@ func TestNotification_SquadResult(t *testing.T) {
 	bus := newNotificationBus(t, queries)
 	fx := newSquadHandoffFixture(t)
 
-	mutedEmail := "notif-squad-result-muted@multica.ai"
+	mutedEmail := "notif-squad-result-muted@delegora.io.vn"
 	mutedID := createNotificationMember(t, mutedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mutedEmail) })
 	setNotificationPref(t, mutedID, inbox.SquadHandoffsPref, "muted")
 
-	defaultEmail := "notif-squad-result-default@multica.ai"
+	defaultEmail := "notif-squad-result-default@delegora.io.vn"
 	defaultID := createNotificationMember(t, defaultEmail)
 	t.Cleanup(func() { cleanupTestUser(t, defaultEmail) })
 

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestProjectStatusKeySetsFallBackToBuiltInKeys(t *testing.T) {

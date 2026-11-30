@@ -3,13 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   bucketDiagnosticPath,
   setDiagnosticRoute,
-} from "@multica/core/diagnostics";
+} from "@delegora/core/diagnostics";
 import {
   NavigationProvider,
   type LinkClickIntent,
   type NavigationAdapter,
-} from "@multica/views/navigation";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/views/navigation";
+import { useT } from "@delegora/views/i18n";
 import { parseIssueWindowPath } from "../../../shared/issue-window";
 
 /**
@@ -28,7 +28,7 @@ function openInBrowser(
 }
 
 /**
- * Answer the `multica:navigate` event inside a dedicated issue window (MUL-5208).
+ * Answer the `delegora:navigate` event inside a dedicated issue window (MUL-5208).
  *
  * The event is what a link in content (comment, description) fires once it
  * resolves to an in-app destination, including an absolute URL on this
@@ -69,8 +69,8 @@ function useContentLinkHandler(
       }
       openInBrowser(path, runtimeConfig);
     };
-    window.addEventListener("multica:navigate", handler);
-    return () => window.removeEventListener("multica:navigate", handler);
+    window.addEventListener("delegora:navigate", handler);
+    return () => window.removeEventListener("delegora:navigate", handler);
   }, [navigate, runtimeConfig, issueWindowTitle]);
 }
 

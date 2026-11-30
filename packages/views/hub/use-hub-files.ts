@@ -13,7 +13,7 @@ import {
   useSavePluginDraft,
   type HubFileContent,
   type HubItemKind,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useT } from "../i18n";
 import {
   applyPluginChanges,

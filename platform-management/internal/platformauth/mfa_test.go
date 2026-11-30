@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/mfa"
-	"github.com/multica-ai/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/mfa"
+	"github.com/TuPK/multica/platform-management/internal/session"
 )
 
 // wrongTOTP returns a six-digit code that is not valid at the test clock.

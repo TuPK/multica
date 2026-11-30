@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import { groupCompanyIssues } from "./company-issue-groups";
 
 const issue = (id: string, status: string) => ({ id, status }) as Issue;

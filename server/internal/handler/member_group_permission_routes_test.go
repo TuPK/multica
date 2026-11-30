@@ -13,12 +13,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/platform-management/workspacestate"
-	"github.com/multica-ai/multica/server/internal/membergroup"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/server/internal/membergroup"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Permission-key routes (platform spec 7b.2, catalogue and rules 7 to 11). The

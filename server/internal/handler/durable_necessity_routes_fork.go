@@ -8,8 +8,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // NecessityTestRequest starts a necessity test on one skill the seat holds (skill_id), or on one

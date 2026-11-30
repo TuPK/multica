@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Skill } from "@multica/core/types";
+import type { Skill } from "@delegora/core/types";
 import { toast } from "sonner";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
@@ -16,8 +16,8 @@ const canEditRef = vi.hoisted(() => ({ current: true }));
 const versionsRef = vi.hoisted(() => ({ current: [] as unknown[] }));
 const copyTextMock = vi.hoisted(() => vi.fn(() => Promise.resolve(true)));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/queries", () => ({
   skillDetailOptions: (wsId: string, id: string) => ({
     queryKey: ["skill", wsId, id],
     queryFn: () => Promise.resolve(skillRef.current),
@@ -45,14 +45,14 @@ vi.mock("@multica/core/workspace/queries", () => ({
     agents: (wsId: string) => ["agents", wsId],
   },
 }));
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: (wsId: string) => ({
     queryKey: ["runtimes", wsId],
     queryFn: () => Promise.resolve([]),
   }),
   runtimeDisplayLabel: (r: { name?: string }) => r.name ?? "runtime",
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = () => ({ user: { id: "user-1" } });
   return {
     useAuthStore: Object.assign(
@@ -64,23 +64,23 @@ vi.mock("@multica/core/auth", () => {
 });
 // Partial: `WORKSPACE_PAGES` also comes from here and backs the shared
 // SkillIcon, so the real module has to stay reachable.
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({
     skills: () => "/acme/skills",
     skillDetail: (id: string) => `/acme/skills/${id}`,
   }),
 }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useSkillPermissions: () => ({ canEdit: { allowed: true, reason: null } }),
 }));
-vi.mock("@multica/core/workspace/avatar-url", () => ({
+vi.mock("@delegora/core/workspace/avatar-url", () => ({
   resolvePublicFileUrl: (v: string | null) => v,
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { updateSkill: vi.fn(), deleteSkill: vi.fn() },
 }));
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: copyTextMock }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText: copyTextMock }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("../hooks/use-can-edit-skill", () => ({
   useCanEditSkill: () => canEditRef.current,
@@ -94,7 +94,7 @@ vi.mock("react-resizable-panels", () => ({
     current: { isCollapsed: () => false, expand: vi.fn(), collapse: vi.fn() },
   }),
 }));
-vi.mock("@multica/ui/components/ui/resizable", () => ({
+vi.mock("@delegora/ui/components/ui/resizable", () => ({
   ResizablePanelGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizablePanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizableHandle: () => null,
@@ -113,15 +113,15 @@ vi.mock("./skill-list-actions", () => ({
   AddToAgentDialog: ({ open }: { open: boolean }) =>
     open ? <div data-testid="add-to-agent-dialog" /> : null,
 }));
-vi.mock("@multica/ui/components/common/capability-banner", () => ({
+vi.mock("@delegora/ui/components/common/capability-banner", () => ({
   CapabilityBanner: () => <div data-testid="capability-banner" />,
 }));
-vi.mock("@multica/ui/components/common/actor-avatar", () => ({
+vi.mock("@delegora/ui/components/common/actor-avatar", () => ({
   ActorAvatar: () => <div />,
 }));
 
 import { SkillDetailPage } from "./skill-detail-page";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 
 const LONG_DESCRIPTION =
   "Animation for product interfaces — when to animate and when not to. " +

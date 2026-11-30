@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { pluginInstallationsOptions } from "@multica/core/plugins";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useFeatureEnabled } from "@multica/core/config";
-import { PLUGINS_V1_FLAG } from "@multica/core/feature-flags";
-import { cn } from "@multica/ui/lib/utils";
+import { pluginInstallationsOptions } from "@delegora/core/plugins";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { PLUGINS_V1_FLAG } from "@delegora/core/feature-flags";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { isDesktopShell } from "../platform/local-directory";
 import { IssueSidebarSectionHeader } from "../issues/components/issue-sidebar-section";

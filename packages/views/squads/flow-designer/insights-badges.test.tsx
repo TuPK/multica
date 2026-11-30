@@ -3,14 +3,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import { ApiClient } from "@multica/core/api/client";
-import { useFlowInsights } from "@multica/core/packs";
-import type { FlowInsights } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiClient } from "@delegora/core/api/client";
+import { useFlowInsights } from "@delegora/core/packs";
+import type { FlowInsights } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { EdgeInsightBadge, InsightsBar, StepInsightBadge, insightsHaveData } from "./insights-badges";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 const insights = (over: Partial<FlowInsights> = {}): FlowInsights => ({
   requests: { total: 51, open: 5, by_end: { "terminal:done": 40 } },

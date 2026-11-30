@@ -3,15 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError, errorCode } from "@multica/core/api";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
+import { ApiError, errorCode } from "@delegora/core/api";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
 import {
   SEAT_OFFER_BUDGET_PERIODS,
   useCreateSeatOffer,
   type SeatOfferBudgetPeriod,
-} from "@multica/core/durable/seat-offers";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/durable/seat-offers";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -19,11 +19,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 import {
   parseBudgetInput,

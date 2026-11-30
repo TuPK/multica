@@ -1,10 +1,10 @@
 "use client";
 
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import type { IssueStatusCatalog } from "@multica/core/issue-statuses";
-import { isBuiltInIssueStatus } from "@multica/core/issue-statuses";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { IssueStatus } from "@multica/core/types";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import type { IssueStatusCatalog } from "@delegora/core/issue-statuses";
+import { isBuiltInIssueStatus } from "@delegora/core/issue-statuses";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { IssueStatus } from "@delegora/core/types";
 import { StatusIcon } from "./status-icon";
 
 /**

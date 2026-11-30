@@ -8,8 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // member_removal feeds the usage snapshot's count of members removed during the

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Loader2 } from "@multica/ui/icons";
+import { ArrowRight, Check, Loader2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { joinCloudWaitlist } from "@multica/core/onboarding";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { joinCloudWaitlist } from "@delegora/core/onboarding";
 import { useT } from "../../i18n";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

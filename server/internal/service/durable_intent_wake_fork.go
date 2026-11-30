@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/attribution"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/attribution"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // EnqueueIntentDecisionRun wakes an agent with the decision on one of its intents

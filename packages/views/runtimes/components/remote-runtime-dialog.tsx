@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { useT } from "../../i18n";
 import { QoderConfiguration } from "./qoder-configuration";
 

@@ -3,7 +3,7 @@ package metrics
 import (
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/multica-ai/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/realtime"
 )
 
 type RealtimeCollector struct {
@@ -52,7 +52,7 @@ func NewRealtimeCollector(m *realtime.Metrics) *RealtimeCollector {
 		redisXReadTotal:        newRealtimeDesc("redis_xread_total", "Total Redis XREAD operations by the realtime relay."),
 		redisXReadErrors:       newRealtimeDesc("redis_xread_errors_total", "Total Redis XREAD errors by the realtime relay."),
 		redisAckTotal:          newRealtimeDesc("redis_ack_total", "Total Redis stream acknowledgements by the realtime relay."),
-		redisMirrorErrors:      prometheus.NewDesc("multica_realtime_redis_mirror_errors_total", "Total Redis mirror write errors by the realtime relay.", []string{"target"}, nil),
+		redisMirrorErrors:      prometheus.NewDesc("delegora_realtime_redis_mirror_errors_total", "Total Redis mirror write errors by the realtime relay.", []string{"target"}, nil),
 		redisMirrorDiverged:    newRealtimeDesc("redis_mirror_divergence_total", "Total Redis mirror divergence events by the realtime relay."),
 		redisStreamTrimmed:     newRealtimeDesc("redis_stream_trimmed_entries_total", "Total Redis Stream entries removed by retention maintenance."),
 		redisStreamMissing:     newRealtimeDesc("redis_stream_missing_total", "Total observed relay stream disappearance transitions, including eviction and expiry."),
@@ -61,13 +61,13 @@ func NewRealtimeCollector(m *realtime.Metrics) *RealtimeCollector {
 		redisUsedMemoryBytes:   newRealtimeDesc("redis_used_memory_bytes", "Redis used_memory sampled by the realtime relay."),
 		redisMaxMemoryBytes:    newRealtimeDesc("redis_maxmemory_bytes", "Redis maxmemory sampled by the realtime relay; zero means unlimited."),
 		redisEvictedKeys:       newRealtimeDesc("redis_evicted_keys", "Redis instance evicted_keys sampled by the realtime relay."),
-		redisStreamEntries:     prometheus.NewDesc("multica_realtime_redis_stream_entries", "Current entry count of a sampled relay stream.", []string{"stream"}, nil),
-		redisStreamPTTL:        prometheus.NewDesc("multica_realtime_redis_stream_pttl_milliseconds", "Remaining relay stream TTL in milliseconds; -1 means no TTL and -2 means missing.", []string{"stream"}, nil),
+		redisStreamEntries:     prometheus.NewDesc("delegora_realtime_redis_stream_entries", "Current entry count of a sampled relay stream.", []string{"stream"}, nil),
+		redisStreamPTTL:        prometheus.NewDesc("delegora_realtime_redis_stream_pttl_milliseconds", "Remaining relay stream TTL in milliseconds; -1 means no TTL and -2 means missing.", []string{"stream"}, nil),
 	}
 }
 
 func newRealtimeDesc(name, help string) *prometheus.Desc {
-	return prometheus.NewDesc("multica_realtime_"+name, help, nil, nil)
+	return prometheus.NewDesc("delegora_realtime_"+name, help, nil, nil)
 }
 
 func (c *RealtimeCollector) Describe(ch chan<- *prometheus.Desc) {

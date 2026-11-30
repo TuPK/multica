@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { useBatchSetRunQueue, useSetIssueRunQueue } from "@multica/core/issues/mutations";
-import type { RunQueuePreview, RunQueueSetting } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { useBatchSetRunQueue, useSetIssueRunQueue } from "@delegora/core/issues/mutations";
+import type { RunQueuePreview, RunQueueSetting } from "@delegora/core/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +14,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import { useT } from "../../i18n";
 
 interface Pending {

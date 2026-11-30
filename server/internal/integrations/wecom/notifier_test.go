@@ -13,8 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // The frames below are the shapes the aibot socket carries, as WeCom documents

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // PolicyPattern is the route Delegora's client calls (client.go: fetch).

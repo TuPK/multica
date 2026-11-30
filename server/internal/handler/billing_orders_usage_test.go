@@ -10,10 +10,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const paygRates = `{"tasks_run":{"per":1000,"price":30000},"storage_bytes":{"per":1073741824,"price":3000},"members":{"per":1,"price":49000}}`

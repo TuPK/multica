@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale } from "../../i18n";
 import { SiteTextLink, focusRing } from "../../site/primitives";
 import { osOf, platformOf, type PlatformKey } from "../../utils/download-target";

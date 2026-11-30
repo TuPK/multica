@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 func TestPredictionTaskContainsSubjectContent(t *testing.T) {

@@ -10,18 +10,18 @@ import {
   type Outcome,
   type OutcomeSummaryGroup,
   type OutcomeVerdict,
-} from "@multica/core/durable/outcomes";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/core/durable/outcomes";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@multica/ui/components/ui/chart";
-import { Button } from "@multica/ui/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/chart";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { cn } from "@delegora/ui/lib/utils";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { useT } from "../../i18n";
 import { VerdictChip } from "./verdict-chip";

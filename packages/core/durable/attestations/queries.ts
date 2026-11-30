@@ -15,7 +15,7 @@ export const attestationKeys = {
   verify: (wsId: string, body: string) => [...attestationKeys.all(wsId), "verify", body] as const,
 };
 
-/** Published public keys of this server (GET /.well-known/multica-attestation-keys.json). */
+/** Published public keys of this server (GET /.well-known/delegora-attestation-keys.json). */
 export function attestationKeySetOptions(wsId: string, enabled = true) {
   return queryOptions({
     queryKey: attestationKeys.publicKeys(wsId),

@@ -7,7 +7,7 @@ const { mockGetState, logout } = vi.hoisted(() => ({
 
 const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: { getState: mockGetState },
 }));
 
@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe("reauthenticateDaemon", () => {
   it("re-mints + restarts the daemon when signed in, without logging out", async () => {
-    localStorage.setItem("multica_token", "jwt-abc");
+    localStorage.setItem("delegora_token", "jwt-abc");
     daemonAPI.reauthenticate.mockResolvedValue({ ok: true });
 
     await reauthenticateDaemon(t);
@@ -55,7 +55,7 @@ describe("reauthenticateDaemon", () => {
   });
 
   it("logs out only when the session token itself is rejected (401)", async () => {
-    localStorage.setItem("multica_token", "jwt-abc");
+    localStorage.setItem("delegora_token", "jwt-abc");
     daemonAPI.reauthenticate.mockResolvedValue({
       ok: false,
       reason: "session_invalid",
@@ -70,7 +70,7 @@ describe("reauthenticateDaemon", () => {
   // The reviewer's must-fix: a non-401 (transient) failure must NOT log the
   // user out — they stay signed in and can retry.
   it("does NOT log out on a transient failure; shows a retryable toast", async () => {
-    localStorage.setItem("multica_token", "jwt-abc");
+    localStorage.setItem("delegora_token", "jwt-abc");
     daemonAPI.reauthenticate.mockResolvedValue({
       ok: false,
       reason: "transient",
@@ -86,7 +86,7 @@ describe("reauthenticateDaemon", () => {
   });
 
   it("does NOT log out when the IPC call itself throws unexpectedly", async () => {
-    localStorage.setItem("multica_token", "jwt-abc");
+    localStorage.setItem("delegora_token", "jwt-abc");
     daemonAPI.reauthenticate.mockRejectedValue(new Error("ipc boom"));
 
     await reauthenticateDaemon(t);
@@ -105,7 +105,7 @@ describe("reauthenticateDaemon", () => {
   });
 
   it("routes to login when there is no signed-in user", async () => {
-    localStorage.setItem("multica_token", "jwt-abc");
+    localStorage.setItem("delegora_token", "jwt-abc");
     mockGetState.mockReturnValue({ user: null, logout });
 
     await reauthenticateDaemon(t);

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { useCancelIssueRun } from "@multica/core/issues/mutations";
+import { useCancelIssueRun } from "@delegora/core/issues/mutations";
 import { useT } from "../../i18n";
 
 /**

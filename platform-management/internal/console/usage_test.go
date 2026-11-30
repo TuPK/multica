@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 func dayPtr(s string) *string { return &s }

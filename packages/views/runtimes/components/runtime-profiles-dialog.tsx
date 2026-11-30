@@ -12,22 +12,22 @@ import {
   Server,
   Trash2,
   X,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
+import { ApiError } from "@delegora/core/api";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
 import type {
   RuntimeProfile,
   RuntimeProfileType,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   runtimeProfileListOptions,
   useCreateRuntimeProfile,
   useUpdateRuntimeProfile,
-} from "@multica/core/runtimes";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/core/runtimes";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   Dialog,
   DialogClose,
@@ -35,19 +35,19 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { buildRuntimeMachines } from "./runtime-machines";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { ProviderLogo } from "./provider-logo";
 import { DeleteRuntimeProfileDialog } from "./delete-runtime-profile-dialog";
 import {

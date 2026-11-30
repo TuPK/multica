@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // A shadow task goes only to a daemon that advertises DaemonCapabilityShadowV1, and only

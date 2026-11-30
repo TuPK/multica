@@ -1,13 +1,13 @@
 # Brand assets
 
-Every logo file in the repo is generated from `packages/ui/lib/multica-brand.ts`.
+Every logo file in the repo is generated from `packages/ui/lib/delegora-brand.ts`.
 After editing that file, regenerate and commit what changed:
 
 ```sh
 pnpm generate:brand
 ```
 
-On an unchanged `multica-brand.ts` the command normally leaves the working
+On an unchanged `delegora-brand.ts` the command normally leaves the working
 tree clean, byte for byte. GPU rasterisation occasionally moves a single pixel
 by one step in one channel. A bitmap showing up as modified when the geometry
 didn't change is that noise. Discard it with `git checkout -- <file>`.
@@ -29,13 +29,13 @@ are untested, and they skip `icon.icns` because `iconutil` is macOS-only.
 ## What it writes
 
 `sync.mjs` writes the text copies. It needs no dependencies, so CI runs it
-with `--check` and fails when a copy drifts from `multica-brand.ts`.
+with `--check` and fails when a copy drifts from `delegora-brand.ts`.
 
 - `apps/web/public/favicon.svg`, `apps/docs/app/icon.svg`: favicon, with a dark-mode variant
 - `apps/web/public/icons/icon.svg`: full-bleed source for the home-screen icons
 - `docs/assets/logo-{light,dark}.svg`: the README wordmark
-- `apps/mobile/components/brand/multica-logo.tsx`: the block between the `GENERATED` markers. Mobile does not depend on `@multica/ui`.
-- `server/cmd/multica/cmd_auth.go`: the `.brand` SVG on the `multica login` callback page
+- `apps/mobile/components/brand/delegora-logo.tsx`: the block between the `GENERATED` markers. Mobile does not depend on `@delegora/ui`.
+- `server/cmd/delegora/cmd_auth.go`: the `.brand` SVG on the `delegora login` callback page
 
 `generate.mjs` runs `sync.mjs`, then renders the bitmaps in Chromium:
 
@@ -56,7 +56,7 @@ At 24px and below, the star grows and thickens (`iconStar`). The margins in
 
 ## Recording the GIF
 
-The write-on timings mirror `MulticaWordmark` (`multica-wordmark.tsx`) and its
+The write-on timings mirror `DelegoraWordmark` (`delegora-wordmark.tsx`) and its
 keyframes in `packages/ui/styles/base.css`. Change all three together.
 
 Frames are captured by pausing every animation and seeking it to each frame's

@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { pipelineListOptions, useCreateInitiative } from "@multica/core/pipeline";
-import { Button } from "@multica/ui/components/ui/button";
+import { errorCode } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { pipelineListOptions, useCreateInitiative } from "@delegora/core/pipeline";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -14,16 +14,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 
 // The server's limits: the title in characters, the thesis in bytes.

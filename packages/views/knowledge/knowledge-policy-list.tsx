@@ -2,14 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   knowledgePoliciesOptions,
   useDeleteKnowledgePolicy,
@@ -17,7 +17,7 @@ import {
   type KnowledgeBase,
   type KnowledgeKind,
   type KnowledgePublishMode,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 
 const EDITABLE_MODES = ["manual", "auto_after_review", "auto"] as const;

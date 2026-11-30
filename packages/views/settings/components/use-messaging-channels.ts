@@ -1,14 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { larkInstallationsOptions } from "@multica/core/lark";
-import { slackInstallationsOptions } from "@multica/core/slack";
-import { dingtalkInstallationsOptions } from "@multica/core/dingtalk";
-import { wecomInstallationsOptions } from "@multica/core/wecom";
-import { weixinInstallationsOptions } from "@multica/core/weixin";
-import { telegramInstallationsOptions } from "@multica/core/telegram";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { larkInstallationsOptions } from "@delegora/core/lark";
+import { slackInstallationsOptions } from "@delegora/core/slack";
+import { dingtalkInstallationsOptions } from "@delegora/core/dingtalk";
+import { wecomInstallationsOptions } from "@delegora/core/wecom";
+import { weixinInstallationsOptions } from "@delegora/core/weixin";
+import { telegramInstallationsOptions } from "@delegora/core/telegram";
 import type {
   Agent,
   LarkInstallation,
@@ -17,7 +17,7 @@ import type {
   WecomInstallation,
   TelegramInstallation,
   WeixinInstallation,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import type { ChannelIntegration } from "./settings-navigation";
 
 export type ChannelConnection =

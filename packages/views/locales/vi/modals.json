@@ -281,7 +281,7 @@
       "search_placeholder": "Tìm tác nhân và nhóm...",
       "agents_group": "Tác nhân",
       "squads_group": "Nhóm",
-      "version_missing": "Daemon của tác nhân này không báo cáo phiên bản CLI. Tạo cùng tác nhân yêu cầu multica CLI ≥ {{min}}. Hãy nâng cấp daemon và kết nối lại, hoặc chuyển sang tạo thủ công.",
+      "version_missing": "Daemon của tác nhân này không báo cáo phiên bản CLI. Tạo cùng tác nhân yêu cầu delegora CLI ≥ {{min}}. Hãy nâng cấp daemon và kết nối lại, hoặc chuyển sang tạo thủ công.",
       "version_below": "CLI của daemon tác nhân này là {{current}} — Tạo cùng tác nhân cần ≥ {{min}}. Hãy nâng cấp daemon, hoặc chuyển sang tạo thủ công.",
       "prompt_placeholder": "Cho tác nhân biết cần làm gì, ví dụ \"sửa việc tải hộp thư đến chậm trong dự án Web\"",
       "source_context_prompt_placeholder": "Cho tác nhân biết cần làm gì với ngữ cảnh này, ví dụ \"tiếp tục điều tra và sửa vấn đề được mô tả ở đây\"",

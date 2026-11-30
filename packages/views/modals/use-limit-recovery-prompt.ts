@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   useModalStore,
   type LimitRecoveryReason,
-} from "@multica/core/modals";
+} from "@delegora/core/modals";
 
 export const SUPPORTED_PLAN_LIMIT_GATES = [
   "agents",

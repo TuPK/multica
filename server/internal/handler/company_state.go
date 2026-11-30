@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // Company controls (spec 4.5). Reads are open to every member. Changing the

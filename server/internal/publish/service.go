@@ -12,11 +12,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Errors the handlers map to HTTP statuses.
@@ -468,7 +468,7 @@ func (s *Service) ensureProfileKey(ctx context.Context, ws pgtype.UUID, client *
 	}
 	// The profile title must be unique on the Ayrshare account; the workspace id
 	// is unique and stable.
-	title := "multica-" + util.UUIDToString(ws)
+	title := "delegora-" + util.UUIDToString(ws)
 	created, refID, err := client.CreateProfile(ctx, title)
 	if err != nil {
 		return "", fmt.Errorf("create Ayrshare profile: %w", err)

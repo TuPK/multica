@@ -33,9 +33,9 @@ Delegora はファイルシステムのサンドボックスを提供しませ�
 
 以下は実在する分離ですが、利便性と影響範囲の縮小のためのものであり、能動的に脱出を試みる実行に対するセキュリティ境界では**ありません**:
 
-- **実行ごとの作業ディレクトリ。** 各実行は `~/multica_workspaces/` 配下に専用の workdir を持ち、同時に進む実行が同じチェックアウトで衝突しません。
+- **実行ごとの作業ディレクトリ。** 各実行は `~/delegora_workspaces/` 配下に専用の workdir を持ち、同時に進む実行が同じチェックアウトで衝突しません。
 - **実行ごとのエージェント状態。** Codex の各実行には専用の `CODEX_HOME` があり、設定・セッション・スキルを保持するため、`~/.codex/` を汚しません。
-- **実行スコープの API トークン。** 実行に渡される `MULTICA_TOKEN` はサーバー側でそのエージェントと実行に紐づけられており、実行が Delegora API 上であなたや他のエージェントとして振る舞うことはできません。
+- **実行スコープの API トークン。** 実行に渡される `DELEGORA_TOKEN` はサーバー側でそのエージェントと実行に紐づけられており、実行が Delegora API 上であなたや他のエージェントとして振る舞うことはできません。
 
 ## 境界ではないもの
 
@@ -54,4 +54,4 @@ Linux では以前、Codex 実行は `workspace-write` サンドボックスと�
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-Codex の実効設定を確認するには、その実行の `CODEX_HOME` にある `config.toml` の管理ブロックを見てください。`# BEGIN multica-managed` と `# END multica-managed` に挟まれた部分は、実行のたびにデーモンが書き込みます。
+Codex の実効設定を確認するには、その実行の `CODEX_HOME` にある `config.toml` の管理ブロックを見てください。`# BEGIN delegora-managed` と `# END delegora-managed` に挟まれた部分は、実行のたびにデーモンが書き込みます。

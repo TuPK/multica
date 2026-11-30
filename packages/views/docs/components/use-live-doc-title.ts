@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { docKeys } from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Doc } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { docKeys } from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Doc } from "@delegora/core/types";
 
 const SAVE_DELAY_MS = 800;
 

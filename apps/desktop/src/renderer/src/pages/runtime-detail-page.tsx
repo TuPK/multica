@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import {
   RuntimeDetailPage as SharedRuntimeDetailPage,
   RuntimeSettingsPage as SharedRuntimeSettingsPage,
-} from "@multica/views/runtimes";
+} from "@delegora/views/runtimes";
 import { DaemonRuntimeActions } from "../components/daemon-runtime-card";
 import { useDesktopRuntimeContext } from "../components/use-desktop-runtime-context";
 

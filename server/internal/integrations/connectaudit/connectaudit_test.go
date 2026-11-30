@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 func TestEntryNamesTheInstallerAndTheInstallation(t *testing.T) {

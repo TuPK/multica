@@ -1,6 +1,6 @@
 # Motion
 
-Import durations and curves from `@multica/ui/lib/motion`.
+Import durations and curves from `@delegora/ui/lib/motion`.
 
 ## Usage
 
@@ -97,7 +97,7 @@ An animated container must not break the controls inside it, while it moves or a
 The Appearance setting "Reduce motion" and the system's `prefers-reduced-motion` both mean instant: no movement, no size animation, no fade in its place.
 
 - The Appearance setting zeroes CSS animation and transition durations for the whole document. The system setting reaches CSS only through media queries, so every CSS animation or transition also carries `motion-reduce:animate-none` or `motion-reduce:transition-none`.
-- JavaScript motion (motion/react, WAAPI) reads `useReducedMotion()` from `@multica/core/appearance`, or `prefersReducedMotion()` outside render, which cover both settings. With either set, pass `duration: 0` or skip the animation. motion's own `useReducedMotion` and a bare `matchMedia` check see only the system setting. `MotionProvider` at the app root makes motion/react skip transform and layout animation under either setting, but opacity and color still animate, so the `duration: 0` above still applies.
+- JavaScript motion (motion/react, WAAPI) reads `useReducedMotion()` from `@delegora/core/appearance`, or `prefersReducedMotion()` outside render, which cover both settings. With either set, pass `duration: 0` or skip the animation. motion's own `useReducedMotion` and a bare `matchMedia` check see only the system setting. `MotionProvider` at the app root makes motion/react skip transform and layout animation under either setting, but opacity and color still animate, so the `duration: 0` above still applies.
 - Test the reduced branch: with reduced motion, the end state is there in the same frame.
 - Two checks enforce this. The `NO_SYSTEM_ONLY_REDUCED_MOTION` lint rule rejects a `prefers-reduced-motion` query string in `packages/views`, `apps/web` and `apps/desktop`. `packages/ui/styles/reduced-motion.test.ts` reads every stylesheet in `packages/ui`, `packages/views`, `apps/desktop` and `apps/web` (except the marketing site), and fails when a class starts an animation and no `@media (prefers-reduced-motion: reduce)` rule in the same file stops it; the few exceptions are listed in that test by file and class, each with its reason.
 

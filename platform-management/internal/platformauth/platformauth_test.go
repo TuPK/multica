@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/internal/emailhash"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/internal/emailhash"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 var sixDigits = regexp.MustCompile(`^[0-9]{6}$`)
@@ -557,8 +557,8 @@ func TestMiddlewareFailuresAreAll404(t *testing.T) {
 		setup func(e *env) request
 	}{
 		{"no cookie", func(e *env) request { return request{} }},
-		{"multica_auth cookie only", func(e *env) request {
-			return request{cookies: []*http.Cookie{{Name: "multica_auth", Value: good(e)}}}
+		{"delegora_auth cookie only", func(e *env) request {
+			return request{cookies: []*http.Cookie{{Name: "delegora_auth", Value: good(e)}}}
 		}},
 		{"a token in Authorization only", func(e *env) request {
 			return request{headers: map[string]string{"Authorization": "Bearer " + good(e)}}
@@ -641,7 +641,7 @@ func TestMiddlewareReadsOnlyTheSessionCookie(t *testing.T) {
 	e := newEnv(t)
 	tok := e.token(staffUserID, e.now)
 	rec := e.me(request{
-		cookies: []*http.Cookie{sessionCookie(tok), {Name: "multica_auth", Value: "garbage"}},
+		cookies: []*http.Cookie{sessionCookie(tok), {Name: "delegora_auth", Value: "garbage"}},
 		headers: map[string]string{"Authorization": "Bearer garbage"},
 	})
 	if rec.Code != http.StatusOK {

@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // drainTick runs one pass over the workspace with room to finish: these tests

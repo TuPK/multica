@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     hubFileListOptions: (_wsId: string, kind: string, refId: string, versionId?: string) => ({
@@ -56,7 +56,7 @@ vi.mock("@tanstack/react-virtual", () => ({
   }),
 }));
 
-vi.mock("@multica/ui/hooks/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@delegora/ui/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
 vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
@@ -66,7 +66,7 @@ vi.mock("../rich-content", () => ({
   RichContent: ({ content }: { content: string }) => <div data-testid="rich-content">{content}</div>,
 }));
 
-import { HubFileConflictError } from "@multica/core/hub";
+import { HubFileConflictError } from "@delegora/core/hub";
 import { HubItemFiles } from "./hub-item-files";
 import { useHubFiles } from "./use-hub-files";
 
@@ -96,7 +96,7 @@ function Harness({
       kind={kind}
       canEdit={canEdit}
       files={files}
-      reservedPath={kind === "skill" ? "SKILL.md" : "multica.plugin.json"}
+      reservedPath={kind === "skill" ? "SKILL.md" : "delegora.plugin.json"}
       currentVersion={currentVersion}
       publishedVersions={publishedVersions}
     />
@@ -127,12 +127,12 @@ function seedSkill() {
 
 function seedPlugin() {
   mocks.list = [
-    { path: "multica.plugin.json", size_bytes: 30 },
+    { path: "delegora.plugin.json", size_bytes: 30 },
     { path: "index.js", size_bytes: 12 },
     { path: "logo.png", size_bytes: 900 },
   ];
   mocks.files = {
-    "multica.plugin.json": { content: '{"key":"x"}', is_binary: false, etag: "h1", size_bytes: 30 },
+    "delegora.plugin.json": { content: '{"key":"x"}', is_binary: false, etag: "h1", size_bytes: 30 },
     "index.js": { content: "export const a = 1;", is_binary: false, etag: "h2", size_bytes: 12 },
     "logo.png": { content: null, is_binary: true, etag: "h3", size_bytes: 900 },
   };
@@ -459,7 +459,8 @@ describe("plugin files: immutable versions and draft publish", () => {
       await screen.findByText("Only workspace admins and owners can edit a plugin."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Publish new version" })).toBeNull();
-    await screen.findByRole("treeitem", { name: "index.js" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("treeitem", { name: "index.js" }));
     expect(await editor("index.js")).toHaveAttribute("readonly");
   });
 

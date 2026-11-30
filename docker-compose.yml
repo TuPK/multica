@@ -1,4 +1,4 @@
-name: multica
+name: delegora
 
 services:
   postgres:

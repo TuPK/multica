@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 const TypeWeixin channel.Type = "weixin"

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enOnboarding from "../locales/en/onboarding.json";
 import enWorkspace from "../locales/en/workspace.json";
@@ -11,21 +11,21 @@ const TEST_RESOURCES = {
 
 vi.mock("../auth", () => ({ useLogout: () => vi.fn() }));
 
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useConfigStore: (
     selector: (s: { workspaceCreationDisabled: boolean; daemonAppUrl: string }) => unknown,
   ) => selector({ workspaceCreationDisabled: false, daemonAppUrl: "" }),
 }));
 
-vi.mock("@multica/core/api", () => ({
-  api: { getBaseUrl: () => "https://multica.ai" },
+vi.mock("@delegora/core/api", () => ({
+  api: { getBaseUrl: () => "https://delegora.io.vn" },
 }));
 
-vi.mock("@multica/core/workspace/mutations", () => ({
+vi.mock("@delegora/core/workspace/mutations", () => ({
   useCreateWorkspace: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector: (s: { user: unknown }) => unknown) =>
       selector({ user: { id: "u-1", onboarding_questionnaire: {} } }),
@@ -35,7 +35,7 @@ vi.mock("@multica/core/auth", () => ({
 
 // Returning one workspace proves new-workspace mode does not offer to
 // continue with it.
-vi.mock("@multica/core/workspace", () => {
+vi.mock("@delegora/core/workspace", () => {
   return {
     useWorkspaceList: () => ({
       workspaces: [{ id: "ws-1", name: "Existing", slug: "existing" }],
@@ -44,9 +44,9 @@ vi.mock("@multica/core/workspace", () => {
   };
 });
 
-vi.mock("@multica/core/onboarding", async () => {
+vi.mock("@delegora/core/onboarding", async () => {
   const actual = await vi.importActual<Record<string, unknown>>(
-    "@multica/core/onboarding",
+    "@delegora/core/onboarding",
   );
   return { ...actual, useBootstrapMika: () => ({ mutateAsync: vi.fn() }) };
 });

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // Gold is a human-labelled answer for one topic. Only a person writes it.

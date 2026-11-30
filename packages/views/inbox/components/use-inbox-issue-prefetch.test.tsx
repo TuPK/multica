@@ -2,16 +2,16 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "@multica/core/api";
-import { issueKeys } from "@multica/core/issues/queries";
-import type { InboxItem } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { issueKeys } from "@delegora/core/issues/queries";
+import type { InboxItem } from "@delegora/core/types";
 import { useInboxIssuePrefetch } from "./use-inbox-issue-prefetch";
 
 const prefetchRoute = vi.fn();
 const viewer = vi.hoisted(() => ({ guest: false }));
 vi.mock("../../navigation", () => ({ useNavigation: () => ({ prefetch: prefetchRoute }) }));
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
+vi.mock("@delegora/core/api", () => ({
   api: {
     getIssue: vi.fn(async (ref: string) => {
       const id = ref.replace(/^MUL-/, "");

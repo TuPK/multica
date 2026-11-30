@@ -13,9 +13,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Performance checks for the company (plan 12.4). They build a company of
@@ -23,12 +23,12 @@ import (
 // the pipeline board's list query with 200 cards. They are slow, so they run only
 // when asked:
 //
-//	MULTICA_COMPANY_PERF=1 go test ./internal/service -run TestCompanyPerf -count=1 -v
+//	DELEGORA_COMPANY_PERF=1 go test ./internal/service -run TestCompanyPerf -count=1 -v
 //
 // Results are recorded in docs/engineering/runbooks/performance.md.
 func TestCompanyPerf(t *testing.T) {
-	if os.Getenv("MULTICA_COMPANY_PERF") != "1" {
-		t.Skip("set MULTICA_COMPANY_PERF=1 to run the company performance checks")
+	if os.Getenv("DELEGORA_COMPANY_PERF") != "1" {
+		t.Skip("set DELEGORA_COMPANY_PERF=1 to run the company performance checks")
 	}
 	ctx := context.Background()
 	pool := newResolveOriginatorPool(t)

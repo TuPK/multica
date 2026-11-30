@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { ExternalLink } from "@multica/ui/icons";
-import { knowledgeDocumentsOptions, type KnowledgeBase } from "@multica/core/knowledge";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { ExternalLink } from "@delegora/ui/icons";
+import { knowledgeDocumentsOptions, type KnowledgeBase } from "@delegora/core/knowledge";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink } from "../navigation";
 import { useT } from "../i18n";
 import { KnowledgeDocuments } from "./knowledge-documents";

@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 func setAllocationFixture(e *env) {

@@ -12,10 +12,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/util"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/composio/composiotest"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/composio/composiotest"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // ---- fakes ---------------------------------------------------------------
@@ -240,8 +240,8 @@ func newTestService(t *testing.T, client SDK, store Store) *Service {
 	}
 	svc, err := NewService(client, store, Config{
 		StateSecret:     testSecret,
-		CallbackBaseURL: "https://multica.ai",
-		FrontendBaseURL: "https://multica.ai",
+		CallbackBaseURL: "https://delegora.io.vn",
+		FrontendBaseURL: "https://delegora.io.vn",
 		Now:             func() time.Time { return time.Unix(1_700_000_000, 0) },
 	})
 	if err != nil {
@@ -291,7 +291,7 @@ func TestBeginConnect_MappingAndState(t *testing.T) {
 	}
 	// callback URL carries the signed state and points at our callback path
 	cb := sdkFake.lastCreateLink.CallbackURL
-	if !strings.HasPrefix(cb, "https://multica.ai"+callbackPath+"?state=") {
+	if !strings.HasPrefix(cb, "https://delegora.io.vn"+callbackPath+"?state=") {
 		t.Fatalf("callback url = %q", cb)
 	}
 	u, _ := url.Parse(cb)
@@ -760,26 +760,26 @@ func TestCreateMCPSession_PinsConnectedAccounts(t *testing.T) {
 func TestCallbackRedirect(t *testing.T) {
 	t.Parallel()
 	svc := newTestService(t, &fakeSDK{}, newFakeStore())
-	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion"}, true); got != "https://multica.ai/settings?connected=notion&tab=apps" {
+	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion"}, true); got != "https://delegora.io.vn/settings?connected=notion&tab=apps" {
 		t.Errorf("success redirect = %q", got)
 	}
-	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion"}, false); got != "https://multica.ai/settings?error=composio_connect_failed&tab=apps" {
+	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion"}, false); got != "https://delegora.io.vn/settings?error=composio_connect_failed&tab=apps" {
 		t.Errorf("failure redirect = %q", got)
 	}
-	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", ReturnTo: "/acme/issues/MUL-1?tab=x"}, true); got != "https://multica.ai/acme/issues/MUL-1?app_connected=notion&tab=x" {
+	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", ReturnTo: "/acme/issues/MUL-1?tab=x"}, true); got != "https://delegora.io.vn/acme/issues/MUL-1?app_connected=notion&tab=x" {
 		t.Errorf("return redirect = %q", got)
 	}
-	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", ReturnTo: "//evil.example/x"}, false); got != "https://multica.ai/settings?error=composio_connect_failed&tab=apps" {
+	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", ReturnTo: "//evil.example/x"}, false); got != "https://delegora.io.vn/settings?error=composio_connect_failed&tab=apps" {
 		t.Errorf("unsafe return path not ignored: %q", got)
 	}
-	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", WorkspaceID: "w"}, true); got != "https://multica.ai/settings?connected=notion&scope=team&tab=apps" {
+	if got := svc.CallbackRedirect(CallbackResult{ToolkitSlug: "notion", WorkspaceID: "w"}, true); got != "https://delegora.io.vn/settings?connected=notion&scope=team&tab=apps" {
 		t.Errorf("team redirect = %q", got)
 	} // A plan refusal keeps the ordinary failure fields, so older pages still
 	// report a failure, and adds the reason for pages that show the upgrade.
-	if got := svc.CallbackRedirectFailure(CallbackResult{ToolkitSlug: "notion", WorkspaceID: "w"}, CallbackFeatureLockedReason); got != "https://multica.ai/settings?error=composio_connect_failed&reason=feature_locked&scope=team&tab=apps" {
+	if got := svc.CallbackRedirectFailure(CallbackResult{ToolkitSlug: "notion", WorkspaceID: "w"}, CallbackFeatureLockedReason); got != "https://delegora.io.vn/settings?error=composio_connect_failed&reason=feature_locked&scope=team&tab=apps" {
 		t.Errorf("refused team redirect = %q", got)
 	}
-	if got := svc.CallbackRedirectFailure(CallbackResult{ToolkitSlug: "notion", ReturnTo: "/acme/issues/MUL-1"}, CallbackFeatureLockedReason); got != "https://multica.ai/acme/issues/MUL-1?app_connect_error=notion&app_connect_error_reason=feature_locked" {
+	if got := svc.CallbackRedirectFailure(CallbackResult{ToolkitSlug: "notion", ReturnTo: "/acme/issues/MUL-1"}, CallbackFeatureLockedReason); got != "https://delegora.io.vn/acme/issues/MUL-1?app_connect_error=notion&app_connect_error_reason=feature_locked" {
 		t.Errorf("refused return redirect = %q", got)
 	}
 }

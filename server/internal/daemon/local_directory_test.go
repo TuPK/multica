@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 func TestFindLocalDirectoryAssignment(t *testing.T) {

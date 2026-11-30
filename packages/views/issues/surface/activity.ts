@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { AgentTask } from "@multica/core/types";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { AgentTask } from "@delegora/core/types";
 
 export interface IssueActivityState {
   isWorking: boolean;

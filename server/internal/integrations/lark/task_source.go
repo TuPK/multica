@@ -1,8 +1,8 @@
 package lark
 
 import (
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // TaskSource returns the Feishu ids of the message a chat task answers. It

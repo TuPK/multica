@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialFigure, useDemoCopy } from "./demo-kit";
 
 type Mode = "offline" | "online";
@@ -11,7 +11,7 @@ const copy = {
     kicker: "RUNTIME BINDING",
     title: "What happens when a runtime is offline",
     tabs: { offline: "Bound machine offline", online: "Bound machine reconnects" } as Record<Mode, string>,
-    queueTitle: "MULTICA QUEUE",
+    queueTitle: "DELEGORA QUEUE",
     runTag: "Run #42 · Engineer",
     queuedState: "Waiting in queue",
     claimedState: "Claimed → Working",
@@ -31,7 +31,7 @@ const copy = {
     kicker: "运行时绑定",
     title: "绑定的电脑离线时会发生什么",
     tabs: { offline: "绑定电脑离线", online: "绑定电脑重新上线" } as Record<Mode, string>,
-    queueTitle: "MULTICA 运行队列",
+    queueTitle: "DELEGORA 运行队列",
     runTag: "Run #42 · Engineer",
     queuedState: "在队列中等待",
     claimedState: "已领取 → 正在工作",
@@ -51,7 +51,7 @@ const copy = {
     kicker: "執行環境綁定",
     title: "綁定的電腦離線時會發生什麼",
     tabs: { offline: "綁定電腦離線", online: "綁定電腦重新上線" } as Record<Mode, string>,
-    queueTitle: "MULTICA 執行佇列",
+    queueTitle: "DELEGORA 執行佇列",
     runTag: "Run #42 · Engineer",
     queuedState: "在佇列中等待",
     claimedState: "已領取 → 正在工作",
@@ -71,7 +71,7 @@ const copy = {
     kicker: "RUNTIME BINDING",
     title: "ランタイムがオフラインのときの動作",
     tabs: { offline: "紐づく PC がオフライン", online: "再接続後" } as Record<Mode, string>,
-    queueTitle: "MULTICA キュー",
+    queueTitle: "DELEGORA キュー",
     runTag: "Run #42 · Engineer",
     queuedState: "キューで待機中",
     claimedState: "取得済み → 作業中",
@@ -91,7 +91,7 @@ const copy = {
     kicker: "RUNTIME BINDING",
     title: "연결된 런타임이 오프라인일 때",
     tabs: { offline: "바인딩 PC 오프라인", online: "다시 온라인 전환" } as Record<Mode, string>,
-    queueTitle: "MULTICA 대기열",
+    queueTitle: "DELEGORA 대기열",
     runTag: "Run #42 · Engineer",
     queuedState: "대기열에서 대기 중",
     claimedState: "수신 완료 → 작업 중",
@@ -111,7 +111,7 @@ const copy = {
     kicker: "LIAISON RUNTIME",
     title: "Comportement lorsqu'un runtime est hors ligne",
     tabs: { offline: "Machine liée hors ligne", online: "Machine reconnectée" } as Record<Mode, string>,
-    queueTitle: "FILE MULTICA",
+    queueTitle: "FILE DELEGORA",
     runTag: "Run #42 · Engineer",
     queuedState: "En attente dans la file",
     claimedState: "Prise en charge → En cours",
@@ -131,7 +131,7 @@ const copy = {
     kicker: "VINCULAÇÃO DE RUNTIME",
     title: "O que acontece quando um runtime está offline",
     tabs: { offline: "Máquina vinculada offline", online: "Máquina vinculada reconecta" } as Record<Mode, string>,
-    queueTitle: "FILA DO MULTICA",
+    queueTitle: "FILA DO DELEGORA",
     runTag: "Execução #42 · Engineer",
     queuedState: "Aguardando na fila",
     claimedState: "Assumida → Trabalhando",

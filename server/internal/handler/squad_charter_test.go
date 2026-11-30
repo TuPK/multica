@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // charterBody is a complete, valid charter save at the given revision.
@@ -84,9 +84,9 @@ func TestSquadCharterDefaultsBeforeFirstSave(t *testing.T) {
 // admins, save; a user outside the workspace sees nothing at all.
 func TestSquadCharterPermissions(t *testing.T) {
 	suffix := uniqueSuffix()
-	creatorID := createPlainMember(t, "charter-creator-"+suffix+"@multica.test")
-	otherID := createPlainMember(t, "charter-other-"+suffix+"@multica.test")
-	outsiderID := dbfx.User(t, "Charter Outsider", "charter-outsider-"+suffix+"@multica.test")
+	creatorID := createPlainMember(t, "charter-creator-"+suffix+"@delegora.test")
+	otherID := createPlainMember(t, "charter-other-"+suffix+"@delegora.test")
+	outsiderID := dbfx.User(t, "Charter Outsider", "charter-outsider-"+suffix+"@delegora.test")
 	leaderID := createHandlerTestAgent(t, "charter-perm-leader-"+suffix, nil)
 	squad := createSquadAs(t, creatorID, "Charter Permission Squad", leaderID)
 	cleanupSquadCharter(t, squad.ID)

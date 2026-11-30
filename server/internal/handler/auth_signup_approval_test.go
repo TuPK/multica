@@ -2,16 +2,16 @@ package handler
 
 import (
 	"context"
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 	"net/http"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/planlimit"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/planlimit"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // signupHandler is the login handler with public signup open or closed.

@@ -160,13 +160,13 @@ describe("installContextMenu — forwarding", () => {
     wc.fire(
       params({
         isEditable: true,
-        linkURL: "https://multica.ai/welcome",
+        linkURL: "https://delegora.io.vn/welcome",
         misspelledWord: "teh",
         dictionarySuggestions: ["the"],
       }),
     );
     const serialized = JSON.stringify(wc.lastRequest());
-    expect(serialized).not.toContain("multica.ai");
+    expect(serialized).not.toContain("delegora.io.vn");
     expect(serialized).not.toContain("teh");
   });
 });
@@ -277,15 +277,15 @@ describe("installContextMenu — spelling", () => {
 describe("installContextMenu — links and images", () => {
   it("opens and copies main's copy of an http(s) link", () => {
     const wc = setup();
-    wc.fire(params({ linkURL: "https://multica.ai/welcome" }));
+    wc.fire(params({ linkURL: "https://delegora.io.vn/welcome" }));
     expect(wc.lastRequest().hasLink).toBe(true);
 
     wc.command({ id: wc.lastRequest().id, type: "openLink" });
-    expect(ctx.openExternalSpy).toHaveBeenCalledWith("https://multica.ai/welcome");
+    expect(ctx.openExternalSpy).toHaveBeenCalledWith("https://delegora.io.vn/welcome");
 
-    wc.fire(params({ linkURL: "https://multica.ai/welcome" }));
+    wc.fire(params({ linkURL: "https://delegora.io.vn/welcome" }));
     wc.command({ id: wc.lastRequest().id, type: "copyLink" });
-    expect(ctx.clipboardWriteText).toHaveBeenCalledWith("https://multica.ai/welcome");
+    expect(ctx.clipboardWriteText).toHaveBeenCalledWith("https://delegora.io.vn/welcome");
   });
 
   it("does not offer links that are not http(s)", () => {

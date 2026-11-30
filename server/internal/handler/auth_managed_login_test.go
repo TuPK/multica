@@ -2,7 +2,7 @@ package handler
 
 import (
 	"context"
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 	"net/http"
 	"testing"
 	"time"
@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // newTestHandler builds a handler with only the given config, for tests that

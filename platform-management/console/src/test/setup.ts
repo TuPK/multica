@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
-import "@multica/vitest-setup/web-storage";
+import "@delegora/vitest-setup/web-storage";
 import { afterAll, expect, vi } from "vitest";
 
 // input-otp schedules short state updates (10 ms and 50 ms) that it does not

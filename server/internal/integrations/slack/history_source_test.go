@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 	"github.com/slack-go/slack"
 )
 

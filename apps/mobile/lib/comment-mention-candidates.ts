@@ -6,7 +6,7 @@
  * squad mentions, and it does not page the whole workspace with `@all`.
  * Mirrors `packages/views/editor/extensions/mention-suggestion.tsx`.
  */
-import type { Agent, MemberWithUser, Squad } from "@multica/core/types";
+import type { Agent, MemberWithUser, Squad } from "@delegora/core/types";
 
 export interface CommentMentionCandidates {
   all: boolean;

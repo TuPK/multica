@@ -7,7 +7,7 @@ package wecom
 // mention is delivered as part of the message text: "@Delegora Bot /issue 登录
 // 失败". The shared command parsers read the first non-empty line and want the
 // directive at the start of it, so with the mention still in front they see
-// "@Multica" and decide this is ordinary prose. Every slash command in every
+// "@Delegora" and decide this is ordinary prose. Every slash command in every
 // group was silently dropped: no issue filed, no context clear, and nothing
 // said to the person about it.
 //
@@ -23,8 +23,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 )
 
 // groupCallbackFrame is a real group delivery: WeCom only forwards a group

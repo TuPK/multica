@@ -11,10 +11,10 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/runtimeapps"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/runtimeapps"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const (
@@ -206,7 +206,7 @@ func (s *Service) dispatch(ctx context.Context, rn *run, req rpcRequest) (rpcRes
 		resp.Result = map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "multica-apps", "version": "1"},
+			"serverInfo":      map[string]any{"name": "delegora-apps", "version": "1"},
 			"instructions":    gatewayInstructions,
 		}
 	case "ping":

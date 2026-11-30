@@ -7,10 +7,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // The built-in metrics (spec 4.1), computed nightly into readings. A window

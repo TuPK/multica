@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useCurrentMember } from "@multica/core/permissions";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { AppsOverview } from "@multica/core/types";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { AppsOverview } from "@delegora/core/types";
 import { agentAppsForViewer } from "./app-status";
 
 /**

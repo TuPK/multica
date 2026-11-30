@@ -31,11 +31,11 @@ The monorepo enforces strict package boundaries:
 | Package | May depend on | Must NOT depend on |
 | --- | --- | --- |
 | `packages/core` | nothing app-specific | `react-dom`, `next/*`, UI libraries, `process.env`, direct `localStorage` or `sessionStorage` (persist through `StorageAdapter`; only `analytics/exception-dedupe.ts` and `appearance/safe-mode.ts` use tab-scoped `sessionStorage`) |
-| `packages/ui` | nothing | `@multica/core`, business logic |
+| `packages/ui` | nothing | `@delegora/core`, business logic |
 | `packages/views` | `core/`, `ui/` | `next/*`, `react-router-dom`, store definitions |
 | `apps/web/platform/` | `next/*` | other apps |
 | `apps/desktop/.../platform/` | `react-router-dom`, electron | other apps |
-| `apps/mobile/` | types and pure functions from `@multica/core`, through each module's own subpath | Web/Desktop React pages, stores, and platform implementations, including core barrels that re-export them |
+| `apps/mobile/` | types and pure functions from `@delegora/core`, through each module's own subpath | Web/Desktop React pages, stores, and platform implementations, including core barrels that re-export them |
 
 The root `AGENTS.md` is the source for these boundaries and their narrow exceptions; change both together. Lint enforces the `packages/core` row (`packages/core/eslint.config.mjs`) and mobile's core imports (`apps/mobile/eslint.config.js`).
 
@@ -109,12 +109,12 @@ Conventional format: `feat(scope)`, `fix(scope)`, `refactor(scope)`, `docs`, `te
 
 This is the **mandatory** glossary for every translation PR. It used to live at `packages/views/locales/glossary.md`; that file has been removed and this page replaces it.
 
-### The core distinction: everyday noun vs Multica-specific term
+### The core distinction: everyday noun vs Delegora-specific term
 
 Delegora's product nouns split into two categories:
 
 - **Everyday noun** — the word a user would say out loud for it. **Translate fully**, whether or not it is a database entity: `issue` → 任务, `workspace` → 工作区, `project` → 项目.
-- **Multica-specific term** — a concept no local word carries (`skill`), or a schema-level identifier a user may have to type or match (`todo`, `in_progress`, `task_id`). Render as **lowercase English** so it reads like a type name.
+- **Delegora-specific term** — a concept no local word carries (`skill`), or a schema-level identifier a user may have to type or match (`todo`, `in_progress`, `task_id`). Render as **lowercase English** so it reads like a type name.
 
 The Chinese pages under `apps/docs/content/docs/*.zh.mdx` are the de facto voice standard for everything else on this page. The `*.zh.mdx`, `*.ja.mdx`, and `*.ko.mdx` prose now follows the table below as well.
 
@@ -133,10 +133,10 @@ What does not move:
 
 - **API / DB fields** stay `issue` / `task` / `skill` everywhere: `issue_status`, `task_id`, `skill_uuid`. Developer prose calls the product object a Run and may clarify it as “Run (`task_id` in the API)” when the identifier matters.
 - **Code references and literal commands** stay English: `delegora issue ...`, the `/issue` Slack and Lark slash command.
-- **`skill`** keeps lowercase English in Chinese text — a Multica-specific concept with no established Chinese term; titles may capitalize as `Skills`.
+- **`skill`** keeps lowercase English in Chinese text — a Delegora-specific concept with no established Chinese term; titles may capitalize as `Skills`.
 - **`issue` in the "problem" sense** (runtime health) is a plain noun, not the entity: `{{count}} issues` on a machine card is `{{count}} 个异常` / `問題 {{count}} 件` / `문제 {{count}}개`, never the entity word.
 
-**Why `issue` is translated while `skill` is not**: users file and read issues all day, and "issue" has no meaning in Chinese, Japanese, or Korean outside of dev jargon. The everyday task word is what people already say for this. `skill` is a Multica-specific concept where no local word carries the meaning.
+**Why `issue` is translated while `skill` is not**: users file and read issues all day, and "issue" has no meaning in Chinese, Japanese, or Korean outside of dev jargon. The everyday task word is what people already say for this. `skill` is a Delegora-specific concept where no local word carries the meaning.
 
 Other product nouns follow the same "translate what has a settled local word" test:
 

@@ -12,11 +12,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/mfa"
-	"github.com/multica-ai/multica/platform-management/internal/money"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/mfa"
+	"github.com/TuPK/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 const (
@@ -170,7 +170,7 @@ type Config struct {
 	RedisURL      string
 	AdminEmails   []string
 	SessionSecret string
-	// MFASecretKey is MULTICA_MFA_SECRET_KEY decoded: the key Delegora seals
+	// MFASecretKey is DELEGORA_MFA_SECRET_KEY decoded: the key Delegora seals
 	// TOTP secrets with, shared so the console can check staff codes.
 	MFASecretKey []byte
 	APIPort      string

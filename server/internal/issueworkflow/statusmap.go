@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // builtInMeanings name the built-in statuses the runtime rules pick by

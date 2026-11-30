@@ -3,9 +3,9 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { memberListOptions, agentListOptions } from "@multica/core/workspace/queries";
-import type { IssueStatusEntry } from "@multica/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { memberListOptions, agentListOptions } from "@delegora/core/workspace/queries";
+import type { IssueStatusEntry } from "@delegora/core/types";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { ActorAvatar } from "../../common/actor-avatar";

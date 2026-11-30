@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // guestRouter mounts routes behind the workspace member guard for a member with

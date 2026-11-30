@@ -10,12 +10,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { projectKeys } from "@multica/core/projects/queries";
-import type { Project } from "@multica/core/types";
+import { projectKeys } from "@delegora/core/projects/queries";
+import type { Project } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyBoardDialog } from "./company-board-dialog";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("../../issues/surface/issue-surface", () => ({
   IssueSurface: ({ scope }: { scope: { type: string; projectId?: string } }) => (
     <div data-testid="surface">{scope.type === "project" ? `project ${scope.projectId}` : "every issue"}</div>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import { renderWithI18n } from "../test/i18n";
 import { GovernancePage } from "./governance-page";
 import { RUNNING } from "./governance-test-mocks";
@@ -31,21 +31,21 @@ const nav = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_principal" ? flags.principal : fallback),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "u-1", role: role.value, member: null, isLoading: false }),
 }));
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
 vi.mock("../navigation", () => ({

@@ -50,7 +50,7 @@ AI 代理所有者或工作區 owner/admin 可以把 AI 代理接入釘釘。一
 </Step>
 <Step>
 
-### 關聯釘釘帳號與 Delegora 平臺帳號 [#5-關聯釘釘帳號與-multica-平臺帳號]
+### 關聯釘釘帳號與 Delegora 平臺帳號 [#5-關聯釘釘帳號與-delegora-平臺帳號]
 
 在釘釘上跟 Bot 私聊，或者在群裡 @ Bot，觸發一次關聯請求。Bot 會在私聊裡發來一個連結（有效期約 15 分鐘），點選後看到連線成功的提示即完成關聯。
 
@@ -106,7 +106,7 @@ Delegora 收到釘釘訊息後，會嘗試在原訊息上新增釘釘的 `收到
 Delegora Cloud 使用者可跳過本節。自託管部署需要先設定一個用於加密釘釘 `AppSecret` 的金鑰：
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 可以這樣生成：
@@ -117,7 +117,7 @@ openssl rand -base64 32
 
 重啟 API 服務後，再連線釘釘。該金鑰需要長期儲存：更換或丟失後，已有 token 無法解密，需要重新連線。
 
-帳號繫結連結使用 `MULTICA_APP_URL`，未設定時回退到 `FRONTEND_ORIGIN`；它需要指向成員可以訪問的 Delegora 地址。
+帳號繫結連結使用 `DELEGORA_APP_URL`，未設定時回退到 `FRONTEND_ORIGIN`；它需要指向成員可以訪問的 Delegora 地址。
 
 ## 接下來
 

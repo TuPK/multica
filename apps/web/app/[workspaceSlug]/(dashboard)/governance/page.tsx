@@ -1,7 +1,7 @@
 "use client";
 
-import { GovernancePage } from "@multica/views/governance";
-import { ErrorBoundary } from "@multica/ui/components/common/error-boundary";
+import { GovernancePage } from "@delegora/views/governance";
+import { ErrorBoundary } from "@delegora/ui/components/common/error-boundary";
 
 export default function Page() {
   return (

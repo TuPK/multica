@@ -7,9 +7,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
 import {
   ContentEditor,
   type ContentEditorRef,
@@ -24,10 +24,10 @@ import {
   FEEDBACK_KINDS,
   isFeedbackContext,
   type FeedbackKind,
-} from "@multica/core/feedback";
-import { useCurrentWorkspace } from "@multica/core/paths";
+} from "@delegora/core/feedback";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import { useT } from "../i18n";
-import { useShortcut } from "@multica/core/shortcuts";
+import { useShortcut } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { currentPath, useOptionalNavigation } from "../navigation";
 

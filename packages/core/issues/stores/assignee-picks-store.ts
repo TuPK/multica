@@ -45,7 +45,7 @@ export const useAssigneePicksStore = create<AssigneePicksState>()(
         }),
     }),
     {
-      name: "multica_assignee_picks",
+      name: "delegora_assignee_picks",
       storage: createJSONStorage(() => defaultStorage),
       partialize: (state) => ({ byScope: state.byScope }),
       version: 1,

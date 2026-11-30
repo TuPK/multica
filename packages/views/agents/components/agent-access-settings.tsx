@@ -1,10 +1,10 @@
 "use client";
 
-import type { Agent, MemberWithUser } from "@multica/core/types";
-import { usesInvocationMembers } from "@multica/core/agents";
-import { usePaidFeatureAccess } from "@multica/core/billing";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Switch } from "@multica/ui/components/ui/switch";
+import type { Agent, MemberWithUser } from "@delegora/core/types";
+import { usesInvocationMembers } from "@delegora/core/agents";
+import { usePaidFeatureAccess } from "@delegora/core/billing";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import {
   SettingsCard,
   SettingsRow,

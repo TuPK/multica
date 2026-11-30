@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
+import { clientErrorMessage } from "@delegora/core/api";
 import {
   flowErrorBody,
   flowErrorCode,
@@ -10,11 +10,11 @@ import {
   useCreateFlowDraft,
   usePublishFlowDraft,
   useValidateFlowDraft,
-} from "@multica/core/flow-drafts";
-import { useSetSquadActiveWorkflow } from "@multica/core/issue-workflows";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { FlowDoc, FlowIssue } from "@multica/core/types";
+} from "@delegora/core/flow-drafts";
+import { useSetSquadActiveWorkflow } from "@delegora/core/issue-workflows";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { FlowDoc, FlowIssue } from "@delegora/core/types";
 import {
   Dialog,
   DialogContent,
@@ -22,9 +22,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { AlertCircle, AlertTriangle, Check, Loader2, RotateCcw } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { AlertCircle, AlertTriangle, Check, Loader2, RotateCcw } from "@delegora/ui/icons";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 

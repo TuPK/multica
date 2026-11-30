@@ -50,7 +50,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 </Step>
 <Step>
 
-### 关联钉钉账号与 Delegora 平台账号 [#5-关联钉钉账号与-multica-平台账号]
+### 关联钉钉账号与 Delegora 平台账号 [#5-关联钉钉账号与-delegora-平台账号]
 
 在钉钉上跟 Bot 私聊，或者在群里 @ Bot，触发一次关联请求。Bot 会在私聊里发来一个链接（有效期约 15 分钟），点击后看到连接成功的提示即完成关联。
 
@@ -106,7 +106,7 @@ Delegora 收到钉钉消息后，会尝试在原消息上添加钉钉的 `收到
 Delegora Cloud 用户可跳过本节。自托管部署需要先设置一个用于加密钉钉 `AppSecret` 的密钥：
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 可以这样生成：
@@ -117,7 +117,7 @@ openssl rand -base64 32
 
 重启 API 服务后，再连接钉钉。该密钥需要长期保存：更换或丢失后，已有 token 无法解密，需要重新连接。
 
-账号绑定链接使用 `MULTICA_APP_URL`，未设置时回退到 `FRONTEND_ORIGIN`；它需要指向成员可以访问的 Delegora 地址。
+账号绑定链接使用 `DELEGORA_APP_URL`，未设置时回退到 `FRONTEND_ORIGIN`；它需要指向成员可以访问的 Delegora 地址。
 
 ## 接下来
 

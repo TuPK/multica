@@ -14,7 +14,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const testKMSKeyARN = "arn:aws:kms:us-east-1:111122223333:key/test"

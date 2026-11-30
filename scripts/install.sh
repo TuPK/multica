@@ -16,7 +16,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 REPO_URL="https://github.com/multica-ai/multica.git"
 REPO_WEB_URL="https://github.com/multica-ai/multica"  # without .git, for GitHub web APIs
-INSTALL_DIR="${MULTICA_INSTALL_DIR:-$HOME/.multica/server}"
+INSTALL_DIR="${DELEGORA_INSTALL_DIR:-$HOME/.delegora/server}"
 BREW_PACKAGE="multica-ai/tap/multica"
 
 # Host ports Compose reported after `up -d`; set by setup_server and reused by
@@ -57,7 +57,7 @@ print_remote_server_token_hint() {
 
   printf "  ${BOLD}Looks like a remote/SSH session.${RESET} Browser login may not be able to call back to this machine's localhost.\n"
   printf "  Token login is usually simpler here:\n"
-  printf "     1. On your local computer, open ${CYAN}https://multica.ai/settings?tab=tokens${RESET}\n"
+  printf "     1. On your local computer, open ${CYAN}https://delegora.io.vn/settings?tab=tokens${RESET}\n"
   printf "        and create a token under ${BOLD}Settings > API Tokens${RESET}.\n"
   printf "     2. On this server, run:\n"
   printf "        ${CYAN}delegora login --token <YOUR_TOKEN>${RESET}\n"
@@ -144,7 +144,7 @@ check_compose_supports_selfhost() {
 
   case "$output" in
     *"Additional property"*)
-      fail "Your Docker Compose is too old for Multica's docker-compose.selfhost.yml.
+      fail "Your Docker Compose is too old for Delegora's docker-compose.selfhost.yml.
   Found: ${version}
   Compose said: ${output}
   Update Docker Desktop, or on Linux the docker-compose-plugin package, to the latest release:
@@ -265,24 +265,24 @@ install_cli_binary() {
   tmp_dir=$(mktemp -d)
 
   info "Downloading $url ..."
-  if ! curl -fsSL "$url" -o "$tmp_dir/multica.tar.gz"; then
+  if ! curl -fsSL "$url" -o "$tmp_dir/delegora.tar.gz"; then
     rm -rf "$tmp_dir"
     fail "Failed to download CLI binary."
   fi
 
-  tar -xzf "$tmp_dir/multica.tar.gz" -C "$tmp_dir" multica
+  tar -xzf "$tmp_dir/delegora.tar.gz" -C "$tmp_dir" delegora
 
   # Try /usr/local/bin first, fall back to ~/.local/bin. Tests and scripted
-  # installs can override the first choice with MULTICA_BIN_DIR.
-  local bin_dir="${MULTICA_BIN_DIR:-/usr/local/bin}"
+  # installs can override the first choice with DELEGORA_BIN_DIR.
+  local bin_dir="${DELEGORA_BIN_DIR:-/usr/local/bin}"
   if [ -w "$bin_dir" ]; then
-    mv "$tmp_dir/multica" "$bin_dir/delegora"
+    mv "$tmp_dir/delegora" "$bin_dir/delegora"
   elif command_exists sudo; then
-    sudo mv "$tmp_dir/multica" "$bin_dir/delegora"
+    sudo mv "$tmp_dir/delegora" "$bin_dir/delegora"
   else
     bin_dir="$HOME/.local/bin"
     mkdir -p "$bin_dir"
-    mv "$tmp_dir/multica" "$bin_dir/delegora"
+    mv "$tmp_dir/delegora" "$bin_dir/delegora"
     chmod +x "$bin_dir/delegora"
     # Add to PATH if not already there
     if ! echo "$PATH" | tr ':' '\n' | grep -q "^$bin_dir$"; then
@@ -311,8 +311,8 @@ get_latest_version() {
 }
 
 get_selfhost_ref() {
-  if [ -n "${MULTICA_SELFHOST_REF:-}" ]; then
-    printf '%s' "$MULTICA_SELFHOST_REF"
+  if [ -n "${DELEGORA_SELFHOST_REF:-}" ]; then
+    printf '%s' "$DELEGORA_SELFHOST_REF"
     return
   fi
 
@@ -381,7 +381,7 @@ upgrade_cli_brew() {
 install_cli() {
   if command_exists delegora; then
     local current_ver
-    # `delegora version` outputs "multica 0.3.23 (commit: f46b929eb, built: 2026-06-16T10:11:56Z)" — extract just the version
+    # `delegora version` outputs "delegora 0.3.23 (commit: f46b929eb, built: 2026-06-16T10:11:56Z)" — extract just the version
     current_ver=$(delegora version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
 
     local latest_ver
@@ -564,7 +564,7 @@ run_default() {
   printf "\n"
   printf "  ${BOLD}Next: configure your environment${RESET}\n"
   printf "\n"
-  printf "     ${CYAN}delegora setup${RESET}                # Connect to Delegora Cloud (multica.ai)\n"
+  printf "     ${CYAN}delegora setup${RESET}                # Connect to Delegora Cloud (delegora.io.vn)\n"
   printf "     ${CYAN}delegora setup self-host${RESET}       # Connect to a self-hosted server\n"
   printf "\n"
   print_remote_server_token_hint
@@ -653,12 +653,12 @@ main() {
         echo "  --stop          Stop a self-hosted installation"
         echo ""
         echo "Environment variables:"
-        echo "  MULTICA_INSTALL_DIR   Self-host server install directory"
-        echo "                        (default: \$HOME/.multica/server)"
-        echo "  MULTICA_BIN_DIR       Target directory for the CLI binary when"
+        echo "  DELEGORA_INSTALL_DIR   Self-host server install directory"
+        echo "                        (default: \$HOME/.delegora/server)"
+        echo "  DELEGORA_BIN_DIR       Target directory for the CLI binary when"
         echo "                        installing from GitHub Releases"
         echo "                        (default: /usr/local/bin, then \$HOME/.local/bin)"
-        echo "  MULTICA_SELFHOST_REF  Git ref to check out for self-host assets"
+        echo "  DELEGORA_SELFHOST_REF  Git ref to check out for self-host assets"
         echo "                        (default: latest release tag, falling back to main)"
         echo ""
         echo "After installation, run 'delegora setup' to configure your environment."

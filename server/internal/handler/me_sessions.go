@@ -8,11 +8,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/logger"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/logger"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // RevokeAllSessionsResponse is the body of POST /api/me/sessions/revoke-all.

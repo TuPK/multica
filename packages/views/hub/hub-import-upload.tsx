@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { FileArchive, FolderOpen, Loader2, Upload } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import type { PreparedSkillArchive } from "@multica/core/skills/pack-archive";
+import { FileArchive, FolderOpen, Loader2, Upload } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import type { PreparedSkillArchive } from "@delegora/core/skills/pack-archive";
 import { useT } from "../i18n";
 import { errorMessage, type HubImportRequest } from "./hub-import-request";
 import { filesFromDrop, prepareImportFiles } from "./hub-upload-drop";

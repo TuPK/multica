@@ -8,12 +8,12 @@ import {
   useInstalledThemesStore,
   useThemeFolderStatus,
   useThemeSafeMode,
-} from "@multica/core/appearance";
+} from "@delegora/core/appearance";
 import { AppearanceSync } from "./appearance-sync";
 
 const html = () => document.documentElement;
-const sheet = () => document.getElementById("multica-appearance");
-const themeCss = () => document.getElementById("multica-theme-css");
+const sheet = () => document.getElementById("delegora-appearance");
+const themeCss = () => document.getElementById("delegora-theme-css");
 
 const PAPER = {
   apiVersion: 1,

@@ -1,7 +1,7 @@
 // Builds ../glyphs.ts and ../index.ts from drawings.mjs.
-//   pnpm --filter @multica/ui icons                    write both files
-//   pnpm --filter @multica/ui icons --check            exit 1 if either is stale
-//   pnpm --filter @multica/ui icons --preview [Name…]  write a contact sheet and print its path
+//   pnpm --filter @delegora/ui icons                    write both files
+//   pnpm --filter @delegora/ui icons --check            exit 1 if either is stale
+//   pnpm --filter @delegora/ui icons --preview [Name…]  write a contact sheet and print its path
 
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -100,7 +100,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   const preview = process.argv.indexOf("--preview");
   if (preview !== -1) {
     const names = process.argv.slice(preview + 1);
-    const file = join(tmpdir(), "multica-icons-preview.html");
+    const file = join(tmpdir(), "delegora-icons-preview.html");
     writeFileSync(file, renderPreview(names.length ? names : undefined));
     console.log(file);
     process.exit(0);
@@ -112,7 +112,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     const next = render();
     if (readFileSync(url, "utf8") === next) continue;
     stale++;
-    if (check) console.error(`icons/${file} is out of date; run pnpm --filter @multica/ui icons`);
+    if (check) console.error(`icons/${file} is out of date; run pnpm --filter @delegora/ui icons`);
     else writeFileSync(url, next);
   }
   if (check && stale) process.exit(1);

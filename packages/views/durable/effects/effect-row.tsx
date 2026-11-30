@@ -1,8 +1,8 @@
 "use client";
 
-import type { Effect } from "@multica/core/durable/effects";
-import { Button } from "@multica/ui/components/ui/button";
-import { Undo2 } from "@multica/ui/icons";
+import type { Effect } from "@delegora/core/durable/effects";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Undo2 } from "@delegora/ui/icons";
 import { useLocale, useT } from "../../i18n";
 
 /**

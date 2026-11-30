@@ -1,4 +1,4 @@
-import type { LocaleResources } from "@multica/core/i18n";
+import type { LocaleResources } from "@delegora/core/i18n";
 import jaDocs from "./ja/docs.json";
 import jaCommon from "./ja/common.json";
 import jaAuth from "./ja/auth.json";

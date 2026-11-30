@@ -2,15 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   knowledgeEvalRunsOptions,
   knowledgeHealthOptions,
   knowledgeKindsOptions,
   useRunKnowledgeEval,
   type KnowledgeBase,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 import { KnowledgePolicyList } from "./knowledge-policy-list";
 

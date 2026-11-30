@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The Secretary's request caps (spec 13.7.1), on the server: eight open requests

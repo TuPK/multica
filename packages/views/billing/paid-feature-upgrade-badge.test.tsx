@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { MemberRole } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { MemberRole } from "@delegora/core/types";
 import enBilling from "../locales/en/billing.json";
 import { PaidFeatureUpgradeBadge, type UpgradeBadgeFeature } from "./paid-feature-upgrade-badge";
 
 const member = vi.hoisted(() => ({ role: "member" as MemberRole | null }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({ userId: "user-1", role: member.role, member: null, isLoading: false }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useWorkspacePaths: () => ({ settings: () => "/acme/settings" }),
 }));

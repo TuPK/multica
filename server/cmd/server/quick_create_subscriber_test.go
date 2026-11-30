@@ -9,9 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Subscribing the quick-create requester moved OFF the completion path in

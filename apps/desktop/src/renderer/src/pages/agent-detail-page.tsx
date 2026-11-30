@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { AgentDetailPage as SharedAgentDetailPage } from "@multica/views/agents";
+import { AgentDetailPage as SharedAgentDetailPage } from "@delegora/views/agents";
 
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();

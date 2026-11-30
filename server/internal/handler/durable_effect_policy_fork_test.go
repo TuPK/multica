@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // optionFor returns the option of a cell for one decision.

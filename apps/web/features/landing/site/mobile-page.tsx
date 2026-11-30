@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "@multica/ui/icons";
+import { ArrowUpRight } from "@delegora/ui/icons";
 import { useDashboardCtaHref } from "../utils/use-dashboard-cta";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { ActionLink, Container, Section, SectionHeader } from "./primitives";
@@ -158,7 +158,7 @@ function Everything() {
 }
 
 const BUILD_COMMANDS = `git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 pnpm install
 pnpm ios:mobile:device:prod:release`;
 

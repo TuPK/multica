@@ -1,4 +1,4 @@
-import type { RuntimeModel, RuntimeModelThinkingLevel } from "@multica/core/types";
+import type { RuntimeModel, RuntimeModelThinkingLevel } from "@delegora/core/types";
 import { findModelCapabilityEntry } from "../../agents/components/inspector/model-capability";
 
 /**

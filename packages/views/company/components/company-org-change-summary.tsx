@@ -7,9 +7,9 @@ import {
   type OrgChangeCharter,
   type OrgChangePayload,
   type Proposal,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentDetailOptions } from "@multica/core/workspace/queries";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentDetailOptions } from "@delegora/core/workspace/queries";
 import { DiffView } from "../../common/diff-view";
 import { useT } from "../../i18n";
 

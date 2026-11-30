@@ -49,8 +49,8 @@ test("a member can share a project view from All views and make it private from 
     expect((await page.request.get(viewUrl, { headers: headers(reader) })).status()).toBe(404);
 
     await page.addInitScript((token) => {
-      localStorage.setItem("multica_token", token!);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", token!);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, creator.getToken());
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/${slug}/views`);
@@ -75,8 +75,8 @@ test("a member can share a project view from All views and make it private from 
     expect(await visible.json()).toMatchObject({ id: view.id, visibility: "workspace", scope_id: project.id });
 
     await readerContext.addInitScript((token) => {
-      localStorage.setItem("multica_token", token!);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", token!);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, reader.getToken());
     const readerPage = await readerContext.newPage();
     const baseUrl = new URL(page.url()).origin;

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { NAV_COLUMN_MOTION_CLASS } from "../../layout/rail-styles";
 

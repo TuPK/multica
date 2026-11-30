@@ -89,7 +89,7 @@ func WriteProblem(w http.ResponseWriter, r *http.Request, status int, code, deta
 	}
 	id := requestID(r)
 	payload := Problem{
-		Type:      "urn:multica:problem:" + code,
+		Type:      "urn:delegora:problem:" + code,
 		Title:     title,
 		Status:    status,
 		Code:      code,

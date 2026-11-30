@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // agent:status fans out to every member of the workspace, so the gateway

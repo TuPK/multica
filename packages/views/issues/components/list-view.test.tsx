@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { issueStatusKeys } from "@multica/core/issue-statuses/queries";
-import type { Issue, IssueStatus, IssueStatusEntry } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { issueStatusKeys } from "@delegora/core/issue-statuses/queries";
+import type { Issue, IssueStatus, IssueStatusEntry } from "@delegora/core/types";
 import { ListView } from "./list-view";
 import { IssueContextMenuProvider } from "../actions";
 import { ScrollRestorationProvider, type ScrollRestorationAdapter } from "../../platform";
@@ -18,20 +18,20 @@ const TEST_RESOURCES = { en: { common: enCommon, issues: enIssues } };
 const mockToastInfo = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { info: mockToastInfo } }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
 const mockGetAgentTaskSnapshot = vi.hoisted(() => vi.fn().mockResolvedValue([]));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { getAgentTaskSnapshot: mockGetAgentTaskSnapshot },
   getApi: () => ({ getAgentTaskSnapshot: mockGetAgentTaskSnapshot }),
   setApiInstance: vi.fn(),
 }));
 
-vi.mock("@multica/core/paths", async () => {
+vi.mock("@delegora/core/paths", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/paths")>("@multica/core/paths");
+    await vi.importActual<typeof import("@delegora/core/paths")>("@delegora/core/paths");
   return {
     ...actual,
     useWorkspaceSlug: () => "acme",
@@ -53,7 +53,7 @@ vi.mock("../../navigation", () => ({
 }));
 
 const mockAuthUser = { id: "user-1", email: "test@test.com", name: "Test User" };
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: any) => {
       const state = { user: mockAuthUser, isAuthenticated: true };
@@ -92,7 +92,7 @@ const mockViewState: {
   hiddenStatuses: ["cancelled"],
 };
 
-vi.mock("@multica/core/issues/stores/view-store-context", () => ({
+vi.mock("@delegora/core/issues/stores/view-store-context", () => ({
   ViewStoreProvider: ({ children }: { children: React.ReactNode }) => children,
   useViewStore: (selector?: any) => (selector ? selector(mockViewState) : mockViewState),
   useViewStoreApi: () => ({
@@ -102,7 +102,7 @@ vi.mock("@multica/core/issues/stores/view-store-context", () => ({
   }),
 }));
 
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: Object.assign(
     () => ({ open: vi.fn() }),
     { getState: () => ({ open: vi.fn() }) },

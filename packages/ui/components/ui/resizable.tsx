@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as ResizablePrimitive from "react-resizable-panels"
 
-import { cn } from "@multica/ui/lib/utils"
+import { cn } from "@delegora/ui/lib/utils"
 
 function ResizablePanelGroup({
   className,

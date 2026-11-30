@@ -11,8 +11,8 @@
  */
 
 import { useCallback, useState, type RefObject } from "react";
-import { contentReferencesAttachment } from "@multica/core/types";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
+import { contentReferencesAttachment } from "@delegora/core/types";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
 import type { ContentEditorRef } from "./content-editor";
 import { useEditorUpload } from "./use-editor-upload";
 import { useFileDropZone } from "./use-file-drop-zone";

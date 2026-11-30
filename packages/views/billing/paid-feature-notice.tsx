@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import { Lock } from "@multica/ui/icons";
-import { isFeatureLockedError, type PaidFeatureAccessState } from "@multica/core/billing";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { Lock } from "@delegora/ui/icons";
+import { isFeatureLockedError, type PaidFeatureAccessState } from "@delegora/core/billing";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink } from "../navigation";
 import { useT } from "../i18n";
 

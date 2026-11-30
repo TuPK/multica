@@ -3,20 +3,20 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertCircle, AlertTriangle, LayoutGrid, Plug, Search, Star, User, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentWorkspace } from "@multica/core/paths";
+import { AlertCircle, AlertTriangle, LayoutGrid, Plug, Search, Star, User, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import {
   appCatalogOptions,
   appsOverviewOptions,
   useDismissTeamAppRequests,
   useRequestTeamApp,
   useRestoreAppAccess,
-} from "@multica/core/connected-apps";
-import type { AppAccountScope } from "@multica/core/types";
+} from "@delegora/core/connected-apps";
+import type { AppAccountScope } from "@delegora/core/types";
 import { ConnectAppDialog } from "../../common/connect-app-dialog";
 import { SavedAppRestriction } from "../../common/saved-app-restriction";
 import { useComposioAvailable } from "../../common/use-composio-available";

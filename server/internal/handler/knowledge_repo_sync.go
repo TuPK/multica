@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // The repo-docs sync setting (plan 10.12). The router keeps these routes to

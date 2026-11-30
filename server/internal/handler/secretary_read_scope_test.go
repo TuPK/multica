@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // A Secretary run in a chat turn reads its request tree only: its desk, its

@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // Spec R6 section 3c.9 rule 1: a tenant lock writes every workspace, and an

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useBatchDeleteIssues, useCancelIssueRun } from "@multica/core/issues/mutations";
+import { useBatchDeleteIssues, useCancelIssueRun } from "@delegora/core/issues/mutations";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,7 +12,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import { AutopilotDialog } from "../autopilots/components/autopilot-dialog";
 import { TerminateTaskConfirmDialog } from "../issues/components/terminate-task-confirm-dialog";
 import { useT } from "../i18n";

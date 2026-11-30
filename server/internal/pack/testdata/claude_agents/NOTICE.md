@@ -9,7 +9,7 @@ What is here: the `claude-code/kv/skills` and `claude-code/kv/agents` folders of
 sit under their trade folder (520 files in total). Nothing else is copied (no `codex/`, `claude-web/`,
 `brand/`, zip archives or plugin metadata). Text files are stored with LF line endings.
 
-Changes: none to the vendored files. Every change Multica applies lives in the generator
+Changes: none to the vendored files. Every change Delegora applies lives in the generator
 (`scripts/generate-kitviet-pack.mjs`), in `packages/core/squads/kitviet-rewrites.json`, in
 `packages/core/squads/kitviet-patches/` and in the squad configs.
 

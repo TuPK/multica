@@ -17,43 +17,43 @@ import {
   Plus,
   Server,
   SquareTerminal,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   memberNeedsMikaSetup,
   useBootstrapMika,
-} from "@multica/core/onboarding";
+} from "@delegora/core/onboarding";
 import { MIKA_PLACEHOLDER_EMOJI } from "../../onboarding/components/mika-intro";
 import {
   useRequiredWorkspaceSlug,
   useWorkspacePaths,
-} from "@multica/core/paths";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { chatSessionsOptions } from "@multica/core/chat/queries";
-import { runtimeProfileListOptions } from "@multica/core/runtimes";
+} from "@delegora/core/paths";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { chatSessionsOptions } from "@delegora/core/chat/queries";
+import { runtimeProfileListOptions } from "@delegora/core/runtimes";
 import {
   runtimeListOptions,
   runtimeKeys,
-} from "@multica/core/runtimes/queries";
-import { useWSEvent } from "@multica/core/realtime";
+} from "@delegora/core/runtimes/queries";
+import { useWSEvent } from "@delegora/core/realtime";
 import {
   agentListOptions,
   memberListOptions,
-} from "@multica/core/workspace/queries";
-import type { AgentRuntime, MemberWithUser } from "@multica/core/types";
-import type { QoderConnection } from "@multica/core/runtimes/qoder";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
+} from "@delegora/core/workspace/queries";
+import type { AgentRuntime, MemberWithUser } from "@delegora/core/types";
+import type { QoderConnection } from "@delegora/core/runtimes/qoder";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,7 +62,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   MikaRuntimeChoice,
   type MikaRuntimeSelection,
@@ -81,11 +81,11 @@ import {
   type CollectionColumn,
   type CollectionGroup,
 } from "../../layout/collection-list";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useNavigation } from "../../navigation";
 import { useRestoredScrollRef } from "../../platform/scroll-restoration";
 import { getMikaOnboarding, pickContentLang } from "../../onboarding/templates";
-import { qoderOptions } from "@multica/core/runtimes/qoder";
+import { qoderOptions } from "@delegora/core/runtimes/qoder";
 import { QODER_RUNTIME_LOCATOR } from "./qoder-detail-page";
 import { RemoteRuntimeDialog } from "./remote-runtime-dialog";
 import { ConnectRemoteDialog } from "./connect-remote-dialog";

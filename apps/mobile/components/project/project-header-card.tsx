@@ -13,7 +13,7 @@
  * bar gives no information and creates a divide-by-zero hazard.
  */
 import { Pressable, View } from "react-native";
-import type { Project } from "@multica/core/types";
+import type { Project } from "@delegora/core/types";
 import { Text } from "@/components/ui/text";
 import { ProjectIcon } from "@/components/ui/project-icon";
 import { Markdown } from "@/lib/markdown";

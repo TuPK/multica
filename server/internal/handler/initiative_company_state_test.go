@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // A paused company's auto stage does not advance on its own (spec 4.5). The

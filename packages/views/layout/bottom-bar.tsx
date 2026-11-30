@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { TriangleAlert } from "@multica/ui/icons";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { useChatStore } from "@multica/core/chat";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+import { TriangleAlert } from "@delegora/ui/icons";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { useChatStore } from "@delegora/core/chat";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import { ChatBar } from "../chat/components/chat-bar";
 import { isFloatingChatRouteSuppressed } from "../chat/floating-chat-visibility";
 import { useT } from "../i18n";

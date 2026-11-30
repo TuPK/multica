@@ -3,9 +3,9 @@ package handler
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // A successful BYO install must broadcast slack_installation:created so all open

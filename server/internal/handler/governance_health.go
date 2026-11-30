@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // GetGovernanceHealth returns the system health the Controls tab shows (spec

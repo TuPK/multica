@@ -1,4 +1,4 @@
-import type { TimelineEntry } from "@multica/core/types";
+import type { TimelineEntry } from "@delegora/core/types";
 import type { CommentRun } from "../components/comment-runs";
 import { markdownSearchText } from "./markdown-search-text";
 import { timelineRowContent, type TimelineFolds, type TimelineRowItem } from "./timeline-row-content";

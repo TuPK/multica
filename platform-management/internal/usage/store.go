@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/db"
 )
 
 // Store reads the days to rate and writes their charge rows, over a Postgres

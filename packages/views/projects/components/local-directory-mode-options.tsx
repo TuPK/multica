@@ -1,7 +1,7 @@
 "use client";
 
-import { GitBranch, Pencil, TriangleAlert } from "@multica/ui/icons";
-import type { LocalDirectoryExecutionMode } from "@multica/core/types";
+import { GitBranch, Pencil, TriangleAlert } from "@delegora/ui/icons";
+import type { LocalDirectoryExecutionMode } from "@delegora/core/types";
 import { useT } from "../../i18n/use-t";
 
 /**

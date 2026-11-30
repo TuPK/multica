@@ -2,19 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Gauge, Loader2 } from "@multica/ui/icons";
+import { Gauge, Loader2 } from "@delegora/ui/icons";
 import {
   useCreateWorkspaceSubscriptionPortal,
   workspaceSubscriptionSummaryOptions,
-} from "@multica/core/billing";
-import { resolveBillingRecovery } from "@multica/core/billing/recovery";
-import { useFeatureEnabled } from "@multica/core/config";
-import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useModalStore } from "@multica/core/modals";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { WorkspaceSubscriptionSummary } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/billing";
+import { resolveBillingRecovery } from "@delegora/core/billing/recovery";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useModalStore } from "@delegora/core/modals";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { WorkspaceSubscriptionSummary } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,11 +22,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";
 import { openExternal } from "../platform";
-import type { LimitRecoveryReason } from "@multica/core/modals";
+import type { LimitRecoveryReason } from "@delegora/core/modals";
 
 type ModalsT = ReturnType<typeof useT<"modals">>["t"];
 type BillingActions = WorkspaceSubscriptionSummary["availableActions"];

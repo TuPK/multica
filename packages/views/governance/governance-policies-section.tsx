@@ -12,19 +12,19 @@ import {
   type ApprovalPolicy,
   type CreateApprovalPolicyRequest,
   type PolicyKind,
-} from "@multica/core/governance";
-import type { Squad } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/governance";
+import type { Squad } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { useT } from "../i18n";
 
 /** The most a policy may approve in one week (spec 4.4). */

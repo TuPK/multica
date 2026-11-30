@@ -6,7 +6,7 @@
  * unambiguous (standard `[name](url)` is indistinguishable from regular links).
  */
 import { Node, mergeAttributes } from "@tiptap/core";
-import { FILE_CARD_URL_PATTERN } from "@multica/ui/markdown/file-cards";
+import { FILE_CARD_URL_PATTERN } from "@delegora/ui/markdown/file-cards";
 import { escapeMarkdownLabel } from "../utils/escape-markdown-label";
 
 // Backslash is excluded from the label char class so "\x" runs can only be

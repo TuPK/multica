@@ -3,12 +3,12 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 import type {
   Issue,
   WorkspaceWakeup,
   WorkspaceWakeupFilters,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { WorkspaceWakeupCreate, WorkspaceWakeups } from "./workspace-wakeups";
 
@@ -22,7 +22,7 @@ vi.mock("../../issues/components/wakeup-condition-names", () => ({
 vi.mock("../../common/use-viewing-timezone", () => ({
   useViewingTimezone: () => "UTC",
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listWorkspaceWakeups: vi.fn(),
     disableIssueWakeup: vi.fn(),
@@ -33,8 +33,8 @@ vi.mock("@multica/core/api", () => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/paths", () => ({
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
   useWorkspacePaths: () => ({
     issueDetail: (id: string) => `/ws/issues/${id}`,

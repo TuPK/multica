@@ -24,23 +24,23 @@ import {
   Trash2,
   UserPlus,
   Zap,
-} from "@multica/ui/icons";
-import { dispatchReasonCode } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
+} from "@delegora/ui/icons";
+import { dispatchReasonCode } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   issueSubscribersOptions,
   issueTasksOptions,
   issueTimelineOptions,
-} from "@multica/core/issues/queries";
-import { useRetryIssueRun, useToggleIssueSubscriber } from "@multica/core/issues/mutations";
-import { useIssueDeletion } from "@multica/core/issues/use-issue-deletion";
-import { useCommentCollapseStore, useResolvedExpandStore } from "@multica/core/issues/stores";
-import { useIsGuest } from "@multica/core/permissions";
-import { quickActionListOptions } from "@multica/core/quick-actions";
-import { useShortcut } from "@multica/core/shortcuts";
-import type { AgentTask, Issue } from "@multica/core/types";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/core/issues/queries";
+import { useRetryIssueRun, useToggleIssueSubscriber } from "@delegora/core/issues/mutations";
+import { useIssueDeletion } from "@delegora/core/issues/use-issue-deletion";
+import { useCommentCollapseStore, useResolvedExpandStore } from "@delegora/core/issues/stores";
+import { useIsGuest } from "@delegora/core/permissions";
+import { quickActionListOptions } from "@delegora/core/quick-actions";
+import { useShortcut } from "@delegora/core/shortcuts";
+import type { AgentTask, Issue } from "@delegora/core/types";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { useIssueActions } from "../../issues/actions/use-issue-actions";
 import { resolvedThreadRootIds, rootCommentIds } from "../../issues/components/thread-utils";
 import { canRetryRun } from "../../issues/components/retry-run-button";

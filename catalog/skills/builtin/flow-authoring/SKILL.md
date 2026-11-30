@@ -1,6 +1,6 @@
 ---
 name: flow-authoring
-description: "Use when an issue asks you to turn a written procedure into a Delegora workflow: read the procedure as steps, roles, gates and loops, write one flow.json (manifest multica.flow-manifest/v1, document schema 2), check it with `delegora flow validate` until it has no errors, and attach it to the issue. You propose; the server checks and a person imports and publishes."
+description: "Use when an issue asks you to turn a written procedure into a Delegora workflow: read the procedure as steps, roles, gates and loops, write one flow.json (manifest delegora.flow-manifest/v1, document schema 2), check it with `delegora flow validate` until it has no errors, and attach it to the issue. You propose; the server checks and a person imports and publishes."
 ---
 
 # Flow authoring
@@ -33,7 +33,7 @@ facts). Read it when a limit matters; do not copy numbers from memory.
 
 ```json
 {
-  "format": "multica.flow-manifest/v1",
+  "format": "delegora.flow-manifest/v1",
   "name": "Customs intake",
   "doc": { "version": 2, "start": "plan", "roles": [], "terminals": [], "steps": [] }
 }

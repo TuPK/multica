@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // This file is the Telegram side of chat actions (spec 2.7, plan 9.11): a press

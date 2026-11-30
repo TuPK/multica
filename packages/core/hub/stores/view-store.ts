@@ -39,7 +39,7 @@ export const useHubViewStore = createCollectionViewStore<
   HubViewExtraState,
   HubViewExtraActions
 >({
-  name: "multica_hub_view",
+  name: "delegora_hub_view",
   defaultSortField: "updated",
   sortDefaultDirection: HUB_LIST_SORT_DEFAULT_DIRECTION,
   defaultHiddenColumns: [],

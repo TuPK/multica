@@ -12,7 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // telegramChannel is ONE installation's getUpdates long-polling loop. Telegram

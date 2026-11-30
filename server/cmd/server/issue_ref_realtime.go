@@ -9,12 +9,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // An event reaches the audience of the issue it is about, but a duplicate mark

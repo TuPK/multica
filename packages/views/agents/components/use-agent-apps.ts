@@ -2,13 +2,13 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   agentAppsOptions,
   appCatalogOptions,
   appsOverviewOptions,
-} from "@multica/core/connected-apps";
-import type { AgentApp, AppCatalogEntry } from "@multica/core/types";
+} from "@delegora/core/connected-apps";
+import type { AgentApp, AppCatalogEntry } from "@delegora/core/types";
 import { appAccountStatus, type AppAccountStatus } from "../../common/app-status";
 import { useT } from "../../i18n";
 

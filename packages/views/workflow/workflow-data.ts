@@ -3,7 +3,7 @@ import type {
   IssueWorkflowStepInput,
   IssueWorkflowUsage,
   NewWorkflowStatus,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import type { IssueWorkflowStep } from "./types";
 
 /**

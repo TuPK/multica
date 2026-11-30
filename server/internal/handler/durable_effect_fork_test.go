@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // effectAPIRequest is a request as the authenticated group would pass it on: the

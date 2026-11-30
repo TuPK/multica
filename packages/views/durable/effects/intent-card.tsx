@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
-import { useQuestionOpenedAt } from "@multica/core/durable/attention";
+import { errorCode } from "@delegora/core/api";
+import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
 import {
   buildEditedCall,
   canEditIntent,
@@ -12,11 +12,11 @@ import {
   useRejectIntent,
   type CanonicalCall,
   type Intent,
-} from "@multica/core/durable/intents";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Collapsible, CollapsibleContent } from "@multica/ui/components/ui/collapsible";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/core/durable/intents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Collapsible, CollapsibleContent } from "@delegora/ui/components/ui/collapsible";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../../i18n";
 import { PrincipalPredictionLine } from "../principal/prediction-line";
 import { IntentPreview } from "./intent-preview";

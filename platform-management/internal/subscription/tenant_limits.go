@@ -7,8 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // TenantWorkspaces reads what a tenant-wide limit override needs: whether the

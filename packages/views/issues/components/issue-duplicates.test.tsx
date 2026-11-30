@@ -4,26 +4,26 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses";
-import type { Issue, IssueDuplicates } from "@multica/core/types";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses";
+import type { Issue, IssueDuplicates } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 const listIssueDuplicates = vi.fn<(id: string) => Promise<IssueDuplicates>>();
 const navigate = vi.fn();
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listIssueDuplicates: (id: string) => listIssueDuplicates(id),
   },
 }));
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "workspace-1",
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog(undefined),
 }));
 vi.mock("../../common/actor-avatar", () => ({

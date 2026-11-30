@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The lead may write the stop comment itself before it reports the stop. The server still sets the

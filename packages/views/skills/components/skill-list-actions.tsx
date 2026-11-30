@@ -10,22 +10,22 @@ import {
   RotateCw,
   Search,
   Trash2,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { Agent, SkillSummary } from "@multica/core/types";
-import { api } from "@multica/core/api";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
+import type { Agent, SkillSummary } from "@delegora/core/types";
+import { api } from "@delegora/core/api";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@multica/ui/components/ui/collapsible";
+} from "@delegora/ui/components/ui/collapsible";
 import {
   Dialog,
   DialogContent,
@@ -33,18 +33,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/tooltip";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { useIntentNavigate } from "../../navigation";
 import {

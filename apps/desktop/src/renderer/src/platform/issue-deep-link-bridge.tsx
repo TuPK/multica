@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceList } from "@multica/core/workspace";
-import { useT } from "@multica/views/i18n";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import { useT } from "@delegora/views/i18n";
 import { parseIssueDeepLink } from "../../../shared/issue-deep-link";
 import { routeIssueDeepLinkPath } from "./navigation";
 

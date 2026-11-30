@@ -59,11 +59,11 @@ describe("flow draft routes", () => {
     expect(call(fetchMock)).toMatchObject({ method: "POST", url: "https://api.example.test/api/squads/sq-1/flow-drafts/d-1/publish", body: { revision: 3, ack: ["no_gate"] } });
     expect(published).toMatchObject({ id: "wf-9", version: 1 });
 
-    fetchMock = stubFetch({ format: "multica.flow-manifest/v1", name: "F", doc: { version: 2 } });
+    fetchMock = stubFetch({ format: "delegora.flow-manifest/v1", name: "F", doc: { version: 2 } });
     await client().exportFlowDraft("sq-1", "d-1");
     expect(call(fetchMock).url).toBe("https://api.example.test/api/squads/sq-1/flow-drafts/d-1/export");
 
-    fetchMock = stubFetch({ format: "multica.flow-manifest/v1", name: "F", doc: { version: 2 } });
+    fetchMock = stubFetch({ format: "delegora.flow-manifest/v1", name: "F", doc: { version: 2 } });
     await client().getIssueWorkflowFlowManifest("wf-9");
     expect(call(fetchMock).url).toBe("https://api.example.test/api/issue-workflows/wf-9/flow-manifest");
   });
@@ -79,7 +79,7 @@ describe("flow draft routes", () => {
 // POST /api/flow/validate: the check without a draft, which an agent may call (spec 7.1, 16.4).
 describe("validateFlowStateless", () => {
   it("posts the manifest and the squad to the route the server has", async () => {
-    const manifest = { format: "multica.flow-manifest/v1", name: "F", doc: { version: 2 } };
+    const manifest = { format: "delegora.flow-manifest/v1", name: "F", doc: { version: 2 } };
     const fetchMock = stubFetch({ ok: false, revision: 0, issues: [{ code: "role_unused", severity: "error", message: "x" }], analysis: null, fact_catalog: {} });
 
     const result = await client().validateFlowStateless({ manifest, squad_id: "sq-1" });
@@ -101,7 +101,7 @@ describe("validateFlowStateless", () => {
   });
 
   it("surfaces the server's refusal of a manifest as an error with its code", async () => {
-    stubFetch({ error: "the format \"x\" is not multica.flow-manifest/v1", code: "flow_manifest_invalid" }, 400);
+    stubFetch({ error: "the format \"x\" is not delegora.flow-manifest/v1", code: "flow_manifest_invalid" }, 400);
     await expect(client().validateFlowStateless({ manifest: {} })).rejects.toMatchObject({ status: 400, body: { code: "flow_manifest_invalid" } });
   });
 });

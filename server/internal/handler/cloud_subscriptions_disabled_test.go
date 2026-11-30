@@ -6,12 +6,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/cloudruntime"
-	"github.com/multica-ai/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
 // TestCloudSubscriptionRoutesAnswerAlikeWithoutCloudURL is AC48: with
-// MULTICA_CLOUD_URL empty, every route of /api/cloud-subscriptions answers with
+// DELEGORA_CLOUD_URL empty, every route of /api/cloud-subscriptions answers with
 // the status and error code of the routes that existed before the platform
 // management routes (the owner-credit billing route and the seven first
 // subscription routes), and none reaches the upstream.

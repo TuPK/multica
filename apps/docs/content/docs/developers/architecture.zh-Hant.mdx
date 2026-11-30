@@ -19,7 +19,7 @@ Web / Desktop / Mobile / CLI
  本機守護程序 ─── AI 程式設計工具
 ```
 
-面向產品使用者的解釋見 [Delegora 的工作方式](/how-multica-works)。本頁關注程式碼如何分層。
+面向產品使用者的解釋見 [Delegora 的工作方式](/how-delegora-works)。本頁關注程式碼如何分層。
 
 ## 倉庫結構
 
@@ -56,7 +56,7 @@ apps/web/platform/ Next.js 路由適配
 apps/desktop/.../platform/ Electron 路由適配
 ```
 
-Mobile 不復用這些 React 頁面。它可以匯入 `@multica/core` 的類型和純函式，但擁有自己的 UI、query key、狀態、實時訂閱和發布流程。
+Mobile 不復用這些 React 頁面。它可以匯入 `@delegora/core` 的類型和純函式，但擁有自己的 UI、query key、狀態、實時訂閱和發布流程。
 
 ## 前端狀態
 

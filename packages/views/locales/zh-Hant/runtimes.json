@@ -534,7 +534,7 @@
     "title": "Qoder Cloud Agents 執行時",
     "description": "連線 Qoder Cloud Agents，由 Delegora 管理執行並加密儲存憑證。工作區管理員可修改配置。",
     "loading": "載入中...",
-    "unavailable": "此伺服器尚未啟用 Qoder Cloud Agents。需要伺服器管理員先設定憑證加密金鑰（MULTICA_VCS_SECRET_KEY）。",
+    "unavailable": "此伺服器尚未啟用 Qoder Cloud Agents。需要伺服器管理員先設定憑證加密金鑰（DELEGORA_VCS_SECRET_KEY）。",
     "online": "線上",
     "error": "連線異常",
     "starting": "啟動中",

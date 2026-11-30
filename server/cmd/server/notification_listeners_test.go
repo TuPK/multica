@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/inbox"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/inbox"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // notificationTest helpers — reuse the integration test fixtures from TestMain
@@ -122,7 +122,7 @@ func TestNotification_IssueCreated_AssigneeNotified(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	assigneeEmail := "notif-assignee-created@multica.ai"
+	assigneeEmail := "notif-assignee-created@delegora.io.vn"
 	assigneeID := createNotificationMember(t, assigneeEmail)
 	t.Cleanup(func() { cleanupTestUser(t, assigneeEmail) })
 
@@ -282,11 +282,11 @@ func TestNotification_StatusChanged(t *testing.T) {
 	bus := newNotificationBus(t, queries)
 
 	// Create two extra users as subscribers
-	sub1Email := "notif-sub1-status@multica.ai"
+	sub1Email := "notif-sub1-status@delegora.io.vn"
 	sub1ID := createNotificationMember(t, sub1Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub1Email) })
 
-	sub2Email := "notif-sub2-status@multica.ai"
+	sub2Email := "notif-sub2-status@delegora.io.vn"
 	sub2ID := createNotificationMember(t, sub2Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub2Email) })
 	enableStatusChanges(t, sub1ID, sub2ID)
@@ -363,22 +363,22 @@ func TestNotification_StatusChanged_Muted(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	defaultEmail := "notif-default-status@multica.ai"
+	defaultEmail := "notif-default-status@delegora.io.vn"
 	defaultID := createNotificationMember(t, defaultEmail)
 	t.Cleanup(func() { cleanupTestUser(t, defaultEmail) })
 
-	mutedEmail := "notif-muted-status@multica.ai"
+	mutedEmail := "notif-muted-status@delegora.io.vn"
 	mutedID := createNotificationMember(t, mutedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mutedEmail) })
 	setNotificationPref(t, mutedID, "status_changes", "muted")
 
 	// A stored row without the key still applies the default.
-	otherPrefEmail := "notif-other-pref-status@multica.ai"
+	otherPrefEmail := "notif-other-pref-status@delegora.io.vn"
 	otherPrefID := createNotificationMember(t, otherPrefEmail)
 	t.Cleanup(func() { cleanupTestUser(t, otherPrefEmail) })
 	setNotificationPref(t, otherPrefID, "comments", "muted")
 
-	optedInEmail := "notif-opted-in-status@multica.ai"
+	optedInEmail := "notif-opted-in-status@delegora.io.vn"
 	optedInID := createNotificationMember(t, optedInEmail)
 	t.Cleanup(func() { cleanupTestUser(t, optedInEmail) })
 	enableStatusChanges(t, optedInID)
@@ -425,7 +425,7 @@ func TestNotification_ReactionAdded_Muted(t *testing.T) {
 		{"comments muted", `{"comments":"muted"}`, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			email := "notif-reaction-" + strings.ReplaceAll(tc.name, " ", "-") + "@multica.ai"
+			email := "notif-reaction-" + strings.ReplaceAll(tc.name, " ", "-") + "@delegora.io.vn"
 			creatorID := createNotificationMember(t, email)
 			t.Cleanup(func() { cleanupTestUser(t, email) })
 
@@ -472,15 +472,15 @@ func TestNotification_CommentMentionIsOneNotification(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	mentionedEmail := "notif-comment-mentioned@multica.ai"
+	mentionedEmail := "notif-comment-mentioned@delegora.io.vn"
 	mentionedID := createNotificationMember(t, mentionedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mentionedEmail) })
 
-	mutedEmail := "notif-comment-mentions-muted@multica.ai"
+	mutedEmail := "notif-comment-mentions-muted@delegora.io.vn"
 	mutedID := createNotificationMember(t, mutedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mutedEmail) })
 
-	otherEmail := "notif-comment-other@multica.ai"
+	otherEmail := "notif-comment-other@delegora.io.vn"
 	otherID := createNotificationMember(t, otherEmail)
 	t.Cleanup(func() { cleanupTestUser(t, otherEmail) })
 
@@ -549,11 +549,11 @@ func TestNotification_CommentCreated(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	commenterEmail := "notif-commenter@multica.ai"
+	commenterEmail := "notif-commenter@delegora.io.vn"
 	commenterID := createNotificationMember(t, commenterEmail)
 	t.Cleanup(func() { cleanupTestUser(t, commenterEmail) })
 
-	sub1Email := "notif-sub1-comment@multica.ai"
+	sub1Email := "notif-sub1-comment@delegora.io.vn"
 	sub1ID := createNotificationMember(t, sub1Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub1Email) })
 
@@ -629,13 +629,13 @@ func TestNotification_SystemCommentSkipsInboxAndMentions(t *testing.T) {
 	bus := newNotificationBus(t, queries)
 
 	// Subscriber on the issue who would normally receive new_comment.
-	subEmail := "notif-system-comment-sub@multica.ai"
+	subEmail := "notif-system-comment-sub@delegora.io.vn"
 	subID := createNotificationMember(t, subEmail)
 	t.Cleanup(func() { cleanupTestUser(t, subEmail) })
 
 	// A second member whose UUID we will smuggle into the system-comment
 	// body as a fake mention to prove the listener does not parse it.
-	targetEmail := "notif-system-comment-target@multica.ai"
+	targetEmail := "notif-system-comment-target@delegora.io.vn"
 	targetID := createNotificationMember(t, targetEmail)
 	t.Cleanup(func() { cleanupTestUser(t, targetEmail) })
 
@@ -723,15 +723,15 @@ func TestNotification_AssigneeChanged(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	oldAssigneeEmail := "notif-old-assignee@multica.ai"
+	oldAssigneeEmail := "notif-old-assignee@delegora.io.vn"
 	oldAssigneeID := createNotificationMember(t, oldAssigneeEmail)
 	t.Cleanup(func() { cleanupTestUser(t, oldAssigneeEmail) })
 
-	newAssigneeEmail := "notif-new-assignee@multica.ai"
+	newAssigneeEmail := "notif-new-assignee@delegora.io.vn"
 	newAssigneeID := createNotificationMember(t, newAssigneeEmail)
 	t.Cleanup(func() { cleanupTestUser(t, newAssigneeEmail) })
 
-	bystanderEmail := "notif-bystander@multica.ai"
+	bystanderEmail := "notif-bystander@delegora.io.vn"
 	bystanderID := createNotificationMember(t, bystanderEmail)
 	t.Cleanup(func() { cleanupTestUser(t, bystanderEmail) })
 
@@ -1001,7 +1001,7 @@ func TestNotification_PriorityChanged(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	sub1Email := "notif-sub1-priority@multica.ai"
+	sub1Email := "notif-sub1-priority@delegora.io.vn"
 	sub1ID := createNotificationMember(t, sub1Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub1Email) })
 
@@ -1066,7 +1066,7 @@ func TestNotification_DueDateChanged(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	sub1Email := "notif-sub1-duedate@multica.ai"
+	sub1Email := "notif-sub1-duedate@delegora.io.vn"
 	sub1ID := createNotificationMember(t, sub1Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub1Email) })
 
@@ -1127,7 +1127,7 @@ func TestNotification_StartDateChanged(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	sub1Email := "notif-sub1-startdate@multica.ai"
+	sub1Email := "notif-sub1-startdate@delegora.io.vn"
 	sub1ID := createNotificationMember(t, sub1Email)
 	t.Cleanup(func() { cleanupTestUser(t, sub1Email) })
 
@@ -1187,7 +1187,7 @@ func TestNotification_ParentBubble_StatusChanged(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	parentSubEmail := "notif-parent-sub-status@multica.ai"
+	parentSubEmail := "notif-parent-sub-status@delegora.io.vn"
 	parentSubID := createNotificationMember(t, parentSubEmail)
 	t.Cleanup(func() { cleanupTestUser(t, parentSubEmail) })
 	enableStatusChanges(t, parentSubID)
@@ -1251,11 +1251,11 @@ func TestNotification_ParentBubble_NewCommentSuppressed(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	commenterEmail := "notif-parent-bubble-commenter@multica.ai"
+	commenterEmail := "notif-parent-bubble-commenter@delegora.io.vn"
 	commenterID := createNotificationMember(t, commenterEmail)
 	t.Cleanup(func() { cleanupTestUser(t, commenterEmail) })
 
-	parentSubEmail := "notif-parent-sub-comment@multica.ai"
+	parentSubEmail := "notif-parent-sub-comment@delegora.io.vn"
 	parentSubID := createNotificationMember(t, parentSubEmail)
 	t.Cleanup(func() { cleanupTestUser(t, parentSubEmail) })
 
@@ -1303,7 +1303,7 @@ func TestNotification_ParentBubble_PriorityChangeSuppressed(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	parentSubEmail := "notif-parent-sub-priority@multica.ai"
+	parentSubEmail := "notif-parent-sub-priority@delegora.io.vn"
 	parentSubID := createNotificationMember(t, parentSubEmail)
 	t.Cleanup(func() { cleanupTestUser(t, parentSubEmail) })
 
@@ -1417,7 +1417,7 @@ func TestNotification_StatusChange_ArchivesStaleTaskFailed(t *testing.T) {
 	// issue; this test is about which rows the change retires for everyone.
 	setNotificationPref(t, testUserID, "auto_archive_on_status", "muted")
 
-	subEmail := "notif-archive-task-failed-sub@multica.ai"
+	subEmail := "notif-archive-task-failed-sub@delegora.io.vn"
 	subID := createNotificationMember(t, subEmail)
 	t.Cleanup(func() { cleanupTestUser(t, subEmail) })
 
@@ -1539,7 +1539,7 @@ func TestNotification_StatusChange_DoneArchivesIssueInbox(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	subEmail := "notif-done-archive-sub@multica.ai"
+	subEmail := "notif-done-archive-sub@delegora.io.vn"
 	subID := createNotificationMember(t, subEmail)
 	t.Cleanup(func() { cleanupTestUser(t, subEmail) })
 	enableStatusChanges(t, subID)
@@ -1601,7 +1601,7 @@ func TestNotification_StatusChange_DoneArchivesIssueInbox(t *testing.T) {
 func TestNotification_StatusChange_DoneKeepsInboxWhenNotArchivedByActor(t *testing.T) {
 	queries := db.New(testPool)
 
-	actorEmail := "notif-done-keep-actor@multica.ai"
+	actorEmail := "notif-done-keep-actor@delegora.io.vn"
 	actorID := createNotificationMember(t, actorEmail)
 	t.Cleanup(func() { cleanupTestUser(t, actorEmail) })
 	if _, err := testPool.Exec(context.Background(), `
@@ -1760,7 +1760,7 @@ func publishLabelsChangedBy(bus *events.Bus, issueID, actorID string) {
 func TestNotification_HandlingArchivesIssueInbox(t *testing.T) {
 	queries := db.New(testPool)
 
-	customEmail := "notif-handled-archive-custom@multica.ai"
+	customEmail := "notif-handled-archive-custom@delegora.io.vn"
 	customID := createNotificationMember(t, customEmail)
 	t.Cleanup(func() { cleanupTestUser(t, customEmail) })
 	for _, key := range []string{
@@ -1838,16 +1838,16 @@ func TestNotification_HandlingArchivesIssueInbox(t *testing.T) {
 func TestNotification_HandlingKeepsInbox(t *testing.T) {
 	queries := db.New(testPool)
 
-	defaultEmail := "notif-handled-keep-default@multica.ai"
+	defaultEmail := "notif-handled-keep-default@delegora.io.vn"
 	defaultID := createNotificationMember(t, defaultEmail)
 	t.Cleanup(func() { cleanupTestUser(t, defaultEmail) })
 
-	statusOnEmail := "notif-handled-keep-status-on@multica.ai"
+	statusOnEmail := "notif-handled-keep-status-on@delegora.io.vn"
 	statusOnID := createNotificationMember(t, statusOnEmail)
 	t.Cleanup(func() { cleanupTestUser(t, statusOnEmail) })
 	setNotificationPref(t, statusOnID, "auto_archive_on_status", "all")
 
-	mutedEmail := "notif-handled-keep-muted@multica.ai"
+	mutedEmail := "notif-handled-keep-muted@delegora.io.vn"
 	mutedID := createNotificationMember(t, mutedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mutedEmail) })
 	for _, key := range []string{"auto_archive_completed", "auto_archive_on_agent_trigger", "auto_archive_on_comment", "auto_archive_on_assignee"} {

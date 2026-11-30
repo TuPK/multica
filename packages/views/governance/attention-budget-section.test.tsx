@@ -4,20 +4,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AttentionBudget } from "@multica/core/governance";
+import type { AttentionBudget } from "@delegora/core/governance";
 import { renderWithI18n } from "../test/i18n";
 import { AttentionBudgetSection } from "./attention-budget-section";
 
 const api = vi.hoisted(() => ({ getAttentionBudget: vi.fn(), setAttentionBudget: vi.fn() }));
 const flag = vi.hoisted(() => ({ on: true }));
 
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: () => flag.on,
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
 

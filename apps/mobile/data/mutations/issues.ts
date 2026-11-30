@@ -23,12 +23,12 @@ import type {
   Reaction,
   TimelineEntry,
   UpdateIssueRequest,
-} from "@multica/core/types";
-import type { AppConfigResponse } from "@multica/core/api/schemas";
+} from "@delegora/core/types";
+import type { AppConfigResponse } from "@delegora/core/api/schemas";
 import {
   applyCommentDeletion,
   removeCommentSubtree,
-} from "@multica/core/issues/comment-deletion";
+} from "@delegora/core/issues/comment-deletion";
 import { api } from "@/data/api";
 import { isBuiltInIssueStatus, statusCategoryOfKey } from "@/lib/issue-status";
 import { i18n } from "@/lib/i18n/singleton";

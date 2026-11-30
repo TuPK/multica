@@ -11,15 +11,15 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/integrations/dingtalk"
-	"github.com/multica-ai/multica/server/internal/integrations/lark"
-	"github.com/multica-ai/multica/server/internal/integrations/slack"
-	"github.com/multica-ai/multica/server/internal/integrations/telegram"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/integrations/dingtalk"
+	"github.com/TuPK/multica/server/internal/integrations/lark"
+	"github.com/TuPK/multica/server/internal/integrations/slack"
+	"github.com/TuPK/multica/server/internal/integrations/telegram"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Spec 6.6: a chat-app binding redeem writes a binding to the workspace, so a

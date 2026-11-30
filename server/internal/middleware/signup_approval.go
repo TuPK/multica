@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // Signup approval (operator approval of accounts created by public signup).

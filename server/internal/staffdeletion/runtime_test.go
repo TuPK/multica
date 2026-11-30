@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // A runtime request unregisters the runtime and completes (spec R6 section 3b.5, D98).

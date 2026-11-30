@@ -21,18 +21,18 @@ import {
   Download,
   Image as ImageIcon,
   X,
-} from "@multica/ui/icons";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+} from "@delegora/ui/icons";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../i18n";
 import { CodeBlockStatic } from "./code-block-static";
 import { useZoomCanvas } from "./hooks/use-zoom-canvas";

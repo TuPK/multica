@@ -1,11 +1,11 @@
 # Entitlement policy consumer
 
-This package is the mechanical Multica-side consumer of the private Cloud
+This package is the mechanical Delegora-side consumer of the private Cloud
 enforcement-policy endpoint. Commercial inputs stay in Cloud: this package does
 not contain plan names, subscription-state mapping, limit values, or policy
 switches.
 
-Production wiring has one boundary: setting `MULTICA_CLOUD_URL` connects this
+Production wiring has one boundary: setting `DELEGORA_CLOUD_URL` connects this
 consumer as well as the other managed Cloud clients. An empty URL performs no
 HTTP request and the autopilot consumer does not access its quota tables. Self-hosted deployments therefore retain the
 unlimited paths. Request timeout and stale grace use bounded code defaults
@@ -207,7 +207,7 @@ rows (`SumWorkspaceAttachmentBytes`, an index-only scan on
 `idx_attachment_workspace_size`), so cascade deletes are reflected at once.
 Every attachment row counts; thumbnails are not rows. `off` reads nothing.
 The sum has its own timeout (`DefaultStorageSumTimeout`, 300 ms); a timeout or
-error admits the upload and is counted in `multica_storage_quota_sum_total`.
+error admits the upload and is counted in `delegora_storage_quota_sum_total`.
 
 | Path | Checked as |
 | --- | --- |
@@ -281,7 +281,7 @@ A paid feature is restricted for a workspace whose plan does not include it.
 Cloud decides which workspaces that is and sends one action per feature; this
 consumer never sees plan names. `FeatureProvider` is the only interface
 callers use, so a self-hosted license provider can replace the Cloud client
-without changing them. A nil provider (no `MULTICA_CLOUD_URL`) leaves every
+without changing them. A nil provider (no `DELEGORA_CLOUD_URL`) leaves every
 feature usable.
 
 The rule is the same for every feature:

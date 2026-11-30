@@ -5,26 +5,26 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { toast } from "sonner";
-import { AlertTriangle, Loader2, Lock, Plug, User, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { AlertTriangle, Loader2, Lock, Plug, User, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   agentAppsOptions,
   appCatalogOptions,
   appsOverviewOptions,
   useUpdateAgentApps,
   useRestoreAppAccess,
-} from "@multica/core/connected-apps";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { refreshFeaturesOnLockedError, usePaidFeatureAccess } from "@multica/core/billing";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/connected-apps";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { refreshFeaturesOnLockedError, usePaidFeatureAccess } from "@delegora/core/billing";
+import { cn } from "@delegora/ui/lib/utils";
 import type {
   Agent,
   AgentApp,
   AppAccountScope,
   AppCatalogEntry,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { appAccountStatus } from "../../../common/app-status";
 import { ComposioToolkitLogo } from "../../../common/composio-toolkit-logo";
 import { ConnectAppDialog } from "../../../common/connect-app-dialog";

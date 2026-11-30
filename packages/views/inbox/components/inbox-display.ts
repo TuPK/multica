@@ -1,6 +1,6 @@
-import { inboxRowKey } from "@multica/core/inbox/open-row";
-import { issueRouteRef, type IssueRouteRef, type WorkspacePaths } from "@multica/core/paths";
-import type { InboxItem } from "@multica/core/types";
+import { inboxRowKey } from "@delegora/core/inbox/open-row";
+import { issueRouteRef, type IssueRouteRef, type WorkspacePaths } from "@delegora/core/paths";
+import type { InboxItem } from "@delegora/core/types";
 import { inboxTabHref, type InboxTab } from "./inbox-view";
 
 function singleLine(value: string | null | undefined): string {

@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { Issue } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@multica/ui/components/ui/hover-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
+import type { Issue } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@delegora/ui/components/ui/hover-card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
 import { AgentProfileCard } from "../../agents/components/agent-profile-card";
 import { MemberProfileCard } from "../../members/member-profile-card";
 import { SquadProfileCard } from "../../squads/components/squad-profile-card";

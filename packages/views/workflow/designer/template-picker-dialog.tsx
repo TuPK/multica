@@ -5,14 +5,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { AlertCircle, ArrowRight, LayoutTemplate, Loader2 } from "@multica/ui/icons";
-import { useIssueWorkflowTemplates } from "@multica/core/issue-workflows";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { AlertCircle, ArrowRight, LayoutTemplate, Loader2 } from "@delegora/ui/icons";
+import { useIssueWorkflowTemplates } from "@delegora/core/issue-workflows";
 import type {
   IssueWorkflowTemplate,
   IssueWorkflowTemplateId,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { useT } from "../../i18n";
 

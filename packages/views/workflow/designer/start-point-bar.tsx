@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@multica/ui/components/ui/button";
-import { Copy, File, LayoutTemplate } from "@multica/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Copy, File, LayoutTemplate } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export type StartingPointKind = "blank" | "clone" | "template";

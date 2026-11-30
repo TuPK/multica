@@ -11,13 +11,13 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // intentFixture is the connected apps fixture with the intent service wired to the

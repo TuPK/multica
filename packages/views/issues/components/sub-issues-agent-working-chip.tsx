@@ -2,14 +2,14 @@
 
 import { memo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
 import {
   HoverCard,
   HoverCardTrigger,
   HoverCardContent,
-} from "@multica/ui/components/ui/hover-card";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { workspaceWorkingAgentsOptions } from "@multica/core/agents";
+} from "@delegora/ui/components/ui/hover-card";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { workspaceWorkingAgentsOptions } from "@delegora/core/agents";
 import { AgentAvatarStack } from "../../agents/components/agent-avatar-stack";
 import {
   useWorkingExecutionUnits,
@@ -24,7 +24,7 @@ interface SubIssuesAgentWorkingChipProps {
 
 /**
  * Aggregate "N agents working" chip for the sub-issues header in issue
- * detail (multica#5825). The per-row IssueAgentActivityIndicator answers
+ * detail (delegora#5825). The per-row IssueAgentActivityIndicator answers
  * "which sub-issue is being worked on"; this chip answers "how many agents
  * are on this parent's children right now" without scanning the rows — and
  * keeps that signal visible while the list is collapsed.

@@ -22,9 +22,9 @@ const (
 	// across all conversations to bound host memory usage.
 	DefaultWarmPoolMaxIdle = 8
 
-	warmPoolEnvEnabled = "MULTICA_WARM_POOL"
-	warmPoolEnvIdleTTL = "MULTICA_WARM_POOL_IDLE_TTL"
-	warmPoolEnvMaxIdle = "MULTICA_WARM_POOL_MAX_IDLE"
+	warmPoolEnvEnabled = "DELEGORA_WARM_POOL"
+	warmPoolEnvIdleTTL = "DELEGORA_WARM_POOL_IDLE_TTL"
+	warmPoolEnvMaxIdle = "DELEGORA_WARM_POOL_MAX_IDLE"
 )
 
 type warmPoolKey struct {
@@ -64,7 +64,7 @@ type WarmSessionPoolConfig struct {
 //     file contents, runtime brief hash, and all non-volatile env vars including
 //     workspace/agent identity). Any mismatch evicts and closes the stale
 //     process synchronously before spawning fresh.
-//   - Volatile per-task credentials (MULTICA_TOKEN, MULTICA_TASK_ID, etc.) are
+//   - Volatile per-task credentials (DELEGORA_TOKEN, DELEGORA_TASK_ID, etc.) are
 //     never stored in the pooled process's static environment; they travel via a
 //     0o600 per-session overlay file that is atomically cleared before parking.
 //   - Unhealthy, cancelled, timed-out, or errored turns are never parked.
@@ -101,7 +101,7 @@ func NewWarmSessionPool(cfg WarmSessionPoolConfig) *WarmSessionPool {
 }
 
 // NewWarmSessionPoolFromEnv creates a WarmSessionPool configured from daemon
-// environment variables, or returns nil if MULTICA_WARM_POOL explicitly
+// environment variables, or returns nil if DELEGORA_WARM_POOL explicitly
 // disables pooling ("0", "false", "off", "no").
 func NewWarmSessionPoolFromEnv(logger *slog.Logger) *WarmSessionPool {
 	if raw := strings.TrimSpace(strings.ToLower(os.Getenv(warmPoolEnvEnabled))); raw != "" {

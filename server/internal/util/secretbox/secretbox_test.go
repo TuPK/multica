@@ -201,7 +201,7 @@ func TestNewRejectsBadPreviousKey(t *testing.T) {
 }
 
 func TestLoadPreviousKey(t *testing.T) {
-	const envVar = "MULTICA_TEST_SECRETBOX_ROTATION_KEY"
+	const envVar = "DELEGORA_TEST_SECRETBOX_ROTATION_KEY"
 	t.Run("unset", func(t *testing.T) {
 		t.Setenv(envVar+PreviousKeySuffix, "")
 		key, err := LoadPreviousKey(envVar)

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/runtimeapps"
+	"github.com/TuPK/multica/server/internal/runtimeapps"
 )
 
 // Sub-issue Creation section — after MUL-2538 the platform posts the
@@ -25,9 +25,9 @@ import (
 // built without it deliberately carries no pointer at all.
 func platformSkillFixture() SkillContextForEnv {
 	return SkillContextForEnv{
-		Name:        "multica-platform",
-		BuiltinName: "multica-platform",
-		Content:     "---\nname: multica-platform\n---\n\nbody",
+		Name:        "delegora-platform",
+		BuiltinName: "delegora-platform",
+		Content:     "---\nname: delegora-platform\n---\n\nbody",
 	}
 }
 
@@ -64,14 +64,14 @@ func TestSubIssueCreationSectionPresentForIssueRuns(t *testing.T) {
 			}
 			for _, want := range []string{
 				// MUL-5442 demotes the full todo/backlog/stage playbook to the
-				// multica-platform skill. The brief keeps a one-line map (all
+				// delegora-platform skill. The brief keeps a one-line map (all
 				// three flags stay discoverable, MUL-3508 follow-up) plus the
 				// skill pointer; the skill side of the contract is asserted in
 				// internal/service (TestPlatformSkillCoversPlatformContracts).
 				"`--status todo` starts an agent-assigned child once nothing it waits on",
 				"`--status backlog` parks it",
 				"`--stage <N>` groups children into ordered stages",
-				"read the sub-issues reference in the installed `multica-platform` skill",
+				"read the sub-issues reference in the installed `delegora-platform` skill",
 			} {
 				if !strings.Contains(out, want) {
 					t.Errorf("[%s] section missing %q", tc.name, want)
@@ -891,13 +891,13 @@ func TestConnectedAppsBlockLivesOutsideBrief(t *testing.T) {
 func TestConnectedAppsBlockRemoteAppUsesItsOwnServer(t *testing.T) {
 	t.Parallel()
 	block := BuildConnectedAppsBlock([]runtimeapps.ConnectedApp{{
-		Provider: "multica_remote", ServerName: "mobbin", ToolkitSlug: "mobbin", ToolkitName: "Mobbin",
+		Provider: "delegora_remote", ServerName: "mobbin", ToolkitSlug: "mobbin", ToolkitName: "Mobbin",
 		AccountScope: "personal", Level: "read", AccountStatus: "not_connected",
 	}})
 	for _, want := range []string{
 		"- Mobbin (`mobbin`) via MCP server `mobbin` — account of the person who triggered this run, read only, not connected",
 		"Call the tools of an app on its own MCP server directly.",
-		"call `apps_request_connection` on `multica_apps`",
+		"call `apps_request_connection` on `delegora_apps`",
 	} {
 		if !strings.Contains(block, want) {
 			t.Errorf("missing %q in\n%s", want, block)
@@ -912,7 +912,7 @@ func TestConnectedAppsBlockRunsDirectly(t *testing.T) {
 	t.Parallel()
 	for _, level := range []string{"write", "confirm_writes"} {
 		block := BuildConnectedAppsBlock([]runtimeapps.ConnectedApp{{
-			Provider: "multica", ServerName: "multica_apps", ToolkitSlug: "gmail",
+			Provider: "delegora", ServerName: "delegora_apps", ToolkitSlug: "gmail",
 			AccountScope: "personal", Level: level, AccountStatus: "not_connected",
 		}})
 		for _, want := range []string{"can write", "Allowed calls run immediately", "apps_request_connection", "not connected"} {
@@ -2502,8 +2502,8 @@ func TestBriefIssuePointerFollowsTheInstalledSkill(t *testing.T) {
 	}{
 		{
 			name:   "current backend",
-			skills: []SkillContextForEnv{skill("multica-platform")},
-			want:   "the sub-issues reference in the installed `multica-platform` skill",
+			skills: []SkillContextForEnv{skill("delegora-platform")},
+			want:   "the sub-issues reference in the installed `delegora-platform` skill",
 		},
 		{
 			name:   "retired legacy skill alone has no pointer",
@@ -2512,8 +2512,8 @@ func TestBriefIssuePointerFollowsTheInstalledSkill(t *testing.T) {
 		},
 		{
 			name:   "platform pointer ignores the retired legacy skill",
-			skills: []SkillContextForEnv{skill("multica-working-on-issues"), skill("multica-platform")},
-			want:   "the sub-issues reference in the installed `multica-platform` skill",
+			skills: []SkillContextForEnv{skill("multica-working-on-issues"), skill("delegora-platform")},
+			want:   "the sub-issues reference in the installed `delegora-platform` skill",
 		},
 		{
 			name:   "neither installed",
@@ -2581,13 +2581,13 @@ func TestBriefPointsAtThePlatformSkill(t *testing.T) {
 	}{
 		{
 			name:   "platform skill present",
-			skills: []SkillContextForEnv{skill("multica-platform")},
-			want:   "multica-platform",
+			skills: []SkillContextForEnv{skill("delegora-platform")},
+			want:   "delegora-platform",
 		},
 		{
 			name:   "alongside workspace skills",
-			skills: []SkillContextForEnv{skill("pr-review"), skill("multica-platform")},
-			want:   "multica-platform",
+			skills: []SkillContextForEnv{skill("pr-review"), skill("delegora-platform")},
+			want:   "delegora-platform",
 		},
 		{
 			name:   "platform skill absent",
@@ -2690,8 +2690,8 @@ func TestEveryBriefThatTeachesJSONOutputAlsoWarnsAgainstMergingStderr(t *testing
 }
 
 // TestBriefProjectResourcesNamesNoRepoPath keeps the project resources line
-// free of a `.multica/...` code span. The sdlc-harness H3 gate reads that span
-// as a repository path and fails wherever .multica/ is not git-ignored.
+// free of a `.delegora/...` code span. The sdlc-harness H3 gate reads that span
+// as a repository path and fails wherever .delegora/ is not git-ignored.
 func TestBriefProjectResourcesNamesNoRepoPath(t *testing.T) {
 	t.Parallel()
 
@@ -2708,13 +2708,13 @@ func TestBriefProjectResourcesNamesNoRepoPath(t *testing.T) {
 		t.Errorf("project resources line missing the CLI pointer:\n%s", out)
 	}
 	// Only the project resources block is held to this: the brief's service
-	// guidance names `.multica/environments.toml` on purpose.
+	// guidance names `.delegora/environments.toml` on purpose.
 	block := out[strings.Index(out, "Project resources (also listed by"):]
 	if end := strings.Index(block, "\n## "); end >= 0 {
 		block = block[:end]
 	}
-	if strings.Contains(block, "`.multica/") {
-		t.Errorf("project resources block names a .multica path in a code span:\n%s", block)
+	if strings.Contains(block, "`.delegora/") {
+		t.Errorf("project resources block names a .delegora path in a code span:\n%s", block)
 	}
 }
 

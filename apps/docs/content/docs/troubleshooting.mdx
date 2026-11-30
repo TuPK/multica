@@ -71,7 +71,7 @@ delegora config show
 On macOS, if daemon logs say `connect: no route to host` while `curl -fsS <server-url>/health` succeeds from a terminal on the same Mac, collect both results from the same time window. Include how the daemon was launched (Desktop, login service, or terminal) and the macOS and daemon versions. The shell result only confirms connectivity for that shell process.
 
 </Accordion>
-<Accordion title={<><code>delegora setup</code> reports the server is not reachable</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> reports the server is not reachable</>} id="delegora-setup-reports-the-server-is-not-reachable" value="delegora-setup-reports-the-server-is-not-reachable">
 
 The CLI reachability probe GETs `<server-url>/health` and needs a 200. The backend serves this path. Current web releases forward `/health` to the backend, but older ones do not — a reverse proxy that forwards everything to such an older frontend returns 404, and the CLI concludes the server is down while the stack is healthy.
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>delegora login</code> fails with a TLS handshake timeout</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> fails with a TLS handshake timeout</>} id="delegora-login-fails-with-a-tls-handshake-timeout" value="delegora-login-fails-with-a-tls-handshake-timeout">
 
-`delegora login` opens the browser and the web sign-in completes, but the CLI still fails with "Sign-in did not complete" or "TLS handshake timed out". `delegora --debug login` shows `net/http: TLS handshake timeout` on `POST /api/tokens`, while `curl.exe -I https://api.multica.ai` or a browser on the same machine connects fine.
+`delegora login` opens the browser and the web sign-in completes, but the CLI still fails with "Sign-in did not complete" or "TLS handshake timed out". `delegora --debug login` shows `net/http: TLS handshake timeout` on `POST /api/tokens`, while `curl.exe -I https://api.delegora.io.vn` or a browser on the same machine connects fine.
 
 The TCP connection opens, but the TLS handshake never completes. Go clients, including the Delegora CLI and daemon, send a post-quantum key share in the TLS ClientHello by default, which makes it about 1.5 KB and splits it across two packets. Some security software, VPNs, routers, and firewalls drop such handshakes; curl sends a much smaller ClientHello and gets through.
 
@@ -108,7 +108,7 @@ delegora --debug login
 </Tab>
 </Tabs>
 
-If that succeeds, set `GODEBUG=tlsmlkem=0` permanently for the user that runs the CLI and the daemon — on Windows, run `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` and open a new terminal — then restart the daemon or the desktop app. Raising `MULTICA_HTTP_TIMEOUT` does not help: it does not govern the handshake. The permanent fix is on the network side: update or reconfigure the device or software that drops split TLS handshakes.
+If that succeeds, set `GODEBUG=tlsmlkem=0` permanently for the user that runs the CLI and the daemon — on Windows, run `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` and open a new terminal — then restart the daemon or the desktop app. Raising `DELEGORA_HTTP_TIMEOUT` does not help: it does not govern the handshake. The permanent fix is on the network side: update or reconfigure the device or software that drops split TLS handshakes.
 
 </Accordion>
 </Accordions>
@@ -179,12 +179,12 @@ These settings apply only to that agent's tool process, not to the daemon. If th
 
 After the Homebrew `delegora` CLI is upgraded, by `brew upgrade`, `delegora update`, **Update** on the Runtimes page, or the daemon's auto-update, a run that reads `~/Desktop`, `~/Documents`, `~/Downloads`, iCloud Drive, or another protected folder can stop making progress: the agent's process uses no CPU, and the run neither finishes nor fails.
 
-This happens when macOS attributes privacy permissions (TCC) to the daemon itself, as it does for a daemon started by launchd (for example a LaunchAgent): the pending dialog names `delegora`, and every tool an agent starts uses the daemon's grants. The Homebrew CLI binary is not signed with a stable identity, so macOS ties those grants to that exact build at its resolved path, such as `/opt/homebrew/Cellar/multica/<version>/bin/multica`. After an upgrade, macOS treats the new binary as a different app and asks again. The file access blocks until someone answers the prompt, and the daemon cannot tell that a prompt is pending.
+This happens when macOS attributes privacy permissions (TCC) to the daemon itself, as it does for a daemon started by launchd (for example a LaunchAgent): the pending dialog names `delegora`, and every tool an agent starts uses the daemon's grants. The Homebrew CLI binary is not signed with a stable identity, so macOS ties those grants to that exact build at its resolved path, such as `/opt/homebrew/Cellar/delegora/<version>/bin/delegora`. After an upgrade, macOS treats the new binary as a different app and asks again. The file access blocks until someone answers the prompt, and the daemon cannot tell that a prompt is pending.
 
 To restore access:
 
 1. On that Mac, answer the pending "would like to access" dialog with **Allow**. The stuck run continues.
-2. For a Mac that runs unattended, grant Full Disk Access to the new binary. Print its path with `realpath "$(command -v multica)"`, then under **System Settings → Privacy & Security → Full Disk Access** remove the stale `delegora` entry and add that path (press ⌘⇧G in the file picker to paste it).
+2. For a Mac that runs unattended, grant Full Disk Access to the new binary. Print its path with `realpath "$(command -v delegora)"`, then under **System Settings → Privacy & Security → Full Disk Access** remove the stale `delegora` entry and add that path (press ⌘⇧G in the file picker to paste it).
 3. Restart the daemon the same way you started it: `delegora daemon restart`, or `launchctl kickstart -k gui/$(id -u)/<label>` for a LaunchAgent.
 
 Repeat this after every CLI upgrade. Auto-update is on by default only for daemons connected to Delegora Cloud; start the daemon with `--no-auto-update` so upgrades happen only when you run them. The CLI bundled with [Delegora Desktop](/desktop-app) is signed with a Developer ID, so its grants survive upgrades.
@@ -332,9 +332,9 @@ If it is another Delegora checkout, run `make stop` in that directory first. Oth
 | --- | --- |
 | Background daemon | `delegora daemon logs --lines 100` |
 | Follow daemon logs live | `delegora daemon logs --follow` |
-| Default profile's log file | `~/.multica/daemon.log` |
-| Default profile's startup or crash log | `~/.multica/daemon.err.log` |
-| Named profiles | the matching logs under `~/.multica/profiles/<name>/` |
+| Default profile's log file | `~/.delegora/daemon.log` |
+| Default profile's startup or crash log | `~/.delegora/daemon.err.log` |
+| Named profiles | the matching logs under `~/.delegora/profiles/<name>/` |
 | Docker backend | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | Browser | Console and Network in the developer tools |
 

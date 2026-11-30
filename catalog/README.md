@@ -4,7 +4,7 @@ The content that changes often and grows over time: skills, squads, agent instru
 workflows, the starter company, agent packs. The product code reads it; it does not define it.
 Design and rules: [docs/specs/template-registry/spec.md](../docs/specs/template-registry/spec.md).
 
-Do not confuse it with `deploy/helm/multica/templates/` or `.github/ISSUE_TEMPLATE/`.
+Do not confuse it with `deploy/helm/delegora/templates/` or `.github/ISSUE_TEMPLATE/`.
 
 ## What is here
 

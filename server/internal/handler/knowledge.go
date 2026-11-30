@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // requireKnowledgeAdmin gates the knowledge endpoints. The router already

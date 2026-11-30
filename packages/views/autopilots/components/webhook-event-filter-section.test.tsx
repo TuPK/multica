@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { configStore } from "@multica/core/config";
-import type { WebhookEventFilter } from "@multica/core/types";
+import { configStore } from "@delegora/core/config";
+import type { WebhookEventFilter } from "@delegora/core/types";
 import { screen, fireEvent, within } from "@testing-library/react";
 import { renderWithI18n } from "../../test/i18n";
 import { WebhookEventFilterSection } from "./webhook-event-filter-section";

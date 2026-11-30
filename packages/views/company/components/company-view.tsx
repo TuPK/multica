@@ -4,10 +4,10 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { ApiError } from "@multica/core/api";
-import { initiativeListOptions, type Initiative } from "@multica/core/pipeline";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { ApiError } from "@delegora/core/api";
+import { initiativeListOptions, type Initiative } from "@delegora/core/pipeline";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   layoutFloor,
   companyFloorsOptions,
@@ -20,16 +20,16 @@ import {
   useCompanyFloorStore,
   useSetCompanySeats,
   type Proposal,
-} from "@multica/core/company";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useAuthStore } from "@multica/core/auth";
-import { useModalStore } from "@multica/core/modals";
-import type { Agent, AgentTask, IssueStatus, Project, Squad, SquadMember } from "@multica/core/types";
-import type { CompanyFloor } from "@multica/core/company";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/company";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useAuthStore } from "@delegora/core/auth";
+import { useModalStore } from "@delegora/core/modals";
+import type { Agent, AgentTask, IssueStatus, Project, Squad, SquadMember } from "@delegora/core/types";
+import type { CompanyFloor } from "@delegora/core/company";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../../i18n";
 import { useNavigation } from "../../navigation";
 import { BoardView, type BoardViewProps } from "../../issues/components/board-view";

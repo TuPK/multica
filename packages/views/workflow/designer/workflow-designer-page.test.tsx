@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IssueWorkflow, IssueWorkflowTemplate } from "@multica/core/types";
+import type { IssueWorkflow, IssueWorkflowTemplate } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { WorkflowDesignerPage } from "./workflow-designer-page";
@@ -73,24 +73,24 @@ const { apiMock, testWorkflow } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return { ...actual, api: apiMock };
 });
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useWorkspacePaths: () => actual.paths.workspace("acme"),
   };
 });
 
-vi.mock("@multica/core/issue-statuses/hooks", () => {
+vi.mock("@delegora/core/issue-statuses/hooks", () => {
   // The real hook returns a stable catalog between renders; so does this mock.
   const catalog = {
     statuses: [
@@ -114,7 +114,7 @@ vi.mock("@multica/core/issue-statuses/hooks", () => {
   return { useIssueStatuses: () => catalog };
 });
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"], queryFn: () => [] }),
   agentListOptions: () => ({ queryKey: ["agents"], queryFn: () => [] }),
 }));

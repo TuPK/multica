@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Golden tests for the workflows that predate the enforced squad workflow

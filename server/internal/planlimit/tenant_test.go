@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/tenant"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/tenant"
 )
 
 type tenantCounter struct {

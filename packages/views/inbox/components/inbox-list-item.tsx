@@ -1,17 +1,17 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
 import { StatusIcon } from "../../issues/components/status-icon";
 import {
   IssueAgentActivityIndicator,
 } from "../../issues/components/issue-agent-activity-indicator";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { DeferredTooltip } from "../../common/deferred-tooltip";
-import { Archive, ArchiveRestore } from "@multica/ui/icons";
-import type { InboxItem } from "@multica/core/types";
+import { Archive, ArchiveRestore } from "@delegora/ui/icons";
+import type { InboxItem } from "@delegora/core/types";
 import type { InboxView } from "./inbox-view";
 import { InboxDetailLabel, useTypeLabels } from "./inbox-detail-label";
 import {
@@ -24,7 +24,7 @@ import { useStatusLabel } from "../../issues/utils/status-label";
 import { InboxRowMenu } from "./inbox-row-menu";
 import { handleRowActivationKey } from "../../common/row-actions-menu";
 import { useT } from "../../i18n";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import { resolveClickIntent, useIntentNavigate } from "../../navigation";
 
 // Hook returning a localized relative-time formatter — the i18n equivalent

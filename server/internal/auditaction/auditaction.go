@@ -2,7 +2,7 @@
 // as a filter. It has no database dependency, so its tests run anywhere.
 package auditaction
 
-import "github.com/multica-ai/multica/platform-management/audit"
+import "github.com/TuPK/multica/platform-management/audit"
 
 // PolicyUpdated is written when a workspace owner changes the workspace
 // policy. It is not yet an audit package constant, so Catalog adds it here.

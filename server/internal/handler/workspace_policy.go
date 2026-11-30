@@ -11,13 +11,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/auditaction"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/auditaction"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const codePlanFeatureUnavailable = "plan_feature_unavailable"

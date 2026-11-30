@@ -7,7 +7,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 지식 베이스에는 회사의 장기 기록(정책, 리서치, 제품 문서, 결정)이 저장됩니다. 에이전트는 작업 전에 이를 검색하고, 사용한 내용을 인용합니다. 사람이 게시한 내용만 들어가므로, 잘못된 사실 하나가 실행마다 계속 쓰이는 일은 없습니다.
 
-지식 베이스는 셀프 호스팅할 수 있는 사이드카 [WeKnora](https://github.com/Tencent/WeKnora)에 저장됩니다. Multica는 에이전트, 권한, 지식 페이지를 담당하고, 저장과 검색은 WeKnora가 담당합니다.
+지식 베이스는 셀프 호스팅할 수 있는 사이드카 [WeKnora](https://github.com/Tencent/WeKnora)에 저장됩니다. Delegora는 에이전트, 권한, 지식 페이지를 담당하고, 저장과 검색은 WeKnora가 담당합니다.
 
 <Callout type="info">
 지식 페이지에 **이 서버에서는 지식을 사용할 수 없습니다**라고 표시되면, 운영자가 사이드카를 설정하지 않은 것입니다. 운영자가 무엇을 설정해야 하는지는 [지식 베이스 셀프 호스팅](/self-host-quickstart#company-knowledge-base)을 참고하세요.
@@ -35,7 +35,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 지식 베이스
 
-각 지식 베이스에는 CLI가 사용하는 키가 있습니다(예: `market`). 멤버와 에이전트는 `decisions`를 제외한 모든 지식 베이스에 초안을 만들 수 있습니다. `decisions`에는 Multica만 씁니다.
+각 지식 베이스에는 CLI가 사용하는 키가 있습니다(예: `market`). 멤버와 에이전트는 `decisions`를 제외한 모든 지식 베이스에 초안을 만들 수 있습니다. `decisions`에는 Delegora만 씁니다.
 
 | 키 | 이름 | 일반적인 내용 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 - **멤버와 에이전트는 초안을 만듭니다.** 초안은 저장되지만 검색되지 않습니다. **초안** 탭에 나타납니다.
 - **사람이 게시합니다.** 소유자와 관리자는 초안 탭에서 **게시**를 누르면 문서를 검색할 수 있게 됩니다. **폐기**를 누르면 초안이 삭제됩니다.
-- **Multica가 자체 기록을 게시합니다.** 제안 결정과 브리핑은 생성되는 즉시 `decisions`에 기록되므로, 수동 작업 없이 결정 이력을 검색할 수 있습니다.
+- **Delegora가 자체 기록을 게시합니다.** 제안 결정과 브리핑은 생성되는 즉시 `decisions`에 기록되므로, 수동 작업 없이 결정 이력을 검색할 수 있습니다.
 
 명령줄에서 초안을 저장하려면 다음과 같이 합니다.
 

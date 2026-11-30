@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountdeletion"
+	"github.com/TuPK/multica/platform-management/accountdeletion"
 )
 
 // fakeDeleter stands in for the handler: it holds accounts and applies the

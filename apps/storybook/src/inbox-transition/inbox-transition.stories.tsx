@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Badge } from "@multica/ui/components/ui/badge";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import { useStoryEnv } from "../voice-input/env";
 import { DIRECTIONS, type DirectionId } from "./directions";
 import { InboxWorkbench } from "./inbox-workbench";

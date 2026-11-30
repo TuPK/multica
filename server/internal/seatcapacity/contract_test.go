@@ -16,7 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/seatcapacity"
+	"github.com/TuPK/multica/server/internal/seatcapacity"
 )
 
 // The contract suite of the seat protocol: the table and the seven rules of

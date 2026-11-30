@@ -2,17 +2,17 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { Button } from "@multica/ui/components/ui/button";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@multica/ui/components/ui/hover-card";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { AgentTask, WorkingAgentSummary } from "@multica/core/types";
+} from "@delegora/ui/components/ui/hover-card";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { AgentTask, WorkingAgentSummary } from "@delegora/core/types";
 import { AgentAvatarStack } from "../../agents/components/agent-avatar-stack";
 import {
   collapseWorkingAgentsWithSnapshot,

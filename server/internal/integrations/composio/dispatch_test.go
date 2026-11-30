@@ -10,10 +10,10 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/runtimeapps"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/composio/composiotest"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/runtimeapps"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/composio/composiotest"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // seedActiveConnection writes a single active row for the user/toolkit pair

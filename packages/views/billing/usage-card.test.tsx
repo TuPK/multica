@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspaceUsagePeriod } from "@multica/core/types";
+import type { WorkspaceUsagePeriod } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { UsageCard } from "./usage-card";
 

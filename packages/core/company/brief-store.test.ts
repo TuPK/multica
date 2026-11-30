@@ -40,6 +40,6 @@ describe("company brief store", () => {
   it("keeps the pointer under the workspace's own storage namespace", () => {
     useCompanyBriefStore.getState().markBriefSeen("brief-7");
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "");
-    expect(keys.some((key) => key.includes("multica_office_brief") && key.includes("acme"))).toBe(true);
+    expect(keys.some((key) => key.includes("delegora_office_brief") && key.includes("acme"))).toBe(true);
   });
 });

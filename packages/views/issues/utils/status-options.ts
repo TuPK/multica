@@ -6,21 +6,21 @@ import {
   ALL_STATUSES,
   BUILT_IN_STATUS_CATEGORY,
   BUILT_IN_STATUS_ORDER,
-} from "@multica/core/issues/config";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+} from "@delegora/core/issues/config";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import {
   defaultWorkflow,
   issueRoomWorkflow,
   useIssueWorkflows,
   useRoomRoster,
-} from "@multica/core/issue-workflows";
-import type { RoomIssueRef } from "@multica/core/issue-workflows/queries";
+} from "@delegora/core/issue-workflows";
+import type { RoomIssueRef } from "@delegora/core/issue-workflows/queries";
 import {
   issueStatusColor,
   normalizeIssueStatusCategory,
-} from "@multica/core/issue-statuses/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import type { IssueStatus, IssueStatusCategory, IssueWorkflow, Project } from "@multica/core/types";
+} from "@delegora/core/issue-statuses/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import type { IssueStatus, IssueStatusCategory, IssueWorkflow, Project } from "@delegora/core/types";
 import { useStatusLabel } from "./status-label";
 
 export interface StatusOption {

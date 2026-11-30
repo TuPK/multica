@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { FlowDraftEditorPage } from "@multica/views/squads/flow-designer";
+import { FlowDraftEditorPage } from "@delegora/views/squads/flow-designer";
 
 export function DesktopFlowDraftEditorPage() {
   const { id = "", draftId = "" } = useParams<{ id: string; draftId: string }>();

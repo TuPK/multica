@@ -3,22 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Loader2, X } from "@multica/ui/icons";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { useChatStore } from "@multica/core/chat";
-import { chatSessionsOptions, pendingChatTasksOptions } from "@multica/core/chat/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { ChatSession } from "@multica/core/types";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Loader2, X } from "@delegora/ui/icons";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { useChatStore } from "@delegora/core/chat";
+import { chatSessionsOptions, pendingChatTasksOptions } from "@delegora/core/chat/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { ChatSession } from "@delegora/core/types";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { STAR_STROKE, starPath } from "@multica/ui/lib/multica-brand";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { STAR_STROKE, starPath } from "@delegora/ui/lib/delegora-brand";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useT } from "../../i18n";
 import { BOTTOM_BAR_ITEM_CLASS } from "../../layout/bottom-bar-styles";
@@ -29,7 +29,7 @@ const EMPTY_SESSIONS: ChatSession[] = [];
 const STAR = starPath(STAR_STROKE);
 
 /** The star from the Delegora mark, in the text colour. */
-function MulticaStar() {
+function DelegoraStar() {
   return (
     <svg aria-hidden viewBox="0 0 100 100" fill="currentColor">
       <path d={STAR} />
@@ -226,7 +226,7 @@ export function ChatBar() {
     dismissChatFromBar(item.session.id, chatActivity(item.session));
   };
 
-  const askMultica = () => {
+  const askDelegora = () => {
     if (askPressed) setOpen(false);
     else startNewChat();
   };
@@ -291,10 +291,10 @@ export function ChatBar() {
           type="button"
           data-chat-anchor="new"
           aria-pressed={askPressed}
-          onClick={askMultica}
+          onClick={askDelegora}
           className={BOTTOM_BAR_ITEM_CLASS}
         >
-          <MulticaStar />
+          <DelegoraStar />
           {askLabel}
         </button>
       </TooltipHint>

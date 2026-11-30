@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => ({
   getWorkspaceOrderUsage: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const actual = await vi.importActual<any>("@multica/core/api");
+vi.mock("@delegora/core/api", async () => {
+  const actual = await vi.importActual<any>("@delegora/core/api");
   return {
     ...actual,
     api: {

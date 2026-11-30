@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance, type ApiClient } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { useDevPromptStore, useSessionPromptStore } from "@multica/core/session-prompt";
+import { setApiInstance, type ApiClient } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { useDevPromptStore, useSessionPromptStore } from "@delegora/core/session-prompt";
 import {
   claimStarPromptShowing,
   markStarPromptStarred,
   useStarPromptStore,
-} from "@multica/core/star-prompt";
-import type { User } from "@multica/core/types";
+} from "@delegora/core/star-prompt";
+import type { User } from "@delegora/core/types";
 import enCommon from "../locales/en/common.json";
 import enLayout from "../locales/en/layout.json";
 import enOnboarding from "../locales/en/onboarding.json";
@@ -29,18 +29,18 @@ const stores = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/auth", () => ({ useAuthStore: stores.auth }));
-vi.mock("@multica/core/chat", () => ({ useChatStore: stores.chat }));
-vi.mock("@multica/core/paths", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/paths")>("@multica/core/paths");
+vi.mock("@delegora/core/auth", () => ({ useAuthStore: stores.auth }));
+vi.mock("@delegora/core/chat", () => ({ useChatStore: stores.chat }));
+vi.mock("@delegora/core/paths", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/paths")>("@delegora/core/paths");
   return {
     ...actual,
     useWorkspacePaths: () => ({ chat: () => "/acme/chat" }),
     useCurrentWorkspace: () => workspace.current,
   };
 });
-vi.mock("@multica/core/onboarding", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/onboarding")>("@multica/core/onboarding");
+vi.mock("@delegora/core/onboarding", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/onboarding")>("@delegora/core/onboarding");
   return {
     ...actual,
     // The real call refreshes /api/me; the answer landing on the user is what matters here.
@@ -51,9 +51,9 @@ vi.mock("@multica/core/onboarding", async () => {
   };
 });
 vi.mock("../navigation", () => ({ useNavigation: () => ({ pathname: "/acme/issues" }) }));
-vi.mock("@multica/core/star-prompt", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/star-prompt")>(
-    "@multica/core/star-prompt",
+vi.mock("@delegora/core/star-prompt", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/star-prompt")>(
+    "@delegora/core/star-prompt",
   );
   return {
     ...actual,
@@ -123,7 +123,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  window.localStorage.removeItem("multica.source_backfill.dismiss.u1");
+  window.localStorage.removeItem("delegora.source_backfill.dismiss.u1");
   qc.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();

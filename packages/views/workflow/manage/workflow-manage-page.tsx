@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Copy,
   MoreHorizontal,
@@ -20,19 +20,19 @@ import {
   Search,
   Trash2,
   Workflow,
-} from "@multica/ui/icons";
-import { ApiError, clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/ui/icons";
+import { ApiError, clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   parseIssueWorkflowBlockers,
   useCreateIssueWorkflow,
   useDeleteIssueWorkflow,
   useIssueWorkflows,
   useIssueWorkflowUsage,
-} from "@multica/core/issue-workflows";
-import type { IssueWorkflow } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/core/issue-workflows";
+import type { IssueWorkflow } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AppLink, useNavigation } from "../../navigation";
 import { useT, useTimeAgo } from "../../i18n";

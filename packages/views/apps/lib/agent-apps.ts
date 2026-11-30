@@ -1,4 +1,4 @@
-import type { AppAccountScope, AppsOverview, UpdateAgentAppsRequest } from "@multica/core/types";
+import type { AppAccountScope, AppsOverview, UpdateAgentAppsRequest } from "@delegora/core/types";
 
 /**
  * An agent's full app list with one app set to `scope`, or removed when

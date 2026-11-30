@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestClassifyPluginPackageFile(t *testing.T) {
@@ -120,7 +120,7 @@ func TestPluginPackageFilesAreScopedToWorkspace(t *testing.T) {
 		t.Fatalf("list own: %v", err)
 	}
 	// The virtual manifest sorts between bin.dat and ui/main.js.
-	wantPaths := []string{"bin.dat", "multica.plugin.json", "ui/main.js"}
+	wantPaths := []string{"bin.dat", "delegora.plugin.json", "ui/main.js"}
 	if len(entries) != len(wantPaths) {
 		t.Fatalf("entries = %+v", entries)
 	}
@@ -139,7 +139,7 @@ func TestPluginPackageFilesAreScopedToWorkspace(t *testing.T) {
 	}
 
 	// The version's manifest is `{}`, rendered as indented text with a newline.
-	manifest, err := svc.PackageVersionFile(ctx, own, packageID, versionID, "multica.plugin.json")
+	manifest, err := svc.PackageVersionFile(ctx, own, packageID, versionID, "delegora.plugin.json")
 	if err != nil {
 		t.Fatalf("read virtual manifest: %v", err)
 	}
@@ -184,7 +184,7 @@ func TestManifestVirtualFileRendersIndentedJSON(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 	const want = "{\n  \"a\": 1\n}\n"
-	if file.Path != "multica.plugin.json" || string(file.Content) != want || file.SizeBytes != int64(len(want)) {
+	if file.Path != "delegora.plugin.json" || string(file.Content) != want || file.SizeBytes != int64(len(want)) {
 		t.Fatalf("virtual file = path %q content %q size %d", file.Path, file.Content, file.SizeBytes)
 	}
 	sum := sha256.Sum256([]byte(want))

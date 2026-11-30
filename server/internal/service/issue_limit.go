@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // IssueLimitReachedError carries Cloud's effective limit and policy revision

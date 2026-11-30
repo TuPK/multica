@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/pkg/redact"
+	"github.com/TuPK/multica/server/pkg/redact"
 )
 
 // Sources of an effect event (durable spec 4.5).

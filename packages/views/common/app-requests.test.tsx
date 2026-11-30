@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiClient } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { workspaceFeatureKeys } from "@multica/core/billing";
-import type { AppRequest } from "@multica/core/types";
+import { ApiClient } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { workspaceFeatureKeys } from "@delegora/core/billing";
+import type { AppRequest } from "@delegora/core/types";
 import { toast } from "sonner";
 import enCommon from "../locales/en/common.json";
 import enSettings from "../locales/en/settings.json";
@@ -26,19 +26,19 @@ const apiMocks = vi.hoisted(() => ({
   rejectAppRequest: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: apiMocks,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
+vi.mock("@delegora/core/config", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useFeatureEnabled: () => flags.appsEnabled,
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (select: (state: { user: { id: string } }) => unknown) => select({ user: { id: "user-1" } }),
     { getState: () => ({ user: { id: "user-1" } }) },

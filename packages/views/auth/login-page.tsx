@@ -7,15 +7,15 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "@multica/ui/components/ui/card";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Input } from "@multica/ui/components/ui/input";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
-import { useAuthStore } from "@multica/core/auth";
-import { paths } from "@multica/core/paths";
-import { api } from "@multica/core/api";
-import type { User } from "@multica/core/types";
+} from "@delegora/ui/components/ui/card";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
+import { useAuthStore } from "@delegora/core/auth";
+import { paths } from "@delegora/core/paths";
+import { api } from "@delegora/core/api";
+import type { User } from "@delegora/core/types";
 import { openExternal } from "../platform";
 import {
   validateCliCallback,
@@ -87,7 +87,7 @@ export function LoginPage({
 
   const handleCliToken = useCallback(
     (token: string, user: User) => {
-      localStorage.setItem("multica_token", token);
+      localStorage.setItem("delegora_token", token);
       api.setToken(token);
       onTokenObtained?.();
       pendingCliTokenRef.current = token;
@@ -155,7 +155,7 @@ export function LoginPage({
     // Snapshot the token before probing. The probe below is *expected* to 401
     // for a token-mode session, and a 401 ends the session — clearing this
     // very key — so reading it after the probe would always come back null.
-    const storedToken = localStorage.getItem("multica_token");
+    const storedToken = localStorage.getItem("delegora_token");
     api.setToken(null);
 
     api
@@ -168,7 +168,7 @@ export function LoginPage({
       .catch(() => {
         if (!storedToken) return;
 
-        localStorage.setItem("multica_token", storedToken);
+        localStorage.setItem("delegora_token", storedToken);
         api.setToken(storedToken);
         api
           .getMe()
@@ -179,7 +179,7 @@ export function LoginPage({
           })
           .catch(() => {
             api.setToken(null);
-            localStorage.removeItem("multica_token");
+            localStorage.removeItem("delegora_token");
           });
       });
   }, [cliCallback, setStep]);
@@ -196,7 +196,7 @@ export function LoginPage({
         if (!verifiedToken) throw new Error("token missing");
         token = verifiedToken;
       } else if (authSourceRef.current === "localStorage") {
-        const stored = localStorage.getItem("multica_token");
+        const stored = localStorage.getItem("delegora_token");
         if (!stored) throw new Error("token missing");
         token = stored;
       } else {

@@ -1,6 +1,6 @@
 "use client";
 
-import { issueStatusCategory } from "@multica/core/issues";
+import { issueStatusCategory } from "@delegora/core/issues";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLink, resolveClickIntent, useNavigation } from "../navigation";
@@ -22,8 +22,8 @@ import {
   Shapes,
   Tag,
   X as XIcon,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { toast } from "sonner";
 import type {
   Issue,
@@ -33,12 +33,12 @@ import type {
   IssuePropertyValue,
   RoomWorkflowCheck,
   SourceContextPreview,
-} from "@multica/core/types";
-import { contentReferencesAttachment } from "@multica/core/types";
+} from "@delegora/core/types";
+import { contentReferencesAttachment } from "@delegora/core/types";
 import {
   DialogContent,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,53 +48,53 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Button } from "@multica/ui/components/ui/button";
-import { Switch } from "@multica/ui/components/ui/switch";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import { ContentEditor, type ContentEditorRef, TitleEditor, type TitleEditorRef, useFileDropZone, FileDropOverlay, useUploadGate, useComposerSubmit } from "../editor";
 import { useIssueCreateUploads } from "./use-issue-create-uploads";
-import { useShortcut } from "@multica/core/shortcuts";
+import { useShortcut } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { StatusIcon, StatusPicker, PriorityIcon, PriorityPicker, StagePicker, AssigneePicker, StartDatePicker, DueDatePicker, LabelPicker } from "../issues/components";
 import { useRecordAssigneePick } from "../issues/components/pickers/assignee-picker";
 import { maxSiblingStage } from "../issues/components/pickers/stage-picker";
 import { ProjectPicker } from "../projects/components/project-picker";
 import { useIssueTriggerPreview } from "../issues/hooks/use-issue-trigger-preview";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useCurrentWorkspace, useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { defaultWorkflow, issueRoomWorkflow, useIssueWorkflows, useRoomRoster, workflowAllowsStatus, workflowStep } from "@multica/core/issue-workflows";
-import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { assigneeSquadId, findSquadProject } from "@multica/core/company";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useCurrentWorkspace, useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { defaultWorkflow, issueRoomWorkflow, useIssueWorkflows, useRoomRoster, workflowAllowsStatus, workflowStep } from "@delegora/core/issue-workflows";
+import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { assigneeSquadId, findSquadProject } from "@delegora/core/company";
 import { stepHandlerActor, useStepHandlerLabel } from "../workflow/step-handler";
-import { useIssueDraftStore, type IssueCreateDraft } from "@multica/core/issues/stores/draft-store";
-import { useCreateModeStore } from "@multica/core/issues/stores/create-mode-store";
-import { useQuickCreateStore } from "@multica/core/issues/stores/quick-create-store";
+import { useIssueDraftStore, type IssueCreateDraft } from "@delegora/core/issues/stores/draft-store";
+import { useCreateModeStore } from "@delegora/core/issues/stores/create-mode-store";
+import { useQuickCreateStore } from "@delegora/core/issues/stores/quick-create-store";
 import {
   useIssueCreateSettingsStore,
   type ManualCreateField,
-} from "@multica/core/issues/stores/issue-create-settings-store";
-import { issueDetailOptions, childIssuesOptions } from "@multica/core/issues/queries";
+} from "@delegora/core/issues/stores/issue-create-settings-store";
+import { issueDetailOptions, childIssuesOptions } from "@delegora/core/issues/queries";
 import {
   useCreateCommentSubIssue,
   useCreateIssue,
   useUpdateIssue,
-} from "@multica/core/issues/mutations";
-import { useAttachLabelToIssue } from "@multica/core/labels";
-import { propertyListOptions } from "@multica/core/properties";
+} from "@delegora/core/issues/mutations";
+import { useAttachLabelToIssue } from "@delegora/core/labels";
+import { propertyListOptions } from "@delegora/core/properties";
 import {
   ApiError,
   DuplicateIssueErrorBodySchema,
   type DuplicateIssueErrorBody,
   parseWithFallback,
-} from "@multica/core/api";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
-import { BorderBeam } from "@multica/ui/components/common/border-beam";
+} from "@delegora/core/api";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
+import { BorderBeam } from "@delegora/ui/components/common/border-beam";
 import { ClearablePillButton, PillButton } from "../common/pill-button";
 import { FlowWorkflowPicker } from "./flow-workflow-picker";
 import { useComposerVoice, VoiceDialogFooter, VoiceMicButton } from "../voice";
@@ -1737,7 +1737,7 @@ export function manualDialogContentClass(isExpanded: boolean) {
 // shell's shared Dialog, but a few legacy callers (and the test suite) still
 // import this module's modal version. Equivalent runtime behavior to the
 // pre-refactor component when used standalone.
-import { Dialog as DialogRoot } from "@multica/ui/components/ui/dialog";
+import { Dialog as DialogRoot } from "@delegora/ui/components/ui/dialog";
 export function CreateIssueModal(props: {
   onClose: () => void;
   data?: Record<string, unknown> | null;

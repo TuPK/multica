@@ -13,10 +13,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	skillpkg "github.com/multica-ai/multica/server/internal/skill"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/internal/hub"
+	skillpkg "github.com/TuPK/multica/server/internal/skill"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
 )
 
 // GET /api/hub/export streams every hub item of the workspace as one zip: a

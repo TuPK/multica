@@ -18,8 +18,8 @@ vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   class HubLocalChangesError extends Error {
     constructor(message = "local changes") {
       super(message);
@@ -49,7 +49,7 @@ vi.mock("@multica/core/hub", async (importOriginal) => {
   };
 });
 
-import { HubLocalChangesError, HubQuotaExceededError, type HubItemMeta } from "@multica/core/hub";
+import { HubLocalChangesError, HubQuotaExceededError, type HubItemMeta } from "@delegora/core/hub";
 import { HubUpdateDialog } from "./hub-update-dialog";
 import { HubUpdateBanner } from "./hub-update-banner";
 

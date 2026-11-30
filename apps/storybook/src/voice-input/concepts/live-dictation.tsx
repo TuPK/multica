@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Sparkles } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Kbd } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+import { Sparkles } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Kbd } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import { CHAT_SCRIPT } from "../copy";
 import { appendDictation, useStoryEnv } from "../env";
 import { AddButton, AgentPicker, ChatWindowFrame, ComposerSurface, DraftEditor, SendButton, useDemoChat } from "../chat-frame";

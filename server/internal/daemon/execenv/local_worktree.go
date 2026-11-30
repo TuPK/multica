@@ -67,20 +67,20 @@ const (
 	// repository: pointing GIT_INDEX_FILE at our own file is what keeps the
 	// capture off the user's index entirely — no writes to it, and no wait on
 	// .git/index.lock, which used to be able to end the task (#7434).
-	snapshotIndexFileName = ".multica-snapshot-index"
+	snapshotIndexFileName = ".delegora-snapshot-index"
 
 	// localStateRefPrefix namespaces the per-branch record of the user's
 	// directory. Outside refs/heads so it never appears in the user's
 	// `git branch`, and a ref rather than a loose object so `git gc` in their
 	// repo cannot reclaim a snapshot between two turns.
-	localStateRefPrefix = "refs/multica/local-state/"
+	localStateRefPrefix = "refs/delegora/local-state/"
 
 	// leftoverRefPrefix namespaces what a turn left uncommitted after making
-	// commits of its own: refs/multica/leftovers/<branch>/<task>. Hidden for
+	// commits of its own: refs/delegora/leftovers/<branch>/<task>. Hidden for
 	// the same reasons as the local-state record, and kept in its own namespace
 	// because a branch's record is a single ref while a branch collects one of
 	// these per turn.
-	leftoverRefPrefix = "refs/multica/leftovers/"
+	leftoverRefPrefix = "refs/delegora/leftovers/"
 
 	// maxLeftoverPathsInMessage caps the file list written into a leftover
 	// commit's message. The commit itself always carries every file; the list
@@ -1003,7 +1003,7 @@ func (w *LocalWorktree) saveLeftovers(tip string, logger *slog.Logger) (string, 
 // `git log`. The list is capped; the commit itself always carries every file.
 func leftoverCommitMessage(branch string, files []string) string {
 	var b strings.Builder
-	b.WriteString("multica: changes the agent left uncommitted\n\n")
+	b.WriteString("delegora: changes the agent left uncommitted\n\n")
 	fmt.Fprintf(&b, "The agent made commits of its own on %s in this run, so these changes\n", branch)
 	b.WriteString("were kept off the branch instead of being committed onto it. This\n")
 	b.WriteString("commit's parent is what the run delivered: `git show --stat <this commit>`\n")
@@ -1085,7 +1085,7 @@ func commitIdentityArgs(dir string) []string {
 	}
 	return []string{
 		"-c", "user.name=Delegora Agent",
-		"-c", "user.email=agent@multica.local",
+		"-c", "user.email=agent@delegora.local",
 	}
 }
 
@@ -1263,7 +1263,7 @@ func captureUserSnapshot(gitRoot, envRoot, headSHA string, logger *slog.Logger) 
 	// commit object needs a committer, and without them the user's uncommitted
 	// work would be dropped on a technicality.
 	args := append(commitIdentityArgs(gitRoot), "commit-tree", tree, "-p", headSHA, "-m",
-		"multica: local directory snapshot\n\nThe tree of this commit is the user's working directory as a task saw it.")
+		"delegora: local directory snapshot\n\nThe tree of this commit is the user's working directory as a task saw it.")
 	snapshot, err := runGitTrimmed(gitRoot, args...)
 	if err != nil {
 		return "", fmt.Errorf("git commit-tree: %w", err)
@@ -1315,8 +1315,8 @@ func seedSnapshotIndex(gitRoot, path string) bool {
 // Matched at any depth, because an in_place resource may point at a
 // subdirectory of this repo.
 func snapshotExcludes() []string {
-	specs := make([]string, 0, len(multicaSidecarDirNames))
-	for _, name := range multicaSidecarDirNames {
+	specs := make([]string, 0, len(delegoraSidecarDirNames))
+	for _, name := range delegoraSidecarDirNames {
 		specs = append(specs, ":(exclude,glob)**/"+name+"/**")
 	}
 	return specs
@@ -1346,12 +1346,12 @@ func (o branchOwner) fingerprint() string {
 }
 
 const (
-	ownerTrailerWorkspace    = "Multica-Workspace"
-	ownerTrailerAgent        = "Multica-Agent"
-	ownerTrailerConversation = "Multica-Conversation"
+	ownerTrailerWorkspace    = "Delegora-Workspace"
+	ownerTrailerAgent        = "Delegora-Agent"
+	ownerTrailerConversation = "Delegora-Conversation"
 )
 
-// branchRecord is what refs/multica/local-state/<branch> holds: a commit whose
+// branchRecord is what refs/delegora/local-state/<branch> holds: a commit whose
 // TREE is the user's directory as the branch last carried it, whose SECOND
 // PARENT is the branch tip at that moment, and whose message names the owner.
 //
@@ -1396,7 +1396,7 @@ func writeBranchRecord(gitRoot, branch, userState, checkpoint string, owner bran
 
 func branchRecordMessage(owner branchOwner) string {
 	var b strings.Builder
-	b.WriteString("multica: task branch record\n\n")
+	b.WriteString("delegora: task branch record\n\n")
 	b.WriteString("Written by Delegora for a local_directory task running in worktree mode. Its\n")
 	b.WriteString("tree is the user's working directory as this branch last carried it, and its\n")
 	b.WriteString("second parent is the branch tip at that moment — together they let the next\n")
@@ -1718,7 +1718,7 @@ func replayUserState(worktreePath string, plan taskBranchPlan, snapshot string, 
 	// current one. Its parent is what git uses as the merge base, and that is
 	// the entire point: it is not reachable any other way.
 	args := append(commitIdentityArgs(worktreePath), "commit-tree", snapshot+"^{tree}", "-p", carried,
-		"-m", "multica: local directory edits to replay")
+		"-m", "delegora: local directory edits to replay")
 	increment, err := runGitTrimmed(worktreePath, args...)
 	if err != nil || increment == "" {
 		return replayResult{}, fmt.Errorf("execenv: could not describe your local edits for replay into the task worktree: %w", err)
@@ -1838,7 +1838,7 @@ func normalizeReplayBaseline(worktreePath, priorState, snapshot string, logger *
 	// only a comparison baseline: its committed HEAD changes never enter the
 	// task branch, which cherry-picks only baseline-to-current-snapshot edits.
 	args := append(commitIdentityArgs(worktreePath), "commit-tree", tree, "-p", currentHead,
-		"-m", "multica: previous local edits on the current HEAD")
+		"-m", "delegora: previous local edits on the current HEAD")
 	baseline, err := runGitTrimmed(worktreePath, args...)
 	if err != nil {
 		return "", fmt.Errorf("execenv: could not describe the normalized local snapshot: %w", err)
@@ -1891,7 +1891,7 @@ func replaceConflictedSnapshotPaths(worktreePath, tree, currentHead string, path
 	if len(paths) == 0 {
 		return "", errors.New("execenv: no conflicted snapshot paths to replace")
 	}
-	dir, err := os.MkdirTemp(filepath.Dir(worktreePath), ".multica-normalize-")
+	dir, err := os.MkdirTemp(filepath.Dir(worktreePath), ".delegora-normalize-")
 	if err != nil {
 		return "", fmt.Errorf("execenv: create private normalization index: %w", err)
 	}
@@ -2213,7 +2213,7 @@ func (w *LocalWorktree) repairWouldRevertBase(tip string, committedOnly bool) bo
 			return true // Present but not a plain file in the ancestor.
 		}
 		if scratch == "" {
-			if scratch, err = os.MkdirTemp("", "multica-repair-check-"); err != nil {
+			if scratch, err = os.MkdirTemp("", "delegora-repair-check-"); err != nil {
 				scratch = ""
 				return true
 			}
@@ -2261,7 +2261,7 @@ func treeEntryMode(gitRoot, treeish, path string) string {
 // change. Errors — including a missing index to seed from, without which the
 // recorded modes cannot be predicted — fail the caller closed.
 func stagedWorktreeTree(dir string) (string, error) {
-	tmp, err := os.MkdirTemp("", "multica-repair-index-")
+	tmp, err := os.MkdirTemp("", "delegora-repair-index-")
 	if err != nil {
 		return "", err
 	}
@@ -2448,7 +2448,7 @@ func pruneOrphanedLeftoverRefs(gitRoot string, logger *slog.Logger) {
 		if !ok {
 			continue
 		}
-		// refs/multica/leftovers/<branch>/<key>: the branch is everything before
+		// refs/delegora/leftovers/<branch>/<key>: the branch is everything before
 		// the last segment.
 		cut := strings.LastIndex(rest, "/")
 		if cut <= 0 {
@@ -2493,7 +2493,7 @@ func checkUntrackedReplayable(gitRoot string, logger *slog.Logger) error {
 		skipped int
 	)
 	for _, rel := range strings.Split(out, "\x00") {
-		if rel == "" || isMulticaSidecarPath(rel) {
+		if rel == "" || isDelegoraSidecarPath(rel) {
 			continue
 		}
 		info, statErr := os.Lstat(filepath.Join(gitRoot, rel))
@@ -2528,26 +2528,26 @@ func checkUntrackedReplayable(gitRoot string, logger *slog.Logger) error {
 		gitRoot, skipped, maxUntrackedFiles, maxUntrackedBytes>>20)
 }
 
-// multicaSidecarDirNames are the directories Prepare writes into a workdir. A
+// delegoraSidecarDirNames are the directories Prepare writes into a workdir. A
 // task running in_place on the same directory leaves these present as
 // untracked files for the length of its run, so a concurrent worktree snapshot
 // sees them. CLAUDE.md / AGENTS.md are deliberately absent: those are
 // ordinarily the user's own tracked files, and the runtime only injects a
 // marker block into them, which CleanupRuntimeConfig removes.
-var multicaSidecarDirNames = []string{
+var delegoraSidecarDirNames = []string{
 	".agent_context",
-	".multica",
+	".delegora",
 }
 
-// isMulticaSidecarPath reports whether a repo-relative path is one of the
+// isDelegoraSidecarPath reports whether a repo-relative path is one of the
 // daemon's own sidecars rather than the user's content. Matched as a whole
 // path segment at ANY depth, not just the repo root: an in_place resource may
 // point at a subdirectory of this repo, in which case its sidecars sit at
 // <subdir>/.agent_context — replaying those would put another issue's brief
 // inside this task's worktree and commit it to the delivered branch.
-func isMulticaSidecarPath(rel string) bool {
+func isDelegoraSidecarPath(rel string) bool {
 	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
-		for _, name := range multicaSidecarDirNames {
+		for _, name := range delegoraSidecarDirNames {
 			if seg == name {
 				return true
 			}

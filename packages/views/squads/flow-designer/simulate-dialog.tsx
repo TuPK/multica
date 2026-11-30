@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { clientErrorMessage } from "@multica/core/api";
-import { useSimulateFlowDraft } from "@multica/core/flow-drafts";
-import type { FlowDoc, FlowDocTask, FlowTraceResponse } from "@multica/core/types";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useSimulateFlowDraft } from "@delegora/core/flow-drafts";
+import type { FlowDoc, FlowDocTask, FlowTraceResponse } from "@delegora/core/types";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +11,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { ArrowRight, Loader2, Play, RotateCcw } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { ArrowRight, Loader2, Play, RotateCcw } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export interface SimulateDialogProps {

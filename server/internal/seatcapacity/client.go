@@ -21,7 +21,7 @@ import (
 const (
 	defaultTimeout       = 3 * time.Second
 	maxResponseBodySize  = 64 << 10
-	rateLimitScopeHeader = "X-Multica-RateLimit-Scope"
+	rateLimitScopeHeader = "X-Delegora-RateLimit-Scope"
 
 	RateLimitScopeGlobal    = "global"
 	RateLimitScopeWorkspace = "workspace"

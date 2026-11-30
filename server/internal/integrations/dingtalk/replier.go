@@ -10,10 +10,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // This file is the DingTalk OutboundReplier — the engine seam that delivers a
@@ -68,7 +68,7 @@ type OutboundReplierConfig struct {
 	Decrypt Decrypter
 	Client  *Client
 	// AppURL is the Delegora web app host the user clicks into to redeem the
-	// binding token (e.g. https://multica.example). The bind page (/dingtalk/bind)
+	// binding token (e.g. https://delegora.example). The bind page (/dingtalk/bind)
 	// is served by the web app, so the link must point at the app host, not the
 	// API host. Mirrors the Slack replier's AppURL.
 	AppURL      string

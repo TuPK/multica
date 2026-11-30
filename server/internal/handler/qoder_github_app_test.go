@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/qoderruntime"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/qoderruntime"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // withQoderGitHubApp wires the App identity and a stubbed GitHub API for

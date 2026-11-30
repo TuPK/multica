@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { ApiError } from "@multica/core/api";
-import { configStore } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
+import { ApiError } from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
 
 const state = vi.hoisted(() => ({
   error: null as Error | null,

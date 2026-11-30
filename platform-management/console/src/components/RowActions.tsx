@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { t } from "../i18n";
-import { MoreHorizontal, type IconComponent } from "@multica/ui/icons";
+import { MoreHorizontal, type IconComponent } from "@delegora/ui/icons";
 import { useSidebarCollapsed } from "./sidebar-state";
 
 export interface RowAction {

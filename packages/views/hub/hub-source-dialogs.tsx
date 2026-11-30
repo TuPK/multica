@@ -2,8 +2,8 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -11,16 +11,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   HubSourceInUseError,
   supportsHubCredential,
@@ -30,7 +30,7 @@ import {
   type HubSource,
   type HubSourceType,
   type UpdateHubSourceRequest,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { errorMessage, parseWebAddress } from "./hub-import-request";
 import { USER_SOURCE_TYPES, isKnownSourceType } from "./hub-source-meta";

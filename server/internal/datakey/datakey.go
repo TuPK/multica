@@ -19,7 +19,7 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 const (

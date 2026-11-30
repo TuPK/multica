@@ -4,9 +4,9 @@ import {
   ISSUE_SIDEBAR_SECTIONS,
   selectIssueSidebarOrder,
   useIssueSidebarSectionsStore,
-} from "@multica/core/issues/stores";
+} from "@delegora/core/issues/stores";
 
-const STORAGE_KEY = "multica_issue_sidebar_sections";
+const STORAGE_KEY = "delegora_issue_sidebar_sections";
 // An order saved while the sidebar still had Sub-issues, Details, Waiting and
 // Duplicates sections; the last two are now the Relations section.
 const SAVED_ORDER = [

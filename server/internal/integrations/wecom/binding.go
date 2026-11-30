@@ -26,9 +26,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // BindingTokenTTL bounds a token's life. The channel_binding_token CHECK
@@ -206,10 +206,10 @@ func (s *BindingTokenService) Withdraw(ctx context.Context, raw string) error {
 }
 
 // RedeemAndBind atomically consumes a raw token and binds the WeCom userid
-// to multicaUserID (taken from the session, never from the token). Returns
+// to delegoraUserID (taken from the session, never from the token). Returns
 // ErrBindingTokenInvalid / ErrBindingAlreadyAssigned /
 // ErrBindingNotWorkspaceMember.
-func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, multicaUserID pgtype.UUID) (RedeemedBindingToken, error) {
+func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, delegoraUserID pgtype.UUID) (RedeemedBindingToken, error) {
 	if s.tx == nil {
 		return RedeemedBindingToken{}, errors.New("wecom: BindingTokenService missing TxStarter")
 	}
@@ -238,7 +238,7 @@ func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, mul
 	// Explicit membership gate (no member FK): returning before Commit rolls
 	// the consume back, so a non-member's attempt does not burn the token.
 	member, err := qtx.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{
-		UserID:      multicaUserID,
+		UserID:      delegoraUserID,
 		WorkspaceID: row.WorkspaceID,
 	})
 	if err != nil {
@@ -253,7 +253,7 @@ func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, mul
 
 	if _, err := qtx.CreateChannelUserBinding(ctx, db.CreateChannelUserBindingParams{
 		WorkspaceID:    row.WorkspaceID,
-		MulticaUserID:  multicaUserID,
+		DelegoraUserID:  delegoraUserID,
 		InstallationID: row.InstallationID,
 		ChannelType:    channelTypeWecom,
 		ChannelUserID:  row.ChannelUserID,

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialFigure, useDemoCopy } from "./demo-kit";
 
 const copy = {
   en: {
     kicker: "EXECUTION BOUNDARY",
     title: "How a run moves between Delegora and your computer",
-    leftZone: "MULTICA · RECORDS & COORDINATES",
+    leftZone: "DELEGORA · RECORDS & COORDINATES",
     rightZone: "YOUR COMPUTER · EXECUTES LOCALLY",
     nodes: {
       issue: { tag: "01", title: "Issue & agent config", sub: "Description, thread, skills, model" },
@@ -28,7 +28,7 @@ const copy = {
   zh: {
     kicker: "执行边界",
     title: "一次运行如何在 Delegora 与你的电脑之间流转",
-    leftZone: "MULTICA · 记录与协调",
+    leftZone: "DELEGORA · 记录与协调",
     rightZone: "你的电脑 · 本地执行",
     nodes: {
       issue: { tag: "01", title: "任务与智能体配置", sub: "描述、评论、Skills 与模型" },
@@ -48,7 +48,7 @@ const copy = {
   "zh-Hant": {
     kicker: "執行邊界",
     title: "一次執行如何在 Delegora 與你的電腦之間流轉",
-    leftZone: "MULTICA · 記錄與協調",
+    leftZone: "DELEGORA · 記錄與協調",
     rightZone: "你的電腦 · 本機執行",
     nodes: {
       issue: { tag: "01", title: "任務與智能體設定", sub: "描述、評論、Skills 與模型" },
@@ -68,7 +68,7 @@ const copy = {
   ja: {
     kicker: "EXECUTION BOUNDARY",
     title: "Delegora とローカル PC の間の実行フロー",
-    leftZone: "MULTICA · 記録と調整",
+    leftZone: "DELEGORA · 記録と調整",
     rightZone: "あなたの PC · ローカル実行",
     nodes: {
       issue: { tag: "01", title: "タスクとエージェント設定", sub: "説明・コメント・Skills・モデル" },
@@ -88,7 +88,7 @@ const copy = {
   ko: {
     kicker: "EXECUTION BOUNDARY",
     title: "Delegora와 내 컴퓨터 사이의 실행 흐름",
-    leftZone: "MULTICA · 기록 및 조율",
+    leftZone: "DELEGORA · 기록 및 조율",
     rightZone: "내 컴퓨터 · 로컬 실행",
     nodes: {
       issue: { tag: "01", title: "태스크 및 에이전트 구성", sub: "설명, 댓글, Skills, 모델" },
@@ -108,7 +108,7 @@ const copy = {
   fr: {
     kicker: "FRONTIÈRE D'EXÉCUTION",
     title: "Circulation d'une exécution entre Delegora et votre ordinateur",
-    leftZone: "MULTICA · ENREGISTRE ET COORDONNE",
+    leftZone: "DELEGORA · ENREGISTRE ET COORDONNE",
     rightZone: "VOTRE ORDINATEUR · EXÉCUTE LOCALEMENT",
     nodes: {
       issue: { tag: "01", title: "Tâche & config agent", sub: "Description, fil, skills, modèle" },
@@ -128,7 +128,7 @@ const copy = {
   "pt-BR": {
     kicker: "FRONTEIRA DE EXECUÇÃO",
     title: "Como uma execução trafega entre o Delegora e seu computador",
-    leftZone: "MULTICA · REGISTRA E COORDENA",
+    leftZone: "DELEGORA · REGISTRA E COORDENA",
     rightZone: "SEU COMPUTADOR · EXECUTA LOCALMENTE",
     nodes: {
       issue: { tag: "01", title: "Tarefa e config. do agente", sub: "Descrição, conversa, skills, modelo" },

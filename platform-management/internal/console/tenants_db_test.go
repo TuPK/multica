@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Database tests of the tenant routes. Each test makes its own tenants and

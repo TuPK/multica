@@ -8,9 +8,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Tenant limit overrides (spec R6 section 3b.4, rule 4, D97). One gate is set on

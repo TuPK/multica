@@ -534,7 +534,7 @@
     "title": "Môi trường chạy Qoder Cloud Agents",
     "description": "Kết nối Qoder Cloud Agents. Delegora quản lý việc thực thi và lưu thông tin xác thực đã mã hóa. Quản trị viên không gian làm việc có thể thay đổi cấu hình này.",
     "loading": "Đang tải...",
-    "unavailable": "Qoder Cloud Agents chưa được bật trên máy chủ này. Quản trị viên máy chủ cần cấu hình mã hóa thông tin xác thực (MULTICA_VCS_SECRET_KEY).",
+    "unavailable": "Qoder Cloud Agents chưa được bật trên máy chủ này. Quản trị viên máy chủ cần cấu hình mã hóa thông tin xác thực (DELEGORA_VCS_SECRET_KEY).",
     "online": "Trực tuyến",
     "error": "Lỗi kết nối",
     "starting": "Đang khởi động",

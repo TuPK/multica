@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // The billing summary of a workspace shows the plan's scheduled change once its

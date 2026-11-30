@@ -52,7 +52,7 @@ vi.mock("../platform", () => ({
   DragStrip: () => null,
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: (s: unknown) => unknown) => {
       const state = { user: auth.user, refreshMe, setUser };
@@ -64,8 +64,8 @@ vi.mock("@multica/core/auth", () => ({
   ),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     getBaseUrl: () => "http://127.0.0.1:8080",
     acceptInvitation,
@@ -77,8 +77,8 @@ vi.mock("@multica/core/api", async (importOriginal) => ({
   },
 }));
 
-import { ApiError } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { ApiError } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enInvite from "../locales/en/invite.json";
 import { InvitationsPage, type InvitationsPageProps } from "./invitations-page";

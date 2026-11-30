@@ -8,16 +8,16 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Check, ChevronRight, Terminal } from "@multica/ui/icons";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Check, ChevronRight, Terminal } from "@delegora/ui/icons";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { runtimeKeys, runtimeListOptions } from "@multica/core/runtimes/queries";
-import { useDaemonSetupCommands } from "@multica/core/runtimes";
-import { useWSEvent, useWSReconnect } from "@multica/core/realtime";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { runtimeKeys, runtimeListOptions } from "@delegora/core/runtimes/queries";
+import { useDaemonSetupCommands } from "@delegora/core/runtimes";
+import { useWSEvent, useWSReconnect } from "@delegora/core/realtime";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import {
   Dialog,
   DialogContent,
@@ -25,16 +25,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { CODE_LIGATURE_CLASS } from "@multica/ui/lib/code-style";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { CODE_LIGATURE_CLASS } from "@delegora/ui/lib/code-style";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import {
   UI_EASE_OUT,
   UI_MOTION_DURATION,
-} from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { CliInstallCommand } from "../../common/cli-install-command";
 import { DaemonSetupNotice } from "../../common/daemon-setup-notice";
 import { useNavigation } from "../../navigation";

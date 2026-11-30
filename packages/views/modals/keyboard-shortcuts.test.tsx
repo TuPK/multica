@@ -1,12 +1,12 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@multica/core/shortcuts";
+import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@delegora/core/shortcuts";
 import { renderWithI18n } from "../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 import { KeyboardShortcutsModal } from "./keyboard-shortcuts";
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useCurrentWorkspace: () => ({ id: "w" }),
   useWorkspacePaths: () => ({
     inbox: () => "/w/inbox",
@@ -19,7 +19,7 @@ vi.mock("@multica/core/paths", async (importOriginal) => ({
 }));
 
 const viewer = vi.hoisted(() => ({ guest: false }));
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
 
 const onClose = vi.fn();
 

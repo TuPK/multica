@@ -71,7 +71,7 @@ delegora config show
 macOS でデーモンログに `connect: no route to host` が出る一方、同じ Mac のターミナルで `curl -fsS <server-url>/health` が成功する場合は、同じ時間帯の両方の結果を記録してください。デーモンの起動方法（Desktop、ログインサービス、ターミナル）と、macOS とデーモンのバージョンも添えてください。ターミナルでの成功は、そのシェルプロセスから接続できたことだけを示します。
 
 </Accordion>
-<Accordion title={<><code>delegora setup</code> がサーバーに到達できないと報告する</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> がサーバーに到達できないと報告する</>} id="delegora-setup-reports-the-server-is-not-reachable" value="delegora-setup-reports-the-server-is-not-reachable">
 
 CLI の到達確認は `<server-url>/health` に GET を送り、200 を要求します。backend はこのパスを提供します。現在の web リリースは `/health` を backend へ転送しますが、古いリリースは転送しません。すべてのトラフィックを古い frontend へ転送するリバースプロキシでは 404 が返り、CLI は稼働中のサーバーを到達不能と判断します。
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>delegora login</code> が TLS ハンドシェイクのタイムアウトで失敗する</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> が TLS ハンドシェイクのタイムアウトで失敗する</>} id="delegora-login-fails-with-a-tls-handshake-timeout" value="delegora-login-fails-with-a-tls-handshake-timeout">
 
-`delegora login` でブラウザが開き、Web 側のサインインは完了するのに、CLI は「Sign-in did not complete」または「TLS handshake timed out」で失敗します。`delegora --debug login` では `POST /api/tokens` に `net/http: TLS handshake timeout` と表示され、同じマシンの `curl.exe -I https://api.multica.ai` やブラウザは問題なく接続できます。
+`delegora login` でブラウザが開き、Web 側のサインインは完了するのに、CLI は「Sign-in did not complete」または「TLS handshake timed out」で失敗します。`delegora --debug login` では `POST /api/tokens` に `net/http: TLS handshake timeout` と表示され、同じマシンの `curl.exe -I https://api.delegora.io.vn` やブラウザは問題なく接続できます。
 
 TCP 接続は確立されますが、TLS ハンドシェイクが完了しません。Delegora CLI とデーモンを含む Go クライアントは、既定で TLS ClientHello にポスト量子鍵交換を含めるため、ClientHello が約 1.5 KB になり 2 つのパケットに分割されます。一部のセキュリティソフト、VPN、ルーター、ファイアウォールはこのようなハンドシェイクを破棄します。curl の ClientHello はずっと小さいため通過します。
 
@@ -108,7 +108,7 @@ delegora --debug login
 </Tab>
 </Tabs>
 
-これで成功する場合は、CLI とデーモンを実行するユーザーに対して `GODEBUG=tlsmlkem=0` を恒久的に設定し（Windows では `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` を実行して新しいターミナルを開く）、デーモンまたはデスクトップアプリを再起動してください。`MULTICA_HTTP_TIMEOUT` を大きくしても効果はありません。ハンドシェイクはこの設定の対象外です。根本的な解決はネットワーク側で行います。分割された TLS ハンドシェイクを破棄する機器やソフトウェアを更新または再設定してください。
+これで成功する場合は、CLI とデーモンを実行するユーザーに対して `GODEBUG=tlsmlkem=0` を恒久的に設定し（Windows では `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` を実行して新しいターミナルを開く）、デーモンまたはデスクトップアプリを再起動してください。`DELEGORA_HTTP_TIMEOUT` を大きくしても効果はありません。ハンドシェイクはこの設定の対象外です。根本的な解決はネットワーク側で行います。分割された TLS ハンドシェイクを破棄する機器やソフトウェアを更新または再設定してください。
 
 </Accordion>
 </Accordions>
@@ -179,12 +179,12 @@ Grok などの AI コーディングツールがターミナルでは動作す�
 
 Homebrew でインストールした `delegora` CLI が `brew upgrade`、`delegora update`、**ランタイム**ページの**更新**、またはデーモンの自動更新でアップグレードされた後、`~/Desktop`、`~/Documents`、`~/Downloads`、iCloud Drive などの保護されたフォルダーを読み取る実行が進まなくなることがあります。エージェントのプロセスは CPU を使わず、実行は完了も失敗もしません。
 
-これは macOS がプライバシー権限（TCC）をデーモン自体に帰属させる場合に起こります。launchd から起動したデーモン（LaunchAgent など）がこれに当たり、待機中のダイアログには `delegora` と表示され、エージェントが起動するすべてのツールはデーモンの許可を使います。Homebrew 版 CLI のバイナリは固定の ID で署名されていないため、macOS は許可をそのビルドと解決後のパス（例: `/opt/homebrew/Cellar/multica/<version>/bin/multica`）に結び付けます。アップグレード後、macOS は新しいバイナリを別のアプリとして扱い、再び許可を求めます。誰かが応答するまでファイルアクセスはブロックされ、デーモンは許可ダイアログが待機中であることを検知できません。
+これは macOS がプライバシー権限（TCC）をデーモン自体に帰属させる場合に起こります。launchd から起動したデーモン（LaunchAgent など）がこれに当たり、待機中のダイアログには `delegora` と表示され、エージェントが起動するすべてのツールはデーモンの許可を使います。Homebrew 版 CLI のバイナリは固定の ID で署名されていないため、macOS は許可をそのビルドと解決後のパス（例: `/opt/homebrew/Cellar/delegora/<version>/bin/delegora`）に結び付けます。アップグレード後、macOS は新しいバイナリを別のアプリとして扱い、再び許可を求めます。誰かが応答するまでファイルアクセスはブロックされ、デーモンは許可ダイアログが待機中であることを検知できません。
 
 アクセスを回復するには:
 
 1. その Mac で待機中の「アクセスしようとしています」ダイアログに**許可**で応答します。止まっていた実行が再開します。
-2. 無人で動かす Mac では、新しいバイナリにフルディスクアクセスを付与します。`realpath "$(command -v multica)"` でパスを表示し、**システム設定 → プライバシーとセキュリティ → フルディスクアクセス**で古い `delegora` の項目を削除してそのパスを追加します（ファイル選択画面で ⌘⇧G を押すとパスを貼り付けられます）。
+2. 無人で動かす Mac では、新しいバイナリにフルディスクアクセスを付与します。`realpath "$(command -v delegora)"` でパスを表示し、**システム設定 → プライバシーとセキュリティ → フルディスクアクセス**で古い `delegora` の項目を削除してそのパスを追加します（ファイル選択画面で ⌘⇧G を押すとパスを貼り付けられます）。
 3. デーモンを起動したときと同じ方法で再起動します。通常は `delegora daemon restart`、LaunchAgent の場合は `launchctl kickstart -k gui/$(id -u)/<label>` です。
 
 CLI をアップグレードするたびにこの手順を繰り返してください。自動更新がデフォルトで有効なのは Delegora Cloud に接続したデーモンだけです。`--no-auto-update` を付けてデーモンを起動すると、手動で実行したときだけアップグレードされます。[Delegora Desktop](/desktop-app) に同梱の CLI は Developer ID で署名されているため、アップグレード後も許可が維持されます。
@@ -332,9 +332,9 @@ netstat -ano | findstr :8080
 | --- | --- |
 | バックグラウンドのデーモン | `delegora daemon logs --lines 100` |
 | デーモンログのリアルタイム追跡 | `delegora daemon logs --follow` |
-| デフォルトプロファイルのログファイル | `~/.multica/daemon.log` |
-| デフォルトプロファイルの起動・クラッシュログ | `~/.multica/daemon.err.log` |
-| 名前付きプロファイル | `~/.multica/profiles/<name>/` 配下の対応するログ |
+| デフォルトプロファイルのログファイル | `~/.delegora/daemon.log` |
+| デフォルトプロファイルの起動・クラッシュログ | `~/.delegora/daemon.err.log` |
+| 名前付きプロファイル | `~/.delegora/profiles/<name>/` 配下の対応するログ |
 | Docker backend | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | ブラウザ | 開発者ツールの Console と Network |
 

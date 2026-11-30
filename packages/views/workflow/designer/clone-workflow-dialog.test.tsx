@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IssueWorkflow } from "@multica/core/types";
+import type { IssueWorkflow } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CloneWorkflowDialog } from "./clone-workflow-dialog";
 
@@ -16,8 +16,8 @@ const { apiMock } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return { ...actual, api: apiMock };
 });
 

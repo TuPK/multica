@@ -3,25 +3,25 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Delete } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/select";
+import { Delete } from "@delegora/ui/icons";
 import {
   knowledgeAccessOptions,
   usePutKnowledgeGrant,
   useRemoveKnowledgeGrant,
   type KnowledgeGrant,
   type KnowledgeSubjectType,
-} from "@multica/core/knowledge";
-import { companyFloorsOptions } from "@multica/core/company/queries";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/core/knowledge";
+import { companyFloorsOptions } from "@delegora/core/company/queries";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
 import { useT } from "../i18n";
 
 const SUBJECT_TYPES: KnowledgeSubjectType[] = ["squad", "floor", "agent"];

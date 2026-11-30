@@ -5,12 +5,12 @@ import {
   reachSurfaceLabel,
   type ReachState,
   type ReachSurface,
-} from "@multica/core/durable/reach";
-import { useIssueRouteRef } from "@multica/core/issues/canonical-id";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
-import { Button } from "@multica/ui/components/ui/button";
-import { ExternalLink, Loader2, X } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/durable/reach";
+import { useIssueRouteRef } from "@delegora/core/issues/canonical-id";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ExternalLink, Loader2, X } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { AppLink } from "../../navigation";
 

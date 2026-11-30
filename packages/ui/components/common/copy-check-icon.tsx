@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, Copy } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 
 /**
  * Shared Copy ↔ Check micro-feedback icon. Cross-scales between the two glyphs

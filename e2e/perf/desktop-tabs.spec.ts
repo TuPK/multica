@@ -58,7 +58,7 @@ const report: { tabs: Record<string, unknown>[]; inbox: Record<string, unknown>[
 test.beforeAll(async () => {
   test.skip(!runTabs && !runInbox, "set PERF_SCENARIO=desktop (or desktop-tabs / desktop-inbox)");
   test.setTimeout(900_000);
-  expect(process.env.MULTICA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
+  expect(process.env.DELEGORA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
   const api = await perfApi();
   token = api.getToken()!;
   manifest = await ensureDataset(api);
@@ -97,9 +97,9 @@ let launches = 0;
  * daemon runs during a sample.
  */
 async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
-  const home = mkdtempSync(join(tmpdir(), "multica-perf-desktop-"));
-  mkdirSync(join(home, ".multica"));
-  writeFileSync(join(home, ".multica", "desktop_prefs.json"), JSON.stringify({ autoStart: false, autoStop: false }));
+  const home = mkdtempSync(join(tmpdir(), "delegora-perf-desktop-"));
+  mkdirSync(join(home, ".delegora"));
+  writeFileSync(join(home, ".delegora", "desktop_prefs.json"), JSON.stringify({ autoStart: false, autoStop: false }));
   const executablePath = createRequire(join(DESKTOP_DIR, "package.json"))("electron") as unknown as string;
   const app = await electron.launch({
     executablePath,
@@ -108,7 +108,7 @@ async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
       ...process.env,
       HOME: home,
       DESKTOP_APP_SUFFIX: `perf-${label}-${process.pid}-${++launches}`,
-      MULTICA_DEV_AUTH_TOKEN: token,
+      DELEGORA_DEV_AUTH_TOKEN: token,
       ELECTRON_RENDERER_URL: "",
     },
   });
@@ -120,8 +120,8 @@ async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
     throw new Error(`refusing to use app data outside this run: ${userData}`);
   }
   const close = async () => {
-    // A dev launch registers itself as the multica:// handler; hand it back.
-    await app.evaluate(({ app }) => app.removeAsDefaultProtocolClient("multica", process.execPath, [app.getAppPath()])).catch(() => {});
+    // A dev launch registers itself as the delegora:// handler; hand it back.
+    await app.evaluate(({ app }) => app.removeAsDefaultProtocolClient("delegora", process.execPath, [app.getAppPath()])).catch(() => {});
     await app.close().catch(() => {});
     rmSync(userData, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });
@@ -143,8 +143,8 @@ async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
     // Pin the Inbox section's size and keep Chat closed; a reload applies both
     // from storage, as for a returning user.
     await page.evaluate((slug) => {
-      localStorage.setItem(`multica_sidebar_tree:${slug}`, JSON.stringify({ state: { inboxSettings: { limit: 20 } }, version: 0 }));
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem(`delegora_sidebar_tree:${slug}`, JSON.stringify({ state: { inboxSettings: { limit: 20 } }, version: 0 }));
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, manifest.workspace.slug);
     await navigate(page, `/${manifest.workspace.slug}/issues`, "push");
     await page.reload();
@@ -167,7 +167,7 @@ async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
 /** The app's own internal-link entry point (what a link click or ⌘-click dispatches). */
 async function navigate(page: Page, path: string, disposition: "push" | "foreground-tab") {
   await page.evaluate(({ path, disposition }) => {
-    window.dispatchEvent(new CustomEvent("multica:navigate", { detail: { path, disposition } }));
+    window.dispatchEvent(new CustomEvent("delegora:navigate", { detail: { path, disposition } }));
   }, { path, disposition });
 }
 

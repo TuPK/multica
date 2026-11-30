@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
-import { cn } from "@multica/ui/lib/utils";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
+import { cn } from "@delegora/ui/lib/utils";
 import { VoiceMicButton, VoiceStrip, type ComposerVoice } from "../../voice";
 
 /**

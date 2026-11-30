@@ -10,12 +10,12 @@ future upstream merges.
 ## Removed
 
 The self-host telemetry sent one daily deployment snapshot to the compiled-in
-endpoint `https://telemetry.multica.ai/v1/telemetry/events`. The endpoint could
+endpoint `https://telemetry.delegora.io.vn/v1/telemetry/events`. The endpoint could
 not be changed by configuration, and `DO_NOT_TRACK` only turned it off.
 
 | Path | What it was |
 | --- | --- |
-| `server/internal/selfhosttelemetry/` (whole package) | Daily snapshot collector (SQL), HTTP sender to `telemetry.multica.ai`, leader lock on `instance_telemetry_state`, `DO_NOT_TRACK` parsing and tests. |
+| `server/internal/selfhosttelemetry/` (whole package) | Daily snapshot collector (SQL), HTTP sender to `telemetry.delegora.io.vn`, leader lock on `instance_telemetry_state`, `DO_NOT_TRACK` parsing and tests. |
 | `server/cmd/server/main.go` | Imports the package; reads `DO_NOT_TRACK`; builds and runs the telemetry worker; sets `TaskService.RecordMemberActivity`. |
 | `server/internal/service/task.go` | `TaskService.RecordMemberActivity` flag, `RecordHumanDelegation` (writes `member_delegation_day`), and their call sites on enqueue, mention, quick-create, chat, and direct-chat paths. `CreatedAt` on the comment attribution facts existed only for that ledger. |
 | `server/internal/service/issue.go` | `RecordHumanDelegation` calls on issue create (agent and squad assignment). |
@@ -26,7 +26,7 @@ not be changed by configuration, and `DO_NOT_TRACK` only turned it off.
 | `server/internal/service/quick_create_enqueue_test.go` | `RecordMemberActivity` setup and the `member_delegation_day` assertion. The queued-task assertion stays. |
 | `server/internal/service/selfhost_telemetry_activity_test.go` | Tests of the ledger. |
 | `server/pkg/db/queries/member_delegation.sql`, `server/pkg/db/generated/member_delegation.sql.go` | The `RecordMemberDelegationDay` query. |
-| `docker-compose.selfhost.yml`, `deploy/helm/multica/values.yaml`, `deploy/helm/multica/templates/configmap.yaml`, `.env.example` | `DO_NOT_TRACK` passthrough and settings. |
+| `docker-compose.selfhost.yml`, `deploy/helm/delegora/values.yaml`, `deploy/helm/delegora/templates/configmap.yaml`, `.env.example` | `DO_NOT_TRACK` passthrough and settings. |
 | `SELF_HOSTING.md`, `README.md`, `README.zh.md`, `README.ja.md` | "Anonymous Deployment Telemetry" sections. |
 | `apps/docs/content/docs/environment-variables{,.zh,.ja,.ko,.fr,.zh-Hant}.mdx` | `DO_NOT_TRACK` row and telemetry paragraphs. |
 | `apps/web/features/landing/i18n/{en,ja,ko,zh}.ts` | Privacy sentences and changelog bullets describing the snapshot. |
@@ -61,11 +61,11 @@ to the upstream owner by default.
 | Component | Why it stays |
 | --- | --- |
 | PostHog analytics (`server/internal/analytics/`, `packages/core/analytics/`, `packages/core/ai-traffic/`, `handler/config.go`) | Product analytics that runs only when `POSTHOG_API_KEY` is set. Self-hosted builds ship it empty, so the no-op client is used. If an operator sets the key, the events go to that operator's PostHog project. `ANALYTICS_DISABLED=true` turns it off. **Do not copy the upstream cloud `.env` into the fork.** `handler/config.go` defaults `POSTHOG_HOST` to `us.i.posthog.com`; that default is applied only when a key is set. |
-| `server/internal/entitlement/`, `planlimit/`, `workspaceguard/policy_access.go`, `auth/cloud_pat.go`, `handler/plan_limit.go` | Cloud plan enforcement and cloud PAT verification. They reach out only when `MULTICA_CLOUD_URL` is set. With it empty, the code takes the self-host path with no request. The request carries a workspace ID to that URL, so **leave `MULTICA_CLOUD_URL` unset**. |
+| `server/internal/entitlement/`, `planlimit/`, `workspaceguard/policy_access.go`, `auth/cloud_pat.go`, `handler/plan_limit.go` | Cloud plan enforcement and cloud PAT verification. They reach out only when `DELEGORA_CLOUD_URL` is set. With it empty, the code takes the self-host path with no request. The request carries a workspace ID to that URL, so **leave `DELEGORA_CLOUD_URL` unset**. |
 | `server/internal/handler/feedback.go`, `handler/contact_sales.go` | User-initiated feedback and sales inquiries. They are analytics events (PostHog, same gate as above) and, for contact sales, a request the user submits on purpose. |
 | `server/internal/usagesnapshot/`, `scheduler/jobs_usage_snapshot.go`, table `platform_usage_daily` | Writes usage rows to the local database only. Nothing reads them from outside this deployment. The platform console is the upstream's back office and is not started by the server. |
 | `platform-management/` | Upstream back office (billing, lifecycle email via Resend, e-invoice provider). Separate Go module, not started by the self-host server. |
-| `server/internal/salescollect/`, `cmd/multica/cmd_sales.go` | Crawl engine for the `multica sales` command. Talks to a crawl service the operator configures. |
+| `server/internal/salescollect/`, `cmd/delegora/cmd_sales.go` | Crawl engine for the `delegora sales` command. Talks to a crawl service the operator configures. |
 | `server/internal/cli/update.go` | Reads release metadata from the GitHub API for update checks. It sends no deployment data. |
 | `server/internal/daemon/`, `server/internal/qoderruntime/`, `server/internal/integrations/*` | Daemon and integration clients connect where the operator configures them (for example GitHub, Lark, Slack). They are not owner reporting. |
 | `server/internal/handler/auth.go` (Google userinfo) | Login with Google. It is not owner reporting. |
@@ -79,7 +79,7 @@ to the upstream owner by default.
    wiring, `RecordHumanDelegation`, `RecordMemberActivity`, or
    `HumanAction`/`HumanActedAt`, delete them again in the same merge commit,
    then rerun the checks below.
-3. Any new code that sends data to a fixed Multica host (`multica.ai`,
+3. Any new code that sends data to a fixed Delegora host (`delegora.io.vn`,
    `telemetry.`, `ghcr.io/multica-ai` beyond image pulls) needs a decision in
    this document before it lands.
 
@@ -87,7 +87,7 @@ Check after each merge (expect no output apart from the migration and
 account-deletion references listed above):
 
 ```bash
-rg -n "selfhosttelemetry|RecordHumanDelegation|RecordMemberActivity|HumanActedAt|telemetry\.multica\.ai|DO_NOT_TRACK" \
+rg -n "selfhosttelemetry|RecordHumanDelegation|RecordMemberActivity|HumanActedAt|telemetry\.delegora\.ai|DO_NOT_TRACK" \
   --glob '!server/migrations/**' --glob '!docs/fork-license-telemetry.md' .
 ```
 
@@ -106,7 +106,7 @@ pnpm typecheck
 - `go test ./internal/attribution ./internal/usagesnapshot`: passes.
 - `pnpm typecheck`: passes.
 - `bash scripts/selfhost-config.test.sh`: fails identically on `HEAD` (it
-  reports undocumented `KNOWLEDGE_*` and `MULTICA_RESEARCH_SECRET_KEY` keys).
+  reports undocumented `KNOWLEDGE_*` and `DELEGORA_RESEARCH_SECRET_KEY` keys).
   This change does not add to that list.
 - DB-backed tests were not run against a dedicated test database. The
   telemetry ledger tests were deleted with their code.

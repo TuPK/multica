@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { runtimeListOptions } from "@multica/core/runtimes";
-import { parseWebEngine, type WebEngineStatus } from "@multica/core/squads";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { runtimeListOptions } from "@delegora/core/runtimes";
+import { parseWebEngine, type WebEngineStatus } from "@delegora/core/squads";
 import { useT } from "../../i18n";
 
 const STATUS_ORDER: readonly WebEngineStatus[] = ["running", "not_running", "not_configured", "unknown"];

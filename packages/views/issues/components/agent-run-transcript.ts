@@ -1,4 +1,4 @@
-import type { AgentTask } from "@multica/core/types";
+import type { AgentTask } from "@delegora/core/types";
 import { compareActiveIssueTasks } from "./active-task-order";
 
 // Runs that have not started streaming output yet: there is no transcript to open.

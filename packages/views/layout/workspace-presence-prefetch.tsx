@@ -1,8 +1,8 @@
 "use client";
 
-import { useWorkspaceId } from "@multica/core";
-import { useWorkspacePresencePrefetch } from "@multica/core/agents";
-import { useIsGuest } from "@multica/core/permissions";
+import { useWorkspaceId } from "@delegora/core";
+import { useWorkspacePresencePrefetch } from "@delegora/core/agents";
+import { useIsGuest } from "@delegora/core/permissions";
 
 // Mount once inside any subtree that's already gated on "workspace resolved"
 // (DashboardLayout on web, WorkspaceRouteLayout on desktop). useWorkspaceId

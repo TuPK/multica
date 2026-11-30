@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "vitest";
-import type { HubSource } from "@multica/core/hub";
+import type { HubSource } from "@delegora/core/hub";
 import {
   importNeedsWebAddress,
   parseWebAddress,

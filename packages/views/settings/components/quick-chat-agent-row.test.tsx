@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Agent } from "@multica/core/types";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
+import type { Agent } from "@delegora/core/types";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
 import { renderWithI18n } from "../../test/i18n";
 import { QuickChatAgentRow } from "./quick-chat-agent-row";
 
@@ -17,13 +17,13 @@ const h = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   useChatStore: Object.assign(
     (selector: (state: typeof h.chat) => unknown) => selector(h.chat),
     { getState: () => h.chat },
   ),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "user-1" } };
   return {
     useAuthStore: Object.assign(
@@ -32,9 +32,9 @@ vi.mock("@multica/core/auth", () => {
     ),
   };
 });
-vi.mock("@multica/core/paths", () => ({ useCurrentWorkspace: () => ({ id: "ws-test" }) }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/paths", () => ({ useCurrentWorkspace: () => ({ id: "ws-test" }) }));
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { getBaseUrl: () => "http://localhost" },
 }));
 

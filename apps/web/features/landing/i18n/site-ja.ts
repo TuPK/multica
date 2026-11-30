@@ -82,7 +82,7 @@ export const jaSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       tagline: "人とエージェントのチームのためのワークスペース。",
       navigation: "フッター",
       language: "言語",
-      copyright: "© {year} Multica. All rights reserved.",
+      copyright: "© {year} Delegora. All rights reserved.",
       starTurns: "みんなでこの星を {count} 回転させました",
     },
     localeSuggestion: {

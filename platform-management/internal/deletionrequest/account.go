@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/accountcache"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/accountcache"
 )
 
 // Account deletion, phase 1 (spec R6 section 7). A system_admin asks for a user's

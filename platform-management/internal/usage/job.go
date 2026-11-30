@@ -11,10 +11,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/lifecycle"
-	"github.com/multica-ai/multica/platform-management/internal/pricechange"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/lifecycle"
+	"github.com/TuPK/multica/platform-management/internal/pricechange"
 )
 
 // JobName is the usage_rating job's name in internal/jobs; it is the lock key.

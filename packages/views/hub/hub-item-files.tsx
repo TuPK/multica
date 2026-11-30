@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FilePlus, FileText, FolderPlus, Loader2, Plus, Save, Undo2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { FilePlus, FileText, FolderPlus, Loader2, Plus, Save, Undo2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@multica/ui/components/ui/resizable";
+} from "@delegora/ui/components/ui/resizable";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,9 +19,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
-import type { HubItemKind } from "@multica/core/hub";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
+import type { HubItemKind } from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { HubFileTree } from "./hub-file-tree";
 import { HubFileViewer, HubViewModeToggle, type HubViewMode } from "./hub-file-viewer";

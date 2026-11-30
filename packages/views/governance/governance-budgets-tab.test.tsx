@@ -17,13 +17,13 @@ const api = vi.hoisted(() => ({
 }));
 const role = vi.hoisted(() => ({ value: "admin" as "owner" | "admin" | "member" }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "u-1", role: role.value, member: null, isLoading: false }),
 }));
 

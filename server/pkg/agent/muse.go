@@ -616,7 +616,7 @@ func (b *museBackend) Execute(ctx context.Context, prompt string, opts ExecOptio
 
 		if _, err := client.request(handshakeCtx, "initialize", map[string]any{
 			"clientInfo": map[string]any{
-				"name":    "multica_agent",
+				"name":    "delegora_agent",
 				"version": museLauncherVersion,
 			},
 			"capabilities": map[string]any{},

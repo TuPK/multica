@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/daemon/execenv"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // TestBuildQuickCreatePromptRules locks in the rules that govern how the
@@ -533,7 +533,7 @@ func TestBuildChatPromptChannelAwareness(t *testing.T) {
 				t.Fatalf("transcript surface lost its read-back command\n--- output ---\n%s", out)
 			}
 			if strings.Contains(out, "NOT in Delegora") {
-				t.Errorf("transcript surface told its history is NOT in Delegora, then told to read it from Multica\n--- output ---\n%s", out)
+				t.Errorf("transcript surface told its history is NOT in Delegora, then told to read it from Delegora\n--- output ---\n%s", out)
 			}
 		})
 	}

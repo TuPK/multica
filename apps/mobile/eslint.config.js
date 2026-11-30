@@ -35,9 +35,9 @@ const PURE_CORE_BARRELS = new Set(["./types", "./markdown"]);
 const coreBarrelImports = Object.entries(coreExports)
   .filter(([subpath, target]) => target.endsWith("/index.ts") && !PURE_CORE_BARRELS.has(subpath))
   .map(([subpath]) => ({
-    name: subpath === "." ? "@multica/core" : `@multica/core/${subpath.slice(2)}`,
+    name: subpath === "." ? "@delegora/core" : `@delegora/core/${subpath.slice(2)}`,
     allowTypeImports: true,
-    message: "This core barrel also loads hooks, queries, stores or React context. Import the pure module through its own subpath (for example @multica/core/agents/derive-presence); type-only imports are fine.",
+    message: "This core barrel also loads hooks, queries, stores or React context. Import the pure module through its own subpath (for example @delegora/core/agents/derive-presence); type-only imports are fine.",
   }));
 
 module.exports = defineConfig([

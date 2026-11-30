@@ -241,7 +241,7 @@ overrides:
 
 patchedDependencies:
   '@tiptap/y-tiptap@3.3.1':
-    hash: 14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd
+    hash: dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d
     path: patches/@tiptap__y-tiptap@3.3.1.patch
   expo-modules-core@57.0.21:
     hash: 52e0bb7a9afc2d62b773afaf938f3be85fde749ce4047635e71547c1ba8cde0e
@@ -287,12 +287,12 @@ importers:
 
   apps/collab:
     dependencies:
+      '@delegora/views':
+        specifier: workspace:*
+        version: link:../../packages/views
       '@hocuspocus/server':
         specifier: ^4.9.0
         version: 4.9.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@multica/views':
-        specifier: workspace:*
-        version: link:../../packages/views
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -309,12 +309,12 @@ importers:
         specifier: 'catalog:'
         version: 13.6.33
     devDependencies:
+      '@delegora/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
       '@hocuspocus/provider':
         specifier: 'catalog:'
         version: 4.9.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@multica/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 25.5.0
@@ -327,6 +327,15 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@delegora/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@delegora/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@delegora/views':
+        specifier: workspace:*
+        version: link:../../packages/views
       '@dnd-kit/core':
         specifier: 'catalog:'
         version: 6.3.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -357,15 +366,6 @@ importers:
       '@fontsource-variable/source-serif-4':
         specifier: ^5.2.9
         version: 5.2.9
-      '@multica/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@multica/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      '@multica/views':
-        specifier: workspace:*
-        version: link:../../packages/views
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.96.2(react@19.2.3)
@@ -400,18 +400,18 @@ importers:
         specifier: 'catalog:'
         version: 5.0.12(@types/react@19.2.14)(immer@11.1.4)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3))
     devDependencies:
+      '@delegora/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@delegora/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@delegora/vitest-setup':
+        specifier: workspace:*
+        version: link:../../packages/vitest-setup
       '@electron-toolkit/tsconfig':
         specifier: ^2.0.0
         version: 2.0.0(@types/node@25.5.0)
-      '@multica/eslint-config':
-        specifier: workspace:*
-        version: link:../../packages/eslint-config
-      '@multica/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
-      '@multica/vitest-setup':
-        specifier: workspace:*
-        version: link:../../packages/vitest-setup
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.2.2(vite@8.0.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(@types/node@25.5.0)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
@@ -466,10 +466,10 @@ importers:
 
   apps/docs:
     dependencies:
-      '@multica/core':
+      '@delegora/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@multica/ui':
+      '@delegora/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       fumadocs-core:
@@ -542,6 +542,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@delegora/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@expo/dom-webview':
         specifier: ~57.0.1
         version: 57.0.1(expo@57.0.27)(react-native@0.86.3(@babel/core@7.29.0)(@react-native/metro-config@0.86.3(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
@@ -551,9 +554,6 @@ importers:
       '@expo/vector-icons':
         specifier: ^15.1.1
         version: 15.1.1(expo-font@57.0.4)(react-native@0.86.3(@babel/core@7.29.0)(@react-native/metro-config@0.86.3(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
-      '@multica/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@react-native-community/datetimepicker':
         specifier: 9.1.0
         version: 9.1.0(expo@57.0.27)(react-native@0.86.3(@babel/core@7.29.0)(@react-native/metro-config@0.86.3(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.3))(react@19.2.3)
@@ -765,12 +765,12 @@ importers:
 
   apps/storybook:
     dependencies:
+      '@delegora/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 5.2.8
-      '@multica/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       react:
         specifier: 'catalog:'
         version: 19.2.3
@@ -784,10 +784,10 @@ importers:
         specifier: 'catalog:'
         version: 1.4.0
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@storybook/react-vite':
@@ -823,13 +823,13 @@ importers:
 
   apps/web:
     dependencies:
-      '@multica/core':
+      '@delegora/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@multica/ui':
+      '@delegora/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@multica/views':
+      '@delegora/views':
         specifier: workspace:*
         version: link:../../packages/views
       '@tanstack/react-query':
@@ -863,10 +863,10 @@ importers:
         specifier: 'catalog:'
         version: 4.3.6
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@multica/vitest-setup':
+      '@delegora/vitest-setup':
         specifier: workspace:*
         version: link:../../packages/vitest-setup
       '@tailwindcss/postcss':
@@ -945,13 +945,13 @@ importers:
         specifier: 'catalog:'
         version: 5.0.12(@types/react@19.2.14)(immer@11.1.4)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3))
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
-      '@multica/vitest-setup':
+      '@delegora/vitest-setup':
         specifier: workspace:*
         version: link:../vitest-setup
       '@testing-library/react':
@@ -1008,10 +1008,10 @@ importers:
 
   packages/plugin-sdk:
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       '@typescript/native':
@@ -1119,13 +1119,13 @@ importers:
         specifier: 'catalog:'
         version: 3.5.0
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
-      '@multica/vitest-setup':
+      '@delegora/vitest-setup':
         specifier: workspace:*
         version: link:../vitest-setup
       '@testing-library/jest-dom':
@@ -1173,6 +1173,12 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.3.0(@types/react@19.2.14)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@delegora/core':
+        specifier: workspace:*
+        version: link:../core
+      '@delegora/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@dnd-kit/core':
         specifier: 'catalog:'
         version: 6.3.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -1191,12 +1197,6 @@ importers:
       '@hocuspocus/provider':
         specifier: 'catalog:'
         version: 4.9.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@multica/core':
-        specifier: workspace:*
-        version: link:../core
-      '@multica/ui':
-        specifier: workspace:*
-        version: link:../ui
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.96.2(react@19.2.3)
@@ -1214,10 +1214,10 @@ importers:
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/extension-code-block@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(highlight.js@11.11.1)(lowlight@3.3.0)
       '@tiptap/extension-collaboration':
         specifier: 3.31.3
-        version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33)
+        version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33)
       '@tiptap/extension-collaboration-caret':
         specifier: 3.31.3
-        version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))
+        version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))
       '@tiptap/extension-document':
         specifier: 3.31.3
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -1277,7 +1277,7 @@ importers:
         version: 3.31.3(@floating-ui/dom@1.7.6)(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)
       '@tiptap/y-tiptap':
         specifier: ^3.3.1
-        version: 3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@xyflow/react':
         specifier: 'catalog:'
         version: 12.12.1(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(immer@11.1.4)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -1390,16 +1390,16 @@ importers:
         specifier: 'catalog:'
         version: 5.0.12(@types/react@19.2.14)(immer@11.1.4)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3))
     devDependencies:
-      '@multica/eslint-config':
+      '@delegora/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@multica/plugin-sdk':
+      '@delegora/plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
-      '@multica/vitest-setup':
+      '@delegora/vitest-setup':
         specifier: workspace:*
         version: link:../vitest-setup
       '@testing-library/jest-dom':
@@ -1461,10 +1461,10 @@ importers:
       '@astryxdesign/theme-neutral':
         specifier: 'catalog:'
         version: 0.7.17-canary.g472896d(@astryxdesign/core@0.7.17-canary.g472896d(@stylexjs/stylex@0.19.2)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@types/react@19.2.14)(react@19.2.3)
-      '@multica/core':
+      '@delegora/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@multica/ui':
+      '@delegora/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@stylexjs/stylex':
@@ -1489,10 +1489,10 @@ importers:
         specifier: 'catalog:'
         version: 4.3.6
     devDependencies:
-      '@multica/tsconfig':
+      '@delegora/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
-      '@multica/vitest-setup':
+      '@delegora/vitest-setup':
         specifier: workspace:*
         version: link:../../packages/vitest-setup
       '@tailwindcss/vite':
@@ -17579,17 +17579,17 @@ snapshots:
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
 
-  '@tiptap/extension-collaboration-caret@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))':
+  '@tiptap/extension-collaboration-caret@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))':
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/pm': 3.31.3
-      '@tiptap/y-tiptap': 3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@tiptap/y-tiptap': 3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
 
-  '@tiptap/extension-collaboration@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33)':
+  '@tiptap/extension-collaboration@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))(@tiptap/pm@3.31.3)(@tiptap/y-tiptap@3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33)':
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/pm': 3.31.3
-      '@tiptap/y-tiptap': 3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@tiptap/y-tiptap': 3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       yjs: 13.6.33
 
   '@tiptap/extension-document@3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))':
@@ -17783,7 +17783,7 @@ snapshots:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/pm': 3.31.3
 
-  '@tiptap/y-tiptap@3.3.1(patch_hash=14d7ede9660b3b5d4a79d087e330a430d8ad458dfcaeca5dacba6e5a9f1d7bdd)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
+  '@tiptap/y-tiptap@3.3.1(patch_hash=dd49b7f0c5f0293a5e91b366cb208bb5b7238746dacdfebc692300a92aea472d)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.6)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
     dependencies:
       lib0: 0.2.120
       prosemirror-model: 1.25.12

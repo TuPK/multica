@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithI18n } from "../../test/i18n";
 import { WorkflowGraphSheet } from "./workflow-graph-sheet";
-import type { FlowInsights, IssueWorkflow } from "@multica/core/types";
+import type { FlowInsights, IssueWorkflow } from "@delegora/core/types";
 
 describe("WorkflowGraphSheet", () => {
   const sampleWorkflow: IssueWorkflow = {

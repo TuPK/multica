@@ -9,8 +9,8 @@ import { AttentionQueueSection } from "./attention-queue-section";
 
 const api = vi.hoisted(() => ({ getQueuedAttention: vi.fn() }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
 

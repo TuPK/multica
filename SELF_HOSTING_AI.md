@@ -29,7 +29,7 @@ Wait for the server output `✓ Delegora server is running and CLI is ready!` be
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make selfhost
 brew install multica-ai/tap/multica
 delegora setup self-host
@@ -56,7 +56,7 @@ Should show `running` with detected agents.
 delegora daemon stop
 
 # Stop all Docker services
-cd multica
+cd delegora
 make selfhost-stop
 ```
 

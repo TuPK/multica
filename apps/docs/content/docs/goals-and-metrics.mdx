@@ -38,8 +38,8 @@ delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200
 **Webhook** readings bring figures from outside the product, such as signups, revenue, or uptime. Post them with a personal access token of a workspace member (see [Auth tokens](/auth-tokens)):
 
 ```bash
-curl -X POST "$MULTICA_API/api/metrics/signups/readings" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API/api/metrics/signups/readings" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
   -H "Content-Type: application/json" \
   -d '{"value": 128, "scope_type": "company", "source": "webhook", "note": "Weekly export"}'
 ```

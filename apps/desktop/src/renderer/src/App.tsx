@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CoreProvider } from "@multica/core/platform";
-import { pickLocale, type SupportedLocale } from "@multica/core/i18n";
-import { useAuthStore } from "@multica/core/auth";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { useWorkspaceList } from "@multica/core/workspace";
-import { api } from "@multica/core/api";
-import { useHasOnboarded } from "@multica/core/paths";
-import { setCurrentWorkspace } from "@multica/core/platform";
-import { ThemeProvider } from "@multica/ui/components/common/theme-provider";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { Toaster } from "@multica/ui/components/ui/sonner";
+import { CoreProvider } from "@delegora/core/platform";
+import { pickLocale, type SupportedLocale } from "@delegora/core/i18n";
+import { useAuthStore } from "@delegora/core/auth";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import { api } from "@delegora/core/api";
+import { useHasOnboarded } from "@delegora/core/paths";
+import { setCurrentWorkspace } from "@delegora/core/platform";
+import { ThemeProvider } from "@delegora/ui/components/common/theme-provider";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { Toaster } from "@delegora/ui/components/ui/sonner";
 import { toast } from "sonner";
-import { useT } from "@multica/views/i18n";
+import { useT } from "@delegora/views/i18n";
 import { DesktopLoginPage } from "./pages/login";
 import { DesktopAuthRecoveryPage } from "./pages/auth-recovery";
 import { DesktopShell } from "./components/desktop-layout";
@@ -32,10 +32,10 @@ import { useTabSelectionShortcut } from "./hooks/use-tab-selection-shortcut";
 import { useDaemonIPCBridge } from "./platform/daemon-ipc-bridge";
 import { syncDaemonOnLogin } from "./platform/daemon-login-sync";
 import { createDesktopLocaleAdapter } from "./platform/i18n-adapter";
-import { captureEvent } from "@multica/core/analytics";
-import { AppearanceSync } from "@multica/views/common/appearance-sync";
-import { MotionProvider } from "@multica/views/common/motion-provider";
-import { RESOURCES } from "@multica/views/locales";
+import { captureEvent } from "@delegora/core/analytics";
+import { AppearanceSync } from "@delegora/views/common/appearance-sync";
+import { MotionProvider } from "@delegora/views/common/motion-provider";
+import { RESOURCES } from "@delegora/views/locales";
 import { DesktopClientUsageReporter } from "./platform/client-usage-reporter";
 import { DiagnosticRouteReporter } from "./platform/diagnostic-route-reporter";
 import { flushFreezeBreadcrumb } from "./freeze-flush";
@@ -117,7 +117,7 @@ function IssueWindowContent() {
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <MulticaIcon mode="think" size={40} />
+        <DelegoraIcon mode="think" size={40} />
       </div>
     );
   }
@@ -166,13 +166,13 @@ function AppContent() {
     : null;
 
   // Tell the main process which backend URL we talk to, so daemon-manager
-  // can pick the matching CLI profile (server_url from ~/.multica config).
+  // can pick the matching CLI profile (server_url from ~/.delegora config).
   useEffect(() => {
     if (!runtimeConfig) return;
     window.daemonAPI.setTargetApiUrl(runtimeConfig.apiUrl);
   }, [runtimeConfig]);
 
-  // Listen for invite IDs delivered via deep link (multica://invite/<id>).
+  // Listen for invite IDs delivered via deep link (delegora://invite/<id>).
   // We open the overlay regardless of login state — if the user isn't logged
   // in, InvitationsPage's queries will fail and render the "not found" state,
   // which is acceptable; the expected pre-flight happens in the web app
@@ -210,7 +210,7 @@ function AppContent() {
     [qc],
   );
 
-  // Listen for auth token delivered via deep link (multica://auth/callback?token=...&nonce=...).
+  // Listen for auth token delivered via deep link (delegora://auth/callback?token=...&nonce=...).
   // Main process verifies the one-time nonce before dispatching here. As a
   // second layer of defense, if Desktop is already signed in, we probe the
   // target account's email without mutating the active session or daemon and
@@ -285,7 +285,7 @@ function AppContent() {
   // inside syncDaemonOnLogin is load-bearing — see that module.
   useEffect(() => {
     if (!user || !runtimeConfig) return;
-    const token = localStorage.getItem("multica_token");
+    const token = localStorage.getItem("delegora_token");
     if (!token) return;
     const userId = user.id;
     (async () => {
@@ -443,7 +443,7 @@ function AppContent() {
   if (isLoading || bootstrapping) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <MulticaIcon mode="think" size={40} />
+        <DelegoraIcon mode="think" size={40} />
       </div>
     );
   }
@@ -492,7 +492,7 @@ function BlockingRuntimeConfigError({
         <h1 className="text-title font-semibold">{copy.configTitle}</h1>
         <p className="mt-3 text-body text-muted-foreground">
           {copy.configDescriptionBefore}
-          <code>~/.multica/desktop.json</code>
+          <code>~/.delegora/desktop.json</code>
           {copy.configDescriptionAfter}
         </p>
         <pre className="mt-4 whitespace-pre-wrap rounded-md bg-muted p-3 text-caption text-muted-foreground">

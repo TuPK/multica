@@ -6,9 +6,9 @@ import { describe, expect, it } from "vitest";
 import { OUTPUTS, exportNames } from "./drawings/generate.mjs";
 import * as icons from "./index";
 
-describe("@multica/ui/icons", () => {
+describe("@delegora/ui/icons", () => {
   it.each(Object.entries(OUTPUTS))("%s matches drawings/drawings.mjs", (file, render) => {
-    expect(readFileSync(join(__dirname, file), "utf8"), "run pnpm --filter @multica/ui icons").toBe(render());
+    expect(readFileSync(join(__dirname, file), "utf8"), "run pnpm --filter @delegora/ui icons").toBe(render());
   });
 
   it("exports every drawn name and nothing borrowed from an icon library", () => {

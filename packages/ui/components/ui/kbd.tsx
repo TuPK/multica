@@ -1,5 +1,5 @@
 import type { CSSProperties, SVGProps } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 export type KbdGlyphName =
   | "command"

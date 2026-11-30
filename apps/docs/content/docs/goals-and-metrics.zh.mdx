@@ -38,8 +38,8 @@ delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200
 **Webhook** 读数用于引入产品外部的数据，例如注册数、收入或可用性。使用工作区成员的个人访问令牌（参见[认证令牌](/auth-tokens)）发送：
 
 ```bash
-curl -X POST "$MULTICA_API/api/metrics/signups/readings" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API/api/metrics/signups/readings" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
   -H "Content-Type: application/json" \
   -d '{"value": 128, "scope_type": "company", "source": "webhook", "note": "Weekly export"}'
 ```

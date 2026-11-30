@@ -1,13 +1,13 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { AlertCircle, AlertTriangle, CheckCircle2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/popover";
+import { AlertCircle, AlertTriangle, CheckCircle2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { useValidationMessage } from "../use-validation-message";
 import type { ValidationIssue } from "../types";

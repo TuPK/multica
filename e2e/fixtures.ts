@@ -8,12 +8,12 @@ import "./env";
 import { createHash, createHmac, hkdfSync, randomBytes } from "node:crypto";
 import pg from "pg";
 
-const DEFAULT_DEV_JWT_SECRET = "multica-dev-secret-change-in-production";
-const VERIFICATION_CODE_HKDF_INFO = "multica:verification-code-hmac:v1";
+const DEFAULT_DEV_JWT_SECRET = "delegora-dev-secret-change-in-production";
+const VERIFICATION_CODE_HKDF_INFO = "delegora:verification-code-hmac:v1";
 
 function hashVerificationCodeForTest(email: string, code: string): string {
   const rootSecret =
-    process.env.MULTICA_VERIFICATION_CODE_SECRET?.trim() ||
+    process.env.DELEGORA_VERIFICATION_CODE_SECRET?.trim() ||
     process.env.JWT_SECRET?.trim() ||
     DEFAULT_DEV_JWT_SECRET;
   const key = Buffer.from(
@@ -255,7 +255,7 @@ export class TestApiClient {
         throw new Error(`No verification code found for ${email}`);
       }
 
-      const configuredDevCode = process.env.MULTICA_DEV_VERIFICATION_CODE?.trim();
+      const configuredDevCode = process.env.DELEGORA_DEV_VERIFICATION_CODE?.trim();
       let code = configuredDevCode || result.rows[0].code;
       if (!code) {
         code = "123456";
@@ -977,7 +977,7 @@ export class TestApiClient {
     return await res.json() as {id: string; status: string; description: string | null; description_revision?: number};
   }
 
-  /** The local edit `multica issue edit-description` sends. */
+  /** The local edit `delegora issue edit-description` sends. */
   async editIssueDescription(id: string, oldText: string, newText: string) {
     const res = await this.authedFetch(`/api/issues/${id}/description/edits`, {
       method: "POST",

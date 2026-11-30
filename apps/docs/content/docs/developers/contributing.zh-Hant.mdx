@@ -21,7 +21,7 @@ Delegora 是 Go backend 與 pnpm monorepo。最簡單的本地啟動方式是 `m
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make dev
 ```
 
@@ -41,8 +41,8 @@ API: http://localhost:8080
 倉庫支援主 checkout 和多個 worktree 同時執行。它們共用一個 PostgreSQL 容器，但使用不同資料庫和連接埠。
 
 ```bash
-git worktree add ../multica-feature -b feat/my-change main
-cd ../multica-feature
+git worktree add ../delegora-feature -b feat/my-change main
+cd ../delegora-feature
 make setup-worktree
 make start-worktree
 ```
@@ -165,7 +165,7 @@ Migration 位於 `server/migrations/`，查詢位於 `server/pkg/db/queries/`。
 先執行與改動最接近的檢查，再擴大範圍。例如只改 Docs：
 
 ```bash
-pnpm --filter @multica/docs typecheck
+pnpm --filter @delegora/docs typecheck
 ```
 
 共享前端改動：

@@ -72,7 +72,7 @@ type sighting struct {
 }
 
 func NewDetector(ignoreCommands []string) *Detector {
-	ignore := map[string]bool{"multica": true}
+	ignore := map[string]bool{"delegora": true}
 	for _, c := range ignoreCommands {
 		if c = strings.ToLower(strings.TrimSpace(c)); c != "" {
 			ignore[c] = true

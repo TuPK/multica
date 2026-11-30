@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // ScoreFile is what the screener writes. Unknown fields are rejected.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // fakeGrokACPScript impersonates `grok agent --always-approve stdio` for unit
@@ -984,7 +984,7 @@ func TestGrokAttributesUsageOnResumeWithoutConfiguredModel(t *testing.T) {
 		t.Fatalf("new grok backend: %v", err)
 	}
 	// No Model: the daemon leaves it empty whenever neither the agent nor
-	// MULTICA_GROK_MODEL pins one (see daemon.go resolveModel).
+	// DELEGORA_GROK_MODEL pins one (see daemon.go resolveModel).
 	session, err := backend.Execute(context.Background(), "continue", ExecOptions{
 		ResumeSessionID: "ses_existing",
 		Timeout:         testFallbackTimeout,

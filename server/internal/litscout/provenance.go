@@ -1,8 +1,8 @@
 package litscout
 
 import (
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
-	"github.com/multica-ai/multica/server/internal/litscout/source"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/source"
 )
 
 // ValidatePaper is the provenance check for one selected paper. A date, DOI or URL may be absent;

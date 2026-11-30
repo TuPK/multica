@@ -21,7 +21,7 @@ Le `package.json` racine, `server/go.mod` et les workflows de CI font foi pour l
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make dev
 ```
 
@@ -41,8 +41,8 @@ Le code de vérification local fixe provient de la configuration de développeme
 Le dépôt permet d'exécuter le checkout principal et plusieurs worktrees en même temps. Ils partagent un même conteneur PostgreSQL, mais utilisent des bases de données et des ports distincts.
 
 ```bash
-git worktree add ../multica-feature -b feat/my-change main
-cd ../multica-feature
+git worktree add ../delegora-feature -b feat/my-change main
+cd ../delegora-feature
 make setup-worktree
 make start-worktree
 ```
@@ -83,7 +83,7 @@ make build            # Compile les binaires server, CLI et migrate
 ```
 
 `make up` traite un environnement comme un objet nommé : il alloue sous verrou les ports de l'API, de Web et du renderer Desktop,
-le nom de la base de données et le profil CLI, puis les enregistre dans `~/.multica/dev/`,
+le nom de la base de données et le profil CLI, puis les enregistre dans `~/.delegora/dev/`,
 de sorte que deux checkouts ne peuvent pas occuper le même emplacement sans que l'un d'eux en soit averti.
 Il vérifie la base de données via `DATABASE_URL` et le backend via
 `GET /health`, qui renvoie `pid`, `commit` et `started_at` — une simple réponse 200
@@ -173,7 +173,7 @@ Utilisez une transaction applicative dans la couche service lorsque plusieurs é
 Exécutez d'abord la vérification la plus proche de la modification, puis élargissez la portée. Pour une modification qui ne touche que Docs :
 
 ```bash
-pnpm --filter @multica/docs typecheck
+pnpm --filter @delegora/docs typecheck
 ```
 
 Pour les modifications frontend partagées :

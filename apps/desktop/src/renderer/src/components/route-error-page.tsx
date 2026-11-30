@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { isRouteErrorResponse, useLocation, useRouteError } from "react-router-dom";
-import { AlertTriangle, Compass, RotateCw, Send, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { useT } from "@multica/views/i18n";
-import type { DesktopRouteErrorFeedbackContext } from "@multica/core/feedback";
-import { useModalStore } from "@multica/core/modals";
+import { AlertTriangle, Compass, RotateCw, Send, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { useT } from "@delegora/views/i18n";
+import type { DesktopRouteErrorFeedbackContext } from "@delegora/core/feedback";
+import { useModalStore } from "@delegora/core/modals";
 import { useTabStore } from "@/stores/tab-store";
 
 export function createRouteErrorFeedbackContext({

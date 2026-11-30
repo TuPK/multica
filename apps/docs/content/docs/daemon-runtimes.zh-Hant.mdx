@@ -55,7 +55,7 @@ delegora daemon start
 | `delegora daemon stop` | 停止守護程序 |
 | `delegora daemon start --foreground` | 在當前終端中執行，便於除錯 |
 
-如需把執行工作目錄放到其他磁碟，可用 `delegora config set workspaces_root <path>` 為當前 profile 持久化根目錄，也可在 `daemon start` 或 `daemon restart` 中傳入 `--workspaces-root <path>`。flag 的優先順序高於 `MULTICA_WORKSPACES_ROOT`，環境變數又高於 profile 配置。修改根目錄不會遷移已有的執行目錄。
+如需把執行工作目錄放到其他磁碟，可用 `delegora config set workspaces_root <path>` 為當前 profile 持久化根目錄，也可在 `daemon start` 或 `daemon restart` 中傳入 `--workspaces-root <path>`。flag 的優先順序高於 `DELEGORA_WORKSPACES_ROOT`，環境變數又高於 profile 配置。修改根目錄不會遷移已有的執行目錄。
 
 啟動時，守護程序檢測 `PATH` 中受支援的 AI 程式設計工具，為你有權連線的工作區註冊執行時。工具剛安裝或剛登入時，重啟守護程序就會重新檢測。
 
@@ -63,17 +63,17 @@ delegora daemon start
 
 ### 在 Linux 容器中執行 [#linux-container]
 
-在映像檔中安裝 Delegora CLI 和至少一種支援的程式開發工具。以非 root 使用者執行容器。將 `MULTICA_SERVER_URL` 設為容器內可存取的 API 網址。將個人存取權杖以密鑰掛載，並透過標準輸入傳給登入指令。將 `my-workspace` 換成你的工作區 slug。
+在映像檔中安裝 Delegora CLI 和至少一種支援的程式開發工具。以非 root 使用者執行容器。將 `DELEGORA_SERVER_URL` 設為容器內可存取的 API 網址。將個人存取權杖以密鑰掛載，並透過標準輸入傳給登入指令。將 `my-workspace` 換成你的工作區 slug。
 
 ```bash
-delegora --profile container login --token < /run/secrets/multica-pat
+delegora --profile container login --token < /run/secrets/delegora-pat
 delegora --profile container workspace switch my-workspace
 exec delegora --profile container daemon start --foreground --no-auto-update
 ```
 
-初始化 profile 時執行登入及工作區選擇。若要在更換容器後繼續使用同一個執行時，必須將容器使用者的 `~/.multica` 掛載到可寫入的持久儲存空間。此目錄儲存 profile 的存取權杖及守護程序 ID。若更換容器時遺失此目錄，你需要重新登入，守護程序也會註冊新的執行時。指派給原執行時的 AI 代理無法在新容器中領取任務。
+初始化 profile 時執行登入及工作區選擇。若要在更換容器後繼續使用同一個執行時，必須將容器使用者的 `~/.delegora` 掛載到可寫入的持久儲存空間。此目錄儲存 profile 的存取權杖及守護程序 ID。若更換容器時遺失此目錄，你需要重新登入，守護程序也會註冊新的執行時。指派給原執行時的 AI 代理無法在新容器中領取任務。
 
-將工作目錄根路徑掛載到可寫入的持久儲存空間，即可在更換容器後保留執行目錄及 `.repos` 快取。使用 `--profile container` 時，預設的工作目錄根路徑是 `~/multica_workspaces_container`。
+將工作目錄根路徑掛載到可寫入的持久儲存空間，即可在更換容器後保留執行目錄及 `.repos` 快取。使用 `--profile container` 時，預設的工作目錄根路徑是 `~/delegora_workspaces_container`。
 
 另行設定程式開發工具的驗證。由容器管理器重新啟動前景守護程序，並透過更換映像檔升級 CLI。
 
@@ -112,7 +112,7 @@ delegora daemon autostart disable
 執行時離線時：
 
 - 已經排隊的執行等待執行時恢復，不會轉到其他電腦。只有執行時心跳缺席超過重連寬限期，**並且**這條執行自己也已排隊滿這麼久，它才會失敗。執行時只是忙的話，積壓會一直保留；指派給已離線執行時的工作，也有完整的一個寬限期可以等。
-- 正在執行的執行不會馬上失敗。執行時心跳缺席超過重連寬限期（`MULTICA_RUNTIME_RECONNECT_GRACE`，預設 3 小時）後，它們才以 `runtime_offline` 失敗；符合條件的任務或對話執行可以自動重試。
+- 正在執行的執行不會馬上失敗。執行時心跳缺席超過重連寬限期（`DELEGORA_RUNTIME_RECONNECT_GRACE`，預設 3 小時）後，它們才以 `runtime_offline` 失敗；符合條件的任務或對話執行可以自動重試。
 - 守護程序重新啟動後，會重新註冊執行時，並回收上一次沒有正常結束的執行。
 - 離線超過 7 天且沒有活躍使用者 AI 代理或未完成任務的執行時會自動清理，已歸檔 AI 代理和任務歷史會保留。舊自訂配置未綁定機器時，僅保留配置建立者本人機器上的實例，直到管理員選擇所屬機器。
 
@@ -128,7 +128,7 @@ delegora daemon autostart disable
 
 等待直接修改模式本地目錄的執行不佔用守護程序執行槽位。開始前會重新取得槽位；等待期間仍由守護程序持有，關閉和更新時的安全檢查仍會計入這些執行。
 
-達到上限後，新執行繼續排隊。單個 AI 代理的併發數在 AI 代理設定中調整，整臺電腦的上限用 `MULTICA_DAEMON_MAX_CONCURRENT_TASKS` 調整。並行執行會同時佔用機器效能、工具帳號額度和同一工作目錄。
+達到上限後，新執行繼續排隊。單個 AI 代理的併發數在 AI 代理設定中調整，整臺電腦的上限用 `DELEGORA_DAEMON_MAX_CONCURRENT_TASKS` 調整。並行執行會同時佔用機器效能、工具帳號額度和同一工作目錄。
 
 執行消耗的 token、費用和失敗情況在[統計](/analytics)頁按工作區彙總；單條執行時的 token 用量也可以用 `delegora runtime usage <runtime-id>` 檢視。
 
@@ -168,13 +168,13 @@ AI 代理有 MCP 設定時，每次執行都有自己的 Cursor 資料目錄，�
 如果某個服務仍需登入，執行紀錄裡會寫明是哪個服務，並提供要在執行環境所在電腦上執行的指令。有 MCP 設定的 AI 代理，例如：
 
 ```bash
-cd ~/.multica/cursor-mcp-auth/<agent-id>/login/workdir && CURSOR_DATA_DIR=~/.multica/cursor-mcp-auth/<agent-id>/login/cursor-data cursor-agent mcp login mobbin
+cd ~/.delegora/cursor-mcp-auth/<agent-id>/login/workdir && CURSOR_DATA_DIR=~/.delegora/cursor-mcp-auth/<agent-id>/login/cursor-data cursor-agent mcp login mobbin
 ```
 
 沒有 MCP 設定的 AI 代理，指令使用你自己的 Cursor 資料目錄：
 
 ```bash
-cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~/.cursor cursor-agent mcp login mobbin
+cd ~/.delegora/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~/.cursor cursor-agent mcp login mobbin
 ```
 
 兩種指令都在登入檔旁邊一個單獨保留的登入目錄裡執行，所以執行自己的目錄被清理後也仍然可用。
@@ -183,13 +183,13 @@ cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~
 
 ## 清理與保留 [#cleanup]
 
-守護程序啟動約 30 秒後清理一次，之後每 2 小時一次。正在執行的執行用到的目錄不會被清理。`delegora daemon disk-usage` 可以按工作區或按執行檢視佔用。下文的時長都是預設值，對應的 `MULTICA_GC_*` 變數見[環境變數](/environment-variables#gc)。
+守護程序啟動約 30 秒後清理一次，之後每 2 小時一次。正在執行的執行用到的目錄不會被清理。`delegora daemon disk-usage` 可以按工作區或按執行檢視佔用。下文的時長都是預設值，對應的 `DELEGORA_GC_*` 變數見[環境變數](/environment-variables#gc)。
 
 逐次執行表的 `MODE` 欄用 `in place` 標記直接執行。如果執行中繼資料記錄了這個模式，JSON 輸出會在對應的項目中包含 `local_directory: true`。
 
 ### 執行目錄
 
-每次執行在工作目錄根目錄（預設 `~/multica_workspaces`）下有一個目錄，放檢出的程式碼、輸出和日誌；同一任務的後續執行會續用它。
+每次執行在工作目錄根目錄（預設 `~/delegora_workspaces`）下有一個目錄，放檢出的程式碼、輸出和日誌；同一任務的後續執行會續用它。
 
 下表說明 Delegora 管理的目錄何時會被完整刪除。在專案本地目錄中直接執行的工作會保留獨立的執行記錄目錄，詳見下文。
 
@@ -204,7 +204,7 @@ cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~
 
 未歸檔的聊天如果使用 Delegora 管理的工作目錄，守護程序預設會在最後一次執行結束 12 小時後，按同樣的規則清理可重新生成的內容。清理成功後，守護程序會略過該次執行的重複掃描。後續執行結束並經過相同的等待時間後，就會再次符合清理條件。聊天直接在專案本地目錄執行時，只清理上述精確路徑中的 Codex 快取。
 
-直接執行時，專案的本地目錄就是工作目錄。守護程序清理時會保留這個目錄。執行記錄目錄保留 daemon 日誌和 `output/`。執行完成超過 `MULTICA_GC_COMPLETED_TASK_TTL`（預設 14 天）後，如果會話記錄保存在記錄目錄外，就刪除整個 `codex-home`；仍保存任務本地會話記錄的 home 會保留。將該變數設為 `0` 可關閉 home 到期清理。後續執行會重建 home 並重新連接會話儲存；會話儲存仍遵循下文獨立的保留策略。
+直接執行時，專案的本地目錄就是工作目錄。守護程序清理時會保留這個目錄。執行記錄目錄保留 daemon 日誌和 `output/`。執行完成超過 `DELEGORA_GC_COMPLETED_TASK_TTL`（預設 14 天）後，如果會話記錄保存在記錄目錄外，就刪除整個 `codex-home`；仍保存任務本地會話記錄的 home 會保留。將該變數設為 `0` 可關閉 home 到期清理。後續執行會重建 home 並重新連接會話儲存；會話儲存仍遵循下文獨立的保留策略。
 
 因此，即使執行已結束，`delegora daemon disk-usage --by-task` 仍可能列出執行記錄目錄。已完成工作的保留期限不會刪除執行記錄目錄，也不會讓其他提供者的 home 到期，例如仍保留的 `hermes-home`。
 
@@ -220,11 +220,11 @@ cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~
 
 | 資料 | 位置 | 保留 |
 |---|---|---|
-| Codex 會話記錄（每個 AI 代理、每個任務一份） | Codex 目錄（預設 `~/.codex`）下的 `multica-sessions/` | 14 天未使用後刪除；之後這個任務的執行無法續接原來的 Codex 會話 |
-| Hermes 會話記錄 | Delegora 配置目錄（預設 `~/.multica`，命名 profile 為 `~/.multica/profiles/<name>`）下的 `hermes-sessions/` | 14 天未使用後刪除 |
+| Codex 會話記錄（每個 AI 代理、每個任務一份） | Codex 目錄（預設 `~/.codex`）下的 `delegora-sessions/` | 14 天未使用後刪除；之後這個任務的執行無法續接原來的 Codex 會話 |
+| Hermes 會話記錄 | Delegora 配置目錄（預設 `~/.delegora`，命名 profile 為 `~/.delegora/profiles/<name>`）下的 `hermes-sessions/` | 14 天未使用後刪除 |
 | Hermes 記憶（每個 AI 代理一份） | 同一目錄下的 `hermes-state/` | 90 天未使用後刪除 |
 | Cursor 的 MCP 登入（每個 AI 代理一份） | 同一目錄下的 `cursor-mcp-auth/` | 保留 |
-| 每次執行的私有臨時目錄（`TMPDIR`） | 系統臨時目錄下的 `multica-task-*` | 執行結束後刪除，守護程序被強制結束時由之後的清理補刪 |
+| 每次執行的私有臨時目錄（`TMPDIR`） | 系統臨時目錄下的 `delegora-task-*` | 執行結束後刪除，守護程序被強制結束時由之後的清理補刪 |
 
 Hermes 在任務和聊天中的執行會將會話持久目錄作為隔離的 `HERMES_HOME`，`state.db` 及其 SQLite 日誌檔案均為目錄內的普通檔案。這個佈局同時支援舊版程序內 ACP 和新版由 Gateway 執行的 ACP。已有會話記錄會直接重複使用，舊執行目錄中的會話歷史會在下次執行前遷移。
 
@@ -232,9 +232,9 @@ Delegora 每次執行都會重新整理其中的 skill 和派生配置。模型�
 
 ### Codex 原生記憶與子 AI 代理 [#codex-memory]
 
-守護程序管理的 Codex 執行預設關閉 Codex 原生記憶，避免本機或前一次執行留下的記憶帶進別的工作區。設定只寫入這次執行專用的 `CODEX_HOME/config.toml`（`features.memories` 和 `memories.generate_memories`、`memories.use_memories` 均為 `false`），不改你的 `~/.codex/config.toml`。需要保留原生記憶時，在守護程序的環境中設定 `MULTICA_CODEX_MEMORY=1`。
+守護程序管理的 Codex 執行預設關閉 Codex 原生記憶，避免本機或前一次執行留下的記憶帶進別的工作區。設定只寫入這次執行專用的 `CODEX_HOME/config.toml`（`features.memories` 和 `memories.generate_memories`、`memories.use_memories` 均為 `false`），不改你的 `~/.codex/config.toml`。需要保留原生記憶時，在守護程序的環境中設定 `DELEGORA_CODEX_MEMORY=1`。
 
-Codex 原生子 AI 代理同樣預設關閉：父執行緒結束時，Delegora 就把這次執行判為結束，仍在執行的子 AI 代理的結果會丟失。接受這個風險的話，設定 `MULTICA_CODEX_MULTI_AGENT=1`。
+Codex 原生子 AI 代理同樣預設關閉：父執行緒結束時，Delegora 就把這次執行判為結束，仍在執行的子 AI 代理的結果會丟失。接受這個風險的話，設定 `DELEGORA_CODEX_MULTI_AGENT=1`。
 
 ## 執行時共享 [#私有與公開]
 
@@ -260,45 +260,45 @@ Codex 原生子 AI 代理同樣預設關閉：父執行緒結束時，Delegora �
 
 ### Task 執行時環境
 
-守護程序啟動 AI 代理 task 時，會把 task 上下文注入執行時程序。這些值由守護程序管理；AI 代理的自定義環境無法覆蓋任何 `MULTICA_` 變數或 task 臨時目錄變數。
+守護程序啟動 AI 代理 task 時，會把 task 上下文注入執行時程序。這些值由守護程序管理；AI 代理的自定義環境無法覆蓋任何 `DELEGORA_` 變數或 task 臨時目錄變數。
 
 下表列出自定義執行時目前可以使用的變數。它不是完整清單，也不是有版本保證的 API。整合只能依賴標為**整合契約**的 5 個變數；其餘變數僅供參考，後續可能變化。
 
 | 變數 | task 中的值 | 穩定性 |
 | --- | --- | --- |
-| `MULTICA_TOKEN` | task 級 `mat_` API 憑據 | **整合契約** |
-| `MULTICA_TASK_ID` | 當前 task 的 ID | **整合契約** |
-| `MULTICA_AGENT_ID` | 被指派 AI 代理的 ID | **整合契約** |
-| `MULTICA_WORKSPACE_ID` | task 所屬工作區的 ID | **整合契約** |
-| `MULTICA_SERVER_URL` | 守護程序選定的 Delegora 服務地址 | **整合契約** |
-| `MULTICA_TASK_CONFIG_ROOT` | 私有的 task 本地 Delegora CLI 配置根目錄 | 僅供參考 |
-| `MULTICA_TASK_WORKSPACES_ROOT` | 守護程序管理的 task 工作區根目錄 | 僅供參考 |
-| `MULTICA_AGENT_NAME` | 被指派 AI 代理的顯示名稱 | 僅供參考 |
-| `MULTICA_DAEMON_PORT` | 本地守護程序的健康檢查/API 埠，供 `delegora repo checkout` 等僅限 task 的命令使用 | 僅供參考 |
-| `MULTICA_TASK_SLOT` | 守護程序全域性併發池中的槽位，可用於 GPU 等按槽位編號的資源 | 僅供參考 |
-| `MULTICA_REPO_CHECKOUT_MODE` | 只在 Linux 和 Windows 的 Codex 執行中設為 `isolated`，讓 `delegora repo checkout` 生成 `.git` 在工作目錄內的獨立克隆；其他執行不設定 | 僅供參考 |
+| `DELEGORA_TOKEN` | task 級 `mat_` API 憑據 | **整合契約** |
+| `DELEGORA_TASK_ID` | 當前 task 的 ID | **整合契約** |
+| `DELEGORA_AGENT_ID` | 被指派 AI 代理的 ID | **整合契約** |
+| `DELEGORA_WORKSPACE_ID` | task 所屬工作區的 ID | **整合契約** |
+| `DELEGORA_SERVER_URL` | 守護程序選定的 Delegora 服務地址 | **整合契約** |
+| `DELEGORA_TASK_CONFIG_ROOT` | 私有的 task 本地 Delegora CLI 配置根目錄 | 僅供參考 |
+| `DELEGORA_TASK_WORKSPACES_ROOT` | 守護程序管理的 task 工作區根目錄 | 僅供參考 |
+| `DELEGORA_AGENT_NAME` | 被指派 AI 代理的顯示名稱 | 僅供參考 |
+| `DELEGORA_DAEMON_PORT` | 本地守護程序的健康檢查/API 埠，供 `delegora repo checkout` 等僅限 task 的命令使用 | 僅供參考 |
+| `DELEGORA_TASK_SLOT` | 守護程序全域性併發池中的槽位，可用於 GPU 等按槽位編號的資源 | 僅供參考 |
+| `DELEGORA_REPO_CHECKOUT_MODE` | 只在 Linux 和 Windows 的 Codex 執行中設為 `isolated`，讓 `delegora repo checkout` 生成 `.git` 在工作目錄內的獨立克隆；其他執行不設定 | 僅供參考 |
 | `TMPDIR` | 當前 task 的私有臨時目錄；也會以 `TMP` 和 `TEMP` 提供，但在 Windows 上 task 會繼承使用者臨時路徑以維持 Git Bash 的共享 `/tmp`；Windows 上的 Claude Code 會將 `CLAUDE_CODE_TMPDIR` 預設設為 task 臨時目錄 | 僅供參考 |
 
-使用 `MULTICA_TOKEN` 發起請求時，作者身份由服務端決定；任務評論等寫入操作會歸屬到被指派的 AI 代理和當前 task。令牌的完整繫結關係、權限、歸屬方式、最長 24 小時的有效期和清理規則見[AI 代理執行的臨時令牌](/auth-tokens#ai-代理執行的臨時令牌)。
+使用 `DELEGORA_TOKEN` 發起請求時，作者身份由服務端決定；任務評論等寫入操作會歸屬到被指派的 AI 代理和當前 task。令牌的完整繫結關係、權限、歸屬方式、最長 24 小時的有效期和清理規則見[AI 代理執行的臨時令牌](/auth-tokens#ai-代理執行的臨時令牌)。
 
 <Callout type="info">
-內建的 **Codex** 與 **Claude Code** 執行時預設啟用工作階段程序池以複用後續輪次程序。在程序池模式下，每輪都會變動的任務變數（`MULTICA_TOKEN`、`MULTICA_TASK_ID`、`MULTICA_TASK_CONFIG_ROOT`、`MULTICA_TASK_SLOT`）改由守護程序透過私有的單輪覆蓋檔案提供給 `delegora` CLI，不再寫入常駐程序的靜態環境變數，因此不保證出現在 provider 程序環境或任意子指令碼中。以 worktree 模式執行的本地目錄任務和自定義執行時配置命令會啟動新程序，並直接在程序環境中接收全部任務變數。如果內建 Codex 或 Claude Code 的工作流需要舊的直接環境變數行為，可在守護程序環境中設定 `MULTICA_WARM_POOL=0`。
+內建的 **Codex** 與 **Claude Code** 執行時預設啟用工作階段程序池以複用後續輪次程序。在程序池模式下，每輪都會變動的任務變數（`DELEGORA_TOKEN`、`DELEGORA_TASK_ID`、`DELEGORA_TASK_CONFIG_ROOT`、`DELEGORA_TASK_SLOT`）改由守護程序透過私有的單輪覆蓋檔案提供給 `delegora` CLI，不再寫入常駐程序的靜態環境變數，因此不保證出現在 provider 程序環境或任意子指令碼中。以 worktree 模式執行的本地目錄任務和自定義執行時配置命令會啟動新程序，並直接在程序環境中接收全部任務變數。如果內建 Codex 或 Claude Code 的工作流需要舊的直接環境變數行為，可在守護程序環境中設定 `DELEGORA_WARM_POOL=0`。
 </Callout>
 
 <Callout type="warning">
-當這些值直接注入程序環境時（包括自定義執行時配置，以及設定了 `MULTICA_WARM_POOL=0` 的執行），它們存在於執行時程序的實際環境中。執行時啟動的任何子程序預設都會繼承全部變數，包括 `MULTICA_TOKEN`。子程序不應持有該憑據時，必須顯式移除，程序之間沒有自動隔離。反過來，有些工具會過濾自己的子程序環境，這時可能需要顯式放行變數。例如，Codex 的 shell 工具會丟棄名稱中含有 `TOKEN`、`KEY` 或 `SECRET` 的變數，所以守護程序會安裝託管的 shell 策略，放行所需的 task 變數。令牌只能存在於程序環境中，不得寫入 prompt、日誌、倉庫檔案或持久配置。子程序與父 task 共享身份和權限，不會獲得新的獨立作用域身份。
+當這些值直接注入程序環境時（包括自定義執行時配置，以及設定了 `DELEGORA_WARM_POOL=0` 的執行），它們存在於執行時程序的實際環境中。執行時啟動的任何子程序預設都會繼承全部變數，包括 `DELEGORA_TOKEN`。子程序不應持有該憑據時，必須顯式移除，程序之間沒有自動隔離。反過來，有些工具會過濾自己的子程序環境，這時可能需要顯式放行變數。例如，Codex 的 shell 工具會丟棄名稱中含有 `TOKEN`、`KEY` 或 `SECRET` 的變數，所以守護程序會安裝託管的 shell 策略，放行所需的 task 變數。令牌只能存在於程序環境中，不得寫入 prompt、日誌、倉庫檔案或持久配置。子程序與父 task 共享身份和權限，不會獲得新的獨立作用域身份。
 </Callout>
 
 ### 透過密鑰管理工具啟動 [#secrets-managers]
 
-有些團隊會透過密鑰管理工具啟動 AI 代理，例如命令寫成 `doppler run -- claude`。密鑰管理工具在守護程序之後啟動，會用密鑰專案裡的值重建 AI 代理的環境。如果這個專案裡也存了 `MULTICA_TOKEN`（常見的是給腳本用的個人 `mul_` 權杖），它會覆蓋 task 權杖，task 裡所有 Delegora CLI 呼叫都會失敗，報錯 `agent execution context requires MULTICA_TOKEN to be a task-scoped mat_ token`。CLI 發現 `MULTICA_TASK_ID` 旁邊是 `mul_` 權杖時，報錯會指向本節。
+有些團隊會透過密鑰管理工具啟動 AI 代理，例如命令寫成 `doppler run -- claude`。密鑰管理工具在守護程序之後啟動，會用密鑰專案裡的值重建 AI 代理的環境。如果這個專案裡也存了 `DELEGORA_TOKEN`（常見的是給腳本用的個人 `mul_` 權杖），它會覆蓋 task 權杖，task 裡所有 Delegora CLI 呼叫都會失敗，報錯 `agent execution context requires DELEGORA_TOKEN to be a task-scoped mat_ token`。CLI 發現 `DELEGORA_TASK_ID` 旁邊是 `mul_` 權杖時，報錯會指向本節。
 
 讓守護程序注入的值優先：
 
-- **Doppler**：在 `--` 前加 `--preserve-env=MULTICA_TOKEN`，例如 `doppler run --preserve-env=MULTICA_TOKEN -- claude`。專案裡還定義了其他 `MULTICA_` 變數時，用逗號分隔一併列出：`--preserve-env=MULTICA_TOKEN,MULTICA_SERVER_URL`。Doppler 只接受 `=` 寫法，用空格隔開的 `--preserve-env MULTICA_TOKEN` 不生效；與 `--mount` 一起使用時該選項不起作用。
-- **其他工具**：使用該工具讓既有環境變數優先的選項，或者從 AI 代理執行所用的密鑰專案中刪除 `MULTICA_` 變數。
+- **Doppler**：在 `--` 前加 `--preserve-env=DELEGORA_TOKEN`，例如 `doppler run --preserve-env=DELEGORA_TOKEN -- claude`。專案裡還定義了其他 `DELEGORA_` 變數時，用逗號分隔一併列出：`--preserve-env=DELEGORA_TOKEN,DELEGORA_SERVER_URL`。Doppler 只接受 `=` 寫法，用空格隔開的 `--preserve-env DELEGORA_TOKEN` 不生效；與 `--mount` 一起使用時該選項不起作用。
+- **其他工具**：使用該工具讓既有環境變數優先的選項，或者從 AI 代理執行所用的密鑰專案中刪除 `DELEGORA_` 變數。
 
-`~/.zshrc` 等 shell 設定檔匯出 `MULTICA_TOKEN` 時，AI 代理的 shell 載入它也會同樣覆蓋 task 權杖。刪除這條匯出，或者只在 `MULTICA_TASK_ID` 為空時設定。
+`~/.zshrc` 等 shell 設定檔匯出 `DELEGORA_TOKEN` 時，AI 代理的 shell 載入它也會同樣覆蓋 task 權杖。刪除這條匯出，或者只在 `DELEGORA_TASK_ID` 為空時設定。
 
 ### 建立配置
 
@@ -357,7 +357,7 @@ Qoder Cloud Agents 透過遠端會話執行分配的任務。Delegora 服務端�
 
 - 需要工作區管理員權限。每個工作區只有一個 Qoder 連線。
 - 建立 Qoder 個人訪問令牌（PAT）、至少一個執行環境，以及要在 Qoder Cloud Agents 中使用的 AI 代理。模型、工具和 skill 都在 Qoder Cloud Agents 中的遠端 AI 代理上配置，不在 Delegora 中配置。
-- 自託管部署需在服務端設定 `MULTICA_VCS_SECRET_KEY`：一個 base64 編碼的 32 位元組金鑰，重啟前後必須保持不變。未設定時，**新增**選單中不會出現 Qoder Cloud Agents。
+- 自託管部署需在服務端設定 `DELEGORA_VCS_SECRET_KEY`：一個 base64 編碼的 32 位元組金鑰，重啟前後必須保持不變。未設定時，**新增**選單中不會出現 Qoder Cloud Agents。
 
 ### 連線 Qoder
 

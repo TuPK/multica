@@ -1,8 +1,8 @@
 import {
   bindWorkspaceSlugLookup,
   createQueryClient,
-} from "@multica/core/query-client";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+} from "@delegora/core/query-client";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   openLink,
@@ -10,7 +10,7 @@ import {
   toInternalAppPath,
 } from "./link-handler";
 
-const APP_ORIGIN = "https://app.multica.ai";
+const APP_ORIGIN = "https://app.delegora.io.vn";
 
 function navigatedPaths(): string[] {
   return dispatched.map((e) => (e as CustomEvent<{ path: string }>).detail.path);

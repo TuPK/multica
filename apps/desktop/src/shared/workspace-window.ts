@@ -1,4 +1,4 @@
-export const WORKSPACE_WINDOW_ARGUMENT_PREFIX = "--multica-workspace-window=";
+export const WORKSPACE_WINDOW_ARGUMENT_PREFIX = "--delegora-workspace-window=";
 
 /** Renderer → main: the workspace this main window is showing (or null). */
 export const WINDOW_WORKSPACE_REPORT_CHANNEL = "window:report-workspace";

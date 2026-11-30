@@ -10,15 +10,15 @@ import (
 	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/multica-ai/multica/server/internal/cloudruntime"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/membergroup"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/membergroup"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
-// Cloud billing endpoints proxy to the same multica-cloud HTTP service
+// Cloud billing endpoints proxy to the same delegora-cloud HTTP service
 // that backs cloud-runtime (Fleet and Billing share `:8080` per the
 // upstream README). All paths here forward verbatim to /api/v1/billing/*
 // on the cloud side, mirroring the cloud-runtime handler shape:

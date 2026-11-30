@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { History, Loader2 } from "@multica/ui/icons";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { ChatSession } from "@multica/core/types";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { cn } from "@multica/ui/lib/utils";
+import { History, Loader2 } from "@delegora/ui/icons";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { ChatSession } from "@delegora/core/types";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { BOTTOM_BAR_ICON_ITEM_CLASS } from "../../layout/bottom-bar-styles";
 import { AppLink } from "../../navigation";

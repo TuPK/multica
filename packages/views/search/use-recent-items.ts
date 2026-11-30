@@ -2,15 +2,15 @@
 
 import { useMemo } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { selectRecentVisits, useRecentVisitsStore } from "@multica/core/command-bar";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { selectRecentIssues, useRecentIssuesStore } from "@multica/core/issues/stores";
-import { useIsGuest } from "@multica/core/permissions";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { Agent, Autopilot, Issue, Project } from "@multica/core/types";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { selectRecentVisits, useRecentVisitsStore } from "@delegora/core/command-bar";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { selectRecentIssues, useRecentIssuesStore } from "@delegora/core/issues/stores";
+import { useIsGuest } from "@delegora/core/permissions";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { Agent, Autopilot, Issue, Project } from "@delegora/core/types";
 
 export type RecentItem =
   | { type: "issue"; id: string; visitedAt: number; issue: Issue }

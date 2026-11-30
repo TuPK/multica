@@ -9,10 +9,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // orgEnv is a workspace with a boss, a subject agent, a squad led by a leader,

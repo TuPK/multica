@@ -16,8 +16,8 @@ vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     hubItemMetaListOptions: () => ({ queryKey: ["hub-item-meta"] }),

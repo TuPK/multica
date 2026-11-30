@@ -2,7 +2,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { forwardRef, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { TimelineEntry } from "@multica/core/types";
+import type { TimelineEntry } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 // #8296: deleting a comment keeps its replies. A comment deleted while it had
@@ -11,11 +11,11 @@ import { renderWithI18n } from "../../test/i18n";
 // tombstoned ROOT keeps a placeholder, since it heads the thread. The cache
 // rules live in packages/core/issues/comment-deletion.test.ts.
 
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { uploadFile: vi.fn() },
   dispatchReasonCode: () => undefined,
   errorCode: () => undefined,
@@ -29,7 +29,7 @@ vi.mock("../../navigation", () => ({
   }),
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Ada" }),
 }));
 
@@ -56,7 +56,7 @@ vi.mock("../../editor", async () => ({
   }),
 }));
 
-import { configStore } from "@multica/core/config";
+import { configStore } from "@delegora/core/config";
 import { CommentCard } from "./comment-card";
 
 const DELETED_AT = "2026-09-11T08:00:00Z";

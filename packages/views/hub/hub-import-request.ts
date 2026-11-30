@@ -1,4 +1,4 @@
-import type { HubImportPreview, HubImportSourceRequest } from "@multica/core/hub";
+import type { HubImportPreview, HubImportSourceRequest } from "@delegora/core/hub";
 
 /** Source types the From URL tab can preview. Registry items are picked from a registry listing. */
 export type UrlImportType = "github" | "url_zip" | "skills_sh" | "clawhub";

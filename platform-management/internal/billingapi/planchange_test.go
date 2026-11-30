@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
 )
 
 // fakeChanger keeps the calls the scheduled and cancel routes make.

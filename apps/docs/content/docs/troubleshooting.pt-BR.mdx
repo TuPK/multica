@@ -71,7 +71,7 @@ delegora config show
 No macOS, se os logs do daemon informarem `connect: no route to host` enquanto `curl -fsS <server-url>/health` funciona em um terminal no mesmo Mac, colete ambos os resultados na mesma janela de tempo. Inclua como o daemon foi iniciado (Desktop, serviço de login ou terminal) e as versões do macOS e do daemon. O resultado no shell confirma conectividade apenas para aquele processo de shell.
 
 </Accordion>
-<Accordion title={<><code>delegora setup</code> informa que o servidor não está acessível</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> informa que o servidor não está acessível</>} id="delegora-setup-reports-the-server-is-not-reachable" value="delegora-setup-reports-the-server-is-not-reachable">
 
 A verificação de conectividade da CLI faz um GET em `<server-url>/health` e espera 200. O backend serve esse caminho. Versões atuais do frontend web encaminham `/health` para o backend, mas versões mais antigas não — um proxy reverso que encaminha tudo para um frontend antigo retorna 404, e a CLI conclui que o servidor está fora do ar mesmo com a stack saudável.
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>delegora login</code> falha com timeout no handshake TLS</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> falha com timeout no handshake TLS</>} id="delegora-login-fails-with-a-tls-handshake-timeout" value="delegora-login-fails-with-a-tls-handshake-timeout">
 
-`delegora login` abre o navegador e o login na web é concluído, mas a CLI ainda falha com "Sign-in did not complete" ou "TLS handshake timed out". `delegora --debug login` mostra `net/http: TLS handshake timeout` em `POST /api/tokens`, enquanto `curl.exe -I https://api.multica.ai` ou um navegador na mesma máquina conecta normalmente.
+`delegora login` abre o navegador e o login na web é concluído, mas a CLI ainda falha com "Sign-in did not complete" ou "TLS handshake timed out". `delegora --debug login` mostra `net/http: TLS handshake timeout` em `POST /api/tokens`, enquanto `curl.exe -I https://api.delegora.io.vn` ou um navegador na mesma máquina conecta normalmente.
 
 A conexão TCP abre, mas o handshake TLS nunca termina. Clientes Go, incluindo a CLI e o daemon do Delegora, enviam um compartilhamento de chave pós-quântico no TLS ClientHello por padrão, o que o deixa com cerca de 1,5 KB e o divide em dois pacotes. Alguns softwares de segurança, VPNs, roteadores e firewalls descartam esse tipo de handshake; o curl envia um ClientHello bem menor e passa normalmente.
 
@@ -108,7 +108,7 @@ delegora --debug login
 </Tab>
 </Tabs>
 
-Se isso funcionar, defina `GODEBUG=tlsmlkem=0` permanentemente para o usuário que executa a CLI e o daemon — no Windows, execute `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` e abra um novo terminal — e depois reinicie o daemon ou o aplicativo Desktop. Aumentar `MULTICA_HTTP_TIMEOUT` não ajuda: ele não controla o handshake. A correção definitiva está na rede: atualize ou reconfigure o dispositivo ou software que descarta handshakes TLS fragmentados.
+Se isso funcionar, defina `GODEBUG=tlsmlkem=0` permanentemente para o usuário que executa a CLI e o daemon — no Windows, execute `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` e abra um novo terminal — e depois reinicie o daemon ou o aplicativo Desktop. Aumentar `DELEGORA_HTTP_TIMEOUT` não ajuda: ele não controla o handshake. A correção definitiva está na rede: atualize ou reconfigure o dispositivo ou software que descarta handshakes TLS fragmentados.
 
 </Accordion>
 </Accordions>
@@ -179,12 +179,12 @@ Essas configurações se aplicam apenas ao processo da ferramenta daquele agente
 
 Depois de atualizar a CLI `delegora` instalada via Homebrew — por `brew upgrade`, `delegora update`, **Atualizar** na página Runtimes ou pela atualização automática do daemon — uma execução que lê `~/Desktop`, `~/Documents`, `~/Downloads`, iCloud Drive ou outra pasta protegida pode parar de avançar: o processo do agente não consome CPU, e a execução nem termina nem falha.
 
-Isso acontece quando o macOS atribui permissões de privacidade (TCC) ao próprio daemon, como ocorre com um daemon iniciado pelo launchd (por exemplo, um LaunchAgent): o aviso pendente cita `delegora`, e toda ferramenta iniciada por um agente usa as permissões do daemon. O binário da CLI no Homebrew não é assinado com uma identidade estável, então o macOS vincula essas permissões àquela compilação exata no caminho resolvido, como `/opt/homebrew/Cellar/multica/<version>/bin/multica`. Após uma atualização, o macOS trata o novo binário como outro aplicativo e pergunta novamente. O acesso ao arquivo fica bloqueado até alguém responder ao aviso, e o daemon não tem como saber que há um aviso aguardando resposta.
+Isso acontece quando o macOS atribui permissões de privacidade (TCC) ao próprio daemon, como ocorre com um daemon iniciado pelo launchd (por exemplo, um LaunchAgent): o aviso pendente cita `delegora`, e toda ferramenta iniciada por um agente usa as permissões do daemon. O binário da CLI no Homebrew não é assinado com uma identidade estável, então o macOS vincula essas permissões àquela compilação exata no caminho resolvido, como `/opt/homebrew/Cellar/delegora/<version>/bin/delegora`. Após uma atualização, o macOS trata o novo binário como outro aplicativo e pergunta novamente. O acesso ao arquivo fica bloqueado até alguém responder ao aviso, e o daemon não tem como saber que há um aviso aguardando resposta.
 
 Para restaurar o acesso:
 
 1. Naquele Mac, responda ao aviso pendente "deseja acessar" com **Permitir**. A execução travada continua.
-2. Em um Mac que roda sem supervisão, conceda Acesso Total ao Disco ao novo binário. Imprima o caminho dele com `realpath "$(command -v multica)"` e, em **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**, remova a entrada antiga de `delegora` e adicione esse caminho (pressione ⌘⇧G no seletor de arquivos para colá-lo).
+2. Em um Mac que roda sem supervisão, conceda Acesso Total ao Disco ao novo binário. Imprima o caminho dele com `realpath "$(command -v delegora)"` e, em **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**, remova a entrada antiga de `delegora` e adicione esse caminho (pressione ⌘⇧G no seletor de arquivos para colá-lo).
 3. Reinicie o daemon da mesma forma que o iniciou: `delegora daemon restart`, ou `launchctl kickstart -k gui/$(id -u)/<label>` para um LaunchAgent.
 
 Repita isso após cada atualização da CLI. A atualização automática vem ativada por padrão apenas para daemons conectados ao Delegora Cloud; inicie o daemon com `--no-auto-update` para que atualizações aconteçam apenas quando você as executar. A CLI empacotada no [Delegora Desktop](/desktop-app) é assinada com um Developer ID, portanto suas permissões sobrevivem às atualizações.
@@ -332,9 +332,9 @@ Se for outro checkout do Delegora, execute `make stop` naquele diretório primei
 | --- | --- |
 | Daemon em segundo plano | `delegora daemon logs --lines 100` |
 | Acompanhar logs do daemon ao vivo | `delegora daemon logs --follow` |
-| Arquivo de log do perfil padrão | `~/.multica/daemon.log` |
-| Log de inicialização ou falha do perfil padrão | `~/.multica/daemon.err.log` |
-| Perfis nomeados | os logs correspondentes em `~/.multica/profiles/<name>/` |
+| Arquivo de log do perfil padrão | `~/.delegora/daemon.log` |
+| Log de inicialização ou falha do perfil padrão | `~/.delegora/daemon.err.log` |
+| Perfis nomeados | os logs correspondentes em `~/.delegora/profiles/<name>/` |
 | Backend Docker | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | Navegador | Console e Network nas ferramentas de desenvolvedor |
 

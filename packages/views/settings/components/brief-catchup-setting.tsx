@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Workspace } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Workspace } from "@delegora/core/types";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Switch } from "@multica/ui/components/ui/switch";
+} from "@delegora/ui/components/ui/select";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import { useT } from "../../i18n";
 import { SettingsCard, SettingsRow } from "./settings-layout";
 

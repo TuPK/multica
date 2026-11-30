@@ -3,7 +3,7 @@ export const AUTH_SESSION_STATE_CHANNEL = "auth:session-state";
 export type AuthSessionUserId = string | null;
 
 /**
- * Why a `multica://auth/callback` link was not accepted, so the renderer can
+ * Why a `delegora://auth/callback` link was not accepted, so the renderer can
  * tell the user what to do instead of the sign-in silently doing nothing.
  * - `stale`: no sign-in is pending (never started, already used, expired, or
  *   Desktop restarted since it began).

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { parseIssueDeepLink } from "./issue-deep-link";
 
-const link = (url: string) => `multica://open/issue?url=${encodeURIComponent(url)}`;
+const link = (url: string) => `delegora://open/issue?url=${encodeURIComponent(url)}`;
 
 describe("parseIssueDeepLink", () => {
   it("keeps the workspace, query and comment on a self-hosted instance", () => {
@@ -15,7 +15,7 @@ describe("parseIssueDeepLink", () => {
 
   it("accepts UUID issue links and an app URL with a base path", () => {
     const path = "/acme/issues/01a1b5e5-e4c5-78d1-ab0e-9c6e708a9939";
-    expect(parseIssueDeepLink(link(`http://localhost:3000/multica${path}`), "http://localhost:3000/multica/")).toEqual({
+    expect(parseIssueDeepLink(link(`http://localhost:3000/delegora${path}`), "http://localhost:3000/delegora/")).toEqual({
       kind: "issue", workspaceSlug: "acme", path,
     });
   });
@@ -34,9 +34,9 @@ describe("parseIssueDeepLink", () => {
   });
 
   it.each([
-    "multica://open/issue",
+    "delegora://open/issue",
     "https://open/issue?url=https://tasks.example/acme/issues/ACM-42",
-    "multica://auth/callback?token=secret",
+    "delegora://auth/callback?token=secret",
     link("javascript:alert(1)"),
     link("file:///acme/issues/ACM-42"),
     link("https://user:secret@tasks.example/acme/issues/ACM-42"),
@@ -49,7 +49,7 @@ describe("parseIssueDeepLink", () => {
   });
 });
 
-const chatLink = (url: string) => `multica://open/chat?url=${encodeURIComponent(url)}`;
+const chatLink = (url: string) => `delegora://open/chat?url=${encodeURIComponent(url)}`;
 
 describe("parseIssueDeepLink for chats", () => {
   it("opens the chat session named in the link", () => {
@@ -61,7 +61,7 @@ describe("parseIssueDeepLink for chats", () => {
   });
 
   it("opens the chat page without a session, behind a base path", () => {
-    expect(parseIssueDeepLink(chatLink("http://localhost:3000/multica/acme/chat"), "http://localhost:3000/multica/")).toEqual({
+    expect(parseIssueDeepLink(chatLink("http://localhost:3000/delegora/acme/chat"), "http://localhost:3000/delegora/")).toEqual({
       kind: "chat", workspaceSlug: "acme", path: "/acme/chat",
     });
   });
@@ -83,7 +83,7 @@ describe("parseIssueDeepLink for chats", () => {
     chatLink("https://tasks.example/acme%2Fevil/chat"),
     chatLink("https://tasks.example/acme/chat?session=../settings"),
     chatLink("https://tasks.example/acme/chat?session="),
-    "multica://open/settings?url=https%3A%2F%2Ftasks.example%2Facme%2Fchat",
+    "delegora://open/settings?url=https%3A%2F%2Ftasks.example%2Facme%2Fchat",
   ])("ignores a link whose kind and address do not match: %s", (url) => {
     expect(parseIssueDeepLink(url, "https://tasks.example")).toBeNull();
   });

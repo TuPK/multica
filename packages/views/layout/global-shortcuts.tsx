@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSidebar } from "@multica/ui/components/ui/sidebar";
+import { useSidebar } from "@delegora/ui/components/ui/sidebar";
 import {
   getShortcut,
   isEditableShortcutTarget,
@@ -15,13 +15,13 @@ import {
   useShortcutStore,
   type ShortcutActionId,
   type ShortcutChord,
-} from "@multica/core/shortcuts";
-import { useChatStore } from "@multica/core/chat";
-import { useSearchStore } from "@multica/core/command-bar";
-import { useModalStore } from "@multica/core/modals";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/core/shortcuts";
+import { useChatStore } from "@delegora/core/chat";
+import { useSearchStore } from "@delegora/core/command-bar";
+import { useModalStore } from "@delegora/core/modals";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { isImeComposing } from "@delegora/core/utils";
 import { isFloatingChatRouteSuppressed } from "../chat/floating-chat-visibility";
 import { useAppShell } from "./app-shell-context";
 import { openCreateIssueForPath } from "./global-actions";

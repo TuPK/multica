@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Squad } from "@multica/core/types";
-import type { FloorRoom } from "@multica/core/company";
+import type { Squad } from "@delegora/core/types";
+import type { FloorRoom } from "@delegora/core/company";
 import { firstFreeSlot, roomCandidates } from "./company-seats";
 
 const squad = (id: string, floor: string | null, slot: number | null, archived = false) =>

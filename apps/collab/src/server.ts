@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { type Connection, isTransactionOrigin, Server } from "@hocuspocus/server";
-import type { DocumentCodec } from "@multica/views/editor/schema/codec";
+import type { DocumentCodec } from "@delegora/views/editor/schema/codec";
 import { CollabApi, type DocumentType } from "./api";
 import type { CollabConfig } from "./config";
 import {

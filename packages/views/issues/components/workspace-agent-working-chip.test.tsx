@@ -2,7 +2,7 @@
 
 import { cleanup, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgentTask, WorkingAgentSummary } from "@multica/core/types";
+import type { AgentTask, WorkingAgentSummary } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 const mockState = vi.hoisted(() => ({
@@ -11,7 +11,7 @@ const mockState = vi.hoisted(() => ({
   snapshot: [] as AgentTask[],
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
@@ -26,7 +26,7 @@ vi.mock("@tanstack/react-query", async () => {
   };
 });
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: (type: string, id: string) =>
       type === "squad" ? `Squad ${id}` : `Agent ${id}`,
@@ -46,7 +46,7 @@ vi.mock("../../agents/components/agent-avatar-stack", () => ({
 // The real hover card renders its body only while open. Render it inline so the
 // chip's own wiring to the hover body is observable: the MUL-5525 follow-up bug
 // was in that wiring (`agents ?? []`), not in the body's rendering.
-vi.mock("@multica/ui/components/ui/hover-card", () => ({
+vi.mock("@delegora/ui/components/ui/hover-card", () => ({
   HoverCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   HoverCardTrigger: ({ render }: { render: React.ReactElement }) => render,
   HoverCardContent: ({ children }: { children: React.ReactNode }) => (
@@ -54,10 +54,10 @@ vi.mock("@multica/ui/components/ui/hover-card", () => ({
   ),
 }));
 
-vi.mock("@multica/ui/components/ui/button", async () => {
+vi.mock("@delegora/ui/components/ui/button", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/ui/components/ui/button")>(
-      "@multica/ui/components/ui/button",
+    await vi.importActual<typeof import("@delegora/ui/components/ui/button")>(
+      "@delegora/ui/components/ui/button",
     );
   return {
     ...actual,

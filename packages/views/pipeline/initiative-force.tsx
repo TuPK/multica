@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useForceInitiative, type PipelineStage } from "@multica/core/pipeline";
-import { Button } from "@multica/ui/components/ui/button";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useForceInitiative, type PipelineStage } from "@delegora/core/pipeline";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 
 /**

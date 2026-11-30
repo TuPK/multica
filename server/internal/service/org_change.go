@@ -13,13 +13,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/planlimit"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/planlimit"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Organisation changes (spec 4.6). A proposal of kind org_change carries one of

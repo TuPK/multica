@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // graphDecide decides a schema 1 request the way the engine does: it lifts the

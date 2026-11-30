@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/db"
 )
 
 // MFAQueries is the part of *db.Queries that MFAStore uses.

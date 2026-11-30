@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 func TestStatusCategoryExpandUpgradePaths(t *testing.T) {

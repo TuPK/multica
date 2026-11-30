@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { createQueryClient } from "@multica/core/query-client";
-import type { Agent, Issue, IssueSubscriber } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { createQueryClient } from "@delegora/core/query-client";
+import type { Agent, Issue, IssueSubscriber } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (state: { user: { id: string } }) => unknown) => selector({ user: { id: "me" } }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

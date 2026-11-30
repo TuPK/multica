@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	rules "github.com/multica-ai/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/audit"
+	rules "github.com/TuPK/multica/platform-management/internal/money"
 )
 
 // Tx is the plan writes of one operation, all inside one transaction with its

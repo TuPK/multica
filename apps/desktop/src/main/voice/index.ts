@@ -43,7 +43,7 @@ function broadcast(channel: string, payload?: unknown) {
   }
 }
 
-/** Matches VOICE_LANGUAGES in @multica/core/voice. */
+/** Matches VOICE_LANGUAGES in @delegora/core/voice. */
 const LANGUAGES = new Set(["auto", "zh", "en", "ja", "ko", "yue"]);
 
 /**

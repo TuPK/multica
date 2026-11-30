@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // recordingGate is an EffectGate that answers one decision and records what it was asked.

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent } from "@multica/core/types";
-import type { QuickstartOutcome, QuickstartSetOutcome, SquadTemplateId } from "@multica/core/squads";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent } from "@delegora/core/types";
+import type { QuickstartOutcome, QuickstartSetOutcome, SquadTemplateId } from "@delegora/core/squads";
 import enCommon from "../locales/en/common.json";
 import enModals from "../locales/en/modals.json";
 import enAgents from "../locales/en/agents.json";
@@ -38,19 +38,19 @@ vi.mock("@tanstack/react-query", () => ({
   },
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
 }));
 
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes"] }),
   isRuntimeUsableForUser: () => true,
 }));
 
-vi.mock("@multica/core/squads", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/squads")>(
-    "@multica/core/squads",
+vi.mock("@delegora/core/squads", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/squads")>(
+    "@delegora/core/squads",
   );
   return {
     ...actual,
@@ -68,12 +68,12 @@ vi.mock("@multica/core/squads", async () => {
   };
 });
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (s: { user: { id: string } | null }) => unknown) =>
     selector({ user: { id: "user-me" } }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ squadDetail: (id: string) => `/ws/squads/${id}` }),
 }));
 vi.mock("../navigation", () => ({ useNavigation: () => ({ push: mocks.navigationPush }) }));
@@ -89,7 +89,7 @@ vi.mock("../agents/components/runtime-picker", () => ({
 }));
 
 import { SquadQuickstartModal } from "./squad-quickstart";
-import { SQUAD_TEMPLATES } from "@multica/core/squads";
+import { SQUAD_TEMPLATES } from "@delegora/core/squads";
 
 // The catalog name of a squad, as the modal shows it.
 function squadNameOf(id: string): string {
@@ -239,7 +239,7 @@ describe("SquadQuickstartModal", () => {
   });
 
   it("asks for no runtime when every agent already exists", async () => {
-    const { SQUAD_ROLES } = await import("@multica/core/squads");
+    const { SQUAD_ROLES } = await import("@delegora/core/squads");
     mocks.agents = Object.values(SQUAD_ROLES).map(
       (r) => ({ id: r.key, name: r.name, archived_at: null }) as unknown as Agent,
     );

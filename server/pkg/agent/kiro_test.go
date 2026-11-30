@@ -392,37 +392,37 @@ func TestKiroIssueCommentAddCommand(t *testing.T) {
 		{"delegora issue comment add issue-1 --content-file ./reply.md", true},
 		{"./delegora issue comment add issue-1 --content-file ./reply.md", true},
 		{"/usr/local/bin/delegora issue comment add issue-1 --content-file ./reply.md", true},
-		{"MULTICA_TOKEN=x delegora issue comment add issue-1 --content-file ./reply.md", true},
+		{"DELEGORA_TOKEN=x delegora issue comment add issue-1 --content-file ./reply.md", true},
 		{"FOO=1 BAR=2 ./delegora issue comment add issue-1", true},
 		{`sh -c "delegora issue comment add issue-1 --content-file ./reply.md"`, true},
 		{`bash -c 'delegora issue comment add issue-1'`, true},
 		{`/bin/sh -c "delegora issue comment add issue-1"`, true},
-		{`"$MULTICA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`, true},
-		{`"$MULTICA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md --output table && rm ./reply.md`, true},
-		{`${MULTICA_CLI_PATH} issue comment add issue-1`, true},
-		{`"${MULTICA_CLI_PATH}" issue comment add issue-1`, true},
-		{`'/Applications/Multica App/bin/delegora' issue comment add issue-1`, true},
-		{`"/Applications/Multica App/bin/delegora" issue comment add issue-1`, true},
-		{`MULTICA_TOKEN=x "$MULTICA_CLI_PATH" issue comment add issue-1`, true},
-		{`sh -c '"$MULTICA_CLI_PATH" issue comment add issue-1'`, true},
-		{`bash -c '"/Applications/Multica App/bin/delegora" issue comment add issue-1'`, true},
-		{`& "$env:MULTICA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`, true},
-		{`& $env:MULTICA_CLI_PATH issue comment add issue-1`, true},
-		{`& "${env:MULTICA_CLI_PATH}" issue comment add issue-1`, true},
-		{`& "C:\Program Files\Multica\delegora.exe" issue comment add issue-1`, true},
-		{`& 'C:\Program Files\Multica\delegora.exe' issue comment add issue-1`, true},
+		{`"$DELEGORA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`, true},
+		{`"$DELEGORA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md --output table && rm ./reply.md`, true},
+		{`${DELEGORA_CLI_PATH} issue comment add issue-1`, true},
+		{`"${DELEGORA_CLI_PATH}" issue comment add issue-1`, true},
+		{`'/Applications/Delegora App/bin/delegora' issue comment add issue-1`, true},
+		{`"/Applications/Delegora App/bin/delegora" issue comment add issue-1`, true},
+		{`DELEGORA_TOKEN=x "$DELEGORA_CLI_PATH" issue comment add issue-1`, true},
+		{`sh -c '"$DELEGORA_CLI_PATH" issue comment add issue-1'`, true},
+		{`bash -c '"/Applications/Delegora App/bin/delegora" issue comment add issue-1'`, true},
+		{`& "$env:DELEGORA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`, true},
+		{`& $env:DELEGORA_CLI_PATH issue comment add issue-1`, true},
+		{`& "${env:DELEGORA_CLI_PATH}" issue comment add issue-1`, true},
+		{`& "C:\Program Files\Delegora\delegora.exe" issue comment add issue-1`, true},
+		{`& 'C:\Program Files\Delegora\delegora.exe' issue comment add issue-1`, true},
 		{"delegora issue get issue-1", false},
 		{"echo delegora issue comment add issue-1", false},
 		{`sh -c "echo delegora issue comment add issue-1"`, false},
-		{`echo "$MULTICA_CLI_PATH" issue comment add issue-1`, false},
-		{`echo done; "$MULTICA_CLI_PATH" issue comment add issue-1`, false},
-		{`sh -c 'echo "$MULTICA_CLI_PATH" issue comment add issue-1'`, false},
-		{`& echo "$env:MULTICA_CLI_PATH" issue comment add issue-1`, false},
-		{`"$MULTICA_CLI_PATH" issue get issue-1`, false},
+		{`echo "$DELEGORA_CLI_PATH" issue comment add issue-1`, false},
+		{`echo done; "$DELEGORA_CLI_PATH" issue comment add issue-1`, false},
+		{`sh -c 'echo "$DELEGORA_CLI_PATH" issue comment add issue-1'`, false},
+		{`& echo "$env:DELEGORA_CLI_PATH" issue comment add issue-1`, false},
+		{`"$DELEGORA_CLI_PATH" issue get issue-1`, false},
 		{`"$OTHER_CLI_PATH" issue comment add issue-1`, false},
 		{`& "$env:OTHER_CLI_PATH" issue comment add issue-1`, false},
-		{`"/Applications/Multica App/bin/not-multica" issue comment add issue-1`, false},
-		{`"$MULTICA_CLI_PATH issue comment add issue-1`, false},
+		{`"/Applications/Delegora App/bin/not-delegora" issue comment add issue-1`, false},
+		{`"$DELEGORA_CLI_PATH issue comment add issue-1`, false},
 		{"FOO=bar", false},
 		{"", false},
 	}
@@ -616,7 +616,7 @@ func TestKiroBackendTreatsCompletedCommentAddWithNonTerminalTitleAsCompleted(t *
 
 func TestKiroBackendPreservesPinnedCLICommentResult(t *testing.T) {
 	t.Parallel()
-	const command = `"$MULTICA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`
+	const command = `"$DELEGORA_CLI_PATH" issue comment add issue-1 --content-file ./reply.md`
 	completed := fakeKiroACPCompletedToolCloseErrorScript("execute_bash", command)
 	for _, tc := range []struct {
 		name, script, wantStatus string
@@ -967,7 +967,7 @@ func TestKiroBackendInvokesACPWithTrustAllTools(t *testing.T) {
 	session, err := backend.Execute(ctx, "prompt-ignored", ExecOptions{
 		Model:      "bogus-model",
 		Timeout:    5 * time.Second,
-		CustomArgs: []string{"acp", "--trust-tools", "shell", "-a", "--agent", "multica"},
+		CustomArgs: []string{"acp", "--trust-tools", "shell", "-a", "--agent", "delegora"},
 	})
 	if err != nil {
 		t.Fatalf("execute: %v", err)
@@ -999,7 +999,7 @@ func TestKiroBackendInvokesACPWithTrustAllTools(t *testing.T) {
 			}
 		}
 	}
-	if strings.Join(lines, "\n") != strings.Join([]string{"acp", "--trust-all-tools", "--agent", "multica"}, "\n") {
+	if strings.Join(lines, "\n") != strings.Join([]string{"acp", "--trust-all-tools", "--agent", "delegora"}, "\n") {
 		t.Errorf("unexpected argv after filtering: %q", lines)
 	}
 }

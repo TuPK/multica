@@ -8,10 +8,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/dispatch"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/dispatch"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The enforcement table (spec 4.3), cell by cell, at every level and every run class.

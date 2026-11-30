@@ -3,7 +3,7 @@ import {
   prepareSkillArchiveFromPickerFiles,
   wrapExistingSkillArchive,
   type PreparedSkillArchive,
-} from "@multica/core/skills/pack-archive";
+} from "@delegora/core/skills/pack-archive";
 
 /**
  * Turns a drop into the File list that packages/core/skills/pack-archive.ts

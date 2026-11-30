@@ -3,23 +3,23 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { api } from "@multica/core/api";
-import { chatKeys } from "@multica/core/chat/queries";
-import { issueKeys } from "@multica/core/issues/queries";
-import { TooltipProvider } from "@multica/ui/components/ui/tooltip";
-import type { AgentTask, TimelineEntry } from "@multica/core/types";
-import type { TaskMessagePayload } from "@multica/core/types/events";
+import { api } from "@delegora/core/api";
+import { chatKeys } from "@delegora/core/chat/queries";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { TooltipProvider } from "@delegora/ui/components/ui/tooltip";
+import type { AgentTask, TimelineEntry } from "@delegora/core/types";
+import type { TaskMessagePayload } from "@delegora/core/types/events";
 import { renderWithI18n } from "../../test/i18n";
 import { InlineCommentRun, PlacedInlineCommentRun, REPLY_PENDING_CALL_NOTICE_MS } from "./inline-comment-run";
 
 const dispatchReasonCodeMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/api", () => ({ api: {
+vi.mock("@delegora/core/api", () => ({ api: {
   getIssue: vi.fn(), listTaskMessages: vi.fn(), cancelTask: vi.fn(), rerunIssue: vi.fn(),
   listTasksByIssue: vi.fn(),
 }, dispatchReasonCode: dispatchReasonCodeMock }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace" }));
-vi.mock("@multica/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Reviewer" }) }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace" }));
+vi.mock("@delegora/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Reviewer" }) }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span /> }));
 vi.mock("../../editor", () => ({ ReadonlyContent: ({ content }: { content: string }) => <div>{content}</div> }));
 vi.mock("../../common/task-transcript/agent-transcript-dialog", () => ({
@@ -130,7 +130,7 @@ describe("InlineCommentRun", () => {
     vi.mocked(api.listTaskMessages).mockResolvedValue(
       ["queries.sql", "models.go", "schema.sql", "migrations.go"].flatMap((file, index) => [
         { task_id: id, issue_id: "issue", seq: index * 2 + 1, type: "tool_use" as const,
-          tool: "read_file", input: { path: `/workdir/multica/server/db/${file}` } },
+          tool: "read_file", input: { path: `/workdir/delegora/server/db/${file}` } },
         { task_id: id, issue_id: "issue", seq: index * 2 + 2, type: "tool_result" as const,
           tool: "read_file", output: `Contents of ${file}` },
       ]),

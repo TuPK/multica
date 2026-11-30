@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import type { FlowDoc, FlowDocJoin, FlowDocStep, FlowDocTask, SquadMember } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Plus } from "@multica/ui/icons";
+import type { FlowDoc, FlowDocJoin, FlowDocStep, FlowDocTask, SquadMember } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Plus } from "@delegora/ui/icons";
 import { TaskCard } from "./task-card";
 import { EdgeList } from "./edge-list";
 import { useT } from "../../i18n";

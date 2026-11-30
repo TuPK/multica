@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { HubImportPreview } from "@multica/core/hub";
+import type { HubImportPreview } from "@delegora/core/hub";
 import { renderWithI18n } from "../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 
@@ -19,15 +19,15 @@ const mocks = vi.hoisted(() => ({
 vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({
     hubItem: (kind: string, id: string) => `/acme/hub/${kind}/${id}`,
   }),
 }));
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     usePreviewHubImport: () => ({ mutateAsync: mocks.preview, isPending: false }),
@@ -36,7 +36,7 @@ vi.mock("@multica/core/hub", async (importOriginal) => {
   };
 });
 
-import { HubPreviewExpiredError } from "@multica/core/hub";
+import { HubPreviewExpiredError } from "@delegora/core/hub";
 import { AddToHubDialog } from "./add-to-hub-dialog";
 
 function preview(overrides: Partial<HubImportPreview> = {}): HubImportPreview {

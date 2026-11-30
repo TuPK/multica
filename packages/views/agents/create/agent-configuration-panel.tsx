@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import {useQuery} from "@tanstack/react-query";
-import {runtimeModelsOptions} from "@multica/core/runtimes";
+import {runtimeModelsOptions} from "@delegora/core/runtimes";
 import {findModelCapabilityEntry,thinkingLevelRequiredForProvider} from "../components/inspector/model-capability";
 import {
   AGENT_DESCRIPTION_MAX_LENGTH,
@@ -11,22 +11,22 @@ import {
   applyDraftRuntimeChange,
   type AgentDraft,
   type AgentPermissionScope,
-} from "@multica/core/agents";
-import { useConfigStore } from "@multica/core/config";
-import { usePaidFeatureAccess } from "@multica/core/billing";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { MemberWithUser, Project, RuntimeDevice } from "@multica/core/types";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/core/agents";
+import { useConfigStore } from "@delegora/core/config";
+import { usePaidFeatureAccess } from "@delegora/core/billing";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { MemberWithUser, Project, RuntimeDevice } from "@delegora/core/types";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { PaidFeatureNotice, PaidFeatureUpgradeBadge } from "../../billing";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";

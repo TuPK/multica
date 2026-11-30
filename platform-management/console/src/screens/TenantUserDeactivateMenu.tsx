@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
-import { UserMinus } from "@multica/ui/icons";
+import { UserMinus } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { StatusBadge } from "../components/StatusBadge";

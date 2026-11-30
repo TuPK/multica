@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import type { AppConnection, AppsOverview } from "@multica/core/types";
+import type { AppConnection, AppsOverview } from "@delegora/core/types";
 import { needsViewerAccount, scopeForNewApp } from "./agent-app-status";
 
 function account(status: string): AppConnection {

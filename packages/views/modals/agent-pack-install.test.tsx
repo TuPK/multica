@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { AgentPack } from "@multica/core/agent-packs";
-import type { Agent } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { AgentPack } from "@delegora/core/agent-packs";
+import type { Agent } from "@delegora/core/types";
 import enCommon from "../locales/en/common.json";
 import enModals from "../locales/en/modals.json";
 import enAgents from "../locales/en/agents.json";
@@ -53,19 +53,19 @@ vi.mock("@tanstack/react-query", () => ({
   },
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
 }));
 
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes"] }),
   isRuntimeUsableForUser: () => true,
 }));
 
-vi.mock("@multica/core/agent-packs", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/agent-packs")>(
-    "@multica/core/agent-packs",
+vi.mock("@delegora/core/agent-packs", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/agent-packs")>(
+    "@delegora/core/agent-packs",
   );
   return {
     ...actual,
@@ -78,12 +78,12 @@ vi.mock("@multica/core/agent-packs", async () => {
   };
 });
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (s: { user: { id: string } | null }) => unknown) =>
     selector({ user: { id: "user-me" } }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ agentDetail: (id: string) => `/ws/agents/${id}` }),
 }));
 vi.mock("../navigation", () => ({ useNavigation: () => ({ push: mocks.navigationPush }) }));

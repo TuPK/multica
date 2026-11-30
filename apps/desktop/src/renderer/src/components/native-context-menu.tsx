@@ -1,24 +1,24 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Code, Globe, ImageIcon, Link2, Table2 } from "@multica/ui/icons";
+import { Code, Globe, ImageIcon, Link2, Table2 } from "@delegora/ui/icons";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
-} from "@multica/ui/components/ui/context-menu";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { createShortcutChord, formatShortcut } from "@multica/core/shortcuts";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/ui/components/ui/context-menu";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { createShortcutChord, formatShortcut } from "@delegora/core/shortcuts";
+import { useT } from "@delegora/views/i18n";
 import {
   ContextMenuScopeSubmenu,
   findContextMenuScope,
   type ResolvedContextMenuScope,
   type RowActionItem,
-} from "@multica/views/common/context-menu-scope";
-import { contextMenuOriginRef } from "@multica/ui/lib/context-menu-origin";
-import { contextPrimitives } from "@multica/views/common/menu-primitives";
+} from "@delegora/views/common/context-menu-scope";
+import { contextMenuOriginRef } from "@delegora/ui/lib/context-menu-origin";
+import { contextPrimitives } from "@delegora/views/common/menu-primitives";
 import {
   contextMenuActions,
   hasContextMenuItems,

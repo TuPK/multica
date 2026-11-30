@@ -1,7 +1,7 @@
 "use client";
 
-import { issueStatusCategory } from "@multica/core/issues";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import { useStatusLabel } from "./../utils/status-label";
 import { useCallback, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,23 +14,23 @@ import {
   Tag,
   UserRound,
   type IconComponent,
-} from "@multica/ui/icons";
-import { childIssueProgressOptions, issueDetailOptions } from "@multica/core/issues/queries";
-import { formatDateOnly, isPastDateOnly } from "@multica/core/issues/date";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { issuePullRequestsOptions } from "@multica/core/github";
-import { projectListOptions } from "@multica/core/projects";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { AgentTask, GitHubPullRequest, Issue } from "@multica/core/types";
+} from "@delegora/ui/icons";
+import { childIssueProgressOptions, issueDetailOptions } from "@delegora/core/issues/queries";
+import { formatDateOnly, isPastDateOnly } from "@delegora/core/issues/date";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { issuePullRequestsOptions } from "@delegora/core/github";
+import { projectListOptions } from "@delegora/core/projects";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { AgentTask, GitHubPullRequest, Issue } from "@delegora/core/types";
 import {
   HoverCard,
   HoverCardTrigger,
   HoverCardContent,
-} from "@multica/ui/components/ui/hover-card";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/hover-card";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale, useT, useTimeAgo } from "../../i18n";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { LabelChip } from "../../labels/label-chip";

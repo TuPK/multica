@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import { useStore } from "zustand";
 import { toast } from "sonner";
 import {
@@ -24,10 +24,10 @@ import {
   ListTree,
   Trash2,
   Users,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Separator } from "@multica/ui/components/ui/separator";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Separator } from "@delegora/ui/components/ui/separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,46 +40,46 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
-import type { CreateIssueViewRequest, IssueView } from "@multica/core/api/schemas";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { useActiveIssueView } from "@multica/core/issue-views/use-active-view";
-import type { IssueViewScope } from "@multica/core/issue-views/queries";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
+import type { CreateIssueViewRequest, IssueView } from "@delegora/core/api/schemas";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { useActiveIssueView } from "@delegora/core/issue-views/use-active-view";
+import type { IssueViewScope } from "@delegora/core/issue-views/queries";
 import {
   builtinViewItemId,
   savedViewItemId,
   type BuiltinViewKey,
-} from "@multica/core/issue-views/sidebar-views";
-import { issueViewTarget } from "@multica/core/issue-views/view-target";
-import { isFilteredBuiltinViewKey } from "@multica/core/issue-views/builtin-issue-views";
+} from "@delegora/core/issue-views/sidebar-views";
+import { issueViewTarget } from "@delegora/core/issue-views/view-target";
+import { isFilteredBuiltinViewKey } from "@delegora/core/issue-views/builtin-issue-views";
 import {
   isIssueViewModified,
   isIssueViewUndefined,
   issueViewDefinitionFromState,
   issueViewSeedDefinition,
   modifiedFilterDimensions,
-} from "@multica/core/issue-views/definition";
-import { useIssueViewRenameStore } from "@multica/core/issue-views/rename-store";
-import { useIssueViewEditStore } from "@multica/core/issue-views/edit-store";
+} from "@delegora/core/issue-views/definition";
+import { useIssueViewRenameStore } from "@delegora/core/issue-views/rename-store";
+import { useIssueViewEditStore } from "@delegora/core/issue-views/edit-store";
 import {
   myIssuesViewStore,
   type MyIssuesScope,
-} from "@multica/core/issues/stores/my-issues-view-store";
+} from "@delegora/core/issues/stores/my-issues-view-store";
 import {
   useIssuesScope,
   useIssuesScopeStore,
   type IssuesScope,
-} from "@multica/core/issues/stores/issues-scope-store";
-import { actorKindForViewVariant } from "@multica/core/issues/surface/scope";
-import { useViewStore, useViewStoreApi } from "@multica/core/issues/stores/view-store-context";
+} from "@delegora/core/issues/stores/issues-scope-store";
+import { actorKindForViewVariant } from "@delegora/core/issues/surface/scope";
+import { useViewStore, useViewStoreApi } from "@delegora/core/issues/stores/view-store-context";
 import {
   countAdvancedConditions,
   type NegatableFilterDimension,
-} from "@multica/core/issues/stores/filter-tree";
-import type { Project } from "@multica/core/types";
+} from "@delegora/core/issues/stores/filter-tree";
+import type { Project } from "@delegora/core/types";
 import { PageHeader } from "../layout/page-header";
 import { RefreshablePageIcon } from "../layout/refreshable-page-icon";
 import { ActionShortcutKeycaps } from "../common/shortcut-keycaps";

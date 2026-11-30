@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
-import type { Attachment } from "@multica/core/types";
-import { ApiError } from "@multica/core/api/client";
-import { configStore } from "@multica/core/config";
+import type { Attachment } from "@delegora/core/types";
+import { ApiError } from "@delegora/core/api/client";
+import { configStore } from "@delegora/core/config";
 
 const { openExternalMock, isDesktopShellMock, copyImageMock, copyTextMock, toastMock } =
   vi.hoisted(() => ({
@@ -24,7 +24,7 @@ vi.mock("../platform/local-directory", () => ({
   isDesktopShell: isDesktopShellMock,
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({
+vi.mock("@delegora/ui/lib/clipboard", () => ({
   copyImage: copyImageMock,
   copyText: copyTextMock,
 }));
@@ -73,7 +73,7 @@ const {
   };
 });
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getAttachmentTextContent: getAttachmentTextContentMock,
     getAttachment: getAttachmentMock,
@@ -113,8 +113,8 @@ vi.mock("../navigation", () => ({
   }),
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useWorkspaceSlug: () => slugState.value,

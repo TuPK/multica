@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ChevronRight, Plus, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { memberGroupListOptions, type MemberGroup } from "@multica/core/groups";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
+import { AlertCircle, ChevronRight, Plus, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { memberGroupListOptions, type MemberGroup } from "@delegora/core/groups";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
 import { useT } from "../../i18n";
 import { SettingsCard, SettingsTab } from "./settings-layout";
 import { GroupFormDialog } from "./groups-dialogs";

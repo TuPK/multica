@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // TestEnvelopeAgentForbidden: an agent acting through its own task may not set a squad's

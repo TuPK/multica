@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The operating numbers of one version of a flow (plan P26, spec 16.6, criterion N10).

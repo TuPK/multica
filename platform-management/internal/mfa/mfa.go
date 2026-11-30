@@ -25,7 +25,7 @@ import (
 const (
 	// EnvKey names the variable holding the base64 32-byte key. It is the
 	// variable the Delegora server uses, so one key serves both services.
-	EnvKey = "MULTICA_MFA_SECRET_KEY"
+	EnvKey = "DELEGORA_MFA_SECRET_KEY"
 
 	// Period is the TOTP time step in seconds.
 	Period = 30

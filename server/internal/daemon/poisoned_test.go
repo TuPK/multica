@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/pkg/agent"
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/pkg/agent"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 func TestClassifyPoisonedErrorIgnoresCodebuddyProtocolSummary(t *testing.T) {

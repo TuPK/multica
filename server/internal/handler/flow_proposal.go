@@ -14,12 +14,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/pack"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/pack"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // A proposal is a draft that an agent writes the first version of (spec 16.4). The
@@ -277,7 +277,7 @@ func buildProposalBrief(in proposalBrief) string {
 
 	b.WriteString("\n## What to deliver\n\n")
 	b.WriteString("One file named `flow.json` (or ending in `flow.json`), attached to this issue:\n\n")
-	b.WriteString("- a manifest, `{\"format\": \"multica.flow-manifest/v1\", \"name\": \"...\", \"doc\": {...}}`, whose `doc` is a flow document of schema 2;\n")
+	b.WriteString("- a manifest, `{\"format\": \"delegora.flow-manifest/v1\", \"name\": \"...\", \"doc\": {...}}`, whose `doc` is a flow document of schema 2;\n")
 	b.WriteString("- with no `bind` on any role;\n")
 	fmt.Fprintf(&b, "- checked with `delegora flow validate --file flow.json --squad %s` until it prints no errors. Warnings may remain; say which in your comment.\n\n", in.SquadID)
 	b.WriteString("Attach it in a comment: `delegora issue comment add <this issue> --content \"...\" --attachment flow.json`. " +

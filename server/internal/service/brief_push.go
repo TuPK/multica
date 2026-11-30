@@ -13,11 +13,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // The brief push sends a published brief to the members who opted in to a chat
@@ -231,7 +231,7 @@ func (s *BriefPushService) deliver(ctx context.Context, d db.BriefDelivery) erro
 		}
 		return fmt.Errorf("load chat binding: %w", err)
 	}
-	if util.UUIDToString(binding.MulticaUserID) != util.UUIDToString(d.MemberID) {
+	if util.UUIDToString(binding.DelegoraUserID) != util.UUIDToString(d.MemberID) {
 		return s.settleUnsent(ctx, d, briefStateFailed, briefPushReasonNoBinding, time.Time{})
 	}
 
@@ -264,7 +264,7 @@ func (s *BriefPushService) deliver(ctx context.Context, d db.BriefDelivery) erro
 	sendErr := notifier.Send(sendCtx, channel.Binding{
 		ID:             binding.ID,
 		WorkspaceID:    binding.WorkspaceID,
-		MulticaUserID:  binding.MulticaUserID,
+		DelegoraUserID:  binding.DelegoraUserID,
 		InstallationID: binding.InstallationID,
 		ChannelType:    channel.Type(binding.ChannelType),
 		ChannelUserID:  binding.ChannelUserID,

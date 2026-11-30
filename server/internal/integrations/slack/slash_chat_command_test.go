@@ -9,8 +9,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/slack-go/slack"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // fakeChatCommands answers Command with reply, handled and err, and records the
@@ -53,7 +53,7 @@ func chatCommandProcessor(actions channel.ActionHandler, q *fakeSlashQueries) (*
 func linkedSlashQueries() *fakeSlashQueries {
 	return &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 }
 

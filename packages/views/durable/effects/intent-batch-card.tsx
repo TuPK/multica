@@ -1,10 +1,10 @@
 "use client";
 
 import { toast } from "sonner";
-import { useQuestionOpenedAt } from "@multica/core/durable/attention";
-import { useApproveIntent, useApproveIntentBatch, type Intent } from "@multica/core/durable/intents";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
+import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
+import { useApproveIntent, useApproveIntentBatch, type Intent } from "@delegora/core/durable/intents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../../i18n";
 import { PrincipalPredictionLine } from "../principal/prediction-line";
 import { IntentPreview } from "./intent-preview";

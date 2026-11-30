@@ -92,7 +92,7 @@ const UPGRADE_INVITE_TTL_MS = 2 * 60 * 60 * 1000;
 const BOUND_UPGRADE_INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 
 function upgradeInviteKey(slug: string): string {
-  return `multica:upgrade_invite:${slug}`;
+  return `delegora:upgrade_invite:${slug}`;
 }
 
 function newToken(): string {

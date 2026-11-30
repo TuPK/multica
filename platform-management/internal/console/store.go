@@ -2,15 +2,15 @@ package console
 
 import (
 	"context"
-	"github.com/multica-ai/multica/platform-management/internal/aicost"
+	"github.com/TuPK/multica/platform-management/internal/aicost"
 
-	"github.com/multica-ai/multica/platform-management/internal/quota"
-	"github.com/multica-ai/multica/platform-management/internal/tenantpolicy"
+	"github.com/TuPK/multica/platform-management/internal/quota"
+	"github.com/TuPK/multica/platform-management/internal/tenantpolicy"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 // WorkspaceRow is one workspace in a list.

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/entitlement"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/entitlement"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 // PgxSource reads the workspaces, counts and limits from the database. Counts

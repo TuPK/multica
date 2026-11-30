@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useChatStore } from "@multica/core/chat";
-import { autopilotListOptions, useTriggerAutopilot } from "@multica/core/autopilots";
-import { knowledgeBasesOptions, useCreateKnowledgeDocument } from "@multica/core/knowledge";
+import { useChatStore } from "@delegora/core/chat";
+import { autopilotListOptions, useTriggerAutopilot } from "@delegora/core/autopilots";
+import { knowledgeBasesOptions, useCreateKnowledgeDocument } from "@delegora/core/knowledge";
 import {
   findSecretaryAutopilot,
   isBriefToday,
@@ -17,14 +17,14 @@ import {
   type Brief,
   type BriefSection,
   type Proposal,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Loader2, MessageSquare, Newspaper } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Loader2, MessageSquare, Newspaper } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { isFloatingChatRouteSuppressed } from "../../chat/floating-chat-visibility";
 import { ReadonlyContent } from "../../editor/readonly-content";
 import { PrincipalPredictionLine } from "../../durable/principal/prediction-line";

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 func wantAPIError(t *testing.T, err *apiError, status int, code string) {

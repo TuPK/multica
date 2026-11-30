@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { setApiInstance } from "@multica/core/api";
-import { ApiError, type ApiClient } from "@multica/core/api/client";
-import type { Issue, UpdateIssueRequest } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiError, type ApiClient } from "@delegora/core/api/client";
+import type { Issue, UpdateIssueRequest } from "@delegora/core/types";
 import { toast } from "sonner";
 import { getTestResources } from "../../../test/i18n";
 import { useIssueActions } from "../use-issue-actions";
@@ -13,8 +13,8 @@ import { useIssueSurfaceActions } from "../../surface/use-issue-surface-actions"
 import type { IssueSurfaceMutationOptions } from "../../surface/actions-context";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector: (state: { user: { id: string } }) => unknown) => selector({ user: { id: "member" } }),
     { getState: () => ({ user: { id: "member" } }) },
@@ -22,14 +22,14 @@ vi.mock("@multica/core/auth", () => ({
   registerAuthStore: vi.fn(),
   createAuthStore: vi.fn(),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/test/issues/${id}` }),
 }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ entryOf: () => undefined }),
 }));
-vi.mock("@multica/core/pins", () => ({
+vi.mock("@delegora/core/pins", () => ({
   pinListOptions: () => ({ queryKey: ["pins"], queryFn: async () => [] }),
   useCreatePin: () => ({ mutate: vi.fn() }),
   useDeletePin: () => ({ mutate: vi.fn() }),

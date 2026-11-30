@@ -2,42 +2,42 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { StoreApi } from "zustand/vanilla";
-import type { IssueViewState } from "@multica/core/issues/stores/view-store";
-import type { IssueViewBaseline } from "@multica/core/issue-views/baseline";
-import { AlertTriangle, FilterX, ListTodo, Plus } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useModalStore } from "@multica/core/modals";
-import { useIsGuest } from "@multica/core/permissions";
+import type { IssueViewState } from "@delegora/core/issues/stores/view-store";
+import type { IssueViewBaseline } from "@delegora/core/issue-views/baseline";
+import { AlertTriangle, FilterX, ListTodo, Plus } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useModalStore } from "@delegora/core/modals";
+import { useIsGuest } from "@delegora/core/permissions";
 import { useQuery } from "@tanstack/react-query";
-import { workspaceWakeupSummariesOptions } from "@multica/core/issues/wakeups";
+import { workspaceWakeupSummariesOptions } from "@delegora/core/issues/wakeups";
 import {
   useViewStore,
   ViewStoreProvider,
-} from "@multica/core/issues/stores/view-store-context";
+} from "@delegora/core/issues/stores/view-store-context";
 import {
   getIssueSurfaceViewStore,
   seedIssueSurfaceViewState,
-} from "@multica/core/issues/stores/surface-view-store";
-import { useActiveIssueView } from "@multica/core/issue-views/use-active-view";
-import { filteredBuiltinBaseline } from "@multica/core/issue-views/builtin-issue-views";
+} from "@delegora/core/issues/stores/surface-view-store";
+import { useActiveIssueView } from "@delegora/core/issue-views/use-active-view";
+import { filteredBuiltinBaseline } from "@delegora/core/issue-views/builtin-issue-views";
 import {
   issueViewDefinitionFromState,
   issueViewSeedDefinition,
   sameFilterMeaning,
-} from "@multica/core/issue-views/definition";
+} from "@delegora/core/issue-views/definition";
 import { ViewBaselineProvider, useViewBaseline } from "./view-baseline-context";
-import type { IssueViewScope } from "@multica/core/issue-views/queries";
+import type { IssueViewScope } from "@delegora/core/issue-views/queries";
 import {
   actorKindForViewVariant,
   issueScopeKey,
   myRelationForViewVariant,
   type IssueScope,
-} from "@multica/core/issues/surface/scope";
-import type { Issue } from "@multica/core/types";
+} from "@delegora/core/issues/surface/scope";
+import type { Issue } from "@delegora/core/types";
 import { BoardView, type BoardViewProps } from "../components/board-view";
 import { BOARD_COL_WIDTH } from "../components/board-column";
 import { BatchActionToolbar } from "../components/batch-action-toolbar";

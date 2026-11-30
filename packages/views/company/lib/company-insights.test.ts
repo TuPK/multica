@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { DashboardUsageByAgent, Project } from "@multica/core/types";
-import type { Budget } from "@multica/core/governance";
+import type { DashboardUsageByAgent, Project } from "@delegora/core/types";
+import type { Budget } from "@delegora/core/governance";
 import { budgetTotals, budgetUsed, projectStats, rollUpCost } from "./company-insights";
 
 const row = (agent_id: string, ticks: number): DashboardUsageByAgent => ({

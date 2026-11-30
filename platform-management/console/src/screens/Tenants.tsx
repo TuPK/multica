@@ -11,7 +11,7 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Building2, Search } from "@multica/ui/icons";
+import { Building2, Search } from "@delegora/ui/icons";
 import { PageHeader } from "../components/PageHeader";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";

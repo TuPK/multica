@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import type { FlowDoc, FlowDocEdge, FlowDocLoop } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "@multica/ui/icons";
+import type { FlowDoc, FlowDocEdge, FlowDocLoop } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export interface EdgeListProps {

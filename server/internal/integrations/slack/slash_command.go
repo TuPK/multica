@@ -11,11 +11,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/slack-go/slack"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // This file implements the Slack `/issue`, `/new`, `/clear`, and `/help` SLASH COMMANDS. They are
@@ -423,7 +423,7 @@ func (p *SlashCommandProcessor) resolveUser(ctx context.Context, inst engine.Res
 		return pgtype.UUID{}, err
 	}
 	if _, err := p.q.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{
-		UserID:      binding.MulticaUserID,
+		UserID:      binding.DelegoraUserID,
 		WorkspaceID: inst.WorkspaceID,
 	}); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -431,10 +431,10 @@ func (p *SlashCommandProcessor) resolveUser(ctx context.Context, inst engine.Res
 		}
 		return pgtype.UUID{}, err
 	}
-	if err := auth.CheckAccountAccess(ctx, util.UUIDToString(binding.MulticaUserID), ""); err != nil {
+	if err := auth.CheckAccountAccess(ctx, util.UUIDToString(binding.DelegoraUserID), ""); err != nil {
 		return pgtype.UUID{}, err
 	}
-	return binding.MulticaUserID, nil
+	return binding.DelegoraUserID, nil
 }
 
 // bindingText mints a single-use binding token and returns a "link your account"

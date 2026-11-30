@@ -1,15 +1,15 @@
 import * as React from 'react'
 import { codeToHtml, bundledLanguages, type BundledLanguage } from 'shiki'
 import { useTranslation } from "react-i18next"
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon"
-import { Button } from "@multica/ui/components/ui/button"
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip"
-import { cn } from '@multica/ui/lib/utils'
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon"
+import { Button } from "@delegora/ui/components/ui/button"
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip"
+import { cn } from '@delegora/ui/lib/utils'
 import { copyText } from '../lib/clipboard'
 import {
   CODE_LIGATURE_CLASS,
   CODE_LIGATURE_DESCENDANT_CLASS,
-} from '@multica/ui/lib/code-style'
+} from '@delegora/ui/lib/code-style'
 
 export interface CodeBlockProps {
   code: string

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestCreateWorkspace_RejectsReservedSlug(t *testing.T) {
@@ -237,13 +237,13 @@ INSERT INTO github_pending_check_suite (
 	workspace_id, installation_id, repo_owner, repo_name, pr_number,
 	suite_id, head_sha, app_id, status, suite_updated_at
 )
-VALUES ($1, 123456789, 'multica-ai', 'multica', 3366, 987654321, 'abc123', 15368, 'completed', now())
+VALUES ($1, 123456789, 'multica-ai', 'delegora', 3366, 987654321, 'abc123', 15368, 'completed', now())
 `, wsID)
 	githubPRID := dbfx.Insert(t, "github_pull_request", testutil.Cols{
 		"workspace_id":    wsID,
 		"installation_id": 123456789,
 		"repo_owner":      "multica-ai",
-		"repo_name":       "multica",
+		"repo_name":       "delegora",
 		"pr_number":       5265,
 		"title":           "Workspace cleanup snapshot",
 		"state":           "open",
@@ -917,7 +917,7 @@ func setupRevocationFixture(t *testing.T, slug, daemonID string) revocationFixtu
 INSERT INTO member (workspace_id, user_id, role) VALUES ($1, $2, 'owner')
 `, wsID, testUserID)
 
-	targetEmail := fmt.Sprintf("revocation-%s@multica.ai", slug)
+	targetEmail := fmt.Sprintf("revocation-%s@delegora.io.vn", slug)
 	targetUserID := dbfx.Insert(t, "user", testutil.Cols{
 		"name":  "Revocation Target " + slug,
 		"email": targetEmail,
@@ -941,7 +941,7 @@ INSERT INTO member (workspace_id, user_id, role) VALUES ($1, $2, 'owner')
 		"workspace_id": wsID,
 		"daemon_id":    daemonID,
 		"runtime_mode": "local",
-		"provider":     "multica_daemon",
+		"provider":     "delegora_daemon",
 		"owner_id":     targetUserID,
 	})
 
@@ -1131,7 +1131,7 @@ VALUES ($1, 'member', $2), ($1, 'member', $3)
 		"workspace_id": otherWorkspaceID,
 		"daemon_id":    "daemon-revoke-autopilot-subscriber-other",
 		"runtime_mode": "local",
-		"provider":     "multica_daemon",
+		"provider":     "delegora_daemon",
 		"owner_id":     fx.TargetUserID,
 	})
 	otherAgentID := dbfx.Agent(t, "Other workspace agent", otherRuntimeID, testutil.Cols{
@@ -1346,7 +1346,7 @@ func TestDeleteMember_CancelsTasksFromAgentReassignment(t *testing.T) {
 		"workspace_id": fx.WorkspaceID,
 		"daemon_id":    "daemon-revoke-reassign-other",
 		"runtime_mode": "local",
-		"provider":     "multica_daemon",
+		"provider":     "delegora_daemon",
 	})
 
 	// Queue a task on the agent while it was still pinned to the OTHER
@@ -1434,7 +1434,7 @@ INSERT INTO member (workspace_id, user_id, role) VALUES ($1, $2, 'owner')
 
 	targetUserID := dbfx.Insert(t, "user", testutil.Cols{
 		"name":  "Revocation No Runtimes Target",
-		"email": handlerTestUniqueEmail("revocation-no-runtimes@multica.ai"),
+		"email": handlerTestUniqueEmail("revocation-no-runtimes@delegora.io.vn"),
 	})
 	t.Cleanup(func() {
 		_, _ = testPool.Exec(context.Background(), `DELETE FROM workspace WHERE id = $1`, wsID)

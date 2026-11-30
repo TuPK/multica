@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // guestFixture: a guest of one workspace-visible project (shared), with a
@@ -33,7 +33,7 @@ func newGuestFixture(t *testing.T) guestFixture {
 	t.Helper()
 	marker := fmt.Sprintf("guest%d", time.Now().UnixNano())
 	f := guestFixture{marker: marker}
-	f.guest = createPlainMember(t, marker+"@multica.test")
+	f.guest = createPlainMember(t, marker+"@delegora.test")
 	dbfx.Exec(t, `UPDATE member SET role = 'guest' WHERE workspace_id = $1 AND user_id = $2`, testWorkspaceID, f.guest)
 	dbfx.QueryRow(t, `SELECT id FROM member WHERE workspace_id = $1 AND user_id = $2`, testWorkspaceID, f.guest).Scan(&f.guestMember)
 	f.shared = dbfx.Project(t, marker+" shared")
@@ -108,7 +108,7 @@ func TestGuestSeesOnlyItsProjects(t *testing.T) {
 	}
 
 	// A regular member still sees the workspace project and the loose issue.
-	member := createPlainMember(t, f.marker+"-member@multica.test")
+	member := createPlainMember(t, f.marker+"-member@delegora.test")
 	rec = guestRequest(t, testHandler.GetIssue, member, http.MethodGet, "/api/issues/"+f.looseIssue, nil, "id", f.looseIssue)
 	if rec.Code != http.StatusOK {
 		t.Errorf("member GET loose issue = %d, want 200", rec.Code)
@@ -234,7 +234,7 @@ func TestGuestCannotRunAgents(t *testing.T) {
 func TestGuestInvitationAddsProjects(t *testing.T) {
 	clearInvitationsForTestWorkspace(t)
 	f := newGuestFixture(t)
-	email := f.marker + "-invitee@multica.test"
+	email := f.marker + "-invitee@delegora.test"
 	invitee := dbfx.User(t, "Guest Invitee", email)
 	dbfx.Cleanup(t, `DELETE FROM member WHERE user_id = $1`, invitee)
 
@@ -243,7 +243,7 @@ func TestGuestInvitationAddsProjects(t *testing.T) {
 	testutil.Call(t, testHandler.CreateInvitation, req).Want(http.StatusBadRequest)
 
 	// An admin outside the private project cannot share it.
-	admin := createWorkspaceAdmin(t, f.marker+"-admin@multica.test")
+	admin := createWorkspaceAdmin(t, f.marker+"-admin@delegora.test")
 	req = withURLParam(asUser(newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members",
 		CreateMemberRequest{Email: email, Role: "guest", ProjectIDs: []string{f.secret}}), admin), "id", testWorkspaceID)
 	testutil.Call(t, testHandler.CreateInvitation, req).Want(http.StatusBadRequest)
@@ -334,10 +334,10 @@ func TestMemberAndInvitationListsHideGuestsFromOlderClients(t *testing.T) {
 	clearInvitationsForTestWorkspace(t)
 	f := newGuestFixture(t)
 	req := withURLParam(newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members",
-		CreateMemberRequest{Email: f.marker + "-invitee@multica.test", Role: "guest", ProjectIDs: []string{f.shared}}), "id", testWorkspaceID)
+		CreateMemberRequest{Email: f.marker + "-invitee@delegora.test", Role: "guest", ProjectIDs: []string{f.shared}}), "id", testWorkspaceID)
 	testutil.Call(t, testHandler.CreateInvitation, req).Want(http.StatusCreated)
 	req = withURLParam(newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members",
-		CreateMemberRequest{Email: f.marker + "-member@multica.test", Role: "member"}), "id", testWorkspaceID)
+		CreateMemberRequest{Email: f.marker + "-member@delegora.test", Role: "member"}), "id", testWorkspaceID)
 	testutil.Call(t, testHandler.CreateInvitation, req).Want(http.StatusCreated)
 
 	for _, tc := range []struct {
@@ -404,8 +404,8 @@ func TestGuestSeesOnlyGuestsItSharesAProjectWith(t *testing.T) {
 		addProjectMemberRow(t, project, userID)
 		return userID
 	}
-	colleague := addGuest("-colleague@multica.test", f.shared)
-	stranger := addGuest("-stranger@multica.test", f.other)
+	colleague := addGuest("-colleague@delegora.test", f.shared)
+	stranger := addGuest("-stranger@delegora.test", f.other)
 
 	var members []MemberWithUserResponse
 	guestRequest(t, testHandler.ListMembersWithUser, f.guest, http.MethodGet,

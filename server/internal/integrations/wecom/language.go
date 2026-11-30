@@ -27,7 +27,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // languageLookup resolves the person behind a message to their profile
@@ -91,5 +91,5 @@ func localeForSender(ctx context.Context, q languageLookup, installationID pgtyp
 	if err != nil {
 		return deploymentLocale()
 	}
-	return localeForUser(ctx, q, binding.MulticaUserID)
+	return localeForUser(ctx, q, binding.DelegoraUserID)
 }

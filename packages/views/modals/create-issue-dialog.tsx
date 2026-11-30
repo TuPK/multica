@@ -3,19 +3,19 @@
 import { useLayoutEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { Dialog, DialogContent } from "@multica/ui/components/ui/dialog";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { Dialog, DialogContent } from "@delegora/ui/components/ui/dialog";
 import {
   useCreateModeStore,
   type CreateMode,
-} from "@multica/core/issues/stores/create-mode-store";
+} from "@delegora/core/issues/stores/create-mode-store";
 import { AgentCreatePanel } from "./quick-create-issue";
 import { ManualCreatePanel, manualDialogContentClass } from "./create-issue";
-import { sourceContextPreviewOptions } from "@multica/core/issues/queries";
-import { useIssueDraftStore } from "@multica/core/issues/stores/draft-store";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { sourceContextPreviewOptions } from "@delegora/core/issues/queries";
+import { useIssueDraftStore } from "@delegora/core/issues/stores/draft-store";
+import { useWorkspaceId } from "@delegora/core/hooks";
 
 /**
  * Shell that owns the single `<Dialog>` AND `<DialogContent>` for the

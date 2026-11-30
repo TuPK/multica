@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/dingtalk"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/dingtalk"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
 )
 
 // registerDingTalkAndWecomNotifiers registers the two notifiers the way the router

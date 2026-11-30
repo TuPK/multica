@@ -1,5 +1,5 @@
-import { COMPANY_SLOTS, type FloorRoom } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import { COMPANY_SLOTS, type FloorRoom } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 
 /**
  * The squads an empty room can take: every live squad that holds no room of

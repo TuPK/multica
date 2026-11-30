@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/knowledge"
 )
 
 // The fixtures in testdata/upload are public samples, unchanged unless noted:

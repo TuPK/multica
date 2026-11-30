@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/collab"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/collab"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 func useCollab(t *testing.T, url string) {

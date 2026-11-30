@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { HubItem, HubItemMeta } from "@multica/core/hub";
+import type { HubItem, HubItemMeta } from "@delegora/core/hub";
 import { renderWithI18n } from "../test/i18n";
 
 const mocks = vi.hoisted(() => ({
   check: vi.fn(),
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     hubItemMetaListOptions: () => ({ queryKey: ["hub-item-meta"] }),

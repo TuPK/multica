@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as Y from "yjs";
 import type { Document, Hocuspocus } from "@hocuspocus/server";
-import type { DocumentCodec, JSONContent } from "@multica/views/editor/schema/codec";
+import type { DocumentCodec, JSONContent } from "@delegora/views/editor/schema/codec";
 import type { CollabApi, DocumentType, StoreRequest } from "./api";
 import { applyTextEdits, type EditFailure, type TextEdit } from "./edits";
 import { keepLiveBlocks, mergeDocuments, type MergeConflict } from "./merge";

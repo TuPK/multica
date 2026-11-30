@@ -2,25 +2,25 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { ChevronRight, SearchIcon } from "@multica/ui/icons";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { ChevronRight, SearchIcon } from "@delegora/ui/icons";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { Command as CommandPrimitive } from "cmdk";
 import {
   selectCommandBarContexts,
   useCommandBarContextStore,
   useSearchStore,
-} from "@multica/core/command-bar";
-import { createShortcutChord } from "@multica/core/shortcuts";
-import { useWorkspaceSlug } from "@multica/core/paths";
+} from "@delegora/core/command-bar";
+import { createShortcutChord } from "@delegora/core/shortcuts";
+import { useWorkspaceSlug } from "@delegora/core/paths";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { resolveClickIntent, useIntentNavigate, type LinkClickIntent } from "../navigation";
 import { useT } from "../i18n";

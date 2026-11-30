@@ -18,7 +18,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { normalizeHtmlPreviewAddress } from "./utils/iframe-location-bridge";
 

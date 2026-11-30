@@ -78,7 +78,7 @@ describe("useHubViewStore", () => {
     useHubViewStore.getState().toggleFilter("usage", "unused");
     useHubViewStore.getState().setSearch("deploy");
 
-    const raw = localStorage.getItem("multica_hub_view:acme");
+    const raw = localStorage.getItem("delegora_hub_view:acme");
     expect(raw).not.toBeNull();
     const saved = JSON.parse(raw!).state;
     expect(saved).toMatchObject({ view: "catalog", filters: { usage: ["unused"] } });
@@ -87,7 +87,7 @@ describe("useHubViewStore", () => {
 
   it("restores the saved preferences when a workspace is entered, with the search cleared", async () => {
     localStorage.setItem(
-      "multica_hub_view:acme",
+      "delegora_hub_view:acme",
       JSON.stringify({ state: { view: "catalog", sortField: "name", sortDirection: "asc", filters: { sources: ["github"] } }, version: 0 }),
     );
     useHubViewStore.getState().setSearch("left over");
@@ -103,7 +103,7 @@ describe("useHubViewStore", () => {
 
   it("backfills filter dimensions missing from an older payload", async () => {
     localStorage.setItem(
-      "multica_hub_view:acme",
+      "delegora_hub_view:acme",
       JSON.stringify({ state: { filters: { kinds: ["skill"] } }, version: 0 }),
     );
     setCurrentWorkspace("acme", "ws_a");

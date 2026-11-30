@@ -1,5 +1,5 @@
 // Shared fixtures for the governance view tests. Test-only; nothing ships from here.
-import type { CompanyStateInfo, GovernanceEvent } from "@multica/core/governance";
+import type { CompanyStateInfo, GovernanceEvent } from "@delegora/core/governance";
 
 export const RUNNING: CompanyStateInfo = {
   state: "running",

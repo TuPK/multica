@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
 )
 
 // stateRefusalCodes are the refusals of the workspace state middleware.

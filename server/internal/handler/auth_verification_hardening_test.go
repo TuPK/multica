@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 )
 
 func cleanupVerificationTestEmail(t *testing.T, email string) {
@@ -36,7 +36,7 @@ func postAuthJSON(h http.HandlerFunc, path string, payload map[string]string) *h
 
 func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "lifecycle-no-plaintext@multica.ai"
+	const email = "lifecycle-no-plaintext@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 	ctx := context.Background()
 
@@ -78,7 +78,7 @@ func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 	}
 
 	// 4. Expired code fails
-	const expiredEmail = "lifecycle-expired@multica.ai"
+	const expiredEmail = "lifecycle-expired@delegora.io.vn"
 	cleanupVerificationTestEmail(t, expiredEmail)
 	_, err := testPool.Exec(ctx, `
 		INSERT INTO verification_code (email, code, code_hash, expires_at)
@@ -95,7 +95,7 @@ func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 
 func TestVerificationCodeRollingDeployLegacyRowFallback(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "rolling-deploy-legacy@multica.ai"
+	const email = "rolling-deploy-legacy@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 	ctx := context.Background()
 
@@ -123,7 +123,7 @@ func TestVerificationCodeRollingDeployLegacyRowFallback(t *testing.T) {
 
 func TestVerifyCodeConcurrent50WrongAttemptsCapped(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "concurrent-50-wrong@multica.ai"
+	const email = "concurrent-50-wrong@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 	ctx := context.Background()
 
@@ -178,7 +178,7 @@ func TestVerifyCodeConcurrent50WrongAttemptsCapped(t *testing.T) {
 
 func TestVerifyCodeConcurrent50CorrectAttemptsSingleRedemption(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "concurrent-50-correct@multica.ai"
+	const email = "concurrent-50-correct@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 
 	createVerificationCodeForTest(t, email, "554433")
@@ -223,7 +223,7 @@ func TestVerifyCodeConcurrent50CorrectAttemptsSingleRedemption(t *testing.T) {
 
 func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "email-lockout-test@multica.ai"
+	const email = "email-lockout-test@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 	ctx := context.Background()
 
@@ -297,7 +297,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 
 func TestVerifyCodeWithoutLiveCodeDoesNotLockEmail(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
-	const email = "no-live-code-lockout@multica.ai"
+	const email = "no-live-code-lockout@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
 	ctx := context.Background()
 
@@ -350,7 +350,7 @@ func TestVerifyCodeDevCodeAllowlistEnforced(t *testing.T) {
 	for _, tt := range tests {
 		t.Run("app_env="+tt.appEnv, func(t *testing.T) {
 			t.Setenv("APP_ENV", tt.appEnv)
-			email := "dev-allowlist-" + tt.appEnv + "@multica.ai"
+			email := "dev-allowlist-" + tt.appEnv + "@delegora.io.vn"
 			cleanupVerificationTestEmail(t, email)
 			createVerificationCodeForTest(t, email, "123456")
 

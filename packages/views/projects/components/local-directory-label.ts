@@ -1,7 +1,7 @@
 import type {
   LocalDirectoryResourceRef,
   ProjectResource,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 
 /**
  * Display name for a local_directory row.

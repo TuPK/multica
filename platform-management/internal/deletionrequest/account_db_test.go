@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 // Database tests of phase 1 of an account deletion (spec R6 section 7.4). They

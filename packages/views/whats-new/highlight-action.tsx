@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight } from "@multica/ui/icons";
-import { useSearchStore } from "@multica/core/command-bar";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useShortcut } from "@multica/core/shortcuts";
+import { ArrowRight, ArrowUpRight } from "@delegora/ui/icons";
+import { useSearchStore } from "@delegora/core/command-bar";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useShortcut } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";

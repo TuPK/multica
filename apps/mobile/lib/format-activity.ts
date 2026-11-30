@@ -9,8 +9,8 @@
  * mobile clients in the wild must render them as a generic fallback, not
  * crash).
  */
-import { SQUAD_HANDOFF_ROUND_LIMIT, type IssuePriority, type TimelineEntry } from "@multica/core/types";
-import { formatDateOnly } from "@multica/core/issues/date";
+import { SQUAD_HANDOFF_ROUND_LIMIT, type IssuePriority, type TimelineEntry } from "@delegora/core/types";
+import { formatDateOnly } from "@delegora/core/issues/date";
 import { i18n } from "@/lib/i18n/singleton";
 import { STATUS_LABEL, isBuiltInIssueStatus } from "@/lib/issue-status";
 

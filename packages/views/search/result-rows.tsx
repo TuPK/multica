@@ -1,22 +1,22 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { FileText, MessageSquare } from "@multica/ui/icons";
+import { FileText, MessageSquare } from "@delegora/ui/icons";
 import { Command as CommandPrimitive } from "cmdk";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueStatusCategory } from "@multica/core/issues";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { PROJECT_STATUS_CONFIG } from "@multica/core/projects/config";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { PROJECT_STATUS_CONFIG } from "@delegora/core/projects/config";
 import type {
   AgentAvailability,
-} from "@multica/core/agents";
+} from "@delegora/core/agents";
 import type {
   Issue,
   ProjectStatus,
   SearchIssueResult,
   SearchProjectResult,
-} from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../common/actor-avatar";
 import { availabilityConfig } from "../agents/presence";
 import { StatusIcon } from "../issues/components";

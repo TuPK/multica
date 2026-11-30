@@ -1,6 +1,6 @@
-import { canAssignAgentToIssue } from "@multica/core/permissions/rules";
-import type { PermissionContext } from "@multica/core/permissions";
-import type { Agent, AgentApp, AppAccountScope, AppConnection, AppTeamRequest, AppsOverview } from "@multica/core/types";
+import { canAssignAgentToIssue } from "@delegora/core/permissions/rules";
+import type { PermissionContext } from "@delegora/core/permissions";
+import type { Agent, AgentApp, AppAccountScope, AppConnection, AppTeamRequest, AppsOverview } from "@delegora/core/types";
 
 /**
  * Where an account stands. Every Apps surface (the agent page, the app page,

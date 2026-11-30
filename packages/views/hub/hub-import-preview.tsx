@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Ban, CircleCheck, File, Folder, Loader2, TriangleAlert } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { DialogFooter } from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+import { Ban, CircleCheck, File, Folder, Loader2, TriangleAlert } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { DialogFooter } from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   HubImportBlockedError,
   HubImportWarningsError,
@@ -18,7 +18,7 @@ import {
   usePreviewHubImport,
   type HubImportCommitResult,
   type HubImportPreview,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { flattenHubTree, formatHubSize } from "./hub-files";
 import { errorMessage, previewVars, type HubImportRequest } from "./hub-import-request";

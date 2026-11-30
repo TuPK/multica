@@ -2,9 +2,9 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { issueKeys } from "@multica/core/issues/queries";
-import type { Issue } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { issueKeys } from "@delegora/core/issues/queries";
+import type { Issue } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import {
@@ -16,15 +16,15 @@ import { IssuePeekHost } from "./issue-peek";
 
 const viewer = vi.hoisted(() => ({ guest: false }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getIssue: vi.fn(async (id: string) => ({ id, identifier: `MUL-${id}` })),
     listTimeline: vi.fn(async () => []),

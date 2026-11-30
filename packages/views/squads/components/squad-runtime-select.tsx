@@ -1,8 +1,8 @@
 "use client";
 
-import type { RuntimeDevice } from "@multica/core/types";
-import { runtimeDisplayLabel } from "@multica/core/runtimes";
-import { ChevronDown } from "@multica/ui/icons";
+import type { RuntimeDevice } from "@delegora/core/types";
+import { runtimeDisplayLabel } from "@delegora/core/runtimes";
+import { ChevronDown } from "@delegora/ui/icons";
 import { ProviderLogo } from "../../runtimes/components/provider-logo";
 import {
   DropdownMenu,
@@ -10,8 +10,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 
 /**
  * Runtime dropdown used per agent row and for the whole squad. `options` are

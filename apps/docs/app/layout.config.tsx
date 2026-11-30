@@ -1,7 +1,7 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { ArrowUpRight } from "@multica/ui/icons";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { MulticaWordmark } from "@multica/ui/components/common/multica-wordmark";
+import { ArrowUpRight } from "@delegora/ui/icons";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { DelegoraWordmark } from "@delegora/ui/components/common/delegora-wordmark";
 
 // GitHub mark — inlined SVG (lucide-react dropped the Github icon for brand
 // trademark reasons). Path matches apps/web/features/landing/components/
@@ -34,7 +34,7 @@ export const baseOptions: BaseLayoutProps = {
   nav: {
     title: (
       <span className="inline-flex items-center gap-2 font-semibold text-base">
-        <MulticaWordmark className="h-4" />
+        <DelegoraWordmark className="h-4" />
         Docs
       </span>
     ),
@@ -47,9 +47,9 @@ export const baseOptions: BaseLayoutProps = {
       external: true,
     },
     {
-      icon: <MulticaIcon />,
+      icon: <DelegoraIcon />,
       text: externalLinkText("Delegora"),
-      url: "https://multica.ai",
+      url: "https://delegora.io.vn",
       external: true,
     },
   ],

@@ -5,15 +5,15 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ButtonHTMLAttributes, ReactElement, ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import type { SupportedLocale } from "@multica/core/i18n";
-import type { AgentRuntime, AgentTask } from "@multica/core/types/agent";
-import { useTranscriptViewStore } from "@multica/core/agents/stores";
+import { api } from "@delegora/core/api";
+import type { SupportedLocale } from "@delegora/core/i18n";
+import type { AgentRuntime, AgentTask } from "@delegora/core/types/agent";
+import { useTranscriptViewStore } from "@delegora/core/agents/stores";
 import { renderWithI18n } from "../../test/i18n";
 import { AgentTranscriptDialog } from "./agent-transcript-dialog";
 import type { TimelineItem } from "./build-timeline";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace" }));
 vi.mock("./use-trace-issue-labels", () => ({
   useTraceIssueLabels: () => (text: string) => text.replaceAll("01a07eca-8e82-775e-be06-e4a97ccfa299", "DEV-17"),
 }));
@@ -21,7 +21,7 @@ vi.mock("./use-trace-issue-labels", () => ({
 const copyTextMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const memberRole = vi.hoisted(() => ({ current: "member" as "owner" | "admin" | "member" }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getAgent: vi.fn().mockResolvedValue(null),
     listRuntimes: vi.fn().mockResolvedValue([]),
@@ -29,16 +29,16 @@ vi.mock("@multica/core/api", () => ({
   },
 }));
 
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "user-1", role: memberRole.current, member: null, isLoading: false }),
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => (id === "user-1" ? "Ada" : "Unknown") }),
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({
+vi.mock("@delegora/ui/lib/clipboard", () => ({
   copyText: copyTextMock,
 }));
 
@@ -72,7 +72,7 @@ vi.mock("../actor-avatar", () => ({
   ActorAvatar: () => <span data-testid="actor-avatar" />,
 }));
 
-vi.mock("@multica/ui/components/ui/dialog", () => ({
+vi.mock("@delegora/ui/components/ui/dialog", () => ({
   Dialog: ({ open, children }: { open: boolean; children: ReactNode }) =>
     open ? <>{children}</> : null,
   DialogContent: ({ children }: { children: ReactNode }) => (
@@ -82,7 +82,7 @@ vi.mock("@multica/ui/components/ui/dialog", () => ({
   SafeAreaLayer: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-vi.mock("@multica/ui/components/ui/dropdown-menu", async () => {
+vi.mock("@delegora/ui/components/ui/dropdown-menu", async () => {
   const React = await import("react");
   const RadioContext = React.createContext<{
     value?: string;

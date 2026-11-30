@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
-import "@multica/vitest-setup/web-storage";
+import "@delegora/vitest-setup/web-storage";
 
 // waitFor / findBy* default to 1s. Under the parallel full run a first render
 // can take longer than that, so the async-util budget gets the same headroom

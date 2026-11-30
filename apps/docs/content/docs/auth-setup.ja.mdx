@@ -48,7 +48,7 @@ API サービスを再起動します。
 ```dotenv
 SMTP_HOST=smtp.example.com
 SMTP_PORT=587
-SMTP_USERNAME=multica
+SMTP_USERNAME=delegora
 SMTP_PASSWORD=<password>
 SMTP_FROM_EMAIL=noreply@example.com
 ```
@@ -81,13 +81,13 @@ SMTP_EHLO_NAME=mail.example.com
 
 ```dotenv
 APP_ENV=development
-MULTICA_DEV_VERIFICATION_CODE=888888
+DELEGORA_DEV_VERIFICATION_CODE=888888
 ```
 
 認証コードは 6 桁の数字である必要があります。固定コードは `APP_ENV` が `development`、`dev`、`local`、`test` のいずれかに明示的に設定されている場合のみ有効で、空の値・`production`・`prod`・`staging`・その他の値では無視されます。
 
 <Callout type="warning">
-公開インスタンスで固定認証コードを有効にしないでください。プロダクションの組み合わせは `APP_ENV=production` と空の `MULTICA_DEV_VERIFICATION_CODE` です。
+公開インスタンスで固定認証コードを有効にしないでください。プロダクションの組み合わせは `APP_ENV=production` と空の `DELEGORA_DEV_VERIFICATION_CODE` です。
 </Callout>
 
 ## Google ログイン
@@ -103,7 +103,7 @@ MULTICA_DEV_VERIFICATION_CODE=888888
 Delegora フロントエンドのコールバックアドレスを **Authorized redirect URIs** に追加します:
 
 ```text
-https://multica.example.com/auth/callback
+https://delegora.example.com/auth/callback
 ```
 
 </Step>
@@ -114,7 +114,7 @@ https://multica.example.com/auth/callback
 ```dotenv
 GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxx
-GOOGLE_REDIRECT_URI=https://multica.example.com/auth/callback
+GOOGLE_REDIRECT_URI=https://delegora.example.com/auth/callback
 ```
 
 </Step>

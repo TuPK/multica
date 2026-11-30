@@ -33,9 +33,9 @@ Delegora 不会替你做文件系统沙箱。如果守护进程跑在你的个�
 
 以下是真实存在的隔离，但它们属于便利性与影响面收敛，**不是**用来防御主动逃逸的安全边界：
 
-- **每次运行独立工作目录。** 每个运行在 `~/multica_workspaces/` 下拥有独立 workdir，并发运行不会在同一份 checkout 上打架。
+- **每次运行独立工作目录。** 每个运行在 `~/delegora_workspaces/` 下拥有独立 workdir，并发运行不会在同一份 checkout 上打架。
 - **每次运行独立的智能体状态。** Codex 运行拥有运行级 `CODEX_HOME`，保存配置、会话与 skill，不会污染你的 `~/.codex/`。
-- **运行级 API token。** 交给运行的 `MULTICA_TOKEN` 由服务端绑定到该智能体与该运行，因此运行无法通过 Delegora API 以你或其他智能体的身份行事。
+- **运行级 API token。** 交给运行的 `DELEGORA_TOKEN` 由服务端绑定到该智能体与该运行，因此运行无法通过 Delegora API 以你或其他智能体的身份行事。
 
 ## 不构成边界的部分
 
@@ -54,4 +54,4 @@ Delegora 不会替你做文件系统沙箱。如果守护进程跑在你的个�
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-要确认 Codex 的实际生效配置，可以查看该运行 `CODEX_HOME` 下 `config.toml` 中的托管块——`# BEGIN multica-managed` 与 `# END multica-managed` 标记之间的内容由守护进程在每次运行时写入。
+要确认 Codex 的实际生效配置，可以查看该运行 `CODEX_HOME` 下 `config.toml` 中的托管块——`# BEGIN delegora-managed` 与 `# END delegora-managed` 标记之间的内容由守护进程在每次运行时写入。

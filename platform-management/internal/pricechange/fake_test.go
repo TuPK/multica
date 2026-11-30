@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/lifecycle"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/lifecycle"
 )
 
 var t0 = time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)

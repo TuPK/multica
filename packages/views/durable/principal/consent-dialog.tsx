@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { useEnablePrincipalProfile } from "@multica/core/durable/principal";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+import { useEnablePrincipalProfile } from "@delegora/core/durable/principal";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -12,10 +12,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Loader2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { buildConsentText, principalErrorMessage } from "./error-copy";
 

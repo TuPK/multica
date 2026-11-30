@@ -28,7 +28,7 @@ export const useIssuesScopeStore = create<IssuesScopeState>()(
         set((state) => ({ scopes: { ...state.scopes, [page]: scope } })),
     }),
     {
-      name: "multica_issues_scope",
+      name: "delegora_issues_scope",
       version: 1,
       storage: createJSONStorage(() => createWorkspaceAwareStorage(defaultStorage)),
       migrate: (persisted, version) => {

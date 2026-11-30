@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
 )
 
 const skillInvocationHelperMode = "skill-invocation-helper"
@@ -64,8 +64,8 @@ func TestRunTaskListsAllocatedSkillInvocationName(t *testing.T) {
 	if err := os.WriteFile(userSkillPath, []byte(userSkill), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	userPlatformPath := filepath.Join(workDir, ".claude", "skills", "multica-platform", "SKILL.md")
-	const userPlatform = "---\nname: multica-platform\n---\n\nUser-owned platform skill.\n"
+	userPlatformPath := filepath.Join(workDir, ".claude", "skills", "delegora-platform", "SKILL.md")
+	const userPlatform = "---\nname: delegora-platform\n---\n\nUser-owned platform skill.\n"
 	if err := os.MkdirAll(filepath.Dir(userPlatformPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -112,8 +112,8 @@ func TestRunTaskListsAllocatedSkillInvocationName(t *testing.T) {
 			ID: "agent-skill-collision", Name: "test-agent",
 			Skills: []SkillData{
 				{ID: "assigned-review", Source: "workspace", Name: "Review", Content: "---\nname: original-review\n---\n\nAssigned review skill.\n"},
-				{ID: "e78e3700-7776-427a-a0bb-96a6f7b41af6", Source: "workspace", Name: "multica-platform", Content: userPlatform},
-				{ID: "builtin:multica-platform", Source: "builtin", Name: "multica-platform", Content: "---\nname: multica-platform\n---\n\nPlatform contracts.\n"},
+				{ID: "e78e3700-7776-427a-a0bb-96a6f7b41af6", Source: "workspace", Name: "delegora-platform", Content: userPlatform},
+				{ID: "builtin:delegora-platform", Source: "builtin", Name: "delegora-platform", Content: "---\nname: delegora-platform\n---\n\nPlatform contracts.\n"},
 			},
 		},
 	}
@@ -130,15 +130,15 @@ func TestRunTaskListsAllocatedSkillInvocationName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read captured runtime brief: %v", err)
 	}
-	if !strings.Contains(string(brief), "**review-multica**") || strings.Contains(string(brief), "**review**") {
-		t.Errorf("runtime brief must list the allocated skill name review-multica, not the user-owned review:\n%s", brief)
+	if !strings.Contains(string(brief), "**review-delegora**") || strings.Contains(string(brief), "**review**") {
+		t.Errorf("runtime brief must list the allocated skill name review-delegora, not the user-owned review:\n%s", brief)
 	}
 	if got, err := os.ReadFile(userSkillPath); err != nil || string(got) != userSkill {
 		t.Fatalf("user-owned skill changed: %q, %v", got, err)
 	}
 	for _, want := range []string{
-		"load the `multica-platform-multica-multica` skill and open the reference(s)",
-		"Before creating sub-issues, read the sub-issues reference in the installed `multica-platform-multica-multica` skill",
+		"load the `delegora-platform-delegora-delegora` skill and open the reference(s)",
+		"Before creating sub-issues, read the sub-issues reference in the installed `delegora-platform-delegora-delegora` skill",
 	} {
 		if !strings.Contains(string(brief), want) {
 			t.Errorf("runtime brief lost platform hint %q", want)

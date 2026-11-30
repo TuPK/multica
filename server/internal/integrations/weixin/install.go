@@ -13,11 +13,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 var (
@@ -315,7 +315,7 @@ func (s *InstallService) complete(ctx context.Context, session db.WeixinLoginSes
 	if err != nil {
 		return err
 	}
-	if _, err := q.CreateChannelUserBinding(ctx, db.CreateChannelUserBindingParams{WorkspaceID: session.WorkspaceID, MulticaUserID: session.InitiatorUserID, InstallationID: inst.ID, ChannelType: string(TypeWeixin), ChannelUserID: result.UserID, Config: []byte(`{}`)}); err != nil {
+	if _, err := q.CreateChannelUserBinding(ctx, db.CreateChannelUserBindingParams{WorkspaceID: session.WorkspaceID, DelegoraUserID: session.InitiatorUserID, InstallationID: inst.ID, ChannelType: string(TypeWeixin), ChannelUserID: result.UserID, Config: []byte(`{}`)}); err != nil {
 		return err
 	}
 	if err := q.ResetWeixinAccountState(ctx, db.ResetWeixinAccountStateParams{InstallationID: inst.ID, BotID: result.BotID, UserID: result.UserID}); err != nil {

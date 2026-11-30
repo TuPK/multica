@@ -6,7 +6,7 @@
  * of handing the raw storage URL to the browser (MUL-9566).
  *
  * A plain link is how agents and pasted content most often reference a file:
- * `[demo.mp4](https://static.multica.ai/workspaces/<ws>/<id>.mp4)` written
+ * `[demo.mp4](https://static.delegora.io.vn/workspaces/<ws>/<id>.mp4)` written
  * inline, a bare CDN URL that linkify turned into an anchor, or the stable
  * `/api/attachments/<id>/download` URL. Opened as an ordinary link, a video
  * lands on the CDN host's native player in a fresh tab with no history, and a
@@ -17,15 +17,15 @@
 
 import { useCallback, type ReactNode } from "react";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { matchAttachmentByURL } from "@multica/core/attachments/image-sequence";
-import { useConfigStore } from "@multica/core/config";
-import type { Attachment } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { matchAttachmentByURL } from "@delegora/core/attachments/image-sequence";
+import { useConfigStore } from "@delegora/core/config";
+import type { Attachment } from "@delegora/core/types";
 import {
   attachmentIdFromDownloadURL,
   attachmentIdFromLocalUploadURL,
   attachmentIdFromStorageURL,
-} from "@multica/core/types/attachment-url";
+} from "@delegora/core/types/attachment-url";
 import { useAppOrigin } from "../navigation";
 import { useT } from "../i18n";
 import { useAttachmentDownloadResolver } from "./attachment-download-context";

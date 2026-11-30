@@ -608,7 +608,7 @@
     },
     "publish": {
       "title": "Publicar un Plugin",
-      "hint": "Un .zip que contiene multica.plugin.json y todos los archivos que nombra.",
+      "hint": "Un .zip que contiene delegora.plugin.json y todos los archivos que nombra.",
       "upload": "Subir paquete",
       "published": "Publicado {{name}} {{version}}",
       "empty": "Todavía no se ha publicado nada en este espacio de trabajo.",
@@ -1396,7 +1396,7 @@
       "cli_status": "Estado de la CLI",
       "cli_checking": "Comprobando…",
       "cli_installed": "La CLI de delegora está instalada y disponible en PATH.",
-      "cli_missing": "No se encontró la CLI de multica. Instálala para gestionar el daemon.",
+      "cli_missing": "No se encontró la CLI de delegora. Instálala para gestionar el daemon.",
       "installation_guide": "Guía de instalación",
       "diagnostics_title": "Diagnóstico",
       "state": "Estado",
@@ -1764,12 +1764,12 @@
     "save": "Guardar",
     "remove": "Quitar",
     "loading": "Cargando",
-    "keys_unavailable": "Este servidor no puede guardar claves de API. Pide al operador que configure MULTICA_RESEARCH_SECRET_KEY o JWT_SECRET.",
+    "keys_unavailable": "Este servidor no puede guardar claves de API. Pide al operador que configure DELEGORA_RESEARCH_SECRET_KEY o JWT_SECRET.",
     "toast_saved": "Ajustes de investigación guardados",
     "toast_removed": "Clave quitada",
     "toast_invalid": "No se aceptó ese valor",
     "toast_failed": "No se pudieron guardar los ajustes",
-    "toast_secret_missing": "Este servidor no puede guardar claves de API. Pide al operador que configure MULTICA_RESEARCH_SECRET_KEY."
+    "toast_secret_missing": "Este servidor no puede guardar claves de API. Pide al operador que configure DELEGORA_RESEARCH_SECRET_KEY."
   },
   "audit": {
     "title": "Registro de auditoría",

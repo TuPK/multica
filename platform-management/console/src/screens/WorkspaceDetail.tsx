@@ -19,7 +19,7 @@ import {
   CreditCard,
   History,
   Plus,
-  UserPlus } from "@multica/ui/icons";
+  UserPlus } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";

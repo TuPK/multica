@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -11,7 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,8 +21,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Input } from "@delegora/ui/components/ui/input";
 import { useT } from "../i18n";
 import { isSemanticVersion } from "./hub-files";
 import type { ConflictChoice, GuardChoice } from "./use-hub-files";

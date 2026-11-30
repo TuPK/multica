@@ -49,7 +49,7 @@ body:
     id: deployment
     attributes:
       label: Deployment type
-      description: Are you using the Official App (multica.ai) or a self-hosted instance?
+      description: Are you using the Official App (delegora.io.vn) or a self-hosted instance?
       options:
         - Official App
         - self-host
@@ -63,7 +63,7 @@ body:
       description: >-
         Which part of Delegora is this about? Areas marked community-maintained are
         looked after by volunteer maintainers — see
-        https://multica.ai/docs/community-maintained. Please do not @-mention a
+        https://delegora.io.vn/docs/community-maintained. Please do not @-mention a
         maintainer directly; we route reports from here.
       options:
         - Web app

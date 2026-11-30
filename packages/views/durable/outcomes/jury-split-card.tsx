@@ -1,8 +1,8 @@
 "use client";
 
-import { useOutcomeJury, type JuryPanel, type JuryState, type JuryVoteResult } from "@multica/core/durable/jury";
-import type { OutcomeVerdict } from "@multica/core/durable/outcomes";
-import { AlertTriangle } from "@multica/ui/icons";
+import { useOutcomeJury, type JuryPanel, type JuryState, type JuryVoteResult } from "@delegora/core/durable/jury";
+import type { OutcomeVerdict } from "@delegora/core/durable/outcomes";
+import { AlertTriangle } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { VerdictChip } from "./verdict-chip";
 import { useOutcomesEnabled } from "./use-outcomes-enabled";

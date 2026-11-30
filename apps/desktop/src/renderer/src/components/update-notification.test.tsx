@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { RESOURCES } from "@delegora/views/locales";
 
 import { UpdateNotification } from "./update-notification";
 
@@ -54,7 +54,7 @@ describe("UpdateNotification", () => {
     fireEvent.click(screen.getByRole("button", { name: "See changelog" }));
 
     expect(mocks.openExternal).toHaveBeenCalledWith(
-      "https://multica.ai/changelog#release-0-4-27",
+      "https://delegora.io.vn/changelog#release-0-4-27",
     );
   });
 

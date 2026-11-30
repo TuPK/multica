@@ -44,7 +44,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 ポリシーを取り消すには、Autonomy タブの **Policies**（ポリシー）から取り消します。取り消しは直ちに有効になり、記録されます。
 
 ```bash
-curl -X POST "$MULTICA_API/api/approval-policies" -H "Authorization: Bearer $MULTICA_TOKEN" \
+curl -X POST "$DELEGORA_API/api/approval-policies" -H "Authorization: Bearer $DELEGORA_TOKEN" \
   -H "X-Workspace-ID: $WORKSPACE_ID" -H "Content-Type: application/json" \
   -d '{"name": "Pilot follow-ups", "kind": "decision", "match": {"squad_ids": ["<squad-id>"], "max_cost_micros": 5000000}, "max_per_week": 2}'
 ```

@@ -95,21 +95,21 @@ Delegora 當前會檢測以下命令：
 
 先安裝 Node.js 20+ 並執行 `npm install -g @deepseek-ai/dsh`，再為它安裝 Delegora 執行時 profile。這個 bundle 實現了 Delegora 驅動的 `--stdio` 協議，單獨的 `dsh` 因此無法直接使用。啟動守護程序前，設定 `DEEPSEEK_API_KEY`（或儲存在 dsh 自身的設定中）。
 
-**安裝 profile。** 把 `MULTICA_DSH_PROFILE_BUNDLE` 設為要安裝的 bundle，守護程序會替你安裝；也可以自己執行 `dsh plugin --profile multica add <bundle>`。`<bundle>` 可以是 `dsh plugin` 接受的任意形式：npm 包名、目錄，或打包好的 tarball。Delegora 自己的橋接實現在 [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime)，目前還沒有釋出到公共 npm registry（[multica#6936](https://github.com/multica-ai/multica/issues/6936)）。現階段自託管團隊從該倉庫自行構建，把變數指向構建產物目錄；執行守護程序的機器和構建機器不是同一臺時，指向 `npm pack` 產出的 tarball。橋接釋出之後，直接填包名最省事。
+**安裝 profile。** 把 `DELEGORA_DSH_PROFILE_BUNDLE` 設為要安裝的 bundle，守護程序會替你安裝；也可以自己執行 `dsh plugin --profile delegora add <bundle>`。`<bundle>` 可以是 `dsh plugin` 接受的任意形式：npm 包名、目錄，或打包好的 tarball。Delegora 自己的橋接實現在 [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime)，目前還沒有釋出到公共 npm registry（[delegora#6936](https://github.com/multica-ai/multica/issues/6936)）。現階段自託管團隊從該倉庫自行構建，把變數指向構建產物目錄；執行守護程序的機器和構建機器不是同一臺時，指向 `npm pack` 產出的 tarball。橋接釋出之後，直接填包名最省事。
 
-**遷移現有 profile。** 先備份 profile，按橋接倉庫 README 構建與你的 DSH 版本相容的 bundle。手動安裝這個目錄或 tarball，再確認 `dsh.profile.bundles` 載入了 `@multica-ai/dsh-runtime`：有 `dsh-profile-multica` 時替換它；兩者都有時移除 `dsh-profile-multica`。只在依賴列表宣告包名不會載入執行時。`MULTICA_DSH_PROFILE_BUNDLE` 不會遷移現有橋接配置。完成後用 `dsh --profile multica --probe` 驗證。
+**遷移現有 profile。** 先備份 profile，按橋接倉庫 README 構建與你的 DSH 版本相容的 bundle。手動安裝這個目錄或 tarball，再確認 `dsh.profile.bundles` 載入了 `@multica-ai/dsh-runtime`：有 `dsh-profile-delegora` 時替換它；兩者都有時移除 `dsh-profile-delegora`。只在依賴列表宣告包名不會載入執行時。`DELEGORA_DSH_PROFILE_BUNDLE` 不會遷移現有橋接配置。完成後用 `dsh --profile delegora --probe` 驗證。
 
 <Callout type="warning">
 優先使用你們自己釋出或構建的產物。這個值會在沒有二次確認的情況下裝進每一臺守護程序宿主的 DSH 家目錄，填一個未經審查的第三方包，就是做了一次供應鏈決策。
 </Callout>
 
-**DSH Desktop。** 裝的是 DeepSeek Harness Desktop 而不是 npm 包時，守護程序也會去找這個應用生成的 CLI shim，位置在它自己的使用者級資料目錄下：macOS 是 `~/Library/Application Support/DSH Desktop`，Windows 是 `%APPDATA%\DSH Desktop`。Windows 上這是漫遊應用資料目錄，不是安裝目錄：應用本身裝在 Program Files 或 `%LOCALAPPDATA%\Programs`，它驅動的 CLI 則和其他使用者級狀態放在一起。這些路徑裡的版本層是生成的 id，守護程序會逐個列舉，優先取最新的一份。PATH 上不需要別的東西，生成的 shim 會用絕對路徑呼叫應用自帶的執行時。DSH Desktop 裝在非預設位置時，用 `MULTICA_DSH_PATH` 指向那個 shim。
+**DSH Desktop。** 裝的是 DeepSeek Harness Desktop 而不是 npm 包時，守護程序也會去找這個應用生成的 CLI shim，位置在它自己的使用者級資料目錄下：macOS 是 `~/Library/Application Support/DSH Desktop`，Windows 是 `%APPDATA%\DSH Desktop`。Windows 上這是漫遊應用資料目錄，不是安裝目錄：應用本身裝在 Program Files 或 `%LOCALAPPDATA%\Programs`，它驅動的 CLI 則和其他使用者級狀態放在一起。這些路徑裡的版本層是生成的 id，守護程序會逐個列舉，優先取最新的一份。PATH 上不需要別的東西，生成的 shim 會用絕對路徑呼叫應用自帶的執行時。DSH Desktop 裝在非預設位置時，用 `DELEGORA_DSH_PATH` 指向那個 shim。
 
-**升級 DSH 後。** 如果探測指出 profile 中的核心套件不相容，先備份守護程序診斷中列出的設定檔。檢查 `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-tools` 和 `@deepseek-ai/dsh-llm` 的本機覆寫：盡量使用應用程式內附的核心套件，或讓覆寫版本與已安裝的 DSH 版本一致。保留需要的獨立外掛和鉤子，不要刪除所有相依套件。修復後重新執行 `dsh --profile multica --probe`。Delegora 會將這種已確認的相容性拒絕回報為需要手動修復 profile，不會覆寫現有設定。
+**升級 DSH 後。** 如果探測指出 profile 中的核心套件不相容，先備份守護程序診斷中列出的設定檔。檢查 `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-tools` 和 `@deepseek-ai/dsh-llm` 的本機覆寫：盡量使用應用程式內附的核心套件，或讓覆寫版本與已安裝的 DSH 版本一致。保留需要的獨立外掛和鉤子，不要刪除所有相依套件。修復後重新執行 `dsh --profile delegora --probe`。Delegora 會將這種已確認的相容性拒絕回報為需要手動修復 profile，不會覆寫現有設定。
 
-如果探測指出已安裝的 DSH 不符合 `@multica-ai/dsh-runtime` 的需求而略過載入，請先備份設定檔，再將 Delegora 橋接外掛更新至相容的建置版本。更新後重新執行 `dsh --profile multica --probe`。
+如果探測指出已安裝的 DSH 不符合 `@multica-ai/dsh-runtime` 的需求而略過載入，請先備份設定檔，再將 Delegora 橋接外掛更新至相容的建置版本。更新後重新執行 `dsh --profile delegora --probe`。
 
-守護程序只有在 `dsh --profile multica --probe` 成功後才註冊 DeepSeek Harness。`/health` 診斷會區分 profile 缺失、已確認需要手動修復、協定不相容和探測暫時無法使用。啟動失敗時，診斷會包含偵測到的 CLI 版本、設定檔位置，以及可用的已遮蔽敏感資訊輸出。
+守護程序只有在 `dsh --profile delegora --probe` 成功後才註冊 DeepSeek Harness。`/health` 診斷會區分 profile 缺失、已確認需要手動修復、協定不相容和探測暫時無法使用。啟動失敗時，診斷會包含偵測到的 CLI 版本、設定檔位置，以及可用的已遮蔽敏感資訊輸出。
 
 </Accordion>
 <Accordion title="Devin CLI" id="devin-cli">
@@ -176,7 +176,7 @@ Get-Command <command>
 </Tab>
 </Tabs>
 
-終端能找到工具，Desktop 或後臺守護程序卻找不到，通常是兩者用的 `PATH` 不同。可以重啟應用，或透過對應的 `MULTICA_<PROVIDER>_PATH` 環境變數指定絕對路徑；完整配置見[環境變數](/environment-variables#守護程序配置)。
+終端能找到工具，Desktop 或後臺守護程序卻找不到，通常是兩者用的 `PATH` 不同。可以重啟應用，或透過對應的 `DELEGORA_<PROVIDER>_PATH` 環境變數指定絕對路徑；完整配置見[環境變數](/environment-variables#守護程序配置)。
 
 </Step>
 <Step>
@@ -209,7 +209,7 @@ delegora daemon restart
 然後開啟 Delegora 的**執行時**頁面，目標電腦下面會出現對應工具，並顯示為線上。之後建立或編輯 AI 代理時，就可以選這條執行時。
 
 <Callout type="warning">
-守護程序啟動時必須先檢測到至少一款內建支援的 CLI。自定義執行時配置在守護程序啟動後才同步，所以在一臺空白機器上不能只靠它啟動。只有一個例外：守護程序剛開始自行安裝 DSH 執行時 profile（`MULTICA_DSH_PROFILE_BUNDLE`）時，會在沒有任何執行時的情況下啟動，安裝完成後再註冊 DeepSeek Harness。否則，一臺只裝了需要該 profile 的 DSH 的機器永遠裝不完：守護程序會在安裝結束前退出，把安裝程序一起帶走。
+守護程序啟動時必須先檢測到至少一款內建支援的 CLI。自定義執行時配置在守護程序啟動後才同步，所以在一臺空白機器上不能只靠它啟動。只有一個例外：守護程序剛開始自行安裝 DSH 執行時 profile（`DELEGORA_DSH_PROFILE_BUNDLE`）時，會在沒有任何執行時的情況下啟動，安裝完成後再註冊 DeepSeek Harness。否則，一臺只裝了需要該 profile 的 DSH 的機器永遠裝不完：守護程序會在安裝結束前退出，把安裝程序一起帶走。
 </Callout>
 
 </Step>

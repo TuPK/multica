@@ -7,10 +7,10 @@ import {
   Check,
   Lock,
   Clock,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { api, ApiError } from "@multica/core/api";
-import type { RuntimeUpdate, RuntimeUpdateStatus } from "@multica/core/types";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { api, ApiError } from "@delegora/core/api";
+import type { RuntimeUpdate, RuntimeUpdateStatus } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 const GITHUB_RELEASES_URL =

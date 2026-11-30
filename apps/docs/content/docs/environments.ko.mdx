@@ -1,6 +1,6 @@
 ---
 title: 환경
-description: 태스크의 실행이 띄운 개발 서버와 앱을 태스크 사이드바에서 확인하고, .multica/environments.toml에 선언해 멤버가 사이드바에서 시작·중지하고 로그를 볼 수 있게 합니다.
+description: 태스크의 실행이 띄운 개발 서버와 앱을 태스크 사이드바에서 확인하고, .delegora/environments.toml에 선언해 멤버가 사이드바에서 시작·중지하고 로그를 볼 수 있게 합니다.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -12,7 +12,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 | | 자동 감지 | 선언 |
 |---|---|---|
-| 출처 | 데몬이 실행 디렉터리 안에서 포트를 열고 있는 서버를 찾음 | 저장소가 `.multica/environments.toml`에 기술하고, 에이전트가 `delegora env start`로 시작 |
+| 출처 | 데몬이 실행 디렉터리 안에서 포트를 열고 있는 서버를 찾음 | 저장소가 `.delegora/environments.toml`에 기술하고, 에이전트가 `delegora env start`로 시작 |
 | 준비 | 필요 없음 | 저장소에 파일 추가 |
 | 실행이 끝난 뒤 | 프로세스가 살아 있는 동안 계속 표시 | 중지되거나 TTL이 끝날 때까지 데몬이 관리 |
 | 사이드바에서 할 수 있는 일 | 열기, URL 복사, 중지 | 열기, URL 복사, 시작, 중지, 재시작, 로그 보기 |
@@ -39,12 +39,12 @@ macOS와 Linux에서 데몬은 약 30초마다 TCP 포트를 열고 있는 프�
 
 ## 환경 선언하기 [#declare]
 
-저장소 루트에 `.multica/environments.toml`을 추가하고, 실행이 체크아웃하는 브랜치에 커밋합니다. 사이드바는 체크아웃의 루트나 그 바로 아래 디렉터리에 있는 파일만 찾으며, 오류가 있는 파일은 건너뜁니다. 무엇이 잘못됐는지는 `delegora env start`가 알려 줍니다. `[environments.<name>]` 테이블 하나가 환경 하나입니다.
+저장소 루트에 `.delegora/environments.toml`을 추가하고, 실행이 체크아웃하는 브랜치에 커밋합니다. 사이드바는 체크아웃의 루트나 그 바로 아래 디렉터리에 있는 파일만 찾으며, 오류가 있는 파일은 건너뜁니다. 무엇이 잘못됐는지는 `delegora env start`가 알려 줍니다. `[environments.<name>]` 테이블 하나가 환경 하나입니다.
 
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -60,9 +60,9 @@ delegora env start web
 
 | 필드 | 필수 | 기본값 | 의미 |
 |---|---|---|---|
-| `start` | 예 | | 환경을 시작하는 셸 명령. `.multica/`가 있는 디렉터리에서 `/bin/sh -c`로 실행됩니다. |
+| `start` | 예 | | 환경을 시작하는 셸 명령. `.delegora/`가 있는 디렉터리에서 `/bin/sh -c`로 실행됩니다. |
 | `label` | 아니요 | 환경 이름 | 사이드바에 표시되는 이름. |
-| `url` | 아니요 | `http://localhost:$MULTICA_PORT` | 멤버가 여는 주소. 워커나 데스크톱 앱처럼 페이지가 없으면 `url = ""`로 둡니다. |
+| `url` | 아니요 | `http://localhost:$DELEGORA_PORT` | 멤버가 여는 주소. 워커나 데스크톱 앱처럼 페이지가 없으면 `url = ""`로 둡니다. |
 | `ready` | 아니요 | `url`과 같음 | 500 미만의 상태 코드(404 포함)를 돌려줄 때까지 확인하는 주소. `ready`도 `url`도 없으면 `start`가 시작되자마자 실행 중이 됩니다. |
 | `stop` | 아니요 | | 데몬이 프로세스에 신호를 보내기 전에 실행하는 명령. 컨테이너처럼 `start`의 프로세스가 소유하지 않는 것을 만들 때 필요합니다. |
 | `ttl` | 아니요 | `24h` | 중지되기까지의 시간. `1m`부터 `168h`까지. 단위는 `s`, `m`, `h`이며 `7d`는 쓸 수 없습니다. |
@@ -71,17 +71,17 @@ delegora env start web
 
 ### 포트와 변수 [#ports]
 
-환경마다 전용 빈 포트 10개, `MULTICA_PORT`부터 `MULTICA_PORT+9`까지가 할당됩니다. 같은 기기의 두 실행이나 두 태스크가 충돌하지 않으니 포트를 고정해서 쓰지 마세요.
+환경마다 전용 빈 포트 10개, `DELEGORA_PORT`부터 `DELEGORA_PORT+9`까지가 할당됩니다. 같은 기기의 두 실행이나 두 태스크가 충돌하지 않으니 포트를 고정해서 쓰지 마세요.
 
 `start`와 `stop`에는 다음 변수가 전달됩니다.
 
 | 변수 | 값 |
 |---|---|
-| `MULTICA_PORT` | 포트 범위의 첫 번째 포트. 예: `41000` |
-| `MULTICA_ENVIRONMENT` | 환경 이름 |
+| `DELEGORA_PORT` | 포트 범위의 첫 번째 포트. 예: `41000` |
+| `DELEGORA_ENVIRONMENT` | 환경 이름 |
 | `PATH` | `delegora env start`를 실행한 에이전트의 `PATH`. 저장소의 도구 체인을 찾을 수 있게 합니다. 사이드바에서 시작하면 이 태스크에서 에이전트가 그 환경에 마지막으로 쓴 `PATH`를 다시 씁니다. |
 
-데몬의 환경 변수도 물려받지만 `MULTICA_*` 변수(자격 증명 포함)는 빠집니다. 환경은 실행의 권한으로 동작할 수 없습니다. `url`과 `ready`에서는 `$MULTICA_PORT`(또는 `${MULTICA_PORT}`)만 치환됩니다. 두 번째 포트가 필요하면 `API_PORT=$((MULTICA_PORT + 1))`처럼 셸에서 계산하세요.
+데몬의 환경 변수도 물려받지만 `DELEGORA_*` 변수(자격 증명 포함)는 빠집니다. 환경은 실행의 권한으로 동작할 수 없습니다. `url`과 `ready`에서는 `$DELEGORA_PORT`(또는 `${DELEGORA_PORT}`)만 치환됩니다. 두 번째 포트가 필요하면 `API_PORT=$((DELEGORA_PORT + 1))`처럼 셸에서 계산하세요.
 
 ### `start`는 포그라운드에 두기 [#foreground]
 
@@ -93,7 +93,7 @@ delegora env start web
 
 ## 예시 [#examples]
 
-각 예시는 `.multica/environments.toml` 전체입니다. 저장소에 맞게 `npm ci`를 사용하는 패키지 매니저의 설치 명령(`pnpm install --frozen-lockfile`, `yarn install --immutable`)으로 바꾸세요.
+각 예시는 `.delegora/environments.toml` 전체입니다. 저장소에 맞게 `npm ci`를 사용하는 패키지 매니저의 설치 명령(`pnpm install --frozen-lockfile`, `yarn install --immutable`)으로 바꾸세요.
 
 <Tabs items={["Next.js", "Vite", "Go API", "Web + API", "docker compose"]}>
 <Tab value="Next.js">
@@ -101,7 +101,7 @@ delegora env start web
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx next dev --port $MULTICA_PORT"
+start = "npm ci && npx next dev --port $DELEGORA_PORT"
 ttl = "24h"
 ```
 
@@ -111,7 +111,7 @@ ttl = "24h"
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -123,8 +123,8 @@ ttl = "24h"
 ```toml
 [environments.api]
 label = "API"
-start = "PORT=$MULTICA_PORT go run ./cmd/server"
-ready = "http://localhost:$MULTICA_PORT/healthz"
+start = "PORT=$DELEGORA_PORT go run ./cmd/server"
+ready = "http://localhost:$DELEGORA_PORT/healthz"
 ttl = "8h"
 ```
 
@@ -137,9 +137,9 @@ ttl = "8h"
 [environments.app]
 label = "Web + API"
 start = """
-API_PORT=$((MULTICA_PORT + 1))
+API_PORT=$((DELEGORA_PORT + 1))
 (cd api && PORT=$API_PORT go run .) &
-cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $MULTICA_PORT --strictPort
+cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $DELEGORA_PORT --strictPort
 """
 ttl = "24h"
 ```
@@ -152,8 +152,8 @@ API는 포트 범위의 두 번째 포트에서 백그라운드로, 웹 앱은 �
 ```toml
 [environments.stack]
 label = "Full stack"
-start = "docker compose -p env-$MULTICA_PORT up --build"
-stop = "docker compose -p env-$MULTICA_PORT down"
+start = "docker compose -p env-$DELEGORA_PORT up --build"
+stop = "docker compose -p env-$DELEGORA_PORT down"
 ttl = "8h"
 ```
 
@@ -164,10 +164,10 @@ services:
   web:
     build: .
     ports:
-      - "${MULTICA_PORT:-3000}:3000"
+      - "${DELEGORA_PORT:-3000}:3000"
 ```
 
-`-d` 없이 실행하면 `up`이 포그라운드에 남습니다. 컨테이너는 환경의 프로세스가 아니라 Docker에 속하므로 `stop`으로 내립니다. `-p env-$MULTICA_PORT`로 환경마다 별도의 Compose 프로젝트가 되어, 병렬 실행이 컨테이너를 공유하지 않습니다.
+`-d` 없이 실행하면 `up`이 포그라운드에 남습니다. 컨테이너는 환경의 프로세스가 아니라 Docker에 속하므로 `stop`으로 내립니다. `-p env-$DELEGORA_PORT`로 환경마다 별도의 Compose 프로젝트가 되어, 병렬 실행이 컨테이너를 공유하지 않습니다.
 
 </Tab>
 </Tabs>
@@ -178,7 +178,7 @@ services:
 
 | 명령 | 하는 일 |
 |---|---|
-| `delegora env start <name>` | 현재 디렉터리나 상위 디렉터리에서 찾은 `.multica/environments.toml`로 환경을 시작합니다. 준비될 때까지 기다린 뒤 URL을 출력합니다. 이 태스크에서 같은 이름의 환경이 같은 체크아웃에서 실행 중이면 그것을 그대로 돌려줍니다. |
+| `delegora env start <name>` | 현재 디렉터리나 상위 디렉터리에서 찾은 `.delegora/environments.toml`로 환경을 시작합니다. 준비될 때까지 기다린 뒤 URL을 출력합니다. 이 태스크에서 같은 이름의 환경이 같은 체크아웃에서 실행 중이면 그것을 그대로 돌려줍니다. |
 | `delegora env start <name> --wait=false` | 시작하자마자 돌아옵니다. |
 | `delegora env list` | 이 기기에 있는 이 태스크의 환경을 상태, URL, 로그 경로와 함께 나열합니다. |
 | `delegora env stop <name>` | 이 기기에서 실행 중인 이 태스크의 같은 이름 환경을 중지합니다. `stop` 명령이 있으면 실행한 뒤, 남은 프로세스에 `SIGTERM`을, 10초 뒤 `SIGKILL`을 보냅니다. 같은 이름으로 여러 개가 실행 중이면 그중 하나를 중지합니다. 특정 환경을 중지하려면 사이드바를 사용하세요. |
@@ -186,7 +186,7 @@ services:
 세 명령 모두 `--output json`을 지원합니다. `delegora environment`는 `delegora env`의 긴 형태입니다.
 
 <Callout type="info">
-이 명령들은 실행 중인 태스크의 자격 증명을 쓰므로 **에이전트의 실행 안에서만 동작합니다**. 직접 터미널에서 실행하면 `MULTICA_DAEMON_PORT not set` 오류가 납니다. 직접 시작하거나 중지하려면 사이드바를 쓰세요.
+이 명령들은 실행 중인 태스크의 자격 증명을 쓰므로 **에이전트의 실행 안에서만 동작합니다**. 직접 터미널에서 실행하면 `DELEGORA_DAEMON_PORT not set` 오류가 납니다. 직접 시작하거나 중지하려면 사이드바를 쓰세요.
 </Callout>
 
 시작 명령이 준비되기 전에 종료되면 `delegora env start`가 실패하고 로그의 마지막 몇 줄을 출력합니다. 10분이 지나도 응답이 없으면 명령은 돌아오고, 환경은 **시작 중**으로 남으며 이유("not answering at http://localhost:41000" 등)가 함께 표시됩니다.
@@ -198,7 +198,7 @@ services:
 각 환경에는 상태, 시작·종료 시각, 시작한 사람이 표시됩니다. 만료 시각은 1시간도 남지 않았을 때 행에, 그 전에는 행의 툴팁에 표시됩니다. **열기**는 URL을 열고 **URL 복사**는 URL을 복사합니다. 종료된 환경은 "종료됨 N개" 아래에 접혀 있습니다.
 
 - **시작**: **환경** 옆의 **+** 버튼을 클릭합니다. 각 기기에서 최근 실행이 선언한 환경이 나열되며, 고른 환경을 그 실행의 코드로 시작합니다. 그 코드가 정리된 경우 등을 위해 에이전트에게 맡기는 항목도 제공합니다. 에이전트는 코드를 준비해 `delegora env start`를 실행하고, 선언이 없으면 시작 방법을 스스로 판단합니다. 환경이 없는 태스크에서는 이 영역이 숨겨집니다. 실행이 환경을 선언한 뒤에는 대신 사이드바 아래쪽의 **… 추가** 행(**환경 추가**, **깨우기 또는 환경 추가** 등)을 사용합니다. 어떤 실행도 환경을 선언하지 않은 태스크에서 에이전트가 환경을 시작하게 하려면 댓글에서 에이전트를 멘션합니다.
-- **중지, 재시작, 로그 보기**: 환경의 **추가 작업** 메뉴를 엽니다. **재시작**은 체크아웃의 선언을 다시 읽으므로 체크아웃과 그 안의 `.multica/environments.toml`이 남아 있어야 합니다. 자동 감지된 서버는 확인 후 **중지**만 할 수 있습니다.
+- **중지, 재시작, 로그 보기**: 환경의 **추가 작업** 메뉴를 엽니다. **재시작**은 체크아웃의 선언을 다시 읽으므로 체크아웃과 그 안의 `.delegora/environments.toml`이 남아 있어야 합니다. 자동 감지된 서버는 확인 후 **중지**만 할 수 있습니다.
 
 시작, 중지, 재시작은 태스크에 접근할 수 있고 그 기기의 런타임을 사용할 수 있는 워크스페이스 멤버만 할 수 있습니다([데몬과 런타임](/daemon-runtimes) 참고). 기기가 온라인이어야 하고, 그 기기의 Delegora가 환경 조작을 지원하는 버전이어야 합니다. 조건이 맞지 않으면 버튼이 무엇이 부족한지 알려 줍니다. 로그를 보는 데는 태스크 접근 권한만 있으면 됩니다.
 
@@ -228,11 +228,11 @@ services:
 
 ## 에이전트에게 파일 맡기기 [#agent]
 
-에이전트는 이 형식을 알고 있습니다. 모든 에이전트가 받는 Delegora 내장 플랫폼 스킬에 `.multica/environments.toml` 작성법과 검증 방법이 들어 있습니다. 태스크에서 이렇게 요청하면 됩니다.
+에이전트는 이 형식을 알고 있습니다. 모든 에이전트가 받는 Delegora 내장 플랫폼 스킬에 `.delegora/environments.toml` 작성법과 검증 방법이 들어 있습니다. 태스크에서 이렇게 요청하면 됩니다.
 
-> 이 저장소의 웹 앱을 `delegora env start`로 시작할 수 있도록 `.multica/environments.toml`을 추가해 주세요. 한 번 시작해서 동작하는지 확인한 뒤 PR을 열어 주세요.
+> 이 저장소의 웹 앱을 `delegora env start`로 시작할 수 있도록 `.delegora/environments.toml`을 추가해 주세요. 한 번 시작해서 동작하는지 확인한 뒤 PR을 열어 주세요.
 
-에이전트는 프로젝트를 띄우는 방법을 파악하고, `MULTICA_PORT`의 포트로 파일을 작성하고, 환경을 시작해 응답하는지 확인한 뒤, 다른 변경처럼 제출합니다. 병합되면 이후 모든 실행이 이 환경을 시작할 수 있고, 멤버도 사이드바에서 시작할 수 있습니다.
+에이전트는 프로젝트를 띄우는 방법을 파악하고, `DELEGORA_PORT`의 포트로 파일을 작성하고, 환경을 시작해 응답하는지 확인한 뒤, 다른 변경처럼 제출합니다. 병합되면 이후 모든 실행이 이 환경을 시작할 수 있고, 멤버도 사이드바에서 시작할 수 있습니다.
 
 ## 알려진 제한 [#limitations]
 

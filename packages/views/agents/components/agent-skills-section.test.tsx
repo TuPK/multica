@@ -3,8 +3,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent } from "@delegora/core/types";
 import enCommon from "../../locales/en/common.json";
 import enAgents from "../../locales/en/agents.json";
 
@@ -39,11 +39,11 @@ const skillsBySquad: Record<string, unknown[]> = {
   "squad-c": [{ id: "skill-other", name: "other-skill", description: "" }],
 };
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listSquads: async () => squads,
     listSquadMembers: async (squadId: string) => membersBySquad[squadId] ?? [],

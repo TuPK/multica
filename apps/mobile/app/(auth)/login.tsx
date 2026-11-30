@@ -6,7 +6,7 @@ import * as Haptics from "expo-haptics";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { Button } from "@/components/ui/button";
-import { MulticaLogo } from "@/components/brand/multica-logo";
+import { DelegoraLogo } from "@/components/brand/delegora-logo";
 import { api } from "@/data/api";
 import { useAuthStore } from "@/data/auth-store";
 import { i18n, useT } from "@/lib/i18n";
@@ -87,7 +87,7 @@ export default function Login() {
       >
         <View className="flex-1 justify-center px-6 gap-6">
           <View className="items-center gap-3">
-            <MulticaLogo size={30} />
+            <DelegoraLogo size={30} />
             <View className="gap-1 items-center">
               <Text className="text-2xl font-semibold text-foreground">
                 {t("login.title")}

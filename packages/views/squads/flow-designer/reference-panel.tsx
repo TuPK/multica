@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { companySquadMembersOptions } from "@multica/core/company";
-import { agentListOptions, skillDetailOptions, squadSkillsOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { BookOpen, ChevronDown, ChevronRight } from "@multica/ui/icons";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { companySquadMembersOptions } from "@delegora/core/company";
+import { agentListOptions, skillDetailOptions, squadSkillsOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { BookOpen, ChevronDown, ChevronRight } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export interface ReferencePanelProps {

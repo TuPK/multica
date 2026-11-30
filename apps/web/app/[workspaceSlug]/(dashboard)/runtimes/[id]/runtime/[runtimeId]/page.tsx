@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { RuntimeSettingsPage } from "@multica/views/runtimes";
+import { RuntimeSettingsPage } from "@delegora/views/runtimes";
 
 export default function RuntimeSettingsRoute({
   params,

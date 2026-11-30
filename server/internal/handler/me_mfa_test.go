@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/mfa"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/testutil"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 )

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { FolderKanban, Lock } from "@multica/ui/icons";
+import { FolderKanban, Lock } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { isProjectArchived, selectableProjects } from "@multica/core/projects";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { UpdateIssueRequest } from "@multica/core/types";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { isProjectArchived, selectableProjects } from "@delegora/core/projects";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { UpdateIssueRequest } from "@delegora/core/types";
 import { ProjectIcon } from "./project-icon";
 import { ArchivedProjectTag } from "./project-archive";
 import {

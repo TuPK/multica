@@ -16,38 +16,38 @@ import {
   Server,
   Settings2,
   Square,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Agent, UpdateAgentRequest } from "@multica/core/types";
+import type { Agent, UpdateAgentRequest } from "@delegora/core/types";
 import {
   type AgentPresenceDetail,
   isAgentRuntimeBound,
   useWorkspacePresenceMap,
-} from "@multica/core/agents";
-import { api, ApiError } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useFeatureEnabled } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { refreshFeaturesOnLockedError } from "@multica/core/billing";
-import { useModalStore } from "@multica/core/modals";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { isArchivableAgent, isMikaAgent } from "@multica/core/onboarding";
+} from "@delegora/core/agents";
+import { api, ApiError } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { refreshFeaturesOnLockedError } from "@delegora/core/billing";
+import { useModalStore } from "@delegora/core/modals";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { isArchivableAgent, isMikaAgent } from "@delegora/core/onboarding";
 import {
   agentDetailOptions,
   agentListOptions,
   cacheAgentResponse,
   memberListOptions,
   workspaceKeys,
-} from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { findSquadProject } from "@multica/core/company";
-import { runtimeListOptions } from "@multica/core/runtimes";
-import { useAgentPermissions } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { CapabilityBanner } from "@multica/ui/components/common/capability-banner";
+} from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { findSquadProject } from "@delegora/core/company";
+import { runtimeListOptions } from "@delegora/core/runtimes";
+import { useAgentPermissions } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { CapabilityBanner } from "@delegora/ui/components/common/capability-banner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,7 +57,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -65,17 +65,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import { AppLink, useNavigation } from "../../navigation";
 import { CollectionPageState } from "../../layout/collection-page";
 import {
@@ -106,7 +106,7 @@ import { useOutcomesEnabled } from "../../durable/outcomes/use-outcomes-enabled"
 import { SeatDossierTab } from "../../durable/seats/seat-dossier-tab";
 import { useSeatsEnabled } from "../../durable/seats/use-seats-enabled";
 
-const AGENT_DETAIL_LAYOUT_ID = "multica_agent_detail_layout";
+const AGENT_DETAIL_LAYOUT_ID = "delegora_agent_detail_layout";
 
 /**
  * The page's `?view=` deep link. Every view the old tabbed page had stays

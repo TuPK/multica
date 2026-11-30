@@ -5,19 +5,19 @@ import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { Virtuoso, type Components, type VirtuosoHandle } from "react-virtuoso";
-import { cn } from "@multica/ui/lib/utils";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Button } from "@multica/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@multica/ui/components/ui/collapsible";
+} from "@delegora/ui/components/ui/collapsible";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import {
   ChevronRight,
   Brain,
@@ -25,27 +25,27 @@ import {
   AlertTriangle,
   ArrowUpRight,
   RotateCw,
-} from "@multica/ui/icons";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { useScrollFade } from "@multica/ui/hooks/use-scroll-fade";
-import { useReducedMotion } from "@multica/core/appearance";
-import { isTaskMessageTaskId, taskMessagesOptions } from "@multica/core/chat/queries";
+} from "@delegora/ui/icons";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { useScrollFade } from "@delegora/ui/hooks/use-scroll-fade";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { isTaskMessageTaskId, taskMessagesOptions } from "@delegora/core/chat/queries";
 import { RichContent } from "../../rich-content";
 import { RichContentScrollRootProvider } from "../../rich-content/scroll-root";
-import { copyText } from "@multica/ui/lib/clipboard";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { AttachmentList } from "../../issues/components/comment-card";
 import { PreviewSequenceProvider, collectPreviewSequence } from "../../editor";
-import type { AgentAvailability } from "@multica/core/agents";
-import { resolveFailureReasonKey } from "@multica/core/agents";
+import type { AgentAvailability } from "@delegora/core/agents";
+import { resolveFailureReasonKey } from "@delegora/core/agents";
 import type {
   ChatMessage,
   ChatPendingTask,
   ChatQuickAction,
   ChatWakeup,
   TaskMessagePayload,
-} from "@multica/core/types";
-import type { ChatTimelineItem } from "@multica/core/chat";
+} from "@delegora/core/types";
+import type { ChatTimelineItem } from "@delegora/core/chat";
 import { buildTimeline } from "../../common/task-transcript";
 import { readCommandInput, traceToolArgSummary } from "../../common/task-transcript/trace-event-presenter";
 import { OnboardingStarterCards } from "./onboarding-starter-cards";
@@ -1245,7 +1245,7 @@ function TimelineView({
 }: {
   items: ChatTimelineItem[];
   isStreaming?: boolean;
-  attachments?: import("@multica/core/types").Attachment[];
+  attachments?: import("@delegora/core/types").Attachment[];
   phase?: "streaming" | "settled";
   settledContent?: string;
   sourceId?: string;
@@ -1326,7 +1326,7 @@ function OuterProcessFold({
 }: {
   items: ChatTimelineItem[];
   isStreaming?: boolean;
-  attachments?: import("@multica/core/types").Attachment[];
+  attachments?: import("@delegora/core/types").Attachment[];
   phase?: "streaming" | "settled";
   stepCount?: number;
 }) {
@@ -1385,7 +1385,7 @@ function MiddleTextRow({
   phase = "settled",
 }: {
   item: ChatTimelineItem;
-  attachments?: import("@multica/core/types").Attachment[];
+  attachments?: import("@delegora/core/types").Attachment[];
   phase?: "streaming" | "settled";
 }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchStore } from "@multica/core/command-bar";
+import { useSearchStore } from "@delegora/core/command-bar";
 import type { PaletteStackEntry } from "./types";
 
 /** Open ⌘K straight on `entry`'s page, as if its command had been chosen. ⌫ goes back to the root. */

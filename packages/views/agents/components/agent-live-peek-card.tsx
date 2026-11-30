@@ -1,20 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef, type IssueRouteRef } from "@multica/core/paths";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef, type IssueRouteRef } from "@delegora/core/paths";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import {
   agentTaskSnapshotOptions,
   useAgentPresenceDetail,
-} from "@multica/core/agents";
-import { issueDetailOptions } from "@multica/core/issues";
-import type { AgentTask } from "@multica/core/types";
-import { AlertTriangle } from "@multica/ui/icons";
+} from "@delegora/core/agents";
+import { issueDetailOptions } from "@delegora/core/issues";
+import type { AgentTask } from "@delegora/core/types";
+import { AlertTriangle } from "@delegora/ui/icons";
 import { AppLink } from "../../navigation";
 import { useT, useTimeAgo } from "../../i18n";
 import { availabilityConfig, workloadConfig } from "../presence";

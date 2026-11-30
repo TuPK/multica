@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { WecomBindPage } from "@multica/views/wecom";
+import { WecomBindPage } from "@delegora/views/wecom";
 
 // /wecom/bind?token=<raw> is the smart-bot's "link your Delegora account"
 // destination. Suspense wraps useSearchParams per Next.js 15's CSR-bailout

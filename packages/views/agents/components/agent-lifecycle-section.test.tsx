@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enAgents from "../../locales/en/agents.json";
 import { AgentLifecycleSection } from "./agent-lifecycle-section";
 

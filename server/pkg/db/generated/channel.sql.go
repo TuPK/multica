@@ -1055,7 +1055,7 @@ RETURNING id, workspace_id, multica_user_id, installation_id, channel_type, chan
 
 type CreateChannelUserBindingParams struct {
 	WorkspaceID    pgtype.UUID `json:"workspace_id"`
-	MulticaUserID  pgtype.UUID `json:"multica_user_id"`
+	DelegoraUserID pgtype.UUID `json:"multica_user_id"`
 	InstallationID pgtype.UUID `json:"installation_id"`
 	ChannelType    string      `json:"channel_type"`
 	ChannelUserID  string      `json:"channel_user_id"`
@@ -1076,7 +1076,7 @@ type CreateChannelUserBindingParams struct {
 func (q *Queries) CreateChannelUserBinding(ctx context.Context, arg CreateChannelUserBindingParams) (ChannelUserBinding, error) {
 	row := q.db.QueryRow(ctx, createChannelUserBinding,
 		arg.WorkspaceID,
-		arg.MulticaUserID,
+		arg.DelegoraUserID,
 		arg.InstallationID,
 		arg.ChannelType,
 		arg.ChannelUserID,
@@ -1086,7 +1086,7 @@ func (q *Queries) CreateChannelUserBinding(ctx context.Context, arg CreateChanne
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,
@@ -1320,15 +1320,15 @@ WHERE workspace_id = $1 AND multica_user_id = $2
 `
 
 type DeleteChannelUserBindingsByWorkspaceMemberParams struct {
-	WorkspaceID   pgtype.UUID `json:"workspace_id"`
-	MulticaUserID pgtype.UUID `json:"multica_user_id"`
+	WorkspaceID    pgtype.UUID `json:"workspace_id"`
+	DelegoraUserID pgtype.UUID `json:"multica_user_id"`
 }
 
 // Application-layer integrity (replaces the old member-FK ON DELETE
 // CASCADE): prune every binding for a user who has been removed from a
 // workspace, across all installations in that workspace.
 func (q *Queries) DeleteChannelUserBindingsByWorkspaceMember(ctx context.Context, arg DeleteChannelUserBindingsByWorkspaceMemberParams) error {
-	_, err := q.db.Exec(ctx, deleteChannelUserBindingsByWorkspaceMember, arg.WorkspaceID, arg.MulticaUserID)
+	_, err := q.db.Exec(ctx, deleteChannelUserBindingsByWorkspaceMember, arg.WorkspaceID, arg.DelegoraUserID)
 	return err
 }
 
@@ -1344,9 +1344,9 @@ LIMIT 1
 `
 
 type FindChannelBindingForMemberParams struct {
-	WorkspaceID   pgtype.UUID `json:"workspace_id"`
-	MulticaUserID pgtype.UUID `json:"multica_user_id"`
-	ChannelType   string      `json:"channel_type"`
+	WorkspaceID    pgtype.UUID `json:"workspace_id"`
+	DelegoraUserID pgtype.UUID `json:"multica_user_id"`
+	ChannelType    string      `json:"channel_type"`
 }
 
 // Outbound notification lookup: given a Delegora member and a channel_type,
@@ -1359,12 +1359,12 @@ type FindChannelBindingForMemberParams struct {
 // one workspace (multi-bot org), the most-recently-bound wins — matches
 // FindReusableChannelUserBinding's tiebreak so the two lookups agree.
 func (q *Queries) FindChannelBindingForMember(ctx context.Context, arg FindChannelBindingForMemberParams) (ChannelUserBinding, error) {
-	row := q.db.QueryRow(ctx, findChannelBindingForMember, arg.WorkspaceID, arg.MulticaUserID, arg.ChannelType)
+	row := q.db.QueryRow(ctx, findChannelBindingForMember, arg.WorkspaceID, arg.DelegoraUserID, arg.ChannelType)
 	var i ChannelUserBinding
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,
@@ -1388,10 +1388,10 @@ LIMIT 1
 `
 
 type FindChannelBindingForMemberOnAgentInstallationParams struct {
-	WorkspaceID   pgtype.UUID `json:"workspace_id"`
-	MulticaUserID pgtype.UUID `json:"multica_user_id"`
-	ChannelType   string      `json:"channel_type"`
-	AgentID       pgtype.UUID `json:"agent_id"`
+	WorkspaceID    pgtype.UUID `json:"workspace_id"`
+	DelegoraUserID pgtype.UUID `json:"multica_user_id"`
+	ChannelType    string      `json:"channel_type"`
+	AgentID        pgtype.UUID `json:"agent_id"`
 }
 
 // Agent-attributed notification lookup: the same member lookup as
@@ -1418,7 +1418,7 @@ type FindChannelBindingForMemberOnAgentInstallationParams struct {
 func (q *Queries) FindChannelBindingForMemberOnAgentInstallation(ctx context.Context, arg FindChannelBindingForMemberOnAgentInstallationParams) (ChannelUserBinding, error) {
 	row := q.db.QueryRow(ctx, findChannelBindingForMemberOnAgentInstallation,
 		arg.WorkspaceID,
-		arg.MulticaUserID,
+		arg.DelegoraUserID,
 		arg.ChannelType,
 		arg.AgentID,
 	)
@@ -1426,7 +1426,7 @@ func (q *Queries) FindChannelBindingForMemberOnAgentInstallation(ctx context.Con
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,
@@ -1539,7 +1539,7 @@ func (q *Queries) FindReusableChannelUserBinding(ctx context.Context, arg FindRe
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,
@@ -2031,7 +2031,7 @@ func (q *Queries) GetChannelUserBindingByUserID(ctx context.Context, arg GetChan
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,

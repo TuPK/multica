@@ -52,7 +52,7 @@ describe("useSidebarTreeStore", () => {
   });
 
   it("opens new Team sections by default when hydrating older sidebar preferences", async () => {
-    localStorage.setItem("multica_sidebar_tree:legacy", JSON.stringify({
+    localStorage.setItem("delegora_sidebar_tree:legacy", JSON.stringify({
       state: { expanded: ["project:p1"], pinnedCollapsed: true },
       version: 0,
     }));
@@ -67,7 +67,7 @@ describe("useSidebarTreeStore", () => {
 
   describe("compact Inbox rows", () => {
     async function open(slug: string, stored?: { state: unknown; version: number }) {
-      if (stored) localStorage.setItem(`multica_sidebar_tree:${slug}`, JSON.stringify(stored));
+      if (stored) localStorage.setItem(`delegora_sidebar_tree:${slug}`, JSON.stringify(stored));
       setCurrentWorkspace(slug, `ws-${slug}`);
       await Promise.resolve();
       return useSidebarTreeStore.getState().inboxSettings;
@@ -116,7 +116,7 @@ describe("useSidebarTreeStore", () => {
 
     it("save the kept value with the copy, so a later default leaves it alone", async () => {
       await open("saved", { state: { expanded: [] }, version: 0 });
-      const saved = JSON.parse(localStorage.getItem("multica_sidebar_tree:saved")!);
+      const saved = JSON.parse(localStorage.getItem("delegora_sidebar_tree:saved")!);
       expect(saved.version).toBe(3);
       expect(saved.state.inboxSettings.compact).toBe(false);
     });

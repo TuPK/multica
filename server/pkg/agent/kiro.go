@@ -329,7 +329,7 @@ func (b *kiroBackend) Execute(ctx context.Context, prompt string, opts ExecOptio
 		initResult, err := c.request(runCtx, "initialize", map[string]any{
 			"protocolVersion": 1,
 			"clientInfo": map[string]any{
-				"name":    "multica-agent-sdk",
+				"name":    "delegora-agent-sdk",
 				"version": "0.2.0",
 			},
 			"clientCapabilities": map[string]any{},
@@ -733,7 +733,7 @@ func isKiroIssueCommentAddCommand(command string) bool {
 	}
 	executable := strings.ReplaceAll(strings.TrimPrefix(parts[0], "./"), `\`, "/")
 	switch executable {
-	case "$MULTICA_CLI_PATH", "${MULTICA_CLI_PATH}", "$env:MULTICA_CLI_PATH", "${env:MULTICA_CLI_PATH}":
+	case "$DELEGORA_CLI_PATH", "${DELEGORA_CLI_PATH}", "$env:DELEGORA_CLI_PATH", "${env:DELEGORA_CLI_PATH}":
 	case "delegora", "delegora.exe":
 	default:
 		if !strings.HasSuffix(executable, "/delegora") && !strings.HasSuffix(executable, "/delegora.exe") {
@@ -761,7 +761,7 @@ func kiroCommandWords(command string) []string {
 }
 
 // trimLeadingEnvAssignments drops leading `KEY=VALUE` tokens so an invocation
-// like `MULTICA_TOKEN=x delegora issue comment add ...` is still recognized.
+// like `DELEGORA_TOKEN=x delegora issue comment add ...` is still recognized.
 func trimLeadingEnvAssignments(parts []string) []string {
 	for len(parts) > 0 && isEnvAssignment(parts[0]) {
 		parts = parts[1:]

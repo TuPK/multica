@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Database tests for the order routes. They skip unless

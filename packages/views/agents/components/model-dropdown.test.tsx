@@ -3,8 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { RuntimeModelsResult } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { RuntimeModelsResult } from "@delegora/core/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enAgents from "../../locales/en/agents.json";
 import enCommon from "../../locales/en/common.json";
@@ -34,7 +34,7 @@ const CODEX_MODELS: RuntimeModelsResult = {
 let discovery: () => Promise<RuntimeModelsResult> = async () => CODEX_MODELS;
 const mockRefreshRuntimeModels = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeModelsOptions: (runtimeId: string | null) => ({
     enabled: Boolean(runtimeId),
     queryKey: ["runtime-models", runtimeId, discoveryKey],

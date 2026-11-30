@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/internal/emailhash"
-	"github.com/multica-ai/multica/platform-management/internal/mfa"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/internal/emailhash"
+	"github.com/TuPK/multica/platform-management/internal/mfa"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 const (
@@ -35,7 +35,7 @@ const (
 // mfaSecret is the base32 TOTP secret the fake staff member enrolled.
 const mfaSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 
-// testKey is the 32-byte MULTICA_MFA_SECRET_KEY of these tests.
+// testKey is the 32-byte DELEGORA_MFA_SECRET_KEY of these tests.
 func testKey() []byte {
 	key := make([]byte, 32)
 	for i := range key {

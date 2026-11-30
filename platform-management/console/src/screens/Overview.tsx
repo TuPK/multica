@@ -32,7 +32,7 @@ import {
   RefreshCw,
   Shield,
   Users,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useCreateCompanyFloor, useSetCompanySeats, type CompanyFloor, type SeatPlan } from "@multica/core/company";
+import { useCreateCompanyFloor, useSetCompanySeats, type CompanyFloor, type SeatPlan } from "@delegora/core/company";
 import { useT } from "../../i18n";
 
 /**

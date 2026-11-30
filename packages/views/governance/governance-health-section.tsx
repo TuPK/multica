@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { governanceHealthOptions, type HealthReport, type ScheduledJobStatus } from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { governanceHealthOptions, type HealthReport, type ScheduledJobStatus } from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import { useT } from "../i18n";
 import { useTimeAgo } from "../i18n/use-time-ago";
 

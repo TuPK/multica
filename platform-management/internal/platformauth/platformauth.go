@@ -25,11 +25,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/internal/emailhash"
-	"github.com/multica-ai/multica/platform-management/internal/mfa"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/internal/emailhash"
+	"github.com/TuPK/multica/platform-management/internal/mfa"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 const (
@@ -497,7 +497,7 @@ func (h *Handler) checkSecondFactor(ctx context.Context, hash, email, totp strin
 	}
 	secretText, err := h.Crypto.Open(sealed)
 	if err != nil {
-		h.Log.Error("platform sign-in: the stored second-factor secret does not open; check MULTICA_MFA_SECRET_KEY", "email_hash", hash)
+		h.Log.Error("platform sign-in: the stored second-factor secret does not open; check DELEGORA_MFA_SECRET_KEY", "email_hash", hash)
 		return "", "", 0, verifyRefused
 	}
 	step, ok := mfa.MatchStep(secretText, totp, h.Now())

@@ -28,7 +28,7 @@ import {
   Trash2,
   UserPlus,
   Users,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { Button } from "@astryxdesign/core/Button";
 import { StatusBadge } from "./StatusBadge";
 import type { MeResponse } from "./types";

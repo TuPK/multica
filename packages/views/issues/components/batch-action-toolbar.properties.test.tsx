@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
-import type { Issue, IssueProperty } from "@multica/core/types";
+import type { Issue, IssueProperty } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { BatchActionToolbar } from "./batch-action-toolbar";
 
@@ -10,24 +10,24 @@ const PROPERTIES = vi.hoisted(() => [
   { id: "notes", name: "Notes", type: "multi_text", config: {}, archived: false },
 ] as IssueProperty[]);
 
-vi.mock("@multica/core/issues/stores/selection-store", () => ({
+vi.mock("@delegora/core/issues/stores/selection-store", () => ({
   useIssueSelectionStore: (selector: (s: typeof selection) => unknown) => selector(selection),
 }));
-vi.mock("@multica/core/issues/use-issue-deletion", () => ({
+vi.mock("@delegora/core/issues/use-issue-deletion", () => ({
   useIssueDeletion: () => ({ canDelete: () => true, offersDelete: true }),
 }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useSetIssueRunQueue: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
   useBatchSetRunQueue: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
   useBatchUpdateIssues: () => ({ mutateAsync: batchUpdate, isPending: false }),
   useBatchDeleteIssues: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/issue-workflows", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/issue-workflows", () => ({
   useIssueWorkflows: () => ({ workflows: [] }),
   useRoomRoster: () => ({ squads: [], agents: [] }),
   sharedWorkflowStatusKeys: () => null,
@@ -36,8 +36,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQuery: () => ({ data: PROPERTIES }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
 vi.mock("../../navigation", () => ({

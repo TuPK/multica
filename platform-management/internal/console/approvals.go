@@ -3,8 +3,8 @@ package console
 import (
 	"net/http"
 
-	"github.com/multica-ai/multica/platform-management/internal/deletionrequest"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/deletionrequest"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Two-person approval (spec R6 section 3c.6, M49): a system_admin other than the

@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePresence } from "motion/react";
 import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/dom";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 
 /** Match the description's EditorBubbleMenu geometry for readonly selections. */
 export function CommentSelectionBubble({ range, source, children, owner, markerRanges, markerZIndex = 20, onPositioned, keepVisibleWhenDetached = false }: {

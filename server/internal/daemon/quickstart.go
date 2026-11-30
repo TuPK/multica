@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/quickstart"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/quickstart"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // quickstartRunTimeout stays under the server's ten-minute running window so

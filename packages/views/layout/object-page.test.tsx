@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Pencil } from "@multica/ui/icons";
+import { Pencil } from "@delegora/ui/icons";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 import { ScrollRestorationProvider, type ScrollRestorationAdapter } from "../platform";

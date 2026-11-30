@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/repocache"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/daemon/repocache"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // HealthResponse is returned by the daemon's local health endpoint.
@@ -81,7 +81,7 @@ type HealthResponse struct {
 	// render as an absent runtime, which is what made GH #6077 unactionable for
 	// the reporter (MUL-5439).
 	SkippedAgents map[string]string `json:"skipped_agents,omitempty"`
-	// ReloadPendingReason explains why the daemon has confirmed a multica
+	// ReloadPendingReason explains why the daemon has confirmed a delegora
 	// version change on disk but hasn't restarted into it yet — it was busy at
 	// the last barrier check and will retry when idle. Omitted when empty, so
 	// older consumers see no change. Diagnostic only: nothing keys off it.
@@ -201,9 +201,9 @@ func (d *Daemon) activeRepoCheckoutTask(r *http.Request) (activeRepoCheckoutTask
 // the dead end.
 func repoCheckoutListBinariesCommand() string {
 	if runtime.GOOS == "windows" {
-		return "where.exe multica"
+		return "where.exe delegora"
 	}
-	return "which -a multica"
+	return "which -a delegora"
 }
 
 // repoCheckoutAuthErrorMessage builds the rejection body. It has to be
@@ -229,7 +229,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
 
 	var b strings.Builder
 	b.WriteString("repo checkout requires an active task credential, and this request carried none. ")
-	b.WriteString("The multica CLI has sent that credential since ")
+	b.WriteString("The delegora CLI has sent that credential since ")
 	b.WriteString(repoCheckoutMinCLIVersion)
 	b.WriteString(", so this request came from an older `delegora` binary")
 	if daemonVersion := strings.TrimSpace(d.cfg.CLIVersion); daemonVersion != "" {
@@ -348,7 +348,7 @@ func checkoutWorkDirOutsideOwnCheckout(ctx context.Context, root, workdir, bareP
 const (
 	repoCheckoutLockWaitTimeout = 10 * time.Second
 	repoCheckoutRetryAfter      = 2 * time.Second
-	repoCheckoutRetryHeader     = "X-Multica-Retryable"
+	repoCheckoutRetryHeader     = "X-Delegora-Retryable"
 	repoCheckoutRetryValueBusy  = "repo-busy"
 )
 

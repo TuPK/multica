@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Bot, ChevronRight, Mic, Paperclip } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
+import { Bot, ChevronRight, Mic, Paperclip } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
 import { CHAT_SCRIPT, COMMENT_SCRIPT, REPLY_SCRIPT, type VoiceScript } from "../copy";
 import { useStoryEnv } from "../env";
 import { AddButton, AgentPicker, ComposerSurface, DraftEditor, SendButton } from "../chat-frame";
@@ -155,7 +155,7 @@ function Avatar({ kind, className }: { kind: "agent" | "human"; className?: stri
   ) : (
     <span
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-full bg-multica-ink text-micro font-semibold text-multica-paper",
+        "flex size-6 shrink-0 items-center justify-center rounded-full bg-delegora-ink text-micro font-semibold text-delegora-paper",
         className,
       )}
     >

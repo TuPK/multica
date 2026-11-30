@@ -2,17 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Download, Loader2 } from "@multica/ui/icons";
+import { Download, Loader2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   Table,
   TableBody,
@@ -20,15 +20,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@multica/ui/components/ui/table";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useCan } from "@multica/core/permissions";
+} from "@delegora/ui/components/ui/table";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useCan } from "@delegora/core/permissions";
 import {
   auditEventsOptions,
   exportAuditCsv,
   type AuditEvent,
   type AuditFilters,
-} from "@multica/core/audit";
+} from "@delegora/core/audit";
 import { useLocale, useT } from "../../i18n";
 import { SettingsReadOnlyNotice, SettingsTab } from "./settings-layout";
 

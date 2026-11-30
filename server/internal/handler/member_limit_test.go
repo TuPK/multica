@@ -10,9 +10,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/entitlement/entitlementtest"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement/entitlementtest"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // memberLimitWorkspace is a workspace of its own, so its member and
@@ -28,7 +28,7 @@ func memberLimitWorkspace(t *testing.T, members int) string {
 	dbfx.Cleanup(t, `DELETE FROM entitlement_limit_overage WHERE workspace_id = $1`, workspaceID)
 	dbfx.Member(t, workspaceID, testUserID, "owner")
 	for i := 0; i < members; i++ {
-		userID := dbfx.User(t, fmt.Sprintf("Member limit %s %d", suffix, i), fmt.Sprintf("member-limit-%s-%d@multica.ai", suffix, i))
+		userID := dbfx.User(t, fmt.Sprintf("Member limit %s %d", suffix, i), fmt.Sprintf("member-limit-%s-%d@delegora.io.vn", suffix, i))
 		dbfx.Member(t, workspaceID, userID, "member")
 	}
 	return workspaceID
@@ -126,7 +126,7 @@ func TestCreateInvitationUnderEachMemberLimitAction(t *testing.T) {
 			workspaceID := memberLimitWorkspace(t, 4)
 			useMemberLimit(t, workspaceID, tc.action, 5)
 
-			resp := inviteToWorkspace(t, workspaceID, "sixth-"+uuid.NewString()+"@multica.ai")
+			resp := inviteToWorkspace(t, workspaceID, "sixth-"+uuid.NewString()+"@delegora.io.vn")
 			if tc.want == http.StatusForbidden {
 				wantMemberLimitReached(t, resp)
 				if n := invitationCount(t, workspaceID); n != 0 {
@@ -146,7 +146,7 @@ func TestCreateInvitationWithinMemberLimitRecordsNothing(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 3)
 	useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 
-	inviteToWorkspace(t, workspaceID, "fifth-"+uuid.NewString()+"@multica.ai").Want(http.StatusCreated)
+	inviteToWorkspace(t, workspaceID, "fifth-"+uuid.NewString()+"@delegora.io.vn").Want(http.StatusCreated)
 	if got := memberLimitOverageOf(t, workspaceID); got != (memberLimitOverage{}) {
 		t.Fatalf("overage = %+v, want none", got)
 	}
@@ -155,10 +155,10 @@ func TestCreateInvitationWithinMemberLimitRecordsNothing(t *testing.T) {
 // A pending invitation already holds a slot, so it counts against a new one.
 func TestCreateInvitationCountsPendingInvitations(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 3)
-	pendingInvitation(t, workspaceID, "pending-"+uuid.NewString()+"@multica.ai", "")
+	pendingInvitation(t, workspaceID, "pending-"+uuid.NewString()+"@delegora.io.vn", "")
 	useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 
-	wantMemberLimitReached(t, inviteToWorkspace(t, workspaceID, "sixth-"+uuid.NewString()+"@multica.ai"))
+	wantMemberLimitReached(t, inviteToWorkspace(t, workspaceID, "sixth-"+uuid.NewString()+"@delegora.io.vn"))
 }
 
 // Accepting takes the slot the invitation holds: 4 members plus this
@@ -175,10 +175,10 @@ func TestAcceptInvitationTakesTheSlotItHolds(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			workspaceID := memberLimitWorkspace(t, tc.members)
-			email := "invitee-" + uuid.NewString() + "@multica.ai"
+			email := "invitee-" + uuid.NewString() + "@delegora.io.vn"
 			userID := dbfx.User(t, "Member limit invitee", email)
 			invitationID := pendingInvitation(t, workspaceID, email, userID)
-			pendingInvitation(t, workspaceID, "other-"+uuid.NewString()+"@multica.ai", "")
+			pendingInvitation(t, workspaceID, "other-"+uuid.NewString()+"@delegora.io.vn", "")
 			useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 
 			req := newRequest(http.MethodPost, "/api/invitations/"+invitationID+"/accept", nil)
@@ -209,7 +209,7 @@ func joinWorkspaceByLink(t *testing.T, code, userID string) *testutil.Response {
 func TestJoinShareLinkRefusedWhenWorkspaceIsFull(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 4)
 	link := createTestShareLink(t, workspaceID, "member", 5, 0)
-	userID := dbfx.User(t, "Member limit joiner", "joiner-"+uuid.NewString()+"@multica.ai")
+	userID := dbfx.User(t, "Member limit joiner", "joiner-"+uuid.NewString()+"@delegora.io.vn")
 	useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 
 	wantMemberLimitReached(t, joinWorkspaceByLink(t, link.Code, userID))
@@ -226,10 +226,10 @@ func TestJoinShareLinkRefusedWhenWorkspaceIsFull(t *testing.T) {
 func TestJoinShareLinkTakesTheJoinersInvitationSlot(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 3)
 	link := createTestShareLink(t, workspaceID, "member", 5, 0)
-	email := "invited-joiner-" + uuid.NewString() + "@multica.ai"
+	email := "invited-joiner-" + uuid.NewString() + "@delegora.io.vn"
 	userID := dbfx.User(t, "Member limit invited joiner", email)
 	invitationID := pendingInvitation(t, workspaceID, email, userID)
-	pendingInvitation(t, workspaceID, "other-"+uuid.NewString()+"@multica.ai", "")
+	pendingInvitation(t, workspaceID, "other-"+uuid.NewString()+"@delegora.io.vn", "")
 	useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 
 	joinWorkspaceByLink(t, link.Code, userID).Want(http.StatusOK)
@@ -245,7 +245,7 @@ func TestMemberLimitRefreshesPolicyBeforeRefusing(t *testing.T) {
 	stub := useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
 	stub.SetRefreshed(uuid.MustParse(workspaceID), entitlement.GateMembers, memberLimitDecision(entitlement.ActionOff, 0))
 
-	inviteToWorkspace(t, workspaceID, "after-upgrade-"+uuid.NewString()+"@multica.ai").Want(http.StatusCreated)
+	inviteToWorkspace(t, workspaceID, "after-upgrade-"+uuid.NewString()+"@delegora.io.vn").Want(http.StatusCreated)
 	if refreshes := stub.Refreshes(); len(refreshes) != 1 || refreshes[0].Gate != entitlement.GateMembers {
 		t.Fatalf("refreshes = %+v, want one members refresh", refreshes)
 	}
@@ -269,7 +269,7 @@ func TestConcurrentInvitationsTakeTheLastSlotOnce(t *testing.T) {
 			defer wg.Done()
 			<-start
 			req := newRequest(http.MethodPost, "/api/workspaces/"+workspaceID+"/members", CreateMemberRequest{
-				Email: fmt.Sprintf("race-%d-%s@multica.ai", i, uuid.NewString()), Role: "member",
+				Email: fmt.Sprintf("race-%d-%s@delegora.io.vn", i, uuid.NewString()), Role: "member",
 			})
 			req.Header.Set("X-Workspace-ID", workspaceID)
 			rec := httptest.NewRecorder()
@@ -299,7 +299,7 @@ func TestConcurrentInvitationsTakeTheLastSlotOnce(t *testing.T) {
 
 func TestGetMemberLimit(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 2)
-	pendingInvitation(t, workspaceID, "pending-"+uuid.NewString()+"@multica.ai", "")
+	pendingInvitation(t, workspaceID, "pending-"+uuid.NewString()+"@delegora.io.vn", "")
 
 	get := func() MemberLimitResponse {
 		req := newRequest(http.MethodGet, "/api/workspaces/"+workspaceID+"/member-limit", nil)
@@ -343,7 +343,7 @@ func TestGetMemberLimitRefreshesBeforeReportingFull(t *testing.T) {
 func TestHeldInvitationGoesThroughOnceThePolicyCatchesUp(t *testing.T) {
 	workspaceID := memberLimitWorkspace(t, 4)
 	stub := useMemberLimit(t, workspaceID, entitlement.ActionEnforce, 5)
-	email := "held-" + uuid.NewString() + "@multica.ai"
+	email := "held-" + uuid.NewString() + "@delegora.io.vn"
 
 	wantMemberLimitReached(t, inviteToWorkspace(t, workspaceID, email))
 

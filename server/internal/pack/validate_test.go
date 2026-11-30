@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 // overLimit builds a skills-only bundle that is valid except for its size.
@@ -57,7 +57,7 @@ func TestValidate_BrokenPacks(t *testing.T) {
 			"squad-bundle.json": strings.Replace(fileOf(t, "native_bundle", "squad-bundle.json"), `"leader": "planner"`, `"leader": ""`, 1),
 		}}).bundle(t), code: "pack_leader_invalid", path: "leader"},
 		{name: "a native bundle with no agent besides its lead", bundle: (&bundleCase{dir: "native_bundle", set: map[string]string{
-			"squad-bundle.json": `{"format":"multica.squad-bundle/v1","id":"x","version":"1","name":"X","leader":"planner","agents":[{"key":"planner","name":"Planner","description":"d","instructions":"agents/planner/instructions.md"}]}`,
+			"squad-bundle.json": `{"format":"delegora.squad-bundle/v1","id":"x","version":"1","name":"X","leader":"planner","agents":[{"key":"planner","name":"Planner","description":"d","instructions":"agents/planner/instructions.md"}]}`,
 		}}).bundle(t), code: "pack_no_member_agent", path: "agents"},
 		{name: "an instructions path that leaves the bundle", bundle: (&bundleCase{dir: "broken/path_escape"}).bundle(t),
 			code: "pack_path_unsafe", path: "agents[beta].instructions"},
@@ -118,7 +118,7 @@ func TestValidate_BrokenPacks(t *testing.T) {
 	})
 
 	t.Run("the four good bundles have no error", func(t *testing.T) {
-		for _, dir := range []string{"native_bundle", "multica_pack", "claude_agents", "skills_only"} {
+		for _, dir := range []string{"native_bundle", "delegora_pack", "claude_agents", "skills_only"} {
 			b := loadDir(t, dir)
 			if issues := errorIssues(Validate(b, mustNormalize(t, b))); len(issues) != 0 {
 				t.Errorf("%s: %+v", dir, issues)

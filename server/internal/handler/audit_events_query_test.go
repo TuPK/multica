@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 const auditTestUUID = "0190a2f4-7b1c-7c3e-9a55-2d1f6c0a4b11"

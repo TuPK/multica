@@ -146,7 +146,7 @@ func (b *Bridge) transferReplyFile(ctx context.Context, r *run, d deliveredFile)
 	if name == "" {
 		name = d.FileID
 	}
-	taskAPI := *b.multica
+	taskAPI := *b.delegora
 	taskAPI.token = r.Reply.token
 	if err := ctx.Err(); err != nil {
 		return "", err

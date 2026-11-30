@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Eye } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { projectListOptions } from "@multica/core/projects/queries";
-import type { Project } from "@multica/core/types";
+import { Eye } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import type { Project } from "@delegora/core/types";
 import { useNavigation } from "../../navigation";
 import { AutoArchivePromptDialog } from "../../inbox/components/auto-archive-prompt-dialog";
 import { inboxTabFromParam } from "../../inbox/components/inbox-view";

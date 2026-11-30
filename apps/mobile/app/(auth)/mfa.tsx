@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { MulticaLogo } from "@/components/brand/multica-logo";
+import { DelegoraLogo } from "@/components/brand/delegora-logo";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
@@ -65,7 +65,7 @@ export default function MfaVerify() {
       >
         <View className="flex-1 justify-center px-6 gap-6">
           <View className="items-center gap-3">
-            <MulticaLogo size={30} />
+            <DelegoraLogo size={30} />
             <View className="gap-1 items-center">
               <Text className="text-2xl font-semibold text-foreground">
                 {t("mfa.title")}

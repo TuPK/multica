@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 const openAlexSelect = "id,doi,title,authorships,abstract_inverted_index,publication_date,primary_location,ids,type,is_paratext,referenced_works,open_access"

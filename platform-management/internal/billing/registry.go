@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/multica-ai/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/money"
 )
 
 // ErrNoProvider means no payment provider is configured for the currency.

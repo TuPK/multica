@@ -1,6 +1,6 @@
 ---
 title: 环境
-description: 在任务侧栏里看到任务的运行启动了哪些开发服务和 App；在 .multica/environments.toml 里声明它们，成员就能在侧栏里启动、停止和查看日志。
+description: 在任务侧栏里看到任务的运行启动了哪些开发服务和 App；在 .delegora/environments.toml 里声明它们，成员就能在侧栏里启动、停止和查看日志。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -12,7 +12,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 | | 自动识别 | 声明式 |
 |---|---|---|
-| 从哪里来 | 守护进程发现某次运行的目录里有服务在监听端口 | 仓库在 `.multica/environments.toml` 里描述，智能体用 `delegora env start` 启动 |
+| 从哪里来 | 守护进程发现某次运行的目录里有服务在监听端口 | 仓库在 `.delegora/environments.toml` 里描述，智能体用 `delegora env start` 启动 |
 | 需要配置 | 不需要 | 在仓库里加这个文件 |
 | 运行结束后 | 进程还在就一直显示 | 由守护进程托管，直到被停止或 TTL 到期 |
 | 在侧栏里可以 | 打开、复制地址、停止 | 打开、复制地址、启动、停止、重启、查看日志 |
@@ -39,12 +39,12 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## 声明环境 [#declare]
 
-在仓库根目录添加 `.multica/environments.toml`，并提交到运行会检出的分支上。侧栏只在检出代码的根目录或下一级目录里查找这个文件，文件有错误时会跳过；`delegora env start` 会报告具体哪里有问题。每个 `[environments.<name>]` 表是一个环境：
+在仓库根目录添加 `.delegora/environments.toml`，并提交到运行会检出的分支上。侧栏只在检出代码的根目录或下一级目录里查找这个文件，文件有错误时会跳过；`delegora env start` 会报告具体哪里有问题。每个 `[environments.<name>]` 表是一个环境：
 
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -60,9 +60,9 @@ delegora env start web
 
 | 字段 | 必填 | 默认值 | 含义 |
 |---|---|---|---|
-| `start` | 是 | | 启动环境的 shell 命令。在 `.multica/` 所在的目录里用 `/bin/sh -c` 执行。 |
+| `start` | 是 | | 启动环境的 shell 命令。在 `.delegora/` 所在的目录里用 `/bin/sh -c` 执行。 |
 | `label` | 否 | 环境名 | 侧栏里显示的名字。 |
-| `url` | 否 | `http://localhost:$MULTICA_PORT` | 成员打开它的地址。没有页面的环境（例如后台 worker 或桌面 App）设为 `url = ""`。 |
+| `url` | 否 | `http://localhost:$DELEGORA_PORT` | 成员打开它的地址。没有页面的环境（例如后台 worker 或桌面 App）设为 `url = ""`。 |
 | `ready` | 否 | 与 `url` 相同 | 反复检查的地址，返回任意小于 500 的状态码即视为就绪（404 也算）。既没有 `ready` 也没有 `url` 时，`start` 一启动就算运行中。 |
 | `stop` | 否 | | 守护进程向进程发信号之前先执行的命令。`start` 创建了不归它的进程所有的东西（例如容器）时需要它。 |
 | `ttl` | 否 | `24h` | 运行多久后自动停止，范围 `1m` 到 `168h`。单位用 `s`、`m` 或 `h`；不支持 `7d`。 |
@@ -71,17 +71,17 @@ delegora env start web
 
 ### 端口和变量 [#ports]
 
-每个环境分到十个自己专用的空闲端口：`MULTICA_PORT` 到 `MULTICA_PORT+9`。同一台机器上的两次运行、两条任务都不会冲突，所以不要写死端口。
+每个环境分到十个自己专用的空闲端口：`DELEGORA_PORT` 到 `DELEGORA_PORT+9`。同一台机器上的两次运行、两条任务都不会冲突，所以不要写死端口。
 
 `start` 和 `stop` 能拿到这些变量：
 
 | 变量 | 值 |
 |---|---|
-| `MULTICA_PORT` | 端口段的第一个端口，例如 `41000` |
-| `MULTICA_ENVIRONMENT` | 环境名 |
+| `DELEGORA_PORT` | 端口段的第一个端口，例如 `41000` |
+| `DELEGORA_ENVIRONMENT` | 环境名 |
 | `PATH` | 执行 `delegora env start` 的智能体的 `PATH`，这样仓库的工具链能被找到。从侧栏启动时，沿用智能体上一次在这条任务上启动这个环境时的 `PATH`。 |
 
-它们还会继承守护进程的环境变量，但不包括 `MULTICA_*` 变量（凭据也在其中）：环境不能以这次运行的身份操作。`url` 和 `ready` 里只会替换 `$MULTICA_PORT`（或 `${MULTICA_PORT}`）。需要第二个端口时，在 shell 里计算，例如 `API_PORT=$((MULTICA_PORT + 1))`。
+它们还会继承守护进程的环境变量，但不包括 `DELEGORA_*` 变量（凭据也在其中）：环境不能以这次运行的身份操作。`url` 和 `ready` 里只会替换 `$DELEGORA_PORT`（或 `${DELEGORA_PORT}`）。需要第二个端口时，在 shell 里计算，例如 `API_PORT=$((DELEGORA_PORT + 1))`。
 
 ### 让 `start` 留在前台 [#foreground]
 
@@ -93,7 +93,7 @@ delegora env start web
 
 ## 示例 [#examples]
 
-每个示例都是一份完整的 `.multica/environments.toml`。把 `npm ci` 换成仓库所用包管理器的安装命令（`pnpm install --frozen-lockfile`、`yarn install --immutable`）。
+每个示例都是一份完整的 `.delegora/environments.toml`。把 `npm ci` 换成仓库所用包管理器的安装命令（`pnpm install --frozen-lockfile`、`yarn install --immutable`）。
 
 <Tabs items={["Next.js", "Vite", "Go API", "Web + API", "docker compose"]}>
 <Tab value="Next.js">
@@ -101,7 +101,7 @@ delegora env start web
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx next dev --port $MULTICA_PORT"
+start = "npm ci && npx next dev --port $DELEGORA_PORT"
 ttl = "24h"
 ```
 
@@ -111,7 +111,7 @@ ttl = "24h"
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -123,8 +123,8 @@ ttl = "24h"
 ```toml
 [environments.api]
 label = "API"
-start = "PORT=$MULTICA_PORT go run ./cmd/server"
-ready = "http://localhost:$MULTICA_PORT/healthz"
+start = "PORT=$DELEGORA_PORT go run ./cmd/server"
+ready = "http://localhost:$DELEGORA_PORT/healthz"
 ttl = "8h"
 ```
 
@@ -137,9 +137,9 @@ ttl = "8h"
 [environments.app]
 label = "Web + API"
 start = """
-API_PORT=$((MULTICA_PORT + 1))
+API_PORT=$((DELEGORA_PORT + 1))
 (cd api && PORT=$API_PORT go run .) &
-cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $MULTICA_PORT --strictPort
+cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $DELEGORA_PORT --strictPort
 """
 ttl = "24h"
 ```
@@ -152,8 +152,8 @@ API 在后台运行，用端口段的第二个端口；Web 应用在前台运行
 ```toml
 [environments.stack]
 label = "Full stack"
-start = "docker compose -p env-$MULTICA_PORT up --build"
-stop = "docker compose -p env-$MULTICA_PORT down"
+start = "docker compose -p env-$DELEGORA_PORT up --build"
+stop = "docker compose -p env-$DELEGORA_PORT down"
 ttl = "8h"
 ```
 
@@ -164,10 +164,10 @@ services:
   web:
     build: .
     ports:
-      - "${MULTICA_PORT:-3000}:3000"
+      - "${DELEGORA_PORT:-3000}:3000"
 ```
 
-不加 `-d` 时 `up` 留在前台。容器归 Docker 所有，不属于环境的进程，所以要靠 `stop` 把它们关掉。`-p env-$MULTICA_PORT` 让每个环境有自己的 Compose 项目，并行的运行不会共用容器。
+不加 `-d` 时 `up` 留在前台。容器归 Docker 所有，不属于环境的进程，所以要靠 `stop` 把它们关掉。`-p env-$DELEGORA_PORT` 让每个环境有自己的 Compose 项目，并行的运行不会共用容器。
 
 </Tab>
 </Tabs>
@@ -178,7 +178,7 @@ services:
 
 | 命令 | 作用 |
 |---|---|
-| `delegora env start <name>` | 按当前目录或上级目录里找到的 `.multica/environments.toml` 启动环境。等它就绪后打印 URL。这条任务上已有同名环境从同一份代码运行时，直接返回它。 |
+| `delegora env start <name>` | 按当前目录或上级目录里找到的 `.delegora/environments.toml` 启动环境。等它就绪后打印 URL。这条任务上已有同名环境从同一份代码运行时，直接返回它。 |
 | `delegora env start <name> --wait=false` | 启动后立即返回。 |
 | `delegora env list` | 列出这条任务在本机上的环境，包括状态、URL 和日志路径。 |
 | `delegora env stop <name>` | 停止这条任务在本机上同名的运行中环境：有 `stop` 命令就先执行它，再向剩余进程发送 `SIGTERM`，10 秒后发送 `SIGKILL`。同名的有好几个在运行时，只停止其中一个；要停止特定的那个，请用侧栏。 |
@@ -186,7 +186,7 @@ services:
 三个命令都支持 `--output json`。`delegora environment` 是 `delegora env` 的完整写法。
 
 <Callout type="info">
-这些命令使用当前运行的凭据，所以**只能在智能体的运行中使用**。在你自己的终端里执行会报错 `MULTICA_DAEMON_PORT not set`。想自己启动或停止环境，请用侧栏。
+这些命令使用当前运行的凭据，所以**只能在智能体的运行中使用**。在你自己的终端里执行会报错 `DELEGORA_DAEMON_PORT not set`。想自己启动或停止环境，请用侧栏。
 </Callout>
 
 启动命令在就绪前就退出时，`delegora env start` 会失败，并打印日志的最后几行。10 分钟后仍未响应时，命令会返回，环境保持**启动中**，并附上原因（例如 "not answering at http://localhost:41000"）。
@@ -198,7 +198,7 @@ services:
 每个环境显示状态、启动或结束的时间和启动者。不到 1 小时就到期时，到期时间显示在这一行上，在那之前显示在这一行的悬停提示里。**打开**会打开它的 URL，**复制地址**会复制 URL。已经结束的环境收在"N 个已结束"里。
 
 - **启动**：点击**环境**旁边的 **+**。菜单列出每台机器上最近一次运行声明的环境，选中后用那次运行的代码启动。菜单也提供让智能体来启动，例如那份代码已被清理时：智能体准备好代码后执行 `delegora env start`；项目里没有声明时，它会自己判断怎么启动。任务还没有环境时这个区域不显示；有运行声明过环境后，改用侧栏底部以“添加”开头的那一行，例如**添加环境**或**添加唤醒或环境**。任务的运行都没有声明环境时，想让智能体启动，就在评论里 @ 智能体。
-- **停止、重启、查看日志**：打开环境的**更多操作**菜单。**重启**会重新读取代码里的声明，所以那份代码和其中的 `.multica/environments.toml` 必须还在。自动识别的服务只有**停止**，并且需要确认。
+- **停止、重启、查看日志**：打开环境的**更多操作**菜单。**重启**会重新读取代码里的声明，所以那份代码和其中的 `.delegora/environments.toml` 必须还在。自动识别的服务只有**停止**，并且需要确认。
 
 启动、停止和重启需要工作区成员能访问这条任务，并且能使用那台机器的运行时（参见[守护进程与运行时](/daemon-runtimes)）。机器必须在线，且上面的 Delegora 版本支持环境操作；否则按钮会说明缺了什么。查看日志只需要能访问这条任务。
 
@@ -228,11 +228,11 @@ services:
 
 ## 让智能体来写这个文件 [#agent]
 
-智能体知道这个格式：每个智能体都会收到 Delegora 内置的平台技能，其中说明了 `.multica/environments.toml` 的写法和验证方法。可以直接在任务里提，例如：
+智能体知道这个格式：每个智能体都会收到 Delegora 内置的平台技能，其中说明了 `.delegora/environments.toml` 的写法和验证方法。可以直接在任务里提，例如：
 
-> 给这个仓库加一个 `.multica/environments.toml`，让 Web 应用可以用 `delegora env start` 启动。先启动一次确认能用，再提 PR。
+> 给这个仓库加一个 `.delegora/environments.toml`，让 Web 应用可以用 `delegora env start` 启动。先启动一次确认能用，再提 PR。
 
-智能体会先弄清项目怎么启动，用 `MULTICA_PORT` 写好端口，启动环境确认能响应，然后像其他改动一样提交。合并之后，后续每次运行都能启动这个环境，成员也能在侧栏里启动。
+智能体会先弄清项目怎么启动，用 `DELEGORA_PORT` 写好端口，启动环境确认能响应，然后像其他改动一样提交。合并之后，后续每次运行都能启动这个环境，成员也能在侧栏里启动。
 
 ## 已知限制 [#limitations]
 

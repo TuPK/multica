@@ -10,7 +10,7 @@
  */
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import { ReactionBar } from "./reaction-bar";
 import { useToggleIssueReaction } from "@/data/mutations/issues";
 import { useAuthStore } from "@/data/auth-store";

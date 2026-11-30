@@ -15,9 +15,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The write path of the company knowledge base: drafts first, a person
@@ -272,7 +272,7 @@ func (s *KnowledgeService) workspaceClient(ctx context.Context, workspaceID pgty
 	}
 	key, err := s.Box.Open(row.ApiKeyCiphertext)
 	if err != nil {
-		return nil, fmt.Errorf("open workspace knowledge key (was MULTICA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
+		return nil, fmt.Errorf("open workspace knowledge key (was DELEGORA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
 	}
 	return s.Client.Workspace(string(key)), nil
 }

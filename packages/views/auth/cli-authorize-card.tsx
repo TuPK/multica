@@ -7,8 +7,8 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-} from "@multica/ui/components/ui/card";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/card";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../i18n";
 import { formatCliCallbackHost } from "./cli-callback";
 import { AUTH_BACKDROP_CLASS } from "./email-auth-parts";

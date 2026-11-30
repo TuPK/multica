@@ -20,11 +20,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Installing a pack of skills and agents (plan P24; spec 16.1 to 16.3; criteria N1 to N6). The bundles are the
@@ -297,8 +297,8 @@ func TestPackPreview_FourFormats(t *testing.T) {
 	})
 
 	t.Run("an agent pack of Delegora", func(t *testing.T) {
-		p := w.previewOK(t, packFixture(t, "multica_pack"))
-		if p.Format != "multica_pack" || p.ID != "field-researcher" || len(p.Agents) != 1 || len(p.Skills) != 2 || p.Leader != nil {
+		p := w.previewOK(t, packFixture(t, "delegora_pack"))
+		if p.Format != "delegora_pack" || p.ID != "field-researcher" || len(p.Agents) != 1 || len(p.Skills) != 2 || p.Leader != nil {
 			t.Fatalf("preview = %+v", p)
 		}
 		if p.Agents[0].Key != "field_researcher" || !p.Agents[0].SkillsDeclared || len(p.Agents[0].Skills) != 2 {
@@ -377,7 +377,7 @@ func TestPackPreview_WritesNothing(t *testing.T) {
 	setupHubImportTest(t)
 	w := newPackWorkspace(t)
 	before := packCounts(t, w.ID)
-	for _, dir := range []string{"native_bundle", "multica_pack", "claude_agents", "skills_only"} {
+	for _, dir := range []string{"native_bundle", "delegora_pack", "claude_agents", "skills_only"} {
 		w.previewOK(t, packFixture(t, dir))
 		sameCounts(t, "after the preview of "+dir, before, packCounts(t, w.ID))
 	}
@@ -1083,7 +1083,7 @@ func TestPackCommit_RuntimeOfAnotherPersonNeedsAccess(t *testing.T) {
 	setupHubImportTest(t)
 	w := newPackWorkspace(t)
 	private := dbfx.Runtime(t, "Private runtime", testutil.Cols{"workspace_id": w.ID, "owner_id": w.AdminID, "visibility": "private"})
-	preview := w.previewOKAs(t, w.MemberID, packFixture(t, "multica_pack"))
+	preview := w.previewOKAs(t, w.MemberID, packFixture(t, "delegora_pack"))
 	before := packCounts(t, w.ID)
 	// The rule of the agent create: a runtime that is private is used by its owner.
 	w.commit(t, w.MemberID, map[string]any{
@@ -1180,7 +1180,7 @@ func TestPackPreview_FromURLZip(t *testing.T) {
 	withPacks(t)
 	setupHubImportTest(t)
 	w := newPackWorkspace(t)
-	zipBytes := packZip(t, packFixture(t, "multica_pack"))
+	zipBytes := packZip(t, packFixture(t, "delegora_pack"))
 	server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, _ *http.Request) {
 		rw.Header().Set("Content-Type", "application/zip")
 		_, _ = rw.Write(zipBytes)
@@ -1189,7 +1189,7 @@ func TestPackPreview_FromURLZip(t *testing.T) {
 	req := w.request(w.AdminID, "POST", "/api/squads/packs/preview", map[string]any{"source": map[string]any{"kind": "url_zip", "url": server.URL + "/pack.zip"}})
 	var out PackPreviewResponse
 	testutil.Call(t, testHandler.PreviewSquadPack, req).Want(http.StatusOK).JSON(&out)
-	if out.Format != "multica_pack" || len(out.Agents) != 1 {
+	if out.Format != "delegora_pack" || len(out.Agents) != 1 {
 		t.Fatalf("preview = %+v", out)
 	}
 	bad := w.request(w.AdminID, "POST", "/api/squads/packs/preview", map[string]any{"source": map[string]any{"kind": "ftp", "url": "ftp://x"}})

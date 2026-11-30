@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/composio/composiotest"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/composio/composiotest"
 )
 
 func TestExecuteTool_ConnectedAccountIdentityOnWire(t *testing.T) {

@@ -16,7 +16,7 @@ var (
 )
 
 const (
-	fixtureEmail = "testutil-fixture@multica.ai"
+	fixtureEmail = "testutil-fixture@delegora.io.vn"
 	fixtureSlug  = "testutil-fixtures"
 )
 
@@ -200,7 +200,7 @@ func TestIssueNumbersDoNotCollide(t *testing.T) {
 func TestUserTableIsQuoted(t *testing.T) {
 	f := newFixture(t)
 
-	userID := f.User(t, "Quoted Name", "testutil-quoted@multica.ai")
+	userID := f.User(t, "Quoted Name", "testutil-quoted@delegora.io.vn")
 	var name string
 	f.QueryRow(t, `SELECT name FROM "user" WHERE id = $1`, userID).Scan(&name)
 	if name != "Quoted Name" {

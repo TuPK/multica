@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "@multica/ui/icons";
+import { Check } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { ObjectPanelSection } from "../../layout/object-page";
 

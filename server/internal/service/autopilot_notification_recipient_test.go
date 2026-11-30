@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement"
 )
 
 func TestResolveAutopilotNotificationRecipientRejectsFormerMember(t *testing.T) {

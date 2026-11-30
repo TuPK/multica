@@ -3,12 +3,12 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { Scan, TriangleAlert, X } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { Scan, TriangleAlert, X } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import { toast } from "sonner";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   ContentEditor,
   type ContentEditorRef,
@@ -22,17 +22,17 @@ import {
   useCoordinatedUploads,
   type UploadDraftBinding,
 } from "../../editor/use-coordinated-uploads";
-import { SubmitButton } from "@multica/ui/components/common/submit-button";
+import { SubmitButton } from "@delegora/ui/components/common/submit-button";
 import { ChatAddMenu } from "./chat-add-menu";
 import { CHAT_COLUMN, CHAT_GUTTER } from "./chat-column";
-import { useChatStore, DRAFT_NEW_SESSION } from "@multica/core/chat";
-import { attachmentToDraftUpload, type DraftUpload } from "@multica/core/drafts";
-import { createLogger } from "@multica/core/logger";
-import { useShortcut, type ShortcutChord } from "@multica/core/shortcuts";
+import { useChatStore, DRAFT_NEW_SESSION } from "@delegora/core/chat";
+import { attachmentToDraftUpload, type DraftUpload } from "@delegora/core/drafts";
+import { createLogger } from "@delegora/core/logger";
+import { useShortcut, type ShortcutChord } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../../common/shortcut-keycaps";
 import type { MentionItem } from "../../editor/extensions/mention-suggestion";
 import { escapeMarkdownLabel } from "../../editor/utils/escape-markdown-label";
-import type { Attachment, Project } from "@multica/core/types";
+import type { Attachment, Project } from "@delegora/core/types";
 import { ProjectPicker } from "../../projects/components/project-picker";
 import { ClearablePillButton } from "../../common/pill-button";
 import { StorageLimitNotice } from "../../billing/storage-limit-notice";
@@ -46,8 +46,8 @@ import {
   VoiceStrip,
   type ComposerVoice,
 } from "../../voice";
-import { useCommentDraftStore } from "@multica/core/issues/stores";
-import { composeAnnotatedReply, EMPTY_REPLY_ANNOTATIONS, hasReplyIntent } from "@multica/core/drafts/reply-annotation";
+import { useCommentDraftStore } from "@delegora/core/issues/stores";
+import { composeAnnotatedReply, EMPTY_REPLY_ANNOTATIONS, hasReplyIntent } from "@delegora/core/drafts/reply-annotation";
 import { ReplyAnnotations } from "../../issues/components/reply-annotations";
 import type { ChatAnnotations } from "./use-chat-annotations";
 

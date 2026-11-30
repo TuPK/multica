@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/remotemcp"
-	"github.com/multica-ai/multica/server/pkg/remotemcp/remotemcptest"
+	"github.com/TuPK/multica/server/pkg/remotemcp"
+	"github.com/TuPK/multica/server/pkg/remotemcp/remotemcptest"
 )
 
 func TestRemoteMCPServerNameUsesSafeDistinctContributionIdentities(t *testing.T) {

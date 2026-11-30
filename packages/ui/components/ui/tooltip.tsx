@@ -4,7 +4,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
 import { useEffect } from "react"
 
-import { cn } from "@multica/ui/lib/utils"
+import { cn } from "@delegora/ui/lib/utils"
 
 /** Hover time before a tooltip opens, shared by every tooltip in the app. */
 const TOOLTIP_OPEN_DELAY = 500
@@ -55,7 +55,7 @@ function TooltipProvider({
   )
 }
 
-// Tooltips in Multica carry non-interactive labels, shortcuts, and timestamps
+// Tooltips in Delegora carry non-interactive labels, shortcuts, and timestamps
 // (hover-interactive previews use HoverCard). Disabling the hoverable popup by
 // default puts `pointer-events: none` on the positioner and skips Base UI's
 // safe-polygon bridge, so moving upward across a dense column of triggers

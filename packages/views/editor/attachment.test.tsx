@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Attachment as AttachmentRecord } from "@multica/core/types";
+import type { Attachment as AttachmentRecord } from "@delegora/core/types";
 
 const {
   getAttachmentTextContentMock,
@@ -26,7 +26,7 @@ const {
   openByUrlMock: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getAttachmentTextContent: getAttachmentTextContentMock,
     getAttachment: getAttachmentMock,
@@ -84,8 +84,8 @@ vi.mock("../navigation", () => ({
   }),
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useWorkspaceSlug: () => "acme",
@@ -129,7 +129,7 @@ vi.mock("./attachment-download-context", () => ({
 }));
 
 import { Attachment } from "./attachment";
-import { configStore } from "@multica/core/config";
+import { configStore } from "@delegora/core/config";
 
 function makeRecord(overrides: Partial<AttachmentRecord> = {}): AttachmentRecord {
   return {
@@ -587,7 +587,7 @@ describe("Attachment — image dispatch", () => {
     const markdownUrl = `https://multica-api.copilothub.ai/api/attachments/${id}/download`;
     const att = makeRecord({
       id,
-      url: "https://minio:9000/multica/uploads/ws/shot.png",
+      url: "https://minio:9000/delegora/uploads/ws/shot.png",
       markdown_url: markdownUrl,
       download_url: "",
     });
@@ -634,7 +634,7 @@ describe("Attachment — image dispatch", () => {
     resolverState.attachments = [
       makeRecord({
         id,
-        url: "https://minio:9000/multica/uploads/ws/shot.png",
+        url: "https://minio:9000/delegora/uploads/ws/shot.png",
         markdown_url: markdownUrl,
         download_url: "",
       }),
@@ -681,7 +681,7 @@ describe("Attachment — image dispatch", () => {
         id,
         filename: "archive.zip",
         content_type: "application/zip",
-        url: "https://minio:9000/multica/uploads/ws/archive.zip",
+        url: "https://minio:9000/delegora/uploads/ws/archive.zip",
         markdown_url: markdownUrl,
         download_url: "",
       }),
@@ -817,14 +817,14 @@ describe("Attachment — image dispatch", () => {
     const att = makeRecord({
       // Raw private-bucket URL — must NOT be the rendered src.
       url: "https://prod.s3.amazonaws.com/key.png",
-      markdown_url: "https://api.multica.test/api/attachments/att-1/download",
+      markdown_url: "https://api.delegora.test/api/attachments/att-1/download",
       // bare API path on download_url — no signature query.
       download_url: "/api/attachments/att-1/download",
     });
     renderWithQuery(<Attachment attachment={{ kind: "record", attachment: att }} />);
     const img = document.querySelector("img");
     expect(img?.getAttribute("src")).toBe(
-      "https://api.multica.test/api/attachments/att-1/download",
+      "https://api.delegora.test/api/attachments/att-1/download",
     );
     expect(img?.getAttribute("src")).not.toContain("prod.s3.amazonaws.com");
   });
@@ -1120,7 +1120,7 @@ describe("Attachment — blob URL GC (MUL-7741)", () => {
     const id = "11111111-2222-3333-4444-555555555555";
     const markdownUrl = `https://multica-api.copilothub.ai/api/attachments/${id}/download`;
     resolverState.attachments = [
-      makeRecord({ id, url: "https://minio:9000/multica/uploads/ws/shot.png", markdown_url: markdownUrl, download_url: "" }),
+      makeRecord({ id, url: "https://minio:9000/delegora/uploads/ws/shot.png", markdown_url: markdownUrl, download_url: "" }),
     ];
     getAttachmentMock.mockResolvedValue(makeRecord({ id, download_url: `/api/attachments/${id}/download` }));
     const blob = new Blob(["png-bytes"], { type: "image/png" });

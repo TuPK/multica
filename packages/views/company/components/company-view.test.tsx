@@ -9,16 +9,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ViewStoreProvider } from "@multica/core/issues/stores/view-store-context";
-import { getIssueSurfaceViewStore } from "@multica/core/issues/stores/surface-view-store";
+import { ViewStoreProvider } from "@delegora/core/issues/stores/view-store-context";
+import { getIssueSurfaceViewStore } from "@delegora/core/issues/stores/surface-view-store";
 import { IssuePeekActionsContext } from "../../issues/surface/peek-context";
-import type { Issue, IssueStatus, Squad } from "@multica/core/types";
+import type { Issue, IssueStatus, Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { IssueContextMenuProvider } from "../../issues/actions/issue-actions-context-menu";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { companyKeys, proposalKeys, useCompanyFloorStore, type CompanyFloor, type Proposal } from "@multica/core/company";
-import { useModalStore } from "@multica/core/modals";
-import type { Agent } from "@multica/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { companyKeys, proposalKeys, useCompanyFloorStore, type CompanyFloor, type Proposal } from "@delegora/core/company";
+import { useModalStore } from "@delegora/core/modals";
+import type { Agent } from "@delegora/core/types";
 import { CompanyView } from "./company-view";
 
 // The stub engine: the worker is replaced by a fake that seats sessions the way the
@@ -72,12 +72,12 @@ class FakeWorker {
   terminate() {}
 }
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 // The seat writes are checked here; the seat menu has its own tests.
 const seats = vi.hoisted(() => ({ mutate: vi.fn() }));
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useSetCompanySeats: () => ({ mutate: seats.mutate }),
 }));
 
@@ -125,33 +125,33 @@ vi.mock("./company-board-dialog", () => ({
   CompanyBoardDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Board" /> : null),
 }));
 
-vi.mock("@multica/core/properties", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/properties")>()),
+vi.mock("@delegora/core/properties", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/properties")>()),
   propertyListOptions: () => ({ queryKey: ["properties"], queryFn: async () => [] }),
   useSetIssueProperty: () => ({ mutate: () => {} }),
   useUnsetIssueProperty: () => ({ mutate: () => {} }),
 }));
 
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({ getActorName: () => "Ada" }),
 }));
 
-vi.mock("@multica/core/auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/auth")>()),
+vi.mock("@delegora/core/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/auth")>()),
   useAuthStore: (selector: (state: { user: { id: string } }) => unknown) =>
     selector({ user: { id: "viewer-1" } }),
 }));
 
-vi.mock("@multica/core/agents", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/agents")>()),
+vi.mock("@delegora/core/agents", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/agents")>()),
   isAgentRuntimeBound: () => true,
   useAgentPresenceDetail: () => ({ availability: "offline", workload: null }),
   agentTaskSnapshotOptions: () => ({ queryKey: ["task-snapshot"], queryFn: async () => [] }),
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useCurrentWorkspace: () => ({ id: "ws-1", slug: "acme" }),

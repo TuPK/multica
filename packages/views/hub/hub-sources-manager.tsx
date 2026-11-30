@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ExternalLink, Globe, Pencil, Plus, Trash2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { cn } from "@multica/ui/lib/utils";
-import { hubSourcesOptions, useUpdateHubSource, type HubSource } from "@multica/core/hub";
+import { ExternalLink, Globe, Pencil, Plus, Trash2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { cn } from "@delegora/ui/lib/utils";
+import { hubSourcesOptions, useUpdateHubSource, type HubSource } from "@delegora/core/hub";
 import { useT, useTimeAgo } from "../i18n";
 import { CollectionPageState } from "../layout/collection-page";
 import { PAGE_GUTTER } from "../layout/page-header";

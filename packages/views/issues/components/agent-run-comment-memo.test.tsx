@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { forwardRef, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AgentTask, TimelineEntry } from "@multica/core/types";
+import type { AgentTask, TimelineEntry } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 // MUL-9426: the timeline rebuilds an agent reply's `commentProps` on every
@@ -24,7 +24,7 @@ vi.mock("./inline-comment-run", async () => {
   };
 });
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { uploadFile: vi.fn() },
   dispatchReasonCode: () => undefined,
   errorCode: () => undefined,
@@ -40,12 +40,12 @@ vi.mock("../../navigation", () => ({
 
 // The composer asks whether the viewer is a guest (MUL-9420); these tests
 // render as a member without an auth store.
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Ada" }),
 }));
 

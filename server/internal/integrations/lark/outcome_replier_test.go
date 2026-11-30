@@ -11,8 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // stubAPIClientWithRecorder is a fake APIClient that captures the
@@ -156,7 +156,7 @@ func TestLarkOutcomeReplierFallsBackToNoopWhenStubAPI(t *testing.T) {
 		BindingSvc:  &BindingTokenService{}, // not nil so we exercise the IsConfigured guard
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 	if _, isNoop := rep.(*noopReplier); !isNoop {
@@ -197,7 +197,7 @@ func TestLarkOutcomeReplierAgentOfflineSendsCard(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{agent: db.Agent{Name: "Trump"}},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 	inst := Installation{AppID: "cli_x"}
@@ -232,7 +232,7 @@ func TestLarkOutcomeReplierAgentArchivedSendsCard(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 	msg := InboundMessage{ChatID: "oc_chat_arch"}
@@ -262,7 +262,7 @@ func TestLarkOutcomeReplierCommandOutcomesSendGuidance(t *testing.T) {
 			stub := &stubAPIClientWithRecorder{configured: true}
 			rep := NewLarkOutcomeReplier(OutcomeReplierConfig{
 				APIClient: stub, BindingSvc: &BindingTokenService{}, Credentials: stubCredentialsResolver{secret: "s"},
-				Queries: stubReplierQueries{}, AppURL: "https://multica.test", Logger: log,
+				Queries: stubReplierQueries{}, AppURL: "https://delegora.test", Logger: log,
 			})
 			rep.Reply(context.Background(), Installation{}, InboundMessage{ChatID: "oc_chat"}, DispatchResult{Outcome: tc.outcome, IssueUsageHadMedia: tc.hadMedia})
 			if len(stub.interactiveOut) != 1 {
@@ -287,7 +287,7 @@ func TestLarkOutcomeReplierIngestedAndDroppedAreSilent(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 	msg := InboundMessage{ChatID: "oc_x"}
@@ -312,7 +312,7 @@ func TestLarkOutcomeReplierOfflineSwallowsAPIError(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 	// Should NOT panic.
@@ -333,7 +333,7 @@ func TestLarkOutcomeReplierUsesAppURLForWebLinks(t *testing.T) {
 		BindingSvc:  fakeBindingMinter{raw: "token with space"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://app.multica.test/",
+		AppURL:      "https://app.delegora.test/",
 		Logger:      log,
 	})
 
@@ -356,13 +356,13 @@ func TestLarkOutcomeReplierUsesAppURLForWebLinks(t *testing.T) {
 	if len(stub.bindingCalls) != 1 {
 		t.Fatalf("expected one binding prompt, got %d", len(stub.bindingCalls))
 	}
-	if got := stub.bindingCalls[0].BindURL; got != "https://app.multica.test/lark/bind?token=token+with+space" {
+	if got := stub.bindingCalls[0].BindURL; got != "https://app.delegora.test/lark/bind?token=token+with+space" {
 		t.Fatalf("binding URL should use AppURL; got %q", got)
 	}
 	if len(stub.textOut) != 1 {
 		t.Fatalf("expected one issue-created text, got %d", len(stub.textOut))
 	}
-	if !strings.Contains(stub.textOut[0].Text, "https://app.multica.test/demo-web/issues/MUL-42") {
+	if !strings.Contains(stub.textOut[0].Text, "https://app.delegora.test/demo-web/issues/MUL-42") {
 		t.Fatalf("issue-created text should use AppURL and workspace slug; got %q", stub.textOut[0].Text)
 	}
 }
@@ -383,7 +383,7 @@ func TestLarkOutcomeReplierNeedsBindingFallsBackToGroupNoticeWhenPrivateUnavaila
 		BindingSvc:  fakeBindingMinter{raw: "token"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -429,7 +429,7 @@ func TestLarkOutcomeReplierNeedsBindingFallsBackForStatusErrorNoAvailabilityCode
 		BindingSvc:  fakeBindingMinter{raw: "token"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -458,7 +458,7 @@ func TestLarkOutcomeReplierNeedsBindingDoesNotFallbackForUnstructuredNoAvailabil
 		BindingSvc:  fakeBindingMinter{raw: "token"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -501,7 +501,7 @@ func TestLarkOutcomeReplierNeedsBindingSuppressesFallbackOutsideGroupChats(t *te
 				BindingSvc:  fakeBindingMinter{raw: "token"},
 				Credentials: stubCredentialsResolver{secret: "s"},
 				Queries:     stubReplierQueries{},
-				AppURL:      "https://multica.test",
+				AppURL:      "https://delegora.test",
 				Logger:      log,
 			})
 
@@ -538,7 +538,7 @@ func TestLarkOutcomeReplierNeedsBindingPreservesPromptAndFallbackErrors(t *testi
 		BindingSvc:  fakeBindingMinter{raw: "token"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -571,7 +571,7 @@ func TestLarkOutcomeReplierNeedsBindingDoesNotFallbackForNonAvailabilityError(t 
 		BindingSvc:  fakeBindingMinter{raw: "token"},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -606,7 +606,7 @@ func TestLarkOutcomeReplierIssueCreatedSendsConfirmation(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -637,7 +637,7 @@ func TestLarkOutcomeReplierIssueCreatedSendsConfirmation(t *testing.T) {
 	if !strings.Contains(got.Text, "fix login bug") {
 		t.Errorf("text should embed the issue title; got %q", got.Text)
 	}
-	if !strings.Contains(got.Text, "https://multica.test/demo-web/issues/MUL-42") {
+	if !strings.Contains(got.Text, "https://delegora.test/demo-web/issues/MUL-42") {
 		t.Errorf("text should embed the workspace issue deep link back to Delegora; got %q", got.Text)
 	}
 	// No interactive card on this path — the confirmation must be
@@ -656,7 +656,7 @@ func TestLarkOutcomeReplierIssueDuplicateSendsConflict(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -684,7 +684,7 @@ func TestLarkOutcomeReplierIssueDuplicateSendsConflict(t *testing.T) {
 	if strings.Contains(text, "Created MUL-42") {
 		t.Fatalf("duplicate reply falsely claimed creation: %q", text)
 	}
-	if !strings.Contains(text, "https://multica.test/demo-web/issues/MUL-42") {
+	if !strings.Contains(text, "https://delegora.test/demo-web/issues/MUL-42") {
 		t.Fatalf("duplicate reply should embed the workspace issue deep link; got %q", text)
 	}
 }
@@ -704,7 +704,7 @@ func TestLarkOutcomeReplierIssueLinkOmittedOnDegradedWorkspaceRead(t *testing.T)
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -726,7 +726,7 @@ func TestLarkOutcomeReplierIssueLinkOmittedOnDegradedWorkspaceRead(t *testing.T)
 	if !strings.Contains(text, "Created #42") {
 		t.Fatalf("degraded reply should still confirm with the #42 label; got %q", text)
 	}
-	if strings.Contains(text, "https://multica.test") {
+	if strings.Contains(text, "https://delegora.test") {
 		t.Fatalf("degraded reply must omit the link entirely; got %q", text)
 	}
 }
@@ -745,7 +745,7 @@ func TestLarkOutcomeReplierOutcomeIngestedSilentWithoutIssue(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -779,7 +779,7 @@ func TestLarkOutcomeReplierIssueCreatedThreadFallback(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -816,7 +816,7 @@ func TestLarkOutcomeReplierIssueCreatedNoFallbackOnAmbiguous(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -848,7 +848,7 @@ func TestLarkOutcomeReplierNoticeThreadFallback(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{agent: db.Agent{Name: "Trump"}},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -878,7 +878,7 @@ func TestLarkOutcomeReplierNoticeNoFallbackOnAmbiguous(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -920,7 +920,7 @@ func TestLarkOutcomeReplierRepliesNativelyInOrdinaryGroup(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -959,7 +959,7 @@ func TestLarkOutcomeReplierSendsToChatWithoutTriggerMessage(t *testing.T) {
 		BindingSvc:  &BindingTokenService{},
 		Credentials: stubCredentialsResolver{secret: "s"},
 		Queries:     stubReplierQueries{},
-		AppURL:      "https://multica.test",
+		AppURL:      "https://delegora.test",
 		Logger:      log,
 	})
 
@@ -990,7 +990,7 @@ func TestLarkOutcomeReplierChatCommandSendsTheAnswer(t *testing.T) {
 	newReplier := func(stub *stubAPIClientWithRecorder) OutcomeReplier {
 		return NewLarkOutcomeReplier(OutcomeReplierConfig{
 			APIClient: stub, BindingSvc: &BindingTokenService{}, Credentials: stubCredentialsResolver{secret: "s"},
-			Queries: stubReplierQueries{}, AppURL: "https://multica.test", Logger: log,
+			Queries: stubReplierQueries{}, AppURL: "https://delegora.test", Logger: log,
 		})
 	}
 

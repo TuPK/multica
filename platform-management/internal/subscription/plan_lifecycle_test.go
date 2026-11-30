@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Spec R6 section 3b.1, rule 7: history lists who, when, the changed fields with

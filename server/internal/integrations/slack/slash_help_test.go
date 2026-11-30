@@ -9,15 +9,15 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/slack-go/slack"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestSlashHelpRepliesWithoutAgentOrSessionWork(t *testing.T) {
 	for _, channelID := range []string{"D1", "C1"} {
 		t.Run(channelID, func(t *testing.T) {
-			q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)}}
+			q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)}}
 			tasks := &fakeQuickCreate{}
 			control := &fakeSlashControlStarter{}
 			p, captured, count := newTestSlashProcessor(q, tasks, nil)

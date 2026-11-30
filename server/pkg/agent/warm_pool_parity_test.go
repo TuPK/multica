@@ -15,7 +15,7 @@ import (
 
 // The warm pool only changes where a turn's process comes from and whether it
 // is parked afterwards. These tests run one conversation with the pool
-// disabled (MULTICA_WARM_POOL=0 or a custom runtime profile) and enabled
+// disabled (DELEGORA_WARM_POOL=0 or a custom runtime profile) and enabled
 // (a pool miss on the first turn, pool hits after it) and hold every run to
 // the same expectations.
 
@@ -123,9 +123,9 @@ while IFS= read -r line; do
   case "$line" in
     *'"type":"user"'*)
       turn=$((turn + 1))
-      tid="$MULTICA_TASK_ID"
-      if [ -n "$MULTICA_TASK_ENV_FILE" ]; then
-        tid=$(sed -n 's/.*"MULTICA_TASK_ID":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
+      tid="$DELEGORA_TASK_ID"
+      if [ -n "$DELEGORA_TASK_ENV_FILE" ]; then
+        tid=$(sed -n 's/.*"DELEGORA_TASK_ID":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
       fi
       if [ "$turn" = "1" ]; then
         printf '{"type":"system","subtype":"init","session_id":"` + sessionID + `"}\n'
@@ -190,9 +190,9 @@ done
 					Env: map[string]string{
 						"SPAWN_LOG":         spawnLog,
 						"CLAUDE_CONFIG_DIR": configDir,
-						"MULTICA_TOKEN":     "mat_" + turn.taskID,
-						"MULTICA_TASK_ID":   turn.taskID,
-						"MULTICA_AGENT_ID":  "agent-parity",
+						"DELEGORA_TOKEN":     "mat_" + turn.taskID,
+						"DELEGORA_TASK_ID":   turn.taskID,
+						"DELEGORA_AGENT_ID":  "agent-parity",
 					},
 				})
 				if err != nil {
@@ -247,9 +247,9 @@ while IFS= read -r line; do
       ;;
     *'"method":"turn/start"'*)
       turn_num=$((turn_num + 1))
-      tid="$MULTICA_TASK_ID"
-      if [ -n "$MULTICA_TASK_ENV_FILE" ]; then
-        tid=$(sed -n 's/.*"MULTICA_TASK_ID":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
+      tid="$DELEGORA_TASK_ID"
+      if [ -n "$DELEGORA_TASK_ENV_FILE" ]; then
+        tid=$(sed -n 's/.*"DELEGORA_TASK_ID":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
       fi
       printf '{"jsonrpc":"2.0","id":%s,"result":{"turn":{"id":"turn-%s"}}}\n' "$id" "$turn_num"
       printf '{"jsonrpc":"2.0","method":"turn/started","params":{"threadId":"` + threadID + `","turn":{"id":"turn-%s"}}}\n' "$turn_num"
@@ -304,9 +304,9 @@ done
 					Env: map[string]string{
 						"SPAWN_LOG":        spawnLog,
 						"CODEX_HOME":       codexHome,
-						"MULTICA_TOKEN":    "mat_" + turn.taskID,
-						"MULTICA_TASK_ID":  turn.taskID,
-						"MULTICA_AGENT_ID": "agent-parity",
+						"DELEGORA_TOKEN":    "mat_" + turn.taskID,
+						"DELEGORA_TASK_ID":  turn.taskID,
+						"DELEGORA_AGENT_ID": "agent-parity",
 					},
 				})
 				if err != nil {

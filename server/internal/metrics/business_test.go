@@ -1,7 +1,7 @@
 package metrics
 
 import (
-	"github.com/multica-ai/multica/platform-management/pricing"
+	"github.com/TuPK/multica/platform-management/pricing"
 	"math"
 	"strconv"
 	"testing"
@@ -10,8 +10,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 func TestBusinessMetricsLifecycleCountersAndGauge(t *testing.T) {
@@ -221,8 +221,8 @@ func TestBusinessMetricsRegistryExposesAllFamilies(t *testing.T) {
 			t.Fatalf("registry did not expose metric family %s", metric)
 		}
 	}
-	if !seen["multica_entitlement_config_error_total"] {
-		t.Fatal("registry did not expose metric family multica_entitlement_config_error_total")
+	if !seen["delegora_entitlement_config_error_total"] {
+		t.Fatal("registry did not expose metric family delegora_entitlement_config_error_total")
 	}
 }
 

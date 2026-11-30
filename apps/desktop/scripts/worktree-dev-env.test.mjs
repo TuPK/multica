@@ -41,10 +41,10 @@ describe("worktree-dev-env", () => {
   });
 
   it("never reuses 5173 even when the offset is 0", () => {
-    // POSIX cksum("/tmp/multica-3494") === 1189739000, % 1000 === 0
-    expect(offsetForPath("/tmp/multica-3494")).toBe(0);
-    expect(rendererPortForPath("/tmp/multica-3494")).toBe(5174);
-    expect(rendererPortForPath("/tmp/multica-3494")).not.toBe(5173);
+    // POSIX cksum("/tmp/delegora-1911") === 403883000, % 1000 === 0
+    expect(offsetForPath("/tmp/delegora-1911")).toBe(0);
+    expect(rendererPortForPath("/tmp/delegora-1911")).toBe(5174);
+    expect(rendererPortForPath("/tmp/delegora-1911")).not.toBe(5173);
   });
 
   it("skips 6000, which Chromium refuses to load (ERR_UNSAFE_PORT)", () => {
@@ -84,11 +84,11 @@ describe("worktree-dev-env", () => {
   });
 
   it("disambiguates worktrees that share a folder name at different paths", () => {
-    // Same basename "multica", different parent dirs → different offsets/suffixes,
+    // Same basename "delegora", different parent dirs → different offsets/suffixes,
     // so each gets its own single-instance lock.
-    expect(offsetForPath("/tmp/a/multica")).not.toBe(offsetForPath("/tmp/b/multica"));
-    expect(appSuffixForPath("/tmp/a/multica")).not.toBe(
-      appSuffixForPath("/tmp/b/multica"),
+    expect(offsetForPath("/tmp/a/delegora")).not.toBe(offsetForPath("/tmp/b/delegora"));
+    expect(appSuffixForPath("/tmp/a/delegora")).not.toBe(
+      appSuffixForPath("/tmp/b/delegora"),
     );
   });
 

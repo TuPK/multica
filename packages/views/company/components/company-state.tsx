@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { canGovern, companyStateOptions, useSetCompanyState, type CompanyState } from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+import { canGovern, companyStateOptions, useSetCompanyState, type CompanyState } from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 
 const DOT_CLASS: Record<CompanyState, string> = {

@@ -1,4 +1,4 @@
--- Replies the Secretary writes into a chat session from a later run (`multica chat reply`).
+-- Replies the Secretary writes into a chat session from a later run (`delegora chat reply`).
 
 -- name: CountRecentChatAssistantMessages :one
 -- Assistant messages written to one session since a cut-off. Backs the per-session

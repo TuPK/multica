@@ -3,12 +3,12 @@ import { DocTree } from "../docs/components/doc-tree";
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { useCurrentWorkspace, type AppSpaceId } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { useSidebar } from "@multica/ui/components/ui/sidebar";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { useCurrentWorkspace, type AppSpaceId } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { useSidebar } from "@delegora/ui/components/ui/sidebar";
 import { useAppShell } from "./app-shell-context";
 import { PanelResizeHandle } from "./panel-resize-handle";
 import { AutopilotsPanel } from "./panels/autopilots-panel";

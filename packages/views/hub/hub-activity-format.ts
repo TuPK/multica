@@ -1,4 +1,4 @@
-import type { HubActivityEntry } from "@multica/core/hub";
+import type { HubActivityEntry } from "@delegora/core/hub";
 import { formatHubSize } from "./hub-files";
 
 /** Actions the Hub writes today. Anything else from the server falls back to `other`. */

@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func TestCommentInvocationDeniedNoticePersistsWithoutDisclosure(t *testing.T) {
@@ -68,7 +68,7 @@ func TestCommentInvocationDeniedNoticePersistsWithoutDisclosure(t *testing.T) {
 	if strings.Count(notice.Content, "Target not found or permission not granted") != 4 {
 		t.Errorf("denied targets do not share the generic reason: %s", notice.Content)
 	}
-	for _, secret := range []string{"private-access-test-agent", "Other workspace secret", "private-agent-owner@multica.test", "Allowed alias"} {
+	for _, secret := range []string{"private-access-test-agent", "Other workspace secret", "private-agent-owner@delegora.test", "Allowed alias"} {
 		if strings.Contains(notice.Content, secret) {
 			t.Errorf("notice exposed an unrelated or private value %q", secret)
 		}

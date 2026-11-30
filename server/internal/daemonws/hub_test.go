@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func TestNotifyTaskAvailable(t *testing.T) {

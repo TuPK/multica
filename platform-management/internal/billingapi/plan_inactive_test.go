@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Spec R6 section 3b.1 rule 5 and D87: a deactivated plan is refused as

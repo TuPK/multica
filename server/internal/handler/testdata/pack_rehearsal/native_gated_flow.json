@@ -1,5 +1,5 @@
 {
-  "format": "multica.flow-manifest/v1",
+  "format": "delegora.flow-manifest/v1",
   "name": "Newsletter flow with a check",
   "doc": {
     "version": 2,

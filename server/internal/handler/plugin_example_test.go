@@ -14,10 +14,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
-	"github.com/multica-ai/multica/server/pkg/remotemcp"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/pkg/remotemcp"
 )
 
 // examples/plugins/deploy-sentinel, driven end to end.
@@ -64,7 +64,7 @@ func hostOf(t *testing.T, rawURL string) string {
 	return parsed.Hostname()
 }
 
-// stageExamplePlugin copies the example into a temp MULTICA_PLUGIN_DIR and
+// stageExamplePlugin copies the example into a temp DELEGORA_PLUGIN_DIR and
 // repoints its two endpoints (and the net: scopes that authorise them) at the
 // running test servers.
 func stageExamplePlugin(t *testing.T, servers exampleServers) (string, []string) {
@@ -168,7 +168,7 @@ func installExamplePlugin(t *testing.T, servers exampleServers) string {
 	// without a deployment key the engine refuses to call out at all.
 	plugins.DeploymentKey = bytes.Repeat([]byte{3}, 32)
 	plugins.Callbacks = service.NewCallbackTokens()
-	plugins.CallbackBaseURL = "https://plugin-api.multica.test/v1"
+	plugins.CallbackBaseURL = "https://plugin-api.delegora.test/v1"
 	t.Cleanup(func() { *plugins = previous })
 
 	// Publishing is what validates the whole artifact: the manifest, the surface
@@ -230,7 +230,7 @@ func quietServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
 //
 // remotemcp.Discover builds its own HTTP client, so the only way for it to
 // trust this certificate is the same one a plugin author uses locally —
-// MULTICA_PLUGIN_DEV_CA, pointing at a CA bundle.
+// DELEGORA_PLUGIN_DEV_CA, pointing at a CA bundle.
 func metricsServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	server := httptest.NewTLSServer(http.HandlerFunc(serveMetricsMCP))
@@ -328,8 +328,8 @@ func TestExamplePluginAgentHookRoundTripIsSigned(t *testing.T) {
 			Config  map[string]any `json:"config"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&payload)
-		seenSignature = r.Header.Get("X-Multica-Signature")
-		seenTimestamp = r.Header.Get("X-Multica-Timestamp")
+		seenSignature = r.Header.Get("X-Delegora-Signature")
+		seenTimestamp = r.Header.Get("X-Delegora-Timestamp")
 		seenHook, seenTrigger, seenConfig = payload.HookKey, payload.Trigger, payload.Config
 
 		w.Header().Set("Content-Type", "application/json")

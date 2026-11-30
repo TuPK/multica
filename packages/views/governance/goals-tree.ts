@@ -1,4 +1,4 @@
-import type { Goal, GoalScopeType } from "@multica/core/governance";
+import type { Goal, GoalScopeType } from "@delegora/core/governance";
 
 /**
  * The goal tree the Goals tab draws: company goals first, then floors, squads and

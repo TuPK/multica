@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { useFileUpload } from "@multica/core/hooks/use-file-upload";
+import { api } from "@delegora/core/api";
+import { useFileUpload } from "@delegora/core/hooks/use-file-upload";
 import { useT } from "../i18n";
 import {
   storageLimitRefusal,
@@ -20,7 +20,7 @@ import {
  * — which is what every composer did, since `uploadWithToast` only toasts if
  * the caller supplies `onError` and no caller ever did (MUL-4808).
  *
- * `useFileUpload` lives in `@multica/core`, which may not import a UI library,
+ * `useFileUpload` lives in `@delegora/core`, which may not import a UI library,
  * so the toast is supplied here — once, rather than per composer.
  *
  * A file the attachment storage limit refused (MUL-9489) is reported with

@@ -5,10 +5,10 @@ import {
   ApiClient,
   ApiError,
   clearPlanLimitReached,
-} from "@multica/core/api";
-import { configStore } from "@multica/core/config";
-import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@multica/core/feature-flags";
-import { setCurrentWorkspace } from "@multica/core/platform";
+} from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@delegora/core/feature-flags";
+import { setCurrentWorkspace } from "@delegora/core/platform";
 import type {
   AutopilotQuotaUsage,
   AppCallUsage,
@@ -17,7 +17,7 @@ import type {
   WorkspaceBillingProfile,
   WorkspaceSubscriptionEntitlements,
   WorkspaceSubscriptionSummary,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 const mockApi = vi.hoisted(() => ({
@@ -161,8 +161,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return {
     ...actual,
     api: {
@@ -173,8 +173,8 @@ vi.mock("@multica/core/api", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/billing", async (importOriginal) => ({
-  resolveAppCallRow: (await importOriginal<typeof import("@multica/core/billing")>()).resolveAppCallRow,
+vi.mock("@delegora/core/billing", async (importOriginal) => ({
+  resolveAppCallRow: (await importOriginal<typeof import("@delegora/core/billing")>()).resolveAppCallRow,
   appCallUsageOptions: (wsId: string) => ({
     queryKey: ["workspace-app-call-usage", wsId],
   }),
@@ -252,14 +252,14 @@ vi.mock("@multica/core/billing", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("@multica/core/autopilots", () => ({
+vi.mock("@delegora/core/autopilots", () => ({
   autopilotQuotaUsageOptions: (wsId: string) => ({
     queryKey: ["autopilots", wsId, "usage"],
   }),
 }));
 
-vi.mock("@multica/core/auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/auth")>();
+vi.mock("@delegora/core/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/auth")>();
   const authState = { user: { id: "user-1" } };
   const useAuthStore = Object.assign(
     (selector?: (s: typeof authState) => unknown) =>
@@ -272,7 +272,7 @@ vi.mock("@multica/core/auth", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({
     id: mocks.workspaceId,
     slug: "acme",

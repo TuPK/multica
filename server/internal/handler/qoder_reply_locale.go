@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/qoderruntime"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/qoderruntime"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 type chatNoticeUserLookup interface {

@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, type PointerEvent, type SyntheticEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertCircle, Check, Mic, MicOff, RotateCcw, X } from "@multica/ui/icons";
-import { prefersReducedMotion, useReducedMotion } from "@multica/core/appearance";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
-import { SubmitButton } from "@multica/ui/components/common/submit-button";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { createShortcutChord } from "@multica/core/shortcuts";
+import { AlertCircle, Check, Mic, MicOff, RotateCcw, X } from "@delegora/ui/icons";
+import { prefersReducedMotion, useReducedMotion } from "@delegora/core/appearance";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
+import { SubmitButton } from "@delegora/ui/components/common/submit-button";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { createShortcutChord } from "@delegora/core/shortcuts";
 import {
   cancelVoice,
   noteVoiceFocus,
@@ -22,7 +22,7 @@ import {
   useVoiceMeter,
   useVoiceSettingsStore,
   type VoiceErrorKind,
-} from "@multica/core/voice";
+} from "@delegora/core/voice";
 import { ActionShortcutKeycaps, ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useT } from "../i18n";
 import { METER_INTERVAL_MS } from "./recorder";
@@ -323,7 +323,7 @@ export function VoiceHud({ voice }: { voice: ComposerVoice }) {
                     transition: { duration: UI_MOTION_DURATION.micro, ease: UI_EASE_IN },
                   }
             }
-            className="flex h-10 items-center overflow-hidden whitespace-nowrap rounded-full bg-multica-ink pl-3.5 pr-4 text-multica-paper shadow-[var(--floating-shadow)]"
+            className="flex h-10 items-center overflow-hidden whitespace-nowrap rounded-full bg-delegora-ink pl-3.5 pr-4 text-delegora-paper shadow-[var(--floating-shadow)]"
           >
             <motion.div
               key={isRecording ? "recording" : phase ?? "idle"}

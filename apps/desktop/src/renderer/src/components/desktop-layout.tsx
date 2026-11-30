@@ -1,10 +1,10 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import {
   useNavigationInputBindings,
   useTabHistory,
@@ -12,8 +12,8 @@ import {
 import {
   SidebarProvider,
   useSidebar,
-} from "@multica/ui/components/ui/sidebar";
-import { ModalRegistry } from "@multica/views/modals/registry";
+} from "@delegora/ui/components/ui/sidebar";
+import { ModalRegistry } from "@delegora/views/modals/registry";
 import {
   AppBottomBar,
   AppRail,
@@ -23,20 +23,20 @@ import {
   NavigationProgress,
   ShellRouteDataPrefetch,
   SpacePanel,
-} from "@multica/views/layout";
-import { SearchCommand } from "@multica/views/search";
-import { FloatingChat } from "@multica/views/chat";
-import { StarPrompt } from "@multica/views/star-prompt";
-import { WhatsNewDeck } from "@multica/views/whats-new";
-import { WorkspaceSlugProvider, useCurrentWorkspace } from "@multica/core/paths";
-import { workspaceListOptions } from "@multica/core/workspace";
+} from "@delegora/views/layout";
+import { SearchCommand } from "@delegora/views/search";
+import { FloatingChat } from "@delegora/views/chat";
+import { StarPrompt } from "@delegora/views/star-prompt";
+import { WhatsNewDeck } from "@delegora/views/whats-new";
+import { WorkspaceSlugProvider, useCurrentWorkspace } from "@delegora/core/paths";
+import { workspaceListOptions } from "@delegora/core/workspace";
 import {
   useNavigation,
   type LinkClickIntent,
-} from "@multica/views/navigation";
-import { getCurrentSlug, subscribeToCurrentSlug, systemNotificationPath } from "@multica/core/platform";
-import { useDesktopUnreadBadge } from "@multica/views/platform";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/views/navigation";
+import { getCurrentSlug, subscribeToCurrentSlug, systemNotificationPath } from "@delegora/core/platform";
+import { useDesktopUnreadBadge } from "@delegora/views/platform";
+import { useT } from "@delegora/views/i18n";
 import {
   DesktopNavigationProvider,
   routeContentLinkPath,
@@ -138,7 +138,7 @@ function WorkspaceLoadingCurtain({
       )}
     >
       <div className="flex flex-col items-center gap-4">
-        <MulticaIcon mode="think" size={40} />
+        <DelegoraIcon mode="think" size={40} />
         <p className="text-body text-muted-foreground">{label}</p>
       </div>
     </motion.div>
@@ -206,8 +206,8 @@ function useInternalLinkHandler() {
       if (!detail?.path) return;
       routeContentLinkPath(detail.path, detail.disposition);
     };
-    window.addEventListener("multica:navigate", handler);
-    return () => window.removeEventListener("multica:navigate", handler);
+    window.addEventListener("delegora:navigate", handler);
+    return () => window.removeEventListener("delegora:navigate", handler);
   }, []);
 }
 

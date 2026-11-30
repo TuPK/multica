@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import type {
   Agent,
   AgentRuntime,
@@ -9,7 +9,7 @@ import type {
   IssueEnvironment,
   IssueEnvironmentActionRecord,
   IssueEnvironmentConfig,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import enCommon from "../../locales/en/common.json";
 import enIssues from "../../locales/en/issues.json";
 
@@ -24,8 +24,8 @@ let mockTasks: AgentTask[] = [];
 let mockAgents: Agent[] = [];
 let mockLocalDaemonId: string | null = null;
 
-vi.mock("@multica/core/issues/queries", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/issues/queries")>()),
+vi.mock("@delegora/core/issues/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/issues/queries")>()),
   issueEnvironmentsOptions: (wsId: string, issueId: string) => ({
     queryKey: ["issues", wsId, "environments", issueId],
     queryFn: async () => ({ environments: mockEnvironments, configs: mockConfigs, pending_starts: mockPendingStarts, failed_starts: mockFailedStarts }),
@@ -35,28 +35,28 @@ vi.mock("@multica/core/issues/queries", async (importOriginal) => ({
     queryFn: async () => mockTasks,
   }),
 }));
-vi.mock("@multica/core/runtimes/queries", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/runtimes/queries")>()),
+vi.mock("@delegora/core/runtimes/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/runtimes/queries")>()),
   runtimeListOptions: (wsId: string) => ({
     queryKey: ["runtimes", wsId, "list"],
     queryFn: async () => mockRuntimes,
   }),
 }));
-vi.mock("@multica/core/workspace/queries", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/queries")>()),
+vi.mock("@delegora/core/workspace/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/queries")>()),
   agentListOptions: (wsId: string) => ({
     queryKey: ["workspaces", wsId, "agents"],
     queryFn: async () => mockAgents,
   }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: (type: string, id: string) =>
       type === "member" ? (id === "user-1" ? "Jiayuan" : "Unknown") : mockAgents.find((a) => a.id === id)?.name ?? "Unknown Agent",
   }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (state: { user: { id: string } }) => unknown) => select({ user: { id: "user-1" } }),
 }));
 vi.mock("../../platform/use-local-daemon-status", () => ({
@@ -64,21 +64,21 @@ vi.mock("../../platform/use-local-daemon-status", () => ({
 }));
 const control = vi.hoisted(() => vi.fn());
 const controlState = vi.hoisted(() => ({ isPending: false, variables: undefined as { action: string } | undefined }));
-vi.mock("@multica/core/issues/environments", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/issues/environments")>()),
+vi.mock("@delegora/core/issues/environments", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/issues/environments")>()),
   useControlIssueEnvironment: () => ({ mutate: control, ...controlState }),
 }));
 const createComment = vi.hoisted(() => vi.fn());
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useCreateComment: () => ({ mutate: createComment }),
 }));
 const apiMock = vi.hoisted(() => ({
   readIssueEnvironmentLogs: vi.fn(),
   getIssueEnvironmentCommand: vi.fn(),
 }));
-vi.mock("@multica/core/api", () => ({ api: apiMock }));
+vi.mock("@delegora/core/api", () => ({ api: apiMock }));
 const copyText = vi.hoisted(() => vi.fn(async () => true));
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
 const focusEnvironment = vi.fn();
@@ -370,7 +370,7 @@ describe("IssueEnvironmentsSection", () => {
         local_key: "detected:app",
         source: "detected",
         kind: "app",
-        name: "Multica Canary multica-501",
+        name: "Delegora Canary delegora-501",
         label: "",
         url: "",
         port: null,
@@ -390,12 +390,12 @@ describe("IssueEnvironmentsSection", () => {
       renderSection();
 
       const row = await screen.findByTestId("environment-row");
-      expect(within(row).getByText("Multica Canary multica-501")).toBeVisible();
+      expect(within(row).getByText("Delegora Canary delegora-501")).toBeVisible();
       expect(within(row).queryByText(/localhost/)).not.toBeInTheDocument();
       expect(within(row).queryByRole("link")).not.toBeInTheDocument();
       expect(row).toHaveAttribute("title", expect.stringContaining("Remote debugging on localhost:9724"));
 
-      fireEvent.click(within(row).getByText("Multica Canary multica-501"));
+      fireEvent.click(within(row).getByText("Delegora Canary delegora-501"));
       fireEvent.click(within(row).getByRole("button", { name: "Switch to window" }));
       await waitFor(() => expect(focusEnvironment).toHaveBeenCalledTimes(2));
       expect(focusEnvironment).toHaveBeenCalledWith("detected:app");
@@ -424,7 +424,7 @@ describe("IssueEnvironmentsSection", () => {
 
       const row = await screen.findByTestId("environment-row");
       expect(within(row).queryByRole("button")).not.toBeInTheDocument();
-      fireEvent.click(within(row).getByText("Multica Canary multica-501"));
+      fireEvent.click(within(row).getByText("Delegora Canary delegora-501"));
       expect(focusEnvironment).not.toHaveBeenCalled();
     });
 
@@ -435,7 +435,7 @@ describe("IssueEnvironmentsSection", () => {
       renderSection();
 
       fireEvent.click(await screen.findByRole("button", { name: "Switch to window" }));
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("Multica Canary multica-501 is no longer running"));
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith("Delegora Canary delegora-501 is no longer running"));
     });
 
     it("cannot be switched to from another machine", async () => {
@@ -452,14 +452,14 @@ describe("IssueEnvironmentsSection", () => {
       mockEnvironments = [app(), app({ id: "env-app-2", runtime_id: "rt-gone", name: "Other App" })];
       renderSection();
 
-      await screen.findByText("Multica Canary multica-501");
+      await screen.findByText("Delegora Canary delegora-501");
       const rows = screen.getAllByTestId("environment-row");
       for (const row of rows) {
         expect(within(row).queryByRole("button")).not.toBeInTheDocument();
         expect(within(row).queryByRole("link")).not.toBeInTheDocument();
       }
       const row = (name: string) => rows.find((r) => within(r).queryByText(name))!;
-      expect(row("Multica Canary multica-501")).toHaveAttribute("title", expect.stringContaining("Runs on studio.local. Switch to its window from Delegora Desktop on that machine."));
+      expect(row("Delegora Canary delegora-501")).toHaveAttribute("title", expect.stringContaining("Runs on studio.local. Switch to its window from Delegora Desktop on that machine."));
       expect(row("Other App")).toHaveAttribute("title", expect.stringContaining("Switch to its window from Delegora Desktop on the machine running it."));
       expect(focusEnvironment).not.toHaveBeenCalled();
     });
@@ -471,7 +471,7 @@ describe("IssueEnvironmentsSection", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: /1 ended/ }));
       const ended = screen.getAllByTestId("environment-row")[1]!;
-      expect(within(ended).getByText("Multica Canary multica-501")).toBeVisible();
+      expect(within(ended).getByText("Delegora Canary delegora-501")).toBeVisible();
       expect(within(ended).queryByRole("button")).not.toBeInTheDocument();
     });
   });

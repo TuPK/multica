@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/server/internal/auth"
 )
 
 // shortLivedCache is an in-memory accountguard.Cache whose entries expire

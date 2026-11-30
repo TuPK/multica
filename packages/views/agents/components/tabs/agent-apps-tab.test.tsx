@@ -3,31 +3,31 @@ import type { ReactNode } from "react";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api, ApiError } from "@multica/core/api";
+import { api, ApiError } from "@delegora/core/api";
 import { toast } from "sonner";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent, AgentApp, AppsOverview } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent, AgentApp, AppsOverview } from "@delegora/core/types";
 import enCommon from "../../../locales/en/common.json";
 import enAgents from "../../../locales/en/agents.json";
 import enSettings from "../../../locales/en/settings.json";
 import enBilling from "../../../locales/en/billing.json";
 import { AgentAppsTab } from "./agent-apps-tab";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     listAgentApps: vi.fn(), getAppsOverview: vi.fn(), listAppCatalog: vi.fn(), updateAgentApps: vi.fn(),
     getWorkspaceFeatures: vi.fn(), listAgents: vi.fn(), listMembers: vi.fn(),
   },
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "me" } };
   return { useAuthStore: (selector: (s: typeof state) => unknown) => selector(state) };
 });
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({ useWorkspacePaths: () => ({ settings: () => "/ws/settings", apps: () => "/ws/apps" }) }));
-vi.mock("@multica/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Agent" }) }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({ useWorkspacePaths: () => ({ settings: () => "/ws/settings", apps: () => "/ws/apps" }) }));
+vi.mock("@delegora/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Agent" }) }));
 vi.mock("../../../navigation", () => ({
   AppLink: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
   useNavigation: () => ({ pathname: "/ws/agents/a1", searchParams: new URLSearchParams(), hash: "" }),

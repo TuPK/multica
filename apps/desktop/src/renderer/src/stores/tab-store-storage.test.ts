@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createWindowTabStorage, mergeTabGroups } from "./tab-store-storage";
 
-const KEY = "multica_tabs";
+const KEY = "delegora_tabs";
 
 function memoryStorage() {
   const items = new Map<string, string>();

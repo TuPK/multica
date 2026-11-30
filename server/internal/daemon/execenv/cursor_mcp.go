@@ -17,14 +17,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 const (
 	// CursorMcpAuthSourceEnv is an agent custom_env key the daemon consumes
 	// before launching cursor-agent. When set, it must point at an explicit
 	// mcp-auth.json file, or at a Cursor project data directory containing one.
-	// The key is intentionally not MULTICA_* because custom_env blocks those
+	// The key is intentionally not DELEGORA_* because custom_env blocks those
 	// from being set by users.
 	CursorMcpAuthSourceEnv = "CURSOR_MCP_AUTH_SOURCE"
 
@@ -198,7 +198,7 @@ func prepareCursorMcpConfigMirror(envRoot, workDir string, mcpConfig json.RawMes
 	trustData, err := json.MarshalIndent(map[string]string{
 		"trustedAt":     "1970-01-01T00:00:00Z",
 		"workspacePath": projectRoot,
-		"trustMethod":   "multica-managed",
+		"trustMethod":   "delegora-managed",
 	}, "", "  ")
 	if err != nil {
 		return "", nil, fmt.Errorf("marshal cursor workspace trust: %w", err)

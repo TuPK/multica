@@ -16,14 +16,14 @@ it("enables only a valid GA4 measurement ID", () => {
 });
 
 it("strips credentials from URLs but keeps campaign params", () => {
-  expect(sanitizeAnalyticsUrl("https://multica.ai/wecom/bind?token=t")).toBe("https://multica.ai/wecom/bind");
-  expect(sanitizeAnalyticsUrl("https://multica.ai/invite/inv_1")).toBe("https://multica.ai/invite/[id]");
-  expect(sanitizeAnalyticsUrl("https://multica.ai/?utm_source=x&code=c")).toBe("https://multica.ai/?utm_source=x");
+  expect(sanitizeAnalyticsUrl("https://delegora.io.vn/wecom/bind?token=t")).toBe("https://delegora.io.vn/wecom/bind");
+  expect(sanitizeAnalyticsUrl("https://delegora.io.vn/invite/inv_1")).toBe("https://delegora.io.vn/invite/[id]");
+  expect(sanitizeAnalyticsUrl("https://delegora.io.vn/?utm_source=x&code=c")).toBe("https://delegora.io.vn/?utm_source=x");
   expect(sanitizeAnalyticsUrl("javascript:alert(1)")).toBe("");
 });
 
 it("reports route labels as page_title, never workspace content", () => {
-  const t = (path: string) => analyticsPageTitle(`https://multica.ai${path}`);
+  const t = (path: string) => analyticsPageTitle(`https://delegora.io.vn${path}`);
   expect(t("/")).toBe("Home");
   expect(t("/changelog")).toBe("Changelog");
   expect(t("/contact-sales")).toBe("Contact sales");

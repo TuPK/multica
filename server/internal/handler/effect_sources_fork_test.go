@@ -8,11 +8,11 @@ import (
 
 	"encoding/json"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // TestEffectCLIMiddlewareLogsMutations: a mutating request from the CLI writes one

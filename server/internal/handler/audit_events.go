@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/logger"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/logger"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // AuditEventsResponse is the body of both audit list endpoints.

@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/config"
-	"github.com/multica-ai/multica/platform-management/internal/mailer"
+	"github.com/TuPK/multica/platform-management/internal/config"
+	"github.com/TuPK/multica/platform-management/internal/mailer"
 )
 
 // The platform's mailer package sends only the sign-in code, in ASCII, with a

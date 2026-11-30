@@ -16,7 +16,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Selector } from "@astryxdesign/core/Selector";
-import { ArrowUpCircle, RefreshCw } from "@multica/ui/icons";
+import { ArrowUpCircle, RefreshCw } from "@delegora/ui/icons";
 import { RowActions } from "../components/RowActions";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { EmptyState } from "../components/EmptyState";

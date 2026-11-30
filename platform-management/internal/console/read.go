@@ -2,13 +2,13 @@ package console
 
 import (
 	"encoding/json"
-	"github.com/multica-ai/multica/platform-management/internal/aicost"
+	"github.com/TuPK/multica/platform-management/internal/aicost"
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 func ts(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }

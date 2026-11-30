@@ -1,5 +1,5 @@
-import { useFeatureEnabled } from "@multica/core/config";
-import { DURABLE_FLAGS } from "@multica/core/durable";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DURABLE_FLAGS } from "@delegora/core/durable";
 
 /** Whether the principal profile is on. A flag the server does not send reads as off. */
 export function usePrincipalEnabled(): boolean {

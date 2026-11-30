@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/config"
-	"github.com/multica-ai/multica/platform-management/internal/pricechange"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/config"
+	"github.com/TuPK/multica/platform-management/internal/pricechange"
 )
 
 func TestWarnEmptyBankLogsOneWarningNamingTheEmptyVariables(t *testing.T) {

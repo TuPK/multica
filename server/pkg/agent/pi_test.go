@@ -66,7 +66,7 @@ func TestBuildPiArgsPreservesProjectTrustFlags(t *testing.T) {
 	}
 }
 
-func TestBuildPiArgsLoadsMulticaSkills(t *testing.T) {
+func TestBuildPiArgsLoadsDelegoraSkills(t *testing.T) {
 	for _, mode := range []string{"json", "rpc"} {
 		t.Run(mode, func(t *testing.T) {
 			opts := ExecOptions{
@@ -74,7 +74,7 @@ func TestBuildPiArgsLoadsMulticaSkills(t *testing.T) {
 				EnableTaskSupplement: mode == "rpc",
 				PiSkillPaths: []string{
 					filepath.Join(t.TempDir(), "managed skills", "local-ci", "SKILL.md"),
-					filepath.Join(t.TempDir(), "review-multica", "SKILL.md"),
+					filepath.Join(t.TempDir(), "review-delegora", "SKILL.md"),
 				},
 				CustomArgs: []string{"--no-approve"},
 			}
@@ -121,7 +121,7 @@ func TestBuildPiArgsDoesNotDiscoverProjectSkills(t *testing.T) {
 }
 
 func TestBuildPiArgsAppendsMcpExtension(t *testing.T) {
-	extensionPath := "/tmp/multica-pi-mcp-test/mcp-extension.mjs"
+	extensionPath := "/tmp/delegora-pi-mcp-test/mcp-extension.mjs"
 	args := buildPiArgs("/tmp/s.jsonl", ExecOptions{
 		CustomArgs:         []string{"--offline", "--approve"},
 		piMcpExtensionPath: extensionPath,
@@ -1110,7 +1110,7 @@ func TestFlushPiTextBufferKeepsUnmatchedToolPrefixes(t *testing.T) {
 
 // TestBuildPiArgsKeepsSlashShapedModelIDIntact is the GH #7300 regression.
 // A gateway-style provider registers model ids that themselves contain a
-// slash (`claude/claude-opus-5` under provider `multica-anthropic`). Splitting
+// slash (`claude/claude-opus-5` under provider `delegora-anthropic`). Splitting
 // on that slash to fill --provider produced `--provider claude --model
 // claude-opus-5`, and pi answers an unknown --provider with a hard
 // `Unknown provider "claude"` before it ever looks at --model. The whole
@@ -1133,10 +1133,10 @@ func TestBuildPiArgsKeepsSlashShapedModelIDIntact(t *testing.T) {
 // A fully-qualified selector is passed through the same way: pi infers the
 // provider from the prefix itself, so the daemon never has to take it apart.
 func TestBuildPiArgsPassesQualifiedSelectorWhole(t *testing.T) {
-	args := buildPiArgs("/tmp/s.jsonl", ExecOptions{Model: "multica-anthropic/claude/claude-opus-5"}, slog.Default())
+	args := buildPiArgs("/tmp/s.jsonl", ExecOptions{Model: "delegora-anthropic/claude/claude-opus-5"}, slog.Default())
 
 	joined := strings.Join(args, " ")
-	if !strings.Contains(joined, "--model multica-anthropic/claude/claude-opus-5") {
+	if !strings.Contains(joined, "--model delegora-anthropic/claude/claude-opus-5") {
 		t.Errorf("qualified selector was not passed through intact: %v", args)
 	}
 	if strings.Contains(joined, "--provider") {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Calendar, type ISODateString } from "@astryxdesign/core/Calendar";
 import { Popover } from "@astryxdesign/core/Popover";
-import { CalendarDays, Check } from "@multica/ui/icons";
+import { CalendarDays, Check } from "@delegora/ui/icons";
 import { t } from "../i18n";
 
 /** Formats a local Date as YYYY-MM-DD without UTC timezone shift. */

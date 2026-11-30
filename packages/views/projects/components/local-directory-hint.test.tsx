@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent, ProjectResource } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent, ProjectResource } from "@delegora/core/types";
 import enCommon from "../../locales/en/common.json";
 import enProjects from "../../locales/en/projects.json";
 
@@ -18,14 +18,14 @@ vi.mock("../../platform", () => ({
   useLocalDaemonStatus: () => mockDaemonStatus,
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
 const mockListResources = vi.hoisted(() => vi.fn());
 const mockListRuntimes = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listProjectResources: (...args: unknown[]) => mockListResources(...args),
     listRuntimes: (...args: unknown[]) => mockListRuntimes(...args),

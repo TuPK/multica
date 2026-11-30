@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Users } from "@multica/ui/icons";
+import { Users } from "@delegora/ui/icons";
 import { renderWithI18n } from "../test/i18n";
 import { FeatureIntro, FeatureIntroCarousel } from "./feature-intro";
 

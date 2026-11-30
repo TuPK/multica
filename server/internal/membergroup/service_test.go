@@ -14,9 +14,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Database tests of the service. They run against the database named by
@@ -39,7 +39,7 @@ func requireDB(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatalf("DATABASE_URL is not a URL: %v", err)
 	}
-	if name := strings.TrimPrefix(u.Path, "/"); name == "multica" || !strings.HasSuffix(name, "_test") {
+	if name := strings.TrimPrefix(u.Path, "/"); name == "delegora" || !strings.HasSuffix(name, "_test") {
 		t.Fatalf("database %q is not a test database", name)
 	}
 	poolOnce.Do(func() {

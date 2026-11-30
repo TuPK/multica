@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderKanban } from "@multica/ui/icons";
+import { FolderKanban } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import type { CompanyStage } from "./company-canvas";
 

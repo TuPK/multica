@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { parseTabSubject } from "@multica/core/paths";
-import { useTabPresentation } from "@multica/views/layout";
+import { parseTabSubject } from "@delegora/core/paths";
+import { useTabPresentation } from "@delegora/views/layout";
 import { SITE_TITLE, formatDocumentTitle } from "./document-title";
 
 /**

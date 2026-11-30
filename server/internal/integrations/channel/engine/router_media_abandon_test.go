@@ -24,8 +24,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // abandonAwareMedia is a MediaResolver that also implements

@@ -1,0 +1,158 @@
+package main
+
+import (
+	"fmt"
+	"log/slog"
+	"os"
+	"runtime"
+
+	"github.com/spf13/cobra"
+
+	"github.com/TuPK/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/pkg/agent"
+)
+
+var (
+	version = "dev"
+	commit  = "unknown"
+	date    = "unknown"
+	// Separate full revision metadata from the existing display commit.
+	buildCommit = "unknown"
+)
+
+// debugFlag is bound to the persistent --debug flag and, when set, makes
+// FormatError emit the full original error chain instead of just the
+// user-facing message.
+var debugFlag bool
+
+var rootCmd = &cobra.Command{
+	Use:           "delegora",
+	Short:         "Delegora CLI — local agent runtime and management tool",
+	Long:          "Work seamlessly with Delegora from the command line.",
+	SilenceUsage:  true,
+	SilenceErrors: true,
+}
+
+func init() {
+	rootCmd.Version = fmt.Sprintf("%s (commit: %s, built: %s)\ngo: %s, os/arch: %s/%s", version, commit, date, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+	rootCmd.SetVersionTemplate("delegora {{.Version}}\n")
+
+	// Tag every CLI HTTP request with this binary's build version so the
+	// server can split logs/metrics by client version.
+	cli.ClientVersion = version
+
+	rootCmd.PersistentFlags().String("server-url", "", "Delegora server URL (env: DELEGORA_SERVER_URL)")
+	rootCmd.PersistentFlags().String("workspace-id", "", "Workspace ID (env: DELEGORA_WORKSPACE_ID)")
+	rootCmd.PersistentFlags().String("profile", "", "Configuration profile name (e.g. dev) — isolates config, daemon state, and workspaces")
+	rootCmd.PersistentFlags().BoolVar(&debugFlag, "debug", false, "Print full error details on failure (env: DELEGORA_DEBUG)")
+
+	// Core commands
+	issueCmd.GroupID = groupCore
+	inboxCmd.GroupID = groupCore
+	issueStatusCatalogCmd.GroupID = groupCore
+	projectCmd.GroupID = groupCore
+	workflowCmd.GroupID = groupCore
+	flowCmd.GroupID = groupCore
+	labelCmd.GroupID = groupCore
+	propertyCmd.GroupID = groupCore
+	quickActionCmd.GroupID = groupCore
+	viewCmd.GroupID = groupCore
+	agentCmd.GroupID = groupCore
+	autopilotCmd.GroupID = groupCore
+	workspaceCmd.GroupID = groupCore
+	repoCmd.GroupID = groupCore
+	skillCmd.GroupID = groupCore
+	squadCmd.GroupID = groupCore
+	proposalCmd.GroupID = groupCore
+	briefCmd.GroupID = groupCore
+	knowledgeCmd.GroupID = groupCore
+	chatCmd.GroupID = groupCore
+
+	// Runtime commands
+	daemonCmd.GroupID = groupRuntime
+	runtimeCmd.GroupID = groupRuntime
+
+	// Additional commands
+	authCmd.GroupID = groupAdditional
+	userCmd.GroupID = groupAdditional
+	loginCmd.GroupID = groupAdditional
+	setupCmd.GroupID = groupAdditional
+	attachmentCmd.GroupID = groupAdditional
+	configCmd.GroupID = groupAdditional
+	updateCmd.GroupID = groupAdditional
+	versionCmd.GroupID = groupAdditional
+
+	rootCmd.AddCommand(issueCmd)
+	rootCmd.AddCommand(inboxCmd)
+	rootCmd.AddCommand(docCmd)
+	rootCmd.AddCommand(issueStatusCatalogCmd)
+	rootCmd.AddCommand(projectCmd)
+	rootCmd.AddCommand(workflowCmd)
+	rootCmd.AddCommand(flowCmd)
+	rootCmd.AddCommand(labelCmd)
+	rootCmd.AddCommand(propertyCmd)
+	rootCmd.AddCommand(quickActionCmd)
+	rootCmd.AddCommand(viewCmd)
+	rootCmd.AddCommand(agentCmd)
+	rootCmd.AddCommand(autopilotCmd)
+	rootCmd.AddCommand(workspaceCmd)
+	rootCmd.AddCommand(repoCmd)
+	rootCmd.AddCommand(environmentCmd)
+	rootCmd.AddCommand(skillCmd)
+	rootCmd.AddCommand(squadCmd)
+	rootCmd.AddCommand(proposalCmd)
+	rootCmd.AddCommand(reviewCmd)
+	rootCmd.AddCommand(initiativeCmd)
+	rootCmd.AddCommand(metricCmd)
+	rootCmd.AddCommand(companyCmd)
+	rootCmd.AddCommand(briefCmd)
+	rootCmd.AddCommand(effectCmd)
+	rootCmd.AddCommand(attestationCmd)
+	rootCmd.AddCommand(knowledgeCmd)
+	rootCmd.AddCommand(chatCmd)
+	rootCmd.AddCommand(secretaryCmd)
+	rootCmd.AddCommand(daemonCmd)
+	rootCmd.AddCommand(runtimeCmd)
+	rootCmd.AddCommand(authCmd)
+	rootCmd.AddCommand(userCmd)
+	rootCmd.AddCommand(loginCmd)
+	rootCmd.AddCommand(setupCmd)
+	rootCmd.AddCommand(quickstartCmd)
+	rootCmd.AddCommand(attachmentCmd)
+	rootCmd.AddCommand(configCmd)
+	rootCmd.AddCommand(updateCmd)
+	rootCmd.AddCommand(versionCmd)
+
+	initHelp(rootCmd)
+}
+
+func main() {
+	if err := agent.ApplyTaskEnvFileOverlay(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if len(os.Args) == 2 && os.Args[1] == execenv.PreparationHelperArg {
+		logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+		if err := execenv.RunPreparationHelper(os.Stdin, os.Stdout, logger); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == agent.CursorHookHelperArg {
+		agent.RunCursorHookRelay(os.Stdin, os.Stdout, os.Getenv)
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == agent.AntigravityHookHelperArg {
+		agent.RunAntigravityHookRelay(os.Stdin, os.Stdout, os.Getenv)
+		return
+	}
+	cli.CleanupStaleUpdateArtifacts()
+	if err := rootCmd.Execute(); err != nil {
+		if err != errSilent {
+			fmt.Fprintln(os.Stderr, cli.FormatError(err, debugFlag))
+		}
+		os.Exit(cli.ExitCodeFor(err))
+	}
+}

@@ -175,7 +175,7 @@ export const useSidebarTreeStore = create<SidebarTreeState>()(
       setNeedsAttentionCollapsed: (collapsed) => set({ needsAttentionCollapsed: collapsed }),
     }),
     {
-      name: "multica_sidebar_tree",
+      name: "delegora_sidebar_tree",
       storage: createJSONStorage(() => createWorkspaceAwareStorage(defaultStorage)),
       // 1: the Inbox section briefly became compact by default, and turned
       // compact on once for every stored copy.

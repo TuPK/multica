@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // bundleJSON lists what a fresh machine should have. Its source is

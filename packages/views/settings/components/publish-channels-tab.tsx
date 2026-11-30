@@ -13,11 +13,11 @@ import {
   RefreshCw,
   Terminal,
   Trash2,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { ApiError, errorCode } from "@multica/core/api";
-import { useCurrentMember } from "@multica/core/permissions";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { ApiError, errorCode } from "@delegora/core/api";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   usePublishChannels,
   useCreatePublishChannel,
@@ -27,19 +27,19 @@ import {
   useDryRunPublishChannel,
   usePublishSettings,
   useSavePublishSettings,
-} from "@multica/core/publish-channels";
-import type { PublishChannel, SavePublishSettingsInput } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/core/publish-channels";
+import type { PublishChannel, SavePublishSettingsInput } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -47,7 +47,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,7 +57,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import { useT, useTimeAgo } from "../../i18n";
 import {
   SettingsCard,

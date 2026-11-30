@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import {
   DOSSIER_EVIDENCE_REF_MAX,
   DOSSIER_EVIDENCE_TYPES,
@@ -17,14 +17,14 @@ import {
   type DossierKind,
   type DossierStatusFilter,
   type SeatDossierEntry,
-} from "@multica/core/durable/dossier";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Plus } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/core/durable/dossier";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Plus } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../../i18n";
 import { NecessityTests } from "./necessity-tests";
 import { ShadowReport } from "./shadow-report";

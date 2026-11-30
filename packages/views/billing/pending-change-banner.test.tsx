@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspacePendingPlanChange } from "@multica/core/types";
+import type { WorkspacePendingPlanChange } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { PendingChangeBanner } from "./pending-change-banner";
 

@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { BookOpen, Loader2 } from "@multica/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { BookOpen, Loader2 } from "@delegora/ui/icons";
 import {
   knowledgeWikiOverviewOptions,
   knowledgeWikiPageOptions,
@@ -15,7 +15,7 @@ import {
   type KnowledgeBase,
   type KnowledgeWikiPage,
   type KnowledgeWikiPageType,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 import { ReadonlyContent } from "../editor/readonly-content";
 import { wikiLinksToMarkdown, wikiSlugFromHref } from "./wiki-links";

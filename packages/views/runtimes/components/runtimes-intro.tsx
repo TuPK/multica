@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, Cloud, Download, Laptop, Server, SquareTerminal } from "@multica/ui/icons";
-import { buttonVariants } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { providerDisplayName } from "@multica/core/runtimes";
+import { Check, Cloud, Download, Laptop, Server, SquareTerminal } from "@delegora/ui/icons";
+import { buttonVariants } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { providerDisplayName } from "@delegora/core/runtimes";
 import {
   FeatureIntro,
   FeatureIntroCarousel,
@@ -19,7 +19,7 @@ const MACHINE = "studio-mbp";
 const REMOTE_MACHINE = "ci-runner-02";
 const DETECTED = ["claude", "codex", "cursor", "copilot"];
 const SETUP_COMMANDS = [
-  "curl -fsSL …/multica/main/scripts/n | bash",
+  "curl -fsSL …/delegora/main/scripts/n | bash",
   "delegora setup",
 ];
 const CLOUD_NODES = [

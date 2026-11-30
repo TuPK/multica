@@ -13,12 +13,12 @@ _setup_sandbox() {
   local payload_dir="$tmp/payload"
   mkdir -p "$stub_bin" "$install_bin" "$payload_dir"
 
-  cat >"$payload_dir/multica" <<'STUB'
+  cat >"$payload_dir/delegora" <<'STUB'
 #!/usr/bin/env bash
 echo "delegora v0.3.2 (commit: test)"
 STUB
-  chmod +x "$payload_dir/multica"
-  tar -czf "$tmp/multica.tar.gz" -C "$payload_dir" multica
+  chmod +x "$payload_dir/delegora"
+  tar -czf "$tmp/delegora.tar.gz" -C "$payload_dir" delegora
 
   cat >"$stub_bin/curl" <<'STUB'
 #!/usr/bin/env bash
@@ -44,7 +44,7 @@ if [[ -z "$out" ]]; then
   echo "stub curl expected -o" >&2
   exit 2
 fi
-cp "$MULTICA_TEST_ARCHIVE" "$out"
+cp "$DELEGORA_TEST_ARCHIVE" "$out"
 STUB
   chmod +x "$stub_bin/curl"
 }
@@ -54,8 +54,8 @@ _run_installer() {
   local out="$tmp/install.out"
   local err="$tmp/install.err"
   if ! PATH="$tmp/stub-bin:$tmp/install-bin:/usr/bin:/bin" \
-    MULTICA_BIN_DIR="$tmp/install-bin" \
-    MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
+    DELEGORA_BIN_DIR="$tmp/install-bin" \
+    DELEGORA_TEST_ARCHIVE="$tmp/delegora.tar.gz" \
     bash "$ROOT_DIR/scripts/install.sh" >"$out" 2>"$err"; then
     echo "install.sh exited non-zero" >&2
     cat "$out" >&2 || true
@@ -166,7 +166,7 @@ STUB
     cat "$tmp/install.out" >&2 || true
     return 1
   fi
-  if ! grep -q "https://multica.ai/settings?tab=tokens" "$tmp/install.out"; then
+  if ! grep -q "https://delegora.io.vn/settings?tab=tokens" "$tmp/install.out"; then
     echo "expected direct API Tokens settings URL in installer output" >&2
     cat "$tmp/install.out" >&2 || true
     return 1
@@ -320,7 +320,7 @@ case "${1:-}" in
   info) exit 0 ;;
   compose)
     shift
-    if [ -n "${MULTICA_TEST_NO_COMPOSE:-}" ]; then
+    if [ -n "${DELEGORA_TEST_NO_COMPOSE:-}" ]; then
       echo "docker: 'compose' is not a docker command." >&2
       exit 1
     fi
@@ -337,7 +337,7 @@ case "${1:-}" in
         # rejects the file's top-level `name:` here (#1401).
         for arg in "$@"; do
           if [ "$arg" = "--quiet" ]; then
-            if [ -n "${MULTICA_TEST_COMPOSE_REJECTS_NAME:-}" ]; then
+            if [ -n "${DELEGORA_TEST_COMPOSE_REJECTS_NAME:-}" ]; then
               echo "(root) Additional property name is not allowed" >&2
               exit 1
             fi
@@ -345,7 +345,7 @@ case "${1:-}" in
           fi
         done
         # Opt-in, so the port matrix above never probes real host ports.
-        [ -n "${MULTICA_TEST_COMPOSE_CONFIG:-}" ] || exit 1
+        [ -n "${DELEGORA_TEST_COMPOSE_CONFIG:-}" ] || exit 1
         cat <<JSON
 {
   "services": {
@@ -378,7 +378,7 @@ JSON
       port)
         # Nothing is published until `up`, unless the test models this
         # installation's own stack already running (an upgrade re-run).
-        if [ ! -f .stub-stack-up ] && [ -z "${MULTICA_TEST_STACK_RUNNING:-}" ]; then
+        if [ ! -f .stub-stack-up ] && [ -z "${DELEGORA_TEST_STACK_RUNNING:-}" ]; then
           exit 1
         fi
         service=""
@@ -394,7 +394,7 @@ JSON
         esac
         ;;
       version)
-        if [ -n "${MULTICA_TEST_COMPOSE_REJECTS_NAME:-}" ]; then
+        if [ -n "${DELEGORA_TEST_COMPOSE_REJECTS_NAME:-}" ]; then
           echo "Docker Compose version v2.2.3"
         else
           echo "2.30.0"
@@ -434,7 +434,7 @@ STUB
 set -uo pipefail
 for arg in "$@"; do
   case "$arg" in
-    http*) printf '%s\n' "$arg" >>"$MULTICA_TEST_CURL_LOG" ;;
+    http*) printf '%s\n' "$arg" >>"$DELEGORA_TEST_CURL_LOG" ;;
   esac
 done
 exit 0
@@ -456,9 +456,9 @@ _run_with_server() {
   if ! env -i \
     PATH="$tmp/stub-bin:/usr/bin:/bin" \
     HOME="$tmp" \
-    MULTICA_INSTALL_DIR="$tmp/server" \
-    MULTICA_SELFHOST_REF="main" \
-    MULTICA_TEST_CURL_LOG="$tmp/curl.log" \
+    DELEGORA_INSTALL_DIR="$tmp/server" \
+    DELEGORA_SELFHOST_REF="main" \
+    DELEGORA_TEST_CURL_LOG="$tmp/curl.log" \
     "$@" \
     bash "$ROOT_DIR/scripts/install.sh" --with-server \
     >"$tmp/install.out" 2>"$tmp/install.err"; then
@@ -736,7 +736,7 @@ env-file FRONTEND_PORT|s/^FRONTEND_PORT=3000/FRONTEND_PORT=$held/||FRONTEND_PORT
       mv "$tmp/server/.env.new" "$tmp/server/.env"
     fi
 
-    local -a extra=(MULTICA_TEST_COMPOSE_CONFIG=1)
+    local -a extra=(DELEGORA_TEST_COMPOSE_CONFIG=1)
     [ -z "$ambient" ] || extra+=("$ambient")
     if _run_with_server "$tmp" "${extra[@]}" >/dev/null 2>&1; then
       echo "[$label] installer must not continue when port $held is already in use" >&2
@@ -770,7 +770,7 @@ test_with_server_port_preflight_allows_free_and_own_ports() {
   free="$(_free_port)"
   _setup_server_sandbox "$tmp"
   sed "s/^PORT=8080/PORT=$free/" "$tmp/server/.env.example" >"$tmp/server/.env"
-  _run_with_server "$tmp" MULTICA_TEST_COMPOSE_CONFIG=1 || return 1
+  _run_with_server "$tmp" DELEGORA_TEST_COMPOSE_CONFIG=1 || return 1
   _require_server_ports "$tmp" "free port" "$free" "3000" || return 1
 
   # Re-running over this installation's own running stack: the port is busy
@@ -780,7 +780,7 @@ test_with_server_port_preflight_allows_free_and_own_ports() {
   rm -rf "$tmp/server" "$tmp/stub-bin"
   _setup_server_sandbox "$tmp"
   sed "s/^PORT=8080/PORT=$held/" "$tmp/server/.env.example" >"$tmp/server/.env"
-  _run_with_server "$tmp" MULTICA_TEST_COMPOSE_CONFIG=1 MULTICA_TEST_STACK_RUNNING=1 || return 1
+  _run_with_server "$tmp" DELEGORA_TEST_COMPOSE_CONFIG=1 DELEGORA_TEST_STACK_RUNNING=1 || return 1
   _require_server_ports "$tmp" "own running stack" "$held" "3000" || return 1
 }
 
@@ -791,7 +791,7 @@ test_with_server_port_preflight_allows_free_and_own_ports() {
 _require_compose_preflight_failure() {
   local tmp="$1" label="$2" expected="$3"
 
-  if grep -q "Pulling official Multica images" "$tmp/install.out" || [ -f "$tmp/server/.stub-stack-up" ]; then
+  if grep -q "Pulling official Delegora images" "$tmp/install.out" || [ -f "$tmp/server/.stub-stack-up" ]; then
     echo "[$label] installer pulled or started the stack despite an unusable Docker Compose" >&2
     cat "$tmp/install.out" >&2 || true
     return 1
@@ -810,7 +810,7 @@ test_with_server_stops_on_compose_too_old_for_name() {
 
   _setup_server_sandbox "$tmp"
   cp "$tmp/server/.env.example" "$tmp/server/.env"
-  if _run_with_server "$tmp" MULTICA_TEST_COMPOSE_REJECTS_NAME=1 >/dev/null 2>&1; then
+  if _run_with_server "$tmp" DELEGORA_TEST_COMPOSE_REJECTS_NAME=1 >/dev/null 2>&1; then
     echo "installer must fail when Docker Compose rejects the self-host compose file" >&2
     return 1
   fi
@@ -826,7 +826,7 @@ test_with_server_stops_without_compose_v2() {
 
   _setup_server_sandbox "$tmp"
   cp "$tmp/server/.env.example" "$tmp/server/.env"
-  if _run_with_server "$tmp" MULTICA_TEST_NO_COMPOSE=1 >/dev/null 2>&1; then
+  if _run_with_server "$tmp" DELEGORA_TEST_NO_COMPOSE=1 >/dev/null 2>&1; then
     echo "installer must fail when 'docker compose' is not available" >&2
     return 1
   fi

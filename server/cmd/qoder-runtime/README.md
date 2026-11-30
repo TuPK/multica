@@ -35,9 +35,9 @@ store. Do not commit tokens to source control.
 
 | Variable | Value |
 | --- | --- |
-| `MULTICA_SERVER_URL` | Delegora server origin, without `/api` |
-| `MULTICA_TOKEN` | Delegora workspace administrator PAT (standalone mode only) |
-| `MULTICA_WORKSPACE_ID` | Workspace UUID |
+| `DELEGORA_SERVER_URL` | Delegora server origin, without `/api` |
+| `DELEGORA_TOKEN` | Delegora workspace administrator PAT (standalone mode only) |
+| `DELEGORA_WORKSPACE_ID` | Workspace UUID |
 | `QODER_CLOUD_BASE_URL` | Qoder managed API base, including its gateway prefix (for example `https://api.qoder.com/api/v1/cloud`) |
 | `QODER_CLOUD_TOKEN` | Qoder personal access token (PAT) with access to the configured agent/environment |
 | `QODER_CLOUD_ENVIRONMENT_ID` | Existing managed Qoder Environment ID |
@@ -105,7 +105,7 @@ Without one, the agent's default repository (`runtime_config.repository`) is
 mounted, and failing that the workspace's only repository when a credential is
 configured for it. Other workspace repositories are context only.
 
-The prompt asks the agent to push a branch named `multica/<identifier>-<slug>`
+The prompt asks the agent to push a branch named `delegora/<identifier>-<slug>`
 and to prefix the pull request title with the issue identifier, so Delegora's
 GitHub integration links the pull request back to the issue.
 
@@ -233,8 +233,8 @@ workspace and Qoder environment; it is not covered by these tests.
 To exercise a running **local** Delegora server with a simulated Qoder API:
 
 ```sh
-MULTICA_QODER_INTEGRATION_CONFIG=/private/path/config.json \
-  go test -race -tags=integration ./internal/qoderruntime -run '^TestLocalMultica$' -count=1 -v
+DELEGORA_QODER_INTEGRATION_CONFIG=/private/path/config.json \
+  go test -race -tags=integration ./internal/qoderruntime -run '^TestLocalDelegora$' -count=1 -v
 ```
 
 This test requires a loopback Delegora URL and a test workspace. It creates an
@@ -255,13 +255,13 @@ Delegora agent linked to an existing agent in Qoder Cloud Agents and uses the co
 Workspace administrators can open **Runtimes → Add → Cloud services → Qoder Cloud Agents** to configure one
 managed Qoder Cloud Agents connection per workspace, load environments from the PAT and check environment access, bind GitHub
 repository tokens, and **Connect**. The Qoder Cloud Agents page can later **Pause** an idle runtime, resume it, or
-**Disconnect** it. The menu entry remains visible without `MULTICA_VCS_SECRET_KEY`; opening it shows the required server setup instead of a connection form. The existing project
+**Disconnect** it. The menu entry remains visible without `DELEGORA_VCS_SECRET_KEY`; opening it shows the required server setup instead of a connection form. The existing project
 resource picker selects the repository and starting branch. The managed form
 offers Qoder's official regions, `https://api.qoder.com/api/v1/cloud` (Global) and
 `https://api.qoder.com.cn/api/v1/cloud` (China); a PAT works only in the region
 that issued it. Custom endpoints remain available to the standalone bridge only.
 
-Server setup requires `MULTICA_VCS_SECRET_KEY` (a base64-encoded 32-byte encryption
+Server setup requires `DELEGORA_VCS_SECRET_KEY` (a base64-encoded 32-byte encryption
 key). Keep the key stable across restarts. Credentials and the run journal are
 encrypted in `cloud_agent_connection`, so no local state directory is needed, and API
 responses return only presence flags and repository names. Empty password fields

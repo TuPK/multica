@@ -1,31 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, MoreHorizontal, Pencil, Plus, Server } from "@multica/ui/icons";
+import { AlertCircle, MoreHorizontal, Pencil, Plus, Server } from "@delegora/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useCan } from "@multica/core/permissions";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { runtimeProfileListOptions } from "@multica/core/runtimes";
-import { runtimeKeys, runtimeListOptions } from "@multica/core/runtimes/queries";
-import { useWSEvent } from "@multica/core/realtime";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useCan } from "@delegora/core/permissions";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { runtimeProfileListOptions } from "@delegora/core/runtimes";
+import { runtimeKeys, runtimeListOptions } from "@delegora/core/runtimes/queries";
+import { useWSEvent } from "@delegora/core/realtime";
 import {
   agentListOptions,
   memberListOptions,
-} from "@multica/core/workspace/queries";
-import type { MemberWithUser } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/core/workspace/queries";
+import type { MemberWithUser } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { CollectionPageState } from "../../layout/collection-page";
 import {
@@ -66,7 +66,7 @@ import {
 } from "./shared";
 import { useT, useTimeAgo } from "../../i18n";
 
-const LAYOUT_ID = "multica_runtime_detail_layout";
+const LAYOUT_ID = "delegora_runtime_detail_layout";
 
 export interface RuntimeDetailPageProps {
   /** A machine id, or a legacy runtime id that locates its machine. */

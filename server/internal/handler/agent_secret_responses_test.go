@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const leakedMcpConfig = `{"mcpServers":{"x":{"env":{"API_KEY":"sk-secret"}}}}`
@@ -22,7 +22,7 @@ func TestDeleteAgentRuntime_ConflictRedactsOtherMembersAgents(t *testing.T) {
 		t.Skip("database not available")
 	}
 	ctx := context.Background()
-	memberID := addSecondWorkspaceMember(t, "runtime-conflict-redact@multica.test")
+	memberID := addSecondWorkspaceMember(t, "runtime-conflict-redact@delegora.test")
 
 	runtimeID := createCascadeFixtureRuntime(t, ctx, "Conflict Redact Runtime")
 	if _, err := testPool.Exec(ctx, `UPDATE agent_runtime SET owner_id = $2 WHERE id = $1`, runtimeID, memberID); err != nil {
@@ -74,7 +74,7 @@ func TestCreateMikaAgent_ExistingAgentRedactsOwnerSecretsForOtherMembers(t *test
 		t.Fatalf("set mcp_config: %v", err)
 	}
 
-	memberID := addSecondWorkspaceMember(t, "mika-redact-member@multica.test")
+	memberID := addSecondWorkspaceMember(t, "mika-redact-member@delegora.test")
 	// createMikaAs stamps the workspace owner's member row; use the caller's own.
 	memberRow, err := testHandler.Queries.GetMemberByUserAndWorkspace(context.Background(), db.GetMemberByUserAndWorkspaceParams{
 		UserID:      util.MustParseUUID(memberID),

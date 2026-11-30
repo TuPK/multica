@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 )
 
 // TestOverrideLock pins the reason the policy grid gives for each decision a cell

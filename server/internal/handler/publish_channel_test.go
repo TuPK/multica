@@ -16,12 +16,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/publish"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/publish"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // These tests use the handler package's database. Ayrshare is always a fake
@@ -470,7 +470,7 @@ func TestPublishSettingsWithoutSecretKeyAnswers503(t *testing.T) {
 	setPublishService(t, nil, "")
 	w := serve(testHandler.PutPublishSettings, newRequest("PUT", settingsPath(), map[string]any{"ayrshare_api_key": "k"}))
 	if w.Code != http.StatusServiceUnavailable {
-		t.Fatalf("PUT without MULTICA_PUBLISH_SECRET_KEY = %d %s, want 503", w.Code, w.Body.String())
+		t.Fatalf("PUT without DELEGORA_PUBLISH_SECRET_KEY = %d %s, want 503", w.Code, w.Body.String())
 	}
 }
 

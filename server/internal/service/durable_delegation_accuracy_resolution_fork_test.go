@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 func TestResolvingPredictionReviewsDelegationAccuracy(t *testing.T) {

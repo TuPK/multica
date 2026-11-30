@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspacePlanChangePreview } from "@multica/core/types";
+import type { WorkspacePlanChangePreview } from "@delegora/core/types";
 import { formatStripeMinorAmount } from "../settings/components/billing-format";
 import { renderWithI18n } from "../test/i18n";
 import { PlanChangeDialog } from "./plan-change-dialog";

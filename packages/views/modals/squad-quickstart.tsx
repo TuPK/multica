@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "@multica/ui/icons";
-import { useAuthStore } from "@multica/core/auth";
-import { catalogText } from "@multica/core/catalog";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { isRuntimeUsableForUser, runtimeListOptions } from "@multica/core/runtimes";
+import { Loader2 } from "@delegora/ui/icons";
+import { useAuthStore } from "@delegora/core/auth";
+import { catalogText } from "@delegora/core/catalog";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
 import {
   planSquadSetAgents,
   SQUAD_TEMPLATE_CATEGORIES,
@@ -17,17 +17,17 @@ import {
   type QuickstartOutcome,
   type QuickstartSetOutcome,
   type SquadTemplate,
-} from "@multica/core/squads";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/squads";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
 import { toast } from "sonner";
 
 import { RuntimePicker } from "../agents/components/runtime-picker";

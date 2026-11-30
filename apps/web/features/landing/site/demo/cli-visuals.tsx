@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Laptop, Plus, Server } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Laptop, Plus, Server } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   FLOATING,
   HeaderButton,

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // goldenState rebuilds the state of LitScout's recorded example run from its own output files: the three selected papers,

@@ -9,20 +9,20 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@multica/ui/components/ui/card";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/card";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@multica/ui/components/ui/input-otp";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { api, errorCode } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import type { User } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+} from "@delegora/ui/components/ui/input-otp";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { api, errorCode } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import type { User } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { useT } from "../i18n";
 import { useOptionalNavigation } from "../navigation";
 import { openExternal } from "../platform";
@@ -61,7 +61,7 @@ export function AuthScreenShell({ children }: { children: ReactNode }) {
 export function DefaultAuthLogo() {
   const { t } = useT("auth");
   return (
-    <MulticaIcon
+    <DelegoraIcon
       mode="static"
       size={48}
       title={t(($) => $.common.brand)}

@@ -10,12 +10,12 @@ import {
   type BriefPushBinding,
   type BriefPushPreference,
   type UpdateBriefPushRequest,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { Button } from "@multica/ui/components/ui/button";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Loader2 } from "@delegora/ui/icons";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";
 

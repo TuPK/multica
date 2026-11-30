@@ -7,7 +7,7 @@ import (
 	"os"
 	"sort"
 
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Feature flags of the durable platform program (docs/specs/durable-platform,

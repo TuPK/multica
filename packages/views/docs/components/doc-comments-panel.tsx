@@ -3,23 +3,23 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Check, CheckCircle2, MessageSquare, RotateCcw, Trash2, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { SubmitButton } from "@multica/ui/components/common/submit-button";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Check, CheckCircle2, MessageSquare, RotateCcw, Trash2, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { SubmitButton } from "@delegora/ui/components/common/submit-button";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   docTaskRunsOptions,
   useCreateDocComment,
   useDeleteDocComment,
   useSetDocCommentResolved,
-} from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { DocComment, DocTaskRun } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { DocComment, DocTaskRun } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ContentEditor, ReadonlyContent, type ContentEditorRef } from "../../editor";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";

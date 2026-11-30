@@ -18,12 +18,12 @@ const mocks = vi.hoisted(() => ({
   picker: null as PickerProps | null,
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/issues/blockers", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/issues/blockers", () => ({
   useUpdateIssueBlockers: () => ({ ...mocks.mutation, mutate: mocks.mutate }),
   useUpdateIssueBlocking: () => ({ ...mocks.mutation, mutate: mocks.mutateBlocking }),
 }));
-vi.mock("@multica/core/issues/queries", () => ({
+vi.mock("@delegora/core/issues/queries", () => ({
   issueDetailOptions: (_wsId: string, issueId: string) => ({ queryKey: ["issues", "detail", issueId] }),
 }));
 vi.mock("@tanstack/react-query", () => ({

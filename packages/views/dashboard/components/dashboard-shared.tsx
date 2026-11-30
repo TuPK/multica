@@ -2,12 +2,12 @@
 
 import { useId } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_INDICATOR_SPRING } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_INDICATOR_SPRING } from "@delegora/ui/lib/motion";
 import {
   NumberFlow,
   NumberFlowGroup,
-} from "@multica/ui/components/ui/number-flow";
+} from "@delegora/ui/components/ui/number-flow";
 import { formatDuration } from "../utils";
 
 // Period selector — mirrors the runtime detail page so users see the same

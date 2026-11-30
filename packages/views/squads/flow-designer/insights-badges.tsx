@@ -1,6 +1,6 @@
 "use client";
 
-import type { FlowInsights } from "@multica/core/types";
+import type { FlowInsights } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 /** True when the report has requests to speak of. A version nobody has run has nothing to show. */

@@ -7,13 +7,13 @@ import {
   snoozeDateBounds,
   useDecideProposal,
   type Proposal,
-} from "@multica/core/company";
-import { useQuestionOpenedAt } from "@multica/core/durable/attention";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/company";
+import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { formatSnoozeDate } from "./company-proposal-details";
 

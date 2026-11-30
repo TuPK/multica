@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { notificationPreferenceKeys } from "@multica/core/notification-preferences/queries";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { notificationPreferenceKeys } from "@delegora/core/notification-preferences/queries";
 import enInbox from "../../locales/en/inbox.json";
 import enSettings from "../../locales/en/settings.json";
 import { AutoArchivePromptDialog } from "./auto-archive-prompt-dialog";
 
 const { resolve } = vi.hoisted(() => ({ resolve: vi.fn() }));
-vi.mock("@multica/core/notification-preferences/mutations", () => ({
+vi.mock("@delegora/core/notification-preferences/mutations", () => ({
   useResolveAutoArchivePrompt: () => ({ mutate: resolve }),
 }));
 

@@ -3,22 +3,22 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, clientErrorMessage } from "@multica/core/api";
-import { useCreateFlowDraft, useFlowCapabilities } from "@multica/core/flow-drafts";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { IssueWorkflow, Squad } from "@multica/core/types";
+import { api, clientErrorMessage } from "@delegora/core/api";
+import { useCreateFlowDraft, useFlowCapabilities } from "@delegora/core/flow-drafts";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { IssueWorkflow, Squad } from "@delegora/core/types";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Bot, Copy, FileText, Loader2, Paperclip, Upload, X } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Bot, Copy, FileText, Loader2, Paperclip, Upload, X } from "@delegora/ui/icons";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import { cutDraftName } from "./draft-name";

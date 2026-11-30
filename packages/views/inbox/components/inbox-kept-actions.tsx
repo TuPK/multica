@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Archive, ArrowDown, Undo2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import type { InboxBarAction } from "@multica/core/inbox/auto-archive";
-import type { KeptInboxRow } from "@multica/core/inbox/open-row";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { InboxItem } from "@multica/core/types";
+import { Archive, ArrowDown, Undo2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import type { InboxBarAction } from "@delegora/core/inbox/auto-archive";
+import type { KeptInboxRow } from "@delegora/core/inbox/open-row";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { InboxItem } from "@delegora/core/types";
 import { useLocale, useT } from "../../i18n";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import type { IssueAgentState } from "../../issues/surface/use-issue-agent-state";

@@ -51,7 +51,7 @@ GitHub がユーザー認証を返さない場合、App がインストール済
 | 設定 | 機能 |
 |---|---|
 | PR サイドバー | 紐づいた pull request をタスクの詳細画面に表示します。 |
-| Co-authored-by | エージェントが作成する commit に `Co-authored-by: multica-agent <github@multica.ai>` を追加します。 |
+| Co-authored-by | エージェントが作成する commit に `Co-authored-by: delegora-agent <github@delegora.io.vn>` を追加します。 |
 | PR の自動紐づけ | ブランチ名かタイトルにタスク番号を含む PR、または本文で closing keyword の直後にタスク番号を置いた PR を、そのタスクに紐づけます。 |
 | PR マージ後のタスクのステータス | タスクに紐づく PR がすべてマージされたとき、タスクをあるステータス（既定は `Done`）に変更するか、変更しないかを選びます。[PR マージ後のステータス変更](#pr-マージ後のステータス変更)を参照してください。 |
 | PR カード → CI とマージ可否 | 紐づいた各 PR について、Delegora は App として GitHub API からスナップショットを取得し、CI の状態とマージ可否をカードに表示します。[タスクから PR を確認する](#タスクから-pr-を確認する)を参照してください。 |
@@ -142,7 +142,7 @@ GitHub の **Developer settings → GitHub Apps** で App を作成し、次の�
 
 | フィールド | 値 |
 |---|---|
-| Homepage URL | Delegora のフロントエンド URL。例: `https://multica.example.com` |
+| Homepage URL | Delegora のフロントエンド URL。例: `https://delegora.example.com` |
 | Callback URL | `https://<api-host>/api/github/setup` |
 | Request user authorization (OAuth) during installation | 有効にする |
 | Webhook URL | `https://<api-host>/api/webhooks/github` |
@@ -174,14 +174,14 @@ PR スナップショットは Pull requests、Checks、Commit statuses の REST
 
 ### 環境変数を設定する [#2-環境変数を設定する]
 
-App の公開 URL から slug を確認します。たとえば `https://github.com/apps/multica-acme` の slug は `multica-acme` です。
+App の公開 URL から slug を確認します。たとえば `https://github.com/apps/delegora-acme` の slug は `delegora-acme` です。
 
 ```dotenv
-GITHUB_APP_SLUG=multica-acme
+GITHUB_APP_SLUG=delegora-acme
 GITHUB_WEBHOOK_SECRET=<webhook secret entered when creating the App>
 GITHUB_APP_CLIENT_ID=<Client ID>
 GITHUB_APP_CLIENT_SECRET=<Client secret>
-FRONTEND_ORIGIN=https://multica.example.com
+FRONTEND_ORIGIN=https://delegora.example.com
 ```
 
 新しい接続には、この節の6つの GitHub 変数すべてが必要です。`GITHUB_APP_ID` と `GITHUB_APP_PRIVATE_KEY` も必須です。いずれかがない場合は接続ボタンが無効になります。webhook の受信には `GITHUB_WEBHOOK_SECRET` のみが必要で、既存の接続は引き続き動作します。デプロイ前に最初の Callback URL をこのエンドポイントに設定し、インストール時の OAuth 認可を有効にしてください。このオプションを有効にすると、GitHub は別の Setup URL を使用しません。

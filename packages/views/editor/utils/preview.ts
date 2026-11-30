@@ -11,7 +11,7 @@
  *      (CloudFront, no auth on the client side) or a new authenticated proxy.
  */
 
-import { isImageAttachment } from "@multica/core/attachments/image-sequence";
+import { isImageAttachment } from "@delegora/core/attachments/image-sequence";
 import {
   TEXT_PREVIEW_BASENAMES,
   TEXT_PREVIEW_CONTENT_TYPE_PREFIXES,
@@ -135,7 +135,7 @@ const VIDEO_EXTS = new Set<string>([
 const AUDIO_EXTS = new Set<string>([
   "mp3", "wav", "m4a", "ogg", "oga", "flac", "aac", "opus",
 ]);
-// Image detection lives in @multica/core/attachments/image-sequence — the
+// Image detection lives in @delegora/core/attachments/image-sequence — the
 // gallery sequence builder needs the same answer and is shared with mobile,
 // which cannot import from packages/views.
 

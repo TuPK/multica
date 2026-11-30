@@ -84,7 +84,7 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       tagline: "The workspace for human and agent teams.",
       navigation: "Footer",
       language: "Language",
-      copyright: "© {year} Multica. All rights reserved.",
+      copyright: "© {year} Delegora. All rights reserved.",
       starTurns: "Everyone has blown the star round {count} times",
     },
     localeSuggestion: {

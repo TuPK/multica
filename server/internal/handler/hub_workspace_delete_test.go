@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/storage"
 )
 
 // Deleting a workspace removes its Hub rows (no foreign keys do it) and its

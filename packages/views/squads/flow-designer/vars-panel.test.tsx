@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FlowDoc } from "@multica/core/types";
+import type { FlowDoc } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { VarsPanel } from "./vars-panel";
 

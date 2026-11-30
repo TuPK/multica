@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	dshProfile = "multica"
+	dshProfile = "delegora"
 	// DshProtocolVersion is the DSH stdio protocol this backend speaks. Exported
 	// because the daemon's profile probe accepts or rejects a runtime profile on
 	// this exact number, and a second copy of it there is a copy that can drift.
@@ -251,7 +251,7 @@ func (b *dshBackend) Execute(ctx context.Context, prompt string, opts ExecOption
 
 	requestID := b.cfg.TaskID
 	if requestID == "" {
-		requestID = "multica-" + strconv.FormatInt(time.Now().UnixNano(), 10)
+		requestID = "delegora-" + strconv.FormatInt(time.Now().UnixNano(), 10)
 	}
 	command := dshExecuteCommand{
 		Version: DshProtocolVersion, Type: "execute", RequestID: requestID,

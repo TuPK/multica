@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import { issueUpdateErrorMessage } from "./issue-update-error";
 import type { IssuesT } from "./priority-label";
 

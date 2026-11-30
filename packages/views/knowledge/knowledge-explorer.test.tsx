@@ -3,12 +3,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import type { KnowledgeBase, KnowledgeDocument, KnowledgeWikiOverview } from "@multica/core/knowledge";
+import { api } from "@delegora/core/api";
+import type { KnowledgeBase, KnowledgeDocument, KnowledgeWikiOverview } from "@delegora/core/knowledge";
 import { renderWithI18n } from "../test/i18n";
 import { KnowledgeExplorer } from "./knowledge-explorer";
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listKnowledgeDocuments: vi.fn(),
     searchKnowledge: vi.fn(),
@@ -29,8 +29,8 @@ vi.mock("../navigation", () => ({
     </a>
   ),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ projectDetail: (id: string) => `/ws/projects/${id}` }),
 }));
 vi.mock("../editor/readonly-content", () => ({

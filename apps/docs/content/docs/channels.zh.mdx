@@ -18,9 +18,9 @@ import { ChannelChatDemo } from "@/components/demos/channel-chat-demo";
 | 私聊智能体 | 支持 | 支持 | 支持 | 支持 | 支持 | 仅限扫码连接的账号 |
 | 群聊或频道 | @ Bot 后触发 | @ Bot 后触发 | @ Bot 后触发 | @ Bot 后触发 | @ Bot 或回复 Bot 后触发 | 不支持 |
 | 创建任务 | `/issue` 消息命令，按输入直接创建 | `/issue` slash 命令，智能体整理描述后创建 | `/issue` 消息命令，按输入直接创建 | `/issue` 消息命令，按输入直接创建 | `/issue` 消息命令，按输入直接创建 | `/issue` 消息命令，按输入直接创建 |
-| 查看命令 | `/help` | `@Multica /help` | `/help` | `/help` | `/help` | `/help` |
-| 新建 Chat | `/new [消息]` | 私聊：`/new [消息]`；频道/thread：`@Multica /new [消息]` | `/new [消息]` | `/new [消息]` | `/new [消息]` | `/new [消息]` |
-| 清空当前 Chat 上下文 | `/clear [消息]` | 私聊：`/clear [消息]`；频道/thread：`@Multica /clear [消息]` | `/clear [消息]` | `/clear [消息]` | `/clear [消息]` | `/clear [消息]` |
+| 查看命令 | `/help` | `@Delegora /help` | `/help` | `/help` | `/help` | `/help` |
+| 新建 Chat | `/new [消息]` | 私聊：`/new [消息]`；频道/thread：`@Delegora /new [消息]` | `/new [消息]` | `/new [消息]` | `/new [消息]` | `/new [消息]` |
+| 清空当前 Chat 上下文 | `/clear [消息]` | 私聊：`/clear [消息]`；频道/thread：`@Delegora /clear [消息]` | `/clear [消息]` | `/clear [消息]` | `/clear [消息]` | `/clear [消息]` |
 | 连接方式 | 平台长连接 | Socket Mode | Stream 模式 | 平台长连接 | `getUpdates` 长轮询 | iLink 长轮询 |
 
 新连接目前只开放中国大陆版飞书；已有的国际版 Lark 连接仍可继续使用和管理。
@@ -57,13 +57,13 @@ Telegram 会把图片、文件、视频和音频作为附件转交给智能体�
 
 ## 控制对话上下文
 
-在私聊中发送 `/help`（Slack 使用 `@Multica /help`），或在群聊、频道中 @ Bot 并发送 `/help`，即可查看可用命令：`/help`、`/new [消息]`、`/clear [消息]` 和 `/issue <标题>`（后续行作为描述）。企业微信和微信（仅私聊）同样支持。Delegora 会直接回复，不创建 Chat 或运行，也不改变当前 Chat。在 Slack 中，`@Multica /help` 列出消息命令。原生 `/issue <描述>` 走独立流程，由智能体根据描述创建任务。
+在私聊中发送 `/help`（Slack 使用 `@Delegora /help`），或在群聊、频道中 @ Bot 并发送 `/help`，即可查看可用命令：`/help`、`/new [消息]`、`/clear [消息]` 和 `/issue <标题>`（后续行作为描述）。企业微信和微信（仅私聊）同样支持。Delegora 会直接回复，不创建 Chat 或运行，也不改变当前 Chat。在 Slack 中，`@Delegora /help` 列出消息命令。原生 `/issue <描述>` 走独立流程，由智能体根据描述创建任务。
 
 `/new` 会创建一个新的 Delegora Chat，并把这条外部会话的后续消息路由到新 Chat。`/new <消息>` 会同时把消息作为第一轮。旧 Chat 仍保存在 Delegora 中，可以继续使用。
 
 `/clear` 不会新建 Chat，只会在当前 Delegora Chat 中开启一段新的智能体可见上下文。完整 Chat 历史仍保存在 Delegora 中，但智能体无法读取边界之前的消息。`/clear <消息>` 会把消息作为新上下文的第一轮；裸 `/clear` 会把边界应用到下一条真实消息。
 
-在 Slack 私聊中，`/new` 和 `/clear` 都是原生 slash 命令。原生 slash command payload 无法标识频道里的目标 thread，因此需要在目标 thread 中发送 `@Multica /new [消息]` 或 `@Multica /clear [消息]`。
+在 Slack 私聊中，`/new` 和 `/clear` 都是原生 slash 命令。原生 slash command payload 无法标识频道里的目标 thread，因此需要在目标 thread 中发送 `@Delegora /new [消息]` 或 `@Delegora /clear [消息]`。
 
 ## 会话隔离
 
@@ -99,12 +99,12 @@ Telegram 会把图片、文件、视频和音频作为附件转交给智能体�
 自托管部署需要先为对应平台配置一个 32 字节加密密钥，Delegora 才会开放连接入口：
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64 编码的 32 字节密钥>
-MULTICA_SLACK_SECRET_KEY=<base64 编码的 32 字节密钥>
-MULTICA_DINGTALK_SECRET_KEY=<base64 编码的 32 字节密钥>
-MULTICA_WECOM_SECRET_KEY=<base64 编码的 32 字节密钥>
-MULTICA_TELEGRAM_SECRET_KEY=<base64 编码的 32 字节密钥>
-MULTICA_WEIXIN_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_LARK_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_SLACK_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_DINGTALK_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_WECOM_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_TELEGRAM_SECRET_KEY=<base64 编码的 32 字节密钥>
+DELEGORA_WEIXIN_SECRET_KEY=<base64 编码的 32 字节密钥>
 ```
 
 这些密钥用于加密保存 Bot 凭据。生成、保存和轮换方法见[环境变量](/environment-variables)。Delegora Cloud 已完成这项配置。
@@ -114,7 +114,7 @@ MULTICA_WEIXIN_SECRET_KEY=<base64 编码的 32 字节密钥>
 - **分片或双写中继模式**（配置了 `REDIS_URL`，有 Redis 时的默认）：回复会转发给持有连接的副本并送达，可以多副本部署。
 - **legacy 中继模式，或没有 Redis**：回复会被丢弃。这种配置下请把启用企业微信的后端保持单副本。
 
-任何模式下都有一个残留窗口：回复产生时没有任何副本持有活连接（全部在重连中），这条回复不会送达。转发它的副本事后会确认有没有副本认领过这次投递，没有就给 `multica_wecom_outbound_dropped_total{reason="no_live_connection"}` 加一，所以丢失的频率可以从这个指标看出来。不能接受这种丢失时，单副本仍是最保守的部署方式。
+任何模式下都有一个残留窗口：回复产生时没有任何副本持有活连接（全部在重连中），这条回复不会送达。转发它的副本事后会确认有没有副本认领过这次投递，没有就给 `delegora_wecom_outbound_dropped_total{reason="no_live_connection"}` 加一，所以丢失的频率可以从这个指标看出来。不能接受这种丢失时，单副本仍是最保守的部署方式。
 
 ## 接下来
 

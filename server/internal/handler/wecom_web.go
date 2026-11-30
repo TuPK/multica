@@ -18,10 +18,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // wecomBodyLimit caps what either WeCom JSON endpoint will read. Both bodies
@@ -36,7 +36,7 @@ const wecomBodyLimit = 16 * 1024
 // interface exists so the body ceiling can be pinned in a test without a live
 // channel_binding_token table.
 type WecomBindingRedeemer interface {
-	RedeemAndBind(ctx context.Context, raw string, multicaUserID pgtype.UUID) (wecom.RedeemedBindingToken, error)
+	RedeemAndBind(ctx context.Context, raw string, delegoraUserID pgtype.UUID) (wecom.RedeemedBindingToken, error)
 }
 
 // WecomInstallationResponse is the wire shape for a wecom installation

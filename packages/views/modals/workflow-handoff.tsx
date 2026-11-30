@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { useUpdateIssue } from "@multica/core/issues/mutations";
+import { useUpdateIssue } from "@delegora/core/issues/mutations";
 import { useT } from "../i18n";
 import { WorkflowHandoffConfirmDialog } from "../workflow/handoff-confirm-dialog";
 

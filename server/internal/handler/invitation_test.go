@@ -17,13 +17,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/seatcapacity"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/seatcapacity"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
-const invitationTestEmail = "invitation-test@multica.ai"
+const invitationTestEmail = "invitation-test@delegora.io.vn"
 
 type stubSeatCapacity struct {
 	reserveDecision seatcapacity.Decision
@@ -213,7 +213,7 @@ func TestCreateInvitation_BlocksWhenPurchasedCapacityIsFull(t *testing.T) {
 	useInvitationRateLimiters(t, InvitationRateLimiters{Actor: actor, Workspace: workspace, Recipient: recipient})
 
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
-		Email: "capacity-full-invite@multica.ai", Role: "member",
+		Email: "capacity-full-invite@delegora.io.vn", Role: "member",
 	})
 	req = withURLParam(req, "id", testWorkspaceID)
 	rec := httptest.NewRecorder()
@@ -252,7 +252,7 @@ func TestCreateInvitation_BlocksWhenPurchasedCapacityIsFull(t *testing.T) {
 		}
 	}
 	var invitationCount, outboxCount int
-	if err := testPool.QueryRow(context.Background(), `SELECT count(*) FROM workspace_invitation WHERE workspace_id = $1 AND invitee_email = $2`, parseUUID(testWorkspaceID), "capacity-full-invite@multica.ai").Scan(&invitationCount); err != nil {
+	if err := testPool.QueryRow(context.Background(), `SELECT count(*) FROM workspace_invitation WHERE workspace_id = $1 AND invitee_email = $2`, parseUUID(testWorkspaceID), "capacity-full-invite@delegora.io.vn").Scan(&invitationCount); err != nil {
 		t.Fatal(err)
 	}
 	if err := testPool.QueryRow(context.Background(), `SELECT count(*) FROM seat_capacity_outbox WHERE workspace_id = $1`, parseUUID(testWorkspaceID)).Scan(&outboxCount); err != nil {
@@ -276,7 +276,7 @@ func TestCreateInvitation_BlocksOvercommittedCapacityWithoutOfferingSingleSeatSe
 	useInvitationRateLimiters(t, InvitationRateLimiters{Actor: actor, Workspace: workspace, Recipient: recipient})
 
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
-		Email: "capacity-overcommitted-invite@multica.ai", Role: "member",
+		Email: "capacity-overcommitted-invite@delegora.io.vn", Role: "member",
 	})
 	req = withURLParam(req, "id", testWorkspaceID)
 	rec := httptest.NewRecorder()
@@ -325,7 +325,7 @@ func TestCreateInvitation_MapsCloudCapacityRateLimitWithoutConsumingInvitationBu
 	useInvitationRateLimiters(t, InvitationRateLimiters{Actor: actor, Workspace: workspace, Recipient: recipient})
 
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
-		Email: "capacity-rate-limited@multica.ai", Role: "member",
+		Email: "capacity-rate-limited@delegora.io.vn", Role: "member",
 	})
 	req = withURLParam(req, "id", testWorkspaceID)
 	rec := httptest.NewRecorder()
@@ -375,7 +375,7 @@ func TestCreateInvitation_CompensatesCapacityWhenCommitRollsBack(t *testing.T) {
 	testHandler.TxStarter = rollbackOnCommitTxStarter{pool: testPool}
 	t.Cleanup(func() { testHandler.TxStarter = previousTxStarter })
 
-	const email = "capacity-commit-failure@multica.ai"
+	const email = "capacity-commit-failure@delegora.io.vn"
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
 		Email: email, Role: "member",
 	})
@@ -473,7 +473,7 @@ func TestCreateInvitation_RateLimitChecksEveryGateBeforeCapacityReservation(t *t
 	recipient := &stubInvitationRateLimiter{allowed: false, retryAfter: 24 * time.Hour}
 	useInvitationRateLimiters(t, InvitationRateLimiters{Actor: actor, Workspace: workspace, Recipient: recipient})
 
-	const rawEmail = "  Invitation-Limited@Multica.AI  "
+	const rawEmail = "  Invitation-Limited@delegora.io.vn  "
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
 		Email: rawEmail,
 		Role:  "member",
@@ -563,7 +563,7 @@ func TestCreateInvitation_RateLimiterFailureReturnsServiceUnavailable(t *testing
 	})
 
 	req := newRequest(http.MethodPost, "/api/workspaces/"+testWorkspaceID+"/members", CreateMemberRequest{
-		Email: "invitation-limiter-error@multica.ai",
+		Email: "invitation-limiter-error@delegora.io.vn",
 		Role:  "member",
 	})
 	req = withURLParam(req, "id", testWorkspaceID)
@@ -583,7 +583,7 @@ func TestCreateInvitation_RateLimiterFailureReturnsServiceUnavailable(t *testing
 	if body["code"] != "invitation_rate_limiter_unavailable" {
 		t.Errorf("code = %q, want invitation_rate_limiter_unavailable", body["code"])
 	}
-	metricFamily := obsmetrics.GatherForTest(t, testHandler.Metrics)["multica_email_rate_limited_total"]
+	metricFamily := obsmetrics.GatherForTest(t, testHandler.Metrics)["delegora_email_rate_limited_total"]
 	for _, metric := range metricFamily.GetMetric() {
 		if metric.GetCounter().GetValue() != 0 {
 			t.Errorf("rate-limit metric = %v, want 0 when the final response is 503", metric.GetCounter().GetValue())
@@ -606,7 +606,7 @@ func TestCreateInvitation_RateLimiterFailureReturnsServiceUnavailable(t *testing
 	var pendingCount int
 	if err := testPool.QueryRow(context.Background(), `
 		SELECT COUNT(*) FROM workspace_invitation
-		WHERE workspace_id = $1 AND invitee_email = 'invitation-limiter-error@multica.ai' AND status = 'pending'
+		WHERE workspace_id = $1 AND invitee_email = 'invitation-limiter-error@delegora.io.vn' AND status = 'pending'
 	`, parseUUID(testWorkspaceID)).Scan(&pendingCount); err != nil {
 		t.Fatalf("count pending invitations: %v", err)
 	}
@@ -633,15 +633,15 @@ func TestInvitationAdmission_RejectedActorDoesNotConsumeWorkspaceBudget(t *testi
 		return ok
 	}
 
-	if !admit("actor-a", "first@multica.ai") {
+	if !admit("actor-a", "first@delegora.io.vn") {
 		t.Fatal("first invitation was unexpectedly rejected")
 	}
 	for i := 0; i < 3; i++ {
-		if admit("actor-a", fmt.Sprintf("rejected-%d@multica.ai", i)) {
+		if admit("actor-a", fmt.Sprintf("rejected-%d@delegora.io.vn", i)) {
 			t.Fatalf("actor-limited invitation %d was unexpectedly admitted", i)
 		}
 	}
-	if !admit("actor-b", "second@multica.ai") {
+	if !admit("actor-b", "second@delegora.io.vn") {
 		t.Fatal("actor-limited retries consumed the shared workspace budget")
 	}
 }
@@ -657,7 +657,7 @@ func TestInvitationAdmission_RejectedActorDoesNotConsumeRecipientBudget(t *testi
 
 	admit := func(actorID, workspaceID string) bool {
 		req := httptest.NewRequest(http.MethodPost, "/api/workspaces/"+workspaceID+"/members", nil)
-		admission, ok := h.checkInvitationAdmission(httptest.NewRecorder(), req, actorID, workspaceID, "shared@multica.ai")
+		admission, ok := h.checkInvitationAdmission(httptest.NewRecorder(), req, actorID, workspaceID, "shared@delegora.io.vn")
 		if ok {
 			h.consumeInvitationAdmission(req, admission)
 		}
@@ -684,7 +684,7 @@ func TestInvitationAdmission_AllowsBoundedOvershootWhenGateFillsAfterCheck(t *te
 	h.InvitationRateLimiters = InvitationRateLimiters{Actor: actor, Workspace: workspace, Recipient: recipient}
 
 	req := httptest.NewRequest(http.MethodPost, "/api/workspaces/workspace-a/members", nil)
-	admission, ok := h.checkInvitationAdmission(httptest.NewRecorder(), req, "actor-a", "workspace-a", "recipient@multica.ai")
+	admission, ok := h.checkInvitationAdmission(httptest.NewRecorder(), req, "actor-a", "workspace-a", "recipient@delegora.io.vn")
 	if !ok {
 		t.Fatal("invitation was rejected during the non-consuming check")
 	}
@@ -708,7 +708,7 @@ func TestInvitationAdmission_AllowsBoundedOvershootWhenBackendFailsAfterChecks(t
 
 	req := httptest.NewRequest(http.MethodPost, "/api/workspaces/workspace-a/members", nil)
 	rec := httptest.NewRecorder()
-	admission, ok := h.checkInvitationAdmission(rec, req, "actor-a", "workspace-a", "recipient@multica.ai")
+	admission, ok := h.checkInvitationAdmission(rec, req, "actor-a", "workspace-a", "recipient@delegora.io.vn")
 	if !ok {
 		t.Fatalf("invitation was rejected during successful checks with %d: %s", rec.Code, rec.Body.String())
 	}
@@ -729,7 +729,7 @@ func TestInvitationAdmission_AllowsBoundedOvershootWhenBackendFailsAfterChecks(t
 func TestCreateInvitation_RouteRequiresAdminRole(t *testing.T) {
 	clearInvitationsForTestWorkspace(t)
 	ctx := context.Background()
-	const memberEmail = "invitation-route-member@multica.ai"
+	const memberEmail = "invitation-route-member@delegora.io.vn"
 	_, _ = testPool.Exec(ctx, `DELETE FROM "user" WHERE email = $1`, memberEmail)
 	var memberUserID string
 	if err := testPool.QueryRow(ctx, `INSERT INTO "user" (name, email) VALUES ('Invitation Route Member', $1) RETURNING id`, memberEmail).Scan(&memberUserID); err != nil {
@@ -763,10 +763,10 @@ func TestCreateInvitation_RouteRequiresAdminRole(t *testing.T) {
 		return rec
 	}
 
-	if rec := call(memberUserID, "invitation-route-rejected@multica.ai"); rec.Code != http.StatusForbidden {
+	if rec := call(memberUserID, "invitation-route-rejected@delegora.io.vn"); rec.Code != http.StatusForbidden {
 		t.Errorf("member status = %d, want 403: %s", rec.Code, rec.Body.String())
 	}
-	if rec := call(testUserID, fmt.Sprintf("invitation-route-owner-%s@multica.ai", testWorkspaceID)); rec.Code != http.StatusCreated {
+	if rec := call(testUserID, fmt.Sprintf("invitation-route-owner-%s@delegora.io.vn", testWorkspaceID)); rec.Code != http.StatusCreated {
 		t.Errorf("owner status = %d, want 201: %s", rec.Code, rec.Body.String())
 	}
 }
@@ -776,7 +776,7 @@ func TestCreateInvitation_RouteRequiresAdminRole(t *testing.T) {
 // Re-accept must be idempotent for the membership the first accept created,
 // so the client's refetch drops the stale row instead of sticking forever.
 func TestAcceptInvitation_AlreadyAcceptedIsIdempotentForExistingMember(t *testing.T) {
-	email := "idempotent-accept-" + uuid.NewString() + "@multica.ai"
+	email := "idempotent-accept-" + uuid.NewString() + "@delegora.io.vn"
 	userID := dbfx.User(t, "Idempotent Accept Invitee", email)
 	invitationID := dbfx.Insert(t, "workspace_invitation", testutil.Cols{
 		"workspace_id":    testWorkspaceID,
@@ -805,7 +805,7 @@ func TestAcceptInvitation_AlreadyAcceptedIsIdempotentForExistingMember(t *testin
 // A concluded invitation whose membership is gone (the user left the
 // workspace afterwards) must not be re-acceptable: leaving was explicit.
 func TestAcceptInvitation_AlreadyAcceptedWithoutMembershipStillFails(t *testing.T) {
-	email := "stale-accept-no-member-" + uuid.NewString() + "@multica.ai"
+	email := "stale-accept-no-member-" + uuid.NewString() + "@delegora.io.vn"
 	userID := dbfx.User(t, "Stale Accept Invitee", email)
 	invitationID := dbfx.Insert(t, "workspace_invitation", testutil.Cols{
 		"workspace_id":    testWorkspaceID,
@@ -830,7 +830,7 @@ func TestAcceptInvitation_AlreadyAcceptedWithoutMembershipStillFails(t *testing.
 // clients that concluded the same invitation elsewhere, and a 204 lets their
 // refetch drop it.
 func TestDeclineInvitation_AlreadyAcceptedIsNoOp(t *testing.T) {
-	email := "idempotent-decline-" + uuid.NewString() + "@multica.ai"
+	email := "idempotent-decline-" + uuid.NewString() + "@delegora.io.vn"
 	userID := dbfx.User(t, "Idempotent Decline Invitee", email)
 	invitationID := dbfx.Insert(t, "workspace_invitation", testutil.Cols{
 		"workspace_id":    testWorkspaceID,
@@ -944,26 +944,26 @@ func wantSeatErrorCode(t *testing.T, rec *httptest.ResponseRecorder, status int,
 
 func TestCreateInvitation_PlatformSampleCapacityFull(t *testing.T) {
 	usePlatformSample(t, "reserve_is_idempotent_and_counts", "no seat left")
-	rec := createInvitationWithSeatClient(t, "platform-sample-full@multica.ai")
+	rec := createInvitationWithSeatClient(t, "platform-sample-full@delegora.io.vn")
 	wantSeatErrorCode(t, rec, http.StatusConflict, "seat_capacity_full")
 }
 
 func TestCreateInvitation_PlatformSampleOvercommitted(t *testing.T) {
 	usePlatformSample(t, "overcommit_is_409", "reserve")
-	rec := createInvitationWithSeatClient(t, "platform-sample-overcommitted@multica.ai")
+	rec := createInvitationWithSeatClient(t, "platform-sample-overcommitted@delegora.io.vn")
 	wantSeatErrorCode(t, rec, http.StatusConflict, "seat_capacity_overcommitted")
 }
 
 func TestCreateInvitation_PlatformSampleServerErrorIsUnavailable(t *testing.T) {
 	usePlatformSample(t, "failures_are_500", "reserve")
-	rec := createInvitationWithSeatClient(t, "platform-sample-500@multica.ai")
+	rec := createInvitationWithSeatClient(t, "platform-sample-500@delegora.io.vn")
 	wantSeatErrorCode(t, rec, http.StatusServiceUnavailable, "seat_capacity_unavailable")
 }
 
 // Spec 5.6, AC20: with the platform unreachable, creating an invitation is 503.
 func TestCreateInvitation_PlatformUnreachableIsUnavailable(t *testing.T) {
 	useUnreachablePlatform(t)
-	rec := createInvitationWithSeatClient(t, "platform-unreachable@multica.ai")
+	rec := createInvitationWithSeatClient(t, "platform-unreachable@delegora.io.vn")
 	wantSeatErrorCode(t, rec, http.StatusServiceUnavailable, "seat_capacity_unavailable")
 }
 
@@ -1040,6 +1040,6 @@ func TestSeatCapacityOutageLeavesWorkspaceReadsWorking(t *testing.T) {
 		t.Fatalf("workspace id = %q, want %q", ws.ID, testWorkspaceID)
 	}
 
-	wantSeatErrorCode(t, createInvitationWithSeatClient(t, "platform-outage-read@multica.ai"),
+	wantSeatErrorCode(t, createInvitationWithSeatClient(t, "platform-outage-read@delegora.io.vn"),
 		http.StatusServiceUnavailable, "seat_capacity_unavailable")
 }

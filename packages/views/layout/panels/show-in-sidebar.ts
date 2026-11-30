@@ -1,15 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { NO_PROJECT_SIDEBAR_SOURCE, projectSidebarSource, sidebarProjects } from "@multica/core/issues/sidebar-list";
-import { useSidebarProjectPrefs } from "@multica/core/issues/sidebar-project-prefs";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { projectListOptions } from "@multica/core/projects/queries";
-import type { Issue } from "@multica/core/types";
-import { useSidebarSafe } from "@multica/ui/components/ui/sidebar";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { NO_PROJECT_SIDEBAR_SOURCE, projectSidebarSource, sidebarProjects } from "@delegora/core/issues/sidebar-list";
+import { useSidebarProjectPrefs } from "@delegora/core/issues/sidebar-project-prefs";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import type { Issue } from "@delegora/core/types";
+import { useSidebarSafe } from "@delegora/ui/components/ui/sidebar";
 import { useNavigation } from "../../navigation";
 import { useAppShell } from "../app-shell-context";
 

@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/repocache"
+	"github.com/TuPK/multica/server/internal/daemon/repocache"
 )
 
 func TestHealthHandlerReportsEmptyCLICommitWithoutFallback(t *testing.T) {
@@ -612,11 +612,11 @@ func TestRepoCheckoutRejectsUnknownTaskCredential(t *testing.T) {
 func TestRepoCheckoutAuthErrorNamesDaemonBinaryWithoutClaimingAMatch(t *testing.T) {
 	original := resolveSelfExecutable
 	t.Cleanup(func() { resolveSelfExecutable = original })
-	resolveSelfExecutable = func() (string, error) { return "/opt/multica/bin/multica", nil }
+	resolveSelfExecutable = func() (string, error) { return "/opt/delegora/bin/delegora", nil }
 
 	d := &Daemon{cfg: Config{CLIVersion: "v0.4.33"}}
 	message := d.repoCheckoutAuthErrorMessage(repoCheckoutAuthNoCredential)
-	if !strings.Contains(message, "/opt/multica/bin/multica") {
+	if !strings.Contains(message, "/opt/delegora/bin/delegora") {
 		t.Fatalf("rejection should name the daemon's own binary: %s", message)
 	}
 	if !strings.Contains(message, "check that copy's version") {
@@ -640,7 +640,7 @@ func TestRepoCheckoutAuthErrorNamesDaemonBinaryWithoutClaimingAMatch(t *testing.
 func TestRepoCheckoutAuthErrorSurfacesDeferredReload(t *testing.T) {
 	original := resolveSelfExecutable
 	t.Cleanup(func() { resolveSelfExecutable = original })
-	resolveSelfExecutable = func() (string, error) { return "/opt/multica/bin/multica", nil }
+	resolveSelfExecutable = func() (string, error) { return "/opt/delegora/bin/delegora", nil }
 
 	d := &Daemon{cfg: Config{CLIVersion: "v0.4.33"}}
 	d.setReloadPending("delegora binary on disk reports v0.4.20, running v0.4.33")
@@ -1216,8 +1216,8 @@ func TestHealthHandlerReportsProfileIdentity(t *testing.T) {
 
 	t.Run("named profile reports its name", func(t *testing.T) {
 		t.Parallel()
-		raw := rawHealth(t, Config{Profile: "desktop-api.multica.ai", LaunchedBy: "desktop"})
-		if got, want := raw["profile"], "desktop-api.multica.ai"; got != want {
+		raw := rawHealth(t, Config{Profile: "desktop-api.delegora.io.vn", LaunchedBy: "desktop"})
+		if got, want := raw["profile"], "desktop-api.delegora.io.vn"; got != want {
 			t.Errorf("profile key: got %v, want %q", got, want)
 		}
 		if got, want := raw["launched_by"], "desktop"; got != want {

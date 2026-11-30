@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // Unpaywall finds a legal open-access copy of a DOI. It never returns a paywalled address.

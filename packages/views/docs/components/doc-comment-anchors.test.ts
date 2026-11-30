@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DocComment } from "@multica/core/types";
+import type { DocComment } from "@delegora/core/types";
 import { captureDocAnchor, docAnchorRange, locateDocAnchor } from "./doc-comment-anchors";
 import { groupDocThreads } from "./doc-comments-panel";
 

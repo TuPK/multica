@@ -50,7 +50,7 @@ Abra a página **Credentials & Basic Information** e copie o **Client ID (AppKey
 </Step>
 <Step>
 
-### Vincule suas contas do DingTalk e do Delegora [#5-link-your-dingtalk-and-multica-accounts]
+### Vincule suas contas do DingTalk e do Delegora [#5-link-your-dingtalk-and-delegora-accounts]
 
 Envie uma DM ao bot no DingTalk ou mencione-o com `@` em um grupo para acionar uma solicitação de vínculo. O bot envia a você um link em uma DM (válido por cerca de 15 minutos); abra-o, e o vínculo estará concluído quando a mensagem de sucesso aparecer.
 
@@ -105,7 +105,7 @@ Envie `/clear` para manter o Chat atual do Delegora enquanto aplica um novo cont
 Usuários do Delegora Cloud podem pular esta seção. Uma implantação auto-hospedada precisa primeiro definir uma chave para criptografar o `AppSecret` do DingTalk:
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Gere uma com:
@@ -116,7 +116,7 @@ openssl rand -base64 32
 
 Reinicie o serviço de API e depois conecte o DingTalk. Guarde essa chave permanentemente: se ela for alterada ou perdida, os tokens existentes não poderão ser descriptografados e a conexão precisará ser configurada novamente.
 
-As URLs de vínculo de conta usam `MULTICA_APP_URL`, recorrendo a `FRONTEND_ORIGIN` quando não definida. A URL deve apontar para um endereço do Delegora acessível aos membros.
+As URLs de vínculo de conta usam `DELEGORA_APP_URL`, recorrendo a `FRONTEND_ORIGIN` quando não definida. A URL deve apontar para um endereço do Delegora acessível aos membros.
 
 ## Próximos passos
 

@@ -38,7 +38,7 @@ var availableCommandsKinds = map[string]TaskContextForEnv{
 
 // TestAvailableCommandsKeepsCompressedContracts pins what MUL-8292 kept when it
 // moved command detail out of the brief and into `--help` and the
-// multica-platform references. Each entry is a behaviour the agent needs at
+// delegora-platform references. Each entry is a behaviour the agent needs at
 // the moment it reaches for the command, not something it can look up after
 // the fact; the removed parts (wakeup condition catalogue, PR snapshot
 // mechanics, actor-filter recipe) are covered where the pointer leads.
@@ -60,7 +60,7 @@ func TestAvailableCommandsKeepsCompressedContracts(t *testing.T) {
 					"persist an event, condition or time wakeup on this issue, then finish the current run",
 					"use one `--until-*` condition so no run starts before it holds",
 					"check the rule's `last_error` for missing PR links or snapshots, which are retried automatically",
-					"`delegora issue wakeup create --help` and the multica-platform issues reference",
+					"`delegora issue wakeup create --help` and the delegora-platform issues reference",
 					// comment list: the two bounded reads, the THREADS trap and
 					// the pagination pointer.
 					"scan with `--roots-only --summary`, then expand one thread with `--thread <id> --tail N`",

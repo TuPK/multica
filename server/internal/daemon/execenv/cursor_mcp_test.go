@@ -589,7 +589,7 @@ func TestCursorMcpLoginInOneTaskClearsNoticeForNextTask(t *testing.T) {
 
 	root := t.TempDir()
 	store := filepath.Join(root, "profile", cursorMcpAuthStoreRoot, "agent-1", cursorMcpAuthFile)
-	mcpConfig := json.RawMessage(`{"mcpServers":{"multica_apps":{"url":"http://127.0.0.1:1/mcp"}}}`)
+	mcpConfig := json.RawMessage(`{"mcpServers":{"delegora_apps":{"url":"http://127.0.0.1:1/mcp"}}}`)
 
 	firstData, firstWork, firstMirror := prepareCursorTask(t, root, "task-1", store, mcpConfig)
 	if got := CursorMcpServersNeedingLogin(firstData, firstWork); got != nil {

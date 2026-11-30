@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
 )
 
 // Spec 6.6: a viewer reads what a member reads and writes nothing, except the

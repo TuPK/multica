@@ -17,9 +17,9 @@ import (
 // worked in both modes; the pooled run must also serve turn 2 from the parked
 // process.
 //
-//	MULTICA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration -run 'RealWarmPoolParity' -v ./pkg/agent/
+//	DELEGORA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration -run 'RealWarmPoolParity' -v ./pkg/agent/
 //
-// MULTICA_REAL_PARITY_MODEL optionally overrides the provider's default model.
+// DELEGORA_REAL_PARITY_MODEL optionally overrides the provider's default model.
 func TestCodexRealWarmPoolParity(t *testing.T) {
 	runRealWarmPoolParity(t, "codex")
 }
@@ -30,7 +30,7 @@ func TestClaudeRealWarmPoolParity(t *testing.T) {
 
 func runRealWarmPoolParity(t *testing.T, provider string) {
 	requireRealAgentSmoke(t)
-	model := os.Getenv("MULTICA_REAL_PARITY_MODEL")
+	model := os.Getenv("DELEGORA_REAL_PARITY_MODEL")
 	codeWord := fmt.Sprintf("PINEAPPLE-%d", time.Now().UnixNano()%100000)
 
 	for _, pooled := range []bool{false, true} {
@@ -54,7 +54,7 @@ func runRealWarmPoolParity(t *testing.T, provider string) {
 					Logger:   logger,
 					TaskID:   taskID,
 					WarmPool: pool,
-					Env:      map[string]string{"MULTICA_TASK_ID": taskID},
+					Env:      map[string]string{"DELEGORA_TASK_ID": taskID},
 				})
 				if err != nil {
 					t.Fatalf("New(%s): %v", provider, err)

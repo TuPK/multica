@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DevToolbar } from "@multica/views/dev-toolbar";
+import { DevToolbar } from "@delegora/views/dev-toolbar";
 import { useActiveTabUrl } from "@/stores/tab-store";
 import { routeContentLinkPath } from "@/platform/navigation";
 

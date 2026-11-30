@@ -10,29 +10,29 @@ import {
   MessageSquare,
   Workflow,
   X,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
 import { Virtuoso, type ListProps } from "react-virtuoso";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/tooltip";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { Agent, AgentTask } from "@multica/core/types";
+import type { Agent, AgentTask } from "@delegora/core/types";
 import {
   agentTaskSnapshotOptions,
   agentTasksOptions,
   summarizeActivityWindow,
   useWorkspaceActivityMap,
-} from "@multica/core/agents";
-import { api } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef, type IssueRouteRef } from "@multica/core/paths";
-import { issueDetailOptions } from "@multica/core/issues/queries";
+} from "@delegora/core/agents";
+import { api } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef, type IssueRouteRef } from "@delegora/core/paths";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
 import { AppLink } from "../../../navigation";
 import { TranscriptButton, type TimelineItem } from "../../../common/task-transcript";
 import { VirtuosoSeed } from "../../../common/virtuoso-seed";

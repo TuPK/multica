@@ -9,19 +9,19 @@ import (
 	"regexp"
 	"strings"
 
-	skillpkg "github.com/multica-ai/multica/server/internal/skill"
-	"github.com/multica-ai/multica/server/pkg/agent"
+	skillpkg "github.com/TuPK/multica/server/internal/skill"
+	"github.com/TuPK/multica/server/pkg/agent"
 	"gopkg.in/yaml.v3"
 )
 
 // TaskContextMarkerRelPath is a non-secret marker the daemon writes under the
 // task workdir. The CLI uses it as a fallback daemon-task signal when a child
-// sandbox strips all MULTICA_* env vars before invoking `delegora`.
-const TaskContextMarkerRelPath = ".multica/daemon_task_context.json"
+// sandbox strips all DELEGORA_* env vars before invoking `delegora`.
+const TaskContextMarkerRelPath = ".delegora/daemon_task_context.json"
 
 // TaskContextMarkerManagedBy is the marker discriminator the CLI checks before
 // treating TaskContextMarkerRelPath as daemon-owned.
-const TaskContextMarkerManagedBy = "multica-daemon-task"
+const TaskContextMarkerManagedBy = "delegora-daemon-task"
 
 type taskContextMarkerFile struct {
 	ManagedBy     string `json:"managed_by"`
@@ -32,11 +32,11 @@ type taskContextMarkerFile struct {
 }
 
 // EnsureWorkspacesRootMarker writes a persistent daemon-task marker at
-// {workspacesRoot}/.multica/daemon_task_context.json.
+// {workspacesRoot}/.delegora/daemon_task_context.json.
 //
 // The per-workdir marker only protects `delegora` invocations whose cwd is
 // inside the workdir, because the CLI discovers markers by walking *up* from
-// cwd. A sandboxed subprocess that lost every MULTICA_* env var and escaped
+// cwd. A sandboxed subprocess that lost every DELEGORA_* env var and escaped
 // to the workdir's parent directory sits above that marker, finds no daemon
 // signal, and would fall back to the user's config PAT — a confirmed
 // impersonation path. Every directory under workspacesRoot is daemon-owned,
@@ -206,7 +206,7 @@ func writeContextFilesTracked(workDir, provider string, ctx TaskContextForEnv, m
 func writeTaskContextMarker(workDir string, ctx TaskContextForEnv, manifest *sidecarManifest) error {
 	dir := filepath.Dir(filepath.Join(workDir, TaskContextMarkerRelPath))
 	if err := recordMkdirAll(dir, 0o755, manifest); err != nil {
-		return fmt.Errorf("create .multica dir: %w", err)
+		return fmt.Errorf("create .delegora dir: %w", err)
 	}
 	// The sidecar manifest removes this marker on normal local_directory
 	// cleanup. If a crash leaves it behind, the CLI intentionally treats it
@@ -277,19 +277,19 @@ func (p ProjectResourceForEnv) MarshalJSON() ([]byte, error) {
 	})
 }
 
-// writeProjectResources writes .multica/project/resources.json into the
+// writeProjectResources writes .delegora/project/resources.json into the
 // working directory when the task carries project context. The file is
 // always written when a project is attached (even with zero resources) so
 // agents can rely on its presence as a signal that a project exists.
 //
-// manifest, when non-nil, is populated with the .multica/project chain
+// manifest, when non-nil, is populated with the .delegora/project chain
 // of created directories and the resources.json file so CleanupSidecars
 // can undo them on local_directory teardown.
 func writeProjectResources(workDir string, ctx TaskContextForEnv, manifest *sidecarManifest) error {
 	if ctx.ProjectID == "" && len(ctx.ProjectResources) == 0 {
 		return nil
 	}
-	dir := filepath.Join(workDir, ".multica", "project")
+	dir := filepath.Join(workDir, ".delegora", "project")
 	if err := recordMkdirAll(dir, 0o755, manifest); err != nil {
 		return err
 	}
@@ -308,7 +308,7 @@ func writeProjectResources(workDir string, ctx TaskContextForEnv, manifest *side
 		return err
 	}
 	if err := recordWriteFile(filepath.Join(dir, "resources.json"), data, 0o644, manifest); err != nil {
-		// .multica/project/resources.json is Multica-owned and a
+		// .delegora/project/resources.json is Delegora-owned and a
 		// pre-existing path is almost certainly user content the
 		// manifest must not destroy. The runtime brief already lists
 		// every project resource so the agent runs fine without the
@@ -957,7 +957,7 @@ func sanitizeSkillName(name string) string {
 //
 // When a Delegora skill's natural slug collides with a user-installed
 // skill at the same path, we allocate a collision-free sibling slug
-// (e.g. `issue-review-multica`) and write there instead. Provider-native
+// (e.g. `issue-review-delegora`) and write there instead. Provider-native
 // discovery still picks it up because every subdir under skillsDir is a
 // distinct skill; the user's original directory stays bit-for-bit
 // intact. Without this fallback writeSkillFiles would have to either

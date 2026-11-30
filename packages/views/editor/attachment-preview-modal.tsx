@@ -21,12 +21,12 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
+import { useReducedMotion } from "@delegora/core/appearance";
 import { toast } from "sonner";
 import {
   PreviewTooLargeError,
   PreviewUnsupportedError,
-} from "@multica/core/api";
+} from "@delegora/core/api";
 import {
   ChevronLeft,
   ChevronRight,
@@ -56,20 +56,20 @@ import {
   WrapText,
   X,
   type IconComponent,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Attachment, Workspace } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import type { Attachment, Workspace } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import {
   attachmentIdFromDownloadURL,
   attachmentIdFromLocalUploadURL,
   attachmentIdFromStorageURL,
-} from "@multica/core/types/attachment-url";
-import { useConfigStore } from "@multica/core/config";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
-import { createShortcutChord } from "@multica/core/shortcuts";
-import { cn } from "@multica/ui/lib/utils";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+} from "@delegora/core/types/attachment-url";
+import { useConfigStore } from "@delegora/core/config";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
+import { createShortcutChord } from "@delegora/core/shortcuts";
+import { cn } from "@delegora/ui/lib/utils";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -81,13 +81,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { copyImage, copyText } from "@multica/ui/lib/clipboard";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { copyImage, copyText } from "@delegora/ui/lib/clipboard";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import {
   UI_EASE_OUT,
   UI_MOTION_DURATION,
-} from "@multica/ui/lib/motion";
+} from "@delegora/ui/lib/motion";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";
 import { openExternal } from "../platform";

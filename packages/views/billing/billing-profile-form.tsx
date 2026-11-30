@@ -5,13 +5,13 @@ import type {
   UpdateWorkspaceBillingProfileRequest,
   WorkspaceBillingAccountKind,
   WorkspaceBillingProfile,
-} from "@multica/core/types";
-import { AlertCircle, Loader2 } from "@multica/ui/icons";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Switch } from "@multica/ui/components/ui/switch";
+} from "@delegora/core/types";
+import { AlertCircle, Loader2 } from "@delegora/ui/icons";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import {
   SettingsCard,
   SettingsRow,

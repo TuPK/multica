@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/multica-ai/multica/server/internal/integrations/lark"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/integrations/lark"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // LarkInstallationResponse is the wire shape for an installation row.
@@ -74,7 +74,7 @@ func larkInstallationToResponse(row lark.Installation) LarkInstallationResponse 
 //     UI hides the tab.
 //   - install_supported: the device-flow install path is wired
 //     end-to-end: a RegistrationService exists (deployment supplied
-//     MULTICA_LARK_SECRET_KEY) AND the APIClient.IsConfigured signal
+//     DELEGORA_LARK_SECRET_KEY) AND the APIClient.IsConfigured signal
 //     is true (the real Lark HTTP client is in place — the stub
 //     cannot complete the post-poll GetBotInfo call). When false,
 //     the agent-detail "Bind" button stays hidden and the Settings

@@ -1,6 +1,6 @@
-import type { Agent, DashboardUsageByAgent, Project, ProjectStatus, Squad } from "@multica/core/types";
-import type { Budget } from "@multica/core/governance";
-import { PROJECT_STATUS_ORDER } from "@multica/core/projects/config";
+import type { Agent, DashboardUsageByAgent, Project, ProjectStatus, Squad } from "@delegora/core/types";
+import type { Budget } from "@delegora/core/governance";
+import { PROJECT_STATUS_ORDER } from "@delegora/core/projects/config";
 import { aggregateAgentTokens } from "../../dashboard/utils";
 import { UNSEATED_DEPARTMENT } from "./company-selection";
 

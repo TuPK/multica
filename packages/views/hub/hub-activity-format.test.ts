@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import type { HubActivityEntry } from "@multica/core/hub";
+import type { HubActivityEntry } from "@delegora/core/hub";
 import { hubActivityActionKey, hubActivityFacts } from "./hub-activity-format";
 
 function entry(detail: Record<string, unknown>, action = "source_synced"): HubActivityEntry {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { Tabs, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { Tabs, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import { IssuePeekHost } from "../../issues/components/issue-peek";
 import { PageHeader } from "../../layout/page-header";
 import { CompanyFloorPlan } from "./company-plan";

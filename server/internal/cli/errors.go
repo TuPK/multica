@@ -39,7 +39,7 @@ const (
 	// KindNetworkTLSHandshakeTimeout is a TLS handshake that never completed
 	// after the TCP connection opened. Distinct from KindNetworkTimeout
 	// because the remedy is different: the request budget
-	// (MULTICA_HTTP_TIMEOUT) does not govern the handshake, and the usual
+	// (DELEGORA_HTTP_TIMEOUT) does not govern the handshake, and the usual
 	// cause is a network path that drops a ClientHello spanning two TCP
 	// packets — which every Go client sends by default since Go 1.24 (the
 	// post-quantum key share makes it ~1.5 KB) while curl on the same machine
@@ -154,7 +154,7 @@ func (e *NetworkError) Unwrap() error { return e.Err }
 // UserMessageError attaches a command-specific, user-facing message to an
 // underlying error. FormatError shows Msg verbatim (in preference to the
 // generic kind-based copy it would otherwise derive from a wrapped
-// *NetworkError / *HTTPError), so command-level guidance — e.g. a `multica
+// *NetworkError / *HTTPError), so command-level guidance — e.g. a `delegora
 // login` failure that is more helpful than the generic 401/timeout line — is
 // visible in the default (non-debug) output.
 //
@@ -408,16 +408,16 @@ func DetectLanguage() Language {
 // kindMessages holds the {English, Chinese} user-facing message for each kind.
 var kindMessages = map[ErrorKind][2]string{
 	KindNetworkTimeout: {
-		"Request timed out: the server did not respond in time. Check your network connection or try again later. You can raise the limit with MULTICA_HTTP_TIMEOUT.",
-		"请求超时：服务器未在规定时间内响应。请检查网络连接或稍后重试。可通过 MULTICA_HTTP_TIMEOUT 调高超时时间。",
+		"Request timed out: the server did not respond in time. Check your network connection or try again later. You can raise the limit with DELEGORA_HTTP_TIMEOUT.",
+		"请求超时：服务器未在规定时间内响应。请检查网络连接或稍后重试。可通过 DELEGORA_HTTP_TIMEOUT 调高超时时间。",
 	},
 	KindNetworkTLSHandshakeTimeout: {
-		"TLS handshake timed out: the connection to the Delegora server opened, but the secure handshake never completed. Something on this network path (security software, a VPN, a router, or a firewall) is probably dropping large TLS handshakes; curl or a browser on the same machine may still work. Retry with the environment variable GODEBUG=tlsmlkem=0 set, and keep it set for the CLI and the daemon if that fixes it. MULTICA_HTTP_TIMEOUT does not affect the handshake.",
-		"TLS 握手超时：已连上 Delegora 服务器，但安全握手一直没有完成。通常是网络路径上的安全软件、VPN、路由器或防火墙丢弃了较大的 TLS 握手包，同一台机器上的 curl 或浏览器可能仍然正常。请设置环境变量 GODEBUG=tlsmlkem=0 后重试；若因此恢复，请为 CLI 和守护进程长期保留该设置。MULTICA_HTTP_TIMEOUT 对握手无效。",
+		"TLS handshake timed out: the connection to the Delegora server opened, but the secure handshake never completed. Something on this network path (security software, a VPN, a router, or a firewall) is probably dropping large TLS handshakes; curl or a browser on the same machine may still work. Retry with the environment variable GODEBUG=tlsmlkem=0 set, and keep it set for the CLI and the daemon if that fixes it. DELEGORA_HTTP_TIMEOUT does not affect the handshake.",
+		"TLS 握手超时：已连上 Delegora 服务器，但安全握手一直没有完成。通常是网络路径上的安全软件、VPN、路由器或防火墙丢弃了较大的 TLS 握手包，同一台机器上的 curl 或浏览器可能仍然正常。请设置环境变量 GODEBUG=tlsmlkem=0 后重试；若因此恢复，请为 CLI 和守护进程长期保留该设置。DELEGORA_HTTP_TIMEOUT 对握手无效。",
 	},
 	KindNetworkStalled: {
-		"Transfer stalled: the connection stopped sending data before the response was complete. Check your network connection or try again. You can raise the no-progress budget with MULTICA_HTTP_STALL_TIMEOUT.",
-		"传输中断：响应尚未接收完毕，连接就停止发送数据。请检查网络连接或重试。可通过 MULTICA_HTTP_STALL_TIMEOUT 调高无进展等待时间。",
+		"Transfer stalled: the connection stopped sending data before the response was complete. Check your network connection or try again. You can raise the no-progress budget with DELEGORA_HTTP_STALL_TIMEOUT.",
+		"传输中断：响应尚未接收完毕，连接就停止发送数据。请检查网络连接或重试。可通过 DELEGORA_HTTP_STALL_TIMEOUT 调高无进展等待时间。",
 	},
 	KindNetworkDNS: {
 		"Could not resolve the Delegora server address. Check your network connection or the --server-url setting.",
@@ -530,7 +530,7 @@ func messageFor(kind ErrorKind, lang Language) string {
 //
 // When debug is false it skips the internal verb chain ("resolve issue: ...")
 // and the raw URL/JSON body, showing only the friendly message. When debug is
-// true (or MULTICA_DEBUG is set) it additionally prints the full original
+// true (or DELEGORA_DEBUG is set) it additionally prints the full original
 // error chain for troubleshooting.
 func FormatError(err error, debug bool) string {
 	if err == nil {
@@ -707,7 +707,7 @@ func looksLikeMachineCode(s string) bool {
 }
 
 // debugDetail renders the full original error chain plus any structured
-// details from typed errors, for --debug / MULTICA_DEBUG output.
+// details from typed errors, for --debug / DELEGORA_DEBUG output.
 func debugDetail(err error) string {
 	var sb strings.Builder
 	sb.WriteString("[debug] ")
@@ -725,9 +725,9 @@ func debugDetail(err error) string {
 	return sb.String()
 }
 
-// debugEnabled reports whether MULTICA_DEBUG requests debug output.
+// debugEnabled reports whether DELEGORA_DEBUG requests debug output.
 func debugEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("MULTICA_DEBUG"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("DELEGORA_DEBUG"))) {
 	case "", "0", "false", "no", "off":
 		return false
 	default:

@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { useDevActionsStore } from "@multica/core/dev-actions";
-import { createShortcutChord, shortcutMatchesEvent } from "@multica/core/shortcuts";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { History, Pin, Play, Search, Zap } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { useDevActionsStore } from "@delegora/core/dev-actions";
+import { createShortcutChord, shortcutMatchesEvent } from "@delegora/core/shortcuts";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { History, Pin, Play, Search, Zap } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import {
   blockedReason,

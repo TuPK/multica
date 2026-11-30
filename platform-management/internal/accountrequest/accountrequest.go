@@ -12,7 +12,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 // Kinds of account (spec 7b.1, rule 1).

@@ -101,22 +101,22 @@ type ExecOptions struct {
 	// cannot see — a live resume RPC rejected mid-run.
 	ResumeContinuityNotice string
 	// TaskToken is the task-scoped Delegora API credential (mat_...) the server
-	// mints at claim time. CLI backends receive it as MULTICA_TOKEN in the
+	// mints at claim time. CLI backends receive it as DELEGORA_TOKEN in the
 	// subprocess environment. Backends that delegate remotely (museapp) forward
 	// it in their wire request so the remote worker can call the Delegora API
 	// with the same scoped identity. Empty when the server did not provide one.
 	TaskToken string
-	// MulticaServerURL is the Delegora API base URL (e.g.
-	// https://multica.example.com). Remote backends forward it so the worker
-	// knows where to call; CLI backends get it as MULTICA_SERVER_URL.
-	MulticaServerURL string
-	// MulticaWorkspaceID is the workspace UUID for this task. Remote backends
+	// DelegoraServerURL is the Delegora API base URL (e.g.
+	// https://delegora.example.com). Remote backends forward it so the worker
+	// knows where to call; CLI backends get it as DELEGORA_SERVER_URL.
+	DelegoraServerURL string
+	// DelegoraWorkspaceID is the workspace UUID for this task. Remote backends
 	// forward it so the worker can pass it as a query param; CLI backends get
-	// it as MULTICA_WORKSPACE_ID.
-	MulticaWorkspaceID string
+	// it as DELEGORA_WORKSPACE_ID.
+	DelegoraWorkspaceID string
 	// ExtraArgs is honoured only by backends that opt in by reading it; the
 	// rest ignore it. Deliberately not enumerated here — the previous list
-	// went stale as backends were added, which is how MULTICA_QWENPAW_ARGS
+	// went stale as backends were added, which is how DELEGORA_QWENPAW_ARGS
 	// shipped plumbed but dropped. Grep for ExtraArgs to see today's set.
 	ExtraArgs        []string        // daemon-wide default CLI arguments appended before CustomArgs
 	CustomArgs       []string        // per-agent CLI arguments appended after ExtraArgs
@@ -628,7 +628,7 @@ var launchHeaders = map[string]string{
 	"hermes":      "hermes acp",
 	"kimi":        "kimi acp",
 	"reasonix":    "reasonix acp",
-	"dsh":         "dsh --profile multica (stdio)",
+	"dsh":         "dsh --profile delegora (stdio)",
 	"kiro":        "kiro-cli acp",
 	"openclaw":    "openclaw agent (json)",
 	"opencode":    "opencode run (json)",

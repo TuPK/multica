@@ -7,8 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Database-backed: runs only when PLATFORM_TEST_DATABASE_URL points at a
@@ -28,7 +28,7 @@ func TestAccountGuardReadsPlatformAccount(t *testing.T) {
 
 	var userID string
 	if err := pool.QueryRow(ctx,
-		`INSERT INTO "user" (name, email) VALUES ('Account Guard Test', 'account-guard-test@multica.ai') RETURNING id::text`,
+		`INSERT INTO "user" (name, email) VALUES ('Account Guard Test', 'account-guard-test@delegora.io.vn') RETURNING id::text`,
 	).Scan(&userID); err != nil {
 		t.Fatalf("create user: %v", err)
 	}

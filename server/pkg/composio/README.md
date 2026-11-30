@@ -32,7 +32,7 @@ import (
     "context"
     "os"
 
-    "github.com/multica-ai/multica/server/pkg/composio"
+    "github.com/TuPK/multica/server/pkg/composio"
 )
 
 client, err := composio.NewClient(composio.Options{
@@ -43,22 +43,22 @@ if err != nil { /* ... */ }
 // 1. Send a user to the hosted Connect Link
 link, err := client.CreateLink(ctx, composio.CreateLinkRequest{
     AuthConfigID: "ac_xxxxxxxx",          // configured in the Composio dashboard
-    UserID:       multicaUserID.String(), // your own user id
-    CallbackURL:  "https://multica.ai/api/integrations/composio/callback",
+    UserID:       delegoraUserID.String(), // your own user id
+    CallbackURL:  "https://delegora.io.vn/api/integrations/composio/callback",
 })
 // → http.Redirect(w, r, link.RedirectURL, http.StatusFound)
 
 // 2. After Composio creates the account, fetch what the user has connected
 accounts, err := client.ListConnectedAccounts(ctx, composio.ListConnectedAccountsRequest{
-    UserIDs:  []string{multicaUserID.String()},
+    UserIDs:  []string{delegoraUserID.String()},
     Statuses: []string{"ACTIVE"},
 })
 
 // 3. Open an MCP session for the agent runtime
 session, err := client.CreateSession(ctx, composio.CreateSessionRequest{
-    UserID: multicaUserID.String(),
+    UserID: delegoraUserID.String(),
     ManageConnections: &composio.ManageConnections{
-        CallbackURL: "https://multica.ai/settings/integrations",
+        CallbackURL: "https://delegora.io.vn/settings/integrations",
     },
 })
 mcpURL  := session.MCP.URL

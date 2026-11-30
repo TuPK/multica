@@ -6,21 +6,21 @@ import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type D
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, EyeOff, Filter, Layers, Link2, MoreHorizontal, Pencil, Plus, Trash2 } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+import { Copy, EyeOff, Filter, Layers, Link2, MoreHorizontal, Pencil, Plus, Trash2 } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import type { IssueView } from "@multica/core/api/schemas";
-import type { IssueTableFacetsRequest } from "@multica/core/types";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { issueTableFacetsOptions, sidebarIssuesOptions } from "@multica/core/issues/queries";
-import { workspaceWorkingAgentsOptions } from "@multica/core/agents";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import type { IssueView } from "@delegora/core/api/schemas";
+import type { IssueTableFacetsRequest } from "@delegora/core/types";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { issueTableFacetsOptions, sidebarIssuesOptions } from "@delegora/core/issues/queries";
+import { workspaceWorkingAgentsOptions } from "@delegora/core/agents";
 import {
   SIDEBAR_FIRST_PAGE,
   builtinSidebarRequest,
@@ -30,27 +30,27 @@ import {
   viewSidebarRequest,
   viewSidebarSource,
   type SidebarIssuesRequest,
-} from "@multica/core/issues/sidebar-list";
-import { todayDateOnly } from "@multica/core/issues/date";
-import { useIssueUnreadIds } from "@multica/core/issues/unread";
-import { filterDependencyState, statusCatalogSource } from "@multica/core/issues/surface/filter-dependency";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useSidebarProjectPrefs } from "@multica/core/issues/sidebar-project-prefs";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
+} from "@delegora/core/issues/sidebar-list";
+import { todayDateOnly } from "@delegora/core/issues/date";
+import { useIssueUnreadIds } from "@delegora/core/issues/unread";
+import { filterDependencyState, statusCatalogSource } from "@delegora/core/issues/surface/filter-dependency";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useSidebarProjectPrefs } from "@delegora/core/issues/sidebar-project-prefs";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
 import {
   issueViewContainerKey,
   useActiveIssueViewStore,
-} from "@multica/core/issue-views/active-view-store";
-import { issueViewEverywhereOptions } from "@multica/core/issue-views/queries";
-import { issueViewSeedDefinition } from "@multica/core/issue-views/definition";
-import { useIssueViewRenameStore } from "@multica/core/issue-views/rename-store";
+} from "@delegora/core/issue-views/active-view-store";
+import { issueViewEverywhereOptions } from "@delegora/core/issue-views/queries";
+import { issueViewSeedDefinition } from "@delegora/core/issue-views/definition";
+import { useIssueViewRenameStore } from "@delegora/core/issue-views/rename-store";
 import {
   BUILTIN_VIEW_KEYS,
   builtinViewItemId,
   type BuiltinViewKey,
   type SidebarViewItem,
-} from "@multica/core/issue-views/sidebar-views";
-import { issueViewTarget } from "@multica/core/issue-views/view-target";
+} from "@delegora/core/issue-views/sidebar-views";
+import { issueViewTarget } from "@delegora/core/issue-views/view-target";
 import type { IssueViewActions } from "../../issue-views/use-view-actions";
 import { DeleteViewDialog } from "../../issue-views/delete-view-dialog";
 import { ViewNameInput } from "../../issue-views/view-name-input";

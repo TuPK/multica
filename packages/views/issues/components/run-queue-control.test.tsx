@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { runQueueWaitingOn } from "@multica/core/issues/queries";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { runQueueWaitingOn } from "@delegora/core/issues/queries";
 import enCommon from "../../locales/en/common.json";
 import enIssues from "../../locales/en/issues.json";
 import { RunQueueControl } from "./run-queue-control";
@@ -13,12 +13,12 @@ const setOne = vi.fn().mockResolvedValue({});
 const preview = vi.fn();
 const listIssues = vi.fn();
 
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useSetIssueRunQueue: () => ({ mutateAsync: setOne, isPending: false }),
   useBatchSetRunQueue: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     previewRunQueue: (...args: unknown[]) => preview(...args),
     listIssues: (...args: unknown[]) => listIssues(...args),
@@ -26,7 +26,7 @@ vi.mock("@multica/core/api", () => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 const candidates = [

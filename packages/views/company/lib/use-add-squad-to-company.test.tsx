@@ -3,8 +3,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, renderHook, act } from "@testing-library/react";
-import type { CompanyFloor } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import type { CompanyFloor } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import { useAddSquadToCompany } from "./use-add-squad-to-company";
 
 const seats = vi.hoisted(() => ({ mutateAsync: vi.fn(), createAsync: vi.fn() }));
@@ -16,8 +16,8 @@ vi.mock("../../i18n", () => ({
       String(selector({ company: { floor_default_name: "Floor {{n}}" } })).replace("{{n}}", String(options?.n ?? "")),
   }),
 }));
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useSetCompanySeats: () => ({ mutateAsync: seats.mutateAsync }),
   useCreateCompanyFloor: () => ({ mutateAsync: seats.createAsync }),
 }));

@@ -3,17 +3,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { MemberWithUser } from "@multica/core/types";
-import { api } from "@multica/core/api";
-import { usesInvocationMembers } from "@multica/core/agents";
-import { useWorkspaceId } from "@multica/core/hooks";
+import type { MemberWithUser } from "@delegora/core/types";
+import { api } from "@delegora/core/api";
+import { usesInvocationMembers } from "@delegora/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   isFeatureLockedError,
   refreshFeaturesOnLockedError,
   usePaidFeatureAccess,
-} from "@multica/core/billing";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/billing";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,8 +21,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Archive, ArchiveRestore, Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Archive, ArchiveRestore, Loader2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { usePaidFeatureErrorMessage } from "../../billing";
 import { CollectionBatchBar } from "../../layout/collection-list";

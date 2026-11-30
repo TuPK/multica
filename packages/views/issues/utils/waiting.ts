@@ -1,5 +1,5 @@
-import type { Issue } from "@multica/core/types";
-import { issueBehavesAsAny } from "@multica/core/issues";
+import type { Issue } from "@delegora/core/types";
+import { issueBehavesAsAny } from "@delegora/core/issues";
 
 /**
  * Whether an issue is still waiting on unfinished tasks. A done or cancelled

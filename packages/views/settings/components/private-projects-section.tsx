@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
+import { Check, Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,12 +15,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { privateProjectOverviewOptions } from "@multica/core/projects/queries";
-import { useJoinPrivateProject } from "@multica/core/projects/mutations";
-import type { PrivateProjectOverview } from "@multica/core/types";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { privateProjectOverviewOptions } from "@delegora/core/projects/queries";
+import { useJoinPrivateProject } from "@delegora/core/projects/mutations";
+import type { PrivateProjectOverview } from "@delegora/core/types";
 import { AppLink } from "../../navigation";
 import { ProjectIcon } from "../../projects/components/project-icon";
 import { useT } from "../../i18n";

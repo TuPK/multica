@@ -2,7 +2,7 @@ package handler
 
 import (
 	"context"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/pkg/protocol"
 	"net/http"
 	"strings"
 	"testing"
@@ -10,8 +10,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/daemonws"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/daemonws"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // disableRuntimeForTest writes the platform_runtime row staff writes when they

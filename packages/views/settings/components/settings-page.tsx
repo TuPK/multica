@@ -29,16 +29,16 @@ import {
   Users,
   X,
   Zap,
-} from "@multica/ui/icons";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useFeatureEnabled } from "@multica/core/config";
-import { useCan, useCurrentMember } from "@multica/core/permissions";
+} from "@delegora/ui/icons";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { useCan, useCurrentMember } from "@delegora/core/permissions";
 import {
   BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG,
   PLUGINS_V1_FLAG,
-} from "@multica/core/feature-flags";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+} from "@delegora/core/feature-flags";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   Select,
   SelectContent,
@@ -47,8 +47,8 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/select";
+import { cn } from "@delegora/ui/lib/utils";
 import { movedAppsHref, resolveSettingsLocation, settingsHref } from "./settings-navigation";
 import { AppLink, useNavigation } from "../../navigation";
 import { useRestoredScrollRef } from "../../platform/scroll-restoration";

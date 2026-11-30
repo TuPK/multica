@@ -1,14 +1,14 @@
 "use client";
 
-import { Globe, Lock } from "@multica/ui/icons";
+import { Globe, Lock } from "@delegora/ui/icons";
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import type { IssueView } from "@multica/core/api/schemas";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import type { IssueView } from "@delegora/core/api/schemas";
 import { useT } from "../i18n";
 import type { IssueViewActions } from "./use-view-actions";
 

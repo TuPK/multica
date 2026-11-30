@@ -4,10 +4,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useMemo, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useCommandBarContextStore } from "@multica/core/command-bar";
-import { useIssueOpeningStore } from "@multica/core/issues/stores/issue-opening-store";
-import { useModalStore } from "@multica/core/modals";
-import type { Issue } from "@multica/core/types";
+import { useCommandBarContextStore } from "@delegora/core/command-bar";
+import { useIssueOpeningStore } from "@delegora/core/issues/stores/issue-opening-store";
+import { useModalStore } from "@delegora/core/modals";
+import type { Issue } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { IssueCursorProvider, useIsIssueCursor } from "./issue-cursor";
 import {
@@ -29,8 +29,8 @@ const BOARD: IssuePeekColumns = [["i-1", "i-2", "i-3"], ["i-4", "i-5"]];
 const issueOf = (id: string) => ({ id, identifier: id.toUpperCase() }) as Issue;
 const ISSUES = ["i-1", "i-2", "i-3", "i-4", "i-5"].map(issueOf);
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (ref: string) => `/acme/issues/${ref}` }),
 }));
 

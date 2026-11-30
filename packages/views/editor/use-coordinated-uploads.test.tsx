@@ -2,10 +2,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { DraftUpload } from "@multica/core/drafts";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
-import type { Attachment } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { DraftUpload } from "@delegora/core/drafts";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
+import type { Attachment } from "@delegora/core/types";
 import enCommon from "../locales/en/common.json";
 import enEditor from "../locales/en/editor.json";
 import { markPastedTextFile, PASTED_TEXT_FILENAME } from "./extensions/file-upload";
@@ -20,8 +20,8 @@ import {
 // The coordinator (MUL-5181 L2) is what actually performs the request; tests
 // drive an upload's outcome by controlling THAT promise.
 const mockApiUploadFile = vi.hoisted(() => vi.fn());
-vi.mock("@multica/core/api", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/api")>("@multica/core/api");
+vi.mock("@delegora/core/api", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/api")>("@delegora/core/api");
   return { ApiError: actual.ApiError, api: { uploadFile: mockApiUploadFile } };
 });
 const mockToastError = vi.hoisted(() => vi.fn());
@@ -229,7 +229,7 @@ describe("useCoordinatedUploads storage limit", () => {
   }
 
   it("holds the refusal for the notice instead of toasting", async () => {
-    const { ApiError } = await vi.importActual<typeof import("@multica/core/api")>("@multica/core/api");
+    const { ApiError } = await vi.importActual<typeof import("@delegora/core/api")>("@delegora/core/api");
     const { binding, state } = makeRecordingBinding("probe:storage");
     let latest!: ReturnType<typeof useCoordinatedUploads>;
     mockToastError.mockReset();

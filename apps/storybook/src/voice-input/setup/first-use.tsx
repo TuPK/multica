@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, CheckCircle2, Cloud, Download, Laptop, Mic, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, CheckCircle2, Cloud, Download, Laptop, Mic, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
 import type { Lang, VoiceScript } from "../copy";
 import { useStoryEnv } from "../env";
 import { RecDot, Shimmer, Waveform } from "../primitives";

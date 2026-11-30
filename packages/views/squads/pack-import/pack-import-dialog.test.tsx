@@ -4,16 +4,16 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import { ApiClient, ApiError } from "@multica/core/api/client";
-import type { PackCommitResponse, PackPreview } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiClient, ApiError } from "@delegora/core/api/client";
+import type { PackCommitResponse, PackPreview } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { PackImportDialog } from "./pack-import-dialog";
 
 const mocks = vi.hoisted(() => ({ toastError: vi.fn() }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ squads: () => "/acme/squads", squadDetail: (id: string) => `/acme/squads/${id}` }),
 }));
 vi.mock("../../navigation", () => ({

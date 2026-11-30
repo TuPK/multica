@@ -2,10 +2,10 @@
 
 import type { ReactNode } from "react";
 
-import { cn } from "@multica/ui/lib/utils";
-import { useReducedMotion } from "@multica/core/appearance";
-import type { ChatQuickActionsPendingState } from "@multica/core/types";
-import { useRegenerateChatQuickActions } from "@multica/core/chat/mutations";
+import { cn } from "@delegora/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import type { ChatQuickActionsPendingState } from "@delegora/core/types";
+import { useRegenerateChatQuickActions } from "@delegora/core/chat/mutations";
 import { ChatMessageList, ChatMessageSkeleton, type ChatMessageEnterTransition } from "./chat-message-list";
 import { ChatInput } from "./chat-input";
 import { CollapsibleSlot } from "./collapsible-slot";

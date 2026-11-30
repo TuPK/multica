@@ -13,7 +13,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/multica-ai/multica/server/internal/qoderruntime"
+	"github.com/TuPK/multica/server/internal/qoderruntime"
 )
 
 func main() {
@@ -49,7 +49,7 @@ func main() {
 
 func loadConfig(path string, getenv func(string) string) (qoderruntime.Config, error) {
 	cfg := qoderruntime.Config{
-		MulticaURL: getenv("MULTICA_SERVER_URL"), MulticaToken: getenv("MULTICA_TOKEN"), WorkspaceID: getenv("MULTICA_WORKSPACE_ID"),
+		DelegoraURL: getenv("DELEGORA_SERVER_URL"), DelegoraToken: getenv("DELEGORA_TOKEN"), WorkspaceID: getenv("DELEGORA_WORKSPACE_ID"),
 		QoderURL: getenv("QODER_CLOUD_BASE_URL"), QoderToken: getenv("QODER_CLOUD_TOKEN"), EnvironmentID: getenv("QODER_CLOUD_ENVIRONMENT_ID"),
 		StateDir: getenv("QODER_BRIDGE_STATE_DIR"), Name: getenv("QODER_BRIDGE_NAME"),
 	}

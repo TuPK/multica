@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 // Database tests of the usage debt in the console (spec 7b.3, rules 13 and 14):

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
 // The seat's shadow run list (durable spec 9.4) is for members: a run's cost and verdicts are the

@@ -14,7 +14,7 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { TabList, Tab } from "@astryxdesign/core/TabList";
-import { ExternalLink, FileText, RefreshCw, X } from "@multica/ui/icons";
+import { ExternalLink, FileText, RefreshCw, X } from "@delegora/ui/icons";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";

@@ -17,12 +17,12 @@ import {
   Wifi,
   Zap,
   type IconComponent,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
 import { HERO_PROVIDERS } from "../../components/provider-marks";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import { useLocale } from "../../i18n";
 import type { DemoDict } from "../../i18n/types";
 
@@ -457,7 +457,7 @@ export function Working({ label, agents }: { label?: string; agents?: Actor[] })
   return (
     <span className="inline-flex shrink-0 items-center gap-1">
       {agents ? <AvatarStack actors={agents} size={16} /> : null}
-      <MulticaIcon mode="think" size={12} />
+      <DelegoraIcon mode="think" size={12} />
       <ShimmerText className="text-micro text-muted-foreground">{label ?? working}</ShimmerText>
     </span>
   );

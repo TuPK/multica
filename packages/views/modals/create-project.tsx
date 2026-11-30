@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { CalendarClock, CalendarDays, ChevronRight, FolderOpen, GitBranch, Maximize2, Minimize2, MoreHorizontal, Pencil, Search, X as XIcon, User, UserMinus } from "@multica/ui/icons";
+import { CalendarClock, CalendarDays, ChevronRight, FolderOpen, GitBranch, Maximize2, Minimize2, MoreHorizontal, Pencil, Search, X as XIcon, User, UserMinus } from "@delegora/ui/icons";
 
 /**
  * GitHub mark — lucide-react v1 dropped brand icons, so we inline the
@@ -22,34 +22,34 @@ function GithubIcon({ className }: { className?: string }) {
   );
 }
 import { useQuery } from "@tanstack/react-query";
-import { useCreateProject } from "@multica/core/projects/mutations";
-import { useProjectDraftStore } from "@multica/core/projects";
+import { useCreateProject } from "@delegora/core/projects/mutations";
+import { useProjectDraftStore } from "@delegora/core/projects";
 import {
   PROJECT_STATUS_CONFIG,
   PROJECT_STATUS_ORDER,
   PROJECT_PRIORITY_ORDER,
-} from "@multica/core/projects/config";
-import { splitGithubUrlRef } from "@multica/core/github";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { memberListOptions, agentListOptions } from "@multica/core/workspace/queries";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { ProjectStatus, ProjectPriority, ProjectVisibility } from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/projects/config";
+import { splitGithubUrlRef } from "@delegora/core/github";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { memberListOptions, agentListOptions } from "@delegora/core/workspace/queries";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { ProjectStatus, ProjectPriority, ProjectVisibility } from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Collapsible, CollapsibleContent } from "@multica/ui/components/ui/collapsible";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Collapsible, CollapsibleContent } from "@delegora/ui/components/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Popover, PopoverTrigger, PopoverContent } from "@multica/ui/components/ui/popover";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Button } from "@multica/ui/components/ui/button";
-import { EmojiPicker } from "@multica/ui/components/common/emoji-picker";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Popover, PopoverTrigger, PopoverContent } from "@delegora/ui/components/ui/popover";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Button } from "@delegora/ui/components/ui/button";
+import { EmojiPicker } from "@delegora/ui/components/common/emoji-picker";
 import { ContentEditor, type ContentEditorRef, TitleEditor } from "../editor";
 import { PriorityIcon } from "../issues/components/priority-icon";
 import { ActorAvatar } from "../common/actor-avatar";
@@ -79,9 +79,9 @@ import { useLocalDaemonStatus } from "../platform/use-local-daemon-status";
 import {
   runtimeAdvertisesLocalWorktree,
   runtimeListOptions,
-} from "@multica/core/runtimes";
-import { useConfigStore } from "@multica/core/config";
-import type { LocalDirectoryExecutionMode } from "@multica/core/types";
+} from "@delegora/core/runtimes";
+import { useConfigStore } from "@delegora/core/config";
+import type { LocalDirectoryExecutionMode } from "@delegora/core/types";
 import { LocalDirectoryModeOptions } from "../projects/components/local-directory-mode-options";
 import { getProjectFoldersExtension, useProjectFolders } from "../extensions";
 

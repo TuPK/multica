@@ -12,9 +12,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The refusals these tests cover are the ones a user acts on. A profile spans
@@ -443,7 +443,7 @@ func TestDeleteRuntimeProfile_MixedBlockersGiveEachItsOwnRemedy(t *testing.T) {
 	_ = createCascadeFixtureAgent(t, ctx, runtimeID, "Ordinary Agent")
 	createSystemFixtureAgent(t, ctx, runtimeID, "Mika (mixed guard)", "user", "mika")
 	createSystemFixtureAgent(t, ctx, runtimeID,
-		".multica-agent-builder-flow2", "system", "agent_builder:flow2")
+		".delegora-agent-builder-flow2", "system", "agent_builder:flow2")
 
 	body := deleteProfileExpectingConflict(t, ctx, profileID)
 	msg := conflictMessage(t, body)
@@ -456,7 +456,7 @@ func TestDeleteRuntimeProfile_MixedBlockersGiveEachItsOwnRemedy(t *testing.T) {
 			t.Fatalf("mixed refusal missing %q, got: %s", want, msg)
 		}
 	}
-	if strings.Contains(msg, "Agent Builder") || strings.Contains(msg, "multica-agent-builder") {
+	if strings.Contains(msg, "Agent Builder") || strings.Contains(msg, "delegora-agent-builder") {
 		t.Fatalf("a builder carrier is not a blocker and must not appear in the refusal: %s", msg)
 	}
 	if got, _ := body["active_agent_count"].(float64); int(got) != 2 {
@@ -745,7 +745,7 @@ func TestDeleteRuntimeProfile_OtherMembersBuilderDraftDoesNotBlock(t *testing.T)
 		t.Skip("database not available")
 	}
 	ctx := context.Background()
-	creatorID := dbfx.User(t, "Review Builder Owner", "review-builder-owner@multica.ai")
+	creatorID := dbfx.User(t, "Review Builder Owner", "review-builder-owner@delegora.io.vn")
 	dbfx.Insert(t, "member", testutil.Cols{"workspace_id": testWorkspaceID, "user_id": creatorID, "role": "member"})
 	runtimeID, profileID := createProfileBackedRuntime(t, ctx, "Review Shared Builder Host")
 	dbfx.Exec(t, `UPDATE agent_runtime SET visibility='public' WHERE id=$1`, runtimeID)

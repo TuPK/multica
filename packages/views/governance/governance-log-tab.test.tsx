@@ -22,18 +22,18 @@ const nav = vi.hoisted(() => ({
 }));
 const save = vi.hoisted(() => ({ saveBlob: vi.fn() }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) =>
     key === "durable_open" ? flags.open : fallback,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
 vi.mock("../navigation", () => ({

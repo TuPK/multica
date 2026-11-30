@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Users } from "@multica/ui/icons";
+import { Users } from "@delegora/ui/icons";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../test/i18n";
 import {

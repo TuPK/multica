@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 // A private source's token: sealed at rest, returned never, sent only to the

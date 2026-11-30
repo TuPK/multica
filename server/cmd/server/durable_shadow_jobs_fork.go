@@ -3,8 +3,8 @@ package main
 import (
 	"log/slog"
 
-	"github.com/multica-ai/multica/server/internal/scheduler"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/scheduler"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // registerDurableShadowJobs registers the scheduled reconciliation job for shadow runs.

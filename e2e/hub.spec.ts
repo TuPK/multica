@@ -3,7 +3,7 @@ import { TestApiClient } from "./fixtures";
 
 // A fixed user and workspace, as loginAsDefault does, so repeated runs reuse
 // one workspace. Each run still imports a skill with its own name and removes it.
-const HUB_E2E_EMAIL = "e2e-hub@multica.ai";
+const HUB_E2E_EMAIL = "e2e-hub@delegora.io.vn";
 const HUB_E2E_NAME = "E2E Hub User";
 const HUB_E2E_WORKSPACE_SLUG = "e2e-hub-workspace";
 
@@ -80,8 +80,8 @@ async function signIn(page: Page): Promise<HubE2eContext> {
   const token = api.getToken();
   if (!token) throw new Error("E2E login did not return an auth token");
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   return { slug: workspace.slug, token, api };
 }

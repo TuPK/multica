@@ -7,8 +7,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The engine runs a workflow of schema 1 through the graph lifted from it (spec

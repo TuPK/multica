@@ -6,7 +6,7 @@ import type { PluginPackage } from "../types";
 import { hubKeys, validateHubFilePath } from "./files";
 
 /** Conventional manifest name inside a package, from server/pkg/plugincontract. */
-export const PLUGIN_MANIFEST_FILENAME = "multica.plugin.json";
+export const PLUGIN_MANIFEST_FILENAME = "delegora.plugin.json";
 
 /** Mirrors the server's semver pattern and plugin_installation.version bound. */
 const SEMVER_PATTERN =

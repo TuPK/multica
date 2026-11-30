@@ -195,7 +195,7 @@ Após a desconexão, a conexão Socket Mode é encerrada e o bot deixa de recebe
 O Delegora Cloud não precisa de configuração adicional. Uma implantação auto-hospedada precisa primeiro definir uma chave usada para criptografar os tokens do Slack:
 
 ```dotenv
-MULTICA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Gere uma assim:
@@ -206,7 +206,7 @@ openssl rand -base64 32
 
 Reinicie o servidor de API e depois conecte o app do Slack. Guarde essa chave de forma permanente: se ela for rotacionada ou perdida, os tokens existentes não poderão mais ser descriptografados e o bot precisará ser reconectado.
 
-Os links de vínculo de conta usam `MULTICA_APP_URL`, recorrendo a `FRONTEND_ORIGIN` quando não definida; ela deve apontar para um endereço do Delegora acessível aos membros.
+Os links de vínculo de conta usam `DELEGORA_APP_URL`, recorrendo a `FRONTEND_ORIGIN` quando não definida; ela deve apontar para um endereço do Delegora acessível aos membros.
 
 ## Solução de problemas
 

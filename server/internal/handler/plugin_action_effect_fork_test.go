@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 func TestPluginActionWritesLogOneEvent(t *testing.T) {

@@ -1,23 +1,23 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { docKeys } from "@multica/core/docs";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { docKeys } from "@delegora/core/docs";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { DocTree } from "./doc-tree";
 import enDocs from "../../locales/en/docs.json";
 
 // Delete is only offered where the server would allow it: the creator, the
 // creating agent's owner, and workspace owners or admins.
 const apiMock = vi.hoisted(() => ({ listDocTree: vi.fn(), listMembers: vi.fn(), listAgents: vi.fn() }));
-vi.mock("@multica/core/api", () => ({ api: apiMock }));
-vi.mock("@multica/core/hooks", async (original) => ({
+vi.mock("@delegora/core/api", () => ({ api: apiMock }));
+vi.mock("@delegora/core/hooks", async (original) => ({
   ...await original<object>(), useWorkspaceId: () => "ws",
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: { user: { id: string } }) => unknown) => select({ user: { id: "me" } }),
 }));
-vi.mock("@multica/core/paths", async (original) => ({
+vi.mock("@delegora/core/paths", async (original) => ({
   ...await original<object>(), useWorkspacePaths: () => ({
     docs: () => "/docs", docDetail: (id: string) => `/docs/${id}`, docFolder: (id: string) => `/docs/folders/${id}`,
   }),

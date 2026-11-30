@@ -72,8 +72,8 @@ case "$WEB_MODE" in
     echo "==> Building the web app (WEB_MODE=build)..."
     # The web build imports the catalog's generated TypeScript, which turbo would build first.
     pnpm catalog:build
-    pnpm --filter @multica/web build
-    WEB_CMD=(pnpm --filter @multica/web exec next start --port "${FRONTEND_PORT:-3000}")
+    pnpm --filter @delegora/web build
+    WEB_CMD=(pnpm --filter @delegora/web exec next start --port "${FRONTEND_PORT:-3000}")
     ;;
   *)
     echo "WEB_MODE must be dev or build, not '$WEB_MODE'" >&2

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@multica/ui/components/ui/button";
-import { useAuthStore } from "@multica/core/auth";
+import { Button } from "@delegora/ui/components/ui/button";
+import { useAuthStore } from "@delegora/core/auth";
 import { useT } from "../i18n";
 import { useLogout } from "../auth/use-logout";
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FileText } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { useFeatureEnabled } from "@multica/core/config";
-import { docTreeOptions } from "@multica/core/docs";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { FileText } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { docTreeOptions } from "@delegora/core/docs";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";
 

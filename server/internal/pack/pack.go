@@ -8,7 +8,7 @@ package pack
 import (
 	"errors"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 // Format is how a bundle was recognised.
@@ -17,8 +17,8 @@ type Format string
 const (
 	// FormatNativeBundle is squad-bundle.json at the root (spec appendix E.1).
 	FormatNativeBundle Format = "native_bundle"
-	// FormatMulticaPack is pack.json at the root: an agent pack of Delegora.
-	FormatMulticaPack Format = "multica_pack"
+	// FormatDelegoraPack is pack.json at the root: an agent pack of Delegora.
+	FormatDelegoraPack Format = "delegora_pack"
 	// FormatClaudeAgents is an agents/ folder of markdown files with frontmatter.
 	FormatClaudeAgents Format = "claude_agents"
 	// FormatSkillsOnly is one or more folders that hold a SKILL.md.

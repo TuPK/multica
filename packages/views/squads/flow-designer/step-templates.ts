@@ -1,4 +1,4 @@
-import type { FlowDoc, FlowDocEdge, FlowDocRole, FlowDocStep, FlowDocTask } from "@multica/core/types";
+import type { FlowDoc, FlowDocEdge, FlowDocRole, FlowDocStep, FlowDocTask } from "@delegora/core/types";
 
 /**
  * Templates for adding a step (spec 11.x, "Mẫu bước"). Each one makes a step with the standard

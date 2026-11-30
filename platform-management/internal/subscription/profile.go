@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // Account kinds (spec 7b.1, rule 1).

@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { HANDOFF_MODES, squadHandoffRuleOptions, useSetSquadHandoffRule, type HandoffMode } from "@multica/core/squads";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@multica/ui/components/ui/select";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { HANDOFF_MODES, squadHandoffRuleOptions, useSetSquadHandoffRule, type HandoffMode } from "@delegora/core/squads";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@delegora/ui/components/ui/select";
 import { useT } from "../../i18n";
 
 const NONE = "__none__";

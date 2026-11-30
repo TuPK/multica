@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,8 +12,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { useForkHubItem, type HubItemKind } from "@multica/core/hub";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { useForkHubItem, type HubItemKind } from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { errorMessage } from "./hub-import-request";
 

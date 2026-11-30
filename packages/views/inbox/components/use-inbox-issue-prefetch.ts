@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { inboxRowKey, nextInboxRow } from "@multica/core/inbox/open-row";
-import { prefetchIssuePage } from "@multica/core/issues/queries";
-import { useIsGuest } from "@multica/core/permissions";
-import type { InboxItem } from "@multica/core/types";
+import { inboxRowKey, nextInboxRow } from "@delegora/core/inbox/open-row";
+import { prefetchIssuePage } from "@delegora/core/issues/queries";
+import { useIsGuest } from "@delegora/core/permissions";
+import type { InboxItem } from "@delegora/core/types";
 import { useNavigation } from "../../navigation";
 
 /** Unread notifications whose issue is warmed once the list is idle. */

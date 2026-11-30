@@ -48,7 +48,7 @@ Delegora has no in-app diff viewer or terminal per task. Review happens on the p
 
 ## How do I run several Claude Code instances without conflicts in Delegora?
 
-Assign separate issues to one or more agents on the same runtime. Each run gets its own working directory under `~/multica_workspaces`, and repositories are checked out from a shared cache, usually as separate git worktrees, so parallel runs do not edit the same checkout. By default a computer runs up to 20 runs at once and each agent up to 6; see [Concurrency limits](/daemon-runtimes#concurrency-limits). Parallel runs still share the machine's capacity and the Claude Code account's usage limits.
+Assign separate issues to one or more agents on the same runtime. Each run gets its own working directory under `~/delegora_workspaces`, and repositories are checked out from a shared cache, usually as separate git worktrees, so parallel runs do not edit the same checkout. By default a computer runs up to 20 runs at once and each agent up to 6; see [Concurrency limits](/daemon-runtimes#concurrency-limits). Parallel runs still share the machine's capacity and the Claude Code account's usage limits.
 
 To work directly in an existing folder on your machine instead, add it as a [project resource](/project-resources) and choose whether the agent edits it in place or in an isolated worktree.
 

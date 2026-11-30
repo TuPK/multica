@@ -9,9 +9,9 @@ import {
   useSetSquadAttentionPin,
   type SquadAttention,
   type SquadAttentionReason,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
 
 import { useT } from "../../i18n";
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Importing a pack of skills and agents is off until an operator turns it on.

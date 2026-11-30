@@ -1,7 +1,7 @@
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_APPEARANCE, useAppearanceStore } from "@multica/core/appearance";
-import { SidebarProvider } from "@multica/ui/components/ui/sidebar";
+import { DEFAULT_APPEARANCE, useAppearanceStore } from "@delegora/core/appearance";
+import { SidebarProvider } from "@delegora/ui/components/ui/sidebar";
 import { renderWithI18n } from "../test/i18n";
 import { AppShellProvider, useAppShell } from "./app-shell-context";
 import { ListColumn } from "./list-column";

@@ -40,8 +40,8 @@ the scenario. No server, daemon or real agent runs are involved.
 Build with a same-origin API URL so all requests reach the synthetic boundary:
 
 ```bash
-NEXT_PUBLIC_API_URL='' pnpm --filter @multica/web build
-NEXT_PUBLIC_API_URL='' pnpm --filter @multica/web exec next start --port 3000
+NEXT_PUBLIC_API_URL='' pnpm --filter @delegora/web build
+NEXT_PUBLIC_API_URL='' pnpm --filter @delegora/web exec next start --port 3000
 PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm exec playwright test --config=playwright.perf.config.ts agent-recent-work.spec.ts
 ```
 
@@ -133,7 +133,7 @@ inserted locally without dispatching agents. It never mocks HTTP or WebSocket
 responses. Run it explicitly with `PERF_SCENARIO=issue-history`.
 
 Start the API with `make up C=api ARGS="--ephemeral"`. Build each compared ref
-with `NEXT_PUBLIC_API_URL='' NEXT_PUBLIC_WS_URL='' pnpm --filter @multica/web build`,
+with `NEXT_PUBLIC_API_URL='' NEXT_PUBLIC_WS_URL='' pnpm --filter @delegora/web build`,
 then run its production server with `REMOTE_API_URL` pointing at that API.
 Run the **same spec from the head checkout** against each server:
 
@@ -242,7 +242,7 @@ workspace (about a minute); later runs reuse it until the digest changes.
 
 ```bash
 make up C=api ARGS="--ephemeral"
-NEXT_PUBLIC_API_URL='' NEXT_PUBLIC_WS_URL='' pnpm --filter @multica/web build
+NEXT_PUBLIC_API_URL='' NEXT_PUBLIC_WS_URL='' pnpm --filter @delegora/web build
 (cd apps/web && REMOTE_API_URL=http://localhost:<api-port> pnpm exec next start --port 3000) &
 PERF_SCENARIO=core-paths PERF_REPORT_PATH=$PWD/perf/main.json \
   make env-exec ARGS="-- pnpm exec playwright test --config=playwright.perf.config.ts core-paths.spec.ts"
@@ -289,7 +289,7 @@ Each step reports the time from the click until the content is in view, the
 next paint (Event Timing), main-thread task time and Long Animation Frames,
 plus mounted DOM nodes. Every launch gets a fresh app-data directory and a
 temporary HOME with daemon auto-start off, so it never touches an installed
-Delegora, its CLI profiles or its daemon, and hands the `multica://` handler
+Delegora, its CLI profiles or its daemon, and hands the `delegora://` handler
 back on exit.
 
 ```bash
@@ -358,7 +358,7 @@ compare it run to run, not with that number.
 
 The app runs unpackaged from `apps/desktop/out` with a production renderer
 bundle; packaging, signing and auto-update are not part of it. It gets its own
-userData directory (`Multica Canary Perf <env>`) and starts signed out; the
+userData directory (`Delegora Canary Perf <env>`) and starts signed out; the
 specs sign in as the dataset's user. Keep its window visible: Chromium
 throttles a hidden window, so `desktop-idle` fails rather than report one.
 

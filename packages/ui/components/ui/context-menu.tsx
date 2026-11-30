@@ -3,8 +3,8 @@
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 
-import { cn } from "@multica/ui/lib/utils"
-import { ChevronRightIcon, CheckIcon } from "@multica/ui/icons"
+import { cn } from "@delegora/ui/lib/utils"
+import { ChevronRightIcon, CheckIcon } from "@delegora/ui/icons"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />

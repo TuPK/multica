@@ -61,10 +61,10 @@ Le journal est un registre en ajout seul des actions qui modifient la gouvernanc
 Chaque entrée comporte son type, l'acteur (une personne, un agent, le système ou une politique), l'objet, un résumé et des détails. Ouvrez l'onglet **Log** (Journal) dans **Gouvernance** pour filtrer par type, acteur ou objet, et exporter en CSV.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/governance/events?kind=budget_hold"
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  -o governance.csv "$MULTICA_API/api/governance/events.csv"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/governance/events?kind=budget_hold"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  -o governance.csv "$DELEGORA_API/api/governance/events.csv"
 ```
 
 L'export CSV est plafonné à 50 000 lignes. Au-delà, il renvoie HTTP 413 : resserrez les filtres puis exportez à nouveau.

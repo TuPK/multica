@@ -226,8 +226,8 @@ test("spec 17.2 (1): a week of an L1 squad with 25 criteria items: 24 pass and 1
 
     // The boss opens the brief from the company page: the dialog shows the same numbers.
     await page.addInitScript((token) => {
-      localStorage.setItem("multica_token", token);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", token);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, boss.token);
     await page.goto(`/${workspace.slug}/company`, { waitUntil: "domcontentloaded" });
     // Bounded waits: with no action timeout, a click on a button that never settles would

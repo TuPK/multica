@@ -2,19 +2,19 @@
 
 import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil } from "@multica/ui/icons";
+import { Pencil } from "@delegora/ui/icons";
 import {
   issueWakeupsOptions,
   useEditWakeupInstruction,
-} from "@multica/core/issues/wakeups";
-import type { IssueWakeup } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/issues/wakeups";
+import type { IssueWakeup } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
 import { AttachableTextarea } from "../../editor/attachable-textarea";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { useT } from "../../i18n";
 import { useWakeupText } from "./wakeup-presentation";
 

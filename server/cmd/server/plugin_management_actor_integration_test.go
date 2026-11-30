@@ -16,18 +16,18 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
 )
 
 const consentPluginManifest = `{
@@ -84,9 +84,9 @@ func newPluginConsentFixture(t *testing.T) *pluginConsentFixture {
 		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID})
 	}))
 	t.Cleanup(fleet.Close)
-	t.Setenv("MULTICA_CLOUD_URL", fleet.URL)
-	t.Setenv("MULTICA_PLUGIN_SECRET_KEY", base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{7}, 32)))
-	t.Setenv("MULTICA_PLUGIN_SURFACE_ORIGIN", "https://plugin-content.example.test")
+	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)
+	t.Setenv("DELEGORA_PLUGIN_SECRET_KEY", base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{7}, 32)))
+	t.Setenv("DELEGORA_PLUGIN_SURFACE_ORIGIN", "https://plugin-content.example.test")
 	flags := featureflag.NewStaticProvider()
 	flags.Set(featureflags.PluginsV1, featureflag.Rule{Default: true})
 	router, h := NewRouterWithOptions(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil,
@@ -162,7 +162,7 @@ func (f *pluginConsentFixture) request(method, path, token string, body any) *ht
 	req.Header.Set("X-Workspace-ID", f.db.WorkspaceID)
 	// Auth must discard this client assertion for both machine auth branches.
 	req.Header.Set("X-Actor-Source", "member")
-	req.Header.Set("X-Multica-Plugin-Installation", f.installationID)
+	req.Header.Set("X-Delegora-Plugin-Installation", f.installationID)
 	if path == f.base()+"/packages" && method == http.MethodPost {
 		req.Body = io.NopCloser(strings.NewReader(f.upload))
 		req.Header.Set("Content-Type", f.contentType)

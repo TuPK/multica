@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import type { Lang } from "../voice-input/copy";
 
 export type MockImageKind = "perf-chart" | "ui-compare" | "ci-matrix" | "trace-waterfall";

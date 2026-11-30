@@ -9,15 +9,15 @@ import {
   type RefObject,
 } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
+import { useReducedMotion } from "@delegora/core/appearance";
 import type { Layout, PanelSize } from "react-resizable-panels";
 import {
   isEditableShortcutTarget,
   shortcutMatchesEvent,
   useShortcut,
-} from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 export const rightSidebarPanelMotionProps = {
   "data-right-sidebar-panel": "true",

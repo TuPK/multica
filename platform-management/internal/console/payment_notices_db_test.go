@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 // Database tests for the payment notice routes. They share the database with

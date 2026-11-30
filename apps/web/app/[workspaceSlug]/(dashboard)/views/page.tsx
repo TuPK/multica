@@ -1,1 +1,1 @@
-export { AllViewsPage as default } from "@multica/views/issue-views";
+export { AllViewsPage as default } from "@delegora/views/issue-views";

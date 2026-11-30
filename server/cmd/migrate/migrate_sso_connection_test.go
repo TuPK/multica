@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/migrations"
+	"github.com/TuPK/multica/server/internal/migrations"
 )
 
 // TestSSOConnectionMigrationsAreRegistered pins migrations 696 and 697 (platform

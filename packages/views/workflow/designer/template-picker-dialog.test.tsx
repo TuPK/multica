@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IssueWorkflowTemplate, ListIssueWorkflowTemplatesResponse } from "@multica/core/types";
+import type { IssueWorkflowTemplate, ListIssueWorkflowTemplatesResponse } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { TemplatePickerDialog } from "./template-picker-dialog";
 
@@ -15,8 +15,8 @@ const { apiMock } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return { ...actual, api: apiMock };
 });
 

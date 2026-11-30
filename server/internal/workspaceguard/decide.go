@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 // Refusal codes. Clients branch on them, so they are part of the API. All are

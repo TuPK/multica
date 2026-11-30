@@ -12,10 +12,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // This file is the Telegram OutboundReplier — the engine seam that delivers a
@@ -59,7 +59,7 @@ type OutboundReplierConfig struct {
 	Binding bindingMinter
 	Decrypt Decrypter
 	// AppURL is the Delegora web app host for the redeem link, same sourcing as
-	// the Slack replier (MULTICA_APP_URL ?? FRONTEND_ORIGIN).
+	// the Slack replier (DELEGORA_APP_URL ?? FRONTEND_ORIGIN).
 	AppURL      string
 	BindingPath string // default "/telegram/bind"
 	APIBase     string

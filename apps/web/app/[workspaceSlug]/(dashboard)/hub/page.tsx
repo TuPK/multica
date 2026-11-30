@@ -1,1 +1,1 @@
-export { HubPage as default } from "@multica/views/hub";
+export { HubPage as default } from "@delegora/views/hub";

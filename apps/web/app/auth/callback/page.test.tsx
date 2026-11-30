@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { SupportedLocale } from "@multica/core/i18n";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { configStore } from "@multica/core/config";
-import { paths } from "@multica/core/paths";
-import { RESOURCES } from "@multica/views/locales";
-import { ApiError } from "@multica/core/api";
+import type { SupportedLocale } from "@delegora/core/i18n";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { configStore } from "@delegora/core/config";
+import { paths } from "@delegora/core/paths";
+import { RESOURCES } from "@delegora/views/locales";
+import { ApiError } from "@delegora/core/api";
 import {
   createGoogleOAuthState,
   type GoogleOAuthStateMetadata,
-} from "@multica/views/auth";
+} from "@delegora/views/auth";
 
 const {
   mockPush,
@@ -35,10 +35,10 @@ const {
   };
 });
 
-vi.mock("@multica/core/logger", async () => {
+vi.mock("@delegora/core/logger", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/logger")>(
-      "@multica/core/logger",
+    await vi.importActual<typeof import("@delegora/core/logger")>(
+      "@delegora/core/logger",
     );
   return {
     ...actual,
@@ -60,7 +60,7 @@ const makeUser = (
 ) => ({
   id: "user-1",
   name: "Test",
-  email: "test@multica.ai",
+  email: "test@delegora.io.vn",
   avatar_url: null,
   onboarded_at: null,
   onboarding_questionnaire: { source: ["search"] },
@@ -80,10 +80,10 @@ vi.mock("@tanstack/react-query", () => ({
 
 // Preserve the real sanitizeNextUrl so the "drop unsafe ?next=" behavior is
 // exercised rather than silently diverging from the source of truth.
-vi.mock("@multica/core/auth", async () => {
+vi.mock("@delegora/core/auth", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/auth")>(
-      "@multica/core/auth",
+    await vi.importActual<typeof import("@delegora/core/auth")>(
+      "@delegora/core/auth",
     );
   return {
     ...actual,
@@ -92,16 +92,16 @@ vi.mock("@multica/core/auth", async () => {
   };
 });
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   workspaceKeys: {
     list: () => ["workspaces"],
     myInvitations: () => ["invitations", "mine"],
   },
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/api")>(
-    "@multica/core/api",
+vi.mock("@delegora/core/api", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/api")>(
+    "@delegora/core/api",
   );
   return {
     ...actual,
@@ -142,7 +142,7 @@ describe("CallbackPage", () => {
     // doesn't inherit a cap-reached state from a previous run).
     for (let i = window.localStorage.length - 1; i >= 0; i--) {
       const k = window.localStorage.key(i);
-      if (k && k.startsWith("multica.source_backfill.dismiss.")) {
+      if (k && k.startsWith("delegora.source_backfill.dismiss.")) {
         window.localStorage.removeItem(k);
       }
     }
@@ -159,7 +159,7 @@ describe("CallbackPage", () => {
   });
 
   it("rejects callback when state is missing without calling /auth/google", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     mockSearchParams.delete("state");
 
     renderCallback("en");
@@ -180,7 +180,7 @@ describe("CallbackPage", () => {
   ])(
     "rejects callback when state does not match sessionStorage (%s) without calling /auth/google",
     async (forgedState) => {
-      const { api: mockedApi } = await import("@multica/core/api");
+      const { api: mockedApi } = await import("@delegora/core/api");
       mockSearchParams.set("state", forgedState);
 
       renderCallback("zh-Hans");
@@ -304,7 +304,7 @@ describe("CallbackPage", () => {
   ])(
     "uses the same localized error handling for the %s callback",
     async (_flow, metadata) => {
-      const { api: mockedApi } = await import("@multica/core/api");
+      const { api: mockedApi } = await import("@delegora/core/api");
       vi.mocked(mockedApi.googleLogin).mockRejectedValue(
         new ApiError("English fallback", 403, "Forbidden", {
           code: "signup_prohibited",
@@ -423,7 +423,7 @@ describe("CallbackPage", () => {
   });
 
   it("shows CLI confirmation with target host after Google OAuth and only redirects on click", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
 
     const hrefSetter = vi.fn();
@@ -446,7 +446,7 @@ describe("CallbackPage", () => {
       });
       mockGoogleLogin.mockResolvedValue({
         token: "cli-jwt-token",
-        user: makeUser({ email: "cli-user@multica.ai" }),
+        user: makeUser({ email: "cli-user@delegora.io.vn" }),
       });
 
       renderCallback();
@@ -459,7 +459,7 @@ describe("CallbackPage", () => {
       });
 
       expect(await screen.findByText("Authorize CLI")).toBeInTheDocument();
-      expect(screen.getByText(/cli-user@multica\.ai/)).toBeInTheDocument();
+      expect(screen.getByText(/cli-user@delegora\.io\.vn/)).toBeInTheDocument();
       expect(screen.getByTestId("cli-callback-host")).toHaveTextContent(
         "127.0.0.1:46233",
       );
@@ -480,7 +480,7 @@ describe("CallbackPage", () => {
   });
 
   it("cancelling CLI confirmation after Google OAuth returns to login without sending token", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
     const hrefSetter = vi.fn();
     const originalLocation = window.location;
@@ -502,7 +502,7 @@ describe("CallbackPage", () => {
       });
       mockGoogleLogin.mockResolvedValue({
         token: "cli-jwt-token",
-        user: makeUser({ email: "cli-user@multica.ai" }),
+        user: makeUser({ email: "cli-user@delegora.io.vn" }),
       });
 
       renderCallback();
@@ -519,8 +519,8 @@ describe("CallbackPage", () => {
     }
   });
 
-  it("includes desktopNonce in multica:// deep link for Desktop Google OAuth", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+  it("includes desktopNonce in delegora:// deep link for Desktop Google OAuth", async () => {
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
     const hrefSetter = vi.fn();
     const originalLocation = window.location;
@@ -549,7 +549,7 @@ describe("CallbackPage", () => {
 
       await waitFor(() => {
         expect(hrefSetter).toHaveBeenCalledWith(
-          "multica://auth/callback?token=desktop-jwt&nonce=desktop-nonce-999",
+          "delegora://auth/callback?token=desktop-jwt&nonce=desktop-nonce-999",
         );
       });
     } finally {
@@ -571,7 +571,7 @@ describe("CallbackPage", () => {
   ])(
     "blocks an invalid CLI callback stored in OAuth state without calling /auth/google: %s",
     async (cliCallback) => {
-      const { api: mockedApi } = await import("@multica/core/api");
+      const { api: mockedApi } = await import("@delegora/core/api");
       seedOAuthState({ cliCallback, cliState: "abc" });
       renderCallback();
       expect(
@@ -584,7 +584,7 @@ describe("CallbackPage", () => {
   );
 
   it("waits while configStatus is idle without consuming OAuth state, then succeeds once allowPrivateCliCallback loads", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
     configStore.setState({
       configStatus: "idle",
@@ -596,7 +596,7 @@ describe("CallbackPage", () => {
     });
     mockGoogleLogin.mockResolvedValue({
       token: "lan-jwt",
-      user: makeUser({ email: "lan@multica.ai" }),
+      user: makeUser({ email: "lan@delegora.io.vn" }),
     });
 
     renderCallback();
@@ -617,7 +617,7 @@ describe("CallbackPage", () => {
   });
 
   it("allows an RFC 1918 CLI callback when allowPrivateCliCallback is enabled", async () => {
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
     act(() => {
       configStore.setState({
@@ -631,7 +631,7 @@ describe("CallbackPage", () => {
     });
     mockGoogleLogin.mockResolvedValue({
       token: "lan-jwt",
-      user: makeUser({ email: "lan@multica.ai" }),
+      user: makeUser({ email: "lan@delegora.io.vn" }),
     });
 
     renderCallback();
@@ -645,7 +645,7 @@ describe("CallbackPage", () => {
   it("shows CLI confirmation even when state also contains platform:desktop", async () => {
     // cli_callback takes precedence over platform:desktop — the CLI flow
     // is a specific user intent that should not be derailed by desktop flag.
-    const { api: mockedApi } = await import("@multica/core/api");
+    const { api: mockedApi } = await import("@delegora/core/api");
     const mockGoogleLogin = mockedApi.googleLogin as ReturnType<typeof vi.fn>;
 
     const hrefSetter = vi.fn();
@@ -669,7 +669,7 @@ describe("CallbackPage", () => {
       });
       mockGoogleLogin.mockResolvedValue({
         token: "mixed-jwt",
-        user: makeUser({ email: "mixed@multica.ai" }),
+        user: makeUser({ email: "mixed@delegora.io.vn" }),
       });
 
       renderCallback();

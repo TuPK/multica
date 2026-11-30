@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the `delegora` CLI from server/cmd/multica and copies the binary
+// Builds the `delegora` CLI from server/cmd/delegora and copies the binary
 // into apps/desktop/resources/bin/ so electron-vite (dev) and electron-
 // builder (prod) pick it up. Running this on every dev/build/package
 // invocation guarantees the bundled CLI always matches the current Go
@@ -121,7 +121,7 @@ if (hasGo()) {
       ldflags,
       "-o",
       srcBinary,
-      "./cmd/multica",
+      "./cmd/delegora",
     ],
     {
       cwd: serverDir,

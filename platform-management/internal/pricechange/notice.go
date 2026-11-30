@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/multica-ai/multica/platform-management/internal/lifecycle"
+	"github.com/TuPK/multica/platform-management/internal/lifecycle"
 )
 
 // The email copy is a first draft for the owner to review: a Vietnamese body and

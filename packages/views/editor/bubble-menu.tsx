@@ -20,7 +20,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useReducedMotion } from "@multica/core/appearance";
+import { useReducedMotion } from "@delegora/core/appearance";
 import {
   computePosition,
   offset,
@@ -34,26 +34,26 @@ import type { Editor } from "@tiptap/core";
 import { posToDOMRect } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
 import { toast } from "sonner";
-import { useCreateIssue } from "@multica/core/issues/mutations";
+import { useCreateIssue } from "@delegora/core/issues/mutations";
 import { useT } from "../i18n";
-import { createShortcutChord, type ShortcutChord } from "@multica/core/shortcuts";
+import { createShortcutChord, type ShortcutChord } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
-import { contextMenuOrigin } from "@multica/ui/lib/context-menu-origin";
-import { Toggle, toggleVariants } from "@multica/ui/components/ui/toggle";
-import { Separator } from "@multica/ui/components/ui/separator";
+import { contextMenuOrigin } from "@delegora/ui/lib/context-menu-origin";
+import { Toggle, toggleVariants } from "@delegora/ui/components/ui/toggle";
+import { Separator } from "@delegora/ui/components/ui/separator";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-} from "@multica/ui/components/ui/popover";
-import { Input } from "@multica/ui/components/ui/input";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/ui/components/ui/popover";
+import { Input } from "@delegora/ui/components/ui/input";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   Bold,
   Italic,
@@ -76,7 +76,7 @@ import {
   FilePlus,
   Loader2,
   MessageSquarePlus,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 
 // Helpers
 

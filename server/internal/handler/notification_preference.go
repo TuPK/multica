@@ -9,9 +9,9 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/multica-ai/multica/server/internal/inbox"
-	"github.com/multica-ai/multica/server/internal/logger"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/inbox"
+	"github.com/TuPK/multica/server/internal/logger"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // validNotifGroups is the set of notification preference group keys that the

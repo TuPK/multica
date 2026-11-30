@@ -33,9 +33,9 @@ Qualquer que seja a escolha, trate as credenciais acessíveis a partir desse amb
 
 Esses mecanismos são reais, mas servem como conveniência e redução do raio de impacto — não como fronteira de segurança contra uma execução que tente escapar ativamente:
 
-- **Diretório de trabalho por execução.** Cada execução recebe seu próprio diretório de trabalho em `~/multica_workspaces/`, evitando que execuções concorrentes colidam no mesmo checkout.
+- **Diretório de trabalho por execução.** Cada execução recebe seu próprio diretório de trabalho em `~/delegora_workspaces/`, evitando que execuções concorrentes colidam no mesmo checkout.
 - **Estado do agente por execução.** Execuções do Codex recebem um `CODEX_HOME` com escopo de execução contendo configurações, sessões e skills, para que ajustes de uma execução não poluam seu `~/.codex/`.
-- **Tokens de API com escopo de execução.** O `MULTICA_TOKEN` entregue a uma execução é vinculado pelo servidor àquele agente e àquela execução, impedindo que a execução aja como você ou como outro agente pela API do Delegora.
+- **Tokens de API com escopo de execução.** O `DELEGORA_TOKEN` entregue a uma execução é vinculado pelo servidor àquele agente e àquela execução, impedindo que a execução aja como você ou como outro agente pela API do Delegora.
 
 ## O que não é uma fronteira
 
@@ -54,4 +54,4 @@ O daemon registra o modo efetivo de sandbox no nível warn quando uma execução
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-Para confirmar a configuração efetiva do Codex, leia o bloco gerenciado no `config.toml` da execução dentro do `CODEX_HOME` dela — a seção entre os marcadores `# BEGIN multica-managed` e `# END multica-managed` é gravada pelo daemon em toda execução.
+Para confirmar a configuração efetiva do Codex, leia o bloco gerenciado no `config.toml` da execução dentro do `CODEX_HOME` dela — a seção entre os marcadores `# BEGIN delegora-managed` e `# END delegora-managed` é gravada pelo daemon em toda execução.

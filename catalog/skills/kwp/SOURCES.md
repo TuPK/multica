@@ -9,7 +9,7 @@ Each skill's `template.json` declares its source. This file records the upstream
 | Source | Commit | Licence | Skills |
 |---|---|---|---|
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) | `e605d8ddbfb688da57dfaaceebd93f12a64ef1d3` (2026-11-09) | Apache-2.0, `licenses/kwp.LICENSE` | 11: `analyze`, `explore-data`, `sql-queries`, `statistical-analysis`, `validate-data`, `create-viz`, `build-dashboard`, `tech-debt`, `risk-assessment`, `variance-analysis`, `user-research` |
-| This repository (authored derivatives) | n/a | Apache-2.0 / Multica licence | 15: `kwp-ticket-triage`, `kwp-customer-escalation`, `kwp-kb-article`, `kwp-incident-response`, `kwp-runbook`, `kwp-change-request`, `kwp-knowledge-synthesis`, `kwp-search-strategy`, `kwp-synthesize-research`, `kwp-design-handoff`, `kwp-ux-copy`, `kwp-design-critique`, `kwp-data-context-extractor`, `kwp-untrusted-content`, `kwp-absent-is-not-zero` |
+| This repository (authored derivatives) | n/a | Apache-2.0 / Delegora licence | 15: `kwp-ticket-triage`, `kwp-customer-escalation`, `kwp-kb-article`, `kwp-incident-response`, `kwp-runbook`, `kwp-change-request`, `kwp-knowledge-synthesis`, `kwp-search-strategy`, `kwp-synthesize-research`, `kwp-design-handoff`, `kwp-ux-copy`, `kwp-design-critique`, `kwp-data-context-extractor`, `kwp-untrusted-content`, `kwp-absent-is-not-zero` |
 
 ## Group A: Vendored skills
 

@@ -17,7 +17,7 @@ func TestArchiveRestoreAgent_ResponseFollowsReadRedaction(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	memberID := addSecondWorkspaceMember(t, "mutation-redact-member@multica.test")
+	memberID := addSecondWorkspaceMember(t, "mutation-redact-member@delegora.test")
 	agentID := createHandlerTestAgent(t, "mutation-redact-agent", []byte(leakedMcpConfig))
 	if _, err := testPool.Exec(ctx,
 		`UPDATE agent SET owner_id = $2, composio_toolkit_allowlist = ARRAY['github'] WHERE id = $1`,

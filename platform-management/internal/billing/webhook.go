@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/multica-ai/multica/platform-management/internal/money"
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 const webhookPath = "/api/payments/webhook/{provider}"

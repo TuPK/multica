@@ -3,9 +3,9 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { ApiError } from "@multica/core/api";
-import type { AgentRuntime, RuntimeProfile } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { ApiError } from "@delegora/core/api";
+import type { AgentRuntime, RuntimeProfile } from "@delegora/core/types";
 import enCommon from "../../locales/en/common.json";
 import enRuntimes from "../../locales/en/runtimes.json";
 
@@ -36,7 +36,7 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   deriveRuntimeHealth: () => "online",
   runtimeProfileListOptions: vi.fn((wsId: string) => ({
     queryKey: ["runtime-profiles", wsId, "list"],

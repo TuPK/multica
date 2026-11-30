@@ -2,15 +2,15 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   knowledgeDocumentsOptions,
   type KnowledgeBase,
   type KnowledgeDocument,
   type KnowledgeDocumentState,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useTimeAgo, useT } from "../i18n";
 import { isWebLink } from "./web-link";
 import { inFolder } from "./knowledge-tree";

@@ -1,4 +1,4 @@
-import type { AppCatalogEntry } from "@multica/core/types";
+import type { AppCatalogEntry } from "@delegora/core/types";
 
 /** Composio's curated categories, in its order. The Apps page lists each one it has apps for. */
 const CURATED_CATEGORIES = [
@@ -167,7 +167,7 @@ const UPPERCASE_WORDS = new Set([
 ]);
 const LOWERCASE_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "via", "with"]);
 
-/** Title-cases a category name Multica has no label for. */
+/** Title-cases a category name Delegora has no label for. */
 export function formatCategoryName(name: string): string {
   return name
     .trim()

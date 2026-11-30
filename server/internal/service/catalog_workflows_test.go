@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // The designer's SDLC Auto template (issueworkflow.Templates) is a deliberate variant of the build

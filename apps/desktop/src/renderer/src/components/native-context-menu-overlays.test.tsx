@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { useCommentDraftStore } from "@multica/core/issues/stores";
-import { RESOURCES } from "@multica/views/locales";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { useCommentDraftStore } from "@delegora/core/issues/stores";
+import { RESOURCES } from "@delegora/views/locales";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import type { ContextMenuRequest } from "../../../shared/context-menu";
 import { SessionRenameInput } from "../../../../../../packages/views/chat/components/session-rename-input";
 import { useCommentAnnotations } from "../../../../../../packages/views/issues/components/use-comment-annotations";
@@ -22,8 +22,8 @@ const api = vi.hoisted(() => ({
   runContextMenuCommand: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (original) => {
-  const actual = await original<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (original) => {
+  const actual = await original<typeof import("@delegora/core/api")>();
   return {
     ...actual,
     api: { ...actual.api, previewCommentTriggers: vi.fn(async () => ({ agents: [], blocked: [] })), listTasksByIssue: vi.fn(async () => []) },

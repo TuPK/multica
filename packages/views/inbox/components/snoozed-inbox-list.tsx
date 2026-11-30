@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlarmClock } from "@multica/ui/icons";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import type { SnoozedInboxIssue } from "@multica/core/types";
+import { AlarmClock } from "@delegora/ui/icons";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import type { SnoozedInboxIssue } from "@delegora/core/types";
 import { StatusIcon } from "../../issues/components";
 import { useLocale, useT } from "../../i18n";
 import { formatSnoozeTime } from "./inbox-snooze-time";

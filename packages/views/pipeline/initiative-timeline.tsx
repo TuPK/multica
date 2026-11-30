@@ -1,7 +1,7 @@
 "use client";
 
-import type { InitiativeEvent } from "@multica/core/pipeline";
-import { useActorName } from "@multica/core/workspace/hooks";
+import type { InitiativeEvent } from "@delegora/core/pipeline";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { useT, useTimeAgo } from "../i18n";
 
 const KNOWN_EVENT_KINDS = [

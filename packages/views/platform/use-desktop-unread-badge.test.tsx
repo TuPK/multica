@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { chatKeys } from "@multica/core/chat/queries";
-import type { ChatSession } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { chatKeys } from "@delegora/core/chat/queries";
+import type { ChatSession } from "@delegora/core/types";
 import { useDesktopUnreadBadge } from "./use-desktop-unread-badge";
 
 afterEach(() => {

@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
-import { builtinSidebarSource, viewSidebarSource } from "@multica/core/issues/sidebar-list";
-import { issueViewContainerKey, useActiveIssueViewStore } from "@multica/core/issue-views/active-view-store";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
+import { builtinSidebarSource, viewSidebarSource } from "@delegora/core/issues/sidebar-list";
+import { issueViewContainerKey, useActiveIssueViewStore } from "@delegora/core/issue-views/active-view-store";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { ViewsSection } from "./views-section";
@@ -34,15 +34,15 @@ vi.mock("@dnd-kit/sortable", () => ({
   verticalListSortingStrategy: vi.fn(),
   arrayMove: vi.fn(),
 }));
-vi.mock("@multica/ui/components/common/tooltip-hint", () => ({
+vi.mock("@delegora/ui/components/common/tooltip-hint", () => ({
   TooltipHint: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace("acme") };
 });
-vi.mock("@multica/core/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/hooks")>()),
+vi.mock("@delegora/core/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/hooks")>()),
   useWorkspaceId: () => "ws-1",
 }));
 

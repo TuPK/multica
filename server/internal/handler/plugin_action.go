@@ -12,18 +12,18 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
-	"github.com/multica-ai/multica/server/pkg/protocol"
-	publicapiv1 "github.com/multica-ai/multica/server/pkg/publicapi/v1"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/pkg/protocol"
+	publicapiv1 "github.com/TuPK/multica/server/pkg/publicapi/v1"
 )
 
 // The Action API is what a plugin surface reaches through the host bridge.
@@ -47,7 +47,7 @@ import (
 // session and never will. It presents a bearer token instead, and that changes
 // only WHO the call acts as — the three checks above are the same either way.
 // See pluginActor for how identity is decided.
-const pluginInstallationHeader = "X-Multica-Plugin-Installation"
+const pluginInstallationHeader = "X-Delegora-Plugin-Installation"
 
 // pluginActor is who a call acts as, and it is decided by how the caller
 // authenticated rather than by anything the caller asks for.

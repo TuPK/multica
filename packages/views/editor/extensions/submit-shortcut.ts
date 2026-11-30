@@ -6,8 +6,8 @@ import {
   isPlainShortcut,
   shortcutMatchesEvent,
   type ShortcutChord,
-} from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 
 export function shouldHandleSubmitShortcut(
   event: KeyboardEvent,

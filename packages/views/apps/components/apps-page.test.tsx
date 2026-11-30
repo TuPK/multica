@@ -3,30 +3,30 @@ import { useEffect, useState } from "react";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import type { AppRequest, AppsOverview } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import type { AppRequest, AppsOverview } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { renderWithI18n } from "../../test/i18n";
 import { AppsPage } from "./apps-page";
 
-vi.mock("@multica/core/api", () => ({ api: {
+vi.mock("@delegora/core/api", () => ({ api: {
   getAppsOverview: vi.fn(), listAppCatalog: vi.fn(), listAgents: vi.fn(), listMembers: vi.fn(),
   updateAppSettings: vi.fn(), requestTeamApp: vi.fn(), connectApp: vi.fn(), listAppRequests: vi.fn(),
   getPersonalAppImpact: vi.fn(), getTeamAppImpact: vi.fn(), deleteComposioConnection: vi.fn(), dismissTeamAppRequests: vi.fn(),
 } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme", slug: "acme" }),
   useWorkspacePaths: () => ({ apps: () => "/acme/apps", appDetail: (slug: string) => `/acme/apps/${slug}` }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: (_type: string, id: string) => `Name ${id}`,
     getActorInitials: () => "N",
     getActorAvatarUrl: () => null,
   }),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "me" } };
   return { useAuthStore: (selector: (s: typeof state) => unknown) => selector(state) };
 });
@@ -191,7 +191,7 @@ describe("AppsPage", () => {
     expect(push).toHaveBeenLastCalledWith("/acme/apps");
   });
 
-  it("title-cases category names Multica has no label for", async () => {
+  it("title-cases category names Delegora has no label for", async () => {
     vi.mocked(api.listAppCatalog).mockResolvedValue({ catalog_mode: "all", apps: ["a", "b", "c"].map((slug) => ({
       slug, name: slug.toUpperCase(), curated: false, category: "space exploration",
     })) });

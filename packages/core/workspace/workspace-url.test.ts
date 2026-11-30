@@ -3,17 +3,17 @@ import { workspaceUrlHost } from "./workspace-url";
 
 describe("workspaceUrlHost", () => {
   it("returns the host of a full app URL", () => {
-    expect(workspaceUrlHost("https://multica.example.com")).toBe(
-      "multica.example.com",
+    expect(workspaceUrlHost("https://delegora.example.com")).toBe(
+      "delegora.example.com",
     );
   });
 
   it("ignores scheme, path, and trailing slash", () => {
-    expect(workspaceUrlHost("https://multica.example.com/")).toBe(
-      "multica.example.com",
+    expect(workspaceUrlHost("https://delegora.example.com/")).toBe(
+      "delegora.example.com",
     );
-    expect(workspaceUrlHost("http://multica.example.com/app/onboarding")).toBe(
-      "multica.example.com",
+    expect(workspaceUrlHost("http://delegora.example.com/app/onboarding")).toBe(
+      "delegora.example.com",
     );
   });
 
@@ -22,9 +22,9 @@ describe("workspaceUrlHost", () => {
   });
 
   it("accepts a bare host without a scheme", () => {
-    expect(workspaceUrlHost("multica.example.com")).toBe("multica.example.com");
-    expect(workspaceUrlHost("multica.example.com/path")).toBe(
-      "multica.example.com",
+    expect(workspaceUrlHost("delegora.example.com")).toBe("delegora.example.com");
+    expect(workspaceUrlHost("delegora.example.com/path")).toBe(
+      "delegora.example.com",
     );
   });
 

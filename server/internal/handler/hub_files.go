@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	skillpkg "github.com/multica-ai/multica/server/internal/skill"
+	skillpkg "github.com/TuPK/multica/server/internal/skill"
 )
 
 // Saving a skill file through the Hub (PUT /api/hub/items/skill/{ref_id}/files).

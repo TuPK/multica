@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
 import {
   workspaceBySlugOptions,
   workspaceListOptions,
-} from "@multica/core/workspace";
-import { getCurrentSlug, setCurrentWorkspace } from "@multica/core/platform";
-import { isWorkspaceDeletePending } from "@multica/core/workspace/pending-delete";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceSeen } from "@multica/views/workspace/use-workspace-seen";
-import { WorkspacePresencePrefetch } from "@multica/views/layout";
-import { VoiceWorkspaceWords } from "@multica/views/voice";
-import { SourceBackfillModal } from "@multica/views/onboarding";
+} from "@delegora/core/workspace";
+import { getCurrentSlug, setCurrentWorkspace } from "@delegora/core/platform";
+import { isWorkspaceDeletePending } from "@delegora/core/workspace/pending-delete";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceSeen } from "@delegora/views/workspace/use-workspace-seen";
+import { WorkspacePresencePrefetch } from "@delegora/views/layout";
+import { VoiceWorkspaceWords } from "@delegora/views/voice";
+import { SourceBackfillModal } from "@delegora/views/onboarding";
 import { useTabStore } from "@/stores/tab-store";
 import { useWindowOverlayStore } from "@/stores/window-overlay-store";
 import { DocumentTitleSync } from "./document-title-sync";

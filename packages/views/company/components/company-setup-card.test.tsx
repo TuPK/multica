@@ -4,11 +4,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
-import { chatKeys } from "@multica/core/chat/queries";
-import { companySetupKeys, type CompanySetupReadiness } from "@multica/core/company";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Agent, Squad } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import { chatKeys } from "@delegora/core/chat/queries";
+import { companySetupKeys, type CompanySetupReadiness } from "@delegora/core/company";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Agent, Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanySetupCard } from "./company-setup-card";
 
@@ -24,12 +24,12 @@ const api = vi.hoisted(() => ({
   listCompanyFloors: vi.fn(),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 vi.mock("../lib/use-company-admin", () => ({ useCompanyAdmin: () => admin.value }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
 

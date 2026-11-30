@@ -2,35 +2,35 @@
 
 import { useEffect, useState, useCallback, useId, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Trash2, Info } from "@multica/ui/icons";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
+import { Trash2, Info } from "@delegora/ui/icons";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
 import type {
   CreatePersonalAccessTokenRequest,
   PersonalAccessToken,
-} from "@multica/core/types";
-import { workspaceListOptions } from "@multica/core/workspace/queries";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Button } from "@multica/ui/components/ui/button";
-import { Switch } from "@multica/ui/components/ui/switch";
+} from "@delegora/core/types";
+import { workspaceListOptions } from "@delegora/core/workspace/queries";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,11 +40,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { toast } from "sonner";
-import { ApiError, api, errorCode } from "@multica/core/api";
+import { ApiError, api, errorCode } from "@delegora/core/api";
 import { useLocale, useT } from "../../i18n";
 import { SettingsCard, SettingsSection, SettingsTab } from "./settings-layout";
 

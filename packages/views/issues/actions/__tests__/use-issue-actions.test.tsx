@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses";
-import { statusCategoryOfKey } from "@multica/core/issues";
-import type { Issue, IssueStatusEntry } from "@multica/core/types";
-import * as clipboard from "@multica/ui/lib/clipboard";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses";
+import { statusCategoryOfKey } from "@delegora/core/issues";
+import type { Issue, IssueStatusEntry } from "@delegora/core/types";
+import * as clipboard from "@delegora/ui/lib/clipboard";
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
 const mockOpenModal = vi.fn();
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: Object.assign(
     (selector?: any) => {
       const state = { open: mockOpenModal };
@@ -22,7 +22,7 @@ vi.mock("@multica/core/modals", () => ({
 }));
 
 const mockAuthState = { user: { id: "user-1" }, isAuthenticated: true };
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: any) => (selector ? selector(mockAuthState) : mockAuthState),
     { getState: () => mockAuthState },
@@ -36,7 +36,7 @@ const pinListRef: { value: Array<{ item_type: string; item_id: string }> } = {
 };
 const mockCreatePinMutate = vi.fn();
 const mockDeletePinMutate = vi.fn();
-vi.mock("@multica/core/pins", () => ({
+vi.mock("@delegora/core/pins", () => ({
   pinListOptions: () => ({
     queryKey: ["pins", "ws-1", "user-1"],
     queryFn: () => Promise.resolve(pinListRef.value),
@@ -47,7 +47,7 @@ vi.mock("@multica/core/pins", () => ({
 
 // The knowledge state decides whether "Save to knowledge" is offered at all.
 const knowledgeRef: { state: "disabled" | "ready" } = { state: "disabled" };
-vi.mock("@multica/core/knowledge", () => ({
+vi.mock("@delegora/core/knowledge", () => ({
   knowledgeBasesOptions: () => ({
     queryKey: ["knowledge", "bases", "ws-1"],
     queryFn: () =>
@@ -63,7 +63,7 @@ vi.mock("@multica/core/knowledge", () => ({
 
 const mockUpdateMutate = vi.fn();
 const mockUpdateMutateAsync = vi.fn();
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useUpdateIssue: () => ({ mutate: mockUpdateMutate, mutateAsync: mockUpdateMutateAsync }),
 }));
 
@@ -103,13 +103,13 @@ function statusEntry(overrides: Partial<IssueStatusEntry>): IssueStatusEntry {
     ...overrides,
   };
 }
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog(catalogEntries),
 }));
 
-vi.mock("@multica/core/paths", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/paths")>(
-    "@multica/core/paths",
+vi.mock("@delegora/core/paths", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/paths")>(
+    "@delegora/core/paths",
   );
   return {
     ...actual,
@@ -126,7 +126,7 @@ vi.mock("../../../navigation", () => ({
     hash: "",
     back: vi.fn(),
     replace: vi.fn(),
-    getShareableUrl: (p: string) => `https://app.multica.com${p}`,
+    getShareableUrl: (p: string) => `https://app.delegora.com${p}`,
   }),
 }));
 
@@ -302,7 +302,7 @@ describe("useIssueActions", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://app.multica.com/test/issues/TES-1",
+      "https://app.delegora.com/test/issues/TES-1",
     );
   });
 
@@ -317,7 +317,7 @@ describe("useIssueActions", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://app.multica.com/test/issues/issue-1",
+      "https://app.delegora.com/test/issues/issue-1",
     );
   });
 
@@ -329,7 +329,7 @@ describe("useIssueActions", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "[TES-1 Example](https://app.multica.com/test/issues/TES-1)",
+      "[TES-1 Example](https://app.delegora.com/test/issues/TES-1)",
     );
   });
 
@@ -353,7 +353,7 @@ describe("useIssueActions", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://app.multica.com/test/issues/TES-1#comment-comment-7",
+      "https://app.delegora.com/test/issues/TES-1#comment-comment-7",
     );
   });
 

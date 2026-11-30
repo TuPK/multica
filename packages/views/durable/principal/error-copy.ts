@@ -1,4 +1,4 @@
-import { errorCode } from "@multica/core/api";
+import { errorCode } from "@delegora/core/api";
 import type { useT } from "../../i18n";
 
 type DurableTranslate = ReturnType<typeof useT<"durable">>["t"];

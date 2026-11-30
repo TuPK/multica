@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Database tests of the reconciler: skipped unless PLATFORM_TEST_DATABASE_URL

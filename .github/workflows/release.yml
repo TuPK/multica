@@ -144,7 +144,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-backend
+          images: ghcr.io/${{ github.repository_owner }}/delegora-backend
           labels: |
             org.opencontainers.image.title=Delegora Backend
             org.opencontainers.image.description=Delegora self-hosted backend
@@ -173,7 +173,7 @@ jobs:
           build-args: |
             VERSION=${{ needs.verify.outputs.tag_name }}
             COMMIT=${{ github.sha }}
-          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/multica-backend,push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/delegora-backend,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -210,7 +210,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-backend
+          images: ghcr.io/${{ github.repository_owner }}/delegora-backend
           flavor: |
             latest=false
           tags: |
@@ -230,12 +230,12 @@ jobs:
         run: |
           docker buildx imagetools create \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf 'ghcr.io/${{ github.repository_owner }}/multica-backend@sha256:%s ' *)
+            $(printf 'ghcr.io/${{ github.repository_owner }}/delegora-backend@sha256:%s ' *)
 
       - name: Inspect image
         run: |
           docker buildx imagetools inspect \
-            ghcr.io/${{ github.repository_owner }}/multica-backend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/delegora-backend:${{ steps.meta.outputs.version }}
 
   docker-web-build:
     needs: verify
@@ -261,7 +261,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-web
+          images: ghcr.io/${{ github.repository_owner }}/delegora-web
           labels: |
             org.opencontainers.image.title=Delegora Web
             org.opencontainers.image.description=Delegora self-hosted web frontend
@@ -290,7 +290,7 @@ jobs:
           build-args: |
             REMOTE_API_URL=http://backend:8080
             NEXT_PUBLIC_APP_VERSION=${{ needs.verify.outputs.tag_name }}
-          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/multica-web,push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/delegora-web,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -327,7 +327,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-web
+          images: ghcr.io/${{ github.repository_owner }}/delegora-web
           flavor: |
             latest=false
           tags: |
@@ -347,12 +347,12 @@ jobs:
         run: |
           docker buildx imagetools create \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf 'ghcr.io/${{ github.repository_owner }}/multica-web@sha256:%s ' *)
+            $(printf 'ghcr.io/${{ github.repository_owner }}/delegora-web@sha256:%s ' *)
 
       - name: Inspect image
         run: |
           docker buildx imagetools inspect \
-            ghcr.io/${{ github.repository_owner }}/multica-web:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/delegora-web:${{ steps.meta.outputs.version }}
 
   docker-collab-build:
     needs: verify
@@ -378,7 +378,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-collab
+          images: ghcr.io/${{ github.repository_owner }}/delegora-collab
           labels: |
             org.opencontainers.image.title=Delegora Collab
             org.opencontainers.image.description=Delegora live co-editing service for Workspace Docs
@@ -404,7 +404,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=release-collab-${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,mode=max,scope=release-collab-${{ env.PLATFORM_PAIR }}
-          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/multica-collab,push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/delegora-collab,push-by-digest=true,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -441,7 +441,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/multica-collab
+          images: ghcr.io/${{ github.repository_owner }}/delegora-collab
           flavor: |
             latest=false
           tags: |
@@ -461,12 +461,12 @@ jobs:
         run: |
           docker buildx imagetools create \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf 'ghcr.io/${{ github.repository_owner }}/multica-collab@sha256:%s ' *)
+            $(printf 'ghcr.io/${{ github.repository_owner }}/delegora-collab@sha256:%s ' *)
 
       - name: Inspect image
         run: |
           docker buildx imagetools inspect \
-            ghcr.io/${{ github.repository_owner }}/multica-collab:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/delegora-collab:${{ steps.meta.outputs.version }}
 
   helm-chart:
     # The chart's collab image defaults to the same tag, so it waits for it too.
@@ -477,7 +477,7 @@ jobs:
       group: release-helm-chart-${{ github.ref }}
       cancel-in-progress: true
     env:
-      CHART_DIR: deploy/helm/multica
+      CHART_DIR: deploy/helm/delegora
       OCI_REGISTRY: oci://ghcr.io/${{ github.repository_owner }}/charts
     steps:
       - name: Checkout
@@ -505,10 +505,10 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
 
       - name: Push chart to GHCR
-        run: helm push ".chart-packages/multica-${CHART_VERSION}.tgz" "$OCI_REGISTRY"
+        run: helm push ".chart-packages/delegora-${CHART_VERSION}.tgz" "$OCI_REGISTRY"
 
       - name: Verify published chart
-        run: helm show chart "$OCI_REGISTRY/multica" --version "$CHART_VERSION"
+        run: helm show chart "$OCI_REGISTRY/delegora" --version "$CHART_VERSION"
 
   # Build the Desktop installers for Linux and Windows and upload them to
   # the GitHub Release that the `release` job above just published. macOS

@@ -1,5 +1,5 @@
 {
-  "name": "@multica/plugin-sdk",
+  "name": "@delegora/plugin-sdk",
   "version": "0.1.0",
   "description": "Client SDK for Delegora plugin surfaces.",
   "type": "module",
@@ -18,8 +18,8 @@
     "README.md"
   ],
   "devDependencies": {
-    "@multica/eslint-config": "workspace:*",
-    "@multica/tsconfig": "workspace:*",
+    "@delegora/eslint-config": "workspace:*",
+    "@delegora/tsconfig": "workspace:*",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
   }

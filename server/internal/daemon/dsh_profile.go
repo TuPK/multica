@@ -14,12 +14,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/multica-ai/multica/server/internal/daemon/processtree"
-	"github.com/multica-ai/multica/server/pkg/agent"
-	"github.com/multica-ai/multica/server/pkg/redact"
+	"github.com/TuPK/multica/server/internal/daemon/processtree"
+	"github.com/TuPK/multica/server/pkg/agent"
+	"github.com/TuPK/multica/server/pkg/redact"
 )
 
-// The DSH backend drives `dsh --profile multica --stdio`, and that profile is
+// The DSH backend drives `dsh --profile delegora --stdio`, and that profile is
 // what supplies the protocol: DSH ships no machine-drivable mode of its own.
 // `--profile headless` answers one task and exits, and ACP — the one protocol
 // DSH does implement — is itself a profile rather than a built-in. Every other
@@ -31,18 +31,18 @@ import (
 // These knobs let the daemon close that gap instead of only reporting it.
 const (
 	// dshProfileBundleEnv names the DSH-side bundle to install into the
-	// `multica` profile when a dsh CLI resolves without one. It takes a
+	// `delegora` profile when a dsh CLI resolves without one. It takes a
 	// comma-separated list of candidates tried in order, each of which may be
-	// anything `dsh plugin --profile multica add` accepts: an npm spec, a
+	// anything `dsh plugin --profile delegora add` accepts: an npm spec, a
 	// directory, or a packed tarball.
 	//
 	// Unset is the default and means "do not touch the user's DSH
 	// installation". Installing a bundle into another product's home is a
 	// side effect the operator has to ask for — and there is nothing to point
 	// it at by default either, because Delegora's own DSH bridge is not
-	// published to npm yet (multica#6936). Setting this is what turns the
+	// published to npm yet (delegora#6936). Setting this is what turns the
 	// reported drop into a self-healing one.
-	dshProfileBundleEnv = "MULTICA_DSH_PROFILE_BUNDLE"
+	dshProfileBundleEnv = "DELEGORA_DSH_PROFILE_BUNDLE"
 
 	// dshPluginPathEnv overrides where `dsh plugin` finds pnpm. It exists
 	// because DSH Desktop ships pnpm inside its own runtime-commands
@@ -50,18 +50,18 @@ const (
 	// spawns itself. A daemon started by Delegora's desktop app, by launchd or
 	// from a terminal is not one of them, so the install fails with "pnpm not
 	// found on PATH" on exactly the machines this feature is for.
-	dshPluginPathEnv = "MULTICA_DSH_PLUGIN_PATH"
+	dshPluginPathEnv = "DELEGORA_DSH_PLUGIN_PATH"
 
-	// dshMulticaProfileName is the profile the backend launches. Kept beside
+	// dshDelegoraProfileName is the profile the backend launches. Kept beside
 	// the install command so the two cannot drift.
-	dshMulticaProfileName = "multica"
+	dshDelegoraProfileName = "delegora"
 
-	// dshMulticaRuntimePackage is the bridge a multica profile has to load
+	// dshDelegoraRuntimePackage is the bridge a delegora profile has to load
 	// before this daemon will treat the profile as installed. `dsh plugin add`
 	// records that name in dependencies and, when the package is a bundle, in
 	// dsh.profile.bundles — including installs from git, a directory, or a tarball.
-	dshMulticaRuntimePackage = "@multica-ai/dsh-runtime"
-	dshLegacyRuntimePackage  = "dsh-profile-multica"
+	dshDelegoraRuntimePackage = "@multica-ai/dsh-runtime"
+	dshLegacyRuntimePackage  = "dsh-profile-delegora"
 	dshBaseProfileBundle     = "@deepseek-ai/dsh-base"
 )
 
@@ -81,7 +81,7 @@ type dshProfileManifest struct {
 // talking to a registry, so it is generous next to the CLI probes.
 const dshProvisionTimeout = 3 * time.Minute
 
-// dshMulticaProfilePresent reports whether the `multica` profile is installed.
+// dshDelegoraProfilePresent reports whether the `delegora` profile is installed.
 //
 // Installed means the manifest loads the Delegora runtime bundle, not that the file
 // exists. A refused `dsh plugin add` leaves package.json behind with empty
@@ -95,8 +95,8 @@ const dshProvisionTimeout = 3 * time.Minute
 // The authoritative question — "does --probe actually succeed?" — costs booting
 // a whole DSH process, so it stays in the probe round this signal forces. This
 // read is the cheap check the discovery loop runs on every tick.
-func dshMulticaProfilePresent() bool {
-	path := dshMulticaProfileManifestPath()
+func dshDelegoraProfilePresent() bool {
+	path := dshDelegoraProfileManifestPath()
 	if path == "" {
 		return false
 	}
@@ -114,9 +114,9 @@ func dshMulticaProfilePresent() bool {
 	return dshProfileNamesRuntime(manifest)
 }
 
-// dshMulticaProfileManifestPath is <DSH_HOME>/profiles/multica/package.json.
+// dshDelegoraProfileManifestPath is <DSH_HOME>/profiles/delegora/package.json.
 // An empty result means the home directory could not be resolved.
-func dshMulticaProfileManifestPath() string {
+func dshDelegoraProfileManifestPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
@@ -127,7 +127,7 @@ func dshMulticaProfileManifestPath() string {
 	if dshHome == "" {
 		dshHome = filepath.Join(home, ".dsh")
 	}
-	return filepath.Join(dshHome, "profiles", dshMulticaProfileName, "package.json")
+	return filepath.Join(dshHome, "profiles", dshDelegoraProfileName, "package.json")
 }
 
 // dshProfileNamesRuntime reports whether the manifest lists the Delegora runtime
@@ -139,18 +139,18 @@ func dshProfileNamesRuntime(manifest dshProfileManifest) bool {
 		}
 	}
 	for _, bundle := range manifest.DSH.Profile.Bundles {
-		if bundle == dshMulticaRuntimePackage {
+		if bundle == dshDelegoraRuntimePackage {
 			return true
 		}
 	}
 	return false
 }
 
-// dshMulticaProfileNeedsMigration separates an existing bridge configuration
+// dshDelegoraProfileNeedsMigration separates an existing bridge configuration
 // from a missing profile or the empty template left by a refused install.
 // Never provision over an existing bridge just because it is not usable.
-func dshMulticaProfileNeedsMigration() bool {
-	data, err := os.ReadFile(dshMulticaProfileManifestPath())
+func dshDelegoraProfileNeedsMigration() bool {
+	data, err := os.ReadFile(dshDelegoraProfileManifestPath())
 	if err != nil {
 		return false
 	}
@@ -309,9 +309,9 @@ func dshDiagnosticOutput(raw []byte) string {
 
 // dshProfileRepair names what is missing, and deliberately carries NO command.
 //
-// The install is `dsh plugin --profile multica add <bundle>`, and <bundle> is
+// The install is `dsh plugin --profile delegora add <bundle>`, and <bundle> is
 // the operator's own choice of npm spec, directory or tarball — Delegora's own
-// bridge is not on a public registry yet (multica#6936). A Repair.Command is
+// bridge is not on a public registry yet (delegora#6936). A Repair.Command is
 // rendered to the user inside a shell code fence as the thing to run on that
 // machine, so shipping the placeholder there hands out a line that fails when
 // pasted. Package alone still tells the server which repair to explain; the
@@ -326,13 +326,13 @@ func dshProfileRepair() agent.ExecFormatRepair {
 // platform, including the Windows ones where a shell fixture cannot stand in
 // for a package manager.
 func dshProvisionCommand(dshPath, spec string) *exec.Cmd {
-	cmd := exec.Command(dshPath, "plugin", "--profile", dshMulticaProfileName, "add", spec)
+	cmd := exec.Command(dshPath, "plugin", "--profile", dshDelegoraProfileName, "add", spec)
 	cmd.Env = dshPluginEnv()
 	return cmd
 }
 
-// provisionDshMulticaProfile installs the configured runtime bundle into the
-// `multica` profile, so a later discovery round finds a usable dsh. Candidates
+// provisionDshDelegoraProfile installs the configured runtime bundle into the
+// `delegora` profile, so a later discovery round finds a usable dsh. Candidates
 // are tried in order and the first success wins.
 //
 // Runs the package manager through processtree: `dsh plugin` forwards to pnpm,
@@ -351,8 +351,8 @@ func dshProvisionCommand(dshPath, spec string) *exec.Cmd {
 // Returns nil when nothing is configured — the caller treats provisioning as
 // best-effort either way, and the missing-profile verdict stands until a probe
 // succeeds.
-func provisionDshMulticaProfile(ctx context.Context, dshPath string, logger *slog.Logger) error {
-	if dshMulticaProfileNeedsMigration() {
+func provisionDshDelegoraProfile(ctx context.Context, dshPath string, logger *slog.Logger) error {
+	if dshDelegoraProfileNeedsMigration() {
 		return fmt.Errorf("%s", dshProfileMigrationReason)
 	}
 	specs := dshProfileBundleSpecs()
@@ -366,22 +366,22 @@ func provisionDshMulticaProfile(ctx context.Context, dshPath string, logger *slo
 	for i, spec := range specs {
 		// A profile may appear after discovery or after a failed candidate.
 		// Never continue installation over a now-populated profile.
-		if dshMulticaProfileNeedsMigration() {
+		if dshDelegoraProfileNeedsMigration() {
 			return fmt.Errorf("%s", dshProfileMigrationReason)
 		}
-		if dshMulticaProfilePresent() {
+		if dshDelegoraProfilePresent() {
 			return lastErr
 		}
 		output, err := processtree.CombinedOutput(ctx, dshProvisionCommand(dshPath, spec), 5*time.Second)
 		switch {
-		case err == nil && dshMulticaProfilePresent():
+		case err == nil && dshDelegoraProfilePresent():
 			logger.Info("installed the DSH runtime profile",
 				"bundle_candidate", i+1, "candidates", len(specs),
-				"path", dshPath, "profile", dshMulticaProfileName)
+				"path", dshPath, "profile", dshDelegoraProfileName)
 			return nil
 		case err == nil:
 			// Exit 0 with no manifest behind it. The exit status is the package
-			// manager's opinion about its own run; dshMulticaProfilePresent is
+			// manager's opinion about its own run; dshDelegoraProfilePresent is
 			// the fact the REST of the daemon judges by — the probe
 			// classification and the discovery loop's mismatch check both read
 			// it — so an install allowed to report success while disagreeing
@@ -394,13 +394,13 @@ func provisionDshMulticaProfile(ctx context.Context, dshPath string, logger *slo
 			// done the job, and stopping on it would hide a later spec that
 			// would have.
 			lastErr = fmt.Errorf("dsh plugin --profile %s add (candidate %d of %d): reported success without creating the profile: %s",
-				dshMulticaProfileName, i+1, len(specs), dshDiagnosticOutput(output))
+				dshDelegoraProfileName, i+1, len(specs), dshDiagnosticOutput(output))
 		default:
 			lastErr = fmt.Errorf("dsh plugin --profile %s add (candidate %d of %d): %w: %s",
-				dshMulticaProfileName, i+1, len(specs), err, dshDiagnosticOutput(output))
+				dshDelegoraProfileName, i+1, len(specs), err, dshDiagnosticOutput(output))
 		}
 		// Leave the directory. A refused add can write a skeleton, and a failure
-		// can also land on a profile the user already had. dshMulticaProfilePresent
+		// can also land on a profile the user already had. dshDelegoraProfilePresent
 		// treats a manifest that does not name the runtime as missing, so the
 		// next restart retries over it and --probe is not started.
 		logger.Warn("DSH runtime profile install failed",
@@ -434,10 +434,10 @@ func (d *Daemon) startDshProfileProvision(dshPath string) bool {
 		d.dshInstallInFlight.Store(true)
 		go func() {
 			defer d.dshInstallInFlight.Store(false)
-			// provisionDshMulticaProfile returns nil only once the profile is
+			// provisionDshDelegoraProfile returns nil only once the profile is
 			// actually on disk, so nil here means there is something new to
 			// find. The exit status alone would not have meant that.
-			err := provisionDshMulticaProfile(ctx, dshPath, d.logger)
+			err := provisionDshDelegoraProfile(ctx, dshPath, d.logger)
 			if err == nil {
 				d.logger.Info("DSH runtime profile installed; re-probing to bring dsh online")
 				// Re-probe now rather than at the next scheduled round. The

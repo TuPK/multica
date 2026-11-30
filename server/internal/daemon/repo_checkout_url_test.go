@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/daemon/repocache"
+	"github.com/TuPK/multica/server/internal/daemon/repocache"
 )
 
 func TestRepoCheckoutEquivalentURLsUseRegisteredRepo(t *testing.T) {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgentRuntime, PackPreview } from "@multica/core/types";
+import type { AgentRuntime, PackPreview } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { leaderIsValid, type PackChoices } from "./pack-choices";
 import { runtimeLabel } from "./pack-preview-agents";

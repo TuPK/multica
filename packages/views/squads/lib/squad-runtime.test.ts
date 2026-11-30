@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SquadMember } from "@multica/core/types";
+import type { SquadMember } from "@delegora/core/types";
 import { sharedSquadRuntimeId } from "./squad-runtime";
 
 function agent(id: string): SquadMember {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Database, Folder, Lock } from "@multica/ui/icons";
+import { ChevronDown, ChevronRight, Database, Folder, Lock } from "@delegora/ui/icons";
 import { useT } from "../i18n";
 import type { KnowledgeBaseNode, KnowledgeFolderNode, KnowledgeTree } from "./knowledge-tree";
 

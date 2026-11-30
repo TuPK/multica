@@ -4,13 +4,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import { api, ApiError } from "@multica/core/api";
-import type { PrincipalTrait } from "@multica/core/durable/principal";
+import { api, ApiError } from "@delegora/core/api";
+import type { PrincipalTrait } from "@delegora/core/durable/principal";
 import { renderWithI18n } from "../../test/i18n";
 import { TraitList } from "./trait-list";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { request: vi.fn() },
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

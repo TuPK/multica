@@ -10,9 +10,9 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func TestChatSessionRemovalCarriesReactionTargetsAfterCommit(t *testing.T) {

@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Routing transitions, usage and delete reasons (docs/engineering/workflow-tab.md

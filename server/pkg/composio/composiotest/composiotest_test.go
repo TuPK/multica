@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/pkg/composio/composiotest"
+	"github.com/TuPK/multica/server/pkg/composio/composiotest"
 )
 
 func TestExampleMatchesTheSpecForEveryOperation(t *testing.T) {

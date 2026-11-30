@@ -11,7 +11,7 @@ import (
 // forbidden is Delegora's own development code variable. The platform reads only
 // its own gated PLATFORM_DEV_VERIFICATION_CODE; make dev-full copies the value.
 // The string is split so that this file does not contain it.
-var forbidden = strings.ToLower("multica" + "_dev_verification")
+var forbidden = strings.ToLower("delegora" + "_dev_verification")
 
 // filesWithForbidden returns the files under root whose content, lowercased,
 // contains the forbidden string. It skips .git and node_modules: the latter
@@ -46,7 +46,7 @@ func filesWithForbidden(t *testing.T, root string) []string {
 
 func TestScannerFindsTheForbiddenString(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "a.go"), []byte("x := os.Getenv(\"MULTICA_"+strings.ToUpper(forbidden)+"_CODE\")"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "a.go"), []byte("x := os.Getenv(\"DELEGORA_"+strings.ToUpper(forbidden)+"_CODE\")"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "b.go"), []byte("clean"), 0o644); err != nil {
@@ -76,7 +76,7 @@ func TestScannerSkipsInstalledPackages(t *testing.T) {
 }
 
 // The platform never reads Delegora's development code variable.
-func TestPlatformDoesNotReadMulticaDevCodeVariable(t *testing.T) {
+func TestPlatformDoesNotReadDelegoraDevCodeVariable(t *testing.T) {
 	if hits := filesWithForbidden(t, "../.."); len(hits) > 0 {
 		t.Fatalf("files mention the Delegora development code variable: %v", hits)
 	}

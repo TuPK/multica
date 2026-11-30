@@ -2,16 +2,16 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { isAgentRuntimeBound, useWorkspacePresenceMap, type AgentAvailability } from "@multica/core/agents";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { canAssignAgentToIssue, useCurrentMember } from "@multica/core/permissions";
-import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
+import { isAgentRuntimeBound, useWorkspacePresenceMap, type AgentAvailability } from "@delegora/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { canAssignAgentToIssue, useCurrentMember } from "@delegora/core/permissions";
+import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
 import {
   agentListOptions,
   memberListOptions,
   squadListOptions,
-} from "@multica/core/workspace/queries";
-import type { Agent, MemberWithUser, Squad } from "@multica/core/types";
+} from "@delegora/core/workspace/queries";
+import type { Agent, MemberWithUser, Squad } from "@delegora/core/types";
 
 export interface AgentEntry {
   agent: Agent;

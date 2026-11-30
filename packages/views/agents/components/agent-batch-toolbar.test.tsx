@@ -3,12 +3,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enAgents from "../../locales/en/agents.json";
 import enBilling from "../../locales/en/billing.json";
-import { ApiError } from "@multica/core/api";
-import type { MemberWithUser, WorkspaceFeatures } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import type { MemberWithUser, WorkspaceFeatures } from "@delegora/core/types";
 import { toast } from "sonner";
 
 const TEST_RESOURCES = { en: { common: enCommon, agents: enAgents, billing: enBilling } };
@@ -22,11 +22,11 @@ const featuresSpy = vi.hoisted(() =>
   vi.fn(async (): Promise<WorkspaceFeatures> => ({ features: {} })),
 );
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     updateAgent: updateAgentSpy,
     archiveAgent: archiveSpy,
@@ -34,7 +34,7 @@ vi.mock("@multica/core/api", async (importOriginal) => ({
     getWorkspaceFeatures: featuresSpy,
   },
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useWorkspacePaths: () => ({ settings: () => "/acme/settings" }),
 }));

@@ -2,12 +2,12 @@ import type { ReactElement } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import type { AgentTask, InboxItem } from "@multica/core/types";
-import { SidebarProvider } from "@multica/ui/components/ui/sidebar";
+import type { AgentTask, InboxItem } from "@delegora/core/types";
+import { SidebarProvider } from "@delegora/ui/components/ui/sidebar";
 import { CollapsedNavTrigger } from "../../layout/page-header";
-import { useInboxFilterStore } from "@multica/core/inbox/filter-store";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
-import { useCommandBarContextStore } from "@multica/core/command-bar";
+import { useInboxFilterStore } from "@delegora/core/inbox/filter-store";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
+import { useCommandBarContextStore } from "@delegora/core/command-bar";
 import { InboxPage } from "./inbox-page";
 
 vi.mock("sonner", () => ({
@@ -62,15 +62,15 @@ vi.mock("@tanstack/react-query", () => ({
   }); },
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "workspace-1",
 }));
 
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useIsGuest: () => false,
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
   useWorkspacePaths: () => ({
     inbox: () => "/acme/inbox",
@@ -83,15 +83,15 @@ const modalState: { modal: string | null; open: ReturnType<typeof vi.fn> } = {
   modal: null,
   open: vi.fn(),
 };
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: { getState: () => modalState },
 }));
 
-vi.mock("@multica/core/issues/stores/draft-store", () => ({
+vi.mock("@delegora/core/issues/stores/draft-store", () => ({
   useIssueDraftStore: { getState: () => ({ setDraft: vi.fn() }) },
 }));
 
-vi.mock("@multica/core/inbox/queries", () => ({
+vi.mock("@delegora/core/inbox/queries", () => ({
   inboxListOptions: () => ({ queryKey: ["inbox", "workspace-1", "list"] }),
   archivedInboxPagesOptions: () => ({ queryKey: ["inbox", "workspace-1", "archived", "pages"] }),
   archivedInboxLookupOptions: () => ({ queryKey: ["inbox", "workspace-1", "archived", "lookup"] }),
@@ -116,7 +116,7 @@ vi.mock("../../modals/use-limit-recovery-prompt", () => ({
   useLimitRecoveryPrompt: () => showAutopilotQuotaRecoveryPrompt,
 }));
 
-vi.mock("@multica/core/inbox/mutations", () => {
+vi.mock("@delegora/core/inbox/mutations", () => {
   const mutation = () => ({ mutate: vi.fn(), mutateAsync: vi.fn(() => Promise.resolve()) });
   // The shared archive handlers await the request; settle it through the spy's callbacks.
   const settled = (spy: typeof archiveMutate) => (id: string) =>
@@ -182,7 +182,7 @@ const layout = { width: PHONE };
 vi.mock("../../durable/effects/pending-intents", () => ({
   PendingIntents: () => <div data-testid="pending-intents" />,
 }));
-vi.mock("@multica/ui/hooks/use-mobile", () => ({
+vi.mock("@delegora/ui/hooks/use-mobile", () => ({
   useIsMobile: () => layout.width < 768,
   useIsCompact: () => layout.width < 768,
 }));

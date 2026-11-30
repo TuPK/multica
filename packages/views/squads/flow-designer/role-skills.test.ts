@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import type { FlowDocRole } from "@multica/core/types";
+import type { FlowDocRole } from "@delegora/core/types";
 import { skillsOfRole } from "./role-skills";
 
 const agents = [

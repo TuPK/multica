@@ -112,7 +112,7 @@ const BOOT_KEY = "__perf_boot_storage";
  * that language and the scenarios would time out looking for
  * "Toggle right sidebar".
  */
-const DESKTOP_LOCALE = { "multica-locale": "en" };
+const DESKTOP_LOCALE = { "delegora-locale": "en" };
 
 /** Writes `storage` (plus the English locale) for the next boot and reloads into it. */
 async function bootWith(page: Page, storage: Record<string, string>) {
@@ -132,7 +132,7 @@ async function assertEnglish(page: Page) {
   await bootWith(page, {});
   await page.waitForFunction(() => !!document.getElementById("root")?.hasChildNodes(), undefined, { timeout: 60_000 });
   const lang = await page.evaluate(() => document.documentElement.lang);
-  if (lang !== "en") throw new Error(`Desktop booted in "${lang}" despite multica-locale=en; the specs match English labels`);
+  if (lang !== "en") throw new Error(`Desktop booted in "${lang}" despite delegora-locale=en; the specs match English labels`);
 }
 
 export async function desktopTarget(cdpUrl: string, token: string): Promise<Target> {
@@ -177,7 +177,7 @@ export async function desktopTarget(cdpUrl: string, token: string): Promise<Targ
       return {
         page, cdp, errors,
         async open(path) {
-          await bootWith(page, { ...options.storage, multica_tabs: tabLayout(path) });
+          await bootWith(page, { ...options.storage, delegora_tabs: tabLayout(path) });
         },
         async close() {
           page.off("pageerror", onError);
@@ -191,7 +191,7 @@ export async function desktopTarget(cdpUrl: string, token: string): Promise<Targ
 
 export async function perfTarget(browser: Browser, token: string): Promise<Target> {
   if (PLATFORM === "web") return webTarget(browser);
-  const cdpUrl = process.env.PERF_DESKTOP_CDP_URL || process.env.MULTICA_DEV_DESKTOP_CDP_URL;
+  const cdpUrl = process.env.PERF_DESKTOP_CDP_URL || process.env.DELEGORA_DEV_DESKTOP_CDP_URL;
   if (!cdpUrl) throw new Error("PERF_PLATFORM=desktop needs PERF_DESKTOP_CDP_URL (scripts/perf-desktop.mjs sets it)");
   return desktopTarget(cdpUrl, token);
 }

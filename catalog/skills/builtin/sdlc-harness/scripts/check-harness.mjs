@@ -575,7 +575,7 @@ function h11(ctx) {
   const ignore = read(root, ".gitignore") ?? "";
   if (!/^\s*\.env(\*|\.\*|\.local)?\s*$/m.test(ignore) && !ignoredByGit(root, ".env")) details.push(".env is not ignored");
   if (!existsSync(join(root, ".env.example"))) details.push(".env.example does not exist");
-  if (existsSync(join(root, ".multica")) && !ignoredByGit(root, ".multica/x")) details.push(".multica/ (squad scratch) is not ignored");
+  if (existsSync(join(root, ".delegora")) && !ignoredByGit(root, ".delegora/x")) details.push(".delegora/ (squad scratch) is not ignored");
   const files = trackedFiles(root);
   const publicOnly = (f) => {
     const text = read(root, f);
@@ -896,7 +896,7 @@ const FIX = {
   H8: "Append `Enforced by: <lint rule | test | CI job | hook | prose>` to the rule, with a path or command that exists.",
   H9: "Add CONTRIBUTING.md, a PR template, or a commit convention to AGENTS.md.",
   H10: "Add a line 'Ensure command: <command>' to docs/sdlc/environment.md, and name that file and command in AGENTS.md.",
-  H11: "Add `.env` and `.multica/` to .gitignore, add .env.example with names only, and remove the secret from the tracked file.",
+  H11: "Add `.env` and `.delegora/` to .gitignore, add .env.example with names only, and remove the secret from the tracked file.",
   H12: "Under the pitfall, add the missing fields: cue, lesson, evidence, confidence (high, medium or low), scope (repo, stack or workspace-fact). Re-verify or delete an expired valid_until.",
   H13: "Add a `Read when:` index, or make the must-read files smaller.",
   H14: "Shorten AGENTS.md: move status and narrative to docs/, and keep Verify, Rules, Known pitfalls and Read when.",

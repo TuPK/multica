@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
 )
 
 // addUSDPlan adds a copy of the Pro plan priced in usd under the key "usdplan".

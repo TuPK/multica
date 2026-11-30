@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // Rehearsal of the Trade pilot with the runner on (S21): the lead only plans, and the runner moves

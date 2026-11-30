@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { PackPreview } from "@multica/core/types";
+import type { PackPreview } from "@delegora/core/types";
 import {
   buildCommitRequest,
   extraAgentKey,

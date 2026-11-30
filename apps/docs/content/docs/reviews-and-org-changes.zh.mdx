@@ -66,10 +66,10 @@ delegora review list
 在智能体页面上，历史记录会列出修订。恢复某条修订会写入一条内容为旧文本的新修订，因此不会丢失任何内容。
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions"
-curl -X POST -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions"
+curl -X POST -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
 ```
 
 修订历史从第一次记录的变更开始，之前的变更不在其中。构建者承载智能体不被跟踪。

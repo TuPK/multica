@@ -33,7 +33,7 @@ const policy = {
   updated_by: "u1",
   updated_at: "2026-01-01T00:00:00Z",
 };
-const dom = { domain: "a.test", txt_name: "_multica.a.test", txt_value: "v", verified_at: null };
+const dom = { domain: "a.test", txt_name: "_delegora.a.test", txt_value: "v", verified_at: null };
 const pat = { id: "t1", name: "ci", token_prefix: "mul_", expires_at: null, last_used_at: null, created_at: "c" };
 
 describe("workspace policy", () => {

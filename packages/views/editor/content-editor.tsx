@@ -42,14 +42,14 @@ import {
 } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import type { EditorProps } from "@tiptap/pm/view";
-import { cn } from "@multica/ui/lib/utils";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
-import { useWorkspaceSlug } from "@multica/core/paths";
+import { cn } from "@delegora/ui/lib/utils";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
+import { useWorkspaceSlug } from "@delegora/core/paths";
 import { useQueryClient } from "@tanstack/react-query";
-import { issueIdentifierOptions } from "@multica/core/issues/queries";
-import { workspaceListOptions } from "@multica/core/workspace/queries";
-import { isIssueIdentifier } from "@multica/ui/markdown/issue-identifiers";
-import type { Attachment } from "@multica/core/types";
+import { issueIdentifierOptions } from "@delegora/core/issues/queries";
+import { workspaceListOptions } from "@delegora/core/workspace/queries";
+import { isIssueIdentifier } from "@delegora/ui/markdown/issue-identifiers";
+import type { Attachment } from "@delegora/core/types";
 import {
   parseMarkdownChunked,
   MARKDOWN_CHUNK_THRESHOLD,
@@ -64,7 +64,7 @@ import {
   insertUploadPlaceholder,
   settleUploadNode,
 } from "./extensions/file-upload";
-import { configStore } from "@multica/core/config";
+import { configStore } from "@delegora/core/config";
 import { preprocessMarkdown } from "./utils/preprocess";
 import { repairEmptyListItems } from "./utils/repair-list-items";
 import { resolveClickIntent, useAppOrigin, useOptionalNavigation } from "../navigation";

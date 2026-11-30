@@ -7,8 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // writeRoomWorkflowError answers a write refused by the room rules with 422 and

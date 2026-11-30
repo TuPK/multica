@@ -1,4 +1,4 @@
-import { errorCode } from "@multica/core/api";
+import { errorCode } from "@delegora/core/api";
 import type { IssuesT } from "./priority-label";
 
 // The flow guard codes an issue update can return. The server guard decides;

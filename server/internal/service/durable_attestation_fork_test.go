@@ -12,11 +12,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // testSeed is a fixed 32-byte Ed25519 seed for tests only. Production seeds come
-// from MULTICA_ATTESTATION_KEY and are never committed.
+// from DELEGORA_ATTESTATION_KEY and are never committed.
 var testSeed = []byte("delegora-attest-test-seed-000001")
 
 func testKey(t *testing.T, seed []byte) ed25519.PrivateKey {
@@ -156,7 +156,7 @@ func TestForeignKeyRejected(t *testing.T) {
 }
 
 func TestIssueDisabledWithoutKey(t *testing.T) {
-	t.Setenv("MULTICA_ATTESTATION_KEY", "")
+	t.Setenv("DELEGORA_ATTESTATION_KEY", "")
 
 	priv, err := AttestationKeyFromEnv()
 	if !errors.Is(err, ErrAttestationDisabled) {
@@ -183,7 +183,7 @@ func TestIssueDisabledWithoutKey(t *testing.T) {
 
 func TestAttestationKeyFromEnv(t *testing.T) {
 	t.Run("valid seed", func(t *testing.T) {
-		t.Setenv("MULTICA_ATTESTATION_KEY", base64.StdEncoding.EncodeToString(testSeed))
+		t.Setenv("DELEGORA_ATTESTATION_KEY", base64.StdEncoding.EncodeToString(testSeed))
 		priv, err := AttestationKeyFromEnv()
 		if err != nil {
 			t.Fatalf("AttestationKeyFromEnv: %v", err)
@@ -193,14 +193,14 @@ func TestAttestationKeyFromEnv(t *testing.T) {
 		}
 	})
 	t.Run("wrong length is a configuration error, not disabled", func(t *testing.T) {
-		t.Setenv("MULTICA_ATTESTATION_KEY", base64.StdEncoding.EncodeToString([]byte("short")))
+		t.Setenv("DELEGORA_ATTESTATION_KEY", base64.StdEncoding.EncodeToString([]byte("short")))
 		_, err := AttestationKeyFromEnv()
 		if err == nil || errors.Is(err, ErrAttestationDisabled) {
 			t.Fatalf("AttestationKeyFromEnv with 5-byte seed = %v, want a non-disabled error", err)
 		}
 	})
 	t.Run("not base64", func(t *testing.T) {
-		t.Setenv("MULTICA_ATTESTATION_KEY", "!!!not-base64!!!")
+		t.Setenv("DELEGORA_ATTESTATION_KEY", "!!!not-base64!!!")
 		if _, err := AttestationKeyFromEnv(); err == nil {
 			t.Fatalf("AttestationKeyFromEnv with invalid base64 returned no error")
 		}

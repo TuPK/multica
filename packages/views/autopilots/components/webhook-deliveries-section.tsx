@@ -10,26 +10,26 @@ import {
   ShieldOff,
   RotateCw,
   Webhook,
-} from "@multica/ui/icons";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
+} from "@delegora/ui/icons";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
 import { useQuery } from "@tanstack/react-query";
 import {
   autopilotDeliveriesOptions,
   autopilotDeliveryOptions,
   useReplayAutopilotDelivery,
-} from "@multica/core/autopilots";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
+} from "@delegora/core/autopilots";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+} from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { toast } from "sonner";
 import { useLocale, useT } from "../../i18n";
 import { ObjectSection, ObjectSectionCard, ObjectSectionEmpty } from "../../layout/object-page";
@@ -37,7 +37,7 @@ import type {
   WebhookDelivery,
   WebhookDeliveryStatus,
   WebhookSignatureStatus,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { formatConditionValue } from "./webhook-payload-condition";
 
 // --- Status visuals -------------------------------------------------------

@@ -39,7 +39,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // `/homepage` landing variant in apps/web.
   "api",
   "admin",
-  "multica",
+  "delegora",
   "www",
   "new",
   "home",

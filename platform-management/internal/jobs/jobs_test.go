@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // fakeLocker grants a name to one holder at a time, like advisory locks.

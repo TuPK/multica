@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Issue, Squad } from "@multica/core/types";
+import type { Issue, Squad } from "@delegora/core/types";
 import { focusIssues } from "./company-tag";
 
 function issue(id: string, status: string, assignee: { type: "agent" | "squad"; id: string } | null): Issue {

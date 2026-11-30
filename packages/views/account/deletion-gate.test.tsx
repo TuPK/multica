@@ -9,7 +9,7 @@ const cancelState = vi.hoisted(() => ({
   isPending: false,
 }));
 
-vi.mock("@multica/core/account", () => ({
+vi.mock("@delegora/core/account", () => ({
   useCancelAccountDeletion: () => ({
     mutateAsync: mockMutateAsync,
     isPending: cancelState.isPending,
@@ -31,7 +31,7 @@ const currentUserState = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = Object.assign(
     (
       selector?: (state: {

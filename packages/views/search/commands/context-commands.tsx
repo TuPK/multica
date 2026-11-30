@@ -17,21 +17,21 @@ import {
   Settings2,
   SquarePen,
   UserPlus,
-} from "@multica/ui/icons";
-import { isAgentRuntimeBound } from "@multica/core/agents";
-import { useAuthStore } from "@multica/core/auth";
-import type { CommandBarContext } from "@multica/core/command-bar";
-import { useUpdateAutopilot } from "@multica/core/autopilots/mutations";
-import { usePinChatAgent, useSetChatSessionPinned, useUnpinChatAgent } from "@multica/core/chat/mutations";
-import { chatPinnedAgentsOptions } from "@multica/core/chat/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { openCreateIssueWithPreference } from "@multica/core/issues/stores";
-import { useModalStore } from "@multica/core/modals";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { canAssignAgentToIssue, useCurrentMember, useIsGuest } from "@multica/core/permissions";
-import { pinListOptions, useCreatePin, useDeletePin } from "@multica/core/pins";
-import { getShortcut } from "@multica/core/shortcuts";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/ui/icons";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
+import { useAuthStore } from "@delegora/core/auth";
+import type { CommandBarContext } from "@delegora/core/command-bar";
+import { useUpdateAutopilot } from "@delegora/core/autopilots/mutations";
+import { usePinChatAgent, useSetChatSessionPinned, useUnpinChatAgent } from "@delegora/core/chat/mutations";
+import { chatPinnedAgentsOptions } from "@delegora/core/chat/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { openCreateIssueWithPreference } from "@delegora/core/issues/stores";
+import { useModalStore } from "@delegora/core/modals";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { canAssignAgentToIssue, useCurrentMember, useIsGuest } from "@delegora/core/permissions";
+import { pinListOptions, useCreatePin, useDeletePin } from "@delegora/core/pins";
+import { getShortcut } from "@delegora/core/shortcuts";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { useRunAutopilotNow } from "../../autopilots/components/use-run-autopilot-now";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";

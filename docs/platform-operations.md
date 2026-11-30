@@ -159,7 +159,7 @@ Spec 5.1. The platform checks its own settings at start and exits with a message
 | Check | Expected | Note |
 | --- | --- | --- |
 | `REDIS_URL` | set | `docker-compose.selfhost.yml:73` defaults it to empty. |
-| `MULTICA_DEV_VERIFICATION_CODE` | not set | `docker-compose.selfhost.yml:117` passes it through; leave it empty. |
+| `DELEGORA_DEV_VERIFICATION_CODE` | not set | `docker-compose.selfhost.yml:117` passes it through; leave it empty. |
 | `APP_ENV` | `production` | The compose file defaults to `production` (`:116`). |
 
 **Platform service** (`platform-management/internal/config/config.go`)
@@ -189,11 +189,11 @@ Until both are done, do not accept real orders. D49 is open (section 12).
 
 Every staff member signs in to the console with the email code and then a six-digit code from the authenticator app they enrolled in the Delegora web app. The session records `mfa` in its `amr` claim, and the console refuses a session without it. A staff member with no confirmed second factor cannot sign in. The recovery codes of the Delegora web app are not accepted at the console.
 
-The platform reads `MULTICA_MFA_SECRET_KEY`, the same variable and value as the Delegora server, because it opens the secrets that Delegora sealed. Without it the platform exits at start. At start it also opens one confirmed `user_mfa` row; if the key does not open it, the platform exits with a message naming `MULTICA_MFA_SECRET_KEY`. Set the same value in both services.
+The platform reads `DELEGORA_MFA_SECRET_KEY`, the same variable and value as the Delegora server, because it opens the secrets that Delegora sealed. Without it the platform exits at start. At start it also opens one confirmed `user_mfa` row; if the key does not open it, the platform exits with a message naming `DELEGORA_MFA_SECRET_KEY`. Set the same value in both services.
 
 **Rollout order** (do not start the new platform before step 3 is done for every staff member):
 
-1. Set `MULTICA_MFA_SECRET_KEY` in the Delegora server and in the platform to the same value, and deploy Delegora.
+1. Set `DELEGORA_MFA_SECRET_KEY` in the Delegora server and in the platform to the same value, and deploy Delegora.
 2. Each staff member, including every address in `PLATFORM_ADMIN_EMAILS`, signs in to the Delegora web app and turns on two-step sign-in. Check: `SELECT u.email FROM platform_staff s JOIN "user" u ON u.id = s.user_id WHERE s.revoked_at IS NULL AND NOT EXISTS (SELECT 1 FROM user_mfa m WHERE m.user_id = s.user_id AND m.confirmed_at IS NOT NULL);` returns no rows.
 3. Deploy the platform with this change.
 
@@ -310,7 +310,7 @@ Spec 5.8 says staff export the paid orders for e-invoicing and record the invoic
 2. Run the migrations first: `server/cmd/migrate up` against the shared database. The Delegora image carries it as `migrate` (`Dockerfile:38`). Migrations only add, so the older Delegora and platform keep working on the newer schema (spec 12).
 3. Deploy Delegora.
 4. Deploy the platform. At start it compares `schema_migrations` with its required list (the last entry is `690_platform_usage_daily_uidx`) and **refuses to start when a version is missing**, naming the versions. Run it with `restart: unless-stopped` so that it starts by itself once the migration is done. Publish only the console port 30001; the API port 8095 stays on the internal network (spec 11, 12).
-5. Point `MULTICA_CLOUD_URL` at `http://platform:8095` only after the rehearsal in section 12 and after every existing workspace has a transitional subscription set by staff (spec 12).
+5. Point `DELEGORA_CLOUD_URL` at `http://platform:8095` only after the rehearsal in section 12 and after every existing workspace has a transitional subscription set by staff (spec 12).
 
 `docker-compose.selfhost.yml` has no `platform` service in this checkout (section 12).
 
@@ -445,16 +445,16 @@ Platform đọc các biến này trong `platform-management/internal/config/conf
 
 Spec 7b.7 còn nêu `PLATFORM_PRICE_NOTICE_DAYS`, `PLATFORM_PRICE_CONFIRM_PCT` và `PLATFORM_PRICE_MAX`. Không có mã nào đọc ba biến này (`config.go` không có chúng, và `pricechange` chỉ nhắc tên trong chú thích). Đặt chúng không có tác dụng; lịch đổi giá dùng giá trị cố định 30 ngày, 50 phần trăm và 1.000.000.000 (`platform-management/internal/pricechange/pricechange.go`).
 
-### 13.5 `MULTICA_CLOUD_URL` với bản tự lưu trữ
+### 13.5 `DELEGORA_CLOUD_URL` với bản tự lưu trữ
 
-Với bản tự lưu trữ, để `MULTICA_CLOUD_URL` **trống**. Đã kiểm trong mã:
+Với bản tự lưu trữ, để `DELEGORA_CLOUD_URL` **trống**. Đã kiểm trong mã:
 
 - Các route `/api/cloud-subscriptions/*` (gồm hồ sơ thanh toán, đổi gói, hủy, tiếp tục, mua ghế) không gọi platform. Máy chủ trả 403 `cloud_runtime_not_configured`, hoặc 403 `workspace_subscriptions_disabled` khi cờ `billing_workspace_subscriptions` tắt (`server/internal/handler/cloud_billing.go:113`, `:145`).
 - Cổng `member_groups` tắt: không có provider quyền lợi nên `planlimit.Resolve` trả chính sách `off` (`server/internal/planlimit/planlimit.go:50`, `server/cmd/server/router.go:507`). Tạo nhóm tài khoản không bị giới hạn theo gói.
 
-Điều này **không** có nghĩa mọi route R5 giữ nguyên như trước. Các route nhóm tài khoản (`/api/workspaces/{id}/groups`) và việc kiểm khóa quyền (`members.invite`, `audit.read` và các khóa khác) chỉ đọc cơ sở dữ liệu, không phụ thuộc `MULTICA_CLOUD_URL`. Chúng chạy sau khi triển khai bản R5 dù biến để trống. Tôi chưa kiểm các hành vi R5 khác với biến trống.
+Điều này **không** có nghĩa mọi route R5 giữ nguyên như trước. Các route nhóm tài khoản (`/api/workspaces/{id}/groups`) và việc kiểm khóa quyền (`members.invite`, `audit.read` và các khóa khác) chỉ đọc cơ sở dữ liệu, không phụ thuộc `DELEGORA_CLOUD_URL`. Chúng chạy sau khi triển khai bản R5 dù biến để trống. Tôi chưa kiểm các hành vi R5 khác với biến trống.
 
-Chỉ trỏ `MULTICA_CLOUD_URL` về platform theo mục 11, bước 5.
+Chỉ trỏ `DELEGORA_CLOUD_URL` về platform theo mục 11, bước 5.
 
 ### 13.6 Hoàn tác
 

@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Zap } from "@multica/ui/icons";
+import { Loader2, Zap } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { dispatchReasonCode } from "@multica/core/api";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { quickActionListOptions, useRunQuickAction } from "@multica/core/quick-actions";
-import type { Comment, CommentTriggerOutcome, QuickAction } from "@multica/core/types";
-import { QUICK_ACTION_SIDEBAR_LIMIT } from "@multica/core/types";
+import { dispatchReasonCode } from "@delegora/core/api";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { quickActionListOptions, useRunQuickAction } from "@delegora/core/quick-actions";
+import type { Comment, CommentTriggerOutcome, QuickAction } from "@delegora/core/types";
+import { QUICK_ACTION_SIDEBAR_LIMIT } from "@delegora/core/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,17 +17,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { IssueSidebarCollapsible, IssueSidebarSectionHeader } from "./issue-sidebar-section";

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { issueHandoffOptions, useIssueHandoffDecision } from "@multica/core/squads";
-import { Button } from "@multica/ui/components/ui/button";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { issueHandoffOptions, useIssueHandoffDecision } from "@delegora/core/squads";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useCompanyAdmin } from "../../company/lib/use-company-admin";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";

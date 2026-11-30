@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/accountrequest"
-	"github.com/multica-ai/multica/platform-management/internal/platformauth"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/accountrequest"
+	"github.com/TuPK/multica/platform-management/internal/platformauth"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 const (

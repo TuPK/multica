@@ -2,21 +2,21 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, File } from "@multica/ui/icons";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+import { Bot, File } from "@delegora/ui/icons";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   hubFileContentOptions,
   PLUGIN_MANIFEST_FILENAME,
   SKILL_CONTENT_PATH,
-} from "@multica/core/hub";
-import { parseFrontmatter } from "@multica/core/skills/frontmatter";
-import { pluginInstallationsOptions } from "@multica/core/plugins";
-import { agentListOptions, selectSkillAssignments } from "@multica/core/workspace/queries";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import type { PluginPackage } from "@multica/core/types";
+} from "@delegora/core/hub";
+import { parseFrontmatter } from "@delegora/core/skills/frontmatter";
+import { pluginInstallationsOptions } from "@delegora/core/plugins";
+import { agentListOptions, selectSkillAssignments } from "@delegora/core/workspace/queries";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import type { PluginPackage } from "@delegora/core/types";
 import { OBJECT_PAGE_BODY, ObjectSection, ObjectSectionCard, ObjectSectionEmpty } from "../layout/object-page";
 import { RichContent } from "../rich-content";
 import { useT, useTimeAgo } from "../i18n";

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/config"
+	"github.com/TuPK/multica/platform-management/internal/config"
 )
 
 type netDialer struct{ cfg config.Email }

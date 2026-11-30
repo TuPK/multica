@@ -1,23 +1,23 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { Agent, AgentRuntime } from "@multica/core/types";
-import { useAgentPresenceDetail } from "@multica/core/agents";
-import { useWorkspaceId } from "@multica/core/hooks";
+import type { Agent, AgentRuntime } from "@delegora/core/types";
+import { useAgentPresenceDetail } from "@delegora/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   deriveRuntimeHealth,
   runtimeDisplayLabel,
   type RuntimeHealth,
-} from "@multica/core/runtimes";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { Settings2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+} from "@delegora/core/runtimes";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { Settings2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { AppLink } from "../../navigation";
 import { HealthIcon } from "../../runtimes/components/shared";
 import { availabilityConfig } from "../presence";

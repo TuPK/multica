@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Proposals: an agent drafts a workflow from a written procedure and a person
@@ -336,7 +336,7 @@ func TestProposal_ImportStripsBind(t *testing.T) {
 	if asMaps(doc["roles"])[0]["bind"] == nil {
 		t.Fatal("the fixture has no binding to strip")
 	}
-	file := string(rawJSON(t, map[string]any{"format": "multica.flow-manifest/v1", "name": "Bound", "doc": doc}))
+	file := string(rawJSON(t, map[string]any{"format": "delegora.flow-manifest/v1", "name": "Bound", "doc": doc}))
 	p.attach(issueID, "agent", p.drafter, "flow.json", file, time.Minute)
 
 	var imported FlowDraftResponse
@@ -365,9 +365,9 @@ func TestProposal_InvalidManifestKeepsDraftUntouched(t *testing.T) {
 	cases := map[string]string{
 		"not json":        "this is not JSON",
 		"other format":    string(rawJSON(t, map[string]any{"format": "other/v1", "name": "x", "doc": good["doc"]})),
-		"unknown key":     string(rawJSON(t, map[string]any{"format": "multica.flow-manifest/v1", "name": "x", "doc": good["doc"], "extra": 1})),
+		"unknown key":     string(rawJSON(t, map[string]any{"format": "delegora.flow-manifest/v1", "name": "x", "doc": good["doc"], "extra": 1})),
 		"a bare document": string(rawJSON(t, good["doc"])),
-		"unknown version": string(rawJSON(t, map[string]any{"format": "multica.flow-manifest/v1", "name": "x", "doc": badDoc})),
+		"unknown version": string(rawJSON(t, map[string]any{"format": "delegora.flow-manifest/v1", "name": "x", "doc": badDoc})),
 	}
 	for name, content := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -483,7 +483,7 @@ func TestProposalBrief_ListsRosterSkillsAndOutputContract(t *testing.T) {
 		"lead_agent", "Lead Agent", "doc_checker", "Doc Checker", "writer",
 		"pdf-reading", "customs-codes",
 		"procedure.md", "Two checks before release.",
-		"flow.json", "multica.flow-manifest/v1", "flow-authoring",
+		"flow.json", "delegora.flow-manifest/v1", "flow-authoring",
 		"delegora flow validate --file flow.json --squad 5f1c2b7e-0000-4000-8000-00000000aaaa",
 	} {
 		if !strings.Contains(brief, want) {

@@ -11,12 +11,12 @@ const mockApi = vi.hoisted(() => ({
   listWorkspaces: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: mockApi,
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({
+vi.mock("@delegora/ui/lib/clipboard", () => ({
   copyText: vi.fn().mockResolvedValue(true),
 }));
 

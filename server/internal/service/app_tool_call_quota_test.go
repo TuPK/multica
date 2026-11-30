@@ -10,12 +10,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/entitlement/entitlementtest"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement/entitlementtest"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 type appToolCallQuotaFixture struct {
@@ -414,7 +414,7 @@ func addAppToolCallQuotaMember(t *testing.T, f *appToolCallQuotaFixture, role st
 	t.Helper()
 	ctx := context.Background()
 	var userID pgtype.UUID
-	email := "app-quota-" + role + "-" + uuid.NewString() + "@multica.test"
+	email := "app-quota-" + role + "-" + uuid.NewString() + "@delegora.test"
 	if err := f.pool.QueryRow(ctx, `INSERT INTO "user" (name, email) VALUES ('App Quota Member', $1) RETURNING id`, email).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}

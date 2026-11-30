@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 // fakeStore is the plan table in memory, with transaction semantics: a failing fn

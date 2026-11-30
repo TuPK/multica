@@ -8,12 +8,12 @@ import {
   FolderGit,
   FolderKanban,
   Plus,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { formatAvatarEmoji } from "@multica/ui/lib/avatar-emoji";
-import { cn } from "@multica/ui/lib/utils";
-import { PROJECT_STATUS_CONFIG } from "@multica/core/projects/config";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { formatAvatarEmoji } from "@delegora/ui/lib/avatar-emoji";
+import { cn } from "@delegora/ui/lib/utils";
+import { PROJECT_STATUS_CONFIG } from "@delegora/core/projects/config";
 import {
   FeatureIntro,
   FeatureIntroCarousel,

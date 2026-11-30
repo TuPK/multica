@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
 )
 
 // catalogueFor returns the catalogue's plans by key. The seat prices are pro

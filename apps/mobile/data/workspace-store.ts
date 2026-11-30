@@ -18,7 +18,7 @@ import { create } from "zustand";
 import * as SecureStore from "expo-secure-store";
 import { useWorkspaceAccessStore } from "./stores/workspace-access-store";
 
-const SLUG_KEY = "multica_current_workspace_slug";
+const SLUG_KEY = "delegora_current_workspace_slug";
 
 interface WorkspaceState {
   currentWorkspaceId: string | null;

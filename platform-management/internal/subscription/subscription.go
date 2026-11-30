@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Statuses. A new row is active; later steps (renewal, grace, cancellation)

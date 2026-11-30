@@ -17,10 +17,10 @@ import (
 
 // UserAgent identifies the collector to the sites it reads. It names the product and
 // nothing about the workspace.
-const UserAgent = "MulticaSalesCollect/1.0 (+https://multica.ai)"
+const UserAgent = "DelegoraSalesCollect/1.0 (+https://delegora.io.vn)"
 
 // robotsToken is the name a robots.txt group is matched against.
-const robotsToken = "MulticaSalesCollect"
+const robotsToken = "DelegoraSalesCollect"
 
 // Options configure one run or one probe. The zero value is the production configuration.
 type Options struct {

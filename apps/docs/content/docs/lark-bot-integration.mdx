@@ -93,7 +93,7 @@ After disconnecting, the Bot stops receiving new messages. Existing conversation
 Delegora Cloud needs no extra configuration. A self-hosted deployment must first set a key used to encrypt Bot credentials:
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Generate one like this:
@@ -104,7 +104,7 @@ openssl rand -base64 32
 
 Restart the API server, then connect the Bot from the agent's **Messaging** section. Keep this key long-term: if it is rotated or lost, existing credentials can no longer be decrypted and the Bot must be reconnected.
 
-`MULTICA_LARK_HTTP_BASE_URL` and `MULTICA_LARK_CALLBACK_BASE_URL` exist only for special deployments such as proxies and testing; leave them unset in normal operation.
+`DELEGORA_LARK_HTTP_BASE_URL` and `DELEGORA_LARK_CALLBACK_BASE_URL` exist only for special deployments such as proxies and testing; leave them unset in normal operation.
 
 ## Troubleshooting
 

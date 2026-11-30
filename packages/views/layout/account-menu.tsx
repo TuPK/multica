@@ -15,16 +15,16 @@ import {
   Shield,
   Sun,
   User,
-} from "@multica/ui/icons";
-import { useAppearanceStore } from "@multica/core/appearance";
-import { useAuthStore } from "@multica/core/auth";
-import { canAccessPlatformConsole, usePlatformConsoleUrl } from "@multica/core/config";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { SupportedLocale } from "@multica/core/i18n";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { useTheme } from "@multica/ui/components/common/theme-provider";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+} from "@delegora/ui/icons";
+import { useAppearanceStore } from "@delegora/core/appearance";
+import { useAuthStore } from "@delegora/core/auth";
+import { canAccessPlatformConsole, usePlatformConsoleUrl } from "@delegora/core/config";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { SupportedLocale } from "@delegora/core/i18n";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { useTheme } from "@delegora/ui/components/common/theme-provider";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,8 +38,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLogout } from "../auth";
 import { docsLocalePrefix } from "../common/docs-locale";
 import { useLanguageSwitch } from "../common/use-language-switch";

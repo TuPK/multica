@@ -1,19 +1,19 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetDescription,
-} from "@multica/ui/components/ui/sheet";
-import { ArrowRight, Bot, Pencil, Users, Workflow } from "@multica/ui/icons";
-import { useCreateFlowDraft } from "@multica/core/flow-drafts";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/ui/components/ui/sheet";
+import { ArrowRight, Bot, Pencil, Users, Workflow } from "@delegora/ui/icons";
+import { useCreateFlowDraft } from "@delegora/core/flow-drafts";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useStatusLabel } from "../../issues/utils/status-label";

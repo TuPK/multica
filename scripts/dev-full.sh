@@ -139,7 +139,7 @@ compose() {
 fill_knowledge_secrets() {
   set_if_empty KNOWLEDGE_SYSTEM_AES_KEY "$(openssl rand -hex 16)"
   set_if_empty KNOWLEDGE_JWT_SECRET "$(openssl rand -hex 32)"
-  set_if_empty MULTICA_KNOWLEDGE_SECRET_KEY "$(openssl rand -base64 32)"
+  set_if_empty DELEGORA_KNOWLEDGE_SECRET_KEY "$(openssl rand -base64 32)"
   set_if_empty KNOWLEDGE_REDIS_PASSWORD "$(openssl rand -hex 16)"
   set_if_empty KNOWLEDGE_DB_PASSWORD "$(openssl rand -hex 16)"
 }
@@ -149,13 +149,13 @@ fill_knowledge_secrets() {
 # The compose file refuses to parse without HUB_S3_SECRET_KEY, so this runs before any
 # compose call.
 fill_hub_secrets() {
-  set_if_empty HUB_S3_ACCESS_KEY "multica-hub"
+  set_if_empty HUB_S3_ACCESS_KEY "delegora-hub"
   set_if_empty HUB_S3_SECRET_KEY "$(openssl rand -hex 24)"
-  set_if_empty HUB_S3_BUCKET "multica-hub"
+  set_if_empty HUB_S3_BUCKET "delegora-hub"
   set_if_empty HUB_S3_REGION "us-east-1"
   set_if_empty HUB_S3_USE_PATH_STYLE "true"
   # Encrypts the access tokens of private Hub sources at rest (base64, 32 bytes).
-  set_if_empty MULTICA_HUB_SECRET_KEY "$(openssl rand -base64 32)"
+  set_if_empty DELEGORA_HUB_SECRET_KEY "$(openssl rand -base64 32)"
 }
 
 # Postgres applies POSTGRES_PASSWORD only when its data volume is created, and the
@@ -274,7 +274,7 @@ register_knowledge_service_user() {
   url=$(env_value "$ENV_FILE" KNOWLEDGE_URL)
   email=$(env_value "$ENV_FILE" KNOWLEDGE_SERVICE_EMAIL)
   password=$(env_value "$ENV_FILE" KNOWLEDGE_SERVICE_PASSWORD)
-  body="{\"username\":\"multica-service\",\"email\":\"$(json_string "$email")\",\"password\":\"$(json_string "$password")\"}"
+  body="{\"username\":\"delegora-service\",\"email\":\"$(json_string "$email")\",\"password\":\"$(json_string "$password")\"}"
   reply=$(mktemp)
   status=$(curl -s -m 30 -o "$reply" -w '%{http_code}' -X POST "$url/api/v1/auth/register" \
     -H 'Content-Type: application/json' -d "$body" || echo 000)
@@ -296,8 +296,8 @@ register_knowledge_service_user() {
 # WeKnora embeds through KNOWLEDGE_EMBEDDING_URL. When that points at Ollama on this machine,
 # run Ollama as a container published only on the Docker bridge address, which
 # host.docker.internal resolves to, so WeKnora reaches it and the LAN does not.
-OLLAMA_CONTAINER="${OLLAMA_CONTAINER:-multica-ollama}"
-OLLAMA_VOLUME="${OLLAMA_VOLUME:-multica-ollama}"
+OLLAMA_CONTAINER="${OLLAMA_CONTAINER:-delegora-ollama}"
+OLLAMA_VOLUME="${OLLAMA_VOLUME:-delegora-ollama}"
 OLLAMA_IMAGE="${OLLAMA_IMAGE:-ollama/ollama:latest}"
 OLLAMA_BIND="${OLLAMA_BIND:-172.17.0.1:11434}"
 
@@ -678,10 +678,10 @@ setup_hermes() {
 ### is the one the web app's CLI and the daemon already use on this machine, so the
 ### daemon serves the same workspaces the web app shows.
 
-MULTICA_PROFILE_CONFIG="$HOME/.multica/config.json"
+DELEGORA_PROFILE_CONFIG="$HOME/.delegora/config.json"
 
-multica_logged_in() {
-  [ -f "$MULTICA_PROFILE_CONFIG" ] && grep -q -E '"token"[[:space:]]*:[[:space:]]*"[^"]' "$MULTICA_PROFILE_CONFIG"
+delegora_logged_in() {
+  [ -f "$DELEGORA_PROFILE_CONFIG" ] && grep -q -E '"token"[[:space:]]*:[[:space:]]*"[^"]' "$DELEGORA_PROFILE_CONFIG"
 }
 
 # Writes a profile address only where the profile has none, so an address that already
@@ -689,7 +689,7 @@ multica_logged_in() {
 # `setup self-host` is not used because it opens a browser for a login.
 set_profile_value_if_absent() {
   local key="$1" value="$2"
-  if grep -q -E "\"$key\"[[:space:]]*:[[:space:]]*\"[^\"]" "$MULTICA_PROFILE_CONFIG" 2>/dev/null; then
+  if grep -q -E "\"$key\"[[:space:]]*:[[:space:]]*\"[^\"]" "$DELEGORA_PROFILE_CONFIG" 2>/dev/null; then
     return 0
   fi
   if ! make cli ARGS="config set $key $value" >/dev/null; then
@@ -697,7 +697,7 @@ set_profile_value_if_absent() {
   fi
 }
 
-setup_multica_profile() {
+setup_delegora_profile() {
   set_profile_value_if_absent server_url "http://localhost:${PORT}"
   set_profile_value_if_absent app_url "http://localhost:${FRONTEND_PORT}"
 }
@@ -714,7 +714,7 @@ daemon_identity() {
 }
 
 start_daemon() {
-  if ! multica_logged_in; then
+  if ! delegora_logged_in; then
     DAEMON_STATUS="not started: no Delegora login yet (see the next steps)"
     return 0
   fi
@@ -749,14 +749,14 @@ print_summary() {
   echo "  SeaweedFS UI  http://localhost:${HUB_S3_UI_PORT}  (cluster status: /cluster/status)"
   echo "  Platform      http://localhost:${PLATFORM_CONSOLE_PORT:-30001}  (staff console)"
   echo "  Platform API  http://localhost:${PLATFORM_API_PORT:-8095}  (health: /healthz)"
-  echo "  Platform sign-in  $DEV_ADMIN_EMAIL, with the development code in MULTICA_DEV_VERIFICATION_CODE"
+  echo "  Platform sign-in  $DEV_ADMIN_EMAIL, with the development code in DELEGORA_DEV_VERIFICATION_CODE"
   echo ""
   echo "  Running       Delegora API, Delegora web, platform console and API, WeKnora (${KNOWLEDGE_SERVICES[*]}), SeaweedFS (${HUB_SERVICES[*]})"
   echo "  Hub store     $HUB_STORE_STATUS"
   echo "  Hermes        $HERMES_STATUS"
   echo "  Daemon        $DAEMON_STATUS"
   echo ""
-  if ! multica_logged_in; then
+  if ! delegora_logged_in; then
     echo "Next steps. Full steps: $GUIDE#first-run-in-the-ui"
     echo "  1. In the web app, create the account and the first workspace."
     echo "  2. Sign the CLI in, then start the daemon (it registers Hermes):"
@@ -785,13 +785,13 @@ fill_platform_secrets() {
   set_if_empty PLATFORM_SESSION_SECRET "$(openssl rand -hex 32)"
   # The platform refuses to start without these two; Delegora itself runs without MFA when the
   # key is unset, so generating it here only turns the platform's staff sign-in on.
-  set_if_empty MULTICA_MFA_SECRET_KEY "$(openssl rand -base64 32)"
+  set_if_empty DELEGORA_MFA_SECRET_KEY "$(openssl rand -base64 32)"
   set_if_empty REDIS_URL "redis://127.0.0.1:6379/0"
   local web_port dev_code
   web_port="$(env_value "$ENV_FILE" FRONTEND_PORT)"
   set_if_empty PLATFORM_APP_URL "http://localhost:${web_port:-3000}"
   set_if_empty PLATFORM_ADMIN_EMAILS "$DEV_ADMIN_EMAIL"
-  dev_code="$(env_value "$ENV_FILE" MULTICA_DEV_VERIFICATION_CODE)"
+  dev_code="$(env_value "$ENV_FILE" DELEGORA_DEV_VERIFICATION_CODE)"
   if [ -n "$dev_code" ]; then
     set_if_empty PLATFORM_DEV_VERIFICATION_CODE "$dev_code"
   fi
@@ -802,9 +802,9 @@ fill_platform_secrets() {
 # sign in with, so the account is not created and the script says so.
 seed_system_admin() {
   local dev_code body
-  dev_code="$(env_value "$ENV_FILE" MULTICA_DEV_VERIFICATION_CODE)"
+  dev_code="$(env_value "$ENV_FILE" DELEGORA_DEV_VERIFICATION_CODE)"
   if [ -z "$dev_code" ]; then
-    echo "! Not seeded: MULTICA_DEV_VERIFICATION_CODE is empty, so no account is created for $DEV_ADMIN_EMAIL." >&2
+    echo "! Not seeded: DELEGORA_DEV_VERIFICATION_CODE is empty, so no account is created for $DEV_ADMIN_EMAIL." >&2
     return 0
   fi
   body="{\"email\":\"$DEV_ADMIN_EMAIL\"}"
@@ -843,15 +843,15 @@ process.stdout.write(String(code).padStart(6, "0"));
 DEV_ADMIN_TOTP_SECRET_DEFAULT="3W2GCFUWYRKKLRADVF5SFWKM3EAHPQYO"
 
 # Writes the system admin's confirmed second factor into Delegora's user_mfa, sealed the way Delegora
-# seals its own secrets (AES-256-GCM under MULTICA_MFA_SECRET_KEY, laid out nonce||ciphertext||tag,
+# seals its own secrets (AES-256-GCM under DELEGORA_MFA_SECRET_KEY, laid out nonce||ciphertext||tag,
 # see server/internal/util/secretbox). The platform reads that row when the admin signs in. Node
 # does the sealing, so the script needs no Go toolchain step for it.
 seed_system_admin_mfa() {
   local secret key sealed
   secret=$(env_value "$ENV_FILE" DEV_ADMIN_TOTP_SECRET)
   secret=${secret:-$DEV_ADMIN_TOTP_SECRET_DEFAULT}
-  key=$(env_value "$ENV_FILE" MULTICA_MFA_SECRET_KEY)
-  [ -n "$key" ] || fail "MULTICA_MFA_SECRET_KEY is empty, so the system admin's second factor cannot be sealed."
+  key=$(env_value "$ENV_FILE" DELEGORA_MFA_SECRET_KEY)
+  [ -n "$key" ] || fail "DELEGORA_MFA_SECRET_KEY is empty, so the system admin's second factor cannot be sealed."
   sealed=$(node -e '
 const crypto = require("crypto");
 const nonce = crypto.randomBytes(12);
@@ -871,7 +871,7 @@ SQL
 
 # The platform's rate limiter and health check use Redis. On this machine that is a loopback
 # container of its own, so it does not depend on the WeKnora Redis or any host install.
-PLATFORM_REDIS_CONTAINER="${PLATFORM_REDIS_CONTAINER:-multica-platform-redis}"
+PLATFORM_REDIS_CONTAINER="${PLATFORM_REDIS_CONTAINER:-delegora-platform-redis}"
 PLATFORM_REDIS_IMAGE="${PLATFORM_REDIS_IMAGE:-redis:7.0-alpine}"
 PLATFORM_REDIS_BIND="${PLATFORM_REDIS_BIND:-127.0.0.1:6379}"
 
@@ -902,7 +902,7 @@ start_platform() {
   # WEB_MODE=build serves built bundles, so the console is rebuilt on every start; otherwise it
   # is built only when it is missing.
   if [ "${WEB_MODE:-build}" = build ] || [ ! -f "$PLATFORM_DIR/console/dist/index.html" ]; then
-    (cd "$REPO_ROOT" && pnpm --filter @multica/platform-console build) \
+    (cd "$REPO_ROOT" && pnpm --filter @delegora/platform-console build) \
       || fail "The platform console did not build."
   fi
   mkdir -p "$PLATFORM_DIR/bin"
@@ -917,7 +917,7 @@ start_platform() {
     || fail "The platform console did not answer. Read $PLATFORM_DIR/bin/platform.log."
 }
 
-start_multica() {
+start_delegora() {
   info "Starting Delegora: make dev (migrations, API, web)"
   make dev &
   DEV_PID=$!
@@ -931,7 +931,7 @@ start_multica() {
   start_platform
   wait_for_url "Delegora web" "http://localhost:${FRONTEND_PORT}/" "$DEV_PID" \
     || fail "Delegora web did not answer. Read the make dev output above."
-  setup_multica_profile
+  setup_delegora_profile
   start_daemon
   print_summary
   # make dev runs until it is stopped; keep this script attached to it.
@@ -953,7 +953,7 @@ main() {
   start_knowledge
   start_hub_store
   setup_hermes
-  start_multica
+  start_delegora
 }
 
 # DEV_FULL_LIB=1 loads the functions without running the bootstrap (scripts/dev-full.test.sh).

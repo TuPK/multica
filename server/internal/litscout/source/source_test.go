@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/litscout/cache"
+	"github.com/TuPK/multica/server/internal/litscout/cache"
 )
 
 type clock struct {

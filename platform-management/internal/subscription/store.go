@@ -3,8 +3,8 @@ package subscription
 import (
 	"context"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Tx is the reads and writes of one subscription change, all inside one

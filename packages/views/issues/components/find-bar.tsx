@@ -2,13 +2,13 @@
 
 import type { KeyboardEvent } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { isImeComposing } from "@multica/core/utils";
-import { ChevronDown, ChevronUp, Search, X } from "@multica/ui/icons";
-import { Input } from "@multica/ui/components/ui/input";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { isImeComposing } from "@delegora/core/utils";
+import { ChevronDown, ChevronUp, Search, X } from "@delegora/ui/icons";
+import { Input } from "@delegora/ui/components/ui/input";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import type { UseInPageFindResult } from "../hooks/use-in-page-find";
 

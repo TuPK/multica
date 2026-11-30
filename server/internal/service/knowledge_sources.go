@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/knowledge"
 )
 
 // KnowledgeSourceView is one sync connection that feeds a knowledge base. The

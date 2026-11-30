@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { queuedAttentionOptions } from "@multica/core/governance";
-import { Loader2 } from "@multica/ui/icons";
+import { queuedAttentionOptions } from "@delegora/core/governance";
+import { Loader2 } from "@delegora/ui/icons";
 import { useT, useTimeAgo } from "../i18n";
 
 /**

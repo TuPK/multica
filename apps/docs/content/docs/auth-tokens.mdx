@@ -9,7 +9,7 @@ In day-to-day use of Delegora you mainly deal with two kinds of credentials: bro
 
 ## Browser sign-in sessions
 
-After signing in with an email verification code or Google, Delegora stores a JWT in an HttpOnly cookie named `multica_auth`. The browser sends it automatically; JavaScript cannot read it directly.
+After signing in with an email verification code or Google, Delegora stores a JWT in an HttpOnly cookie named `delegora_auth`. The browser sends it automatically; JavaScript cannot read it directly.
 
 By default a session lasts 30 days, but that is not a countdown from sign-in: a session in continuous use is re-issued before it expires, so staying signed in does not require signing in again on a schedule. It is only re-issued once it is past the halfway point of its lifetime, so a session left unused can end sooner than 30 days after its last use. Self-hosting admins can adjust the lifetime with `AUTH_TOKEN_TTL`; see [Sign-in and signup configuration](/auth-setup#session-lifetime). Logging out clears the auth and CSRF cookies in the current browser.
 
@@ -36,8 +36,8 @@ Don't put a PAT in repositories, issues, comments, screenshots, or logs, and don
 When you run `delegora login`, the CLI completes sign-in through the browser, then creates a PAT valid for 90 days and saves it to the current profile's config file:
 
 ```text
-~/.multica/config.json
-~/.multica/profiles/<name>/config.json
+~/.delegora/config.json
+~/.delegora/profiles/<name>/config.json
 ```
 
 The daemon connects to Delegora with the same PAT. A `mul_` PAT with an expiry renews automatically when less than 7 days remain, extending it to 90 days from that moment. A failed renewal leaves the token unchanged; once a token has expired or been revoked, run `delegora login` again.
@@ -53,18 +53,18 @@ delegora login --token
 Put the PAT in the `Authorization` header:
 
 ```bash
-export MULTICA_TOKEN='mul_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+export DELEGORA_TOKEN='mul_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 
-curl https://api.multica.ai/api/me \
-  -H "Authorization: Bearer $MULTICA_TOKEN"
+curl https://api.delegora.io.vn/api/me \
+  -H "Authorization: Bearer $DELEGORA_TOKEN"
 ```
 
 Workspace-level API calls also need the workspace, as required by the endpoint:
 
 ```bash
-curl https://api.multica.ai/api/issues \
-  -H "Authorization: Bearer $MULTICA_TOKEN" \
-  -H "X-Workspace-ID: $MULTICA_WORKSPACE_ID"
+curl https://api.delegora.io.vn/api/issues \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" \
+  -H "X-Workspace-ID: $DELEGORA_WORKSPACE_ID"
 ```
 
 In scripts, take the token from a secret manager or a protected environment variable — never hardcode it. On self-hosted instances, replace the domain with your own public API address.

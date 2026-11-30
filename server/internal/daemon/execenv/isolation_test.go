@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 const preparationHelperTestMode = "execenv-preparation-helper"
@@ -35,7 +35,7 @@ const preparationHelperTestMode = "execenv-preparation-helper"
 // It also clears TaskConfigRootEnv, which the daemon sets for every task it
 // runs. Tests here isolate themselves by pointing HOME at a t.TempDir(), but
 // cli.ProfileDir consults that variable first and never reaches HOME while it
-// is set — so a test asserting a path under $HOME/.multica passed in CI and
+// is set — so a test asserting a path under $HOME/.delegora passed in CI and
 // failed for any agent running the suite from inside a Delegora task. Clearing
 // it once here makes the package resolve profile dirs the same way everywhere,
 // and keeps working for parallel tests, which cannot call t.Setenv. A test
@@ -149,7 +149,7 @@ func TestPreparationHelperRoundTripsProjectResources(t *testing.T) {
 	}
 	defer env.Cleanup(true)
 
-	data, err := os.ReadFile(filepath.Join(env.WorkDir, ".multica", "project", "resources.json"))
+	data, err := os.ReadFile(filepath.Join(env.WorkDir, ".delegora", "project", "resources.json"))
 	if err != nil {
 		t.Fatalf("read project resources: %v", err)
 	}

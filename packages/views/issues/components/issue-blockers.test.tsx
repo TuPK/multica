@@ -2,13 +2,13 @@
 
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithI18n } from "../../test/i18n";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/issues/${id}` }),
 }));
 const relationMocks = vi.hoisted(() => ({
@@ -17,14 +17,14 @@ const relationMocks = vi.hoisted(() => ({
   openModal: vi.fn(),
   duplicates: [] as unknown[],
 }));
-vi.mock("@multica/core/issues/blockers", () => ({
+vi.mock("@delegora/core/issues/blockers", () => ({
   useUpdateIssueBlockers: () => ({ mutate: relationMocks.removeBlocker, isPending: false, isError: false, error: null }),
   useUpdateIssueBlocking: () => ({ mutate: relationMocks.removeBlocking, isPending: false, isError: false, error: null }),
 }));
-vi.mock("@multica/core/issues/queries", () => ({
+vi.mock("@delegora/core/issues/queries", () => ({
   issueDuplicatesOptions: () => ({ queryKey: ["duplicates"], queryFn: async () => ({ duplicate_of: null, duplicates: relationMocks.duplicates }) }),
 }));
-vi.mock("@multica/core/modals", () => {
+vi.mock("@delegora/core/modals", () => {
   const state = { open: relationMocks.openModal };
   return { useModalStore: Object.assign((selector: (s: typeof state) => unknown) => selector(state), { getState: () => state }) };
 });
@@ -32,7 +32,7 @@ vi.mock("../utils/status-options", () => ({ useIssueStatusOptions: () => ({ opti
 vi.mock("../../navigation", () => ({
   AppLink: ({ children, href, className }: { children: React.ReactNode; href: string; className?: string }) => <a href={href} className={className}>{children}</a>,
 }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ categoryOf: () => "unstarted", colorOf: () => null, iconOf: () => null }),
 }));
 const directory = vi.hoisted(() => ({
@@ -46,11 +46,11 @@ const directory = vi.hoisted(() => ({
     { id: "squad-idle", leader_id: "agent-archived" },
   ],
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"], queryFn: async () => directory.agents }),
   squadListOptions: () => ({ queryKey: ["squads"], queryFn: async () => directory.squads }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Lambda" }),
 }));
 

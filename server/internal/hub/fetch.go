@@ -37,7 +37,7 @@ type FetcherOptions struct {
 const (
 	defaultFetchTimeout = 30 * time.Second
 	defaultMaxRedirects = 5
-	fetchUserAgent      = "multica-hub-importer"
+	fetchUserAgent      = "delegora-hub-importer"
 	dialTimeout         = 10 * time.Second
 )
 

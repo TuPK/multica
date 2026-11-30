@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import type { KindField } from "@multica/core/knowledge";
-import type { KnowledgeDocument } from "@multica/core/knowledge";
+import type { KindField } from "@delegora/core/knowledge";
+import type { KnowledgeDocument } from "@delegora/core/knowledge";
 import {
   SALES_SAVED_VIEWS,
   boardField,

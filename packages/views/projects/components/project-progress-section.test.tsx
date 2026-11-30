@@ -2,16 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { useModalStore } from "@multica/core/modals";
-import type { Project, ProjectProgressDetail } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { useModalStore } from "@delegora/core/modals";
+import type { Project, ProjectProgressDetail } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { ProjectBreakdown, ProjectProgressSection } from "./project-progress-section";
 import { getProjectProgress } from "./project-issue-metrics";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => (id === "agent-1" ? "Lambda" : "Chen") }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span data-testid="avatar" /> }));

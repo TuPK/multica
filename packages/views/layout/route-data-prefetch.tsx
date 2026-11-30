@@ -6,25 +6,25 @@ import {
   agentActivity30dOptions,
   agentRunCounts30dOptions,
   agentTaskSnapshotOptions,
-} from "@multica/core/agents/queries";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { chatSessionsOptions } from "@multica/core/chat/queries";
-import { appCatalogOptions, appsOverviewOptions } from "@multica/core/connected-apps";
-import { inboxListOptions } from "@multica/core/inbox/queries";
-import { fetchIssueByRef, prefetchIssuePage } from "@multica/core/issues/queries";
-import { useAuthStore } from "@multica/core/auth";
-import { useIsGuest } from "@multica/core/permissions";
-import { paths, useCurrentWorkspace, useWorkspaceSlug } from "@multica/core/paths";
-import { pinListOptions } from "@multica/core/pins/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { runtimeProfileListOptions } from "@multica/core/runtimes";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
+} from "@delegora/core/agents/queries";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { chatSessionsOptions } from "@delegora/core/chat/queries";
+import { appCatalogOptions, appsOverviewOptions } from "@delegora/core/connected-apps";
+import { inboxListOptions } from "@delegora/core/inbox/queries";
+import { fetchIssueByRef, prefetchIssuePage } from "@delegora/core/issues/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { useIsGuest } from "@delegora/core/permissions";
+import { paths, useCurrentWorkspace, useWorkspaceSlug } from "@delegora/core/paths";
+import { pinListOptions } from "@delegora/core/pins/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { runtimeProfileListOptions } from "@delegora/core/runtimes";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
 import {
   agentListOptions,
   memberListOptions,
   skillListOptions,
   squadListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { RouteDataPrefetchProvider } from "../navigation/route-data-prefetch";
 
 type WarmRoute = (qc: QueryClient, wsId: string, userId: string | null) => void;

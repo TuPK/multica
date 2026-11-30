@@ -8,8 +8,8 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { RotateCw, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { RotateCw, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../i18n";
 
 /**

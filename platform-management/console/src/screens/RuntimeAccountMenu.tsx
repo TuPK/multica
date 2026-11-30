@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, CheckCircle2, Trash2 } from "@multica/ui/icons";
+import { Ban, CheckCircle2, Trash2 } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { TypeToConfirmDialog } from "../components/TypeToConfirmDialog";

@@ -2,14 +2,14 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { setApiInstance } from "@multica/core/api";
-import { ApiError, type ApiClient } from "@multica/core/api/client";
-import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@multica/core/api/schemas";
-import type { FlowCapabilitiesResponse, FlowDraft } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiError, type ApiClient } from "@delegora/core/api/client";
+import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@delegora/core/api/schemas";
+import type { FlowCapabilitiesResponse, FlowDraft } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { FlowDraftEditorPage } from "./flow-draft-editor-page";
 
-// The page runs on the real hooks of @multica/core/flow-drafts over a fake API client, so what these tests
+// The page runs on the real hooks of @delegora/core/flow-drafts over a fake API client, so what these tests
 // see is the calls the page makes: which squad and draft, which revision, which document.
 
 const mocks = vi.hoisted(() => ({
@@ -21,8 +21,8 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     squads: () => "/acme/squads",
     squadDetail: (id: string) => `/acme/squads/${id}`,
@@ -30,7 +30,7 @@ vi.mock("@multica/core/paths", () => ({
   }),
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
 }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({ userId: "u-1", role: mocks.role, member: null, isLoading: false }),
 }));
 vi.mock("../../navigation", () => ({
@@ -330,7 +330,7 @@ describe("FlowDraftEditorPage", () => {
 
   it("Export saves first, then downloads the manifest the server gives", async () => {
     await loaded();
-    const manifest = { format: "multica.flow-manifest/v1", name: "Customer Onboarding", doc: sampleDraft.doc };
+    const manifest = { format: "delegora.flow-manifest/v1", name: "Customer Onboarding", doc: sampleDraft.doc };
     fakeApi.exportFlowDraft.mockResolvedValue(manifest);
     fakeApi.updateFlowDraft.mockResolvedValue({ ...sampleDraft, name: "Customer Onboarding v2", revision: 2 });
 

@@ -11,7 +11,7 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
-import { UserPlus } from "@multica/ui/icons";
+import { UserPlus } from "@delegora/ui/icons";
 import { RowActions, useRowActionsWidth, type RowAction } from "../components/RowActions";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";

@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
 )
 
 // Routes that are registered outside the auth middleware. A pending token
@@ -39,7 +39,7 @@ var mfaPendingPublicRoutes = map[string]string{
 	"GET /auth/sso/start":                            "SSO login start",
 	"GET /auth/sso/callback":                         "first-factor login",
 	"POST /api/contact-sales":                        "public form",
-	"GET /.well-known/multica-attestation-keys.json": "public verification keys for signed track records",
+	"GET /.well-known/delegora-attestation-keys.json": "public verification keys for signed track records",
 	"POST /api/attestations/verify":                  "public check of a signed track record; reads keys and writes nothing",
 	"GET /api/share-links/{code}":                    "public share link, authorised by the code",
 	"GET /api/avatars/{sig}/*":                       "signed URL",

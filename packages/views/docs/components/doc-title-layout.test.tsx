@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { configStore } from "@multica/core/config";
-import { docKeys, useDocDraftStore } from "@multica/core/docs";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import type { Doc } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { configStore } from "@delegora/core/config";
+import { docKeys, useDocDraftStore } from "@delegora/core/docs";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import type { Doc } from "@delegora/core/types";
 import { DocPage } from "./doc-page";
 import { DocHistoryPage } from "./doc-history-page";
 import { DocsHomePage } from "./docs-home-page";
@@ -24,24 +24,24 @@ const apiMock = vi.hoisted(() => ({
   listMembers: vi.fn(),
   listAgents: vi.fn(),
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: apiMock,
   ApiError: class extends Error {},
 }));
-vi.mock("@multica/core/hooks", async (original) => ({
+vi.mock("@delegora/core/hooks", async (original) => ({
   ...(await original<object>()),
   useWorkspaceId: () => "ws",
 }));
-vi.mock("@multica/core/platform", async (original) => ({
+vi.mock("@delegora/core/platform", async (original) => ({
   ...(await original<object>()),
   getCurrentWsId: () => "ws",
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(vi.fn(), {
     getState: () => ({ user: { id: "me" } }),
   }),
 }));
-vi.mock("@multica/core/paths", async (original) => ({
+vi.mock("@delegora/core/paths", async (original) => ({
   ...(await original<object>()),
   useWorkspacePaths: () => ({
     docs: () => "/ws/docs",
@@ -50,7 +50,7 @@ vi.mock("@multica/core/paths", async (original) => ({
     docHistory: (id: string) => `/ws/docs/${id}/history`,
   }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Me" }),
 }));
 vi.mock("../../navigation", () => ({
@@ -94,7 +94,7 @@ vi.mock("../../editor", () => ({
 vi.mock("./use-doc-collab", () => ({
   useDocCollab: () => ({ mode: "solo" }),
 }));
-vi.mock("@multica/core/realtime", () => ({
+vi.mock("@delegora/core/realtime", () => ({
   useWS: () => ({ collabUrl: "ws://collab.test/collab" }),
 }));
 vi.mock("./doc-live-session", () => ({

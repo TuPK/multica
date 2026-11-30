@@ -41,13 +41,13 @@ Delegora は Compose v2（`docker compose`）を使います。旧版の `docker
 <Steps>
 <Step>
 
-## Delegora を起動する [#1-multica-を起動する]
+## Delegora を起動する [#1-delegora-を起動する]
 
 サービスを実行するマシンで次を実行します。
 
 ```bash
 git clone --depth 1 https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make selfhost
 ```
 
@@ -57,7 +57,7 @@ make selfhost
 <Accordion title="初回実行時に make selfhost が行うこと" id="what-make-selfhost-does">
 
 1. `.env.example` から `.env` を作成する
-2. `JWT_SECRET`、PostgreSQL パスワード、`MULTICA_VCS_SECRET_KEY`（セルフホストの Git 連携用の暗号化キー）をランダム生成する
+2. `JWT_SECRET`、PostgreSQL パスワード、`DELEGORA_VCS_SECRET_KEY`（セルフホストの Git 連携用の暗号化キー）をランダム生成する
 3. PostgreSQL、Delegora backend、Delegora frontend のイメージを取得する
 4. 永続化ボリュームを作成し、3 つのコンテナを起動する
 5. backend がヘルスチェックに応答し始めるまで待機する
@@ -125,8 +125,8 @@ Docker Compose はデフォルトで `3000` と `8080` を `127.0.0.1` だけに
 
 ```bash
 FRONTEND_ORIGIN=https://app.example.com
-MULTICA_APP_URL=https://app.example.com
-MULTICA_PUBLIC_URL=https://api.example.com
+DELEGORA_APP_URL=https://app.example.com
+DELEGORA_PUBLIC_URL=https://api.example.com
 ```
 
 この構成ではブラウザのトラフィックがすべて app ドメインを経由し、cookie がドメインをまたがないため、`COOKIE_DOMAIN` の設定は不要です。ブラウザに api ドメインへ直接アクセスさせる場合は設定が必須です。[環境変数](/environment-variables)を参照してください。
@@ -163,7 +163,7 @@ api.example.com {
 <Tab value="単一オリジン">
 
 ```text
-multica.example.com {
+delegora.example.com {
     # CLI の到達確認: `delegora setup` は <server-url>/health に GET を送り 200 を要求する。
     # 古い frontend はこのパスを転送しないため、backend に直接ルーティングする
     handle /health {
@@ -195,7 +195,7 @@ multica.example.com {
 </Tab>
 </Tabs>
 
-**単一オリジン**（1 つのドメイン、または 1 台のホストに 1 つのポート。小規模サーバーで一般的な構成）では、デーモンが依存するパスを backend に明示的に転送し、残りを frontend に任せます。この場合は 2 つの URL をどちらもそこに向けます。`.env` の `FRONTEND_ORIGIN` と `MULTICA_APP_URL`、および `delegora setup self-host` の `--server-url` と `--app-url` です。
+**単一オリジン**（1 つのドメイン、または 1 台のホストに 1 つのポート。小規模サーバーで一般的な構成）では、デーモンが依存するパスを backend に明示的に転送し、残りを frontend に任せます。この場合は 2 つの URL をどちらもそこに向けます。`.env` の `FRONTEND_ORIGIN` と `DELEGORA_APP_URL`、および `delegora setup self-host` の `--server-url` と `--app-url` です。
 
 `.env` を変更したら、`up -d` でコンテナを作り直して新しい設定を反映します。
 
@@ -205,12 +205,12 @@ curl -fsS https://api.example.com/readyz
 curl -fsS https://app.example.com/api/config | grep -o '"daemon_server_url":"[^"]*"'
 ```
 
-最後のコマンドは `daemon_server_url`、つまりデーモンが API に接続するための URL を出力します。`localhost` と出力される場合は `.env` がまだローカルのデフォルトのままです。`.env.example` からコピーした `${FRONTEND_PORT}` 参照に頼らず、`FRONTEND_ORIGIN` と `MULTICA_APP_URL` を公開 URL として明示的に設定し、コンテナを作り直してください。
+最後のコマンドは `daemon_server_url`、つまりデーモンが API に接続するための URL を出力します。`localhost` と出力される場合は `.env` がまだローカルのデフォルトのままです。`.env.example` からコピーした `${FRONTEND_PORT}` 参照に頼らず、`FRONTEND_ORIGIN` と `DELEGORA_APP_URL` を公開 URL として明示的に設定し、コンテナを作り直してください。
 
 <Accordions>
 <Accordion title="daemon_server_url の決まり方" id="how-daemon-server-url-is-resolved">
 
-`MULTICA_DAEMON_SERVER_URL` が設定されていればそれを、次に `MULTICA_PUBLIC_URL`、どちらも未設定ならアプリ URL（`MULTICA_APP_URL`、未設定なら `FRONTEND_ORIGIN` にフォールバック）を使います。`MULTICA_APP_URL` と `FRONTEND_ORIGIN` のどちらも未設定の場合、`MULTICA_DAEMON_SERVER_URL` や `MULTICA_PUBLIC_URL` が設定されていてもこのフィールドはレスポンスから丸ごと省略されます（上の grep は何も出力しません）。
+`DELEGORA_DAEMON_SERVER_URL` が設定されていればそれを、次に `DELEGORA_PUBLIC_URL`、どちらも未設定ならアプリ URL（`DELEGORA_APP_URL`、未設定なら `FRONTEND_ORIGIN` にフォールバック）を使います。`DELEGORA_APP_URL` と `FRONTEND_ORIGIN` のどちらも未設定の場合、`DELEGORA_DAEMON_SERVER_URL` や `DELEGORA_PUBLIC_URL` が設定されていてもこのフィールドはレスポンスから丸ごと省略されます（上の grep は何も出力しません）。
 
 </Accordion>
 </Accordions>
@@ -245,7 +245,7 @@ docker compose -f docker-compose.selfhost.yml logs backend \
 コードを入力して、最初のワークスペースを作成します。Resend または SMTP を設定すると認証コードはメールで送信され、メンバーがコンテナログを読む必要はなくなります。詳しくは[ログインとサインアップ設定](/auth-setup)を参照してください。
 
 <Callout type="warning">
-セルフホストのデプロイはデフォルトで `APP_ENV=production` を使い、固定の認証コードは有効になりません。公開インスタンスで `MULTICA_DEV_VERIFICATION_CODE` を設定しないでください。
+セルフホストのデプロイはデフォルトで `APP_ENV=production` を使い、固定の認証コードは有効になりません。公開インスタンスで `DELEGORA_DEV_VERIFICATION_CODE` を設定しないでください。
 </Callout>
 
 </Step>
@@ -299,7 +299,7 @@ delegora setup self-host \
 </Tab>
 </Tabs>
 
-別のマシンの場合は、先ほど設定した 2 つの URL を渡します。このコマンドはまず `<server-url>/health` を確認し、次にブラウザを開いてログインを完了します。ログイン後はローカルに認証情報を保存し、デーモンを起動します。このステップで `Server not reachable` エラーが出る場合、`/health` のプローブが 200 を取得できていません。考えられる原因は 3 つです。プロキシがすべてのトラフィックをこのパスを転送しない古い frontend に向けている、プロキシが `/health` を backend にルーティングしていない、あるいは DNS・TLS・ファイアウォール・タイムアウト・backend からの 5xx といったより下位の障害です。詳細は[トラブルシューティング](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)を参照してください。
+別のマシンの場合は、先ほど設定した 2 つの URL を渡します。このコマンドはまず `<server-url>/health` を確認し、次にブラウザを開いてログインを完了します。ログイン後はローカルに認証情報を保存し、デーモンを起動します。このステップで `Server not reachable` エラーが出る場合、`/health` のプローブが 200 を取得できていません。考えられる原因は 3 つです。プロキシがすべてのトラフィックをこのパスを転送しない古い frontend に向けている、プロキシが `/health` を backend にルーティングしていない、あるいは DNS・TLS・ファイアウォール・タイムアウト・backend からの 5xx といったより下位の障害です。詳細は[トラブルシューティング](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable)を参照してください。
 
 接続状態を確認します。
 
@@ -354,15 +354,15 @@ docker compose -f docker-compose.selfhost.yml down
 
 ### イメージタグが固定されていないか確認する
 
-両方のイメージが `${MULTICA_IMAGE_TAG:-latest}` として解決され（`docker-compose.selfhost.yml`：`services.backend.image`、`services.frontend.image`）、`.env.example` は `MULTICA_IMAGE_TAG=latest` を同梱しています。
+両方のイメージが `${DELEGORA_IMAGE_TAG:-latest}` として解決され（`docker-compose.selfhost.yml`：`services.backend.image`、`services.frontend.image`）、`.env.example` は `DELEGORA_IMAGE_TAG=latest` を同梱しています。
 
 ```bash
-grep MULTICA_IMAGE_TAG .env
-# MULTICA_IMAGE_TAG=v0.4.5   ← 固定されている: 先に latest（または希望のリリース）へ変更する
+grep DELEGORA_IMAGE_TAG .env
+# DELEGORA_IMAGE_TAG=v0.4.5   ← 固定されている: 先に latest（または希望のリリース）へ変更する
 ```
 
 <Callout type="warning">
-**`MULTICA_IMAGE_TAG` を固定している場合、以下のコマンドではアップグレードされません。** `pull` は同じタグを取り直すだけで、古いバージョンのままです。エラーも警告も出ません。
+**`DELEGORA_IMAGE_TAG` を固定している場合、以下のコマンドではアップグレードされません。** `pull` は同じタグを取り直すだけで、古いバージョンのままです。エラーも警告も出ません。
 </Callout>
 
 </Step>
@@ -374,10 +374,10 @@ migration は前方向のみで巻き戻せないため、大事な環境をア�
 
 ```bash
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_dump -U delegora multica > multica-backup.sql && gzip multica-backup.sql
+  pg_dump -U delegora delegora > delegora-backup.sql && gzip delegora-backup.sql
 ```
 
-`POSTGRES_USER` / `POSTGRES_DB` を `delegora` のデフォルトから変更している場合は、`.env` の値に置き換えてください。データは `multica_pgdata` という名前付きボリュームにあり、`docker compose down` では消えませんが、`down -v` では消えます。
+`POSTGRES_USER` / `POSTGRES_DB` を `multica` のデフォルトから変更している場合は、`.env` の値に置き換えてください。データは `multica_pgdata` という名前付きボリュームにあり、`docker compose down` では消えませんが、`down -v` では消えます。
 
 <Callout type="warning">
 **`pg_dump` を直接 `gzip` にパイプしないでください。** シェルはパイプラインの**最後**のコマンドの終了ステータスを返すため、`pg_dump … | gzip > backup.sql.gz` はダンプが失敗しても `0` で終了し、形式としては完全に正当な、中身が空の 20 バイトのアーカイブが残ります。先にファイルへリダイレクトすれば `pg_dump` 自身の終了ステータスが効くようになり、`&&` は実際に成功したダンプだけを圧縮します。
@@ -394,7 +394,7 @@ docker compose -f docker-compose.selfhost.yml exec -T postgres \
 <Tab value="make selfhost">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 make selfhost
 ```
@@ -403,7 +403,7 @@ make selfhost
 <Tab value="docker compose">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d
@@ -454,7 +454,7 @@ HTTP 200 かつ両方のチェックが `ok` でない場合、新しいバー�
 
 Helm には独自のアップグレード経路があります。values ファイルで `images.backend.tag` / `images.frontend.tag` に目的のリリースを設定し、`helm upgrade` を実行してください。タグを変えると Pod スペックが変わるため、Kubernetes が新しいイメージを取得して Deployment をロールします。これが確実な経路です。
 
-`kubectl -n delegora rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/multica/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`MULTICA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
+`kubectl -n delegora rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/delegora/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`DELEGORA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
 
 </Accordion>
 </Accordions>
@@ -469,7 +469,7 @@ Helm には独自のアップグレード経路があります。values ファ�
 |---|---|
 | `/readyz` が `ok` を返さない | `docker compose -f docker-compose.selfhost.yml logs backend postgres` を実行する。 |
 | 認証コードが届かない | コードを一度リクエストし、backend のログで `Verification code` を探す。 |
-| `setup self-host` が server に到達できないと報告する | 実行用コンピュータから `https://api.example.com/health` をリクエストし、DNS、TLS、リバースプロキシがすべて到達可能か確認する。404 が返る場合、プロキシが `/health` をこのパスを転送しない古い web リリースに向けているため、backend へ直接ルーティングすること（[トラブルシューティング](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)）。 |
+| `setup self-host` が server に到達できないと報告する | 実行用コンピュータから `https://api.example.com/health` をリクエストし、DNS、TLS、リバースプロキシがすべて到達可能か確認する。404 が返る場合、プロキシが `/health` をこのパスを転送しない古い web リリースに向けているため、backend へ直接ルーティングすること（[トラブルシューティング](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable)）。 |
 | デーモンが `Agents` を表示しない | AI コーディングツールが `PATH` にありログイン済みであることを確認し、`delegora daemon restart` を実行する。 |
 | タスクがキューにとどまり続ける | `delegora daemon status` を実行し、デーモンが起動していてワークスペースに接続していることを確認する。 |
 

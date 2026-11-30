@@ -9,8 +9,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Directive authority (spec P4, G2; step 13.4). A directive is an issue the

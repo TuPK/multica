@@ -16,7 +16,7 @@ const (
 	HubResultSkipped = "skipped"
 )
 
-// Operations of the Hub's object store, for multica_hub_storage_errors_total.
+// Operations of the Hub's object store, for delegora_hub_storage_errors_total.
 const (
 	HubStorageOpPut    = "put"
 	HubStorageOpGet    = "get"
@@ -39,34 +39,34 @@ type hubMetrics struct {
 func newHubMetrics() *hubMetrics {
 	m := &hubMetrics{
 		syncDuration: prometheus.NewHistogram(prometheus.HistogramOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "sync_duration_seconds",
+			Namespace: "delegora", Subsystem: "hub", Name: "sync_duration_seconds",
 			Help:    "Duration of one source sync, from its lock to its recorded result: every item of the source checked against its remote.",
 			Buckets: prometheus.DefBuckets,
 		}),
 		syncRuns: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "sync_runs_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "sync_runs_total",
 			Help: "Source syncs by result: ok when every item was checked, error when at least one was not or the sync could not start.",
-		}, metricLabels("multica_hub_sync_runs_total")),
+		}, metricLabels("delegora_hub_sync_runs_total")),
 		syncItemsChecked: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "sync_items_checked_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "sync_items_checked_total",
 			Help: "Items checked against their source's remote by source syncs, whether the check succeeded or not.",
 		}),
 		syncUpdatesFound: prometheus.NewCounter(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "sync_updates_found_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "sync_updates_found_total",
 			Help: "Items a source sync found with a newer remote version.",
 		}),
 		importCommits: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "import_commits_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "import_commits_total",
 			Help: "Hub import commits by item kind and result: ok when the item was written, skipped when the conflict strategy kept the existing one, error when the commit failed.",
-		}, metricLabels("multica_hub_import_commits_total")),
+		}, metricLabels("delegora_hub_import_commits_total")),
 		bundleBuilds: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "bundle_builds_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "bundle_builds_total",
 			Help: "Hub bundle builds by result: ok when an item's bundle was built and stored, error when it could not be.",
-		}, metricLabels("multica_hub_bundle_builds_total")),
+		}, metricLabels("delegora_hub_bundle_builds_total")),
 		storageErrors: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "multica", Subsystem: "hub", Name: "storage_errors_total",
+			Namespace: "delegora", Subsystem: "hub", Name: "storage_errors_total",
 			Help: "Failed operations on the Hub object store, by operation (put, get, delete).",
-		}, metricLabels("multica_hub_storage_errors_total")),
+		}, metricLabels("delegora_hub_storage_errors_total")),
 	}
 	// Prewarm every series so a series that has not fired since start reads as zero
 	// rather than missing, the same as the other business counters.

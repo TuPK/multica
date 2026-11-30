@@ -3,8 +3,8 @@ package handler
 import (
 	"context"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // issueKnowledgeContext returns the company knowledge an issue run starts with.

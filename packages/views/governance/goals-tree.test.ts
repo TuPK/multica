@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Goal } from "@multica/core/governance";
+import type { Goal } from "@delegora/core/governance";
 import { buildGoalTree, progressPercent } from "./goals-tree";
 
 function goal(id: string, scope: Goal["scope_type"], scopeId: string | null, title = id): Goal {

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // TestShadowRunExecutesInATemporaryDirectoryThatIsRemoved runs a shadow task through runTask with

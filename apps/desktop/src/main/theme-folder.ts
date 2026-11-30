@@ -14,7 +14,7 @@ import {
   type ThemeFolderWriteResult,
 } from "../shared/theme-folder";
 
-/** Matches THEME_PACKAGE_MAX_BYTES in @multica/core/appearance. */
+/** Matches THEME_PACKAGE_MAX_BYTES in @delegora/core/appearance. */
 const MAX_THEME_BYTES = 1024 * 1024;
 const MAX_ENTRIES = 20;
 const MAX_FILES = 64;

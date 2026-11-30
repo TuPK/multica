@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,15 +13,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   knowledgeDocumentsOptions,
   usePublishKnowledgeDocument,
   useDiscardKnowledgeDocument,
   type KnowledgeBase,
   type KnowledgeDocument,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT, useTimeAgo } from "../i18n";
 import { isWebLink } from "./web-link";
 

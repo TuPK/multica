@@ -21,14 +21,14 @@ import (
 // drives the REAL Codex CLI (executes a user-installed agent binary), so it
 // stays behind the agentintegration tag and the real-agent smoke gate:
 //
-//	(cd server && MULTICA_RUN_REAL_AGENT_SMOKE=1 go test -tags=agentintegration ./internal/daemon/execenv -run TestCodexBundledMarketplaceSourceRewriteRealCLI -count=1 -v)
+//	(cd server && DELEGORA_RUN_REAL_AGENT_SMOKE=1 go test -tags=agentintegration ./internal/daemon/execenv -run TestCodexBundledMarketplaceSourceRewriteRealCLI -count=1 -v)
 //
 // The default-test assertions for the same spellings live in
 // codex_bundled_marketplaces_test.go (TestExposeSharedCodexBundledMarketplacesQASpellingVariants).
 
 func TestCodexBundledMarketplaceSourceRewriteRealCLI(t *testing.T) {
-	if os.Getenv("MULTICA_RUN_REAL_AGENT_SMOKE") != "1" {
-		t.Skip("real-agent smoke test; set MULTICA_RUN_REAL_AGENT_SMOKE=1 to run against the installed Codex CLI")
+	if os.Getenv("DELEGORA_RUN_REAL_AGENT_SMOKE") != "1" {
+		t.Skip("real-agent smoke test; set DELEGORA_RUN_REAL_AGENT_SMOKE=1 to run against the installed Codex CLI")
 	}
 	codex, err := exec.LookPath("codex")
 	if err != nil {

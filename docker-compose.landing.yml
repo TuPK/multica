@@ -5,7 +5,7 @@
 # port on all interfaces (0.0.0.0) so other machines on the network can open the page.
 # Put a firewall or reverse proxy in front of it before exposing it publicly.
 
-name: multica-landing
+name: delegora-landing
 
 services:
   landing:

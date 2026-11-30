@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isReservedSlug } from "@multica/core/paths";
+import { isReservedSlug } from "@delegora/core/paths";
 import {
   LANDING_PATH_PREFIXES,
   LANDING_ROUTES,

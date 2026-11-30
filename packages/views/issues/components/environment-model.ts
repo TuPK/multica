@@ -1,4 +1,4 @@
-import type { AgentTask, IssueEnvironment, IssueEnvironmentActionRecord } from "@multica/core/types";
+import type { AgentTask, IssueEnvironment, IssueEnvironmentActionRecord } from "@delegora/core/types";
 
 const DAY = 24 * 60 * 60_000;
 const RECENT_FAILURE = 10 * 60_000;

@@ -21,7 +21,7 @@ A source is a place Delegora checks for updates. Workspace admins and owners add
 
 ### Private sources
 
-GitHub, zip URL and registry sources can carry an access token for a private repository or host. Admins and owners enter it when they add or edit the source. It is stored encrypted, is never shown again (the source shows only that a token is saved), and is sent only to the source's own host. A redirect to another host does not receive it. Changing a source's URL to another host removes the saved token. Saving a token needs the server's `MULTICA_HUB_SECRET_KEY`; without it, the server refuses the token.
+GitHub, zip URL and registry sources can carry an access token for a private repository or host. Admins and owners enter it when they add or edit the source. It is stored encrypted, is never shown again (the source shows only that a token is saved), and is sent only to the source's own host. A redirect to another host does not receive it. Changing a source's URL to another host removes the saved token. Saving a token needs the server's `DELEGORA_HUB_SECRET_KEY`; without it, the server refuses the token.
 
 When you preview an import from a private source, pick the saved source rather than typing its URL, so the preview uses its token. The URL must match the source exactly.
 

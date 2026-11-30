@@ -1,10 +1,10 @@
 "use client";
 
-import { X } from "@multica/ui/icons";
-import { stripBuilderDraft, type BuilderRestore } from "@multica/core/agents";
-import type { ChatMessage } from "@multica/core/types";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
+import { X } from "@delegora/ui/icons";
+import { stripBuilderDraft, type BuilderRestore } from "@delegora/core/agents";
+import type { ChatMessage } from "@delegora/core/types";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
 import { ChatInput } from "../../chat/components/chat-input";
 import { CHAT_COLUMN, CHAT_GUTTER } from "../../chat/components/chat-column";
 import {

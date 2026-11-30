@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Minus, Plus } from "@multica/ui/icons";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { cn } from "@multica/ui/lib/utils";
+import { Minus, Plus } from "@delegora/ui/icons";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   laneSegmentPosition,
   timelineTicks,

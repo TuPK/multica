@@ -2,26 +2,26 @@
 
 import { useMemo, useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AppWindow, Check, Link2, Mail, Pin, PinOff, Plus, Settings, UserPlus } from "@multica/ui/icons";
+import { AppWindow, Check, Link2, Mail, Pin, PinOff, Plus, Settings, UserPlus } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { copyText } from "@multica/ui/lib/clipboard";
-import type { api } from "@multica/core/api";
-import { useConfigStore } from "@multica/core/config";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import type { api } from "@delegora/core/api";
+import { useConfigStore } from "@delegora/core/config";
 import {
   inboxUnreadSummaryEnabled,
   inboxUnreadSummaryOptions,
   unreadWorkspaceIds,
-} from "@multica/core/inbox/queries";
-import { paths, useCurrentWorkspace } from "@multica/core/paths";
-import type { Invitation, Workspace } from "@multica/core/types";
-import { useAuthStore } from "@multica/core/auth";
+} from "@delegora/core/inbox/queries";
+import { paths, useCurrentWorkspace } from "@delegora/core/paths";
+import type { Invitation, Workspace } from "@delegora/core/types";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   memberListOptions,
   myInvitationListOptions,
   workspaceListOptions,
-} from "@multica/core/workspace/queries";
-import { useSetWorkspacePinned } from "@multica/core/workspace/mutations";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+} from "@delegora/core/workspace/queries";
+import { useSetWorkspacePinned } from "@delegora/core/workspace/mutations";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,9 +30,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Kbd, KbdGlyph } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Kbd, KbdGlyph } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import { useRowMenu } from "../common/point-menu";
 import { useT } from "../i18n";
 import { AppLink, useNavigation } from "../navigation";

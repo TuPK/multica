@@ -7,18 +7,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useAuthStore } from "@multica/core/auth";
-import { getCurrentWsId } from "@multica/core/platform";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useAuthStore } from "@delegora/core/auth";
+import { getCurrentWsId } from "@delegora/core/platform";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import { canAssignAgent } from "../../issues/components/pickers/assignee-picker";
-import { api, dispatchReasonCode } from "@multica/core/api";
+import { api, dispatchReasonCode } from "@delegora/core/api";
 import {
   isAgentRuntimeBound as hasAgentRuntime,
   useAgentPresenceDetail,
   useWorkspaceAgentAvailability,
-} from "@multica/core/agents";
+} from "@delegora/core/agents";
 import {
   chatSessionsOptions,
   chatMessagesPageOptions,
@@ -26,30 +26,30 @@ import {
   chatKeys,
   isTaskMessageTaskId,
   sortChatSessions,
-} from "@multica/core/chat/queries";
+} from "@delegora/core/chat/queries";
 import {
   useCreateChatSession,
   useMarkChatSessionRead,
   useSetChatSessionProject,
   useSetChatSessionArchived,
-} from "@multica/core/chat/mutations";
-import { useChatStore } from "@multica/core/chat";
-import { upsertChatMessageToCaches } from "@multica/core/chat/message-cache";
-import { refetchChatSessionsAfterCommit } from "@multica/core/chat/session-list";
+} from "@delegora/core/chat/mutations";
+import { useChatStore } from "@delegora/core/chat";
+import { upsertChatMessageToCaches } from "@delegora/core/chat/message-cache";
+import { refetchChatSessionsAfterCommit } from "@delegora/core/chat/session-list";
 import {
   enqueuePendingChatTask,
   hideQueuedChatMessages,
-} from "@multica/core/chat/pending";
+} from "@delegora/core/chat/pending";
 import { useChatDraftRestore } from "./use-chat-draft-restore";
 import { useChatTaskActions } from "./use-chat-task-actions";
 import { useChatProjectContextSupport } from "./use-chat-project-context-support";
-import { createLogger } from "@multica/core/logger";
+import { createLogger } from "@delegora/core/logger";
 import type {
   Agent,
   Attachment,
   ChatMessage,
   ChatPendingTask,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { useAppForeground } from "../../common/use-app-foreground";
 

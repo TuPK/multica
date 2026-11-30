@@ -5,8 +5,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Plan lifecycle routes of spec R6 section 3b.1: one plan, activate and

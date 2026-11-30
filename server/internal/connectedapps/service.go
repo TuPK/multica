@@ -11,22 +11,22 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/events"
-	composiointeg "github.com/multica-ai/multica/server/internal/integrations/composio"
-	"github.com/multica-ai/multica/server/internal/runtimeapps"
-	"github.com/multica-ai/multica/server/internal/util"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/events"
+	composiointeg "github.com/TuPK/multica/server/internal/integrations/composio"
+	"github.com/TuPK/multica/server/internal/runtimeapps"
+	"github.com/TuPK/multica/server/internal/util"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // GatewayServerName is the MCP server name every run sees its apps under.
-const GatewayServerName = "multica_apps"
+const GatewayServerName = "delegora_apps"
 
 // GatewayPath is the API route of the MCP gateway.
 const GatewayPath = "/api/apps/mcp"
 
 // Provider tags gateway-served apps in a run's connected-app metadata.
-const Provider = "multica"
+const Provider = "delegora"
 
 // RequestTTL is how long a confirmation waits before it expires.
 const RequestTTL = 24 * time.Hour
@@ -94,7 +94,7 @@ type Config struct {
 	Composio  *composiointeg.Service
 	// TokenSecret signs gateway tokens. Derive it with DeriveTokenSecret.
 	TokenSecret []byte
-	// PublicBaseURL is the API's public origin, e.g. "https://api.multica.ai".
+	// PublicBaseURL is the API's public origin, e.g. "https://api.delegora.io.vn".
 	PublicBaseURL string
 	Bus           *events.Bus
 	Now           func() time.Time

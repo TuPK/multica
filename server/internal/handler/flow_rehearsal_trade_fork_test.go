@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // C12: the Trade rehearsal runs the same on a flow a person published from a copy of

@@ -2,10 +2,10 @@ import type {
   IssueWorkflowStep as CoreIssueWorkflowStep,
   NewWorkflowStatus,
   WorkflowCondition,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import type workflowEn from "../locales/en/workflow.json";
 
-// Workflow contract types come from @multica/core. The names below are the
+// Workflow contract types come from @delegora/core. The names below are the
 // designer's short forms of the core types.
 export type {
   IssueWorkflow,
@@ -16,7 +16,7 @@ export type {
   WorkflowCondition as Condition,
   WorkflowConditionField as ConditionField,
   WorkflowConditionOperator as ConditionOperator,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 
 /**
  * Designer-extended step: carries optional new_status (will be created on save)

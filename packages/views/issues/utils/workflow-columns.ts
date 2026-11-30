@@ -4,9 +4,9 @@ import {
   issueRoomWorkflow,
   useIssueWorkflows,
   useRoomRoster,
-} from "@multica/core/issue-workflows";
-import type { RoomIssueRef, RoomRoster } from "@multica/core/issue-workflows/queries";
-import type { IssueStatus, IssueWorkflow, IssueWorkflowStep } from "@multica/core/types";
+} from "@delegora/core/issue-workflows";
+import type { RoomIssueRef, RoomRoster } from "@delegora/core/issue-workflows/queries";
+import type { IssueStatus, IssueWorkflow, IssueWorkflowStep } from "@delegora/core/types";
 
 export interface ColumnWorkflowResult {
   /**

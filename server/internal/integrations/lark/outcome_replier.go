@@ -10,9 +10,9 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // OutcomeReplier reacts to the Dispatcher's verdict by posting the
@@ -92,7 +92,7 @@ type LarkOutcomeReplier struct {
 	bindingSvc   BindingTokenMinter
 	credentials  CredentialsResolver
 	queries      OutcomeReplierQueries
-	appURL       string // e.g. https://multica.example, trailing slash trimmed
+	appURL       string // e.g. https://delegora.example, trailing slash trimmed
 	bindingPath  string // path component of the binding URL, default "/lark/bind"
 	noticeHeader string // header text used by the offline/archived cards
 	log          *slog.Logger
@@ -100,8 +100,8 @@ type LarkOutcomeReplier struct {
 
 // OutcomeReplierConfig wires the production replier. AppURL is the Delegora web
 // app host the user clicks into to redeem the binding token or open an issue
-// (e.g. https://multica.example). It comes from MULTICA_APP_URL and is
-// intentionally separate from MULTICA_PUBLIC_URL, which is the backend/API
+// (e.g. https://delegora.example). It comes from DELEGORA_APP_URL and is
+// intentionally separate from DELEGORA_PUBLIC_URL, which is the backend/API
 // public URL used for webhook and daemon-facing endpoints. Empty means the
 // binding flow can only log the open_id, not produce a clickable card. The
 // other fields default at construction.
@@ -131,7 +131,7 @@ func NewLarkOutcomeReplier(cfg OutcomeReplierConfig) OutcomeReplier {
 		return NewNoopOutcomeReplier(log)
 	}
 	if cfg.AppURL == "" {
-		log.Warn("lark outcome replier: MULTICA_APP_URL not set; binding prompt CTA will not work")
+		log.Warn("lark outcome replier: DELEGORA_APP_URL not set; binding prompt CTA will not work")
 	}
 	bindingPath := cfg.BindingPath
 	if bindingPath == "" {
@@ -335,7 +335,7 @@ func inboundReplyTarget(msg InboundMessage) ReplyTarget {
 // issueCreatedText composes the user-facing confirmation. Identifier
 // always wins over a bare number — DispatchResult.IssueIdentifier
 // already encodes the workspace prefix when available. AppURL is optional:
-// when empty (self-host operators who haven't configured MULTICA_APP_URL) the
+// when empty (self-host operators who haven't configured DELEGORA_APP_URL) the
 // message still confirms the issue, just without a deep link the user can tap.
 func issueCreatedText(res DispatchResult, appURL string) string {
 	identifier := res.IssueIdentifier

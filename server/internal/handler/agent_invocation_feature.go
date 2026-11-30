@@ -1,7 +1,7 @@
 package handler
 
 import (
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Paid feature agent_invocation_members (MUL-9491): letting specific members

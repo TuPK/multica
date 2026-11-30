@@ -18,9 +18,9 @@ import {
   Search,
   Space,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import type { Lang } from "../voice-input/copy";
 import { useStoryEnv } from "../voice-input/env";
 import { OpticalKbdGlyph, type OpticalGlyphName } from "./kbd-glyphs";

@@ -96,7 +96,7 @@ func TestCursorUserMcpAuthLeavesUserProjectsAlone(t *testing.T) {
 
 	// A git repository enclosing the task, like a dotfiles repo at $HOME.
 	enclosing := newTestRepo(t)
-	nestedRoot, nestedWork := newCursorUserTaskRoot(t, filepath.Join(enclosing, "multica_workspaces"), "task-1")
+	nestedRoot, nestedWork := newCursorUserTaskRoot(t, filepath.Join(enclosing, "delegora_workspaces"), "task-1")
 	enclosingAuth := CursorMcpAuthPath(userData, nestedWork)
 	writeTestFile(t, enclosingAuth, userLogin)
 	if got := linkCursorUserMcpAuth(userData, nestedRoot, nestedWork, "", store, nil); got != "" {

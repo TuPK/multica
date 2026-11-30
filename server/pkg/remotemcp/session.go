@@ -35,7 +35,7 @@ func OpenSession(ctx context.Context, rawEndpoint string, headers http.Header) (
 	result, responseHeaders, err := s.request(ctx, "initialize", map[string]any{
 		"protocolVersion": versions[0],
 		"capabilities":    map[string]any{},
-		"clientInfo":      map[string]any{"name": "multica", "version": "1"},
+		"clientInfo":      map[string]any{"name": "delegora", "version": "1"},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("initialize remote MCP: %w", err)

@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { workspaceOrderUsageOptions } from "@multica/core/billing";
-import { AlertCircle, RefreshCw } from "@multica/ui/icons";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { workspaceOrderUsageOptions } from "@delegora/core/billing";
+import { AlertCircle, RefreshCw } from "@delegora/ui/icons";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@multica/ui/components/ui/table";
+} from "@delegora/ui/components/ui/table";
 import { useLocale, useT } from "../i18n";
 import {
   formatUsageMoney,

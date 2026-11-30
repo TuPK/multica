@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import type { IssueWorkflowStep } from "@multica/core/types";
+import type { IssueWorkflowStep } from "@delegora/core/types";
 import {
   cloneWorkflowSteps,
   deriveStepOrder,

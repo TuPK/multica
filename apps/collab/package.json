@@ -1,5 +1,5 @@
 {
-  "name": "@multica/collab",
+  "name": "@delegora/collab",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@hocuspocus/server": "^4.9.0",
-    "@multica/views": "workspace:*",
+    "@delegora/views": "workspace:*",
     "happy-dom": "^21.0.4",
     "node-diff3": "^4.0.0",
     "tsx": "^4.21.0",
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@hocuspocus/provider": "catalog:",
-    "@multica/tsconfig": "workspace:*",
+    "@delegora/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
     "vitest": "catalog:"

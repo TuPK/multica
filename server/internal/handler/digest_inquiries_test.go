@@ -5,7 +5,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The digest's inquiries section. Its JSON contract, which the Secretary reads

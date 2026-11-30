@@ -5,8 +5,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/popover";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import type { DocCollaborator } from "../../docs/components/use-doc-collab";
 import { useT } from "../../i18n";

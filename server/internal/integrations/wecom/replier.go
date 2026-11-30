@@ -16,9 +16,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // defaultBindingPath is where the web app serves the bind page.
@@ -93,9 +93,9 @@ type OutboundReplierConfig struct {
 	Languages languageLookup
 
 	// AppURL is the Delegora web app host the user clicks into to redeem
-	// the binding token (e.g. https://multica.example). It comes from
-	// MULTICA_APP_URL (falling back to FRONTEND_ORIGIN) and is
-	// intentionally separate from MULTICA_PUBLIC_URL, which is the
+	// the binding token (e.g. https://delegora.example). It comes from
+	// DELEGORA_APP_URL (falling back to FRONTEND_ORIGIN) and is
+	// intentionally separate from DELEGORA_PUBLIC_URL, which is the
 	// backend/API URL — the bind page (/wecom/bind) is served by the web
 	// app, so the link must point at the app host.
 	AppURL      string

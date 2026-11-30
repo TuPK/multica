@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { ApiError } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   buildCompanySetupRequest,
   DEFAULT_COMPANY_SETUP_DOCS_PATH,
@@ -13,13 +13,13 @@ import {
   parseCompanySetupRefusal,
   useSetupCompany,
   type CompanySetupRefusal,
-} from "@multica/core/company";
-import { SQUAD_TEMPLATES, useSquadQuickstart, type QuickstartOutcome } from "@multica/core/squads";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { Check, Circle, ExternalLink, Loader2, RotateCw, Sparkles } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/company";
+import { SQUAD_TEMPLATES, useSquadQuickstart, type QuickstartOutcome } from "@delegora/core/squads";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { Check, Circle, ExternalLink, Loader2, RotateCw, Sparkles } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { docsLocalePrefix } from "../../common/docs-locale";
 import { useT } from "../../i18n";
 import { DOCS_URL } from "../../layout/help-links";

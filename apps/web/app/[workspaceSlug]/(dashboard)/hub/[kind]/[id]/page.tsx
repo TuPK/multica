@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { HubItemPage } from "@multica/views/hub";
+import { HubItemPage } from "@delegora/views/hub";
 
 export default function HubItemRoute({
   params,

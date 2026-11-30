@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // The named validator of schema 2 (docs/engineering/flow-engine-generalization-spec.md

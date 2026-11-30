@@ -13,8 +13,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/mfa"
-	"github.com/multica-ai/multica/server/internal/sso"
+	"github.com/TuPK/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/sso"
 )
 
 const ssoMobileVerifier = "mobile-verifier-0123456789-abcdefghijklmnopqrstuvwxyz"
@@ -59,7 +59,7 @@ func (e *ssoEnv) mobileCode(verifier string) string {
 	cb, pending := e.startMobileLogin(ssoMobileChallenge(verifier))
 	rec := e.callback(cb, pending)
 	loc := rec.Header().Get("Location")
-	if !strings.HasPrefix(loc, "multica://sso-complete?code=") {
+	if !strings.HasPrefix(loc, "delegora://sso-complete?code=") {
 		e.t.Fatalf("callback Location = %q", loc)
 	}
 	u, err := url.Parse(loc)
@@ -116,7 +116,7 @@ func TestSSOMobileCallbackRedirectsToAppWithoutWebCookies(t *testing.T) {
 		t.Fatalf("callback: %d %s", rec.Code, rec.Body.String())
 	}
 	loc := rec.Header().Get("Location")
-	if !strings.HasPrefix(loc, "multica://sso-complete?code=") {
+	if !strings.HasPrefix(loc, "delegora://sso-complete?code=") {
 		t.Fatalf("Location = %q", loc)
 	}
 	if authCookie(rec) != "" {
@@ -144,7 +144,7 @@ func TestSSOMobileCallbackFailureRedirectsToAppWithError(t *testing.T) {
 	e.idp.Email = "outsider-" + uuid.NewString()[:8] + "@other.test"
 	cb, pending := e.startMobileLogin(ssoMobileChallenge(ssoMobileVerifier))
 	rec := e.callback(cb, pending)
-	if got := rec.Header().Get("Location"); got != "multica://sso-complete?error=domain_not_allowed" {
+	if got := rec.Header().Get("Location"); got != "delegora://sso-complete?error=domain_not_allowed" {
 		t.Fatalf("Location = %q", got)
 	}
 }

@@ -2,22 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent, AgentApp, AppsOverview } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent, AgentApp, AppsOverview } from "@delegora/core/types";
 import { getTestResources } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { AgentAppsSection } from "./agent-apps-section";
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@multica/core/api", () => ({ api: {
+vi.mock("@delegora/core/api", () => ({ api: {
   listAgentApps: vi.fn(), getAppsOverview: vi.fn(), listAppCatalog: vi.fn(),
   updateAgentApps: vi.fn(), requestTeamApp: vi.fn(),
 } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Ops Assistant" }) }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Ops Assistant" }) }));
+vi.mock("@delegora/core/auth", () => {
   const state = () => ({ user: { id: "me" } });
   return { useAuthStore: Object.assign((sel: (s: ReturnType<typeof state>) => unknown) => sel(state()), { getState: state }) };
 });

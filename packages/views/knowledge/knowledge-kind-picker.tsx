@@ -6,8 +6,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import type { KnowledgeKind } from "@multica/core/knowledge";
+} from "@delegora/ui/components/ui/select";
+import type { KnowledgeKind } from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 
 /**

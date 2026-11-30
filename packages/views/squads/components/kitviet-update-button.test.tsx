@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
 }));
 
-vi.mock("@multica/core/squads/kitviet-update", () => ({
+vi.mock("@delegora/core/squads/kitviet-update", () => ({
   useUpgradeKitvietSquads: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
 }));
 

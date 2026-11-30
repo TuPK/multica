@@ -71,7 +71,7 @@ delegora config show
 Sous macOS, si les journaux du daemon indiquent `connect: no route to host` alors que `curl -fsS <server-url>/health` réussit dans un terminal sur le même Mac, recueillez les deux résultats au même moment. Précisez comment le daemon a été lancé (Desktop, service de connexion ou terminal) ainsi que les versions de macOS et du daemon. Le résultat du terminal confirme seulement la connectivité du processus shell.
 
 </Accordion>
-<Accordion title={<><code>delegora setup</code> signale que le serveur est injoignable</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> signale que le serveur est injoignable</>} id="delegora-setup-reports-the-server-is-not-reachable" value="delegora-setup-reports-the-server-is-not-reachable">
 
 La sonde d'accessibilité du CLI envoie une requête GET à `<server-url>/health` et attend un 200. C'est le backend qui sert ce chemin. Les versions actuelles de l'application web transmettent `/health` au backend, mais pas les plus anciennes. Un proxy inverse qui transmet tout à un tel frontend ancien renvoie 404, et le CLI en conclut que le serveur est hors service alors que la pile fonctionne correctement.
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>delegora login</code> échoue avec un dépassement de délai de la poignée de main TLS</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> échoue avec un dépassement de délai de la poignée de main TLS</>} id="delegora-login-fails-with-a-tls-handshake-timeout" value="delegora-login-fails-with-a-tls-handshake-timeout">
 
-`delegora login` ouvre le navigateur et la connexion web aboutit, mais le CLI échoue quand même avec « Sign-in did not complete » ou « TLS handshake timed out ». `delegora --debug login` affiche `net/http: TLS handshake timeout` sur `POST /api/tokens`, alors que `curl.exe -I https://api.multica.ai` ou un navigateur sur la même machine se connecte sans problème.
+`delegora login` ouvre le navigateur et la connexion web aboutit, mais le CLI échoue quand même avec « Sign-in did not complete » ou « TLS handshake timed out ». `delegora --debug login` affiche `net/http: TLS handshake timeout` sur `POST /api/tokens`, alors que `curl.exe -I https://api.delegora.io.vn` ou un navigateur sur la même machine se connecte sans problème.
 
 La connexion TCP s'ouvre, mais la poignée de main TLS n'aboutit jamais. Les clients Go, dont le CLI et le daemon Delegora, envoient par défaut un partage de clé post-quantique dans le ClientHello TLS, ce qui porte sa taille à environ 1,5 Ko et le répartit sur deux paquets. Certains logiciels de sécurité, VPN, routeurs et pare-feu abandonnent ces poignées de main ; curl envoie un ClientHello beaucoup plus petit et passe.
 
@@ -108,7 +108,7 @@ delegora --debug login
 </Tab>
 </Tabs>
 
-Si cela fonctionne, définissez `GODEBUG=tlsmlkem=0` de façon permanente pour l'utilisateur qui exécute le CLI et le daemon (sous Windows, exécutez `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` et ouvrez un nouveau terminal), puis redémarrez le daemon ou l'application de bureau. Augmenter `MULTICA_HTTP_TIMEOUT` n'aide pas : cette variable ne régit pas la poignée de main. La correction durable se fait côté réseau : mettez à jour ou reconfigurez l'appareil ou le logiciel qui abandonne les poignées de main TLS fragmentées.
+Si cela fonctionne, définissez `GODEBUG=tlsmlkem=0` de façon permanente pour l'utilisateur qui exécute le CLI et le daemon (sous Windows, exécutez `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` et ouvrez un nouveau terminal), puis redémarrez le daemon ou l'application de bureau. Augmenter `DELEGORA_HTTP_TIMEOUT` n'aide pas : cette variable ne régit pas la poignée de main. La correction durable se fait côté réseau : mettez à jour ou reconfigurez l'appareil ou le logiciel qui abandonne les poignées de main TLS fragmentées.
 
 </Accordion>
 </Accordions>
@@ -179,12 +179,12 @@ Ces réglages s’appliquent uniquement au processus de l’outil de cet agent, 
 
 Après la mise à jour du CLI `delegora` installé avec Homebrew, par `brew upgrade`, `delegora update`, **Mettre à jour** sur la page **Runtimes** ou la mise à jour automatique du daemon, une exécution qui lit `~/Desktop`, `~/Documents`, `~/Downloads`, iCloud Drive ou un autre dossier protégé peut cesser de progresser : le processus de l'agent n'utilise plus de CPU, et l'exécution ne se termine ni n'échoue.
 
-Cela se produit lorsque macOS attribue les autorisations de confidentialité (TCC) au daemon lui-même, comme pour un daemon lancé par launchd (par exemple un LaunchAgent) : la boîte de dialogue en attente affiche `delegora`, et chaque outil lancé par un agent utilise les autorisations du daemon. Le binaire du CLI Homebrew n'est pas signé avec une identité stable : macOS lie donc ces autorisations à ce build précis et à son chemin résolu, par exemple `/opt/homebrew/Cellar/multica/<version>/bin/multica`. Après une mise à jour, macOS considère le nouveau binaire comme une autre application et redemande l'autorisation. L'accès au fichier reste bloqué jusqu'à ce que quelqu'un réponde, et le daemon ne peut pas savoir qu'une demande est en attente.
+Cela se produit lorsque macOS attribue les autorisations de confidentialité (TCC) au daemon lui-même, comme pour un daemon lancé par launchd (par exemple un LaunchAgent) : la boîte de dialogue en attente affiche `delegora`, et chaque outil lancé par un agent utilise les autorisations du daemon. Le binaire du CLI Homebrew n'est pas signé avec une identité stable : macOS lie donc ces autorisations à ce build précis et à son chemin résolu, par exemple `/opt/homebrew/Cellar/delegora/<version>/bin/delegora`. Après une mise à jour, macOS considère le nouveau binaire comme une autre application et redemande l'autorisation. L'accès au fichier reste bloqué jusqu'à ce que quelqu'un réponde, et le daemon ne peut pas savoir qu'une demande est en attente.
 
 Pour rétablir l'accès :
 
 1. Sur ce Mac, répondez **Autoriser** à la boîte de dialogue « souhaite accéder » en attente. L'exécution bloquée reprend.
-2. Pour un Mac sans surveillance, accordez l'accès complet au disque au nouveau binaire. Affichez son chemin avec `realpath "$(command -v multica)"`, puis dans **Réglages Système → Confidentialité et sécurité → Accès complet au disque**, supprimez l'ancienne entrée `delegora` et ajoutez ce chemin (appuyez sur ⌘⇧G dans le sélecteur de fichiers pour le coller).
+2. Pour un Mac sans surveillance, accordez l'accès complet au disque au nouveau binaire. Affichez son chemin avec `realpath "$(command -v delegora)"`, puis dans **Réglages Système → Confidentialité et sécurité → Accès complet au disque**, supprimez l'ancienne entrée `delegora` et ajoutez ce chemin (appuyez sur ⌘⇧G dans le sélecteur de fichiers pour le coller).
 3. Redémarrez le daemon de la même façon que vous l'avez lancé : `delegora daemon restart`, ou `launchctl kickstart -k gui/$(id -u)/<label>` pour un LaunchAgent.
 
 Répétez ces étapes après chaque mise à jour du CLI. La mise à jour automatique n'est activée par défaut que pour les daemons connectés à Delegora Cloud ; démarrez le daemon avec `--no-auto-update` pour que les mises à jour n'aient lieu que lorsque vous les lancez. Le CLI intégré à [Delegora Desktop](/desktop-app) est signé avec un Developer ID, ses autorisations survivent donc aux mises à jour.
@@ -332,9 +332,9 @@ S'il s'agit d'une autre copie de travail (checkout) de Delegora, exécutez d'abo
 | --- | --- |
 | Daemon en arrière-plan | `delegora daemon logs --lines 100` |
 | Suivre les journaux du daemon en direct | `delegora daemon logs --follow` |
-| Fichier journal du profil par défaut | `~/.multica/daemon.log` |
-| Journal de démarrage ou de plantage du profil par défaut | `~/.multica/daemon.err.log` |
-| Profils nommés | les journaux correspondants sous `~/.multica/profiles/<name>/` |
+| Fichier journal du profil par défaut | `~/.delegora/daemon.log` |
+| Journal de démarrage ou de plantage du profil par défaut | `~/.delegora/daemon.err.log` |
+| Profils nommés | les journaux correspondants sous `~/.delegora/profiles/<name>/` |
 | Backend Docker | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | Navigateur | Onglets Console et Network (Réseau) des outils de développement |
 

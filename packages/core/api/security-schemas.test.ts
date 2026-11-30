@@ -96,7 +96,7 @@ describe("MFA schemas", () => {
 });
 
 describe("SSO domain schemas", () => {
-  const domain = { domain: "a.test", txt_name: "_multica.a.test", txt_value: "v", verified_at: null };
+  const domain = { domain: "a.test", txt_name: "_delegora.a.test", txt_value: "v", verified_at: null };
   it("parses a domain and a list", () => {
     expect(parse(domain, SSODomainSchema, null)).toEqual(domain);
     expect(parse({ ...domain, verified_at: "2026-01-01T00:00:00Z", extra: 1 }, SSODomainSchema, null)).toMatchObject({

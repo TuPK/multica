@@ -51,7 +51,7 @@ while read -r pid args; do
   case "$cwd" in
     "$root" | "$root"/*)
       case "$exe" in
-        node | pnpm | next-server | turbo | esbuild | go | server | multica | dotenvx) add_pid "$pid" ;;
+        node | pnpm | next-server | turbo | esbuild | go | server | delegora | dotenvx) add_pid "$pid" ;;
         *) case "$args" in *scripts/dev*) add_pid "$pid" ;; esac ;;
       esac ;;
   esac

@@ -1,25 +1,25 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses/queries";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses/queries";
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog([]),
 }));
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Issue, IssueSourceContext, SourceContextCommentSnapshot } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Issue, IssueSourceContext, SourceContextCommentSnapshot } from "@delegora/core/types";
 import enIssues from "../../locales/en/issues.json";
 import zhHansIssues from "../../locales/zh-Hans/issues.json";
 
 const navigationPush = vi.hoisted(() => vi.fn());
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 vi.mock("../../navigation", () => ({
   useNavigation: () => ({ push: navigationPush }),
   AppLink: ({ href, ...props }: ComponentProps<"a">) => <a href={href} {...props} />,
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));

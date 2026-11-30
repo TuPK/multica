@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Workflow } from "@multica/ui/icons";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { statusAcceptsHandoff, workflowStep } from "@multica/core/issue-workflows";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { IssueWorkflow, Project } from "@multica/core/types";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
+import { Plus, Workflow } from "@delegora/ui/icons";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { statusAcceptsHandoff, workflowStep } from "@delegora/core/issue-workflows";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { IssueWorkflow, Project } from "@delegora/core/types";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
 import { ActorAvatar } from "../common/actor-avatar";
 import { useStatusLabel } from "../issues/utils/status-label";
 import { useT } from "../i18n";

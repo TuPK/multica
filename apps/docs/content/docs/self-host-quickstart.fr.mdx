@@ -41,13 +41,13 @@ L'ordinateur doit également disposer d'au moins un [outil de codage IA](/provid
 <Steps>
 <Step>
 
-## Démarrer Delegora [#1-démarrer-multica]
+## Démarrer Delegora [#1-démarrer-delegora]
 
 Sur la machine qui fera tourner le service :
 
 ```bash
 git clone --depth 1 https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make selfhost
 ```
 
@@ -57,7 +57,7 @@ Relancer `make selfhost` réutilise le `.env` et les volumes existants ; les sec
 <Accordion title="Ce que fait make selfhost au premier lancement" id="what-make-selfhost-does">
 
 1. Crée `.env` à partir de `.env.example`
-2. Génère un `JWT_SECRET` aléatoire, un mot de passe PostgreSQL et une `MULTICA_VCS_SECRET_KEY` (la clé de chiffrement des intégrations Git auto-hébergées)
+2. Génère un `JWT_SECRET` aléatoire, un mot de passe PostgreSQL et une `DELEGORA_VCS_SECRET_KEY` (la clé de chiffrement des intégrations Git auto-hébergées)
 3. Télécharge les images PostgreSQL, backend Delegora et frontend Delegora
 4. Crée des volumes persistants et démarre les trois conteneurs
 5. Attend que le backend commence à répondre aux vérifications d'état
@@ -125,8 +125,8 @@ Définissez d'abord les URL publiques dans `.env` :
 
 ```bash
 FRONTEND_ORIGIN=https://app.example.com
-MULTICA_APP_URL=https://app.example.com
-MULTICA_PUBLIC_URL=https://api.example.com
+DELEGORA_APP_URL=https://app.example.com
+DELEGORA_PUBLIC_URL=https://api.example.com
 ```
 
 Avec cette configuration, tout le trafic du navigateur reste sur le domaine de l'application : les cookies ne passent jamais d'un domaine à l'autre et `COOKIE_DOMAIN` n'est pas nécessaire. Si le navigateur communique plutôt directement avec le domaine de l'API, vous devez la définir ; consultez [Variables d'environnement](/environment-variables).
@@ -163,7 +163,7 @@ api.example.com {
 <Tab value="Origine unique">
 
 ```text
-multica.example.com {
+delegora.example.com {
     # Sonde d'accessibilité du CLI : `delegora setup` envoie un GET à <server-url>/health et
     # attend un 200 ; les anciennes versions web ne le relaient pas, il faut donc le router directement
     handle /health {
@@ -196,7 +196,7 @@ multica.example.com {
 </Tab>
 </Tabs>
 
-L'**origine unique** (un seul domaine, ou un seul hôte avec un seul port, courant sur les petits serveurs) route explicitement vers le backend les chemins indispensables au daemon et laisse le frontend gérer le reste. Faites alors pointer les deux URL vers elle : `FRONTEND_ORIGIN` et `MULTICA_APP_URL` dans `.env`, puis `--server-url` et `--app-url` dans `delegora setup self-host`.
+L'**origine unique** (un seul domaine, ou un seul hôte avec un seul port, courant sur les petits serveurs) route explicitement vers le backend les chemins indispensables au daemon et laisse le frontend gérer le reste. Faites alors pointer les deux URL vers elle : `FRONTEND_ORIGIN` et `DELEGORA_APP_URL` dans `.env`, puis `--server-url` et `--app-url` dans `delegora setup self-host`.
 
 Après avoir modifié `.env`, recréez les conteneurs avec `up -d` pour que la nouvelle configuration soit prise en compte :
 
@@ -206,12 +206,12 @@ curl -fsS https://api.example.com/readyz
 curl -fsS https://app.example.com/api/config | grep -o '"daemon_server_url":"[^"]*"'
 ```
 
-La dernière commande affiche `daemon_server_url`, l'URL que les daemons utilisent pour joindre l'API. S'il affiche une adresse `localhost`, `.env` contient encore les valeurs locales par défaut : définissez explicitement `FRONTEND_ORIGIN` et `MULTICA_APP_URL` avec les URL publiques au lieu de vous appuyer sur les références `${FRONTEND_PORT}` copiées depuis `.env.example`, puis recréez les conteneurs.
+La dernière commande affiche `daemon_server_url`, l'URL que les daemons utilisent pour joindre l'API. S'il affiche une adresse `localhost`, `.env` contient encore les valeurs locales par défaut : définissez explicitement `FRONTEND_ORIGIN` et `DELEGORA_APP_URL` avec les URL publiques au lieu de vous appuyer sur les références `${FRONTEND_PORT}` copiées depuis `.env.example`, puis recréez les conteneurs.
 
 <Accordions>
 <Accordion title="Comment daemon_server_url est déterminée" id="how-daemon-server-url-is-resolved">
 
-`MULTICA_DAEMON_SERVER_URL` si elle est définie, puis `MULTICA_PUBLIC_URL`, sinon l'URL de l'application (`MULTICA_APP_URL`, avec `FRONTEND_ORIGIN` en repli). Lorsque ni `MULTICA_APP_URL` ni `FRONTEND_ORIGIN` n'est défini, le champ est entièrement omis de la réponse (le grep n'affiche donc rien), même si `MULTICA_DAEMON_SERVER_URL` ou `MULTICA_PUBLIC_URL` est défini.
+`DELEGORA_DAEMON_SERVER_URL` si elle est définie, puis `DELEGORA_PUBLIC_URL`, sinon l'URL de l'application (`DELEGORA_APP_URL`, avec `FRONTEND_ORIGIN` en repli). Lorsque ni `DELEGORA_APP_URL` ni `FRONTEND_ORIGIN` n'est défini, le champ est entièrement omis de la réponse (le grep n'affiche donc rien), même si `DELEGORA_DAEMON_SERVER_URL` ou `DELEGORA_PUBLIC_URL` est défini.
 
 </Accordion>
 </Accordions>
@@ -246,7 +246,7 @@ Les journaux contiennent une ligne comme celle-ci :
 Saisissez le code et créez votre premier espace de travail. Une fois Resend ou SMTP configuré, les codes sont envoyés par e-mail et les membres n'ont plus besoin de lire les journaux des conteneurs ; consultez [Configuration de l'authentification](/auth-setup).
 
 <Callout type="warning">
-Les déploiements auto-hébergés utilisent par défaut `APP_ENV=production`, qui désactive les codes de vérification fixes. Ne définissez pas `MULTICA_DEV_VERIFICATION_CODE` sur une instance publique.
+Les déploiements auto-hébergés utilisent par défaut `APP_ENV=production`, qui désactive les codes de vérification fixes. Ne définissez pas `DELEGORA_DEV_VERIFICATION_CODE` sur une instance publique.
 </Callout>
 
 </Step>
@@ -300,7 +300,7 @@ delegora setup self-host \
 </Tab>
 </Tabs>
 
-Si le service tourne sur une autre machine, passez les deux URL configurées précédemment. La commande vérifie d'abord `<server-url>/health`, puis ouvre un navigateur pour terminer la connexion. Une fois la connexion effectuée, elle enregistre les identifiants en local et démarre le daemon. Une erreur `Server not reachable` à cette étape signifie que la sonde n'a pas obtenu de 200 sur `/health`. Trois causes sont possibles : le proxy transmet tout à une version web qui ne relaie pas ce chemin ; le proxy ne route pas du tout `/health` vers le backend ; ou une défaillance de plus bas niveau (DNS, TLS, pare-feu, délai d'attente dépassé, 5xx renvoyé par le backend). Consultez [Dépannage](/troubleshooting#multica-setup-reports-the-server-is-not-reachable).
+Si le service tourne sur une autre machine, passez les deux URL configurées précédemment. La commande vérifie d'abord `<server-url>/health`, puis ouvre un navigateur pour terminer la connexion. Une fois la connexion effectuée, elle enregistre les identifiants en local et démarre le daemon. Une erreur `Server not reachable` à cette étape signifie que la sonde n'a pas obtenu de 200 sur `/health`. Trois causes sont possibles : le proxy transmet tout à une version web qui ne relaie pas ce chemin ; le proxy ne route pas du tout `/health` vers le backend ; ou une défaillance de plus bas niveau (DNS, TLS, pare-feu, délai d'attente dépassé, 5xx renvoyé par le backend). Consultez [Dépannage](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable).
 
 Vérifiez la connexion :
 
@@ -355,15 +355,15 @@ docker compose -f docker-compose.selfhost.yml down
 
 ### Vérifier que le tag d'image n'est pas figé
 
-Les deux images sont résolues en `${MULTICA_IMAGE_TAG:-latest}` (`docker-compose.selfhost.yml`, `services.backend.image` / `services.frontend.image`), et `.env.example` fournit `MULTICA_IMAGE_TAG=latest`.
+Les deux images sont résolues en `${DELEGORA_IMAGE_TAG:-latest}` (`docker-compose.selfhost.yml`, `services.backend.image` / `services.frontend.image`), et `.env.example` fournit `DELEGORA_IMAGE_TAG=latest`.
 
 ```bash
-grep MULTICA_IMAGE_TAG .env
-# MULTICA_IMAGE_TAG=v0.4.5   ← figé : remplacez-le d'abord par `latest` (ou la version souhaitée)
+grep DELEGORA_IMAGE_TAG .env
+# DELEGORA_IMAGE_TAG=v0.4.5   ← figé : remplacez-le d'abord par `latest` (ou la version souhaitée)
 ```
 
 <Callout type="warning">
-**Si vous avez figé `MULTICA_IMAGE_TAG`, les commandes de mise à niveau ci-dessous ne mettent rien à niveau.** `pull` récupère simplement de nouveau ce même tag et vous restez sur l'ancienne version, sans erreur ni avertissement.
+**Si vous avez figé `DELEGORA_IMAGE_TAG`, les commandes de mise à niveau ci-dessous ne mettent rien à niveau.** `pull` récupère simplement de nouveau ce même tag et vous restez sur l'ancienne version, sans erreur ni avertissement.
 </Callout>
 
 </Step>
@@ -375,10 +375,10 @@ Les migrations ne vont que vers l'avant ; faites donc un dump avant de mettre à
 
 ```bash
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_dump -U delegora multica > multica-backup.sql && gzip multica-backup.sql
+  pg_dump -U delegora delegora > delegora-backup.sql && gzip delegora-backup.sql
 ```
 
-Utilisez vos propres `POSTGRES_USER` / `POSTGRES_DB` de `.env` si vous avez modifié les valeurs par défaut `delegora`. Les données résident dans le volume nommé `multica_pgdata`, qui survit à `docker compose down`, mais pas à `down -v`.
+Utilisez vos propres `POSTGRES_USER` / `POSTGRES_DB` de `.env` si vous avez modifié les valeurs par défaut `multica`. Les données résident dans le volume nommé `multica_pgdata`, qui survit à `docker compose down`, mais pas à `down -v`.
 
 <Callout type="warning">
 **Ne redirigez pas `pg_dump` directement vers `gzip` par un pipe.** Un shell renvoie le code de sortie de la *dernière* commande d'un pipeline : `pg_dump … | gzip > backup.sql.gz` se termine donc avec `0` même si le dump a échoué, ce qui laisse une archive de 20 octets parfaitement valide, mais vide. Rediriger d'abord vers un fichier fait compter le code de sortie de `pg_dump` lui-même, et `&&` ne compresse qu'un dump qui a réellement réussi.
@@ -395,7 +395,7 @@ Sur une installation existante, les deux commandes produisent le **même résult
 <Tab value="make selfhost">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 make selfhost
 ```
@@ -404,7 +404,7 @@ make selfhost
 <Tab value="docker compose">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d
@@ -455,7 +455,7 @@ La version que vous exécutez au final est déterminée par `docker compose pull
 
 Helm a son propre chemin de mise à niveau : définissez `images.backend.tag` / `images.frontend.tag` sur la version souhaitée dans votre fichier de valeurs, puis lancez `helm upgrade`. Changer le tag modifie la spécification du pod : Kubernetes télécharge donc la nouvelle image et redéploie progressivement les Deployments. C'est la méthode fiable.
 
-`kubectl -n delegora rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `MULTICA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
+`kubectl -n delegora rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `DELEGORA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
 
 </Accordion>
 </Accordions>
@@ -470,7 +470,7 @@ La [base de connaissances](/knowledge-base) est facultative. Elle nécessite le 
 |---|---|
 | `/readyz` ne renvoie pas `ok` | Exécutez `docker compose -f docker-compose.selfhost.yml logs backend postgres`. |
 | Aucun code de vérification n'arrive | Demandez un code, puis cherchez `Verification code` dans les journaux du backend. |
-| `setup self-host` signale que le serveur est injoignable | Depuis l'ordinateur, envoyez une requête à `https://api.example.com/health` pour confirmer que le DNS, le TLS et le proxy inverse sont tous joignables. Un 404 signifie que le proxy envoie `/health` à une ancienne version web qui ne le relaie pas : routez-le vers le backend ([Dépannage](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)). |
+| `setup self-host` signale que le serveur est injoignable | Depuis l'ordinateur, envoyez une requête à `https://api.example.com/health` pour confirmer que le DNS, le TLS et le proxy inverse sont tous joignables. Un 404 signifie que le proxy envoie `/health` à une ancienne version web qui ne le relaie pas : routez-le vers le backend ([Dépannage](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable)). |
 | Le daemon n'affiche rien sous `Agents` | Vérifiez que les outils de codage IA sont dans le `PATH` et connectés, puis exécutez `delegora daemon restart`. |
 | Les tâches restent en file d'attente | Exécutez `delegora daemon status` pour confirmer que le daemon tourne et qu'il est connecté à l'espace de travail. |
 

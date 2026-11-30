@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/knowledge"
 )
 
 // weknoraWorkspace is the tenant's API as the service sees it, for changes made

@@ -11,7 +11,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
 )
 
 // TXTLookup resolves the TXT records of a DNS name. *net.Resolver satisfies it,
@@ -21,8 +21,8 @@ type TXTLookup interface {
 }
 
 const (
-	challengeLabel = "_multica-challenge"
-	valuePrefix    = "multica-verification="
+	challengeLabel = "_delegora-challenge"
+	valuePrefix    = "delegora-verification="
 )
 
 // publicEmailDomains are mailbox providers anyone can register at. A workspace

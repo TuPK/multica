@@ -18,12 +18,12 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import type {
   NotificationPreferenceResponse,
   NotificationPreferences,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   applyNotificationPreferencePatch,
   deriveNotificationPreferencePatch,
   rollbackNotificationPreferencePatch,
-} from "@multica/core/notification-preferences/patch";
+} from "@delegora/core/notification-preferences/patch";
 import { api } from "@/data/api";
 import { useWorkspaceStore } from "@/data/workspace-store";
 import { notificationPreferenceKeys } from "@/data/queries/notification-preferences";

@@ -2,9 +2,9 @@
 
 import { useId, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_INDICATOR_SPRING } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_INDICATOR_SPRING } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 
 /** A pill-button group for picking between mutually exclusive modes: the active
  *  option lifts to the background, the rest stay muted. One control for every

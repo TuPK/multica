@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
-	"github.com/multica-ai/multica/server/internal/litscout/source"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/source"
 )
 
 // Services are the network-facing parts a run uses. A nil member means that capability is off.

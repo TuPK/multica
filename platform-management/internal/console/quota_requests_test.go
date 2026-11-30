@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/lifecycle"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/quota"
+	"github.com/TuPK/multica/platform-management/internal/lifecycle"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/quota"
 )
 
 // Spec R6 section 3c.5 (QT7): staff create a request for a workspace in its

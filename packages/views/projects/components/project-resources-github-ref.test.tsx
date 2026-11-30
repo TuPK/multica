@@ -3,8 +3,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
 import { renderWithI18n } from "../../test/i18n";
 
 const updateMock = vi.fn().mockResolvedValue({});
@@ -67,23 +67,23 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   queryOptions: (options: unknown) => options,
 }));
 
-vi.mock("@multica/core/projects", () => ({
+vi.mock("@delegora/core/projects", () => ({
   projectResourcesOptions: () => ({ queryKey: ["project-resources"], queryFn: vi.fn() }),
   useCreateProjectResource: () => ({ mutateAsync: createMock, isPending: false }),
   useUpdateProjectResource: () => ({ mutateAsync: updateMock }),
   useDeleteProjectResource: (...args: unknown[]) => deleteHookMock(...args),
 }));
 
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useConfigStore: (selector: (state: { localWorktreeSupported: boolean }) => unknown) =>
     selector({ localWorktreeSupported: true }),
 }));
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes"], queryFn: vi.fn() }),
   runtimeAdvertisesLocalWorktree: () => true,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({
     id: "workspace-1",
     slug: "ws",
@@ -100,7 +100,7 @@ vi.mock("../../platform/use-local-daemon-status", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const clipboard = vi.hoisted(() => ({ copyText: vi.fn() }));
-vi.mock("@multica/ui/lib/clipboard", () => clipboard);
+vi.mock("@delegora/ui/lib/clipboard", () => clipboard);
 
 import { ProjectResourcesSection } from "./project-resources-section";
 
@@ -118,7 +118,7 @@ describe("ProjectResourcesSection — github_repo checkout ref", () => {
   });
 
   it.each(["success", "failure"])("prevents duplicate deletes per row and releases pending state on %s", async (outcome) => {
-    const actual = await vi.importActual<typeof import("@multica/core/projects")>("@multica/core/projects");
+    const actual = await vi.importActual<typeof import("@delegora/core/projects")>("@delegora/core/projects");
     deleteHookMock.mockImplementation(actual.useDeleteProjectResource);
     let resolveFirst!: () => void;
     let rejectFirst!: (error: Error) => void;
@@ -302,7 +302,7 @@ describe("ProjectResourcesSection — github_repo checkout ref", () => {
     });
   });
 
-  it.each(["multica", "agent sdk"])("keeps %j a search rather than an address", async (term) => {
+  it.each(["delegora", "agent sdk"])("keeps %j a search rather than an address", async (term) => {
     renderWithI18n(<ProjectResourcesSection projectId="p1" />);
 
     await openRepoPanel();

@@ -13,9 +13,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // Database tests: skipped unless PLATFORM_TEST_DATABASE_URL names a *_test
@@ -172,7 +172,7 @@ func TestDBDoesNotWaitForTheHandlersWorkspaceLock(t *testing.T) {
 	}
 	defer conn.Release()
 	// The key Delegora's locker derives (workspace_locker.go, workspaceAdvisoryLockKey).
-	sum := sha256.Sum256(append([]byte("multica-seat-capacity:"), uuidBytes(f.ws)...))
+	sum := sha256.Sum256(append([]byte("delegora-seat-capacity:"), uuidBytes(f.ws)...))
 	key := int64(binary.BigEndian.Uint64(sum[:8]))
 	if _, err := conn.Exec(ctx, `SELECT pg_advisory_lock($1)`, key); err != nil {
 		t.Fatal(err)

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { ApiError, PlanLimitReachedError } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { ApiError, PlanLimitReachedError } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enOnboarding from "../../locales/en/onboarding.json";
 import enWorkspace from "../../locales/en/workspace.json";
-import type { Workspace } from "@multica/core/types";
+import type { Workspace } from "@delegora/core/types";
 
 const TEST_RESOURCES = {
   en: {
@@ -32,7 +32,7 @@ vi.mock("../../auth", () => ({
   useLogout: () => mockLogout,
 }));
 
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useConfigStore: (selector: (state: MockConfigState) => unknown) =>
     mockUseConfigStore(selector),
 }));
@@ -44,13 +44,13 @@ vi.mock("sonner", () => ({
   toast: { error: mockToastError },
 }));
 
-vi.mock("@multica/core/workspace/mutations", () => ({
+vi.mock("@delegora/core/workspace/mutations", () => ({
   useCreateWorkspace: () => ({ mutate: mockCreateMutate, isPending: false }),
 }));
 
-vi.mock("@multica/core/api", async () => {
+vi.mock("@delegora/core/api", async () => {
   const actual = await vi.importActual<Record<string, unknown>>(
-    "@multica/core/api",
+    "@delegora/core/api",
   );
   return {
     ...actual,
@@ -175,9 +175,9 @@ describe("StepWorkspace — workspace URL prefix", () => {
     renderStep({
       existing: null,
       disabled: false,
-      daemonAppUrl: "https://multica.example.com",
+      daemonAppUrl: "https://delegora.example.com",
     });
-    expect(screen.getByText("multica.example.com/")).toBeInTheDocument();
+    expect(screen.getByText("delegora.example.com/")).toBeInTheDocument();
     expect(screen.queryByText("app.delegora.io.vn/")).not.toBeInTheDocument();
   });
 });

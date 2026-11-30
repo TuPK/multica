@@ -1,5 +1,5 @@
-import type { AgentTask, TaskMessagePayload } from "@multica/core/types";
-import { redactSecrets } from "@multica/core/security/redact-secrets";
+import type { AgentTask, TaskMessagePayload } from "@delegora/core/types";
+import { redactSecrets } from "@delegora/core/security/redact-secrets";
 import { failureReasonKey } from "./failure-reason-label";
 
 const UUID_PATTERN =

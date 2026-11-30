@@ -9,7 +9,7 @@ describe("siteJsonLd", () => {
     expect(app).toMatchObject({ operatingSystem: "Web, macOS, Windows, Linux, iOS" });
     expect(organization?.sameAs).toEqual([
       "https://github.com/multica-ai/multica",
-      "https://x.com/MulticaAI",
+      "https://x.com/DelegoraAI",
       "https://discord.gg/W8gYBn226t",
     ]);
   });

@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as Y from "yjs";
-import { useAuthStore } from "@multica/core/auth";
-import { configStore } from "@multica/core/config";
-import { useWS } from "@multica/core/realtime";
+import { useAuthStore } from "@delegora/core/auth";
+import { configStore } from "@delegora/core/config";
+import { useWS } from "@delegora/core/realtime";
 import type { EditorCollaboration } from "../../editor/extensions";
 import { COLLAB_FIELD, createDocumentCodec } from "../../editor/schema/codec";
 import {

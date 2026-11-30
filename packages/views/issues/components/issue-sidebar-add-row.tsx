@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Bell, GitPullRequest, Network, Plus, Server, type IconComponent } from "@multica/ui/icons";
+import { Bell, GitPullRequest, Network, Plus, Server, type IconComponent } from "@delegora/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,14 +10,14 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { githubInstallationsOptions, issuePullRequestsOptions } from "@multica/core/github";
-import { issueDetailOptions, issueDuplicatesOptions, issueEnvironmentsOptions } from "@multica/core/issues/queries";
-import { issueWakeupsOptions } from "@multica/core/issues";
-import { vcsConnectionsOptions } from "@multica/core/vcs/queries";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useIssueSidebarSectionsStore } from "@multica/core/issues/stores";
-import type { Issue } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { githubInstallationsOptions, issuePullRequestsOptions } from "@delegora/core/github";
+import { issueDetailOptions, issueDuplicatesOptions, issueEnvironmentsOptions } from "@delegora/core/issues/queries";
+import { issueWakeupsOptions } from "@delegora/core/issues";
+import { vcsConnectionsOptions } from "@delegora/core/vcs/queries";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useIssueSidebarSectionsStore } from "@delegora/core/issues/stores";
+import type { Issue } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { issueRelations } from "../utils/relations";
 import { IssueRelationTypeItems } from "./issue-blockers";

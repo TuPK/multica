@@ -59,8 +59,8 @@ declare global {
 /** Installs the observers before any app script runs. Call once per context. */
 export async function installFrameMetrics(page: Page, token: string): Promise<void> {
   await page.addInitScript((authToken) => {
-    localStorage.setItem("multica_token", authToken);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", authToken);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   await page.addInitScript(observeFrames);
 }

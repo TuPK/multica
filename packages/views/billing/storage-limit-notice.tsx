@@ -3,18 +3,18 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Paperclip, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
-import { memberListOptions, workspaceListOptions } from "@multica/core/workspace/queries";
-import { paths, useCurrentWorkspace, useWorkspaceSlug } from "@multica/core/paths";
+import { Paperclip, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { memberListOptions, workspaceListOptions } from "@delegora/core/workspace/queries";
+import { paths, useCurrentWorkspace, useWorkspaceSlug } from "@delegora/core/paths";
 import {
   formatStorageBytes,
   storageLimitReachedFromError,
   workspaceSubscriptionSummaryOptions,
   type StorageLimitReached,
-} from "@multica/core/billing";
+} from "@delegora/core/billing";
 import { useOptionalNavigation } from "../navigation";
 import { useT } from "../i18n";
 

@@ -1,15 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { AppCallRow } from "@multica/core/billing";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Loader2, RefreshCw } from "@multica/ui/icons";
+import type { AppCallRow } from "@delegora/core/billing";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Loader2, RefreshCw } from "@delegora/ui/icons";
 import {
   Progress,
   ProgressLabel,
   ProgressValue,
-} from "@multica/ui/components/ui/progress";
+} from "@delegora/ui/components/ui/progress";
 import { useLocale, useT } from "../../i18n";
 import { SettingsRow } from "./settings-layout";
 

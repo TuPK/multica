@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // A workspace delete that bypasses DeleteWorkspace leaves its wakeups behind:

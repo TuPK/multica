@@ -12,12 +12,12 @@ import (
 	"testing"
 
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	composio "github.com/multica-ai/multica/server/internal/integrations/composio"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	composio "github.com/TuPK/multica/server/internal/integrations/composio"
+	"github.com/TuPK/multica/server/internal/testutil"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func clearTeamAccounts(t *testing.T) {
@@ -160,7 +160,7 @@ func newTeamConnectService(t *testing.T, h *Handler) (*composio.Service, *teamCo
 	t.Helper()
 	fake := &teamConnectSDK{}
 	svc, err := composio.NewService(fake, h.Queries, composio.Config{
-		StateSecret: []byte("team-connect-test-secret"), CallbackBaseURL: "https://multica.ai", FrontendBaseURL: "https://multica.ai",
+		StateSecret: []byte("team-connect-test-secret"), CallbackBaseURL: "https://delegora.io.vn", FrontendBaseURL: "https://delegora.io.vn",
 	})
 	if err != nil {
 		t.Fatalf("composio.NewService: %v", err)

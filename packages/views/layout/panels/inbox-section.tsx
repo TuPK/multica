@@ -5,24 +5,24 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useReducedMotion } from "@multica/core/appearance";
-import { AlarmClock, Archive, ArchiveRestore, BellOff, BookCheck, Check, CheckCheck, CircleDot, Filter, ListChecks, MoreHorizontal } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { useIsCompact } from "@multica/ui/hooks/use-mobile";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
-import { buttonVariants } from "@multica/ui/components/ui/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@multica/ui/components/ui/hover-card";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { AlarmClock, Archive, ArchiveRestore, BellOff, BookCheck, Check, CheckCheck, CircleDot, Filter, ListChecks, MoreHorizontal } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { useIsCompact } from "@delegora/ui/hooks/use-mobile";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
+import { buttonVariants } from "@delegora/ui/components/ui/button";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@delegora/ui/components/ui/hover-card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { inboxFilterCount, inboxTypeGroup, useInboxFilterStore } from "@multica/core/inbox/filter-store";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { inboxFilterCount, inboxTypeGroup, useInboxFilterStore } from "@delegora/core/inbox/filter-store";
 import {
   useArchiveAllInbox,
   useArchiveAllReadInbox,
@@ -30,16 +30,16 @@ import {
   useMarkAllInboxRead,
   useMarkInboxRead,
   useMarkInboxUnread,
-} from "@multica/core/inbox/mutations";
-import { deduplicateInboxItems, useInboxUnreadCount } from "@multica/core/inbox/queries";
-import { inboxRowTime, inboxSnoozeReturnedAt } from "@multica/core/inbox/snooze";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
-import { useInboxSelectionStore, type LastInboxCleared } from "@multica/core/inbox/selection-store";
-import { inboxRowKey, nextInboxRow } from "@multica/core/inbox/open-row";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { InboxItem, SnoozedInboxIssue } from "@multica/core/types";
+} from "@delegora/core/inbox/mutations";
+import { deduplicateInboxItems, useInboxUnreadCount } from "@delegora/core/inbox/queries";
+import { inboxRowTime, inboxSnoozeReturnedAt } from "@delegora/core/inbox/snooze";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
+import { useInboxSelectionStore, type LastInboxCleared } from "@delegora/core/inbox/selection-store";
+import { inboxRowKey, nextInboxRow } from "@delegora/core/inbox/open-row";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { InboxItem, SnoozedInboxIssue } from "@delegora/core/types";
 import { AppLink, useNavigation } from "../../navigation";
 import { useLocale, useT } from "../../i18n";
 import { INBOX_TYPE_ICONS } from "../../inbox/components/inbox-filter-options";

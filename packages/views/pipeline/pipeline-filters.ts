@@ -3,7 +3,7 @@ import type {
   InitiativeStatus,
   ListInitiativesParams,
   PipelineStage,
-} from "@multica/core/pipeline";
+} from "@delegora/core/pipeline";
 
 /**
  * The status choices of the board. Open is running work (active and operating);

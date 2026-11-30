@@ -1,13 +1,13 @@
 "use client";
 
-import type { WorkspacePendingPlanChange } from "@multica/core/types";
-import { AlertCircle, Loader2 } from "@multica/ui/icons";
+import type { WorkspacePendingPlanChange } from "@delegora/core/types";
+import { AlertCircle, Loader2 } from "@delegora/ui/icons";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/alert";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useLocale, useT } from "../i18n";
 
 export interface PendingChangeBannerProps {

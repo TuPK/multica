@@ -546,7 +546,7 @@
     "title": "Runtime de Qoder Cloud Agents",
     "description": "Conecta Qoder Cloud Agents. Delegora gestiona la ejecución y guarda las credenciales cifradas. Los administradores del espacio de trabajo pueden cambiar esta configuración.",
     "loading": "Cargando…",
-    "unavailable": "Qoder Cloud Agents aún no está activado en este servidor. Un administrador del servidor debe configurar el cifrado de credenciales (MULTICA_VCS_SECRET_KEY).",
+    "unavailable": "Qoder Cloud Agents aún no está activado en este servidor. Un administrador del servidor debe configurar el cifrado de credenciales (DELEGORA_VCS_SECRET_KEY).",
     "online": "En línea",
     "error": "Error de conexión",
     "starting": "Iniciando",

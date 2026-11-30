@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, renderHook } from "@testing-library/react";
 import { toast } from "sonner";
-import { useModalStore } from "@multica/core/modals";
+import { useModalStore } from "@delegora/core/modals";
 import { hasInboxUndo, toastInboxUndo } from "./inbox-undo-toast";
 import { useInboxShortcut, useInboxUndoShortcut } from "./use-inbox-shortcut";
 

@@ -546,7 +546,7 @@
     "title": "Qoder Cloud Agents runtime",
     "description": "Connect Qoder Cloud Agents. Delegora manages execution and stores credentials encrypted. Workspace administrators can change this configuration.",
     "loading": "Loading...",
-    "unavailable": "Qoder Cloud Agents isn't enabled on this server yet. A server administrator needs to configure credential encryption (MULTICA_VCS_SECRET_KEY).",
+    "unavailable": "Qoder Cloud Agents isn't enabled on this server yet. A server administrator needs to configure credential encryption (DELEGORA_VCS_SECRET_KEY).",
     "online": "Online",
     "error": "Connection error",
     "starting": "Starting",

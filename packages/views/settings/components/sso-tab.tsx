@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
-import { AlertCircle, Check, Copy, Loader2 } from "@multica/ui/icons";
-import { ApiError, errorCode } from "@multica/core/api";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
+import { AlertCircle, Check, Copy, Loader2 } from "@delegora/ui/icons";
+import { ApiError, errorCode } from "@delegora/core/api";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   useAddSSODomain,
   useDeleteSSOConnection,
@@ -13,8 +13,8 @@ import {
   useSSOConnection,
   useSSODomains,
   useVerifySSODomain,
-} from "@multica/core/security";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
+} from "@delegora/core/security";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,20 +24,20 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/ui/components/ui/select";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { toast } from "sonner";
 import { useT } from "../../i18n";
 import {

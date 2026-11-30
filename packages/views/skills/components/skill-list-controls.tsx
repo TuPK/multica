@@ -7,12 +7,12 @@ import {
   HardDrive,
   Pencil,
   Plus,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { labelListOptions } from "@multica/core/labels/queries";
-import type { Agent, Label, MemberWithUser } from "@multica/core/types";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { labelListOptions } from "@delegora/core/labels/queries";
+import type { Agent, Label, MemberWithUser } from "@delegora/core/types";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -22,14 +22,14 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
 import { FILTER_ITEM_CLASS, HoverCheck } from "../../common/hover-check";
 import { stopMenuSearchKeys } from "../../issues/components/advanced-filter-panel";
 import {
   type SkillListFilters,
   type SkillOriginType,
-} from "@multica/core/skills/stores";
+} from "@delegora/core/skills/stores";
 import { LabelChip } from "../../labels/label-chip";
 import {
   CollectionCreateButton,

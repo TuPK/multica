@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // SemanticScholar searches the Semantic Scholar Graph API. The key is optional; without it the

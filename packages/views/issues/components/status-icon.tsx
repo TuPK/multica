@@ -1,13 +1,13 @@
-import { statusCategoryOfKey } from "@multica/core/issues";
-import { isBuiltInIssueStatus } from "@multica/core/issue-statuses";
+import { statusCategoryOfKey } from "@delegora/core/issues";
+import { isBuiltInIssueStatus } from "@delegora/core/issue-statuses";
 import type {
   BuiltInIssueStatus,
   IssueStatus,
   IssueStatusCategory,
   IssueStatusIcon,
-} from "@multica/core/types";
-import { STATUS_CONFIG } from "@multica/core/issues/config";
-import { paletteColor, paletteSlot } from "@multica/core/appearance";
+} from "@delegora/core/types";
+import { STATUS_CONFIG } from "@delegora/core/issues/config";
+import { paletteColor, paletteSlot } from "@delegora/core/appearance";
 
 // Geometry constants (viewBox 0 0 14 14, center 7,7)
 

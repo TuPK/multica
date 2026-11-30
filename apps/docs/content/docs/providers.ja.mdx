@@ -83,7 +83,7 @@ Amp ではデーモンまたはエージェントの環境に `AMP_API_KEY` も�
 3. **ランタイム** ページでそのコンピューターの下にツールが表示されていることを確認します。`delegora runtime list` でも確認できます。あとで別のツールを入れたら、`delegora daemon restart` を実行するかデスクトップアプリを開き直します。
 4. そのランタイムで[エージェントを作成](/agents-create)し、タスクを割り当てます。
 
-デーモンの `PATH` から見えない場所にツールを入れた場合は、`MULTICA_<PREFIX>_PATH` でその場所を指定します。[環境変数](/environment-variables#デーモン設定)を参照してください。1 台のコンピューターに複数のツールを載せられ、1 つのワークスペースに複数のコンピューターをつなげるので、同じボードの上で、あるマシンでは Claude Code、別のマシンでは Codex や Kimi を動かせます。
+デーモンの `PATH` から見えない場所にツールを入れた場合は、`DELEGORA_<PREFIX>_PATH` でその場所を指定します。[環境変数](/environment-variables#デーモン設定)を参照してください。1 台のコンピューターに複数のツールを載せられ、1 つのワークスペースに複数のコンピューターをつなげるので、同じボードの上で、あるマシンでは Claude Code、別のマシンでは Codex や Kimi を動かせます。
 
 ## 割り込みへの対応
 
@@ -118,7 +118,7 @@ QwenPaw、MiniMax Code、ZeroClaw は例外です。Delegora 側で選んだモ�
 
 Antigravity の推論バリアントが `agy models` にある場合、それぞれが別のモデルとして表示されます。モデル選択欄で、接尾辞を含む正確なバリアントを選んでください。Delegora には Antigravity 専用の 推論設定はありません。カスタム引数で `--effort` を渡す場合、選択したモデルと併用できるかどうかは Antigravity が判定します。
 
-DeepSeek Harness のモデルカタログはランタイム自身が提供します（`dsh --profile multica --list-models`）。モデル ID は `provider/model` 形式（例: `deepseek-official/deepseek-chat`）なので、一覧から完全な ID を選択してください。
+DeepSeek Harness のモデルカタログはランタイム自身が提供します（`dsh --profile delegora --list-models`）。モデル ID は `provider/model` 形式（例: `deepseek-official/deepseek-chat`）なので、一覧から完全な ID を選択してください。
 
 <Callout type="info">
 モデル名はツール間で共通ではありません。AI コーディングツールを変更すると、以前のモデル値は新しいツールで使えないため、選び直す必要があります。

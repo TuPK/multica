@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { briefListOptions, hasUnreadBrief, useCompanyBriefStore } from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Newspaper } from "@multica/ui/icons";
+import { briefListOptions, hasUnreadBrief, useCompanyBriefStore } from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Newspaper } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { CompanyBriefDialog } from "./company-brief-dialog";
 import { useCompanyAdmin } from "../lib/use-company-admin";

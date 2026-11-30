@@ -11,10 +11,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/slack-go/slack"
 
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // ---- fakes ----
@@ -145,7 +145,7 @@ func issueSlashCmd() slack.SlashCommand {
 func TestSlashHandle_EnqueuesQuickCreateAndAcks(t *testing.T) {
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 	tasks := &fakeQuickCreate{}
 	p, captured, count := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
@@ -184,7 +184,7 @@ func TestSlashHandle_EnqueuesQuickCreateAndAcks(t *testing.T) {
 func TestSlashHandle_MultilinePromptPassedThrough(t *testing.T) {
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 	tasks := &fakeQuickCreate{}
 	p, _, _ := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
@@ -238,7 +238,7 @@ func TestSlashHandle_UnboundUserGetsLink(t *testing.T) {
 func TestSlashHandle_NonMemberDropped(t *testing.T) {
 	q := &fakeSlashQueries{
 		inst:      activeSlashInstallation(),
-		binding:   db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding:   db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 		memberErr: pgx.ErrNoRows,
 	}
 	tasks := &fakeQuickCreate{}
@@ -275,7 +275,7 @@ func TestSlashHandle_AccessAllowlistRefusesUnlistedUser(t *testing.T) {
 	// Unlisted user cannot file /issue.
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: outsiderUID},
+		binding: db.ChannelUserBinding{DelegoraUserID: outsiderUID},
 	}
 	tasks := &fakeQuickCreate{}
 	starter := &fakeSlashControlStarter{}
@@ -302,7 +302,7 @@ func TestSlashHandle_AccessAllowlistRefusesUnlistedUser(t *testing.T) {
 	}
 
 	// Listed user succeeds.
-	q.binding.MulticaUserID = allowedUID
+	q.binding.DelegoraUserID = allowedUID
 	p.Handle(context.Background(), issueSlashCmd())
 	if tasks.calls != 1 || *captured != slashQueuedText {
 		t.Fatalf("listed user: calls=%d reply=%q", tasks.calls, *captured)
@@ -317,7 +317,7 @@ func TestSlashHandle_TemporarilyDisabledUserRefused(t *testing.T) {
 	}
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: disabledUID},
+		binding: db.ChannelUserBinding{DelegoraUserID: disabledUID},
 	}
 	tasks := &fakeQuickCreate{}
 	p, captured, _ := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
@@ -340,7 +340,7 @@ func TestSlashHandle_AccessCheckLookupErrorIsInternalError(t *testing.T) {
 
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 	tasks := &fakeQuickCreate{}
 	p, captured, _ := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
@@ -380,7 +380,7 @@ func TestSlashHandle_TeamMismatchTreatedAsDisconnected(t *testing.T) {
 func TestSlashHandle_EnqueueFailureIsInternalError(t *testing.T) {
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 	tasks := &fakeQuickCreate{err: errors.New("agent has no runtime")}
 	p, captured, _ := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
@@ -409,7 +409,7 @@ func TestSlashHandle_IgnoresOtherCommands(t *testing.T) {
 }
 
 func TestSlashHandle_NewDMUsesSharedStarterAndEnvelopeDedup(t *testing.T) {
-	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)}}
+	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)}}
 	tasks := &fakeQuickCreate{}
 	p, captured, _ := newTestSlashProcessor(q, tasks, &fakeBindingMinter{})
 	starter := &fakeSlashControlStarter{}
@@ -431,7 +431,7 @@ func TestSlashHandle_NewDMUsesSharedStarterAndEnvelopeDedup(t *testing.T) {
 func TestSlashHandle_NewChannelGuidesToMentionWithoutGuessingThread(t *testing.T) {
 	q := &fakeSlashQueries{
 		inst:    activeSlashInstallation(),
-		binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)},
+		binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)},
 	}
 	p, captured, _ := newTestSlashProcessor(q, &fakeQuickCreate{}, &fakeBindingMinter{})
 	starter := &fakeSlashControlStarter{}
@@ -448,7 +448,7 @@ func TestSlashHandle_NewChannelGuidesToMentionWithoutGuessingThread(t *testing.T
 }
 
 func TestSlashHandle_ClearDMUsesSharedStarterAndEnvelopeDedup(t *testing.T) {
-	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)}}
+	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)}}
 	p, captured, _ := newTestSlashProcessor(q, &fakeQuickCreate{}, &fakeBindingMinter{})
 	starter := &fakeSlashControlStarter{}
 	p.control = starter
@@ -464,7 +464,7 @@ func TestSlashHandle_ClearDMUsesSharedStarterAndEnvelopeDedup(t *testing.T) {
 }
 
 func TestSlashHandle_ClearChannelGuidesToMentionWithoutGuessingThread(t *testing.T) {
-	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{MulticaUserID: slashTestUUID(9)}}
+	q := &fakeSlashQueries{inst: activeSlashInstallation(), binding: db.ChannelUserBinding{DelegoraUserID: slashTestUUID(9)}}
 	p, captured, _ := newTestSlashProcessor(q, &fakeQuickCreate{}, &fakeBindingMinter{})
 	starter := &fakeSlashControlStarter{}
 	p.control = starter

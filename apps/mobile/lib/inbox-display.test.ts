@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { InboxItem, TimelineEntry } from "@multica/core/types";
+import type { InboxItem, TimelineEntry } from "@delegora/core/types";
 import {
   deduplicateInboxItems,
   getAutopilotQuotaBody,

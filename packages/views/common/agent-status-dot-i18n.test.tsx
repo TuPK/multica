@@ -11,14 +11,14 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import type { AgentAvailability } from "@multica/core/agents";
+import type { AgentAvailability } from "@delegora/core/agents";
 import { renderWithI18n } from "../test/i18n";
 
 const presence = vi.hoisted(() => ({
   availability: "offline" as AgentAvailability,
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: () => "Ada Lovelace",
     getActorInitials: () => "AL",
@@ -26,7 +26,7 @@ vi.mock("@multica/core/workspace/hooks", () => ({
   }),
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     memberDetail: (id: string) => `/acme/members/${id}`,
     agentDetail: (id: string) => `/acme/agents/${id}`,
@@ -35,7 +35,7 @@ vi.mock("@multica/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws1", slug: "acme" }),
 }));
 
-vi.mock("@multica/core/agents", () => ({
+vi.mock("@delegora/core/agents", () => ({
   useAgentPresenceDetail: () => ({
     availability: presence.availability,
     workload: null,

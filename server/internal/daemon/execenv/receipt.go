@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	skillpkg "github.com/multica-ai/multica/server/internal/skill"
+	skillpkg "github.com/TuPK/multica/server/internal/skill"
 )
 
 // Read-only views over what Prepare / InjectRuntimeConfig put on disk, for the

@@ -10,8 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // EinvoiceRow is an e-invoice record as the console lists it. It has no buyer:

@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Plug } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import type { Agent } from "@multica/core/types";
+import { AlertTriangle, Plug } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import type { Agent } from "@delegora/core/types";
 import { ObjectProperty } from "../../layout/object-page";
 import { useT } from "../../i18n";
 import { agentAppsSectionId, needsViewerAccount } from "./agent-app-status";

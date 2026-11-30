@@ -41,7 +41,7 @@ const (
 	DaemonCapabilityShadowV1 = "shadow-v1"
 
 	// DaemonCapabilityPlatformSkillV1 advertises that the daemon's runtime
-	// brief names the merged `multica-platform` skill instead of the
+	// brief names the merged `delegora-platform` skill instead of the
 	// per-domain built-ins it replaced (MUL-6986).
 	//
 	// The brief is assembled by the daemon, so a backend upgrade does not
@@ -98,7 +98,7 @@ const (
 	// message is presented as an agent's. Without it the server marks an
 	// agent's message in its content instead.
 	DaemonCapabilityTaskSupplementAuthorV1 = "task-supplement-author-v1"
-	// DaemonCapabilityCLICommentSteerV1 advertises that the multica CLI this
+	// DaemonCapabilityCLICommentSteerV1 advertises that the delegora CLI this
 	// daemon puts on the agent's PATH has `issue comment add --steer`. The
 	// server tells a squad leader about steering only then.
 	DaemonCapabilityCLICommentSteerV1 = "cli-comment-steer-v1"

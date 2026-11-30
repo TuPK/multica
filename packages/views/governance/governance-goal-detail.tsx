@@ -12,13 +12,13 @@ import {
   useSetGoalStatus,
   type GoalConfidence,
   type KeyResult,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Progress } from "@multica/ui/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Progress } from "@delegora/ui/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { useT } from "../i18n";
 import { GoalConfidenceChip, GoalStatusBadge } from "./goal-badges";
 import { GovernanceAddReading } from "./governance-add-reading";

@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { charterKeys, type SquadRoutine } from "@multica/core/company";
+import { charterKeys, type SquadRoutine } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyRoutines } from "./company-routines";
 
@@ -16,11 +16,11 @@ const api = vi.hoisted(() => ({
   updateAutopilot: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 function routine(overrides: Partial<SquadRoutine> & Pick<SquadRoutine, "autopilot_id" | "state">): SquadRoutine {
   return {

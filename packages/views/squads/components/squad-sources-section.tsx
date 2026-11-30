@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   knowledgeCollectionOptions,
   useUpdateKnowledgeProperties,
   type KnowledgeDocument,
-} from "@multica/core/knowledge";
-import { useCreateSquadShare, useCreateSquadSource } from "@multica/core/squads";
+} from "@delegora/core/knowledge";
+import { useCreateSquadShare, useCreateSquadSource } from "@delegora/core/squads";
 import { useT } from "../../i18n";
 import { useOptionalNavigation } from "../../navigation";
 import { PropertyDialog } from "../../knowledge/knowledge-collections";

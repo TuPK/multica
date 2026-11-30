@@ -608,7 +608,7 @@
     },
     "publish": {
       "title": "Publier un plugin",
-      "hint": "Un fichier .zip contenant multica.plugin.json et tous les fichiers qu'il référence.",
+      "hint": "Un fichier .zip contenant delegora.plugin.json et tous les fichiers qu'il référence.",
       "upload": "Envoyer le paquet",
       "published": "{{name}} {{version}} publié",
       "empty": "Rien n'a encore été publié dans cet espace de travail.",
@@ -1764,12 +1764,12 @@
     "save": "Enregistrer",
     "remove": "Retirer",
     "loading": "Chargement",
-    "keys_unavailable": "Ce serveur ne peut pas stocker de clés d'API. Demandez à l'opérateur de définir MULTICA_RESEARCH_SECRET_KEY ou JWT_SECRET.",
+    "keys_unavailable": "Ce serveur ne peut pas stocker de clés d'API. Demandez à l'opérateur de définir DELEGORA_RESEARCH_SECRET_KEY ou JWT_SECRET.",
     "toast_saved": "Paramètres de recherche enregistrés",
     "toast_removed": "Clé retirée",
     "toast_invalid": "Cette valeur n'a pas été acceptée",
     "toast_failed": "Impossible d'enregistrer les paramètres",
-    "toast_secret_missing": "Ce serveur ne peut pas stocker de clés d'API. Demandez à l'opérateur de définir MULTICA_RESEARCH_SECRET_KEY."
+    "toast_secret_missing": "Ce serveur ne peut pas stocker de clés d'API. Demandez à l'opérateur de définir DELEGORA_RESEARCH_SECRET_KEY."
   },
   "audit": {
     "title": "Journal d'audit",

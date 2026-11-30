@@ -39,13 +39,13 @@ test.beforeEach(async ({ page }) => {
   });
   api = new TestApiClient();
   const suffix = `${Date.now()}-${test.info().workerIndex}`;
-  await api.login(`docs-${suffix}@multica.ai`, "Alex Morgan");
+  await api.login(`docs-${suffix}@delegora.io.vn`, "Alex Morgan");
   const ws = await api.ensureWorkspace("Product team", `docs-${suffix}`);
   slug = ws.slug;
   await api.markUserOnboarded();
   await page.addInitScript((token) => {
-    localStorage.setItem("multica_token", token!);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", token!);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, api.getToken());
   await page.setViewportSize({ width: 1440, height: 1000 });
 });

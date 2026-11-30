@@ -7,7 +7,7 @@ import {
   type AssigneePick,
 } from "./assignee-picks-store";
 
-const STORAGE_KEY = "multica_assignee_picks";
+const STORAGE_KEY = "delegora_assignee_picks";
 const picks = (userId: string, wsId: string) =>
   selectAssigneePicks(userId, wsId)(useAssigneePicksStore.getState());
 

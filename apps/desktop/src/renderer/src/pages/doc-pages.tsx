@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { DocPage, DocHistoryPage, DocsHomePage } from "@multica/views/docs";
+import { DocPage, DocHistoryPage, DocsHomePage } from "@delegora/views/docs";
 export function DocRoute() {
   return <DocPage docId={useParams().id ?? ""} />;
 }

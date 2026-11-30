@@ -3,24 +3,24 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   companyFloorsOptions,
   useSetCompanySeats,
   useUpdateCompanyFloor,
   type CompanyFloor,
-} from "@multica/core/company";
-import { agentListOptions, squadListOptions, workspaceKeys } from "@multica/core/workspace/queries";
-import type { Squad } from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/company";
+import { agentListOptions, squadListOptions, workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Squad } from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { ArrowDown, ArrowUp, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { ArrowDown, ArrowUp, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from "@delegora/ui/icons";
 import { CreateSquadModal } from "../../modals/create-squad";
 import { useIssuePeekActions } from "../../issues/surface/peek-context";
 import { useNavigation } from "../../navigation";

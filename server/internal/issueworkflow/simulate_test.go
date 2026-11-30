@@ -280,7 +280,7 @@ func TestSimulate_Legal(t *testing.T) {
 // get the same answers from the same inputs.
 func TestSimulate_HasNoDatabaseDependency(t *testing.T) {
 	banned := []string{"context", "database/sql", "github.com/jackc/pgx", "net/http", "os", "time", "math/rand", "os/exec",
-		"github.com/multica-ai/multica/server/pkg/db", "github.com/multica-ai/multica/server/internal/handler", "github.com/multica-ai/multica/server/internal/service"}
+		"github.com/TuPK/multica/server/pkg/db", "github.com/TuPK/multica/server/internal/handler", "github.com/TuPK/multica/server/internal/service"}
 	for _, file := range []string{"decide.go", "links.go", "assign.go", "simulate.go", "graph.go", "facts.go", "expr.go", "state.go", "lift.go", "adapt.go"} {
 		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ImportsOnly)
 		if err != nil {

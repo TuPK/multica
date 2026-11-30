@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Attachment as AttachmentRecord } from "@multica/core/types";
+import type { Attachment as AttachmentRecord } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 
 const {
@@ -27,8 +27,8 @@ const {
   copyTextMock: vi.fn(async (_text: string) => true),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     getAttachment: getAttachmentMock,
     getAttachmentBlob: getAttachmentBlobMock,
@@ -38,8 +38,8 @@ vi.mock("@multica/core/api", async (importOriginal) => ({
   },
 }));
 
-vi.mock("@multica/ui/lib/clipboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/ui/lib/clipboard")>()),
+vi.mock("@delegora/ui/lib/clipboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/ui/lib/clipboard")>()),
   copyImage: copyImageMock,
   copyText: copyTextMock,
 }));
@@ -52,7 +52,7 @@ vi.mock("./preview-sequence-context", () => ({
   usePreviewSequence: () => ({ openAt: openAtMock }),
 }));
 
-import { MessageSquare } from "@multica/ui/icons";
+import { MessageSquare } from "@delegora/ui/icons";
 import { Attachment } from "./attachment";
 import { ImageThumbnailsProvider } from "./image-thumbnails-context";
 import { AttachmentDownloadProvider } from "./attachment-download-context";

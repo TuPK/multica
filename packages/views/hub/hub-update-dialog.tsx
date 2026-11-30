@@ -3,8 +3,8 @@
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -12,9 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   HubLocalChangesError,
   HubQuotaExceededError,
@@ -23,7 +23,7 @@ import {
   useApplyHubUpdate,
   type HubItemKind,
   type HubUpdateCheck,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { errorMessage } from "./hub-import-request";
 import { formatHubSize } from "./hub-files";

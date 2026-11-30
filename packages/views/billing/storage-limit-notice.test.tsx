@@ -1,9 +1,9 @@
 import { fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import type { ReactNode } from "react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { getTestResources, renderWithI18n } from "../test/i18n";
 import { StorageLimitNotice, storageLimitRefusal, useStorageLimitToast } from "./storage-limit-notice";
 
@@ -15,15 +15,15 @@ const h = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
-vi.mock("@multica/core/paths", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/paths")>("@multica/core/paths");
+vi.mock("@delegora/core/paths", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/paths")>("@delegora/core/paths");
   return {
     ...actual,
     useCurrentWorkspace: () => h.workspace,
     useWorkspaceSlug: () => h.workspace?.slug ?? null,
   };
 });
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = (select: (state: { user: { id: string } }) => unknown) => select({ user: { id: "u1" } });
   useAuthStore.getState = () => ({ user: { id: "u1" } });
   return { useAuthStore };

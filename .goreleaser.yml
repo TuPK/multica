@@ -1,6 +1,6 @@
 version: 2
 
-project_name: multica
+project_name: delegora
 
 before:
   hooks:
@@ -17,8 +17,8 @@ release:
   replace_existing_artifacts: true
 
 builds:
-  - id: multica
-    main: ./cmd/multica
+  - id: delegora
+    main: ./cmd/delegora
     dir: server
     binary: delegora
     ldflags:
@@ -38,8 +38,8 @@ builds:
       - arm64
 
 archives:
-  # Legacy archive name kept so already-released CLIs (whose `multica update`
-  # looks for `multica_{os}_{arch}.{ext}`) can keep self-updating. Remove
+  # Legacy archive name kept so already-released CLIs (whose `delegora update`
+  # looks for `delegora_{os}_{arch}.{ext}`) can keep self-updating. Remove
   # once those versions are no longer in use.
   - id: legacy
     files:
@@ -79,7 +79,7 @@ changelog:
   sort: asc
 
 brews:
-  - name: multica
+  - name: delegora
     ids:
       - versioned
     repository:
@@ -90,10 +90,10 @@ brews:
     directory: Formula
     homepage: "https://github.com/multica-ai/multica"
     description: "Delegora CLI — local agent runtime and management tool for the Delegora platform"
-    # No license stanza: Multica ships under the Multica License (Apache 2.0
+    # No license stanza: Delegora ships under the Multica License (Apache 2.0
     # terms with additional conditions, see LICENSE), which has no SPDX
     # identifier, so declaring "Apache-2.0" here would be a false claim.
     install: |
-      bin.install "multica"
+      bin.install "delegora"
     test: |
-      system "#{bin}/multica", "version"
+      system "#{bin}/delegora", "version"

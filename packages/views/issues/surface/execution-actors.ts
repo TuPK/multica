@@ -1,4 +1,4 @@
-import type { AgentTask, WorkingAgentSummary } from "@multica/core/types";
+import type { AgentTask, WorkingAgentSummary } from "@delegora/core/types";
 
 export interface ExecutionActorRef {
   type: "agent" | "squad";

@@ -14,9 +14,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The models step of provisioning (plan 10.11) and the per-owner WeKnora login
@@ -355,7 +355,7 @@ func (s *KnowledgeService) ensureOwnerAccount(ctx context.Context, workspaceID, 
 		}
 		password, err := s.Box.Open(row.PasswordCiphertext)
 		if err != nil {
-			return fmt.Errorf("open owner password (was MULTICA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
+			return fmt.Errorf("open owner password (was DELEGORA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
 		}
 		login, err := s.Client.EnsureUser(ctx, knowledge.UserSpec{
 			Username: ownerLoginUsername(workspaceID, userID), Email: row.Email, Password: string(password),
@@ -432,7 +432,7 @@ func (s *KnowledgeService) RevealOwnerPassword(ctx context.Context, workspaceID,
 	}
 	password, err := s.Box.Open(row.PasswordCiphertext)
 	if err != nil {
-		return KnowledgeOwnerLogin{}, fmt.Errorf("open owner password (was MULTICA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
+		return KnowledgeOwnerLogin{}, fmt.Errorf("open owner password (was DELEGORA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
 	}
 	n, err := s.Queries.ClearKnowledgeOwnerPassword(ctx, db.ClearKnowledgeOwnerPasswordParams{WorkspaceID: workspaceID, UserID: userID})
 	if err != nil {

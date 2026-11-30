@@ -1,12 +1,12 @@
 ---
 title: Slack Bot
-description: 為 AI 代理建立一個 Slack Bot，在私聊、頻道以及 @Multica /help、/issue、/new、/clear 命令中使用它。
+description: 為 AI 代理建立一個 Slack Bot，在私聊、頻道以及 @Delegora /help、/issue、/new、/clear 命令中使用它。
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-Delegora 使用你自己的 Slack app。連線後，團隊成員可以私聊 Bot、在頻道里 @ 它，也可以用 `@Multica /help` 查看命令、`/issue` 建立任務、`/new` 新建 Delegora Chat、`/clear` 重置當前 Chat 的 AI 代理上下文。
+Delegora 使用你自己的 Slack app。連線後，團隊成員可以私聊 Bot、在頻道里 @ 它，也可以用 `@Delegora /help` 查看命令、`/issue` 建立任務、`/new` 新建 Delegora Chat、`/clear` 重置當前 Chat 的 AI 代理上下文。
 
 一個 Slack app 對應一個 Delegora AI 代理。需要接入多個 AI 代理時，為每個 AI 代理分別建立 app。
 
@@ -75,10 +75,10 @@ settings:
   token_rotation_enabled: false
 ```
 
-建立前可以把兩個 `Delegora` 改成 AI 代理的名字。不要刪除 manifest 中的權限或事件，否則私聊、頻道提及、回覆、`@Multica /help`、`/issue`、`/new` 或 `/clear` 可能無法工作。
+建立前可以把兩個 `Delegora` 改成 AI 代理的名字。不要刪除 manifest 中的權限或事件，否則私聊、頻道提及、回覆、`@Delegora /help`、`/issue`、`/new` 或 `/clear` 可能無法工作。
 
 <Callout type="warning">
-Slack slash command 名稱在整個 workspace 中共享。如果其他已安裝 app 佔用了 `/new` 或 `/clear`，Slack 會在建立或更新 app 時拒絕衝突命令。可以先解決名稱衝突，也可以傳送訊息形式的 `@Multica /new [訊息]` 或 `@Multica /clear [訊息]`，繞過原生 slash command 攔截。
+Slack slash command 名稱在整個 workspace 中共享。如果其他已安裝 app 佔用了 `/new` 或 `/clear`，Slack 會在建立或更新 app 時拒絕衝突命令。可以先解決名稱衝突，也可以傳送訊息形式的 `@Delegora /new [訊息]` 或 `@Delegora /clear [訊息]`，繞過原生 slash command 攔截。
 </Callout>
 
 <Callout type="warning">
@@ -150,11 +150,11 @@ Bot 只會響應明確 @ 它的頻道訊息。執行時，它會在權限允許�
 
 這需要 `files:read` 權限；應用如果是在附件支援之前安裝的，見第 1 步的提示。單個檔案不超過 20 MiB，一條訊息最多帶 10 個。超出大小、仍在上傳，或者存放在 Slack 之外（比如 Google Drive、Dropbox 連結）的檔案會被跳過，訊息文字仍然會交給 AI 代理。
 
-### 用 `@Multica /help` 查看命令
+### 用 `@Delegora /help` 查看命令
 
-在私聊、頻道或 thread 中傳送 `@Multica /help`，即可查看 `@Multica /help`、`@Multica /new [訊息]`、`@Multica /clear [訊息]` 和 `@Multica /issue <標題>`（後續行作為描述）。Delegora 會直接回覆，不建立 Chat 或執行，也不改變當前 Chat。
+在私聊、頻道或 thread 中傳送 `@Delegora /help`，即可查看 `@Delegora /help`、`@Delegora /new [訊息]`、`@Delegora /clear [訊息]` 和 `@Delegora /issue <標題>`（後續行作為描述）。Delegora 會直接回覆，不建立 Chat 或執行，也不改變當前 Chat。
 
-預設 manifest 僅註冊 `/issue`、`/new` 和 `/clear` 三個原生 slash command。使用 `@Multica /help` 無需修改 manifest 或重新安裝。原生 `/issue <描述>` 會讓 AI 代理根據描述建立任務。
+預設 manifest 僅註冊 `/issue`、`/new` 和 `/clear` 三個原生 slash command。使用 `@Delegora /help` 無需修改 manifest 或重新安裝。原生 `/issue <描述>` 會讓 AI 代理根據描述建立任務。
 
 ### 用 `/issue` 建立任務
 
@@ -172,13 +172,13 @@ Bot 只會響應明確 @ 它的頻道訊息。執行時，它會在權限允許�
 
 舊 Chat 仍保留在 Delegora 中，可以繼續從 Web、桌面端或移動端發訊息；切換到新 Chat 的只有 Slack 這條外部會話的後續訊息。
 
-在頻道或 thread 中，Slack 原生 slash command 的 payload 不包含目標 thread。請在目標 thread 裡傳送 `@Multica /new [訊息]`。
+在頻道或 thread 中，Slack 原生 slash command 的 payload 不包含目標 thread。請在目標 thread 裡傳送 `@Delegora /new [訊息]`。
 
 ### 用 `/clear` 清空當前 Chat 上下文
 
 在與 Bot 的私聊中，`/clear` 會保留當前 Delegora Chat，只重置 AI 代理可見的上下文。完整 Chat 歷史仍儲存在 Delegora 中。`/clear <訊息>` 會把訊息作為新上下文的第一輪；裸 `/clear` 會把邊界應用到下一條真實訊息。
 
-在頻道或 thread 中，請在目標 thread 裡傳送 `@Multica /clear [訊息]`，讓 Delegora 把邊界應用到正確的會話。
+在頻道或 thread 中，請在目標 thread 裡傳送 `@Delegora /clear [訊息]`，讓 Delegora 把邊界應用到正確的會話。
 
 ## 管理連線
 
@@ -191,7 +191,7 @@ Bot 只會響應明確 @ 它的頻道訊息。執行時，它會在權限允許�
 Delegora Cloud 無需額外配置。自託管部署需要先設定一個用於加密 Slack token 的金鑰：
 
 ```dotenv
-MULTICA_SLACK_SECRET_KEY=<base64 編碼的 32 位元組金鑰>
+DELEGORA_SLACK_SECRET_KEY=<base64 編碼的 32 位元組金鑰>
 ```
 
 可以這樣生成：
@@ -202,7 +202,7 @@ openssl rand -base64 32
 
 重啟 API 服務後，再連線 Slack app。該金鑰需要長期儲存：更換或丟失後，已有 token 無法解密，需要重新連線。
 
-帳號繫結連結使用 `MULTICA_APP_URL`，未設定時回退到 `FRONTEND_ORIGIN`；它需要指向成員可以訪問的 Delegora 地址。
+帳號繫結連結使用 `DELEGORA_APP_URL`，未設定時回退到 `FRONTEND_ORIGIN`；它需要指向成員可以訪問的 Delegora 地址。
 
 ## 常見問題
 
@@ -210,8 +210,8 @@ openssl rand -base64 32
 - **無法驗證 app**：確認 manifest 包含 `users:read`，更新權限後重新安裝 app。
 - **私聊沒有入口**：確認 `app_home.messages_tab_enabled` 為 `true`。
 - **頻道里沒有回覆**：確認 Bot 已被邀請進頻道，並在訊息中 @ 了它。
-- **`/help` 沒有到達 Delegora**：請傳送 `@Multica /help`；預設 manifest 不註冊原生 `/help`。
-- **`/issue`、`/new` 或 `/clear` 不存在**：確認 manifest 包含這三個 slash command 和 `commands` scope，隨後重新安裝 app。如果 Slack 提示 `/new` 或 `/clear` 已被佔用，請改用 `@Multica` 訊息形式，或先解決 workspace 級命令衝突。
+- **`/help` 沒有到達 Delegora**：請傳送 `@Delegora /help`；預設 manifest 不註冊原生 `/help`。
+- **`/issue`、`/new` 或 `/clear` 不存在**：確認 manifest 包含這三個 slash command 和 `commands` scope，隨後重新安裝 app。如果 Slack 提示 `/new` 或 `/clear` 已被佔用，請改用 `@Delegora` 訊息形式，或先解決 workspace 級命令衝突。
 - **檔案沒有送達 AI 代理**：確認 manifest 裡包含 `files:read`，並且在新增該權限後重新安裝過應用，同時確認檔案不超過 20 MiB。
 - **Bot 不執行**：檢查 AI 代理是否已歸檔，以及它使用的[執行時](/daemon-runtimes)是否線上。
 

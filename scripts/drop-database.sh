@@ -42,9 +42,9 @@ case "$POSTGRES_DB" in
     echo "Refusing to drop protected PostgreSQL database '$POSTGRES_DB'." >&2
     exit 1
     ;;
-  multica)
+  delegora)
     if [ "${ALLOW_MAIN_DB_DROP:-0}" != "1" ]; then
-      echo "Refusing to drop the default main database 'multica'." >&2
+      echo "Refusing to drop the default main database 'delegora'." >&2
       echo "Re-run with ALLOW_MAIN_DB_DROP=1 only if deleting the main checkout database is intentional." >&2
       exit 1
     fi

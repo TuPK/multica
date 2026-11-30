@@ -5,8 +5,8 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithI18n } from "../../test/i18n";
-import { ApiError } from "@multica/core/api";
-import type { ResearchSettings } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import type { ResearchSettings } from "@delegora/core/types";
 
 const mockUpdate = vi.hoisted(() => vi.fn());
 
@@ -16,9 +16,9 @@ const testState = vi.hoisted(() => ({
   role: "admin" as "owner" | "admin" | "member",
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-test-1" }));
-vi.mock("@multica/core/permissions", () => ({ useCurrentMember: () => ({ member: { role: testState.role } }) }));
-vi.mock("@multica/core/research", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-test-1" }));
+vi.mock("@delegora/core/permissions", () => ({ useCurrentMember: () => ({ member: { role: testState.role } }) }));
+vi.mock("@delegora/core/research", () => ({
   useResearchSettings: () => ({ data: testState.settings, isLoading: testState.isLoading }),
   useUpdateResearchSettings: () => ({ mutateAsync: mockUpdate, isPending: false }),
 }));
@@ -123,7 +123,7 @@ describe("ResearchTab", () => {
     await user.type(screen.getByLabelText("OpenAlex API key"), "k");
     await user.click(screen.getAllByRole("button", { name: "Save" })[0]!);
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringContaining("MULTICA_RESEARCH_SECRET_KEY")));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringContaining("DELEGORA_RESEARCH_SECRET_KEY")));
   });
 
   it("shows a plain failure toast for any other error, and keeps what was typed", async () => {

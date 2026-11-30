@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/processtree"
-	"github.com/multica-ai/multica/server/pkg/agent"
+	"github.com/TuPK/multica/server/internal/daemon/processtree"
+	"github.com/TuPK/multica/server/pkg/agent"
 )
 
 // shellResolveTTL bounds how long one login-shell PATH resolution is reused
@@ -90,7 +90,7 @@ func cachedShellResolvedAgents() map[string]string {
 // It is called once from LoadConfig at startup and again from the periodic
 // workspace sync (refreshAgentAvailability), so a CLI the user installs while
 // the daemon is already running gets picked up without a restart (MUL-5439).
-// Everything it reads is process-external (PATH, MULTICA_*_PATH, MULTICA_*_MODEL),
+// Everything it reads is process-external (PATH, DELEGORA_*_PATH, DELEGORA_*_MODEL),
 // so re-running it is the only way to observe such an install.
 //
 // A var so tests can stub discovery without installing real CLIs.
@@ -106,7 +106,7 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	// resolveAgentsViaLoginShell for the details and constraints.
 	//
 	// Laziness matters: the happy path (every agent on the daemon's PATH or
-	// pinned to an explicit MULTICA_*_PATH) must not pay the cost of
+	// pinned to an explicit DELEGORA_*_PATH) must not pay the cost of
 	// spawning the user's login shell — that touches their rc files and
 	// adds startup latency that scales with whatever they put in there. We
 	// only fork a shell when a bare command name actually missed LookPath.
@@ -128,7 +128,7 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 			}, true
 		}
 		// The shell fallback only rescues bare command names. An operator
-		// who pinned MULTICA_*_PATH to an absolute or relative path that
+		// who pinned DELEGORA_*_PATH to an absolute or relative path that
 		// doesn't exist should hard-miss, not silently get a different
 		// binary.
 		if strings.ContainsAny(cmd, "/\\") {
@@ -164,7 +164,7 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 			// runtime and then fail on every spawn.
 			//
 			// The Delegora runtime profile gate in the caller still applies:
-			// a bundled CLI without the `multica` profile is not a runtime.
+			// a bundled CLI without the `delegora` profile is not a runtime.
 			for _, p := range dshDesktopAppBundlePaths() {
 				if executableCandidate(p) {
 					return AgentEntry{
@@ -179,18 +179,18 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	}
 
 	agents := map[string]AgentEntry{}
-	if e, ok := probe("MULTICA_CLAUDE_PATH", "claude", "MULTICA_CLAUDE_MODEL"); ok {
+	if e, ok := probe("DELEGORA_CLAUDE_PATH", "claude", "DELEGORA_CLAUDE_MODEL"); ok {
 		agents["claude"] = e
 	}
-	if e, ok := probe("MULTICA_CODEX_PATH", "codex", "MULTICA_CODEX_MODEL"); ok {
+	if e, ok := probe("DELEGORA_CODEX_PATH", "codex", "DELEGORA_CODEX_MODEL"); ok {
 		agents["codex"] = e
 	}
-	if e, ok := probe("MULTICA_OPENCODE_PATH", "opencode", "MULTICA_OPENCODE_MODEL"); ok {
+	if e, ok := probe("DELEGORA_OPENCODE_PATH", "opencode", "DELEGORA_OPENCODE_MODEL"); ok {
 		agents["opencode"] = e
 	}
-	if e, ok := probe("MULTICA_CODEARTS_PATH", "codearts", "MULTICA_CODEARTS_MODEL"); ok {
+	if e, ok := probe("DELEGORA_CODEARTS_PATH", "codearts", "DELEGORA_CODEARTS_MODEL"); ok {
 		agents["codearts"] = e
-	} else if strings.TrimSpace(os.Getenv("MULTICA_CODEARTS_PATH")) == "" {
+	} else if strings.TrimSpace(os.Getenv("DELEGORA_CODEARTS_PATH")) == "" {
 		// The native CodeArts installer may update PATH only for future
 		// terminals. A GUI-launched daemon can still discover its stable
 		// user-level launcher. An explicit but invalid override remains a hard
@@ -206,22 +206,22 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 				agents["codearts"] = AgentEntry{
 					Path:    path,
 					Command: "codearts",
-					Model:   strings.TrimSpace(os.Getenv("MULTICA_CODEARTS_MODEL")),
+					Model:   strings.TrimSpace(os.Getenv("DELEGORA_CODEARTS_MODEL")),
 				}
 				break
 			}
 		}
 	}
-	if e, ok := probe("MULTICA_DEVECO_PATH", "deveco", "MULTICA_DEVECO_MODEL"); ok {
+	if e, ok := probe("DELEGORA_DEVECO_PATH", "deveco", "DELEGORA_DEVECO_MODEL"); ok {
 		agents["deveco"] = e
 	}
-	if e, ok := probe("MULTICA_OPENCLAW_PATH", "openclaw", "MULTICA_OPENCLAW_MODEL"); ok {
+	if e, ok := probe("DELEGORA_OPENCLAW_PATH", "openclaw", "DELEGORA_OPENCLAW_MODEL"); ok {
 		agents["openclaw"] = e
 	}
-	if e, ok := probe("MULTICA_HERMES_PATH", "hermes", "MULTICA_HERMES_MODEL"); ok {
+	if e, ok := probe("DELEGORA_HERMES_PATH", "hermes", "DELEGORA_HERMES_MODEL"); ok {
 		agents["hermes"] = e
 	}
-	if e, ok := probe("MULTICA_PI_PATH", "pi", "MULTICA_PI_MODEL"); ok {
+	if e, ok := probe("DELEGORA_PI_PATH", "pi", "DELEGORA_PI_MODEL"); ok {
 		agents["pi"] = e
 	}
 	// Built-in runtime identities (e.g. omp) are derived from the descriptor
@@ -236,16 +236,16 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 			agents[desc.ID] = e
 		}
 	}
-	if e, ok := probe("MULTICA_CURSOR_PATH", "cursor-agent", "MULTICA_CURSOR_MODEL"); ok {
+	if e, ok := probe("DELEGORA_CURSOR_PATH", "cursor-agent", "DELEGORA_CURSOR_MODEL"); ok {
 		agents["cursor"] = e
 	}
-	if e, ok := probe("MULTICA_COPILOT_PATH", "copilot", "MULTICA_COPILOT_MODEL"); ok {
+	if e, ok := probe("DELEGORA_COPILOT_PATH", "copilot", "DELEGORA_COPILOT_MODEL"); ok {
 		agents["copilot"] = e
 	}
-	if e, ok := probe("MULTICA_KIMI_PATH", "kimi", "MULTICA_KIMI_MODEL"); ok {
+	if e, ok := probe("DELEGORA_KIMI_PATH", "kimi", "DELEGORA_KIMI_MODEL"); ok {
 		agents["kimi"] = e
 	}
-	if e, ok := probe("MULTICA_REASONIX_PATH", "reasonix", "MULTICA_REASONIX_MODEL"); ok {
+	if e, ok := probe("DELEGORA_REASONIX_PATH", "reasonix", "DELEGORA_REASONIX_MODEL"); ok {
 		agents["reasonix"] = e
 	}
 	// DSH resolves here like any other CLI. Whether it is *usable* is decided
@@ -256,29 +256,29 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	// agent carrying the repair command, and the daemon logs it. Gating here
 	// instead made the drop invisible: the provider vanished from the
 	// availability set with nothing anywhere saying why.
-	if e, ok := probe("MULTICA_DSH_PATH", "dsh", "MULTICA_DSH_MODEL"); ok {
+	if e, ok := probe("DELEGORA_DSH_PATH", "dsh", "DELEGORA_DSH_MODEL"); ok {
 		agents["dsh"] = e
 	}
-	if e, ok := probe("MULTICA_KIRO_PATH", "kiro-cli", "MULTICA_KIRO_MODEL"); ok {
+	if e, ok := probe("DELEGORA_KIRO_PATH", "kiro-cli", "DELEGORA_KIRO_MODEL"); ok {
 		agents["kiro"] = e
 	}
-	if e, ok := probe("MULTICA_CODEBUDDY_PATH", "codebuddy", "MULTICA_CODEBUDDY_MODEL"); ok {
+	if e, ok := probe("DELEGORA_CODEBUDDY_PATH", "codebuddy", "DELEGORA_CODEBUDDY_MODEL"); ok {
 		agents["codebuddy"] = e
 	}
 	// agy 1.0.6 added a `--model` flag (MUL-3125), so Antigravity now takes a
-	// model env like every other backend. MULTICA_ANTIGRAVITY_MODEL seeds the
+	// model env like every other backend. DELEGORA_ANTIGRAVITY_MODEL seeds the
 	// daemon-wide default; its value is the exact `agy models` display string
 	// (e.g. "Claude Opus 4.6 (Thinking)"), not a provider/model slug.
-	if e, ok := probe("MULTICA_ANTIGRAVITY_PATH", "agy", "MULTICA_ANTIGRAVITY_MODEL"); ok {
+	if e, ok := probe("DELEGORA_ANTIGRAVITY_PATH", "agy", "DELEGORA_ANTIGRAVITY_MODEL"); ok {
 		agents["antigravity"] = e
 	}
 	// Meta Muse Code (`muse`) exposes its session protocol (MSP) through
 	// `muse serve`. The launcher script installs and updates the real binary
 	// under ~/.local/bin, so the PATH entry is what a host actually has.
-	if e, ok := probe("MULTICA_MUSE_PATH", "muse", "MULTICA_MUSE_MODEL"); ok {
+	if e, ok := probe("DELEGORA_MUSE_PATH", "muse", "DELEGORA_MUSE_MODEL"); ok {
 		agents["muse"] = e
 	}
-	if e, ok := probe("MULTICA_DEVIN_PATH", "devin", "MULTICA_DEVIN_MODEL"); ok {
+	if e, ok := probe("DELEGORA_DEVIN_PATH", "devin", "DELEGORA_DEVIN_MODEL"); ok {
 		agents["devin"] = e
 	}
 	// Qoder CLI ships as the `qodercli` binary (Qoder Desktop does not put it
@@ -287,38 +287,38 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	// fallback applies: a GUI/Launchpad-started daemon does not inherit the
 	// interactive shell PATH, and without the fallback a perfectly good
 	// qodercli install stayed invisible across restarts (MUL-5524).
-	if e, ok := probe("MULTICA_QODER_PATH", "qodercli", "MULTICA_QODER_MODEL"); ok {
+	if e, ok := probe("DELEGORA_QODER_PATH", "qodercli", "DELEGORA_QODER_MODEL"); ok {
 		agents["qoder"] = e
 	}
 	// Qoder CN CLI exposes the same ACP transport as Qoder CLI under a
 	// separate `qoderclicn` binary and account/config root. Register it as an
 	// independent provider so hosts with either or both editions get the
 	// matching runtime without a custom profile.
-	if e, ok := probe("MULTICA_QODERCLICN_PATH", "qoderclicn", "MULTICA_QODERCLICN_MODEL"); ok {
+	if e, ok := probe("DELEGORA_QODERCLICN_PATH", "qoderclicn", "DELEGORA_QODERCLICN_MODEL"); ok {
 		agents["qoderclicn"] = e
 	}
 	// ByteDance official TRAE CLI (the `traecli` binary from https://docs.trae.cn/cli),
-	// driven over ACP via `traecli acp serve --yolo`. MULTICA_TRAECLI_MODEL seeds
+	// driven over ACP via `traecli acp serve --yolo`. DELEGORA_TRAECLI_MODEL seeds
 	// the daemon-wide default model (a model id from the user's logged-in traecli
 	// catalog).
-	if e, ok := probe("MULTICA_TRAECLI_PATH", "traecli", "MULTICA_TRAECLI_MODEL"); ok {
+	if e, ok := probe("DELEGORA_TRAECLI_PATH", "traecli", "DELEGORA_TRAECLI_MODEL"); ok {
 		agents["traecli"] = e
 	}
 	// xAI Grok Build CLI (`grok`), driven over ACP via
-	// `grok agent --always-approve stdio`. MULTICA_GROK_MODEL seeds the
+	// `grok agent --always-approve stdio`. DELEGORA_GROK_MODEL seeds the
 	// daemon-wide default (e.g. grok-4.5).
-	if e, ok := probe("MULTICA_GROK_PATH", "grok", "MULTICA_GROK_MODEL"); ok {
+	if e, ok := probe("DELEGORA_GROK_PATH", "grok", "DELEGORA_GROK_MODEL"); ok {
 		agents["grok"] = e
 	}
 	// Qwen Code (`qwen`) runs headlessly with -p and stream-json. Its native
 	// QWEN.md and .qwen/skills task context is prepared by execenv.
-	if e, ok := probe("MULTICA_QWEN_PATH", "qwen", "MULTICA_QWEN_MODEL"); ok {
+	if e, ok := probe("DELEGORA_QWEN_PATH", "qwen", "DELEGORA_QWEN_MODEL"); ok {
 		agents["qwen"] = e
 	}
-	if e, ok := probe("MULTICA_AMP_PATH", "amp", "MULTICA_AMP_MODEL"); ok {
+	if e, ok := probe("DELEGORA_AMP_PATH", "amp", "DELEGORA_AMP_MODEL"); ok {
 		agents["amp"] = e
 	}
-	if e, ok := probe("MULTICA_DROID_PATH", "droid", "MULTICA_DROID_MODEL"); ok {
+	if e, ok := probe("DELEGORA_DROID_PATH", "droid", "DELEGORA_DROID_MODEL"); ok {
 		agents["droid"] = e
 	}
 	// QwenPaw (`qwenpaw`) is the QwenPaw CLI agent, driven over ACP via
@@ -326,18 +326,18 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	// session/set_model (it would rewrite QwenPaw's shared agent config), so
 	// ExecOptions.Model is ignored — see ModelSelectionSupported. Reading one
 	// here would only advertise a knob that silently does nothing.
-	if e, ok := probe("MULTICA_QWENPAW_PATH", "qwenpaw", ""); ok {
+	if e, ok := probe("DELEGORA_QWENPAW_PATH", "qwenpaw", ""); ok {
 		agents["qwenpaw"] = e
 	}
 	// Dim (`dim`) is the DimCode CLI agent, driven over ACP via `dim acp`.
-	// MULTICA_DIM_MODEL seeds the daemon-wide default (a model id from the
+	// DELEGORA_DIM_MODEL seeds the daemon-wide default (a model id from the
 	// user's logged-in dim catalog).
-	if e, ok := probe("MULTICA_DIM_PATH", "dim", "MULTICA_DIM_MODEL"); ok {
+	if e, ok := probe("DELEGORA_DIM_PATH", "dim", "DELEGORA_DIM_MODEL"); ok {
 		agents["dim"] = e
 	}
 	// MiniMax Code (`mcode`) exposes an ACP v1 server through `mcode acp`.
 	// Model selection is owned by the MCode runtime, so there is no model env.
-	if e, ok := probe("MULTICA_MCODE_PATH", "mcode", ""); ok {
+	if e, ok := probe("DELEGORA_MCODE_PATH", "mcode", ""); ok {
 		agents["mcode"] = e
 	}
 	// ZeroClaw (`zeroclaw`) is a Rust-based generic agent CLI, driven over
@@ -346,30 +346,30 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	// comes from ZeroClaw's own agent profile and ExecOptions.Model can never
 	// be applied — see ModelSelectionSupported. Reading one here would only
 	// advertise a knob that silently does nothing.
-	if e, ok := probe("MULTICA_ZEROCLAW_PATH", "zeroclaw", ""); ok {
+	if e, ok := probe("DELEGORA_ZEROCLAW_PATH", "zeroclaw", ""); ok {
 		agents["zeroclaw"] = e
 	}
 	// museapp (muse.ai) is not a CLI: there is no binary to discover. The
 	// daemon advertises a museapp runtime exactly when
-	// MULTICA_MUSEAPP_ENDPOINT points at a Muse receptionist; reachability and
+	// DELEGORA_MUSEAPP_ENDPOINT points at a Muse receptionist; reachability and
 	// protocol version are verified against the receptionist itself in
 	// probeBuiltinRuntime (there is no --version to run).
-	// MULTICA_MUSEAPP_MODEL is informational only — the backend's wire
+	// DELEGORA_MUSEAPP_MODEL is informational only — the backend's wire
 	// protocol has no model parameter, see ModelSelectionSupported.
-	if strings.TrimSpace(os.Getenv("MULTICA_MUSEAPP_ENDPOINT")) != "" {
+	if strings.TrimSpace(os.Getenv("DELEGORA_MUSEAPP_ENDPOINT")) != "" {
 		agents["museapp"] = AgentEntry{
 			Command: "museapp",
-			Model:   strings.TrimSpace(os.Getenv("MULTICA_MUSEAPP_MODEL")),
+			Model:   strings.TrimSpace(os.Getenv("DELEGORA_MUSEAPP_MODEL")),
 		}
 	}
-	if e, ok := probe("MULTICA_ZCODE_PATH", "zcode", "MULTICA_ZCODE_MODEL"); ok {
+	if e, ok := probe("DELEGORA_ZCODE_PATH", "zcode", "DELEGORA_ZCODE_MODEL"); ok {
 		agents["zcode"] = e
-	} else if strings.TrimSpace(os.Getenv("MULTICA_ZCODE_PATH")) == "" {
+	} else if strings.TrimSpace(os.Getenv("DELEGORA_ZCODE_PATH")) == "" {
 		for _, candidate := range zcodeDesktopAppBundlePaths() {
 			if executableCandidate(candidate) {
 				agents["zcode"] = AgentEntry{
 					Path: candidate, Command: "zcode",
-					Model: os.Getenv("MULTICA_ZCODE_MODEL"),
+					Model: os.Getenv("DELEGORA_ZCODE_MODEL"),
 				}
 				break
 			}
@@ -405,7 +405,7 @@ func executableCandidate(path string) bool {
 	return info.Mode().Perm()&0o111 != 0
 }
 
-// dshProbeFrame is the discovery frame a Multica-capable DSH profile prints for
+// dshProbeFrame is the discovery frame a Delegora-capable DSH profile prints for
 // `--probe`. Only these fields are read; the bundle owns everything else.
 type dshProbeFrame struct {
 	Version         int    `json:"v"`
@@ -414,7 +414,7 @@ type dshProbeFrame struct {
 	ProtocolVersion int    `json:"protocol_version"`
 }
 
-// dshProbeVerdict is what `dsh --profile multica --probe` actually said.
+// dshProbeVerdict is what `dsh --profile delegora --probe` actually said.
 //
 // The distinction is the point. "The profile is not installed" is a confirmed,
 // locally repairable fact that justifies installing it and taking a live
@@ -479,32 +479,32 @@ func parseDshProbeFrame(output string) (dshProbeFrame, bool) {
 	return dshProbeFrame{}, false
 }
 
-// probeDshMulticaProfile classifies one `--probe` attempt. See dshProbeVerdict
+// probeDshDelegoraProfile classifies one `--probe` attempt. See dshProbeVerdict
 // for why this is not a bool.
 //
 // Scoped to the caller's context as well as its own timeout: `--probe` boots a
 // whole DSH process, and a round abandoned by a shutting-down daemon should not
 // go on holding one for the rest of the timeout — once per retry, per provider.
-func probeDshMulticaProfile(ctx context.Context, executablePath string) dshProbeResult {
+func probeDshDelegoraProfile(ctx context.Context, executablePath string) dshProbeResult {
 	// A cancelled round says nothing about the profile, and it must be decided
 	// before the manifest: a shutdown is not evidence the profile is missing.
 	if ctx.Err() != nil {
 		return dshProbeResult{verdict: dshProbeUnavailable}
 	}
-	if dshMulticaProfileNeedsMigration() {
+	if dshDelegoraProfileNeedsMigration() {
 		return dshProbeResult{verdict: dshProbeNeedsMigration}
 	}
 	// A manifest that does not name the runtime is missing. Decide that before
 	// starting dsh: on current DSH, --probe against the skeleton a refused
 	// install leaves hangs until this timeout, and the file is already the answer.
-	if !dshMulticaProfilePresent() {
+	if !dshDelegoraProfilePresent() {
 		return dshProbeResult{verdict: dshProbeMissingProfile}
 	}
 
 	parent := ctx
 	ctx, cancel := context.WithTimeout(parent, dshProbeTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, executablePath, "--profile", dshMulticaProfileName, "--probe")
+	cmd := exec.CommandContext(ctx, executablePath, "--profile", dshDelegoraProfileName, "--probe")
 	// processtree, not cmd.Output: `--probe` boots a whole DSH profile, so the
 	// process it starts is a tree. Killing only the direct child leaves
 	// grandchildren holding the stdout pipe open — which is both a leaked
@@ -555,7 +555,7 @@ func probeDshMulticaProfile(ctx context.Context, executablePath string) dshProbe
 	// A present manifest must never authorize installation. Unknown failures
 	// stay transient; a completed core-compatibility refusal below is manual
 	// repair and uses the existing confirmation lifecycle before demotion.
-	if !dshMulticaProfilePresent() {
+	if !dshDelegoraProfilePresent() {
 		return dshProbeResult{verdict: dshProbeMissingProfile}
 	}
 	detail := dshProbeDiagnostic(runErr, stdout.Bytes(), stderr.Bytes())
@@ -564,14 +564,14 @@ func probeDshMulticaProfile(ctx context.Context, executablePath string) dshProbe
 	if ctx.Err() == nil && completed {
 		if summary := dshCompatibilitySummary(stderr.String(), dshBridgeCompatibilityRefusal); summary != "" {
 			repairSummary := fmt.Sprintf(
-				"%s; back up and inspect %q, update the Delegora bridge to a build compatible with the installed DSH, and rerun dsh --profile multica --probe.",
-				summary, dshMulticaProfileManifestPath())
+				"%s; back up and inspect %q, update the Delegora bridge to a build compatible with the installed DSH, and rerun dsh --profile delegora --probe.",
+				summary, dshDelegoraProfileManifestPath())
 			return dshProbeResult{verdict: dshProbeNeedsMigration, repairSummary: repairSummary, detail: repairSummary + " " + detail}
 		}
 		if summary := dshCompatibilitySummary(stderr.String(), dshCoreCompatibilityRefusal); summary != "" {
 			repairSummary := fmt.Sprintf(
-				"%s; back up and inspect %q to align profile-local DSH core dependencies with the application packages, retain required independent plugins, and rerun dsh --profile multica --probe.",
-				summary, dshMulticaProfileManifestPath())
+				"%s; back up and inspect %q to align profile-local DSH core dependencies with the application packages, retain required independent plugins, and rerun dsh --profile delegora --probe.",
+				summary, dshDelegoraProfileManifestPath())
 			return dshProbeResult{verdict: dshProbeNeedsMigration, repairSummary: repairSummary, detail: repairSummary + " " + detail}
 		}
 	}

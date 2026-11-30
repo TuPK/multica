@@ -19,9 +19,9 @@ Phân hệ `platform-management` gồm dịch vụ độc lập ở `platform-ma
 | Thành phần | Cổng cố định | Vị trí mã nguồn | Vai trò |
 | --- | --- | --- | --- |
 | Landing | `30002` | `Dockerfile.landing`, `docker-compose.landing.yml` | Trang giới thiệu |
-| Multica Web | `30000` | `apps/web/` + `packages/views/` | Ứng dụng web cho người dùng cuối & chủ workspace |
+| Delegora Web | `30000` | `apps/web/` + `packages/views/` | Ứng dụng web cho người dùng cuối & chủ workspace |
 | Platform Console | `30001` | `platform-management/console/` | SPA quản trị cho staff (`admin`, `billing`, `support`), phục vụ tĩnh bởi `platform-server` và proxy `/api/platform/*` về cổng API |
-| Platform API | `8095` | `platform-management/cmd/platform-server/`, `platform-management/internal/` | HTTP API nội bộ cho Multica server (`/api/v1/internal/*`, `/api/v1/subscriptions/*`) và cho Console (`/api/platform/*`) |
+| Platform API | `8095` | `platform-management/cmd/platform-server/`, `platform-management/internal/` | HTTP API nội bộ cho Delegora server (`/api/v1/internal/*`, `/api/v1/subscriptions/*`) và cho Console (`/api/platform/*`) |
 
 > **Ràng buộc cố định:** Không thay đổi bất kỳ cổng nào trong bốn cổng trên (`30002`, `30000`, `30001`, `8095`) hoặc cơ chế proxy `/api/platform/` tại `platform-management/internal/server/server.go:116-134`.
 
@@ -29,9 +29,9 @@ Phân hệ `platform-management` gồm dịch vụ độc lập ở `platform-ma
 
 | Gói / Thư mục | Phụ thuộc trực tiếp (`package.json`) | Ranh giới từ `AGENTS.md` và `D37` |
 | --- | --- | --- |
-| `platform-management/console` (`@multica/platform-console`) | `@multica/core`, `@multica/ui`, `@tanstack/react-query`, `zod`, `shadcn`, `tw-animate-css` | Chỉ dùng `@multica/core` và `@multica/ui`. **Không** phụ thuộc `@multica/views`, `next/*`, `react-router-dom`. |
-| `packages/views/billing/` & `packages/views/settings/components/` | `@multica/core`, `@multica/ui`, `react-i18next`, `sonner` | Dùng cho cả `apps/web` và `apps/desktop`. Không định nghĩa store Zustand, không import `next/*` hay `react-router-dom` (dùng `useNavigation()`, `<AppLink>`). |
-| `packages/ui/` (`@multica/ui`) | Primitives Base UI / shadcn, `@multica/ui/icons`, `packages/ui/styles/tokens.css` | Không chứa logic nghiệp vụ, không import `@multica/core`. Mọi icon lấy từ `@multica/ui/icons`. |
+| `platform-management/console` (`@delegora/platform-console`) | `@delegora/core`, `@delegora/ui`, `@tanstack/react-query`, `zod`, `shadcn`, `tw-animate-css` | Chỉ dùng `@delegora/core` và `@delegora/ui`. **Không** phụ thuộc `@delegora/views`, `next/*`, `react-router-dom`. |
+| `packages/views/billing/` & `packages/views/settings/components/` | `@delegora/core`, `@delegora/ui`, `react-i18next`, `sonner` | Dùng cho cả `apps/web` và `apps/desktop`. Không định nghĩa store Zustand, không import `next/*` hay `react-router-dom` (dùng `useNavigation()`, `<AppLink>`). |
+| `packages/ui/` (`@delegora/ui`) | Primitives Base UI / shadcn, `@delegora/ui/icons`, `packages/ui/styles/tokens.css` | Không chứa logic nghiệp vụ, không import `@delegora/core`. Mọi icon lấy từ `@delegora/ui/icons`. |
 
 **[Đã xong] Quét CSS dùng chung:** `platform-management/console/src/styles.css` đã thêm `@source "../../../packages/ui"` (commit `6d7d1d646`), nên các class của `Dialog`, `Table`, `Button` trong `packages/ui` được sinh đầy đủ.
 
@@ -117,13 +117,13 @@ Từ mã nguồn `@astryxdesign/core` và `@astryxdesign/theme-neutral` tại `$
    - Trạng thái vận hành bình thường hoặc độ ưu tiên dùng `StatusDot` + nhãn văn bản (hoặc badge sắc độ dịu `neutral`/`green` tint); dành `Badge` nổi bật cho trạng thái ngoại lệ cần hành động hoặc phân loại danh mục.
    - Không dùng `Badge` cho siêu dữ liệu như số lượng ghế, ngày tháng, thời lượng (dùng `Text` phụ).
 
-### 2.2 Hệ thống Token của Astryx và đối chiếu với `@multica/ui`
+### 2.2 Hệ thống Token của Astryx và đối chiếu với `@delegora/ui`
 
 #### A. Màu sắc & Bề mặt (Surface Hierarchy)
 
 Astryx định nghĩa phân tầng bề mặt `body → surface → card → popover` thích ứng sáng/tối. Đối chiếu với `packages/ui/styles/tokens.css`:
 
-| Vai trò trong Astryx (`tokens.stylex.ts`) | Giá trị mẫu Astryx (`neutral` / default) | Token tương ứng trong `@multica/ui` (`tokens.css`) | Lớp Tailwind sử dụng trong repo |
+| Vai trò trong Astryx (`tokens.stylex.ts`) | Giá trị mẫu Astryx (`neutral` / default) | Token tương ứng trong `@delegora/ui` (`tokens.css`) | Lớp Tailwind sử dụng trong repo |
 | --- | --- | --- | --- |
 | `--color-background-body` | `#F1F4F7` (light) / `#111112` (dark) | `--app-shell` / `--page-canvas` (`--background`) | `bg-app-shell`, `bg-page-canvas`, `bg-background` |
 | `--color-background-surface` | `#FFFFFF` / `#1F1F22` | `--surface` | `bg-surface` |
@@ -145,9 +145,9 @@ Astryx định nghĩa phân tầng bề mặt `body → surface → card → pop
 
 #### B. Thang chữ (Typography Scale)
 
-Astryx dùng thang nhân học `base = 14px, ratio = 1.2` (`tokens.stylex.ts:362-477`). Repo Multica quy định **chỉ dùng thang `--text-*` theo vai trò** trong `packages/ui/styles/tokens.css:94-128`. Bảng ánh xạ chuẩn:
+Astryx dùng thang nhân học `base = 14px, ratio = 1.2` (`tokens.stylex.ts:362-477`). Repo Delegora quy định **chỉ dùng thang `--text-*` theo vai trò** trong `packages/ui/styles/tokens.css:94-128`. Bảng ánh xạ chuẩn:
 
-| Vai trò trong Astryx (`Text` / `Heading`) | Cỡ / Dòng trong Astryx | Token bắt buộc trong Multica (`tokens.css`) | Lớp Tailwind hợp lệ | Cách dùng trong `platform-management` |
+| Vai trò trong Astryx (`Text` / `Heading`) | Cỡ / Dòng trong Astryx | Token bắt buộc trong Delegora (`tokens.css`) | Lớp Tailwind hợp lệ | Cách dùng trong `platform-management` |
 | --- | --- | --- | --- | --- |
 | `Heading level={1}` (Page title) | `24px / 32px`, `semibold` | `--text-display-sm` (`24px / 32px`) hoặc `--text-title-lg` (`20px / 28px`) | `text-display-sm font-semibold` (trang độc lập) hoặc `text-title-lg font-semibold` (header thanh gọn) | Tiêu đề chính của màn hình (`PageHeader`) |
 | `Heading level={2}` (Card / Dialog / Major section) | `20px / 28px`, `semibold` | `--text-title-lg` (`20px / 28px`) hoặc `--text-title` (`18px / 28px`) | `text-title-lg font-semibold` / `text-title font-semibold` | Số liệu KPI trong thẻ Overview, tiêu đề Dialog |
@@ -164,34 +164,34 @@ Astryx dùng thang nhân học `base = 14px, ratio = 1.2` (`tokens.stylex.ts:362
 
 #### C. Khoảng cách, Bo góc, Đổ bóng và Kích thước phần tử
 
-| Nhóm Token | Quy ước Astryx (`tokens.stylex.ts`) | Quy ước tương ứng trong `@multica/ui` (`tokens.css`) |
+| Nhóm Token | Quy ước Astryx (`tokens.stylex.ts`) | Quy ước tương ứng trong `@delegora/ui` (`tokens.css`) |
 | --- | --- | --- |
 | **Spacing** | Lưới `4px` (`0.25rem`): `--spacing-1` (`4px`), `--spacing-2` (`8px`), `--spacing-3` (`12px`), `--spacing-4` (`16px`), `--spacing-6` (`24px`), `--spacing-8` (`32px`). | Dùng thang Tailwind chuẩn (`gap-1`, `gap-2`, `gap-3`, `gap-4`, `gap-6`, `p-4`, `p-6`). Không dùng giá trị lẻ. |
-| **Element Sizes** | `sm = 28px`, `md = 32px`, `lg = 36px` (`--size-element-*`). | Khớp với Button/Input của Multica: `--button-height-sm: 1.75rem (28px)`, `--button-height-default: 2rem (32px)`, `--button-height-lg: 2.25rem (36px)`. |
+| **Element Sizes** | `sm = 28px`, `md = 32px`, `lg = 36px` (`--size-element-*`). | Khớp với Button/Input của Delegora: `--button-height-sm: 1.75rem (28px)`, `--button-height-default: 2rem (32px)`, `--button-height-lg: 2.25rem (36px)`. |
 | **Border Radius** | `inner = 4px/6px`, `element = 8px/10px`, `container = 12px`, `full = 9999px`. Công thức đồng tâm: `inner_radius = max(0px, outer_radius - padding)`. | `--radius-sm` (`4px`), `--radius-md` (`6px`), `--radius-lg` (`8px` - controls), `--radius-xl` (`12px` - cards/dialogs), `rounded-full` (status dots/pills). |
 | **Elevation / Shadow** | 4 mức: `none` (mặc định cho mọi Card/Banner trong luồng trang), `low` (nổi nhẹ), `med` (Popover/Menu), `high` (Modal Dialog). | Mặc định Card/Section trong trang dùng `shadow-none` + `border-surface-border`; Menu dùng `--menu-shadow`; Dialog dùng `--floating-shadow`. |
 
 ### 2.3 Danh mục thành phần Astryx và ánh xạ sang mã nguồn hiện tại
 
-*(Cập nhật `2026-11-20` theo mã nguồn sau commit `26525d7c5`. Bản trước mô tả quy ước "dựng bằng `@multica/ui`", nhưng Console hiện import trực tiếp nhiều thành phần của `@astryxdesign/core`; bảng dưới ghi đúng những gì đang dùng.)*
+*(Cập nhật `2026-11-20` theo mã nguồn sau commit `26525d7c5`. Bản trước mô tả quy ước "dựng bằng `@delegora/ui`", nhưng Console hiện import trực tiếp nhiều thành phần của `@astryxdesign/core`; bảng dưới ghi đúng những gì đang dùng.)*
 
-Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các tệp `.test.`. `packages/ui/` và `packages/views/` hiện không import `@astryxdesign/core`. Các thành phần của `@multica/ui` (Button, Select, Input, Checkbox, Tabs, Dialog, Alert, icon từ `@multica/ui/icons`) vẫn được dùng song song với Astryx.
+Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các tệp `.test.`. `packages/ui/` và `packages/views/` hiện không import `@astryxdesign/core`. Các thành phần của `@delegora/ui` (Button, Select, Input, Checkbox, Tabs, Dialog, Alert, icon từ `@delegora/ui/icons`) vẫn được dùng song song với Astryx.
 
 | Thành phần Astryx (`@astryxdesign/core`) | Vai trò trong Astryx | Hiện trạng trong Console |
 | --- | --- | --- |
-| `AppShell` + `SideNav` (`SideNavSection`, `SideNavItem`, `SideNavCollapseButton`) | Khung ứng dụng ngoài cùng và thanh điều hướng trái, thu gọn được | `components/Layout.tsx` dùng `AppShell` (`variant="section"`, `contentPadding={0}`) và `SideNav` có `collapsible` với `SideNavCollapseButton`. Theme `blue-white` tô thanh điều hướng bằng xanh Multica (`--sidebar: #0054a6`, chữ trắng) trong `styles.css`. `SidebarProvider` / `Sidebar` của `@multica/ui/components/ui/sidebar` có sẵn nhưng Console chưa dùng. |
+| `AppShell` + `SideNav` (`SideNavSection`, `SideNavItem`, `SideNavCollapseButton`) | Khung ứng dụng ngoài cùng và thanh điều hướng trái, thu gọn được | `components/Layout.tsx` dùng `AppShell` (`variant="section"`, `contentPadding={0}`) và `SideNav` có `collapsible` với `SideNavCollapseButton`. Theme `blue-white` tô thanh điều hướng bằng xanh Delegora (`--sidebar: #0054a6`, chữ trắng) trong `styles.css`. `SidebarProvider` / `Sidebar` của `@delegora/ui/components/ui/sidebar` có sẵn nhưng Console chưa dùng. |
 | `Layout` (`LayoutHeader`, `LayoutContent`) | Bố cục theo vùng cho mỗi màn hình | Dùng trong 9 tệp màn hình (`screens/*.tsx`). |
 | `Heading`, `Text`, `Divider` (dựng `PageHeader`) | Tiêu đề cấp 1, văn bản phụ, vạch ngăn | `components/PageHeader.tsx` ghép ba thành phần này. Hàng đầu gồm nút quay lại, tiêu đề, `badge`, `meta`; bên phải là `actions` và `HeaderControls`. `Divider` đóng header một lần duy nhất; `description` nằm dưới vạch ngăn, để chiều cao header không đổi giữa các trang. |
 | Điều khiển ngôn ngữ và theme (không có trong Astryx) | — | `components/PreferenceControls.tsx`: `LanguageSwitch` (EN/VI) và `ThemeSwitch` (`blue-white`, `light`, `dark`) là nhóm nút phân đoạn (`role="group"`, mỗi nút có `aria-pressed`), không dùng `<select>`. `components/header-controls.tsx` đưa các điều khiển này, cùng email, vai trò và nút đăng xuất, lên cùng hàng với tiêu đề trang. |
 | `Section` | Đơn vị phân vùng mặc định trên trang, không viền | Dùng trực tiếp `@astryxdesign/core/Section` ở 16 tệp. |
-| `Card` | Khối có viền cho KPI, hộp đăng nhập, widget độc lập | Dùng `@astryxdesign/core/Card` ở 19 tệp. Console không import `@multica/ui/components/ui/card`. Việc giảm "Card soup" vẫn là mục còn mở ở mục 3.1. |
+| `Card` | Khối có viền cho KPI, hộp đăng nhập, widget độc lập | Dùng `@astryxdesign/core/Card` ở 19 tệp. Console không import `@delegora/ui/components/ui/card`. Việc giảm "Card soup" vẫn là mục còn mở ở mục 3.1. |
 | `MetadataList` + `MetadataListItem` | Danh sách cặp khóa–giá trị | `components/MetadataList.tsx` bọc `MetadataList` và `MetadataListItem` của Astryx, nhận `columns` từ 1 đến 4. |
-| `Table` | Bảng dữ liệu tràn viền vùng chứa | Dùng `@astryxdesign/core/Table` (`Table`, `pixel`, `proportional`) ở 24 tệp. Không tệp nào dùng `@multica/ui/components/ui/table`. Thanh lọc dùng `Input` và `Select` của `@multica/ui` (lần lượt 17 và 15 tệp). |
+| `Table` | Bảng dữ liệu tràn viền vùng chứa | Dùng `@astryxdesign/core/Table` (`Table`, `pixel`, `proportional`) ở 24 tệp. Không tệp nào dùng `@delegora/ui/components/ui/table`. Thanh lọc dùng `Input` và `Select` của `@delegora/ui` (lần lượt 17 và 15 tệp). |
 | `Badge` & `StatusDot` | `StatusDot` và nhãn chữ cho trạng thái thường; `Badge` ngữ nghĩa cho trạng thái cần chú ý và phân loại | `components/StatusBadge.tsx` dùng `Badge` và `StatusDot` của Astryx, theo bảng `STATUS_CONFIG`: trạng thái bình thường hoặc không hoạt động là `kind: "quiet"` (chấm + chữ); trạng thái ngoại lệ hoặc chuyển tiếp là `kind: "badge"` với `badgeVariant`; vai trò là `Badge` không có chấm. Trong `StatusBadge.tsx` không còn màu `emerald-*`, `amber-*` hay mã hex. |
-| `Banner` | Thông báo bền vững (`info`, `warning`, `error`, `success`) | Dùng `@astryxdesign/core/Banner` ở 5 tệp. Song song, `Alert` của `@multica/ui/components/ui/alert` được dùng ở 14 tệp. |
-| `Dialog`, `Field` | Hộp thoại và trường biểu mẫu | `@astryxdesign/core/Dialog` ở 2 tệp và `Field` ở 3 tệp. Phần lớn hộp thoại vẫn dùng `@multica/ui/components/ui/dialog` (9 tệp). |
+| `Banner` | Thông báo bền vững (`info`, `warning`, `error`, `success`) | Dùng `@astryxdesign/core/Banner` ở 5 tệp. Song song, `Alert` của `@delegora/ui/components/ui/alert` được dùng ở 14 tệp. |
+| `Dialog`, `Field` | Hộp thoại và trường biểu mẫu | `@astryxdesign/core/Dialog` ở 2 tệp và `Field` ở 3 tệp. Phần lớn hộp thoại vẫn dùng `@delegora/ui/components/ui/dialog` (9 tệp). |
 | `EmptyState` | Khung trống có icon, tiêu đề, mô tả và hành động | `components/EmptyState.tsx` bọc `Card` và `EmptyState` của Astryx, nhận `title`, `description`, `icon`, `actions`, `isCompact`. |
-| `TabList` (`Tab`) | Thanh chuyển tab | `@multica/ui/components/ui/tabs` (`Tabs`, `TabsList`, `TabsTrigger`) ở 4 tệp, ví dụ `screens/Orders.tsx`. Không còn `role="tab"` tự dựng trong `platform-management/console/src/` (đã kiểm tra bằng grep). |
+| `TabList` (`Tab`) | Thanh chuyển tab | `@delegora/ui/components/ui/tabs` (`Tabs`, `TabsList`, `TabsTrigger`) ở 4 tệp, ví dụ `screens/Orders.tsx`. Không còn `role="tab"` tự dựng trong `platform-management/console/src/` (đã kiểm tra bằng grep). |
 
 ---
 
@@ -238,10 +238,10 @@ Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các 
 ### 3.2 Những phần có thể tái sử dụng nguyên trạng (Reuse as-is)
 
 - **Tầng API & Schema của Console (`platform-management/console/src/api/client.ts`, `schemas.ts`, `hooks.ts`):** Giữ nguyên `platformFetch`, `PlatformApiError`, `parseWithFallback`, hệ thống khóa `platformKeys`, và toàn bộ hook hiện có (gồm cả các hook mới cho `price-changes`, `accounts`, `tenantUsage`, `billingProfile`, `einvoices`, `paymentNotices`).
-- **Tầng Primitives trong `@multica/ui` (`packages/ui/components/ui/`):** Đã có đầy đủ `sidebar`, `tabs`, `table`, `select`, `checkbox`, `switch`, `badge`, `button`, `dialog`, `alert-dialog`, `alert`, `empty`, `field`, `skeleton`, `spinner`, `tooltip`, `separator`.
+- **Tầng Primitives trong `@delegora/ui` (`packages/ui/components/ui/`):** Đã có đầy đủ `sidebar`, `tabs`, `table`, `select`, `checkbox`, `switch`, `badge`, `button`, `dialog`, `alert-dialog`, `alert`, `empty`, `field`, `skeleton`, `spinner`, `tooltip`, `separator`.
 - **Hệ thống bố cục Settings phía Tenant (`packages/views/settings/components/settings-layout.tsx`):** `SettingsTab`, `SettingsSection`, `SettingsCard`, `SettingsRow`, `SettingsViewTabs`, `SettingsReadOnlyNotice` đã tuân thủ rất sát mẫu `settings` của Astryx.
 - **Logic đồng bộ thanh toán trong `packages/views/settings/components/billing-tab.tsx`:** Giữ nguyên state machine idempotency, polling ghế, preview đổi gói và kiểm tra quyền.
-- **Tách logic thuần `packages/views/billing/plan-audience.ts`:** Đã là hàm thuần, có test; dùng lại được cho hiển thị `audience` trên Console nếu cần (cần kiểm tra ranh giới: Console không được import `@multica/views`, nên phải tách sang `@multica/core` nếu muốn chia sẻ).
+- **Tách logic thuần `packages/views/billing/plan-audience.ts`:** Đã là hàm thuần, có test; dùng lại được cho hiển thị `audience` trên Console nếu cần (cần kiểm tra ranh giới: Console không được import `@delegora/views`, nên phải tách sang `@delegora/core` nếu muốn chia sẻ).
 
 ---
 
@@ -266,13 +266,13 @@ Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các 
 | `Login.tsx` | Còn `Card`, chưa theo `login-sso` | Template `login-sso` (`Center` + `Card maxWidth={400}` + `VStack gap={4}`) | Nền ngoài `bg-app-shell`, `Card` `max-w-sm shadow-none border-surface-border`, thông báo bằng `Alert`, ô mã 6 số và TOTP dùng `font-mono tabular-nums tracking-widest`, nút `Button` có `disabled` + `aria-busy` + `Spinner`. |
 | `Overview.tsx` | Còn `text-title-xl`, `emerald`, 24 `Card`, thiếu `pending_orders` / `by_plan` / `usage_*` | Template `dashboard` (`Grid` KPI Cards + `Section` + `Separator`) | 1. Thay `text-title-xl` bằng `text-display-sm font-semibold tabular-nums`; `emerald-*` bằng `text-success`.<br>2. Ba `Section` phân tách bởi `Separator`: KPI (`Total Workspaces`, `Active`, `Sign-ups (7d)`, `Pending Orders`, `Read-Only`, `Suspended`, `Pending Deletion`); phân bổ theo gói (`by_plan`); số liệu sử dụng toàn nền tảng (`usage_*`, dùng `MetadataList`, `formatBytes` cho `usage_storage_bytes`). |
 | `Tenants.tsx` | Có `EmptyState`, `Table` | Template `table-filter` | Đặt `PageHeader`, thanh tìm kiếm có nút xóa nhanh, bảng phẳng `shadow-none`, cột `Status` dùng `StatusBadge` có chấm, cột số `tabular-nums`. |
-| `TenantDetail.tsx` | 38 `Card`, 3 `<select>` thô, `emerald` cứng | Template Detail Page (`PageHeader` + `Banner` + `Section` + `MetadataList` + `Table`) | 1. Thay 38 `Card` bằng `Section`/`MetadataList`/`Table`.<br>2. `PageHeader` có tên tenant, `slug` & `id` (mono), `StatusBadge`, nút `Change status` và `Edit subscription`.<br>3. `Banner` (`Alert`) khi có `state.reason` hoặc `deletion_scheduled_at`.<br>4. Khối mức dùng: `MetadataList` + bảng dòng phí theo ngày từ `useTenantUsage` (**xác nhận lại trong mã**).<br>5. Khối hồ sơ thanh toán: `MetadataList` + trạng thái xác minh (`useTenantBillingProfile`).<br>6. Bảng `Recent Orders`, `Workspace Audit Log` tràn viền (`padding={0}`).<br>7. Thay 3 `<select>` thô (`:1106`, `:1168`, `:1245`) bằng `Select` của `@multica/ui`. |
+| `TenantDetail.tsx` | 38 `Card`, 3 `<select>` thô, `emerald` cứng | Template Detail Page (`PageHeader` + `Banner` + `Section` + `MetadataList` + `Table`) | 1. Thay 38 `Card` bằng `Section`/`MetadataList`/`Table`.<br>2. `PageHeader` có tên tenant, `slug` & `id` (mono), `StatusBadge`, nút `Change status` và `Edit subscription`.<br>3. `Banner` (`Alert`) khi có `state.reason` hoặc `deletion_scheduled_at`.<br>4. Khối mức dùng: `MetadataList` + bảng dòng phí theo ngày từ `useTenantUsage` (**xác nhận lại trong mã**).<br>5. Khối hồ sơ thanh toán: `MetadataList` + trạng thái xác minh (`useTenantBillingProfile`).<br>6. Bảng `Recent Orders`, `Workspace Audit Log` tràn viền (`padding={0}`).<br>7. Thay 3 `<select>` thô (`:1106`, `:1168`, `:1245`) bằng `Select` của `@delegora/ui`. |
 | `UserDetail.tsx` | 10 `Card` | Template Detail Page | `PageHeader` có nhóm nút (`Suspend`/`Reinstate`, `Sign out everywhere`, `Reset two-step sign-in`), `Alert` khi `account.reason` hoặc suspended, `MetadataList` cho `Account Record`, `Section` + `Table` cho `Workspace Memberships`. |
 | `Users.tsx` | Có `EmptyState` | Template `table-filter` | Đồng bộ với `Tenants.tsx`. |
-| `Orders.tsx` | Đã nối `App.tsx`; còn `role="tab"` tự chế; chưa có `kind` / `Write off` | Template `table-filter` + `TabList` | 1. `PageHeader`.<br>2. Thay `<button role="tab">` (`:200`) bằng `Tabs` / `TabsList` / `TabsTrigger` từ `@multica/ui`.<br>3. Hiển thị `order.kind` (`subscribe`, `change_plan`, `add_seats`, `renew`, `usage`).<br>4. Đơn `usage` ở `pending`: nút `Write off` chỉ cho `admin` (đúng quy tắc `orders.go:296`).<br>5. Icon `Check` (`:271`) dùng `text-success`. |
+| `Orders.tsx` | Đã nối `App.tsx`; còn `role="tab"` tự chế; chưa có `kind` / `Write off` | Template `table-filter` + `TabList` | 1. `PageHeader`.<br>2. Thay `<button role="tab">` (`:200`) bằng `Tabs` / `TabsList` / `TabsTrigger` từ `@delegora/ui`.<br>3. Hiển thị `order.kind` (`subscribe`, `change_plan`, `add_seats`, `renew`, `usage`).<br>4. Đơn `usage` ở `pending`: nút `Write off` chỉ cho `admin` (đúng quy tắc `orders.go:296`).<br>5. Icon `Check` (`:271`) dùng `text-success`. |
 | `Plans.tsx` | Đã nối; đã bỏ trường giá; còn 2 checkbox thô; chưa có `audience` / `billing_model` | Template `table` + `Dialog` (`purpose="form"`) | 1. Thay `<input type="checkbox">` (`:470`, `:481`) bằng `Checkbox` hoặc `Switch`.<br>2. Thêm cột `Audience` (`any`, `individual`, `business`) và `Billing Model` (`seat`, `usage`) vào bảng gói (cần thêm vào `PlanSchema` nếu chưa có).<br>3. Giữ `currency` trong `PUT` (đã được `plan_currency_locked` xử lý). |
 | `PriceSchedule.tsx` | **[Mới]** Có dialog lập lịch, `dry_run`, cảnh báo đổi lớn | Template `Dialog` (`purpose="form"`) + `Banner` | Thay `amber-*` (`:510-513`) và `emerald-*` (`:561`) bằng `bg-warning/10 text-warning` và `text-success`; thay checkbox thô (`:521`); xác nhận lại `min_effective_from` và bảng lịch sử giá. |
-| `Accounts.tsx` | **[Mới]** Có tạo tài khoản, lọc trạng thái, hủy, gửi lại thư chào | Template `table` + `Dialog` (`purpose="form"`) | 1. Thay `role="tab"` (`:534`) bằng `Tabs`.<br>2. Thay 3 `<select>` (`:689`, `:830`, `:883`) và checkbox (`:908`) bằng `@multica/ui`.<br>3. Thay `amber-*`/`emerald-*` (`:170`, `:185`, `:512`) bằng token.<br>4. `PageHeader` với nút `Create account`. |
+| `Accounts.tsx` | **[Mới]** Có tạo tài khoản, lọc trạng thái, hủy, gửi lại thư chào | Template `table` + `Dialog` (`purpose="form"`) | 1. Thay `role="tab"` (`:534`) bằng `Tabs`.<br>2. Thay 3 `<select>` (`:689`, `:830`, `:883`) và checkbox (`:908`) bằng `@delegora/ui`.<br>3. Thay `amber-*`/`emerald-*` (`:170`, `:185`, `:512`) bằng token.<br>4. `PageHeader` với nút `Create account`. |
 | `PaymentNotices.tsx` | **[Mới]** Có `Table` | Template `table-filter` + `Dialog` | `PageHeader`, `StatusBadge` cho trạng thái thông báo, `EmptyState`, xác nhận hành động qua `ConfirmReasonDialog`. Cần đối chiếu sau. |
 | `EinvoiceFailures.tsx` | **[Mới]** Có tab tự chế (`:94`) | Template `table-filter` + `TabList` | Thay tab thô bằng `Tabs`; `PageHeader`; `StatusBadge` cho trạng thái hóa đơn. |
 | `Staff.tsx` | Còn `<select>` thô | Template `table` + `Dialog` | Thay `<select>` (`:212`) bằng `Select`; `Alert` cho lỗi `last_admin`; `PageHeader` với nút `Add staff`. |
@@ -294,13 +294,13 @@ Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các 
 
 ### 5.1 Ràng buộc bắt buộc
 
-1. **Giữ nguyên cổng và kiến trúc dịch vụ:** Không thay đổi các cổng `30002` (landing), `30000` (Multica web), `30001` (platform console), `8095` (platform API).
+1. **Giữ nguyên cổng và kiến trúc dịch vụ:** Không thay đổi các cổng `30002` (landing), `30000` (Delegora web), `30001` (platform console), `8095` (platform API).
 2. **Không sửa đổi Backend Go hay Database Schema:** Mọi API cần thiết đã có sẵn trong `platform-management/internal/`. Việc áp dụng giao diện Astryx chỉ diễn ra ở tầng frontend (`platform-management/console/`, `packages/views/`, và mở rộng schema/hook tương ứng nếu cần).
 3. **Tuân thủ tuyệt đối ranh giới gói (`AGENTS.md`):**
-   - `platform-management/console` chỉ import từ `@multica/core` và `@multica/ui`, không import `@multica/views`, `next/*`, hay `react-router-dom`.
+   - `platform-management/console` chỉ import từ `@delegora/core` và `@delegora/ui`, không import `@delegora/views`, `next/*`, hay `react-router-dom`.
    - `packages/views/` không import `next/*` hay `react-router-dom`, không khởi tạo store Zustand.
-   - Mọi icon phải được import từ `@multica/ui/icons` (nếu thiếu icon mới thì vẽ theo `.agents/skills/multica-icons/SKILL.md`, không cài `lucide-react` hay `@heroicons/react` vào repo, không dùng SVG nội tuyến hay emoji).
-4. **Tuân thủ hệ thống Token và Component của `@multica/ui`:**
+   - Mọi icon phải được import từ `@delegora/ui/icons` (nếu thiếu icon mới thì vẽ theo `.agents/skills/delegora-icons/SKILL.md`, không cài `lucide-react` hay `@heroicons/react` vào repo, không dùng SVG nội tuyến hay emoji).
+4. **Tuân thủ hệ thống Token và Component của `@delegora/ui`:**
    - Chỉ sử dụng các bước chữ `--text-*` trong `packages/ui/styles/tokens.css`.
    - Tuân thủ `packages/ui/docs/button.md` (không có prop `loading` hay `variant="primary"`; dùng `variant="default"`, `disabled` + `aria-busy` + `<Spinner />`) và `packages/ui/docs/dialog.md` (chỉ đóng dialog sau khi mutation thành công; giữ dữ liệu đã nhập và hiện lỗi khi thất bại).
 5. **Tương thích API (`AGENTS.md` "API Compatibility"):** Mọi dữ liệu JSON đọc từ API đều đi qua schema `zod` và `parseWithFallback`, có giá trị mặc định cho trường tùy chọn và fallback `"unknown"` cho enum lạ.
@@ -310,7 +310,7 @@ Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các 
 
 ### 5.2 Ngoài phạm vi (Non-goals)
 
-- Phạm vi cài đặt `@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@astryxdesign/charts` và `@stylexjs/stylex` hiện giới hạn trong `platform-management/console/package.json` (dùng `catalog:`). `packages/ui/`, `packages/views/` không khai báo hay import Astryx; không đưa Astryx vào các gói này. Trong Console, các thành phần Astryx được dùng trực tiếp như mục 2.3 mô tả. **Ngôn ngữ thiết kế, quy tắc bố cục, phân cấp bề mặt, mật độ và mẫu trang của Astryx** được áp dụng qua `@multica/ui` và `tokens.css` khi có thể.
+- Phạm vi cài đặt `@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@astryxdesign/charts` và `@stylexjs/stylex` hiện giới hạn trong `platform-management/console/package.json` (dùng `catalog:`). `packages/ui/`, `packages/views/` không khai báo hay import Astryx; không đưa Astryx vào các gói này. Trong Console, các thành phần Astryx được dùng trực tiếp như mục 2.3 mô tả. **Ngôn ngữ thiết kế, quy tắc bố cục, phân cấp bề mặt, mật độ và mẫu trang của Astryx** được áp dụng qua `@delegora/ui` và `tokens.css` khi có thể.
 - Không thay đổi giao diện của `apps/mobile/` hay `apps/docs/`.
 - Không thay đổi các màn hình sản phẩm ngoài phạm vi `platform-management` (như Issues, Chat, Autopilot, Knowledge).
 
@@ -320,7 +320,7 @@ Phạm vi kiểm chứng: `platform-management/console/src/`, không tính các 
 
 Theo quy tắc **Automation First** trong `AGENTS.md`, mọi điểm chưa nêu tường minh được giải quyết bằng việc đối chiếu mã nguồn và ghi nhận thành giả định có gắn nhãn (`[ASSUMPTION-n]`):
 
-- **`[ASSUMPTION-1]` Phương thức áp dụng Astryx (Design Language & Patterns over Package Swap):** Áp dụng Astryx nghĩa là chuyển đổi bố cục, cấu trúc vùng (`AppShell` + `SideNav` + `Layout` + `Section` + `MetadataList` + `Table` + `TabList`), mật độ, thang chữ và màu sắc theo chuẩn Astryx (`neutralTheme` + `layout` guides), nhưng dựng bằng primitive `@multica/ui` và token `packages/ui/styles/tokens.css`.
+- **`[ASSUMPTION-1]` Phương thức áp dụng Astryx (Design Language & Patterns over Package Swap):** Áp dụng Astryx nghĩa là chuyển đổi bố cục, cấu trúc vùng (`AppShell` + `SideNav` + `Layout` + `Section` + `MetadataList` + `Table` + `TabList`), mật độ, thang chữ và màu sắc theo chuẩn Astryx (`neutralTheme` + `layout` guides), nhưng dựng bằng primitive `@delegora/ui` và token `packages/ui/styles/tokens.css`.
 - **`[ASSUMPTION-2]` Phạm vi "toàn bộ phân hệ platform-management":** Bao gồm (1) Platform Console tại `platform-management/console/` (cổng `30001`) gồm cả các màn hình mới `Accounts`, `PaymentNotices`, `EinvoiceFailures`, `PriceSchedule`; và (2) các màn hình/tab phía Tenant trong `packages/views/billing/` và `packages/views/settings/components/` (`billing-tab.tsx`, `order-page.tsx`, `audit-log-tab.tsx`, `account-tab.tsx`, `tokens-tab.tsx`, `consent-gate.tsx`, `deletion-gate.tsx`).
 - **`[ASSUMPTION-3]` Điều hướng URL trên Platform Console (`30001`):** `staticHandler` trong `platform-management/internal/server/server.go:166-203` trả `index.html` cho mọi đường dẫn SPA ngoài `/api/` và `/assets/`, nên Console dùng History API ngay trong `App.tsx` (không cài `react-router-dom`). Các unit test hiện có render `<App />` tại `/` cần được giữ tương thích.
 - **`[ASSUMPTION-4]` Quyền truy cập lịch sử giá trên Console:** Backend cho phép `billing` đọc `GET /api/platform/plans/{key}/price-changes` (`pricechange/handler.go:66-69`), còn `GET/PUT/DELETE /api/platform/plans*` (`subscription/console.go`) giới hạn cho `admin`. `App.tsx` hiện chỉ mở `plans` cho `admin`. Giả định: giữ nguyên hành vi này cho đến khi có yêu cầu mở rộng; nếu mở cho `billing` thì chỉ hiển thị chế độ xem lịch sử.

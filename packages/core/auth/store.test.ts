@@ -34,7 +34,7 @@ function makeApi(): ApiClient {
 
 describe("authStore", () => {
   it("publishes a retry request instead of silently ignoring it", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const store = createAuthStore({ api, storage });
 
@@ -46,7 +46,7 @@ describe("authStore", () => {
   });
 
   it("explicit logout still clears credentials and publishes unauthenticated state", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const onLogout = vi.fn();
     const store = createAuthStore({ api, storage, onLogout });
@@ -54,7 +54,7 @@ describe("authStore", () => {
     store.setState({ user: fakeUser, status: "authenticated", isLoading: false });
     store.getState().logout();
 
-    expect(storage.snapshot().multica_token).toBeUndefined();
+    expect(storage.snapshot().delegora_token).toBeUndefined();
     expect(api.setToken).toHaveBeenCalledWith(null);
     expect(onLogout).toHaveBeenCalledOnce();
     expect(store.getState().user).toBeNull();
@@ -63,7 +63,7 @@ describe("authStore", () => {
   });
 
   it("ends the session when the server rejects the credential", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const onLogout = vi.fn();
     const store = createAuthStore({ api, storage, onLogout });
@@ -71,7 +71,7 @@ describe("authStore", () => {
     store.setState({ user: fakeUser, status: "authenticated", isLoading: false });
     store.getState().sessionExpired();
 
-    expect(storage.snapshot().multica_token).toBeUndefined();
+    expect(storage.snapshot().delegora_token).toBeUndefined();
     expect(api.setToken).toHaveBeenCalledWith(null);
     expect(onLogout).toHaveBeenCalledOnce();
     expect(store.getState().user).toBeNull();
@@ -99,7 +99,7 @@ describe("authStore", () => {
     // Stands in for the api client's 401 hook, which fires inside getMe.
     store.getState().sessionExpired();
 
-    expect(storage.snapshot().multica_token).toBeUndefined();
+    expect(storage.snapshot().delegora_token).toBeUndefined();
     expect(api.setToken).toHaveBeenLastCalledWith(null);
   });
 
@@ -117,14 +117,14 @@ describe("authStore", () => {
   });
 
   it("flags expiry when a stored token is rejected at boot", () => {
-    const storage = makeStorage({ multica_token: "stale" });
+    const storage = makeStorage({ delegora_token: "stale" });
     const api = makeApi();
     const store = createAuthStore({ api, storage });
 
     store.getState().sessionExpired();
 
     expect(store.getState().expired).toBe(true);
-    expect(storage.snapshot().multica_token).toBeUndefined();
+    expect(storage.snapshot().delegora_token).toBeUndefined();
   });
 
   // Cookie mode at boot has nothing stored client-side, yet a 403 from the
@@ -147,7 +147,7 @@ describe("authStore", () => {
   });
 
   it("does not flag an ordinary expiry as an access refusal", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const store = createAuthStore({ api, storage });
     store.setState({ user: fakeUser, status: "authenticated", isLoading: false });
@@ -159,7 +159,7 @@ describe("authStore", () => {
   });
 
   it("runs the expiry handler instead of the logout one when given both", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const onLogout = vi.fn();
     const onSessionExpired = vi.fn();
@@ -175,7 +175,7 @@ describe("authStore", () => {
   });
 
   it("still runs the logout teardown for an explicit logout", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const onLogout = vi.fn();
     const onSessionExpired = vi.fn();
@@ -189,7 +189,7 @@ describe("authStore", () => {
   });
 
   it("treats a burst of parallel 401s as the one expiry it is", () => {
-    const storage = makeStorage({ multica_token: "t" });
+    const storage = makeStorage({ delegora_token: "t" });
     const api = makeApi();
     const onLogout = vi.fn();
     const store = createAuthStore({ api, storage, onLogout });
@@ -221,13 +221,13 @@ describe("authStore", () => {
   });
   describe("adoptSessionToken", () => {
     it("stores the new token and points the client at it in token mode", () => {
-      const storage = makeStorage({ multica_token: "old" });
+      const storage = makeStorage({ delegora_token: "old" });
       const api = makeApi();
       const store = createAuthStore({ api, storage });
 
       store.getState().adoptSessionToken("new");
 
-      expect(storage.snapshot().multica_token).toBe("new");
+      expect(storage.snapshot().delegora_token).toBe("new");
       expect(api.setToken).toHaveBeenCalledWith("new");
     });
 
@@ -243,13 +243,13 @@ describe("authStore", () => {
     });
 
     it("ignores an empty token, which is what an unreadable response yields", () => {
-      const storage = makeStorage({ multica_token: "old" });
+      const storage = makeStorage({ delegora_token: "old" });
       const api = makeApi();
       const store = createAuthStore({ api, storage });
 
       store.getState().adoptSessionToken("");
 
-      expect(storage.snapshot().multica_token).toBe("old");
+      expect(storage.snapshot().delegora_token).toBe("old");
       expect(api.setToken).not.toHaveBeenCalled();
     });
   });
@@ -274,7 +274,7 @@ describe("authStore", () => {
       });
       expect(store.getState().user).toBeNull();
       expect(store.getState().status).toBe("unauthenticated");
-      expect(storage.snapshot().multica_token).toBeUndefined();
+      expect(storage.snapshot().delegora_token).toBeUndefined();
       expect(api.setToken).not.toHaveBeenCalled();
       expect(onLogin).not.toHaveBeenCalled();
     });
@@ -293,7 +293,7 @@ describe("authStore", () => {
       });
       expect(store.getState().user).toEqual(fakeUser);
       expect(store.getState().status).toBe("authenticated");
-      expect(storage.snapshot().multica_token).toBe("tok");
+      expect(storage.snapshot().delegora_token).toBe("tok");
       expect(api.setToken).toHaveBeenCalledWith("tok");
       expect(onLogin).toHaveBeenCalledOnce();
     });
@@ -305,7 +305,7 @@ describe("authStore", () => {
       });
       const store = createAuthStore({ api, storage, cookieAuth: true });
       await store.getState().verifyCode("a@x.test", "123456");
-      expect(storage.snapshot().multica_token).toBeUndefined();
+      expect(storage.snapshot().delegora_token).toBeUndefined();
       expect(api.setToken).not.toHaveBeenCalled();
       expect(store.getState().status).toBe("authenticated");
     });
@@ -320,7 +320,7 @@ describe("authStore", () => {
       expect(verifyMFALogin).toHaveBeenCalledWith("m", "123456");
       expect(store.getState().user).toEqual(fakeUser);
       expect(store.getState().status).toBe("authenticated");
-      expect(storage.snapshot().multica_token).toBe("tok");
+      expect(storage.snapshot().delegora_token).toBe("tok");
       expect(api.setToken).toHaveBeenCalledWith("tok");
     });
 

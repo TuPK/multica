@@ -11,7 +11,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 )
 
 const otherWorkspaceID = "other-workspace"

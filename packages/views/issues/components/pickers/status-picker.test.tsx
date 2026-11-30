@@ -2,8 +2,8 @@
 
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses";
-import type { IssueStatusEntry, IssueWorkflow } from "@multica/core/types";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses";
+import type { IssueStatusEntry, IssueWorkflow } from "@delegora/core/types";
 import { renderWithI18n } from "../../../test/i18n";
 import { StatusPicker } from "./status-picker";
 
@@ -13,16 +13,16 @@ import { StatusPicker } from "./status-picker";
 // the trigger and the list read it from the same place.
 let catalogEntries: IssueStatusEntry[] | undefined;
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "workspace-1",
 }));
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog(catalogEntries),
 }));
 
 // Room workflows: the picker resolves the issue's workflow from workflows +
-// room roster through `@multica/core/issue-workflows`.
+// room roster through `@delegora/core/issue-workflows`.
 let projectWorkflow: IssueWorkflow | null = null;
 let workspaceDefault: IssueWorkflow | null = null;
 
@@ -31,8 +31,8 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: undefined }),
 }));
 
-vi.mock("@multica/core/issue-workflows", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/issue-workflows")>()),
+vi.mock("@delegora/core/issue-workflows", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/issue-workflows")>()),
   useIssueWorkflows: () => ({
     workflows: [workspaceDefault, projectWorkflow].filter((w): w is IssueWorkflow => Boolean(w)),
     isLoaded: true,
@@ -46,7 +46,7 @@ vi.mock("../../../common/actor-avatar", () => ({
   ActorAvatar: ({ actorId }: { actorId: string }) => <span data-testid={`avatar-${actorId}`} />,
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => (id === "agent-1" ? "Sentinel" : "Unknown") }),
 }));
 

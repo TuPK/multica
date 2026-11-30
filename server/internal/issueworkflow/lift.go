@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // Lift reads a schema 1 workflow as a schema 2 graph (spec section 9.2). It is

@@ -39,7 +39,7 @@ func fixtureCrypto(t *testing.T) *Crypto {
 	return c
 }
 
-func TestOpenReadsAValueSealedByMultica(t *testing.T) {
+func TestOpenReadsAValueSealedByDelegora(t *testing.T) {
 	sealed, err := hex.DecodeString(fixtureSealed)
 	if err != nil {
 		t.Fatal(err)
@@ -64,7 +64,7 @@ func TestOpenRefusesATamperedOrShortValue(t *testing.T) {
 	}
 }
 
-func TestMatchStepAgreesWithMulticasCode(t *testing.T) {
+func TestMatchStepAgreesWithDelegorasCode(t *testing.T) {
 	step, ok := MatchStep(fixtureSecret, fixtureCode, fixtureTime)
 	if !ok || step != fixtureStep {
 		t.Fatalf("MatchStep = %d, %v; want %d, true", step, ok, fixtureStep)

@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Rehearsal of the Trade pilot (S16 of docs/engineering/kitviet-workflow-plan.md). Unlike the engine

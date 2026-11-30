@@ -4,17 +4,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Proposal } from "@multica/core/company";
+import type { Proposal } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { OrgChangeSummary } from "./company-org-change-summary";
 
 const api = vi.hoisted(() => ({ getAgent: vi.fn() }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 // Spec 4.9: an organisation change carries instruction text and a summary that
 // an agent or an imported document wrote. The decision page shows them as text,

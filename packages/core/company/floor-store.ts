@@ -21,7 +21,7 @@ export const useCompanyFloorStore = create<CompanyFloorState>()(
       setLastFloorId: (floorId) => set({ lastFloorId: floorId }),
     }),
     {
-      name: "multica_company_floor",
+      name: "delegora_company_floor",
       storage: createJSONStorage(() => createWorkspaceAwareStorage(defaultStorage)),
     },
   ),

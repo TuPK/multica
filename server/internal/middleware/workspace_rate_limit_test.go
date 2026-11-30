@@ -17,8 +17,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // fakeRedis is an in-memory stand-in for the INCR/EXPIRE commands the

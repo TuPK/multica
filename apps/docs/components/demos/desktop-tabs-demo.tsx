@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Pin } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Pin } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialFigure, useDemoCopy } from "./demo-kit";
 
 type Ws = "acme" | "personal";

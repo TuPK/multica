@@ -1,8 +1,8 @@
 "use client";
 
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { InboxItem } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { InboxItem } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../../i18n";
 import { useNavigation } from "../../navigation";
 

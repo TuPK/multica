@@ -16,13 +16,13 @@ import {
   type Budget,
   type BudgetHold,
   type BudgetScopeType,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Plus } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Plus } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";
 import { GovernanceBudgetCreateDialog } from "./governance-budget-create-dialog";

@@ -13,8 +13,8 @@ import type {
   RuntimeDevice,
   RuntimeModel,
   RuntimeModelListRequest,
-} from "@multica/core/types";
-import { I18nProvider } from "@multica/core/i18n/react";
+} from "@delegora/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enAgents from "../../locales/en/agents.json";
 import enCommon from "../../locales/en/common.json";
 import enIssues from "../../locales/en/issues.json";
@@ -22,7 +22,7 @@ import enIssues from "../../locales/en/issues.json";
 const mockInitiateListModels = vi.hoisted(() => vi.fn());
 const mockGetListModelsResult = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     initiateListModels: (...args: unknown[]) => mockInitiateListModels(...args),
     getListModelsResult: (...args: unknown[]) =>
@@ -31,7 +31,7 @@ vi.mock("@multica/core/api", () => ({
   ApiError: class ApiError extends Error {},
 }));
 
-import type { AgentDraft } from "@multica/core/agents";
+import type { AgentDraft } from "@delegora/core/agents";
 import { AgentExecutionOverrides } from "./agent-configuration-panel";
 
 const FAST_MODEL: RuntimeModel = {

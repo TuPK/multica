@@ -44,7 +44,7 @@ Seuls vous ou un administrateur créez une politique. Un agent peut proposer une
 Pour révoquer une politique, ouvrez **Policies** (Politiques) dans l'onglet Autonomy et révoquez-la. La révocation prend effet immédiatement et est enregistrée.
 
 ```bash
-curl -X POST "$MULTICA_API/api/approval-policies" -H "Authorization: Bearer $MULTICA_TOKEN" \
+curl -X POST "$DELEGORA_API/api/approval-policies" -H "Authorization: Bearer $DELEGORA_TOKEN" \
   -H "X-Workspace-ID: $WORKSPACE_ID" -H "Content-Type: application/json" \
   -d '{"name": "Pilot follow-ups", "kind": "decision", "match": {"squad_ids": ["<squad-id>"], "max_cost_micros": 5000000}, "max_per_week": 2}'
 ```

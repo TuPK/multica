@@ -1,6 +1,6 @@
 "use client";
 
-import type { RuntimeUnavailableModel } from "@multica/core/types";
+import type { RuntimeUnavailableModel } from "@delegora/core/types";
 
 /**
  * The "your CLI is behind" section both model pickers render under their

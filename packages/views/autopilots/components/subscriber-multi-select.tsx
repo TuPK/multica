@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, X } from "@multica/ui/icons";
+import { Plus, X } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import { cn } from "@multica/ui/lib/utils";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import { cn } from "@delegora/ui/lib/utils";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import { ActorAvatar } from "../../common/actor-avatar";
 import {
   PropertyPicker,

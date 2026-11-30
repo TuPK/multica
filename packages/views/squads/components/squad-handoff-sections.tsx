@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { squadBriefsOptions } from "@multica/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { squadBriefsOptions } from "@delegora/core/workspace/queries";
 import {
   SQUAD_HANDOFF_DAILY_LIMIT,
   SQUAD_HANDOFF_ROUND_LIMIT,
   type Squad,
   type SquadHandoffMode,
-} from "@multica/core/types";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import { Bot } from "@multica/ui/icons";
+} from "@delegora/core/types";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import { Bot } from "@delegora/ui/icons";
 import { ActorAvatar } from "../../common/actor-avatar";
 import {
   ObjectSection,

@@ -9,23 +9,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { createSafeId } from "@multica/core/utils";
+} from "@delegora/ui/components/ui/select";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { createSafeId } from "@delegora/core/utils";
 import {
   knowledgeBasesOptions,
   knowledgeErrorState,
   useCreateKnowledgeDocument,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 
 /** The base a save goes to unless the person picks another. */

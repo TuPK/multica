@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 // Indirections over the real release / version helpers so tests can run the
@@ -38,9 +38,9 @@ var detectSelfVersion = func(ctx context.Context, path string) (string, error) {
 }
 
 // ParseSelfVersion pulls the version out of `delegora --version` output, whose
-// first line is rendered by cmd/multica's version template:
+// first line is rendered by cmd/delegora's version template:
 //
-//	multica 0.3.7 (commit: abc1234, built: 2026-07-29T10:00:00Z)
+//	delegora 0.3.7 (commit: abc1234, built: 2026-07-29T10:00:00Z)
 //	go: go1.26.1, os/arch: darwin/arm64
 //
 // The extracted field is exactly what ldflags put in main.version, which is
@@ -48,7 +48,7 @@ var detectSelfVersion = func(ctx context.Context, path string) (string, error) {
 // Anything that doesn't match the template shape is returned trimmed, which
 // compares unequal and is therefore reported rather than silently ignored.
 //
-// Exported solely so cmd/multica can pin that contract from the producing side:
+// Exported solely so cmd/delegora can pin that contract from the producing side:
 // this parser and the version template have to agree, and nothing else would
 // notice if a template edit silently broke the auto-reload probe.
 func ParseSelfVersion(raw string) string {
@@ -104,7 +104,7 @@ var selfReloadProbeTimeout = 10 * time.Second
 // the next launch and re-execing would fight the app's own lifecycle.
 //
 // The GitHub half is additionally skipped when the operator opted out
-// (--no-auto-update / MULTICA_DAEMON_AUTO_UPDATE=false), when the server is
+// (--no-auto-update / DELEGORA_DAEMON_AUTO_UPDATE=false), when the server is
 // self-hosted (default-off, MUL-2381), or when the running version isn't a
 // tagged release — source builds (`make daemon`) report a `git describe`-style
 // version and upgrading them to a public release would silently discard the dev
@@ -293,7 +293,7 @@ func (d *Daemon) tryAutoUpdate(ctx context.Context) {
 // trySelfReload restarts the daemon when the delegora binary on disk no longer
 // reports the version compiled into this process.
 //
-// This is the out-of-band half of self-update. `brew upgrade multica`, a
+// This is the out-of-band half of self-update. `brew upgrade delegora`, a
 // re-download, or a developer's `make build` all replace the binary at the same
 // path, and the daemon then keeps serving the version it booted with: its own
 // version string is frozen at compile time, and the pinned-path self-heal in
@@ -307,8 +307,8 @@ func (d *Daemon) tryAutoUpdate(ctx context.Context) {
 // skipped by isReleaseVersion, and installing something GitHub doesn't consider
 // newer (a deliberate downgrade, or an intermediate version). It is also up to
 // a full check interval slow. This check closes all of that, which is why it
-// has its own switch (--no-auto-reload / MULTICA_DAEMON_AUTO_RELOAD=false /
-// disable_auto_reload) rather than riding on MULTICA_DAEMON_AUTO_UPDATE.
+// has its own switch (--no-auto-reload / DELEGORA_DAEMON_AUTO_RELOAD=false /
+// disable_auto_reload) rather than riding on DELEGORA_DAEMON_AUTO_UPDATE.
 //
 // Restart mechanics are shared with tryAutoUpdate rather than reinvented:
 // the same trySetClaimBarrier keeps a running task from being interrupted, and

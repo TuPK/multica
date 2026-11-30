@@ -123,7 +123,7 @@ func (b *Bridge) createQuickIssue(ctx context.Context, r *run) error {
 	if err := b.persist(); err != nil {
 		return err
 	}
-	taskAPI := *b.multica
+	taskAPI := *b.delegora
 	taskAPI.token = qc.token
 	var created struct {
 		Identifier string `json:"identifier"`

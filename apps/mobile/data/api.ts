@@ -3,9 +3,9 @@
  * packages/core/api/client.ts that mobile actually uses, but lives in
  * apps/mobile/ so we control retry/timeout/error handling independently.
  *
- * Types are imported via `import type` from @multica/core/types — zero
+ * Types are imported via `import type` from @delegora/core/types — zero
  * runtime coupling. Zod schemas + fallbacks are imported from
- * @multica/core/api/schemas (pure data, on the mobile sharing whitelist).
+ * @delegora/core/api/schemas (pure data, on the mobile sharing whitelist).
  *
  * Design checklist (apps/mobile/CLAUDE.md "Lessons → ApiClient capability list"):
  *   1. Zod parseWithFallback for endpoints with schemas (drift defense)
@@ -59,7 +59,7 @@ import type {
   User,
   Workspace,
   WorkspaceSubscriptionSummary,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   AppConfigSchema,
   EMPTY_APP_CONFIG,
@@ -73,11 +73,11 @@ import {
   ListIssueStatusesResponseSchema,
   TimelineEntriesSchema,
   WorkspaceSubscriptionSummarySchema,
-} from "@multica/core/api/schemas";
+} from "@delegora/core/api/schemas";
 import type {
   AppConfigResponse,
   RefreshSessionResponse,
-} from "@multica/core/api/schemas";
+} from "@delegora/core/api/schemas";
 import {
   ActiveTasksResponseSchema,
   AgentListSchema,

@@ -70,7 +70,7 @@ O cron não possui campo de segundos, e os fusos horários usam nomes IANA como 
 Depois de adicionar um gatilho de webhook, o Delegora gera uma URL exclusiva. Envie a ela um objeto ou array JSON para disparar a automação:
 
 ```bash
-curl -X POST "$MULTICA_WEBHOOK_URL" \
+curl -X POST "$DELEGORA_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-001" \
   -d '{"event":"build.completed","eventPayload":{"status":"success"}}'

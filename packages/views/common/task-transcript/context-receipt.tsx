@@ -2,17 +2,17 @@
 
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { taskContextReceiptOptions } from "@multica/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { taskContextReceiptOptions } from "@delegora/core/agents";
 import type {
   ContextReceipt,
   ContextReceiptSource,
-} from "@multica/core/types/agent";
-import { Layers, TriangleAlert } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { providerDisplayName } from "@multica/core/runtimes";
+} from "@delegora/core/types/agent";
+import { Layers, TriangleAlert } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { providerDisplayName } from "@delegora/core/runtimes";
 import { useT } from "../../i18n";
 import { formatBytes } from "../format-bytes";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 const COMPOSIO_LOGO_BASE_URL = "https://logos.composio.dev/api";
 

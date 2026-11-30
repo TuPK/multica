@@ -23,7 +23,7 @@ import { TabList, Tab } from "@astryxdesign/core/TabList";
 import {
   Building2,
   Gauge,
-  SlidersHorizontal } from "@multica/ui/icons";
+  SlidersHorizontal } from "@delegora/ui/icons";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";
 import { LoadingState } from "../components/LoadingState";

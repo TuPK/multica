@@ -37,7 +37,7 @@ delegora setup self-host
 
 ```powershell
 # 1. Install CLI + provision the self-host server
-$env:MULTICA_MODE="with-server"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
+$env:DELEGORA_MODE="with-server"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
 
 # 2. Configure CLI, authenticate, and start the daemon
 delegora setup self-host
@@ -68,7 +68,7 @@ If you prefer to run each step manually:
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make selfhost
 ```
 
@@ -76,7 +76,7 @@ make selfhost
 
 By default it pulls the latest stable release images from GHCR. To build the backend/web from your current checkout instead, run `make selfhost-build`.
 If the selected GHCR tag has not been published yet, `make selfhost` now tells you to fall back to `make selfhost-build`.
-`make selfhost-build` uses local `multica-backend:dev` / `multica-web:dev` tags, so it does not overwrite the pulled `:latest` images.
+`make selfhost-build` uses local `delegora-backend:dev` / `delegora-web:dev` tags, so it does not overwrite the pulled `:latest` images.
 
 Once ready:
 
@@ -93,11 +93,11 @@ Open http://localhost:3000 in your browser. The Docker self-host stack defaults 
 
 - **Recommended (production):** configure `RESEND_API_KEY` in `.env`, then restart the backend. Real verification codes will be sent to the email address you enter. See [Advanced Configuration → Email](SELF_HOSTING_ADVANCED.md#email-required-for-authentication).
 - **Without email configured:** the verification code is generated server-side and printed to the backend container logs (look for `[DEV] Verification code for ...:`). Useful for one-off testing on a single machine.
-- **Deterministic local/private testing:** set `APP_ENV=development` (or `dev`, `local`, `test`) and `MULTICA_DEV_VERIFICATION_CODE=888888` in `.env`, then restart the backend. The fixed code is ignored for any other `APP_ENV` value (including empty or `production`).
+- **Deterministic local/private testing:** set `APP_ENV=development` (or `dev`, `local`, `test`) and `DELEGORA_DEV_VERIFICATION_CODE=888888` in `.env`, then restart the backend. The fixed code is ignored for any other `APP_ENV` value (including empty or `production`).
 
 Changes to `ALLOW_SIGNUP`, `DISABLE_WORKSPACE_CREATION`, `WORKSPACE_CREATION_ALLOWED_EMAILS`, `ACCESS_ALLOWED_EMAILS`, and `GOOGLE_CLIENT_ID` also take effect after restarting the backend / compose stack. The web UI reads `ALLOW_SIGNUP`, `DISABLE_WORKSPACE_CREATION`, and `GOOGLE_CLIENT_ID` from `/api/config` at runtime, so no web rebuild is needed. `WORKSPACE_CREATION_ALLOWED_EMAILS` and `ACCESS_ALLOWED_EMAILS` are read only by the backend and are not exposed through `/api/config`. See [Advanced Configuration → Signup Controls](SELF_HOSTING_ADVANCED.md#signup-controls-optional) for the recommended sequence to lock down workspace creation, limit it to selected users, or restrict the whole instance to selected accounts.
 
-> **Warning:** do **not** set `MULTICA_DEV_VERIFICATION_CODE` on a publicly reachable instance — anyone who knows an email address can then log in with that fixed code.
+> **Warning:** do **not** set `DELEGORA_DEV_VERIFICATION_CODE` on a publicly reachable instance — anyone who knows an email address can then log in with that fixed code.
 
 ### Step 3 — Install CLI & Start Daemon
 
@@ -176,31 +176,31 @@ delegora daemon status
 
 ## Kubernetes Deployment (Alternative)
 
-If you already run a Kubernetes cluster, you can deploy Delegora there instead of Docker Compose using the released OCI Helm chart at `oci://ghcr.io/multica-ai/charts/multica` or the source chart at [`deploy/helm/multica/`](deploy/helm/multica/). It targets a typical k3s / k8s setup with an Ingress controller and a default `ReadWriteOnce` StorageClass — authored against k3s + Traefik + `local-path`, and should work on any cluster with minor tweaks.
+If you already run a Kubernetes cluster, you can deploy Delegora there instead of Docker Compose using the released OCI Helm chart at `oci://ghcr.io/multica-ai/charts/multica` or the source chart at [`deploy/helm/delegora/`](deploy/helm/delegora/). It targets a typical k3s / k8s setup with an Ingress controller and a default `ReadWriteOnce` StorageClass — authored against k3s + Traefik + `local-path`, and should work on any cluster with minor tweaks.
 
 The chart creates the following resources in the target namespace:
 
-- `multica-postgres` — `pgvector/pgvector:pg17` backed by a 10Gi PVC
-- `multica-backend` — Go API/WS server. Backed by a 5Gi `ReadWriteOnce` uploads PVC by default; set `backend.uploads.persistence.enabled=false` when you have configured S3 (`backend.config.s3Bucket`) and don't want the chart to declare the PVC at all.
-- `multica-frontend` — Next.js standalone server
-- `multica-collab` — live doc co-editing, only when `collab.enabled=true` (see [Live doc co-editing](#live-doc-co-editing-optional))
+- `delegora-postgres` — `pgvector/pgvector:pg17` backed by a 10Gi PVC
+- `delegora-backend` — Go API/WS server. Backed by a 5Gi `ReadWriteOnce` uploads PVC by default; set `backend.uploads.persistence.enabled=false` when you have configured S3 (`backend.config.s3Bucket`) and don't want the chart to declare the PVC at all.
+- `delegora-frontend` — Next.js standalone server
+- `delegora-collab` — live doc co-editing, only when `collab.enabled=true` (see [Live doc co-editing](#live-doc-co-editing-optional))
 - Two `Ingress` resources: one for the web host, one for the backend host
-- `multica-config` ConfigMap (rendered from `values.yaml`)
+- `delegora-config` ConfigMap (rendered from `values.yaml`)
 
-The `multica-secrets` Secret is **not** managed by the chart — you create it once with `kubectl` so real values never need to land in git.
+The `delegora-secrets` Secret is **not** managed by the chart — you create it once with `kubectl` so real values never need to land in git.
 
-> **Runtime frontend upstreams:** current `multica-web` images read `REMOTE_API_URL` and `DOCS_URL` when the Next.js server runs, so API/docs upstream changes do not require a web rebuild. The chart defaults `REMOTE_API_URL` to this release's backend Service. `frontend.compatibility.backendAlias` exists only for legacy images that still baked `REMOTE_API_URL=http://backend:8080` at build time.
+> **Runtime frontend upstreams:** current `delegora-web` images read `REMOTE_API_URL` and `DOCS_URL` when the Next.js server runs, so API/docs upstream changes do not require a web rebuild. The chart defaults `REMOTE_API_URL` to this release's backend Service. `frontend.compatibility.backendAlias` exists only for legacy images that still baked `REMOTE_API_URL=http://backend:8080` at build time.
 
 > **Prerequisites:** `kubectl` and `helm` (v3.13+ for `--take-ownership`, or v4+) configured for the target cluster, an Ingress controller (Traefik / NGINX), and a default StorageClass.
 
 ### Step 1 — Point hostnames at the cluster
 
-The chart defaults to `multica.dev.lan` (web) and `api.multica.dev.lan` (backend). Pick one of:
+The chart defaults to `delegora.dev.lan` (web) and `api.delegora.dev.lan` (backend). Pick one of:
 
 - **`/etc/hosts`** on every machine that needs access (developer laptops + the machine running the daemon):
 
   ```text
-  192.168.1.206  multica.dev.lan api.multica.dev.lan
+  192.168.1.206  delegora.dev.lan api.delegora.dev.lan
   ```
 
   Replace `192.168.1.206` with any node IP where your Ingress controller's Service is reachable.
@@ -212,21 +212,21 @@ To use different hostnames, override the matching values at install time (see [S
 ### Step 2 — Create the namespace
 
 ```bash
-kubectl create namespace multica
+kubectl create namespace delegora
 ```
 
-### Step 3 — Create the `multica-secrets` Secret
+### Step 3 — Create the `delegora-secrets` Secret
 
 The chart references this Secret by name. Create it once with random values:
 
 ```bash
-kubectl -n delegora create secret generic multica-secrets \
+kubectl -n delegora create secret generic delegora-secrets \
   --from-literal=JWT_SECRET="$(openssl rand -hex 32)" \
   --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)" \
   --from-literal=RESEND_API_KEY="" \
   --from-literal=GOOGLE_CLIENT_SECRET="" \
   --from-literal=CLOUDFRONT_PRIVATE_KEY="" \
-  --from-literal=MULTICA_DEV_VERIFICATION_CODE=""
+  --from-literal=DELEGORA_DEV_VERIFICATION_CODE=""
 ```
 
 Leave optional values empty for now — you can fill them in later (see [Step 5 — Log In](#step-5--log-in)).
@@ -236,7 +236,7 @@ Leave optional values empty for now — you can fill them in later (see [Step 5 
 ```bash
 helm install delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> \
-  -n multica
+  -n delegora
 ```
 
 Released chart versions strip the leading `v` from the Git tag. For example, release tag `v0.3.5` publishes chart version `0.3.5`; the chart defaults the backend and frontend image tags to `v0.3.5`.
@@ -249,28 +249,28 @@ helm show values oci://ghcr.io/multica-ai/charts/multica \
 # edit my-values.yaml — e.g. change ingress hosts, image tags, resource limits
 helm install delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> \
-  -n multica \
+  -n delegora \
   -f my-values.yaml
 ```
 
 When developing from a checkout, use the local chart path instead:
 
 ```bash
-helm install delegora deploy/helm/multica -n multica
+helm install delegora deploy/helm/delegora -n delegora
 ```
 
 If the backend has to reach services whose certificates come from an internal CA, such as a self-hosted Gitea, set `backend.extraCACerts.configMap`. See [Advanced Configuration → Private CA Certificates](SELF_HOSTING_ADVANCED.md#private-ca-certificates-optional).
 
 #### Live doc co-editing (optional)
 
-`collab.enabled` is off by default, and the chart then renders exactly what it did before. Turning it on runs one `multica-collab` pod and points the backend at it. Docs themselves are off until `backend.config.featureFlags.docs_v1=true` (see [Advanced Configuration → Feature Flags](SELF_HOSTING_ADVANCED.md#feature-flags-optional)). Add the shared secret to `multica-secrets` first, then upgrade:
+`collab.enabled` is off by default, and the chart then renders exactly what it did before. Turning it on runs one `delegora-collab` pod and points the backend at it. Docs themselves are off until `backend.config.featureFlags.docs_v1=true` (see [Advanced Configuration → Feature Flags](SELF_HOSTING_ADVANCED.md#feature-flags-optional)). Add the shared secret to `delegora-secrets` first, then upgrade:
 
 ```bash
-kubectl -n delegora patch secret multica-secrets --type=merge \
+kubectl -n delegora patch secret delegora-secrets --type=merge \
   -p "{\"stringData\":{\"COLLAB_SECRET\":\"$(openssl rand -hex 32)\"}}"
 helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> \
-  -n multica \
+  -n delegora \
   -f my-values.yaml \
   --set backend.config.featureFlags.docs_v1=true \
   --set collab.enabled=true
@@ -287,11 +287,11 @@ kubectl -n delegora get pods -w
 On a cold cluster the backend can sit `Running` but not `Ready` for a few minutes while it waits on PostgreSQL and runs migrations — a startupProbe absorbs this, so the pod should not restart. Once the backend reports `Ready`, migrations have completed and `/healthz` returns OK:
 
 ```bash
-curl -H "Host: api.multica.dev.lan" http://<ingress-ip>/healthz
+curl -H "Host: api.delegora.dev.lan" http://<ingress-ip>/healthz
 # {"status":"ok","checks":{"db":"ok","migrations":"ok"}}
 ```
 
-Then open http://multica.dev.lan in your browser.
+Then open http://delegora.dev.lan in your browser.
 
 ### Step 5 — Log In
 
@@ -300,9 +300,9 @@ The chart defaults to `APP_ENV=production` (set in `values.yaml` under `backend.
 - **Recommended (production):** patch the Secret with a real Resend key, then restart the backend:
 
   ```bash
-  kubectl -n delegora patch secret multica-secrets --type=merge \
+  kubectl -n delegora patch secret delegora-secrets --type=merge \
     -p '{"stringData":{"RESEND_API_KEY":"re_xxx"}}'
-  kubectl -n delegora rollout restart deploy/multica-backend
+  kubectl -n delegora rollout restart deploy/delegora-backend
   ```
 
   Real verification codes will be sent to the email address you enter. See [Advanced Configuration → Email](SELF_HOSTING_ADVANCED.md#email-required-for-authentication).
@@ -310,24 +310,24 @@ The chart defaults to `APP_ENV=production` (set in `values.yaml` under `backend.
 - **Without email configured:** the verification code is generated server-side and printed to the backend pod logs (look for `[DEV] Verification code for ...:`). Useful for one-off testing.
 
   ```bash
-  kubectl -n delegora logs -f deploy/multica-backend | grep "Verification code"
+  kubectl -n delegora logs -f deploy/delegora-backend | grep "Verification code"
   ```
 
-- **Deterministic local/private testing:** set `backend.config.appEnv: development` (or `dev`, `local`, `test`) in your values file and `MULTICA_DEV_VERIFICATION_CODE=888888` in the Secret, then `helm upgrade` and restart. The fixed code is ignored for any other `APP_ENV` value (including empty or `production`).
+- **Deterministic local/private testing:** set `backend.config.appEnv: development` (or `dev`, `local`, `test`) in your values file and `DELEGORA_DEV_VERIFICATION_CODE=888888` in the Secret, then `helm upgrade` and restart. The fixed code is ignored for any other `APP_ENV` value (including empty or `production`).
 
   ```bash
   helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
     --version <chart-version> \
-    -n multica \
+    -n delegora \
     -f my-values.yaml --set backend.config.appEnv=development
-  kubectl -n delegora patch secret multica-secrets --type=merge \
-    -p '{"stringData":{"MULTICA_DEV_VERIFICATION_CODE":"888888"}}'
-  kubectl -n delegora rollout restart deploy/multica-backend
+  kubectl -n delegora patch secret delegora-secrets --type=merge \
+    -p '{"stringData":{"DELEGORA_DEV_VERIFICATION_CODE":"888888"}}'
+  kubectl -n delegora rollout restart deploy/delegora-backend
   ```
 
 `ALLOW_SIGNUP`, `DISABLE_WORKSPACE_CREATION`, `WORKSPACE_CREATION_ALLOWED_EMAILS`, `ACCESS_ALLOWED_EMAILS`, and `GOOGLE_CLIENT_ID` likewise live under `backend.config.*` in `values.yaml` (as `allowSignup`, `disableWorkspaceCreation`, `workspaceCreationAllowedEmails`, `accessAllowedEmails`, and `googleClientId`). After `helm upgrade`, the backend pod will roll automatically because the ConfigMap hash changes; the web UI reads `allowSignup`, `disableWorkspaceCreation`, and `googleClientId` from `/api/config` at runtime, so no web rebuild is needed. `workspaceCreationAllowedEmails` and `accessAllowedEmails` are read only by the backend and are not exposed through `/api/config`.
 
-> **Warning:** do **not** set `MULTICA_DEV_VERIFICATION_CODE` on a publicly reachable instance — anyone who knows an email address can then log in with that fixed code.
+> **Warning:** do **not** set `DELEGORA_DEV_VERIFICATION_CODE` on a publicly reachable instance — anyone who knows an email address can then log in with that fixed code.
 
 ### Step 6 — Install CLI & Start Daemon
 
@@ -335,8 +335,8 @@ The daemon runs on your local machine, not in the cluster. Install the CLI and a
 
 ```bash
 delegora setup self-host \
-  --server-url http://api.multica.dev.lan \
-  --app-url http://multica.dev.lan
+  --server-url http://api.delegora.dev.lan \
+  --app-url http://delegora.dev.lan
 ```
 
 Make sure the machine running the daemon has the same `/etc/hosts` (or DNS) entries from [Step 1](#step-1--point-hostnames-at-the-cluster).
@@ -346,7 +346,7 @@ Make sure the machine running the daemon has the same `/etc/hosts` (or DNS) entr
 To pull the latest images without changing the chart version when your values still use the mutable `latest` image tag:
 
 ```bash
-kubectl -n delegora rollout restart deploy/multica-backend deploy/multica-frontend
+kubectl -n delegora rollout restart deploy/delegora-backend deploy/delegora-frontend
 ```
 
 To upgrade to a specific Delegora release, upgrade to the matching chart version. The released chart defaults its app images to the matching Git tag:
@@ -354,7 +354,7 @@ To upgrade to a specific Delegora release, upgrade to the matching chart version
 ```bash
 helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> \
-  -n multica \
+  -n delegora \
   -f my-values.yaml
 ```
 
@@ -373,28 +373,28 @@ Then run the same upgrade command with `-f my-values.yaml`:
 ```bash
 helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> \
-  -n multica \
+  -n delegora \
   -f my-values.yaml
 ```
 
 To roll back if an upgrade goes sideways:
 
 ```bash
-helm -n delegora rollback multica
+helm -n delegora rollback delegora
 ```
 
 > **Rolling back after guests exist.** Releases before guests treat a guest as a full member, so once a workspace has a guest or a pending guest invitation, roll back only to a release that includes guest-safe rollback (MUL-9714, the first release containing [#11055](https://github.com/multica-ai/multica/pull/11055)) or later. That release also refuses any member role it does not know, so you can roll back to it from later releases that add roles. Roll back the application only: keep the database schema, and do not run down migrations. The down migration for guests (`699`) deletes the projects recorded on pending guest invitations.
 
-> **Upgrading from `v0.3.4` to `v0.3.5+` fails with `refusing to drop legacy daily rollups: ...`?** As of MUL-2957 the `migrate up` command runs an idempotent monthly-slice backfill automatically before applying migration `103`, so a clean upgrade is a single `helm upgrade` + backend rollout. If you are still on a pre-MUL-2957 binary or the auto-hook fails, run the standalone backfill against the same database the chart is using (`kubectl -n delegora exec deploy/multica-backend -- ./backfill_task_usage_hourly --sleep-between-slices=2s`), then restart the backend deployment to re-apply migrations. See [Advanced Configuration → Usage Dashboard Rollup](SELF_HOSTING_ADVANCED.md#usage-dashboard-rollup) for the full recovery flow.
+> **Upgrading from `v0.3.4` to `v0.3.5+` fails with `refusing to drop legacy daily rollups: ...`?** As of MUL-2957 the `migrate up` command runs an idempotent monthly-slice backfill automatically before applying migration `103`, so a clean upgrade is a single `helm upgrade` + backend rollout. If you are still on a pre-MUL-2957 binary or the auto-hook fails, run the standalone backfill against the same database the chart is using (`kubectl -n delegora exec deploy/delegora-backend -- ./backfill_task_usage_hourly --sleep-between-slices=2s`), then restart the backend deployment to re-apply migrations. See [Advanced Configuration → Usage Dashboard Rollup](SELF_HOSTING_ADVANCED.md#usage-dashboard-rollup) for the full recovery flow.
 
 ### Tearing down
 
 ```bash
 # Remove the workloads but keep the PVCs and the Secret
-helm -n delegora uninstall multica
+helm -n delegora uninstall delegora
 
 # Wipe everything, including PostgreSQL data and uploads
-kubectl delete namespace multica
+kubectl delete namespace delegora
 ```
 
 ---
@@ -410,7 +410,7 @@ Multiple backend replicas are safe: each replica ticks every 30 seconds and trie
 > - **Sharded or dual relay mode (`REDIS_URL` set, the default with Redis):** the reply or inbox push is forwarded to the lease holder over the relay and delivered. Multi-replica WeCom is supported in this mode.
 > - **Legacy relay mode, or no Redis:** the reply is dropped and the WeCom user sees nothing. Run the WeCom-enabled backend as a single replica in this configuration.
 >
-> In **every** mode there is one residual window: a reply produced while *no* replica holds a live connection to that bot — all of them mid-reconnect — is not delivered. It is **counted**: the replica that routed it checks afterwards whether any replica ever claimed the delivery, and increments `multica_wecom_outbound_dropped_total{reason="no_live_connection"}` when none did, so the window can be measured on a deployment rather than guessed at. If a rare lost reply during reconnects is unacceptable, a single replica remains the most conservative deployment. Everything else (including the rollup scheduler above) is multi-replica safe.
+> In **every** mode there is one residual window: a reply produced while *no* replica holds a live connection to that bot — all of them mid-reconnect — is not delivered. It is **counted**: the replica that routed it checks afterwards whether any replica ever claimed the delivery, and increments `delegora_wecom_outbound_dropped_total{reason="no_live_connection"}` when none did, so the window can be measured on a deployment rather than guessed at. If a rare lost reply during reconnects is unacceptable, a single replica remains the most conservative deployment. Everything else (including the rollup scheduler above) is multi-replica safe.
 
 ```sql
 SELECT plan_time, status, attempt, runner_id,
@@ -463,9 +463,9 @@ The stack adds five containers behind the `knowledge` compose profile: `knowledg
 
 The embedding model is fixed per knowledge base when it is created, and changing it later means re-ingesting everything, so decide first. The default is `bge-m3` (multilingual), served by [Ollama](https://ollama.com).
 
-`make dev-full` runs Ollama for you as the Docker container `multica-ollama` (volume `multica-ollama`) and pulls `KNOWLEDGE_EMBEDDING_MODEL` into it. Do not install Ollama on the host or run `ollama pull` by hand: the setup does not read a host Ollama. The container is published only on `172.17.0.1:11434`, the Docker bridge address, so WeKnora reaches it at `host.docker.internal` and the network does not. This applies when `KNOWLEDGE_EMBEDDING_URL` names Ollama on this machine (`http://host.docker.internal:11434`, `http://172.17.0.1:11434`, or `localhost` or `127.0.0.1` on port 11434). Any other URL is used as given, and no container is started.
+`make dev-full` runs Ollama for you as the Docker container `delegora-ollama` (volume `delegora-ollama`) and pulls `KNOWLEDGE_EMBEDDING_MODEL` into it. Do not install Ollama on the host or run `ollama pull` by hand: the setup does not read a host Ollama. The container is published only on `172.17.0.1:11434`, the Docker bridge address, so WeKnora reaches it at `host.docker.internal` and the network does not. This applies when `KNOWLEDGE_EMBEDDING_URL` names Ollama on this machine (`http://host.docker.internal:11434`, `http://172.17.0.1:11434`, or `localhost` or `127.0.0.1` on port 11434). Any other URL is used as given, and no container is started.
 
-To check the model: `docker exec multica-ollama ollama list` shows `bge-m3`. To use an OpenAI-compatible endpoint instead, set `KNOWLEDGE_EMBEDDING_PROVIDER=generic`, `KNOWLEDGE_EMBEDDING_URL`, `KNOWLEDGE_EMBEDDING_MODEL`, `KNOWLEDGE_EMBEDDING_DIMENSION` and `KNOWLEDGE_EMBEDDING_API_KEY`.
+To check the model: `docker exec delegora-ollama ollama list` shows `bge-m3`. To use an OpenAI-compatible endpoint instead, set `KNOWLEDGE_EMBEDDING_PROVIDER=generic`, `KNOWLEDGE_EMBEDDING_URL`, `KNOWLEDGE_EMBEDDING_MODEL`, `KNOWLEDGE_EMBEDDING_DIMENSION` and `KNOWLEDGE_EMBEDDING_API_KEY`.
 
 > WeKnora refuses model URLs that resolve to a private address (its SSRF guard) unless the host is listed in `KNOWLEDGE_SSRF_WHITELIST_EXTRA`. Setting that variable **replaces** WeKnora's own default list, so list every internal host it must reach.
 
@@ -476,9 +476,9 @@ In `.env`:
 ```bash
 KNOWLEDGE_SYSTEM_AES_KEY=$(openssl rand -hex 16)   # required, keep it stable
 KNOWLEDGE_JWT_SECRET=$(openssl rand -hex 32)
-MULTICA_KNOWLEDGE_SECRET_KEY=$(openssl rand -base64 32)
+DELEGORA_KNOWLEDGE_SECRET_KEY=$(openssl rand -base64 32)
 KNOWLEDGE_URL=http://knowledge-app:8080
-KNOWLEDGE_SERVICE_EMAIL=multica-service@example.com
+KNOWLEDGE_SERVICE_EMAIL=delegora-service@example.com
 KNOWLEDGE_SERVICE_PASSWORD=<8-32 characters, letters and digits>
 ```
 
@@ -489,7 +489,7 @@ docker compose -f docker-compose.selfhost.yml --profile knowledge up -d
 
 curl -X POST http://localhost:8090/api/v1/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"username":"multica-service","email":"multica-service@example.com","password":"<the password above>"}'
+  -d '{"username":"delegora-service","email":"delegora-service@example.com","password":"<the password above>"}'
 
 docker compose -f docker-compose.selfhost.yml up -d backend   # pick up the new .env values
 ```
@@ -530,14 +530,14 @@ WeKnora normally listens on 80 and 8080; 8080 is Delegora's. The profile publish
 
 ### Backups
 
-Back up these named volumes together, plus `KNOWLEDGE_SYSTEM_AES_KEY` and `MULTICA_KNOWLEDGE_SECRET_KEY`:
+Back up these named volumes together, plus `KNOWLEDGE_SYSTEM_AES_KEY` and `DELEGORA_KNOWLEDGE_SECRET_KEY`:
 
 | Volume | Holds |
 | --- | --- |
 | `knowledge-postgres-data` | Documents, chunks, embeddings, workspaces and API keys |
 | `knowledge-data-files` | Uploaded original files |
 
-Losing `KNOWLEDGE_SYSTEM_AES_KEY` makes WeKnora's encrypted credentials unrecoverable; losing `MULTICA_KNOWLEDGE_SECRET_KEY` means each workspace's stored key can no longer be read, and knowledge must be re-provisioned. `knowledge-docreader-tmp` is scratch space and does not need a backup. `knowledge-redis-data` holds Redis stream state, not documents, so it is optional in a backup. For a consistent copy, stop the profile (`docker compose -f docker-compose.selfhost.yml --profile knowledge stop`) before copying the volumes, or use `pg_dump` against `knowledge-postgres`.
+Losing `KNOWLEDGE_SYSTEM_AES_KEY` makes WeKnora's encrypted credentials unrecoverable; losing `DELEGORA_KNOWLEDGE_SECRET_KEY` means each workspace's stored key can no longer be read, and knowledge must be re-provisioned. `knowledge-docreader-tmp` is scratch space and does not need a backup. `knowledge-redis-data` holds Redis stream state, not documents, so it is optional in a backup. For a consistent copy, stop the profile (`docker compose -f docker-compose.selfhost.yml --profile knowledge stop`) before copying the volumes, or use `pg_dump` against `knowledge-postgres`.
 
 ### Upgrading WeKnora
 
@@ -547,7 +547,7 @@ See [Advanced Configuration](SELF_HOSTING_ADVANCED.md#company-knowledge-base) fo
 
 ## Skill / Plugin Hub Storage
 
-The self-host compose file runs SeaweedFS (S3-compatible, Apache-2.0). The Hub keeps its immutable bundles there, in the bucket `HUB_S3_BUCKET` (default `multica-hub`). The bucket is separate from the attachment bucket, so enabling it does not move attachments. The backend creates the bucket at startup if it is missing.
+The self-host compose file runs SeaweedFS (S3-compatible, Apache-2.0). The Hub keeps its immutable bundles there, in the bucket `HUB_S3_BUCKET` (default `delegora-hub`). The bucket is separate from the attachment bucket, so enabling it does not move attachments. The backend creates the bucket at startup if it is missing.
 
 Set `HUB_S3_SECRET_KEY` before the first start. The compose file refuses to start without it; generate one with `openssl rand -hex 24`. The backend and SeaweedFS read the same value.
 
@@ -577,13 +577,13 @@ delegora daemon stop
 
 ## Switching to Delegora Cloud
 
-If you've been self-hosting and want to switch your CLI to [Delegora Cloud](https://multica.ai):
+If you've been self-hosting and want to switch your CLI to [Delegora Cloud](https://delegora.io.vn):
 
 ```bash
 delegora setup
 ```
 
-This reconfigures the CLI for multica.ai, re-authenticates, and restarts the daemon. You will be prompted before overwriting the existing configuration.
+This reconfigures the CLI for delegora.io.vn, re-authenticates, and restarts the daemon. You will be prompted before overwriting the existing configuration.
 
 > Your local Docker services are unaffected. Stop them separately if you no longer need them.
 
@@ -594,7 +594,7 @@ docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Pin `MULTICA_IMAGE_TAG` in `.env` to an exact version like `v0.2.4` if you want to stay on a specific release. Migrations run automatically on backend startup.
+Pin `DELEGORA_IMAGE_TAG` in `.env` to an exact version like `v0.2.4` if you want to stay on a specific release. Migrations run automatically on backend startup.
 If the selected GHCR tag has not been published yet, fall back to `make selfhost-build` or `docker compose -f docker-compose.selfhost.yml -f docker-compose.selfhost.build.yml up -d --build`.
 
 > **Upgrading from `v0.3.4` to `v0.3.5+` fails with `refusing to drop legacy daily rollups: ...`?** That's migration `103`'s fail-closed guard: it requires `task_usage_hourly` to be seeded before the legacy daily rollups are dropped. As of MUL-2957 `migrate up` runs that backfill automatically right before applying `103`, so the upgrade completes in a single invocation. If you are still on a pre-MUL-2957 binary or the auto-hook fails, run `backfill_task_usage_hourly` manually first, then re-run the upgrade. Full instructions in [Advanced Configuration → Usage Dashboard Rollup](SELF_HOSTING_ADVANCED.md#usage-dashboard-rollup).
@@ -637,16 +637,16 @@ What changes for operators:
 - **Secretary setup has no button yet.** Setup runs through the API. It needs an online Hermes runtime, and an owner's or admin's token:
 
 ```bash
-curl -X POST "$MULTICA_API_URL/api/company/setup" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" \
-  -H "X-Workspace-ID: $MULTICA_WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API_URL/api/company/setup" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" \
+  -H "X-Workspace-ID: $DELEGORA_WORKSPACE_ID" \
   -H 'Content-Type: application/json' \
   -d '{"secretary_instructions": "<the text of the secretary template in packages/core/agents/instruction-templates.ts>", "timezone": "Europe/Berlin"}'
 ```
 
 Setup is idempotent. It creates the Secretary, the Executive floor and squad, the daily brief autopilot, and the paused weekly review, and it returns the readiness checklist. A second call changes nothing that already exists.
 
-After upgrading, check the company: seat the squads you want on a floor, and see the [Company](https://multica.ai/docs/company) and [Secretary and briefs](https://multica.ai/docs/secretary) pages for what members will see.
+After upgrading, check the company: seat the squads you want on a floor, and see the [Company](https://delegora.io.vn/docs/company) and [Secretary and briefs](https://delegora.io.vn/docs/secretary) pages for what members will see.
 
 ---
 
@@ -656,7 +656,7 @@ If you prefer running Docker Compose steps manually instead of `make selfhost`:
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 cp .env.example .env
 ```
 

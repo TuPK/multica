@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // Database tests for the issue jobs (spec 7.3 rules 1 to 3, 5, 6). They run

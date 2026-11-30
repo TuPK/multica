@@ -3,8 +3,8 @@ package inbox
 import (
 	"context"
 
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Delivery is how much of an issue one member's subscription to it delivers.

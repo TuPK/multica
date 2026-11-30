@@ -93,7 +93,7 @@ Après la déconnexion, le bot ne reçoit plus de nouveaux messages. Les convers
 Delegora Cloud ne nécessite aucune configuration supplémentaire. Un déploiement auto-hébergé doit d'abord définir une clé servant à chiffrer les identifiants du bot :
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Générez-en une ainsi :
@@ -104,7 +104,7 @@ openssl rand -base64 32
 
 Redémarrez le serveur API, puis connectez le bot depuis la page **Messagerie** de l'agent. Conservez cette clé durablement : si elle est renouvelée ou perdue, les identifiants existants ne peuvent plus être déchiffrés et le bot doit être reconnecté.
 
-`MULTICA_LARK_HTTP_BASE_URL` et `MULTICA_LARK_CALLBACK_BASE_URL` n'existent que pour des déploiements particuliers, comme les proxys et les tests ; laissez-les non définies en fonctionnement normal.
+`DELEGORA_LARK_HTTP_BASE_URL` et `DELEGORA_LARK_CALLBACK_BASE_URL` n'existent que pour des déploiements particuliers, comme les proxys et les tests ; laissez-les non définies en fonctionnement normal.
 
 ## Dépannage
 

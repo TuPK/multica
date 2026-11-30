@@ -5,16 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CompanyFloor } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import type { CompanyFloor } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanySquadSeatMenu } from "./company-squad-seat-menu";
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 
 const seats = vi.hoisted(() => ({ mutate: vi.fn() }));
 
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useSetCompanySeats: () => ({ mutate: seats.mutate }),
 }));
 

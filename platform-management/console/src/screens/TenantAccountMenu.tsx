@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { Lock, Trash2 } from "@multica/ui/icons";
+import { Lock, Trash2 } from "@delegora/ui/icons";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { TypeToConfirmDialog } from "../components/TypeToConfirmDialog";
 import { getApiErrorMessage } from "../api/client";

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { NumberFlow } from "@multica/ui/components/ui/number-flow";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
-import { cn } from "@multica/ui/lib/utils";
+import { NumberFlow } from "@delegora/ui/components/ui/number-flow";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
+import { cn } from "@delegora/ui/lib/utils";
 import { QuickEmojiPicker } from "./quick-emoji-picker";
 
 interface ReactionItem {

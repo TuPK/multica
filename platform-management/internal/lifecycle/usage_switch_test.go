@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
 )
 
 // Database tests of AC23, second half (spec 7b.1, rule 7): a switch from a seat

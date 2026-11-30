@@ -8,7 +8,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 <Callout type="warn">
-**僅適用於自部署的 Delegora。** 此整合只在你自己部署 Delegora 時可用，Delegora 雲端不提供；自部署通常是為了讓 Delegora 能訪問你內網裡的 Git 例項。服務端需要開啟 `MULTICA_VCS_INTEGRATION_ENABLED=true` 並設定 `MULTICA_VCS_SECRET_KEY`，否則 **設定 → 程式碼** 裡不會出現這一行。
+**僅適用於自部署的 Delegora。** 此整合只在你自己部署 Delegora 時可用，Delegora 雲端不提供；自部署通常是為了讓 Delegora 能訪問你內網裡的 Git 例項。服務端需要開啟 `DELEGORA_VCS_INTEGRATION_ENABLED=true` 並設定 `DELEGORA_VCS_SECRET_KEY`，否則 **設定 → 程式碼** 裡不會出現這一行。
 </Callout>
 
 Delegora 按工作區連線自託管的 Git 程式碼託管：Forgejo、Gitea 或 GitLab。連線後，分支名或標題中包含任務編號（例如 `MUL-123`）、或正文中在關閉關鍵字後寫出該編號（`Closes MUL-123`）的 Pull Request（GitLab 為 Merge Request）會自動關聯到對應的[任務](/issues)，出現在任務側欄的 **Pull requests** 中。任務的所有關聯 PR 都合併後，任務改為工作區選定的狀態（預設為"已完成"）。head commit 的 CI 以檢查條的形式顯示在卡片上。
@@ -24,7 +24,7 @@ Delegora 按工作區連線自託管的 Git 程式碼託管：Forgejo、Gitea �
 先為該部署開啟此整合。它預設關閉，未開啟時該板塊不會出現：
 
 ```sh
-MULTICA_VCS_INTEGRATION_ENABLED=true
+DELEGORA_VCS_INTEGRATION_ENABLED=true
 ```
 
 官方自部署 `docker compose` 檔案（`docker-compose.selfhost.yml`）已經設定了這一項。
@@ -36,12 +36,12 @@ openssl rand -base64 32
 ```
 
 ```sh
-MULTICA_VCS_SECRET_KEY=<base64 32 位元組金鑰>
+DELEGORA_VCS_SECRET_KEY=<base64 32 位元組金鑰>
 ```
 
 兩者都必需：開關決定是否提供該功能，金鑰用於加密儲存的令牌與 Webhook 金鑰。連線、Webhook、輪換都要求兩者同時滿足。
 
-設定 `MULTICA_PUBLIC_URL` 為服務端的公網基礎地址，Delegora 即可直接給出可貼上的 Webhook 地址；否則介面只顯示 Webhook 路徑，需自行拼接來源地址。
+設定 `DELEGORA_PUBLIC_URL` 為服務端的公網基礎地址，Delegora 即可直接給出可貼上的 Webhook 地址；否則介面只顯示 Webhook 路徑，需自行拼接來源地址。
 
 ## 連線工作區
 

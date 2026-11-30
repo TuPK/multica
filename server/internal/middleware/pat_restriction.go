@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // WithPATEntry records the personal access token that authenticated a request,

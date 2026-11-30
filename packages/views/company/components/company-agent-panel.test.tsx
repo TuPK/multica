@@ -10,16 +10,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Agent, Issue } from "@multica/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Agent, Issue } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyAgentPanel } from "./company-agent-panel";
 
 const update = vi.hoisted(() => ({ mutate: vi.fn() }));
 const setHome = vi.hoisted(() => ({ mutate: vi.fn() }));
 
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useSetAgentHomeSquad: () => ({ mutate: setHome.mutate }),
   companySquadMembersOptions: (_wsId: string, squadId: string) => ({
     queryKey: ["squad-members", squadId],
@@ -27,8 +27,8 @@ vi.mock("@multica/core/company", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/issues/mutations", () => ({ useUpdateIssue: () => ({ mutate: update.mutate, isPending: false }) }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/issues/mutations", () => ({ useUpdateIssue: () => ({ mutate: update.mutate, isPending: false }) }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span data-testid="avatar" /> }));
 vi.mock("./company-agent-chat", () => ({
   CompanyAgentChat: ({ agent, active }: { agent: Agent; active: boolean }) => (

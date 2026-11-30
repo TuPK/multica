@@ -29,18 +29,18 @@ import (
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
-	"github.com/multica-ai/multica/server/internal/cli"
-	"github.com/multica-ai/multica/server/internal/daemon/execenv"
-	"github.com/multica-ai/multica/server/internal/daemon/localenv"
-	"github.com/multica-ai/multica/server/internal/daemon/repocache"
-	"github.com/multica-ai/multica/server/internal/selfexec"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/agent"
-	"github.com/multica-ai/multica/server/pkg/awakeclock"
-	"github.com/multica-ai/multica/server/pkg/protocol"
-	"github.com/multica-ai/multica/server/pkg/redact"
-	"github.com/multica-ai/multica/server/pkg/skillbundle"
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/internal/daemon/localenv"
+	"github.com/TuPK/multica/server/internal/daemon/repocache"
+	"github.com/TuPK/multica/server/internal/selfexec"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/agent"
+	"github.com/TuPK/multica/server/pkg/awakeclock"
+	"github.com/TuPK/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/pkg/redact"
+	"github.com/TuPK/multica/server/pkg/skillbundle"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // ErrRepoNotConfigured is returned by ensureRepoReady when the requested repo
@@ -87,7 +87,7 @@ var errSkillBundleUnavailable = errors.New("skill bundle unavailable")
 const (
 	taskSlotWaitTimeout      = 2 * time.Second
 	taskSlotCapacityBackoff  = 5 * time.Second
-	repoCheckoutModeEnv      = "MULTICA_REPO_CHECKOUT_MODE"
+	repoCheckoutModeEnv      = "DELEGORA_REPO_CHECKOUT_MODE"
 	repoCheckoutModeIsolated = "isolated"
 	// defaultTaskPrepareTimeout is a hard liveness bound for everything after
 	// claim and before StartTask succeeds: runtime resolution, skill bundles,
@@ -183,18 +183,18 @@ func taskScopedAuthToken(task Task) (string, error) {
 // to the server. First visible output still flushes immediately via firstVisible.
 var taskMessageFlushInterval = 150 * time.Millisecond
 
-func taskMulticaEnvironment(task Task, provider, agentName, token, configRoot, workspacesRoot, serverURL string, healthPort, slot int, tempDir string) map[string]string {
+func taskDelegoraEnvironment(task Task, provider, agentName, token, configRoot, workspacesRoot, serverURL string, healthPort, slot int, tempDir string) map[string]string {
 	env := map[string]string{
-		"MULTICA_TOKEN":        token,
+		"DELEGORA_TOKEN":        token,
 		cli.TaskConfigRootEnv:  configRoot,
 		TaskWorkspacesRootEnv:  workspacesRoot,
-		"MULTICA_SERVER_URL":   serverURL,
-		"MULTICA_DAEMON_PORT":  strconv.Itoa(healthPort),
-		"MULTICA_WORKSPACE_ID": task.WorkspaceID,
-		"MULTICA_AGENT_NAME":   agentName,
-		"MULTICA_AGENT_ID":     task.AgentID,
-		"MULTICA_TASK_ID":      task.ID,
-		"MULTICA_TASK_SLOT":    strconv.Itoa(slot),
+		"DELEGORA_SERVER_URL":   serverURL,
+		"DELEGORA_DAEMON_PORT":  strconv.Itoa(healthPort),
+		"DELEGORA_WORKSPACE_ID": task.WorkspaceID,
+		"DELEGORA_AGENT_NAME":   agentName,
+		"DELEGORA_AGENT_ID":     task.AgentID,
+		"DELEGORA_TASK_ID":      task.ID,
+		"DELEGORA_TASK_SLOT":    strconv.Itoa(slot),
 		"TMPDIR":               tempDir,
 		"TMP":                  tempDir,
 		"TEMP":                 tempDir,
@@ -204,8 +204,8 @@ func taskMulticaEnvironment(task Task, provider, agentName, token, configRoot, w
 		if task.SquadID != "" {
 			assigneeType, assigneeID = "squad", task.SquadID
 		}
-		env["MULTICA_QUICK_CREATE_DEFAULT_ASSIGNEE_TYPE"] = assigneeType
-		env["MULTICA_QUICK_CREATE_DEFAULT_ASSIGNEE_ID"] = assigneeID
+		env["DELEGORA_QUICK_CREATE_DEFAULT_ASSIGNEE_TYPE"] = assigneeType
+		env["DELEGORA_QUICK_CREATE_DEFAULT_ASSIGNEE_ID"] = assigneeID
 	}
 	if runtime.GOOS != "windows" {
 		return env
@@ -2163,7 +2163,7 @@ func (d *Daemon) run(ctx context.Context, healthLn net.Listener) error {
 	d.logger.Info("starting daemon", logFields...)
 	// Sweep orphaned ZCode provider credential snapshots left by a prior
 	// crash/SIGKILL (prepareZcodeRuntimeEnv writes 0600 files under
-	// $TMPDIR/multica-zcode-providers-*; normal exits remove them in defer).
+	// $TMPDIR/delegora-zcode-providers-*; normal exits remove them in defer).
 	if n := agent.CleanupStaleZcodeProviderSnapshots(); n > 0 {
 		d.logger.Info("removed stale ZCode provider credential snapshots", "count", n)
 	}
@@ -2192,7 +2192,7 @@ func (d *Daemon) run(ctx context.Context, healthLn net.Listener) error {
 	)
 
 	// Mark the daemon-owned workspaces tree before any task runs. A sandbox
-	// fault can strip every MULTICA_* env var from an agent subprocess; the
+	// fault can strip every DELEGORA_* env var from an agent subprocess; the
 	// per-workdir marker then only protects cwds inside the workdir, and a
 	// subprocess that escaped to the workdir's parent would fall back to the
 	// user's config PAT. The root marker makes the CLI fail closed anywhere
@@ -2508,16 +2508,16 @@ func builtinProbeNeedsConfirmation(verdict builtinProbeVerdict) bool {
 	return verdict != builtinProbeBelowMinimum
 }
 
-const dshProfileMigrationReason = "the multica DSH profile needs manual migration; back up the profile, build a compatible " + dshMulticaRuntimePackage + " bundle from https://github.com/multica-ai/dsh-multica-runtime following its README, install the directory or tarball with dsh plugin, and update dsh.profile.bundles to load " + dshMulticaRuntimePackage + " instead of " + dshLegacyRuntimePackage + "; a dependencies entry alone does not load the runtime"
+const dshProfileMigrationReason = "the delegora DSH profile needs manual migration; back up the profile, build a compatible " + dshDelegoraRuntimePackage + " bundle from https://github.com/multica-ai/dsh-multica-runtime following its README, install the directory or tarball with dsh plugin, and update dsh.profile.bundles to load " + dshDelegoraRuntimePackage + " instead of " + dshLegacyRuntimePackage + "; a dependencies entry alone does not load the runtime"
 
 // dshMissingProfileReason is the user-facing explanation for a
 // builtinProbeMissingProfile drop. It names the repair because nothing else in
 // the daemon's output would: the CLI itself is installed, resolvable and
 // answers `--version`, so "not installed" is true only of the profile.
-const dshMissingProfileReason = "the Delegora runtime profile is not installed; add the Delegora DSH runtime bundle to the `multica` profile with `dsh plugin`, or set MULTICA_DSH_PROFILE_BUNDLE so the daemon installs it"
+const dshMissingProfileReason = "the Delegora runtime profile is not installed; add the Delegora DSH runtime bundle to the `delegora` profile with `dsh plugin`, or set DELEGORA_DSH_PROFILE_BUNDLE so the daemon installs it"
 
 // dshProfileInstallStartedReason replaces it when the operator configured a
-// bundle for the daemon to install (MULTICA_DSH_PROFILE_BUNDLE), so /health
+// bundle for the daemon to install (DELEGORA_DSH_PROFILE_BUNDLE), so /health
 // separates "wait for the install" from "nothing is going to happen".
 const dshProfileInstallStartedReason = "the Delegora runtime profile is not installed; installing the configured bundle now and re-probing when it finishes"
 
@@ -2738,7 +2738,7 @@ probeLoop:
 		// "Delegora cannot see my dsh at all".
 		//
 		// LAST, after version detection has succeeded, and that order is the
-		// point. probeDshMulticaProfile cannot tell "the profile refused" from
+		// point. probeDshDelegoraProfile cannot tell "the profile refused" from
 		// "the thing I ran is not a working CLI", and exec.LookPath is far too
 		// weak a proxy for the second: on Windows the CLI is a .cmd shim that
 		// LookPath happily resolves and that exits 9009 — cmd.exe's "command
@@ -2759,7 +2759,7 @@ probeLoop:
 			// daemon may be the stale side of the skew. A probe that merely
 			// failed is transient, on the same rule every other provider's
 			// version probe gets.
-			profileProbe := probeDshMulticaProfile(ctx, resolved.Path)
+			profileProbe := probeDshDelegoraProfile(ctx, resolved.Path)
 			switch profileProbe.verdict {
 			case dshProbeOK:
 			case dshProbeNeedsMigration:
@@ -2790,7 +2790,7 @@ probeLoop:
 				// is. The labelled break matters: a bare one would leave only
 				// the switch and fall through to registering a runtime whose
 				// profile answered nothing.
-				transientReason = fmt.Sprintf("%s (DSH %s; profile %q)", dshProbeFailedReason, dshDiagnosticOutput([]byte(version)), dshMulticaProfileManifestPath())
+				transientReason = fmt.Sprintf("%s (DSH %s; profile %q)", dshProbeFailedReason, dshDiagnosticOutput([]byte(version)), dshDelegoraProfileManifestPath())
 				if profileProbe.detail != "" {
 					transientReason += ": " + profileProbe.detail
 				}
@@ -2853,15 +2853,15 @@ probeLoop:
 // An unreachable receptionist is builtinProbeUnavailable (transient):
 // the runtime stays unregistered without demoting anything,
 // and a later probe round recovers it — the same rule a CLI whose
-// --version fails gets. A missing MULTICA_MUSEAPP_ENDPOINT simply never reaches
+// --version fails gets. A missing DELEGORA_MUSEAPP_ENDPOINT simply never reaches
 // here (probeAgentCLIs only advertises museapp when it is set); the guard stays
 // as defense for callers that bypass discovery.
 func (d *Daemon) probeMuseAppReceptionist(ctx context.Context) (string, string, builtinProbeVerdict) {
-	endpoint := strings.TrimSpace(os.Getenv("MULTICA_MUSEAPP_ENDPOINT"))
+	endpoint := strings.TrimSpace(os.Getenv("DELEGORA_MUSEAPP_ENDPOINT"))
 	if endpoint == "" {
-		return "", "MULTICA_MUSEAPP_ENDPOINT is not set", builtinProbeUnavailable
+		return "", "DELEGORA_MUSEAPP_ENDPOINT is not set", builtinProbeUnavailable
 	}
-	version, err := agent.ProbeMuseAppReceptionist(ctx, endpoint, strings.TrimSpace(os.Getenv("MULTICA_MUSEAPP_TOKEN")))
+	version, err := agent.ProbeMuseAppReceptionist(ctx, endpoint, strings.TrimSpace(os.Getenv("DELEGORA_MUSEAPP_TOKEN")))
 	if err != nil {
 		d.logger.Warn("skip registering runtime: museapp receptionist probe failed", "error", err)
 		if errors.Is(err, agent.ErrMuseAppProtocolSkew) {
@@ -5528,7 +5528,7 @@ func (d *Daemon) triggerRestart() bool {
 // restartTargetBinary resolves the path a restart would re-exec.
 //
 // For brew installs it keeps the stable symlink path (e.g.
-// /opt/homebrew/bin/multica) so the restarted daemon picks up the new Cellar
+// /opt/homebrew/bin/delegora) so the restarted daemon picks up the new Cellar
 // version automatically: on Linux os.Executable() reads /proc/self/exe, which
 // the kernel resolves to the Cellar path, and brew cleanup deletes that path
 // after an upgrade. For non-brew installs it resolves to the absolute path of
@@ -6003,7 +6003,7 @@ func waitForTaskSlot(ctx context.Context, sem chan int, wakeup <-chan struct{}, 
 
 // newTaskSlotSemaphore returns a buffered channel pre-populated with stable
 // slot indices [0, n). Receive to acquire a slot, send the same slot back to
-// release. Used by pollLoop to expose MULTICA_TASK_SLOT to spawned tasks.
+// release. Used by pollLoop to expose DELEGORA_TASK_SLOT to spawned tasks.
 func newTaskSlotSemaphore(maxConcurrentTasks int) chan int {
 	sem := make(chan int, maxConcurrentTasks)
 	for i := 0; i < maxConcurrentTasks; i++ {
@@ -7047,7 +7047,7 @@ func providerDisplayName(name string) string {
 // 2.13.0 ACP smoke — see the call site. Still unprobed: grok, qoder, codebuddy.
 //
 // Pi 1.5.2 evidence (GitHub #10713): the author reports an in-band run following
-// AGENTS.md-only instructions, notably the MULTICA_CLI_PATH contract; no run
+// AGENTS.md-only instructions, notably the DELEGORA_CLI_PATH contract; no run
 // transcript is attached. Separately, upstream v1.5.2 documents context-file
 // discovery from the working directory without project trust:
 // https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/docs/configuration.md
@@ -7074,7 +7074,7 @@ func providerNeedsInlineSystemPrompt(provider string) bool {
 // back to a fresh Prepare (GitHub #3854).
 //
 // Pi and OMP are the exception. Their opaque session id is an absolute JSONL
-// path under ~/.multica/pi-sessions, and the backend passes that path directly
+// path under ~/.delegora/pi-sessions, and the backend passes that path directly
 // to --session. The transcript remains resumable when only the task workdir
 // changes, so binding it to workdir reuse discards healthy conversation history
 // and forces the model to reconstruct it through `delegora chat history`.
@@ -8281,7 +8281,7 @@ func (d *Daemon) reportTaskNotice(ctx context.Context, taskID, notice string, ms
 //
 // agent.model holds whatever was persisted, and for gateway-style providers a
 // bare model id is itself slash-shaped (`claude/claude-opus-5` under provider
-// `multica-anthropic`), so the delimiter cannot tell a missing provider from a
+// `delegora-anthropic`), so the delimiter cannot tell a missing provider from a
 // present one — only the catalog knows (GH #7300).
 //
 // It reads the catalog for two distinct reasons, and neither is "because we
@@ -8337,7 +8337,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	}
 
 	// Refuse to spawn an agent without a workspace. An empty workspace_id
-	// here would make MULTICA_WORKSPACE_ID empty in the agent env, and the
+	// here would make DELEGORA_WORKSPACE_ID empty in the agent env, and the
 	// CLI would otherwise silently fall back to the user-global config — a
 	// path that can leak operations into an unrelated workspace when
 	// multiple workspaces share a host.
@@ -9068,7 +9068,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 				cleanupErr = cerr
 				d.logger.Warn("execenv: cleanup runtime config failed", "error", cerr)
 			}
-			// Excise the sidecar tree (.agent_context/, .multica/,
+			// Excise the sidecar tree (.agent_context/, .delegora/,
 			// provider-specific .claude/skills/ etc.) that Prepare wrote
 			// into the user's repo. Without this pass the user's tree
 			// accumulates one directory layer per task — see MUL-2784.
@@ -9122,7 +9122,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// server-side state machine dispatched (or waiting_local_directory) →
 	// running. Calling StartTask before Prepare/Reuse let any consumer
 	// that read status==running and resolved
-	// /multica_workspaces/{ws}/{short-id}/workdir hit FileNotFoundError in
+	// /delegora_workspaces/{ws}/{short-id}/workdir hit FileNotFoundError in
 	// the microsecond window before os.MkdirAll ran.
 	//
 	// On error we return early. A rejected claim is discarded by handleTask;
@@ -9189,7 +9189,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// binary from an arbitrary command speaking its protocol. Reused here so
 	// the gate and the backend cannot disagree about which one is running.
 	// Claude's config lookup needs only the inherited environment plus allowed
-	// custom_env; taskMulticaEnvironment below does not override its config or
+	// custom_env; taskDelegoraEnvironment below does not override its config or
 	// home variables. Apply the same blocklist as the eventual child env.
 	claudeResumeReady := provider == "claude" && migrateClaudeWorktreeTranscript(
 		env, task.PriorSessionID, env.WorkDir, task.PriorWorkDir, sanitizeAgentEnv(agentEnvOverrides), taskLog,
@@ -9254,10 +9254,10 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 
 	// Pass task-scoped auth credentials and context so the spawned agent CLI
 	// can call the Delegora API and the local daemon (e.g. `delegora repo checkout`).
-	// MULTICA_TASK_SLOT is allocated from the daemon-wide concurrency pool, not
+	// DELEGORA_TASK_SLOT is allocated from the daemon-wide concurrency pool, not
 	// per-agent. When one daemon hosts multiple agents, slots index shared
 	// daemon-level resources such as GPUs.
-	// MULTICA_TOKEN is bound to (agent, task) by the server. Never fall back
+	// DELEGORA_TOKEN is bound to (agent, task) by the server. Never fall back
 	// to the daemon's own credential here: doing so lets agent CLI writes land
 	// as the runtime owner's member actor and can retrigger the same agent.
 	agentToken, err := taskScopedAuthToken(task)
@@ -9265,25 +9265,25 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		taskLog.Error("task auth token invalid; refusing to start agent", "error", err)
 		return TaskResult{}, err
 	}
-	agentEnv := taskMulticaEnvironment(task, provider, agentName, agentToken, env.MulticaConfigRoot, d.cfg.WorkspacesRoot, d.cfg.ServerBaseURL, d.cfg.HealthPort, slot, taskTempDir)
+	agentEnv := taskDelegoraEnvironment(task, provider, agentName, agentToken, env.DelegoraConfigRoot, d.cfg.WorkspacesRoot, d.cfg.ServerBaseURL, d.cfg.HealthPort, slot, taskTempDir)
 	if checkoutMode := repoCheckoutModeFor(provider, runtime.GOOS); checkoutMode != "" {
 		agentEnv[repoCheckoutModeEnv] = checkoutMode
 	}
 	if task.AutopilotRunID != "" {
-		agentEnv["MULTICA_AUTOPILOT_RUN_ID"] = task.AutopilotRunID
+		agentEnv["DELEGORA_AUTOPILOT_RUN_ID"] = task.AutopilotRunID
 	}
 	if task.AutopilotID != "" {
-		agentEnv["MULTICA_AUTOPILOT_ID"] = task.AutopilotID
+		agentEnv["DELEGORA_AUTOPILOT_ID"] = task.AutopilotID
 	}
-	// Quick-create marker — when set, the multica CLI's `issue create`
+	// Quick-create marker — when set, the delegora CLI's `issue create`
 	// command stamps the new issue with origin_type=quick_create +
 	// origin_id=<task_id> so the completion handler can find it
 	// deterministically (see GetIssueByOrigin).
 	if task.QuickCreatePrompt != "" {
-		agentEnv["MULTICA_QUICK_CREATE_TASK_ID"] = task.ID
+		agentEnv["DELEGORA_QUICK_CREATE_TASK_ID"] = task.ID
 		if len(task.QuickCreateAttachmentIDs) > 0 {
 			if raw, err := json.Marshal(task.QuickCreateAttachmentIDs); err == nil {
-				agentEnv["MULTICA_QUICK_CREATE_ATTACHMENT_IDS"] = string(raw)
+				agentEnv["DELEGORA_QUICK_CREATE_ATTACHMENT_IDS"] = string(raw)
 			} else {
 				taskLog.Warn("quick-create attachment ids: marshal failed; skipping env injection", "error", err)
 			}
@@ -9300,7 +9300,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// HOME and the XDG base dirs are deliberately not touched here: provider
 	// tools such as gh, aws, kubectl, and npm continue resolving the daemon
 	// user's existing state (MUL-5578). The Delegora CLI is the exception:
-	// MULTICA_TASK_CONFIG_ROOT above redirects its implicit profile lookup to
+	// DELEGORA_TASK_CONFIG_ROOT above redirects its implicit profile lookup to
 	// private task-local state and prevents Owner-profile fallback.
 	// (Hermes HERMES_HOME is applied after custom_env below so the per-task
 	// overlay can win over a user-set HERMES_HOME; see
@@ -9350,14 +9350,14 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		if err != nil {
 			return TaskResult{}, fmt.Errorf("prepare dsh session root: %w", err)
 		}
-		agentEnv["MULTICA_DSH_SESSION_ROOT"] = dshSessionRoot
+		agentEnv["DELEGORA_DSH_SESSION_ROOT"] = dshSessionRoot
 		agentEnv["DSH_TELEMETRY_DISABLED"] = "1"
 	}
 	taskWarmPool := selectTaskWarmPool(d.warmPool, usesCustomProfileCommand, env.LocalWorktree != nil)
 	codexShellEnv := agentEnv
 	if provider == "codex" && taskWarmPool != nil {
 		// Ensure Codex's managed shell_environment_policy allowlist permits
-		// MULTICA_TASK_ENV_FILE so warm pooled sessions can deliver fresh
+		// DELEGORA_TASK_ENV_FILE so warm pooled sessions can deliver fresh
 		// per-turn credentials to `delegora` CLI subprocesses.
 		codexShellEnv = make(map[string]string, len(agentEnv)+1)
 		for k, v := range agentEnv {
@@ -9444,7 +9444,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	}
 
 	// Two-tier model resolution: an explicit agent.model wins,
-	// then the daemon-wide MULTICA_<PROVIDER>_MODEL env var. If
+	// then the daemon-wide DELEGORA_<PROVIDER>_MODEL env var. If
 	// both are empty we deliberately pass "" through — each
 	// backend omits `--model` from the CLI invocation, so the
 	// provider picks its own default (Claude Code's shipped
@@ -9538,8 +9538,8 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		ResumeExpected:         task.PriorSessionID != "",
 		ResumeContinuityNotice: backendResumeContinuityNotice(task),
 		TaskToken:              agentToken,
-		MulticaServerURL:       d.cfg.ServerBaseURL,
-		MulticaWorkspaceID:     task.WorkspaceID,
+		DelegoraServerURL:       d.cfg.ServerBaseURL,
+		DelegoraWorkspaceID:     task.WorkspaceID,
 		ExtraArgs:              extraArgs,
 		CustomArgs:             customArgs,
 		McpConfig:              mcpConfig,
@@ -10522,7 +10522,7 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 	// window — so the failure message reports the real duration.
 	idleWindow := d.cfg.AgentIdleWatchdog
 	// A provider may opt into a shorter per-run no-message budget. The global
-	// zero remains authoritative so MULTICA_AGENT_IDLE_WATCHDOG=0 still disables
+	// zero remains authoritative so DELEGORA_AGENT_IDLE_WATCHDOG=0 still disables
 	// the entire watchdog suite. Tool calls continue to use AgentToolWatchdog.
 	if idleWindow > 0 && opts.IdleWatchdogTimeout > 0 && opts.IdleWatchdogTimeout < idleWindow {
 		idleWindow = opts.IdleWatchdogTimeout
@@ -11092,7 +11092,7 @@ func idleWatchdogTickInterval(window time.Duration) time.Duration {
 //     `toolWindow` applies instead. It defaults to `window`, so the two are
 //     normally identical and this branch only changes which duration the
 //     failure message reports; an operator who deliberately sets
-//     MULTICA_AGENT_TOOL_WATCHDOG higher buys long tools extra room, and
+//     DELEGORA_AGENT_TOOL_WATCHDOG higher buys long tools extra room, and
 //     toolWindow <= 0 keeps the historical behavior of never force-stopping
 //     while a tool is in flight. Without this in-flight budget a backend that
 //     emits tool_use and never the matching tool_result would run forever now
@@ -11544,7 +11544,7 @@ func ensureTaskTempDir(envRoot string, workspaceID string, taskID string) (strin
 	dir, err := os.MkdirTemp(base, execenv.TaskTempDirPrefix)
 	if err != nil {
 		if overrideConfigured {
-			return "", nil, fmt.Errorf("MULTICA_AGENT_TEMP_BASE: create task temp dir: %w", err)
+			return "", nil, fmt.Errorf("DELEGORA_AGENT_TEMP_BASE: create task temp dir: %w", err)
 		}
 		return "", nil, err
 	}
@@ -11562,7 +11562,7 @@ func ensureTaskTempDir(envRoot string, workspaceID string, taskID string) (strin
 
 // taskTempBaseDir resolves the parent directory for private per-task temp
 // dirs on Linux and macOS. The daemon operator can relocate it with
-// MULTICA_AGENT_TEMP_BASE, which must be an absolute path to an existing,
+// DELEGORA_AGENT_TEMP_BASE, which must be an absolute path to an existing,
 // writable directory; an invalid value fails task startup instead of silently
 // falling back. Windows ignores the variable. Unset keeps the platform default
 // exactly as before, down to the syscalls made.
@@ -11572,12 +11572,12 @@ func taskTempBaseDir() (string, bool, error) {
 	if runtime.GOOS == "windows" {
 		return socketSafeTempBaseDir(), false, nil
 	}
-	base := strings.TrimSpace(os.Getenv("MULTICA_AGENT_TEMP_BASE"))
+	base := strings.TrimSpace(os.Getenv("DELEGORA_AGENT_TEMP_BASE"))
 	if base == "" {
 		return socketSafeTempBaseDir(), false, nil
 	}
 	if !filepath.IsAbs(base) {
-		return "", true, fmt.Errorf("MULTICA_AGENT_TEMP_BASE must be an absolute path, got %q", base)
+		return "", true, fmt.Errorf("DELEGORA_AGENT_TEMP_BASE must be an absolute path, got %q", base)
 	}
 	return base, true, nil
 }
@@ -11596,7 +11596,7 @@ func socketSafeTempBaseDir() string {
 // daemon-internal variables and critical system paths.
 func isBlockedEnvKey(key string) bool {
 	upper := strings.ToUpper(key)
-	if strings.HasPrefix(upper, "MULTICA_") {
+	if strings.HasPrefix(upper, "DELEGORA_") {
 		return true
 	}
 	switch upper {
@@ -11641,7 +11641,7 @@ func sanitizeAgentEnv(customEnv map[string]string) map[string]string {
 // service.ResumeUnsafeFailure, taskfailure.Classify, and the ILIKE/regex guards
 // in pkg/db/queries/agent.sql (GetLastTaskSession / GetLastChatTaskSession).
 // TestAnnotationCannotChangeMachineDecisions pins that.
-const hermesProviderUnconfiguredHint = " [multica] hermes did not read the HERMES_HOME your shell uses: " +
+const hermesProviderUnconfiguredHint = " [delegora] hermes did not read the HERMES_HOME your shell uses: " +
 	"this task ran against a per-task overlay, seeded from the home the daemon process resolved. " +
 	"The daemon log line \"hermes home resolved\" for this task names that source home — if your hermes " +
 	"config lives somewhere else, set HERMES_HOME in the agent's custom_env to point at it."
@@ -11659,7 +11659,7 @@ const hermesProviderUnconfiguredHint = " [multica] hermes did not read the HERME
 //
 // The two paths themselves are deliberately NOT interpolated here. They are
 // user-controlled (HERMES_HOME comes from the agent's custom_env, the overlay
-// root from MULTICA_WORKSPACES_ROOT), and this string is persisted as the
+// root from DELEGORA_WORKSPACES_ROOT), and this string is persisted as the
 // task's error text, which the resume guards keep matching against for the life
 // of the row. A source home under /srv/400-invalid_request_error/ would trip
 // ResumeUnsafeFailure and the SQL guard, dropping a healthy session pointer —
@@ -11700,7 +11700,7 @@ func annotateHermesProviderUnconfigured(errMsg, provider string, overlayActive b
 // directly above it and strands exactly the users the argument half was added
 // for. The per-task copy is the one target that is genuinely wrong to edit: it
 // is rebuilt from the shared config every run, so an edit there is discarded.
-const codexRetiredCompactionHint = " [multica] codex could not compact this conversation: it called a " +
+const codexRetiredCompactionHint = " [delegora] codex could not compact this conversation: it called a " +
 	"compaction endpoint OpenAI has retired. That route is selected by turning `remote_compaction_v2` " +
 	"off, so look in both places it can be off: `[features]` in the codex config this agent uses " +
 	"(~/.codex/config.toml by default), and the codex launch arguments on the agent, the daemon, or a " +
@@ -11839,8 +11839,8 @@ func codexShellAuthorizedCustomEnvNames(customEnv map[string]string) []string {
 // selectTaskWarmPool returns the daemon's warm session pool only for built-in
 // runtimes on durable workdirs. Custom runtime profile commands (wrappers,
 // version-pinned shims, sandbox launchers) always launch cold so startup
-// wrappers can read per-task variables such as MULTICA_TOKEN and
-// MULTICA_TASK_ID directly from the process environment.
+// wrappers can read per-task variables such as DELEGORA_TOKEN and
+// DELEGORA_TASK_ID directly from the process environment.
 //
 // Worktree-mode local_directory tasks never pool either, and not only because
 // the reuse is impossible: every turn prepares a fresh env root, so the

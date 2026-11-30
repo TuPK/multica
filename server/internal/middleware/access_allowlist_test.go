@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 )
 
 func setAccessAllowlist(t *testing.T, raw string, lookup auth.UserEmailLookup) {
@@ -22,9 +22,9 @@ func setAccessAllowlist(t *testing.T, raw string, lookup auth.UserEmailLookup) {
 }
 
 func TestAuth_AccessAllowlistJWT(t *testing.T) {
-	setAccessAllowlist(t, "*@multica.ai,guest@example.com", nil)
+	setAccessAllowlist(t, "*@delegora.io.vn,guest@example.com", nil)
 	for email, want := range map[string]int{
-		"test@multica.ai":   http.StatusOK,
+		"test@delegora.io.vn":   http.StatusOK,
 		"guest@example.com": http.StatusOK,
 		"other@example.com": http.StatusForbidden,
 	} {
@@ -54,10 +54,10 @@ func TestAuth_AccessAllowlistJWT(t *testing.T) {
 // Credentials without an email claim (PATs, task, daemon and cloud tokens)
 // resolve the owner's email through the registered lookup.
 func TestRejectDeniedUser_ResolvesEmailForUserIDCredentials(t *testing.T) {
-	setAccessAllowlist(t, "*@multica.ai", func(_ context.Context, userID string) (string, error) {
+	setAccessAllowlist(t, "*@delegora.io.vn", func(_ context.Context, userID string) (string, error) {
 		switch userID {
 		case "listed":
-			return "a@multica.ai", nil
+			return "a@delegora.io.vn", nil
 		case "unlisted":
 			return "a@example.com", nil
 		}

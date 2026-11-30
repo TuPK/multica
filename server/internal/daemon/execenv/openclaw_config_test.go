@@ -2254,7 +2254,7 @@ func TestPrepareOpenclawConfigPinsAgentsEntriesWorkspaces(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read wrapper: %v", err)
 	}
-	for _, banned := range []string{"__multica_entries_", "__OPENCLAW_REDACTED__", `"name"`, `"model"`, `"memory"`} {
+	for _, banned := range []string{"__delegora_entries_", "__OPENCLAW_REDACTED__", `"name"`, `"model"`, `"memory"`} {
 		if strings.Contains(string(wrapper), banned) {
 			t.Errorf("the wrapper carries %s, which belongs to the user's config rather than to this package: %s", banned, wrapper)
 		}

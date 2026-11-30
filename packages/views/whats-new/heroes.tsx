@@ -2,8 +2,8 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { QRCode } from "react-qr-code";
-import { inboxSnoozeOptions, type InboxSnoozePreset } from "@multica/core/inbox/snooze";
-import { createShortcutChord } from "@multica/core/shortcuts";
+import { inboxSnoozeOptions, type InboxSnoozePreset } from "@delegora/core/inbox/snooze";
+import { createShortcutChord } from "@delegora/core/shortcuts";
 import {
   AlarmClock,
   AppWindow,
@@ -32,9 +32,9 @@ import {
   Trash2,
   Users,
   WeChat,
-} from "@multica/ui/icons";
-import { Kbd } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Kbd } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useLocale, useT } from "../i18n";
 import { formatSnoozeTime } from "../inbox/components/inbox-snooze-time";
@@ -428,7 +428,7 @@ function VoiceArt() {
   const { t: tIssues } = useT("issues");
   return (
     <div className="absolute top-[5.75rem] left-6 w-[20.5rem]">
-      <div className="absolute bottom-full left-1/2 z-10 mb-3 flex h-10 -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-multica-ink pr-4 pl-3.5 text-multica-paper shadow-[var(--floating-shadow)]">
+      <div className="absolute bottom-full left-1/2 z-10 mb-3 flex h-10 -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-delegora-ink pr-4 pl-3.5 text-delegora-paper shadow-[var(--floating-shadow)]">
         <span className="size-2 shrink-0 rounded-full bg-[#ff5a52]" />
         <span className="flex h-5 items-center gap-[2px]">
           {VOICE_LEVELS.map((level, i) => (

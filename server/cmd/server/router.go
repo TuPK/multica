@@ -22,50 +22,50 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/server/internal/agentsecret"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/attachmentpreview"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/cloudruntime"
-	"github.com/multica-ai/multica/server/internal/collab"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/daemonws"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/extension"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/gitca"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	composiointeg "github.com/multica-ai/multica/server/internal/integrations/composio"
-	"github.com/multica-ai/multica/server/internal/integrations/dingtalk"
-	"github.com/multica-ai/multica/server/internal/integrations/lark"
-	"github.com/multica-ai/multica/server/internal/integrations/slack"
-	"github.com/multica-ai/multica/server/internal/integrations/telegram"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/integrations/weixin"
-	"github.com/multica-ai/multica/server/internal/membergroup"
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/publish"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/research"
-	"github.com/multica-ai/multica/server/internal/runtimeguard"
-	"github.com/multica-ai/multica/server/internal/seatcapacity"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/sso"
-	"github.com/multica-ai/multica/server/internal/storage"
-	"github.com/multica-ai/multica/server/internal/themestore"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	composiosdk "github.com/multica-ai/multica/server/pkg/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
-	"github.com/multica-ai/multica/server/pkg/llm"
-	publicapiv1 "github.com/multica-ai/multica/server/pkg/publicapi/v1"
+	"github.com/TuPK/multica/server/internal/agentsecret"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/attachmentpreview"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/collab"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/daemonws"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/extension"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/gitca"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	composiointeg "github.com/TuPK/multica/server/internal/integrations/composio"
+	"github.com/TuPK/multica/server/internal/integrations/dingtalk"
+	"github.com/TuPK/multica/server/internal/integrations/lark"
+	"github.com/TuPK/multica/server/internal/integrations/slack"
+	"github.com/TuPK/multica/server/internal/integrations/telegram"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/integrations/weixin"
+	"github.com/TuPK/multica/server/internal/membergroup"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/publish"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/research"
+	"github.com/TuPK/multica/server/internal/runtimeguard"
+	"github.com/TuPK/multica/server/internal/seatcapacity"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/sso"
+	"github.com/TuPK/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/themestore"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	composiosdk "github.com/TuPK/multica/server/pkg/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/llm"
+	publicapiv1 "github.com/TuPK/multica/server/pkg/publicapi/v1"
 )
 
 var defaultOrigins = []string{
@@ -99,7 +99,7 @@ var corsAllowedHeaders = []string{
 	"X-Client-OS",
 	"X-Client-Capabilities",
 	// Sent by the host page when it relays a plugin surface's Action API call.
-	"X-Multica-Plugin-Installation",
+	"X-Delegora-Plugin-Installation",
 }
 
 // corsExposedHeaders lists response headers browser clients are allowed to read.
@@ -187,9 +187,9 @@ func allowedOrigins() []string {
 }
 
 // appURLFromEnv resolves the user-facing web app URL. It prefers
-// MULTICA_APP_URL and falls back to FRONTEND_ORIGIN, matching how the backend
+// DELEGORA_APP_URL and falls back to FRONTEND_ORIGIN, matching how the backend
 // resolves the app URL elsewhere (handler.daemonSetupURLsFromEnv) and the CLI
-// login flow (cmd/multica tryResolveAppURL). Empty when neither is set.
+// login flow (cmd/delegora tryResolveAppURL). Empty when neither is set.
 // hubMaxUploadBytesFromEnv reads HUB_MAX_UPLOAD_BYTES, the archive cap for a zip
 // uploaded to the Hub import preview. Unset, empty or not a positive number, it is
 // zero, which keeps the default (16 MiB).
@@ -207,7 +207,7 @@ func hubMaxUploadBytesFromEnv() int64 {
 }
 
 func appURLFromEnv() string {
-	if v := strings.TrimRight(strings.TrimSpace(os.Getenv("MULTICA_APP_URL")), "/"); v != "" {
+	if v := strings.TrimRight(strings.TrimSpace(os.Getenv("DELEGORA_APP_URL")), "/"); v != "" {
 		return v
 	}
 	return strings.TrimRight(strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN")), "/")
@@ -215,10 +215,10 @@ func appURLFromEnv() string {
 
 // pluginActionBaseURL resolves the versioned public base a hook handler calls
 // back into. Managed deployments give the Plugin API its own hostname through
-// MULTICA_PLUGIN_API_URL; self-hosted and local deployments can leave it empty
-// and serve the same /v1 contract on MULTICA_PUBLIC_URL.
+// DELEGORA_PLUGIN_API_URL; self-hosted and local deployments can leave it empty
+// and serve the same /v1 contract on DELEGORA_PUBLIC_URL.
 func pluginActionBaseURL(publicURL string) string {
-	if value := strings.TrimRight(strings.TrimSpace(os.Getenv("MULTICA_PLUGIN_API_URL")), "/"); value != "" {
+	if value := strings.TrimRight(strings.TrimSpace(os.Getenv("DELEGORA_PLUGIN_API_URL")), "/"); value != "" {
 		return value
 	}
 	publicURL = strings.TrimRight(strings.TrimSpace(publicURL), "/")
@@ -229,7 +229,7 @@ func pluginActionBaseURL(publicURL string) string {
 }
 
 // parseTrustedProxies parses a comma-separated list of CIDR prefixes from the
-// MULTICA_TRUSTED_PROXIES env var. Invalid entries are dropped with a single
+// DELEGORA_TRUSTED_PROXIES env var. Invalid entries are dropped with a single
 // warn-line per entry rather than crashing the server — a typo in one CIDR
 // shouldn't take the whole API down. Returns nil for empty input, which the
 // rate limiter treats as "trust no proxy headers, use RemoteAddr only".
@@ -246,7 +246,7 @@ func parseTrustedProxies(raw string) []netip.Prefix {
 		}
 		p, err := netip.ParsePrefix(s)
 		if err != nil {
-			slog.Warn("MULTICA_TRUSTED_PROXIES: ignoring invalid CIDR",
+			slog.Warn("DELEGORA_TRUSTED_PROXIES: ignoring invalid CIDR",
 				"value", s, "error", err)
 			continue
 		}
@@ -319,14 +319,14 @@ type RouterOptions struct {
 	// BatchedHeartbeatScheduler here so the caller can also drive Run/Stop;
 	// tests leave this nil and get the legacy synchronous behavior.
 	HeartbeatScheduler handler.HeartbeatScheduler
-	// LLMMaxRetries carries the parsed MULTICA_LLM_MAX_RETRIES budget. Unlike
-	// its three MULTICA_LLM_* siblings it is injected rather than read here,
+	// LLMMaxRetries carries the parsed DELEGORA_LLM_MAX_RETRIES budget. Unlike
+	// its three DELEGORA_LLM_* siblings it is injected rather than read here,
 	// because an invalid value must fail the boot and only main() can exit —
 	// terminating the process from inside a router constructor would also kill
 	// any test that happened to have the variable set. nil means unset, which
 	// is what tests and NewRouter get.
 	LLMMaxRetries *llm.RetryOverride
-	// LLMDisableThinking carries the parsed MULTICA_LLM_DISABLE_THINKING
+	// LLMDisableThinking carries the parsed DELEGORA_LLM_DISABLE_THINKING
 	// switch. It follows its LLMMaxRetries sibling in being injected rather
 	// than read here, for the same fail-the-boot-in-main-only reason: the raw
 	// value is validated by parseLLMDisableThinking before the router exists.
@@ -506,20 +506,20 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		AllowedEmailDomains:            splitAndTrim(os.Getenv("ALLOWED_EMAIL_DOMAINS")),
 		DisableWorkspaceCreation:       os.Getenv("DISABLE_WORKSPACE_CREATION") == "true",
 		WorkspaceCreationAllowedEmails: splitAndTrim(os.Getenv("WORKSPACE_CREATION_ALLOWED_EMAILS")),
-		VCSIntegrationEnabled:          os.Getenv("MULTICA_VCS_INTEGRATION_ENABLED") == "true",
-		PublicURL:                      strings.TrimRight(strings.TrimSpace(os.Getenv("MULTICA_PUBLIC_URL")), "/"),
+		VCSIntegrationEnabled:          os.Getenv("DELEGORA_VCS_INTEGRATION_ENABLED") == "true",
+		PublicURL:                      strings.TrimRight(strings.TrimSpace(os.Getenv("DELEGORA_PUBLIC_URL")), "/"),
 		AppURL:                         appURLFromEnv(),
-		TrustedProxies:                 parseTrustedProxies(os.Getenv("MULTICA_TRUSTED_PROXIES")),
-		CloudURL:                       strings.TrimSpace(os.Getenv("MULTICA_CLOUD_URL")),
+		TrustedProxies:                 parseTrustedProxies(os.Getenv("DELEGORA_TRUSTED_PROXIES")),
+		CloudURL:                       strings.TrimSpace(os.Getenv("DELEGORA_CLOUD_URL")),
 		CloudTimeout:                   35 * time.Second,
 		AttachmentDownloadMode:         os.Getenv("ATTACHMENT_DOWNLOAD_MODE"),
 		AttachmentDownloadURLTTL:       envDuration("ATTACHMENT_DOWNLOAD_URL_TTL", 30*time.Minute),
-		MaxPreviewSizeBytes:            attachmentpreview.ConfiguredMaxSizeBytes(os.Getenv("MULTICA_MAX_PREVIEW_SIZE")),
+		MaxPreviewSizeBytes:            attachmentpreview.ConfiguredMaxSizeBytes(os.Getenv("DELEGORA_MAX_PREVIEW_SIZE")),
 		AttachmentFrameAncestors:       origins,
-		PluginSurfaceOrigin:            strings.TrimRight(strings.TrimSpace(os.Getenv("MULTICA_PLUGIN_SURFACE_ORIGIN")), "/"),
-		LLMAPIKey:                      strings.TrimSpace(os.Getenv("MULTICA_LLM_API_KEY")),
-		LLMBaseURL:                     strings.TrimSpace(os.Getenv("MULTICA_LLM_BASE_URL")),
-		LLMDefaultModel:                strings.TrimSpace(os.Getenv("MULTICA_LLM_DEFAULT_MODEL")),
+		PluginSurfaceOrigin:            strings.TrimRight(strings.TrimSpace(os.Getenv("DELEGORA_PLUGIN_SURFACE_ORIGIN")), "/"),
+		LLMAPIKey:                      strings.TrimSpace(os.Getenv("DELEGORA_LLM_API_KEY")),
+		LLMBaseURL:                     strings.TrimSpace(os.Getenv("DELEGORA_LLM_BASE_URL")),
+		LLMDefaultModel:                strings.TrimSpace(os.Getenv("DELEGORA_LLM_DEFAULT_MODEL")),
 		LLMMaxRetries:                  opts.LLMMaxRetries,
 		LLMDisableThinking:             opts.LLMDisableThinking,
 		ServerVersion:                  normalizeServerVersion(version),
@@ -531,7 +531,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	h.HubMaxUploadBytes = hubMaxUploadBytesFromEnv()
 	// Source credentials get their own key, like the other integration secrets.
 	// Without it a credential is refused (409 secrets_not_configured), never stored in plaintext.
-	if hubKey, err := secretbox.LoadKey("MULTICA_HUB_SECRET_KEY"); err == nil {
+	if hubKey, err := secretbox.LoadKey("DELEGORA_HUB_SECRET_KEY"); err == nil {
 		box, err := secretbox.New(hubKey)
 		if err != nil {
 			slog.Error("hub: secretbox.New failed; source credentials disabled", "error", err)
@@ -539,7 +539,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			h.HubSecrets = box
 		}
 	} else {
-		slog.Info("Hub source credentials disabled (MULTICA_HUB_SECRET_KEY not set)")
+		slog.Info("Hub source credentials disabled (DELEGORA_HUB_SECRET_KEY not set)")
 	}
 	h.BriefPush = service.NewBriefPushService(queries, appURLFromEnv())
 	invitationRateLimits := handler.DefaultInvitationRateLimits()
@@ -607,7 +607,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	if opts.BusinessMetrics != nil {
 		// Wire the BusinessMetrics receiver into the cloud runtime client
 		// so every outbound Fleet/Gateway request feeds the
-		// multica_cloudruntime_request_* histograms.
+		// delegora_cloudruntime_request_* histograms.
 		if client, ok := h.CloudRuntime.(*cloudruntime.Client); ok {
 			client.SetRecorder(opts.BusinessMetrics)
 		}
@@ -694,7 +694,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	actionSigner := service.NewActionSigner(auth.JWTSecret())
 	channelActions := handler.NewChannelActions(h, actionSigner)
 
-	// Lark integration. Only wired when MULTICA_LARK_SECRET_KEY is set:
+	// Lark integration. Only wired when DELEGORA_LARK_SECRET_KEY is set:
 	// the InstallationService refuses to fall back to plaintext storage
 	// for app_secret, and the BindingTokenService cannot mint usable
 	// tokens without it either. When the key is absent the Lark
@@ -702,8 +702,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// continues to start so self-host deployments that have not opted
 	// in to Lark are unaffected. Feishu registers its Factory + ResolverSet
 	// into the channel engine above.
-	if larkKey, err := secretbox.LoadKey("MULTICA_LARK_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_LARK_SECRET_KEY", larkKey)
+	if larkKey, err := secretbox.LoadKey("DELEGORA_LARK_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_LARK_SECRET_KEY", larkKey)
 		if err != nil {
 			slog.Error("lark: secretbox.New failed; lark integration disabled", "error", err)
 		} else {
@@ -717,15 +717,15 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 
 				// APIClient: wire the real Lark Open Platform HTTP client
 				// (IM v1 send/patch + binding-prompt + bot info). Setting
-				// MULTICA_LARK_SECRET_KEY is the operator's opt-in for
+				// DELEGORA_LARK_SECRET_KEY is the operator's opt-in for
 				// the integration as a whole; we don't expose a separate
 				// "HTTP enabled" knob because the inbound dispatcher
 				// without outbound replies is not a useful production
 				// state, and CI / integration tests that want to avoid
-				// real Lark traffic can point MULTICA_LARK_HTTP_BASE_URL
+				// real Lark traffic can point DELEGORA_LARK_HTTP_BASE_URL
 				// at a mock server.
 				//
-				// MULTICA_LARK_HTTP_BASE_URL is an OPTIONAL deployment-wide
+				// DELEGORA_LARK_HTTP_BASE_URL is an OPTIONAL deployment-wide
 				// override. Normal operation leaves it empty: each call then
 				// resolves its open-platform host from the installation's
 				// region (open.feishu.cn vs open.larksuite.com), so one
@@ -733,7 +733,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// installation onto one host — a proxy, a mock for tests, or
 				// a single-cloud staging setup.
 				larkClient := lark.NewHTTPAPIClient(lark.HTTPClientConfig{
-					BaseURL: strings.TrimSpace(os.Getenv("MULTICA_LARK_HTTP_BASE_URL")),
+					BaseURL: strings.TrimSpace(os.Getenv("DELEGORA_LARK_HTTP_BASE_URL")),
 					Logger:  slog.Default(),
 				})
 				h.LarkAPIClient = larkClient
@@ -798,7 +798,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// every read with a ctx-cancel watchdog so lease loss /
 				// shutdown breaks the blocking ReadMessage in bounded time —
 				// the invariant §4.4 leans on. If the endpoint fetcher fails
-				// to initialize (bad MULTICA_LARK_CALLBACK_BASE_URL or
+				// to initialize (bad DELEGORA_LARK_CALLBACK_BASE_URL or
 				// similar), buildLarkConnector logs and falls back to the
 				// NoopConnector so the lease / supervisor lifecycle still runs
 				// against real DB rows — inbound messages are silently dropped
@@ -847,8 +847,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// deployments. Off the hot startup path like the union_id
 				// backfill. MUL-3083.
 				go lark.BackfillRegionFromLegacyOverride(context.Background(), cs,
-					strings.TrimSpace(os.Getenv("MULTICA_LARK_HTTP_BASE_URL")),
-					strings.TrimSpace(os.Getenv("MULTICA_LARK_CALLBACK_BASE_URL")),
+					strings.TrimSpace(os.Getenv("DELEGORA_LARK_HTTP_BASE_URL")),
+					strings.TrimSpace(os.Getenv("DELEGORA_LARK_CALLBACK_BASE_URL")),
 					slog.Default())
 
 				// Device-flow registration service: end-to-end install
@@ -856,11 +856,11 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// for the QR-scan handshake and then commits the
 				// resulting Bot credentials + the installer's
 				// lark_user_binding in one DB transaction. The optional
-				// MULTICA_LARK_REGISTRATION_DOMAIN / _LARK_DOMAIN env
+				// DELEGORA_LARK_REGISTRATION_DOMAIN / _LARK_DOMAIN env
 				// vars override the protocol hosts for staging / dev.
 				regCfg := lark.RegistrationConfig{
-					Domain:     strings.TrimSpace(os.Getenv("MULTICA_LARK_REGISTRATION_DOMAIN")),
-					LarkDomain: strings.TrimSpace(os.Getenv("MULTICA_LARK_REGISTRATION_LARK_DOMAIN")),
+					Domain:     strings.TrimSpace(os.Getenv("DELEGORA_LARK_REGISTRATION_DOMAIN")),
+					LarkDomain: strings.TrimSpace(os.Getenv("DELEGORA_LARK_REGISTRATION_LARK_DOMAIN")),
 				}
 				regClient := lark.NewRegistrationClient(regCfg)
 				regSvc, rerr := lark.NewRegistrationService(
@@ -902,7 +902,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			}
 		}
 	} else {
-		logSecretboxGateDisabled("lark integration", "MULTICA_LARK_SECRET_KEY", err)
+		logSecretboxGateDisabled("lark integration", "DELEGORA_LARK_SECRET_KEY", err)
 	}
 
 	// Slack integration. Multi-tenant B2 model (MUL-3666): Delegora hosts ONE
@@ -911,11 +911,11 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// stage-3 per-installation connection model (MUL-3516).
 	//
 	// Two deployment-level env vars gate the two halves:
-	//   - MULTICA_SLACK_SECRET_KEY decrypts the per-installation bot token
+	//   - DELEGORA_SLACK_SECRET_KEY decrypts the per-installation bot token
 	//     (xoxb-) stored on the channel_installation row. It gates the inbound
 	//     ResolverSet + the outbound reply subscriber, so without it there is no
 	//     Slack at all.
-	//   - MULTICA_SLACK_APP_TOKEN is the app-level token (xapp-) authorizing the
+	//   - DELEGORA_SLACK_APP_TOKEN is the app-level token (xapp-) authorizing the
 	//     single Socket Mode connection. It cannot be obtained via OAuth, so it
 	//     is a one-time operator config. Without it, inbound is disabled (the
 	//     ResolverSet + outbound are still wired so an existing install's replies
@@ -927,8 +927,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// installation is a bring-your-own-app (BYO) install carrying its OWN
 	// app-level token, so a per-installation Slack Factory is registered and the
 	// Supervisor drives one Socket Mode connection per installation (like Feishu).
-	if slackKey, err := secretbox.LoadKey("MULTICA_SLACK_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_SLACK_SECRET_KEY", slackKey)
+	if slackKey, err := secretbox.LoadKey("DELEGORA_SLACK_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_SLACK_SECRET_KEY", slackKey)
 		if err != nil {
 			slog.Error("slack: secretbox.New failed; slack integration disabled", "error", err)
 		} else {
@@ -943,7 +943,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				Binding: slackBindingSvc,
 				Decrypt: box.Open,
 				// The bind link (/slack/bind) is a web-app page, so it must use the
-				// app URL (MULTICA_APP_URL ?? FRONTEND_ORIGIN), NOT MULTICA_PUBLIC_URL
+				// app URL (DELEGORA_APP_URL ?? FRONTEND_ORIGIN), NOT DELEGORA_PUBLIC_URL
 				// (the backend/API URL). Mirrors the Lark replier (appURLFromEnv).
 				AppURL:  appURLFromEnv(),
 				Queries: queries,
@@ -1015,14 +1015,14 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("slack integration enabled (BYO per-installation socket mode)")
 		}
 	} else {
-		logSecretboxGateDisabled("slack integration", "MULTICA_SLACK_SECRET_KEY", err)
+		logSecretboxGateDisabled("slack integration", "DELEGORA_SLACK_SECRET_KEY", err)
 	}
 
 	// DingTalk uses one outbound Stream connection per BYO installation. The
 	// AppSecret is encrypted at rest and the integration is inert unless its
 	// dedicated deployment key is configured.
-	if dingtalkKey, err := secretbox.LoadKey("MULTICA_DINGTALK_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_DINGTALK_SECRET_KEY", dingtalkKey)
+	if dingtalkKey, err := secretbox.LoadKey("DELEGORA_DINGTALK_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_DINGTALK_SECRET_KEY", dingtalkKey)
 		if err != nil {
 			slog.Error("dingtalk: secretbox.New failed; integration disabled", "error", err)
 		} else {
@@ -1069,7 +1069,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("dingtalk integration enabled (BYO per-installation stream mode)")
 		}
 	} else {
-		logSecretboxGateDisabled("dingtalk integration", "MULTICA_DINGTALK_SECRET_KEY", err)
+		logSecretboxGateDisabled("dingtalk integration", "DELEGORA_DINGTALK_SECRET_KEY", err)
 	}
 
 	// WeCom smart-bot integration ("智能机器人" / aibot). Per-installation
@@ -1078,12 +1078,12 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// by the shared ws_lease_token so multi-replica deployments still hold
 	// at most one active socket per bot (WeCom itself only permits one).
 	//
-	// Gated by MULTICA_WECOM_SECRET_KEY. Without it, the whole block is
+	// Gated by DELEGORA_WECOM_SECRET_KEY. Without it, the whole block is
 	// skipped and the wecom Web-UI endpoints return 503; existing deployments
 	// are unaffected. The smart-bot flow does NOT require any public HTTP
 	// callback, so nothing else needs to be exposed to the internet.
-	if wecomKey, err := secretbox.LoadKey("MULTICA_WECOM_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_WECOM_SECRET_KEY", wecomKey)
+	if wecomKey, err := secretbox.LoadKey("DELEGORA_WECOM_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_WECOM_SECRET_KEY", wecomKey)
 		if err != nil {
 			slog.Error("wecom: secretbox.New failed; wecom integration disabled", "error", err)
 		} else {
@@ -1127,7 +1127,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// value leaves the default (zh-Hans) in place, which is why
 				// the resolved one is logged rather than the raw one.
 				slog.Info("wecom deployment locale",
-					"locale", wecom.SetDeploymentLocale(os.Getenv("MULTICA_WECOM_DEFAULT_LOCALE")))
+					"locale", wecom.SetDeploymentLocale(os.Getenv("DELEGORA_WECOM_DEFAULT_LOCALE")))
 
 				wecomReplier := wecom.NewOutboundReplier(wecom.OutboundReplierConfig{
 					Binding: wecomBinding,
@@ -1306,7 +1306,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// proxy's pool (198.18.0.0/15 is the common one), so WeCom's
 				// own COS host is indistinguishable from a metadata endpoint
 				// by address alone and every attachment is refused.
-				if raw := strings.TrimSpace(os.Getenv("MULTICA_WECOM_MEDIA_ALLOW_CIDRS")); raw != "" {
+				if raw := strings.TrimSpace(os.Getenv("DELEGORA_WECOM_MEDIA_ALLOW_CIDRS")); raw != "" {
 					for _, err := range wecom.SetMediaAllowedPrefixes(strings.Split(raw, ",")) {
 						slog.Error("wecom: ignoring malformed media allow cidr", "error", err)
 					}
@@ -1319,8 +1319,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// it is on has to be visible in the log it is writing into —
 				// otherwise a session gets left switched on and nobody
 				// notices message content accumulating.
-				if wecom.SetTrace(os.Getenv("MULTICA_WECOM_TRACE") == "1") {
-					slog.Warn("wecom: frame tracing ON — records message text; unset MULTICA_WECOM_TRACE when done")
+				if wecom.SetTrace(os.Getenv("DELEGORA_WECOM_TRACE") == "1") {
+					slog.Warn("wecom: frame tracing ON — records message text; unset DELEGORA_WECOM_TRACE when done")
 				}
 
 				// Scan-code install: the admin scans a QR in WeCom and the bot is
@@ -1329,7 +1329,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				// the scan flow is off, so a session already in flight reaches a
 				// terminal state instead of spinning in the admin's dialog.
 				var wecomProvider wecom.Provider
-				wecomSourceID := strings.TrimSpace(os.Getenv("MULTICA_WECOM_SOURCE_ID"))
+				wecomSourceID := strings.TrimSpace(os.Getenv("DELEGORA_WECOM_SOURCE_ID"))
 				if wecomSourceID == "" {
 					wecomSourceID = wecom.DefaultSourceID
 				}
@@ -1388,12 +1388,12 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			}
 		}
 	} else {
-		logSecretboxGateDisabled("wecom integration", "MULTICA_WECOM_SECRET_KEY", err)
+		logSecretboxGateDisabled("wecom integration", "DELEGORA_WECOM_SECRET_KEY", err)
 	}
 
 	// WeChat iLink needs only an at-rest key; users authorize their bot by QR.
-	if key, err := secretbox.LoadKey("MULTICA_WEIXIN_SECRET_KEY"); err == nil {
-		box, boxErr := newSecretBox("MULTICA_WEIXIN_SECRET_KEY", key)
+	if key, err := secretbox.LoadKey("DELEGORA_WEIXIN_SECRET_KEY"); err == nil {
+		box, boxErr := newSecretBox("DELEGORA_WEIXIN_SECRET_KEY", key)
 		if boxErr != nil {
 			slog.Error("weixin: encryption setup failed", "error", boxErr)
 		} else if install, installErr := weixin.NewInstallService(queries, pool, box); installErr != nil {
@@ -1413,18 +1413,18 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("weixin integration enabled (QR login and long polling)")
 		}
 	} else {
-		logSecretboxGateDisabled("weixin integration", "MULTICA_WEIXIN_SECRET_KEY", err)
+		logSecretboxGateDisabled("weixin integration", "DELEGORA_WEIXIN_SECRET_KEY", err)
 	}
 
 	// Telegram integration. Same shape as Slack: BYO bot token pasted at
 	// install, one getUpdates long-polling loop per active installation
 	// supervised by the shared engine.Supervisor, resolvers on the generic
 	// channel_* tables, outbound streaming via throttled editMessageText on
-	// the event bus. Gated by MULTICA_TELEGRAM_SECRET_KEY (the at-rest token
+	// the event bus. Gated by DELEGORA_TELEGRAM_SECRET_KEY (the at-rest token
 	// encryption key); when unset the handlers return 503 and no Factory is
 	// registered.
-	if telegramKey, err := secretbox.LoadKey("MULTICA_TELEGRAM_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_TELEGRAM_SECRET_KEY", telegramKey)
+	if telegramKey, err := secretbox.LoadKey("DELEGORA_TELEGRAM_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_TELEGRAM_SECRET_KEY", telegramKey)
 		if err != nil {
 			slog.Error("telegram: secretbox.New failed; telegram integration disabled", "error", err)
 		} else {
@@ -1449,10 +1449,10 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			telegramOutbound := telegram.NewOutbound(queries, box.Open, "", nil, slog.Default())
 			// How much of a run's tool calls the streamed reply shows: auto
 			// (default), off, summary or detail.
-			progressMode, known := telegram.ParseProgressMode(os.Getenv("MULTICA_TELEGRAM_TOOL_PROGRESS"))
+			progressMode, known := telegram.ParseProgressMode(os.Getenv("DELEGORA_TELEGRAM_TOOL_PROGRESS"))
 			if !known {
-				slog.Warn("telegram: unknown MULTICA_TELEGRAM_TOOL_PROGRESS; using auto",
-					"value", os.Getenv("MULTICA_TELEGRAM_TOOL_PROGRESS"))
+				slog.Warn("telegram: unknown DELEGORA_TELEGRAM_TOOL_PROGRESS; using auto",
+					"value", os.Getenv("DELEGORA_TELEGRAM_TOOL_PROGRESS"))
 			}
 			telegramOutbound.SetProgressMode(progressMode)
 			if store != nil {
@@ -1487,7 +1487,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("telegram integration enabled (per-installation long polling)")
 		}
 	} else {
-		logSecretboxGateDisabled("telegram integration", "MULTICA_TELEGRAM_SECRET_KEY", err)
+		logSecretboxGateDisabled("telegram integration", "DELEGORA_TELEGRAM_SECRET_KEY", err)
 	}
 
 	// Composio integration (MUL-3720). Gated by COMPOSIO_API_KEY plus the
@@ -1497,7 +1497,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// flag-disabled the whole block is skipped and the composio HTTP handlers
 	// return 503; existing deployments are unaffected. An operator opts in by
 	// setting COMPOSIO_API_KEY plus a callback base
-	// (COMPOSIO_CALLBACK_BASE_URL, falling back to MULTICA_PUBLIC_URL). The
+	// (COMPOSIO_CALLBACK_BASE_URL, falling back to DELEGORA_PUBLIC_URL). The
 	// toolkit→auth-config mapping is NOT configured here — it is resolved
 	// dynamically from the project's /auth_configs at request time, so enabling
 	// a toolkit is a dashboard action, not a redeploy. State signing uses
@@ -1522,7 +1522,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				case len(stateSecret) == 0:
 					slog.Error("composio: no state secret (set COMPOSIO_STATE_SECRET or JWT_SECRET); composio integration disabled")
 				case callbackBase == "":
-					slog.Error("composio: no callback base url (set COMPOSIO_CALLBACK_BASE_URL or MULTICA_PUBLIC_URL); composio integration disabled")
+					slog.Error("composio: no callback base url (set COMPOSIO_CALLBACK_BASE_URL or DELEGORA_PUBLIC_URL); composio integration disabled")
 				default:
 					svc, serr := composiointeg.NewService(sdkClient, queries, composiointeg.Config{
 						StateSecret:     stateSecret,
@@ -1560,14 +1560,14 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 						// Remote MCP apps (MUL-9792) store OAuth tokens, so
 						// they need their own at-rest key; without it they
 						// stay off and Composio apps work as before.
-						if appsKey, kerr := secretbox.LoadKey("MULTICA_APPS_SECRET_KEY"); kerr == nil {
-							if box, berr := newSecretBox("MULTICA_APPS_SECRET_KEY", appsKey); berr == nil {
+						if appsKey, kerr := secretbox.LoadKey("DELEGORA_APPS_SECRET_KEY"); kerr == nil {
+							if box, berr := newSecretBox("DELEGORA_APPS_SECRET_KEY", appsKey); berr == nil {
 								appsCfg.SecretBox, appsCfg.DB = box, pool
 							} else {
 								slog.Error("connected apps: secretbox.New failed; remote MCP apps disabled", "error", berr)
 							}
 						} else {
-							slog.Info("connected apps: remote MCP apps disabled (MULTICA_APPS_SECRET_KEY not set)")
+							slog.Info("connected apps: remote MCP apps disabled (DELEGORA_APPS_SECRET_KEY not set)")
 						}
 						appsSvc, aerr := connectedapps.New(appsCfg)
 						if aerr != nil {
@@ -1601,11 +1601,11 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// Publishing channels (Content Studio). The service is always built, so a
 	// server without a publish secret key answers "not configured" rather than a
 	// missing route. Each workspace keeps its own Ayrshare keys, sealed with
-	// MULTICA_PUBLISH_SECRET_KEY (base64, 32 bytes). Without that key no keys can be
+	// DELEGORA_PUBLISH_SECRET_KEY (base64, 32 bytes). Without that key no keys can be
 	// stored, and every workspace reports not configured.
 	{
 		var publishBox *secretbox.Box
-		if pk, err := secretbox.LoadKey("MULTICA_PUBLISH_SECRET_KEY"); err == nil {
+		if pk, err := secretbox.LoadKey("DELEGORA_PUBLISH_SECRET_KEY"); err == nil {
 			box, berr := secretbox.New(pk)
 			if berr != nil {
 				slog.Error("publishing: secretbox.New failed; publishing keys cannot be stored", "error", berr)
@@ -1613,13 +1613,13 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				publishBox = box
 			}
 		} else {
-			slog.Info("publishing: MULTICA_PUBLISH_SECRET_KEY not set; publishing keys cannot be stored")
+			slog.Info("publishing: DELEGORA_PUBLISH_SECRET_KEY not set; publishing keys cannot be stored")
 		}
 		h.Publish = publish.NewService(queries, publishBox)
 		h.Publish.Effects = h.DurableEffects()
 	}
 
-	// Research Lab source settings. The service is always built. MULTICA_RESEARCH_SECRET_KEY seals the
+	// Research Lab source settings. The service is always built. DELEGORA_RESEARCH_SECRET_KEY seals the
 	// stored API keys; without it a key derived from JWT_SECRET is used.
 	{
 		researchBox, fromJWT, err := research.NewBox()
@@ -1627,9 +1627,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		case err != nil:
 			slog.Error("research: could not build the sealing box; API keys cannot be stored", "error", err)
 		case researchBox == nil:
-			slog.Info("research: no MULTICA_RESEARCH_SECRET_KEY or JWT_SECRET; API keys cannot be stored")
+			slog.Info("research: no DELEGORA_RESEARCH_SECRET_KEY or JWT_SECRET; API keys cannot be stored")
 		case fromJWT:
-			slog.Warn("research: MULTICA_RESEARCH_SECRET_KEY is not set; sealing stored API keys with a key derived from JWT_SECRET. Rotating JWT_SECRET will make every stored research API key unreadable until it is entered again. Set MULTICA_RESEARCH_SECRET_KEY (openssl rand -base64 32) to decouple them.")
+			slog.Warn("research: DELEGORA_RESEARCH_SECRET_KEY is not set; sealing stored API keys with a key derived from JWT_SECRET. Rotating JWT_SECRET will make every stored research API key unreadable until it is entered again. Set DELEGORA_RESEARCH_SECRET_KEY (openssl rand -base64 32) to decouple them.")
 		}
 		h.Research = &research.Service{Queries: queries, Box: researchBox}
 	}
@@ -1638,8 +1638,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// webhook secrets for token-based providers (Forgejo / Gitea / GitLab).
 	// Without it, connect/webhook handlers return 503 (so a misconfigured
 	// self-host never stores plaintext secrets).
-	if vcsKey, err := secretbox.LoadKey("MULTICA_VCS_SECRET_KEY"); err == nil {
-		box, err := newSecretBox("MULTICA_VCS_SECRET_KEY", vcsKey)
+	if vcsKey, err := secretbox.LoadKey("DELEGORA_VCS_SECRET_KEY"); err == nil {
+		box, err := newSecretBox("DELEGORA_VCS_SECRET_KEY", vcsKey)
 		if err != nil {
 			slog.Error("vcs: secretbox.New failed; vcs integration disabled", "error", err)
 		} else {
@@ -1647,7 +1647,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("vcs integration enabled")
 		}
 	} else {
-		logSecretboxGateDisabled("vcs integration", "MULTICA_VCS_SECRET_KEY", err)
+		logSecretboxGateDisabled("vcs integration", "DELEGORA_VCS_SECRET_KEY", err)
 	}
 
 	// Company knowledge base (optional WeKnora sidecar). Always wired so the
@@ -1664,7 +1664,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// VCS and channel secrets gives operators an isolated rotation and blast
 	// radius; without it, saving a `secret` config field fails closed rather
 	// than storing plaintext.
-	if pluginKey, err := secretbox.LoadKey("MULTICA_PLUGIN_SECRET_KEY"); err == nil {
+	if pluginKey, err := secretbox.LoadKey("DELEGORA_PLUGIN_SECRET_KEY"); err == nil {
 		box, err := secretbox.New(pluginKey)
 		if err != nil {
 			slog.Error("plugins: secretbox.New failed; Plugin secrets disabled", "error", err)
@@ -1684,7 +1684,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			slog.Info("Plugin secret encryption enabled")
 		}
 	} else {
-		logSecretboxGateDisabled("Plugin secrets", "MULTICA_PLUGIN_SECRET_KEY", err)
+		logSecretboxGateDisabled("Plugin secrets", "DELEGORA_PLUGIN_SECRET_KEY", err)
 	}
 
 	// Hook engine. Event-triggered hooks are dispatched off the bus onto a
@@ -1699,7 +1699,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		if baseURL := pluginActionBaseURL(signupConfig.PublicURL); baseURL != "" {
 			h.PluginService.CallbackBaseURL = baseURL
 		} else {
-			slog.Warn("plugins: MULTICA_PLUGIN_API_URL and MULTICA_PUBLIC_URL are not set; hook callbacks will carry no callback_url")
+			slog.Warn("plugins: DELEGORA_PLUGIN_API_URL and DELEGORA_PUBLIC_URL are not set; hook callbacks will carry no callback_url")
 		}
 		// The flag reaches the event path only through the service: a worker has
 		// no request to read it from.
@@ -1740,8 +1740,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// Fleet. Returns nil when no Cloud URL is configured — the Auth /
 	// DaemonAuth middlewares treat nil as "mcn_ not supported" and
 	// reject with 401, instead of falling through to mul_/JWT paths.
-	// Reuses MULTICA_CLOUD_URL (the same URL the cloud-runtime proxy uses) so a
-	// deployment has one authoritative multica-cloud connection.
+	// Reuses DELEGORA_CLOUD_URL (the same URL the cloud-runtime proxy uses) so a
+	// deployment has one authoritative delegora-cloud connection.
 	cloudPATVerifier := auth.NewCloudPATVerifier(auth.CloudPATVerifierConfig{
 		FleetBaseURL: signupConfig.CloudURL,
 		Redis:        rdb,
@@ -1783,7 +1783,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// Share allowed origins with WebSocket origin checker.
 	realtime.SetAllowedOrigins(origins)
 
-	// Share the same trusted-proxy CIDRs (MULTICA_TRUSTED_PROXIES) so the
+	// Share the same trusted-proxy CIDRs (DELEGORA_TRUSTED_PROXIES) so the
 	// WebSocket origin check honors X-Forwarded-Host only from trusted proxies,
 	// using one config source instead of a parallel one.
 	realtime.SetTrustedProxies(signupConfig.TrustedProxies)
@@ -1944,7 +1944,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	// decryption secret.
 	r.Post("/api/webhooks/vcs/{connectionId}", h.HandleVCSWebhook)
 	// Stripe webhook (no Delegora auth — Stripe signs the raw body
-	// with a shared secret, the multica-cloud upstream verifies. We
+	// with a shared secret, the delegora-cloud upstream verifies. We
 	// only forward the bytes + the Stripe-Signature header; see
 	// HandleCloudBillingStripeWebhook for the rationale).
 	r.Post("/api/webhooks/stripe", h.HandleCloudBillingStripeWebhook)
@@ -2075,7 +2075,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		// workspace list. See middleware.RequireApprovedUser.
 		r.Use(middleware.RequireApprovedUser(queries))
 		r.Use(middleware.RefreshCloudFrontCookies(cfSigner))
-		// Writes from the multica CLI are logged as effects (durable spec 4.5). The
+		// Writes from the delegora CLI are logged as effects (durable spec 4.5). The
 		// group is authenticated, so the requesting member is known.
 		r.Use(h.EffectCLIMiddleware)
 
@@ -2544,7 +2544,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		})
 
 		// Cloud Billing proxy. Same upstream service / port as
-		// cloud-runtime — multica-cloud's Fleet and Billing share
+		// cloud-runtime — delegora-cloud's Fleet and Billing share
 		// :8080 and the same chi router. All routes here forward
 		// to /api/v1/billing/* with X-User-ID stamped from the
 		// authenticated context.
@@ -2964,7 +2964,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				})
 			})
 
-			// Test-only routes (runbook phase 4). Registered only when MULTICA_TEST_ROUTES=1
+			// Test-only routes (runbook phase 4). Registered only when DELEGORA_TEST_ROUTES=1
 			// and APP_ENV is not production; otherwise they do not exist and answer 404.
 			if handler.TestRoutesEnabled() {
 				r.Post("/api/test/retro/evaluate", h.EvaluateRetrosForTest)
@@ -3391,7 +3391,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 // feishuChannel hands it the per-installation row.
 //
 // If the endpoint fetcher fails to initialize (typically a malformed
-// MULTICA_LARK_CALLBACK_BASE_URL), we log and fall back to the
+// DELEGORA_LARK_CALLBACK_BASE_URL), we log and fall back to the
 // NoopConnector so the lease / supervisor lifecycle still exercises
 // against real DB rows. Inbound messages are silently dropped until
 // the config is fixed; the boot log labels the mode "noop" so the
@@ -3401,7 +3401,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 // "ws-long-conn" in the healthy case, "noop" in the fallback case.
 func buildLarkConnector(installSvc *lark.InstallationService, apiClient lark.APIClient, cardActions lark.CardActionHandler) (lark.EventConnector, string) {
 	endpointFetcher, err := lark.NewHTTPConnectionTokenFetcher(lark.HTTPConnectionTokenConfig{
-		BaseURL: strings.TrimSpace(os.Getenv("MULTICA_LARK_CALLBACK_BASE_URL")),
+		BaseURL: strings.TrimSpace(os.Getenv("DELEGORA_LARK_CALLBACK_BASE_URL")),
 		Logger:  slog.Default(),
 	})
 	if err != nil {
@@ -3410,7 +3410,7 @@ func buildLarkConnector(installSvc *lark.InstallationService, apiClient lark.API
 	}
 	decoder := lark.NewLarkJSONFrameDecoder()
 	dialer := lark.NewGorillaDialer()
-	if proxyURL := strings.TrimSpace(os.Getenv("MULTICA_LARK_WS_PROXY_URL")); proxyURL != "" {
+	if proxyURL := strings.TrimSpace(os.Getenv("DELEGORA_LARK_WS_PROXY_URL")); proxyURL != "" {
 		dialer.ProxyURL = proxyURL
 	}
 	credsProvider := lark.CredentialsProviderFunc(func(ctx context.Context, inst lark.Installation) (lark.InstallationCredentials, error) {
@@ -3581,11 +3581,11 @@ func optionalUUID(s string) pgtype.UUID {
 }
 
 // themeStoreFromEnv builds the community theme store, which is always on.
-// MULTICA_THEME_REGISTRY_URL points it at another registry's index.json. A
+// DELEGORA_THEME_REGISTRY_URL points it at another registry's index.json. A
 // URL that does not parse turns the store off rather than failing the boot.
 func themeStoreFromEnv() *themestore.Store {
 	store, err := themestore.New(themestore.Config{
-		IndexURL: strings.TrimSpace(os.Getenv("MULTICA_THEME_REGISTRY_URL")),
+		IndexURL: strings.TrimSpace(os.Getenv("DELEGORA_THEME_REGISTRY_URL")),
 	})
 	if err != nil {
 		slog.Error("theme store: turned off", "error", err)
@@ -3626,7 +3626,7 @@ func composioStateSecret() []byte {
 
 // composioCallbackBaseURL resolves the public API base used to build the
 // Composio callback URL. Prefers COMPOSIO_CALLBACK_BASE_URL, then the
-// already-resolved MULTICA_PUBLIC_URL, then the app URL.
+// already-resolved DELEGORA_PUBLIC_URL, then the app URL.
 func composioCallbackBaseURL(publicURL string) string {
 	if v := strings.TrimRight(strings.TrimSpace(os.Getenv("COMPOSIO_CALLBACK_BASE_URL")), "/"); v != "" {
 		return v

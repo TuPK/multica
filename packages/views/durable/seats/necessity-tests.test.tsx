@@ -6,14 +6,14 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import { api, ApiError } from "@multica/core/api";
-import { configStore } from "@multica/core/config";
-import type { SkillSummary } from "@multica/core/types";
+import { api, ApiError } from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import type { SkillSummary } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NecessityTests } from "./necessity-tests";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     request: vi.fn(),
     listAgentSkills: vi.fn(),

@@ -8,14 +8,14 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { canEditAgent, useCurrentMember } from "@multica/core/permissions";
-import { useUpdateAgentApps } from "@multica/core/connected-apps";
-import { refreshFeaturesOnLockedError } from "@multica/core/billing";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { Agent, AppAccountScope, AppCatalogEntry, AppsOverview } from "@multica/core/types";
+} from "@delegora/ui/components/ui/select";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { canEditAgent, useCurrentMember } from "@delegora/core/permissions";
+import { useUpdateAgentApps } from "@delegora/core/connected-apps";
+import { refreshFeaturesOnLockedError } from "@delegora/core/billing";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { Agent, AppAccountScope, AppCatalogEntry, AppsOverview } from "@delegora/core/types";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useT } from "../../i18n";
 import { agentAppsWith } from "../lib/agent-apps";

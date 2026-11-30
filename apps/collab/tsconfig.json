@@ -1,5 +1,5 @@
 {
-  "extends": "@multica/tsconfig/base.json",
+  "extends": "@delegora/tsconfig/base.json",
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],

@@ -14,8 +14,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/migrations"
-	"github.com/multica-ai/multica/server/internal/taskusagebackfill"
+	"github.com/TuPK/multica/server/internal/migrations"
+	"github.com/TuPK/multica/server/internal/taskusagebackfill"
 )
 
 // TestHook_DirectV034Upgrade simulates the path described in
@@ -46,7 +46,7 @@ func TestHook_DirectV034Upgrade(t *testing.T) {
 		t.Skip("integration test requires Postgres at DATABASE_URL")
 	}
 
-	tmpDB := fmt.Sprintf("multica_v034_upgrade_%d", time.Now().UnixNano())
+	tmpDB := fmt.Sprintf("delegora_v034_upgrade_%d", time.Now().UnixNano())
 	if err := createDatabase(ctx, adminURL, tmpDB); err != nil {
 		t.Fatalf("create temp database %s: %v", tmpDB, err)
 	}
@@ -165,7 +165,7 @@ func TestHook_FreshDatabaseStampsWatermarkOnly(t *testing.T) {
 		t.Skip("integration test requires Postgres at DATABASE_URL")
 	}
 
-	tmpDB := fmt.Sprintf("multica_v034_fresh_%d", time.Now().UnixNano())
+	tmpDB := fmt.Sprintf("delegora_v034_fresh_%d", time.Now().UnixNano())
 	if err := createDatabase(ctx, adminURL, tmpDB); err != nil {
 		t.Fatalf("create temp database: %v", err)
 	}

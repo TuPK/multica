@@ -1,5 +1,5 @@
-import { useFeatureEnabled } from "@multica/core/config";
-import { DURABLE_FLAGS } from "@multica/core/durable";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DURABLE_FLAGS } from "@delegora/core/durable";
 
 /**
  * Whether the Reach Map, OCF history export, and attestation UI are on (durable spec 14.1).

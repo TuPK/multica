@@ -11,9 +11,9 @@ import {
   ArrowRight,
   BookOpen,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import { docsLocalePrefix } from "../common/docs-locale";
 import { useLocale, useT } from "../i18n";
 

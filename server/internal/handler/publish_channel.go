@@ -9,7 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/publish"
+	"github.com/TuPK/multica/server/internal/publish"
 )
 
 // Publishing channels (Content Studio). A channel is one publishing account of

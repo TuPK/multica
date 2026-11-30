@@ -4,19 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { ApiError } from "@multica/core/api/client";
-import type { KnowledgeBases } from "@multica/core/knowledge";
+import { api } from "@delegora/core/api";
+import { ApiError } from "@delegora/core/api/client";
+import type { KnowledgeBases } from "@delegora/core/knowledge";
 import { renderWithI18n } from "../test/i18n";
 import { SaveIssueToKnowledgeModal } from "./save-issue-to-knowledge";
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listKnowledgeBases: vi.fn(),
     createKnowledgeDocument: vi.fn(),
   },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const ready: KnowledgeBases = {

@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { useClearSquadEnvelope, useSetSquadEnvelope, useSquadEnvelope } from "@multica/core/durable/track-records";
-import { Button } from "@multica/ui/components/ui/button";
+import { useClearSquadEnvelope, useSetSquadEnvelope, useSquadEnvelope } from "@delegora/core/durable/track-records";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -12,10 +12,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../../i18n";
 import { AUTONOMY_LEVEL_KEYS } from "../../governance/autonomy-levels";
 import { useOutcomesEnabled } from "./use-outcomes-enabled";

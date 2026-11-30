@@ -20,7 +20,7 @@ Dois tipos de recurso são compatíveis hoje:
 
 ## Como os recursos entram em uma execução
 
-Quando um agente trabalha em uma tarefa dentro do projeto, o Delegora adiciona o nome do projeto, a descrição do projeto e a lista de recursos ao contexto da execução e grava `.multica/project/resources.json` no diretório de trabalho.
+Quando um agente trabalha em uma tarefa dentro do projeto, o Delegora adiciona o nome do projeto, a descrição do projeto e a lista de recursos ao contexto da execução e grava `.delegora/project/resources.json` no diretório de trabalho.
 
 A lista de repositórios vinculados ao espaço de trabalho é sempre incluída no contexto da execução. Repositórios vinculados ao projeto especificam adicionalmente o código e a ref padrão usados nessa frente de trabalho.
 
@@ -153,7 +153,7 @@ Quando você reescreve as mesmas linhas que o agente reescreveu, o git não cons
 Uma execução que deixar qualquer arquivo sem mesclar não entrega nada: ela falha, preserva o worktree e a execução seguinte oferece as mesmas edições novamente, garantindo que suas mudanças nunca sejam descartadas silenciosamente.
 
 </Accordion>
-<Accordion title="Somente branches controladas pelo Delegora são continuadas" id="only-multica-branches-resume">
+<Accordion title="Somente branches controladas pelo Delegora são continuadas" id="only-delegora-branches-resume">
 
 Continuar uma branch é decidido por um registro de propriedade, não pelo nome dela: o registro identifica a conversa e o commit em que a branch foi deixada. Uma branch criada por você que por acaso se chame `agent/<agent>/<issue>` nunca recebe checkout, nunca é alterada nem lida como execução anterior, assim como uma branch que não contenha mais o commit registrado. Portanto, excluir a branch do Delegora e criar a sua própria com esse nome, ou movê-la à força para outro histórico, é seguro; a execução usa `agent/<agent>/<issue>-<id>` no lugar. Fazer commits em cima de uma branch entregue é o caso normal e mantém a continuidade: seu commit simplesmente aparece na execução seguinte.
 
@@ -169,11 +169,11 @@ Durante uma execução em worktree, um arquivo de instruções de runtime rastre
 Nada que o agente deixe sem commit é excluído junto com o worktree, mesmo quando a execução falha no meio. Para onde isso vai depende de o agente ter feito commits durante a execução:
 
 - **O agente não fez nenhum commit:** tudo o que ele deixou e que não estiver no `.gitignore` é commitado na branch. Os hooks de commit do seu repositório não rodam nesse commit.
-- **O agente fez commits próprios:** apenas esses commits são entregues. Tudo o que ficou sem commit (saídas geradas, arquivos temporários, edições não commitadas) é salvo em uma ref oculta, `refs/multica/leftovers/<branch>/<task>`, e não entra na branch. O agente recebe essa regra no início de cada execução, de modo que um agente que faz commits decide o que é entregue.
+- **O agente fez commits próprios:** apenas esses commits são entregues. Tudo o que ficou sem commit (saídas geradas, arquivos temporários, edições não commitadas) é salvo em uma ref oculta, `refs/delegora/leftovers/<branch>/<task>`, e não entra na branch. O agente recebe essa regra no início de cada execução, de modo que um agente que faz commits decide o que é entregue.
 
 Uma exceção: uma execução que começa concluindo um merge com suas edições locais (veja [conflitos](#conflicts-are-resolved-by-the-agent)) commita tudo o que deixar, porque essas alterações não commitadas incluem as suas edições.
 
-Para ver o que uma execução salvou, liste as refs com `git for-each-ref refs/multica/leftovers` e inspecione uma com `git show --stat <ref>`. O comando `git restore --source=<ref> -- <path>` traz um arquivo de volta para o seu checkout.
+Para ver o que uma execução salvou, liste as refs com `git for-each-ref refs/delegora/leftovers` e inspecione uma com `git show --stat <ref>`. O comando `git restore --source=<ref> -- <path>` traz um arquivo de volta para o seu checkout.
 
 No caso raro de o commit ou o salvamento em si falhar — por exemplo, um repositório com `commit.gpgSign` sem chave de assinatura disponível para o runtime — o worktree é mantido deliberadamente, a execução é marcada como falha e `git worktree list` no seu repositório aponta para o diretório que guarda o trabalho.
 
@@ -185,9 +185,9 @@ A branch dela é removida em vez de ficar como uma entrada vazia em `git branch`
 </Accordion>
 <Accordion title="A branch e as refs ocultas deixadas no seu repositório" id="what-stays-in-your-repo">
 
-O worktree fica no diretório de trabalho do runtime e é recuperado na [rotina normal de limpeza](/daemon-runtimes#cleanup). O que persiste no seu repositório é a branch; uma ref oculta por branch em `refs/multica/local-state/`, registrando quem é o dono e como estava o seu diretório na última continuação; e uma ref oculta em `refs/multica/leftovers/` para cada execução que deixou alterações não commitadas após fazer commits próprios.
+O worktree fica no diretório de trabalho do runtime e é recuperado na [rotina normal de limpeza](/daemon-runtimes#cleanup). O que persiste no seu repositório é a branch; uma ref oculta por branch em `refs/delegora/local-state/`, registrando quem é o dono e como estava o seu diretório na última continuação; e uma ref oculta em `refs/delegora/leftovers/` para cada execução que deixou alterações não commitadas após fazer commits próprios.
 
-As refs ocultas nunca aparecem em `git branch`; liste-as com `git for-each-ref refs/multica`. O Delegora apaga cada uma junto com sua branch e remove quaisquer refs cuja branch você mesmo apagou da próxima vez que uma execução iniciar naquele repositório. Você também pode removê-las de uma vez com `git for-each-ref --format='%(refname)' refs/multica | xargs -n1 git update-ref -d`.
+As refs ocultas nunca aparecem em `git branch`; liste-as com `git for-each-ref refs/delegora`. O Delegora apaga cada uma junto com sua branch e remove quaisquer refs cuja branch você mesmo apagou da próxima vez que uma execução iniciar naquele repositório. Você também pode removê-las de uma vez com `git for-each-ref --format='%(refname)' refs/delegora | xargs -n1 git update-ref -d`.
 
 </Accordion>
 </Accordions>
@@ -201,7 +201,7 @@ As refs ocultas nunca aparecem em `git branch`; liste-as com `git for-each-ref r
 
 ## O que é gravado durante uma execução
 
-Além das alterações de código feitas pelo agente, o runtime também pode gravar no diretório os arquivos de instrução de que a ferramenta de código com IA atual precisa, além de `.multica/project/resources.json`. Adicione-os ao `.gitignore` se não quiser mantê-los sob controle de versão.
+Além das alterações de código feitas pelo agente, o runtime também pode gravar no diretório os arquivos de instrução de que a ferramenta de código com IA atual precisa, além de `.delegora/project/resources.json`. Adicione-os ao `.gitignore` se não quiser mantê-los sob controle de versão.
 
 O Delegora nunca exclui um diretório local vinculado ao limpar ambientes de execução. As alterações do agente no diretório têm a mesma natureza de rodar uma ferramenta de código com IA no seu terminal por conta própria e exigem a mesma revisão.
 

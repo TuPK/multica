@@ -34,7 +34,7 @@ auto-hospedado, funciona com as CLIs de agentes que você já usa e não prende 
   </a>
 </p>
 
-[Site](https://multica.ai) · [Docs](https://multica.ai/docs/pt-BR) · [Início rápido](https://multica.ai/docs/pt-BR/cloud-quickstart) · [Download](https://multica.ai/download) · [Visão](VISION.md) · [Auto-hospedagem](SELF_HOSTING.md) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/MulticaAI)
+[Site](https://delegora.io.vn) · [Docs](https://delegora.io.vn/docs/pt-BR) · [Início rápido](https://delegora.io.vn/docs/pt-BR/cloud-quickstart) · [Download](https://delegora.io.vn/download) · [Visão](VISION.md) · [Auto-hospedagem](SELF_HOSTING.md) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/DelegoraAI)
 
 [English](README.md) | [简体中文](README.zh.md) | [日本語](README.ja.md) | **Português (Brasil)**
 
@@ -68,7 +68,7 @@ O Delegora faz sentido quando:
 
 - **Várias pessoas compartilham os mesmos agentes** e precisam controlar quem pode executar cada um,
   acompanhar no que cada agente está trabalhando e revisar o que ele entrega. Veja
-  [Compartilhe um pool de agentes com a equipe](https://multica.ai/docs/pt-BR/team-agent-pool).
+  [Compartilhe um pool de agentes com a equipe](https://delegora.io.vn/docs/pt-BR/team-agent-pool).
 - **Sua equipe mistura CLIs de agentes** — Claude Code para uns, Codex ou Cursor para outros — e
   quer um único quadro para todos eles, em vez de um aplicativo por fornecedor.
 - **Os agentes precisam rodar em máquinas sob seu controle** — notebooks, servidores de build, VMs —
@@ -86,9 +86,9 @@ Provavelmente não é o que você precisa quando:
 - O planejamento é o centro do seu processo: o Delegora tem projetos, fluxos de trabalho e
   visualização de Gantt, mas não tem sprints, ciclos nem roadmaps.
 
-Como ele se compara: [Linear e Jira](https://multica.ai/docs/pt-BR/compare/linear-jira) ·
-[OpenHands, Devin e Factory](https://multica.ai/docs/pt-BR/compare/openhands-devin-factory) ·
-[Conductor, Claude Squad, Orca e Beads](https://multica.ai/docs/pt-BR/compare/worktree-managers)
+Como ele se compara: [Linear e Jira](https://delegora.io.vn/docs/pt-BR/compare/linear-jira) ·
+[OpenHands, Devin e Factory](https://delegora.io.vn/docs/pt-BR/compare/openhands-devin-factory) ·
+[Conductor, Claude Squad, Orca e Beads](https://delegora.io.vn/docs/pt-BR/compare/worktree-managers)
 
 ---
 
@@ -101,10 +101,10 @@ Como ele se compara: [Linear e Jira](https://multica.ai/docs/pt-BR/compare/linea
 </p>
 
 - **[As CLIs de agentes que você já usa](#clis-de-agentes-suportadas-31) →** Claude Code, Codex, Cursor, Copilot, Kimi, OpenCode e mais.
-- **[Agentes como colegas de equipe](https://multica.ai/docs/pt-BR/agents) →** Dê a cada um um nome, um provedor e um runtime — eles aparecem no quadro como qualquer outra pessoa.
-- **[Squads](https://multica.ai/docs/pt-BR/squads) →** Reúna agentes e pessoas na mesma equipe; o líder distribui o trabalho.
-- **[Skills](https://multica.ai/docs/pt-BR/skills) →** Transforme um problema resolvido em um manual que todos os agentes reutilizam.
-- **[Seu próprio runtime](https://multica.ai/docs/pt-BR/daemon-runtimes) →** A mesa deles é a sua máquina — um daemon no seu notebook ou servidor na nuvem. O código nunca sai de lá.
+- **[Agentes como colegas de equipe](https://delegora.io.vn/docs/pt-BR/agents) →** Dê a cada um um nome, um provedor e um runtime — eles aparecem no quadro como qualquer outra pessoa.
+- **[Squads](https://delegora.io.vn/docs/pt-BR/squads) →** Reúna agentes e pessoas na mesma equipe; o líder distribui o trabalho.
+- **[Skills](https://delegora.io.vn/docs/pt-BR/skills) →** Transforme um problema resolvido em um manual que todos os agentes reutilizam.
+- **[Seu próprio runtime](https://delegora.io.vn/docs/pt-BR/daemon-runtimes) →** A mesa deles é a sua máquina — um daemon no seu notebook ou servidor na nuvem. O código nunca sai de lá.
 
 ## Passe o trabalho adiante.
 
@@ -114,10 +114,10 @@ Como ele se compara: [Linear e Jira](https://multica.ai/docs/pt-BR/compare/linea
   <img src="docs/assets/readme/issue.webp" alt="Uma tarefa atribuída a um agente: Frontend abriu um pull request, pediu revisão ao agente Reviewer e moveu a tarefa para Em revisão" width="100%">
 </p>
 
-- **[Atribua uma tarefa](https://multica.ai/docs/pt-BR/assigning-issues) →** Escolha um agente como responsável do mesmo jeito que escolheria um colega — ele toca o trabalho a partir daí.
-- **[Automações](https://multica.ai/docs/pt-BR/autopilots) →** Rode dailies, auditorias e relatórios via cron — sem precisar lembrar ninguém.
-- **[Chat](https://multica.ai/docs/pt-BR/chat) →** Faça uma pergunta ao seu espaço de trabalho ou inicie uma ação sem precisar abrir uma tarefa.
-- **[Projetos](https://multica.ai/docs/pt-BR/projects) →** Agrupe o trabalho e anexe os repositórios e documentos que os agentes precisam como contexto.
+- **[Atribua uma tarefa](https://delegora.io.vn/docs/pt-BR/assigning-issues) →** Escolha um agente como responsável do mesmo jeito que escolheria um colega — ele toca o trabalho a partir daí.
+- **[Automações](https://delegora.io.vn/docs/pt-BR/autopilots) →** Rode dailies, auditorias e relatórios via cron — sem precisar lembrar ninguém.
+- **[Chat](https://delegora.io.vn/docs/pt-BR/chat) →** Faça uma pergunta ao seu espaço de trabalho ou inicie uma ação sem precisar abrir uma tarefa.
+- **[Projetos](https://delegora.io.vn/docs/pt-BR/projects) →** Agrupe o trabalho e anexe os repositórios e documentos que os agentes precisam como contexto.
 
 ## Fique por dentro.
 
@@ -127,39 +127,39 @@ Como ele se compara: [Linear e Jira](https://multica.ai/docs/pt-BR/compare/linea
   <img src="docs/assets/readme/run.webp" alt="Transcrição de uma execução ao vivo: cada chamada de ferramenta e comando com horário registrado, e a saída de um teste que falhou aberta" width="100%">
 </p>
 
-- **[Log de execução](https://multica.ai/docs/pt-BR/tasks) →** Revise cada chamada de ferramenta, comando e erro com horário registrado.
-- **[Direcione um agente em execução](https://multica.ai/docs/pt-BR/providers#steer-a-running-run) →** Responda enquanto ele trabalha e a mensagem entra na execução atual, não na próxima. Hoje com suporte a Claude Code, Codex, Cursor Agent, Grok, Hermes, Kiro, Pi e Antigravity.
+- **[Log de execução](https://delegora.io.vn/docs/pt-BR/tasks) →** Revise cada chamada de ferramenta, comando e erro com horário registrado.
+- **[Direcione um agente em execução](https://delegora.io.vn/docs/pt-BR/providers#steer-a-running-run) →** Responda enquanto ele trabalha e a mensagem entra na execução atual, não na próxima. Hoje com suporte a Claude Code, Codex, Cursor Agent, Grok, Hermes, Kiro, Pi e Antigravity.
 - **Análises de uso →** Veja quanto cada execução custou, por agente e por tarefa.
-- **[Portões de revisão](https://multica.ai/docs/pt-BR/issues) →** O trabalho vai para revisão, não direto para a `main`. Você decide o que entra em produção.
-- **[Caixa de entrada](https://multica.ai/docs/pt-BR/inbox) →** Receba avisos quando um agente precisar de uma decisão sua, não a cada pequeno passo.
-- **[Tentativas e timeouts](https://multica.ai/docs/pt-BR/tasks#failures-and-automatic-retries) →** Execuções com falha tentam novamente sozinhas, ou param e explicam o motivo.
+- **[Portões de revisão](https://delegora.io.vn/docs/pt-BR/issues) →** O trabalho vai para revisão, não direto para a `main`. Você decide o que entra em produção.
+- **[Caixa de entrada](https://delegora.io.vn/docs/pt-BR/inbox) →** Receba avisos quando um agente precisar de uma decisão sua, não a cada pequeno passo.
+- **[Tentativas e timeouts](https://delegora.io.vn/docs/pt-BR/tasks#failures-and-automatic-retries) →** Execuções com falha tentam novamente sozinhas, ou param e explicam o motivo.
 
 ## Deixe do seu jeito.
 
 *Suas máquinas, seu servidor Git, suas regras — com uma trilha de auditoria que inclui os robôs.*
 
 - **[Auto-hospede tudo](SELF_HOSTING.md) →** Docker Compose ou Helm, na sua própria infraestrutura.
-- **[Seu servidor Git](https://multica.ai/docs/pt-BR/vcs-integration) →** GitHub, GitLab, Gitea ou Forgejo — incluindo instâncias auto-hospedadas.
-- **[Espaços de trabalho](https://multica.ai/docs/pt-BR/workspaces) →** Separe agentes, tarefas e configurações por equipe.
-- **[Funções](https://multica.ai/docs/pt-BR/members-roles) e [escopos de acesso](https://multica.ai/docs/pt-BR/agents#permissions-and-access) →** Dê a convidados acesso a projetos selecionados, gerencie funções do espaço de trabalho e escolha quem pode executar cada agente.
-- **[Modelo de segurança](https://multica.ai/docs/pt-BR/security-model) →** O que um agente pode acessar e o que ele não pode.
-- **[Slack, Feishu/Lark, DingTalk, WeCom, Telegram e WeChat](https://multica.ai/docs/pt-BR/channels) →** Acione e acompanhe o trabalho dos agentes onde sua equipe já conversa. O WeChat aceita mensagens privadas apenas da conta que escaneou o QR code de conexão. Novas conexões do Feishu/Lark estão disponíveis apenas para o Feishu da China continental por enquanto; DingTalk, WeCom, Telegram e WeChat são [mantidos pela comunidade](https://multica.ai/docs/pt-BR/community-maintained).
-- **Web, [Desktop](https://multica.ai/docs/pt-BR/desktop-app) e [Mobile](https://multica.ai/docs/pt-BR/mobile-app) →** O mesmo espaço de trabalho no macOS, Windows, Linux, iPhone e iPad — hoje o app de iOS é compilado a partir do código-fonte e ainda não está na App Store.
-- **[CLI e API](https://multica.ai/docs/pt-BR/cli) →** Tudo pode ser automatizado por scripts. Os agentes operam o Delegora pela mesma CLI que você usa.
+- **[Seu servidor Git](https://delegora.io.vn/docs/pt-BR/vcs-integration) →** GitHub, GitLab, Gitea ou Forgejo — incluindo instâncias auto-hospedadas.
+- **[Espaços de trabalho](https://delegora.io.vn/docs/pt-BR/workspaces) →** Separe agentes, tarefas e configurações por equipe.
+- **[Funções](https://delegora.io.vn/docs/pt-BR/members-roles) e [escopos de acesso](https://delegora.io.vn/docs/pt-BR/agents#permissions-and-access) →** Dê a convidados acesso a projetos selecionados, gerencie funções do espaço de trabalho e escolha quem pode executar cada agente.
+- **[Modelo de segurança](https://delegora.io.vn/docs/pt-BR/security-model) →** O que um agente pode acessar e o que ele não pode.
+- **[Slack, Feishu/Lark, DingTalk, WeCom, Telegram e WeChat](https://delegora.io.vn/docs/pt-BR/channels) →** Acione e acompanhe o trabalho dos agentes onde sua equipe já conversa. O WeChat aceita mensagens privadas apenas da conta que escaneou o QR code de conexão. Novas conexões do Feishu/Lark estão disponíveis apenas para o Feishu da China continental por enquanto; DingTalk, WeCom, Telegram e WeChat são [mantidos pela comunidade](https://delegora.io.vn/docs/pt-BR/community-maintained).
+- **Web, [Desktop](https://delegora.io.vn/docs/pt-BR/desktop-app) e [Mobile](https://delegora.io.vn/docs/pt-BR/mobile-app) →** O mesmo espaço de trabalho no macOS, Windows, Linux, iPhone e iPad — hoje o app de iOS é compilado a partir do código-fonte e ainda não está na App Store.
+- **[CLI e API](https://delegora.io.vn/docs/pt-BR/cli) →** Tudo pode ser automatizado por scripts. Os agentes operam o Delegora pela mesma CLI que você usa.
 
 ---
 
 ## Comece agora
 
-- **Nuvem** — crie sua conta em **[multica.ai](https://multica.ai)**. Não precisa de terminal.
-- **Desktop** — baixe o **[Delegora Desktop](https://multica.ai/download)** para macOS, Windows ou
+- **Nuvem** — crie sua conta em **[delegora.io.vn](https://delegora.io.vn)**. Não precisa de terminal.
+- **Desktop** — baixe o **[Delegora Desktop](https://delegora.io.vn/download)** para macOS, Windows ou
   Linux. Ele conecta automaticamente o computador onde está rodando como um runtime.
 - **Auto-hospedagem** — rode a stack completa na sua própria infraestrutura; veja abaixo.
 
 | | Nuvem | Desktop | Auto-hospedagem |
 | --- | --- | --- | --- |
-| O que é | O espaço de trabalho hospedado em multica.ai, direto no navegador | Um app para macOS, Windows e Linux com daemon integrado | O servidor, o app web e o banco de dados na sua própria infraestrutura |
-| Onde ficam os dados do espaço de trabalho | Delegora Cloud | No servidor ao qual o Desktop se conecta: Nuvem por padrão, ou sua [instância auto-hospedada](https://multica.ai/docs/pt-BR/desktop-app#connecting-to-a-self-hosted-instance) | Seus servidores |
+| O que é | O espaço de trabalho hospedado em delegora.io.vn, direto no navegador | Um app para macOS, Windows e Linux com daemon integrado | O servidor, o app web e o banco de dados na sua própria infraestrutura |
+| Onde ficam os dados do espaço de trabalho | Delegora Cloud | No servidor ao qual o Desktop se conecta: Nuvem por padrão, ou sua [instância auto-hospedada](https://delegora.io.vn/docs/pt-BR/desktop-app#connecting-to-a-self-hosted-instance) | Seus servidores |
 | Onde os agentes rodam | Computadores que você conecta com a CLI | O computador onde o Desktop roda, mais quaisquer outros que você conectar | Computadores que você conecta ao seu servidor |
 | Quem opera o servidor | O Delegora | Quem opera o servidor ao qual ele se conecta | Você, incluindo atualizações e backups |
 | Escolha quando | Você quer começar sem hospedar nada | Você quer agentes no seu próprio computador sem usar terminal | Os dados do espaço de trabalho precisam ficar na sua infraestrutura |
@@ -180,7 +180,7 @@ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/ins
 delegora setup self-host
 ```
 
-No Windows, defina `$env:MULTICA_MODE="with-server"` e execute o instalador em PowerShell:
+No Windows, defina `$env:DELEGORA_MODE="with-server"` e execute o instalador em PowerShell:
 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`.
 
 Isso baixa as imagens oficiais do GHCR e requer Docker. Consulte o
@@ -210,7 +210,7 @@ quadro e nos comentários.
 trabalho, executa na sua máquina, comenta o andamento e move a tarefa para **Em revisão** quando
 terminar.
 
-Passo a passo completo: [Início rápido](https://multica.ai/docs/pt-BR/cloud-quickstart) · [Tutorial](https://multica.ai/docs/pt-BR/tutorial)
+Passo a passo completo: [Início rápido](https://delegora.io.vn/docs/pt-BR/cloud-quickstart) · [Tutorial](https://delegora.io.vn/docs/pt-BR/tutorial)
 
 ---
 
@@ -243,8 +243,8 @@ trabalho podem usar CLIs diferentes.
 A Gemini CLI não é suportada; ela foi removida das ferramentas integradas.
 
 As diferenças entre elas — modelos, MCP, retomada de sessão, direcionamento e skills — estão em
-[Ferramentas de código com IA suportadas](https://multica.ai/docs/pt-BR/providers). Como instalar e
-autenticar: [Instale um runtime de agente](https://multica.ai/docs/pt-BR/install-agent-runtime).
+[Ferramentas de código com IA suportadas](https://delegora.io.vn/docs/pt-BR/providers). Como instalar e
+autenticar: [Instale um runtime de agente](https://delegora.io.vn/docs/pt-BR/install-agent-runtime).
 
 ---
 
@@ -252,23 +252,23 @@ autenticar: [Instale um runtime de agente](https://multica.ai/docs/pt-BR/install
 
 | Eu quero… | Comece por aqui |
 | --- | --- |
-| Colocar um agente para trabalhar hoje | [Início rápido](https://multica.ai/docs/pt-BR/cloud-quickstart) · [Tutorial](https://multica.ai/docs/pt-BR/tutorial) |
-| Entender como as peças se encaixam | [Conceitos centrais](https://multica.ai/docs/pt-BR/concepts) · [Como o Delegora funciona](https://multica.ai/docs/pt-BR/how-multica-works) |
-| Compartilhar agentes com a equipe | [Pool de agentes da equipe](https://multica.ai/docs/pt-BR/team-agent-pool) · [Membros e funções](https://multica.ai/docs/pt-BR/members-roles) · [Squads](https://multica.ai/docs/pt-BR/squads) |
-| Criar e configurar agentes | [Agentes](https://multica.ai/docs/pt-BR/agents) · [Criar um agente](https://multica.ai/docs/pt-BR/agents-create) · [Skills](https://multica.ai/docs/pt-BR/skills) |
-| Enviar trabalho para um agente | [Acionando agentes](https://multica.ai/docs/pt-BR/triggering-agents) · [Atribuindo tarefas](https://multica.ai/docs/pt-BR/assigning-issues) · [Menções](https://multica.ai/docs/pt-BR/mentioning-agents) |
-| Conectar minhas máquinas | [Daemon e runtimes](https://multica.ai/docs/pt-BR/daemon-runtimes) · [Instale um runtime de agente](https://multica.ai/docs/pt-BR/install-agent-runtime) |
-| Conectar Git e ferramentas de chat | [GitHub](https://multica.ai/docs/pt-BR/github-integration) · [Git auto-hospedado](https://multica.ai/docs/pt-BR/vcs-integration) · [Canais](https://multica.ai/docs/pt-BR/channels) |
-| Rodar na minha própria infraestrutura | [Auto-hospedagem](SELF_HOSTING.md) · [Modelo de segurança](https://multica.ai/docs/pt-BR/security-model) · [Variáveis de ambiente](https://multica.ai/docs/pt-BR/environment-variables) |
-| Automatizar com scripts | [Referência da CLI](https://multica.ai/docs/pt-BR/cli) · [Guia da CLI e daemon](CLI_AND_DAEMON.md) · [Tokens de API](https://multica.ai/docs/pt-BR/auth-tokens) |
+| Colocar um agente para trabalhar hoje | [Início rápido](https://delegora.io.vn/docs/pt-BR/cloud-quickstart) · [Tutorial](https://delegora.io.vn/docs/pt-BR/tutorial) |
+| Entender como as peças se encaixam | [Conceitos centrais](https://delegora.io.vn/docs/pt-BR/concepts) · [Como o Delegora funciona](https://delegora.io.vn/docs/pt-BR/how-delegora-works) |
+| Compartilhar agentes com a equipe | [Pool de agentes da equipe](https://delegora.io.vn/docs/pt-BR/team-agent-pool) · [Membros e funções](https://delegora.io.vn/docs/pt-BR/members-roles) · [Squads](https://delegora.io.vn/docs/pt-BR/squads) |
+| Criar e configurar agentes | [Agentes](https://delegora.io.vn/docs/pt-BR/agents) · [Criar um agente](https://delegora.io.vn/docs/pt-BR/agents-create) · [Skills](https://delegora.io.vn/docs/pt-BR/skills) |
+| Enviar trabalho para um agente | [Acionando agentes](https://delegora.io.vn/docs/pt-BR/triggering-agents) · [Atribuindo tarefas](https://delegora.io.vn/docs/pt-BR/assigning-issues) · [Menções](https://delegora.io.vn/docs/pt-BR/mentioning-agents) |
+| Conectar minhas máquinas | [Daemon e runtimes](https://delegora.io.vn/docs/pt-BR/daemon-runtimes) · [Instale um runtime de agente](https://delegora.io.vn/docs/pt-BR/install-agent-runtime) |
+| Conectar Git e ferramentas de chat | [GitHub](https://delegora.io.vn/docs/pt-BR/github-integration) · [Git auto-hospedado](https://delegora.io.vn/docs/pt-BR/vcs-integration) · [Canais](https://delegora.io.vn/docs/pt-BR/channels) |
+| Rodar na minha própria infraestrutura | [Auto-hospedagem](SELF_HOSTING.md) · [Modelo de segurança](https://delegora.io.vn/docs/pt-BR/security-model) · [Variáveis de ambiente](https://delegora.io.vn/docs/pt-BR/environment-variables) |
+| Automatizar com scripts | [Referência da CLI](https://delegora.io.vn/docs/pt-BR/cli) · [Guia da CLI e daemon](CLI_AND_DAEMON.md) · [Tokens de API](https://delegora.io.vn/docs/pt-BR/auth-tokens) |
 | Operar o Delegora pelo Codex, Claude Code ou Cursor | [Skill da CLI do Delegora](https://github.com/multica-ai/multica-cli) |
-| Comparar o Delegora com outras ferramentas | [Linear e Jira](https://multica.ai/docs/pt-BR/compare/linear-jira) · [OpenHands, Devin e Factory](https://multica.ai/docs/pt-BR/compare/openhands-devin-factory) · [Gerenciadores de worktrees](https://multica.ai/docs/pt-BR/compare/worktree-managers) |
-| Descobrir por que um agente travou | [Execuções](https://multica.ai/docs/pt-BR/tasks) · [Solução de problemas](https://multica.ai/docs/pt-BR/troubleshooting) |
+| Comparar o Delegora com outras ferramentas | [Linear e Jira](https://delegora.io.vn/docs/pt-BR/compare/linear-jira) · [OpenHands, Devin e Factory](https://delegora.io.vn/docs/pt-BR/compare/openhands-devin-factory) · [Gerenciadores de worktrees](https://delegora.io.vn/docs/pt-BR/compare/worktree-managers) |
+| Descobrir por que um agente travou | [Execuções](https://delegora.io.vn/docs/pt-BR/tasks) · [Solução de problemas](https://delegora.io.vn/docs/pt-BR/troubleshooting) |
 
-A documentação está disponível em [Português (Brasil)](https://multica.ai/docs/pt-BR),
-[English](https://multica.ai/docs), [简体中文](https://multica.ai/docs/zh),
-[繁體中文](https://multica.ai/docs/zh-Hant), [日本語](https://multica.ai/docs/ja),
-[한국어](https://multica.ai/docs/ko) e [Français](https://multica.ai/docs/fr).
+A documentação está disponível em [Português (Brasil)](https://delegora.io.vn/docs/pt-BR),
+[English](https://delegora.io.vn/docs), [简体中文](https://delegora.io.vn/docs/zh),
+[繁體中文](https://delegora.io.vn/docs/zh-Hant), [日本語](https://delegora.io.vn/docs/ja),
+[한국어](https://delegora.io.vn/docs/ko) e [Français](https://delegora.io.vn/docs/fr).
 
 ---
 

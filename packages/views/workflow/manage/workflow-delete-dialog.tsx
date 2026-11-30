@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,10 +8,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { AlertTriangle } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { AlertTriangle } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
-import type { IssueWorkflow } from "@multica/core/types";
+import type { IssueWorkflow } from "@delegora/core/types";
 import type { DeleteBlocker } from "../workflow-data";
 
 export interface WorkflowDeleteDialogProps {

@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "@multica/ui/icons";
+import { Loader2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { ApiError, errorCode } from "@multica/core/api";
-import { useCurrentMember } from "@multica/core/permissions";
-import { useResearchSettings, useUpdateResearchSettings } from "@multica/core/research";
-import type { UpdateResearchSettingsInput } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { ApiError, errorCode } from "@delegora/core/api";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { useResearchSettings, useUpdateResearchSettings } from "@delegora/core/research";
+import type { UpdateResearchSettingsInput } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import { useT } from "../../i18n";
 import { SettingsCard, SettingsRow, SettingsSection, SettingsTab } from "./settings-layout";
 

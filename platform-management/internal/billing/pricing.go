@@ -7,7 +7,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Billing intervals, as stored in billing_order and workspace_subscription.

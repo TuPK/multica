@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/multica-ai/multica/platform-management/internal/platformauth"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/platformauth"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // scopeFor returns the Scope of the signed-in staff member for action, from the

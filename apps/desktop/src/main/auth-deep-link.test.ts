@@ -11,10 +11,10 @@ describe("PendingDesktopAuthManager", () => {
       generateNonce: () => `nonce-${++seq}`,
     });
 
-    const { url, nonce } = manager.beginLogin("https://multica.ai/");
+    const { url, nonce } = manager.beginLogin("https://delegora.io.vn/");
     expect(nonce).toBe("nonce-1");
     expect(url).toBe(
-      "https://multica.ai/login?platform=desktop&desktop_nonce=nonce-1",
+      "https://delegora.io.vn/login?platform=desktop&desktop_nonce=nonce-1",
     );
     expect(manager.hasPending()).toBe(true);
 
@@ -36,7 +36,7 @@ describe("PendingDesktopAuthManager", () => {
     const manager = new PendingDesktopAuthManager({
       generateNonce: () => "expected-nonce",
     });
-    manager.beginLogin("https://multica.ai");
+    manager.beginLogin("https://delegora.io.vn");
 
     expect(manager.consumeCallback("attacker-jwt", null)).toBeNull();
     expect(manager.consumeCallback("attacker-jwt", "")).toBeNull();
@@ -54,7 +54,7 @@ describe("PendingDesktopAuthManager", () => {
       now: () => now,
       generateNonce: () => "nonce-exp",
     });
-    manager.beginLogin("https://multica.ai");
+    manager.beginLogin("https://delegora.io.vn");
 
     now += DESKTOP_AUTH_NONCE_TTL_MS + 1;
     expect(manager.hasPending()).toBe(false);
@@ -66,8 +66,8 @@ describe("PendingDesktopAuthManager", () => {
     const manager = new PendingDesktopAuthManager({
       generateNonce: () => `nonce-${++seq}`,
     });
-    manager.beginLogin("https://multica.ai");
-    manager.beginLogin("https://multica.ai");
+    manager.beginLogin("https://delegora.io.vn");
+    manager.beginLogin("https://delegora.io.vn");
 
     expect(manager.consumeCallback("jwt-old", "nonce-1")).toBeNull();
     expect(manager.consumeCallback("jwt-new", "nonce-2")).toBe("jwt-new");
@@ -82,7 +82,7 @@ describe("PendingDesktopAuthManager", () => {
 
     expect(manager.verifyCallback("jwt", "nonce-r")).toEqual({ ok: false, reason: "stale" });
 
-    manager.beginLogin("https://multica.ai");
+    manager.beginLogin("https://delegora.io.vn");
     expect(manager.verifyCallback("jwt", null)).toEqual({ ok: false, reason: "missing_nonce" });
     expect(manager.verifyCallback("jwt", "other")).toEqual({ ok: false, reason: "mismatch" });
     expect(manager.verifyCallback(null, "nonce-r")).toEqual({ ok: false, reason: "mismatch" });
@@ -95,7 +95,7 @@ describe("PendingDesktopAuthManager", () => {
     const manager = new PendingDesktopAuthManager({
       generateNonce: () => "nonce-clear",
     });
-    manager.beginLogin("https://multica.ai");
+    manager.beginLogin("https://delegora.io.vn");
     manager.clear();
     expect(manager.hasPending()).toBe(false);
     expect(manager.consumeCallback("jwt", "nonce-clear")).toBeNull();

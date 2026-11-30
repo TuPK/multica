@@ -102,7 +102,7 @@ func TestOrdinaryArgumentsSurviveIntact(t *testing.T) {
 		`https://github.com/multica-ai/multica/pull/6524`,
 		`npm run build -- --mode=production`,
 		`正在查看 docs/design/roadmap.md`,
-		`kubectl get pods -n multica-production`,
+		`kubectl get pods -n delegora-production`,
 		// A search PATTERN for credentials is what an agent types when it is
 		// hunting for leaked ones. Masking it hides the very work the bubble
 		// exists to report.

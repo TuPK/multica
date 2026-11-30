@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { useUpdateIssueBlockers, useUpdateIssueBlocking } from "@multica/core/issues/blockers";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { useUpdateIssueBlockers, useUpdateIssueBlocking } from "@delegora/core/issues/blockers";
 import { IssuePickerModal } from "./issue-picker-modal";
 import { useT } from "../i18n";
 

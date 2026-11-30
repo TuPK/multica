@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/dingtalk"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	"github.com/multica-ai/multica/server/pkg/dbid"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/dingtalk"
+	"github.com/TuPK/multica/server/internal/realtime"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 type dingTalkReactionTransport func(*http.Request) (*http.Response, error)
@@ -33,7 +33,7 @@ func (f dingTalkReactionTransport) RoundTrip(r *http.Request) (*http.Response, e
 // subscriber must share the same local source cache and reaction lifecycle.
 func TestDingTalkReactionsThroughServerRouter(t *testing.T) {
 	key := bytes.Repeat([]byte{0x83}, secretbox.KeySize)
-	t.Setenv("MULTICA_DINGTALK_SECRET_KEY", base64.StdEncoding.EncodeToString(key))
+	t.Setenv("DELEGORA_DINGTALK_SECRET_KEY", base64.StdEncoding.EncodeToString(key))
 	box, err := secretbox.New(key)
 	if err != nil {
 		t.Fatal(err)

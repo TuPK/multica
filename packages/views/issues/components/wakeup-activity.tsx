@@ -1,7 +1,7 @@
 "use client";
 
-import { Bell, Clock3, Hourglass, ListChecks, RefreshCw, TriangleAlert } from "@multica/ui/icons";
-import type { TimelineEntry, WakeupCondition, WakeupPreview } from "@multica/core/types";
+import { Bell, Clock3, Hourglass, ListChecks, RefreshCw, TriangleAlert } from "@delegora/ui/icons";
+import type { TimelineEntry, WakeupCondition, WakeupPreview } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import type { useWakeupText } from "./wakeup-presentation";
 import { conditionIcon } from "./wakeups-section";

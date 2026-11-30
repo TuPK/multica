@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { HubSource } from "@multica/core/hub";
+import type { HubSource } from "@delegora/core/hub";
 import { renderWithI18n } from "../test/i18n";
 
 const mocks = vi.hoisted(() => ({
@@ -28,8 +28,8 @@ vi.mock("@tanstack/react-query", () => ({
     refetch: vi.fn(),
   }),
 }));
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     hubSourcesOptions: () => ({ queryKey: ["hub-sources"] }),
@@ -40,7 +40,7 @@ vi.mock("@multica/core/hub", async (importOriginal) => {
   };
 });
 
-import { HubQuotaExceededError, HubSourceInUseError } from "@multica/core/hub";
+import { HubQuotaExceededError, HubSourceInUseError } from "@delegora/core/hub";
 import { HubSourcesManager } from "./hub-sources-manager";
 
 function source(overrides: Partial<HubSource> = {}): HubSource {

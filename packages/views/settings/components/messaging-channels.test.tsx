@@ -2,9 +2,9 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Agent } from "@multica/core/types";
+import type { Agent } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
-import { api, ApiError } from "@multica/core/api";
+import { api, ApiError } from "@delegora/core/api";
 import {
   AgentChannelsSection,
   AgentChannelLinks,
@@ -19,15 +19,15 @@ const state = vi.hoisted(() => ({
   replace: vi.fn(),
   open: vi.fn(),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({
     role: state.role,
     userId: "user-1",
     member: state.member ? { role: state.role } : null,
   }),
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme" }),
   useWorkspacePaths: () => ({
     agentDetail: (id: string) => `/acme/agents/${id}`,
@@ -48,8 +48,8 @@ vi.mock("../../common/actor-avatar", () => ({
     <span data-testid={`avatar-${actorId}`} />
   ),
 }));
-vi.mock("@multica/core/api", async (original) => ({
-  ...(await original<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (original) => ({
+  ...(await original<typeof import("@delegora/core/api")>()),
   api: Object.fromEntries(
     [
       "listLarkInstallations",

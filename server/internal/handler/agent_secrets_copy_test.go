@@ -78,7 +78,7 @@ func TestCreateAgent_CopySecrets_OwnerCopiesEnvAndMcp(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-source", "copy-secrets-owner@multica.test")
+	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-source", "copy-secrets-owner@delegora.test")
 	setSourceMcpConfig(t, sourceID)
 	makeTestRuntimeUsableByMembers(t)
 
@@ -125,8 +125,8 @@ func TestCreateAgent_CopySecrets_UnrelatedMemberForbidden(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
 	}
-	sourceID, _ := agentEnvOwnerFixture(t, "copy-secrets-forbidden-source", "copy-secrets-target-owner@multica.test")
-	strangerID := createPermissionTestMember(t, "copy-secrets-stranger@multica.test")
+	sourceID, _ := agentEnvOwnerFixture(t, "copy-secrets-forbidden-source", "copy-secrets-target-owner@delegora.test")
+	strangerID := createPermissionTestMember(t, "copy-secrets-stranger@delegora.test")
 
 	const cloneName = "copy-secrets-forbidden-clone"
 	w := createAgentCopyingSecrets(t, strangerID, cloneName, sourceID, nil)
@@ -149,7 +149,7 @@ func TestCreateAgent_CopySecrets_ExplicitFieldWins(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
 	}
-	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-explicit-source", "copy-secrets-explicit-owner@multica.test")
+	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-explicit-source", "copy-secrets-explicit-owner@delegora.test")
 	setSourceMcpConfig(t, sourceID)
 	makeTestRuntimeUsableByMembers(t)
 
@@ -181,7 +181,7 @@ func TestCreateAgent_CopySecrets_AlwaysRedactSkipsMcp(t *testing.T) {
 		t.Skip("database not available")
 	}
 	ctx := context.Background()
-	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-redact-source", "copy-secrets-redact-owner@multica.test")
+	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-redact-source", "copy-secrets-redact-owner@delegora.test")
 	setSourceMcpConfig(t, sourceID)
 	makeTestRuntimeUsableByMembers(t)
 
@@ -217,7 +217,7 @@ func TestCreateAgent_CopySecrets_AgentActorRejected(t *testing.T) {
 		t.Skip("database not available")
 	}
 	ctx := context.Background()
-	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-actor-source", "copy-secrets-actor-owner@multica.test")
+	sourceID, ownerUserID := agentEnvOwnerFixture(t, "copy-secrets-actor-source", "copy-secrets-actor-owner@delegora.test")
 
 	hostAgentID := createHandlerTestAgent(t, "copy-secrets-actor-host", nil)
 	if _, err := testPool.Exec(ctx, `UPDATE agent SET owner_id = $1 WHERE id = $2`, ownerUserID, hostAgentID); err != nil {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { MemberWithUser } from "@multica/core/types";
+import type { MemberWithUser } from "@delegora/core/types";
 import { isGuestRole, memberRoleOf } from "./member-role";
 
 function member(userId: string, role: MemberWithUser["role"]): MemberWithUser {

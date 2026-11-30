@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // DB-backed tests for the phase 4 company steps: the retrospective triggers, the
@@ -299,7 +299,7 @@ func agentNames(agents []ExportAgent) []string {
 func newSecondPrincipal(t *testing.T, base principalFixture) principalFixture {
 	t.Helper()
 	fx := testutil.New(base.Pool, "", "")
-	owner := fx.User(t, "import owner", fmt.Sprintf("import-owner-%d@multica.test", time.Now().UnixNano()))
+	owner := fx.User(t, "import owner", fmt.Sprintf("import-owner-%d@delegora.test", time.Now().UnixNano()))
 	ws := fx.Workspace(t, "import target", fmt.Sprintf("import-target-%d", time.Now().UnixNano()))
 	fx.Member(t, ws, owner, "owner")
 	fx.WorkspaceID = ws

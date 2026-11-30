@@ -26,25 +26,25 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ setQueryData: vi.fn() }),
 }));
 
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   CoreProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   setCurrentWorkspace: vi.fn(),
 }));
 
-vi.mock("@multica/core/i18n", () => ({
+vi.mock("@delegora/core/i18n", () => ({
   pickLocale: () => "en",
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (auth: typeof state.auth) => unknown) =>
     selector(state.auth),
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   workspaceKeys: { list: () => ["workspace-list"] },
 }));
 
-vi.mock("@multica/core/workspace", () => ({
+vi.mock("@delegora/core/workspace", () => ({
   useWorkspaceList: () => ({
     isFetching: false,
     ready: true,
@@ -54,26 +54,26 @@ vi.mock("@multica/core/workspace", () => ({
   }),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listMyInvitations: vi.fn(),
     listWorkspaces: vi.fn(),
   },
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useHasOnboarded: () => true,
 }));
 
-vi.mock("@multica/core/analytics", () => ({ captureEvent: vi.fn() }));
-vi.mock("@multica/ui/components/common/theme-provider", () => ({
+vi.mock("@delegora/core/analytics", () => ({ captureEvent: vi.fn() }));
+vi.mock("@delegora/ui/components/common/theme-provider", () => ({
   ThemeProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-vi.mock("@multica/ui/components/common/multica-icon", () => ({
-  MulticaIcon: () => <div data-testid="app-loading" />,
+vi.mock("@delegora/ui/components/common/delegora-icon", () => ({
+  DelegoraIcon: () => <div data-testid="app-loading" />,
 }));
-vi.mock("@multica/ui/components/ui/sonner", () => ({ Toaster: () => null }));
-vi.mock("@multica/views/locales", () => ({ RESOURCES: { en: {} } }));
+vi.mock("@delegora/ui/components/ui/sonner", () => ({ Toaster: () => null }));
+vi.mock("@delegora/views/locales", () => ({ RESOURCES: { en: {} } }));
 
 vi.mock("./pages/login", () => ({
   DesktopLoginPage: () => <div data-testid="login-page" />,

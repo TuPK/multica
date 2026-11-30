@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Initiative, PipelineStage } from "@multica/core/pipeline";
+import type { Initiative, PipelineStage } from "@delegora/core/pipeline";
 import {
   matchesStatusFilter,
   ownedOpenCount,

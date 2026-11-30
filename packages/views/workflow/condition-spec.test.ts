@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import type { FlowFactInfo } from "@multica/core/types";
+import type { FlowFactInfo } from "@delegora/core/types";
 import {
   FIELD_OPERATORS,
   conditionProblems,

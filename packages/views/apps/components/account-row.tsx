@@ -2,17 +2,17 @@
 
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { Building2, UserRound } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
-import { useActorName } from "@multica/core/workspace/hooks";
+import { Building2, UserRound } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import {
   useDismissTeamAppRequests,
   useRequestTeamApp,
   useRestoreAppAccess,
-} from "@multica/core/connected-apps";
-import type { AppAccountScope, AppConnection, AppsOverview } from "@multica/core/types";
+} from "@delegora/core/connected-apps";
+import type { AppAccountScope, AppConnection, AppsOverview } from "@delegora/core/types";
 import {
   accountAction,
   accountFor,

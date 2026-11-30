@@ -1,4 +1,4 @@
-import type { HubSource, HubSourceType } from "@multica/core/hub";
+import type { HubSource, HubSourceType } from "@delegora/core/hub";
 
 /** Source types an admin can add by hand. The others are created by the app itself. */
 export const USER_SOURCE_TYPES: readonly HubSourceType[] = [

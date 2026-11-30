@@ -60,7 +60,7 @@ const mockSecurityEventsState = vi.hoisted(() => ({
   isError: false,
 }));
 
-vi.mock("@multica/core/audit", () => ({
+vi.mock("@delegora/core/audit", () => ({
   securityEventsOptions: (userId: string, limit?: number) => ({
     queryKey: ["security-events", userId, limit],
     queryFn: () => {
@@ -75,7 +75,7 @@ vi.mock("@multica/core/audit", () => ({
   }),
 }));
 
-vi.mock("@multica/core/account", () => ({
+vi.mock("@delegora/core/account", () => ({
   useRevokeAllSessions: () => ({
     mutateAsync: mockMutateAsync,
     isPending: revokeState.isPending,
@@ -103,7 +103,7 @@ const currentUser = vi.hoisted(() => ({
   avatar_url: null,
 }));
 
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = Object.assign(
     (
       selector?: (state: {
@@ -119,7 +119,7 @@ vi.mock("@multica/core/auth", () => {
   return { useAuthStore };
 });
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     updateMe: vi.fn(),
   },
@@ -381,7 +381,7 @@ describe("AccountTab", () => {
     await waitFor(() => {
       expect(mockSaveBlob).toHaveBeenCalledTimes(1);
       const [blob, filename] = mockSaveBlob.mock.calls[0] as [Blob, string];
-      expect(filename).toBe("multica-account-export.json");
+      expect(filename).toBe("delegora-account-export.json");
       expect(blob).toBeInstanceOf(Blob);
       expect(mockToastSuccess).toHaveBeenCalledWith("Account data downloaded");
     });

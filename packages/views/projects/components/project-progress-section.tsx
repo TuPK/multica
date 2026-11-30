@@ -2,11 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, User } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { NumberFlow } from "@multica/ui/components/ui/number-flow";
-import { Tabs, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { cn } from "@multica/ui/lib/utils";
+import { Plus, User } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { NumberFlow } from "@delegora/ui/components/ui/number-flow";
+import { Tabs, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { cn } from "@delegora/ui/lib/utils";
 import type {
   Project,
   ProjectProgress,
@@ -14,12 +14,12 @@ import type {
   ProjectProgressForecast,
   ProjectProgressLabel,
   ProjectProgressPoint,
-} from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useModalStore } from "@multica/core/modals";
-import { projectProgressOptions } from "@multica/core/projects/queries";
-import { labelListOptions } from "@multica/core/labels";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useModalStore } from "@delegora/core/modals";
+import { projectProgressOptions } from "@delegora/core/projects/queries";
+import { labelListOptions } from "@delegora/core/labels";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useLocale, useT } from "../../i18n";
 import { getProjectProgress } from "./project-issue-metrics";

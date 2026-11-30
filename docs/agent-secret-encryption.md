@@ -8,7 +8,7 @@ Agent settings that routinely carry credentials are stored encrypted:
 | `agent.custom_args` | `agent.custom_args_sealed` | `'[]'` |
 | `agent.mcp_config` | `agent.mcp_config_sealed` | `NULL` |
 | `workspace_mcp_server.config` | `workspace_mcp_server.config_sealed` | `NULL` |
-| `agent_task_queue.runtime_mcp_overlay` | in place, as a JSON string `"multica-sealed:v1:…"` | — |
+| `agent_task_queue.runtime_mcp_overlay` | in place, as a JSON string `"delegora-sealed:v1:…"` | — |
 
 A non-NULL sealed column is authoritative. The plaintext column keeps a
 placeholder so a build without this feature never reads ciphertext as
@@ -40,8 +40,8 @@ separate key service does. Loading, polling and the ciphertext format live in
   values.
 - `wrapped_key`: the `CiphertextBlob` of `kms:GenerateDataKeyWithoutPlaintext`
   with `KeySpec=AES_256`, under the KMS key the servers are pinned to
-  (`MULTICA_DATA_KEY_KMS_KEY_ID`), with the encryption context
-  `multica:purpose=data-encryption-key` and `multica:key_id=<id>`.
+  (`DELEGORA_DATA_KEY_KMS_KEY_ID`), with the encryption context
+  `delegora:purpose=data-encryption-key` and `delegora:key_id=<id>`.
 - Rows are never updated or deleted: every value sealed with a key must stay
   readable. The table rejects `UPDATE`, `DELETE` and `TRUNCATE`.
 - Before inserting a row, decrypt its `wrapped_key` once with the servers' IAM
@@ -52,7 +52,7 @@ separate key service does. Loading, polling and the ciphertext format live in
 ```bash
 aws kms generate-data-key-without-plaintext \
   --key-id "$KMS_KEY_ARN" --key-spec AES_256 \
-  --encryption-context multica:purpose=data-encryption-key,multica:key_id=1 \
+  --encryption-context delegora:purpose=data-encryption-key,delegora:key_id=1 \
   --query CiphertextBlob --output text   # base64; store the decoded bytes
 ```
 
@@ -60,7 +60,7 @@ Every server process:
 
 - loads and unwraps every key at startup (one `kms:Decrypt` per key) and keeps
   them in memory only;
-- polls the table every `MULTICA_DATA_KEY_RELOAD_INTERVAL` (default `1h`)
+- polls the table every `DELEGORA_DATA_KEY_RELOAD_INTERVAL` (default `1h`)
   and unwraps only keys it has not seen. After a failed poll, or while a row in
   the table is not unwrapped, it polls again every minute;
 - reloads the table immediately when it reads a value whose key id it does not
@@ -79,20 +79,20 @@ returned to the queue. A value naming a key id that was never in the table,
 although newer ids are, is corrupt (the table is append-only), and the task
 fails before launch.
 
-A replica started without `MULTICA_DATA_KEY_KMS_KEY_ID` while the table is empty
+A replica started without `DELEGORA_DATA_KEY_KMS_KEY_ID` while the table is empty
 checks the table every 5 minutes; once a key appears it shuts down, and the
 restart fails the startup check below, so a misconfigured replica crash-loops
 instead of writing plaintext next to sealed values.
 
 The server needs only `kms:Decrypt` on the pinned key. The key policy should
-require `kms:EncryptionContext:multica:purpose = data-encryption-key`.
+require `kms:EncryptionContext:delegora:purpose = data-encryption-key`.
 
 | Variable | Meaning |
 |---|---|
-| `MULTICA_DATA_KEY_KMS_KEY_ID` | Enables encryption and pins the KMS key ARN every wrapped key must decrypt under. Unset: plaintext storage. |
-| `MULTICA_DATA_KEY_RELOAD_INTERVAL` | Key table poll interval, at least `1m`. Default `1h`. |
-| `MULTICA_AGENT_SECRET_WRITE_MODE` | `sealed` (default) or `plaintext`. `plaintext` still reads sealed values. |
-| `MULTICA_ALLOW_PROCESS_DUMP` | `true` turns off the startup hardening that disables core dumps and marks the process non-dumpable (Linux). Debugging only. |
+| `DELEGORA_DATA_KEY_KMS_KEY_ID` | Enables encryption and pins the KMS key ARN every wrapped key must decrypt under. Unset: plaintext storage. |
+| `DELEGORA_DATA_KEY_RELOAD_INTERVAL` | Key table poll interval, at least `1m`. Default `1h`. |
+| `DELEGORA_AGENT_SECRET_WRITE_MODE` | `sealed` (default) or `plaintext`. `plaintext` still reads sealed values. |
+| `DELEGORA_ALLOW_PROCESS_DUMP` | `true` turns off the startup hardening that disables core dumps and marks the process non-dumpable (Linux). Debugging only. |
 
 Startup checks:
 
@@ -131,7 +131,7 @@ If a key is suspected to be exposed:
 
 ## Rollout
 
-1. Deploy this build with `MULTICA_DATA_KEY_KMS_KEY_ID`. With the table
+1. Deploy this build with `DELEGORA_DATA_KEY_KMS_KEY_ID`. With the table
    still empty nothing is sealed, so instances of the previous build keep
    working during the rollout.
 2. When every instance runs this build, have the key service add the first key.
@@ -147,7 +147,7 @@ If a key is suspected to be exposed:
 
 ## Rollback
 
-- To this build in `plaintext` write mode: set `MULTICA_AGENT_SECRET_WRITE_MODE=plaintext`.
+- To this build in `plaintext` write mode: set `DELEGORA_AGENT_SECRET_WRITE_MODE=plaintext`.
 - To a build without this feature: run `./agent_secrets decrypt` with the KMS
   configuration still in place, check `./agent_secrets status` shows no sealed
   values, then deploy the old build. Migrations 759 and 760 refuse to roll back

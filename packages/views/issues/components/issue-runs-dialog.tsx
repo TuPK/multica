@@ -3,23 +3,23 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { issueTasksOptions } from "@multica/core/issues/queries";
-import { ArrowRight, Ban, ChevronRight, XCircle } from "@multica/ui/icons";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
-import type { AgentTask } from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
+import { ArrowRight, Ban, ChevronRight, XCircle } from "@delegora/ui/icons";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import type { AgentTask } from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useCustomPricingStore } from "@multica/core/runtimes/custom-pricing-store";
+} from "@delegora/ui/components/ui/dialog";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useCustomPricingStore } from "@delegora/core/runtimes/custom-pricing-store";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { DeferredTooltip } from "../../common/deferred-tooltip";
 import { TranscriptButton } from "../../common/task-transcript";

@@ -1,16 +1,16 @@
 "use client";
 
-import type { WorkspacePlanChangePreview } from "@multica/core/types";
-import { AlertCircle, Loader2 } from "@multica/ui/icons";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Button } from "@multica/ui/components/ui/button";
+import type { WorkspacePlanChangePreview } from "@delegora/core/types";
+import { AlertCircle, Loader2 } from "@delegora/ui/icons";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { useLocale, useT } from "../i18n";
 import { formatStripeMinorAmount } from "../settings/components/billing-format";
 

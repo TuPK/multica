@@ -605,7 +605,7 @@
     },
     "publish": {
       "title": "プラグインを公開",
-      "hint": "multica.plugin.json とそれが参照するすべてのファイルを含む .zip。",
+      "hint": "delegora.plugin.json とそれが参照するすべてのファイルを含む .zip。",
       "upload": "パッケージをアップロード",
       "published": "{{name}} {{version}} を公開しました",
       "empty": "このワークスペースではまだ何も公開されていません。",
@@ -1388,8 +1388,8 @@
       "auto_stop_description": "デスクトップ版を閉じるとデーモンを停止します。",
       "cli_status": "CLI の状態",
       "cli_checking": "確認中…",
-      "cli_installed": "multica CLI はインストール済みで PATH から利用できます。",
-      "cli_missing": "multica CLI が見つかりません。デーモンを管理するにはインストールしてください。",
+      "cli_installed": "delegora CLI はインストール済みで PATH から利用できます。",
+      "cli_missing": "delegora CLI が見つかりません。デーモンを管理するにはインストールしてください。",
       "installation_guide": "インストールガイド",
       "diagnostics_title": "診断情報",
       "state": "状態",
@@ -1752,12 +1752,12 @@
     "save": "保存",
     "remove": "削除",
     "loading": "読み込み中...",
-    "keys_unavailable": "このサーバーは API キーを保存できません。運用担当者に MULTICA_RESEARCH_SECRET_KEY または JWT_SECRET の設定を依頼してください。",
+    "keys_unavailable": "このサーバーは API キーを保存できません。運用担当者に DELEGORA_RESEARCH_SECRET_KEY または JWT_SECRET の設定を依頼してください。",
     "toast_saved": "リサーチ設定を保存しました",
     "toast_removed": "キーを削除しました",
     "toast_invalid": "その値は受け付けられませんでした",
     "toast_failed": "設定を保存できませんでした",
-    "toast_secret_missing": "このサーバーは API キーを保存できません。運用担当者に MULTICA_RESEARCH_SECRET_KEY の設定を依頼してください。"
+    "toast_secret_missing": "このサーバーは API キーを保存できません。運用担当者に DELEGORA_RESEARCH_SECRET_KEY の設定を依頼してください。"
   },
   "audit": {
     "title": "監査ログ",

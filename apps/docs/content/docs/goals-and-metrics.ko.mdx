@@ -38,8 +38,8 @@ delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200
 **Webhook** 측정값은 외부에서 들어오는 수치를 위한 것입니다. 가입자 수, 매출, 가동률 같은 것입니다. 워크스페이스 멤버의 개인 액세스 토큰([인증 토큰](/auth-tokens) 참고)으로 보냅니다.
 
 ```bash
-curl -X POST "$MULTICA_API/api/metrics/signups/readings" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API/api/metrics/signups/readings" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
   -H "Content-Type: application/json" \
   -d '{"value": 128, "scope_type": "company", "source": "webhook", "note": "Weekly export"}'
 ```

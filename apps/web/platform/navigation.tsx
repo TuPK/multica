@@ -6,11 +6,11 @@ import { PrefetchKind } from "next/dist/client/components/router-reducer/router-
 import {
   NavigationProvider,
   type NavigationAdapter,
-} from "@multica/views/navigation";
+} from "@delegora/views/navigation";
 import { canGoBackInApp } from "./in-app-history";
 
 /**
- * Web half of the `multica:navigate` bridge — the event shared content
+ * Web half of the `delegora:navigate` bridge — the event shared content
  * (comments, chat, issue descriptions) fires when a link resolves to an in-app
  * destination. A plain click ("push") is a router push in place. A modifier
  * click normally never reaches here on web — real anchors leave it to the
@@ -40,8 +40,8 @@ function useInternalLinkHandler(router: ReturnType<typeof useRouter>) {
       }
       router.push(path);
     };
-    window.addEventListener("multica:navigate", handler);
-    return () => window.removeEventListener("multica:navigate", handler);
+    window.addEventListener("delegora:navigate", handler);
+    return () => window.removeEventListener("delegora:navigate", handler);
   }, [router]);
 }
 
@@ -89,7 +89,7 @@ function NavigationProviderInner({
       typeof window === "undefined" ? path : window.location.origin + path,
     openInDesktop: (path: string) => {
       const url = window.location.origin + path;
-      window.location.href = `multica://open/issue?url=${encodeURIComponent(url)}`;
+      window.location.href = `delegora://open/issue?url=${encodeURIComponent(url)}`;
     },
     // router.prefetch is a no-op in dev mode by Next.js design; in production
     // it warms the RSC payload + route chunk so the next push() commits with

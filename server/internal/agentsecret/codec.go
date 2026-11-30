@@ -37,7 +37,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/datakey"
+	"github.com/TuPK/multica/server/internal/datakey"
 )
 
 // Field names a sealed column. The value is part of the additional data, so

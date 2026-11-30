@@ -1,5 +1,5 @@
-import type { TimelineEntry } from "@multica/core/types";
-import { isDeletedComment } from "@multica/core/issues/comment-deletion";
+import type { TimelineEntry } from "@delegora/core/types";
+import { isDeletedComment } from "@delegora/core/issues/comment-deletion";
 import { redactSecrets } from "../../common/task-transcript/redact";
 import {
   commentRunOutput,

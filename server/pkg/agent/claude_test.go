@@ -681,12 +681,12 @@ func TestMergeEnvFiltersClaudeCodeVars(t *testing.T) {
 		"CLAUDE_CODE_GIT_BASH_PATH=C:\\Program Files\\Git\\bin\\bash.exe",
 		"CLAUDE_CODE_USE_BEDROCK=1",
 		"CLAUDE_CODE_TMPDIR=/custom/tmp",
-		"MULTICA_LLM_API_KEY=daemon-secret",
-		"MULTICA_SERVER_URL=https://daemon.example",
+		"DELEGORA_LLM_API_KEY=daemon-secret",
+		"DELEGORA_SERVER_URL=https://daemon.example",
 	}, map[string]string{
 		"FOO":                "bar",
-		"MULTICA_SERVER_URL": "https://task.example",
-		"MULTICA_TOKEN":      "mat_task",
+		"DELEGORA_SERVER_URL": "https://task.example",
+		"DELEGORA_TOKEN":      "mat_task",
 	})
 
 	// Internal runtime/session markers must be stripped so the child does not
@@ -697,8 +697,8 @@ func TestMergeEnvFiltersClaudeCodeVars(t *testing.T) {
 		"CLAUDE_CODE_EXECPATH=/opt/claude",
 		"CLAUDE_CODE_SESSION_ID=abc123",
 		"CLAUDE_CODE_SSE_PORT=9999",
-		"MULTICA_LLM_API_KEY=daemon-secret",
-		"MULTICA_SERVER_URL=https://daemon.example",
+		"DELEGORA_LLM_API_KEY=daemon-secret",
+		"DELEGORA_SERVER_URL=https://daemon.example",
 	}
 	for _, entry := range env {
 		for _, banned := range filteredOut {
@@ -735,8 +735,8 @@ func TestMergeEnvFiltersClaudeCodeVars(t *testing.T) {
 	if !found["FOO=bar"] {
 		t.Fatalf("expected extra env var to be appended, got %v", env)
 	}
-	if !found["MULTICA_SERVER_URL=https://task.example"] || !found["MULTICA_TOKEN=mat_task"] {
-		t.Fatalf("expected explicit task MULTICA_* values to be appended, got %v", env)
+	if !found["DELEGORA_SERVER_URL=https://task.example"] || !found["DELEGORA_TOKEN=mat_task"] {
+		t.Fatalf("expected explicit task DELEGORA_* values to be appended, got %v", env)
 	}
 }
 
@@ -1378,7 +1378,7 @@ func TestBuildClaudeArgsExtraArgsBeforeCustomArgsAndFiltersBoth(t *testing.T) {
 
 func TestBuildClaudeArgsManagedSkillSettingsWins(t *testing.T) {
 	args := buildClaudeArgs(ExecOptions{
-		ClaudeSettingsPath: "/tmp/multica-claude-settings.json",
+		ClaudeSettingsPath: "/tmp/delegora-claude-settings.json",
 		ExtraArgs:          []string{"--settings", "/tmp/default.json"},
 		CustomArgs:         []string{"--settings=/tmp/agent.json", "--max-turns", "7"},
 	}, slog.Default())
@@ -1386,7 +1386,7 @@ func TestBuildClaudeArgsManagedSkillSettingsWins(t *testing.T) {
 	if strings.Contains(joined, "default.json") || strings.Contains(joined, "agent.json") {
 		t.Fatalf("competing settings args were not filtered: %v", args)
 	}
-	if !strings.Contains(joined, "--settings /tmp/multica-claude-settings.json") {
+	if !strings.Contains(joined, "--settings /tmp/delegora-claude-settings.json") {
 		t.Fatalf("managed settings missing: %v", args)
 	}
 	if !strings.Contains(joined, "--max-turns 7") {

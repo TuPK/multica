@@ -4,14 +4,14 @@ import { IssueSidebarCollapsible, IssueSidebarSectionHeader } from "./issue-side
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "@multica/ui/icons";
-import type { Issue, IssueDuplicateOf } from "@multica/core/types";
-import { issueStatusCategory } from "@multica/core/issues";
-import { issueDuplicatesOptions } from "@multica/core/issues/queries";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { Button } from "@multica/ui/components/ui/button";
+import { ArrowRight } from "@delegora/ui/icons";
+import type { Issue, IssueDuplicateOf } from "@delegora/core/types";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { issueDuplicatesOptions } from "@delegora/core/issues/queries";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { Button } from "@delegora/ui/components/ui/button";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AppLink, resolveClickIntent, rowLinkInteractiveProps, useIntentNavigate } from "../../navigation";
 import { StatusIcon } from "./status-icon";

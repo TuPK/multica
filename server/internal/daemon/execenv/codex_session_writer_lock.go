@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	codexSessionWriterLockRoot = "multica-session-writer-locks"
+	codexSessionWriterLockRoot = "delegora-session-writer-locks"
 	codexSessionWriterLockPoll = 25 * time.Millisecond
 )
 

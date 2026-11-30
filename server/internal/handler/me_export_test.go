@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/platform-management/accountexport"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/platform-management/accountexport"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Database-backed: they run only against the dedicated *_test database named by
@@ -91,7 +91,7 @@ func TestExportHasExactKeysNoSecretsAndNoOtherUsersRows(t *testing.T) {
 	})
 
 	resp := testutil.Call(t, exportHandler(newExportLimiter()), exportRequest()).Want(http.StatusOK)
-	if got := resp.Header().Get("Content-Disposition"); got != `attachment; filename="multica-account-export.json"` {
+	if got := resp.Header().Get("Content-Disposition"); got != `attachment; filename="delegora-account-export.json"` {
 		t.Fatalf("Content-Disposition = %q", got)
 	}
 	if got := resp.Header().Get("Content-Type"); got != "application/json" {

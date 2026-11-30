@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { ApiError } from "@multica/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { ApiError } from "@delegora/core/api";
 import enIssues from "../locales/en/issues.json";
 import { SourceContextPreviewCard } from "./source-context-preview";
 

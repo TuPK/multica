@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // testRoutesEnv turns on the test-only routes. They let an end-to-end test run a
@@ -15,7 +15,7 @@ import (
 // retro_trigger job and nothing else calls them. The routes are off by default,
 // and APP_ENV=production refuses them even when the flag is set. Runbook phase 4
 // documents the flag.
-const testRoutesEnv = "MULTICA_TEST_ROUTES"
+const testRoutesEnv = "DELEGORA_TEST_ROUTES"
 
 // TestRoutesEnabled reports whether the test-only routes are registered.
 func TestRoutesEnabled() bool {

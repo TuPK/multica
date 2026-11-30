@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getShortcut, shortcutMatchesEvent } from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+import { getShortcut, shortcutMatchesEvent } from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 
 // In-page find (Cmd/Ctrl+F) for the issue detail page.
 //
@@ -15,12 +15,12 @@ import { isImeComposing } from "@multica/core/utils";
 // DOM mutation, so it works over React-rendered markdown AND the
 // contenteditable title/description editors without fighting ProseMirror.
 
-const HIGHLIGHT_NAME = "multica-find";
+const HIGHLIGHT_NAME = "delegora-find";
 // While the query is being typed, the first match moves with every keystroke.
 // Mounting each one's comment would mount and drop timeline rows per
 // keystroke, so an unmounted match is brought in once typing pauses.
 const TYPING_REVEAL_DELAY_MS = 150;
-const ACTIVE_HIGHLIGHT_NAME = "multica-find-active";
+const ACTIVE_HIGHLIGHT_NAME = "delegora-find-active";
 
 /** Marks the root of a searchable body inside the virtual region. */
 export const FIND_UNIT_ATTRIBUTE = "data-find-unit";

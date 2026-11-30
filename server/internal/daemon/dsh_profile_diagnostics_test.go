@@ -39,7 +39,7 @@ func TestProbeBuiltinRuntimeDshRetainsStartupDiagnosis(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := dshProbeFixture(t, "exit 1", true)
-			manifestPath := dshMulticaProfileManifestPath()
+			manifestPath := dshDelegoraProfileManifestPath()
 			data, err := os.ReadFile(manifestPath)
 			if err != nil {
 				t.Fatal(err)
@@ -139,7 +139,7 @@ func TestDshProfileDiagnosticClassification(t *testing.T) {
 				body += fmt.Sprintf("exit %d", tc.code)
 			}
 			path := dshProbeFixture(t, body, true)
-			if got := probeDshMulticaProfile(context.Background(), path).verdict; got != tc.want {
+			if got := probeDshDelegoraProfile(context.Background(), path).verdict; got != tc.want {
 				t.Fatalf("profile verdict=%v, want %v", got, tc.want)
 			}
 		})
@@ -191,7 +191,7 @@ func TestDshCoreCompatibilityDemotionRequiresConfirmationAndRecovers(t *testing.
 	}
 	stubConfirmWindow(t, 0)
 	path := dshProbeFixture(t, dshProbeOKFrame, true)
-	manifestPath := dshMulticaProfileManifestPath()
+	manifestPath := dshDelegoraProfileManifestPath()
 	before, err := os.ReadFile(manifestPath)
 	if err != nil {
 		t.Fatal(err)
@@ -256,7 +256,7 @@ func TestDshCoreCompatibilitySignalIsTransient(t *testing.T) {
 		t.Skip("POSIX signal fixture")
 	}
 	path := dshProbeFixture(t, "printf '%s\\n' '"+dshCoreCompatibilityFixture+"' >&2; kill -TERM $$", true)
-	result := probeDshMulticaProfile(context.Background(), path)
+	result := probeDshDelegoraProfile(context.Background(), path)
 	if result.verdict != dshProbeUnavailable {
 		t.Fatalf("signal verdict=%v, want transient", result.verdict)
 	}

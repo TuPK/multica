@@ -20,7 +20,7 @@
 // such line is grouped as `unknown` and always reported.
 //
 // The measures describe; with few issues they cannot show cause. The report always carries n.
-// Environment: MULTICA_BIN names the CLI binary (default `delegora`).
+// Environment: DELEGORA_BIN names the CLI binary (default `delegora`).
 // Exit code: 0 ok, 2 usage error.
 
 import { execFileSync } from "node:child_process";
@@ -383,22 +383,22 @@ export function loadFromDir(dir) {
   });
 }
 
-function multica(args) {
-  const out = execFileSync(process.env.MULTICA_BIN || "multica", [...args, "--output", "json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+function delegora(args) {
+  const out = execFileSync(process.env.DELEGORA_BIN || "delegora", [...args, "--output", "json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   return out.trim() === "" ? undefined : JSON.parse(out);
 }
 
 export function loadFromCli(ids) {
   return ids.map((id) => {
-    const issue = multica(["issue", "get", id]);
+    const issue = delegora(["issue", "get", id]);
     return {
       id,
       status: issue?.status,
       meta: issueMeta(issue ?? {}),
-      runs: multica(["issue", "runs", id]) ?? [],
-      usage: multica(["issue", "usage", id]),
-      timeline: multica(["issue", "timeline", id, "--activity-only", "--action", "status_changed,task_completed,task_failed"]) ?? [],
-      comments: multica(["issue", "comment", "list", id]) ?? [],
+      runs: delegora(["issue", "runs", id]) ?? [],
+      usage: delegora(["issue", "usage", id]),
+      timeline: delegora(["issue", "timeline", id, "--activity-only", "--action", "status_changed,task_completed,task_failed"]) ?? [],
+      comments: delegora(["issue", "comment", "list", id]) ?? [],
     };
   });
 }
@@ -449,7 +449,7 @@ function main() {
   else {
     let ids = args.issues;
     if (args.parent) {
-      const children = multica(["issue", "children", args.parent]);
+      const children = delegora(["issue", "children", args.parent]);
       ids = asList(children, "children", "items", "issues").map((c) => c.identifier ?? c.id).filter(Boolean);
     }
     issues = loadFromCli(ids);

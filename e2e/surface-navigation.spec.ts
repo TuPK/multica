@@ -191,8 +191,8 @@ test.describe("Cross-surface navigation", () => {
   }) => {
     test.setTimeout(120_000);
     const suffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    const nonStaffEmail = `e2e-nonstaff-${suffix}@multica.ai`;
-    const staffEmail = `e2e-staff-${suffix}@multica.ai`;
+    const nonStaffEmail = `e2e-nonstaff-${suffix}@delegora.io.vn`;
+    const staffEmail = `e2e-staff-${suffix}@delegora.io.vn`;
 
     // 1. Non-staff user does not see the Platform console item.
     const nonStaff = await loginIntoWorkspace(
@@ -206,8 +206,8 @@ test.describe("Cross-surface navigation", () => {
       const token = nonStaff.api.getToken();
       if (!token) throw new Error("Missing token for non-staff user");
       await page.addInitScript((t) => {
-        localStorage.setItem("multica_token", t);
-        localStorage.setItem("multica:chat:isOpen", "false");
+        localStorage.setItem("delegora_token", t);
+        localStorage.setItem("delegora:chat:isOpen", "false");
       }, token);
       await page.goto(`${APP_URL}/${nonStaff.workspace.slug}/issues`, {
         waitUntil: "domcontentloaded",
@@ -234,8 +234,8 @@ test.describe("Cross-surface navigation", () => {
       const token = staff.api.getToken();
       if (!token) throw new Error("Missing token for staff user");
       await staffPage.addInitScript((t) => {
-        localStorage.setItem("multica_token", t);
-        localStorage.setItem("multica:chat:isOpen", "false");
+        localStorage.setItem("delegora_token", t);
+        localStorage.setItem("delegora:chat:isOpen", "false");
       }, token);
       await staffPage.goto(`${APP_URL}/${staff.workspace.slug}/issues`, {
         waitUntil: "domcontentloaded",

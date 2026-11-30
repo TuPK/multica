@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/multica-ai/multica/platform-management/internal/signupapproval"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/signupapproval"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Signup approvals: an operator approves or rejects an account created by public

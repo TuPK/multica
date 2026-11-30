@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/memberrequest"
+	"github.com/TuPK/multica/platform-management/internal/memberrequest"
 )
 
 const (

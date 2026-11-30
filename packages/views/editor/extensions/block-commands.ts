@@ -1,7 +1,7 @@
 import type { ChainedCommands, Editor, Range } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
 import { uploadAndInsertFile } from "./file-upload";
 import { armSuggestionTrigger } from "./suggestion-trigger-arming";
 

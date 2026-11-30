@@ -9,7 +9,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Field } from "@astryxdesign/core/Field";
-import { Activity, Download } from "@multica/ui/icons";
+import { Activity, Download } from "@delegora/ui/icons";
 import { PageHeader } from "../components/PageHeader";
 import { DatePickerField } from "../components/DatePickerField";
 import { LoadingState } from "../components/LoadingState";

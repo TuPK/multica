@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // RunMetricNightly is the work of the nightly metric job: the built-in readings of

@@ -1,5 +1,5 @@
-import type { InboxTab } from "@multica/core/inbox/selection-store";
-import type { WorkspacePaths } from "@multica/core/paths";
+import type { InboxTab } from "@delegora/core/inbox/selection-store";
+import type { WorkspacePaths } from "@delegora/core/paths";
 
 export type { InboxTab };
 

@@ -15,8 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The response bodies below are the shapes the Bot API returns for each case,
@@ -99,7 +99,7 @@ func notifierBinding() channel.Binding {
 	return channel.Binding{
 		ID:             telegramTestUUID(2),
 		WorkspaceID:    telegramTestUUID(3),
-		MulticaUserID:  telegramTestUUID(4),
+		DelegoraUserID:  telegramTestUUID(4),
 		InstallationID: telegramTestUUID(1),
 		ChannelType:    TypeTelegram,
 		ChannelUserID:  "4242",

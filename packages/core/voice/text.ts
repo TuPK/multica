@@ -53,7 +53,7 @@ function escapeRegExp(value: string): string {
 }
 
 /**
- * Spell vocabulary words the way the user wrote them: "multica" becomes
+ * Spell vocabulary words the way the user wrote them: "delegora" becomes
  * "Delegora", and a CamelCase word also matches its spoken split, so "git hub"
  * becomes "GitHub". Only whole words are replaced.
  */

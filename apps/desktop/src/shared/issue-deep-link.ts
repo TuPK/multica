@@ -2,8 +2,8 @@ import { parseIssueWindowPath } from "./issue-window";
 import { parseWorkspaceSlug } from "./workspace-window";
 
 /**
- * `multica://open/issue?url=<issue page URL>` and
- * `multica://open/chat?url=<chat page URL>`, the links another app uses to
+ * `delegora://open/issue?url=<issue page URL>` and
+ * `delegora://open/chat?url=<chat page URL>`, the links another app uses to
  * open an issue or a chat session in the desktop app.
  */
 export type IssueDeepLink =
@@ -19,7 +19,7 @@ export function parseIssueDeepLink(
 ): IssueDeepLink | null {
   try {
     const link = new URL(value);
-    if (link.protocol !== "multica:" || link.host !== "open") return null;
+    if (link.protocol !== "delegora:" || link.host !== "open") return null;
     const kind = link.pathname === "/issue" ? "issue" : link.pathname === "/chat" ? "chat" : null;
     if (!kind) return null;
     const url = new URL(link.searchParams.get("url") ?? "");
@@ -47,8 +47,8 @@ export function parseIssueDeepLink(
  * carried over: the chat page reads nothing else from its address.
  */
 function parseChatPath(value: string): { workspaceSlug: string; path: string } | null {
-  const url = new URL(value, "https://desktop.multica.invalid");
-  if (url.origin !== "https://desktop.multica.invalid") return null;
+  const url = new URL(value, "https://desktop.delegora.invalid");
+  if (url.origin !== "https://desktop.delegora.invalid") return null;
   const segments = url.pathname.split("/");
   if (segments.length !== 3 || segments[0] !== "" || segments[2] !== "chat") return null;
   let workspaceSlug: string;

@@ -3,9 +3,9 @@
 import {
   usePrincipalPrediction,
   type PrincipalPredictionSubjectType,
-} from "@multica/core/durable/principal";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/durable/principal";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { predictedDecisionLabel } from "./error-copy";
 import { usePrincipalEnabled } from "./use-principal-enabled";

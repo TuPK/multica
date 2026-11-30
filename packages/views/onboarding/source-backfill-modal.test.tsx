@@ -2,8 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { useDevPromptStore, useSessionPromptStore } from "@multica/core/session-prompt";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { useDevPromptStore, useSessionPromptStore } from "@delegora/core/session-prompt";
 import enCommon from "../locales/en/common.json";
 import enOnboarding from "../locales/en/onboarding.json";
 
@@ -20,10 +20,10 @@ const { mockUser, mockSaveQuestionnaire, mockWorkspace, mockAgentDoneTotal, mock
     mockListIssues: vi.fn(),
   }));
 
-vi.mock("@multica/core/auth", async () => {
+vi.mock("@delegora/core/auth", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/auth")>(
-      "@multica/core/auth",
+    await vi.importActual<typeof import("@delegora/core/auth")>(
+      "@delegora/core/auth",
     );
   const useAuthStore = Object.assign(
     (selector: (s: { user: unknown }) => unknown) =>
@@ -33,26 +33,26 @@ vi.mock("@multica/core/auth", async () => {
   return { ...actual, useAuthStore };
 });
 
-vi.mock("@multica/core/onboarding", async () => {
+vi.mock("@delegora/core/onboarding", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/onboarding")>(
-      "@multica/core/onboarding",
+    await vi.importActual<typeof import("@delegora/core/onboarding")>(
+      "@delegora/core/onboarding",
     );
   return { ...actual, saveQuestionnaire: mockSaveQuestionnaire };
 });
 
-vi.mock("@multica/core/paths", async () => {
+vi.mock("@delegora/core/paths", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/paths")>(
-      "@multica/core/paths",
+    await vi.importActual<typeof import("@delegora/core/paths")>(
+      "@delegora/core/paths",
     );
   return { ...actual, useCurrentWorkspace: () => mockWorkspace.value };
 });
 
-vi.mock("@multica/core/api", async () => {
+vi.mock("@delegora/core/api", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/api")>(
-      "@multica/core/api",
+    await vi.importActual<typeof import("@delegora/core/api")>(
+      "@delegora/core/api",
     );
   return {
     ...actual,
@@ -72,7 +72,7 @@ function setUser(partial: Record<string, unknown> | null) {
 function wipeDismissCounters() {
   for (let i = window.localStorage.length - 1; i >= 0; i--) {
     const k = window.localStorage.key(i);
-    if (k && k.startsWith("multica.source_backfill.dismiss.")) {
+    if (k && k.startsWith("delegora.source_backfill.dismiss.")) {
       window.localStorage.removeItem(k);
     }
   }
@@ -141,7 +141,7 @@ describe("SourceBackfillModal", () => {
   // Which users need the backfill is needsSourceBackfill's contract — no user,
   // not yet onboarded, empty/missing/legacy-string/malformed source, the skip
   // flag and the dismiss cap all have their matrix in
-  // @multica/core/onboarding/needs-backfill.test.ts. What belongs here is the
+  // @delegora/core/onboarding/needs-backfill.test.ts. What belongs here is the
   // modal's own reaction to the verdict, so one settled user stands for the
   // whole "predicate says no" family.
   it("does not render when the user already recorded a source", () => {
@@ -351,7 +351,7 @@ describe("SourceBackfillModal", () => {
   });
 
   it("does not open once the per-user dismiss cap is reached on this browser", () => {
-    window.localStorage.setItem("multica.source_backfill.dismiss.u1", "3");
+    window.localStorage.setItem("delegora.source_backfill.dismiss.u1", "3");
     setUser({
       id: "u1",
       onboarded_at: "2026-01-01T00:00:00Z",

@@ -9,9 +9,9 @@ import {
   usePrincipalInterview,
   usePrincipalProfile,
   type PrincipalStatus,
-} from "@multica/core/durable/principal";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/durable/principal";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -21,12 +21,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Loader2, ShieldCheck } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Loader2, ShieldCheck } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale, useT } from "../../i18n";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { ConsentDialog } from "./consent-dialog";

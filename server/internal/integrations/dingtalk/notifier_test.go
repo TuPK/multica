@@ -14,8 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The bodies below are the shapes the DingTalk Open API returns, written from the

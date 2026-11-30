@@ -9,20 +9,20 @@ import {
   Loader2,
   Pencil,
   Trash2,
-} from "@multica/ui/icons";
-import { useReducedMotion } from "@multica/core/appearance";
-import type { ChatQueuedTask, ChatWakeup } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/ui/icons";
+import { useReducedMotion } from "@delegora/core/appearance";
+import type { ChatQueuedTask, ChatWakeup } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { CHAT_COLUMN, CHAT_GUTTER } from "./chat-column";
 

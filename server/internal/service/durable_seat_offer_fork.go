@@ -14,13 +14,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/hub"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/hub"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Seat offers on the Hub (durable spec 13.3, F12). An offer names a seat: the role, work class,
@@ -325,7 +325,7 @@ type AttestationKeyResolver interface {
 }
 
 // WellKnownKeyFetcher resolves a remote host's attestation keys from
-// https://<host>/.well-known/multica-attestation-keys.json (spec 13.2).
+// https://<host>/.well-known/delegora-attestation-keys.json (spec 13.2).
 // When Own is set and matches host, it is returned directly without making a network request.
 type WellKnownKeyFetcher struct {
 	Own     *KeySet

@@ -1,9 +1,9 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
-import { buildAiVisitRecord, reportAiVisit, type AiVisitFormat } from "@multica/core/ai-traffic";
-import { LOCALE_COOKIE, type SupportedLocale } from "@multica/core/i18n";
+import { buildAiVisitRecord, reportAiVisit, type AiVisitFormat } from "@delegora/core/ai-traffic";
+import { LOCALE_COOKIE, type SupportedLocale } from "@delegora/core/i18n";
 import {
   isSupportedLocale,
-  MULTICA_LOCALE_HEADER,
+  DELEGORA_LOCALE_HEADER,
   resolveLocaleFromSignals,
 } from "./lib/locale-routing";
 import {
@@ -41,13 +41,13 @@ function resolveLocale(req: NextRequest): SupportedLocale {
   });
 }
 
-// Forward the resolved locale to RSC layouts via the `x-multica-locale`
+// Forward the resolved locale to RSC layouts via the `x-delegora-locale`
 // request header. layout.tsx reads it through `await headers()`. The
 // `request: { headers }` form is what makes the header land on the upstream
 // request — without it the value would only sit on the response.
 function nextWithLocale(req: NextRequest, locale = resolveLocale(req)): NextResponse {
   const headers = new Headers(req.headers);
-  headers.set(MULTICA_LOCALE_HEADER, locale);
+  headers.set(DELEGORA_LOCALE_HEADER, locale);
   return NextResponse.next({ request: { headers } });
 }
 
@@ -68,7 +68,7 @@ function routeLandingLocale(
     const url = req.nextUrl.clone();
     url.pathname = prefixed.path;
     const headers = new Headers(req.headers);
-    headers.set(MULTICA_LOCALE_HEADER, prefixed.locale);
+    headers.set(DELEGORA_LOCALE_HEADER, prefixed.locale);
     return NextResponse.rewrite(url, { request: { headers } });
   }
   if (!isLandingPath(pathname)) return null;
@@ -136,7 +136,7 @@ export function proxy(req: NextRequest, event?: NextFetchEvent) {
 
 function routeRequest(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
-  const hasSession = req.cookies.has("multica_logged_in");
+  const hasSession = req.cookies.has("delegora_logged_in");
   const lastSlug = req.cookies.get("last_workspace_slug")?.value;
 
   // --- Legacy URL redirect: /issues/... → /{slug}/issues/... ---

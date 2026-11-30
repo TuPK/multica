@@ -1,12 +1,12 @@
 "use client";
 
 import { toast } from "sonner";
-import { useSetCompanySeats, type CompanyFloor } from "@multica/core/company";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { Squad } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@multica/ui/components/ui/dropdown-menu";
-import { ChevronDown } from "@multica/ui/icons";
+import { useSetCompanySeats, type CompanyFloor } from "@delegora/core/company";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { Squad } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@delegora/ui/components/ui/dropdown-menu";
+import { ChevronDown } from "@delegora/ui/icons";
 import { useNavigation } from "../../navigation";
 import { SquadDetailView } from "../../squads/components/squad-detail-page";
 import { useT } from "../../i18n";

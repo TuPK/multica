@@ -15,8 +15,8 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Environment variables, read once at startup.
@@ -24,10 +24,10 @@ const (
 	// EnvKMSKeyID enables encryption and pins the KMS key ARN every wrapped
 	// data key in the data_encryption_key table must decrypt under. A row
 	// wrapped by any other KMS key is rejected. Unset: encryption is off.
-	EnvKMSKeyID = "MULTICA_DATA_KEY_KMS_KEY_ID"
+	EnvKMSKeyID = "DELEGORA_DATA_KEY_KMS_KEY_ID"
 	// EnvReloadInterval is how often the key table is polled (Go duration).
 	// Default 1h.
-	EnvReloadInterval = "MULTICA_DATA_KEY_RELOAD_INTERVAL"
+	EnvReloadInterval = "DELEGORA_DATA_KEY_RELOAD_INTERVAL"
 )
 
 const (
@@ -45,8 +45,8 @@ const (
 // Encryption context keys bound to every wrapped data key. The KMS key policy
 // should require EncryptionContextPurpose.
 const (
-	EncryptionContextPurpose = "multica:purpose"
-	EncryptionContextKeyID   = "multica:key_id"
+	EncryptionContextPurpose = "delegora:purpose"
+	EncryptionContextKeyID   = "delegora:key_id"
 	PurposeDataKey           = "data-encryption-key"
 )
 

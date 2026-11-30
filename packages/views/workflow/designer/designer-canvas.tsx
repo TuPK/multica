@@ -15,7 +15,7 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import type { IssueWorkflowStep, IssueWorkflowTransition } from "../types";
 import { StatusNodeCard, type StatusNodeData } from "./status-node-card";
 import { ensureStepLayouts, getAutoLayoutPosition } from "./clone-workflow-utils";

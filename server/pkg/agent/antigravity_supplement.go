@@ -23,13 +23,13 @@ import (
 // delegora binary. agy runs it before every model call of the turn; it forwards
 // the hook event to the run's loopback endpoint and prints the hook output agy
 // expects.
-const AntigravityHookHelperArg = "__multica_antigravity_hook"
+const AntigravityHookHelperArg = "__delegora_antigravity_hook"
 
 const (
-	antigravityHookURLEnv   = "MULTICA_ANTIGRAVITY_HOOK_URL"
-	antigravityHookTokenEnv = "MULTICA_ANTIGRAVITY_HOOK_TOKEN"
-	// antigravityHookName keys Multica's entry in the workspace hooks.json.
-	antigravityHookName           = "multica-steering"
+	antigravityHookURLEnv   = "DELEGORA_ANTIGRAVITY_HOOK_URL"
+	antigravityHookTokenEnv = "DELEGORA_ANTIGRAVITY_HOOK_TOKEN"
+	// antigravityHookName keys Delegora's entry in the workspace hooks.json.
+	antigravityHookName           = "delegora-steering"
 	antigravityHookTimeoutSeconds = 10
 	antigravityHookRequestLimit   = 64 << 10
 	antigravityHookStdinLimit     = 64 << 20
@@ -129,8 +129,8 @@ func startAntigravitySupplementSession(ctx context.Context, cwd string, hookComm
 	return s, nil
 }
 
-// AntigravityHooksInstallable reports whether a run in cwd can carry Multica's
-// managed .agents/hooks.json. Multica never replaces hooks it did not write: a
+// AntigravityHooksInstallable reports whether a run in cwd can carry Delegora's
+// managed .agents/hooks.json. Delegora never replaces hooks it did not write: a
 // workdir with its own keeps them and goes without steering, so the daemon
 // must check this before it offers steering for the run.
 func AntigravityHooksInstallable(cwd string) error {
@@ -154,7 +154,7 @@ func AntigravityHooksInstallable(cwd string) error {
 	return nil
 }
 
-// antigravityManagedHooks reports whether data is exactly a hooks file Multica
+// antigravityManagedHooks reports whether data is exactly a hooks file Delegora
 // generated, possibly by an earlier daemon binary. Anything a user added to it
 // makes the file theirs.
 func antigravityManagedHooks(data []byte) bool {

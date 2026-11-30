@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@multica/ui/components",
-    "ui": "@multica/ui/components/ui",
-    "hooks": "@multica/ui/hooks",
-    "lib": "@multica/ui/lib",
-    "utils": "@multica/ui/lib/utils"
+    "components": "@delegora/ui/components",
+    "ui": "@delegora/ui/components/ui",
+    "hooks": "@delegora/ui/hooks",
+    "lib": "@delegora/ui/lib",
+    "utils": "@delegora/ui/lib/utils"
   },
   "registries": {
     "@reui": {

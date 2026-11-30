@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { useSidebar } from "@multica/ui/components/ui/sidebar";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { useSidebar } from "@delegora/ui/components/ui/sidebar";
+import { RESOURCES } from "@delegora/views/locales";
 
 // The shell resolves the mocked `getCurrentSlug()` against the workspace list
 // before mounting workspace-scoped chrome, so the list has to contain it or
@@ -37,7 +37,7 @@ vi.mock("@/platform/navigation", () => ({
   routeContentLinkPath: vi.fn(),
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   WorkspaceSlugProvider: ({ children }: { children: ReactNode }) => (
     <>{children}</>
   ),
@@ -45,27 +45,27 @@ vi.mock("@multica/core/paths", () => ({
   useCurrentWorkspace: () => null,
 }));
 
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   getCurrentSlug: () => "acme",
   subscribeToCurrentSlug: () => () => {},
 }));
 
-vi.mock("@multica/core/workspace", () => ({
+vi.mock("@delegora/core/workspace", () => ({
   workspaceListOptions: () => ({
     queryKey: ["workspace-list"],
     queryFn: async () => WORKSPACES,
   }),
 }));
 
-vi.mock("@multica/views/navigation", () => ({
+vi.mock("@delegora/views/navigation", () => ({
   useNavigation: () => ({ push: vi.fn() }),
 }));
 
-vi.mock("@multica/views/platform", () => ({
+vi.mock("@delegora/views/platform", () => ({
   useDesktopUnreadBadge: () => {},
 }));
 
-vi.mock("@multica/views/layout", () => ({
+vi.mock("@delegora/views/layout", () => ({
   AppBottomBar: () => null,
   AppRail: () => null,
   AppShellProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -80,13 +80,13 @@ vi.mock("@multica/views/layout", () => ({
   ResourceLeadingVisual: () => null,
 }));
 
-vi.mock("@multica/views/modals/registry", () => ({ ModalRegistry: () => null }));
-vi.mock("@multica/views/search", () => ({
+vi.mock("@delegora/views/modals/registry", () => ({ ModalRegistry: () => null }));
+vi.mock("@delegora/views/search", () => ({
   SearchCommand: () => null,
 }));
-vi.mock("@multica/views/chat", () => ({ FloatingChat: () => null }));
-vi.mock("@multica/views/star-prompt", () => ({ StarPrompt: () => null }));
-vi.mock("@multica/views/whats-new", () => ({ WhatsNewDeck: () => null }));
+vi.mock("@delegora/views/chat", () => ({ FloatingChat: () => null }));
+vi.mock("@delegora/views/star-prompt", () => ({ StarPrompt: () => null }));
+vi.mock("@delegora/views/whats-new", () => ({ WhatsNewDeck: () => null }));
 vi.mock("./tab-bar", () => ({ TabBar: () => null }));
 vi.mock("./window-overlay", () => ({ WindowOverlay: () => null }));
 

@@ -3,7 +3,7 @@ package service
 import (
 	"fmt"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 )
 
 // Override is a workspace's saved decision for one cell of the effect policy

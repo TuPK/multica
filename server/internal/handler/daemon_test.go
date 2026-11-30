@@ -15,15 +15,15 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/daemonws"
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
-	"github.com/multica-ai/multica/server/pkg/remotemcp"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/daemonws"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/pkg/remotemcp"
 )
 
 // slowProbeLocalSkillListStore wraps a LocalSkillListStore but blocks inside
@@ -2328,7 +2328,7 @@ func TestClaimTask_ProjectWithoutRepos_FallsBackToWorkspaceRepos(t *testing.T) {
 // Regression test for #1276: ClaimTaskByRuntime must populate both
 // workspace and project context for run_only autopilot tasks. Project context
 // is what lets the daemon select a bound local_directory and materialize the
-// managed .multica/project/resources.json source manifest before launch.
+// managed .delegora/project/resources.json source manifest before launch.
 func TestClaimTask_AutopilotRunOnly_PopulatesWorkspaceAndProjectContext(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
@@ -3650,7 +3650,7 @@ func TestClaimTask_ChatPopulatesInitiator(t *testing.T) {
 	// A separate user stands in for the Lark group session creator (installer).
 	installerID := dbfx.Insert(t, "user", testutil.Cols{
 		"name":  "Installer User",
-		"email": handlerTestUniqueEmail("installer-test@multica.ai"),
+		"email": handlerTestUniqueEmail("installer-test@delegora.io.vn"),
 	})
 
 	sessionID := dbfx.ChatSession(t, agentID, testutil.Cols{
@@ -4081,7 +4081,7 @@ func installFreshMembershipCache(t *testing.T) {
 // deletes it on test cleanup. Returns the user id as a string.
 func createEphemeralUser(t *testing.T, label string) string {
 	t.Helper()
-	email := fmt.Sprintf("membership-cache-%s-%s@multica.ai", label, uuid.NewString())
+	email := fmt.Sprintf("membership-cache-%s-%s@delegora.io.vn", label, uuid.NewString())
 	userID := dbfx.Insert(t, "user", testutil.Cols{
 		"name":  "Membership Cache Test " + label,
 		"email": email,

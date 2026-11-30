@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { issuesByAssigneeOptions } from "@multica/core/issues/queries";
-import { issueColumnCategory } from "@multica/core/issues";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { issuesByAssigneeOptions } from "@delegora/core/issues/queries";
+import { issueColumnCategory } from "@delegora/core/issues";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useIssuePeekActions } from "../../issues/surface/peek-context";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { PriorityIcon } from "../../issues/components/priority-icon";

@@ -20,18 +20,18 @@ import "../drafts/register-all-drafts";
  * or call `registerDraftCleanup` directly.
  */
 const WORKSPACE_SCOPED_KEYS = [
-  "multica_issue_surface_views",
-  "multica_issues_view",
-  "multica_issues_scope",
-  "multica_my_issues_view",
-  "multica:chat:selectedAgentId",
-  "multica:chat:selectedProjectId",
-  "multica:chat:activeSessionId",
-  "multica:chat:expanded",
-  "multica_navigation",
+  "delegora_issue_surface_views",
+  "delegora_issues_view",
+  "delegora_issues_scope",
+  "delegora_my_issues_view",
+  "delegora:chat:selectedAgentId",
+  "delegora:chat:selectedProjectId",
+  "delegora:chat:activeSessionId",
+  "delegora:chat:expanded",
+  "delegora_navigation",
   // An invitation held back by the member limit while its workspace upgrades
   // (billing/member-limit.ts). It carries the invitee's email.
-  "multica:upgrade_invite",
+  "delegora:upgrade_invite",
 ];
 
 /** Remove all workspace-scoped storage entries for the given workspace slug. */
@@ -54,7 +54,7 @@ export function clearWorkspaceStorage(
  * `clearWorkspaceStorage` needs a slug, and the slugs come from the workspace
  * list — which a session rejected at the identity probe never loaded. A cold
  * start with a stale token therefore had no way to clean up after the previous
- * session, leaving `multica_comment_drafts:<slug>` and friends for whoever
+ * session, leaving `delegora_comment_drafts:<slug>` and friends for whoever
  * signed in next. Enumerating the keys removes that dependency entirely, and
  * also catches workspaces the last session had left before it ended.
  *

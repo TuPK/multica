@@ -1,4 +1,4 @@
-import type { SquadMember } from "@multica/core/types";
+import type { SquadMember } from "@delegora/core/types";
 
 /**
  * The runtime id every live agent shares, `""` when none is set, or `null` when

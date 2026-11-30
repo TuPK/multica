@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { DEFAULT_APPEARANCE, useAppearanceStore } from "@multica/core/appearance";
+import { DEFAULT_APPEARANCE, useAppearanceStore } from "@delegora/core/appearance";
 import { CollapsibleSlot } from "./collapsible-slot";
 
 afterEach(() => {

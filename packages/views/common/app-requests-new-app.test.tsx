@@ -2,29 +2,29 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { configStore } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { AppRequest, AppsOverview } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { AppRequest, AppsOverview } from "@delegora/core/types";
 import { getTestResources } from "../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 import { IssueAppRequests } from "./app-requests";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   ApiError: class ApiError extends Error { status = 0; },
   api: {
     listAppRequests: vi.fn(), listAppCatalog: vi.fn(), getAppsOverview: vi.fn(),
     approveAppRequest: vi.fn(), rejectAppRequest: vi.fn(), connectApp: vi.fn(),
   },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (type: string) => (type === "agent" ? "Ops Assistant" : "Dev") }),
 }));
 const viewer = vi.hoisted(() => ({ id: "me" }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = () => ({ user: viewer });
   return { useAuthStore: Object.assign((sel: (s: ReturnType<typeof state>) => unknown) => sel(state()), { getState: state }) };
 });

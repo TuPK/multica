@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
-import { Bell, Bot, CircleUser, ListTodo } from "@multica/ui/icons";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { issueViewContainerKey, useActiveIssueViewStore } from "@multica/core/issue-views/active-view-store";
-import { FILTERED_BUILTIN_VIEWS } from "@multica/core/issue-views/builtin-issue-views";
-import type { BuiltinViewKey } from "@multica/core/issue-views/sidebar-views";
-import { issueViewTarget } from "@multica/core/issue-views/view-target";
+import { Bell, Bot, CircleUser, ListTodo } from "@delegora/ui/icons";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { issueViewContainerKey, useActiveIssueViewStore } from "@delegora/core/issue-views/active-view-store";
+import { FILTERED_BUILTIN_VIEWS } from "@delegora/core/issue-views/builtin-issue-views";
+import type { BuiltinViewKey } from "@delegora/core/issue-views/sidebar-views";
+import { issueViewTarget } from "@delegora/core/issue-views/view-target";
 import { useT } from "../i18n";
 
 const WORKSPACE_SCOPE = { scope_type: "workspace" } as const;

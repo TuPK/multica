@@ -20,7 +20,7 @@ import { LocalDirModeDemo } from "@/components/demos/local-dir-mode-demo";
 
 ## 資源進入執行的方式
 
-當 AI 代理處理專案內的任務時，Delegora 會把專案名稱、專案描述和資源列表加入執行上下文，並在工作目錄中寫入 `.multica/project/resources.json`。
+當 AI 代理處理專案內的任務時，Delegora 會把專案名稱、專案描述和資源列表加入執行上下文，並在工作目錄中寫入 `.delegora/project/resources.json`。
 
 工作區關聯的倉庫列表始終包含在執行上下文中。專案關聯的倉庫在此基礎上指明這組工作使用的程式碼和預設 ref。
 
@@ -156,7 +156,7 @@ AI 代理看到什麼、你拿回什麼：
 只要還有檔案沒合完，這一輪就什麼都不交付：執行失敗、worktree 保留，下一輪會再次把同樣的改動送上來，你的修改不會被悄悄丟掉。
 
 </Accordion>
-<Accordion title="只有 Delegora 自己的分支才會被續接" id="only-multica-branches-resume">
+<Accordion title="只有 Delegora 自己的分支才會被續接" id="only-delegora-branches-resume">
 
 是否續接由歸屬記錄決定，跟分支名無關：記錄裡既寫了屬於哪個會話，也寫了這條分支當時停在哪個 commit。你自己建的、恰好叫 `agent/<agent>/<issue>` 的分支永遠不會被 check out、被追加提交，也不會被當成上一輪的成果讀取；已經不包含記錄中那個 commit 的分支同樣如此。所以把 Delegora 的分支刪掉再自己建一條同名的，或者把它 force-move 到別的歷史上，都是安全的，執行會改用 `agent/<agent>/<issue>-<id>`。在已交付的分支上繼續提交則是正常用法，續接照常，你的提交下一輪就在那裡。
 
@@ -172,11 +172,11 @@ AI 代理看到什麼、你拿回什麼：
 AI 代理留下的未提交改動不會隨 worktree 一起刪除，執行中途失敗時同樣如此。它們去哪裡，取決於 AI 代理這次執行有沒有自己提交：
 
 - **AI 代理沒有提交過：** 所有沒被 gitignore 的檔案都會提交到分支上。這次提交不會執行倉庫的提交鉤子。
-- **AI 代理自己提交過：** 只交付它的提交。沒提交的部分（生成的產物、臨時檔案、沒提交的修改）存到隱藏 ref `refs/multica/leftovers/<branch>/<task>` 下，不進分支。每次執行開始時都會把這條規則告訴 AI 代理，所以自己提交的 AI 代理決定交付哪些內容。
+- **AI 代理自己提交過：** 只交付它的提交。沒提交的部分（生成的產物、臨時檔案、沒提交的修改）存到隱藏 ref `refs/delegora/leftovers/<branch>/<task>` 下，不進分支。每次執行開始時都會把這條規則告訴 AI 代理，所以自己提交的 AI 代理決定交付哪些內容。
 
 例外：一開始要先和你的本地改動完成 merge 的執行（見[衝突處理](#conflicts-are-resolved-by-the-agent)）會提交它留下的全部內容，因為這些未提交的改動裡有你的修改。
 
-想看某次執行存下了什麼，用 `git for-each-ref refs/multica/leftovers` 列出這些 ref，再用 `git show --stat <ref>` 檢視。`git restore --source=<ref> -- <path>` 可以把某個檔案取回到你的工作目錄。
+想看某次執行存下了什麼，用 `git for-each-ref refs/delegora/leftovers` 列出這些 ref，再用 `git show --stat <ref>` 檢視。`git restore --source=<ref> -- <path>` 可以把某個檔案取回到你的工作目錄。
 
 極少數情況下連這次提交或儲存都做不了，例如倉庫開了 `commit.gpgSign` 而執行時拿不到簽名金鑰。這時 worktree 會被刻意保留，執行標記為失敗，在你倉庫裡執行 `git worktree list` 就能看到存放這些改動的目錄。
 
@@ -188,9 +188,9 @@ AI 代理留下的未提交改動不會隨 worktree 一起刪除，執行中途�
 </Accordion>
 <Accordion title="留在你倉庫裡的分支和隱藏 ref" id="what-stays-in-your-repo">
 
-worktree 位於執行時的工作區目錄內，會按[正常的清理週期](/daemon-runtimes#cleanup)回收。留在你倉庫裡的有：分支；每條分支對應的一個隱藏 ref（在 `refs/multica/local-state/` 下），記錄這條分支歸誰所有、以及上次續接時你目錄裡的內容；以及 AI 代理自己提交後又留下未提交改動的每次執行，各對應一個隱藏 ref（在 `refs/multica/leftovers/` 下）。
+worktree 位於執行時的工作區目錄內，會按[正常的清理週期](/daemon-runtimes#cleanup)回收。留在你倉庫裡的有：分支；每條分支對應的一個隱藏 ref（在 `refs/delegora/local-state/` 下），記錄這條分支歸誰所有、以及上次續接時你目錄裡的內容；以及 AI 代理自己提交後又留下未提交改動的每次執行，各對應一個隱藏 ref（在 `refs/delegora/leftovers/` 下）。
 
-隱藏 ref 不會出現在 `git branch` 裡，可以用 `git for-each-ref refs/multica` 檢視。Delegora 刪除分支時會一併刪掉它；你自己刪掉的分支所對應的 ref，會在下一次該倉庫上有執行開始時被清理。也可以用 `git for-each-ref --format='%(refname)' refs/multica | xargs -n1 git update-ref -d` 一次性清掉。
+隱藏 ref 不會出現在 `git branch` 裡，可以用 `git for-each-ref refs/delegora` 檢視。Delegora 刪除分支時會一併刪掉它；你自己刪掉的分支所對應的 ref，會在下一次該倉庫上有執行開始時被清理。也可以用 `git for-each-ref --format='%(refname)' refs/delegora | xargs -n1 git update-ref -d` 一次性清掉。
 
 </Accordion>
 </Accordions>
@@ -204,7 +204,7 @@ worktree 位於執行時的工作區目錄內，會按[正常的清理週期](/d
 
 ## 執行期間寫入的內容
 
-除了 AI 代理產生的程式碼改動，執行時還可能在目錄中寫入當前 AI 程式設計工具所需的說明檔案，以及 `.multica/project/resources.json`。不希望它們進入版本控制時，加入 `.gitignore` 即可。
+除了 AI 代理產生的程式碼改動，執行時還可能在目錄中寫入當前 AI 程式設計工具所需的說明檔案，以及 `.delegora/project/resources.json`。不希望它們進入版本控制時，加入 `.gitignore` 即可。
 
 Delegora 清理執行環境時不會刪除關聯的本地目錄。AI 代理對該目錄的改動，與你在終端中直接執行 AI 程式設計工具的改動性質相同，需要同樣的審查。
 

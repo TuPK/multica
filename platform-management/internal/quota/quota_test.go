@@ -3,7 +3,7 @@ package quota
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Spec R6 section 3c.5 rules 2 and 3: the input rules, without a database.

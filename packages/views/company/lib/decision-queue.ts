@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isProposalSnoozed, nextSnoozeEnd, type Proposal } from "@multica/core/company";
+import { isProposalSnoozed, nextSnoozeEnd, type Proposal } from "@delegora/core/company";
 
 export interface DecisionQueue {
   /** The "Needs your decision" list: pending proposals not put aside. */

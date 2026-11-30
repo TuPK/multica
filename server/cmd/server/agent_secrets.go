@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/agentsecret"
-	"github.com/multica-ai/multica/server/internal/datakey"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/agentsecret"
+	"github.com/TuPK/multica/server/internal/datakey"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // agentSecretState answers the startup checks against the database.

@@ -1,6 +1,6 @@
 package handler
 
-import "github.com/multica-ai/multica/server/internal/service"
+import "github.com/TuPK/multica/server/internal/service"
 
 // durableActorTypes are the governance actor types a filter may name, durable features
 // included. The autonomy envelope writes track_record (durable spec 3.4).

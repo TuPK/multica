@@ -3,56 +3,56 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from "react";
 import { useRegisterCommandBarContext } from "../../search/register-context";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
-import { Archive, ArchiveRestore, BellOff, BellRing, FileQuestion, Link2, PanelRight, Pencil, Pin, PinOff, Trash2, Type } from "@multica/ui/icons";
+import { Archive, ArchiveRestore, BellOff, BellRing, FileQuestion, Link2, PanelRight, Pencil, Pin, PinOff, Trash2, Type } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText, copyTextAndHtml } from "@multica/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText, copyTextAndHtml } from "@delegora/ui/lib/clipboard";
 import { toast } from "sonner";
-import { isFeatureLockedError } from "@multica/core/billing";
-import type { ProjectStatus } from "@multica/core/types";
-import { useAuthStore } from "@multica/core/auth";
-import { canDeleteProject } from "@multica/core/projects/deletion-permissions";
-import { projectDetailOptions, projectSubscriptionOptions } from "@multica/core/projects/queries";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { useUpdateProject, useDeleteProject, useSetProjectSubscription, ProjectDeletionOfflineError } from "@multica/core/projects/mutations";
-import { pinListOptions } from "@multica/core/pins";
-import { useCreatePin, useDeletePin } from "@multica/core/pins";
-import { useModalStore } from "@multica/core/modals";
-import { memberListOptions, agentListOptions } from "@multica/core/workspace/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssuesScope } from "@multica/core/issues/stores";
-import { useRecentContextStore } from "@multica/core/chat";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { isFeatureLockedError } from "@delegora/core/billing";
+import type { ProjectStatus } from "@delegora/core/types";
+import { useAuthStore } from "@delegora/core/auth";
+import { canDeleteProject } from "@delegora/core/projects/deletion-permissions";
+import { projectDetailOptions, projectSubscriptionOptions } from "@delegora/core/projects/queries";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { useUpdateProject, useDeleteProject, useSetProjectSubscription, ProjectDeletionOfflineError } from "@delegora/core/projects/mutations";
+import { pinListOptions } from "@delegora/core/pins";
+import { useCreatePin, useDeletePin } from "@delegora/core/pins";
+import { useModalStore } from "@delegora/core/modals";
+import { memberListOptions, agentListOptions } from "@delegora/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssuesScope } from "@delegora/core/issues/stores";
+import { useRecentContextStore } from "@delegora/core/chat";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import type { BreakdownFilter } from "./project-progress-section";
 import { ProjectInsights } from "./project-insights";
 import { ProjectPropertiesPanel } from "./project-properties";
 import { ProjectActivityPage } from "./project-activity";
-import { getIssueSurfaceViewStore, useIssuesScopeStore } from "@multica/core/issues/stores";
-import { issueScopeKey } from "@multica/core/issues/surface/scope";
+import { getIssueSurfaceViewStore, useIssuesScopeStore } from "@delegora/core/issues/stores";
+import { issueScopeKey } from "@delegora/core/issues/surface/scope";
 import { ProjectOverviewBody, ProjectOverviewHeader, ProjectTabs } from "./project-overview";
 import {
   defaultProjectTab,
   isProjectTab,
   useProjectTabStore,
   type ProjectTab,
-} from "@multica/core/projects/tab-store";
+} from "@delegora/core/projects/tab-store";
 import { AppLink, currentPath, useNavigation } from "../../navigation";
 import { usePaidFeatureErrorMessage } from "../../billing";
 import { IssueSurface } from "../../issues/surface/issue-surface";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@multica/ui/components/ui/resizable";
-import { Sheet, SheetContent } from "@multica/ui/components/ui/sheet";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@delegora/ui/components/ui/resizable";
+import { Sheet, SheetContent } from "@delegora/ui/components/ui/sheet";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import { IssueViewHeader } from "../../issue-views/view-header";
 import {
   AnimatedRightSidebar,
@@ -71,7 +71,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import { useT } from "../../i18n";
 import { titleLinkPayload } from "../../common/title-link";
 import {
@@ -84,7 +84,7 @@ import {
 import { PageHeader, PAGE_GUTTER } from "../../layout/page-header";
 import { OBJECT_PAGE_BODY } from "../../layout/object-page";
 
-export const PROJECT_DETAIL_LAYOUT_ID = "multica_project_detail_layout";
+export const PROJECT_DETAIL_LAYOUT_ID = "delegora_project_detail_layout";
 
 const PROJECT_SIDEBAR_PROPERTY_ROWS = 7;
 const PROJECT_SIDEBAR_ACTIVITY_ROWS = 3;

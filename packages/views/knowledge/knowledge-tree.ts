@@ -1,4 +1,4 @@
-import type { KnowledgeBase, KnowledgeDocument } from "@multica/core/knowledge";
+import type { KnowledgeBase, KnowledgeDocument } from "@delegora/core/knowledge";
 
 /** A folder inside a base, nested by the segments of its path. */
 export interface KnowledgeFolderNode {

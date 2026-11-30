@@ -1,11 +1,11 @@
 "use client";
 
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { formatDateOnly } from "@multica/core/issues/date";
-import { useActorName } from "@multica/core/workspace/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { formatDateOnly } from "@delegora/core/issues/date";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { PriorityIcon } from "../../issues/components/priority-icon";
-import type { InboxItem, InboxItemType, IssueStatus, IssuePriority } from "@multica/core/types";
+import type { InboxItem, InboxItemType, IssueStatus, IssuePriority } from "@delegora/core/types";
 import { getQuickCreateOutcomeDetail } from "./inbox-display";
 import { useLocale, useT } from "../../i18n";
 import { useStatusLabel } from "../../issues/utils/status-label";
@@ -54,7 +54,7 @@ export function useTypeLabels(): Record<InboxItemType, string> {
 }
 
 // start_date / due_date are calendar days — format timezone-safely so the day
-// never shifts with the viewer's offset (see @multica/core/issues/date).
+// never shifts with the viewer's offset (see @delegora/core/issues/date).
 function shortDate(dateStr: string, locale: string): string {
   return formatDateOnly(dateStr, { month: "short", day: "numeric" }, locale);
 }

@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/storage"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Each test names its rows with a random suffix. Skills are unique per workspace,
@@ -196,7 +196,7 @@ func TestHubItemsListIsScopedToTheWorkspace(t *testing.T) {
 }
 
 func TestHubItemsListRequiresMembership(t *testing.T) {
-	outsider := dbfx.User(t, "Hub items outsider", "hub-items-outsider-"+hubItemsSuffix()+"@multica.ai")
+	outsider := dbfx.User(t, "Hub items outsider", "hub-items-outsider-"+hubItemsSuffix()+"@delegora.io.vn")
 	testutil.Call(t, testHandler.ListHubItems,
 		hubTestRequest(http.MethodGet, "/api/hub/items", nil, testWorkspaceID, outsider)).
 		Want(http.StatusNotFound)
@@ -320,7 +320,7 @@ func TestHubBundlePluginUsesThePublishedVersion(t *testing.T) {
 		withURLParams(hubTestRequest(http.MethodGet, "/api/hub/items/plugin/"+pkg+"/bundle/download", nil, ws, testUserID), "kind", "plugin", "id", pkg)).
 		Want(http.StatusOK)
 	names := zipEntryNames(t, rec.Body.Bytes())
-	if strings.Join(names, ",") != "dist/index.js,multica.plugin.json" {
+	if strings.Join(names, ",") != "delegora.plugin.json,dist/index.js" {
 		t.Fatalf("plugin bundle entries = %v, want the package file and the manifest", names)
 	}
 	if n := dbfx.Count(t, "SELECT count(*) FROM hub_item_version_blob WHERE workspace_id = $1 AND version = '2.0.1' AND item_id IN (SELECT id FROM hub_item WHERE workspace_id = $1 AND ref_id = $2)", ws, pkg); n != 1 {
@@ -351,7 +351,7 @@ func TestHubBundleRejectsUnknownItemsAndBadParams(t *testing.T) {
 	req = withURLParams(hubTestRequest(http.MethodGet, "/api/hub/items/skill/nope/bundle", nil, here, testUserID), "kind", "skill", "id", "nope")
 	testutil.Call(t, testHandler.GetHubItemBundle, req).Want(http.StatusBadRequest)
 	// A user who is not a member of the workspace.
-	outsider := dbfx.User(t, "Hub bundle outsider", "hub-bundle-outsider-"+suffix+"@multica.ai")
+	outsider := dbfx.User(t, "Hub bundle outsider", "hub-bundle-outsider-"+suffix+"@delegora.io.vn")
 	req = withURLParams(hubTestRequest(http.MethodGet, "/api/hub/items/skill/"+skill+"/bundle", nil, here, outsider), "kind", "skill", "id", skill)
 	testutil.Call(t, testHandler.GetHubItemBundle, req).Want(http.StatusNotFound)
 }

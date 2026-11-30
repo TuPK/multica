@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuthStore } from "@multica/core/auth";
-import { useAcceptConsents } from "@multica/core/account";
-import { Button } from "@multica/ui/components/ui/button";
+import { useAuthStore } from "@delegora/core/auth";
+import { useAcceptConsents } from "@delegora/core/account";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { ExternalLink, Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { ExternalLink, Loader2 } from "@delegora/ui/icons";
 import { useT } from "../i18n";
 
 export interface RequiredConsentDocument {

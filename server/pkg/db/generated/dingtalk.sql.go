@@ -357,8 +357,8 @@ ORDER BY bound_at DESC, id ASC
 `
 
 type ListDingTalkUserBindingsForMemberParams struct {
-	WorkspaceID   pgtype.UUID `json:"workspace_id"`
-	MulticaUserID pgtype.UUID `json:"multica_user_id"`
+	WorkspaceID    pgtype.UUID `json:"workspace_id"`
+	DelegoraUserID pgtype.UUID `json:"multica_user_id"`
 }
 
 type ListDingTalkUserBindingsForMemberRow struct {
@@ -373,7 +373,7 @@ type ListDingTalkUserBindingsForMemberRow struct {
 // installation list is member-visible, so returning every member's staff id
 // here would expose staff ID values more broadly than necessary.
 func (q *Queries) ListDingTalkUserBindingsForMember(ctx context.Context, arg ListDingTalkUserBindingsForMemberParams) ([]ListDingTalkUserBindingsForMemberRow, error) {
-	rows, err := q.db.Query(ctx, listDingTalkUserBindingsForMember, arg.WorkspaceID, arg.MulticaUserID)
+	rows, err := q.db.Query(ctx, listDingTalkUserBindingsForMember, arg.WorkspaceID, arg.DelegoraUserID)
 	if err != nil {
 		return nil, err
 	}

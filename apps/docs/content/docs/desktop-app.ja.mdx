@@ -27,7 +27,7 @@ Delegora Desktop は macOS、Windows、Linux で利用できます。Web 版と�
 
 <Steps>
 <Step>
-[Delegora ダウンロードページ](https://multica.ai/download)から、OS と CPU アーキテクチャに合ったインストーラーを選びます:
+[Delegora ダウンロードページ](https://delegora.io.vn/download)から、OS と CPU アーキテクチャに合ったインストーラーを選びます:
 
 | プラットフォーム | インストーラー |
 | --- | --- |
@@ -81,7 +81,7 @@ Desktop では、このコンピューター上で音声を文字に変換し、
 サインイン後、Desktop は現在の Delegora サービス専用の CLI プロファイルを作成し、それを使ってデーモンを起動します。プロファイルの場所:
 
 ```text
-~/.multica/profiles/desktop-<host>/
+~/.delegora/profiles/desktop-<host>/
 ```
 
 このプロファイルが、ターミナルで使っているデフォルトのプロファイルを読み取ったり上書きしたりすることはありません。別のデーモンを手動で起動した場合、Delegora はそれらを別々のランタイムとして表示します。
@@ -104,7 +104,7 @@ Desktop では、このコンピューター上で音声を文字に変換し、
 
 ## セルフホストインスタンスへの接続
 
-Desktop はデフォルトで Delegora Cloud に接続します。セルフホストインスタンスに接続するには、ホームディレクトリの `.multica` の中に `desktop.json` を作成し、次の内容を書きます:
+Desktop はデフォルトで Delegora Cloud に接続します。セルフホストインスタンスに接続するには、ホームディレクトリの `.delegora` の中に `desktop.json` を作成し、次の内容を書きます:
 
 ```json
 {
@@ -118,18 +118,18 @@ Desktop はデフォルトで Delegora Cloud に接続します。セルフホ�
 
 | プラットフォーム | パス |
 | --- | --- |
-| macOS | `/Users/<you>/.multica/desktop.json` |
-| Linux | `/home/<you>/.multica/desktop.json` |
+| macOS | `/Users/<you>/.delegora/desktop.json` |
+| Linux | `/home/<you>/.delegora/desktop.json` |
 
 </Tab>
 <Tab value="Windows">
 
-ファイルのパスは `C:\Users\<you>\.multica\desktop.json` です。
+ファイルのパスは `C:\Users\<you>\.delegora\desktop.json` です。
 
 メモ帳や PowerShell のリダイレクトでは Desktop が読めないファイルになりやすいため（理由は[Windows: ファイル名とエンコーディングを確認する](#windows-ファイル名とエンコーディングを確認する)を参照）、PowerShell で一度に作成することをおすすめします:
 
 ```powershell
-$dir = "$env:USERPROFILE\.multica"
+$dir = "$env:USERPROFILE\.delegora"
 New-Item -ItemType Directory -Force $dir | Out-Null
 $json = @'
 {
@@ -146,7 +146,7 @@ $json = @'
 これらはデフォルトの場所です。ホームディレクトリを移動またはリダイレクトしている場合は、実際のパスを使ってください。
 
 <Callout type="warning">
-これは CLI の `~/.multica/config.json` と**別のファイル**で、キー名も異なります: CLI は `server_url`、Desktop は `apiUrl` を使います。Desktop は CLI の設定を読みません。`~/.multica/profiles/desktop-<host>/` の下に専用の daemon プロファイルを管理します。`config.json` を編集しても、Desktop の接続先は変わりません。
+これは CLI の `~/.delegora/config.json` と**別のファイル**で、キー名も異なります: CLI は `server_url`、Desktop は `apiUrl` を使います。Desktop は CLI の設定を読みません。`~/.delegora/profiles/desktop-<host>/` の下に専用の daemon プロファイルを管理します。`config.json` を編集しても、Desktop の接続先は変わりません。
 </Callout>
 
 `apiUrl` はバックエンドの公開アドレスです。必須で、`http` または `https` を使う必要があります。残りの 2 つのアドレスは省略でき、Desktop が自動で導出します:
@@ -184,7 +184,7 @@ Desktop が接続できるのは、ブラウザと実行マシンの両方から
 
 Windows でよく使う 2 つの書き方では、Desktop が読めないファイルができてしまいます:
 
-- **メモ帳は `.txt` を付け足します。** `desktop.json` として保存したつもりでも実際には `desktop.json.txt` になることがあり、Desktop はファイルが見つからないものとして扱います。エクスプローラーでファイル名拡張子の表示を有効にするか、保存ダイアログで*すべてのファイル*を選んでください。実際のファイル名を確認するには、PowerShell で `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop.json*"` を実行します。`Name` 列がちょうど `desktop.json` になっている必要があります。
+- **メモ帳は `.txt` を付け足します。** `desktop.json` として保存したつもりでも実際には `desktop.json.txt` になることがあり、Desktop はファイルが見つからないものとして扱います。エクスプローラーでファイル名拡張子の表示を有効にするか、保存ダイアログで*すべてのファイル*を選んでください。実際のファイル名を確認するには、PowerShell で `Get-ChildItem "$env:USERPROFILE\.delegora" -Filter "desktop.json*"` を実行します。`Name` 列がちょうど `desktop.json` になっている必要があります。
 - **PowerShell のリダイレクトは UTF-16 や BOM 付きで書き込みます。** `> desktop.json` や `Out-File` はパースできないエンコーディングを生成することがあり、設定エラーとして現れます。
 
 上の Windows タブにある PowerShell のコマンドなら、この 2 つをどちらも避けられます。
@@ -194,7 +194,7 @@ Windows でよく使う 2 つの書き方では、Desktop が読めないファ�
 Windows セキュリティが `Trojan:Script/Wacatac.B!ml` のような脅威を報告し、Desktop のインストール先にあるファイルを隔離します。対象になるのは通常、アプリ本体の実行ファイルではなく同梱の CLI です。
 
 ```text
-C:\Users\<ユーザー名>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
+C:\Users\<ユーザー名>\AppData\Local\Programs\@delegoradesktop\resources\app.asar.unpacked\resources\bin\delegora.exe
 ```
 
 これは誤検知です。`!ml` というサフィックスは、この判定がマルウェアのシグネチャ一致ではなく Defender の機械学習ヒューリスティックによるものであることを示します。Delegora の Windows ビルドはまだ Authenticode コード署名を行っておらず、公開されたばかりで署名がなく、バックグラウンドプロセスを起動してネットワーク接続を張るバイナリは、この種のヒューリスティックで疑わしいと判定されやすいのです。Windows 向けの成果物はすべて、このリポジトリの公開ソースから GitHub Actions でビルドされています。
@@ -202,7 +202,7 @@ C:\Users\<ユーザー名>\AppData\Local\Programs\@multicadesktop\resources\app.
 自分で検証することもできます。各 GitHub リリースには、すべての CLI アーカイブを網羅した `checksums.txt` が公開されています。
 
 ```powershell
-Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\delegora-cli-<version>-windows-amd64.zip -Algorithm SHA256
 ```
 
 出力されたハッシュを、[最新リリース](https://github.com/multica-ai/multica/releases/latest)の `checksums.txt` の該当行と照合してください。
@@ -216,10 +216,10 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 <Step>
 除外を追加する（再び隔離されないように）：*ウイルスと脅威の防止* → *設定の管理* → *除外* → *除外の追加または削除* → *フォルダー* で、次の両方を追加します。
 
-- `%LOCALAPPDATA%\Programs\@multicadesktop`
-- `%APPDATA%\Multica`
+- `%LOCALAPPDATA%\Programs\@delegoradesktop`
+- `%APPDATA%\Delegora`
 
-両方が必要です。同梱の CLI が失われると Desktop は代替バイナリを `%APPDATA%\Multica\bin` にダウンロードするため、インストール先だけを除外してもダウンロードした代替バイナリが再び隔離され、同じことの繰り返しになります。
+両方が必要です。同梱の CLI が失われると Desktop は代替バイナリを `%APPDATA%\Delegora\bin` にダウンロードするため、インストール先だけを除外してもダウンロードした代替バイナリが再び隔離され、同じことの繰り返しになります。
 </Step>
 <Step>
 誤検知を Microsoft に報告する：[Microsoft Security Intelligence のファイル送信ページ](https://www.microsoft.com/en-us/wdsi/filesubmission)で *Software developer* と *Incorrectly detected as malware* を選択します。すべてのユーザーに対して検出を取り下げてもらうにはこの手順が必要で、通常は数日で反映されます。
@@ -227,7 +227,7 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 </Steps>
 
 <Callout type="warning">
-これらの除外を追加してよいのは、[ダウンロードページ](https://multica.ai/download)または [GitHub リリース](https://github.com/multica-ai/multica/releases)からインストールし、チェックサムが一致している場合だけです。除外を設定すると、そのフォルダー内のすべてのファイルでリアルタイム保護が無効になります。
+これらの除外を追加してよいのは、[ダウンロードページ](https://delegora.io.vn/download)または [GitHub リリース](https://github.com/multica-ai/multica/releases)からインストールし、チェックサムが一致している場合だけです。除外を設定すると、そのフォルダー内のすべてのファイルでリアルタイム保護が無効になります。
 </Callout>
 
 ## 次のステップ

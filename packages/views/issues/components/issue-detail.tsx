@@ -1,20 +1,20 @@
 "use client";
 
-import { subIssueCreateDefaults } from "@multica/core/issues";
+import { subIssueCreateDefaults } from "@delegora/core/issues";
 import {
   issueBehavesAs,
   issueBehavesAsAny,
   issueStatusCategory,
-} from "@multica/core/issues";
+} from "@delegora/core/issues";
 import { IssueFlowCard } from "../../workflow/issue-flow-card";
 import { IssueAppRequests } from "../../common/app-requests";
 import { issueUpdateErrorMessage } from "../utils/issue-update-error";
 import { useStatusLabel } from "../utils/status-label";
 import { formatActivity, latestSquadHandoffRound, squadHandoffNote, type ActivityT } from "./activity-text";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, useId, Fragment, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
-import { UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import { Virtuoso, type ListRange, type VirtuosoHandle } from "react-virtuoso";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
 import { AppLink, useBackOrReplace } from "../../navigation";
@@ -41,14 +41,14 @@ import {
   Unlink,
   Users,
   ArrowUpRight,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { BreadcrumbHeader, type BreadcrumbSegment } from "../../layout/breadcrumb-header";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@multica/ui/components/ui/resizable";
-import { Sheet, SheetContent } from "@multica/ui/components/ui/sheet";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@delegora/ui/components/ui/resizable";
+import { Sheet, SheetContent } from "@delegora/ui/components/ui/sheet";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import { StorageLimitNotice } from "../../billing/storage-limit-notice";
 import { useDocCollab, type DocCollaborator } from "../../docs/components/use-doc-collab";
 import { ContentEditor, ReadonlyContent, type ContentEditorRef, TitleEditor, type TitleEditorRef, useFileDropZone, FileDropOverlay, useLazyEditor, useEditorUpload, PreviewSequenceProvider, collectPreviewSequence, ImageThumbnailsProvider } from "../../editor";
@@ -59,51 +59,51 @@ import {
   wakeupActivityChip,
 } from "./wakeup-activity";
 import { useWakeupText } from "./wakeup-presentation";
-import type { ImageSequenceBlock } from "@multica/core/attachments/image-sequence";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
+import type { ImageSequenceBlock } from "@delegora/core/attachments/image-sequence";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Popover, PopoverTrigger, PopoverContent } from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Popover, PopoverTrigger, PopoverContent } from "@delegora/ui/components/ui/popover";
 import { KeyUpdatesSubscriptionBadge } from "./key-updates-subscription-badge";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@multica/ui/components/ui/command";
-import { AvatarGroup, AvatarGroupCount } from "@multica/ui/components/ui/avatar";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@delegora/ui/components/ui/command";
+import { AvatarGroup, AvatarGroupCount } from "@delegora/ui/components/ui/avatar";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { COMPOSER_DOCK_GAP, ComposerDock, JumpToLatestButton } from "./composer-dock";
 import { InboxIssueActions, IssueBarActions } from "./inbox-issue-actions";
-import { useInboxSelectionStore, type InboxTransitionDirection } from "@multica/core/inbox/selection-store";
-import { useReducedMotion } from "@multica/core/appearance";
+import { useInboxSelectionStore, type InboxTransitionDirection } from "@delegora/core/inbox/selection-store";
+import { useReducedMotion } from "@delegora/core/appearance";
 import { PropRow } from "../../common/prop-row";
-import { useIsGuest } from "@multica/core/permissions";
+import { useIsGuest } from "@delegora/core/permissions";
 import { RunQueueControl, RunQueueWaitingLabel } from "./run-queue-control";
 import { TimelineHandoff } from "../../workflow/timeline-handoff";
 import { PropertyIcon } from "../../common/property-icon";
-import type { Attachment, InboxItem, Issue, IssueProperty, IssueStatus, IssueStatusCategory, IssuePriority, IssueSubscriber, RoomWorkflowCheck, TimelineEntry, UpdateIssueRequest } from "@multica/core/types";
-import { assigneeSquadId } from "@multica/core/company";
-import { useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
-import { roomWorkflowCheckOptions } from "@multica/core/issue-workflows/queries";
+import type { Attachment, InboxItem, Issue, IssueProperty, IssueStatus, IssueStatusCategory, IssuePriority, IssueSubscriber, RoomWorkflowCheck, TimelineEntry, UpdateIssueRequest } from "@delegora/core/types";
+import { assigneeSquadId } from "@delegora/core/company";
+import { useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
+import { roomWorkflowCheckOptions } from "@delegora/core/issue-workflows/queries";
 import { runConfirmIntent } from "../actions/run-confirm-gate";
 import {
   parseRoomWorkflowRefusal,
   RoomWorkflowPrompt,
   shouldPromptForRoomWorkflow,
 } from "./room-workflow-prompt";
-import { contentReferencesAttachment } from "@multica/core/types";
-import { commentLandingTarget, isDeletedComment } from "@multica/core/issues/comment-deletion";
-import { formatDateOnly, isPastDateOnly } from "@multica/core/issues/date";
-import { useUpdateIssue } from "@multica/core/issues/mutations";
+import { contentReferencesAttachment } from "@delegora/core/types";
+import { commentLandingTarget, isDeletedComment } from "@delegora/core/issues/comment-deletion";
+import { formatDateOnly, isPastDateOnly } from "@delegora/core/issues/date";
+import { useUpdateIssue } from "@delegora/core/issues/mutations";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
+import { errorCode } from "@delegora/core/api";
 import { StatusIcon } from "./status-icon";
 import { PriorityIcon } from "./priority-icon";
 import { StatusPicker } from "./pickers/status-picker";
@@ -114,7 +114,7 @@ import { DueDatePicker } from "./pickers/due-date-picker";
 import { AssigneePicker } from "./pickers/assignee-picker";
 import { LabelPicker } from "./pickers/label-picker";
 import { CustomPropertyValueEditor, CustomPropertyValueDisplay } from "./pickers/custom-property-picker";
-import { Switch } from "@multica/ui/components/ui/switch";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import { IssueActionsDropdown, useIssuePageMenu, useIssueActions, useArchivedInboxItemId, IssueActionsContextMenu, IssueContextMenuProvider } from "../actions";
 import { LabelChip } from "../../labels/label-chip";
 import { IssueAgentActivityIndicator } from "./issue-agent-activity-indicator";
@@ -125,7 +125,7 @@ import { LocalDirectoryHint } from "../../projects/components/local-directory-hi
 import { revealElement, useNewRunIds } from "./use-run-comment-motion";
 import { AgentRunComment, CommentCard } from "./comment-card";
 import { EMPTY_COMMENT_RUNS, buildCommentRunView, orderTimelineWithRuns, type CommentRun } from "./comment-runs";
-import { issueTasksOptions } from "@multica/core/issues/queries";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
 import { SourceContextBadge } from "./source-context-viewer";
 import { RevisionConflictCompare } from "./revision-conflict-compare";
 import { CommentInput } from "./comment-input";
@@ -145,9 +145,9 @@ import { PullRequestsSection } from "./pull-requests-section";
 import { IssueAcceptancePanel } from "../../durable/outcomes/issue-acceptance-panel";
 import { useOutcomesEnabled } from "../../durable/outcomes/use-outcomes-enabled";
 import { IssueEnvironmentsSection } from "./issue-environments-section";
-import { useGitHubSettings } from "@multica/core/github";
-import { useFeatureEnabled } from "@multica/core/config";
-import { PLUGINS_V1_FLAG } from "@multica/core/feature-flags";
+import { useGitHubSettings } from "@delegora/core/github";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { PLUGINS_V1_FLAG } from "@delegora/core/feature-flags";
 import { DeliverablesSection } from "./deliverables/deliverables-section";
 import { IssueAppsSection } from "./issue-apps-section";
 import { DeliverablesOverview } from "./deliverables/deliverables-overview";
@@ -156,7 +156,7 @@ import {
   useDeliverableDetails,
   type DeliverableOrigin,
 } from "./deliverables/deliverable-details";
-import { collectDeliverableFiles, deliverableInventoryFromAttachments, mergeDeliverableSources } from "@multica/core/attachments/deliverables";
+import { collectDeliverableFiles, deliverableInventoryFromAttachments, mergeDeliverableSources } from "@delegora/core/attachments/deliverables";
 import { AttachmentVersionsProvider } from "./deliverables/attachment-versions";
 import {
   OpenDeliverableOnLoad,
@@ -165,27 +165,27 @@ import {
   useFreshTimelineRead,
 } from "./deliverables/deliverable-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useIssueReadState } from "@multica/core/issues/read-state";
-import { useIssueRouteRef } from "@multica/core/issues/canonical-id";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useIssueReadState } from "@delegora/core/issues/read-state";
+import { useIssueRouteRef } from "@delegora/core/issues/canonical-id";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   issueFlowOptions,
   issueRoomWorkflow,
   useIssueWorkflows,
   useRoomRoster,
-} from "@multica/core/issue-workflows";
-import { useRecentContextStore } from "@multica/core/chat";
+} from "@delegora/core/issue-workflows";
+import { useRecentContextStore } from "@delegora/core/chat";
 import { useRegisterCommandBarContext } from "../../search/register-context";
-import { useModalStore } from "@multica/core/modals";
-import { issueListOptions, issueDetailOptions, childIssuesOptions, childIssueProgressOptions, issueAttachmentsOptions } from "@multica/core/issues/queries";
-import { projectDetailOptions } from "@multica/core/projects/queries";
+import { useModalStore } from "@delegora/core/modals";
+import { issueListOptions, issueDetailOptions, childIssuesOptions, childIssueProgressOptions, issueAttachmentsOptions } from "@delegora/core/issues/queries";
+import { projectDetailOptions } from "@delegora/core/projects/queries";
 import { ProjectIcon } from "../../projects/components/project-icon";
-import { issueLabelsOptions } from "@multica/core/labels";
-import { propertyListOptions } from "@multica/core/properties";
-import { memberListOptions, agentListOptions } from "@multica/core/workspace/queries";
+import { issueLabelsOptions } from "@delegora/core/labels";
+import { propertyListOptions } from "@delegora/core/properties";
+import { memberListOptions, agentListOptions } from "@delegora/core/workspace/queries";
 import {
   selectExpandedResolved,
   useCommentCollapseStore,
@@ -199,7 +199,7 @@ import {
   type SubIssueRowPropertyKey,
   ISSUE_SIDEBAR_SECTIONS,
   type IssueSidebarSection,
-} from "@multica/core/issues/stores";
+} from "@delegora/core/issues/stores";
 import { BatchActionToolbar } from "./batch-action-toolbar";
 import {
   IssueSurfaceSelectionProvider,
@@ -211,7 +211,7 @@ import { useIssueReactions } from "../hooks/use-issue-reactions";
 import { useIssueSubscribers } from "../hooks/use-issue-subscribers";
 import { useMarkIssueReadWhileViewing } from "../hooks/use-mark-issue-read-while-viewing";
 import { useMarkIssueInboxReadWhileViewing } from "../hooks/use-mark-issue-inbox-read-while-viewing";
-import { ReactionBar } from "@multica/ui/components/common/reaction-bar";
+import { ReactionBar } from "@delegora/ui/components/common/reaction-bar";
 import { useLocale, useTimeAgo } from "../../i18n";
 import {
   useRestoredScrollOffset,
@@ -219,8 +219,8 @@ import {
   useRestoredViewState,
   useViewStateWriter,
 } from "../../platform";
-import { cn } from "@multica/ui/lib/utils";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+import { cn } from "@delegora/ui/lib/utils";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { CollectionPageState } from "../../layout/collection-page";
 import { PAGE_GUTTER, usePageHeaderTitleBar } from "../../layout/page-header";
 import { READING_COLUMN } from "../../layout/reading-column";
@@ -1306,7 +1306,7 @@ export function IssueLoadError({
 
 // Loading skeleton
 
-const ISSUE_DETAIL_LAYOUT_ID = "multica_issue_detail_layout";
+const ISSUE_DETAIL_LAYOUT_ID = "delegora_issue_detail_layout";
 const ISSUE_PAGE_TITLE_CLASS = "text-display-sm font-semibold";
 /**
  * Exported so `IssueDetailRoute` can show the identical frame while it resolves

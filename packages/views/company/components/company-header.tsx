@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "@multica/ui/lib/utils";
-import { Button } from "@multica/ui/components/ui/button";
-import { PanelLeft } from "@multica/ui/icons";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
+import { cn } from "@delegora/ui/lib/utils";
+import { Button } from "@delegora/ui/components/ui/button";
+import { PanelLeft } from "@delegora/ui/icons";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { FilterChipsBar } from "../../issues/components/filter-chips-bar";
 import { IssueDisplayControls } from "../../issues/components/issues-header";

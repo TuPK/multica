@@ -6,10 +6,10 @@ import {
   companyPulseOptions,
   type AttentionBudget,
   type CompanyPulse,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, type GovernanceTab } from "@multica/core/paths";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, type GovernanceTab } from "@delegora/core/paths";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { AppLink } from "../../navigation";
 

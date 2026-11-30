@@ -1,7 +1,7 @@
 "use client";
 
-import { CalendarClock } from "@multica/ui/icons";
-import type { UpdateIssueRequest } from "@multica/core/types";
+import { CalendarClock } from "@delegora/ui/icons";
+import type { UpdateIssueRequest } from "@delegora/core/types";
 import { DateOnlyPicker } from "../../../common/date-only-picker";
 import { useT } from "../../../i18n";
 

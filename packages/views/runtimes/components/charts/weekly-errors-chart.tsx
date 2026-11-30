@@ -3,7 +3,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@multica/ui/components/ui/chart";
+} from "@delegora/ui/components/ui/chart";
 import { useT } from "../../../i18n";
 import {
   activeFailureClasses,

@@ -11,25 +11,25 @@ import {
   type ReactNode,
 } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { getCurrentWsId } from "@multica/core/platform";
-import { flattenIssueBuckets, issueKeys } from "@multica/core/issues/queries";
-import { issueStatusCategory } from "@multica/core/issues";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { projectKeys } from "@multica/core/projects/queries";
-import { configStore, featureFlagEnabled } from "@multica/core/config";
-import { docKeys, docTreeOptions } from "@multica/core/docs";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { useAuthStore } from "@multica/core/auth";
-import { canAssignAgentToIssue } from "@multica/core/permissions";
-import { isAgentRuntimeBound } from "@multica/core/agents";
-import { searchIssues, searchProjects } from "@multica/core/search-index";
+import { getCurrentWsId } from "@delegora/core/platform";
+import { flattenIssueBuckets, issueKeys } from "@delegora/core/issues/queries";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { projectKeys } from "@delegora/core/projects/queries";
+import { configStore, featureFlagEnabled } from "@delegora/core/config";
+import { docKeys, docTreeOptions } from "@delegora/core/docs";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { useAuthStore } from "@delegora/core/auth";
+import { canAssignAgentToIssue } from "@delegora/core/permissions";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
+import { searchIssues, searchProjects } from "@delegora/core/search-index";
 import {
   isIssueDirectHit,
   isProjectDirectHit,
-} from "@multica/core/search/cancelled-rank";
-import { isImeComposing } from "@multica/core/utils";
-import { isMentionBoundaryAfter } from "@multica/core/markdown";
+} from "@delegora/core/search/cancelled-rank";
+import { isImeComposing } from "@delegora/core/utils";
+import { isMentionBoundaryAfter } from "@delegora/core/markdown";
 import type {
   Issue,
   ListIssuesCache,
@@ -39,22 +39,22 @@ import type {
   Squad,
   DocSummary,
   DocTree,
-} from "@multica/core/types";
-import { FileText, ListTodo } from "@multica/ui/icons";
+} from "@delegora/core/types";
+import { FileText, ListTodo } from "@delegora/ui/icons";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { ProjectIcon } from "../../projects/components/project-icon";
 import { ArchivedProjectTag } from "../../projects/components/project-archive";
 import { useT } from "../../i18n";
-import { Badge } from "@multica/ui/components/ui/badge";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { cn } from "@multica/ui/lib/utils";
-import type { IssueStatus, IssueStatusCategory, ProjectStatus } from "@multica/core/types";
-import { PROJECT_STATUS_CONFIG } from "@multica/core/projects/config";
+} from "@delegora/ui/components/ui/tooltip";
+import { cn } from "@delegora/ui/lib/utils";
+import type { IssueStatus, IssueStatusCategory, ProjectStatus } from "@delegora/core/types";
+import { PROJECT_STATUS_CONFIG } from "@delegora/core/projects/config";
 import type { SuggestionOptions } from "@tiptap/suggestion";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { PluginKey } from "@tiptap/pm/state";
@@ -812,7 +812,7 @@ export function matchDocMentions(
  * True when the `@` at `pos` starts a token instead of continuing one.
  *
  * The rule itself — which characters make an `@` part of the word it follows,
- * and why CJK needs the exception — lives in @multica/core/markdown, shared
+ * and why CJK needs the exception — lives in @delegora/core/markdown, shared
  * with the mobile composer so the two clients cannot drift apart.
  */
 function isMentionBoundary(doc: ProseMirrorNode, pos: number): boolean {

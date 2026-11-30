@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   Activity,
   AtSign,
@@ -25,9 +25,9 @@ import {
   UserRound,
   X,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { FILTER_NONE_VALUE } from "@multica/core/issues/stores/filter-tree";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { FILTER_NONE_VALUE } from "@delegora/core/issues/stores/filter-tree";
 import {
   activeInboxFilterKeys,
   inboxActorKeyParts,
@@ -37,10 +37,10 @@ import {
   type InboxFilters,
   type InboxReceivedFilter,
   type InboxTypeGroup,
-} from "@multica/core/inbox/filter-store";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { labelListOptions } from "@multica/core/labels/queries";
+} from "@delegora/core/inbox/filter-store";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { labelListOptions } from "@delegora/core/labels/queries";
 import { ChipSpan, summarize, type FilterChip } from "../../issues/components/filter-chips-bar";
 import { DUE_DATE_LABEL_KEY } from "../../issues/components/filter-field-options";
 import { useStatusOptions } from "../../issues/utils/status-options";

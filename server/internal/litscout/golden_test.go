@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
-	"github.com/multica-ai/multica/server/internal/litscout/source"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/source"
 )
 
 // These tests compare the Go port with LitScout's own Python code on the same inputs. The expected

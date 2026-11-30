@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { DEFAULT_APPEARANCE, useAppearanceStore } from "@multica/core/appearance";
+import { DEFAULT_APPEARANCE, useAppearanceStore } from "@delegora/core/appearance";
 import { PanelBody, PanelDisclosure, PanelScrollFadeContext, usePanelDisclosureSettled } from "./panel-nav";
 
 // jsdom drops `mask-image`, so the fade stands in as a style it keeps.
-vi.mock("@multica/ui/hooks/use-scroll-fade", () => ({
+vi.mock("@delegora/ui/hooks/use-scroll-fade", () => ({
   useScrollFade: () => ({ opacity: 0.5 }),
 }));
 

@@ -2,28 +2,28 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { ReactNode } from "react";
 import { act, render, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError, setApiInstance, type ApiClient } from "@multica/core/api";
-import { createQueryClient } from "@multica/core/query-client";
-import type { Issue, ListIssueStatusesResponse } from "@multica/core/types";
-import { onIssueUpdated } from "@multica/core/issues";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { issueStatusListOptions } from "@multica/core/issue-statuses/queries";
-import { projectDetailOptions } from "@multica/core/projects/queries";
-import { chatSessionsOptions } from "@multica/core/chat/queries";
+import { ApiError, setApiInstance, type ApiClient } from "@delegora/core/api";
+import { createQueryClient } from "@delegora/core/query-client";
+import type { Issue, ListIssueStatusesResponse } from "@delegora/core/types";
+import { onIssueUpdated } from "@delegora/core/issues";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { issueStatusListOptions } from "@delegora/core/issue-statuses/queries";
+import { projectDetailOptions } from "@delegora/core/projects/queries";
+import { chatSessionsOptions } from "@delegora/core/chat/queries";
 import {
   inboxListOptions,
   archivedInboxPagesOptions,
   archivedInboxLookupOptions,
-} from "@multica/core/inbox/queries";
-import { EMPTY_INBOX_FILTERS } from "@multica/core/inbox/filter-store";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
+} from "@delegora/core/inbox/queries";
+import { EMPTY_INBOX_FILTERS } from "@delegora/core/inbox/filter-store";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
 
 // Mutable workspace stub so a test can simulate "workspace not resolved yet".
 const ws = vi.hoisted(() => ({ current: { id: "ws1", slug: "acme" } as { id: string; slug: string } | null }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useCurrentWorkspace: () => ws.current,
 }));
 

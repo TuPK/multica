@@ -2,20 +2,20 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Settings, Workflow } from "@multica/ui/icons";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { Settings, Workflow } from "@delegora/ui/icons";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import {
   issueFlowOptions,
   issueRoomWorkflow,
   useIssueWorkflows,
   useRoomRoster,
-} from "@multica/core/issue-workflows";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/issue-workflows";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../common/actor-avatar";
 import { StatusIcon } from "../issues/components/status-icon";
 import { useStatusLabel } from "../issues/utils/status-label";

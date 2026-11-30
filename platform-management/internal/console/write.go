@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/accountcache"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/workspacestatus"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/accountcache"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/workspacestatus"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 const afterChangeTimeout = 5 * time.Second

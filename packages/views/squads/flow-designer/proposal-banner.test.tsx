@@ -4,16 +4,16 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import { ApiError, type ApiClient } from "@multica/core/api/client";
-import type { Attachment, FlowDraft } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiError, type ApiClient } from "@delegora/core/api/client";
+import type { Attachment, FlowDraft } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { ProposalBanner } from "./proposal-banner";
 
 const mocks = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
 }));

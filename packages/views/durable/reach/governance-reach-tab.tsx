@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
+import { errorCode } from "@delegora/core/api";
 import {
   REACH_STATES,
   reachSurfaceKind,
@@ -12,17 +12,17 @@ import {
   useReachMap,
   type ReachState,
   type ReachSurface,
-} from "@multica/core/durable/reach";
-import { canGovern } from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { cachedIssueRouteRef } from "@multica/core/issues/canonical-id";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "@multica/ui/components/ui/empty";
-import { TabsContent, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { Loader2 } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/durable/reach";
+import { canGovern } from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { cachedIssueRouteRef } from "@delegora/core/issues/canonical-id";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Empty, EmptyHeader, EmptyTitle } from "@delegora/ui/components/ui/empty";
+import { TabsContent, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { Loader2 } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { PanelDisclosure } from "../../layout/panel-nav";

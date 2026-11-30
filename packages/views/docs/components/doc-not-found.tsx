@@ -1,9 +1,9 @@
 "use client";
-import { FileQuestion } from "@multica/ui/icons";
-import { buttonVariants } from "@multica/ui/components/ui/button";
-import { useDocDraftStore } from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { FileQuestion } from "@delegora/ui/icons";
+import { buttonVariants } from "@delegora/ui/components/ui/button";
+import { useDocDraftStore } from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { CollectionPageState } from "../../layout/collection-page";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";

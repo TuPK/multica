@@ -605,7 +605,7 @@
     },
     "publish": {
       "title": "釋出外掛",
-      "hint": "一個 .zip，包含 multica.plugin.json 和它引用的所有檔案。",
+      "hint": "一個 .zip，包含 delegora.plugin.json 和它引用的所有檔案。",
       "upload": "上傳產物包",
       "published": "已釋出 {{name}} {{version}}",
       "empty": "這個工作區還沒有釋出過外掛。",
@@ -1388,8 +1388,8 @@
       "auto_stop_description": "關閉桌面端時停止守護程序。",
       "cli_status": "CLI 狀態",
       "cli_checking": "檢查中...",
-      "cli_installed": "multica CLI 已安裝，並可透過 PATH 呼叫。",
-      "cli_missing": "未找到 multica CLI。安裝後才能管理守護程序。",
+      "cli_installed": "delegora CLI 已安裝，並可透過 PATH 呼叫。",
+      "cli_missing": "未找到 delegora CLI。安裝後才能管理守護程序。",
       "installation_guide": "安裝指南",
       "diagnostics_title": "診斷資訊",
       "state": "狀態",
@@ -1752,12 +1752,12 @@
     "save": "儲存",
     "remove": "移除",
     "loading": "載入中...",
-    "keys_unavailable": "此伺服器無法儲存 API 金鑰。請請維運人員設定 MULTICA_RESEARCH_SECRET_KEY 或 JWT_SECRET。",
+    "keys_unavailable": "此伺服器無法儲存 API 金鑰。請請維運人員設定 DELEGORA_RESEARCH_SECRET_KEY 或 JWT_SECRET。",
     "toast_saved": "已儲存研究設定",
     "toast_removed": "已移除金鑰",
     "toast_invalid": "該值未被接受",
     "toast_failed": "無法儲存設定",
-    "toast_secret_missing": "此伺服器無法儲存 API 金鑰。請請維運人員設定 MULTICA_RESEARCH_SECRET_KEY。"
+    "toast_secret_missing": "此伺服器無法儲存 API 金鑰。請請維運人員設定 DELEGORA_RESEARCH_SECRET_KEY。"
   },
   "audit": {
     "title": "稽核記錄",

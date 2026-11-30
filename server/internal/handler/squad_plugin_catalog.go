@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/quickstart"
+	"github.com/TuPK/multica/server/internal/quickstart"
 )
 
 // ListSquadPluginCatalog lists the plugins of the team's quickstart bundle, the

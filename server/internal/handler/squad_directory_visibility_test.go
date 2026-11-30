@@ -9,8 +9,8 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // open_requests of the squad directory and the insights of a flow count only

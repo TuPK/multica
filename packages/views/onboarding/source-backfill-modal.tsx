@@ -10,10 +10,10 @@ import {
   MoreHorizontal,
   Newspaper,
   Users,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { prefersReducedMotion } from "@multica/core/appearance";
+import { useAuthStore } from "@delegora/core/auth";
+import { prefersReducedMotion } from "@delegora/core/appearance";
 import {
   agentCompletedIssueCountOptions,
   needsSourceBackfill,
@@ -21,14 +21,14 @@ import {
   SOURCE_BACKFILL_MIN_AGENT_DONE_ISSUES,
   type QuestionnaireAnswers,
   type Source,
-} from "@multica/core/onboarding";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useDevPromptStore, useSessionPromptStore } from "@multica/core/session-prompt";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/onboarding";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useDevPromptStore, useSessionPromptStore } from "@delegora/core/session-prompt";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   GitHubIcon,
   GoogleIcon,

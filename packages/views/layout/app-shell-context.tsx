@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { spaceForPath, type AppSpaceId } from "@multica/core/paths";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { useSidebarSafe } from "@multica/ui/components/ui/sidebar";
+import { spaceForPath, type AppSpaceId } from "@delegora/core/paths";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { useSidebarSafe } from "@delegora/ui/components/ui/sidebar";
 import { useNavigation } from "../navigation";
 
 /**

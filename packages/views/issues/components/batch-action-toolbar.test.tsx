@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import { BatchActionToolbar } from "./batch-action-toolbar";
 
 // Mutable selection state shared with the store mock below. The real toolbar
@@ -12,30 +12,30 @@ const selection = vi.hoisted(() => ({
 }));
 
 const deletionPolicy = vi.hoisted(() => ({ allowed: true }));
-vi.mock("@multica/core/issues/use-issue-deletion", () => ({
+vi.mock("@delegora/core/issues/use-issue-deletion", () => ({
   useIssueDeletion: () => ({ canDelete: () => deletionPolicy.allowed, offersDelete: true }),
 }));
 
 const viewer = vi.hoisted(() => ({ guest: false }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => viewer.guest,
 }));
 
 vi.mock("../../navigation", () => ({
   useNavigation: () => ({ getShareableUrl: (path: string) => `https://app.example${path}` }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
 
-vi.mock("@multica/core/issues/stores/selection-store", () => ({
+vi.mock("@delegora/core/issues/stores/selection-store", () => ({
   useIssueSelectionStore: (selector: (s: typeof selection) => unknown) =>
     selector(selection),
 }));
 
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useBatchUpdateIssues: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useBatchDeleteIssues: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
@@ -69,9 +69,9 @@ const { WORKFLOWS, ROSTER } = vi.hoisted(() => {
 });
 
 vi.mock("./run-queue-control", () => ({ BatchRunQueueControl: () => null }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/issue-workflows", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/issue-workflows")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/issue-workflows", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/issue-workflows")>()),
   useIssueWorkflows: () => ({ workflows: WORKFLOWS }),
   useRoomRoster: () => ROSTER,
 }));

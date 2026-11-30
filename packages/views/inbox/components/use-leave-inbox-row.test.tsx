@@ -3,17 +3,17 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { inboxListOptions } from "@multica/core/inbox/queries";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
-import type { InboxItem } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { inboxListOptions } from "@delegora/core/inbox/queries";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
+import type { InboxItem } from "@delegora/core/types";
 import { getTestResources } from "../../test/i18n";
 import { useArchiveInboxBatchWithUndo, useArchiveInboxWithUndo } from "./use-leave-inbox-row";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
 
 const api = {
   archiveInbox: vi.fn(async (id: string) => ({ id })),

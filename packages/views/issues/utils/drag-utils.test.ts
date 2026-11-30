@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from "vitest";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import type { BoardColumnGroup } from "../components/board-column";
 import {
   IssueCardPointerSensor,

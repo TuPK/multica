@@ -6,14 +6,14 @@ import {
   ArrowRight,
   Loader2,
   RefreshCw,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { runtimeKeys } from "@multica/core/runtimes/queries";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { runtimeKeys } from "@delegora/core/runtimes/queries";
 import {
   runtimeDisplayLabel,
-} from "@multica/core/runtimes";
-import type { AgentRuntime } from "@multica/core/types";
+} from "@delegora/core/runtimes";
+import type { AgentRuntime } from "@delegora/core/types";
 import { MikaIntro } from "../components/mika-intro";
 import {
   StepFooter,

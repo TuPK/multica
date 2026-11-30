@@ -6,14 +6,14 @@ import {
   archivedInboxPagesOptions,
   deduplicateArchivedInboxItems,
   snoozedInboxOptions,
-} from "@multica/core/inbox/queries";
+} from "@delegora/core/inbox/queries";
 import {
   effectiveInboxFilters,
   inboxIssueFieldsSupport,
   useInboxFilters,
   type InboxFilterSupport,
-} from "@multica/core/inbox/filter-store";
-import type { SnoozedInboxIssue } from "@multica/core/types";
+} from "@delegora/core/inbox/filter-store";
+import type { SnoozedInboxIssue } from "@delegora/core/types";
 import { inboxListLoad } from "./use-filtered-inbox-rows";
 import type { InboxTab } from "./inbox-view";
 

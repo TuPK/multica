@@ -19,7 +19,7 @@ const tabState = {
   url: null as string | null,
 };
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (s: typeof authState) => unknown) => selector(authState),
 }));
 
@@ -34,7 +34,7 @@ vi.mock("@/stores/tab-store", () => ({
 }));
 
 import { DiagnosticRouteReporter } from "./diagnostic-route-reporter";
-import { getDiagnosticRoute, resetDiagnosticContext } from "@multica/core/diagnostics";
+import { getDiagnosticRoute, resetDiagnosticContext } from "@delegora/core/diagnostics";
 
 const setRendererRouteContext = vi.fn();
 

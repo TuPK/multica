@@ -1,8 +1,8 @@
 "use client";
 
-import { useChatStore } from "@multica/core/chat";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
+import { useChatStore } from "@delegora/core/chat";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
 import { useNavigation } from "../navigation";
 import { ChatFab } from "./components/chat-fab";
 import { ChatWindow } from "./components/chat-window";

@@ -11,7 +11,7 @@ export interface StoredGoogleOAuthState extends GoogleOAuthStateMetadata {
   createdAt: number;
 }
 
-const STORAGE_KEY = "multica_google_oauth_states";
+const STORAGE_KEY = "delegora_google_oauth_states";
 const MAX_PENDING_STATES = 5;
 export const GOOGLE_OAUTH_STATE_TTL_MS = 15 * 60 * 1000;
 
@@ -168,11 +168,11 @@ export function consumeGoogleOAuthState(
 }
 
 /**
- * Build the `multica://auth/callback` deep link for Desktop sign-in handoff.
+ * Build the `delegora://auth/callback` deep link for Desktop sign-in handoff.
  * Includes the one-time `nonce` when the Desktop app supplied `desktop_nonce`.
  */
 export function buildDesktopCallbackUrl(token: string, nonce?: string): string {
   const params = new URLSearchParams({ token });
   if (nonce) params.set("nonce", nonce);
-  return `multica://auth/callback?${params.toString()}`;
+  return `delegora://auth/callback?${params.toString()}`;
 }

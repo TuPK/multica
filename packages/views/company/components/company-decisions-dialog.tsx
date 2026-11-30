@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import type { Proposal } from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Squad } from "@multica/core/types";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import type { Proposal } from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Squad } from "@delegora/core/types";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
 import { ReadonlyContent } from "../../editor/readonly-content";
 import { PrincipalPredictionLine } from "../../durable/principal/prediction-line";
 import { useT } from "../../i18n";

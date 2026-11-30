@@ -28,8 +28,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const (
@@ -71,13 +71,13 @@ func seedProbeOwners(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 		}
 	}
 	// The connect audit row names the installer, so the installer must exist.
-	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom probe installer', 'wecom-probe-installer@multica.test') ON CONFLICT (id) DO NOTHING`, wcPrbInstall)
+	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom probe installer', 'wecom-probe-installer@delegora.test') ON CONFLICT (id) DO NOTHING`, wcPrbInstall)
 	exec(`INSERT INTO workspace (id, name, slug, description) VALUES ($1, 'wecom probe', 'wecom-probe', '') ON CONFLICT (id) DO NOTHING`, wcPrbWS)
 	exec(`INSERT INTO workspace (id, name, slug, description) VALUES ($1, 'wecom probe other', 'wecom-probe-other', '') ON CONFLICT (id) DO NOTHING`, wcPrbOtherWS)
 	exec(`INSERT INTO agent_runtime (id, workspace_id, name, runtime_mode, provider)
-VALUES ($1, $2, 'wecom probe runtime', 'local', 'multica_daemon') ON CONFLICT (id) DO NOTHING`, wcPrbRuntime, wcPrbWS)
+VALUES ($1, $2, 'wecom probe runtime', 'local', 'delegora_daemon') ON CONFLICT (id) DO NOTHING`, wcPrbRuntime, wcPrbWS)
 	exec(`INSERT INTO agent_runtime (id, workspace_id, name, runtime_mode, provider)
-VALUES ($1, $2, 'wecom probe other runtime', 'local', 'multica_daemon') ON CONFLICT (id) DO NOTHING`, wcPrbOtherRT, wcPrbOtherWS)
+VALUES ($1, $2, 'wecom probe other runtime', 'local', 'delegora_daemon') ON CONFLICT (id) DO NOTHING`, wcPrbOtherRT, wcPrbOtherWS)
 	for _, a := range []string{wcPrbAgentA, wcPrbAgentB} {
 		exec(`INSERT INTO agent (id, workspace_id, name, runtime_mode, runtime_id)
 VALUES ($1, $2, $3, 'local', $4) ON CONFLICT (id) DO NOTHING`, a, wcPrbWS, "wecom probe "+a, wcPrbRuntime)

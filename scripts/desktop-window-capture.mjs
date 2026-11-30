@@ -8,7 +8,7 @@
 //
 // The window is found by owner PID only: the process listening on this
 // environment's CDP port, which `make status` has already proven belongs to
-// the environment. The app name ("Multica Canary") and the window title (the
+// the environment. The app name ("Delegora Canary") and the window title (the
 // current page) are shared with the user's own Desktop, so matching on either
 // can capture a private window.
 //

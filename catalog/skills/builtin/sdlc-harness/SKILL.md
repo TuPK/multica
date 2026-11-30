@@ -95,7 +95,7 @@ must satisfy before it is done. `warning` is reported, never blocks.
 | H5 | The toolchain version is pinned and CI uses the same major | warns |
 | H8 | Each Rule ends with `Enforced by:`, and a named path or command exists | warns |
 | H9 | CONTRIBUTING, a PR template, or a commit convention | warns |
-| H11 | `.env` and `.multica/` are ignored, `.env.example` exists, no secret pattern in tracked files | warns |
+| H11 | `.env` and `.delegora/` are ignored, `.env.example` exists, no secret pattern in tracked files | warns |
 | H12 | Each Known pitfall has its evidence and five fields (cue, lesson, evidence, confidence, scope) with valid values; an expired `valid_until` warns | warns |
 | H13 | The must-read files total at most 32 KiB, or a `Read when:` index exists | warns |
 | H15 | Every pointer to a document says when to read it | warns |

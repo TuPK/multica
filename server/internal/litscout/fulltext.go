@@ -83,7 +83,7 @@ func (f *PDFFetcher) Fetch(ctx context.Context, rawURL string) (string, error) {
 	if err != nil {
 		return "", errors.New("invalid PDF address")
 	}
-	req.Header.Set("User-Agent", "MulticaLitScout/1.0 (+https://multica.ai)")
+	req.Header.Set("User-Agent", "DelegoraLitScout/1.0 (+https://delegora.io.vn)")
 	resp, err := f.client().Do(req)
 	if err != nil {
 		return "", errors.New("download failed")

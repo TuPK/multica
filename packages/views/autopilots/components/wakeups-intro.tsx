@@ -8,11 +8,11 @@ import {
   GitPullRequest,
   Plus,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { formatAvatarEmoji } from "@multica/ui/lib/avatar-emoji";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { formatAvatarEmoji } from "@delegora/ui/lib/avatar-emoji";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   FeatureIntro,
   FeatureIntroCarousel,

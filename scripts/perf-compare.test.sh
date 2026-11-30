@@ -186,7 +186,7 @@ grep -q "comparison aborted\|error" "$comparison" || fail "the aborted run does 
 SCENARIO=core-paths
 case=core-without-api-env
 set +e
-(cd "$repo" && PATH="$bin:$PATH" env -u MULTICA_DEV_PROFILE -u DATABASE_URL -u PORT \
+(cd "$repo" && PATH="$bin:$PATH" env -u DELEGORA_DEV_PROFILE -u DATABASE_URL -u PORT \
   node "$compare" --base HEAD --head HEAD --out "$work/out-core-no-env" --scenario core-paths) >"$work/out.log" 2>&1
 code=$?
 set -e
@@ -200,7 +200,7 @@ node -e 'require("http").createServer((q, r) => { r.statusCode = q.url === "/hea
 api_pid=$!
 for _ in $(seq 50); do curl -sf "http://127.0.0.1:$api_port/health" >/dev/null 2>&1 && break; sleep 0.1; done
 # `make env-exec` also exports the API's direct URLs; the core builds must not use them.
-export MULTICA_DEV_PROFILE=dev-test DATABASE_URL=postgres://localhost/perf_test PORT="$api_port"
+export DELEGORA_DEV_PROFILE=dev-test DATABASE_URL=postgres://localhost/perf_test PORT="$api_port"
 export NEXT_PUBLIC_API_URL="http://localhost:$api_port" NEXT_PUBLIC_WS_URL="ws://localhost:$api_port/ws"
 
 run_case core-success ok normal
@@ -241,6 +241,6 @@ code=$?
 set -e
 expect_exit 2
 grep -q "not healthy" "$work/out.log" || fail "an unreachable API was not reported"
-unset SCENARIO MULTICA_DEV_PROFILE DATABASE_URL PORT NEXT_PUBLIC_API_URL NEXT_PUBLIC_WS_URL
+unset SCENARIO DELEGORA_DEV_PROFILE DATABASE_URL PORT NEXT_PUBLIC_API_URL NEXT_PUBLIC_WS_URL
 
 echo "perf-compare: all lifecycle and reporting cases passed"

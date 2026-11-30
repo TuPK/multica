@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, usePresence } from "motion/react";
-import { CheckCircle2, ChevronRight } from "@multica/ui/icons";
-import type { TimelineEntry } from "@multica/core/types";
-import { isDeletedComment } from "@multica/core/issues/comment-deletion";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+import { CheckCircle2, ChevronRight } from "@delegora/ui/icons";
+import type { TimelineEntry } from "@delegora/core/types";
+import { isDeletedComment } from "@delegora/core/issues/comment-deletion";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import { useT, useTimeAgo } from "../../i18n";
 import { ProgressRing } from "./progress-ring";
 

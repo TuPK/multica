@@ -48,7 +48,7 @@ O Delegora não possui visualizador de diff integrado nem terminal por tarefa. A
 
 ## Como executar várias instâncias do Claude Code sem conflitos no Delegora?
 
-Atribua tarefas separadas a um ou mais agentes no mesmo runtime. Cada execução recebe seu próprio diretório de trabalho sob `~/multica_workspaces`, e os repositórios passam por checkout a partir de um cache compartilhado, geralmente como worktrees git separadas, de modo que execuções paralelas não editam o mesmo checkout. Por padrão, um computador roda até 20 execuções simultâneas e cada agente até 6; veja [Limites de concorrência](/daemon-runtimes#concurrency-limits). Execuções paralelas ainda compartilham a capacidade da máquina e os limites de uso da conta do Claude Code.
+Atribua tarefas separadas a um ou mais agentes no mesmo runtime. Cada execução recebe seu próprio diretório de trabalho sob `~/delegora_workspaces`, e os repositórios passam por checkout a partir de um cache compartilhado, geralmente como worktrees git separadas, de modo que execuções paralelas não editam o mesmo checkout. Por padrão, um computador roda até 20 execuções simultâneas e cada agente até 6; veja [Limites de concorrência](/daemon-runtimes#concurrency-limits). Execuções paralelas ainda compartilham a capacidade da máquina e os limites de uso da conta do Claude Code.
 
 Para trabalhar diretamente em uma pasta existente na sua máquina, adicione-a como [recurso do projeto](/project-resources) e escolha se o agente a edita no local ou em uma worktree isolada.
 

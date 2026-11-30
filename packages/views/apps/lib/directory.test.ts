@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { AppCatalogEntry, AppConnection, AppsOverview } from "@multica/core/types";
+import type { AppCatalogEntry, AppConnection, AppsOverview } from "@delegora/core/types";
 import { buildAppDirectory, matchesAppSearch } from "./directory";
 import { agentAppsWith } from "./agent-apps";
 

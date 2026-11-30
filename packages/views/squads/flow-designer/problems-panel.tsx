@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import type { FlowDoc, FlowIssue } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { AlertCircle, AlertTriangle, CheckCircle2 } from "@multica/ui/icons";
+import type { FlowDoc, FlowIssue } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { AlertCircle, AlertTriangle, CheckCircle2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export interface ProblemsPanelProps {

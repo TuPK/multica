@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // tenantWorkspace creates a workspace row and links it to tenant, in the tenant

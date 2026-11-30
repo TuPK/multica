@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +18,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertCircle,
   AlertTriangle,
@@ -28,17 +28,17 @@ import {
   Unlink,
   Workflow,
   XCircle,
-} from "@multica/ui/icons";
-import { clientErrorMessage } from "@multica/core/api";
+} from "@delegora/ui/icons";
+import { clientErrorMessage } from "@delegora/core/api";
 import { useT } from "../i18n";
-import { issueFlowKeys, useCloseIssueFlowTask, useDetachFlow, useExitIssueFlow, useResumeFlow } from "@multica/core/issue-workflows";
-import { useAuthStore } from "@multica/core/auth";
-import { flowErrorCode } from "@multica/core/flow-drafts";
-import { useUpdateIssue } from "@multica/core/issues/mutations";
-import { issueTimelineOptions } from "@multica/core/issues/queries";
-import type { IssueFlowLink, IssueFlowState, IssueFlowTask, IssueFlowTrailEntry, ResumeFlowRequest } from "@multica/core/types";
+import { issueFlowKeys, useCloseIssueFlowTask, useDetachFlow, useExitIssueFlow, useResumeFlow } from "@delegora/core/issue-workflows";
+import { useAuthStore } from "@delegora/core/auth";
+import { flowErrorCode } from "@delegora/core/flow-drafts";
+import { useUpdateIssue } from "@delegora/core/issues/mutations";
+import { issueTimelineOptions } from "@delegora/core/issues/queries";
+import type { IssueFlowLink, IssueFlowState, IssueFlowTask, IssueFlowTrailEntry, ResumeFlowRequest } from "@delegora/core/types";
 import { issueUpdateErrorMessage } from "../issues/utils/issue-update-error";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 // What the engine looked at when it took an edge: the facts of the `flow_transition` record of that exit. They are
 // read from the log of the issue only once a row is opened.

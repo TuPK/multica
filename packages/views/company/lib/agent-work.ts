@@ -1,4 +1,4 @@
-import type { Issue, IssuePriority, IssueStatusCategory } from "@multica/core/types";
+import type { Issue, IssuePriority, IssueStatusCategory } from "@delegora/core/types";
 
 /** The sections of an agent's work list, in the order they are shown. */
 export const WORK_GROUPS = ["active", "next", "assignable", "done"] as const;

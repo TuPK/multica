@@ -3,19 +3,19 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError } from "@multica/core/api";
-import type { SeatOffer } from "@multica/core/durable/seat-offers";
+import { api, ApiError } from "@delegora/core/api";
+import type { SeatOffer } from "@delegora/core/durable/seat-offers";
 import { renderWithI18n } from "../test/i18n";
 import { ApplySeatOfferDialog } from "./seat-offer-apply-dialog";
 
 const flags = vi.hoisted(() => ({ open: true }));
 
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_open" ? flags.open : fallback),
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { request: vi.fn(), listRuntimes: vi.fn() },
 }));
 

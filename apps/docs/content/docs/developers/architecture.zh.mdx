@@ -19,7 +19,7 @@ Web / Desktop / Mobile / CLI
  本机守护进程 ─── AI 编程工具
 ```
 
-面向产品用户的解释见 [Delegora 的工作方式](/how-multica-works)。本页关注代码如何分层。
+面向产品用户的解释见 [Delegora 的工作方式](/how-delegora-works)。本页关注代码如何分层。
 
 ## 仓库结构
 
@@ -56,7 +56,7 @@ apps/web/platform/ Next.js 路由适配
 apps/desktop/.../platform/ Electron 路由适配
 ```
 
-Mobile 不复用这些 React 页面。它可以导入 `@multica/core` 的类型和纯函数，但拥有自己的 UI、query key、状态、实时订阅和发布流程。
+Mobile 不复用这些 React 页面。它可以导入 `@delegora/core` 的类型和纯函数，但拥有自己的 UI、query key、状态、实时订阅和发布流程。
 
 ## 前端状态
 

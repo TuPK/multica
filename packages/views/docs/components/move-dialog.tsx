@@ -3,24 +3,24 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BookOpen, Folder } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { BookOpen, Folder } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   canMoveFolder,
   docTreeOptions,
   useMoveDoc,
   useMoveDocFolder,
-} from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { DocFolder } from "@multica/core/types";
+} from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { DocFolder } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 export type MoveTarget =

@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { canGovern, type AutonomyLevel } from "@multica/core/governance";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import type { Squad } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { cn } from "@multica/ui/lib/utils";
+import { canGovern, type AutonomyLevel } from "@delegora/core/governance";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import type { Squad } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { cn } from "@delegora/ui/lib/utils";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";
 import { GovernancePoliciesSection } from "./governance-policies-section";

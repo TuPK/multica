@@ -12,7 +12,7 @@ import {
   renderPageMarkdown,
 } from "./markdown-export";
 
-const DOCS_URL = "https://www.multica.ai/docs";
+const DOCS_URL = "https://www.delegora.io.vn/docs";
 
 /** The page's Markdown as `includeProcessedMarkdown` exports it with the options in `source.config.ts`. */
 function processedMarkdown(source: string): string {
@@ -64,7 +64,7 @@ Check it.
 <Tab value="macOS">
 
 \`\`\`bash
-brew install multica
+brew install delegora
 \`\`\`
 
 </Tab>
@@ -79,7 +79,7 @@ Retry.
 </Accordions>
 `);
 
-    expect(markdown).toBe(`Intro with a [link](https://www.multica.ai/docs/providers).
+    expect(markdown).toBe(`Intro with a [link](https://www.delegora.io.vn/docs/providers).
 
 > **Warning:** Back up first.
 
@@ -94,7 +94,7 @@ Check it.
 **macOS**
 
 \`\`\`bash
-brew install multica
+brew install delegora
 \`\`\`
 
 ### \`delegora login\` fails
@@ -111,7 +111,7 @@ Retry.`);
 
 - [Discord](https://discord.gg/W8gYBn226t): Chat.
 - [GitHub](https://github.com/multica-ai/multica): Code.
-- [X](https://x.com/MulticaAI): News.`);
+- [X](https://x.com/DelegoraAI): News.`);
   });
 
   it("keeps the text of unknown components and drops expressions", async () => {
@@ -124,10 +124,10 @@ describe("absolutizeMarkdownLinks", () => {
     expect(
       absolutizeMarkdownLinks("[A](/agents#setup) [B](/zh/issues) ![C](/images/docs/a.webp) [D](https://x.com)", "zh", DOCS_URL),
     ).toBe(
-      "[A](https://www.multica.ai/docs/zh/agents#setup) [B](https://www.multica.ai/docs/zh/issues) ![C](https://www.multica.ai/docs/images/docs/a.webp) [D](https://x.com)",
+      "[A](https://www.delegora.io.vn/docs/zh/agents#setup) [B](https://www.delegora.io.vn/docs/zh/issues) ![C](https://www.delegora.io.vn/docs/images/docs/a.webp) [D](https://x.com)",
     );
     expect(absolutizeMarkdownLinks("[Home](/) [A](/agents)", "en", DOCS_URL)).toBe(
-      "[Home](https://www.multica.ai/docs) [A](https://www.multica.ai/docs/agents)",
+      "[Home](https://www.delegora.io.vn/docs) [A](https://www.delegora.io.vn/docs/agents)",
     );
   });
 

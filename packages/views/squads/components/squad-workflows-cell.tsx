@@ -1,6 +1,6 @@
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Workflow } from "@multica/ui/icons";
-import type { Squad } from "@multica/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Workflow } from "@delegora/ui/icons";
+import type { Squad } from "@delegora/core/types";
 import { CollectionEmptyValue } from "../../layout/collection-list";
 import { useT } from "../../i18n";
 

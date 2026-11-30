@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
-	"github.com/multica-ai/multica/platform-management/pricing"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/pricing"
 )
 
 // Load sums the rollup rows of one workspace since a cutoff, merging provider

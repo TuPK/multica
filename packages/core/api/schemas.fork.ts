@@ -1399,13 +1399,13 @@ export const FlowTraceResponseSchema = z.object({
 }).loose();
 
 export const EMPTY_FLOW_MANIFEST_RESPONSE: FlowManifestResponse = {
-  format: "multica.flow-manifest/v1",
+  format: "delegora.flow-manifest/v1",
   name: "",
   doc: EMPTY_FLOW_DRAFT.doc,
 };
 
 export const FlowManifestResponseSchema = z.object({
-  format: z.string().default("multica.flow-manifest/v1").catch("multica.flow-manifest/v1"),
+  format: z.string().default("delegora.flow-manifest/v1").catch("delegora.flow-manifest/v1"),
   name: z.string().default("").catch(""),
   doc: z.unknown().transform((val): FlowDoc => {
     if (!val || typeof val !== "object") return EMPTY_FLOW_DRAFT.doc;

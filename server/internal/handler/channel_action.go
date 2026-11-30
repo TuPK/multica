@@ -10,10 +10,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // User-facing copy the chat replies speak, English like the rest of the chat
@@ -85,7 +85,7 @@ func (a *ChannelActions) Press(ctx context.Context, p channel.Press) (channel.Pr
 	}
 
 	member, err := a.h.Queries.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{
-		UserID: binding.MulticaUserID, WorkspaceID: binding.WorkspaceID,
+		UserID: binding.DelegoraUserID, WorkspaceID: binding.WorkspaceID,
 	})
 	if err != nil {
 		if isNotFound(err) {
@@ -115,7 +115,7 @@ func (a *ChannelActions) apply(ctx context.Context, binding db.ChannelUserBindin
 	in := proposalDecision{
 		WorkspaceID: binding.WorkspaceID,
 		ProposalID:  signed.ProposalID,
-		Member:      binding.MulticaUserID,
+		Member:      binding.DelegoraUserID,
 		Decision:    signed.Action,
 	}
 	link := a.companyLink(ctx, binding.WorkspaceID, uuidToString(signed.ProposalID))
@@ -123,7 +123,7 @@ func (a *ChannelActions) apply(ctx context.Context, binding db.ChannelUserBindin
 	if signed.Action == service.ProposalDecisionSnooze {
 		// The bound member sees what the app shows that member: a proposal of a
 		// project they cannot see answers like a missing one.
-		scope, err := projectaccess.ForPrincipals(ctx, a.h.Queries, binding.WorkspaceID, binding.MulticaUserID)
+		scope, err := projectaccess.ForPrincipals(ctx, a.h.Queries, binding.WorkspaceID, binding.DelegoraUserID)
 		if err != nil {
 			slog.Warn("chat snooze: could not compute project scope", "error", err)
 			return a.refuse(chatToastFailed, chatMsgFailed, link)
@@ -152,7 +152,7 @@ func (a *ChannelActions) apply(ctx context.Context, binding db.ChannelUserBindin
 		in.Until = a.now().Add(service.ActionSnoozeDays * 24 * time.Hour)
 	}
 
-	resp, err := a.h.settleProposalDecision(ctx, uuidToString(binding.MulticaUserID), in)
+	resp, err := a.h.settleProposalDecision(ctx, uuidToString(binding.DelegoraUserID), in)
 	if err != nil {
 		return a.decisionFailure(err, link)
 	}

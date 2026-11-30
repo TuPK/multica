@@ -2,22 +2,22 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { FilePlus, Link as LinkIcon } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/select";
+import { FilePlus, Link as LinkIcon } from "@delegora/ui/icons";
 import {
   useCreateKnowledgeDocument,
   useUploadKnowledgeDocument,
   type KnowledgeBase,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 
 const KIND_PATTERN = /^[a-z][a-z0-9_]{1,63}$/;

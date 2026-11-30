@@ -4,16 +4,16 @@ import { useState } from "react";
 import {
   useUpgradeKitvietSquads,
   type KitvietWorkspaceUpgradeEntry,
-} from "@multica/core/squads/kitviet-update";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/squads/kitviet-update";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import { toast } from "sonner";
 
 import { useT } from "../../i18n";

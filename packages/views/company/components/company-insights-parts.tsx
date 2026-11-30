@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Progress } from "@multica/ui/components/ui/progress";
+import { Progress } from "@delegora/ui/components/ui/progress";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@multica/ui/components/ui/chart";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/chart";
+import { cn } from "@delegora/ui/lib/utils";
 
 const costChartConfig = { cost: { label: "USD", color: "var(--chart-1)" } } satisfies ChartConfig;
 

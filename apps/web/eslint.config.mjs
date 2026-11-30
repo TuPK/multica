@@ -1,5 +1,5 @@
-import nextConfig from "@multica/eslint-config/next";
-import { NO_SYSTEM_ONLY_REDUCED_MOTION } from "@multica/eslint-config/reduced-motion";
+import nextConfig from "@delegora/eslint-config/next";
+import { NO_SYSTEM_ONLY_REDUCED_MOTION } from "@delegora/eslint-config/reduced-motion";
 import {
   NO_UNTRANSLATED_ATTRIBUTES,
   NO_UNTRANSLATED_JSX_TEXT,

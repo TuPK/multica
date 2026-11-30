@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { myPendingAppRequestsOptions } from "@multica/core/connected-apps";
-import type { AppAccountScope, AppCatalogEntry, AppConnection, AppRequest, AppsOverview } from "@multica/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { myPendingAppRequestsOptions } from "@delegora/core/connected-apps";
+import type { AppAccountScope, AppCatalogEntry, AppConnection, AppRequest, AppsOverview } from "@delegora/core/types";
 import { appAccountStatus, teamRequestFor, type AppAccountStatus } from "../../common/app-status";
 import { ConnectAppDialog } from "../../common/connect-app-dialog";
 import { useT } from "../../i18n";

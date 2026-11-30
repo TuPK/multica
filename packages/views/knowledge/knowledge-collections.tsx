@@ -2,24 +2,24 @@
 
 import { useMemo, useState, type DragEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { Switch } from "@multica/ui/components/ui/switch";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   knowledgeCollectionOptions,
   knowledgeKindsOptions,
@@ -29,7 +29,7 @@ import {
   type KnowledgeCollectionParams,
   type KnowledgeDocument,
   type KnowledgeKind,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 
 /**

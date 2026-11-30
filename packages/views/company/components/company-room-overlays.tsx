@@ -1,8 +1,8 @@
 "use client";
 
-import { Plus } from "@multica/ui/icons";
-import type { FloorRoom } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import { Plus } from "@delegora/ui/icons";
+import type { FloorRoom } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 import type { CompanyStage } from "./company-canvas";
 

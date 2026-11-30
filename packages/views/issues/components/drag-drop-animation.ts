@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 import type { DropAnimationFunction } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT_CSS } from "@multica/ui/lib/motion";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT_CSS } from "@delegora/ui/lib/motion";
 
 export const ISSUE_DROP_DURATION_MS = 170;
 

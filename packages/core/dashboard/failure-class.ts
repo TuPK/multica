@@ -53,7 +53,7 @@ const REASON_CLASS: Record<string, FailureClass> = {
   "agent_error.model_not_found_or_unavailable": "provider",
   api_invalid_request: "provider",
 
-  // Multica-side execution substrate: daemon offline / restarted, task never
+  // Delegora-side execution substrate: daemon offline / restarted, task never
   // got picked up, runner binary missing or too old.
   runtime_offline: "runtime",
   runtime_recovery: "runtime",

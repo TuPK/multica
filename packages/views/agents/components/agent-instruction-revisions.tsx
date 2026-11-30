@@ -3,17 +3,17 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import {
   agentInstructionRevisionsOptions,
   useRestoreAgentInstructionRevision,
   type InstructionRevision,
-} from "@multica/core/agents";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Agent } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { ChevronDown, ChevronRight, RotateCcw } from "@multica/ui/icons";
+} from "@delegora/core/agents";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Agent } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ChevronDown, ChevronRight, RotateCcw } from "@delegora/ui/icons";
 import { ObjectSection } from "../../layout/object-page";
 import { useT, useTimeAgo } from "../../i18n";
 

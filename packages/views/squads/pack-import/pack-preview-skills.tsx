@@ -1,7 +1,7 @@
 "use client";
 
-import type { PackPreview, PackSkillConflictChoice } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
+import type { PackPreview, PackSkillConflictChoice } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import { useT } from "../../i18n";
 import type { PackChoices } from "./pack-choices";
 

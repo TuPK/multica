@@ -1,6 +1,6 @@
 "use client";
 
-import { subIssueCreateDefaults } from "@multica/core/issues";
+import { subIssueCreateDefaults } from "@delegora/core/issues";
 import { useStatusLabel } from "../utils/status-label";
 import {
   useCallback,
@@ -51,13 +51,13 @@ import {
   Plus,
   Search,
   X,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { DataTable } from "@multica/ui/components/ui/data-table";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Input } from "@multica/ui/components/ui/input";
+import { DataTable } from "@delegora/ui/components/ui/data-table";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -67,41 +67,41 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   TableCell,
   TableRow,
-} from "@multica/ui/components/ui/table";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import { ApiError } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { isImeComposing } from "@multica/core/utils";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useModalStore } from "@multica/core/modals";
+} from "@delegora/ui/components/ui/table";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import { ApiError } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { isImeComposing } from "@delegora/core/utils";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useModalStore } from "@delegora/core/modals";
 import {
   issueKeys,
   issueTableGroupsOptions,
   issueTableRowPageOptions,
-} from "@multica/core/issues/queries";
+} from "@delegora/core/issues/queries";
 import {
   TABLE_SYSTEM_COLUMNS,
   propertyIdFromViewKey,
   type SortField,
   type TableColumnKey,
   type TableSystemColumnKey,
-} from "@multica/core/issues/stores/view-store";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
-import { propertyListOptions } from "@multica/core/properties";
+} from "@delegora/core/issues/stores/view-store";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
+import { propertyListOptions } from "@delegora/core/properties";
 import { RunQueueControl, RunQueueWaitingLabel } from "./run-queue-control";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { buildActorNameResolver, useActorName } from "@multica/core/workspace/hooks";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { buildActorNameResolver, useActorName } from "@delegora/core/workspace/hooks";
 import {
   agentListOptions,
   memberListOptions,
   squadListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import type {
   Issue,
   IssueProperty,
@@ -112,12 +112,12 @@ import type {
   IssueTableRowsResponse,
   Project,
   UpdateIssueRequest,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   actorRefsFromValue,
   formatActorRef,
   isActorPropertyType,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   useInfiniteQuery,
   useQueries,
@@ -171,7 +171,7 @@ import { IssueAgentActivityIndicator } from "./issue-agent-activity-indicator";
 import { IssueBlockedMarker } from "./issue-blockers";
 import { IssueDuplicateOfMarker } from "./issue-duplicates";
 import { IssuePullRequestChips, useIssuePullRequestSummaries } from "./pull-request-chips";
-import { issuePullRequestSummariesOptions } from "@multica/core/github";
+import { issuePullRequestSummariesOptions } from "@delegora/core/github";
 
 // Enough placeholder rows to cover a typical viewport; the virtualizer only
 // mounts what fits, so overshooting costs nothing.

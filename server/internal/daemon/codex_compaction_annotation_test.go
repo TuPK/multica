@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // codexRetiredCompactionError is the failure exactly as GH #8000 reported it.
@@ -40,7 +40,7 @@ func TestAnnotateCodexRetiredCompaction(t *testing.T) {
 				t.Errorf("hint must mention %q, got: %s", want, got)
 			}
 		}
-		// Having sent people to look at Multica-side launch arguments, the
+		// Having sent people to look at Delegora-side launch arguments, the
 		// hint must not then tell them nothing on the Delegora side needs
 		// changing. The only target it can safely exclude is the generated
 		// per-task copy, which is rebuilt from the shared config every run.

@@ -30,10 +30,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Session status wire values. String constants because the DB CHECK constraint
@@ -73,8 +73,8 @@ const (
 )
 
 // DefaultSourceID is the WeCom-issued caller identifier. Operators may override
-// it with MULTICA_WECOM_SOURCE_ID without re-provisioning the source.
-const DefaultSourceID = "multica"
+// it with DELEGORA_WECOM_SOURCE_ID without re-provisioning the source.
+const DefaultSourceID = "delegora"
 
 var (
 	// ErrAgentMismatch: the idempotency key hit an existing session whose agent

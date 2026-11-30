@@ -1,5 +1,5 @@
-import type { Issue } from "@multica/core/types";
-import { issueColumnCategory } from "@multica/core/issues";
+import type { Issue } from "@delegora/core/types";
+import { issueColumnCategory } from "@delegora/core/issues";
 
 /**
  * The three lists an assignee's issues fall into. Cancelled issues belong to

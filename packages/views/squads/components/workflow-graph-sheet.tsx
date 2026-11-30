@@ -1,18 +1,18 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@multica/ui/components/ui/sheet";
-import { ArrowRight, Lock, Paperclip, ShieldCheck, Workflow } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/sheet";
+import { ArrowRight, Lock, Paperclip, ShieldCheck, Workflow } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { insightsHaveData, StepInsightBadge } from "../flow-designer/insights-badges";
-import type { FlowInsights, IssueWorkflow, IssueWorkflowTask, WorkflowCondition } from "@multica/core/types";
+import type { FlowInsights, IssueWorkflow, IssueWorkflowTask, WorkflowCondition } from "@delegora/core/types";
 
 export interface WorkflowGraphSheetProps {
   workflow: IssueWorkflow | null;

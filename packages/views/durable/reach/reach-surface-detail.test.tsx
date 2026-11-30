@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ReachSurface } from "@multica/core/durable/reach";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
+import type { ReachSurface } from "@delegora/core/durable/reach";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
 import { renderWithI18n } from "../../test/i18n";
 import { ReachSurfaceDetail } from "./reach-surface-detail";
 

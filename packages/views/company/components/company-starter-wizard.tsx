@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { isRuntimeUsableForUser, runtimeListOptions } from "@multica/core/runtimes";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
 import {
   buildCompanyTemplateApplyRequest,
   isCompanyTemplateComplete,
@@ -13,7 +13,7 @@ import {
   type CompanyTemplateApplyRequest,
   type CompanyTemplateApplyResult,
   type CompanyTemplateStep,
-} from "@multica/core/company";
+} from "@delegora/core/company";
 import {
   COMPANY_FLOOR_KEYS,
   COMPANY_SQUAD_CARDS,
@@ -26,19 +26,19 @@ import {
   type CompanyStageKey,
   type CompanyStart,
   type CompanySquadKey,
-} from "@multica/core/squads";
-import { memberListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/squads";
+import { memberListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Check, Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Check, Loader2 } from "@delegora/ui/icons";
 import { RuntimePicker } from "../../agents/components/runtime-picker";
 import { useT } from "../../i18n";
 

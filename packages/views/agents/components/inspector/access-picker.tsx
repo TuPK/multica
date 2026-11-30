@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Globe, Loader2, Lock, Users } from "@multica/ui/icons";
+import { Globe, Loader2, Lock, Users } from "@delegora/ui/icons";
 import type {
   AgentInvocationTarget,
   AgentInvocationTargetInput,
   AgentPermissionMode,
   AgentVisibility,
   MemberWithUser,
-} from "@multica/core/types";
-import { effectiveAccessScope } from "@multica/core/agents";
-import type { PaidFeatureAccess } from "@multica/core/billing";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/types";
+import { effectiveAccessScope } from "@delegora/core/agents";
+import type { PaidFeatureAccess } from "@delegora/core/billing";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import { ActorAvatar } from "../../../common/actor-avatar";
 import { PaidFeatureNotice, PaidFeatureUpgradeBadge } from "../../../billing";
 import { useT } from "../../../i18n";

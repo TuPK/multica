@@ -4,8 +4,8 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { t } from "../i18n";
-import { ArrowLeft } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowLeft } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { HeaderControls } from "./header-controls";
 
 interface PageHeaderProps {

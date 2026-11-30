@@ -3,7 +3,7 @@ package handler
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // A task goes only to an agent that is still a member of the squad that owns the

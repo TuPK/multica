@@ -1,4 +1,4 @@
-import type { Issue, Squad } from "@multica/core/types";
+import type { Issue, Squad } from "@delegora/core/types";
 
 /**
  * What each agent shows over its head: its issue in progress, else its first

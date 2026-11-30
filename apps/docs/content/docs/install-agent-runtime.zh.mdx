@@ -90,7 +90,7 @@ Delegora 当前会检测以下命令：
 
 在守护进程所在机器按[官方说明](https://ampcode.com/docs/cli)安装最新版 Amp CLI。Amp 支持 macOS、Linux 和 Windows 下的 WSL；Windows 用户需在 WSL 中运行守护进程。按官方非交互执行说明，在守护进程或智能体环境中设置访问令牌 `AMP_API_KEY`。本适配器不支持交互登录，仅保存登录会话不足以启动任务；不要把凭据写入提示词或自定义参数。
 
-发现运行时后，创建智能体时选择 Amp，再指派任务。`MULTICA_AMP_PATH` 可覆盖可执行文件路径。模型字段留空沿用 Amp 默认值，也可填写 `high` 等 Amp **模式**；`MULTICA_AMP_MODEL` 设置守护进程默认模式，底层模型由 Amp 管理。`MULTICA_AMP_ARGS` 和智能体自定义参数支持 `--settings-file`、`--features`、`--fast`、`--plugin-ready-timeout <秒数>`、`--timings`、`--visibility`、`--label` 和 `--no-archive-after-execute`。
+发现运行时后，创建智能体时选择 Amp，再指派任务。`DELEGORA_AMP_PATH` 可覆盖可执行文件路径。模型字段留空沿用 Amp 默认值，也可填写 `high` 等 Amp **模式**；`DELEGORA_AMP_MODEL` 设置守护进程默认模式，底层模型由 Amp 管理。`DELEGORA_AMP_ARGS` 和智能体自定义参数支持 `--settings-file`、`--features`、`--fast`、`--plugin-ready-timeout <秒数>`、`--timings`、`--visibility`、`--label` 和 `--no-archive-after-execute`。
 
 Delegora 使用 `amp --execute --stream-json --executor local`，通过标准输入传入提示词，仅使用已保存的线程 ID 继续会话。Amp 读取 `AGENTS.md`，从 `.agents/skills/` 发现项目技能。MCP 需在 Amp 中配置；暂不支持 Delegora 托管 MCP、执行中追加消息、`max_turns`、orb 或远程 runner，执行时长使用任务超时限制。协议、模式和执行位置覆盖项会被过滤，额外提示词、子命令和未验证选项会在启动前报错。
 
@@ -101,7 +101,7 @@ Delegora 使用 `amp --execute --stream-json --executor local`，通过标准输
 
 按[官方说明](https://docs.factory.com/droid-exec/overview)安装原生 Droid CLI，版本需为 1.8.0 或更新。支持 macOS、Windows 和使用 glibc 的 Linux，不支持 Alpine。运行 `droid` 登录，或在守护进程环境、智能体的自定义环境中设置 `FACTORY_API_KEY`，不要把凭据写进提示词或自定义参数。
 
-守护进程发现 `droid` 后，创建智能体时选择 Droid 运行时，再指派一个任务。执行过程显示文本和工具输出，完成后回传最终结果。模型默认沿用 Droid 配置，也可在 Delegora 手动填写模型 ID。守护进程支持 `MULTICA_DROID_PATH`、`MULTICA_DROID_MODEL`、`MULTICA_DROID_ARGS`；推理强度可通过自定义参数 `--reasoning-effort high` 设置。
+守护进程发现 `droid` 后，创建智能体时选择 Droid 运行时，再指派一个任务。执行过程显示文本和工具输出，完成后回传最终结果。模型默认沿用 Droid 配置，也可在 Delegora 手动填写模型 ID。守护进程支持 `DELEGORA_DROID_PATH`、`DELEGORA_DROID_MODEL`、`DELEGORA_DROID_ARGS`；推理强度可通过自定义参数 `--reasoning-effort high` 设置。
 
 任务使用 `droid exec --output-format stream-json --auto high`，读取 `AGENTS.md`，从 `.factory/skills/` 发现 skill。后续执行会在同一工作目录传入会话 ID。若继续会话失败，且 Droid 尚未确认会话或调用工具，Delegora 可尝试一次新会话；认证和网络错误会保留原会话，不会重试。
 
@@ -109,7 +109,7 @@ Delegora 使用 `amp --execute --stream-json --executor local`，通过标准输
 
 使用 `--auto high` 时，Droid 的命令策略仍可能拒绝执行；失败前已完成的文件修改会保留。指派无人值守任务前，可按[官方权限规则文档](https://docs.factory.com/autonomy-and-safety/permission-rules)检查执行机器上的策略。
 
-未发现运行时时，在守护进程所在机器安装 Droid，或用 `MULTICA_DROID_PATH` 指向原生可执行文件。认证失败时重新登录或更新执行环境中的 API key。权限、服务和协议错误会显示为失败；取消和超时会终止所属进程树并回传对应状态。没有完成事件的正常退出也会判为失败，中间说明文字不会作为最终结果发布。
+未发现运行时时，在守护进程所在机器安装 Droid，或用 `DELEGORA_DROID_PATH` 指向原生可执行文件。认证失败时重新登录或更新执行环境中的 API key。权限、服务和协议错误会显示为失败；取消和超时会终止所属进程树并回传对应状态。没有完成事件的正常退出也会判为失败，中间说明文字不会作为最终结果发布。
 
 </Accordion>
 <Accordion title="CodeArts" id="codearts">
@@ -121,21 +121,21 @@ Delegora 使用 `amp --execute --stream-json --executor local`，通过标准输
 
 先安装 Node.js 20+ 并运行 `npm install -g @deepseek-ai/dsh`，再为它安装 Delegora 运行时 profile。这个 bundle 实现了 Delegora 驱动的 `--stdio` 协议，单独的 `dsh` 因此无法直接使用。启动守护进程前，设置 `DEEPSEEK_API_KEY`（或保存在 dsh 自身的设置中）。
 
-**安装 profile。** 把 `MULTICA_DSH_PROFILE_BUNDLE` 设为要安装的 bundle，守护进程会替你安装；也可以自己执行 `dsh plugin --profile multica add <bundle>`。`<bundle>` 可以是 `dsh plugin` 接受的任意形式：npm 包名、目录，或打包好的 tarball。Delegora 自己的桥接实现在 [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime)，目前还没有发布到公共 npm registry（[multica#6936](https://github.com/multica-ai/multica/issues/6936)）。现阶段自托管团队从该仓库自行构建，把变量指向构建产物目录；运行守护进程的机器和构建机器不是同一台时，指向 `npm pack` 产出的 tarball。桥接发布之后，直接填包名最省事。
+**安装 profile。** 把 `DELEGORA_DSH_PROFILE_BUNDLE` 设为要安装的 bundle，守护进程会替你安装；也可以自己执行 `dsh plugin --profile delegora add <bundle>`。`<bundle>` 可以是 `dsh plugin` 接受的任意形式：npm 包名、目录，或打包好的 tarball。Delegora 自己的桥接实现在 [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime)，目前还没有发布到公共 npm registry（[delegora#6936](https://github.com/multica-ai/multica/issues/6936)）。现阶段自托管团队从该仓库自行构建，把变量指向构建产物目录；运行守护进程的机器和构建机器不是同一台时，指向 `npm pack` 产出的 tarball。桥接发布之后，直接填包名最省事。
 
-**迁移现有 profile。** 先备份 profile，按桥接仓库 README 构建与你的 DSH 版本兼容的 bundle。手动安装这个目录或 tarball，再确认 `dsh.profile.bundles` 加载了 `@multica-ai/dsh-runtime`：有 `dsh-profile-multica` 时替换它；两者都有时移除 `dsh-profile-multica`。只在依赖列表声明包名不会加载运行时。`MULTICA_DSH_PROFILE_BUNDLE` 不会迁移现有桥接配置。完成后用 `dsh --profile multica --probe` 验证。
+**迁移现有 profile。** 先备份 profile，按桥接仓库 README 构建与你的 DSH 版本兼容的 bundle。手动安装这个目录或 tarball，再确认 `dsh.profile.bundles` 加载了 `@multica-ai/dsh-runtime`：有 `dsh-profile-delegora` 时替换它；两者都有时移除 `dsh-profile-delegora`。只在依赖列表声明包名不会加载运行时。`DELEGORA_DSH_PROFILE_BUNDLE` 不会迁移现有桥接配置。完成后用 `dsh --profile delegora --probe` 验证。
 
 <Callout type="warning">
 优先使用你们自己发布或构建的产物。这个值会在没有二次确认的情况下装进每一台守护进程宿主的 DSH 家目录，填一个未经审查的第三方包，就是做了一次供应链决策。
 </Callout>
 
-**DSH Desktop。** 装的是 DeepSeek Harness Desktop 而不是 npm 包时，守护进程也会去找这个应用生成的 CLI shim，位置在它自己的用户级数据目录下：macOS 是 `~/Library/Application Support/DSH Desktop`，Windows 是 `%APPDATA%\DSH Desktop`。Windows 上这是漫游应用数据目录，不是安装目录：应用本身装在 Program Files 或 `%LOCALAPPDATA%\Programs`，它驱动的 CLI 则和其他用户级状态放在一起。这些路径里的版本层是生成的 id，守护进程会逐个枚举，优先取最新的一份。PATH 上不需要别的东西，生成的 shim 会用绝对路径调用应用自带的运行时。DSH Desktop 装在非默认位置时，用 `MULTICA_DSH_PATH` 指向那个 shim。
+**DSH Desktop。** 装的是 DeepSeek Harness Desktop 而不是 npm 包时，守护进程也会去找这个应用生成的 CLI shim，位置在它自己的用户级数据目录下：macOS 是 `~/Library/Application Support/DSH Desktop`，Windows 是 `%APPDATA%\DSH Desktop`。Windows 上这是漫游应用数据目录，不是安装目录：应用本身装在 Program Files 或 `%LOCALAPPDATA%\Programs`，它驱动的 CLI 则和其他用户级状态放在一起。这些路径里的版本层是生成的 id，守护进程会逐个枚举，优先取最新的一份。PATH 上不需要别的东西，生成的 shim 会用绝对路径调用应用自带的运行时。DSH Desktop 装在非默认位置时，用 `DELEGORA_DSH_PATH` 指向那个 shim。
 
-**升级 DSH 后。** 如果探测提示 profile 中的核心包不兼容，先备份守护进程诊断中指出的配置文件。检查 `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-tools` 和 `@deepseek-ai/dsh-llm` 的本地覆盖：尽量使用应用自带的核心包，或让覆盖版本与已安装的 DSH 版本匹配。保留需要的独立插件和钩子，不要删除所有依赖。修复后重新运行 `dsh --profile multica --probe`。Delegora 会将这种已确认的兼容性拒绝报告为需要手动修复 profile，不会覆盖现有配置。
+**升级 DSH 后。** 如果探测提示 profile 中的核心包不兼容，先备份守护进程诊断中指出的配置文件。检查 `@deepseek-ai/dsh-agent`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-tools` 和 `@deepseek-ai/dsh-llm` 的本地覆盖：尽量使用应用自带的核心包，或让覆盖版本与已安装的 DSH 版本匹配。保留需要的独立插件和钩子，不要删除所有依赖。修复后重新运行 `dsh --profile delegora --probe`。Delegora 会将这种已确认的兼容性拒绝报告为需要手动修复 profile，不会覆盖现有配置。
 
-如果探测提示已安装的 DSH 不满足 `@multica-ai/dsh-runtime` 的要求并跳过了它，请先备份配置文件，再将 Delegora 桥接插件更新到兼容的构建版本。更新后重新运行 `dsh --profile multica --probe`。
+如果探测提示已安装的 DSH 不满足 `@multica-ai/dsh-runtime` 的要求并跳过了它，请先备份配置文件，再将 Delegora 桥接插件更新到兼容的构建版本。更新后重新运行 `dsh --profile delegora --probe`。
 
-守护进程只有在 `dsh --profile multica --probe` 成功后才注册 DeepSeek Harness。`/health` 诊断会区分 profile 缺失、已确认需要手动修复、协议不兼容和探测暂时不可用。启动失败时，诊断会包含检测到的 CLI 版本、配置文件位置，以及可用的脱敏输出。
+守护进程只有在 `dsh --profile delegora --probe` 成功后才注册 DeepSeek Harness。`/health` 诊断会区分 profile 缺失、已确认需要手动修复、协议不兼容和探测暂时不可用。启动失败时，诊断会包含检测到的 CLI 版本、配置文件位置，以及可用的脱敏输出。
 
 </Accordion>
 <Accordion title="MiniMax Code" id="minimax-code">
@@ -197,7 +197,7 @@ Get-Command <command>
 </Tab>
 </Tabs>
 
-终端能找到工具，Desktop 或后台守护进程却找不到，通常是两者用的 `PATH` 不同。可以重启应用，或通过对应的 `MULTICA_<PROVIDER>_PATH` 环境变量指定绝对路径；完整配置见[环境变量](/environment-variables#守护进程配置)。
+终端能找到工具，Desktop 或后台守护进程却找不到，通常是两者用的 `PATH` 不同。可以重启应用，或通过对应的 `DELEGORA_<PROVIDER>_PATH` 环境变量指定绝对路径；完整配置见[环境变量](/environment-variables#守护进程配置)。
 
 </Step>
 <Step>
@@ -230,7 +230,7 @@ delegora daemon restart
 然后打开 Delegora 的**运行时**页面，目标电脑下面会出现对应工具，并显示为在线。之后创建或编辑智能体时，就可以选这条运行时。
 
 <Callout type="warning">
-守护进程启动时必须先检测到至少一款内置支持的 CLI。自定义运行时配置在守护进程启动后才同步，所以在一台空白机器上不能只靠它启动。只有一个例外：守护进程刚开始自行安装 DSH 运行时 profile（`MULTICA_DSH_PROFILE_BUNDLE`）时，会在没有任何运行时的情况下启动，安装完成后再注册 DeepSeek Harness。否则，一台只装了需要该 profile 的 DSH 的机器永远装不完：守护进程会在安装结束前退出，把安装进程一起带走。
+守护进程启动时必须先检测到至少一款内置支持的 CLI。自定义运行时配置在守护进程启动后才同步，所以在一台空白机器上不能只靠它启动。只有一个例外：守护进程刚开始自行安装 DSH 运行时 profile（`DELEGORA_DSH_PROFILE_BUNDLE`）时，会在没有任何运行时的情况下启动，安装完成后再注册 DeepSeek Harness。否则，一台只装了需要该 profile 的 DSH 的机器永远装不完：守护进程会在安装结束前退出，把安装进程一起带走。
 </Callout>
 
 </Step>

@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 )
 
 // endToEndProvider is a fake automatic provider. Its notification body is

@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestDeriveAgentRuntimeAvailability(t *testing.T) {
@@ -133,7 +133,7 @@ func privateAgentTestFixture(t *testing.T) (agentID, ownerID, memberID string) {
 	t.Cleanup(func() {
 		testPool.Exec(context.Background(), `UPDATE agent_runtime SET visibility = $1 WHERE id = $2`, runtimeVisibility, runtimeID)
 	})
-	ownerEmail := handlerTestUniqueEmail("private-agent-owner@multica.test")
+	ownerEmail := handlerTestUniqueEmail("private-agent-owner@delegora.test")
 	if err := testPool.QueryRow(ctx, `
 		INSERT INTO "user" (name, email)
 		VALUES ('Private Agent Owner', $1)
@@ -153,7 +153,7 @@ func privateAgentTestFixture(t *testing.T) (agentID, ownerID, memberID string) {
 		t.Fatalf("add owner as member: %v", err)
 	}
 
-	plainEmail := handlerTestUniqueEmail("plain-member@multica.test")
+	plainEmail := handlerTestUniqueEmail("plain-member@delegora.test")
 	if err := testPool.QueryRow(ctx, `
 		INSERT INTO "user" (name, email)
 		VALUES ('Plain Member', $1)
@@ -589,7 +589,7 @@ func TestMentionAgent_RejectsCrossWorkspaceAgentUUID(t *testing.T) {
 
 	// Create a separate workspace + agent runtime + private agent.
 	var foreignWorkspaceID, foreignUserID, foreignRuntimeID, foreignAgentID string
-	foreignEmail := handlerTestUniqueEmail("cross-ws-foreign@multica.test")
+	foreignEmail := handlerTestUniqueEmail("cross-ws-foreign@delegora.test")
 	if err := testPool.QueryRow(ctx, `
 		INSERT INTO "user" (name, email)
 		VALUES ('Foreign Owner', $1)

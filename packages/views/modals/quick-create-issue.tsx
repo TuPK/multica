@@ -13,53 +13,53 @@ import {
   MoreHorizontal,
   Settings2,
   X as XIcon,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { DialogTitle } from "@multica/ui/components/ui/dialog";
+import { DialogTitle } from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Button } from "@multica/ui/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { cn } from "@multica/ui/lib/utils";
-import { api, ApiError } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { cn } from "@delegora/ui/lib/utils";
+import { api, ApiError } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink, resolveClickIntent } from "../navigation";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { isProjectArchived } from "@multica/core/projects";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { isProjectArchived } from "@delegora/core/projects";
 import {
   rankFrequentActors,
   useQuickCreateStore,
   type QuickCreateActorType,
-} from "@multica/core/issues/stores/quick-create-store";
+} from "@delegora/core/issues/stores/quick-create-store";
 import {
   useIssueCreateSettingsStore,
   type QuickCreateField,
-} from "@multica/core/issues/stores/issue-create-settings-store";
-import { useIssueDraftStore, type IssueCreateDraft } from "@multica/core/issues/stores/draft-store";
-import { useCreateModeStore } from "@multica/core/issues/stores/create-mode-store";
+} from "@delegora/core/issues/stores/issue-create-settings-store";
+import { useIssueDraftStore, type IssueCreateDraft } from "@delegora/core/issues/stores/draft-store";
+import { useCreateModeStore } from "@delegora/core/issues/stores/create-mode-store";
 import {
   runtimeListOptions,
   checkQuickCreateCliVersion,
   checkQuickCreateFieldsCliVersion,
   readRuntimeCliVersion,
-} from "@multica/core/runtimes";
+} from "@delegora/core/runtimes";
 import {
   createShortcutChord,
   shortcutMatchesEvent,
   useShortcut,
   type ShortcutChord,
-} from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { DeferredTooltip } from "../common/deferred-tooltip";
 import {
@@ -69,24 +69,24 @@ import {
   type RoomWorkflowCheck,
   type SourceContextPreview,
   type Squad,
-} from "@multica/core/types";
-import { assigneeSquadId } from "@multica/core/company";
-import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
+} from "@delegora/core/types";
+import { assigneeSquadId } from "@delegora/core/company";
+import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
 import { ActorAvatar } from "../common/actor-avatar";
 import { ClearablePillButton, PillButton } from "../common/pill-button";
 import { useComposerVoice, VoiceDialogFooter, VoiceMicButton } from "../voice";
 import { ProjectPicker } from "../projects/components/project-picker";
 import { DueDatePicker, PriorityIcon, PriorityPicker } from "../issues/components";
 import { canAssignAgent } from "../issues/components/pickers/assignee-picker";
-import { isAgentRuntimeBound } from "@multica/core/agents";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
 import {
   PropertyPicker,
   PickerItem,
   PickerSection,
   PickerEmpty,
 } from "../issues/components/pickers/property-picker";
-import { useAuthStore } from "@multica/core/auth";
-import { memberListOptions } from "@multica/core/workspace/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { memberListOptions } from "@delegora/core/workspace/queries";
 import {
   ContentEditor,
   type ContentEditorRef,
@@ -96,7 +96,7 @@ import {
   useComposerSubmit,
 } from "../editor";
 import { useIssueCreateUploads } from "./use-issue-create-uploads";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
 import { useT } from "../i18n";
 import { useLimitRecoveryPrompt } from "./use-limit-recovery-prompt";
 import { StorageLimitNotice, storageLimitRefusal, type StorageLimitRefusal } from "../billing/storage-limit-notice";
@@ -401,7 +401,7 @@ export function AgentCreatePanel({
   }, [setActiveMode]);
 
   // Daemon CLI version gate. The agent-create flow needs the runtime's
-  // bundled multica CLI to be ≥ MIN_QUICK_CREATE_CLI_VERSION; older
+  // bundled delegora CLI to be ≥ MIN_QUICK_CREATE_CLI_VERSION; older
   // daemons handle attachments and partial-failure retries incorrectly
   // (see PR #1851 / MUL-1496). Pre-check on the picker so the user gets
   // immediate feedback instead of waiting for the inbox failure; the

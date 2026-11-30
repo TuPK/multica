@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
 )
 
 const (

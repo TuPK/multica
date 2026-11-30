@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // hubLegacyClawHub serves a one-file ClawHub skill under clawHubAPIBase and counts

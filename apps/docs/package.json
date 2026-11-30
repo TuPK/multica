@@ -1,5 +1,5 @@
 {
-  "name": "@multica/docs",
+  "name": "@delegora/docs",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
-    "@multica/core": "workspace:*",
-    "@multica/ui": "workspace:*",
+    "@delegora/core": "workspace:*",
+    "@delegora/ui": "workspace:*",
     "fumadocs-core": "catalog:",
     "fumadocs-mdx": "catalog:",
     "fumadocs-ui": "catalog:",

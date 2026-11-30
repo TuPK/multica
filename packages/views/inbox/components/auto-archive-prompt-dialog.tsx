@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { notificationPreferenceOptions } from "@multica/core/notification-preferences/queries";
-import { useResolveAutoArchivePrompt } from "@multica/core/notification-preferences/mutations";
+import { notificationPreferenceOptions } from "@delegora/core/notification-preferences/queries";
+import { useResolveAutoArchivePrompt } from "@delegora/core/notification-preferences/mutations";
 import {
   AUTO_ARCHIVE_PRESETS,
   autoArchivePreferences,
   type AutoArchivePreset,
-} from "@multica/core/notification-preferences/auto-archive-presets";
-import type { NotificationPreferences } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/notification-preferences/auto-archive-presets";
+import type { NotificationPreferences } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +19,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
 import { toast } from "sonner";
 import { useT } from "../../i18n";
 

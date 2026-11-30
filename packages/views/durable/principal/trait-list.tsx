@@ -10,12 +10,12 @@ import {
   type PrincipalEvidenceCandidate,
   type PrincipalOrigin,
   type PrincipalTrait,
-} from "@multica/core/durable/principal";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Loader2, Pencil, Plus, Trash2 } from "@multica/ui/icons";
+} from "@delegora/core/durable/principal";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Loader2, Pencil, Plus, Trash2 } from "@delegora/ui/icons";
 import { useLocale, useT } from "../../i18n";
 import { KNOWN_DECISION_KINDS, decisionKindLabel, principalErrorMessage } from "./error-copy";
 

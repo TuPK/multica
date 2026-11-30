@@ -6,13 +6,13 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { cn } from "@multica/ui/lib/utils";
-import { BorderBeam } from "@multica/ui/components/common/border-beam";
-import { issueTasksOptions } from "@multica/core/issues/queries";
-import type { AgentTask } from "@multica/core/types";
+} from "@delegora/ui/components/ui/popover";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { cn } from "@delegora/ui/lib/utils";
+import { BorderBeam } from "@delegora/ui/components/common/border-beam";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
+import type { AgentTask } from "@delegora/core/types";
 import { TranscriptButton } from "../../common/task-transcript";
 import { AgentAvatarStack } from "../../agents/components/agent-avatar-stack";
 import { ActiveTaskRow } from "./execution-log-section";

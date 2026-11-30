@@ -1,20 +1,20 @@
 "use client";
 
-import type { WorkspaceUsagePeriod } from "@multica/core/types";
-import { AlertTriangle, RefreshCw } from "@multica/ui/icons";
+import type { WorkspaceUsagePeriod } from "@delegora/core/types";
+import { AlertTriangle, RefreshCw } from "@delegora/ui/icons";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Progress,
   ProgressLabel,
   ProgressValue,
-} from "@multica/ui/components/ui/progress";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+} from "@delegora/ui/components/ui/progress";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useLocale, useT } from "../i18n";
 import { formatStripeMinorAmount } from "../settings/components/billing-format";
 import {

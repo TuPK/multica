@@ -12,7 +12,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 
 /**
  * `workspaceId` is the workspace that owns the attachment, when it may differ

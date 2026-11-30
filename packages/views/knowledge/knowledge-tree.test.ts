@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { KnowledgeBase, KnowledgeDocument } from "@multica/core/knowledge";
+import type { KnowledgeBase, KnowledgeDocument } from "@delegora/core/knowledge";
 import { buildKnowledgeTree, inFolder, isProjectBase } from "./knowledge-tree";
 
 const base = (key: string, extra: Partial<KnowledgeBase> = {}): KnowledgeBase => ({

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError, errorCode } from "@multica/core/api";
+import { ApiError, errorCode } from "@delegora/core/api";
 import {
   isValidShadowEstimateParams,
   SHADOW_DEFAULT_SAMPLE_RATE,
@@ -13,11 +13,11 @@ import {
   shadowNeedsCostConfirmation,
   useShadowEstimate,
   useStartShadowRun,
-} from "@multica/core/durable/shadow";
-import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
-import { AlertTriangle } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/durable/shadow";
+import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
+import { AlertTriangle } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -25,10 +25,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { useT } from "../../i18n";
 
 function formatMicrosUsd(micros: number): string {

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 )
 
 const webhookTestPath = "/api/payments/webhook/sepay"

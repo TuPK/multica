@@ -3,32 +3,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
-import { companySquadMembersOptions } from "@multica/core/company";
-import { useFlowInsights } from "@multica/core/packs";
-import { agentListOptions, memberListOptions, squadSkillsOptions } from "@multica/core/workspace/queries";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { companySquadMembersOptions } from "@delegora/core/company";
+import { useFlowInsights } from "@delegora/core/packs";
+import { agentListOptions, memberListOptions, squadSkillsOptions } from "@delegora/core/workspace/queries";
 import {
   useExportFlowDraft,
   useFlowCapabilities,
   useFlowDraft,
   useValidateFlowDraft,
-} from "@multica/core/flow-drafts";
-import type { FlowCapabilitiesResponse, FlowDocStep, FlowDraft, FlowIssue } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@multica/ui/components/ui/sheet";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+} from "@delegora/core/flow-drafts";
+import type { FlowCapabilitiesResponse, FlowDocStep, FlowDraft, FlowIssue } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@delegora/ui/components/ui/sheet";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertCircle,
   ArrowLeft,
@@ -38,7 +38,7 @@ import {
   Play,
   RotateCcw,
   Upload,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { AppLink, useNavigation } from "../../navigation";
 import { useDraftBuffer } from "./use-draft-buffer";

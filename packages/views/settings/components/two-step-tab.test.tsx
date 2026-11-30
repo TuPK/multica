@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import { renderWithI18n } from "../../test/i18n";
 
 const mockApi = vi.hoisted(() => ({
@@ -13,12 +13,12 @@ const mockApi = vi.hoisted(() => ({
 
 const mockCopyText = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: mockApi,
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({
+vi.mock("@delegora/ui/lib/clipboard", () => ({
   copyText: mockCopyText,
 }));
 
@@ -65,7 +65,7 @@ describe("TwoStepTab", () => {
     window.localStorage.clear();
     mockApi.enrollMFA.mockResolvedValue({
       secret: "JBSWY3DPEHPK3PXP",
-      otpauth_uri: "otpauth://totp/Multica:ada@acme.com?secret=JBSWY3DPEHPK3PXP",
+      otpauth_uri: "otpauth://totp/Delegora:ada@acme.com?secret=JBSWY3DPEHPK3PXP",
     });
     mockApi.confirmMFA.mockResolvedValue({
       recovery_codes: TEN_CODES,
@@ -93,11 +93,11 @@ describe("TwoStepTab", () => {
       expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
     });
     expect(
-      screen.getByText("otpauth://totp/Multica:ada@acme.com?secret=JBSWY3DPEHPK3PXP"),
+      screen.getByText("otpauth://totp/Delegora:ada@acme.com?secret=JBSWY3DPEHPK3PXP"),
     ).toBeInTheDocument();
     expect(screen.getByTestId("qr")).toHaveAttribute(
       "data-value",
-      "otpauth://totp/Multica:ada@acme.com?secret=JBSWY3DPEHPK3PXP",
+      "otpauth://totp/Delegora:ada@acme.com?secret=JBSWY3DPEHPK3PXP",
     );
 
     const codeInput = screen.getByLabelText(/6-digit verification code/i);

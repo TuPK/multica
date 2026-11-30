@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Globe } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, ChevronDown, Globe } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   PropertyPicker,
   PickerEmpty,

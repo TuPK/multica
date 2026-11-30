@@ -17,27 +17,27 @@ import {
   RefreshCw,
   Zap,
   type IconComponent,
-} from "@multica/ui/icons";
-import { childIssuesOptions, issueDetailOptions, useCreateIssueWakeup } from "@multica/core/issues";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { labelListOptions } from "@multica/core/labels/queries";
-import { propertyListOptions } from "@multica/core/properties/queries";
-import { isAgentRuntimeBound } from "@multica/core/agents";
-import { canAssignAgentToIssue, useCurrentMember } from "@multica/core/permissions";
-import { ApiError } from "@multica/core/api";
-import { agentListOptions, memberListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { shortcutMatchesEvent, useShortcut } from "@multica/core/shortcuts";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/icons";
+import { childIssuesOptions, issueDetailOptions, useCreateIssueWakeup } from "@delegora/core/issues";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { labelListOptions } from "@delegora/core/labels/queries";
+import { propertyListOptions } from "@delegora/core/properties/queries";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
+import { canAssignAgentToIssue, useCurrentMember } from "@delegora/core/permissions";
+import { ApiError } from "@delegora/core/api";
+import { agentListOptions, memberListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { shortcutMatchesEvent, useShortcut } from "@delegora/core/shortcuts";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Input } from "@delegora/ui/components/ui/input";
 import { AttachableTextarea } from "../../editor/attachable-textarea";
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { DialogTitle } from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/popover";
+import { DialogTitle } from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -49,8 +49,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useViewingTimezone } from "../../common/use-viewing-timezone";

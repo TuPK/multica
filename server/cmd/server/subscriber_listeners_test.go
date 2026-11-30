@@ -9,12 +9,12 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // subscriberTest helpers — reuse the integration test fixtures from TestMain
@@ -128,7 +128,7 @@ func TestSubscriberIssueCreated_CreatorAndAssignee(t *testing.T) {
 	bus := events.New()
 	registerSubscriberListeners(bus, testPool)
 
-	assigneeEmail := "subscriber-assignee-test@multica.ai"
+	assigneeEmail := "subscriber-assignee-test@delegora.io.vn"
 	assigneeID := createTestUser(t, assigneeEmail)
 	workspaceFixture(t).Member(t, testWorkspaceID, assigneeID, "member")
 	t.Cleanup(func() { cleanupTestUser(t, assigneeEmail) })
@@ -210,7 +210,7 @@ func TestSubscriberIssueCreated_SelfAssign(t *testing.T) {
 
 func TestSubscriberDescriptionMentionsSkipNonRecipients(t *testing.T) {
 	fixture := testutil.New(testPool, testWorkspaceID, testUserID)
-	memberID := fixture.User(t, "Mentioned member", "subscriber-description-mentions@multica.ai")
+	memberID := fixture.User(t, "Mentioned member", "subscriber-description-mentions@delegora.io.vn")
 	fixture.Member(t, testWorkspaceID, memberID, "member")
 	agentID := fixture.Agent(t, "Mentioned agent", "")
 	squadID := fixture.Squad(t, "Mentioned squad", agentID)
@@ -289,7 +289,7 @@ func TestSubscriberIssueUpdated_AssigneeChanged(t *testing.T) {
 	bus := events.New()
 	registerSubscriberListeners(bus, testPool)
 
-	assigneeEmail := "subscriber-new-assignee-test@multica.ai"
+	assigneeEmail := "subscriber-new-assignee-test@delegora.io.vn"
 	assigneeID := createTestUser(t, assigneeEmail)
 	workspaceFixture(t).Member(t, testWorkspaceID, assigneeID, "member")
 	t.Cleanup(func() { cleanupTestUser(t, assigneeEmail) })
@@ -364,7 +364,7 @@ func TestSubscriberCommentCreated_CommenterSubscribed(t *testing.T) {
 	bus := events.New()
 	registerSubscriberListeners(bus, testPool)
 
-	commenterEmail := "subscriber-commenter-test@multica.ai"
+	commenterEmail := "subscriber-commenter-test@delegora.io.vn"
 	commenterID := createTestUser(t, commenterEmail)
 	workspaceFixture(t).Member(t, testWorkspaceID, commenterID, "member")
 	t.Cleanup(func() { cleanupTestUser(t, commenterEmail) })
@@ -488,7 +488,7 @@ func TestSubscriberIssueCreated_NonSubscriberMentionsAreSkipped(t *testing.T) {
 	bus := events.New()
 	registerSubscriberListeners(bus, testPool)
 
-	mentionedEmail := "subscriber-mention-test@multica.ai"
+	mentionedEmail := "subscriber-mention-test@delegora.io.vn"
 	mentionedID := createTestUser(t, mentionedEmail)
 	workspaceFixture(t).Member(t, testWorkspaceID, mentionedID, "member")
 	t.Cleanup(func() { cleanupTestUser(t, mentionedEmail) })

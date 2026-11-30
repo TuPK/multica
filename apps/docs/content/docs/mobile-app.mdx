@@ -30,7 +30,7 @@ Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 pnpm install
 ```
 </Step>
@@ -59,7 +59,7 @@ Builds signed with an Apple Developer Program account stay valid longer and can 
 If Xcode reports `No matching provisioning profiles found`, the default bundle identifier may not belong to your Apple ID. Switch to a reverse-domain name you control and rebuild:
 
 ```bash
-export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.multica
+export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.delegora
 pnpm ios:mobile:device:prod:release
 ```
 
@@ -77,7 +77,7 @@ pnpm ios:mobile:device:prod:release
 
 ## Connecting to a self-hosted instance
 
-Release builds bake the API address into the app. `apps/mobile/.env.production` is committed with the public multica.ai defaults, so a fresh clone builds against production as-is.
+Release builds bake the API address into the app. `apps/mobile/.env.production` is committed with the public delegora.io.vn defaults, so a fresh clone builds against production as-is.
 
 To connect to a self-hosted instance:
 
@@ -90,7 +90,7 @@ EXPO_PUBLIC_API_URL=https://api.example.com
 EXPO_PUBLIC_WEB_URL=https://app.example.com
 ```
 
-The `.local` file overrides the committed defaults key by key and is gitignored, so personal endpoints never reach the repository. `EXPO_PUBLIC_API_URL` is required. `EXPO_PUBLIC_WEB_URL` powers entries like "Copy link" and "Open on web". Set both: a key you leave out falls back to the multica.ai default, so those entries would open multica.ai instead of your instance.
+The `.local` file overrides the committed defaults key by key and is gitignored, so personal endpoints never reach the repository. `EXPO_PUBLIC_API_URL` is required. `EXPO_PUBLIC_WEB_URL` powers entries like "Copy link" and "Open on web". Set both: a key you leave out falls back to the delegora.io.vn default, so those entries would open delegora.io.vn instead of your instance.
 </Step>
 <Step>
 Re-run the build command `pnpm ios:mobile:device:prod:release`. The iPhone must be able to reach the API address; when using a LAN address, don't write `localhost`, which on the iPhone points at the phone itself.

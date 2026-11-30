@@ -13,13 +13,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	"github.com/multica-ai/multica/server/pkg/remotemcp"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/pkg/remotemcp"
 )
 
-const remoteTestBase = "https://api.multica.test"
+const remoteTestBase = "https://api.delegora.test"
 
 // remoteFakeUpstream is a remote MCP app and its authorization server.
 type remoteFakeUpstream struct {
@@ -408,7 +408,7 @@ func TestRemoteApps_RefreshSurvivesCallerAndDeadClient(t *testing.T) {
 	}
 	search := map[string]any{"name": "search_screens", "arguments": map[string]any{}}
 
-	// A Composio-style guess on multica_apps points at the app's own server.
+	// A Composio-style guess on delegora_apps points at the app's own server.
 	for _, tool := range []string{"apps_get_tool", "apps_run_tool"} {
 		if _, text, _ := f.gateway(t, token, tool, map[string]any{"tool": "MOBBIN_SEARCH_SCREENS"}); !strings.Contains(text, `MCP server "mobbin"`) {
 			t.Fatalf("%s = %s", tool, text)

@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { AppDetailPage } from "@multica/views/apps";
+import { AppDetailPage } from "@delegora/views/apps";
 
 export default function AppDetailRoute({
   params,

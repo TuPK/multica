@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/litscout/cache"
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/cache"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // Query is one search against one source.
@@ -83,7 +83,7 @@ type Client struct {
 }
 
 // UserAgent identifies the tool to the APIs.
-const UserAgent = "MulticaLitScout/1.0 (+https://multica.ai)"
+const UserAgent = "DelegoraLitScout/1.0 (+https://delegora.io.vn)"
 
 func (c *Client) retries() int {
 	if c.MaxRetries < 0 {

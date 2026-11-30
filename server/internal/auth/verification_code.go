@@ -13,9 +13,9 @@ import (
 // for HMAC-SHA256 verification code digests. When unset, a domain-separated
 // 32-byte key is derived from JWT_SECRET via HKDF-SHA256 so existing
 // deployments require no additional secret to roll out safely.
-const VerificationCodeSecretEnv = "MULTICA_VERIFICATION_CODE_SECRET"
+const VerificationCodeSecretEnv = "DELEGORA_VERIFICATION_CODE_SECRET"
 
-const verificationCodeHKDFInfo = "multica:verification-code-hmac:v1"
+const verificationCodeHKDFInfo = "delegora:verification-code-hmac:v1"
 
 func verificationCodeHMACKey() []byte {
 	var root []byte

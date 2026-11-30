@@ -48,7 +48,7 @@ describe("daemonCommands", () => {
     expect(result.tokenCmd).toContain(
       "delegora config set app_url https://app.example.com",
     );
-    expect(result.tokenCmd).not.toContain("multica.ai");
+    expect(result.tokenCmd).not.toContain("delegora.io.vn");
   });
 
   it.each<{ name: string; config: DaemonSetupConfig; status: string }>([

@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // Publish policies (spec 3.3) and the critic's review. Anyone who writes may

@@ -47,7 +47,7 @@ function researchManifest(runId: string) {
   for (const step of doc.steps) {
     if (step.status?.name) step.status.name = `${step.status.name} ${runId}`.slice(0, 40);
   }
-  return { format: "multica.flow-manifest/v1", name: "Research flow", doc };
+  return { format: "delegora.flow-manifest/v1", name: "Research flow", doc };
 }
 
 async function noHorizontalScroll(page: Page, where: string) {
@@ -83,7 +83,7 @@ async function callApi<T = unknown>(api: TestApiClient, method: string, path: st
 /** A second flow of the squad, a lineage of its own, so that the create form has a workflow to choose. */
 function newsletterManifest() {
   return {
-    format: "multica.flow-manifest/v1",
+    format: "delegora.flow-manifest/v1",
     name: "Newsletter flow",
     doc: {
       version: 2,
@@ -166,7 +166,7 @@ test.describe("Flow draft editor, laptop and phone", () => {
     await page.getByRole("button", { name: /import a file/i }).click();
 
     const manifest = researchManifest(runId);
-    await page.getByPlaceholder(/multica\.flow-manifest\/v1/).fill(JSON.stringify(manifest));
+    await page.getByPlaceholder(/delegora\.flow-manifest\/v1/).fill(JSON.stringify(manifest));
     await shot(page, "03-import-dialog-1280");
     await page.getByRole("button", { name: /^import$/i }).click();
     await page.waitForURL(new RegExp(`/squads/${squad.id}/workflows/[0-9a-f-]{36}`), { timeout: 30_000 });
@@ -297,7 +297,7 @@ test.describe("Flow draft editor, laptop and phone", () => {
     await page.goto(`/${slug}/issues`, { waitUntil: "domcontentloaded" });
     // The create form opens in manual mode, the one with a title and an assignee. The helper of the other specs
     // waits for the sidebar, which a phone does not show, so the preference is set here.
-    await page.evaluate(() => localStorage.setItem("multica_create_mode", JSON.stringify({ state: { lastMode: "manual" }, version: 0 })));
+    await page.evaluate(() => localStorage.setItem("delegora_create_mode", JSON.stringify({ state: { lastMode: "manual" }, version: 0 })));
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "New issue" }).first().click();
     const createDialog = page.getByRole("dialog");

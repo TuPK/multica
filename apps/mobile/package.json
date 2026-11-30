@@ -1,5 +1,5 @@
 {
-  "name": "@multica/mobile",
+  "name": "@delegora/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
@@ -23,7 +23,7 @@
     "@expo/dom-webview": "~57.0.1",
     "@expo/metro-runtime": "~57.0.16",
     "@expo/vector-icons": "^15.1.1",
-    "@multica/core": "workspace:*",
+    "@delegora/core": "workspace:*",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-segmented-control/segmented-control": "2.5.7",

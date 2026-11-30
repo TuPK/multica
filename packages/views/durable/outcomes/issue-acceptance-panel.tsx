@@ -18,9 +18,9 @@ import {
   type Outcome,
   type Verification,
   type VerificationResult,
-} from "@multica/core/durable/outcomes";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/durable/outcomes";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -28,14 +28,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Archive, Plus } from "@multica/ui/icons";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Archive, Plus } from "@delegora/ui/icons";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import { useT } from "../../i18n";
 import { IssueSidebarSectionHeader } from "../../issues/components/issue-sidebar-section";
 import { VerdictChip } from "./verdict-chip";

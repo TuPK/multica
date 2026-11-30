@@ -3,9 +3,9 @@ import {
   matchLocale,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from "@multica/core/i18n";
+} from "@delegora/core/i18n";
 
-export const MULTICA_LOCALE_HEADER = "x-multica-locale";
+export const DELEGORA_LOCALE_HEADER = "x-delegora-locale";
 
 export function isSupportedLocale(
   value: string | null,

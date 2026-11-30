@@ -84,14 +84,14 @@ bypasses UFW for published ports, so the firewall must allow only what you inten
    TLS_DOMAIN=delegora.io.vn
    TLS_EMAIL=contact@delegora.io.vn
    FRONTEND_ORIGIN=https://app.delegora.io.vn
-   MULTICA_PUBLIC_URL=https://app.delegora.io.vn
-   MULTICA_TRUSTED_PROXIES=172.16.0.0/12
+   DELEGORA_PUBLIC_URL=https://app.delegora.io.vn
+   DELEGORA_TRUSTED_PROXIES=172.16.0.0/12
    RATE_LIMIT_TRUSTED_PROXIES=172.16.0.0/12
    ```
 
-   `MULTICA_TRUSTED_PROXIES` and `RATE_LIMIT_TRUSTED_PROXIES` must cover the address
+   `DELEGORA_TRUSTED_PROXIES` and `RATE_LIMIT_TRUSTED_PROXIES` must cover the address
    nginx has on the compose network. Check it with
-   `docker network inspect multica_default` and widen the range if needed.
+   `docker network inspect delegora_default` and widen the range if needed.
 
 ## Operating it
 

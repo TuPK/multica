@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // This file is the WeCom side of the brief push (spec 2.7). WeCom has no REST

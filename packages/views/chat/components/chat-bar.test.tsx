@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { chatSessionsOptions, pendingChatTasksOptions } from "@multica/core/chat/queries";
-import type { ChatSession } from "@multica/core/types";
+import { chatSessionsOptions, pendingChatTasksOptions } from "@delegora/core/chat/queries";
+import type { ChatSession } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { renderWithI18n } from "../../test/i18n";
 import { ChatBar } from "./chat-bar";
@@ -25,18 +25,18 @@ const h = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   useChatStore: Object.assign(
     (selector: (state: typeof h.chat) => unknown) => selector(h.chat),
     { getState: () => h.chat },
   ),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-test" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-test" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ chat: () => "/acme/chat" }),
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { getBaseUrl: () => "http://localhost" },
 }));
 

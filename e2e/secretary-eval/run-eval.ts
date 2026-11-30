@@ -13,9 +13,9 @@
  * Options: --scenario <id> (repeatable), --keep (do not delete the seeded data).
  *
  * Environment:
- *   MULTICA_API                  default http://localhost:8080
- *   MULTICA_TOKEN                personal access token (mul_...) of an owner or admin
- *   MULTICA_WORKSPACE_ID         the evaluation workspace
+ *   DELEGORA_API                  default http://localhost:8080
+ *   DELEGORA_TOKEN                personal access token (mul_...) of an owner or admin
+ *   DELEGORA_WORKSPACE_ID         the evaluation workspace
  *   SECRETARY_EVAL_RUNTIME_ID    runtime the evaluation leaders are created on
  *   SECRETARY_EVAL_SECRETARY_ID  the workspace's Secretary agent
  *   SECRETARY_EVAL_LIVE=1        required for --mode live; the runner refuses without it
@@ -511,13 +511,13 @@ async function main() {
     return;
   }
 
-  const base = process.env.MULTICA_API ?? "http://localhost:8080";
-  const token = process.env.MULTICA_TOKEN ?? "";
-  const workspaceId = process.env.MULTICA_WORKSPACE_ID ?? "";
+  const base = process.env.DELEGORA_API ?? "http://localhost:8080";
+  const token = process.env.DELEGORA_TOKEN ?? "";
+  const workspaceId = process.env.DELEGORA_WORKSPACE_ID ?? "";
   const runtimeId = process.env.SECRETARY_EVAL_RUNTIME_ID ?? "";
   const secretaryId = process.env.SECRETARY_EVAL_SECRETARY_ID ?? "";
   if (!token || !workspaceId || !runtimeId || !secretaryId) {
-    exitWith("Set MULTICA_TOKEN, MULTICA_WORKSPACE_ID, SECRETARY_EVAL_RUNTIME_ID and SECRETARY_EVAL_SECRETARY_ID.", 2);
+    exitWith("Set DELEGORA_TOKEN, DELEGORA_WORKSPACE_ID, SECRETARY_EVAL_RUNTIME_ID and SECRETARY_EVAL_SECRETARY_ID.", 2);
   }
   const timeoutMs = Number(process.env.SECRETARY_EVAL_TIMEOUT_MS ?? 30 * 60 * 1000);
   const api = new Api(base, token, workspaceId);

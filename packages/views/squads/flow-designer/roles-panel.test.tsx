@@ -3,11 +3,11 @@
 import React from "react";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FlowDoc } from "@multica/core/types";
+import type { FlowDoc } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { RolesPanel } from "./roles-panel";
 
-vi.mock("@multica/core/paths", () => ({ useWorkspacePaths: () => ({ squadDetail: (id: string) => `/acme/squads/${id}` }) }));
+vi.mock("@delegora/core/paths", () => ({ useWorkspacePaths: () => ({ squadDetail: (id: string) => `/acme/squads/${id}` }) }));
 vi.mock("../../navigation", () => ({
   AppLink: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Eye, EyeOff } from "@multica/ui/icons";
+import { Eye, EyeOff } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { maskAutopilotWebhookUrl } from "@multica/core/autopilots";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
+import { maskAutopilotWebhookUrl } from "@delegora/core/autopilots";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { useT } from "../../i18n";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 
 const SIZES = {
   // Trigger row on the detail page — compact, sits inline with the row actions.

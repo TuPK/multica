@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Audit export for staff (spec R6 section 3c.8, QT18, D105). A range of at most

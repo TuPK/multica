@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/tenantpolicy"
+	"github.com/TuPK/multica/platform-management/internal/tenantpolicy"
 )
 
 // Spec R6 section 3c.4 (QT6): the tenant floor. Writing needs a plan feature in

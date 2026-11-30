@@ -61,10 +61,10 @@ delegora company quiet --disable
 各エントリには、種類、実行者（人、エージェント、システム、またはポリシー）、対象、サマリー、詳細があります。**ガバナンス** の **Log**（ログ）タブを開くと、種類、実行者、対象で絞り込んだり、CSV をエクスポートしたりできます。
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/governance/events?kind=budget_hold"
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  -o governance.csv "$MULTICA_API/api/governance/events.csv"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/governance/events?kind=budget_hold"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  -o governance.csv "$DELEGORA_API/api/governance/events.csv"
 ```
 
 CSV のエクスポートは50,000行が上限です。それを超えると HTTP 413 を返すので、絞り込みを狭めてから再度エクスポートしてください。

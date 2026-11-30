@@ -1,7 +1,7 @@
 "use client";
 
-import { buttonVariants } from "@multica/ui/components/ui/button";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { buttonVariants } from "@delegora/ui/components/ui/button";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { useT } from "../i18n";
 import { AppLink } from "../navigation";
 

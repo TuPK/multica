@@ -1,5 +1,5 @@
-import reactConfig from "@multica/eslint-config/react";
-import { NO_ROUND_CONTROLS } from "@multica/eslint-config/control-shape";
+import reactConfig from "@delegora/eslint-config/react";
+import { NO_ROUND_CONTROLS } from "@delegora/eslint-config/control-shape";
 
 export default [
   ...reactConfig,

@@ -2,13 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
-import { useSeatOfferList, type SeatOffer } from "@multica/core/durable/seat-offers";
-import { Plus, RefreshCw } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
+import { useSeatOfferList, type SeatOffer } from "@delegora/core/durable/seat-offers";
+import { Plus, RefreshCw } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT, useTimeAgo } from "../i18n";
 import { useReachEnabled } from "../durable/reach/use-reach-enabled";
 import { ApplySeatOfferDialog } from "./seat-offer-apply-dialog";

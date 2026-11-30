@@ -10,15 +10,15 @@ import {
   type ReactNode,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { ApiError, errorCode } from "@multica/core/api";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useModalStore } from "@multica/core/modals";
-import { useIssueDraftStore } from "@multica/core/issues/stores/draft-store";
-import { cachedIssueRouteRef } from "@multica/core/issues/canonical-id";
-import { useInboxSelectionStore, type LastInboxCleared } from "@multica/core/inbox/selection-store";
-import { inboxRowKey, nextInboxRow } from "@multica/core/inbox/open-row";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { ApiError, errorCode } from "@delegora/core/api";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useModalStore } from "@delegora/core/modals";
+import { useIssueDraftStore } from "@delegora/core/issues/stores/draft-store";
+import { cachedIssueRouteRef } from "@delegora/core/issues/canonical-id";
+import { useInboxSelectionStore, type LastInboxCleared } from "@delegora/core/inbox/selection-store";
+import { inboxRowKey, nextInboxRow } from "@delegora/core/inbox/open-row";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import {
   inboxListOptions,
   archivedInboxLookupOptions,
@@ -26,7 +26,7 @@ import {
   deduplicateArchivedInboxItems,
   findSnoozedInboxIssue,
   useInboxUnreadCount,
-} from "@multica/core/inbox/queries";
+} from "@delegora/core/inbox/queries";
 import {
   useMarkInboxRead,
   useMarkInboxUnread,
@@ -36,7 +36,7 @@ import {
   useArchiveCompletedInbox,
   useRetrySourceContextQuickCreate,
   type InboxUnsubscribeScope,
-} from "@multica/core/inbox/mutations";
+} from "@delegora/core/inbox/mutations";
 import {
   effectiveInboxFilters,
   filterInboxItems,
@@ -46,7 +46,7 @@ import {
   useInboxFilters,
   useInboxFilterStore,
   type InboxAgentFilter,
-} from "@multica/core/inbox/filter-store";
+} from "@delegora/core/inbox/filter-store";
 
 import { IssueDetail, issueHighlightMementoKey, type IssueDetailInboxHost } from "../../issues/components/issue-detail";
 import { IssueInboxBar } from "../../issues/actions/issue-inbox-actions";
@@ -55,7 +55,7 @@ import { useRegisterCommandBarContext } from "../../search/register-context";
 import { IssuePeekHost } from "../../issues/components/issue-peek";
 import { useIssueSurfaceActivity } from "../../issues/surface/activity";
 import { useViewStateWriter } from "../../platform";
-import { ErrorBoundary } from "@multica/ui/components/common/error-boundary";
+import { ErrorBoundary } from "@delegora/ui/components/common/error-boundary";
 import { AppLink, useNavigation, useReportNavigating } from "../../navigation";
 import { toast } from "sonner";
 import {
@@ -69,24 +69,24 @@ import {
   BookCheck,
   ListChecks,
   AlarmClock,
-} from "@multica/ui/icons";
-import type { InboxItem } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/ui/icons";
+import type { InboxItem } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+} from "@delegora/ui/components/ui/tooltip";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { useIsCompact } from "@multica/ui/hooks/use-mobile";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { useIsCompact } from "@delegora/ui/hooks/use-mobile";
 import { CollapsedNavTrigger, PageHeader } from "../../layout/page-header";
 import { PanelHeader } from "../../layout/panel-nav";
 import { InboxArchiveAllDialog } from "./inbox-archive-all-dialog";
@@ -1137,7 +1137,7 @@ export function InboxPage() {
           key={detailIssueId}
           issueId={detailIssueId}
           defaultSidebarOpen={false}
-          layoutId="multica_inbox_issue_detail_layout"
+          layoutId="delegora_inbox_issue_detail_layout"
           highlightCommentId={landingCommentId}
           highlightRequestToken={highlightRequestToken}
           // A row clicked on another page could not clear this page's record

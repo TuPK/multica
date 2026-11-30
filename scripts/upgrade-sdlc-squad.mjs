@@ -8,7 +8,7 @@
 //
 // Without --apply it writes nothing: it reports what would change and asks the server to check the
 // workflow write (a dry run). It reads the server, workspace and token of `delegora login` from
-// ~/.multica/config.json (override with MULTICA_SERVER_URL, MULTICA_WORKSPACE_ID, MULTICA_TOKEN).
+// ~/.delegora/config.json (override with DELEGORA_SERVER_URL, DELEGORA_WORKSPACE_ID, DELEGORA_TOKEN).
 // It bundles packages/core/squads/upgrade.ts with the repo's esbuild.
 
 import { execFileSync } from "node:child_process";
@@ -23,13 +23,13 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const templateId = args.includes("--template") ? args[args.indexOf("--template") + 1] : "sdlc_greenfield";
 
-const cfgPath = join(homedir(), ".multica", "config.json");
+const cfgPath = join(homedir(), ".delegora", "config.json");
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
-const server = (process.env.MULTICA_SERVER_URL ?? cfg.server_url ?? "").replace(/\/$/, "");
-const workspaceId = process.env.MULTICA_WORKSPACE_ID ?? cfg.workspace_id;
-const token = process.env.MULTICA_TOKEN ?? cfg.token;
+const server = (process.env.DELEGORA_SERVER_URL ?? cfg.server_url ?? "").replace(/\/$/, "");
+const workspaceId = process.env.DELEGORA_WORKSPACE_ID ?? cfg.workspace_id;
+const token = process.env.DELEGORA_TOKEN ?? cfg.token;
 if (!server || !workspaceId || !token) {
-  console.error("Missing server, workspace or token: run `delegora login`, or set MULTICA_SERVER_URL, MULTICA_WORKSPACE_ID and MULTICA_TOKEN.");
+  console.error("Missing server, workspace or token: run `delegora login`, or set DELEGORA_SERVER_URL, DELEGORA_WORKSPACE_ID and DELEGORA_TOKEN.");
   process.exit(1);
 }
 

@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/text/cases"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 func queryTerms(query string) []string {

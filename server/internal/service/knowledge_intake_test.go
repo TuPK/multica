@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/knowledge"
 )
 
 // marketSizingBody carries every heading of market_report except Sources.

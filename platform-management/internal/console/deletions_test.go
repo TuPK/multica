@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/deletionrequest"
+	"github.com/TuPK/multica/platform-management/internal/deletionrequest"
 )
 
 const (

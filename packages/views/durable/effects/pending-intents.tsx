@@ -1,8 +1,8 @@
 "use client";
 
-import { useIntents } from "@multica/core/durable/intents";
-import { groupIntents } from "@multica/core/durable/intents";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useIntents } from "@delegora/core/durable/intents";
+import { groupIntents } from "@delegora/core/durable/intents";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import { useT } from "../../i18n";
 import { IntentBatchCard } from "./intent-batch-card";
 import { IntentCard } from "./intent-card";

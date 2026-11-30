@@ -2,34 +2,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import type { AppsOverview, MemberRole } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import type { AppsOverview, MemberRole } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { renderWithI18n } from "../../test/i18n";
 import { AppDetailPage } from "./app-detail-page";
 
-vi.mock("@multica/core/api", () => ({ ApiError: class ApiError extends Error {}, api: {
+vi.mock("@delegora/core/api", () => ({ ApiError: class ApiError extends Error {}, api: {
   getAppsOverview: vi.fn(), listAppCatalog: vi.fn(), listAgents: vi.fn(), updateAgentApps: vi.fn(),
   listAppActivity: vi.fn(), getIssue: vi.fn(), requestTeamApp: vi.fn(), dismissTeamAppRequests: vi.fn(),
   connectApp: vi.fn(),
 } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useWorkspacePaths: () => ({
     apps: () => "/acme/apps",
     issueDetail: (id: string) => `/acme/issues/${id}`,
   }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => `Name ${id}` }),
 }));
 const viewer = vi.hoisted(() => ({ role: "member" as MemberRole }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "me", role: viewer.role, member: null, isLoading: false }),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "me" } };
   return { useAuthStore: (selector: (s: typeof state) => unknown) => selector(state) };
 });

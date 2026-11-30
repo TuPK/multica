@@ -1,7 +1,7 @@
 "use client";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { FileText } from "@multica/ui/icons";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { FileText } from "@delegora/ui/icons";
 import { CollectionPageState } from "../../layout/collection-page";
 import { useT } from "../../i18n";
 

@@ -133,10 +133,10 @@ func TestNormalize_SkillsOnlyHasNoAgents(t *testing.T) {
 	}
 }
 
-func TestNormalize_MulticaPack(t *testing.T) {
-	b := loadDir(t, "multica_pack")
+func TestNormalize_DelegoraPack(t *testing.T) {
+	b := loadDir(t, "delegora_pack")
 	p := mustNormalize(t, b)
-	if p.Format != FormatMulticaPack || p.ID != "field-researcher" || p.Version != "1.2.0" || p.Name != "Field Researcher" || p.Leader != "" {
+	if p.Format != FormatDelegoraPack || p.ID != "field-researcher" || p.Version != "1.2.0" || p.Name != "Field Researcher" || p.Leader != "" {
 		t.Fatalf("format %q id %q version %q name %q leader %q", p.Format, p.ID, p.Version, p.Name, p.Leader)
 	}
 	if len(p.Agents) != 1 {
@@ -227,7 +227,7 @@ func TestNormalize_NativeBundleKeepsLeaderAndFlow(t *testing.T) {
 	})
 	t.Run("a manifest that cannot be read is a refused bundle", func(t *testing.T) {
 		for name, content := range map[string]string{
-			"not json":       `{"format": "multica.squad-bundle/v1", "agents": [`,
+			"not json":       `{"format": "delegora.squad-bundle/v1", "agents": [`,
 			"another format": `{"format": "something/else", "leader": "a", "agents": []}`,
 		} {
 			_, err := Normalize(edit(b, map[string]string{"squad-bundle.json": content}))
@@ -285,7 +285,7 @@ func TestNormalize_AgentKeyFromName(t *testing.T) {
 }
 
 func TestReferences_ListedNotParsed(t *testing.T) {
-	for _, dir := range []string{"claude_agents", "native_bundle", "multica_pack", "skills_only"} {
+	for _, dir := range []string{"claude_agents", "native_bundle", "delegora_pack", "skills_only"} {
 		b := loadDir(t, dir)
 		before := mustNormalize(t, b)
 

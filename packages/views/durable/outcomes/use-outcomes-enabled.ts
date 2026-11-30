@@ -1,5 +1,5 @@
-import { useFeatureEnabled } from "@multica/core/config";
-import { DURABLE_FLAGS } from "@multica/core/durable";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DURABLE_FLAGS } from "@delegora/core/durable";
 
 /**
  * Whether the acceptance block, the Outcomes tab, the track record and the envelope are on

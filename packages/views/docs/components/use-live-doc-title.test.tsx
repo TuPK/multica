@@ -2,12 +2,12 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import type { Doc } from "@multica/core/types";
-import { api } from "@multica/core/api";
+import type { Doc } from "@delegora/core/types";
+import { api } from "@delegora/core/api";
 import { useLiveDocTitle } from "./use-live-doc-title";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/api", () => ({ api: { updateDoc: vi.fn() } }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/api", () => ({ api: { updateDoc: vi.fn() } }));
 
 const doc: Doc = {
   id: "doc",

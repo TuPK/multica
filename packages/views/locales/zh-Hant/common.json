@@ -140,7 +140,7 @@
   "not_found": {
     "title": "頁面未找到",
     "description": "你要查詢的頁面不存在或已被移動。",
-    "back_to_multica": "返回 Delegora"
+    "back_to_delegora": "返回 Delegora"
   },
   "navigation": {
     "open_in_new_tab": "在新標籤頁開啟"

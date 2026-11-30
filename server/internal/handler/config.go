@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/storage"
 )
 
 type AppConfig struct {
@@ -48,18 +48,18 @@ type AppConfig struct {
 	// missing self-host configuration. Older clients ignore this additive field.
 	DaemonSetupTarget string `json:"daemon_setup_target"`
 
-	// VCSIntegrationAvailable mirrors the MULTICA_VCS_INTEGRATION_ENABLED
+	// VCSIntegrationAvailable mirrors the DELEGORA_VCS_INTEGRATION_ENABLED
 	// deployment switch so the Settings UI can hide the whole self-hosted Git
 	// provider section on deployments where it is off (the managed cloud),
 	// instead of rendering it and surfacing an operator-only "missing
-	// MULTICA_VCS_SECRET_KEY" hint a cloud user cannot resolve. Omitted when
+	// DELEGORA_VCS_SECRET_KEY" hint a cloud user cannot resolve. Omitted when
 	// false so the managed-cloud response keeps its previous shape; the UI
 	// defaults absent to false (hidden).
 	VCSIntegrationAvailable bool `json:"vcs_integration_available,omitempty"`
 
 	// ThemeStoreEnabled tells the app it can browse and install community
 	// themes through /api/theme-store. Omitted when the store could not start
-	// (an invalid MULTICA_THEME_REGISTRY_URL), and older servers omit it too,
+	// (an invalid DELEGORA_THEME_REGISTRY_URL), and older servers omit it too,
 	// so the app shows no Browse entry and makes no store requests.
 	ThemeStoreEnabled bool `json:"theme_store_enabled,omitempty"`
 
@@ -189,9 +189,9 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 func daemonSetupURLsFromEnv() (string, string) {
-	serverURL := normalizePublicURL(os.Getenv("MULTICA_DAEMON_SERVER_URL"))
+	serverURL := normalizePublicURL(os.Getenv("DELEGORA_DAEMON_SERVER_URL"))
 	if serverURL == "" {
-		serverURL = normalizePublicURL(os.Getenv("MULTICA_PUBLIC_URL"))
+		serverURL = normalizePublicURL(os.Getenv("DELEGORA_PUBLIC_URL"))
 	}
 	appURL := resolveFrontendAppURL()
 	if appURL == "" {
@@ -208,11 +208,11 @@ func daemonSetupURLsFromEnv() (string, string) {
 }
 
 // resolveFrontendAppURL returns the operator-configured frontend origin
-// (MULTICA_APP_URL, falling back to FRONTEND_ORIGIN), normalized. Shared by
+// (DELEGORA_APP_URL, falling back to FRONTEND_ORIGIN), normalized. Shared by
 // the daemon-setup URLs and the managed-cloud detection so both read the same
 // signal.
 func resolveFrontendAppURL() string {
-	appURL := normalizePublicURL(os.Getenv("MULTICA_APP_URL"))
+	appURL := normalizePublicURL(os.Getenv("DELEGORA_APP_URL"))
 	if appURL == "" {
 		appURL = normalizePublicURL(os.Getenv("FRONTEND_ORIGIN"))
 	}
@@ -224,20 +224,20 @@ func normalizePublicURL(raw string) string {
 }
 
 // isOfficialCloudDaemonConfig reports whether this deployment is the official
-// Delegora Cloud, identified by its frontend host alone (multica.ai). The
+// Delegora Cloud, identified by its frontend host alone (delegora.io.vn). The
 // daemon setup for the managed cloud is always
-// `delegora setup` (which hardcodes api.multica.ai), so the per-deployment URLs
-// must be omitted from /api/config even when MULTICA_PUBLIC_URL is unset or
-// misconfigured. Previously this also required serverURL==api.multica.ai, so a
-// cloud deployment that forgot MULTICA_PUBLIC_URL fell through and emitted a
-// `setup self-host --server-url https://multica.ai` command — pointing the
+// `delegora setup` (which hardcodes api.delegora.io.vn), so the per-deployment URLs
+// must be omitted from /api/config even when DELEGORA_PUBLIC_URL is unset or
+// misconfigured. Previously this also required serverURL==api.delegora.io.vn, so a
+// cloud deployment that forgot DELEGORA_PUBLIC_URL fell through and emitted a
+// `setup self-host --server-url https://delegora.io.vn` command — pointing the
 // daemon's backend at the frontend (no /health, no WebSocket proxy).
 func isOfficialCloudDaemonConfig(appURL string) bool {
-	return urlHostEquals(appURL, "multica.ai")
+	return urlHostEquals(appURL, "delegora.io.vn")
 }
 
 // isOfficialCloudDeployment reports whether this server is the official Delegora
-// Cloud, reusing the same frontend-host signal as the daemon setup (multica.ai).
+// Cloud, reusing the same frontend-host signal as the daemon setup (delegora.io.vn).
 // Managed-cloud-only behavior — such as suppressing the Help popover's
 // server-version row, which only matters to self-hosted operators — is gated on
 // this.

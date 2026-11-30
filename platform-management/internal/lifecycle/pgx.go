@@ -11,11 +11,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/workspacestatus"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/workspacestatus"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 // Pool is the part of *pgxpool.Pool the store uses.

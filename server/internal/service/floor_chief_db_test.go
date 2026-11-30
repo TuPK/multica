@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // TestFloorChiefRoutineIsCreatedOncePerChief covers the floor brief routine (spec

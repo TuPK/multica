@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { issueKeys } from "@multica/core/issues/queries";
-import { parseMentions } from "@multica/core/issues/comment-trigger-outcomes";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import type { CommentTriggerPreviewAgent, CommentTriggerOutcome } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { parseMentions } from "@delegora/core/issues/comment-trigger-outcomes";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import type { CommentTriggerPreviewAgent, CommentTriggerOutcome } from "@delegora/core/types";
 
 const COMMENT_TRIGGER_PREVIEW_DEBOUNCE_MS = 300;
 const NOTE_COMMAND_RE = /^\/note(?:$|\s)/i;

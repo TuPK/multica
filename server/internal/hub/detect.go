@@ -5,8 +5,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/skill"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/internal/skill"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
 )
 
 // Detect decides whether a bundle installs as a skill or a plugin.

@@ -30,7 +30,7 @@ Clone o repositório e instale as dependências:
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 pnpm install
 ```
 </Step>
@@ -59,7 +59,7 @@ Builds assinados com uma conta do Apple Developer Program permanecem válidos po
 Se o Xcode informar `No matching provisioning profiles found`, o identificador de pacote (bundle identifier) padrão pode não pertencer à sua Conta Apple. Troque para um nome em formato de domínio reverso que você controle e compile novamente:
 
 ```bash
-export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.multica
+export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.delegora
 pnpm ios:mobile:device:prod:release
 ```
 
@@ -77,7 +77,7 @@ pnpm ios:mobile:device:prod:release
 
 ## Conectando a uma instância self-hosted
 
-Builds Release gravam o endereço da API dentro do aplicativo. `apps/mobile/.env.production` vem no repositório com os padrões públicos de multica.ai, então um clone novo compila apontando para produção sem ajustes.
+Builds Release gravam o endereço da API dentro do aplicativo. `apps/mobile/.env.production` vem no repositório com os padrões públicos de delegora.io.vn, então um clone novo compila apontando para produção sem ajustes.
 
 Para conectar a uma instância self-hosted:
 
@@ -90,7 +90,7 @@ EXPO_PUBLIC_API_URL=https://api.example.com
 EXPO_PUBLIC_WEB_URL=https://app.example.com
 ```
 
-O arquivo `.local` sobrescreve os padrões do repositório chave por chave e está no `.gitignore`, evitando que endpoints pessoais cheguem ao repositório. `EXPO_PUBLIC_API_URL` é obrigatório. `EXPO_PUBLIC_WEB_URL` alimenta ações como "Copiar link" e "Abrir na web". Defina ambos: qualquer chave omitida recai no padrão de multica.ai, fazendo essas ações abrirem multica.ai em vez da sua instância.
+O arquivo `.local` sobrescreve os padrões do repositório chave por chave e está no `.gitignore`, evitando que endpoints pessoais cheguem ao repositório. `EXPO_PUBLIC_API_URL` é obrigatório. `EXPO_PUBLIC_WEB_URL` alimenta ações como "Copiar link" e "Abrir na web". Defina ambos: qualquer chave omitida recai no padrão de delegora.io.vn, fazendo essas ações abrirem delegora.io.vn em vez da sua instância.
 </Step>
 <Step>
 Execute novamente o comando de build `pnpm ios:mobile:device:prod:release`. O iPhone precisa conseguir alcançar o endereço da API; ao usar um endereço na rede local (LAN), não use `localhost`, pois no iPhone ele aponta para o próprio celular.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { ShortcutActionId } from "@multica/core/shortcuts";
+import type { ShortcutActionId } from "@delegora/core/shortcuts";
 import { isInboxShortcut } from "./inbox-shortcut";
 import { hasInboxUndo } from "./inbox-undo-toast";
 

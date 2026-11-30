@@ -6,28 +6,28 @@ import {
   useState,
   type PointerEventHandler,
 } from "react";
-import { ArrowLeft, ArrowRight } from "@multica/ui/icons";
-import { SidebarTrigger } from "@multica/ui/components/ui/sidebar";
+import { ArrowLeft, ArrowRight } from "@delegora/ui/icons";
+import { SidebarTrigger } from "@delegora/ui/components/ui/sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+} from "@delegora/ui/components/ui/tooltip";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import {
   ResourceLeadingVisual,
   useAppShell,
   useTabPresentation,
-} from "@multica/views/layout";
-import { ActionShortcutKeycaps } from "@multica/views/common/shortcut-keycaps";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/views/layout";
+import { ActionShortcutKeycaps } from "@delegora/views/common/shortcut-keycaps";
+import { useT } from "@delegora/views/i18n";
 import { useTabHistory } from "@/hooks/use-tab-history";
 import { browsingHistoryKeyForUrl } from "@/stores/tab-store";
 

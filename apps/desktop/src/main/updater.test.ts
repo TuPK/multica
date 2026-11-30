@@ -185,7 +185,7 @@ function makeWindowWithThrowingSend(error: Error) {
 describe("setupAutoUpdater", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    ctx.userDataPath = mkdtempSync(join(tmpdir(), "multica-updater-test-"));
+    ctx.userDataPath = mkdtempSync(join(tmpdir(), "delegora-updater-test-"));
     ctx.handlers.clear();
     ctx.ipcHandlers.clear();
     ctx.ipcHandle.mockClear();
@@ -392,7 +392,7 @@ describe("Windows update installation", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    ctx.userDataPath = mkdtempSync(join(tmpdir(), "multica-updater-gate-"));
+    ctx.userDataPath = mkdtempSync(join(tmpdir(), "delegora-updater-gate-"));
     ctx.handlers.clear();
     ctx.ipcHandlers.clear();
     ctx.appHandlers.clear();

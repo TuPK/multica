@@ -21,11 +21,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       : isStaging
         ? "Delegora (Staging)"
         : "Delegora (Dev)",
-    slug: "multica-mobile",
+    slug: "delegora-mobile",
     version: "0.1.0",
     orientation: "portrait",
     userInterfaceStyle: "automatic",
-    scheme: "multica",
+    scheme: "delegora",
     // 1024x1024 full-bleed, no-alpha source that belongs to mobile alone. Do
     // not point this back at the desktop icon (apps/desktop/build/icon.png):
     // that one is padded for macOS, and iOS would mask it a second time, which
@@ -57,10 +57,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // auto-loads `.env.<mode>.local` regardless of APP_ENV) and collapse
       // dev / staging / prod onto a single id.
       bundleIdentifier: isProd
-        ? (process.env.EXPO_BUNDLE_IDENTIFIER_PROD ?? "ai.multica.mobile")
+        ? (process.env.EXPO_BUNDLE_IDENTIFIER_PROD ?? "ai.delegora.mobile")
         : isStaging
-          ? (process.env.EXPO_BUNDLE_IDENTIFIER_STAGING ?? "ai.multica.mobile.staging")
-          : (process.env.EXPO_BUNDLE_IDENTIFIER_DEV ?? "ai.multica.mobile.dev"),
+          ? (process.env.EXPO_BUNDLE_IDENTIFIER_STAGING ?? "ai.delegora.mobile.staging")
+          : (process.env.EXPO_BUNDLE_IDENTIFIER_DEV ?? "ai.delegora.mobile.dev"),
     },
     plugins: [
       "expo-router",

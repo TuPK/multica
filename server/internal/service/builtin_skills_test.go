@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 	"gopkg.in/yaml.v3"
 )
 
@@ -62,13 +62,14 @@ func TestBuiltinSkillsConformToTemplate(t *testing.T) {
 
 	for _, skill := range skills {
 		t.Run(skill.Name, func(t *testing.T) {
-			// The multica- prefix is the platform namespace. Pointers name
+			// The delegora- prefix is the platform namespace. Pointers name
 			// built-ins by their bare name on the assumption that no
 			// workspace skill shares one; nothing reserves the prefix
 			// server-side yet, and that gap is accepted rather than handled
 			// (see builtinSlug).
-			if !strings.HasPrefix(skill.Name, "multica-") {
-				t.Errorf("skill name %q must carry the multica- prefix", skill.Name)
+			// The legacy slug is kept as-is: existing daemons and rows read it by that name.
+			if skill.Name != "multica-working-on-issues" && !strings.HasPrefix(skill.Name, "delegora-") {
+				t.Errorf("skill name %q must carry the delegora- prefix", skill.Name)
 			}
 
 			fm, body, ok := splitFrontmatter(skill.Content)
@@ -111,7 +112,7 @@ func TestBuiltinSkillsConformToTemplate(t *testing.T) {
 			// daemon's global permission mode means this grants no privilege
 			// the agent did not already have. Revisit if per-reference
 			// declarations ever exist.
-			if got := strings.TrimSpace(fm["allowed-tools"]); !strings.Contains(got, "Bash(multica *)") {
+			if got := strings.TrimSpace(fm["allowed-tools"]); !strings.Contains(got, "Bash(delegora *)") {
 				t.Errorf("allowed-tools = %q, want access to the Delegora CLI", got)
 			}
 
@@ -289,11 +290,11 @@ func TestLegacyRedirectsFollowTheDaemonsBrief(t *testing.T) {
 	}
 
 	// Mika's scoping is orthogonal to the redirect: both dimensions compose.
-	if !named(svc.BuiltinSkills(MikaSystemKey, true), "multica-onboarding") {
-		t.Errorf("Mika on a pre-merge daemon lost multica-onboarding")
+	if !named(svc.BuiltinSkills(MikaSystemKey, true), "delegora-onboarding") {
+		t.Errorf("Mika on a pre-merge daemon lost delegora-onboarding")
 	}
-	if named(svc.BuiltinSkills("", true), "multica-onboarding") {
-		t.Errorf("the redirect path leaked multica-onboarding to an ordinary agent")
+	if named(svc.BuiltinSkills("", true), "delegora-onboarding") {
+		t.Errorf("the redirect path leaked delegora-onboarding to an ordinary agent")
 	}
 
 	var stub AgentSkillData
@@ -695,7 +696,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"the daemon polls and claims the task",
 				"delegora runtime list --output json",
 				"delegora repo checkout <url>",
-				"MULTICA_DAEMON_PORT",
+				"DELEGORA_DAEMON_PORT",
 				"resource_ref.ref",
 				"github_repo",
 				"local_directory",
@@ -710,11 +711,11 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 		{
 			file: "references/environments.md",
 			want: []string{
-				".multica/environments.toml",
+				".delegora/environments.toml",
 				"delegora env start <name>",
 				// The port block is what keeps parallel runs from colliding;
 				// an agent that hard-codes a port breaks the second run.
-				"`MULTICA_PORT` through `MULTICA_PORT+9`",
+				"`DELEGORA_PORT` through `DELEGORA_PORT+9`",
 				// A detaching start command ends the environment at once and
 				// leaves its work unreachable by stop.
 				"`docker compose up -d`",
@@ -729,7 +730,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 			file: "references/projects.md",
 			want: []string{
 				"Projects are durable context containers",
-				".multica/project/resources.json",
+				".delegora/project/resources.json",
 				"delegora project resource list <project-id> --output json",
 				"delegora project resource add <project-id> --type github_repo --url <github-url> --output json",
 				"delegora project resource add <project-id> --type github_repo --url <github-url> --ref <branch-or-sha> --output json",
@@ -749,9 +750,9 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"docs/theming.md",
 				"scripts/theme-check.mjs",
 				"Deliver only when it reports **0 errors**",
-				"~/Library/Application Support/Multica/themes",
-				"%APPDATA%\\Multica\\themes",
-				"~/.config/Multica/themes",
+				"~/Library/Application Support/Delegora/themes",
+				"%APPDATA%\\Delegora\\themes",
+				"~/.config/Delegora/themes",
 				"does not switch to it",
 				"every save to the theme in use applies",
 				"**Import theme**",
@@ -954,7 +955,7 @@ func TestPlatformSkillTeachesTheParserContract(t *testing.T) {
 // Shipping it to every agent put its description in every agent's always-loaded
 // skill listing and its body in every task workdir, to be usable by one.
 func TestOnboardingSkillIsScopedToMika(t *testing.T) {
-	const onboarding = "multica-onboarding"
+	const onboarding = "delegora-onboarding"
 
 	ordinary := loadBuiltinSkills("")
 	if named(ordinary, onboarding) {

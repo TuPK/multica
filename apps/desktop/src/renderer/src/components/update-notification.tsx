@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { RefreshCw, X } from "@multica/ui/icons";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { useT } from "@multica/views/i18n";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { RefreshCw, X } from "@delegora/ui/icons";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { useT } from "@delegora/views/i18n";
 
 // Downloads run silently in the background (main process has
 // autoDownload=true). The renderer only renders UI once the package is fully
@@ -13,7 +13,7 @@ type UpdateState =
   | { status: "ready"; version: string };
 
 function changelogUrl(version: string): string {
-  return `https://multica.ai/changelog#release-${version.replace(/\./g, "-")}`;
+  return `https://delegora.io.vn/changelog#release-${version.replace(/\./g, "-")}`;
 }
 
 export function UpdateNotification() {

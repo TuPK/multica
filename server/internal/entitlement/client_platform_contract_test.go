@@ -15,7 +15,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudruntime"
 )
 
 // These tests are Delegora's half of the contract with the platform service

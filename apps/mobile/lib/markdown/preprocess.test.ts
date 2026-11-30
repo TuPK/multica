@@ -9,7 +9,7 @@ const REL_URL = `/api/attachments/${UUID}/download`;
 describe("preprocessMobileMarkdown — !file file cards", () => {
   it("keeps channel images visible while hiding their provenance marker", () => {
     const image = `![](${REL_URL})`;
-    const marker = `<!-- multica:channel-media:${UUID} -->`;
+    const marker = `<!-- delegora:channel-media:${UUID} -->`;
 
     expect(preprocessMobileMarkdown(`${image}\n\n${marker}`)).toBe(`${image}\n\n`);
   });

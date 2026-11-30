@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@multica/ui/components/ui/button";
-import { Check, Loader2, RotateCcw } from "@multica/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Check, Loader2, RotateCcw } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 export interface DraftStatusProps {

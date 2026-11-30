@@ -1,7 +1,7 @@
 "use client";
 
-import { parseWorkspaceJurySettings } from "@multica/core/durable/jury";
-import { useCurrentWorkspace } from "@multica/core/paths";
+import { parseWorkspaceJurySettings } from "@delegora/core/durable/jury";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import { useT } from "../i18n";
 
 /**

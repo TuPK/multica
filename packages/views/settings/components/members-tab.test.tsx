@@ -2,8 +2,8 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { configStore } from "@multica/core/config";
-import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@multica/core/feature-flags";
+import { configStore } from "@delegora/core/config";
+import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@delegora/core/feature-flags";
 import { renderWithI18n } from "../../test/i18n";
 
 const mockCreateMember = vi.hoisted(() => vi.fn());
@@ -70,23 +70,23 @@ vi.mock("@tanstack/react-query", () => ({
     fetchQuery: vi.fn(),
   }),
 }));
-vi.mock("@multica/core/billing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/billing")>()),
+vi.mock("@delegora/core/billing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/billing")>()),
   usePreviewWorkspaceSeatPurchase: () => ({ mutateAsync: vi.fn() }),
   usePurchaseWorkspaceSeats: () => ({ mutateAsync: vi.fn() }),
   workspaceSubscriptionSummaryOptions: (wsId: string) => ({
     queryKey: ["billing", wsId, "summary"],
   }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme", slug: "acme" }),
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { createMember: mockCreateMember, updateMember: mockUpdateMember, revokeInvitation: mockRevokeInvitation },
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "user-1" } };
   const useAuthStore = Object.assign(
     (selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state),
@@ -115,8 +115,8 @@ vi.mock("../../navigation", () => ({
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
-import { readUpgradeInvite, saveUpgradeInvite } from "@multica/core/billing";
+import { ApiError } from "@delegora/core/api";
+import { readUpgradeInvite, saveUpgradeInvite } from "@delegora/core/billing";
 import { MembersTab } from "./members-tab";
 
 const member = (id: string, name: string, role: string) => ({
@@ -343,7 +343,7 @@ describe("MembersTab", () => {
 
       expect(toast.error).toHaveBeenCalledWith(message);
       expect(new URLSearchParams(url.get()).get("tab")).toBe("members");
-      expect(localStorage.getItem("multica:upgrade_invite:acme")).toBeNull();
+      expect(localStorage.getItem("delegora:upgrade_invite:acme")).toBeNull();
       expect(screen.getByRole("dialog", { name: "Invite member" })).toBeInTheDocument();
     });
 
@@ -361,7 +361,7 @@ describe("MembersTab", () => {
       await user.keyboard("{Enter}");
 
       expect(new URLSearchParams(url.get()).get("tab")).toBe("members");
-      expect(localStorage.getItem("multica:upgrade_invite:acme")).toBeNull();
+      expect(localStorage.getItem("delegora:upgrade_invite:acme")).toBeNull();
     });
 
     it("offers no upgrade when Billing is off, only ways to free a slot", async () => {
@@ -463,7 +463,7 @@ describe("MembersTab", () => {
       const params = new URLSearchParams(url.get());
       expect(params.get("tab")).toBe("billing");
       expect(params.has("upgrade")).toBe(false);
-      expect(localStorage.getItem("multica:upgrade_invite:acme")).toBeNull();
+      expect(localStorage.getItem("delegora:upgrade_invite:acme")).toBeNull();
     });
 
     it("refreshes the limit once a revoked invitation frees its slot", async () => {

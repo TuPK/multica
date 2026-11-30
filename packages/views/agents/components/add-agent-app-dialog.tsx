@@ -3,25 +3,25 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Plus } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Loader2, Plus } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { useWorkspaceId } from "@multica/core/hooks";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   agentAppsOptions,
   appCatalogOptions,
   appsOverviewOptions,
   useUpdateAgentApps,
-} from "@multica/core/connected-apps";
-import type { Agent, AppCatalogEntry } from "@multica/core/types";
+} from "@delegora/core/connected-apps";
+import type { Agent, AppCatalogEntry } from "@delegora/core/types";
 import { appAccountStatus } from "../../common/app-status";
 import { ComposioToolkitLogo } from "../../common/composio-toolkit-logo";
 import { useT } from "../../i18n";

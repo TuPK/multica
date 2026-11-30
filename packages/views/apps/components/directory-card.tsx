@@ -1,11 +1,11 @@
 "use client";
 
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { AppAccountScope } from "@multica/core/types";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { AppAccountScope } from "@delegora/core/types";
 import { AgentAvatarStack } from "../../agents/components/agent-avatar-stack";
 import { UpgradeToAddLink } from "../../billing";
 import { useT } from "../../i18n";

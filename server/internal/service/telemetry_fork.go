@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"github.com/multica-ai/multica/server/internal/attribution"
+	"github.com/TuPK/multica/server/internal/attribution"
 )
 
 // RecordHumanDelegation is a deliberate no-op. Upstream calls it to feed the

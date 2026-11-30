@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError, errorCode } from "@multica/core/api";
+import { ApiError, errorCode } from "@delegora/core/api";
 import {
   findSquadProject,
   parseSquadProjectMapping,
@@ -12,16 +12,16 @@ import {
   useAssignSquadProject,
   useUnassignSquadProject,
   type SquadProjectStatusMapping,
-} from "@multica/core/company";
-import { projectListOptions } from "@multica/core/projects/queries";
-import type { Project, Squad } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Search } from "@multica/ui/icons";
+} from "@delegora/core/company";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import type { Project, Squad } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Search } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 /** The statuses the SDLC Auto workflow lists, in the order its steps run. */

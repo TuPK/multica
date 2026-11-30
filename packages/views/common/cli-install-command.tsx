@@ -6,7 +6,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@multica/ui/components/ui/tabs";
+} from "@delegora/ui/components/ui/tabs";
 
 /**
  * The Delegora CLI install commands, one per platform family.

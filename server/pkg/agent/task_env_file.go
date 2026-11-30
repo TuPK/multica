@@ -11,16 +11,16 @@ import (
 
 // TaskEnvFileEnv points a daemon-managed `delegora` CLI invocation at a private
 // 0o600 JSON overlay file holding the active turn's volatile per-task
-// environment variables (MULTICA_TOKEN, MULTICA_TASK_ID, etc.).
+// environment variables (DELEGORA_TOKEN, DELEGORA_TASK_ID, etc.).
 //
 // Warm pooled provider processes (Codex app-server, persistent Claude Code)
 // outlive a single task. Rather than baking Task 1's short-lived token into the
 // pooled process's static OS environment — where Turn 2 would inherit a stale
 // credential and an idle process would hold a token on disk/environ — the
 // daemon omits TaskEnvVolatileKeys from the pooled process's static env, sets
-// MULTICA_TASK_ENV_FILE, atomically updates the file before each turn, and
+// DELEGORA_TASK_ENV_FILE, atomically updates the file before each turn, and
 // clears it as soon as the turn finishes.
-const TaskEnvFileEnv = "MULTICA_TASK_ENV_FILE"
+const TaskEnvFileEnv = "DELEGORA_TASK_ENV_FILE"
 
 // TaskEnvVolatileKeys is the exhaustive whitelist of per-task environment
 // variables that change from turn to turn within a warm provider session and
@@ -28,18 +28,18 @@ const TaskEnvFileEnv = "MULTICA_TASK_ENV_FILE"
 //
 // Enforcing this whitelist on both write and read ensures a task-env file can
 // never overwrite static session/host variables such as PATH, HOME,
-// MULTICA_SERVER_URL, or MULTICA_AGENT_ID.
+// DELEGORA_SERVER_URL, or DELEGORA_AGENT_ID.
 var TaskEnvVolatileKeys = []string{
-	"MULTICA_TOKEN",
-	"MULTICA_TASK_ID",
-	"MULTICA_TASK_CONFIG_ROOT",
-	"MULTICA_TASK_SLOT",
-	"MULTICA_AUTOPILOT_RUN_ID",
-	"MULTICA_AUTOPILOT_ID",
-	"MULTICA_QUICK_CREATE_TASK_ID",
-	"MULTICA_QUICK_CREATE_ATTACHMENT_IDS",
-	"MULTICA_QUICK_CREATE_DEFAULT_ASSIGNEE_TYPE",
-	"MULTICA_QUICK_CREATE_DEFAULT_ASSIGNEE_ID",
+	"DELEGORA_TOKEN",
+	"DELEGORA_TASK_ID",
+	"DELEGORA_TASK_CONFIG_ROOT",
+	"DELEGORA_TASK_SLOT",
+	"DELEGORA_AUTOPILOT_RUN_ID",
+	"DELEGORA_AUTOPILOT_ID",
+	"DELEGORA_QUICK_CREATE_TASK_ID",
+	"DELEGORA_QUICK_CREATE_ATTACHMENT_IDS",
+	"DELEGORA_QUICK_CREATE_DEFAULT_ASSIGNEE_TYPE",
+	"DELEGORA_QUICK_CREATE_DEFAULT_ASSIGNEE_ID",
 }
 
 var taskEnvVolatileKeySet = func() map[string]struct{} {

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // EffectPolicyOptionResponse is one decision a cell may take. Allowed is false when the

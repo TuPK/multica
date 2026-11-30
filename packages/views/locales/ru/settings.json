@@ -807,7 +807,7 @@
     },
     "publish": {
       "title": "Опубликовать плагин",
-      "hint": "ZIP-архив с multica.plugin.json и всеми файлами, которые в нём указаны.",
+      "hint": "ZIP-архив с delegora.plugin.json и всеми файлами, которые в нём указаны.",
       "upload": "Загрузить пакет",
       "published": "Опубликовано {{name}} {{version}}",
       "empty": "В этом рабочем пространстве пока ничего не опубликовано.",
@@ -1602,8 +1602,8 @@
       "auto_stop_description": "Останавливать демон при закрытии Desktop.",
       "cli_status": "Статус CLI",
       "cli_checking": "Проверка…",
-      "cli_installed": "CLI multica установлен и доступен в PATH.",
-      "cli_missing": "CLI multica не найден. Установите его, чтобы включить управление демоном.",
+      "cli_installed": "CLI delegora установлен и доступен в PATH.",
+      "cli_missing": "CLI delegora не найден. Установите его, чтобы включить управление демоном.",
       "installation_guide": "Руководство по установке",
       "diagnostics_title": "Диагностика",
       "state": "Состояние",
@@ -2462,12 +2462,12 @@
     "save": "Save",
     "remove": "Remove",
     "loading": "Loading",
-    "keys_unavailable": "This server cannot store API keys. Ask the operator to set MULTICA_RESEARCH_SECRET_KEY or JWT_SECRET.",
+    "keys_unavailable": "This server cannot store API keys. Ask the operator to set DELEGORA_RESEARCH_SECRET_KEY or JWT_SECRET.",
     "toast_saved": "Research settings saved",
     "toast_removed": "Key removed",
     "toast_invalid": "That value was not accepted",
     "toast_failed": "Could not save the settings",
-    "toast_secret_missing": "This server cannot store API keys. Ask the operator to set MULTICA_RESEARCH_SECRET_KEY."
+    "toast_secret_missing": "This server cannot store API keys. Ask the operator to set DELEGORA_RESEARCH_SECRET_KEY."
   },
   "audit": {
     "title": "Audit log",

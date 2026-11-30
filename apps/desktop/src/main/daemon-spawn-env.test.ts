@@ -28,7 +28,7 @@ const LAUNCHER_ENV = {
   npm_config_verify_deps_before_run: "false",
   npm_execpath: "/pnpm/bin/pnpm.cjs",
   npm_lifecycle_event: "dev",
-  npm_package_name: "@multica/desktop",
+  npm_package_name: "@delegora/desktop",
   pnpm_config_verify_deps_before_run: "false",
   TURBO_HASH: "1cb7045295f9eb44",
   TURBO_INVOCATION_DIR: repo,
@@ -59,7 +59,7 @@ describe("daemonSpawnEnv", () => {
     expect(env).toEqual({
       ...USER_ENV,
       PATH: [...userPath, resolve("/usr/local/bin")].join(delimiter),
-      MULTICA_LAUNCHED_BY: "desktop",
+      DELEGORA_LAUNCHED_BY: "desktop",
     });
   });
 
@@ -69,7 +69,7 @@ describe("daemonSpawnEnv", () => {
 
     const env = daemonSpawnEnv(source);
 
-    expect(env).toEqual({ ...source, MULTICA_LAUNCHED_BY: "desktop" });
+    expect(env).toEqual({ ...source, DELEGORA_LAUNCHED_BY: "desktop" });
   });
 
   it("does not mutate the source env", () => {

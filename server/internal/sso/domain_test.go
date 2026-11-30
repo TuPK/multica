@@ -98,10 +98,10 @@ func TestDomainTokensAreRandomAndUnguessable(t *testing.T) {
 }
 
 func TestDomainChallengeRecord(t *testing.T) {
-	if got := ChallengeName("example.com"); got != "_multica-challenge.example.com" {
+	if got := ChallengeName("example.com"); got != "_delegora-challenge.example.com" {
 		t.Errorf("ChallengeName = %q", got)
 	}
-	if got := ChallengeValue("abc"); got != "multica-verification=abc" {
+	if got := ChallengeValue("abc"); got != "delegora-verification=abc" {
 		t.Errorf("ChallengeValue = %q", got)
 	}
 }

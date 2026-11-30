@@ -1,7 +1,7 @@
 "use client";
 
-import type { OutcomeVerdict } from "@multica/core/durable/outcomes";
-import { cn } from "@multica/ui/lib/utils";
+import type { OutcomeVerdict } from "@delegora/core/durable/outcomes";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 
 // The colour follows the verdict's meaning: a pass and a fail read apart at a glance, and an

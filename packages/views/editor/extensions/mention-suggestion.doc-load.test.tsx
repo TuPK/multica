@@ -5,10 +5,10 @@ import { Editor, Extension } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Suggestion } from "@tiptap/suggestion";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { configStore } from "@multica/core/config";
-import { docKeys } from "@multica/core/docs";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { configStore } from "@delegora/core/config";
+import { docKeys } from "@delegora/core/docs";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import { createMentionSuggestion } from "./mention-suggestion";
 import { SuggestionTriggerArmingExtension } from "./suggestion-trigger-arming";
 import enDocs from "../../locales/en/docs.json";
@@ -21,17 +21,17 @@ const apiMock = vi.hoisted(() => ({
   listDocTree: vi.fn(), moveDoc: vi.fn(), moveDocFolder: vi.fn(),
   searchIssues: vi.fn(), searchProjects: vi.fn(),
 }));
-vi.mock("@multica/core/api", () => ({ api: apiMock }));
-vi.mock("@multica/core/hooks", async (original) => ({
+vi.mock("@delegora/core/api", () => ({ api: apiMock }));
+vi.mock("@delegora/core/hooks", async (original) => ({
   ...await original<object>(), useWorkspaceId: () => "review-ws",
 }));
-vi.mock("@multica/core/platform", async (original) => ({
+vi.mock("@delegora/core/platform", async (original) => ({
   ...await original<object>(), getCurrentWsId: () => "review-ws",
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(vi.fn(), { getState: () => ({ user: { id: "reviewer" } }) }),
 }));
-vi.mock("@multica/core/paths", async (original) => ({
+vi.mock("@delegora/core/paths", async (original) => ({
   ...await original<object>(), useWorkspacePaths: () => ({
     docs: () => "/review/docs", docDetail: (id: string) => `/review/docs/${id}`,
     docFolder: (id: string) => `/review/docs/folders/${id}`,
@@ -41,7 +41,7 @@ vi.mock("../../navigation", () => ({
   useNavigation: () => ({ pathname: "/review/docs", push: vi.fn() }),
   AppLink: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
 }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ iconOf: () => null, colorOf: () => null }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null }));

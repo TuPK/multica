@@ -1,20 +1,20 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { AlertCircle, Check, CheckCircle2, Copy, Loader2 } from "@multica/ui/icons";
-import { ApiError, errorCode } from "@multica/core/api";
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2 } from "@delegora/ui/icons";
+import { ApiError, errorCode } from "@delegora/core/api";
 import {
   useConfirmMFA,
   useDisableMFA,
   useEnrollMFA,
-} from "@multica/core/security";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/core/security";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { QRCode } from "react-qr-code";
 import { toast } from "sonner";
 import { useT } from "../../i18n";

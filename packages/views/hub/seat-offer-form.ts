@@ -1,4 +1,4 @@
-import type { SeatOfferBudgetPeriod } from "@multica/core/durable/seat-offers";
+import type { SeatOfferBudgetPeriod } from "@delegora/core/durable/seat-offers";
 
 // Pure input rules for the seat offer forms. They mirror the server limits in
 // server/internal/service/durable_seat_offer_fork.go so a form cannot send what the server refuses.

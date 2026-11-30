@@ -17,9 +17,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 // TestWecomScanBeginErrorMatrix pins status + code for every refusal the scan

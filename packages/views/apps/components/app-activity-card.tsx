@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueRouteRef, useWorkspacePaths } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { appActivityOptions } from "@multica/core/connected-apps";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import type { AppAccountScope, AppToolCall } from "@multica/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { appActivityOptions } from "@delegora/core/connected-apps";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import type { AppAccountScope, AppToolCall } from "@delegora/core/types";
 import { toolLabel } from "../../issues/components/app-call-chips";
 import { AppLink } from "../../navigation";
 import { useT, useTimeAgo } from "../../i18n";

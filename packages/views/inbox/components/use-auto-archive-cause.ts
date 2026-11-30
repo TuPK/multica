@@ -2,16 +2,16 @@
 
 import { useLayoutEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   type InboxAutoArchiveReason,
   type InboxBarAction,
   takeInboxAutoArchiveReason,
   takeInboxBarAction,
-} from "@multica/core/inbox/auto-archive";
-import type { KeptInboxRow } from "@multica/core/inbox/open-row";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import type { Issue } from "@multica/core/types";
+} from "@delegora/core/inbox/auto-archive";
+import type { KeptInboxRow } from "@delegora/core/inbox/open-row";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import type { Issue } from "@delegora/core/types";
 
 /**
  * Resolves why an open Inbox notification was auto-archived in place: the

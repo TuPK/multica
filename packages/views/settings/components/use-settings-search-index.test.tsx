@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { notificationPreferenceKeys } from "@multica/core/notification-preferences/queries";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { notificationPreferenceKeys } from "@delegora/core/notification-preferences/queries";
 import enSettings from "../../locales/en/settings.json";
 import { useSettingsSearchIndex } from "./use-settings-search-index";
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-a", name: "Acme" }),
 }));
 

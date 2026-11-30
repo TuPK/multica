@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialFigure, useDemoCopy } from "./demo-kit";
 
 type Mode = "worktree" | "in_place";

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
 )
 
 func TestCheckWorkspaceAccess(t *testing.T) {

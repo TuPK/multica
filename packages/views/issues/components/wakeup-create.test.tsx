@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { ApiError } from "@multica/core/api";
-import { configureShortcutPlatform } from "@multica/core/shortcuts";
+import { ApiError } from "@delegora/core/api";
+import { configureShortcutPlatform } from "@delegora/core/shortcuts";
 import { renderWithI18n } from "../../test/i18n";
 import { WakeupCreate } from "./wakeup-create";
 
@@ -9,7 +9,7 @@ const create = vi.fn();
 let assigneeAgent = "emacs";
 const authState = { user: { id: "user-j" } };
 const shared = { owner_id: "user-o", permission_mode: "public_to", invocation_targets: [{ target_type: "workspace", target_id: null }] };
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign((select: (s: typeof authState) => unknown) => select(authState), {
     getState: () => authState,
   }),
@@ -17,7 +17,7 @@ vi.mock("@multica/core/auth", () => ({
 vi.mock("./wakeup-condition-names", () => ({
   useConditionNames: () => ({ status: (key: string) => key, label: () => undefined, property: () => undefined, actor: (_type: string, id: string) => id }),
 }));
-vi.mock("@multica/core/issues", () => ({
+vi.mock("@delegora/core/issues", () => ({
   useCreateIssueWakeup: () => ({ mutateAsync: create, isPending: false }),
   childIssuesOptions: () => ({ queryKey: ["children"] }),
   issueDetailOptions: () => ({ queryKey: ["issue-detail"] }),
@@ -41,7 +41,7 @@ vi.mock("../../billing/storage-limit-notice", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../billing/storage-limit-notice")>()),
   useStorageLimitToast: () => vi.fn(),
 }));
-vi.mock("@multica/core/agents", () => ({ isAgentRuntimeBound: () => true }));
+vi.mock("@delegora/core/agents", () => ({ isAgentRuntimeBound: () => true }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span /> }));
 vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => "Asia/Shanghai" }));
 

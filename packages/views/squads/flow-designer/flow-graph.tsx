@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { FlowDoc, FlowInsights, FlowIssue } from "@multica/core/types";
-import { NODE_HEIGHT, NODE_WIDTH, layoutFlowGraph } from "@multica/core/squads/flow-layout";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import type { FlowDoc, FlowInsights, FlowIssue } from "@delegora/core/types";
+import { NODE_HEIGHT, NODE_WIDTH, layoutFlowGraph } from "@delegora/core/squads/flow-layout";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   AlertTriangle,
   Maximize2,
   RotateCcw,
   Search,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { EdgeInsightBadge, StepInsightBadge } from "./insights-badges";
 import { stepKeyOfIssue } from "./problems-panel";

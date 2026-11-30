@@ -5,13 +5,13 @@ import {
   reviewsOptions,
   type Review,
   type ReviewRecommendation,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";
 import { AppLink } from "../navigation";

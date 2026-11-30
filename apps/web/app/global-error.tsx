@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { captureException } from "@multica/core/analytics";
-import type { SupportedLocale } from "@multica/core/i18n";
+import { captureException } from "@delegora/core/analytics";
+import type { SupportedLocale } from "@delegora/core/i18n";
 import { resolveEmergencyLocale } from "./emergency-locale";
 import { HTML_LANG } from "@/lib/html-lang";
 
@@ -12,7 +12,7 @@ import { HTML_LANG } from "@/lib/html-lang";
  * white-screen case. React catches these before they reach window.onerror, so
  * posthog-js's automatic exception capture never sees them; we report them
  * explicitly here. Section-level failures are handled in place by
- * `@multica/ui` ErrorBoundary and don't reach this far.
+ * `@delegora/ui` ErrorBoundary and don't reach this far.
  */
 export default function GlobalError({
   error,

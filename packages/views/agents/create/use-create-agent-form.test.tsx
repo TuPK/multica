@@ -12,10 +12,10 @@ import {
   useManualAgentDraftStore,
   type AgentDraft,
   type StoredAgentDraft,
-} from "@multica/core/agents";
-import { EMPTY_SKILL_SUMMARY } from "@multica/core/api/schemas";
-import type { Agent, SkillSummary } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+} from "@delegora/core/agents";
+import { EMPTY_SKILL_SUMMARY } from "@delegora/core/api/schemas";
+import type { Agent, SkillSummary } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { useBuilderDraftSync } from "./use-builder-draft-sync";
 import { useCreateAgentForm } from "./use-create-agent-form";
 import { useManualDraftSync } from "./use-manual-draft-sync";
@@ -28,14 +28,14 @@ const api = vi.hoisted(() => ({
 }));
 const workspace = vi.hoisted(() => ({ id: "ws-1" }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@multica/core/api")>(),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@delegora/core/api")>(),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => workspace.id,
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector: (state: { user: null }) => unknown) => selector({ user: null }),
     { getState: () => ({ user: null }) },

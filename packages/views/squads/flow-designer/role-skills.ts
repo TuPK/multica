@@ -1,4 +1,4 @@
-import type { FlowDocRole } from "@multica/core/types";
+import type { FlowDocRole } from "@delegora/core/types";
 
 export interface AgentWithSkills {
   id: string;

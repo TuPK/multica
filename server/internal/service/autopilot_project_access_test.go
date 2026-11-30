@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // An autopilot bound to a private project (MUL-8472) must not run for a human

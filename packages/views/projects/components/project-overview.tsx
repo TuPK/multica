@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Bot, ChevronDown } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { cn } from "@multica/ui/lib/utils";
-import { EmojiPicker } from "@multica/ui/components/common/emoji-picker";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
+import { Bot, ChevronDown } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { cn } from "@delegora/ui/lib/utils";
+import { EmojiPicker } from "@delegora/ui/components/common/emoji-picker";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import type { Project, UpdateProjectRequest } from "@multica/core/types";
-import type { ProjectTab } from "@multica/core/projects/tab-store";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import type { Project, UpdateProjectRequest } from "@delegora/core/types";
+import type { ProjectTab } from "@delegora/core/projects/tab-store";
 import { PageHeader } from "../../layout/page-header";
 import { OBJECT_PAGE_BODY, ObjectSection } from "../../layout/object-page";
 import { TitleEditor, ContentEditor, ReadonlyContent } from "../../editor";

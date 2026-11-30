@@ -93,7 +93,7 @@ Após a desconexão, o bot deixa de receber novas mensagens. Conversas existente
 O Delegora Cloud não precisa de configuração adicional. Uma implantação auto-hospedada precisa primeiro definir uma chave usada para criptografar as credenciais do bot:
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Gere uma assim:
@@ -104,7 +104,7 @@ openssl rand -base64 32
 
 Reinicie o servidor de API e depois conecte o bot na seção **Mensageria** do agente. Guarde essa chave de forma permanente: se ela for rotacionada ou perdida, as credenciais existentes não poderão mais ser descriptografadas e o bot precisará ser reconectado.
 
-`MULTICA_LARK_HTTP_BASE_URL` e `MULTICA_LARK_CALLBACK_BASE_URL` existem apenas para implantações especiais, como proxies e testes; deixe-as sem valor em operação normal.
+`DELEGORA_LARK_HTTP_BASE_URL` e `DELEGORA_LARK_CALLBACK_BASE_URL` existem apenas para implantações especiais, como proxies e testes; deixe-as sem valor em operação normal.
 
 ## Solução de problemas
 

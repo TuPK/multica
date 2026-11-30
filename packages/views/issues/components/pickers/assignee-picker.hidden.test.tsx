@@ -2,9 +2,9 @@
 // agents they may invoke that have a runtime, and squads whose leader is one.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enIssues from "../../../locales/en/issues.json";
-import { useAssigneePicksStore } from "@multica/core/issues/stores/assignee-picks-store";
+import { useAssigneePicksStore } from "@delegora/core/issues/stores/assignee-picks-store";
 import { AssigneePicker, canAssignAgent } from "./assignee-picker";
 
 const MEMBERS = [{ user_id: "user-1", name: "Ada Lovelace", role: "member" }];
@@ -44,8 +44,8 @@ vi.mock("@tanstack/react-query", () => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "user-1" } };
   return {
     useAuthStore: Object.assign(
@@ -54,16 +54,16 @@ vi.mock("@multica/core/auth", () => {
     ),
   };
 });
-vi.mock("@multica/core/agents", () => ({
+vi.mock("@delegora/core/agents", () => ({
   isAgentRuntimeBound: (a: { runtime_id: string | null }) => !!a.runtime_id,
 }));
-vi.mock("@multica/core/permissions", async () => ({
-  canAssignAgentToIssue: (await import("@multica/core/permissions/rules")).canAssignAgentToIssue,
+vi.mock("@delegora/core/permissions", async () => ({
+  canAssignAgentToIssue: (await import("@delegora/core/permissions/rules")).canAssignAgentToIssue,
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Ada Lovelace" }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"] }),
   agentListOptions: () => ({ queryKey: ["agents"] }),
   squadListOptions: () => ({ queryKey: ["squads"] }),

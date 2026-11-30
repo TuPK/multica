@@ -8,12 +8,12 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { ChevronDown, Workflow } from "@multica/ui/icons";
-import { flowCapabilitiesOptions } from "@multica/core/flow-drafts";
-import { squadWorkflowsOptions } from "@multica/core/issue-workflows";
-import type { IssueWorkflow } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { ChevronDown, Workflow } from "@delegora/ui/icons";
+import { flowCapabilitiesOptions } from "@delegora/core/flow-drafts";
+import { squadWorkflowsOptions } from "@delegora/core/issue-workflows";
+import type { IssueWorkflow } from "@delegora/core/types";
 import { useT } from "../i18n";
 import { PillButton } from "../common/pill-button";
 

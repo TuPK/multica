@@ -19,12 +19,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 var (
@@ -53,7 +53,7 @@ func lastIntegrationSentCode(t *testing.T, email string) string {
 // the JWT_SECRET env var (set in .env) and stays in sync with the server.
 
 const (
-	integrationTestEmail         = "integration-test@multica.ai"
+	integrationTestEmail         = "integration-test@delegora.io.vn"
 	integrationTestName          = "Integration Tester"
 	integrationTestWorkspaceSlug = "integration-tests"
 )
@@ -308,7 +308,7 @@ func TestConfigRouteIsPublic(t *testing.T) {
 // ---- Auth ----
 
 func TestSendCodeAndVerify(t *testing.T) {
-	const email = "integration-sendcode@multica.ai"
+	const email = "integration-sendcode@delegora.io.vn"
 	ctx := context.Background()
 	// Login admits only accounts platform management registered; register first.
 	testPool.Exec(ctx, `INSERT INTO "user" (name, email) SELECT $1, $2 WHERE NOT EXISTS (SELECT 1 FROM "user" WHERE email = $2)`, "Integration", email)
@@ -400,7 +400,7 @@ func TestSendCodeAndVerify(t *testing.T) {
 }
 
 func TestVerifyCodeNewUserHasNoWorkspace(t *testing.T) {
-	const email = "new-integration-verify@multica.ai"
+	const email = "new-integration-verify@delegora.io.vn"
 	ctx := context.Background()
 
 	t.Cleanup(func() {
@@ -498,8 +498,8 @@ func TestAuthRoutesFailClosedWhenRedisUnavailable(t *testing.T) {
 		path    string
 		payload map[string]string
 	}{
-		{"/auth/send-code", map[string]string{"email": "redis-down@multica.ai"}},
-		{"/auth/verify-code", map[string]string{"email": "redis-down@multica.ai", "code": "123456"}},
+		{"/auth/send-code", map[string]string{"email": "redis-down@delegora.io.vn"}},
+		{"/auth/verify-code", map[string]string{"email": "redis-down@delegora.io.vn", "code": "123456"}},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			body, _ := json.Marshal(tc.payload)

@@ -1,7 +1,7 @@
 # Live co-editing service for Workspace Docs (apps/collab).
 #
 # It runs its TypeScript sources with tsx and imports the editor schema from
-# @multica/views, so the image carries the workspace sources it reaches plus
+# @delegora/views, so the image carries the workspace sources it reaches plus
 # their production dependencies, installed from the repository root.
 
 # --- Dependencies + sources ---
@@ -22,7 +22,7 @@ COPY packages/ui/package.json packages/ui/
 RUN corepack enable && \
     PNPM_VERSION="$(node -p 'require("./package.json").packageManager')" && \
     corepack prepare "$PNPM_VERSION" --activate
-RUN pnpm install --frozen-lockfile --prod --filter "@multica/collab..."
+RUN pnpm install --frozen-lockfile --prod --filter "@delegora/collab..."
 
 COPY apps/collab/ apps/collab/
 COPY packages/views/ packages/views/

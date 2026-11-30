@@ -3,7 +3,7 @@
 import type React from "react";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FlowDoc, FlowDocTask } from "@multica/core/types";
+import type { FlowDoc, FlowDocTask } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { TaskCard } from "./task-card";
 

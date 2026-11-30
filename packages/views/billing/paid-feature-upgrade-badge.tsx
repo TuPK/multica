@@ -1,18 +1,18 @@
 "use client";
 
-import { Sparkles } from "@multica/ui/icons";
-import type { PaidFeature } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { buttonVariants } from "@multica/ui/components/ui/button";
+import { Sparkles } from "@delegora/ui/icons";
+import type { PaidFeature } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { buttonVariants } from "@delegora/ui/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/popover";
+import { cn } from "@delegora/ui/lib/utils";
 import { AppLink } from "../navigation";
 import { useT } from "../i18n";
 

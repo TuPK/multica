@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Layers, Link2, ShieldCheck, UserPen } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
+import { ArrowUpRight, Layers, Link2, ShieldCheck, UserPen } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
 import { useDashboardCtaHref } from "../utils/use-dashboard-cta";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { ActionLink, Container, Section, SectionHeader } from "./primitives";
@@ -53,7 +53,7 @@ function Hero() {
         </>
       }
       frost="chat-page"
-      label="A team channel, eng-support: Mia mentions @Multica to ask why last night’s export job failed, and the bot answers in the thread. Beside it, the Messaging settings show bots for Backend Agent on Slack, Lead Agent on Lark, and Triage Agent on Telegram."
+      label="A team channel, eng-support: Mia mentions @Delegora to ask why last night’s export job failed, and the bot answers in the thread. Beside it, the Messaging settings show bots for Backend Agent on Slack, Lead Agent on Lark, and Triage Agent on Telegram."
     >
       <ChatScene />
     </SurfaceHero>

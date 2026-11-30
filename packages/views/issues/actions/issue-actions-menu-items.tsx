@@ -31,33 +31,33 @@ import {
   Unlink,
   UserMinus,
   Zap,
-} from "@multica/ui/icons";
-import { useIssueDeletion } from "@multica/core/issues/use-issue-deletion";
-import { useIsGuest } from "@multica/core/permissions";
-import type { AgentTask, Issue } from "@multica/core/types";
-import { quickActionListOptions } from "@multica/core/quick-actions";
-import { resolveWorkdirCopyTarget } from "@multica/core/issues";
-import { todayDateOnly, addDaysDateOnly, formatDateOnly } from "@multica/core/issues/date";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
+} from "@delegora/ui/icons";
+import { useIssueDeletion } from "@delegora/core/issues/use-issue-deletion";
+import { useIsGuest } from "@delegora/core/permissions";
+import type { AgentTask, Issue } from "@delegora/core/types";
+import { quickActionListOptions } from "@delegora/core/quick-actions";
+import { resolveWorkdirCopyTarget } from "@delegora/core/issues";
+import { todayDateOnly, addDaysDateOnly, formatDateOnly } from "@delegora/core/issues/date";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
 import {
   PRIORITY_DISPLAY_ORDER,
   PRIORITY_CONFIG,
-} from "@multica/core/issues/config";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueUnread, useMarkIssueRead, useMarkIssueUnread } from "@multica/core/issues/unread";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { stepHandsOff, workflowAllowsStatus, workflowStep } from "@multica/core/issue-workflows";
-import { useModalStore } from "@multica/core/modals";
+} from "@delegora/core/issues/config";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueUnread, useMarkIssueRead, useMarkIssueUnread } from "@delegora/core/issues/unread";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { stepHandsOff, workflowAllowsStatus, workflowStep } from "@delegora/core/issue-workflows";
+import { useModalStore } from "@delegora/core/modals";
 import { useIssueStatusOptions } from "../utils/status-options";
 import { useStatusLabel } from "../utils/status-label";
-import { issueTasksOptions } from "@multica/core/issues/queries";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
 import { StatusIcon } from "../components/status-icon";
 import { PriorityIcon } from "../components/priority-icon";
 import { selectIssueTasks } from "../surface/activity";
 import { AssigneePickerPanel } from "../components/pickers";
 import { useQuickActionRunner } from "../hooks/use-quick-action-runner";
-import { copyText } from "@multica/ui/lib/clipboard";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import {
   contextPrimitives,
   dropdownPrimitives,

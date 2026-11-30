@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_APPEARANCE, useAppearanceStore, useInstalledThemesStore } from "@multica/core/appearance";
-import { configStore } from "@multica/core/config";
+import { DEFAULT_APPEARANCE, useAppearanceStore, useInstalledThemesStore } from "@delegora/core/appearance";
+import { configStore } from "@delegora/core/config";
 import { renderWithI18n } from "../test/i18n";
 import { AccountMenu } from "./account-menu";
 
@@ -17,22 +17,22 @@ const authState = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@multica/ui/components/common/theme-provider", () => ({
+vi.mock("@delegora/ui/components/common/theme-provider", () => ({
   useTheme: () => ({
     theme: theme.current,
     resolvedTheme: theme.current,
     setTheme: theme.setTheme,
   }),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   return {
     useAuthStore: Object.assign((selector: (s: typeof authState) => unknown) => selector(authState), {
       getState: () => authState,
     }),
   };
 });
-vi.mock("@multica/core/workspace/avatar-url", () => ({ resolvePublicFileUrl: () => undefined }));
-vi.mock("@multica/ui/components/common/tooltip-hint", () => ({
+vi.mock("@delegora/core/workspace/avatar-url", () => ({ resolvePublicFileUrl: () => undefined }));
+vi.mock("@delegora/ui/components/common/tooltip-hint", () => ({
   TooltipHint: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock("../navigation", () => ({
@@ -42,8 +42,8 @@ vi.mock("../navigation", () => ({
     </a>
   ),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace("acme") };
 });
 vi.mock("../auth", () => ({ useLogout: () => vi.fn() }));

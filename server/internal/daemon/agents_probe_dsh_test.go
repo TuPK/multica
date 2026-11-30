@@ -13,7 +13,7 @@ import (
 )
 
 // dshProbeFixture writes a fake dsh and controls the one filesystem fact the
-// classification turns on: whether the `multica` profile manifest is present.
+// classification turns on: whether the `delegora` profile manifest is present.
 // DSH_HOME is pinned so the answer never depends on the machine running the
 // test.
 //
@@ -28,7 +28,7 @@ func dshProbeFixture(t *testing.T, body string, manifest bool) string {
 	home := t.TempDir()
 	t.Setenv("DSH_HOME", home)
 	if manifest {
-		dir := filepath.Join(home, "profiles", dshMulticaProfileName)
+		dir := filepath.Join(home, "profiles", dshDelegoraProfileName)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -62,7 +62,7 @@ func shortenDshProbeTimeoutForHang(t *testing.T) {
 // other failure mode is a statement about this instant, and treating them alike
 // is what let a momentary failure during a DSH upgrade demote a working runtime
 // and start overwriting an installation that was already there.
-func TestProbeDshMulticaProfile(t *testing.T) {
+func TestProbeDshDelegoraProfile(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell fixture")
 	}
@@ -78,7 +78,7 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 		},
 		{
 			name: "profile absent and the probe says so",
-			body: `printf '%s\n' 'profile "multica" does not exist' >&2; exit 1`,
+			body: `printf '%s\n' 'profile "delegora" does not exist' >&2; exit 1`,
 			want: dshProbeMissingProfile,
 		},
 		{
@@ -140,8 +140,8 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 		path := dshProbeFixture(t, `exec sleep 30`, false)
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
-		if got := probeDshMulticaProfile(ctx, path).verdict; got != dshProbeUnavailable {
-			t.Fatalf("probeDshMulticaProfile() = %v, want %v", got, dshProbeUnavailable)
+		if got := probeDshDelegoraProfile(ctx, path).verdict; got != dshProbeUnavailable {
+			t.Fatalf("probeDshDelegoraProfile() = %v, want %v", got, dshProbeUnavailable)
 		}
 	})
 
@@ -151,8 +151,8 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 				shortenDshProbeTimeoutForHang(t)
 			}
 			path := dshProbeFixture(t, tc.body, tc.manifest)
-			if got := probeDshMulticaProfile(context.Background(), path).verdict; got != tc.want {
-				t.Fatalf("probeDshMulticaProfile() = %v, want %v", got, tc.want)
+			if got := probeDshDelegoraProfile(context.Background(), path).verdict; got != tc.want {
+				t.Fatalf("probeDshDelegoraProfile() = %v, want %v", got, tc.want)
 			}
 		})
 	}
@@ -164,7 +164,7 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 		for _, manifest := range manifests {
 			home := t.TempDir()
 			t.Setenv("DSH_HOME", home)
-			dir := filepath.Join(home, "profiles", dshMulticaProfileName)
+			dir := filepath.Join(home, "profiles", dshDelegoraProfileName)
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				t.Fatal(err)
 			}
@@ -179,8 +179,8 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 				t.Fatal(err)
 			}
 			start := time.Now()
-			if got := probeDshMulticaProfile(context.Background(), path).verdict; got != dshProbeMissingProfile {
-				t.Fatalf("probeDshMulticaProfile() = %v, want missing", got)
+			if got := probeDshDelegoraProfile(context.Background(), path).verdict; got != dshProbeMissingProfile {
+				t.Fatalf("probeDshDelegoraProfile() = %v, want missing", got)
 			}
 			if time.Since(start) > time.Second {
 				t.Fatal("an unreferenced manifest still ran the probe")
@@ -196,7 +196,7 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 	t.Run("unparseable manifest still probes", func(t *testing.T) {
 		home := t.TempDir()
 		t.Setenv("DSH_HOME", home)
-		dir := filepath.Join(home, "profiles", dshMulticaProfileName)
+		dir := filepath.Join(home, "profiles", dshDelegoraProfileName)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -210,8 +210,8 @@ func TestProbeDshMulticaProfile(t *testing.T) {
 		if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if got := probeDshMulticaProfile(context.Background(), path).verdict; got != dshProbeUnavailable {
-			t.Fatalf("probeDshMulticaProfile() = %v, want unavailable", got)
+		if got := probeDshDelegoraProfile(context.Background(), path).verdict; got != dshProbeUnavailable {
+			t.Fatalf("probeDshDelegoraProfile() = %v, want unavailable", got)
 		}
 		if _, err := os.Stat(marker); err != nil {
 			t.Fatal("dsh --probe did not run for an unparseable manifest")
@@ -295,7 +295,7 @@ func TestProbeBuiltinRuntime_DshFailureWithProfileInstalledIsNotCondemned(t *tes
 // Gating discovery on the profile instead — which this test used to assert —
 // is what made a missing profile invisible: dsh vanished from the availability
 // set with nothing on /health, in the log, or in `daemon status` to say why.
-func TestProbeAgentCLIsDiscoversDshWithoutMulticaProfile(t *testing.T) {
+func TestProbeAgentCLIsDiscoversDshWithoutDelegoraProfile(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell fixture")
 	}
@@ -306,12 +306,12 @@ func TestProbeAgentCLIsDiscoversDshWithoutMulticaProfile(t *testing.T) {
 
 	fakeDir := t.TempDir()
 	path := filepath.Join(fakeDir, "dsh")
-	body := "#!/bin/sh\nset -eu\nprintf '%s\\n' 'missing multica profile' >&2\nexit 1\n"
+	body := "#!/bin/sh\nset -eu\nprintf '%s\\n' 'missing delegora profile' >&2\nexit 1\n"
 	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", fakeDir)
-	t.Setenv("MULTICA_DSH_PATH", "")
+	t.Setenv("DELEGORA_DSH_PATH", "")
 
 	entry, found := probeAgentCLIs()["dsh"]
 	if !found {
@@ -330,7 +330,7 @@ func TestProbeAgentCLIsDiscoversDshWithoutMulticaProfile(t *testing.T) {
 // The manifest is what decides, so the fixture owns it: a probe that fails over
 // an installed profile is not the same finding as one that fails with nothing
 // installed, and only the second may be installed over.
-func TestProbeBuiltinRuntime_DshWithoutMulticaProfile(t *testing.T) {
+func TestProbeBuiltinRuntime_DshWithoutDelegoraProfile(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell fixture")
 	}
@@ -348,7 +348,7 @@ func TestProbeBuiltinRuntime_DshWithoutMulticaProfile(t *testing.T) {
 		},
 		{
 			name:        "profile missing",
-			probeBody:   `printf '%s\n' 'profile "multica" does not exist' >&2; exit 1`,
+			probeBody:   `printf '%s\n' 'profile "delegora" does not exist' >&2; exit 1`,
 			wantVerdict: builtinProbeMissingProfile,
 		},
 	}
@@ -419,8 +419,8 @@ func dshDesktopBundleFixture(t *testing.T, mode os.FileMode) string {
 	t.Cleanup(func() { dshDesktopAppBundlePaths = originalBundles })
 
 	t.Setenv("PATH", t.TempDir())
-	t.Setenv("MULTICA_DSH_PATH", "")
-	t.Setenv("MULTICA_DSH_MODEL", "deepseek-official/deepseek-chat")
+	t.Setenv("DELEGORA_DSH_PATH", "")
+	t.Setenv("DELEGORA_DSH_MODEL", "deepseek-official/deepseek-chat")
 	return bundle
 }
 
@@ -441,7 +441,7 @@ func TestProbeAgentCLIsUsesDshDesktopAppBundleFallback(t *testing.T) {
 		t.Fatalf("dsh command = %q, want dsh", entry.Command)
 	}
 	if entry.Model != "deepseek-official/deepseek-chat" {
-		t.Fatalf("dsh model = %q, want the MULTICA_DSH_MODEL override", entry.Model)
+		t.Fatalf("dsh model = %q, want the DELEGORA_DSH_MODEL override", entry.Model)
 	}
 }
 
@@ -574,10 +574,10 @@ func TestProbeBuiltinRuntime_DshLegacyProfile(t *testing.T) {
 		t.Skip("shell fixture")
 	}
 	for _, manifest := range []string{
-		`{"dsh":{"profile":{"bundles":["dsh-profile-multica"]}}}`,
-		`{"dependencies":{"@multica-ai/dsh-runtime":"0.0.0-local"},"dsh":{"profile":{"bundles":["dsh-profile-multica"]}}}`,
+		`{"dsh":{"profile":{"bundles":["dsh-profile-delegora"]}}}`,
+		`{"dependencies":{"@multica-ai/dsh-runtime":"0.0.0-local"},"dsh":{"profile":{"bundles":["dsh-profile-delegora"]}}}`,
 		`{"dependencies":{"@multica-ai/dsh-runtime":"0.0.0-local"}}`,
-		`{"dsh":{"profile":{"bundles":["@multica-ai/dsh-runtime","dsh-profile-multica"]}}}`,
+		`{"dsh":{"profile":{"bundles":["@multica-ai/dsh-runtime","dsh-profile-delegora"]}}}`,
 	} {
 		t.Run(manifest, func(t *testing.T) {
 			path := dshProbeFixture(t, dshProbeOKFrame, true)
@@ -593,16 +593,16 @@ func TestProbeBuiltinRuntime_DshLegacyProfile(t *testing.T) {
 			if !strings.Contains(reason, "dsh.profile.bundles") {
 				t.Fatalf("missing migration guidance: %s", reason)
 			}
-			if err := provisionDshMulticaProfile(context.Background(), path, d.logger); err == nil {
+			if err := provisionDshDelegoraProfile(context.Background(), path, d.logger); err == nil {
 				t.Fatal("explicit provisioning did not refuse the existing bridge")
 			}
 			if d.dshInstallInFlight.Load() {
 				t.Fatal("migration started automatic provisioning")
 			}
-			if dshMulticaProfilePresent() {
+			if dshDelegoraProfilePresent() {
 				t.Fatal("invalid profile will not force a discovery round")
 			}
-			data, err := os.ReadFile(filepath.Join(home, "profiles", dshMulticaProfileName, "package.json"))
+			data, err := os.ReadFile(filepath.Join(home, "profiles", dshDelegoraProfileName, "package.json"))
 			if err != nil || string(data) != manifest {
 				t.Fatalf("profile changed: %s, %v", data, err)
 			}

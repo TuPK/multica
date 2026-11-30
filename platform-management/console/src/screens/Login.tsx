@@ -5,7 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@multica/ui/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@delegora/ui/components/ui/input-otp";
 import { useSendCode, useVerifyCode } from "../api/hooks";
 import { t, useLanguage } from "../i18n";
 import { useTheme } from "../theme";
@@ -14,7 +14,7 @@ interface LoginProps {
   onSuccess: () => void;
 }
 
-/** Six one-character slots, the same input the Multica sign-in page uses. */
+/** Six one-character slots, the same input the Delegora sign-in page uses. */
 function OtpSlots({
   label,
   value,
@@ -73,7 +73,7 @@ export function Login({ onSuccess }: LoginProps) {
     setInfoMessage(t("If this address can sign in, a code has been sent"));
   };
 
-  // Like the Multica sign-in page, a complete 6-digit code submits by itself, and
+  // Like the Delegora sign-in page, a complete 6-digit code submits by itself, and
   // a wrong code clears the slots so the user can type again.
   const handleVerifyCode = async (value: string) => {
     if (value.length !== 6 || verifyCode.isPending) return;

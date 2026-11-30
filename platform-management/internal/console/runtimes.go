@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/deletionrequest"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/deletionrequest"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Runtimes of the Delegora daemons for staff (spec R6 section 3b.5, QT5). The

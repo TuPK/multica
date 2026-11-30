@@ -1,6 +1,6 @@
-import { isBuiltInIssueStatus } from "@multica/core/issue-statuses";
-import { formatDateOnly } from "@multica/core/issues/date";
-import { SQUAD_HANDOFF_ROUND_LIMIT, type TimelineEntry } from "@multica/core/types";
+import { isBuiltInIssueStatus } from "@delegora/core/issue-statuses";
+import { formatDateOnly } from "@delegora/core/issues/date";
+import { SQUAD_HANDOFF_ROUND_LIMIT, type TimelineEntry } from "@delegora/core/types";
 import type { useT } from "../../i18n";
 import { priorityLabel } from "../utils/priority-label";
 

@@ -8,7 +8,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 <Callout type="warn">
-**Delegora auto-hébergé uniquement.** Cette intégration n'est disponible que si vous exécutez Delegora vous-même ; elle n'est pas proposée sur Delegora Cloud. On auto-héberge généralement Delegora pour qu'il puisse joindre une instance Git de son propre réseau. Le serveur doit activer `MULTICA_VCS_INTEGRATION_ENABLED=true` et définir `MULTICA_VCS_SECRET_KEY` ; sinon, la ligne n'apparaît pas dans **Paramètres → Code**.
+**Delegora auto-hébergé uniquement.** Cette intégration n'est disponible que si vous exécutez Delegora vous-même ; elle n'est pas proposée sur Delegora Cloud. On auto-héberge généralement Delegora pour qu'il puisse joindre une instance Git de son propre réseau. Le serveur doit activer `DELEGORA_VCS_INTEGRATION_ENABLED=true` et définir `DELEGORA_VCS_SECRET_KEY` ; sinon, la ligne n'apparaît pas dans **Paramètres → Code**.
 </Callout>
 
 Delegora se connecte à un fournisseur Git auto-hébergé par espace de travail : Forgejo, Gitea ou GitLab. Une fois la connexion établie, toute pull request (GitLab : merge request) dont le nom de branche ou le titre contient un identifiant de tâche (par exemple `MUL-123`), ou dont la description en cite un après un mot-clé de clôture (`Closes MUL-123`), est associée automatiquement à cette [tâche](/issues) et apparaît sous **Pull requests** dans la barre latérale de la tâche. Une fois toutes les PR associées fusionnées, la tâche passe au statut choisi par l'espace de travail (**Terminé** par défaut). La CI du commit de tête s'affiche sous forme de barre de vérifications sur la carte.
@@ -24,7 +24,7 @@ Contrairement à GitHub, ces fournisseurs n'ont pas de modèle App. Chaque espac
 Activez l'intégration pour ce déploiement. Elle est désactivée par défaut : la section reste masquée tant que vous n'avez pas défini :
 
 ```sh
-MULTICA_VCS_INTEGRATION_ENABLED=true
+DELEGORA_VCS_INTEGRATION_ENABLED=true
 ```
 
 Le fichier `docker compose` officiel d'auto-hébergement (`docker-compose.selfhost.yml`) la définit pour vous.
@@ -36,12 +36,12 @@ openssl rand -base64 32
 ```
 
 ```sh
-MULTICA_VCS_SECRET_KEY=<base64 32-byte key>
+DELEGORA_VCS_SECRET_KEY=<base64 32-byte key>
 ```
 
 Les deux sont requises : l'interrupteur détermine si la fonctionnalité est proposée, et la clé chiffre le jeton et le secret du webhook stockés. La connexion, le webhook et la régénération exigent ces deux réglages.
 
-Définissez `MULTICA_PUBLIC_URL` sur l'URL de base publique du serveur pour que Delegora puisse afficher une URL de webhook prête à coller. Sans elle, l'interface n'affiche que le chemin du webhook et vous devez y ajouter vous-même votre origine.
+Définissez `DELEGORA_PUBLIC_URL` sur l'URL de base publique du serveur pour que Delegora puisse afficher une URL de webhook prête à coller. Sans elle, l'interface n'affiche que le chemin du webhook et vous devez y ajouter vous-même votre origine.
 
 ## Connecter un espace de travail
 

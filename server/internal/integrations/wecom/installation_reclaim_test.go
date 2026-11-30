@@ -16,9 +16,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const (
@@ -86,10 +86,10 @@ func seedReclaimOwners(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 		}
 	}
 	// The connect audit row names the installer, so the installer must exist.
-	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom reclaim installer', 'wecom-reclaim-installer@multica.test') ON CONFLICT (id) DO NOTHING`, wcRclInstall)
+	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom reclaim installer', 'wecom-reclaim-installer@delegora.test') ON CONFLICT (id) DO NOTHING`, wcRclInstall)
 	exec(`INSERT INTO workspace (id, name, slug, description) VALUES ($1, 'wecom reclaim', 'wecom-reclaim', '') ON CONFLICT (id) DO NOTHING`, wcRclWS)
 	exec(`INSERT INTO agent_runtime (id, workspace_id, name, runtime_mode, provider)
-VALUES ($1, $2, 'wecom reclaim runtime', 'local', 'multica_daemon') ON CONFLICT (id) DO NOTHING`, wcRclRuntime, wcRclWS)
+VALUES ($1, $2, 'wecom reclaim runtime', 'local', 'delegora_daemon') ON CONFLICT (id) DO NOTHING`, wcRclRuntime, wcRclWS)
 	for _, a := range []string{wcRclAgentA, wcRclAgentB} {
 		exec(`INSERT INTO agent (id, workspace_id, name, runtime_mode, runtime_id)
 VALUES ($1, $2, $3, 'local', $4) ON CONFLICT (id) DO NOTHING`, a, wcRclWS, "wecom reclaim "+a, wcRclRuntime)

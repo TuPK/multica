@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/storage"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Bundles must not go stale. A bundle is rebuilt before it is served when the item's
@@ -164,7 +164,7 @@ func TestHubBundleRebuildsWhenPluginHasNewerVersion(t *testing.T) {
 		t.Fatalf("hub item latest_version = %q, want 1.1.0", latest)
 	}
 	data := downloadHubBundleForTest(t, ws, testUserID, "plugin", pkg)
-	if got := hubBundleFileOf(t, data, "multica.plugin.json"); !strings.Contains(got, `"version":"1.1.0"`) {
+	if got := hubBundleFileOf(t, data, "delegora.plugin.json"); !strings.Contains(got, `"version":"1.1.0"`) {
 		t.Fatalf("served manifest does not carry 1.1.0: %s", got)
 	}
 }

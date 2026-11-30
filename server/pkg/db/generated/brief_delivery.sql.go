@@ -166,7 +166,7 @@ func (q *Queries) GetChannelUserBindingInWorkspace(ctx context.Context, arg GetC
 	err := row.Scan(
 		&i.ID,
 		&i.WorkspaceID,
-		&i.MulticaUserID,
+		&i.DelegoraUserID,
 		&i.InstallationID,
 		&i.ChannelType,
 		&i.ChannelUserID,

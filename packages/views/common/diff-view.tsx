@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 /** One line of a diff: unchanged, added on the right, or removed from the left. */
 export type DiffLine = { kind: "same" | "added" | "removed"; text: string };

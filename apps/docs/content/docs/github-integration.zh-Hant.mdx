@@ -51,7 +51,7 @@ GitHub 整合只讀取安裝時授權的倉庫，不會提交程式碼、評論�
 | 設定 | 作用 |
 |---|---|
 | PR 側欄 | 在任務詳情中顯示關聯的 pull request。 |
-| Co-authored-by | 在 AI 代理建立的 commit 中加入 `Co-authored-by: multica-agent <github@multica.ai>`。 |
+| Co-authored-by | 在 AI 代理建立的 commit 中加入 `Co-authored-by: delegora-agent <github@delegora.io.vn>`。 |
 | 自動關聯 PR | 分支名或標題含任務編號、或正文中關閉語句後寫了任務編號的 PR，會關聯到對應任務。 |
 | PR 合併後，任務狀態改為 | 任務關聯的 PR 全部合併後，把任務改成某個狀態（預設 `Done`），或者不改。見[PR 合併後怎樣改狀態](#pr-合併後怎樣改狀態)。 |
 | PR 卡片 → CI 與可合併性 | 對每個關聯的 PR，Delegora 以 App 身份從 GitHub API 拉取快照，把 CI 狀態和可合併性顯示在卡片上，見[在任務中檢視 PR](#在任務中檢視-pr)。 |
@@ -144,7 +144,7 @@ Delegora Cloud 無需執行本節。自託管需要先建立自己的 GitHub App
 
 | 欄位 | 值 |
 |---|---|
-| Homepage URL | Delegora 前端地址，例如 `https://multica.example.com` |
+| Homepage URL | Delegora 前端地址，例如 `https://delegora.example.com` |
 | Callback URL | `https://<api-host>/api/github/setup` |
 | Request user authorization (OAuth) during installation | 啟用 |
 | Webhook URL | `https://<api-host>/api/webhooks/github` |
@@ -176,14 +176,14 @@ PR 快照透過 Pull requests、Checks 和 Commit statuses 的 REST API 獲取�
 
 ### 配置環境變數 [#2-配置環境變數]
 
-從 App 的公開地址取得 slug。例如 `https://github.com/apps/multica-acme` 的 slug 是 `multica-acme`。
+從 App 的公開地址取得 slug。例如 `https://github.com/apps/delegora-acme` 的 slug 是 `delegora-acme`。
 
 ```dotenv
-GITHUB_APP_SLUG=multica-acme
+GITHUB_APP_SLUG=delegora-acme
 GITHUB_WEBHOOK_SECRET=<建立 App 時填寫的 webhook secret>
 GITHUB_APP_CLIENT_ID=<Client ID>
 GITHUB_APP_CLIENT_SECRET=<Client secret>
-FRONTEND_ORIGIN=https://multica.example.com
+FRONTEND_ORIGIN=https://delegora.example.com
 ```
 
 新連線需要本節的全部六個 GitHub 變數，包括 `GITHUB_APP_ID` 和 `GITHUB_APP_PRIVATE_KEY`。缺少任意一個都會停用連線按鈕；webhook 接入只要求 `GITHUB_WEBHOOK_SECRET`。既有綁定繼續運作。部署前，將第一個 Callback URL 設為此端點，並啟用安裝時 OAuth 授權。啟用此選項後，GitHub 不再使用獨立的 Setup URL。

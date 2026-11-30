@@ -4,21 +4,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { projectKeys } from "@multica/core/projects/queries";
-import type { Agent, Issue, Project } from "@multica/core/types";
+import { projectKeys } from "@delegora/core/projects/queries";
+import type { Agent, Issue, Project } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyAgentNewIssue } from "./company-agent-new-issue";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 const create = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }));
 
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useCreateIssue: () => ({ mutate: create.mutate, isPending: create.isPending }),
   useSetIssueRunQueue: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useBatchSetRunQueue: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { listIssues: () => Promise.resolve({ issues: [] }), previewRunQueue: () => Promise.resolve(null) },
 }));
 

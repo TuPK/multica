@@ -10,16 +10,16 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { createAuthStore, registerAuthStore } from "@multica/core/auth";
-import { type IssueViewState, viewStoreSlice } from "@multica/core/issues/stores/view-store";
-import { ViewStoreProvider } from "@multica/core/issues/stores/view-store-context";
-import { createFilterCondition, createFilterGroup } from "@multica/core/issues/stores/filter-tree";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { createAuthStore, registerAuthStore } from "@delegora/core/auth";
+import { type IssueViewState, viewStoreSlice } from "@delegora/core/issues/stores/view-store";
+import { ViewStoreProvider } from "@delegora/core/issues/stores/view-store-context";
+import { createFilterCondition, createFilterGroup } from "@delegora/core/issues/stores/filter-tree";
 import { renderWithI18n } from "../../test/i18n";
 import { IssueFilterMenu } from "./issues-header";
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 

@@ -1,8 +1,8 @@
-import reactConfig from "@multica/eslint-config/react";
-import { ICON_LIBRARY_IMPORT_PATTERNS, REDUCED_MOTION_IMPORT } from "@multica/eslint-config/base";
-import { NO_ROUND_CONTROLS } from "@multica/eslint-config/control-shape";
-import { NO_FULL_PAGE_NAVIGATION } from "@multica/eslint-config/full-page-navigation";
-import { NO_SYSTEM_ONLY_REDUCED_MOTION } from "@multica/eslint-config/reduced-motion";
+import reactConfig from "@delegora/eslint-config/react";
+import { ICON_LIBRARY_IMPORT_PATTERNS, REDUCED_MOTION_IMPORT } from "@delegora/eslint-config/base";
+import { NO_ROUND_CONTROLS } from "@delegora/eslint-config/control-shape";
+import { NO_FULL_PAGE_NAVIGATION } from "@delegora/eslint-config/full-page-navigation";
+import { NO_SYSTEM_ONLY_REDUCED_MOTION } from "@delegora/eslint-config/reduced-motion";
 import i18next from "eslint-plugin-i18next";
 import {
   NO_UNTRANSLATED_ATTRIBUTES,

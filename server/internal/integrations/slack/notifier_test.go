@@ -14,8 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The response bodies below are the shapes the Web API returns for each case,
@@ -110,7 +110,7 @@ func slackNotifierBinding() channel.Binding {
 	return channel.Binding{
 		ID:             uid(2),
 		WorkspaceID:    uid(3),
-		MulticaUserID:  uid(4),
+		DelegoraUserID:  uid(4),
 		InstallationID: uid(1),
 		ChannelType:    TypeSlack,
 		ChannelUserID:  slackNotifierMemberUser,

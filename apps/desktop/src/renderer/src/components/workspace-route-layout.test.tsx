@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   childQuerySlugs: [] as (string | null)[],
 }));
 
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = (selector: (s: typeof state) => unknown) => {
     if (selector.toString().includes("isLoading"))
       return state.isAuthLoading;
@@ -37,7 +37,7 @@ vi.mock("@multica/core/auth", () => {
 // tab-swap case below: the incoming layout of a same-workspace swap writes the
 // slug that is already there, so its write is a no-op and cannot be what stops
 // the outgoing cleanup from clearing it.
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   setCurrentWorkspace: vi.fn((slug: string | null) => {
     if (state.currentSlug === slug) return;
     state.currentSlug = slug;
@@ -45,13 +45,13 @@ vi.mock("@multica/core/platform", () => ({
   getCurrentSlug: () => state.currentSlug,
 }));
 
-vi.mock("@multica/core/workspace/pending-delete", () => ({
+vi.mock("@delegora/core/workspace/pending-delete", () => ({
   isWorkspaceDeletePending: (id: string) => state.pendingDeletes.has(id),
 }));
 
-vi.mock("@multica/core/workspace", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/workspace")>(
-    "@multica/core/workspace",
+vi.mock("@delegora/core/workspace", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/workspace")>(
+    "@delegora/core/workspace",
   );
   return {
     ...actual,
@@ -69,9 +69,9 @@ vi.mock("@multica/core/workspace", async () => {
   };
 });
 
-vi.mock("@multica/core/paths", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/paths")>(
-    "@multica/core/paths",
+vi.mock("@delegora/core/paths", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/paths")>(
+    "@delegora/core/paths",
   );
   return {
     ...actual,
@@ -85,11 +85,11 @@ vi.mock("@multica/core/paths", async () => {
   };
 });
 
-vi.mock("@multica/views/workspace/use-workspace-seen", () => ({
+vi.mock("@delegora/views/workspace/use-workspace-seen", () => ({
   useWorkspaceSeen: () => state.workspaceSeen,
 }));
 
-vi.mock("@multica/views/layout", () => ({
+vi.mock("@delegora/views/layout", () => ({
   WorkspacePresencePrefetch: () => null,
 }));
 
@@ -97,7 +97,7 @@ vi.mock("./document-title-sync", () => ({
   DocumentTitleSync: () => null,
 }));
 
-vi.mock("@multica/views/voice", () => ({
+vi.mock("@delegora/views/voice", () => ({
   VoiceWorkspaceWords: () => null,
 }));
 
@@ -105,7 +105,7 @@ vi.mock("@multica/views/voice", () => ({
 // SourceBackfillModal. We stub the real component with a marker that
 // renders only when the layout actually rendered it (and not e.g.
 // suppressed by overlayActive).
-vi.mock("@multica/views/onboarding", () => ({
+vi.mock("@delegora/views/onboarding", () => ({
   SourceBackfillModal: () => {
     state.modalRenders += 1;
     return <div data-testid={state.modalAriaLabel} />;

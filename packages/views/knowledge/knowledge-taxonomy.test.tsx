@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import type { KnowledgeBase, KnowledgeKind, KnowledgePublishPolicies } from "@multica/core/knowledge";
+import { api } from "@delegora/core/api";
+import type { KnowledgeBase, KnowledgeKind, KnowledgePublishPolicies } from "@delegora/core/knowledge";
 import { renderWithI18n } from "../test/i18n";
 import { AddEvalCaseButton } from "./knowledge-add-eval-case";
 import { KnowledgeKindPicker } from "./knowledge-kind-picker";
 import { KnowledgePolicyList } from "./knowledge-policy-list";
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     createKnowledgeEvalCase: vi.fn(),
     listKnowledgePolicies: vi.fn(),

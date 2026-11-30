@@ -1,26 +1,26 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { api } from "@multica/core/api";
-import { createAuthStore, registerAuthStore } from "@multica/core/auth";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
-import type { Agent, AgentRuntime, AgentTask } from "@multica/core/types";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { api } from "@delegora/core/api";
+import { createAuthStore, registerAuthStore } from "@delegora/core/auth";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
+import type { Agent, AgentRuntime, AgentTask } from "@delegora/core/types";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
 import {
   agentListOptions,
   memberListOptions,
   skillListOptions,
   squadListOptions,
   workspaceListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { renderWithI18n } from "../../test/i18n";
 import { TeamPanel } from "./team-panel";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { getIssue: vi.fn(() => new Promise(() => {})), getBaseUrl: () => "http://localhost" },
 }));
 

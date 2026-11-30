@@ -4,8 +4,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CompanyFloor } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import type { CompanyFloor } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { useSeatAll } from "./use-seat-all";
 
@@ -14,11 +14,11 @@ const api = vi.hoisted(() => ({
   setCompanySeats: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 const FLOORS: CompanyFloor[] = [{ id: "f1", workspace_id: "ws-1", name: "Floor 1", position: 0, created_at: "", updated_at: "" }];
 

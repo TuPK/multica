@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { companySquadMembersOptions } from "@multica/core/company";
+import { companySquadMembersOptions } from "@delegora/core/company";
 import {
   squadListOptions,
   squadSkillsOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 
 export interface InheritedSquadSkill {
   id: string;

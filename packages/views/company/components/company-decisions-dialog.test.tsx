@@ -4,8 +4,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
-import { issueKeys } from "@multica/core/issues/queries";
+import { ApiError } from "@delegora/core/api";
+import { issueKeys } from "@delegora/core/issues/queries";
 import {
   charterKeys,
   emptySquadCharter,
@@ -13,9 +13,9 @@ import {
   snoozeDateBounds,
   type Proposal,
   type SquadCharter,
-} from "@multica/core/company";
-import type { Agent, Squad } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+} from "@delegora/core/company";
+import type { Agent, Squad } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyDecisionsDialog } from "./company-decisions-dialog";
 
@@ -26,25 +26,25 @@ const apiRequest = vi.hoisted(() => vi.fn());
 const flags = vi.hoisted(() => ({ principal: false }));
 
 vi.mock("sonner", () => ({ toast: toasts }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_principal" ? flags.principal : fallback),
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { listProposalRevisions: revisions.list, request: apiRequest },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useDecideProposal: () => ({ mutate: decide.mutate, isPending: false }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
 vi.mock("../../navigation", () => ({

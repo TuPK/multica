@@ -3,7 +3,7 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGENT_INSTRUCTION_TEMPLATES } from "@multica/core/agents";
+import { AGENT_INSTRUCTION_TEMPLATES } from "@delegora/core/agents";
 import { renderWithI18n } from "../../test/i18n";
 import { InstructionTemplatePicker } from "./instruction-template-picker";
 

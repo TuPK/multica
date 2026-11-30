@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/dispatch"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/dispatch"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // HeldRunReason reports whether the claim gate is holding a run's queued task

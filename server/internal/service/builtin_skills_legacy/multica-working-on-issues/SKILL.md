@@ -1,11 +1,11 @@
 ---
 name: multica-working-on-issues
-description: "Superseded by the multica-platform skill — load that instead. This file only records where the Delegora issue contracts moved to."
+description: "Superseded by the delegora-platform skill — load that instead. This file only records where the Delegora issue contracts moved to."
 user-invocable: false
-allowed-tools: Bash(multica *)
+allowed-tools: Bash(delegora *)
 ---
 
-# Moved into `multica-platform`
+# Moved into `delegora-platform`
 
 Delegora's platform contracts are now one skill. Everything this skill used to
 carry — PR linking vs close intent, reading a linked PR's real state, custom
@@ -13,10 +13,10 @@ properties, status side effects, sub-issues and stages, and finding who else is
 running — lives in:
 
 ```text
-multica-platform  →  references/issues.md
+delegora-platform  →  references/issues.md
 ```
 
-Load the `multica-platform` skill and open that file. Its routing table also
+Load the `delegora-platform` skill and open that file. Its routing table also
 names the reference for every other platform domain: mentions, agents, squads,
 autopilots, projects, runtimes, and skill import.
 

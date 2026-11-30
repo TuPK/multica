@@ -21,7 +21,7 @@ Delegora는 Go backend와 pnpm monorepo로 구성됩니다. 로컬에서 시작�
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make dev
 ```
 
@@ -41,8 +41,8 @@ API: http://localhost:8080
 저장소는 기본 checkout과 여러 worktree를 동시에 실행할 수 있습니다. 하나의 PostgreSQL 컨테이너를 공유하지만 서로 다른 데이터베이스와 port를 사용합니다.
 
 ```bash
-git worktree add ../multica-feature -b feat/my-change main
-cd ../multica-feature
+git worktree add ../delegora-feature -b feat/my-change main
+cd ../delegora-feature
 make setup-worktree
 make start-worktree
 ```
@@ -165,7 +165,7 @@ Migration은 `server/migrations/`에 있고 query는 `server/pkg/db/queries/`에
 변경 사항과 가장 가까운 검사를 먼저 실행한 뒤 범위를 넓히세요. Docs만 변경한 경우:
 
 ```bash
-pnpm --filter @multica/docs typecheck
+pnpm --filter @delegora/docs typecheck
 ```
 
 공유 프런트엔드 변경:

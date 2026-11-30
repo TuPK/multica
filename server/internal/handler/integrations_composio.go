@@ -10,10 +10,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	composio "github.com/multica-ai/multica/server/internal/integrations/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	composio "github.com/TuPK/multica/server/internal/integrations/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Composio integration handlers (MUL-3720, Stage 2 MVP). A Composio connection

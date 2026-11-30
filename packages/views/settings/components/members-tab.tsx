@@ -20,16 +20,16 @@ import {
   UserMinus,
   Users,
   X,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   memberGroupDetailOptions,
   memberGroupListOptions,
   useAddMemberGroupMembers,
   useRemoveMemberGroupMember,
   type MemberGroup,
-} from "@multica/core/groups";
-import { useCan } from "@multica/core/permissions";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/groups";
+import { useCan } from "@delegora/core/permissions";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AppLink, useOptionalNavigation } from "../../navigation";
 import type {
@@ -39,12 +39,12 @@ import type {
   PurchaseWorkspaceSeatsRequest,
   ShareLink,
   WorkspaceSeatPurchasePreview,
-} from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
-import { Input } from "@multica/ui/components/ui/input";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -52,9 +52,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Alert, AlertDescription, AlertTitle } from "@multica/ui/components/ui/alert";
+} from "@delegora/ui/components/ui/dialog";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@delegora/ui/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -64,14 +64,14 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -80,11 +80,11 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   clearUpgradeInvitesFor,
   isMemberLimitFull,
@@ -99,21 +99,21 @@ import {
   usePaidFeatureAccess,
   usePurchaseWorkspaceSeats,
   workspaceSubscriptionSummaryOptions,
-} from "@multica/core/billing";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useFeatureEnabled } from "@multica/core/config";
+} from "@delegora/core/billing";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useFeatureEnabled } from "@delegora/core/config";
 import {
   BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG,
   WORKSPACE_GUESTS_FLAG,
-} from "@multica/core/feature-flags";
-import { useCurrentWorkspace } from "@multica/core/paths";
+} from "@delegora/core/feature-flags";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import {
   invitationListOptions,
   memberListOptions,
   shareLinkListOptions,
   workspaceKeys,
-} from "@multica/core/workspace/queries";
-import { api, errorCode } from "@multica/core/api";
+} from "@delegora/core/workspace/queries";
+import { api, errorCode } from "@delegora/core/api";
 import { useLocale, useT } from "../../i18n";
 import { ObjectSectionEmpty } from "../../layout/object-page";
 import {

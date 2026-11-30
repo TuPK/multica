@@ -10,7 +10,7 @@ import {
   Plug,
   Settings2,
   ShieldCheck,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   MAX_CONCURRENCY,
   MAX_RUN_TIMEOUT,
@@ -20,17 +20,17 @@ import {
   useSaveQoder,
   type QoderConnection,
   type QoderRegion,
-} from "@multica/core/runtimes/qoder";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/core/runtimes/qoder";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/select";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 
 const DEFAULT_NAME = "Qoder Cloud Agents";

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Terminal } from "@multica/ui/icons";
-import { Card, CardContent } from "@multica/ui/components/ui/card";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { CODE_LIGATURE_CLASS } from "@multica/ui/lib/code-style";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { useDaemonSetupCommands } from "@multica/core/runtimes";
+import { Terminal } from "@delegora/ui/icons";
+import { Card, CardContent } from "@delegora/ui/components/ui/card";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { CODE_LIGATURE_CLASS } from "@delegora/ui/lib/code-style";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { useDaemonSetupCommands } from "@delegora/core/runtimes";
 import { CliInstallCommand } from "../../common/cli-install-command";
 import { DaemonSetupNotice } from "../../common/daemon-setup-notice";
 import { useT } from "../../i18n";

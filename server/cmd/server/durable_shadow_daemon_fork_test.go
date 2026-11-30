@@ -19,20 +19,20 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/cli"
-	"github.com/multica-ai/multica/server/internal/daemon"
-	"github.com/multica-ai/multica/server/internal/daemon/execenv"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/daemon"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // The daemon prepares each task's environment in a helper process that re-executes its own binary
-// with execenv.PreparationHelperArg (the multica CLI answers it in main). In this test binary that
+// with execenv.PreparationHelperArg (the delegora CLI answers it in main). In this test binary that
 // argument would run the whole suite, so the helper is answered here, before TestMain runs.
 func init() {
 	if len(os.Args) == 2 && os.Args[1] == execenv.PreparationHelperArg {
@@ -190,7 +190,7 @@ printf '%%s\n' '{"type":"system","subtype":"init","session_id":"e2e-session"}' '
 `, attempts)), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MULTICA_DROID_PATH", fakeDroid)
+	t.Setenv("DELEGORA_DROID_PATH", fakeDroid)
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
 	workspacesRoot := filepath.Join(t.TempDir(), "workspaces")

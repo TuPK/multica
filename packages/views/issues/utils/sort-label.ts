@@ -1,4 +1,4 @@
-import type { StaticSortField } from "@multica/core/issues/stores/view-store";
+import type { StaticSortField } from "@delegora/core/issues/stores/view-store";
 
 /** The `display.*` string that names each sort field. */
 export const SORT_LABEL_KEY = {

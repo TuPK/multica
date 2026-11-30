@@ -4,7 +4,7 @@
 // and the list of blocked sign-up domains.
 //
 // The gates come from the entitlement policy, so a plan that does not set one
-// leaves it off, and an install with no MULTICA_CLOUD_URL runs none of this
+// leaves it off, and an install with no DELEGORA_CLOUD_URL runs none of this
 // code's queries. The owner cap and the domain list are account-level rules
 // read from the environment; they are not plan gates.
 package planlimit

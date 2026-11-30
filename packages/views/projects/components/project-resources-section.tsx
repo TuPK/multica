@@ -16,32 +16,32 @@ import {
   Search,
   Trash2,
   TriangleAlert,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
 import {
   projectResourcesOptions,
   useCreateProjectResource,
   useDeleteProjectResource,
   useUpdateProjectResource,
-} from "@multica/core/projects";
-import { splitGithubUrlRef } from "@multica/core/github";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentWorkspace } from "@multica/core/paths";
+} from "@delegora/core/projects";
+import { splitGithubUrlRef } from "@delegora/core/github";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import type {
   AgentRuntime,
   GithubRepoResourceRef,
   LocalDirectoryExecutionMode,
   LocalDirectoryResourceRef,
   ProjectResource,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   runtimeAdvertisesLocalWorktree,
   runtimeListOptions,
-} from "@multica/core/runtimes";
-import { useConfigStore } from "@multica/core/config";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Button } from "@multica/ui/components/ui/button";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+} from "@delegora/core/runtimes";
+import { useConfigStore } from "@delegora/core/config";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   Dialog,
   DialogContent,
@@ -49,28 +49,28 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/popover";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/tooltip";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   isDesktopShell,
   pickDirectory,
@@ -105,7 +105,7 @@ import {
 // (at most one per machine), so a folder row names its machine. Add a new
 // resource_type by:
 //   (1) extending the server validator
-//   (2) extending ProjectResourceType in @multica/core/types
+//   (2) extending ProjectResourceType in @delegora/core/types
 //   (3) giving it a row and an Add menu entry here; unknown types fall
 //       through to a plain row
 type GithubResource = ProjectResource & { resource_ref: GithubRepoResourceRef };

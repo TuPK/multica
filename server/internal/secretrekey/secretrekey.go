@@ -1,6 +1,6 @@
 // Package secretrekey re-seals stored secretbox ciphertext under each
 // integration's current key, so the key it replaced
-// (MULTICA_*_SECRET_KEY_PREVIOUS) can be removed without breaking any
+// (DELEGORA_*_SECRET_KEY_PREVIOUS) can be removed without breaking any
 // connection.
 //
 // Every row is handled in its own short transaction: lock the row, skip it
@@ -20,7 +20,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 // Encoding is how a sealed value is stored.
@@ -74,57 +74,57 @@ func channelConfig(env, channelType, field string) Target {
 }
 
 // Targets lists every stored value sealed with an integration key.
-// MULTICA_PLUGIN_SECRET_KEY is not covered.
+// DELEGORA_PLUGIN_SECRET_KEY is not covered.
 var Targets = []Target{
 	// Feishu / Lark
-	channelConfig("MULTICA_LARK_SECRET_KEY", "feishu", "app_secret_encrypted"),
-	{KeyEnv: "MULTICA_LARK_SECRET_KEY", Table: "channel_typing_reaction", KeyColumns: []string{"id"}, Column: "installation_snapshot", JSONField: "AppSecretEncrypted", Encoding: Base64},
+	channelConfig("DELEGORA_LARK_SECRET_KEY", "feishu", "app_secret_encrypted"),
+	{KeyEnv: "DELEGORA_LARK_SECRET_KEY", Table: "channel_typing_reaction", KeyColumns: []string{"id"}, Column: "installation_snapshot", JSONField: "AppSecretEncrypted", Encoding: Base64},
 	// Pre-generalization table, kept after its rows were copied into
 	// channel_installation.
-	{KeyEnv: "MULTICA_LARK_SECRET_KEY", Table: "lark_installation", KeyColumns: []string{"id"}, Column: "app_secret_encrypted", Encoding: Raw, Optional: true},
+	{KeyEnv: "DELEGORA_LARK_SECRET_KEY", Table: "lark_installation", KeyColumns: []string{"id"}, Column: "app_secret_encrypted", Encoding: Raw, Optional: true},
 
 	// Slack
-	channelConfig("MULTICA_SLACK_SECRET_KEY", "slack", "bot_token_encrypted"),
-	channelConfig("MULTICA_SLACK_SECRET_KEY", "slack", "app_token_encrypted"),
+	channelConfig("DELEGORA_SLACK_SECRET_KEY", "slack", "bot_token_encrypted"),
+	channelConfig("DELEGORA_SLACK_SECRET_KEY", "slack", "app_token_encrypted"),
 
 	// DingTalk
-	channelConfig("MULTICA_DINGTALK_SECRET_KEY", "dingtalk", "app_secret_encrypted"),
+	channelConfig("DELEGORA_DINGTALK_SECRET_KEY", "dingtalk", "app_secret_encrypted"),
 
 	// WeCom
-	channelConfig("MULTICA_WECOM_SECRET_KEY", "wecom", "secret_encrypted"),
-	{KeyEnv: "MULTICA_WECOM_SECRET_KEY", Table: "wecom_install_session", KeyColumns: []string{"id"}, Column: "scode_encrypted", Encoding: Base64},
-	{KeyEnv: "MULTICA_WECOM_SECRET_KEY", Table: "wecom_install_session", KeyColumns: []string{"id"}, Column: "qr_code_url_encrypted", Encoding: Base64},
+	channelConfig("DELEGORA_WECOM_SECRET_KEY", "wecom", "secret_encrypted"),
+	{KeyEnv: "DELEGORA_WECOM_SECRET_KEY", Table: "wecom_install_session", KeyColumns: []string{"id"}, Column: "scode_encrypted", Encoding: Base64},
+	{KeyEnv: "DELEGORA_WECOM_SECRET_KEY", Table: "wecom_install_session", KeyColumns: []string{"id"}, Column: "qr_code_url_encrypted", Encoding: Base64},
 
 	// WeChat
-	channelConfig("MULTICA_WEIXIN_SECRET_KEY", "weixin", "bot_token_encrypted"),
-	{KeyEnv: "MULTICA_WEIXIN_SECRET_KEY", Table: "weixin_account_state", KeyColumns: []string{"installation_id"}, Column: "context_token_encrypted", Encoding: Raw},
-	{KeyEnv: "MULTICA_WEIXIN_SECRET_KEY", Table: "weixin_login_session", KeyColumns: []string{"id"}, Column: "state_encrypted", Encoding: Raw},
+	channelConfig("DELEGORA_WEIXIN_SECRET_KEY", "weixin", "bot_token_encrypted"),
+	{KeyEnv: "DELEGORA_WEIXIN_SECRET_KEY", Table: "weixin_account_state", KeyColumns: []string{"installation_id"}, Column: "context_token_encrypted", Encoding: Raw},
+	{KeyEnv: "DELEGORA_WEIXIN_SECRET_KEY", Table: "weixin_login_session", KeyColumns: []string{"id"}, Column: "state_encrypted", Encoding: Raw},
 
 	// Telegram
-	channelConfig("MULTICA_TELEGRAM_SECRET_KEY", "telegram", "bot_token_encrypted"),
+	channelConfig("DELEGORA_TELEGRAM_SECRET_KEY", "telegram", "bot_token_encrypted"),
 
 	// Connected Apps
-	{KeyEnv: "MULTICA_APPS_SECRET_KEY", Table: "remote_app_oauth_client", KeyColumns: []string{"id"}, Column: "client_secret", Encoding: Raw},
-	{KeyEnv: "MULTICA_APPS_SECRET_KEY", Table: "remote_app_connection", KeyColumns: []string{"id"}, Column: "access_token", Encoding: Raw},
-	{KeyEnv: "MULTICA_APPS_SECRET_KEY", Table: "remote_app_connection", KeyColumns: []string{"id"}, Column: "refresh_token", Encoding: Raw},
+	{KeyEnv: "DELEGORA_APPS_SECRET_KEY", Table: "remote_app_oauth_client", KeyColumns: []string{"id"}, Column: "client_secret", Encoding: Raw},
+	{KeyEnv: "DELEGORA_APPS_SECRET_KEY", Table: "remote_app_connection", KeyColumns: []string{"id"}, Column: "access_token", Encoding: Raw},
+	{KeyEnv: "DELEGORA_APPS_SECRET_KEY", Table: "remote_app_connection", KeyColumns: []string{"id"}, Column: "refresh_token", Encoding: Raw},
 
 	// VCS and cloud agents
-	{KeyEnv: "MULTICA_VCS_SECRET_KEY", Table: "vcs_connection", KeyColumns: []string{"id"}, Column: "access_token_encrypted", Encoding: Base64},
-	{KeyEnv: "MULTICA_VCS_SECRET_KEY", Table: "vcs_connection", KeyColumns: []string{"id"}, Column: "webhook_secret_encrypted", Encoding: Base64},
-	{KeyEnv: "MULTICA_VCS_SECRET_KEY", Table: "cloud_agent_connection", KeyColumns: []string{"workspace_id", "provider"}, Column: "config_encrypted", Encoding: Base64},
-	{KeyEnv: "MULTICA_VCS_SECRET_KEY", Table: "cloud_agent_connection", KeyColumns: []string{"workspace_id", "provider"}, Column: "journal_encrypted", Encoding: Base64},
+	{KeyEnv: "DELEGORA_VCS_SECRET_KEY", Table: "vcs_connection", KeyColumns: []string{"id"}, Column: "access_token_encrypted", Encoding: Base64},
+	{KeyEnv: "DELEGORA_VCS_SECRET_KEY", Table: "vcs_connection", KeyColumns: []string{"id"}, Column: "webhook_secret_encrypted", Encoding: Base64},
+	{KeyEnv: "DELEGORA_VCS_SECRET_KEY", Table: "cloud_agent_connection", KeyColumns: []string{"workspace_id", "provider"}, Column: "config_encrypted", Encoding: Base64},
+	{KeyEnv: "DELEGORA_VCS_SECRET_KEY", Table: "cloud_agent_connection", KeyColumns: []string{"workspace_id", "provider"}, Column: "journal_encrypted", Encoding: Base64},
 }
 
 // Integrations maps the --integrations names to their key env.
 var Integrations = map[string]string{
-	"lark":     "MULTICA_LARK_SECRET_KEY",
-	"slack":    "MULTICA_SLACK_SECRET_KEY",
-	"dingtalk": "MULTICA_DINGTALK_SECRET_KEY",
-	"wecom":    "MULTICA_WECOM_SECRET_KEY",
-	"weixin":   "MULTICA_WEIXIN_SECRET_KEY",
-	"telegram": "MULTICA_TELEGRAM_SECRET_KEY",
-	"apps":     "MULTICA_APPS_SECRET_KEY",
-	"vcs":      "MULTICA_VCS_SECRET_KEY",
+	"lark":     "DELEGORA_LARK_SECRET_KEY",
+	"slack":    "DELEGORA_SLACK_SECRET_KEY",
+	"dingtalk": "DELEGORA_DINGTALK_SECRET_KEY",
+	"wecom":    "DELEGORA_WECOM_SECRET_KEY",
+	"weixin":   "DELEGORA_WEIXIN_SECRET_KEY",
+	"telegram": "DELEGORA_TELEGRAM_SECRET_KEY",
+	"apps":     "DELEGORA_APPS_SECRET_KEY",
+	"vcs":      "DELEGORA_VCS_SECRET_KEY",
 }
 
 // Select returns the targets of the named integrations ("all" selects every

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAppearanceStore } from "@multica/core/appearance";
-import { inboxKeys, snoozedInboxOptions } from "@multica/core/inbox/queries";
-import { useInboxSelectionStore, type InboxTab } from "@multica/core/inbox/selection-store";
-import type { SnoozedInboxIssue } from "@multica/core/types";
+import { useAppearanceStore } from "@delegora/core/appearance";
+import { inboxKeys, snoozedInboxOptions } from "@delegora/core/inbox/queries";
+import { useInboxSelectionStore, type InboxTab } from "@delegora/core/inbox/selection-store";
+import type { SnoozedInboxIssue } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { InboxEmptyState } from "./inbox-empty-state";
@@ -17,13 +17,13 @@ const spies = vi.hoisted(() => ({
   undoBatch: vi.fn((..._args: unknown[]) => Promise.resolve()),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace("acme") };
 });
-vi.mock("@multica/core/inbox/mutations", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/inbox/mutations")>()),
+vi.mock("@delegora/core/inbox/mutations", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/inbox/mutations")>()),
   useUnsnoozeInbox: () => ({ mutateAsync: spies.unsnoozeAsync }),
   undoUnsubscribeArchiveInbox: (...args: unknown[]) => spies.undoUnsubscribe(...args),
   undoArchiveInboxBatch: (...args: unknown[]) => spies.undoBatch(...args),
@@ -309,7 +309,7 @@ describe("InboxEmptyState", () => {
     expect(screen.getByRole("heading", { name: "All caught up for this filter" })).toBeInTheDocument();
     expect(screen.getByText("4 other notifications in your inbox")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Inbox cleared" })).toBeNull();
-    // MulticaBleedMark (viewBox 0 0 100 100) must not render in filtered-empty state.
+    // DelegoraBleedMark (viewBox 0 0 100 100) must not render in filtered-empty state.
     expect(container.querySelector('svg[viewBox="0 0 100 100"]')).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Clear filters and continue/ }));

@@ -2,19 +2,19 @@
 
 import { Suspense, useCallback, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { sanitizeNextUrl, useAuthStore } from "@multica/core/auth";
-import { useConfigStore } from "@multica/core/config";
-import { api } from "@multica/core/api";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
+import { sanitizeNextUrl, useAuthStore } from "@delegora/core/auth";
+import { useConfigStore } from "@delegora/core/config";
+import { api } from "@delegora/core/api";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "@multica/ui/components/ui/card";
-import { Button } from "@multica/ui/components/ui/button";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/card";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
 import { CliCallbackError } from "@/features/auth/cli-callback-error";
 import { setLoggedInCookie } from "@/features/auth/auth-cookie";
 import {
@@ -27,8 +27,8 @@ import {
   validateCliCallback,
   buildDesktopCallbackUrl,
   type GoogleOAuthStateMetadata,
-} from "@multica/views/auth";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/views/auth";
+import { useT } from "@delegora/views/i18n";
 
 function LoginPageContent() {
   const { t } = useT("auth");
@@ -172,7 +172,7 @@ function LoginPageContent() {
   return (
     <LoginPage
       logo={
-        <MulticaIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
+        <DelegoraIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
       }
       ssoEnabled
       onSuccess={handleSuccess}

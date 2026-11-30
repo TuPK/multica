@@ -10,11 +10,11 @@ import {
   usePrincipalDelegations,
   type PrincipalDelegation,
   type PrincipalKindAccuracy,
-} from "@multica/core/durable/principal";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Loader2, Lock } from "@multica/ui/icons";
+} from "@delegora/core/durable/principal";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Loader2, Lock } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { decisionKindLabel, principalErrorMessage } from "./error-copy";
 

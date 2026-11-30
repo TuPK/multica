@@ -2,20 +2,20 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "@multica/core/api";
-import { chatKeys } from "@multica/core/chat/queries";
-import type { ChatSession } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { chatKeys } from "@delegora/core/chat/queries";
+import type { ChatSession } from "@delegora/core/types";
 import {
   pickAdjacentChatSessions,
   useChatSessionPrefetch,
 } from "./use-chat-session-prefetch";
 
 const featureState = vi.hoisted(() => ({ appRequests: false }));
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useFeatureEnabled: () => featureState.appRequests,
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listChatMessagesPage: vi.fn(async (sessionId: string) => ({
       messages: [

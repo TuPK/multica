@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // traecliBlockedArgs are flags hardcoded by the daemon that must not be
@@ -265,7 +265,7 @@ func (b *traecliBackend) Execute(ctx context.Context, prompt string, opts ExecOp
 		initResult, err := c.request(runCtx, "initialize", map[string]any{
 			"protocolVersion": 1,
 			"clientInfo": map[string]any{
-				"name":    "multica-agent-sdk",
+				"name":    "delegora-agent-sdk",
 				"version": "0.2.0",
 			},
 			"clientCapabilities": map[string]any{},

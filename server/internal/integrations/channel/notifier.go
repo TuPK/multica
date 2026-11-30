@@ -25,7 +25,7 @@ type Notifier interface {
 type Binding struct {
 	ID             pgtype.UUID
 	WorkspaceID    pgtype.UUID
-	MulticaUserID  pgtype.UUID
+	DelegoraUserID  pgtype.UUID
 	InstallationID pgtype.UUID
 	ChannelType    Type
 	ChannelUserID  string

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import type { Project } from "@multica/core/types";
+import type { Project } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { ProjectInsights } from "./project-insights";
 

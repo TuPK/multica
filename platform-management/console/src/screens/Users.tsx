@@ -11,7 +11,7 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Search, Users as UsersIcon } from "@multica/ui/icons";
+import { Search, Users as UsersIcon } from "@delegora/ui/icons";
 import { UserAccountMenu } from "./UserAccountMenu";
 import { PageHeader } from "../components/PageHeader";
 import { StatusBadge } from "../components/StatusBadge";

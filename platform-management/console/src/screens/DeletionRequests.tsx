@@ -8,7 +8,7 @@ import {
   TableHeaderCell,
   TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
-import { RefreshCw, Trash2 } from "@multica/ui/icons";
+import { RefreshCw, Trash2 } from "@delegora/ui/icons";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Banner } from "@astryxdesign/core/Banner";

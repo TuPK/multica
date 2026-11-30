@@ -4,9 +4,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiClient, ApiError } from "@multica/core/api";
-import type { InitiativeDetail, Pipeline } from "@multica/core/pipeline";
-import type { Squad } from "@multica/core/types";
+import { ApiClient, ApiError } from "@delegora/core/api";
+import type { InitiativeDetail, Pipeline } from "@delegora/core/pipeline";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { InitiativePanel } from "./initiative-panel";
 
@@ -27,24 +27,24 @@ const role = vi.hoisted(() => ({ value: "admin" as "owner" | "admin" | "member" 
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock("sonner", () => ({ toast: toasts }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "u-1", role: role.value, member: null, isLoading: false }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({
     issueDetail: (id: string) => `/acme/issues/${id}`,
     knowledge: () => "/acme/knowledge",
   }),
 }));
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
 vi.mock("../navigation", () => ({

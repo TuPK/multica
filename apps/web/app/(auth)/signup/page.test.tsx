@@ -2,15 +2,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { configStore } from "@multica/core/config";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { configStore } from "@delegora/core/config";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { WebNavigationProvider } from "@/platform/navigation";
-import enCommon from "@multica/views/locales/en/common.json";
-import enAuth from "@multica/views/locales/en/auth.json";
-import enSettings from "@multica/views/locales/en/settings.json";
-import viCommon from "@multica/views/locales/vi/common.json";
-import viAuth from "@multica/views/locales/vi/auth.json";
-import viSettings from "@multica/views/locales/vi/settings.json";
+import enCommon from "@delegora/views/locales/en/common.json";
+import enAuth from "@delegora/views/locales/en/auth.json";
+import enSettings from "@delegora/views/locales/en/settings.json";
+import viCommon from "@delegora/views/locales/vi/common.json";
+import viAuth from "@delegora/views/locales/vi/auth.json";
+import viSettings from "@delegora/views/locales/vi/settings.json";
 import type { ReactNode } from "react";
 
 const TEST_RESOURCES = {
@@ -66,10 +66,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParamsState.params,
 }));
 
-vi.mock("@multica/core/auth", async () => {
+vi.mock("@delegora/core/auth", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/auth")>(
-      "@multica/core/auth",
+    await vi.importActual<typeof import("@delegora/core/auth")>(
+      "@delegora/core/auth",
     );
   const useAuthStore = Object.assign(
     (selector: (s: typeof authStateRef.state) => unknown) =>
@@ -89,7 +89,7 @@ vi.mock("@/features/auth/auth-cookie", () => ({
   setLoggedInCookie: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listWorkspaces: mockListWorkspaces,
     listMyInvitations: mockListMyInvitations,

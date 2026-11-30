@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowDownToLine, Check, Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { useT } from "@multica/views/i18n";
-import { SettingsCard, SettingsRow, SettingsTab } from "@multica/views/settings";
+import { AlertCircle, ArrowDownToLine, Check, Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { useT } from "@delegora/views/i18n";
+import { SettingsCard, SettingsRow, SettingsTab } from "@delegora/views/settings";
 import { toast } from "sonner";
 import type { UpdaterDownloadState, UpdaterFailureReason } from "../../../shared/updater-types";
 

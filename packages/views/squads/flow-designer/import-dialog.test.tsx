@@ -3,25 +3,25 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setApiInstance } from "@multica/core/api";
-import { ApiError, type ApiClient } from "@multica/core/api/client";
-import type { Squad } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import { ApiError, type ApiClient } from "@delegora/core/api/client";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { ImportDialog } from "./import-dialog";
 
 const mocks = vi.hoisted(() => ({ navPush: vi.fn() }));
 const fakeApi = { createFlowDraft: vi.fn() };
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("../../navigation", () => ({ useNavigation: () => ({ push: mocks.navPush }) }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ squads: () => "/acme/squads", squadDetail: (id: string) => `/acme/squads/${id}` }),
 }));
 
 const squad = { id: "sq-1", name: "Design Squad" } as unknown as Squad;
 // What Export writes and the server reads (spec 7.6): the format, a name and the document.
 const manifest = {
-  format: "multica.flow-manifest/v1",
+  format: "delegora.flow-manifest/v1",
   name: "Imported Flow",
   doc: { version: 2, start: "plan", roles: [], steps: [], terminals: [] },
 };
@@ -36,7 +36,7 @@ function renderDialog(onOpenChange = vi.fn()) {
   return onOpenChange;
 }
 
-const paste = (value: string) => fireEvent.change(screen.getByPlaceholderText(/multica\.flow-manifest\/v1/), { target: { value } });
+const paste = (value: string) => fireEvent.change(screen.getByPlaceholderText(/delegora\.flow-manifest\/v1/), { target: { value } });
 const submit = () => fireEvent.click(screen.getByRole("button", { name: /^import$/i }));
 
 describe("ImportDialog", () => {
@@ -96,12 +96,12 @@ describe("ImportDialog", () => {
   });
 
   it("shows what the server refused in the manifest", async () => {
-    fakeApi.createFlowDraft.mockRejectedValue(new ApiError("the format \"x\" is not multica.flow-manifest/v1", 400, "", { code: "flow_manifest_invalid" }));
+    fakeApi.createFlowDraft.mockRejectedValue(new ApiError("the format \"x\" is not delegora.flow-manifest/v1", 400, "", { code: "flow_manifest_invalid" }));
     renderDialog();
     paste(JSON.stringify(manifest));
     submit();
 
-    expect(await screen.findByText(/is not multica\.flow-manifest\/v1/)).toBeInTheDocument();
+    expect(await screen.findByText(/is not delegora\.flow-manifest\/v1/)).toBeInTheDocument();
     expect(mocks.navPush).not.toHaveBeenCalled();
   });
 });

@@ -40,6 +40,6 @@ describe("company floor store", () => {
   it("keeps the floor under the workspace's own storage namespace", () => {
     useCompanyFloorStore.getState().setLastFloorId("floor-2");
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "");
-    expect(keys.some((key) => key.includes("multica_company_floor") && key.includes("acme"))).toBe(true);
+    expect(keys.some((key) => key.includes("delegora_company_floor") && key.includes("acme"))).toBe(true);
   });
 });

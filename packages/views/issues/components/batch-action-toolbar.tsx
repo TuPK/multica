@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Ellipsis, Link2 } from "@multica/ui/icons";
+import { Ellipsis, Link2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,28 +13,28 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { ContextMenu, ContextMenuContent } from "@multica/ui/components/ui/context-menu";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { ContextMenu, ContextMenuContent } from "@delegora/ui/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { useIssueDeletion } from "@multica/core/issues/use-issue-deletion";
-import { useIsGuest } from "@multica/core/permissions";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { useIssueDeletion } from "@delegora/core/issues/use-issue-deletion";
+import { useIsGuest } from "@delegora/core/permissions";
 import {
   isListPropertyType,
   type BatchIssueLabelOps,
   type BatchIssuePropertyOps,
   type Issue,
   type UpdateIssueRequest,
-} from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { commonIssueFields } from "@multica/core/issues/batch";
-import { sharedWorkflowStatusKeys, useIssueWorkflows, useRoomRoster } from "@multica/core/issue-workflows";
-import { useBatchUpdateIssues, useBatchDeleteIssues } from "@multica/core/issues/mutations";
+} from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { commonIssueFields } from "@delegora/core/issues/batch";
+import { sharedWorkflowStatusKeys, useIssueWorkflows, useRoomRoster } from "@delegora/core/issue-workflows";
+import { useBatchUpdateIssues, useBatchDeleteIssues } from "@delegora/core/issues/mutations";
 import { BatchRunQueueControl } from "./run-queue-control";
-import { useModalStore } from "@multica/core/modals";
+import { useModalStore } from "@delegora/core/modals";
 import { StatusPicker, PriorityPicker, AssigneePicker, DueDatePicker, StartDatePicker } from "./pickers";
 import { BatchLabelPicker } from "./pickers/batch-label-picker";
 import { CustomPropertyValueInput } from "./pickers/custom-property-picker";

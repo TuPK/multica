@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, ChevronRight } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { Button } from "@multica/ui/components/ui/button";
+import { ChevronDown, ChevronRight } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,16 +15,16 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { dingtalkKeys } from "@multica/core/dingtalk";
-import { api } from "@multica/core/api";
-import type { DingTalkGroup, DingTalkGroupBot } from "@multica/core/types";
+} from "@delegora/ui/components/ui/tooltip";
+import { dingtalkKeys } from "@delegora/core/dingtalk";
+import { api } from "@delegora/core/api";
+import type { DingTalkGroup, DingTalkGroupBot } from "@delegora/core/types";
 import { useT, useTimeAgo } from "../../i18n";
 
 export function getDingTalkBotIdentity(

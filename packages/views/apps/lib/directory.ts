@@ -3,7 +3,7 @@ import type {
   AppCatalogEntry,
   AppTeamRequest,
   AppsOverview,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   accountAction,
   accountFor,

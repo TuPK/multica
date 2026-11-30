@@ -7,13 +7,13 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/planlimit"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/planlimit"
 )
 
 // resolvePlanGate reads one quota gate for the workspace. Call it before the
 // creating transaction begins: a policy fetch is a network call. With no
-// entitlement provider (no MULTICA_CLOUD_URL) the gate is off.
+// entitlement provider (no DELEGORA_CLOUD_URL) the gate is off.
 func (h *Handler) resolvePlanGate(ctx context.Context, workspaceID pgtype.UUID, gate entitlement.GateName) planlimit.Policy {
 	return planlimit.Resolve(ctx, h.Entitlements, workspaceID, gate)
 }

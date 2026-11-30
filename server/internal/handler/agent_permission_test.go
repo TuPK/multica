@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // createPermissionTestMember inserts a fresh workspace member and returns its
@@ -156,8 +156,8 @@ func TestCanInvokeAgent_PublicToMemberWhitelist(t *testing.T) {
 	}
 	runtimeID := handlerTestRuntimeID(t)
 
-	allowedMember := createPermissionTestMember(t, "perm-allowed-member@multica.test")
-	otherMember := createPermissionTestMember(t, "perm-other-member@multica.test")
+	allowedMember := createPermissionTestMember(t, "perm-allowed-member@delegora.test")
+	otherMember := createPermissionTestMember(t, "perm-other-member@delegora.test")
 
 	// Owner (testUserID) creates an agent public_to the allowed member only.
 	w := httptest.NewRecorder()
@@ -263,8 +263,8 @@ func TestCanInvokeAgent_MixedMemberAndTeamTargets(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	memberA := createPermissionTestMember(t, "perm-mix-a@multica.test")
-	memberB := createPermissionTestMember(t, "perm-mix-b@multica.test")
+	memberA := createPermissionTestMember(t, "perm-mix-a@delegora.test")
+	memberB := createPermissionTestMember(t, "perm-mix-b@delegora.test")
 	teamID := "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" // no team table FK in v1
 
 	agentID := createPublicToAgentWithTargets(t, "mixed-member-team-agent", []map[string]any{
@@ -290,9 +290,9 @@ func TestUpdateAgent_BatchReplaceOverlappingMembers(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	memberA := createPermissionTestMember(t, "perm-batch-a@multica.test")
-	memberB := createPermissionTestMember(t, "perm-batch-b@multica.test")
-	memberC := createPermissionTestMember(t, "perm-batch-c@multica.test")
+	memberA := createPermissionTestMember(t, "perm-batch-a@delegora.test")
+	memberB := createPermissionTestMember(t, "perm-batch-b@delegora.test")
+	memberC := createPermissionTestMember(t, "perm-batch-c@delegora.test")
 
 	agentID := createPublicToAgentWithTargets(t, "batch-replace-agent", []map[string]any{
 		{"target_type": "member", "target_id": memberA},
@@ -341,8 +341,8 @@ func TestUpdateAgent_WorkspaceStacksWithMembersThenNarrowed(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")
 	}
-	memberA := createPermissionTestMember(t, "perm-stack-a@multica.test")
-	memberB := createPermissionTestMember(t, "perm-stack-b@multica.test")
+	memberA := createPermissionTestMember(t, "perm-stack-a@delegora.test")
+	memberB := createPermissionTestMember(t, "perm-stack-b@delegora.test")
 
 	agentID := createPublicToAgentWithTargets(t, "workspace-plus-member-agent", []map[string]any{
 		{"target_type": "workspace"},
@@ -355,7 +355,7 @@ func TestUpdateAgent_WorkspaceStacksWithMembersThenNarrowed(t *testing.T) {
 	}
 
 	// Narrow to member C only — workspace grant is dropped by the replace.
-	memberC := createPermissionTestMember(t, "perm-stack-c@multica.test")
+	memberC := createPermissionTestMember(t, "perm-stack-c@delegora.test")
 	w := httptest.NewRecorder()
 	r := newRequest("PUT", "/api/agents/"+agentID, map[string]any{
 		"permission_mode": "public_to",
@@ -417,7 +417,7 @@ func TestCreateAgent_EmptyPublicToNormalizesToWorkspace(t *testing.T) {
 		t.Errorf("empty public_to must normalise to a workspace target, got %+v", resp.InvocationTargets)
 	}
 	// And any workspace member can then invoke it.
-	someMember := createPermissionTestMember(t, "perm-emptypublic-m@multica.test")
+	someMember := createPermissionTestMember(t, "perm-emptypublic-m@delegora.test")
 	if !canMemberInvoke(t, resp.ID, someMember) {
 		t.Errorf("a workspace member should be able to invoke the normalised public_to-workspace agent")
 	}
@@ -450,7 +450,7 @@ func TestCanInvokeAgent_SystemWorkspaceExceptionAndMemberFailClosed(t *testing.T
 
 	// public_to member-only agent → system / unattributed agent trigger must
 	// fail closed (member target requires a resolved human originator).
-	memberX := createPermissionTestMember(t, "perm-sys-failclosed@multica.test")
+	memberX := createPermissionTestMember(t, "perm-sys-failclosed@delegora.test")
 	memAgentID := createPublicToAgentWithTargets(t, "sys-exception-member-agent", []map[string]any{
 		{"target_type": "member", "target_id": memberX},
 	})
@@ -479,7 +479,7 @@ func TestRevokeMember_ClearsInvocationTargets(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	memberX := createPermissionTestMember(t, "perm-revoke-x@multica.test")
+	memberX := createPermissionTestMember(t, "perm-revoke-x@delegora.test")
 	agentID := createPublicToAgentWithTargets(t, "revoke-member-target-agent", []map[string]any{
 		{"target_type": "member", "target_id": memberX},
 	})
@@ -535,7 +535,7 @@ func TestRevokeMember_InvocationTargetCleanupIsWorkspaceScoped(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	userX := createPermissionTestMember(t, "perm-xws@multica.test")
+	userX := createPermissionTestMember(t, "perm-xws@delegora.test")
 
 	// Workspace A (the shared test workspace): an agent allow-lists userX.
 	agentA := createPublicToAgentWithTargets(t, "xws-agent-a", []map[string]any{
@@ -646,7 +646,7 @@ func TestUpdateAgent_AccessChangeIsOwnerOnly(t *testing.T) {
 
 	// Agent owned by testUserID, public_to workspace (createHandlerTestAgent).
 	agentID := createHandlerTestAgent(t, "owner-only-access-agent", nil)
-	adminID := createPermissionTestAdmin(t, "perm-access-admin@multica.test")
+	adminID := createPermissionTestAdmin(t, "perm-access-admin@delegora.test")
 
 	put := func(actorID string, body map[string]any) int {
 		rec := httptest.NewRecorder()
@@ -703,11 +703,11 @@ func TestUpdateAgent_LegacyVisibilityNoOpForMemberOnlyPublicTo(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	memberX := createPermissionTestMember(t, "perm-legacyvis-x@multica.test")
+	memberX := createPermissionTestMember(t, "perm-legacyvis-x@delegora.test")
 	agentID := createPublicToAgentWithTargets(t, "legacy-vis-member-only-agent", []map[string]any{
 		{"target_type": "member", "target_id": memberX},
 	})
-	adminID := createPermissionTestAdmin(t, "perm-legacyvis-admin@multica.test")
+	adminID := createPermissionTestAdmin(t, "perm-legacyvis-admin@delegora.test")
 
 	put := func(actorID string, body map[string]any) int {
 		rec := httptest.NewRecorder()

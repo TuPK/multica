@@ -1,6 +1,6 @@
 "use client";
 
-import { Empty, EmptyHeader, EmptyTitle } from "@multica/ui/components/ui/empty";
+import { Empty, EmptyHeader, EmptyTitle } from "@delegora/ui/components/ui/empty";
 import { useT } from "../i18n";
 
 /** The empty state of a governance tab whose content is not built yet. */

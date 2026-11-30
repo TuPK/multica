@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { describe, expect, it, vi } from "vitest";
 import enChat from "../../locales/en/chat.json";
 import { ChatQueue } from "./chat-queue";

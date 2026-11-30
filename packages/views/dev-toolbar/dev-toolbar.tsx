@@ -2,21 +2,21 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { agentTaskSnapshotOptions } from "@multica/core/agents/queries";
-import { useAuthStore } from "@multica/core/auth";
-import { paths } from "@multica/core/paths";
-import { cachedIssueRouteRef } from "@multica/core/issues/canonical-id";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { paths } from "@delegora/core/paths";
+import { cachedIssueRouteRef } from "@delegora/core/issues/canonical-id";
 import {
   getCurrentSlug,
   getCurrentWsId,
   subscribeToCurrentSlug,
-} from "@multica/core/platform";
-import { useWSStatus, type WSStatus } from "@multica/core/realtime";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { ChevronUp, Minus } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/platform";
+import { useWSStatus, type WSStatus } from "@delegora/core/realtime";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { ChevronUp, Minus } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   activeTasks,
   apiHost,

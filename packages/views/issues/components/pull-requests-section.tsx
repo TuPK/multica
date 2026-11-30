@@ -5,26 +5,26 @@ import { IssueSidebarCollapsible, IssueSidebarSectionHeader } from "./issue-side
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CircleSlash, MoreHorizontal, Plus, RotateCcw, Settings } from "@multica/ui/icons";
-import { ApiError } from "@multica/core/api";
+import { CircleSlash, MoreHorizontal, Plus, RotateCcw, Settings } from "@delegora/ui/icons";
+import { ApiError } from "@delegora/core/api";
 import {
   issuePullRequestsOptions,
   useGitHubSettings,
   useLinkIssuePullRequest,
   useSetIssuePRAutoComplete,
-} from "@multica/core/github";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/core/github";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Input } from "@multica/ui/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import { PullRequestList } from "./pull-request-list";

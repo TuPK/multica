@@ -43,7 +43,7 @@ func snippetBlock(t *testing.T, rendered, marker string) []string {
 	return nil
 }
 
-// stubMultica puts a fake `delegora` on PATH that exits with the given code, so
+// stubDelegora puts a fake `delegora` on PATH that exits with the given code, so
 // the snippet's failure handling can be exercised without the real CLI (and
 // without any network or agent binary — see the default-test rule in
 // CLAUDE.md). Returns the directory to prepend to PATH.
@@ -51,7 +51,7 @@ func snippetBlock(t *testing.T, rendered, marker string) []string {
 // The stub's form follows the HOST, not the snippet variant being rendered:
 // PowerShell is cross-platform, so the Windows cookbook is exercised on a
 // Linux runner too, and there a `.cmd` shim would never resolve.
-func stubMultica(t *testing.T, exitCode int) string {
+func stubDelegora(t *testing.T, exitCode int) string {
 	t.Helper()
 	dir := t.TempDir()
 	name, body := "delegora", "#!/bin/sh\nexit "+strconv.Itoa(exitCode)+"\n"
@@ -166,7 +166,7 @@ func TestCommentReplySnippetPropagatesPostFailure(t *testing.T) {
 				script := strings.Join(snippetBlock(t, r.render(), tc.marker), "\n")
 
 				t.Run(r.name+"/failed post keeps the failure and the body", func(t *testing.T) {
-					code, bodyKept := runSnippet(t, tc.shell, tc.wrap(script), stubMultica(t, 3))
+					code, bodyKept := runSnippet(t, tc.shell, tc.wrap(script), stubDelegora(t, 3))
 					if code == 0 {
 						t.Errorf("failed post reported success (exit 0); the cleanup masked it\n---\n%s", script)
 					}
@@ -176,7 +176,7 @@ func TestCommentReplySnippetPropagatesPostFailure(t *testing.T) {
 				})
 
 				t.Run(r.name+"/successful post still cleans up", func(t *testing.T) {
-					code, bodyKept := runSnippet(t, tc.shell, tc.wrap(script), stubMultica(t, 0))
+					code, bodyKept := runSnippet(t, tc.shell, tc.wrap(script), stubDelegora(t, 0))
 					if code != 0 {
 						t.Errorf("successful post reported exit %d\n---\n%s", code, script)
 					}

@@ -63,7 +63,7 @@ function fail(message) {
   process.exit(1);
 }
 const env = process.env;
-if (!env.PORT || !/^dev-/.test(env.MULTICA_DEV_PROFILE ?? "")) {
+if (!env.PORT || !/^dev-/.test(env.DELEGORA_DEV_PROFILE ?? "")) {
   fail('run through `make env-exec ARGS="-- node scripts/web-nav-timing.mjs ..."` or `make web-prod`.');
 }
 
@@ -81,7 +81,7 @@ if (Object.values(custom).some(Boolean) && !Object.values(custom).every(Boolean)
   fail("--from, --link and --until go together");
 }
 
-const profile = JSON.parse(readFileSync(join(homedir(), ".multica/profiles", env.MULTICA_DEV_PROFILE, "config.json"), "utf8"));
+const profile = JSON.parse(readFileSync(join(homedir(), ".delegora/profiles", env.DELEGORA_DEV_PROFILE, "config.json"), "utf8"));
 const apiBase = `http://localhost:${env.PORT}`;
 async function api(method, path, body) {
   const response = await fetch(apiBase + path, {
@@ -98,7 +98,7 @@ const browser = await chromium.launch();
 async function newContext() {
   // The selectors below match English labels ("Live", "Connecting").
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, locale: "en-US" });
-  await context.addInitScript((token) => localStorage.setItem("multica_token", token), profile.token);
+  await context.addInitScript((token) => localStorage.setItem("delegora_token", token), profile.token);
   return context;
 }
 

@@ -13,13 +13,13 @@ import type { Editor } from "@tiptap/core";
 import type { SuggestionOptions } from "@tiptap/suggestion";
 import { PluginKey } from "@tiptap/pm/state";
 import { closeHistory } from "@tiptap/pm/history";
-import { useAuthStore } from "@multica/core/auth";
-import { useChatStore } from "@multica/core/chat";
-import { getCurrentWsId } from "@multica/core/platform";
-import { canAssignAgentToIssue } from "@multica/core/permissions";
-import { isImeComposing } from "@multica/core/utils";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Agent, AgentSkillSummary, MemberWithUser } from "@multica/core/types";
+import { useAuthStore } from "@delegora/core/auth";
+import { useChatStore } from "@delegora/core/chat";
+import { getCurrentWsId } from "@delegora/core/platform";
+import { canAssignAgentToIssue } from "@delegora/core/permissions";
+import { isImeComposing } from "@delegora/core/utils";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Agent, AgentSkillSummary, MemberWithUser } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import {
   createSuggestionPopupRender,

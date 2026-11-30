@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "@multica/ui/icons";
+import { ChevronDown } from "@delegora/ui/icons";
 import {
   AGENT_INSTRUCTION_TEMPLATES,
   type AgentInstructionTemplate,
   type StandaloneInstructionTemplate,
-} from "@multica/core/agents";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/agents";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,13 +17,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 
 /**

@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useMemo, useState, type FormEvent } from "react";
-import { Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { usePreviewHubImport, type HubImportPreview } from "@multica/core/hub";
+import { Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { usePreviewHubImport, type HubImportPreview } from "@delegora/core/hub";
 import { useT } from "../i18n";
 import {
   errorMessage,

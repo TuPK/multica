@@ -68,7 +68,7 @@ func (a *localDirectoryAssignment) UsesWorktree() bool {
 //
 // The resource's own label wins when the user set one — that is the name they
 // chose for this directory. Otherwise the basename, which is what distinguishes
-// sibling checkouts ("NuvioTV" vs "multica") without naming their parent.
+// sibling checkouts ("NuvioTV" vs "delegora") without naming their parent.
 func (a *localDirectoryAssignment) DisplayName() string {
 	if a == nil {
 		return ""
@@ -323,7 +323,7 @@ func validateLocalPath(absPath string) error {
 
 // isBlacklistedLocalPath rejects paths that map to the whole machine or an
 // entire user profile. The intent is to keep the daemon from accidentally
-// stamping context files (.agent_context/, .claude/skills/, .multica/) at
+// stamping context files (.agent_context/, .claude/skills/, .delegora/) at
 // the root of a user's account or the OS — a misconfiguration on the UI
 // side should fail fast rather than litter the user's home.
 //
@@ -435,7 +435,7 @@ func checkDirReadWrite(dir string) error {
 	if _, err := os.ReadDir(dir); err != nil {
 		return fmt.Errorf("read %q: %w", dir, err)
 	}
-	probe, err := os.CreateTemp(dir, ".multica-rwcheck-*")
+	probe, err := os.CreateTemp(dir, ".delegora-rwcheck-*")
 	if err != nil {
 		return fmt.Errorf("write %q: %w", dir, err)
 	}

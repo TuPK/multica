@@ -33,9 +33,9 @@ Whichever you choose, treat the credentials reachable from that environment as c
 
 These are real, but they are conveniences and blast-radius reduction — not a security boundary against a run that actively tries to escape:
 
-- **Per-run working directory.** Each run gets its own workdir under `~/multica_workspaces/`, so concurrent runs do not collide on the same checkout.
+- **Per-run working directory.** Each run gets its own workdir under `~/delegora_workspaces/`, so concurrent runs do not collide on the same checkout.
 - **Per-run agent state.** Codex runs get a run-scoped `CODEX_HOME` holding config, sessions, and skills, so per-run settings do not pollute your `~/.codex/`.
-- **Run-scoped API tokens.** The `MULTICA_TOKEN` handed to a run is bound to that agent and that run by the server, so a run cannot act as you or as another agent through the Delegora API.
+- **Run-scoped API tokens.** The `DELEGORA_TOKEN` handed to a run is bound to that agent and that run by the server, so a run cannot act as you or as another agent through the Delegora API.
 
 ## What is not a boundary
 
@@ -54,4 +54,4 @@ The daemon logs the effective sandbox mode at warn level when a run starts unsan
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-To confirm the effective Codex configuration, read the managed block in the run's `config.toml` under the run's `CODEX_HOME` — the section between the `# BEGIN multica-managed` and `# END multica-managed` markers is written by the daemon on every run.
+To confirm the effective Codex configuration, read the managed block in the run's `config.toml` under the run's `CODEX_HOME` — the section between the `# BEGIN delegora-managed` and `# END delegora-managed` markers is written by the daemon on every run.

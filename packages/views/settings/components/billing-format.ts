@@ -1,4 +1,4 @@
-import { formatMinorAmount } from "@multica/core/billing/money";
+import { formatMinorAmount } from "@delegora/core/billing/money";
 
 /** Format a minor-unit amount of one order currency; digits come from the shared table. */
 export function formatStripeMinorAmount(

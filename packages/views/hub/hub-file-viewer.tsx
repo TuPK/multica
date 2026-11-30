@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { AlertTriangle, File } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { parseFrontmatter } from "@multica/core/skills/frontmatter";
-import { cn } from "@multica/ui/lib/utils";
+import { AlertTriangle, File } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { parseFrontmatter } from "@delegora/core/skills/frontmatter";
+import { cn } from "@delegora/ui/lib/utils";
 import { RichContent } from "../rich-content";
 import { useT } from "../i18n";
 import { previewKind, prettyJson } from "./hub-files";

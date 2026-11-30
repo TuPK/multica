@@ -11,7 +11,7 @@ import {
 } from "../utils/parse-markdown-chunked";
 import { createDocumentCodec } from "./codec";
 
-const CDN = "cdn.multica.test";
+const CDN = "cdn.delegora.test";
 
 // Every format the docs editor can hold, written the way users and agents
 // write it, including the legacy forms still stored in older documents.
@@ -25,7 +25,7 @@ const ALL_FORMATS = [
   "",
   "Plain text with **bold**, *italic*, ***both***, ~~strike~~, `inline code`, ==highlight==, **==bold highlight==** and an escaped \\*star\\*.",
   "",
-  "A [link](https://example.com \"title\"), a bare URL https://multica.ai/docs and a mailto <hello@multica.ai>.",
+  "A [link](https://example.com \"title\"), a bare URL https://delegora.io.vn/docs and a mailto <hello@delegora.io.vn>.",
   "",
   "Mentions: [@Ada](mention://member/11111111-1111-4111-8111-111111111111), [@Bot\\[TF\\]](mention://agent/22222222-2222-4222-8222-222222222222), [MUL-42](mention://issue/33333333-3333-4333-8333-333333333333), and a legacy [@ id=\"44444444-4444-4444-8444-444444444444\" label=\"Grace\"].",
   "",
@@ -81,13 +81,13 @@ const ALL_FORMATS = [
   "| **bold** | `code` | [link](https://example.com) |",
   "| [@Ada](mention://member/11111111-1111-4111-8111-111111111111) | ==hi== | 中文 |",
   "",
-  "![A screenshot](https://cdn.multica.test/images/shot.png \"Shot title\")",
+  "![A screenshot](https://cdn.delegora.test/images/shot.png \"Shot title\")",
   "",
   "![attachment](/api/attachments/66666666-6666-4666-8666-666666666666/download)",
   "",
-  "!file[report \\[v2\\].pdf](https://cdn.multica.test/files/report.pdf)",
+  "!file[report \\[v2\\].pdf](https://cdn.delegora.test/files/report.pdf)",
   "",
-  "[legacy.zip](https://cdn.multica.test/files/legacy.zip)",
+  "[legacy.zip](https://cdn.delegora.test/files/legacy.zip)",
   "",
   "Last paragraph.",
 ].join("\n");

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { TabsContent, TabsTrigger } from "@multica/ui/components/ui/tabs";
+import { TabsContent, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import { useT } from "../i18n";
 import { GovernanceEffectsTab } from "./effects/governance-effects-tab";
 import { useEffectsEnabled } from "./effects/use-effects-enabled";

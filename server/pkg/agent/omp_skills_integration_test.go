@@ -12,12 +12,12 @@ import (
 )
 
 func TestOmpSkillDiscoveryWithoutModelCall(t *testing.T) {
-	if os.Getenv("MULTICA_RUN_REAL_AGENT_SMOKE") != "1" {
-		t.Skip("set MULTICA_RUN_REAL_AGENT_SMOKE=1 to run real-agent smoke tests")
+	if os.Getenv("DELEGORA_RUN_REAL_AGENT_SMOKE") != "1" {
+		t.Skip("set DELEGORA_RUN_REAL_AGENT_SMOKE=1 to run real-agent smoke tests")
 	}
-	binary := os.Getenv("MULTICA_OMP_SMOKE_EXECUTABLE")
+	binary := os.Getenv("DELEGORA_OMP_SMOKE_EXECUTABLE")
 	if binary == "" {
-		t.Skip("set MULTICA_OMP_SMOKE_EXECUTABLE to the OMP binary to verify")
+		t.Skip("set DELEGORA_OMP_SMOKE_EXECUTABLE to the OMP binary to verify")
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)

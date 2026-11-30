@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/selfexec"
+	"github.com/TuPK/multica/server/internal/selfexec"
 )
 
 const maxSearchDepth = 4

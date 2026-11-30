@@ -7,9 +7,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // The weekly metrics routine a launch starts (spec 3.6): 09:00 on Mondays, in

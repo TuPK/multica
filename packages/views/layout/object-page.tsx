@@ -9,18 +9,18 @@ import {
   type ReactNode,
 } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
-import { ChevronRight, PanelRight, type IconComponent } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+import { ChevronRight, PanelRight, type IconComponent } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@multica/ui/components/ui/resizable";
-import { Sheet, SheetContent } from "@multica/ui/components/ui/sheet";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/resizable";
+import { Sheet, SheetContent } from "@delegora/ui/components/ui/sheet";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActionShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useT } from "../i18n";
 import { useRestoredScrollRef } from "../platform/scroll-restoration";

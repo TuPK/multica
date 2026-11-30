@@ -6,7 +6,7 @@ import { count, listOfItems, str } from "../schema-helpers";
 // server durable_attestation_fork.go and durable_attestation_issue_fork.go).
 
 export const ATTESTATION_FORMAT = "ocf-attestation/1" as const;
-export const ATTESTATION_KEYS_PATH = "/.well-known/multica-attestation-keys.json" as const;
+export const ATTESTATION_KEYS_PATH = "/.well-known/delegora-attestation-keys.json" as const;
 
 export const VERIFY_ATTESTATION_REASONS = [
   "",

@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/multica-ai/multica/server/pkg/agent"
+	"github.com/TuPK/multica/server/pkg/agent"
 )
 
-// runtimeMarkerBegin and runtimeMarkerEnd delimit the Multica-managed brief
+// runtimeMarkerBegin and runtimeMarkerEnd delimit the Delegora-managed brief
 // inside the runtime config file (CLAUDE.md / AGENTS.md). The
 // markers exist so writeRuntimeConfigFile can:
 //
@@ -30,8 +30,8 @@ import (
 // text is a breaking change for any file that already carries the previous
 // markers — bump deliberately.
 const (
-	runtimeMarkerBegin = "<!-- BEGIN MULTICA-RUNTIME (auto-managed; do not edit) -->"
-	runtimeMarkerEnd   = "<!-- END MULTICA-RUNTIME -->"
+	runtimeMarkerBegin = "<!-- BEGIN DELEGORA-RUNTIME (auto-managed; do not edit) -->"
+	runtimeMarkerEnd   = "<!-- END DELEGORA-RUNTIME -->"
 
 	// runtimeManagedSeparator is the fixed separator inserted between any
 	// pre-existing user content and the marker block whenever Inject
@@ -301,12 +301,12 @@ func writeRuntimeConfigFile(path, brief string) error {
 // runtimeBoundaryPrefix opens the metadata line written as the first line
 // inside the marker block whenever Inject appends to a pre-existing file:
 //
-//	<!-- MULTICA-RUNTIME original-boundary: "<quoted CR/LF bytes>"[ blank] -->
+//	<!-- DELEGORA-RUNTIME original-boundary: "<quoted CR/LF bytes>"[ blank] -->
 //
 // Its presence also means "the file existed before Inject", so Cleanup never
 // deletes a file that carries it. Daemons that predate the metadata strip it
 // together with the block, so mixed-version inject/cleanup stays safe.
-const runtimeBoundaryPrefix = "<!-- MULTICA-RUNTIME original-boundary: "
+const runtimeBoundaryPrefix = "<!-- DELEGORA-RUNTIME original-boundary: "
 
 // runtimeBoundaryMeta is the pre-injection state Cleanup needs to undo a
 // formatter-normalised separator.
@@ -398,7 +398,7 @@ func runtimeBoundaryInStyle(boundary, gap string) string {
 // matters for two malformed cases that the previous naive `strings.Index`
 // pair would mishandle:
 //
-//   - User content carries a stray `<!-- END MULTICA-RUNTIME -->` (e.g. a
+//   - User content carries a stray `<!-- END DELEGORA-RUNTIME -->` (e.g. a
 //     documentation snippet showing what the wire format looks like) before
 //     any begin marker. The naive parser would find that end and reject the
 //     block (`endIdx > startIdx` false), then append a fresh block — and

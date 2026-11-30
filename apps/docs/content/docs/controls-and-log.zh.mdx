@@ -61,10 +61,10 @@ delegora company quiet --disable
 每条记录包括类型、操作者（人、智能体、系统或策略）、对象、摘要和详情。打开**治理**中的 **Log** 标签页，可以按类型、操作者或对象筛选，并导出 CSV。
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/governance/events?kind=budget_hold"
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  -o governance.csv "$MULTICA_API/api/governance/events.csv"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/governance/events?kind=budget_hold"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  -o governance.csv "$DELEGORA_API/api/governance/events.csv"
 ```
 
 CSV 导出最多 50,000 行。超过时返回 HTTP 413，请缩小筛选范围后重新导出。

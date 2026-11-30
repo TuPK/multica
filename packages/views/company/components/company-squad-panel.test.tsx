@@ -10,25 +10,25 @@ import {
   companyKeys,
   proposalKeys,
   type SquadRoutine,
-} from "@multica/core/company";
-import { squadAutonomyKey } from "@multica/core/governance";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { autopilotKeys } from "@multica/core/autopilots/queries";
-import type { Agent, Squad, SquadMember } from "@multica/core/types";
-import type { Proposal } from "@multica/core/company";
+} from "@delegora/core/company";
+import { squadAutonomyKey } from "@delegora/core/governance";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { autopilotKeys } from "@delegora/core/autopilots/queries";
+import type { Agent, Squad, SquadMember } from "@delegora/core/types";
+import type { Proposal } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanySquadPanel } from "./company-squad-panel";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/workspace/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/hooks")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/workspace/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/hooks")>()),
   useActorName: () => ({
     getActorName: (type: string, id: string) => (type === "agent" ? `Agent ${id}` : `Member ${id}`),
   }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span data-testid="avatar" /> }));
 const viewer = vi.hoisted(() => ({ userId: "viewer", companyAdmin: false }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: { user: { id: string } | null }) => unknown) =>
     select({ user: { id: viewer.userId } }),
 }));

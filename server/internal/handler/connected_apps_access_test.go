@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestConnectedApps_GatewayRechecksAccess(t *testing.T) {
@@ -91,7 +91,7 @@ func TestConnectedApps_GatewayAppliesAccessAllowlist(t *testing.T) {
 	}
 	t.Cleanup(func() { auth.SetAccessAllowlist(nil) })
 
-	setAllowlist("*@multica.ai")
+	setAllowlist("*@delegora.io.vn")
 	if code, response, isErr := f.gateway(t, f.token(t), "apps_run_tool", map[string]any{"tool": "GMAIL_SEND_EMAIL"}); code != http.StatusOK || isErr {
 		t.Fatalf("listed originator: %d %s", code, response)
 	}

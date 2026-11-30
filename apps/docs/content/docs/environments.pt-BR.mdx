@@ -1,6 +1,6 @@
 ---
 title: Ambientes
-description: Veja os servidores de desenvolvimento e aplicativos que as execuções de uma tarefa iniciam, e declare-os em .multica/environments.toml para que os membros possam iniciá-los, pará-los e ler seus logs pela barra lateral da tarefa.
+description: Veja os servidores de desenvolvimento e aplicativos que as execuções de uma tarefa iniciam, e declare-os em .delegora/environments.toml para que os membros possam iniciá-los, pará-los e ler seus logs pela barra lateral da tarefa.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -12,7 +12,7 @@ Um ambiente chega ali de duas maneiras:
 
 | | Detectado | Declarado |
 |---|---|---|
-| De onde vem | O daemon encontra um servidor escutando dentro do diretório de uma execução | O repositório o descreve em `.multica/environments.toml`, e um agente o inicia com `delegora env start` |
+| De onde vem | O daemon encontra um servidor escutando dentro do diretório de uma execução | O repositório o descreve em `.delegora/environments.toml`, e um agente o inicia com `delegora env start` |
 | Configuração | Nenhuma | Adicione o arquivo ao repositório |
 | Após o término da execução | Continua rodando enquanto o processo existir | Supervisionado pelo daemon até ser parado ou o TTL expirar |
 | Pela barra lateral | Abrir, copiar URL, parar | Abrir, copiar URL, iniciar, parar, reiniciar, ver logs |
@@ -39,12 +39,12 @@ Um servidor detectado continua aparecendo depois que a execução termina, enqua
 
 ## Declarar ambientes [#declare]
 
-Adicione `.multica/environments.toml` na raiz do repositório e faça commit no branch do qual suas execuções fazem checkout. A barra lateral só encontra o arquivo na raiz de um checkout ou um diretório abaixo dele, e ignora arquivos com erro; `delegora env start` informa o que está errado. Cada tabela `[environments.<name>]` é um ambiente:
+Adicione `.delegora/environments.toml` na raiz do repositório e faça commit no branch do qual suas execuções fazem checkout. A barra lateral só encontra o arquivo na raiz de um checkout ou um diretório abaixo dele, e ignora arquivos com erro; `delegora env start` informa o que está errado. Cada tabela `[environments.<name>]` é um ambiente:
 
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -60,9 +60,9 @@ O comando aguarda até o ambiente responder e imprime a URL dele. O ambiente apa
 
 | Campo | Obrigatório | Padrão | Significado |
 |---|---|---|---|
-| `start` | Sim | | Comando de shell que inicia o ambiente. Executa com `/bin/sh -c` a partir do diretório que contém `.multica/`. |
+| `start` | Sim | | Comando de shell que inicia o ambiente. Executa com `/bin/sh -c` a partir do diretório que contém `.delegora/`. |
 | `label` | Não | O nome | Nome exibido na barra lateral. |
-| `url` | Não | `http://localhost:$MULTICA_PORT` | Onde os membros abrem o ambiente. Defina `url = ""` para algo sem página, como um worker ou um aplicativo desktop. |
+| `url` | Não | `http://localhost:$DELEGORA_PORT` | Onde os membros abrem o ambiente. Defina `url = ""` para algo sem página, como um worker ou um aplicativo desktop. |
 | `ready` | Não | Igual a `url` | Endereço verificado até responder com qualquer status abaixo de 500 (um 404 conta). Sem `ready` e sem `url`, o ambiente conta como em execução assim que `start` inicia. |
 | `stop` | Não | | Comando executado antes de o daemon enviar sinais aos processos. Use quando `start` cria algo que seus processos não controlam diretamente, como contêineres. |
 | `ttl` | Não | `24h` | Por quanto tempo roda antes de ser parado, de `1m` a `168h`. Use `s`, `m` ou `h`; `7d` não é aceito. |
@@ -71,17 +71,17 @@ O nome do ambiente é a parte após `environments.`: letras minúsculas, dígito
 
 ### Portas e variáveis [#ports]
 
-Cada ambiente recebe dez portas livres próprias, de `MULTICA_PORT` até `MULTICA_PORT+9`. Duas execuções na mesma máquina, ou duas tarefas, nunca colidem, portanto nunca fixe uma porta no código.
+Cada ambiente recebe dez portas livres próprias, de `DELEGORA_PORT` até `DELEGORA_PORT+9`. Duas execuções na mesma máquina, ou duas tarefas, nunca colidem, portanto nunca fixe uma porta no código.
 
 `start` e `stop` enxergam estas variáveis:
 
 | Variável | Valor |
 |---|---|
-| `MULTICA_PORT` | A primeira porta do bloco, por exemplo `41000` |
-| `MULTICA_ENVIRONMENT` | O nome do ambiente |
+| `DELEGORA_PORT` | A primeira porta do bloco, por exemplo `41000` |
+| `DELEGORA_ENVIRONMENT` | O nome do ambiente |
 | `PATH` | O `PATH` do agente que executou `delegora env start`, para que o toolchain do repositório seja encontrado. Uma inicialização pela barra lateral reutiliza o último usado por um agente para aquele ambiente na tarefa. |
 
-Eles também herdam o ambiente do daemon, exceto suas variáveis `MULTICA_*`, incluindo credenciais: um ambiente não pode agir em nome da execução. Em `url` e `ready`, apenas `$MULTICA_PORT` (ou `${MULTICA_PORT}`) é substituída. Para usar uma segunda porta, calcule-a no shell, por exemplo `API_PORT=$((MULTICA_PORT + 1))`.
+Eles também herdam o ambiente do daemon, exceto suas variáveis `DELEGORA_*`, incluindo credenciais: um ambiente não pode agir em nome da execução. Em `url` e `ready`, apenas `$DELEGORA_PORT` (ou `${DELEGORA_PORT}`) é substituída. Para usar uma segunda porta, calcule-a no shell, por exemplo `API_PORT=$((DELEGORA_PORT + 1))`.
 
 ### Mantenha `start` em primeiro plano [#foreground]
 
@@ -93,7 +93,7 @@ Eles também herdam o ambiente do daemon, exceto suas variáveis `MULTICA_*`, in
 
 ## Exemplos [#examples]
 
-Cada exemplo é um `.multica/environments.toml` completo. Troque `npm ci` pelo comando de instalação do seu gerenciador de pacotes (`pnpm install --frozen-lockfile`, `yarn install --immutable`) conforme o repositório.
+Cada exemplo é um `.delegora/environments.toml` completo. Troque `npm ci` pelo comando de instalação do seu gerenciador de pacotes (`pnpm install --frozen-lockfile`, `yarn install --immutable`) conforme o repositório.
 
 <Tabs items={["Next.js", "Vite", "Go API", "Web + API", "docker compose"]}>
 <Tab value="Next.js">
@@ -101,7 +101,7 @@ Cada exemplo é um `.multica/environments.toml` completo. Troque `npm ci` pelo c
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx next dev --port $MULTICA_PORT"
+start = "npm ci && npx next dev --port $DELEGORA_PORT"
 ttl = "24h"
 ```
 
@@ -111,7 +111,7 @@ ttl = "24h"
 ```toml
 [environments.web]
 label = "Web app"
-start = "npm ci && npx vite --port $MULTICA_PORT --strictPort"
+start = "npm ci && npx vite --port $DELEGORA_PORT --strictPort"
 ttl = "24h"
 ```
 
@@ -123,8 +123,8 @@ ttl = "24h"
 ```toml
 [environments.api]
 label = "API"
-start = "PORT=$MULTICA_PORT go run ./cmd/server"
-ready = "http://localhost:$MULTICA_PORT/healthz"
+start = "PORT=$DELEGORA_PORT go run ./cmd/server"
+ready = "http://localhost:$DELEGORA_PORT/healthz"
 ttl = "8h"
 ```
 
@@ -137,9 +137,9 @@ Isso pressupõe que o servidor lê a porta de `PORT` e expõe um health check em
 [environments.app]
 label = "Web + API"
 start = """
-API_PORT=$((MULTICA_PORT + 1))
+API_PORT=$((DELEGORA_PORT + 1))
 (cd api && PORT=$API_PORT go run .) &
-cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $MULTICA_PORT --strictPort
+cd web && npm ci && VITE_API_URL=http://localhost:$API_PORT npx vite --port $DELEGORA_PORT --strictPort
 """
 ttl = "24h"
 ```
@@ -152,8 +152,8 @@ A API roda em segundo plano na segunda porta do bloco e o aplicativo web em prim
 ```toml
 [environments.stack]
 label = "Full stack"
-start = "docker compose -p env-$MULTICA_PORT up --build"
-stop = "docker compose -p env-$MULTICA_PORT down"
+start = "docker compose -p env-$DELEGORA_PORT up --build"
+stop = "docker compose -p env-$DELEGORA_PORT down"
 ttl = "8h"
 ```
 
@@ -164,10 +164,10 @@ services:
   web:
     build: .
     ports:
-      - "${MULTICA_PORT:-3000}:3000"
+      - "${DELEGORA_PORT:-3000}:3000"
 ```
 
-`up` permanece em primeiro plano sem `-d`. Os contêineres pertencem ao Docker, não aos processos do ambiente, então `stop` derruba os contêineres. `-p env-$MULTICA_PORT` dá a cada ambiente seu próprio projeto Compose, para que execuções paralelas não compartilhem contêineres.
+`up` permanece em primeiro plano sem `-d`. Os contêineres pertencem ao Docker, não aos processos do ambiente, então `stop` derruba os contêineres. `-p env-$DELEGORA_PORT` dá a cada ambiente seu próprio projeto Compose, para que execuções paralelas não compartilhem contêineres.
 
 </Tab>
 </Tabs>
@@ -178,7 +178,7 @@ Para declarar mais de um ambiente, adicione mais tabelas ao mesmo arquivo. Os pr
 
 | Comando | O que faz |
 |---|---|
-| `delegora env start <name>` | Inicia o ambiente a partir do `.multica/environments.toml` encontrado no diretório atual ou em um diretório pai. Aguarda até ficar pronto e imprime a URL. Se esta tarefa já tiver um ambiente com esse nome rodando a partir do mesmo checkout, retorna-o inalterado. |
+| `delegora env start <name>` | Inicia o ambiente a partir do `.delegora/environments.toml` encontrado no diretório atual ou em um diretório pai. Aguarda até ficar pronto e imprime a URL. Se esta tarefa já tiver um ambiente com esse nome rodando a partir do mesmo checkout, retorna-o inalterado. |
 | `delegora env start <name> --wait=false` | Retorna assim que o ambiente inicia. |
 | `delegora env list` | Lista os ambientes desta tarefa nesta máquina, com estado, URL e caminho do log. |
 | `delegora env stop <name>` | Para o ambiente em execução desta tarefa com esse nome nesta máquina: executa o comando `stop` se houver, depois envia `SIGTERM` aos processos restantes e `SIGKILL` após 10 segundos. Se houver vários rodando com esse nome, para um deles; para parar um específico, use a barra lateral. |
@@ -186,7 +186,7 @@ Para declarar mais de um ambiente, adicione mais tabelas ao mesmo arquivo. Os pr
 Todos os três aceitam `--output json`. `delegora environment` é a forma longa de `delegora env`.
 
 <Callout type="info">
-Esses comandos usam a credencial da execução em andamento, portanto **só funcionam dentro de uma execução de agente**. Executá-los no seu próprio terminal falha com `MULTICA_DAEMON_PORT not set`. Para iniciar ou parar um ambiente você mesmo, use a barra lateral.
+Esses comandos usam a credencial da execução em andamento, portanto **só funcionam dentro de uma execução de agente**. Executá-los no seu próprio terminal falha com `DELEGORA_DAEMON_PORT not set`. Para iniciar ou parar um ambiente você mesmo, use a barra lateral.
 </Callout>
 
 Se o comando `start` encerrar antes de ficar pronto, `delegora env start` falha e imprime as últimas linhas do log. Se ainda não estiver respondendo após 10 minutos, o comando retorna, o ambiente permanece como **Iniciando** e o motivo (como "sem resposta em http://localhost:41000") é exibido junto dele.
@@ -198,7 +198,7 @@ Ambientes pertencem à tarefa, não a uma única execução: uma execução post
 Cada ambiente mostra seu estado, quando começou ou terminou e quem o iniciou. O horário de expiração aparece na linha quando falta menos de uma hora e no tooltip da linha antes disso. **Abrir** abre a URL e **Copiar URL** a copia. Ambientes encerrados ficam recolhidos em "N encerrados".
 
 - **Iniciar**: clique em **+** ao lado de **Ambientes**. O menu lista os ambientes que a última execução em cada máquina declarou e inicia o que você escolher no código daquela execução. Também oferece pedir a um agente, por exemplo quando aquele código já foi limpo: o agente prepara o código e executa `delegora env start`, ou descobre como iniciar o projeto se nada estiver declarado. Enquanto a tarefa não tiver ambientes, a seção fica oculta; assim que uma execução tiver declarado um, use a linha **Adicionar …** na parte inferior da barra lateral, como **Adicionar ambiente** ou **Adicionar despertar ou ambiente**. Para pedir a um agente que inicie um ambiente em uma tarefa cujas execuções não declararam nenhum, mencione o agente em um comentário.
-- **Parar, reiniciar, ver logs**: abra o menu **Mais ações** de um ambiente. **Reiniciar** lê novamente a declaração no checkout, portanto o checkout e o `.multica/environments.toml` precisam ainda existir. Um servidor detectado oferece apenas **Parar**, após confirmação.
+- **Parar, reiniciar, ver logs**: abra o menu **Mais ações** de um ambiente. **Reiniciar** lê novamente a declaração no checkout, portanto o checkout e o `.delegora/environments.toml` precisam ainda existir. Um servidor detectado oferece apenas **Parar**, após confirmação.
 
 Iniciar, parar e reiniciar exigem um membro do espaço de trabalho que tenha acesso à tarefa e permissão para usar o runtime daquela máquina (veja [Daemon e runtimes](/daemon-runtimes)). A máquina precisa estar online e com uma versão recente do Delegora compatível com controles de ambiente; caso contrário, os botões explicam o que está faltando. Ler logs exige apenas acesso à tarefa.
 
@@ -228,11 +228,11 @@ Enquanto o daemon está parado, ele não supervisiona nada; ambientes cujos proc
 
 ## Deixe um agente escrever o arquivo [#agent]
 
-Os agentes conhecem o formato: a skill de plataforma nativa do Delegora, que todo agente recebe, documenta `.multica/environments.toml` e como verificá-lo. Peça em uma tarefa, por exemplo:
+Os agentes conhecem o formato: a skill de plataforma nativa do Delegora, que todo agente recebe, documenta `.delegora/environments.toml` e como verificá-lo. Peça em uma tarefa, por exemplo:
 
-> Adicione um `.multica/environments.toml` para que o aplicativo web deste repositório possa ser iniciado com `delegora env start`. Inicie-o uma vez para confirmar que funciona e depois abra um PR.
+> Adicione um `.delegora/environments.toml` para que o aplicativo web deste repositório possa ser iniciado com `delegora env start`. Inicie-o uma vez para confirmar que funciona e depois abra um PR.
 
-O agente lê como o projeto inicia, escreve o arquivo com portas obtidas de `MULTICA_PORT`, inicia o ambiente para confirmar que ele responde e envia o arquivo como qualquer outra alteração. Depois do merge, toda execução futura pode iniciar o ambiente, assim como os membros pela barra lateral.
+O agente lê como o projeto inicia, escreve o arquivo com portas obtidas de `DELEGORA_PORT`, inicia o ambiente para confirmar que ele responde e envia o arquivo como qualquer outra alteração. Depois do merge, toda execução futura pode iniciar o ambiente, assim como os membros pela barra lateral.
 
 ## Limitações conhecidas [#limitations]
 

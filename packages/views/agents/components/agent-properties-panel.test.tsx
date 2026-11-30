@@ -3,10 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import type { AgentActivity } from "@multica/core/agents";
-import { configStore } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import type { Agent, AgentRuntime, MemberWithUser } from "@multica/core/types";
+import type { AgentActivity } from "@delegora/core/agents";
+import { configStore } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import type { Agent, AgentRuntime, MemberWithUser } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 
 const pickers = vi.hoisted(() => ({
@@ -27,18 +27,18 @@ const appsApi = vi.hoisted(() => ({
   listAppCatalog: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     initiateListModels: (...args: unknown[]) => mockInitiateListModels(...args),
     getListModelsResult: vi.fn(),
     ...appsApi,
   },
 }));
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "workspace-1",
 }));
-vi.mock("@multica/core/agents", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/agents")>()),
+vi.mock("@delegora/core/agents", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/agents")>()),
   useWorkspaceActivityMap: () => ({ byAgent: activityRef.current, loading: false }),
 }));
 vi.mock("../../common/actor-avatar", () => ({

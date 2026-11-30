@@ -1,6 +1,6 @@
 import { readEmbedTheme } from "../common/embed-theme";
 
-export const SURFACE_BRIDGE_CONNECT_MESSAGE = "multica:plugin-bridge-connect";
+export const SURFACE_BRIDGE_CONNECT_MESSAGE = "delegora:plugin-bridge-connect";
 export const SURFACE_BRIDGE_PROTOCOL_VERSION = 2;
 
 /** Design tokens forwarded over the bridge so a surface looks native: the embed token contract. */
@@ -68,12 +68,12 @@ export function buildSurfaceFrameDocument({ url, bridgeToken }: SurfaceFrameDocu
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-html, body, #multica-plugin-root, iframe { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; }
+html, body, #delegora-plugin-root, iframe { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; }
 body { overflow: hidden; background: transparent; }
 </style>
 </head>
 <body>
-<div id="multica-plugin-root"></div>
+<div id="delegora-plugin-root"></div>
 <script>
 (function () {
   var encoded = ${JSON.stringify(config)};
@@ -98,19 +98,19 @@ body { overflow: hidden; background: transparent; }
 
   document.addEventListener("securitypolicyviolation", function (event) {
     if (event.effectiveDirective === "frame-src" || event.effectiveDirective === "child-src") {
-      stopSurface("multica:plugin-surface-navigation-blocked");
+      stopSurface("delegora:plugin-surface-navigation-blocked");
     }
   });
 
   child.addEventListener("load", function () {
     loadCount += 1;
-    if (loadCount > 1) stopSurface("multica:plugin-surface-navigated");
+    if (loadCount > 1) stopSurface("delegora:plugin-surface-navigated");
   });
 
   window.addEventListener("message", function (event) {
     if (!child.contentWindow || event.source !== child.contentWindow) return;
     var data = event.data || {};
-    if (data.type === "multica:plugin-surface-error" || data.type === "multica:plugin-surface-navigated") {
+    if (data.type === "delegora:plugin-surface-error" || data.type === "delegora:plugin-surface-navigated") {
       stopSurface(data.type);
       return;
     }
@@ -129,7 +129,7 @@ body { overflow: hidden; background: transparent; }
 
   child.src = config.url;
   config.url = "";
-  document.getElementById("multica-plugin-root").appendChild(child);
+  document.getElementById("delegora-plugin-root").appendChild(child);
 })();
 </script>
 </body>

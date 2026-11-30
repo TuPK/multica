@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // Database tests: skipped unless PLATFORM_TEST_DATABASE_URL names a *_test

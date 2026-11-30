@@ -28,9 +28,9 @@ import {
   Table2,
   Type,
   Workflow,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { isImeComposing } from "@delegora/core/utils";
 import { useT } from "../../i18n";
 import {
   isPickerAcceptKey,

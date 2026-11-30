@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Agent, AgentApp } from "@multica/core/types";
+import type { Agent, AgentApp } from "@delegora/core/types";
 import { agentAppsForViewer } from "./app-status";
 
 function agent(id: string, patch: Partial<Agent> = {}): Agent {

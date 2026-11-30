@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/entitlement/entitlementtest"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement/entitlementtest"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // storageLimitWorkspace is a workspace of its own whose attachments already
@@ -321,7 +321,7 @@ func TestUploadFileRefusesAGuestWithoutTheFigures(t *testing.T) {
 	workspaceID, _ := storageLimitWorkspace(t, 900)
 	useStorageLimit(t, workspaceID, entitlement.ActionEnforce, 1000)
 	useMockStorage(t)
-	guestID := dbfx.User(t, "Storage guest "+uuid.NewString()[:8], "storage-guest-"+uuid.NewString()[:8]+"@multica.ai")
+	guestID := dbfx.User(t, "Storage guest "+uuid.NewString()[:8], "storage-guest-"+uuid.NewString()[:8]+"@delegora.io.vn")
 	dbfx.Member(t, workspaceID, guestID, "guest")
 
 	var body bytes.Buffer

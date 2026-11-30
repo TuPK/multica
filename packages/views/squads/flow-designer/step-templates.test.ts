@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { FlowDoc } from "@multica/core/types";
+import type { FlowDoc } from "@delegora/core/types";
 import { addStepFromTemplate, STEP_TEMPLATE_IDS, type StepTemplateCopy } from "./step-templates";
 
 const copy: StepTemplateCopy = {

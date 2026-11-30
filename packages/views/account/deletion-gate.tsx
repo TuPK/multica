@@ -1,8 +1,8 @@
 "use client";
 
-import { useAuthStore } from "@multica/core/auth";
-import { useCancelAccountDeletion } from "@multica/core/account";
-import { Button } from "@multica/ui/components/ui/button";
+import { useAuthStore } from "@delegora/core/auth";
+import { useCancelAccountDeletion } from "@delegora/core/account";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,8 +10,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Loader2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
 import { useLogout } from "../auth";
 import { useLocale, useT } from "../i18n";

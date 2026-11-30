@@ -18,7 +18,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
-import { CalendarClock } from "@multica/ui/icons";
+import { CalendarClock } from "@delegora/ui/icons";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";

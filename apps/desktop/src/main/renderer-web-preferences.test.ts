@@ -36,7 +36,7 @@ describe("createRendererWebPreferences", () => {
       "--issue-window=<ctx>",
     ]);
     expect(prefs.additionalArguments).toEqual([
-      "--multica-locale=de",
+      "--delegora-locale=de",
       "--issue-window=<ctx>",
     ]);
   });
@@ -44,6 +44,6 @@ describe("createRendererWebPreferences", () => {
   it("defaults to the locale flag alone", () => {
     expect(
       createRendererWebPreferences(PRELOAD, "fr").additionalArguments,
-    ).toEqual(["--multica-locale=fr"]);
+    ).toEqual(["--delegora-locale=fr"]);
   });
 });

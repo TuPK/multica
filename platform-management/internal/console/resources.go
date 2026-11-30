@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/usage"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/usage"
 )
 
 // The flows of spec R6 section 3b.4 that have no limit: task runs and issues

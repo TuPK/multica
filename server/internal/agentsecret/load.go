@@ -6,14 +6,14 @@ import (
 	"os"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/datakey"
+	"github.com/TuPK/multica/server/internal/datakey"
 )
 
 // EnvWriteMode is "sealed" (default) or "plaintext" for the agent settings
 // columns. "plaintext" keeps reading sealed values but writes plaintext; it
 // is the rollback target once sealed data exists. The keys themselves are
-// configured by the MULTICA_DATA_KEY_* variables (package datakey).
-const EnvWriteMode = "MULTICA_AGENT_SECRET_WRITE_MODE"
+// configured by the DELEGORA_DATA_KEY_* variables (package datakey).
+const EnvWriteMode = "DELEGORA_AGENT_SECRET_WRITE_MODE"
 
 const (
 	WriteModeSealed    = "sealed"

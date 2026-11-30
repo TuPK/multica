@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { DingTalkBindPage } from "@multica/views/dingtalk";
+import { DingTalkBindPage } from "@delegora/views/dingtalk";
 
 // /dingtalk/bind?token=<raw> is the bot's "link your account" destination.
 // Suspense wraps useSearchParams per Next.js 15's CSR-bailout rule; the loading

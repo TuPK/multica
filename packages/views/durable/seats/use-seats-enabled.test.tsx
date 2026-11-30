@@ -3,7 +3,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { configStore } from "@multica/core/config";
+import { configStore } from "@delegora/core/config";
 import { useSeatsEnabled } from "./use-seats-enabled";
 
 describe("useSeatsEnabled", () => {

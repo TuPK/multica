@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // setDurableFlag sets a durable flag on the provider. A durable gate reads as off while any flag it

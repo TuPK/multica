@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo } from "react";
-import { useIssueOpeningStore, type IssueOpenMode } from "@multica/core/issues/stores/issue-opening-store";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import type { Issue } from "@multica/core/types";
+import { useIssueOpeningStore, type IssueOpenMode } from "@delegora/core/issues/stores/issue-opening-store";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import type { Issue } from "@delegora/core/types";
 import { useNavigation } from "../../navigation";
 
 /**

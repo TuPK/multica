@@ -38,8 +38,8 @@ delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200
 **Webhook** の読み取り値は、製品の外からの数値（登録数、売上、稼働率など）を取り込みます。ワークスペースのメンバーの個人アクセストークン（[認証トークン](/auth-tokens)を参照）で送信します。
 
 ```bash
-curl -X POST "$MULTICA_API/api/metrics/signups/readings" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API/api/metrics/signups/readings" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
   -H "Content-Type: application/json" \
   -d '{"value": 128, "scope_type": "company", "source": "webhook", "note": "Weekly export"}'
 ```

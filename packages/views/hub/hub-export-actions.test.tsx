@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
   getHubExportBlob: vi.fn(),
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     fetchHubBundleDownload: mocks.fetchHubBundleDownload,
@@ -78,7 +78,7 @@ describe("HubExportAllButton", () => {
     await user.click(screen.getByRole("button", { name: "Export all" }));
     await waitFor(() => expect(downloads).toHaveLength(1));
     expect(mocks.getHubExportBlob).toHaveBeenCalledWith("ws-1");
-    expect(downloads[0]).toMatch(/^multica-hub-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(downloads[0]).toMatch(/^delegora-hub-\d{4}-\d{2}-\d{2}\.zip$/);
     expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
     click.mockRestore();
   });

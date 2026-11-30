@@ -8,14 +8,14 @@ import {
   secretaryDeskItems,
   secretaryDeskRequestsOptions,
   type SecretaryDeskItem,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import type { Issue, Squad } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import type { Issue, Squad } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Loader2 } from "@delegora/ui/icons";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useT, useTimeAgo } from "../../i18n";

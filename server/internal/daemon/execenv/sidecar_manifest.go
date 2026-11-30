@@ -15,7 +15,7 @@ import (
 // state. The file lives in envRoot (daemon scratch), never in WorkDir,
 // so a local_directory run does not litter the user's repo with the
 // bookkeeping file used to undo the litter.
-const sidecarManifestFile = ".multica_sidecar_manifest.json"
+const sidecarManifestFile = ".delegora_sidecar_manifest.json"
 
 // errPathPreExists is the sentinel recordWriteFile returns when the
 // target path already exists. The manifest contract is that we never
@@ -30,7 +30,7 @@ const sidecarManifestFile = ".multica_sidecar_manifest.json"
 //     alternative slug (see allocateCollisionFreeSkillDir) and retries
 //     so the agent still discovers the Delegora skill, just under a
 //     different directory name.
-//   - For the Multica-only namespace (.multica/project/resources.json)
+//   - For the Delegora-only namespace (.delegora/project/resources.json)
 //     the caller swallows the error and proceeds — the agent's runtime
 //     brief already carries every fact that would have appeared in that
 //     file, so missing-from-disk is degraded behavior, not failure.
@@ -169,7 +169,7 @@ func recordWriteFile(path string, data []byte, perm os.FileMode, m *sidecarManif
 // down a Delegora skill without colliding with a user-installed skill
 // of the same slug. The first attempt is always the natural baseSlug
 // — that's the path provider-native discovery already knows. On
-// collision we append `-multica`, then `-multica-2`, `-multica-3`,
+// collision we append `-delegora`, then `-delegora-2`, `-delegora-3`,
 // … until a free slot is found. The chosen slug is returned alongside
 // the absolute path so callers can use it in frontmatter and brief
 // listings.
@@ -199,7 +199,7 @@ func allocateCollisionFreeSkillDir(skillsParent, baseSlug string) (slug, dir str
 }
 
 // skillSlugCandidate is the nth name to try for a skill whose natural slug is
-// baseSlug: the bare slug first, then `-multica`, then numbered variants.
+// baseSlug: the bare slug first, then `-delegora`, then numbered variants.
 //
 // Two callers must agree on this sequence — allocateCollisionFreeSkillDir,
 // which probes the filesystem, and resolveSkillSlugs, which deduplicates a
@@ -210,9 +210,9 @@ func skillSlugCandidate(baseSlug string, attempt int) string {
 	case attempt <= 0:
 		return baseSlug
 	case attempt == 1:
-		return baseSlug + "-multica"
+		return baseSlug + "-delegora"
 	default:
-		return fmt.Sprintf("%s-multica-%d", baseSlug, attempt)
+		return fmt.Sprintf("%s-delegora-%d", baseSlug, attempt)
 	}
 }
 
@@ -349,7 +349,7 @@ func rollBackManifest(m sidecarManifest, manifestPath string) error {
 // that tree on disk with no on-disk record of it, and the caller never receives
 // an Environment, so no teardown defer downstream knows there is anything to
 // clean (MUL-6132). For a local_directory task the workdir is the user's own
-// repository, so "left on disk" means a marker that disables every multica
+// repository, so "left on disk" means a marker that disables every delegora
 // command in that directory tree until someone deletes it by hand.
 //
 // There is no manifest file to remove, so manifestPath is empty.
@@ -369,7 +369,7 @@ func rollBackPreparedSidecars(m sidecarManifest) error {
 // prior-run agent wrote into .claude/skills/issue-review/, CleanupSidecars
 // deletes the recorded SKILL.md yet keeps the directory, so the canonical
 // slug stays occupied and the refreshed skill dodges to
-// issue-review-multica. A managed skill directory is platform-owned — the
+// issue-review-delegora. A managed skill directory is platform-owned — the
 // manifest is proof we created it — so on reuse we reclaim the whole
 // directory (dropping any scratch the agent left inside it, exactly as the
 // Codex path's os.RemoveAll(skillsDir) already does) and let the refresh

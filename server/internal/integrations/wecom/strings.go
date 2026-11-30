@@ -29,7 +29,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 )
 
 // Locale names the language an installation's users are answered in.
@@ -49,7 +49,7 @@ const (
 
 // deploymentLocaleValue is the language this server answers in when the reader
 // is a room, or a person whose profile says nothing. Set once at boot from
-// MULTICA_WECOM_DEFAULT_LOCALE (cmd/server/router.go) and read on every
+// DELEGORA_WECOM_DEFAULT_LOCALE (cmd/server/router.go) and read on every
 // message, so it is an atomic rather than a plain var: -race would otherwise
 // flag the boot write against the first inbound frame.
 //
@@ -71,7 +71,7 @@ var deploymentLocaleValue atomic.Value
 // the API has already validated to en / zh-Hans / ko / ja, so it can treat
 // "anything that isn't Chinese" as a deliberate choice of the English pack. An
 // env var has been validated by nobody: under that rule
-// MULTICA_WECOM_DEFAULT_LOCALE=zh_Hant, or a stray quote, would quietly put a
+// DELEGORA_WECOM_DEFAULT_LOCALE=zh_Hant, or a stray quote, would quietly put a
 // Chinese tenant's rooms into English. So this one matches exactly, and an
 // operator who mistypes gets the old language and a log line, not a surprise.
 func SetDeploymentLocale(raw string) Locale {

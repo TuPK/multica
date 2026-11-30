@@ -2,15 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ApiError, errorCode } from "@multica/core/api";
+import { ApiError, errorCode } from "@delegora/core/api";
 import {
   useSeatNecessityTests,
   useSeatSkills,
   useStartNecessityTest,
   type NecessityState,
   type SeatSkill,
-} from "@multica/core/durable/necessity";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/durable/necessity";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -20,16 +20,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/select";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { useSeatsEnabled } from "./use-seats-enabled";
 

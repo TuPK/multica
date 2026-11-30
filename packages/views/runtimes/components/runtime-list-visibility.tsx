@@ -1,24 +1,24 @@
 "use client";
 
 import { useRef, useState, type ReactNode, type SyntheticEvent } from "react";
-import { Check } from "@multica/ui/icons";
-import type { AgentRuntime } from "@multica/core/types";
+import { Check } from "@delegora/ui/icons";
+import type { AgentRuntime } from "@delegora/core/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
-} from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/tooltip";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import {
   MemberPicker,

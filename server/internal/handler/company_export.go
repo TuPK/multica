@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // Company as code (spec 4.9). Owners and admins only: the export carries agent

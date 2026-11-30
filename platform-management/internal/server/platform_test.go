@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billingapi"
-	"github.com/multica-ai/multica/platform-management/internal/console"
-	"github.com/multica-ai/multica/platform-management/internal/entitlement"
-	"github.com/multica-ai/multica/platform-management/internal/seat"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/billingapi"
+	"github.com/TuPK/multica/platform-management/internal/console"
+	"github.com/TuPK/multica/platform-management/internal/entitlement"
+	"github.com/TuPK/multica/platform-management/internal/seat"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 func namedHandler(name string) http.Handler {

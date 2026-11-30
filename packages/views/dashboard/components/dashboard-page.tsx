@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, RefreshCw } from "@multica/ui/icons";
+import { BarChart3, RefreshCw } from "@delegora/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import {
   CompactNumberFlow,
   CurrencyNumberFlow,
   NumberFlow,
-} from "@multica/ui/components/ui/number-flow";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useFeatureEnabled } from "@multica/core/config";
+} from "@delegora/ui/components/ui/number-flow";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useFeatureEnabled } from "@delegora/core/config";
 import {
   BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG,
   DASHBOARD_HISTORY_365D_FLAG,
-} from "@multica/core/feature-flags";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { Agent, Squad } from "@multica/core/types";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
+} from "@delegora/core/feature-flags";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { Agent, Squad } from "@delegora/core/types";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import {
   dashboardKeys,
   dashboardUsageDailyOptions,
@@ -33,9 +33,9 @@ import {
   dashboardFailuresByAgentOptions,
   dashboardFailuresBySquadOptions,
   useDashboardHistoryLimit,
-} from "@multica/core/dashboard";
+} from "@delegora/core/dashboard";
 import { toast } from "sonner";
-import { useCustomPricingStore } from "@multica/core/runtimes/custom-pricing-store";
+import { useCustomPricingStore } from "@delegora/core/runtimes/custom-pricing-store";
 import { useViewingTimezone } from "../../common/use-viewing-timezone";
 import { CollectionPageState } from "../../layout/collection-page";
 import { PageHeader } from "../../layout/page-header";
@@ -96,16 +96,16 @@ import { dashboardTimeRanges } from "./dashboard-shared";
 // Stable references — `data ?? []` would create a new empty array on
 // every render while the query is loading, which breaks useMemo's
 // reference-equality dep check and trips the exhaustive-deps lint rule.
-const EMPTY_DAILY: import("@multica/core/types").DashboardUsageDaily[] = [];
-const EMPTY_BY_AGENT: import("@multica/core/types").DashboardUsageByAgent[] = [];
-const EMPTY_BY_SQUAD: import("@multica/core/types").DashboardUsageBySquad[] = [];
-const EMPTY_RUNTIME: import("@multica/core/types").DashboardAgentRunTime[] = [];
-const EMPTY_SQUAD_RUNTIME: import("@multica/core/types").DashboardSquadRunTime[] = [];
-const EMPTY_RUNTIME_DAILY: import("@multica/core/types").DashboardRunTimeDaily[] = [];
-const EMPTY_FAILURE_DAILY: import("@multica/core/types").DashboardFailureDaily[] = [];
-const EMPTY_FAILURE_BY_AGENT: import("@multica/core/types").DashboardFailureByAgent[] =
+const EMPTY_DAILY: import("@delegora/core/types").DashboardUsageDaily[] = [];
+const EMPTY_BY_AGENT: import("@delegora/core/types").DashboardUsageByAgent[] = [];
+const EMPTY_BY_SQUAD: import("@delegora/core/types").DashboardUsageBySquad[] = [];
+const EMPTY_RUNTIME: import("@delegora/core/types").DashboardAgentRunTime[] = [];
+const EMPTY_SQUAD_RUNTIME: import("@delegora/core/types").DashboardSquadRunTime[] = [];
+const EMPTY_RUNTIME_DAILY: import("@delegora/core/types").DashboardRunTimeDaily[] = [];
+const EMPTY_FAILURE_DAILY: import("@delegora/core/types").DashboardFailureDaily[] = [];
+const EMPTY_FAILURE_BY_AGENT: import("@delegora/core/types").DashboardFailureByAgent[] =
   [];
-const EMPTY_FAILURE_BY_SQUAD: import("@multica/core/types").DashboardFailureBySquad[] =
+const EMPTY_FAILURE_BY_SQUAD: import("@delegora/core/types").DashboardFailureBySquad[] =
   [];
 const EMPTY_AGENTS: Agent[] = [];
 const EMPTY_SQUADS: Squad[] = [];

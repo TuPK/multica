@@ -2,8 +2,8 @@ import type {
   Attachment,
   ChatMessage,
   ChatPendingTask,
-} from "@multica/core/types";
-import { hideQueuedChatMessages } from "@multica/core/chat/pending";
+} from "@delegora/core/types";
+import { hideQueuedChatMessages } from "@delegora/core/chat/pending";
 
 export interface QueuedChatMessage {
   task_id: string;

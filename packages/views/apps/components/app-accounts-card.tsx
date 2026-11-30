@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import type { AppAccountScope, AppConnection, AppsOverview } from "@multica/core/types";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import type { AppAccountScope, AppConnection, AppsOverview } from "@delegora/core/types";
 import { ConnectAppDialog } from "../../common/connect-app-dialog";
 import { ObjectSection, ObjectSectionCard } from "../../layout/object-page";
 import { useT } from "../../i18n";

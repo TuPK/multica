@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
+import { errorCode } from "@delegora/core/api";
 import {
   EFFECT_CLASSES,
   EFFECT_SOURCES,
@@ -11,13 +11,13 @@ import {
   type Effect,
   type EffectClass,
   type EffectSource,
-} from "@multica/core/durable/effects";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
-import { Empty, EmptyHeader, EmptyTitle } from "@multica/ui/components/ui/empty";
+} from "@delegora/core/durable/effects";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
+import { Empty, EmptyHeader, EmptyTitle } from "@delegora/ui/components/ui/empty";
 import { PAGE_GUTTER } from "../../layout/page-header";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { EffectRow } from "./effect-row";
 

@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 )
 
 // This file is the Feishu/Lark side of button presses (spec 2.7, plan 9.11b). A

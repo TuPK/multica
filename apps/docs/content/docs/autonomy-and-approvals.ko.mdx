@@ -44,7 +44,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 정책을 철회하려면 Autonomy 탭의 **Policies**(정책)에서 철회합니다. 철회는 즉시 적용되며 기록됩니다.
 
 ```bash
-curl -X POST "$MULTICA_API/api/approval-policies" -H "Authorization: Bearer $MULTICA_TOKEN" \
+curl -X POST "$DELEGORA_API/api/approval-policies" -H "Authorization: Bearer $DELEGORA_TOKEN" \
   -H "X-Workspace-ID: $WORKSPACE_ID" -H "Content-Type: application/json" \
   -d '{"name": "Pilot follow-ups", "kind": "decision", "match": {"squad_ids": ["<squad-id>"], "max_cost_micros": 5000000}, "max_per_week": 2}'
 ```

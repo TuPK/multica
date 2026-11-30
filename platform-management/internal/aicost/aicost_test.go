@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/pricing"
+	"github.com/TuPK/multica/platform-management/pricing"
 )
 
 func TestSinceWindows(t *testing.T) {

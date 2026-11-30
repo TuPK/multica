@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 func TestIssueBlockerBacklogPromotionIsConsumedOnce(t *testing.T) {

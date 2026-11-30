@@ -17,13 +17,13 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	composio "github.com/multica-ai/multica/server/internal/integrations/composio"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	composio "github.com/TuPK/multica/server/internal/integrations/composio"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // appsFakeSDK serves a small Gmail toolkit and records executions.
@@ -120,8 +120,8 @@ func newAppsFixture(t *testing.T, opts ...func(*connectedapps.Config)) *appsFixt
 	fake := &appsFakeSDK{}
 	svc, err := composio.NewService(fake, testHandler.Queries, composio.Config{
 		StateSecret:     []byte("apps-test-secret"),
-		CallbackBaseURL: "https://multica.ai",
-		FrontendBaseURL: "https://multica.ai",
+		CallbackBaseURL: "https://delegora.io.vn",
+		FrontendBaseURL: "https://delegora.io.vn",
 	})
 	if err != nil {
 		t.Fatalf("composio.NewService: %v", err)
@@ -133,7 +133,7 @@ func newAppsFixture(t *testing.T, opts ...func(*connectedapps.Config)) *appsFixt
 		TxStarter:     testPool,
 		Composio:      svc,
 		TokenSecret:   connectedapps.DeriveTokenSecret([]byte("apps-test-secret")),
-		PublicBaseURL: "https://api.multica.test",
+		PublicBaseURL: "https://api.delegora.test",
 	}
 	for _, opt := range opts {
 		opt(&cfg)

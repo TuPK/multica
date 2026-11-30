@@ -13,10 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // KnowledgeMCPServerName is the name of the read-only MCP endpoint in WeKnora
@@ -280,7 +280,7 @@ func (s *KnowledgeService) markFailed(workspaceID pgtype.UUID) {
 }
 
 // tenantName is how a retry finds the tenant a crashed attempt created.
-func tenantName(workspaceID pgtype.UUID) string { return "multica-" + util.UUIDToString(workspaceID) }
+func tenantName(workspaceID pgtype.UUID) string { return "delegora-" + util.UUIDToString(workspaceID) }
 
 // ensureTenantAndKey returns the workspace API key, creating the tenant and
 // minting the key on first use. The sealed key and tenant id are stored in one
@@ -291,7 +291,7 @@ func (s *KnowledgeService) ensureTenantAndKey(ctx context.Context, workspaceID p
 	case err == nil:
 		key, err := s.Box.Open(row.ApiKeyCiphertext)
 		if err != nil {
-			return "", fmt.Errorf("open workspace knowledge key (was MULTICA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
+			return "", fmt.Errorf("open workspace knowledge key (was DELEGORA_KNOWLEDGE_SECRET_KEY changed?): %w", err)
 		}
 		if row.State != KnowledgeStateReady {
 			if _, err := s.Queries.SetWorkspaceKnowledgeState(ctx, db.SetWorkspaceKnowledgeStateParams{WorkspaceID: workspaceID, State: KnowledgeStateProvisioning}); err != nil {
@@ -307,7 +307,7 @@ func (s *KnowledgeService) ensureTenantAndKey(ctx context.Context, workspaceID p
 	if err != nil {
 		return "", fmt.Errorf("create knowledge tenant: %w", err)
 	}
-	token, err := s.Client.CreateWorkspaceKey(ctx, tenant.ID, "multica")
+	token, err := s.Client.CreateWorkspaceKey(ctx, tenant.ID, "delegora")
 	if err != nil {
 		return "", fmt.Errorf("create knowledge workspace key: %w", err)
 	}

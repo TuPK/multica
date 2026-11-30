@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Globe, Lock, Minus, Users } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, Globe, Lock, Minus, Users } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialUtility, useDemoCopy } from "./demo-kit";
 
 type Scope = "private" | "members" | "workspace";

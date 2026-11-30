@@ -2,11 +2,11 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { sanitizeNextUrl } from "@multica/core/auth";
-import { useConfigStore } from "@multica/core/config";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { SignupPage } from "@multica/views/auth";
-import { useT } from "@multica/views/i18n";
+import { sanitizeNextUrl } from "@delegora/core/auth";
+import { useConfigStore } from "@delegora/core/config";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { SignupPage } from "@delegora/views/auth";
+import { useT } from "@delegora/views/i18n";
 import { setLoggedInCookie } from "@/features/auth/auth-cookie";
 import {
   useArrivalAuthRedirect,
@@ -25,7 +25,7 @@ function SignupPageContent() {
   return (
     <SignupPage
       logo={
-        <MulticaIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
+        <DelegoraIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
       }
       onSuccess={handleSuccess}
       google={

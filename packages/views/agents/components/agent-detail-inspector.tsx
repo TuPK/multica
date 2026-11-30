@@ -6,19 +6,19 @@ import type {
   AgentConversationStarter,
   AgentRuntime,
   MemberWithUser,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   AGENT_DESCRIPTION_MAX_LENGTH,
   AGENT_MAX_CONCURRENT_TASKS_MAX,
   AGENT_MAX_CONCURRENT_TASKS_MIN,
   agentDescriptionLength,
   isAgentDescriptionWithinLimit,
-} from "@multica/core/agents";
-import { useConfigStore } from "@multica/core/config";
-import { isImeComposing } from "@multica/core/utils";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/agents";
+import { useConfigStore } from "@delegora/core/config";
+import { isImeComposing } from "@delegora/core/utils";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { cn } from "@delegora/ui/lib/utils";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";
 import {
   SettingsCard,

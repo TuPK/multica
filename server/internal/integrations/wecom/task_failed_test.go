@@ -16,8 +16,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // failedWithReason publishes the task:failed FailTask broadcasts for a run

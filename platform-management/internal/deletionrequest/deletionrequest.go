@@ -10,7 +10,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/workspacestatus"
+	"github.com/TuPK/multica/platform-management/internal/workspacestatus"
 )
 
 // Kinds of request. Runtime requests come later (spec R6 section 11).

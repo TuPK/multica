@@ -10,8 +10,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 func newKey(t *testing.T) []byte {
@@ -263,11 +263,11 @@ func TestSelect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(envs) != 2 || envs[0] != "MULTICA_SLACK_SECRET_KEY" || envs[1] != "MULTICA_VCS_SECRET_KEY" {
+	if len(envs) != 2 || envs[0] != "DELEGORA_SLACK_SECRET_KEY" || envs[1] != "DELEGORA_VCS_SECRET_KEY" {
 		t.Fatalf("envs = %v", envs)
 	}
 	for _, tg := range targets {
-		if tg.KeyEnv != "MULTICA_SLACK_SECRET_KEY" && tg.KeyEnv != "MULTICA_VCS_SECRET_KEY" {
+		if tg.KeyEnv != "DELEGORA_SLACK_SECRET_KEY" && tg.KeyEnv != "DELEGORA_VCS_SECRET_KEY" {
 			t.Fatalf("selected %s outside slack and vcs", tg.Name())
 		}
 	}

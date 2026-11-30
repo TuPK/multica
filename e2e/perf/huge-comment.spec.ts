@@ -119,7 +119,7 @@ async function probe(page: Page, timeoutMs: number): Promise<number | null> {
 test("measure an issue with one huge comment against the local API", async ({ browser }) => {
   test.skip(process.env.PERF_SCENARIO !== "huge-comment", "Requires an isolated local API and production build");
   test.setTimeout(1_800_000);
-  expect(process.env.MULTICA_DEV_PROFILE).toMatch(/^dev-/);
+  expect(process.env.DELEGORA_DEV_PROFILE).toMatch(/^dev-/);
   expect(process.env.DATABASE_URL).toBeTruthy();
   const api = await createTestApi();
   const db = new pg.Client(process.env.DATABASE_URL);
@@ -156,8 +156,8 @@ test("measure an issue with one huge comment against the local API", async ({ br
           let frozen = false;
           try {
             await context.addInitScript((token) => {
-              localStorage.setItem("multica_token", token!);
-              localStorage.setItem("multica:chat:isOpen", "false");
+              localStorage.setItem("delegora_token", token!);
+              localStorage.setItem("delegora:chat:isOpen", "false");
               const state = { longTasks: [] as number[] };
               (window as unknown as { __hugePerf: typeof state }).__hugePerf = state;
               new PerformanceObserver((entries) => {

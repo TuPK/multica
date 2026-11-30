@@ -13,8 +13,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/platform-management/workspacestate"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/workspacestate"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const (

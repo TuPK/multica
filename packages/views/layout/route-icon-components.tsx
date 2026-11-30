@@ -28,12 +28,12 @@ import {
   FileVideo,
   FileQuestion,
   type IconComponent,
-} from "@multica/ui/icons";
-import { resolveRouteIconName, type RouteIconName } from "@multica/core/paths";
+} from "@delegora/ui/icons";
+import { resolveRouteIconName, type RouteIconName } from "@delegora/core/paths";
 
 /**
  * Icon name → component registry: the rendering half of the route icon
- * contract defined in `@multica/core/paths`.
+ * contract defined in `@delegora/core/paths`.
  *
  * Every {@link RouteIconName} must have an entry — the `Record` type makes a
  * missing key a compile error.

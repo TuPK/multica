@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@multica/core/api/schemas";
-import type { IssueWorkflow } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@delegora/core/api/schemas";
+import type { IssueWorkflow } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { countFlowLineages, FlowWorkflowPicker } from "./flow-workflow-picker";
 

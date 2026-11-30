@@ -1,15 +1,15 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import type { ProjectActivityEntry } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueRouteRef, useWorkspacePaths } from "@multica/core/paths";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { projectActivityOptions } from "@multica/core/projects/queries";
-import { useActorName } from "@multica/core/workspace/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import type { ProjectActivityEntry } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { projectActivityOptions } from "@delegora/core/projects/queries";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AppLink } from "../../navigation";
 import { formatActivity } from "../../issues/components/activity-text";

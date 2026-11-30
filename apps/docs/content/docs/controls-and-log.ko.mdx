@@ -61,10 +61,10 @@ delegora company quiet --disable
 각 항목에는 종류, 행위자(사람, 에이전트, 시스템, 또는 정책), 대상, 요약, 세부 정보가 있습니다. **거버넌스**의 **Log**(로그) 탭을 열면 종류, 행위자, 대상으로 걸러 보거나 CSV로 내보낼 수 있습니다.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/governance/events?kind=budget_hold"
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  -o governance.csv "$MULTICA_API/api/governance/events.csv"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/governance/events?kind=budget_hold"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  -o governance.csv "$DELEGORA_API/api/governance/events.csv"
 ```
 
 CSV 내보내기는 최대 50,000행입니다. 그 이상이면 HTTP 413을 반환하므로, 필터를 좁힌 뒤 다시 내보내세요.

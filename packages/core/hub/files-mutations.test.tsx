@@ -248,7 +248,7 @@ describe("useSavePluginDraft", () => {
       listPluginVersionFiles: vi.fn(async () => ({ files: [{ path: "ui.html", size_bytes: 3, sha256: "h" }] })),
       getPluginVersionFileContent: vi.fn(async (_ws: string, _pkg: string, _v: string, path: string) => ({
         path,
-        content: path === "multica.plugin.json" ? JSON.stringify(manifest) : "<p>old</p>",
+        content: path === "delegora.plugin.json" ? JSON.stringify(manifest) : "<p>old</p>",
         is_binary: false,
         size_bytes: 1,
         sha256: "h",
@@ -285,8 +285,8 @@ describe("useSavePluginDraft", () => {
       listPluginVersionFiles: vi.fn(async () => ({ files: [{ path: "ui.html", size_bytes: 3, sha256: "h" }] })),
       getPluginVersionFileContent: vi.fn(async (_ws: string, _pkg: string, _v: string, path: string) => ({
         path,
-        content: path === "multica.plugin.json" ? JSON.stringify(manifest) : null,
-        is_binary: path !== "multica.plugin.json",
+        content: path === "delegora.plugin.json" ? JSON.stringify(manifest) : null,
+        is_binary: path !== "delegora.plugin.json",
         size_bytes: 3,
         sha256: "h",
       })),

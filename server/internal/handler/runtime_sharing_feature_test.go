@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func runtimeShare(t *testing.T, runtimeID string) (string, []string) {
@@ -75,7 +75,7 @@ func TestRuntimeMemberSharingEnforcedKeepsExistingAndAllowsReductions(t *testing
 		t.Skip("database not available")
 	}
 	rtID, ownerID, memberID := runtimeVisibilityFixture(t)
-	third := createPermissionTestMember(t, "rms-third-"+uuid.NewString()[:8]+"@multica.test")
+	third := createPermissionTestMember(t, "rms-third-"+uuid.NewString()[:8]+"@delegora.test")
 	runtimeSharingPatch(t, rtID, ownerID, map[string]any{"shared_with": []string{memberID, testUserID}}).Want(http.StatusOK)
 
 	usePaidFeatureOn(t, testHandler, entitlement.FeatureRuntimeMemberSharing, enforced())

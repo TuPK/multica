@@ -25,9 +25,9 @@ func TestGitRootLockHolderProcess(t *testing.T) {
 	if len(os.Args) == 0 || os.Args[len(os.Args)-1] != gitRootLockHolderMode {
 		return
 	}
-	repo := os.Getenv("MULTICA_TEST_LOCK_REPO")
-	readyPath := os.Getenv("MULTICA_TEST_LOCK_READY")
-	releasePath := os.Getenv("MULTICA_TEST_LOCK_RELEASE")
+	repo := os.Getenv("DELEGORA_TEST_LOCK_REPO")
+	readyPath := os.Getenv("DELEGORA_TEST_LOCK_READY")
+	releasePath := os.Getenv("DELEGORA_TEST_LOCK_RELEASE")
 
 	unlock, err := lockGitRoot(repo, worktreeTestLogger())
 	if err != nil {
@@ -76,9 +76,9 @@ func startLockHolder(t *testing.T, repo string) (release func()) {
 
 	child := exec.Command(os.Args[0], "-test.run=^TestGitRootLockHolderProcess$", "--", gitRootLockHolderMode)
 	child.Env = append(os.Environ(),
-		"MULTICA_TEST_LOCK_REPO="+repo,
-		"MULTICA_TEST_LOCK_READY="+readyPath,
-		"MULTICA_TEST_LOCK_RELEASE="+releasePath,
+		"DELEGORA_TEST_LOCK_REPO="+repo,
+		"DELEGORA_TEST_LOCK_READY="+readyPath,
+		"DELEGORA_TEST_LOCK_RELEASE="+releasePath,
 	)
 	if err := child.Start(); err != nil {
 		t.Fatalf("start lock holder: %v", err)

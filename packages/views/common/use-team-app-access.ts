@@ -1,8 +1,8 @@
 "use client";
 
-import { useWorkspaceId } from "@multica/core/hooks";
-import { usePaidFeatureAccess } from "@multica/core/billing";
-import type { AppsOverview } from "@multica/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { usePaidFeatureAccess } from "@delegora/core/billing";
+import type { AppsOverview } from "@delegora/core/types";
 import { accountFor } from "./app-status";
 
 /**

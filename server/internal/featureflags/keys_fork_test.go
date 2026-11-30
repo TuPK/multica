@@ -6,7 +6,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // The five durable flags are off until an operator turns them on, and each

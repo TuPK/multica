@@ -2,29 +2,29 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { isMemberLimitReachedError } from "@multica/core/billing";
+import { api } from "@delegora/core/api";
+import { isMemberLimitReachedError } from "@delegora/core/billing";
 import {
   myInvitationListOptions,
   workspaceListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import {
   paths,
   resolvePostAuthDestination,
   useHasOnboarded,
-} from "@multica/core/paths";
-import type { Invitation } from "@multica/core/types";
+} from "@delegora/core/paths";
+import type { Invitation } from "@delegora/core/types";
 import { AppLink } from "../navigation";
 import { useLogout } from "../auth";
 import { DragStrip } from "../platform";
 import { useT } from "../i18n";
 import { WorkspaceAvatar } from "../workspace/workspace-avatar";
 import { useInvitationActions } from "./use-invitation-actions";
-import { Button } from "@multica/ui/components/ui/button";
-import { Card, CardContent } from "@multica/ui/components/ui/card";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
-import { ArrowLeft, LogOut, Mail, Users } from "@multica/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Card, CardContent } from "@delegora/ui/components/ui/card";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
+import { ArrowLeft, LogOut, Mail, Users } from "@delegora/ui/icons";
 
 export interface InvitationsPageProps {
   /**

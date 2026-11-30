@@ -1,14 +1,14 @@
 "use client";
 
-import { Activity, MoreHorizontal, Unplug } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+import { Activity, MoreHorizontal, Unplug } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 
 /** The "…" menu of a connected account: its activity, and disconnecting it. */

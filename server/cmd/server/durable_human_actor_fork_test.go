@@ -7,13 +7,13 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/realtime"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // TestDurableHumanOnlyRoutesRejectMachineCredentials runs the real Auth -> router -> handler
@@ -57,7 +57,7 @@ func TestDurableHumanOnlyRoutesRejectMachineCredentials(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID})
 	}))
 	t.Cleanup(fleet.Close)
-	t.Setenv("MULTICA_CLOUD_URL", fleet.URL)
+	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)
 
 	flags := featureflag.NewStaticProvider()
 	flags.Set(featureflags.DurableEffects, featureflag.Rule{Default: true})

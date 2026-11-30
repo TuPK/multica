@@ -422,7 +422,7 @@ func normalizePolicy(wire wirePolicy) (fetchedPolicy, error) {
 	gates[GateAutopilotRuns] = autopilot
 	// Gates added after autopilot_runs are optional and read on their own,
 	// like features: a missing or malformed one is off for that gate alone, so
-	// Cloud and Multica can deploy in either order and a bad value cannot turn
+	// Cloud and Delegora can deploy in either order and a bad value cannot turn
 	// the autopilot quota off.
 	gateReasons := make(map[GateName]Reason)
 	for _, name := range []GateName{GateMembers, GateStorageBytes, GateDashboardHistoryDays, GateAppToolCalls} {

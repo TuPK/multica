@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { continuous } from "@multica/ui/components/ui/number-flow";
+import { continuous } from "@delegora/ui/components/ui/number-flow";
 import { FooterWordmark } from "./footer-wordmark";
 
 type IntersectionCb = IntersectionObserverCallback;

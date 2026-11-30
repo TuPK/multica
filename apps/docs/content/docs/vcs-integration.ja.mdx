@@ -8,7 +8,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 <Callout type="warn">
-**セルフホスト版 Delegora 専用です。** この連携は Delegora を自分でデプロイしている場合のみ利用でき、Delegora Cloud では提供されません。セルフホストするのは、通常は Delegora から社内ネットワークの Git インスタンスにアクセスするためです。サーバー側で `MULTICA_VCS_INTEGRATION_ENABLED=true` を有効にし、`MULTICA_VCS_SECRET_KEY` を設定する必要があります。設定するまで、**設定 → コード** にこの行は表示されません。
+**セルフホスト版 Delegora 専用です。** この連携は Delegora を自分でデプロイしている場合のみ利用でき、Delegora Cloud では提供されません。セルフホストするのは、通常は Delegora から社内ネットワークの Git インスタンスにアクセスするためです。サーバー側で `DELEGORA_VCS_INTEGRATION_ENABLED=true` を有効にし、`DELEGORA_VCS_SECRET_KEY` を設定する必要があります。設定するまで、**設定 → コード** にこの行は表示されません。
 </Callout>
 
 Delegora はワークスペースごとにセルフホストの Git ホスティング、Forgejo、Gitea、GitLab のいずれかへ接続します。接続後、ブランチ名かタイトルにタスク番号（例: `MUL-123`）を含む Pull Request（GitLab では Merge Request）、または本文で終了キーワードの直後にタスク番号を置いた PR は、対応する[タスク](/issues)へ自動的に紐づけられ、タスクサイドバーの **Pull requests** に表示されます。タスクに紐づく PR がすべてマージされると、タスクはワークスペースが選んだステータス（既定は「完了」）へ移動します。head commit の CI はカード上のチェックバーとして表示されます。
@@ -24,7 +24,7 @@ GitHub と異なり、これらの Git ホスティングには App モデルが
 まず、このデプロイで連携を有効にします。デフォルトでは無効であり、有効にするまでセクションは表示されません。
 
 ```sh
-MULTICA_VCS_INTEGRATION_ENABLED=true
+DELEGORA_VCS_INTEGRATION_ENABLED=true
 ```
 
 公式のセルフホスト用 `docker compose` ファイル（`docker-compose.selfhost.yml`）では設定済みです。
@@ -36,12 +36,12 @@ openssl rand -base64 32
 ```
 
 ```sh
-MULTICA_VCS_SECRET_KEY=<base64 32 バイト鍵>
+DELEGORA_VCS_SECRET_KEY=<base64 32 バイト鍵>
 ```
 
 両方が必要です。スイッチは機能を提供するかどうかを決め、鍵は保存するトークンと Webhook secret を暗号化します。接続、Webhook、ローテーションはいずれも両方の設定を必要とします。
 
-`MULTICA_PUBLIC_URL` にサーバーの公開ベース URL を設定すると、Delegora がそのまま貼り付けられる Webhook URL を表示できます。設定しない場合、画面には Webhook のパスだけが表示されるため、origin を自分で補います。
+`DELEGORA_PUBLIC_URL` にサーバーの公開ベース URL を設定すると、Delegora がそのまま貼り付けられる Webhook URL を表示できます。設定しない場合、画面には Webhook のパスだけが表示されるため、origin を自分で補います。
 
 ## ワークスペースを接続
 

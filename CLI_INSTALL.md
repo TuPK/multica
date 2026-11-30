@@ -17,10 +17,10 @@ Fetch https://github.com/multica-ai/multica/blob/main/CLI_INSTALL.md and follow 
 Run:
 
 ```bash
-multica version
+delegora version
 ```
 
-- **If it prints a version string** (e.g. `multica v0.x.x`): skip to **Step 3**.
+- **If it prints a version string** (e.g. `delegora v0.x.x`): skip to **Step 3**.
 - **If command not found**: continue to **Step 2**.
 
 ---
@@ -46,7 +46,7 @@ brew install multica-ai/tap/multica
 Then verify:
 
 ```bash
-multica version
+delegora version
 ```
 
 If the version prints successfully, skip to **Step 3**.
@@ -68,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/ins
 Verify the installation in your shell:
 
 ```bash
-multica version
+delegora version
 ```
 
 If the command is missing, check that the installation directory printed by the script is on your `PATH`. If it installed to `~/.local/bin`, you may need to restart your shell.
@@ -81,12 +81,12 @@ Run in PowerShell (no admin required):
 irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
 ```
 
-This downloads the latest Windows binary from GitHub Releases, installs it to `%USERPROFILE%\.multica\bin\`, and adds it to your user PATH.
+This downloads the latest Windows binary from GitHub Releases, installs it to `%USERPROFILE%\.delegora\bin\`, and adds it to your user PATH.
 
 Verify:
 
 ```powershell
-multica version
+delegora version
 ```
 
 **If this fails:**
@@ -100,7 +100,7 @@ multica version
 Run:
 
 ```bash
-multica login
+delegora login
 ```
 
 **Important:** This command opens a browser window for OAuth authentication. Tell the user:
@@ -112,14 +112,14 @@ Wait for the command to complete. It will automatically discover and watch all w
 Verify:
 
 ```bash
-multica auth status
+delegora auth status
 ```
 
 Expected output should show the authenticated user and server URL.
 
 **If login fails:**
-- If no browser is available (headless environment), the user can generate a Personal Access Token at `https://multica.ai/settings?tab=tokens` and run: `multica login --token <mul_...>` (use `--token=` with an empty value to be prompted interactively).
-- If the server URL needs to be customized: `multica config set server_url <url>` before logging in.
+- If no browser is available (headless environment), the user can generate a Personal Access Token at `https://delegora.io.vn/settings?tab=tokens` and run: `delegora login --token <mul_...>` (use `--token=` with an empty value to be prompted interactively).
+- If the server URL needs to be customized: `delegora config set server_url <url>` before logging in.
 
 ---
 
@@ -128,26 +128,26 @@ Expected output should show the authenticated user and server URL.
 First, check if the daemon is already running:
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 - **If status is "running"**: skip to **Step 5**.
 - **If status is "stopped"**: start it:
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 Wait 3 seconds, then verify:
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 Expected output should show `running` status with detected agents (e.g. `claude`, `codex`, `copilot`, `opencode`, `openclaw`, `hermes`, `pi`, `cursor-agent`, `grok`).
 
 **If daemon fails to start:**
-- Check logs: `multica daemon logs`
+- Check logs: `delegora daemon logs`
 - If a port conflict occurs, the daemon may already be running under a different profile.
 - If no agents are detected, ensure at least one AI CLI (`claude`, `codex`, `copilot`, `opencode`, `openclaw`, `hermes`, `pi`, `cursor-agent`, or `grok`) is installed and on the `$PATH`.
 
@@ -158,7 +158,7 @@ Expected output should show `running` status with detected agents (e.g. `claude`
 Run:
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 Confirm:
@@ -168,7 +168,7 @@ Confirm:
 
 If the agents list is empty, tell the user:
 
-> "The Delegora daemon is running but no AI agent CLIs were detected. Please install at least one supported CLI (`claude`, `codex`, `copilot`, `opencode`, `openclaw`, `hermes`, `pi`, `cursor-agent`, or `grok`), then restart the daemon with `multica daemon stop && multica daemon start`."
+> "The Delegora daemon is running but no AI agent CLIs were detected. Please install at least one supported CLI (`claude`, `codex`, `copilot`, `opencode`, `openclaw`, `hermes`, `pi`, `cursor-agent`, or `grok`), then restart the daemon with `delegora daemon stop && delegora daemon start`."
 
 ---
 
@@ -176,4 +176,4 @@ If the agents list is empty, tell the user:
 
 When all steps are complete, inform the user:
 
-> "Delegora CLI is installed and the daemon is running. Agents in your workspaces can now execute tasks on this machine. You can manage workspaces with `multica workspace list` and view daemon logs with `multica daemon logs -f`."
+> "Delegora CLI is installed and the daemon is running. Agents in your workspaces can now execute tasks on this machine. You can manage workspaces with `delegora workspace list` and view daemon logs with `delegora daemon logs -f`."

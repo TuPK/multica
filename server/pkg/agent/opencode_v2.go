@@ -134,7 +134,7 @@ func opencodeModelArg(model, thinkingLevel string) (string, bool) {
 // process topology cancellation depends on, so it is not something to fold into
 // a compatibility fix.
 var ErrOpenCodeV2MCPUnsupported = errors.New(
-	"opencode: Multica-managed MCP servers cannot be delivered to an OpenCode 2.x runtime yet. " +
+	"opencode: Delegora-managed MCP servers cannot be delivered to an OpenCode 2.x runtime yet. " +
 		"2.x accepts MCP configuration only through a file in the task working directory, where " +
 		"the agent's own commits would capture the servers' credentials. " +
 		"To run this task: point the agent at an OpenCode 1.x runtime, or remove the MCP servers " +

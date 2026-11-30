@@ -4,7 +4,7 @@ import type {
   Attachment,
   ChatMessage,
   ChatPendingTask,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { queuedChatMessages } from "./chat-queued-messages";
 
 function userMessage(

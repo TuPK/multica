@@ -82,14 +82,14 @@ describe("flattenHubTree", () => {
 });
 
 describe("plugin draft overlay", () => {
-  const base = ["multica.plugin.json", "index.js", "README.md"];
+  const base = ["delegora.plugin.json", "index.js", "README.md"];
 
   it("adds, edits and removes paths over the base version", () => {
     const changes = { "index.js": "new", "extra.js": "x", "README.md": null };
     expect(applyPluginChanges(base, changes)).toEqual([
+      "delegora.plugin.json",
       "extra.js",
       "index.js",
-      "multica.plugin.json",
     ]);
   });
 

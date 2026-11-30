@@ -55,7 +55,7 @@ func newTestRepo(t *testing.T) string {
 }
 
 func buildTestRepoTemplate() (string, error) {
-	dir, err := os.MkdirTemp("", "multica-test-repo")
+	dir, err := os.MkdirTemp("", "delegora-test-repo")
 	if err != nil {
 		return "", err
 	}
@@ -478,7 +478,7 @@ func TestWorktreeModeDeliversBranchWithoutSidecars(t *testing.T) {
 	if !strings.Contains(files, "real-change.txt") {
 		t.Errorf("branch is missing the agent's work:\n%s", files)
 	}
-	for _, sidecar := range []string{".agent_context", ".multica", "CLAUDE.md"} {
+	for _, sidecar := range []string{".agent_context", ".delegora", "CLAUDE.md"} {
 		if strings.Contains(files, sidecar) {
 			t.Errorf("sidecar %q leaked into the delivered branch:\n%s", sidecar, files)
 		}
@@ -570,19 +570,19 @@ func TestFinalizeKeepsWorktreeWhenCommitFails(t *testing.T) {
 	}
 }
 
-// An in_place task on the same directory leaves .agent_context/ and .multica/
+// An in_place task on the same directory leaves .agent_context/ and .delegora/
 // in the user's tree while it runs. A concurrent worktree snapshot sees them as
 // untracked files; copying them would hand this task another issue's brief and
 // commit it to the branch.
-func TestPrepareLocalWorktreeSkipsMulticaSidecars(t *testing.T) {
+func TestPrepareLocalWorktreeSkipsDelegoraSidecars(t *testing.T) {
 	t.Parallel()
 	repo := newTestRepo(t)
 	writeFile(t, filepath.Join(repo, ".agent_context", "issue_context.md"), "OTHER issue's brief\n")
-	writeFile(t, filepath.Join(repo, ".multica", "project", "resources.json"), "{}\n")
+	writeFile(t, filepath.Join(repo, ".delegora", "project", "resources.json"), "{}\n")
 	// An in_place resource may point at a SUBDIRECTORY of this repo, in which
 	// case its sidecars sit below that subdirectory, not at the repo root.
 	writeFile(t, filepath.Join(repo, "services", "api", ".agent_context", "issue_context.md"), "yet another issue's brief\n")
-	writeFile(t, filepath.Join(repo, "services", "api", ".multica", "task.json"), "{}\n")
+	writeFile(t, filepath.Join(repo, "services", "api", ".delegora", "task.json"), "{}\n")
 	writeFile(t, filepath.Join(repo, "real-untracked.txt"), "user's own file\n")
 	writeFile(t, filepath.Join(repo, "services", "api", "notes.txt"), "user's nested file\n")
 
@@ -591,14 +591,14 @@ func TestPrepareLocalWorktreeSkipsMulticaSidecars(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(wt.Path, ".agent_context")); !os.IsNotExist(err) {
 		t.Error("another task's .agent_context was copied into this worktree")
 	}
-	if _, err := os.Stat(filepath.Join(wt.Path, ".multica")); !os.IsNotExist(err) {
-		t.Error("another task's .multica was copied into this worktree")
+	if _, err := os.Stat(filepath.Join(wt.Path, ".delegora")); !os.IsNotExist(err) {
+		t.Error("another task's .delegora was copied into this worktree")
 	}
 	if _, err := os.Stat(filepath.Join(wt.Path, "services", "api", ".agent_context")); !os.IsNotExist(err) {
 		t.Error("a subdirectory task's .agent_context was copied into this worktree")
 	}
-	if _, err := os.Stat(filepath.Join(wt.Path, "services", "api", ".multica")); !os.IsNotExist(err) {
-		t.Error("a subdirectory task's .multica was copied into this worktree")
+	if _, err := os.Stat(filepath.Join(wt.Path, "services", "api", ".delegora")); !os.IsNotExist(err) {
+		t.Error("a subdirectory task's .delegora was copied into this worktree")
 	}
 	if got := readFile(t, filepath.Join(wt.Path, "real-untracked.txt")); got != "user's own file\n" {
 		t.Errorf("the user's own untracked file was not replayed: %q", got)
@@ -1782,11 +1782,11 @@ func TestPrepareLocalWorktreePrunesSnapshotsOfDeletedBranches(t *testing.T) {
 
 // The snapshot is the user's directory, not the daemon's view of it: a sidecar
 // left in their tree by a concurrent in_place task must never reach the branch.
-func TestCaptureUserSnapshotExcludesMulticaSidecars(t *testing.T) {
+func TestCaptureUserSnapshotExcludesDelegoraSidecars(t *testing.T) {
 	t.Parallel()
 	repo := newTestRepo(t)
 	writeFile(t, filepath.Join(repo, ".agent_context", "brief.md"), "another task's brief\n")
-	writeFile(t, filepath.Join(repo, "sub", ".multica", "state.json"), "{}\n")
+	writeFile(t, filepath.Join(repo, "sub", ".delegora", "state.json"), "{}\n")
 	writeFile(t, filepath.Join(repo, "real.txt"), "the user's file\n")
 
 	head := gitRun(t, repo, "rev-parse", "HEAD")
@@ -1795,7 +1795,7 @@ func TestCaptureUserSnapshotExcludesMulticaSidecars(t *testing.T) {
 		t.Fatalf("captureUserSnapshot: %v", err)
 	}
 	listed := gitRun(t, repo, "ls-tree", "-r", "--name-only", snapshot)
-	for _, unwanted := range []string{".agent_context/brief.md", "sub/.multica/state.json"} {
+	for _, unwanted := range []string{".agent_context/brief.md", "sub/.delegora/state.json"} {
 		if strings.Contains(listed, unwanted) {
 			t.Errorf("snapshot carries the sidecar %s:\n%s", unwanted, listed)
 		}

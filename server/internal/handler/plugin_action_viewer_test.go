@@ -6,9 +6,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	publicapiv1 "github.com/multica-ai/multica/server/pkg/publicapi/v1"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	publicapiv1 "github.com/TuPK/multica/server/pkg/publicapi/v1"
 )
 
 // Spec 6.6: through the plugin bridge a viewer reads but writes nothing.

@@ -3,8 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
-import type { AgentRuntime, MemberWithUser } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import type { AgentRuntime, MemberWithUser } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { renderWithI18n } from "../../test/i18n";
 import { RuntimeList } from "./runtime-list";
@@ -16,16 +16,16 @@ const api = vi.hoisted(() => ({
   getWorkspaceFeatures: vi.fn(),
   revokeRuntimeWorkspaceAccess: vi.fn(),
 }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 const authUser = vi.hoisted(() => ({ id: "owner" }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (sel: (s: { user: { id: string } }) => unknown) => sel({ user: authUser }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useWorkspacePaths: () => ({
     runtimeDetail: (id: string) => `/acme/runtimes/${id}`,

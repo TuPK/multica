@@ -61,17 +61,17 @@ func TestDetect(t *testing.T) {
 		},
 		{
 			name:  "plugin at root",
-			files: map[string]string{"multica.plugin.json": testPluginManifest, "ui/main.js": "x"},
+			files: map[string]string{"delegora.plugin.json": testPluginManifest, "ui/main.js": "x"},
 			want:  Detected{Kind: KindPlugin, Name: "com.example.hello", Description: "A greeting panel.", Version: "1.2.0"},
 		},
 		{
 			name:  "plugin one directory down",
-			files: map[string]string{"hello/multica.plugin.json": testPluginManifest},
+			files: map[string]string{"hello/delegora.plugin.json": testPluginManifest},
 			want:  Detected{Kind: KindPlugin, Name: "com.example.hello", Description: "A greeting panel.", Version: "1.2.0"},
 		},
 		{
 			name:    "plugin manifest that fails strict parsing",
-			files:   map[string]string{"multica.plugin.json": `{"manifest_version":1,"surprise":true}`},
+			files:   map[string]string{"delegora.plugin.json": `{"manifest_version":1,"surprise":true}`},
 			wantErr: ErrInvalidManifest,
 		},
 		{
@@ -86,7 +86,7 @@ func TestDetect(t *testing.T) {
 		},
 		{
 			name:    "both skill and plugin",
-			files:   map[string]string{"SKILL.md": skillMD, "multica.plugin.json": testPluginManifest},
+			files:   map[string]string{"SKILL.md": skillMD, "delegora.plugin.json": testPluginManifest},
 			wantErr: ErrAmbiguousKind,
 		},
 		{

@@ -66,10 +66,10 @@ delegora review list
 에이전트 페이지의 이력에는 리비전이 나열됩니다. 어떤 리비전을 복원하면, 이전 텍스트를 담은 새 리비전이 기록되므로 아무것도 잃지 않습니다.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions"
-curl -X POST -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions"
+curl -X POST -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
 ```
 
 리비전 이력은 처음 기록된 변경부터 시작합니다. 그 이전의 변경은 포함되지 않습니다. 빌더 캐리어 에이전트는 추적되지 않습니다.

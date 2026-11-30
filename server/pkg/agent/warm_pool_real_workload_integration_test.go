@@ -30,11 +30,11 @@ import (
 //
 // Each scenario takes several minutes per turn and consumes real quota:
 //
-//	MULTICA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration -timeout 120m \
+//	DELEGORA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration -timeout 120m \
 //	  -run 'TestCodexRealWorkload/pool_disabled' -v ./pkg/agent/
 //
-// MULTICA_REAL_PARITY_MODEL optionally overrides the model, and
-// MULTICA_REAL_WORKLOAD_CANCEL_AFTER (default 2m) sets when the cancel
+// DELEGORA_REAL_PARITY_MODEL optionally overrides the model, and
+// DELEGORA_REAL_WORKLOAD_CANCEL_AFTER (default 2m) sets when the cancel
 // scenario cancels turn 1.
 func TestCodexRealWorkload(t *testing.T) {
 	runRealWorkload(t, "codex")
@@ -90,12 +90,12 @@ type realWorkloadTurn struct {
 
 func runRealWorkload(t *testing.T, provider string) {
 	requireRealAgentSmoke(t)
-	model := os.Getenv("MULTICA_REAL_PARITY_MODEL")
+	model := os.Getenv("DELEGORA_REAL_PARITY_MODEL")
 	cancelAfter := 2 * time.Minute
-	if raw := os.Getenv("MULTICA_REAL_WORKLOAD_CANCEL_AFTER"); raw != "" {
+	if raw := os.Getenv("DELEGORA_REAL_WORKLOAD_CANCEL_AFTER"); raw != "" {
 		d, err := time.ParseDuration(raw)
 		if err != nil {
-			t.Fatalf("MULTICA_REAL_WORKLOAD_CANCEL_AFTER: %v", err)
+			t.Fatalf("DELEGORA_REAL_WORKLOAD_CANCEL_AFTER: %v", err)
 		}
 		cancelAfter = d
 	}
@@ -127,7 +127,7 @@ func runRealWorkload(t *testing.T, provider string) {
 			reusedLogs := 0
 			runTurn := func(turn, prompt, resume string, ctx context.Context) (Result, realWorkloadTurn) {
 				t.Helper()
-				env := map[string]string{"MULTICA_TASK_ID": scenario + "/" + turn}
+				env := map[string]string{"DELEGORA_TASK_ID": scenario + "/" + turn}
 				for k, v := range goEnv {
 					env[k] = v
 				}
@@ -221,7 +221,7 @@ func runRealWorkload(t *testing.T, provider string) {
 				stop.Stop()
 				cancel()
 				if firstRec.Status == "completed" {
-					t.Fatalf("turn 1 completed before the %s cancel; lower MULTICA_REAL_WORKLOAD_CANCEL_AFTER", cancelAfter)
+					t.Fatalf("turn 1 completed before the %s cancel; lower DELEGORA_REAL_WORKLOAD_CANCEL_AFTER", cancelAfter)
 				}
 				if firstRec.SessionID == "" {
 					t.Fatal("cancelled turn reported no session id to resume")

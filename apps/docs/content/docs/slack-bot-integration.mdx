@@ -1,12 +1,12 @@
 ---
 title: Slack Bot
-description: Create a Slack Bot for an agent and use it in DMs, channels, and the @Multica /help, /issue, /new, and /clear commands.
+description: Create a Slack Bot for an agent and use it in DMs, channels, and the @Delegora /help, /issue, /new, and /clear commands.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-Delegora uses your own Slack app. Once connected, team members can DM the Bot or @-mention it in a channel, and use `@Multica /help` to list commands, `/issue` to create issues, `/new` to start a new Delegora Chat, and `/clear` to reset the current Chat's agent context.
+Delegora uses your own Slack app. Once connected, team members can DM the Bot or @-mention it in a channel, and use `@Delegora /help` to list commands, `/issue` to create issues, `/new` to start a new Delegora Chat, and `/clear` to reset the current Chat's agent context.
 
 One Slack app maps to one Delegora agent. To connect several agents, create a separate app for each.
 
@@ -80,10 +80,10 @@ settings:
   token_rotation_enabled: false
 ```
 
-Before creating, you can replace both occurrences of `Delegora` with the agent's name. Do not remove scopes or events from the manifest, or DMs, channel mentions, replies, `@Multica /help`, `/issue`, `/new`, or `/clear` may stop working.
+Before creating, you can replace both occurrences of `Delegora` with the agent's name. Do not remove scopes or events from the manifest, or DMs, channel mentions, replies, `@Delegora /help`, `/issue`, `/new`, or `/clear` may stop working.
 
 <Callout type="warning">
-Slack slash-command names are workspace-global. If another installed app already owns `/new`, `/clear`, `/brief`, or `/decisions`, Slack rejects the conflicting command when you create or update the app. Resolve the collision, or send the message form `@Multica /new [message]` or `@Multica /clear [message]` to bypass native slash-command interception. `/brief` and `/decisions` have no message form, so they need the slash command.
+Slack slash-command names are workspace-global. If another installed app already owns `/new`, `/clear`, `/brief`, or `/decisions`, Slack rejects the conflicting command when you create or update the app. Resolve the collision, or send the message form `@Delegora /new [message]` or `@Delegora /clear [message]` to bypass native slash-command interception. `/brief` and `/decisions` have no message form, so they need the slash command.
 </Callout>
 
 <Callout type="warning">
@@ -173,11 +173,11 @@ When a brief is ready and brief push is on for you, the Bot sends it to your DM 
 
 Only an owner or admin of the workspace can decide from Slack. Anyone else is shown a link to the app instead. A button works for 24 hours after the brief is sent; after that, open the decision in Delegora. Once a decision is decided, its buttons are removed from the message.
 
-### List commands with `@Multica /help`
+### List commands with `@Delegora /help`
 
-Send `@Multica /help` in a DM, channel, or thread to list `@Multica /help`, `@Multica /new [message]`, `@Multica /clear [message]`, and `@Multica /issue <title>` (subsequent lines become the description). Delegora replies directly without creating a Chat or run or changing the active Chat.
+Send `@Delegora /help` in a DM, channel, or thread to list `@Delegora /help`, `@Delegora /new [message]`, `@Delegora /clear [message]`, and `@Delegora /issue <title>` (subsequent lines become the description). Delegora replies directly without creating a Chat or run or changing the active Chat.
 
-The default manifest registers only `/issue`, `/new`, and `/clear` as native slash commands. `@Multica /help` needs no manifest change or reinstall. Native `/issue <description>` asks the agent to create an issue from your description.
+The default manifest registers only `/issue`, `/new`, and `/clear` as native slash commands. `@Delegora /help` needs no manifest change or reinstall. Native `/issue <description>` asks the agent to create an issue from your description.
 
 ### Create issues with `/issue`
 
@@ -195,13 +195,13 @@ In a DM with the Bot, `/new` immediately creates a new, visible empty Chat. `/ne
 
 The previous Chat remains available and writable in Delegora on the web, desktop, and mobile. Only subsequent messages from this Slack conversation are routed to the new Chat.
 
-In a channel or thread, Slack's native slash-command payload does not identify the target thread. Send `@Multica /new [message]` in the target thread instead.
+In a channel or thread, Slack's native slash-command payload does not identify the target thread. Send `@Delegora /new [message]` in the target thread instead.
 
 ### Clear the current Chat context with `/clear`
 
 In a DM with the Bot, `/clear` keeps the current Delegora Chat and resets only the context visible to the agent. The complete Chat history remains stored and visible in Delegora. `/clear <message>` uses the message as the first turn in the new context; a bare `/clear` applies the boundary to the next real message.
 
-In a channel or thread, send `@Multica /clear [message]` in the target thread so Delegora can apply the boundary to the correct conversation.
+In a channel or thread, send `@Delegora /clear [message]` in the target thread so Delegora can apply the boundary to the correct conversation.
 
 ## Manage connections
 
@@ -214,7 +214,7 @@ After disconnecting, the Socket Mode connection stops and the Bot no longer rece
 Delegora Cloud needs no extra configuration. A self-hosted deployment must first set a key used to encrypt Slack tokens:
 
 ```dotenv
-MULTICA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Generate one like this:
@@ -225,7 +225,7 @@ openssl rand -base64 32
 
 Restart the API server, then connect the Slack app. Keep this key long-term: if it is rotated or lost, existing tokens can no longer be decrypted and the Bot must be reconnected.
 
-Account binding links use `MULTICA_APP_URL`, falling back to `FRONTEND_ORIGIN` when unset; it must point to a Delegora address members can reach.
+Account binding links use `DELEGORA_APP_URL`, falling back to `FRONTEND_ORIGIN` when unset; it must point to a Delegora address members can reach.
 
 ## Troubleshooting
 
@@ -233,8 +233,8 @@ Account binding links use `MULTICA_APP_URL`, falling back to `FRONTEND_ORIGIN` w
 - **App can't be verified**: confirm the manifest includes `users:read`, then reinstall the app after updating permissions.
 - **No DM entry point**: confirm `app_home.messages_tab_enabled` is `true`.
 - **No reply in a channel**: confirm the Bot has been invited to the channel and the message @-mentions it.
-- **`/help` does not reach Delegora**: send `@Multica /help`; the default manifest does not register native `/help`.
-- **`/issue`, `/new`, or `/clear` doesn't exist**: confirm the manifest includes all three slash commands and the `commands` scope, then reinstall the app. If Slack reports that `/new` or `/clear` is already taken, use the `@Multica` message form or resolve the workspace-level command collision first.
+- **`/help` does not reach Delegora**: send `@Delegora /help`; the default manifest does not register native `/help`.
+- **`/issue`, `/new`, or `/clear` doesn't exist**: confirm the manifest includes all three slash commands and the `commands` scope, then reinstall the app. If Slack reports that `/new` or `/clear` is already taken, use the `@Delegora` message form or resolve the workspace-level command collision first.
 - **Files don't reach the agent**: confirm the manifest includes `files:read` and that the app was reinstalled after the scope was added, and check the file is 20 MiB or smaller.
 - **The Bot doesn't run**: check whether the agent is archived and whether the [runtime](/daemon-runtimes) it uses is online.
 

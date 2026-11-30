@@ -21,10 +21,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // fakeOutboundQueries is an in-memory stand-in for the queries Outbound
@@ -316,9 +316,9 @@ func (f *fakeOutboundQueries) GetChannelUserBindingByUserID(_ context.Context, a
 		if !id.Valid {
 			return db.ChannelUserBinding{}, pgx.ErrNoRows
 		}
-		return db.ChannelUserBinding{MulticaUserID: id}, nil
+		return db.ChannelUserBinding{DelegoraUserID: id}, nil
 	}
-	return db.ChannelUserBinding{MulticaUserID: f.userBindingID}, nil
+	return db.ChannelUserBinding{DelegoraUserID: f.userBindingID}, nil
 }
 
 func (f *fakeOutboundQueries) GetUser(_ context.Context, id pgtype.UUID) (db.User, error) {

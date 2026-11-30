@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/inbox"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/inbox"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func notificationPreferenceRequest(
@@ -449,7 +449,7 @@ func TestAutoArchivePromptResolvesEveryPendingWorkspace(t *testing.T) {
 	suffix := strings.ReplaceAll(t.Name(), "/", "-")
 	otherWorkspaceID := dbfx.Workspace(t, "Auto-archive prompt", strings.ToLower(suffix))
 	dbfx.Member(t, otherWorkspaceID, testUserID, "member")
-	otherUserID := dbfx.User(t, "Auto-archive teammate", strings.ToLower(suffix)+"@multica.test")
+	otherUserID := dbfx.User(t, "Auto-archive teammate", strings.ToLower(suffix)+"@delegora.test")
 	dbfx.Member(t, testWorkspaceID, otherUserID, "member")
 
 	pending := `{"auto_archive_on_agent_trigger": "muted", "auto_archive_on_comment": "muted", "auto_archive_on_status": "muted",

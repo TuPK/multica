@@ -5,8 +5,8 @@ import {
   HocuspocusProviderWebsocket,
   WebSocketStatus,
 } from "@hocuspocus/provider";
-import { api } from "@multica/core/api";
-import type { DocCollabTicket } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import type { DocCollabTicket } from "@delegora/core/types";
 
 /**
  * Live sessions for docs, kept outside React so opening a doc does as little

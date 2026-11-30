@@ -19,10 +19,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/issueproperty"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/issueproperty"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func makePropertyDef(propType string, options []PropertyOption) db.IssueProperty {
@@ -1959,7 +1959,7 @@ func TestIssuePropertyFacetScalarTypes(t *testing.T) {
 func createPropertyTestMember(t *testing.T) string {
 	t.Helper()
 	ctx := context.Background()
-	email := "actor-second-" + uuid.NewString()[:8] + "@multica.test"
+	email := "actor-second-" + uuid.NewString()[:8] + "@delegora.test"
 	var userID string
 	if err := testPool.QueryRow(ctx,
 		`INSERT INTO "user" (name, email) VALUES ('Actor Second Member', $1) RETURNING id`, email,

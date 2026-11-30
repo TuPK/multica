@@ -3,15 +3,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 import {
   createChatStore,
   DRAFT_NEW_SESSION,
   registerChatStore,
   useChatStore,
-} from "@multica/core/chat";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import type { KnowledgeBase, KnowledgeHit } from "@multica/core/knowledge";
+} from "@delegora/core/chat";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import type { KnowledgeBase, KnowledgeHit } from "@delegora/core/knowledge";
 import { renderWithI18n } from "../test/i18n";
 import { formatSecretaryResult } from "./ask-secretary";
 import { KnowledgeSearch } from "./knowledge-search";
@@ -27,7 +27,7 @@ registerChatStore(
   }),
 );
 
-vi.mock("@multica/core/api", () => ({ api: { searchKnowledge: vi.fn() } }));
+vi.mock("@delegora/core/api", () => ({ api: { searchKnowledge: vi.fn() } }));
 const push = vi.fn();
 vi.mock("../navigation", () => ({ useNavigation: () => ({ push }) }));
 

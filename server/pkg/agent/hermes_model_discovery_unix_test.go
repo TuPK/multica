@@ -195,8 +195,8 @@ done
 	start := time.Now()
 	_, err := discoverACPModels(context.Background(), Command{Path: fakePath}, acpDiscoveryProvider{
 		defaultBin:   "stalled",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-timeout-test-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-timeout-test-",
 		strictErrors: true,
 		timeout:      300 * time.Millisecond,
 	})

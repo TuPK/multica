@@ -19,7 +19,7 @@ The command is safe to repeat. It imports the skills, creates the agent on your 
 | `ARGS=--dry-run` | Show what would change; change nothing |
 | `ARGS=--update` | Overwrite the skills and the agent's instructions with this pack's version (this discards edits made in Delegora) |
 | `ARGS="--runtime-id <id>"` | Create the agent on a specific runtime |
-| `MULTICA_WORKSPACE_ID=<id>` | Install into another workspace |
+| `DELEGORA_WORKSPACE_ID=<id>` | Install into another workspace |
 
 Needs `delegora`, `jq`, and `zip` on `PATH`. The same script works without `make`: `bash scripts/install-agent-pack.sh catalog/packs/market-strategist`.
 

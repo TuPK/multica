@@ -2,27 +2,27 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   useIssueWorkflows,
   useRoomWorkflowPolicy,
-} from "@multica/core/issue-workflows/hooks";
-import { useSetRoomWorkflowPolicy } from "@multica/core/issue-workflows/mutations";
-import { issueWorkflowKeys } from "@multica/core/issue-workflows/queries";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/core/issue-workflows/hooks";
+import { useSetRoomWorkflowPolicy } from "@delegora/core/issue-workflows/mutations";
+import { issueWorkflowKeys } from "@delegora/core/issue-workflows/queries";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import type {
   RoomWorkflowCheck,
   RoomWorkflowCode,
   RoomWorkflowPolicy,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   memberListOptions,
   squadListOptions,
   workspaceKeys,
-} from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -30,17 +30,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { ArrowUpRight, Workflow } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/select";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { ArrowUpRight, Workflow } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { AppLink, resolveClickIntent } from "../../navigation";
 

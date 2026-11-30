@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { noteInboxAutoArchive, noteInboxBarAction } from "@multica/core/inbox/auto-archive";
-import type { KeptInboxRow } from "@multica/core/inbox/open-row";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import type { InboxItem, Issue } from "@multica/core/types";
+import { noteInboxAutoArchive, noteInboxBarAction } from "@delegora/core/inbox/auto-archive";
+import type { KeptInboxRow } from "@delegora/core/inbox/open-row";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import type { InboxItem, Issue } from "@delegora/core/types";
 import { vi } from "vitest";
 import { useAutoArchiveCause } from "./use-auto-archive-cause";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
 
 function item(id: string, issueId: string): InboxItem {
   return {

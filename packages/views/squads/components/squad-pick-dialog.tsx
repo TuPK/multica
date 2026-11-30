@@ -1,18 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Search } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Search } from "@delegora/ui/icons";
 
 export interface PickItem {
   key: string;

@@ -225,7 +225,7 @@ func (b *kimiBackend) Execute(ctx context.Context, prompt string, opts ExecOptio
 		initResult, err := c.request(runCtx, "initialize", map[string]any{
 			"protocolVersion": 1,
 			"clientInfo": map[string]any{
-				"name":    "multica-agent-sdk",
+				"name":    "delegora-agent-sdk",
 				"version": "0.2.0",
 			},
 			"clientCapabilities": map[string]any{
@@ -453,7 +453,7 @@ func (b *kimiBackend) Execute(ctx context.Context, prompt string, opts ExecOptio
 		// provider-error sniffer; see hermes.go for the failure mode.
 		<-stderrDone
 		// Flush any partial stderr line that arrived without a trailing '\n'
-		// before the pipe closed (P1 from multica#5785 review Aug 10).
+		// before the pipe closed (P1 from delegora#5785 review Aug 10).
 		providerErr.Finalize()
 		streamingCurrentTurn.Store(false)
 

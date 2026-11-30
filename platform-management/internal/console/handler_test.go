@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/accountcache"
-	"github.com/multica-ai/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/accountcache"
+	"github.com/TuPK/multica/platform-management/workspacestate"
 )
 
 func decode(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {

@@ -1,8 +1,8 @@
 import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { RESOURCES } from "@delegora/views/locales";
 
 function render(ui: ReactElement) {
   return rtlRender(
@@ -20,12 +20,12 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (auth: { user: { id: string } }) => unknown) =>
     selector({ user: { id: "user-1" } }),
 }));
 
-vi.mock("@multica/core/workspace", () => ({
+vi.mock("@delegora/core/workspace", () => ({
   useWorkspaceList: () => ({
     workspaces: state.workspaces,
     ready: state.ready,
@@ -35,25 +35,25 @@ vi.mock("@multica/core/workspace", () => ({
   }),
 }));
 
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   setCurrentWorkspace: vi.fn(),
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   WorkspaceSlugProvider: ({ children }: { children: React.ReactNode }) => (
     <>{children}</>
   ),
 }));
 
-vi.mock("@multica/ui/components/common/multica-icon", () => ({
-  MulticaIcon: () => <div data-testid="workspace-loading" />,
+vi.mock("@delegora/ui/components/common/delegora-icon", () => ({
+  DelegoraIcon: () => <div data-testid="workspace-loading" />,
 }));
 
-vi.mock("@multica/views/modals/registry", () => ({
+vi.mock("@delegora/views/modals/registry", () => ({
   ModalRegistry: () => null,
 }));
 
-vi.mock("@multica/views/layout", () => ({
+vi.mock("@delegora/views/layout", () => ({
   WorkspacePresencePrefetch: () => null,
 }));
 
@@ -61,11 +61,11 @@ vi.mock("./document-title-sync", () => ({
   DocumentTitleSync: () => null,
 }));
 
-vi.mock("@multica/views/voice", () => ({
+vi.mock("@delegora/views/voice", () => ({
   VoiceWorkspaceWords: () => null,
 }));
 
-vi.mock("@multica/views/platform", () => ({
+vi.mock("@delegora/views/platform", () => ({
   DragStrip: () => <div data-testid="drag-strip" />,
   WindowTitleBarProvider: ({
     value,

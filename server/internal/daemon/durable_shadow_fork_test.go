@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // TestShadowClaimAdvertisesCapability: the daemon's claim requests carry shadow-v1, so the server

@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/storage"
-	"github.com/multica-ai/multica/server/internal/thumbnail"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/thumbnail"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"golang.org/x/sync/singleflight"
 )
 

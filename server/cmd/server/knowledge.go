@@ -9,16 +9,16 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // newKnowledgeService builds the optional company knowledge service from the
 // environment. KNOWLEDGE_URL unset means the feature is not offered; the
 // returned service still answers Status ("not_configured") so the API shape
-// does not depend on the deployment. Without MULTICA_KNOWLEDGE_SECRET_KEY the
+// does not depend on the deployment. Without DELEGORA_KNOWLEDGE_SECRET_KEY the
 // sidecar is reachable but workspace keys could not be stored safely, so
 // enabling fails closed instead of storing plaintext.
 func newKnowledgeService(queries *db.Queries, pool *pgxpool.Pool) *service.KnowledgeService {
@@ -29,7 +29,7 @@ func newKnowledgeService(queries *db.Queries, pool *pgxpool.Pool) *service.Knowl
 		return svc
 	}
 
-	if key, err := secretbox.LoadKey("MULTICA_KNOWLEDGE_SECRET_KEY"); err == nil {
+	if key, err := secretbox.LoadKey("DELEGORA_KNOWLEDGE_SECRET_KEY"); err == nil {
 		box, err := secretbox.New(key)
 		if err != nil {
 			slog.Error("knowledge: secretbox.New failed; knowledge not offered", "error", err)
@@ -37,7 +37,7 @@ func newKnowledgeService(queries *db.Queries, pool *pgxpool.Pool) *service.Knowl
 			svc.Box = box
 		}
 	} else {
-		slog.Warn("knowledge base not offered: MULTICA_KNOWLEDGE_SECRET_KEY is not set or invalid", "error", err)
+		slog.Warn("knowledge base not offered: DELEGORA_KNOWLEDGE_SECRET_KEY is not set or invalid", "error", err)
 	}
 
 	client, err := knowledge.New(knowledge.Config{

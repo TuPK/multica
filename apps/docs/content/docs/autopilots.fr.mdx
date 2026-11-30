@@ -70,7 +70,7 @@ Le cron n'a pas de champ pour les secondes, et les fuseaux horaires utilisent de
 Après l'ajout d'un déclencheur webhook, Delegora génère une URL unique. Envoyez-lui un objet ou un tableau JSON pour déclencher l'automatisation :
 
 ```bash
-curl -X POST "$MULTICA_WEBHOOK_URL" \
+curl -X POST "$DELEGORA_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-001" \
   -d '{"event":"build.completed","eventPayload":{"status":"success"}}'

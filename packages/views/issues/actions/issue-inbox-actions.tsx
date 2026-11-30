@@ -2,22 +2,22 @@
 
 import { useRef, type ReactNode, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlarmClock, Archive } from "@multica/ui/icons";
+import { AlarmClock, Archive } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   useMarkInboxRead,
   useMarkInboxUnread,
   type InboxUnsubscribeScope,
-} from "@multica/core/inbox/mutations";
+} from "@delegora/core/inbox/mutations";
 import {
   useInboxSelectionStore,
   type LastInboxCleared,
-} from "@multica/core/inbox/selection-store";
-import type { InboxItem } from "@multica/core/types";
-import { findSnoozedInboxIssue, snoozedInboxOptions } from "@multica/core/inbox/queries";
-import { nextInboxRow } from "@multica/core/inbox/open-row";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/core/inbox/selection-store";
+import type { InboxItem } from "@delegora/core/types";
+import { findSnoozedInboxIssue, snoozedInboxOptions } from "@delegora/core/inbox/queries";
+import { nextInboxRow } from "@delegora/core/inbox/open-row";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { InboxArchiveButton, InboxBar, InboxBarButton, InboxBarStatus, InboxOpenBar } from "../../inbox/components/inbox-bar";
 import { inboxRowHref } from "../../inbox/components/inbox-display";
 import { InboxKeptActions, InboxNextButton, useKeptInboxRowText } from "../../inbox/components/inbox-kept-actions";

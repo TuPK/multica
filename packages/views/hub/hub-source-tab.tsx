@@ -2,15 +2,15 @@
 
 import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ExternalLink, Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { AlertTriangle, ExternalLink, Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   hubItemMetaListOptions,
   hubUpdateCheckOptions,
   type HubItem,
   type HubItemMeta,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useT, useTimeAgo } from "../i18n";
 import { safeSourceLink } from "./hub-source-meta";
 import { formatHubSize } from "./hub-files";

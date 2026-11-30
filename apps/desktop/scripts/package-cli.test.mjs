@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 let root, scripts, bin, marker, voiceMarker;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "multica-package-cli-"));
+  root = mkdtempSync(join(tmpdir(), "delegora-package-cli-"));
   scripts = join(root, "apps", "desktop", "scripts");
   bin = join(root, "bin");
   marker = join(root, "builder-args.txt");

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/deletionrequest"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/deletionrequest"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // DeletionRequests is the immediate deletion service (spec R6 section 6).

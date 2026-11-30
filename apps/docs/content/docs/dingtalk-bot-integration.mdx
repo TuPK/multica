@@ -50,7 +50,7 @@ Open the **Credentials & Basic Information** page and copy the **Client ID (AppK
 </Step>
 <Step>
 
-### Link your DingTalk and Delegora accounts [#5-link-your-dingtalk-and-multica-accounts]
+### Link your DingTalk and Delegora accounts [#5-link-your-dingtalk-and-delegora-accounts]
 
 DM the Bot in DingTalk or @-mention it in a group to trigger a linking request. The Bot sends you a link in a DM (valid for about 15 minutes); open it, and linking is complete once the success message appears.
 
@@ -105,7 +105,7 @@ Send `/clear` to keep the current Delegora Chat while applying a fresh agent-vis
 Delegora Cloud users can skip this section. A self-hosted deployment must first set a key for encrypting the DingTalk `AppSecret`:
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Generate one with:
@@ -116,7 +116,7 @@ openssl rand -base64 32
 
 Restart the API service, then connect DingTalk. Keep this key permanently: if it is changed or lost, existing tokens cannot be decrypted and the connection must be set up again.
 
-Account-linking URLs use `MULTICA_APP_URL`, falling back to `FRONTEND_ORIGIN` when it is unset. The URL must point to a Delegora address that members can access.
+Account-linking URLs use `DELEGORA_APP_URL`, falling back to `FRONTEND_ORIGIN` when it is unset. The URL must point to a Delegora address that members can access.
 
 ## Next
 

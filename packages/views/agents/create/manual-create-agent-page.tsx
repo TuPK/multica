@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Sparkles } from "@multica/ui/icons";
+import { Loader2, Sparkles } from "@delegora/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 import {
   agentBuilderSessionKeys,
   toStoredAgentDraft,
-} from "@multica/core/agents";
-import { findSquadProject, openSquadProjects, projectSquadIds } from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { usePaidFeatureAccess } from "@multica/core/billing";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { runtimeDisplayLabel } from "@multica/core/runtimes";
-import type { RuntimeDevice } from "@multica/core/types";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/agents";
+import { findSquadProject, openSquadProjects, projectSquadIds } from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { usePaidFeatureAccess } from "@delegora/core/billing";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { runtimeDisplayLabel } from "@delegora/core/runtimes";
+import type { RuntimeDevice } from "@delegora/core/types";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import { useBackOrReplace, useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import { ProviderLogo } from "../../runtimes/components/provider-logo";

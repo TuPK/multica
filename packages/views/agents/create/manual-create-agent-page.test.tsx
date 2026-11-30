@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { act, cleanup, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_AGENT_DRAFT } from "@multica/core/agents";
+import { EMPTY_AGENT_DRAFT } from "@delegora/core/agents";
 import { renderWithI18n } from "../../test/i18n";
 import { ManualCreateAgentPage } from "./manual-create-agent-page";
 
@@ -29,18 +29,18 @@ const fixtures = vi.hoisted(() => ({
   submit: null as null | { squadId: string | null },
 }));
 
-vi.mock("@multica/core/api", () => ({ api: {} }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-test" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/api", () => ({ api: {} }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-test" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     newAgent: () => "/acme/agents/new",
     newAgentManual: () => "/acme/agents/new/manual",
   }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"], queryFn: () => fixtures.agents }),
 }));
-vi.mock("@multica/core/projects/queries", () => ({
+vi.mock("@delegora/core/projects/queries", () => ({
   projectListOptions: () => ({ queryKey: ["projects"], queryFn: () => fixtures.projects }),
 }));
 vi.mock("../../navigation", () => ({

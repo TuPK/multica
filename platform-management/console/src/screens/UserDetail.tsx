@@ -21,7 +21,7 @@ import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { RowActions } from "../components/RowActions";
 import {
   Activity,
-  Building2 } from "@multica/ui/icons";
+  Building2 } from "@delegora/ui/icons";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";

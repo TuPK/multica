@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/internal/accountrequest"
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/internal/plan"
-	"github.com/multica-ai/multica/platform-management/internal/platformauth"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/internal/accountrequest"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/platformauth"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 type countingLimiter struct{ n int }

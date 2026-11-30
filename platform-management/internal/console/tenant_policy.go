@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"sort"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/tenantpolicy"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/tenantpolicy"
 )
 
 // The tenant policy floor (spec R6 section 3c.4, QT6): read by admin of the

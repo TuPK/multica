@@ -1,8 +1,8 @@
 "use client";
 
-import type { IssueProperty } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+import type { IssueProperty } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   Bookmark,
   BriefcaseBusiness,
@@ -43,7 +43,7 @@ import {
   X,
   Zap,
   type IconComponent,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { DeferredTooltip } from "./deferred-tooltip";
 
 interface PropertyIconOption {

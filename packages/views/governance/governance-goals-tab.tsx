@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { canGovern, goalsOptions, type Goal } from "@multica/core/governance";
-import { companyFloorsOptions } from "@multica/core/company";
-import { squadListOptions } from "@multica/core/workspace";
-import { initiativeListOptions } from "@multica/core/pipeline";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Progress } from "@multica/ui/components/ui/progress";
-import { Plus } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { canGovern, goalsOptions, type Goal } from "@delegora/core/governance";
+import { companyFloorsOptions } from "@delegora/core/company";
+import { squadListOptions } from "@delegora/core/workspace";
+import { initiativeListOptions } from "@delegora/core/pipeline";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Progress } from "@delegora/ui/components/ui/progress";
+import { Plus } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";

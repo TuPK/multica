@@ -2,9 +2,9 @@ import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { configStore } from "@multica/core/config";
-import { githubStarsOptions } from "@multica/core/github/stars";
-import { markStarPromptStarred } from "@multica/core/star-prompt";
+import { configStore } from "@delegora/core/config";
+import { githubStarsOptions } from "@delegora/core/github/stars";
+import { markStarPromptStarred } from "@delegora/core/star-prompt";
 import enLayout from "../locales/en/layout.json";
 import { isDesktopShell } from "../platform/local-directory";
 import { HelpLauncher } from "./help-launcher";
@@ -16,7 +16,7 @@ vi.mock("../platform/local-directory", () => ({
   isDesktopShell: vi.fn(() => false),
 }));
 
-vi.mock("@multica/core/star-prompt", () => ({
+vi.mock("@delegora/core/star-prompt", () => ({
   markStarPromptStarred: vi.fn(() => Promise.resolve()),
 }));
 
@@ -57,7 +57,7 @@ vi.mock("../i18n", () => ({
 // DropdownMenuGroup crashed the whole app (no error boundary above the sidebar)
 // the moment the Help menu opened. Mirroring the throw here keeps the guard.
 // The group context lives inside the factory so it survives vi.mock hoisting.
-vi.mock("@multica/ui/components/ui/dropdown-menu", async () => {
+vi.mock("@delegora/ui/components/ui/dropdown-menu", async () => {
   const { createContext, useContext } = await import("react");
   const GroupContext = createContext(false);
   return {

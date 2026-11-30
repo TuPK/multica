@@ -1,9 +1,9 @@
 "use client";
 
-import { Bot, CalendarDays, ChevronDown, FolderKanban, Lock, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+import { Bot, CalendarDays, ChevronDown, FolderKanban, Lock, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -13,7 +13,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { ProjectIcon } from "../../projects/components/project-icon";
 import { useT } from "../../i18n";
 import {

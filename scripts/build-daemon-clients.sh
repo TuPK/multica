@@ -44,7 +44,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 wi
     cd server
     CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath \
       -ldflags "-s -w -X main.version=$VERSION -X main.commit=$COMMIT -X main.buildCommit=$BUILD_COMMIT -X main.date=$DATE" \
-      -o "$stage/$name/$exe" ./cmd/multica
+      -o "$stage/$name/$exe" ./cmd/delegora
   )
   cp LICENSE "$stage/$name/" 2>/dev/null || true
 

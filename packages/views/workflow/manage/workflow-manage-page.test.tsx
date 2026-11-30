@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { IssueWorkflow } from "@multica/core/types";
+import type { IssueWorkflow } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { WorkflowManagePage } from "./workflow-manage-page";
@@ -63,28 +63,28 @@ const { apiMock, testWorkflows, testUsage } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return { ...actual, api: apiMock };
 });
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useWorkspacePaths: () => actual.paths.workspace("acme"),
   };
 });
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ statuses: [] }),
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: (_t: string, id: string) => `Actor-${id}`,
     getActorInitials: (_t: string, _id: string) => "A",
@@ -291,7 +291,7 @@ describe("WorkflowManagePage", () => {
   });
 
   it("shows the reasons the server refuses a delete with", async () => {
-    const { ApiError } = await import("@multica/core/api");
+    const { ApiError } = await import("@delegora/core/api");
     apiMock.deleteIssueWorkflow.mockRejectedValue(
       new ApiError("conflict", 409, "Conflict", {
         error: "2 squad(s) still use this workflow",

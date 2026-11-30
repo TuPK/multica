@@ -23,7 +23,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/multica-ai/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/events"
 )
 
 // dropReason names why a reply did not reach the user. Closed set: see the

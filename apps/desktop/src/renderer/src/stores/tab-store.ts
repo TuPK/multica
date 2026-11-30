@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { arrayMove } from "@dnd-kit/sortable";
-import { defaultStorage } from "@multica/core/platform";
+import { defaultStorage } from "@delegora/core/platform";
 import {
   createWindowTabStorage,
   type WindowTabStorage,
 } from "./tab-store-storage";
-import { createSafeId } from "@multica/core/utils";
-import { workspaceSlugForPath } from "@multica/core/paths";
-import { isIssueUuid } from "@multica/core/issues/canonical-id";
+import { createSafeId } from "@delegora/core/utils";
+import { workspaceSlugForPath } from "@delegora/core/paths";
+import { isIssueUuid } from "@delegora/core/issues/canonical-id";
 
 // Tab sessions hold serializable URLs, identity, virtual history, and view
 // mementos. The coordinator projects the active session onto the single router;
@@ -312,8 +312,8 @@ interface TabStore {
 // Session identity helpers
 //
 // A tab's icon is NOT part of this model. It is derived from `tab.url` at
-// render time via `routeIconForPath` (@multica/views/layout), which shares the
-// route → icon map in `@multica/core/paths` with the sidebar nav — so the two
+// render time via `routeIconForPath` (@delegora/views/layout), which shares the
+// route → icon map in `@delegora/core/paths` with the sidebar nav — so the two
 // surfaces cannot drift, and no stale icon can survive in persisted state.
 // Title is likewise not determined here; it comes from document.title.
 
@@ -819,7 +819,7 @@ function buildCloseOtherTabsResult(
 
 // Store
 
-const TAB_STORE_KEY = "multica_tabs";
+const TAB_STORE_KEY = "delegora_tabs";
 // Built inside createJSONStorage's getter, which turns persistence off
 // instead of throwing when storage is unavailable.
 let tabStorage = null as WindowTabStorage | null;

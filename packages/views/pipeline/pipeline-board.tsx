@@ -1,6 +1,6 @@
 "use client";
 
-import type { Squad } from "@multica/core/types";
+import type { Squad } from "@delegora/core/types";
 import { useT } from "../i18n";
 import type { StageColumn } from "./pipeline-filters";
 import { PipelineCard } from "./pipeline-card";

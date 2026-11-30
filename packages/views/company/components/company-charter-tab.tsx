@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError, clientErrorMessage } from "@multica/core/api";
+import { ApiError, clientErrorMessage } from "@delegora/core/api";
 import {
   CHARTER_CADENCE_HINT_MAX,
   CHARTER_ITEM_TEXT_MAX,
@@ -20,22 +20,22 @@ import {
   type SquadCharter,
   type SquadCharterOutputInput,
   type UpdateSquadCharterRequest,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/select";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Loader2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 type Draft = {

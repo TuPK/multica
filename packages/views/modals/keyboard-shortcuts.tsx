@@ -1,18 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Keyboard, Search } from "@multica/ui/icons";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
+import { Keyboard, Search } from "@delegora/ui/icons";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
 import {
   createShortcutChord,
   resolveShortcut,
   useShortcutStore,
   type ShortcutActionId,
   type ShortcutChord,
-} from "@multica/core/shortcuts";
+} from "@delegora/core/shortcuts";
 import { useT } from "../i18n";
 import { AppLink, useNavigation } from "../navigation";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";

@@ -89,8 +89,8 @@ test("an company proposal is filed, approved into a project, and shown on /compa
     expect(waiting.state).toBe("pending");
 
     await page.addInitScript((token) => {
-      localStorage.setItem("multica_token", token!);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", token!);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, api.getToken());
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/${workspace.slug}/company`, { waitUntil: "domcontentloaded" });

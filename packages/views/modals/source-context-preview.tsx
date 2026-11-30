@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Loader2, RefreshCw } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { ChevronRight, Loader2, RefreshCw } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@multica/ui/components/ui/collapsible";
-import { cn } from "@multica/ui/lib/utils";
-import type { SourceContextPreview } from "@multica/core/types";
-import { ApiError } from "@multica/core/api";
+} from "@delegora/ui/components/ui/collapsible";
+import { cn } from "@delegora/ui/lib/utils";
+import type { SourceContextPreview } from "@delegora/core/types";
+import { ApiError } from "@delegora/core/api";
 import { SourceContextContent } from "../issues/components/source-context-content";
 import { useT } from "../i18n";
 

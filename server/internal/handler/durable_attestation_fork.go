@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // Track-record attestations over HTTP (durable spec 13.2, F12). Issuing is for owners and admins,

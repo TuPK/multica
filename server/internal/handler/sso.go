@@ -20,16 +20,16 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/mfa"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/seatcapacity"
-	"github.com/multica-ai/multica/server/internal/sso"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/seatcapacity"
+	"github.com/TuPK/multica/server/internal/sso"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // ssoProviderTimeout bounds the calls a request makes to an identity provider.
@@ -74,10 +74,10 @@ func (s *SSOHandler) AuthRoutes(r chi.Router) {
 }
 
 // publicBase is where the identity provider and the browser reach this server:
-// MULTICA_PUBLIC_URL, or the app URL that proxies /auth to it, as the daemon
+// DELEGORA_PUBLIC_URL, or the app URL that proxies /auth to it, as the daemon
 // setup falls back. Empty when neither is configured.
 func ssoPublicBase() string {
-	if base := normalizePublicURL(os.Getenv("MULTICA_PUBLIC_URL")); base != "" {
+	if base := normalizePublicURL(os.Getenv("DELEGORA_PUBLIC_URL")); base != "" {
 		return base
 	}
 	return resolveFrontendAppURL()
@@ -577,7 +577,7 @@ func (s *SSOHandler) Callback(w http.ResponseWriter, r *http.Request) {
 
 const (
 	// ssoMobileRedirect is the only place a mobile login returns to.
-	ssoMobileRedirect = "multica://sso-complete"
+	ssoMobileRedirect = "delegora://sso-complete"
 	ssoHandoffTTL     = 60 * time.Second
 	// ssoHandoffPurpose tells a handoff from a pending login: both are sealed
 	// with the same key, and a pending login has no such field.

@@ -6,9 +6,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { ChevronDown } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { ChevronDown } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 
 // Radio items need a non-empty value, and "" stands for the default choice.
 const DEFAULT_VALUE = "__default__";

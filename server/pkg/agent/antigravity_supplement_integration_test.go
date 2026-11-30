@@ -30,8 +30,8 @@ func TestAntigravityRealSupplementReachesTheTurn(t *testing.T) {
 	if err != nil || !SupportsTaskSupplement("antigravity", strings.TrimSpace(string(version))) {
 		t.Skipf("agy %q predates PreInvocation steering", strings.TrimSpace(string(version)))
 	}
-	relay := filepath.Join(t.TempDir(), "multica")
-	if out, err := exec.Command("go", "build", "-o", relay, "github.com/multica-ai/multica/server/cmd/multica").CombinedOutput(); err != nil {
+	relay := filepath.Join(t.TempDir(), "delegora")
+	if out, err := exec.Command("go", "build", "-o", relay, "github.com/TuPK/multica/server/cmd/multica").CombinedOutput(); err != nil {
 		t.Fatalf("build delegora relay: %v\n%s", err, out)
 	}
 

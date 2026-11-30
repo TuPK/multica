@@ -3,8 +3,8 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
-import { cn } from "@multica/ui/lib/utils"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@multica/ui/icons"
+import { cn } from "@delegora/ui/lib/utils"
+import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@delegora/ui/icons"
 
 type SelectProps<
   Value,

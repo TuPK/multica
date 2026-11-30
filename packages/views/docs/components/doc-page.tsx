@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
 import {
   History,
   Link as LinkIcon,
@@ -11,26 +11,26 @@ import {
   MoreHorizontal,
   FolderInput,
   Trash2,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   docDetailOptions,
   docTreeOptions,
@@ -38,14 +38,14 @@ import {
   folderAncestry,
   holdLiveDoc,
   isDocNotFound,
-} from "@multica/core/docs";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWS } from "@multica/core/realtime";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { isImeComposing } from "@multica/core/utils";
-import type { Doc } from "@multica/core/types";
+} from "@delegora/core/docs";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWS } from "@delegora/core/realtime";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { isImeComposing } from "@delegora/core/utils";
+import type { Doc } from "@delegora/core/types";
 import { ContentEditor, ReadonlyContent, useEditorUpload } from "../../editor";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { BreadcrumbHeader } from "../../layout/breadcrumb-header";

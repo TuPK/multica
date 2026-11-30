@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Workspace list and export of spec R6 section 3b.2 (QT2).

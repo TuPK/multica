@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { getCurrentWsId } from "@multica/core/platform";
+import { api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { getCurrentWsId } from "@delegora/core/platform";
 import {
   docKeys,
   isDocNotFound,
@@ -13,8 +13,8 @@ import {
   removeDocDraft,
   useDocDraftStore,
   type DocDraft,
-} from "@multica/core/docs";
-import type { Doc } from "@multica/core/types";
+} from "@delegora/core/docs";
+import type { Doc } from "@delegora/core/types";
 const fromDoc = (doc: Doc): DocDraft => ({
   title: doc.title,
   content: doc.content,

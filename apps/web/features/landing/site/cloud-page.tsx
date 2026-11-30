@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowUpRight, GitPullRequest, Laptop, ListOrdered, MessageSquareText, Pause } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
-import { ProviderLogo } from "@multica/views/runtimes/components/provider-logo";
+import { ArrowUpRight, GitPullRequest, Laptop, ListOrdered, MessageSquareText, Pause } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { ProviderLogo } from "@delegora/views/runtimes/components/provider-logo";
 import { useDashboardCtaHref } from "../utils/use-dashboard-cta";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { ActionLink, Container, Section, SectionHeader } from "./primitives";

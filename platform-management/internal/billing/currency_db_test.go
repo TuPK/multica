@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 )
 
 // AC60: a plan in another currency is recorded and confirmed in that currency.

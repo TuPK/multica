@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // newTenantID makes a tenant for a test. The fixture removes it, and the audit

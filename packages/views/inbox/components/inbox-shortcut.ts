@@ -1,4 +1,4 @@
-import { getShortcut, shortcutMatchesEvent, type ShortcutActionId } from "@multica/core/shortcuts";
+import { getShortcut, shortcutMatchesEvent, type ShortcutActionId } from "@delegora/core/shortcuts";
 import { isPageShortcutEvent } from "../../common/page-shortcut";
 
 /**

@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api/client";
-import type { IssueWorkflow, RoomWorkflowPolicy } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api/client";
+import type { IssueWorkflow, RoomWorkflowPolicy } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { RoomWorkflowPolicySetting } from "./room-workflow-policy-setting";
 
@@ -18,8 +18,8 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const { ApiError: RealApiError } = await import("@multica/core/api/client");
+vi.mock("@delegora/core/api", async () => {
+  const { ApiError: RealApiError } = await import("@delegora/core/api/client");
   return {
     ApiError: RealApiError,
     api: {
@@ -30,7 +30,7 @@ vi.mock("@multica/core/api", async () => {
   };
 });
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 

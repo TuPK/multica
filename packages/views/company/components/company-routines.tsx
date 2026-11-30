@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
+import { clientErrorMessage } from "@delegora/core/api";
 import {
   CHARTER_OUTPUT_KINDS,
   ROUTINE_CADENCES,
@@ -16,20 +16,20 @@ import {
   type RoutineCadence,
   type RoutineState,
   type SquadRoutine,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { formatInTimeZone } from "../../common/format-in-time-zone";
 import { useLocale, useT, useTimeAgo } from "../../i18n";
 import { useCharterKindLabels } from "./company-charter-tab";

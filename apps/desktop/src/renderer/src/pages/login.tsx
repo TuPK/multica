@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { LoginPage, SignupPage } from "@multica/views/auth";
-import { useT } from "@multica/views/i18n";
-import { DragStrip } from "@multica/views/platform";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
+import { LoginPage, SignupPage } from "@delegora/views/auth";
+import { useT } from "@delegora/views/i18n";
+import { DragStrip } from "@delegora/views/platform";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 
 export function DesktopLoginPage() {
   const { t } = useT("auth");
@@ -20,7 +20,7 @@ export function DesktopLoginPage() {
   };
 
   const logo = (
-    <MulticaIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
+    <DelegoraIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
   );
 
   return (

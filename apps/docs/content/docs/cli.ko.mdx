@@ -88,7 +88,7 @@ delegora workspace list
 delegora workspace switch <slug>
 ```
 
-이후 명령은 이 워크스페이스를 사용합니다. 한 번의 명령에서 `--workspace-id`로 임시 덮어쓸 수 있고 `MULTICA_WORKSPACE_ID`를 설정할 수도 있습니다.
+이후 명령은 이 워크스페이스를 사용합니다. 한 번의 명령에서 `--workspace-id`로 임시 덮어쓸 수 있고 `DELEGORA_WORKSPACE_ID`를 설정할 수도 있습니다.
 
 멤버 초대:
 
@@ -340,7 +340,7 @@ delegora env list
 delegora env stop web
 ```
 
-`delegora env`(긴 형태 `delegora environment`)는 저장소가 `.multica/environments.toml`에 선언한 환경을 시작합니다. 환경은 데몬이 관리하므로 실행이 끝나도 계속 실행되고, 태스크 사이드바에 표시되며, TTL이 끝나면 중지됩니다. `start`는 환경이 응답할 때까지 기다린 뒤 URL을 출력합니다. 이 명령들은 실행 중인 태스크의 자격 증명을 쓰므로 에이전트의 실행 안에서만 동작합니다. 직접 쓰는 컴퓨터에서는 태스크 사이드바를 사용하세요. 파일 형식과 예시는 [환경](/environments)을 참고하세요.
+`delegora env`(긴 형태 `delegora environment`)는 저장소가 `.delegora/environments.toml`에 선언한 환경을 시작합니다. 환경은 데몬이 관리하므로 실행이 끝나도 계속 실행되고, 태스크 사이드바에 표시되며, TTL이 끝나면 중지됩니다. `start`는 환경이 응답할 때까지 기다린 뒤 URL을 출력합니다. 이 명령들은 실행 중인 태스크의 자격 증명을 쓰므로 에이전트의 실행 안에서만 동작합니다. 직접 쓰는 컴퓨터에서는 태스크 사이드바를 사용하세요. 파일 형식과 예시는 [환경](/environments)을 참고하세요.
 
 ## 프로젝트, 워크스페이스, 오토파일럿
 
@@ -449,7 +449,7 @@ delegora agent list --output json
 
 ## Profile과 설정
 
-기본 설정은 `~/.multica/config.json`에 저장됩니다. `--profile <name>`을 사용하면 별도의 서비스 주소, token, 기본 워크스페이스, 데몬 상태를 격리할 수 있습니다.
+기본 설정은 `~/.delegora/config.json`에 저장됩니다. `--profile <name>`을 사용하면 별도의 서비스 주소, token, 기본 워크스페이스, 데몬 상태를 격리할 수 있습니다.
 
 ```bash
 delegora setup self-host --profile staging \
@@ -459,7 +459,7 @@ delegora setup self-host --profile staging \
 delegora issue list --profile staging
 ```
 
-이름 있는 profile은 `~/.multica/profiles/<name>/config.json`에 저장됩니다. 현재 값을 확인합니다.
+이름 있는 profile은 `~/.delegora/profiles/<name>/config.json`에 저장됩니다. 현재 값을 확인합니다.
 
 ```bash
 delegora config show
@@ -567,7 +567,7 @@ CLI 설정 파일에는 사용자를 대신해 Delegora에 접근할 수 있는 
 
 | 명령 | 하위 명령 | 용도 | 주요 flag |
 | --- | --- | --- | --- |
-| `daemon` | `start` | 로컬 데몬 시작 | `--foreground`, `--device-name`, `--runtime-name`, `--workspaces-root`, `--poll-interval`, `--heartbeat-interval`, `--agent-timeout`(`0`은 상한 없음), `--max-concurrent-tasks`, `--no-auto-update`. 모두 대응하는 `MULTICA_*` 환경 변수가 있음 |
+| `daemon` | `start` | 로컬 데몬 시작 | `--foreground`, `--device-name`, `--runtime-name`, `--workspaces-root`, `--poll-interval`, `--heartbeat-interval`, `--agent-timeout`(`0`은 상한 없음), `--max-concurrent-tasks`, `--no-auto-update`. 모두 대응하는 `DELEGORA_*` 환경 변수가 있음 |
 | | `stop` / `status` / `restart` | 중지, 상태 확인, 다시 시작(`restart`와 `start`의 flag가 같음) | |
 | | `logs` | 데몬 로그 확인 | `--follow`, `--lines` |
 | | `disk-usage` | 로컬 디스크 사용량 확인 | `--by-workspace`, `--by-task`, `--top` |

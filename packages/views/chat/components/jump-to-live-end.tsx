@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { ArrowDown } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { ArrowDown } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { distanceFromBottom, isAtLiveEnd } from "./stick-to-bottom";
 import { useT } from "../../i18n";
 

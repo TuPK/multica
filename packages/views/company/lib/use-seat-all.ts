@@ -2,8 +2,8 @@
 
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { planSeatAll, type CompanyFloor } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import { planSeatAll, type CompanyFloor } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { useSeatPlan } from "./use-seat-plan";
 

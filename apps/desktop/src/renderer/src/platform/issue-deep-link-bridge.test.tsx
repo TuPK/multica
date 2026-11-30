@@ -1,8 +1,8 @@
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import enIssues from "@multica/views/locales/en/issues.json";
-import enLayout from "@multica/views/locales/en/layout.json";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import enIssues from "@delegora/views/locales/en/issues.json";
+import enLayout from "@delegora/views/locales/en/layout.json";
 import type { ReactNode } from "react";
 import type {
   WorkspacePathOptions,
@@ -19,13 +19,13 @@ const { state, authState } = vi.hoisted(() => {
     }),
   };
 });
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector: (value: ReturnType<typeof authState>) => unknown) => selector(authState()),
     { getState: authState },
   ),
 }));
-vi.mock("@multica/core/workspace", () => ({
+vi.mock("@delegora/core/workspace", () => ({
   useWorkspaceList: () => ({ ready: state.ready, workspaces: [{ slug: "acme" }, { slug: "other" }] }),
 }));
 const { error } = vi.hoisted(() => ({ error: vi.fn() }));
@@ -52,7 +52,7 @@ const ui = (children: ReactNode = <IssueDeepLinkBridge />) => (
   </I18nProvider>
 );
 const link = (path: string, origin = "https://tasks.example") =>
-  `multica://open/issue?url=${encodeURIComponent(origin + path)}`;
+  `delegora://open/issue?url=${encodeURIComponent(origin + path)}`;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -120,7 +120,7 @@ describe("IssueDeepLinkBridge", () => {
 
   it("opens a chat session by link, reusing the open chat tab without adding another", () => {
     const chatLink = (path: string) =>
-      `multica://open/chat?url=${encodeURIComponent(`https://tasks.example${path}`)}`;
+      `delegora://open/chat?url=${encodeURIComponent(`https://tasks.example${path}`)}`;
     useTabStore.getState().openTab("/acme/chat?session=s-old", "", { activate: true });
     const chatTab = getActiveTab(useTabStore.getState())!;
     useTabStore.getState().openTab("/acme/issues/ACM-1", "", { activate: true });

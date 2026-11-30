@@ -3,25 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, History, Plus, Send } from "@multica/ui/icons";
-import { api, ApiError } from "@multica/core/api";
-import { chatQuickActionsPendingOptions } from "@multica/core/chat/queries";
-import { useQuickActionsPendingTimeout } from "@multica/core/chat/use-quick-actions-pending-timeout";
-import type { Agent, Attachment } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
+import { ChevronDown, History, Plus, Send } from "@delegora/ui/icons";
+import { api, ApiError } from "@delegora/core/api";
+import { chatQuickActionsPendingOptions } from "@delegora/core/chat/queries";
+import { useQuickActionsPendingTimeout } from "@delegora/core/chat/use-quick-actions-pending-timeout";
+import type { Agent, Attachment } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
 import { ContentEditor, type ContentEditorRef } from "../../editor/content-editor";
 import { ReadonlyContent } from "../../editor/readonly-content";
 import { FileDropOverlay } from "../../editor/file-drop-overlay";
 import { useLocalEditorUploads } from "../../editor/use-local-editor-uploads";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { ChatConversation } from "../../chat/components/chat-conversation";
 import { useQuickActionsFailureToast } from "../../chat/components/use-quick-actions-failure-toast";
 import { useChatController } from "../../chat/components/use-chat-controller";

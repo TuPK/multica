@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/platformauth"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/platformauth"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 const maxBodyBytes = 64 << 10

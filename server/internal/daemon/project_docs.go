@@ -29,7 +29,7 @@ const (
 	projectDocsBatchBytes = 8 << 20
 	projectDocsBatchFiles = 50
 	// projectDocsDisableEnv turns the ingest off on a machine.
-	projectDocsDisableEnv = "MULTICA_PROJECT_DOCS_SYNC"
+	projectDocsDisableEnv = "DELEGORA_PROJECT_DOCS_SYNC"
 )
 
 // projectDocsRootFiles are the Markdown files read from the project root.

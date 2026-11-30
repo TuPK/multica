@@ -48,7 +48,7 @@ Définissez au minimum l'hôte et l'adresse de l'expéditeur :
 ```dotenv
 SMTP_HOST=smtp.example.com
 SMTP_PORT=587
-SMTP_USERNAME=multica
+SMTP_USERNAME=delegora
 SMTP_PASSWORD=<password>
 SMTP_FROM_EMAIL=noreply@example.com
 ```
@@ -81,13 +81,13 @@ Les tests automatisés locaux peuvent définir un code de vérification fixe :
 
 ```dotenv
 APP_ENV=development
-MULTICA_DEV_VERIFICATION_CODE=888888
+DELEGORA_DEV_VERIFICATION_CODE=888888
 ```
 
 Le code doit comporter 6 chiffres. Le code fixe ne prend effet que lorsque `APP_ENV` est explicitement défini sur `development`, `dev`, `local` ou `test` ; il est ignoré si `APP_ENV` est vide, vaut `production`, `prod`, `staging` ou toute autre valeur.
 
 <Callout type="warning">
-N'activez pas de code fixe sur une instance accessible publiquement. La combinaison de production est `APP_ENV=production` avec un `MULTICA_DEV_VERIFICATION_CODE` vide.
+N'activez pas de code fixe sur une instance accessible publiquement. La combinaison de production est `APP_ENV=production` avec un `DELEGORA_DEV_VERIFICATION_CODE` vide.
 </Callout>
 
 ## Connexion avec Google
@@ -103,7 +103,7 @@ Créez un client OAuth 2.0 dans la [Google Cloud Console](https://console.cloud.
 Ajoutez l'URL de rappel du frontend Delegora dans **Authorized redirect URIs** (« URI de redirection autorisés » dans la console en français) :
 
 ```text
-https://multica.example.com/auth/callback
+https://delegora.example.com/auth/callback
 ```
 
 </Step>
@@ -114,7 +114,7 @@ Définissez :
 ```dotenv
 GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxx
-GOOGLE_REDIRECT_URI=https://multica.example.com/auth/callback
+GOOGLE_REDIRECT_URI=https://delegora.example.com/auth/callback
 ```
 
 </Step>

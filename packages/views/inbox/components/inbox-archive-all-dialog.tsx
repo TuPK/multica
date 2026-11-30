@@ -8,8 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../../i18n";
 
 /**

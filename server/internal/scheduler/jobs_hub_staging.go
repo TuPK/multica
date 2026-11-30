@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/storage"
+	"github.com/TuPK/multica/server/internal/storage"
 )
 
 // Hub staging garbage collection. A preview stages its zip and metadata under

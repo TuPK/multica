@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // A link that fails leaves no pair behind, cancels the shadow task it queued, and a later claim

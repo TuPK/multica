@@ -7,11 +7,11 @@ import {
   GitPullRequestArrow,
   GitPullRequestClosed,
   GitPullRequestDraft,
-} from "@multica/ui/icons";
-import { issuePullRequestSummariesOptions } from "@multica/core/github";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { GitHubPullRequestState, IssuePullRequestSummary } from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { issuePullRequestSummariesOptions } from "@delegora/core/github";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { GitHubPullRequestState, IssuePullRequestSummary } from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
 import { useSingleRowFit } from "../../common/single-row-fit";
 import { useT } from "../../i18n";
 import { openExternal } from "../../platform/open-external";

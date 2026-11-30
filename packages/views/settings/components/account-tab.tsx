@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@multica/ui/components/ui/button";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -12,23 +12,23 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Loader2 } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useAuthStore } from "@multica/core/auth";
-import { api } from "@multica/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { api } from "@delegora/core/api";
 import {
   downloadAccountExport,
   usePreviewAccountDeletion,
   useRequestAccountDeletion,
   useRevokeAllSessions,
-} from "@multica/core/account";
+} from "@delegora/core/account";
 import { useLogout } from "../../auth";
 import { saveBlob } from "../../governance/save-blob";
-import { securityEventsOptions } from "@multica/core/audit";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
+import { securityEventsOptions } from "@delegora/core/audit";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";
 import { usePrincipalEnabled } from "../../durable/principal/use-principal-enabled";
 import { useLocale, useT } from "../../i18n";
@@ -144,7 +144,7 @@ export function AccountTab() {
                 type: "application/json",
               },
             );
-      saveBlob(blob, "multica-account-export.json");
+      saveBlob(blob, "delegora-account-export.json");
       toast.success(t(($) => $.account.toast_export_success));
     } catch (error: unknown) {
       const err = error as { code?: string; status?: number };

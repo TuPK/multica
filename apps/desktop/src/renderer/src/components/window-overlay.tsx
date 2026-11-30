@@ -1,13 +1,13 @@
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { InvitationsPage } from "@multica/views/invitations";
-import { OnboardingFlow } from "@multica/views/onboarding";
-import { useNavigation } from "@multica/views/navigation";
-import { paths } from "@multica/core/paths";
-import { workspaceListOptions } from "@multica/core/workspace/queries";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { InvitationsPage } from "@delegora/views/invitations";
+import { OnboardingFlow } from "@delegora/views/onboarding";
+import { useNavigation } from "@delegora/views/navigation";
+import { paths } from "@delegora/core/paths";
+import { workspaceListOptions } from "@delegora/core/workspace/queries";
 import { useWindowOverlayStore, type WindowOverlay as WindowOverlayData } from "@/stores/window-overlay-store";
 import { useLocalRuntimesPending } from "../platform/use-local-runtimes-pending";
 

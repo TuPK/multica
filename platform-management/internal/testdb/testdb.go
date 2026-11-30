@@ -23,7 +23,7 @@ func guard(testDSN, databaseURL string) string {
 	if err != nil {
 		return "PLATFORM_TEST_DATABASE_URL cannot be parsed"
 	}
-	if name := cfg.Database; !strings.HasSuffix(name, "_test") || name == "multica" {
+	if name := cfg.Database; !strings.HasSuffix(name, "_test") || name == "delegora" {
 		return "PLATFORM_TEST_DATABASE_URL must name a database ending in _test"
 	}
 	if databaseURL != testDSN {

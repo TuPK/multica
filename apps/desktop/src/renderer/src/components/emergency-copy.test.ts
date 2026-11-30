@@ -24,8 +24,8 @@ describe("resolveDesktopEmergencyLocale", () => {
     expect(resolveDesktopEmergencyLocale("ja")).toBe("ja");
   });
 
-  it("prefers persisted multica-locale over index.html hardcoded lang='vi'", () => {
-    window.localStorage.setItem("multica-locale", "zh-Hans");
+  it("prefers persisted delegora-locale over index.html hardcoded lang='vi'", () => {
+    window.localStorage.setItem("delegora-locale", "zh-Hans");
     expect(resolveDesktopEmergencyLocale()).toBe("zh-Hans");
   });
 

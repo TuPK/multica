@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/config"
-	"github.com/multica-ai/multica/platform-management/internal/emailhash"
+	"github.com/TuPK/multica/platform-management/internal/config"
+	"github.com/TuPK/multica/platform-management/internal/emailhash"
 )
 
 const (

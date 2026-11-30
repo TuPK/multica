@@ -22,16 +22,16 @@ describe("clearWorkspaceStorage", () => {
 
     clearWorkspaceStorage(adapter, "ws_123");
 
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica_issue_surface_views:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica_issues_view:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica_issues_scope:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica_my_issues_view:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica:chat:selectedAgentId:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica:chat:selectedProjectId:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica:chat:activeSessionId:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica:chat:expanded:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica_navigation:ws_123");
-    expect(adapter.removeItem).toHaveBeenCalledWith("multica:upgrade_invite:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora_issue_surface_views:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora_issues_view:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora_issues_scope:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora_my_issues_view:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora:chat:selectedAgentId:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora:chat:selectedProjectId:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora:chat:activeSessionId:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora:chat:expanded:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora_navigation:ws_123");
+    expect(adapter.removeItem).toHaveBeenCalledWith("delegora:upgrade_invite:ws_123");
     // 10 non-draft keys, and no registered drafts in this test.
     expect(adapter.removeItem).toHaveBeenCalledTimes(10);
   });
@@ -82,30 +82,30 @@ describe("clearAllWorkspaceStorage", () => {
   // never loaded a workspace list, so it cannot name a single slug.
   it("removes workspace-scoped keys for slugs the caller never knew", () => {
     registerDraftCleanup({
-      storageKey: "multica_comment_drafts",
+      storageKey: "delegora_comment_drafts",
       workspaceScoped: true,
       resetInMemory: vi.fn(),
     });
     registerDraftCleanup({
-      storageKey: "multica_quick_create",
+      storageKey: "delegora_quick_create",
       workspaceScoped: false,
       resetInMemory: vi.fn(),
     });
     const adapter = makeAdapter({
-      "multica_comment_drafts:acme": "1",
-      "multica_comment_drafts:globex": "2",
-      "multica_navigation:initech": "3",
-      "multica:chat:activeSessionId:acme": "4",
-      multica_quick_create: "5",
+      "delegora_comment_drafts:acme": "1",
+      "delegora_comment_drafts:globex": "2",
+      "delegora_navigation:initech": "3",
+      "delegora:chat:activeSessionId:acme": "4",
+      delegora_quick_create: "5",
       // Not session state — a device preference and another app's key.
-      multica_locale: "zh-Hans",
+      delegora_locale: "zh-Hans",
       unrelated_key: "keep",
     });
 
     expect(clearAllWorkspaceStorage(adapter)).toBe(true);
 
     expect(adapter.snapshot()).toEqual({
-      multica_locale: "zh-Hans",
+      delegora_locale: "zh-Hans",
       unrelated_key: "keep",
     });
   });

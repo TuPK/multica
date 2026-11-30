@@ -8,10 +8,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // chatDecisionsLimit is how many pending decisions /decisions names. The rest
@@ -40,7 +40,7 @@ func (a *ChannelActions) Command(ctx context.Context, c channel.Command) (channe
 		return channel.Message{}, false, err
 	}
 	if _, err := a.h.Queries.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{
-		UserID: binding.MulticaUserID, WorkspaceID: binding.WorkspaceID,
+		UserID: binding.DelegoraUserID, WorkspaceID: binding.WorkspaceID,
 	}); err != nil {
 		if isNotFound(err) {
 			return channel.Message{}, false, nil
@@ -53,7 +53,7 @@ func (a *ChannelActions) Command(ctx context.Context, c channel.Command) (channe
 		msg, err := a.latestBrief(ctx, binding.WorkspaceID)
 		return msg, err == nil, err
 	case channel.CommandDecisions:
-		msg, err := a.pendingDecisions(ctx, binding.WorkspaceID, binding.MulticaUserID)
+		msg, err := a.pendingDecisions(ctx, binding.WorkspaceID, binding.DelegoraUserID)
 		return msg, err == nil, err
 	}
 	return channel.Message{}, false, nil

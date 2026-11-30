@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 // WelcomeMailer sends the welcome email (spec 7b.5, rule 9). *mailer.Mailer is

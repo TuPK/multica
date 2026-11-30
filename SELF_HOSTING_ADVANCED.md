@@ -37,7 +37,7 @@ Delegora supports two email backends. `SMTP_HOST` takes priority when set; other
 | Variable | Description |
 |----------|-------------|
 | `RESEND_API_KEY` | Your Resend API key |
-| `RESEND_FROM_EMAIL` | Sender email address (default: `noreply@multica.ai`) |
+| `RESEND_FROM_EMAIL` | Sender email address (default: `noreply@delegora.io.vn`) |
 
 #### Option B: SMTP relay (for self-hosted / on-premise deployments)
 
@@ -55,7 +55,7 @@ Use this option when your deployment cannot reach the public internet or you alr
 
 STARTTLS is used automatically when advertised by the server. Port 465 (SMTPS / implicit TLS) is supported and auto-enables implicit TLS; set `SMTP_TLS=implicit` (aliases `smtps`, `ssl`) to force it on a non-standard port.
 
-> **Note:** If neither Resend nor SMTP is configured, generated verification codes are printed to backend logs — copy them from there to log in. A fixed local testing code (e.g. `888888`) is **opt-in only**: set `MULTICA_DEV_VERIFICATION_CODE=888888` in `.env` and explicitly set `APP_ENV` to one of `development`, `dev`, `local`, or `test`. Any other `APP_ENV` value (including empty, `production`, `prod`, or `staging`) is treated as production and ignores the shortcut. **Never enable a fixed code on a publicly reachable instance.**
+> **Note:** If neither Resend nor SMTP is configured, generated verification codes are printed to backend logs — copy them from there to log in. A fixed local testing code (e.g. `888888`) is **opt-in only**: set `DELEGORA_DEV_VERIFICATION_CODE=888888` in `.env` and explicitly set `APP_ENV` to one of `development`, `dev`, `local`, or `test`. Any other `APP_ENV` value (including empty, `production`, `prod`, or `staging`) is treated as production and ignores the shortcut. **Never enable a fixed code on a publicly reachable instance.**
 
 ### Google OAuth (Optional)
 
@@ -194,7 +194,7 @@ existed are fixed without a backfill.
 
 The `Secure` flag on session cookies is derived automatically from the scheme of `FRONTEND_ORIGIN`: HTTPS origins get `Secure` cookies; plain-HTTP origins (LAN / private-network self-host) get non-secure cookies so the browser can actually store them.
 
-If the frontend and backend are served from different hostnames, `COOKIE_DOMAIN` is **required**, not optional: the browser must be able to read the `multica_csrf` cookie from the page's own origin to send the `X-CSRF-Token` header, and without it every write request fails with `403 {"error":"CSRF validation failed"}`. Scope it to the narrowest parent domain that covers both hosts — it also shares the `multica_auth` session cookie with every host under that domain. See [Reverse Proxy](#reverse-proxy) for the full split-domain configuration and its trust requirements.
+If the frontend and backend are served from different hostnames, `COOKIE_DOMAIN` is **required**, not optional: the browser must be able to read the `delegora_csrf` cookie from the page's own origin to send the `X-CSRF-Token` header, and without it every write request fails with `403 {"error":"CSRF validation failed"}`. Scope it to the narrowest parent domain that covers both hosts — it also shares the `delegora_auth` session cookie with every host under that domain. See [Reverse Proxy](#reverse-proxy) for the full split-domain configuration and its trust requirements.
 
 ### Server
 
@@ -256,9 +256,9 @@ Docs (`FF_DOCS_V1=true`, see [Feature Flags](#feature-flags-optional)) work with
 | `COLLAB_SECRET` | backend, collab | Shared secret that signs editor tickets and authenticates the backend and collab to each other. Generate with `openssl rand -hex 32`. In `docker-compose.selfhost.yml`, setting it is also what points the backend at the collab service. |
 | `COMPOSE_PROFILES` | Compose | Add `collab` to start the collab service (`COMPOSE_PROFILES=collab`). |
 | `COLLAB_INTERNAL_URL` | backend | Where the backend reaches collab. Compose derives `http://collab:8095` from `COLLAB_SECRET`; set it only when collab runs elsewhere. Live editing is off whenever this or `COLLAB_SECRET` is empty. |
-| `MULTICA_API_URL` | collab | Where collab reaches the backend to load and store docs. Compose sets `http://backend:8080`. |
-| `MULTICA_CDN_DOMAIN` | collab | Must equal the CDN domain the backend reports, so links to uploaded files become the same nodes the editor makes. That is `CLOUDFRONT_DOMAIN` with S3 storage, and the host of `LOCAL_UPLOAD_BASE_URL` with local uploads (empty when that is unset). Compose fills it from `CLOUDFRONT_DOMAIN`. |
-| `MULTICA_COLLAB_IMAGE` | Compose | Image repository; the tag follows `MULTICA_IMAGE_TAG`. |
+| `DELEGORA_API_URL` | collab | Where collab reaches the backend to load and store docs. Compose sets `http://backend:8080`. |
+| `DELEGORA_CDN_DOMAIN` | collab | Must equal the CDN domain the backend reports, so links to uploaded files become the same nodes the editor makes. That is `CLOUDFRONT_DOMAIN` with S3 storage, and the host of `LOCAL_UPLOAD_BASE_URL` with local uploads (empty when that is unset). Compose fills it from `CLOUDFRONT_DOMAIN`. |
+| `DELEGORA_COLLAB_IMAGE` | Compose | Image repository; the tag follows `DELEGORA_IMAGE_TAG`. |
 
 Turn it on with both lines in `.env`, then `make selfhost` (or `docker compose -f docker-compose.selfhost.yml up -d`):
 
@@ -273,7 +273,7 @@ Set them together. A secret with no running collab service leaves every editor w
 
 The backend checks the TLS certificates of the HTTPS services it calls against
 the system trust store in its image. A service whose certificate comes from an
-internal CA — for example a [self-hosted Gitea, Forgejo, or GitLab](https://multica.ai/docs/vcs-integration)
+internal CA — for example a [self-hosted Gitea, Forgejo, or GitLab](https://delegora.io.vn/docs/vcs-integration)
 — fails until the backend trusts that CA. Connecting such a Git provider reports
 that its certificate is signed by a certificate authority the server does not
 trust.
@@ -284,18 +284,18 @@ plus every PEM file in the directories listed in `SSL_CERT_DIR`. Mount the CA
 into its own read-only directory and list it after the system directory:
 
 ```
-SSL_CERT_DIR=/etc/ssl/certs:/etc/multica/ca-certs
+SSL_CERT_DIR=/etc/ssl/certs:/etc/delegora/ca-certs
 ```
 
 **Kubernetes (Helm):** create a ConfigMap whose keys are PEM files, then point
 `backend.extraCACerts.configMap` at it. The chart mounts it at
-`/etc/multica/ca-certs` and sets `SSL_CERT_DIR` as above.
+`/etc/delegora/ca-certs` and sets `SSL_CERT_DIR` as above.
 
 ```bash
-kubectl -n delegora create configmap multica-extra-ca --from-file=internal-ca.crt
+kubectl -n delegora create configmap delegora-extra-ca --from-file=internal-ca.crt
 helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
   --version <chart-version> -n delegora --reuse-values \
-  --set backend.extraCACerts.configMap=multica-extra-ca
+  --set backend.extraCACerts.configMap=delegora-extra-ca
 ```
 
 **Docker Compose:** put the PEM files in a directory next to
@@ -306,9 +306,9 @@ helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
 services:
   backend:
     environment:
-      SSL_CERT_DIR: /etc/ssl/certs:/etc/multica/ca-certs
+      SSL_CERT_DIR: /etc/ssl/certs:/etc/delegora/ca-certs
     volumes:
-      - ./ca-certs:/etc/multica/ca-certs:ro
+      - ./ca-certs:/etc/delegora/ca-certs:ro
 ```
 
 ```bash
@@ -322,7 +322,7 @@ recreates the backend without the CA.
 Things to know:
 
 - **The backend reads the CA only when it starts.** After you add or replace a
-  CA file, restart the backend: `kubectl -n delegora rollout restart deploy/multica-backend`,
+  CA file, restart the backend: `kubectl -n delegora rollout restart deploy/delegora-backend`,
   or `docker compose -f docker-compose.selfhost.yml -f docker-compose.ca.yml restart backend`.
   With Compose, `up -d` is not enough here: the container's configuration has
   not changed, so Compose keeps the running container. With Helm, a
@@ -369,7 +369,7 @@ logs a warning at startup.
 
 To store them encrypted (AES-256-GCM), the backend needs AWS KMS: data keys
 live in the `data_encryption_key` table wrapped by a KMS key, and the backend
-unwraps them with `kms:Decrypt`. Set `MULTICA_DATA_KEY_KMS_KEY_ID` to the KMS
+unwraps them with `kms:Decrypt`. Set `DELEGORA_DATA_KEY_KMS_KEY_ID` to the KMS
 key ARN, add a data key to the table, then encrypt the settings that already
 exist:
 
@@ -388,7 +388,7 @@ described in [docs/agent-secret-encryption.md](docs/agent-secret-encryption.md).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MULTICA_WECOM_TRACE` | empty (off) | `1` records every WeCom frame the backend reads and writes, including the first 120 runes of each message body. Anything else is off. |
+| `DELEGORA_WECOM_TRACE` | empty (off) | `1` records every WeCom frame the backend reads and writes, including the first 120 runes of each message body. Anything else is off. |
 
 Turn it on for a debugging session and unset it when the session ends. Before
 you do:
@@ -420,7 +420,7 @@ Backend variables (all optional; `KNOWLEDGE_URL` unset means the feature is not 
 | `KNOWLEDGE_PUBLIC_URL` | `KNOWLEDGE_URL` | Address agents' daemons use for the read-only MCP endpoint. Put TLS in front of it. |
 | `KNOWLEDGE_UI_URL` | empty | WeKnora web UI, for "Open in WeKnora". |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | empty | The WeKnora user that provisions workspaces. |
-| `MULTICA_KNOWLEDGE_SECRET_KEY` | empty | Base64 32-byte key that encrypts each workspace's WeKnora API key at rest. Required; without it knowledge is not offered. |
+| `DELEGORA_KNOWLEDGE_SECRET_KEY` | empty | Base64 32-byte key that encrypts each workspace's WeKnora API key at rest. Required; without it knowledge is not offered. |
 | `KNOWLEDGE_EMBEDDING_PROVIDER` | `ollama` | `ollama`, or any other WeKnora provider such as `generic` (OpenAI-compatible). |
 | `KNOWLEDGE_EMBEDDING_MODEL` | `bge-m3` | Embedding model name. |
 | `KNOWLEDGE_EMBEDDING_DIMENSION` | `1024` | Vector size of the model. |
@@ -451,11 +451,11 @@ These are configured on each user's machine, not on the server:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MULTICA_SERVER_URL` | `ws://localhost:8080/ws` | WebSocket URL for daemon → server connection |
-| `MULTICA_APP_URL` | `http://localhost:3000` | Frontend URL for CLI login flow |
-| `MULTICA_DAEMON_POLL_INTERVAL` | `30s` | Catch-up poll for tasks; WebSocket wake signals normally deliver work sooner |
-| `MULTICA_DAEMON_WS_CLAIM_POLL_INTERVAL` | `3m` | Upper bound for healthy WebSocket claim safety polls, configured independently of `MULTICA_DAEMON_POLL_INTERVAL`; downward jitter keeps normal polls at `2m30s`–`2m45s`, while old servers and uncertain claims retain the ordinary poll interval |
-| `MULTICA_DAEMON_HEARTBEAT_INTERVAL` | `15s` | Heartbeat frequency |
+| `DELEGORA_SERVER_URL` | `ws://localhost:8080/ws` | WebSocket URL for daemon → server connection |
+| `DELEGORA_APP_URL` | `http://localhost:3000` | Frontend URL for CLI login flow |
+| `DELEGORA_DAEMON_POLL_INTERVAL` | `30s` | Catch-up poll for tasks; WebSocket wake signals normally deliver work sooner |
+| `DELEGORA_DAEMON_WS_CLAIM_POLL_INTERVAL` | `3m` | Upper bound for healthy WebSocket claim safety polls, configured independently of `DELEGORA_DAEMON_POLL_INTERVAL`; downward jitter keeps normal polls at `2m30s`–`2m45s`, while old servers and uncertain claims retain the ordinary poll interval |
+| `DELEGORA_DAEMON_HEARTBEAT_INTERVAL` | `15s` | Heartbeat frequency |
 
 Browser login callbacks accept only loopback hosts (`localhost`, `127.0.0.1`,
 `[::1]`) by default. For a browser on another LAN machine, enable
@@ -473,27 +473,27 @@ Agent-specific overrides:
 
 | Variable | Description |
 |----------|-------------|
-| `MULTICA_CLAUDE_PATH` | Custom path to the `claude` binary |
-| `MULTICA_CLAUDE_MODEL` | Override the Claude model used |
-| `MULTICA_CODEX_PATH` | Custom path to the `codex` binary |
-| `MULTICA_CODEX_MODEL` | Override the Codex model used |
-| `MULTICA_COPILOT_PATH` | Custom path to the `copilot` (GitHub Copilot CLI) binary |
-| `MULTICA_COPILOT_MODEL` | Override the Copilot model used (note: GitHub Copilot routes models through your account entitlement, so this may not be honoured) |
-| `MULTICA_OPENCODE_PATH` | Custom path to the `opencode` binary |
-| `MULTICA_OPENCODE_MODEL` | Override the OpenCode model used |
-| `MULTICA_CODEARTS_PATH` | Custom path to the `codearts` launcher or binary |
-| `MULTICA_CODEARTS_MODEL` | Override the CodeArts model used |
-| `MULTICA_OPENCLAW_PATH` | Custom path to the `openclaw` binary |
-| `MULTICA_OPENCLAW_MODEL` | Select the registered OpenClaw agent ID used by default; the agent's `runtime_config.model_override` persistently overrides its underlying model for all newly claimed runs until changed or cleared |
-| `MULTICA_OPENCLAW_CLI_TIMEOUT` | Deadline for each `openclaw config ...` call during task preparation (default 30s; accepts `45s` or `45`). Raise it when the local CLI is slow to start; the daemon also reads it from `backends.openclaw.cli_timeout` in the CLI config |
-| `MULTICA_HERMES_PATH` | Custom path to the `hermes` binary |
-| `MULTICA_HERMES_MODEL` | Override the Hermes model used |
-| `MULTICA_PI_PATH` | Custom path to the `pi` binary |
-| `MULTICA_PI_MODEL` | Override the Pi model used |
-| `MULTICA_CURSOR_PATH` | Custom path to the `cursor-agent` binary |
-| `MULTICA_CURSOR_MODEL` | Override the Cursor Agent model used |
-| `MULTICA_GROK_PATH` | Custom path to the `grok` binary |
-| `MULTICA_GROK_MODEL` | Override the Grok model used (e.g. `grok-4.5`) |
+| `DELEGORA_CLAUDE_PATH` | Custom path to the `claude` binary |
+| `DELEGORA_CLAUDE_MODEL` | Override the Claude model used |
+| `DELEGORA_CODEX_PATH` | Custom path to the `codex` binary |
+| `DELEGORA_CODEX_MODEL` | Override the Codex model used |
+| `DELEGORA_COPILOT_PATH` | Custom path to the `copilot` (GitHub Copilot CLI) binary |
+| `DELEGORA_COPILOT_MODEL` | Override the Copilot model used (note: GitHub Copilot routes models through your account entitlement, so this may not be honoured) |
+| `DELEGORA_OPENCODE_PATH` | Custom path to the `opencode` binary |
+| `DELEGORA_OPENCODE_MODEL` | Override the OpenCode model used |
+| `DELEGORA_CODEARTS_PATH` | Custom path to the `codearts` launcher or binary |
+| `DELEGORA_CODEARTS_MODEL` | Override the CodeArts model used |
+| `DELEGORA_OPENCLAW_PATH` | Custom path to the `openclaw` binary |
+| `DELEGORA_OPENCLAW_MODEL` | Select the registered OpenClaw agent ID used by default; the agent's `runtime_config.model_override` persistently overrides its underlying model for all newly claimed runs until changed or cleared |
+| `DELEGORA_OPENCLAW_CLI_TIMEOUT` | Deadline for each `openclaw config ...` call during task preparation (default 30s; accepts `45s` or `45`). Raise it when the local CLI is slow to start; the daemon also reads it from `backends.openclaw.cli_timeout` in the CLI config |
+| `DELEGORA_HERMES_PATH` | Custom path to the `hermes` binary |
+| `DELEGORA_HERMES_MODEL` | Override the Hermes model used |
+| `DELEGORA_PI_PATH` | Custom path to the `pi` binary |
+| `DELEGORA_PI_MODEL` | Override the Pi model used |
+| `DELEGORA_CURSOR_PATH` | Custom path to the `cursor-agent` binary |
+| `DELEGORA_CURSOR_MODEL` | Override the Cursor Agent model used |
+| `DELEGORA_GROK_PATH` | Custom path to the `grok` binary |
+| `DELEGORA_GROK_MODEL` | Override the Grok model used (e.g. `grok-4.5`) |
 
 ## Database Setup
 
@@ -595,7 +595,7 @@ docker compose -f docker-compose.selfhost.yml exec backend \
   ./backfill_task_usage_hourly --sleep-between-slices=2s
 
 # Kubernetes
-kubectl -n delegora exec deploy/multica-backend -- \
+kubectl -n delegora exec deploy/delegora-backend -- \
   ./backfill_task_usage_hourly --sleep-between-slices=2s
 ```
 
@@ -654,10 +654,10 @@ In production, put a reverse proxy in front of both the backend and frontend to 
 **Single-domain layout** — frontend and backend served on the same hostname (this is what `docker-compose.selfhost.yml` defaults to):
 
 ```
-multica.example.com {
+delegora.example.com {
     # WebSocket route — must come before the catch-all
-    @multica_ws path /ws /ws/* /collab
-    handle @multica_ws {
+    @delegora_ws path /ws /ws/* /collab
+    handle @delegora_ws {
         reverse_proxy localhost:8080 {
             flush_interval -1
         }
@@ -668,7 +668,7 @@ multica.example.com {
 }
 ```
 
-> Even on a single domain, set `FRONTEND_ORIGIN` / `CORS_ALLOWED_ORIGINS` to that public origin (e.g. `https://multica.example.com`) on the backend. The backend's default origin allowlist is `localhost` only, so without this it rejects the WebSocket upgrade from the public URL with `403` and real-time updates silently stop working. See [LAN / Non-localhost Access](#lan--non-localhost-access).
+> Even on a single domain, set `FRONTEND_ORIGIN` / `CORS_ALLOWED_ORIGINS` to that public origin (e.g. `https://delegora.example.com`) on the backend. The backend's default origin allowlist is `localhost` only, so without this it rejects the WebSocket upgrade from the public URL with `403` and real-time updates silently stop working. See [LAN / Non-localhost Access](#lan--non-localhost-access).
 
 **Separate-domain layout** — frontend and backend on different hostnames:
 
@@ -678,8 +678,8 @@ app.example.com {
 }
 
 api.example.com {
-    @multica_ws path /ws /ws/* /collab
-    handle @multica_ws {
+    @delegora_ws path /ws /ws/* /collab
+    handle @delegora_ws {
         reverse_proxy localhost:8080 {
             flush_interval -1
         }
@@ -770,11 +770,11 @@ NEXT_PUBLIC_WS_URL=wss://api.example.com/ws
 >
 > This bites on upgrade: before v0.4.10 `NEXT_PUBLIC_API_URL` was inert in the published images, so a wrong value sat in `.env` doing nothing. v0.4.10 wired it through, and the stale value took effect. If you upgraded and the UI loads but nothing else does, check this variable first, then recreate the frontend container (`docker compose ... up -d --force-recreate frontend`) so the new value is picked up.
 
-> **`COOKIE_DOMAIN` is required in this setup — omitting it breaks every write.** The web app authenticates with an HttpOnly `multica_auth` cookie plus a JS-readable `multica_csrf` cookie, and sends the CSRF value as an `X-CSRF-Token` header on every non-GET request. Both cookies are host-only unless `COOKIE_DOMAIN` is set, so a frontend on `app.example.com` cannot read a cookie issued by `api.example.com`. The header is then never sent and the backend rejects the request with `403 {"error":"CSRF validation failed"}` — while GET requests keep working, so the app renders but nothing can be created or edited.
+> **`COOKIE_DOMAIN` is required in this setup — omitting it breaks every write.** The web app authenticates with an HttpOnly `delegora_auth` cookie plus a JS-readable `delegora_csrf` cookie, and sends the CSRF value as an `X-CSRF-Token` header on every non-GET request. Both cookies are host-only unless `COOKIE_DOMAIN` is set, so a frontend on `app.example.com` cannot read a cookie issued by `api.example.com`. The header is then never sent and the backend rejects the request with `403 {"error":"CSRF validation failed"}` — while GET requests keep working, so the app renders but nothing can be created or edited.
 >
-> After changing `COOKIE_DOMAIN`, delete the existing `multica_auth` / `multica_csrf` cookies on **both** hosts and log in again. Stale host-only cookies otherwise sit alongside the new domain-scoped ones and the browser sends both.
+> After changing `COOKIE_DOMAIN`, delete the existing `delegora_auth` / `delegora_csrf` cookies on **both** hosts and log in again. Stale host-only cookies otherwise sit alongside the new domain-scoped ones and the browser sends both.
 
-> **Scope `COOKIE_DOMAIN` as narrowly as possible.** The same value also scopes `multica_auth`, the session JWT, and the browser then sends it to **every** host under that domain. `HttpOnly` only stops page scripts from reading the cookie — it does not stop the server behind a sibling subdomain from receiving it on every request. Use the narrowest parent that still covers both hosts: for `agent.example.com` + `api.agent.example.com` that is `.agent.example.com`, **not** `.example.com`, which would also hand your users' session cookie to unrelated hosts such as a separately deployed `docs.example.com`.
+> **Scope `COOKIE_DOMAIN` as narrowly as possible.** The same value also scopes `delegora_auth`, the session JWT, and the browser then sends it to **every** host under that domain. `HttpOnly` only stops page scripts from reading the cookie — it does not stop the server behind a sibling subdomain from receiving it on every request. Use the narrowest parent that still covers both hosts: for `agent.example.com` + `api.agent.example.com` that is `.agent.example.com`, **not** `.example.com`, which would also hand your users' session cookie to unrelated hosts such as a separately deployed `docs.example.com`.
 
 Both of these must hold, or this layout is not safe to use:
 
@@ -942,5 +942,5 @@ docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d
 ```
 
-Pin `MULTICA_IMAGE_TAG` in `.env` to an exact release like `v0.2.4` if you want to stay on a specific version. Migrations run automatically on backend startup. They are idempotent — running them multiple times has no effect.
+Pin `DELEGORA_IMAGE_TAG` in `.env` to an exact release like `v0.2.4` if you want to stay on a specific version. Migrations run automatically on backend startup. They are idempotent — running them multiple times has no effect.
 If the selected GHCR tag has not been published yet, fall back to `docker compose -f docker-compose.selfhost.yml -f docker-compose.selfhost.build.yml up -d --build`.

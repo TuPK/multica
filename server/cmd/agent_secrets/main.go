@@ -11,7 +11,7 @@
 //	agent_secrets decrypt    restore plaintext, before rolling back to a build
 //	                         that cannot read sealed values
 //
-// It reads the same MULTICA_DATA_KEY_* configuration and key table as the
+// It reads the same DELEGORA_DATA_KEY_* configuration and key table as the
 // server, and is safe to run against a live database and to rerun: every
 // write is conditional on the row still holding what was read. It prints
 // counts, never values.
@@ -29,11 +29,11 @@ import (
 	"syscall"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/server/internal/agentsecret"
-	"github.com/multica-ai/multica/server/internal/datakey"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/processhardening"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/agentsecret"
+	"github.com/TuPK/multica/server/internal/datakey"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/processhardening"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func main() {

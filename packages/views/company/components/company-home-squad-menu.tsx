@@ -3,17 +3,17 @@
 import type { ReactElement } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { companySquadMembersOptions, useSetAgentHomeSquad } from "@multica/core/company";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Agent } from "@multica/core/types";
+import { companySquadMembersOptions, useSetAgentHomeSquad } from "@delegora/core/company";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Agent } from "@delegora/core/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 
 /**

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { ReactElement } from "react";
-import type { Issue, TimelineEntry } from "@multica/core/types";
+import type { Issue, TimelineEntry } from "@delegora/core/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TimelineList } from "./timeline-list";
 

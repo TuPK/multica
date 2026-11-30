@@ -605,7 +605,7 @@
     },
     "publish": {
       "title": "发布插件",
-      "hint": "一个 .zip，包含 multica.plugin.json 和它引用的所有文件。",
+      "hint": "一个 .zip，包含 delegora.plugin.json 和它引用的所有文件。",
       "upload": "上传插件包",
       "published": "已发布 {{name}} {{version}}",
       "empty": "这个工作区还没有发布过插件。",
@@ -1388,8 +1388,8 @@
       "auto_stop_description": "关闭桌面端时停止守护进程。",
       "cli_status": "CLI 状态",
       "cli_checking": "检查中...",
-      "cli_installed": "multica CLI 已安装，并可通过 PATH 调用。",
-      "cli_missing": "未找到 multica CLI。安装后才能管理守护进程。",
+      "cli_installed": "delegora CLI 已安装，并可通过 PATH 调用。",
+      "cli_missing": "未找到 delegora CLI。安装后才能管理守护进程。",
       "installation_guide": "安装指南",
       "diagnostics_title": "诊断信息",
       "state": "状态",
@@ -1752,12 +1752,12 @@
     "save": "保存",
     "remove": "移除",
     "loading": "加载中...",
-    "keys_unavailable": "此服务器无法存储 API 密钥。请让运维人员设置 MULTICA_RESEARCH_SECRET_KEY 或 JWT_SECRET。",
+    "keys_unavailable": "此服务器无法存储 API 密钥。请让运维人员设置 DELEGORA_RESEARCH_SECRET_KEY 或 JWT_SECRET。",
     "toast_saved": "已保存研究设置",
     "toast_removed": "已移除密钥",
     "toast_invalid": "该值未被接受",
     "toast_failed": "无法保存设置",
-    "toast_secret_missing": "此服务器无法存储 API 密钥。请让运维人员设置 MULTICA_RESEARCH_SECRET_KEY。"
+    "toast_secret_missing": "此服务器无法存储 API 密钥。请让运维人员设置 DELEGORA_RESEARCH_SECRET_KEY。"
   },
   "audit": {
     "title": "审计日志",

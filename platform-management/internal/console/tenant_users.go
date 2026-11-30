@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Users of a tenant and member removal or role change through staff requests

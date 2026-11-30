@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { HubActivityEntry } from "@multica/core/hub";
+import type { HubActivityEntry } from "@delegora/core/hub";
 import { renderWithI18n } from "../test/i18n";
 import { HubActivityList } from "./hub-activity-list";
 
@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
   failFirst: false,
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     hubActivityInfiniteOptions: (_wsId: string, filter: { kind?: string; refId?: string } = {}) => ({

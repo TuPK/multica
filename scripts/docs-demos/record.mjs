@@ -23,7 +23,7 @@ const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"]).toString(
 const { chromium } = createRequire(join(repoRoot, "package.json"))("@playwright/test");
 
 const env = process.env;
-if (!env.PORT || !/^dev-/.test(env.MULTICA_DEV_PROFILE ?? "")) {
+if (!env.PORT || !/^dev-/.test(env.DELEGORA_DEV_PROFILE ?? "")) {
   console.error('[docs-demos] run through `make env-exec ARGS="-- node scripts/docs-demos/record.mjs"`.');
   process.exit(1);
 }
@@ -43,8 +43,8 @@ for (let i = 0; i < argv.length; i++) {
 
 const base = `http://localhost:${env.FRONTEND_PORT}`;
 const apiBase = `http://localhost:${env.PORT}`;
-const profilesHome = env.MULTICA_DEV_PROFILES_HOME || join(homedir(), ".multica", "profiles");
-const profile = JSON.parse(readFileSync(join(profilesHome, env.MULTICA_DEV_PROFILE, "config.json"), "utf8"));
+const profilesHome = env.DELEGORA_DEV_PROFILES_HOME || join(homedir(), ".delegora", "profiles");
+const profile = JSON.parse(readFileSync(join(profilesHome, env.DELEGORA_DEV_PROFILE, "config.json"), "utf8"));
 const slug = JSON.parse(execFileSync("bash", [join(repoRoot, "scripts", "dev-env.sh"), "status", "--json"]).toString()).workspace_slug;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -361,9 +361,9 @@ async function openPage(browser, path, theme) {
   });
   await context.addInitScript(
     ([token, t]) => {
-      localStorage.setItem("multica_token", token);
+      localStorage.setItem("delegora_token", token);
       localStorage.setItem("theme", t);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora:chat:isOpen", "false");
     },
     [profile.token, theme],
   );
@@ -1411,7 +1411,7 @@ function buildScenarios(ctx) {
           pr_created_at, pr_updated_at, head_sha, mergeable_state,
           additions, deletions, changed_files
         ) VALUES (
-          '${profile.workspace_id}', 1001, 'multica-ai', 'multica', 11306,
+          '${profile.workspace_id}', 1001, 'multica-ai', 'delegora', 11306,
           'Highlight actionable UI areas in tutorial screenshots', 'open',
           'https://github.com/multica-ai/multica/pull/11306', 'feat/tutorial-spotlights', 'engineer-bot',
           NOW() - INTERVAL '2 hours', NOW() - INTERVAL '5 minutes', '665b4cd8e1a', 'clean',

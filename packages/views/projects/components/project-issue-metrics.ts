@@ -1,4 +1,4 @@
-import type { Project, ProjectProgress } from "@multica/core/types";
+import type { Project, ProjectProgress } from "@delegora/core/types";
 
 /**
  * The project's progress summary. Servers that predate `progress` only send

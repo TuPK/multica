@@ -21,10 +21,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // localeTestUserID is the Delegora user every bound sender in this file
@@ -43,7 +43,7 @@ type fakeLanguages struct {
 
 func (f fakeLanguages) GetChannelUserBindingByUserID(_ context.Context, arg db.GetChannelUserBindingByUserIDParams) (db.ChannelUserBinding, error) {
 	if arg.ChannelUserID == f.senderID {
-		return db.ChannelUserBinding{MulticaUserID: f.userID}, nil
+		return db.ChannelUserBinding{DelegoraUserID: f.userID}, nil
 	}
 	return db.ChannelUserBinding{}, pgx.ErrNoRows
 }
@@ -132,7 +132,7 @@ func TestReplierNoticesReadTheAskersLanguage(t *testing.T) {
 					r := NewOutboundReplier(OutboundReplierConfig{
 						Senders:   reg,
 						Languages: languagesFor(tc.language),
-						AppURL:    "https://multica.example",
+						AppURL:    "https://delegora.example",
 					})
 					// A 1:1 chat, so the destination IS the asker and their
 					// own profile decides the language.
@@ -166,7 +166,7 @@ func TestReplierGroupNoticeReadsTheRoomNotTheMember(t *testing.T) {
 		Senders: reg,
 		// The member who spoke reads English...
 		Languages: languagesFor("en"),
-		AppURL:    "https://multica.example",
+		AppURL:    "https://delegora.example",
 	})
 	msg := channel.InboundMessage{Source: channel.Source{
 		ChatID:   "GROUP_CHAT",
@@ -195,7 +195,7 @@ func TestInvokeDeniedFromAGroupReadsTheSendersLanguage(t *testing.T) {
 	r := NewOutboundReplier(OutboundReplierConfig{
 		Senders:   reg,
 		Languages: languagesFor("en"),
-		AppURL:    "https://multica.example",
+		AppURL:    "https://delegora.example",
 	})
 	msg := channel.InboundMessage{Source: channel.Source{
 		ChatID:   "GROUP_CHAT",
@@ -226,7 +226,7 @@ func TestInvokeDeniedAsksTheRoomWhenTheUserMustMessageFirst(t *testing.T) {
 	r := NewOutboundReplier(OutboundReplierConfig{
 		Senders:   reg,
 		Languages: languagesFor("en"),
-		AppURL:    "https://multica.example",
+		AppURL:    "https://delegora.example",
 	})
 	msg := channel.InboundMessage{Source: channel.Source{
 		ChatID:   "GROUP_CHAT",
@@ -254,7 +254,7 @@ func TestInboxCardReadsTheRecipientsLanguage(t *testing.T) {
 	// resumes.
 	for _, tc := range localeCases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("WECOM_APP_URL", "https://multica.example")
+			t.Setenv("WECOM_APP_URL", "https://delegora.example")
 			q := &fakeOutboundQueries{
 				memberBinding: db.ChannelUserBinding{ChannelUserID: "T-asker"},
 				workspace:     db.Workspace{Slug: "acme"},
@@ -600,7 +600,7 @@ func TestDeploymentLocaleMovesTheCopyNobodyHasAProfileFor(t *testing.T) {
 	r := NewOutboundReplier(OutboundReplierConfig{
 		Senders:   reg,
 		Languages: languagesFor("zh-Hans"),
-		AppURL:    "https://multica.example",
+		AppURL:    "https://delegora.example",
 	})
 	r.binding = fakeBinder{raw: "RAW_TOKEN"}
 

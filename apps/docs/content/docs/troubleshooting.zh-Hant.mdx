@@ -71,7 +71,7 @@ delegora config show
 在 macOS 上，如果守護程序日誌顯示 `connect: no route to host`，但同一台 Mac 的終端機可以成功執行 `curl -fsS <server-url>/health`，請記錄同一時段的兩項結果。附上守護程序的啟動方式（Desktop、登入服務或終端機），以及 macOS 和守護程序的版本。終端機的結果只說明該 shell 程序可以連線。
 
 </Accordion>
-<Accordion title={<><code>delegora setup</code> 報告伺服器不可達</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> 報告伺服器不可達</>} id="delegora-setup-reports-the-server-is-not-reachable" value="delegora-setup-reports-the-server-is-not-reachable">
 
 CLI 的可達性探測會 GET `<server-url>/health` 並要求 200。backend 提供這個路徑。新版 web 前端會把 `/health` 轉發給 backend，舊版不會。反向代理如果把所有流量都轉給舊版 frontend，就會返回 404，CLI 因此判斷服務不可用，而服務其實是健康的。
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>delegora login</code> 報告 TLS 握手超時</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> 報告 TLS 握手超時</>} id="delegora-login-fails-with-a-tls-handshake-timeout" value="delegora-login-fails-with-a-tls-handshake-timeout">
 
-`delegora login` 能開啟瀏覽器、網頁登入也能完成，但 CLI 仍以 "Sign-in did not complete" 或 "TLS 握手超時" 失敗。`delegora --debug login` 在 `POST /api/tokens` 上顯示 `net/http: TLS handshake timeout`，而同一臺機器上的 `curl.exe -I https://api.multica.ai` 或瀏覽器都能正常連線。
+`delegora login` 能開啟瀏覽器、網頁登入也能完成，但 CLI 仍以 "Sign-in did not complete" 或 "TLS 握手超時" 失敗。`delegora --debug login` 在 `POST /api/tokens` 上顯示 `net/http: TLS handshake timeout`，而同一臺機器上的 `curl.exe -I https://api.delegora.io.vn` 或瀏覽器都能正常連線。
 
 TCP 連線已建立，但 TLS 握手始終沒有完成。Go 客戶端（包括 Delegora CLI 和守護程序）預設在 TLS ClientHello 中攜帶後量子金鑰交換，報文約 1.5 KB，會拆成兩個包傳送。部分安全軟體、VPN、路由器和防火牆會丟棄這種握手；curl 的 ClientHello 小得多，所以能透過。
 
@@ -108,7 +108,7 @@ delegora --debug login
 </Tab>
 </Tabs>
 
-如果這樣能成功，請為執行 CLI 和守護程序的使用者永久設定 `GODEBUG=tlsmlkem=0`（Windows 上執行 `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` 後重新開啟終端），然後重啟守護程序或桌面應用。調高 `MULTICA_HTTP_TIMEOUT` 無效，它不控制握手。根本的解決辦法在網路側：升級或重新配置丟棄分包 TLS 握手的裝置或軟體。
+如果這樣能成功，請為執行 CLI 和守護程序的使用者永久設定 `GODEBUG=tlsmlkem=0`（Windows 上執行 `[Environment]::SetEnvironmentVariable('GODEBUG', 'tlsmlkem=0', 'User')` 後重新開啟終端），然後重啟守護程序或桌面應用。調高 `DELEGORA_HTTP_TIMEOUT` 無效，它不控制握手。根本的解決辦法在網路側：升級或重新配置丟棄分包 TLS 握手的裝置或軟體。
 
 </Accordion>
 </Accordions>
@@ -179,12 +179,12 @@ delegora issue runs <issue-id>
 
 透過 Homebrew 安裝的 `delegora` CLI 升級後（無論是 `brew upgrade`、`delegora update`、**執行時**頁面上的**更新**，還是守護程序自動更新），讀取 `~/Desktop`、`~/Documents`、`~/Downloads`、iCloud 雲盤或其他受保護資料夾的執行可能停滯：AI 代理程序不佔用 CPU，執行既不結束也不失敗。
 
-這種情況出現在 macOS 把隱私權限（TCC）記在守護程序本身名下時，由 launchd 啟動的守護程序（例如 LaunchAgent）就是如此：等待中的彈窗顯示的是 `delegora`，AI 代理啟動的所有工具都沿用守護程序的授權。Homebrew 版 CLI 沒有使用固定身份簽名，macOS 只能把授權繫結到這一次構建及其解析後的路徑，例如 `/opt/homebrew/Cellar/multica/<version>/bin/multica`。升級後，macOS 把新二進位制當作另一個應用，重新請求授權。在有人處理之前，檔案訪問會一直阻塞，守護程序也無法感知有授權彈窗在等待。
+這種情況出現在 macOS 把隱私權限（TCC）記在守護程序本身名下時，由 launchd 啟動的守護程序（例如 LaunchAgent）就是如此：等待中的彈窗顯示的是 `delegora`，AI 代理啟動的所有工具都沿用守護程序的授權。Homebrew 版 CLI 沒有使用固定身份簽名，macOS 只能把授權繫結到這一次構建及其解析後的路徑，例如 `/opt/homebrew/Cellar/delegora/<version>/bin/delegora`。升級後，macOS 把新二進位制當作另一個應用，重新請求授權。在有人處理之前，檔案訪問會一直阻塞，守護程序也無法感知有授權彈窗在等待。
 
 恢復訪問：
 
 1. 在這臺 Mac 上找到等待中的"想要訪問"彈窗，點選**允許**，卡住的執行會繼續。
-2. 無人值守的 Mac 請給新二進位制授予完全磁碟訪問權限。用 `realpath "$(command -v multica)"` 列印路徑，然後在**系統設定 → 隱私與安全性 → 完全磁碟訪問權限**中刪除舊的 `delegora` 條目並新增該路徑（在檔案選擇器中按 ⌘⇧G 貼上路徑）。
+2. 無人值守的 Mac 請給新二進位制授予完全磁碟訪問權限。用 `realpath "$(command -v delegora)"` 列印路徑，然後在**系統設定 → 隱私與安全性 → 完全磁碟訪問權限**中刪除舊的 `delegora` 條目並新增該路徑（在檔案選擇器中按 ⌘⇧G 貼上路徑）。
 3. 按啟動守護程序時的方式重啟它：`delegora daemon restart`；LaunchAgent 則用 `launchctl kickstart -k gui/$(id -u)/<label>`。
 
 每次升級 CLI 後都需要重複這些步驟。只有連線 Delegora Cloud 的守護程序預設開啟自動更新；用 `--no-auto-update` 啟動守護程序後，只在你手動升級時更新。[桌面應用](/desktop-app)內建的 CLI 使用 Developer ID 簽名，授權在升級後依然有效。
@@ -332,9 +332,9 @@ netstat -ano | findstr :8080
 | --- | --- |
 | 後臺守護程序 | `delegora daemon logs --lines 100` |
 | 實時跟隨守護程序日誌 | `delegora daemon logs --follow` |
-| 預設 profile 的日誌檔案 | `~/.multica/daemon.log` |
-| 預設 profile 的啟動或崩潰日誌 | `~/.multica/daemon.err.log` |
-| 命名 profile | `~/.multica/profiles/<name>/` 下的對應日誌 |
+| 預設 profile 的日誌檔案 | `~/.delegora/daemon.log` |
+| 預設 profile 的啟動或崩潰日誌 | `~/.delegora/daemon.err.log` |
+| 命名 profile | `~/.delegora/profiles/<name>/` 下的對應日誌 |
 | Docker backend | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | 瀏覽器 | 開發者工具中的 Console 和 Network |
 

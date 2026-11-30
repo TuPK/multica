@@ -2,9 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceList } from "@multica/core/workspace";
-import { resolvePostAuthDestination, useHasOnboarded } from "@multica/core/paths";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import { resolvePostAuthDestination, useHasOnboarded } from "@delegora/core/paths";
 import { isOfficialMarketingHost } from "@/lib/public-host";
 
 /**

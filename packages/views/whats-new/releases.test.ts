@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORTED_LOCALES } from "@multica/core/i18n";
-import { compareVersions, parseVersion } from "@multica/core/whats-new";
+import { SUPPORTED_LOCALES } from "@delegora/core/i18n";
+import { compareVersions, parseVersion } from "@delegora/core/whats-new";
 import { WHATS_NEW_DECK_SINCE, WHATS_NEW_RELEASES } from "./releases";
 
 describe("WHATS_NEW_RELEASES", () => {

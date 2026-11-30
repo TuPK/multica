@@ -2,28 +2,28 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "@multica/ui/icons";
-import { useAuthStore } from "@multica/core/auth";
-import { catalogText } from "@multica/core/catalog";
+import { Loader2 } from "@delegora/ui/icons";
+import { useAuthStore } from "@delegora/core/auth";
+import { catalogText } from "@delegora/core/catalog";
 import {
   AGENT_PACK_IDS,
   loadAgentPack,
   useInstallAgentPack,
   type AgentPackItemStatus,
   type AgentPackOutcome,
-} from "@multica/core/agent-packs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { isRuntimeUsableForUser, runtimeListOptions } from "@multica/core/runtimes";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/agent-packs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
 import { toast } from "sonner";
 
 import { RuntimePicker } from "../agents/components/runtime-picker";

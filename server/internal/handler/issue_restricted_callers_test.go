@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // TestRestrictedIssueCallersAnswerMissing: pin, file upload, the comment
@@ -149,7 +149,7 @@ func TestRestrictedIssueCallersAnswerMissing(t *testing.T) {
 
 	t.Run("brief inquiry on a hidden issue", func(t *testing.T) {
 		e := newInquiryEnv(t)
-		outsider := dbfx.User(t, "Inquiry outsider", "inquiry-outsider-"+uuid.NewString()[:8]+"@multica.test")
+		outsider := dbfx.User(t, "Inquiry outsider", "inquiry-outsider-"+uuid.NewString()[:8]+"@delegora.test")
 		dbfx.Member(t, e.WorkspaceID, outsider, "member")
 		restricted := dbfx.Project(t, "Restricted inquiry "+uuid.NewString()[:8], testutil.Cols{"workspace_id": e.WorkspaceID, "visibility": "private"})
 		ownerJoinsProject(t, e.WorkspaceID, restricted)

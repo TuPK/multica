@@ -11,8 +11,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Attachment, Workspace } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import type { Attachment, Workspace } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 
 const CURRENT_WS = "aaaaaaaa-0000-4000-8000-000000000000";
 const OWNER_WS = "bbbbbbbb-0000-4000-8000-000000000000";
@@ -30,13 +30,13 @@ const { api, openInNewTab } = vi.hoisted(() => ({
   openInNewTab: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspaceSlug: () => "alpha",
 }));
 

@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 const (

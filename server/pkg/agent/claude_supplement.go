@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	claudeSupplementInitializeID     = "multica-supplement-initialize"
+	claudeSupplementInitializeID     = "delegora-supplement-initialize"
 	claudeSupplementHandshakeTimeout = 60 * time.Second
 )
 
@@ -59,7 +59,7 @@ func (s *claudeSupplementSession) initialize(w io.Writer, timeout time.Duration,
 	hooks := make(map[string]any, len(claudeSupplementEvents))
 	if installHooks {
 		for _, event := range claudeSupplementEvents {
-			hooks[event] = []any{map[string]any{"hookCallbackIds": []string{"multica-supplement-" + event}}}
+			hooks[event] = []any{map[string]any{"hookCallbackIds": []string{"delegora-supplement-" + event}}}
 		}
 	}
 	if err := writeClaudeFrame(w, map[string]any{
@@ -210,7 +210,7 @@ func (s *claudeSupplementSession) prepareHook(msg claudeSDKMessage) (func(io.Wri
 	s.mu.Lock()
 	// Hook registrations are inherited by subagents. Only the main loop may
 	// consume instructions addressed to this Delegora task.
-	owned := slices.Contains(claudeSupplementEvents, req.Input.Event) && req.CallbackID == "multica-supplement-"+req.Input.Event
+	owned := slices.Contains(claudeSupplementEvents, req.Input.Event) && req.CallbackID == "delegora-supplement-"+req.Input.Event
 	var delivered []*claudeSupplementInput
 	if owned && req.Input.AgentID == "" && msg.ParentToolUseID == "" && !s.ended && s.ctx.Err() == nil {
 		s.started = true

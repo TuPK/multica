@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import enAuth from "@multica/views/locales/en/auth.json";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import enAuth from "@delegora/views/locales/en/auth.json";
 
 const state = vi.hoisted(() => ({
   auth: {
@@ -43,7 +43,7 @@ vi.mock("@tanstack/react-query", () => ({
   }),
 }));
 
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   CoreProvider: ({ children }: { children: ReactNode }) => (
     <I18nProvider locale="en" resources={{ en: { auth: enAuth } }}>
       {children}
@@ -52,11 +52,11 @@ vi.mock("@multica/core/platform", () => ({
   setCurrentWorkspace: vi.fn(),
 }));
 
-vi.mock("@multica/core/i18n", () => ({
+vi.mock("@delegora/core/i18n", () => ({
   pickLocale: () => "en",
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector: (auth: typeof state.auth) => unknown) => selector(state.auth),
     {
@@ -69,11 +69,11 @@ vi.mock("@multica/core/auth", () => ({
   ),
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   workspaceKeys: { list: () => ["workspace-list"] },
 }));
 
-vi.mock("@multica/core/workspace", () => ({
+vi.mock("@delegora/core/workspace", () => ({
   useWorkspaceList: () => ({
     isFetching: false,
     ready: true,
@@ -83,7 +83,7 @@ vi.mock("@multica/core/workspace", () => ({
   }),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getMeWithToken: state.getMeWithToken,
     listMyInvitations: vi.fn(),
@@ -91,20 +91,20 @@ vi.mock("@multica/core/api", () => ({
   },
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useHasOnboarded: () => true,
 }));
 
-vi.mock("@multica/core/analytics", () => ({ captureEvent: vi.fn() }));
-vi.mock("@multica/ui/components/common/theme-provider", () => ({
+vi.mock("@delegora/core/analytics", () => ({ captureEvent: vi.fn() }));
+vi.mock("@delegora/ui/components/common/theme-provider", () => ({
   ThemeProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
-vi.mock("@multica/ui/components/common/multica-icon", () => ({
-  MulticaIcon: () => <div data-testid="app-loading" />,
+vi.mock("@delegora/ui/components/common/delegora-icon", () => ({
+  DelegoraIcon: () => <div data-testid="app-loading" />,
 }));
-vi.mock("@multica/ui/components/ui/sonner", () => ({ Toaster: () => null }));
+vi.mock("@delegora/ui/components/ui/sonner", () => ({ Toaster: () => null }));
 vi.mock("sonner", () => ({ toast: { error: state.toastError } }));
-vi.mock("@multica/views/locales", () => ({ RESOURCES: { en: { auth: enAuth } } }));
+vi.mock("@delegora/views/locales", () => ({ RESOURCES: { en: { auth: enAuth } } }));
 
 vi.mock("./pages/login", () => ({
   DesktopLoginPage: () => <div data-testid="login-page" />,
@@ -174,7 +174,7 @@ describe("App deep-link auth confirmation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    localStorage.setItem("multica_token", "alice-token");
+    localStorage.setItem("delegora_token", "alice-token");
     state.auth.isLoading = false;
     state.auth.status = "authenticated";
     state.auth.user = {
@@ -260,7 +260,7 @@ describe("App deep-link auth confirmation", () => {
     expect(state.getMeWithToken).toHaveBeenCalledWith("bob-token");
     expect(state.auth.loginWithToken).not.toHaveBeenCalled();
     expect(state.syncDaemonOnLogin).not.toHaveBeenCalled();
-    expect(localStorage.getItem("multica_token")).toBe("alice-token");
+    expect(localStorage.getItem("delegora_token")).toBe("alice-token");
 
     expect(await screen.findByText("Switch account?")).toBeInTheDocument();
     expect(screen.getByTestId("account-switch-target-email")).toHaveTextContent(
@@ -277,7 +277,7 @@ describe("App deep-link auth confirmation", () => {
     });
     expect(state.auth.loginWithToken).not.toHaveBeenCalled();
     expect(state.syncDaemonOnLogin).not.toHaveBeenCalled();
-    expect(localStorage.getItem("multica_token")).toBe("alice-token");
+    expect(localStorage.getItem("delegora_token")).toBe("alice-token");
   });
 
   it("switches account only after explicit user confirmation", async () => {
@@ -345,7 +345,7 @@ describe("App deep-link auth confirmation", () => {
 
     expect(screen.queryByText("Switch account?")).not.toBeInTheDocument();
     expect(state.auth.loginWithToken).not.toHaveBeenCalled();
-    expect(localStorage.getItem("multica_token")).toBe("alice-token");
+    expect(localStorage.getItem("delegora_token")).toBe("alice-token");
   });
 
   it("logs in directly without confirmation when Desktop is signed out", async () => {

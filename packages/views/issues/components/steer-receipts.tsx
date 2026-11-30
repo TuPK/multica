@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Check, CornerDownRight, Loader2, RotateCcw } from "@multica/ui/icons";
+import { AlertCircle, Check, CornerDownRight, Loader2, RotateCcw } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useCreateComment, useRetryTaskSupplement } from "@multica/core/issues/mutations";
-import { api } from "@multica/core/api";
-import { issueKeys, issueTasksOptions } from "@multica/core/issues/queries";
-import { commentSupplementReceipts, isSupplementInFlight } from "@multica/core/issues/run-steering";
-import type { AgentTask, CommentSupplementReceipt, TimelineEntry } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { Button } from "@multica/ui/components/ui/button";
+import { useCreateComment, useRetryTaskSupplement } from "@delegora/core/issues/mutations";
+import { api } from "@delegora/core/api";
+import { issueKeys, issueTasksOptions } from "@delegora/core/issues/queries";
+import { commentSupplementReceipts, isSupplementInFlight } from "@delegora/core/issues/run-steering";
+import type { AgentTask, CommentSupplementReceipt, TimelineEntry } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useLocale, useT } from "../../i18n";
 
 const TERMINAL = new Set<AgentTask["status"]>(["completed", "failed", "cancelled"]);

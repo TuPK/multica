@@ -12,16 +12,16 @@ vi.mock("@tanstack/react-query", () => ({
   }),
   useQueries: ({ queries }: { queries: unknown[] }) => queries.map(() => ({ data: undefined })),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => "UTC" }));
-vi.mock("@multica/core/projects/queries", () => ({ projectListOptions: () => ({ queryKey: ["projects"] }) }));
-vi.mock("@multica/core/company", () => ({ digestOptions: () => ({ queryKey: ["digest"] }) }));
-vi.mock("@multica/core/governance", () => ({
+vi.mock("@delegora/core/projects/queries", () => ({ projectListOptions: () => ({ queryKey: ["projects"] }) }));
+vi.mock("@delegora/core/company", () => ({ digestOptions: () => ({ queryKey: ["digest"] }) }));
+vi.mock("@delegora/core/governance", () => ({
   budgetsOptions: () => ({ queryKey: ["budgets"] }),
   attentionBudgetOptions: () => ({ queryKey: ["attention"], queryFn: () => ({ enabled: false }) }),
   budgetPace: () => ({ elapsed: 0, used: 0, overrunAt: null }),
 }));
-vi.mock("@multica/core/dashboard", () => ({
+vi.mock("@delegora/core/dashboard", () => ({
   dashboardUsageByAgentOptions: () => ({ queryKey: ["by-agent"] }),
   dashboardAgentRunTimeOptions: () => ({ queryKey: ["run-time"] }),
   dashboardUsageDailyOptions: () => ({ queryKey: ["daily"] }),

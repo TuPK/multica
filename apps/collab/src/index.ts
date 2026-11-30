@@ -1,5 +1,5 @@
 import "./dom";
-import { createDocumentCodec } from "@multica/views/editor/schema/codec";
+import { createDocumentCodec } from "@delegora/views/editor/schema/codec";
 import { loadConfig } from "./config";
 import { createCollabServer, type Logger } from "./server";
 

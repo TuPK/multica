@@ -8,13 +8,13 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { AlertCircle, Copy, Loader2, Search } from "@multica/ui/icons";
-import { api, clientErrorMessage } from "@multica/core/api";
-import { issueWorkflowListOptions } from "@multica/core/issue-workflows";
-import type { IssueWorkflow } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { AlertCircle, Copy, Loader2, Search } from "@delegora/ui/icons";
+import { api, clientErrorMessage } from "@delegora/core/api";
+import { issueWorkflowListOptions } from "@delegora/core/issue-workflows";
+import type { IssueWorkflow } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 export interface CloneWorkflowDialogProps {

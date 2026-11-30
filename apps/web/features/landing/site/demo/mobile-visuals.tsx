@@ -17,10 +17,10 @@ import {
   Settings,
   SlidersHorizontal,
   type IconComponent,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { StatusIcon } from "@multica/views/issues/components/status-icon";
-import { PriorityIcon } from "@multica/views/issues/components/priority-icon";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { StatusIcon } from "@delegora/views/issues/components/status-icon";
+import { PriorityIcon } from "@delegora/views/issues/components/priority-icon";
 import { Avatar, BACKEND, LEO, MIA, QA, SAM, Working, ZoomCanvas, type Actor } from "./mock-kit";
 
 /*

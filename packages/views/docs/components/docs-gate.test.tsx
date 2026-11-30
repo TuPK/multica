@@ -1,7 +1,7 @@
 import { act, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { configStore } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
+import { configStore } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import { renderWithI18n } from "../../test/i18n";
 import { DocsGate } from "./docs-gate";
 

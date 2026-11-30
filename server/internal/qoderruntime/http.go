@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/httptransport"
+	"github.com/TuPK/multica/server/pkg/httptransport"
 )
 
 type api struct {

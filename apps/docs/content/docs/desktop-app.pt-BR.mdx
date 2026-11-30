@@ -27,7 +27,7 @@ Você pode estar conectado em ambos ao mesmo tempo. Desde que se conectem ao mes
 
 <Steps>
 <Step>
-Escolha o instalador correspondente ao seu sistema operacional e arquitetura de CPU na [página de downloads do Delegora](https://multica.ai/download):
+Escolha o instalador correspondente ao seu sistema operacional e arquitetura de CPU na [página de downloads do Delegora](https://delegora.io.vn/download):
 
 | Plataforma | Instalador |
 | --- | --- |
@@ -81,7 +81,7 @@ Desativar **Entrada por voz** oculta o microfone e desativa seu atalho. Isso nã
 Após o login, o Desktop cria um perfil dedicado da CLI para o serviço do Delegora atual e o usa para iniciar o daemon. O perfil fica em:
 
 ```text
-~/.multica/profiles/desktop-<host>/
+~/.delegora/profiles/desktop-<host>/
 ```
 
 Ele nunca lê nem sobrescreve o perfil padrão que você usa no terminal. Se você também iniciar outro daemon manualmente, o Delegora exibirá ambos como runtimes separados.
@@ -104,7 +104,7 @@ As atualizações são distribuídas por sistema operacional e arquitetura de CP
 
 ## Conectando a uma instância auto-hospedada
 
-Por padrão, o Desktop se conecta ao Delegora Cloud. Para conectar a uma instância auto-hospedada, crie o arquivo `desktop.json` dentro do diretório `.multica` da sua pasta pessoal com este conteúdo:
+Por padrão, o Desktop se conecta ao Delegora Cloud. Para conectar a uma instância auto-hospedada, crie o arquivo `desktop.json` dentro do diretório `.delegora` da sua pasta pessoal com este conteúdo:
 
 ```json
 {
@@ -118,18 +118,18 @@ Por padrão, o Desktop se conecta ao Delegora Cloud. Para conectar a uma instân
 
 | Plataforma | Caminho |
 | --- | --- |
-| macOS | `/Users/<você>/.multica/desktop.json` |
-| Linux | `/home/<você>/.multica/desktop.json` |
+| macOS | `/Users/<você>/.delegora/desktop.json` |
+| Linux | `/home/<você>/.delegora/desktop.json` |
 
 </Tab>
 <Tab value="Windows">
 
-O caminho do arquivo é `C:\Users\<você>\.multica\desktop.json`.
+O caminho do arquivo é `C:\Users\<você>\.delegora\desktop.json`.
 
 O Bloco de Notas e o redirecionamento do PowerShell facilmente geram um arquivo que o Desktop não consegue ler (consulte [Windows: verifique o nome do arquivo e a codificação](#windows-check-the-filename-and-encoding)), então crie-o pelo PowerShell em uma única etapa:
 
 ```powershell
-$dir = "$env:USERPROFILE\.multica"
+$dir = "$env:USERPROFILE\.delegora"
 New-Item -ItemType Directory -Force $dir | Out-Null
 $json = @'
 {
@@ -146,7 +146,7 @@ $json = @'
 Estes são os locais padrão. Se o seu diretório pessoal tiver sido movido ou redirecionado, use o caminho real.
 
 <Callout type="warning">
-Este **não** é o arquivo `~/.multica/config.json` da CLI, e os nomes das chaves são diferentes: a CLI usa `server_url`, enquanto o Desktop usa `apiUrl`. O Desktop nunca lê a configuração da CLI; ele gerencia um perfil de daemon separado em `~/.multica/profiles/desktop-<host>/`. Editar `config.json` não muda a qual servidor o Desktop se conecta.
+Este **não** é o arquivo `~/.delegora/config.json` da CLI, e os nomes das chaves são diferentes: a CLI usa `server_url`, enquanto o Desktop usa `apiUrl`. O Desktop nunca lê a configuração da CLI; ele gerencia um perfil de daemon separado em `~/.delegora/profiles/desktop-<host>/`. Editar `config.json` não muda a qual servidor o Desktop se conecta.
 </Callout>
 
 `apiUrl` é o endereço público do backend; ele é obrigatório e precisa usar `http` ou `https`. As outras duas URLs podem ser omitidas, e o Desktop as deriva automaticamente:
@@ -184,7 +184,7 @@ O Desktop só consegue se conectar a endereços acessíveis tanto pelo navegador
 
 Duas formas comuns de gravar o arquivo no Windows produzem um resultado que o Desktop não consegue ler:
 
-- **O Bloco de Notas adiciona `.txt`**. Salvar como `desktop.json` pode gerar `desktop.json.txt`, que o Desktop trata como não encontrado. Ative as extensões de nomes de arquivos no Explorador de Arquivos ou escolha *Todos os arquivos* na caixa de diálogo ao salvar. Para ver o nome real do arquivo, execute `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop.json*"` no PowerShell; a coluna `Name` deve exibir exatamente `desktop.json`.
+- **O Bloco de Notas adiciona `.txt`**. Salvar como `desktop.json` pode gerar `desktop.json.txt`, que o Desktop trata como não encontrado. Ative as extensões de nomes de arquivos no Explorador de Arquivos ou escolha *Todos os arquivos* na caixa de diálogo ao salvar. Para ver o nome real do arquivo, execute `Get-ChildItem "$env:USERPROFILE\.delegora" -Filter "desktop.json*"` no PowerShell; a coluna `Name` deve exibir exatamente `desktop.json`.
 - **O redirecionamento do PowerShell grava UTF-16 ou um BOM**. `> desktop.json` e `Out-File` podem gerar uma codificação que falha ao ser analisada, resultando em erro de configuração.
 
 O comando do PowerShell na aba Windows acima evita ambos os problemas.
@@ -194,7 +194,7 @@ O comando do PowerShell na aba Windows acima evita ambos os problemas.
 A Segurança do Windows reporta uma ameaça como `Trojan:Script/Wacatac.B!ml` e coloca em quarentena um arquivo dentro da instalação do Desktop. O item afetado normalmente é a CLI integrada, e não o executável do aplicativo:
 
 ```text
-C:\Users\<você>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
+C:\Users\<você>\AppData\Local\Programs\@delegoradesktop\resources\app.asar.unpacked\resources\bin\delegora.exe
 ```
 
 Isso é um falso positivo. O sufixo `!ml` indica que o veredito veio das heurísticas de aprendizado de máquina do Defender, e não de uma assinatura de malware. As compilações para Windows do Delegora ainda não possuem assinatura de código Authenticode, e um binário não assinado recém-publicado que inicia processos em segundo plano e abre conexões de rede costuma ser classificado como suspeito por essas heurísticas. Todo artefato para Windows é compilado pelo GitHub Actions a partir do código-fonte público deste repositório.
@@ -202,7 +202,7 @@ Isso é um falso positivo. O sufixo `!ml` indica que o veredito veio das heurís
 Você pode verificar por conta própria: cada release no GitHub publica um arquivo `checksums.txt` cobrindo todos os arquivos compactados da CLI.
 
 ```powershell
-Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\delegora-cli-<version>-windows-amd64.zip -Algorithm SHA256
 ```
 
 Compare o hash com a linha correspondente em `checksums.txt` na [versão mais recente](https://github.com/multica-ai/multica/releases/latest).
@@ -216,7 +216,7 @@ Restaure o arquivo em quarentena: Segurança do Windows → *Proteção contra v
 <Step>
 Adicione uma exclusão para que ele não volte para a quarentena: *Proteção contra vírus e ameaças* → *Gerenciar configurações* → *Exclusões* → *Adicionar uma exclusão* → *Pasta*, e adicione ambos os caminhos:
 
-- `%LOCALAPPDATA%\Programs\@multicadesktop`
+- `%LOCALAPPDATA%\Programs\@delegoradesktop`
 - `%APPDATA%\Delegora`
 
 Os dois caminhos são necessários: quando a CLI integrada desaparece, o Desktop baixa uma substituição em `%APPDATA%\Delegora\bin`, então excluir apenas a pasta de instalação cria um ciclo em que a substituição também vai para a quarentena.
@@ -227,7 +227,7 @@ Reporte o falso positivo à Microsoft em [Microsoft Security Intelligence — en
 </Steps>
 
 <Callout type="warning">
-Adicione essas exclusões somente se você instalou o Delegora a partir da [página de downloads](https://multica.ai/download) ou das [releases do GitHub](https://github.com/multica-ai/multica/releases) e o checksum conferir. Uma exclusão desativa a proteção em tempo real para tudo o que estiver nessa pasta.
+Adicione essas exclusões somente se você instalou o Delegora a partir da [página de downloads](https://delegora.io.vn/download) ou das [releases do GitHub](https://github.com/multica-ai/multica/releases) e o checksum conferir. Uma exclusão desativa a proteção em tempo real para tudo o que estiver nessa pasta.
 </Callout>
 
 ## Próximos passos

@@ -55,7 +55,7 @@ User-agent: *
 Disallow: /private
 Allow: /private/open
 
-User-agent: MulticaSalesCollect
+User-agent: DelegoraSalesCollect
 Disallow: /jobs/closed
 `
 	rules := parseRobots(body)

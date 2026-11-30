@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // System workflow templates. Their data lives in catalog/workflows/designer_*; this file reads it.

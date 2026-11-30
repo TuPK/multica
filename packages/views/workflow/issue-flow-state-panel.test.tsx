@@ -4,10 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithI18n } from "../test/i18n";
 import { IssueFlowStatePanel } from "./issue-flow-state-panel";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { IssueFlowStateSchema } from "@multica/core/api/schemas";
-import type { IssueFlowState } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { IssueFlowStateSchema } from "@delegora/core/api/schemas";
+import type { IssueFlowState } from "@delegora/core/types";
 
 const mocks = vi.hoisted(() => ({
   resumeMut: vi.fn().mockResolvedValue({}),
@@ -18,20 +18,20 @@ const mocks = vi.hoisted(() => ({
   updateIssueMut: vi.fn().mockResolvedValue({}),
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (state: { user: { id: string } | null }) => unknown) =>
     select({ user: mocks.userId ? { id: mocks.userId } : null }),
 }));
 
-vi.mock("@multica/core/issues/mutations", () => ({
+vi.mock("@delegora/core/issues/mutations", () => ({
   useUpdateIssue: () => ({
     mutateAsync: mocks.updateIssueMut,
     isPending: false,
   }),
 }));
 
-vi.mock("@multica/core/issue-workflows", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/issue-workflows")>();
+vi.mock("@delegora/core/issue-workflows", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/issue-workflows")>();
   return {
     ...actual,
     useResumeFlow: () => ({

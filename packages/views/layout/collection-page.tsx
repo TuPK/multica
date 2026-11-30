@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   ChevronDown,
   Filter,
@@ -12,16 +12,16 @@ import {
   SlidersHorizontal,
   X,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Empty,
   EmptyContent,
@@ -29,20 +29,20 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@multica/ui/components/ui/empty";
+} from "@delegora/ui/components/ui/empty";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@multica/ui/components/ui/input-group";
-import { cn } from "@multica/ui/lib/utils";
-import { useModalStore } from "@multica/core/modals";
+} from "@delegora/ui/components/ui/input-group";
+import { cn } from "@delegora/ui/lib/utils";
+import { useModalStore } from "@delegora/core/modals";
 import {
   createShortcutChord,
   isEditableShortcutTarget,
   isPortalLayerShortcutTarget,
-} from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useT } from "../i18n";
 import { PageHeader } from "./page-header";

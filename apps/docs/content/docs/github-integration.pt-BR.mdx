@@ -51,7 +51,7 @@ A seção **Pull requests e tarefas** de **Configurações → Código** oferece
 | Opção | Efeito |
 |---|---|
 | Barra lateral de PRs | Exibe pull requests vinculados nos detalhes da tarefa. |
-| Co-authored-by | Adiciona `Co-authored-by: multica-agent <github@multica.ai>` aos commits criados por agentes. |
+| Co-authored-by | Adiciona `Co-authored-by: delegora-agent <github@delegora.io.vn>` aos commits criados por agentes. |
 | Vincular PRs automaticamente | Vincula um PR à tarefa cujo identificador aparece no nome da branch ou no título, ou logo após uma palavra-chave de fechamento no corpo. |
 | Após mesclar PRs, mover a tarefa para | Define o que acontece quando todos os PRs vinculados a uma tarefa são mesclados: mover para um status (`Done` — Concluído por padrão) ou não alterar. Consulte [Quando PRs mesclados movem uma tarefa](#when-merged-prs-move-an-issue). |
 | Cartão de PR → CI e capacidade de merge | Para cada PR vinculado, o Delegora busca um snapshot da API do GitHub como o App e mostra seu status de CI e capacidade de merge no cartão. Consulte [Visualizar PRs em uma tarefa](#view-prs-on-an-issue). |
@@ -144,7 +144,7 @@ Crie o App em **Developer settings → GitHub Apps** no GitHub e preencha:
 
 | Campo | Valor |
 |---|---|
-| Homepage URL | O endereço do frontend do seu Delegora, por exemplo `https://multica.example.com` |
+| Homepage URL | O endereço do frontend do seu Delegora, por exemplo `https://delegora.example.com` |
 | Callback URL | `https://<api-host>/api/github/setup` |
 | Request user authorization (OAuth) during installation | Ativar |
 | Webhook URL | `https://<api-host>/api/webhooks/github` |
@@ -176,14 +176,14 @@ Este é o **Webhook secret**, não o OAuth Client secret. Se os dois lados tiver
 
 ### Defina as variáveis de ambiente [#2-set-environment-variables]
 
-Obtenha o slug na URL pública do App. Por exemplo, o slug de `https://github.com/apps/multica-acme` é `multica-acme`.
+Obtenha o slug na URL pública do App. Por exemplo, o slug de `https://github.com/apps/delegora-acme` é `delegora-acme`.
 
 ```dotenv
-GITHUB_APP_SLUG=multica-acme
+GITHUB_APP_SLUG=delegora-acme
 GITHUB_WEBHOOK_SECRET=<the webhook secret you entered when creating the App>
 GITHUB_APP_CLIENT_ID=<Client ID>
 GITHUB_APP_CLIENT_SECRET=<Client secret>
-FRONTEND_ORIGIN=https://multica.example.com
+FRONTEND_ORIGIN=https://delegora.example.com
 ```
 
 Todas as seis variáveis do GitHub nesta seção são obrigatórias para novas conexões, incluindo `GITHUB_APP_ID` e `GITHUB_APP_PRIVATE_KEY`. A ausência de qualquer uma delas desativa o botão Conectar; a aceitação de webhooks exige apenas `GITHUB_WEBHOOK_SECRET`. Vínculos existentes continuam funcionando. Defina a primeira Callback URL para esse endpoint e ative o OAuth durante a instalação antes de implantar. O GitHub não usa uma Setup URL separada quando o OAuth durante a instalação está ativado.

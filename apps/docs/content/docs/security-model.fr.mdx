@@ -33,9 +33,9 @@ Quel que soit votre choix, considérez les identifiants accessibles depuis cet e
 
 Ces mécanismes sont réels, mais ils relèvent du confort et de la limitation des dégâts — ils ne constituent pas une frontière de sécurité face à une exécution qui tente activement de s'échapper :
 
-- **Répertoire de travail par exécution.** Chaque exécution obtient son propre répertoire de travail sous `~/multica_workspaces/`, de sorte que des exécutions simultanées n'entrent pas en collision sur la même copie locale.
+- **Répertoire de travail par exécution.** Chaque exécution obtient son propre répertoire de travail sous `~/delegora_workspaces/`, de sorte que des exécutions simultanées n'entrent pas en collision sur la même copie locale.
 - **État d'agent par exécution.** Les exécutions Codex reçoivent un `CODEX_HOME` propre à l'exécution, contenant la configuration, les sessions et les skills, afin que les paramètres propres à une exécution ne polluent pas votre `~/.codex/`.
-- **Jetons d'API limités à l'exécution.** Le `MULTICA_TOKEN` transmis à une exécution est lié par le serveur à cet agent et à cette exécution : une exécution ne peut donc pas agir en votre nom ni au nom d'un autre agent via l'API Delegora.
+- **Jetons d'API limités à l'exécution.** Le `DELEGORA_TOKEN` transmis à une exécution est lié par le serveur à cet agent et à cette exécution : une exécution ne peut donc pas agir en votre nom ni au nom d'un autre agent via l'API Delegora.
 
 ## Ce qui n'est pas une frontière
 
@@ -54,4 +54,4 @@ Le daemon journalise le mode de sandbox effectif au niveau warn lorsqu'une exéc
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-Pour confirmer la configuration Codex effective, lisez le bloc géré dans le `config.toml` situé sous le `CODEX_HOME` de l'exécution — la section comprise entre les marqueurs `# BEGIN multica-managed` et `# END multica-managed` est écrite par le daemon à chaque exécution.
+Pour confirmer la configuration Codex effective, lisez le bloc géré dans le `config.toml` situé sous le `CODEX_HOME` de l'exécution — la section comprise entre les marqueurs `# BEGIN delegora-managed` et `# END delegora-managed` est écrite par le daemon à chaque exécution.

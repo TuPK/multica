@@ -1,19 +1,19 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useModalStore } from "@multica/core/modals";
-import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@multica/core/shortcuts";
+import { useModalStore } from "@delegora/core/modals";
+import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@delegora/core/shortcuts";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 import { GlobalShortcuts, SHORTCUT_SEQUENCE_TIMEOUT_MS } from "./global-shortcuts";
 
-vi.mock("@multica/ui/components/ui/sidebar", () => ({
+vi.mock("@delegora/ui/components/ui/sidebar", () => ({
   useSidebar: () => ({ toggleSidebar: vi.fn() }),
 }));
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   useChatStore: { getState: () => ({ floatingChatEnabled: false }) },
 }));
 const viewer = vi.hoisted(() => ({ guest: false }));
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => viewer.guest }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "w" }),
   useWorkspacePaths: () => ({
     inbox: () => "/w/inbox",

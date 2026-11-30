@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWaiveInitiativeArtifact, type InitiativeArtifact } from "@multica/core/pipeline";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWaiveInitiativeArtifact, type InitiativeArtifact } from "@delegora/core/pipeline";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 import { AppLink } from "../navigation";
 import { humanizeKey } from "./key-label";

@@ -1,6 +1,6 @@
 # Build from the repository root, not from platform-management: the console
-# imports @multica/ui and @multica/core, which live outside it.
-#   docker build -f platform-management/Dockerfile -t multica-platform .
+# imports @delegora/ui and @delegora/core, which live outside it.
+#   docker build -f platform-management/Dockerfile -t delegora-platform .
 # The context is filtered by platform-management/Dockerfile.dockerignore.
 # Keep the Go image in step with /Dockerfile and the Node image with
 # /Dockerfile.web.
@@ -26,21 +26,21 @@ COPY packages/ui/package.json packages/ui/
 COPY packages/tsconfig/package.json packages/tsconfig/
 COPY packages/vitest-setup/package.json packages/vitest-setup/
 COPY platform-management/console/package.json platform-management/console/
-RUN pnpm install --frozen-lockfile --filter @multica/platform-console...
+RUN pnpm install --frozen-lockfile --filter @delegora/platform-console...
 
 COPY packages/core/ packages/core/
 COPY packages/ui/ packages/ui/
 COPY packages/tsconfig/ packages/tsconfig/
 COPY packages/vitest-setup/ packages/vitest-setup/
 COPY platform-management/console/ platform-management/console/
-# @multica/core imports the catalog's generated code, which is not committed. Generate it
+# @delegora/core imports the catalog's generated code, which is not committed. Generate it
 # before the build, as Dockerfile.web does.
 COPY catalog/ catalog/
 COPY scripts/catalog/ scripts/catalog/
 COPY scripts/lib/ scripts/lib/
 COPY scripts/generate-kitviet-pack.mjs scripts/generate-kitviet-pack.mjs
 RUN node scripts/catalog/cli.mjs build --target ts
-RUN pnpm --filter @multica/platform-console build
+RUN pnpm --filter @delegora/platform-console build
 
 # --- Build stage ---
 FROM golang:1.27.3-alpine AS builder

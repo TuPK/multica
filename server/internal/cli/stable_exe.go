@@ -22,7 +22,7 @@ import (
 //
 // brewInstall and brewPrefix are the caller's detection facts:
 //
-//	brewInstall=true,  prefix!=""  -> <prefix>/bin/multica (stable brew symlink)
+//	brewInstall=true,  prefix!=""  -> <prefix>/bin/delegora (stable brew symlink)
 //	brewInstall=true,  prefix==""  -> path unchanged; the caller decides how to
 //	                                  report a brew install whose prefix it
 //	                                  could not resolve
@@ -40,7 +40,7 @@ func StableExecutablePath(path, brewPrefix string, brewInstall bool) string {
 			// filepath.Join, as the daemon has always done: brew only exists
 			// on unix where the separators coincide anyway, and matching the
 			// historical mapping keeps every existing expectation intact.
-			return filepath.Join(brewPrefix, "bin", "multica")
+			return filepath.Join(brewPrefix, "bin", "delegora")
 		}
 		return path
 	}

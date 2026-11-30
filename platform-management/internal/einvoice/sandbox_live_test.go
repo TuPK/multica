@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
 )
 
 // TestSepaySandboxLive issues one test invoice against the SePay sandbox. It

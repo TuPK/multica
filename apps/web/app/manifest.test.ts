@@ -26,7 +26,7 @@ describe("web app manifest", () => {
 
   it("launches into the last workspace for a signed-in session", () => {
     expect(
-      launch({ multica_logged_in: "1", last_workspace_slug: "acme" }),
+      launch({ delegora_logged_in: "1", last_workspace_slug: "acme" }),
     ).toContain("/acme/inbox");
   });
 
@@ -35,12 +35,12 @@ describe("web app manifest", () => {
   });
 
   it("never launches onto the marketing site for a session with no known workspace", () => {
-    // Reachable whenever `multica_logged_in` outlives `last_workspace_slug`:
+    // Reachable whenever `delegora_logged_in` outlives `last_workspace_slug`:
     // a member who signed up but has not opened a workspace yet, or cleared
     // cookies. The proxy used to bounce this state to "/", which the official
     // marketing hosts keep on the public site — so the installed app opened
     // the landing page with no URL bar to escape it.
-    const target = launch({ multica_logged_in: "1" });
+    const target = launch({ delegora_logged_in: "1" });
 
     expect(target).toContain("/login");
     expect(new URL(target ?? "", "https://delegora.io.vn").pathname).not.toBe(
@@ -61,10 +61,10 @@ describe("web app manifest", () => {
         ).headers.get("location");
 
       expect(
-        resolve("multica_logged_in=1; last_workspace_slug=acme"),
+        resolve("delegora_logged_in=1; last_workspace_slug=acme"),
       ).toContain(`/acme${shortcut.url}`);
       // Same three states as start_url — a shortcut is a launcher entry too.
-      expect(resolve("multica_logged_in=1")).toContain("/login");
+      expect(resolve("delegora_logged_in=1")).toContain("/login");
       expect(resolve("")).toContain("/login");
     }
   });

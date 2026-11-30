@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/money"
 )
 
 // ProviderSePay names the SePay bank-transfer webhook provider.

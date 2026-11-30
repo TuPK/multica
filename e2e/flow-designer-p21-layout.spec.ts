@@ -14,20 +14,20 @@ import { callApi, noHorizontalScroll, persona, removeRun, shot, signIn } from ".
 // instructions in the ledger). FLOW_E2E_SHOTS names the folder the screenshots go to.
 
 const RUN = Date.now().toString(36);
-const EMAIL = `p21-owner-${RUN}@multica.ai`;
+const EMAIL = `p21-owner-${RUN}@delegora.io.vn`;
 const SLUG = `p21-${RUN}`;
 
 function tradeManifest() {
   const doc = JSON.parse(readFileSync(resolve(process.cwd(), "server/internal/issueworkflow/testdata/flows/trade.json"), "utf8"));
   for (const step of doc.steps) if (step.status?.name) step.status.name = `${step.status.name} ${RUN}`.slice(0, 40);
-  return { format: "multica.flow-manifest/v1", name: `Trade copy ${RUN}`, doc };
+  return { format: "delegora.flow-manifest/v1", name: `Trade copy ${RUN}`, doc };
 }
 
 /** A flow of `count` lead steps in a row, longer than any canvas of a laptop window can show whole. */
 function longChainManifest(count: number) {
   const keys = Array.from({ length: count }, (_, i) => `s${String(i + 1).padStart(2, "0")}`);
   return {
-    format: "multica.flow-manifest/v1",
+    format: "delegora.flow-manifest/v1",
     name: `Long chain ${RUN}`,
     doc: {
       version: 2,
@@ -49,7 +49,7 @@ function longChainManifest(count: number) {
 function manyWarningsManifest(steps: number) {
   const keys = Array.from({ length: steps }, (_, i) => `s${i + 1}`);
   return {
-    format: "multica.flow-manifest/v1",
+    format: "delegora.flow-manifest/v1",
     name: `Many warnings ${RUN}`,
     doc: {
       version: 2,

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/auth"
 )
 
 // TestShadowTaskMutationReturns403ShadowTask: a shadow run's token may read, but a request that

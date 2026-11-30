@@ -11,12 +11,12 @@ import {
   type ProposalKind,
   type ProposalRelated,
   type ProposalState,
-} from "@multica/core/company";
-import { initiativeDetailOptions } from "@multica/core/pipeline";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { ChevronDown, ChevronRight } from "@multica/ui/icons";
+} from "@delegora/core/company";
+import { initiativeDetailOptions } from "@delegora/core/pipeline";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { ChevronDown, ChevronRight } from "@delegora/ui/icons";
 import { ReadonlyContent } from "../../editor/readonly-content";
 import { useT, useTimeAgo } from "../../i18n";
 import { AppLink } from "../../navigation";

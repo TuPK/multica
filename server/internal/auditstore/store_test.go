@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/platform-management/audit"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/audit"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Database-backed: runs only when PLATFORM_TEST_DATABASE_URL points at a

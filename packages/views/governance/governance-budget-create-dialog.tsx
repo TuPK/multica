@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import {
   BUDGET_HOLDABLE_CLASSES,
   BUDGET_MODES,
@@ -14,13 +14,13 @@ import {
   type BudgetPeriod,
   type BudgetScopeType,
   type CreateBudgetRequest,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { companyFloorsOptions } from "@multica/core/company";
-import { initiativeListOptions } from "@multica/core/pipeline";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { companyFloorsOptions } from "@delegora/core/company";
+import { initiativeListOptions } from "@delegora/core/pipeline";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -28,15 +28,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { useT } from "../i18n";
 
 const SCOPE_CHOICES: readonly BudgetScopeType[] = ["company", "floor", "squad", "initiative"];

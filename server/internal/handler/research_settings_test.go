@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/research"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/research"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 // setResearchService points the handler at a research service for one test.
@@ -129,7 +129,7 @@ func TestResearchCredentialsAreForOwnersAdminsAndAgentTasksOnly(t *testing.T) {
 	}
 
 	// An admin.
-	adminID := createPermissionTestAdmin(t, "research-cred-admin@multica.test")
+	adminID := createPermissionTestAdmin(t, "research-cred-admin@delegora.test")
 	creds = research.Credentials{}
 	read(newRequestAs(adminID, "GET", researchPath("credentials"), nil)).Want(http.StatusOK).JSON(&creds)
 	if creds.OpenAlexKey != "OA-KEY" {
@@ -137,7 +137,7 @@ func TestResearchCredentialsAreForOwnersAdminsAndAgentTasksOnly(t *testing.T) {
 	}
 
 	// A plain member is refused, and the body holds no key.
-	memberID := createPermissionTestMember(t, "research-cred-member@multica.test")
+	memberID := createPermissionTestMember(t, "research-cred-member@delegora.test")
 	denied := read(newRequestAs(memberID, "GET", researchPath("credentials"), nil)).Want(http.StatusForbidden)
 	if strings.Contains(denied.Text(), "OA-KEY") {
 		t.Fatal("the 403 body leaks the key")
@@ -166,7 +166,7 @@ func TestResearchCredentialsAreForOwnersAdminsAndAgentTasksOnly(t *testing.T) {
 
 	// A user that is not in the workspace gets nothing.
 	var strangerID string
-	if err := testPool.QueryRow(context.Background(), `INSERT INTO "user" (name, email) VALUES ('s',$1) RETURNING id`, handlerTestUniqueEmail("research-cred-stranger@multica.test")).Scan(&strangerID); err != nil {
+	if err := testPool.QueryRow(context.Background(), `INSERT INTO "user" (name, email) VALUES ('s',$1) RETURNING id`, handlerTestUniqueEmail("research-cred-stranger@delegora.test")).Scan(&strangerID); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { testPool.Exec(context.Background(), `DELETE FROM "user" WHERE id = $1`, strangerID) })
@@ -187,7 +187,7 @@ func TestResearchSettingsKeyUnreadableAfterTheSealingSecretChanges(t *testing.T)
 func TestResearchSettingsPlainMemberMayReadStatusButNotChangeIt(t *testing.T) {
 	setResearchService(t, newPublishBox(t))
 	putResearch(t, map[string]any{"openalex_api_key": "OA-KEY"}).Want(http.StatusOK)
-	memberID := createPermissionTestMember(t, "research-settings-member@multica.test")
+	memberID := createPermissionTestMember(t, "research-settings-member@delegora.test")
 
 	var got research.Settings
 	resp := testutil.Call(t, testHandler.GetResearchSettings, newRequestAs(memberID, "GET", researchPath("settings"), nil)).Want(http.StatusOK)

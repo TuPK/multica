@@ -16,18 +16,18 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/logger"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/logger"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // Drafts of a flow workflow (docs/engineering/flow-engine-generalization-spec.md,
 // sections 7.6 and 8): a person who manages a squad writes a document of schema 2,
 // checks it, simulates it and publishes it as a locked version of a lineage.
 
-const flowManifestFormat = "multica.flow-manifest/v1"
+const flowManifestFormat = "delegora.flow-manifest/v1"
 
 // FlowDraftResponse is a draft with its document.
 type FlowDraftResponse struct {

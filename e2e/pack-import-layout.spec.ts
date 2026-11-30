@@ -123,7 +123,7 @@ function writingPack(runId: string): Buffer {
 /** The newsletter flow of the layout spec: two roles, a gate and a stop. */
 function newsletterManifest() {
   return {
-    format: "multica.flow-manifest/v1",
+    format: "delegora.flow-manifest/v1",
     name: "Newsletter flow",
     doc: {
       version: 2,

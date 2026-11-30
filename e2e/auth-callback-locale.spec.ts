@@ -59,12 +59,12 @@ for (const scenario of [
     });
 
     await context.addCookies([
-      { name: "multica-locale", value: "zh-Hans", url: origin },
+      { name: "delegora-locale", value: "zh-Hans", url: origin },
     ]);
     await context.addInitScript(
       ({ state }) => {
         sessionStorage.setItem(
-          "multica_google_oauth_states",
+          "delegora_google_oauth_states",
           JSON.stringify([{ state, createdAt: Date.now() }]),
         );
       },
@@ -157,7 +157,7 @@ for (const scenario of [
       expect(exchanges).toEqual([{ code, redirect_uri: `${origin}/auth/callback` }]);
       expect(callbackDocuments).toBe(1);
       expect(
-        (await context.cookies(origin)).find((cookie) => cookie.name === "multica-locale")?.value,
+        (await context.cookies(origin)).find((cookie) => cookie.name === "delegora-locale")?.value,
       ).toBe("zh-Hans");
       releaseWorkspaces();
 
@@ -167,9 +167,9 @@ for (const scenario of [
         page.getByRole("button", { name: scenario.continueLabel, exact: true }),
       ).toBeVisible();
       expect(
-        (await context.cookies(origin)).find((cookie) => cookie.name === "multica-locale")?.value,
+        (await context.cookies(origin)).find((cookie) => cookie.name === "delegora-locale")?.value,
       ).toBe(scenario.language);
-      expect(await page.evaluate(() => localStorage.getItem("multica_token"))).toBeNull();
+      expect(await page.evaluate(() => localStorage.getItem("delegora_token"))).toBeNull();
       expect(exchanges).toHaveLength(1);
       expect(callbackDocuments).toBe(1);
       expect(unexpectedApiRequests).toEqual([]);

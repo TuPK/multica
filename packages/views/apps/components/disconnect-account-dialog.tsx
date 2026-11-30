@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2 } from "@multica/ui/icons";
+import { Loader2 } from "@delegora/ui/icons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,15 +12,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { useWorkspaceId } from "@multica/core/hooks";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   personalAppImpactOptions,
   teamAppImpactOptions,
   useDisconnectPersonalApp,
   useDisconnectTeamApp,
-} from "@multica/core/connected-apps";
-import type { AppAccountScope } from "@multica/core/types";
+} from "@delegora/core/connected-apps";
+import type { AppAccountScope } from "@delegora/core/types";
 import { ComposioToolkitLogo } from "../../common/composio-toolkit-logo";
 import { useT } from "../../i18n";
 import { AccountOwner } from "./account-row";

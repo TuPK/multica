@@ -51,7 +51,7 @@ const skipBuild = own.includes("--skip-build");
 if (separator >= 0 && command.length === 0) fail("nothing to run after --");
 
 const env = process.env;
-if (!env.PORT || !env.FRONTEND_PORT || !/^dev-/.test(env.MULTICA_DEV_PROFILE ?? "")) {
+if (!env.PORT || !env.FRONTEND_PORT || !/^dev-/.test(env.DELEGORA_DEV_PROFILE ?? "")) {
   fail("run through `make web-prod` so it serves this environment's web port against its API.");
 }
 const webPort = Number(env.FRONTEND_PORT);
@@ -73,7 +73,7 @@ function devEnvRun(...args) {
 }
 
 function claimedByDaemon() {
-  const claim = join(repoRoot, ".multica", "agent-environments", "web.claim");
+  const claim = join(repoRoot, ".delegora", "agent-environments", "web.claim");
   if (!existsSync(claim)) return false;
   const pid = Number(readFileSync(claim, "utf8").trim());
   if (!pid) return false;
@@ -96,7 +96,7 @@ async function build(track) {
   // prerendering. Empty rather than unset, so next.config.ts's dotenv
   // does not read it back from the root .env.
   const buildEnv = { ...env, NEXT_PUBLIC_API_URL: "", NEXT_PUBLIC_WS_URL: "", REMOTE_API_URL: "", NEXT_TELEMETRY_DISABLED: "1" };
-  const builder = spawn("pnpm", ["--filter", "@multica/web", "build"], { cwd: repoRoot, env: buildEnv, stdio: "inherit" });
+  const builder = spawn("pnpm", ["--filter", "@delegora/web", "build"], { cwd: repoRoot, env: buildEnv, stdio: "inherit" });
   track(builder);
   const code = await new Promise((done) => {
     builder.on("error", () => done(127));

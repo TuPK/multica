@@ -10,12 +10,12 @@ import {
   type DevCacheChange,
   type DevRealtimeEvent,
   type DevRecording,
-} from "@multica/core/diagnostics";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { readRuntimeCliVersion, runtimeDisplayName } from "@multica/core/runtimes";
-import type { AgentRuntime, AgentTask } from "@multica/core/types";
-import { ChevronDown, ChevronRight, Copy, ExternalLink, RefreshCw, RotateCcw, Trash2, Unplug } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/diagnostics";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { readRuntimeCliVersion, runtimeDisplayName } from "@delegora/core/runtimes";
+import type { AgentRuntime, AgentTask } from "@delegora/core/types";
+import { ChevronDown, ChevronRight, Copy, ExternalLink, RefreshCw, RotateCcw, Trash2, Unplug } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   activeTasks,
   CACHE_CHANGE_LABEL,

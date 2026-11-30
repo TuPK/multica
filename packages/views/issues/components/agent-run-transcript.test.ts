@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { AgentTask } from "@multica/core/types";
+import type { AgentTask } from "@delegora/core/types";
 import { pickAgentRunTask } from "./agent-run-transcript";
 
 function task(overrides: Partial<AgentTask> & Pick<AgentTask, "id" | "status">): AgentTask {

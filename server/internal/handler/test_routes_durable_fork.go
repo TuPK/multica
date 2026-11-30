@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // RunDurableJobsForTest runs the durable jobs once, now, the way the scheduler runs them:
@@ -14,7 +14,7 @@ import (
 // nightly, the envelope nightly, and principal learning (durable spec 2.4, 3.2, 3.4, 6.3). The clock is the `now`
 // query parameter (RFC 3339, default the server's time), so an end-to-end test can move a
 // week on and settle the outcomes that are due. Owners and admins only. Like the retro
-// route, it exists only when MULTICA_TEST_ROUTES=1 (runbook phase 4, section 0).
+// route, it exists only when DELEGORA_TEST_ROUTES=1 (runbook phase 4, section 0).
 //
 // The verification service is not wired here, so no verification task is scheduled: a
 // test records its checks through POST /api/outcomes/{id}/verifications.

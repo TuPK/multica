@@ -13,19 +13,19 @@ import { API_BASE, TestApiClient } from "../fixtures";
 //   1. the environment's env file has FF_DURABLE_EFFECTS=true, and the API has been restarted with it;
 //   2. `node scripts/fake-composio.mjs up` has written COMPOSIO_BASE_URL (loopback) and COMPOSIO_STATE_SECRET
 //      to the same env file. The fake stands in for Composio, so no real email service is called.
-//   3. F5/F6 also need FF_DURABLE_PRINCIPAL=true and MULTICA_TEST_ROUTES=1 on the API.
+//   3. F5/F6 also need FF_DURABLE_PRINCIPAL=true and DELEGORA_TEST_ROUTES=1 on the API.
 //
 // Each agent's run is seeded as a running task, and the gateway token is minted the way the server mints a run's
 // token (connectedapps.SignTaskToken with DeriveTokenSecret). No model runs.
 
 const RUN = Date.now().toString(36);
-const EMAIL = `effects-e2e-${RUN}@multica.ai`;
+const EMAIL = `effects-e2e-${RUN}@delegora.io.vn`;
 const NAME = "Effects E2E";
 const WORKSPACE_SLUG = `effects-e2e-${RUN}`;
 const RECIPIENT = "customer@example.com";
 const ACCOUNT_ID = `ca_effects_${RUN}`;
 const COMPOSIO_USER_ID = `cu_effects_${RUN}`;
-const GATEWAY_BASE = "multica-connected-apps-gateway-v1";
+const GATEWAY_BASE = "delegora-connected-apps-gateway-v1";
 
 const SUBJECT_EDITED = `Quote ${RUN} for editing`;
 const SUBJECT_REJECTED = `Quote ${RUN} for rejection`;
@@ -139,8 +139,8 @@ async function signIn(page: Page) {
   const token = api.getToken();
   if (!token) throw new Error("the e2e person has no token");
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   // The Next.js dev indicator sits over the bottom-left corner and can catch clicks (see e2e/helpers.ts).
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
@@ -425,12 +425,12 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
     expect(event).toMatchObject({ decision: "block", status: "blocked" });
   });
 
-  test("multica effect declare exits 0 when allowed, 3 when held and 4 when blocked", async () => {
+  test("delegora effect declare exits 0 when allowed, 3 when held and 4 when blocked", async () => {
     test.setTimeout(600000);
     // The CLI an agent runs, built from this checkout. A temporary HOME keeps the person's own CLI config out.
     const dir = mkdtempSync(join(tmpdir(), "effects-cli-"));
-    const bin = join(dir, "multica");
-    execFileSync("go", ["build", "-o", bin, "./cmd/multica"], {
+    const bin = join(dir, "delegora");
+    execFileSync("go", ["build", "-o", bin, "./cmd/delegora"], {
       cwd: join(process.cwd(), "server"),
       stdio: "pipe",
       timeout: 540000,
@@ -441,11 +441,11 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
         env: {
           PATH: process.env.PATH ?? "",
           HOME: dir,
-          MULTICA_SERVER_URL: API_BASE,
-          MULTICA_WORKSPACE_ID: workspaceId,
-          MULTICA_TOKEN: run.token,
-          MULTICA_TASK_ID: run.id,
-          MULTICA_AGENT_ID: actor,
+          DELEGORA_SERVER_URL: API_BASE,
+          DELEGORA_WORKSPACE_ID: workspaceId,
+          DELEGORA_TOKEN: run.token,
+          DELEGORA_TASK_ID: run.id,
+          DELEGORA_AGENT_ID: actor,
         },
         encoding: "utf8",
       });
@@ -474,19 +474,19 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
   // as exit 4 and not as the 403 that the CLI reads as "held" (exit 3).
   test("a shadow run's declare exits 4", async () => {
     const dir = mkdtempSync(join(tmpdir(), "effects-cli-shadow-"));
-    const bin = join(dir, "multica");
-    execFileSync("go", ["build", "-o", bin, "./cmd/multica"], { cwd: join(process.cwd(), "server"), stdio: "pipe", timeout: 540000 });
+    const bin = join(dir, "delegora");
+    execFileSync("go", ["build", "-o", bin, "./cmd/delegora"], { cwd: join(process.cwd(), "server"), stdio: "pipe", timeout: 540000 });
     const run = shadowRun!;
     const args = ["--class", "send", "--reversibility", "irreversible", "--target", `smtp:${RECIPIENT}`];
     const result = spawnSync(bin, ["effect", "declare", ...args, "--summary", `Shadow declared send ${RUN}`], {
       env: {
         PATH: process.env.PATH ?? "",
         HOME: dir,
-        MULTICA_SERVER_URL: API_BASE,
-        MULTICA_WORKSPACE_ID: workspaceId,
-        MULTICA_TOKEN: run.token,
-        MULTICA_TASK_ID: run.id,
-        MULTICA_AGENT_ID: agentId,
+        DELEGORA_SERVER_URL: API_BASE,
+        DELEGORA_WORKSPACE_ID: workspaceId,
+        DELEGORA_TOKEN: run.token,
+        DELEGORA_TASK_ID: run.id,
+        DELEGORA_AGENT_ID: agentId,
       },
       encoding: "utf8",
     });

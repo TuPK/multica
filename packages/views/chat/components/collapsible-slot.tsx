@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 
 function CollapsibleSlotInner({
   slotKey,

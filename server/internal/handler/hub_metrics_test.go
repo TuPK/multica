@@ -6,7 +6,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
 
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
 )
 
 // hubMetricValue reads one series of a family from a registry. A missing series is zero.
@@ -65,19 +65,19 @@ func TestHubMetricsFollowSyncAndImportCommit(t *testing.T) {
 	remote.set("/skill.zip", hubSyncSkillZip(t, "metered-skill", "Counts syncs.", "Body."))
 	sourceURL := remote.url("/skill.zip")
 
-	commitsBefore := hubMetricValue(t, reg, "multica_hub_import_commits_total", map[string]string{"kind": "skill", "result": "ok"})
+	commitsBefore := hubMetricValue(t, reg, "delegora_hub_import_commits_total", map[string]string{"kind": "skill", "result": "ok"})
 	importHubSkillForSync(t, f.ws, owner, sourceURL)
-	if got := hubMetricValue(t, reg, "multica_hub_import_commits_total", map[string]string{"kind": "skill", "result": "ok"}); got != commitsBefore+1 {
+	if got := hubMetricValue(t, reg, "delegora_hub_import_commits_total", map[string]string{"kind": "skill", "result": "ok"}); got != commitsBefore+1 {
 		t.Fatalf("skill ok commits = %v, want %v", got, commitsBefore+1)
 	}
 
-	runsBefore := hubMetricValue(t, reg, "multica_hub_sync_runs_total", map[string]string{"result": "ok"})
-	checkedBefore := hubMetricValue(t, reg, "multica_hub_sync_items_checked_total", nil)
+	runsBefore := hubMetricValue(t, reg, "delegora_hub_sync_runs_total", map[string]string{"result": "ok"})
+	checkedBefore := hubMetricValue(t, reg, "delegora_hub_sync_items_checked_total", nil)
 	syncHubSourceForTest(t, f.ws, owner, hubSyncSourceID(t, f.ws, sourceURL)).Want(200)
-	if got := hubMetricValue(t, reg, "multica_hub_sync_runs_total", map[string]string{"result": "ok"}); got != runsBefore+1 {
+	if got := hubMetricValue(t, reg, "delegora_hub_sync_runs_total", map[string]string{"result": "ok"}); got != runsBefore+1 {
 		t.Fatalf("ok sync runs = %v, want %v", got, runsBefore+1)
 	}
-	if got := hubMetricValue(t, reg, "multica_hub_sync_items_checked_total", nil); got != checkedBefore+1 {
+	if got := hubMetricValue(t, reg, "delegora_hub_sync_items_checked_total", nil); got != checkedBefore+1 {
 		t.Fatalf("items checked = %v, want %v", got, checkedBefore+1)
 	}
 }

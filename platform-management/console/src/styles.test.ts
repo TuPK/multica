@@ -42,7 +42,7 @@ describe("console stylesheet and real Astryx Neutral integration", () => {
     expect(css).toContain('@import "@astryxdesign/charts/charts.css";');
   });
 
-  it("bridges @multica/ui variables to live Astryx tokens and keeps packages/ui free of hand-copied Astryx tokens", () => {
+  it("bridges @delegora/ui variables to live Astryx tokens and keeps packages/ui free of hand-copied Astryx tokens", () => {
     const css = readFileSync(stylesPath, "utf8");
     expect(css).toContain("--app-shell: var(--color-background-body);");
     expect(css).toContain("--surface: var(--color-background-surface);");

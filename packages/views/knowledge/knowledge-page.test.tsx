@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 import type {
   KnowledgeBase,
   KnowledgeBases,
@@ -13,11 +13,11 @@ import type {
   KnowledgeSearchResult,
   KnowledgeState,
   KnowledgeStatus,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { renderWithI18n } from "../test/i18n";
 import { KnowledgePage } from "./knowledge-page";
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     listKnowledgeBases: vi.fn(),
     getKnowledgeStatus: vi.fn(),
@@ -28,14 +28,14 @@ vi.mock("@multica/core/api", () => ({
     discardKnowledgeDocument: vi.fn(),
   },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 // The search's Ask the Secretary entry routes through the navigation adapter.
 vi.mock("../navigation", () => ({ useNavigation: () => ({ push: vi.fn() }) }));
 
 let role: string | null = "admin";
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ userId: "user-1", role, member: null, isLoading: false }),
 }));
 

@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { OCF_EXPORT_FILENAME, useExportOCF } from "@multica/core/durable/ocf";
-import { usePrincipalProfile } from "@multica/core/durable/principal";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+import { OCF_EXPORT_FILENAME, useExportOCF } from "@delegora/core/durable/ocf";
+import { usePrincipalProfile } from "@delegora/core/durable/principal";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -16,9 +16,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
-import { Label } from "@multica/ui/components/ui/label";
-import { Download, Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Download, Loader2 } from "@delegora/ui/icons";
 import { saveBlob } from "../../governance/save-blob";
 import { useT } from "../../i18n";
 import { useReachEnabled } from "../reach/use-reach-enabled";

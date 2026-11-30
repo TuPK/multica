@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { SearchDocResult } from "@multica/core/types";
-import { searchDocs } from "@multica/core/search-index";
+import type { SearchDocResult } from "@delegora/core/types";
+import { searchDocs } from "@delegora/core/search-index";
 
 /** Doc hits from the server, with the query they answer. */
 export interface DocSearchResults {

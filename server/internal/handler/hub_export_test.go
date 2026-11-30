@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // readHubExportZip splits an export body into its top-level entries. Item bundles
@@ -122,7 +122,7 @@ func TestHubExport_ZipHasManifestSkillsAndPlugins(t *testing.T) {
 		t.Fatalf("skill bundle files = %s", got)
 	}
 	// The virtual manifest is rendered into the plugin bundle next to its stored files.
-	if got := strings.Join(bundles[plugin.Path], ","); got != "multica.plugin.json,scripts/run.js" {
+	if got := strings.Join(bundles[plugin.Path], ","); got != "delegora.plugin.json,scripts/run.js" {
 		t.Fatalf("plugin bundle files = %s", got)
 	}
 

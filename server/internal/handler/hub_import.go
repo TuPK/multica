@@ -20,13 +20,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/metrics"
-	skillpkg "github.com/multica-ai/multica/server/internal/skill"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/metrics"
+	skillpkg "github.com/TuPK/multica/server/internal/skill"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // Skill / plugin hub import (spec 5.3, 6, 8, 9).
@@ -1074,7 +1074,7 @@ func (h *Handler) commitHubPlugin(w http.ResponseWriter, r *http.Request, c *hub
 		case "rename":
 			// A plugin's identity is its manifest key, and installations are
 			// bound to it. Renaming means changing the key in the manifest.
-			writeError(w, http.StatusBadRequest, "a plugin is identified by its manifest key; change the key in multica.plugin.json and import again")
+			writeError(w, http.StatusBadRequest, "a plugin is identified by its manifest key; change the key in delegora.plugin.json and import again")
 			return
 		}
 		// replace: publish the bundle as a new version of the existing package.

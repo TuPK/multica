@@ -1,7 +1,7 @@
 "use client";
 
-import { useSeatShadowRuns, type ShadowState } from "@multica/core/durable/shadow";
-import { cn } from "@multica/ui/lib/utils";
+import { useSeatShadowRuns, type ShadowState } from "@delegora/core/durable/shadow";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 
 function formatMicrosUsd(micros: number): string {

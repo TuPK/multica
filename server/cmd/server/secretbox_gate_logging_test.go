@@ -19,8 +19,8 @@ func captureDefaultLogger(buf *bytes.Buffer) func() {
 }
 
 func TestLogSecretboxGateDisabledDistinguishesSetButInvalidFromNotSet(t *testing.T) {
-	const envVar = "MULTICA_TELEGRAM_SECRET_KEY"
-	const gateErr = "secretbox: MULTICA_TELEGRAM_SECRET_KEY decodes to 13 bytes, expected 32"
+	const envVar = "DELEGORA_TELEGRAM_SECRET_KEY"
+	const gateErr = "secretbox: DELEGORA_TELEGRAM_SECRET_KEY decodes to 13 bytes, expected 32"
 
 	t.Setenv(envVar, "not-a-valid-key")
 
@@ -46,8 +46,8 @@ func TestLogSecretboxGateDisabledDistinguishesSetButInvalidFromNotSet(t *testing
 }
 
 func TestLogSecretboxGateDisabledKeepsNotSetAtInfo(t *testing.T) {
-	const envVar = "MULTICA_TELEGRAM_SECRET_KEY"
-	const gateErr = "secretbox: MULTICA_TELEGRAM_SECRET_KEY is not set"
+	const envVar = "DELEGORA_TELEGRAM_SECRET_KEY"
+	const gateErr = "secretbox: DELEGORA_TELEGRAM_SECRET_KEY is not set"
 
 	t.Setenv(envVar, "")
 

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // The oracle observer (spec 9.3 item 7, decision D24). The engine decides every
@@ -18,7 +18,7 @@ import (
 // ends the test binary with the case in the message: a difference is a change
 // of behavior of a flow that is running, not a flaky test.
 //
-// Set MULTICA_FLOW_OBSERVER_LOG=1 to print the running tally on stderr after
+// Set DELEGORA_FLOW_OBSERVER_LOG=1 to print the running tally on stderr after
 // every decision; the last line is the total of the run.
 
 func init() { flowDecideObserver = observeFlowDecision }
@@ -61,7 +61,7 @@ func observeFlowDecision(def issueworkflow.Definition, current issueworkflow.Sta
 	if diff != "" {
 		flowObserver.diffs = append(flowObserver.diffs, diff)
 	}
-	if os.Getenv("MULTICA_FLOW_OBSERVER_LOG") != "" {
+	if os.Getenv("DELEGORA_FLOW_OBSERVER_LOG") != "" {
 		fmt.Fprintf(os.Stderr, "flow observer: calls=%d flows=%d differences=%d wait=%d open=%d route=%d\n",
 			flowObserver.calls, len(flowObserver.flows), len(flowObserver.diffs),
 			flowObserver.kinds[issueworkflow.DecisionWait], flowObserver.kinds[issueworkflow.DecisionOpen], flowObserver.kinds[issueworkflow.DecisionRoute])

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   AlertCircle,
   Building2,
@@ -20,14 +20,14 @@ import {
   Laptop,
   Loader2,
   UserRound,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Card, CardContent } from "@multica/ui/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { cn } from "@multica/ui/lib/utils";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { memberListOptions } from "@multica/core/workspace/queries";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Card, CardContent } from "@delegora/ui/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { cn } from "@delegora/ui/lib/utils";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { memberListOptions } from "@delegora/core/workspace/queries";
 import { WorkspaceAvatar } from "../../workspace/workspace-avatar";
 import { useT } from "../../i18n";
 

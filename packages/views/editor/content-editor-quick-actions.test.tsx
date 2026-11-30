@@ -3,10 +3,10 @@ import { useState, type PropsWithChildren } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Agent, CommentTriggerPreview, Issue, ListQuickActionsResponse, MemberWithUser, QuickAction } from "@multica/core/types";
-import { quickActionKeys } from "@multica/core/quick-actions";
-import { issueKeys } from "@multica/core/issues/queries";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import type { Agent, CommentTriggerPreview, Issue, ListQuickActionsResponse, MemberWithUser, QuickAction } from "@delegora/core/types";
+import { quickActionKeys } from "@delegora/core/quick-actions";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { renderWithI18n } from "../test/i18n";
 import { NavigationProvider } from "../navigation/context";
 import { useQuickActionMenu } from "../issues/hooks/use-quick-action-menu";
@@ -23,21 +23,21 @@ const listMembers = vi.hoisted(() => vi.fn());
 const previewCommentTriggers = vi.hoisted(() => vi.fn());
 const toastError = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
 vi.mock("sonner", () => ({ toast: { error: toastError } }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: { getState: () => ({ user: { id: "user-1" } }) },
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/api")>();
+vi.mock("@delegora/core/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/api")>();
   return { ...actual, api: { ...actual.api, getBaseUrl: () => "https://api.example.test", listQuickActions, getIssue, listAgents, listSquads, listMembers, previewCommentTriggers } };
 });
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useCurrentWorkspace: () => ({ id: "ws", slug: "test" }),
   useWorkspaceSlug: () => "test",
   useWorkspacePaths: () => ({
@@ -45,8 +45,8 @@ vi.mock("@multica/core/paths", async (importOriginal) => ({
     memberDetail: (id: string) => `/test/members/${id}`,
   }),
 }));
-vi.mock("@multica/core/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/hooks")>()),
+vi.mock("@delegora/core/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/hooks")>()),
   useWorkspaceId: () => "ws",
 }));
 

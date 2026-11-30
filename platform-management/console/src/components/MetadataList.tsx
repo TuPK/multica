@@ -4,7 +4,7 @@ import {
   MetadataListItem as AstryxMetadataListItem,
 } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 
 interface MetadataListProps extends HTMLAttributes<HTMLDivElement> {
   columns?: 1 | 2 | 3 | 4;

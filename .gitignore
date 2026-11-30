@@ -37,7 +37,7 @@ storybook-static
 !apps/mobile/.env.staging
 # Mobile production config is public (production API URL) — track it so
 # external users can run `pnpm ios:mobile:device:prod:release` against
-# multica.ai's production backend without copying templates first.
+# delegora.io.vn's production backend without copying templates first.
 !apps/mobile/.env.production
 
 # test coverage
@@ -53,7 +53,7 @@ server/bin/
 server/tmp/
 server/migrate
 server/daemon
-server/multica
+server/delegora
 
 # Test artifacts
 test-results/
@@ -64,8 +64,8 @@ e2e/secretary-eval/results/
 # context (agent workspace)
 .context
 .agent_context/
-.multica/*
-!.multica/environments.toml
+.delegora/*
+!.delegora/environments.toml
 
 # local settings
 .claude/
@@ -97,7 +97,7 @@ perf-report/
 !apps/mobile/.env.production.example
 
 # Built CLI binary
-server/cmd/multica/multica
+server/cmd/delegora/delegora
 
 # Daemon client archives built by scripts/build-daemon-clients.sh (not committed)
 apps/landing/public/downloads/

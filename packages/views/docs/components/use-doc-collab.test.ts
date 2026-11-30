@@ -5,8 +5,8 @@ import * as Y from "yjs";
 import { locateCaret, useDocCollab } from "./use-doc-collab";
 import type { DocSession } from "./doc-live-session";
 
-vi.mock("@multica/core/realtime", () => ({ useWS: () => ({ collabUrl: "ws://collab" }) }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/realtime", () => ({ useWS: () => ({ collabUrl: "ws://collab" }) }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: unknown) => unknown) => select({ user: { id: "me", name: "Me", email: "me@x" } }),
 }));
 vi.mock("./doc-live-session", async (importOriginal) => {

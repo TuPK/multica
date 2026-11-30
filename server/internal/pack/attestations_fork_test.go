@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 func TestNormalizeReadsTemplateAttestations(t *testing.T) {

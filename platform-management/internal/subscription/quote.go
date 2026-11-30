@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Mode is how a plan change takes effect (spec 7b.1, rules 5 to 7).

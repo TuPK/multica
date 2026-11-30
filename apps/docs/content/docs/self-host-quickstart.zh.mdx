@@ -41,13 +41,13 @@ Delegora 使用 Compose v2，也就是 `docker compose`。旧版的 `docker-comp
 <Steps>
 <Step>
 
-## 启动 Delegora [#1-启动-multica]
+## 启动 Delegora [#1-启动-delegora]
 
 在准备运行服务的机器上执行：
 
 ```bash
 git clone --depth 1 https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make selfhost
 ```
 
@@ -57,7 +57,7 @@ make selfhost
 <Accordion title="第一次运行时 make selfhost 做了什么" id="what-make-selfhost-does">
 
 1. 从 `.env.example` 创建 `.env`
-2. 随机生成 `JWT_SECRET`、PostgreSQL 密码和 `MULTICA_VCS_SECRET_KEY`（自托管 Git 集成的加密密钥）
+2. 随机生成 `JWT_SECRET`、PostgreSQL 密码和 `DELEGORA_VCS_SECRET_KEY`（自托管 Git 集成的加密密钥）
 3. 拉取 PostgreSQL、Delegora backend 和 Delegora frontend 镜像
 4. 创建持久化数据卷并启动三个容器
 5. 等待 backend 开始响应健康检查
@@ -125,8 +125,8 @@ Docker Compose 默认只把 `3000` 和 `8080` 绑定到 `127.0.0.1`。不要直�
 
 ```bash
 FRONTEND_ORIGIN=https://app.example.com
-MULTICA_APP_URL=https://app.example.com
-MULTICA_PUBLIC_URL=https://api.example.com
+DELEGORA_APP_URL=https://app.example.com
+DELEGORA_PUBLIC_URL=https://api.example.com
 ```
 
 按这份配置，浏览器流量全部走 app 域，cookie 不跨域，因此不需要配置 `COOKIE_DOMAIN`。如果改为让浏览器直接访问 api 域，则必须配置它，见[环境变量](/environment-variables)。
@@ -163,7 +163,7 @@ api.example.com {
 <Tab value="单一 origin">
 
 ```text
-multica.example.com {
+delegora.example.com {
     # CLI 可达性探测：`delegora setup` 会 GET <server-url>/health 并要求 200，
     # 旧版 frontend 不转发这个路径，直接路由到 backend
     handle /health {
@@ -195,7 +195,7 @@ multica.example.com {
 </Tab>
 </Tabs>
 
-**单一 origin**（一个域名，或一台主机一个端口，小服务器上常见）把守护进程依赖的路径显式转给 backend，其余交给 frontend。这种模式下两个 URL 都指向它：`.env` 里的 `FRONTEND_ORIGIN` 和 `MULTICA_APP_URL`，以及 `delegora setup self-host` 的 `--server-url` 和 `--app-url`。
+**单一 origin**（一个域名，或一台主机一个端口，小服务器上常见）把守护进程依赖的路径显式转给 backend，其余交给 frontend。这种模式下两个 URL 都指向它：`.env` 里的 `FRONTEND_ORIGIN` 和 `DELEGORA_APP_URL`，以及 `delegora setup self-host` 的 `--server-url` 和 `--app-url`。
 
 修改 `.env` 后，用 `up -d` 重新创建容器，让新配置生效：
 
@@ -205,12 +205,12 @@ curl -fsS https://api.example.com/readyz
 curl -fsS https://app.example.com/api/config | grep -o '"daemon_server_url":"[^"]*"'
 ```
 
-最后一条命令输出 `daemon_server_url`，也就是 daemon 连接 API 用的地址。如果输出的是 `localhost`，说明 `.env` 里还是本地默认值：不要依赖从 `.env.example` 复制来的 `${FRONTEND_PORT}` 引用，把 `FRONTEND_ORIGIN` 和 `MULTICA_APP_URL` 显式设置为公网地址，然后重建容器。
+最后一条命令输出 `daemon_server_url`，也就是 daemon 连接 API 用的地址。如果输出的是 `localhost`，说明 `.env` 里还是本地默认值：不要依赖从 `.env.example` 复制来的 `${FRONTEND_PORT}` 引用，把 `FRONTEND_ORIGIN` 和 `DELEGORA_APP_URL` 显式设置为公网地址，然后重建容器。
 
 <Accordions>
 <Accordion title="daemon_server_url 怎么确定" id="how-daemon-server-url-is-resolved">
 
-设了 `MULTICA_DAEMON_SERVER_URL` 时用它，其次是 `MULTICA_PUBLIC_URL`，否则用 app URL（`MULTICA_APP_URL`，未设置时回退到 `FRONTEND_ORIGIN`）。当 `MULTICA_APP_URL` 和 `FRONTEND_ORIGIN` 都没设时，这个字段会整个从响应里省略（上面的 grep 无输出），即使设了 `MULTICA_DAEMON_SERVER_URL` 或 `MULTICA_PUBLIC_URL` 也是如此。
+设了 `DELEGORA_DAEMON_SERVER_URL` 时用它，其次是 `DELEGORA_PUBLIC_URL`，否则用 app URL（`DELEGORA_APP_URL`，未设置时回退到 `FRONTEND_ORIGIN`）。当 `DELEGORA_APP_URL` 和 `FRONTEND_ORIGIN` 都没设时，这个字段会整个从响应里省略（上面的 grep 无输出），即使设了 `DELEGORA_DAEMON_SERVER_URL` 或 `DELEGORA_PUBLIC_URL` 也是如此。
 
 </Accordion>
 </Accordions>
@@ -245,7 +245,7 @@ docker compose -f docker-compose.selfhost.yml logs backend \
 输入验证码并创建第一个工作区。配置 Resend 或 SMTP 后，验证码通过邮件发送，成员无需读取容器日志，具体见[登录与注册配置](/auth-setup)。
 
 <Callout type="warning">
-自托管部署默认使用 `APP_ENV=production`，不会启用固定验证码。不要在公网实例上设置 `MULTICA_DEV_VERIFICATION_CODE`。
+自托管部署默认使用 `APP_ENV=production`，不会启用固定验证码。不要在公网实例上设置 `DELEGORA_DEV_VERIFICATION_CODE`。
 </Callout>
 
 </Step>
@@ -299,7 +299,7 @@ delegora setup self-host \
 </Tab>
 </Tabs>
 
-服务在另一台机器上时，传入的是刚才配置的两个地址。这条命令会先检查 `<server-url>/health`，再打开浏览器完成登录。登录完成后，它会保存本机凭据并启动守护进程。这一步报 `Server not reachable`，说明 `/health` 没有通过探测拿到 200，可能的原因有三种：代理把所有流量转给了不转发该路径的旧版 frontend；代理根本没把 `/health` 路由到 backend；更底层的问题（DNS、TLS、防火墙、超时、backend 返回 5xx）。见[故障排查](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)。
+服务在另一台机器上时，传入的是刚才配置的两个地址。这条命令会先检查 `<server-url>/health`，再打开浏览器完成登录。登录完成后，它会保存本机凭据并启动守护进程。这一步报 `Server not reachable`，说明 `/health` 没有通过探测拿到 200，可能的原因有三种：代理把所有流量转给了不转发该路径的旧版 frontend；代理根本没把 `/health` 路由到 backend；更底层的问题（DNS、TLS、防火墙、超时、backend 返回 5xx）。见[故障排查](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable)。
 
 确认连接状态：
 
@@ -354,15 +354,15 @@ docker compose -f docker-compose.selfhost.yml down
 
 ### 确认没有钉死镜像 tag
 
-两个镜像都写成 `${MULTICA_IMAGE_TAG:-latest}`（`docker-compose.selfhost.yml`：`services.backend.image`、`services.frontend.image`），而 `.env.example` 里默认是 `MULTICA_IMAGE_TAG=latest`。
+两个镜像都写成 `${DELEGORA_IMAGE_TAG:-latest}`（`docker-compose.selfhost.yml`：`services.backend.image`、`services.frontend.image`），而 `.env.example` 里默认是 `DELEGORA_IMAGE_TAG=latest`。
 
 ```bash
-grep MULTICA_IMAGE_TAG .env
-# MULTICA_IMAGE_TAG=v0.4.5   ← 钉死了：先改成 latest（或你想要的版本）
+grep DELEGORA_IMAGE_TAG .env
+# DELEGORA_IMAGE_TAG=v0.4.5   ← 钉死了：先改成 latest（或你想要的版本）
 ```
 
 <Callout type="warning">
-**如果你在 `.env` 里钉死了 `MULTICA_IMAGE_TAG`，下面的升级命令都升不上去。** `pull` 只是把同一个 tag 重拉一遍，版本原地不动，不报错，也没有任何警告。
+**如果你在 `.env` 里钉死了 `DELEGORA_IMAGE_TAG`，下面的升级命令都升不上去。** `pull` 只是把同一个 tag 重拉一遍，版本原地不动，不报错，也没有任何警告。
 </Callout>
 
 </Step>
@@ -374,10 +374,10 @@ migration 只往前走、不回滚，所以正式环境升级前先导一份：
 
 ```bash
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_dump -U delegora multica > multica-backup.sql && gzip multica-backup.sql
+  pg_dump -U delegora delegora > delegora-backup.sql && gzip delegora-backup.sql
 ```
 
-如果你改过 `POSTGRES_USER` / `POSTGRES_DB`，把 `delegora` 换成 `.env` 里的实际值。数据存在名为 `multica_pgdata` 的 volume 里，`docker compose down` 不会删它，但 `down -v` 会。
+如果你改过 `POSTGRES_USER` / `POSTGRES_DB`，把 `multica` 换成 `.env` 里的实际值。数据存在名为 `multica_pgdata` 的 volume 里，`docker compose down` 不会删它，但 `down -v` 会。
 
 <Callout type="warning">
 **不要把 `pg_dump` 直接管道接给 `gzip`。** shell 取的是管道里**最后一条**命令的退出码，所以 `pg_dump ... | gzip > backup.sql.gz` 在导出失败时照样返回 `0`，留下一个格式完全合法、但里面什么都没有的 20 字节压缩包。先重定向到文件，`pg_dump` 自己的退出码才算数，`&&` 也只会压缩真正成功的那份导出。
@@ -394,7 +394,7 @@ docker compose -f docker-compose.selfhost.yml exec -T postgres \
 <Tab value="make selfhost">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 make selfhost
 ```
@@ -403,7 +403,7 @@ make selfhost
 <Tab value="docker compose">
 
 ```bash
-cd multica
+cd delegora
 git pull --ff-only
 docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d
@@ -454,7 +454,7 @@ curl -s localhost:8080/readyz
 
 Helm 有自己的升级路径：在 values 文件里把 `images.backend.tag` / `images.frontend.tag` 设成你要的版本，然后 `helm upgrade`。改 tag 就改了 pod spec，Kubernetes 会拉新镜像并滚动更新，这是可靠的做法。
 
-`kubectl -n delegora rollout restart` 本身**不是**升级。chart 默认 `pullPolicy: IfNotPresent`（`deploy/helm/multica/values.yaml`），节点上已经缓存过这个 tag 的话，restart 只会用回旧镜像，什么都没变，和钉死 `MULTICA_IMAGE_TAG` 是同一类坑。真要靠浮动 tag 走这条路，得先把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always`。详见仓库的 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
+`kubectl -n delegora rollout restart` 本身**不是**升级。chart 默认 `pullPolicy: IfNotPresent`（`deploy/helm/delegora/values.yaml`），节点上已经缓存过这个 tag 的话，restart 只会用回旧镜像，什么都没变，和钉死 `DELEGORA_IMAGE_TAG` 是同一类坑。真要靠浮动 tag 走这条路，得先把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always`。详见仓库的 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
 
 </Accordion>
 </Accordions>
@@ -469,7 +469,7 @@ Helm 有自己的升级路径：在 values 文件里把 `images.backend.tag` / `
 |---|---|
 | `/readyz` 没有返回 `ok` | 运行 `docker compose -f docker-compose.selfhost.yml logs backend postgres`。 |
 | 收不到验证码 | 请求一次验证码，再从 backend 日志中查找 `Verification code`。 |
-| `setup self-host` 提示 server 不可达 | 在执行电脑上请求 `https://api.example.com/health`，确认 DNS、TLS 和反向代理都可达。返回 404 说明代理把 `/health` 转给了不转发该路径的旧版 frontend，改为直通 backend（见[故障排查](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)）。 |
+| `setup self-host` 提示 server 不可达 | 在执行电脑上请求 `https://api.example.com/health`，确认 DNS、TLS 和反向代理都可达。返回 404 说明代理把 `/health` 转给了不转发该路径的旧版 frontend，改为直通 backend（见[故障排查](/troubleshooting#delegora-setup-reports-the-server-is-not-reachable)）。 |
 | 守护进程没有列出 `Agents` | 确认 AI 编程工具在 `PATH` 中并已登录，然后运行 `delegora daemon restart`。 |
 | 任务一直排队 | 运行 `delegora daemon status`，确认守护进程正在运行并连接了工作区。 |
 

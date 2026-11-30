@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 // Agent/profile-scoped Hermes memory lives under hermes-state and is linked

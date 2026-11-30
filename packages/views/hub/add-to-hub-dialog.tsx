@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { FileArchive, FileText, Loader2, Plus } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { FileArchive, FileText, Loader2, Plus } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,26 +10,26 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/ui/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   supportsHubCredential,
   useCreateHubSource,
   usePreviewHubImport,
   type HubImportCommitResult,
   type HubImportPreview,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { useNavigation } from "../navigation";
 import { useT } from "../i18n";
 import { HubImportPreviewStep } from "./hub-import-preview";

@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // SquadDirectoryEntryResponse is one squad as another squad reads it before it

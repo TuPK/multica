@@ -2,9 +2,9 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { toast } from "sonner";
-import { ApiError } from "@multica/core/api";
-import { freeSlots, parseCompanySeatConflict, useSetCompanySeats, type CompanyFloor } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import { freeSlots, parseCompanySeatConflict, useSetCompanySeats, type CompanyFloor } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 
 /**

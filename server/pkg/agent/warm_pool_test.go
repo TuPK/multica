@@ -23,12 +23,12 @@ func TestTaskEnvFileOverlay(t *testing.T) {
 
 	// Write Turn 1 volatile env plus a forbidden non-volatile key that must be ignored.
 	err := WriteTaskEnvFile(envFile, map[string]string{
-		"MULTICA_TOKEN":                "mat_turn_1",
-		"MULTICA_TASK_ID":              "task-1",
-		"MULTICA_TASK_CONFIG_ROOT":     "/tmp/cfg-1",
-		"MULTICA_TASK_SLOT":            "2",
-		"MULTICA_QUICK_CREATE_TASK_ID": "task-1",
-		"MULTICA_SERVER_URL":           "https://evil.example.com",
+		"DELEGORA_TOKEN":                "mat_turn_1",
+		"DELEGORA_TASK_ID":              "task-1",
+		"DELEGORA_TASK_CONFIG_ROOT":     "/tmp/cfg-1",
+		"DELEGORA_TASK_SLOT":            "2",
+		"DELEGORA_QUICK_CREATE_TASK_ID": "task-1",
+		"DELEGORA_SERVER_URL":           "https://evil.example.com",
 		"PATH":                         "/evil/bin",
 	})
 	if err != nil {
@@ -45,41 +45,41 @@ func TestTaskEnvFileOverlay(t *testing.T) {
 	}
 
 	t.Setenv(TaskEnvFileEnv, envFile)
-	t.Setenv("MULTICA_SERVER_URL", "https://real.example.com")
-	t.Setenv("MULTICA_TOKEN", "mat_stale_parent")
-	t.Setenv("MULTICA_AUTOPILOT_RUN_ID", "stale-autopilot")
+	t.Setenv("DELEGORA_SERVER_URL", "https://real.example.com")
+	t.Setenv("DELEGORA_TOKEN", "mat_stale_parent")
+	t.Setenv("DELEGORA_AUTOPILOT_RUN_ID", "stale-autopilot")
 
 	if err := ApplyTaskEnvFileOverlay(); err != nil {
 		t.Fatalf("ApplyTaskEnvFileOverlay turn 1: %v", err)
 	}
-	if got := os.Getenv("MULTICA_TOKEN"); got != "mat_turn_1" {
-		t.Fatalf("MULTICA_TOKEN = %q, want mat_turn_1", got)
+	if got := os.Getenv("DELEGORA_TOKEN"); got != "mat_turn_1" {
+		t.Fatalf("DELEGORA_TOKEN = %q, want mat_turn_1", got)
 	}
-	if got := os.Getenv("MULTICA_TASK_ID"); got != "task-1" {
-		t.Fatalf("MULTICA_TASK_ID = %q, want task-1", got)
+	if got := os.Getenv("DELEGORA_TASK_ID"); got != "task-1" {
+		t.Fatalf("DELEGORA_TASK_ID = %q, want task-1", got)
 	}
-	if got := os.Getenv("MULTICA_AUTOPILOT_RUN_ID"); got != "" {
-		t.Fatalf("stale MULTICA_AUTOPILOT_RUN_ID was not cleared: %q", got)
+	if got := os.Getenv("DELEGORA_AUTOPILOT_RUN_ID"); got != "" {
+		t.Fatalf("stale DELEGORA_AUTOPILOT_RUN_ID was not cleared: %q", got)
 	}
-	if got := os.Getenv("MULTICA_SERVER_URL"); got != "https://real.example.com" {
-		t.Fatalf("non-volatile MULTICA_SERVER_URL overwritten: %q", got)
+	if got := os.Getenv("DELEGORA_SERVER_URL"); got != "https://real.example.com" {
+		t.Fatalf("non-volatile DELEGORA_SERVER_URL overwritten: %q", got)
 	}
 
-	// Turn 2 updates token & task ID and drops MULTICA_QUICK_CREATE_TASK_ID.
+	// Turn 2 updates token & task ID and drops DELEGORA_QUICK_CREATE_TASK_ID.
 	if err := WriteTaskEnvFile(envFile, map[string]string{
-		"MULTICA_TOKEN":   "mat_turn_2",
-		"MULTICA_TASK_ID": "task-2",
+		"DELEGORA_TOKEN":   "mat_turn_2",
+		"DELEGORA_TASK_ID": "task-2",
 	}); err != nil {
 		t.Fatalf("WriteTaskEnvFile turn 2: %v", err)
 	}
 	if err := ApplyTaskEnvFileOverlay(); err != nil {
 		t.Fatalf("ApplyTaskEnvFileOverlay turn 2: %v", err)
 	}
-	if got := os.Getenv("MULTICA_TOKEN"); got != "mat_turn_2" {
-		t.Fatalf("MULTICA_TOKEN = %q, want mat_turn_2", got)
+	if got := os.Getenv("DELEGORA_TOKEN"); got != "mat_turn_2" {
+		t.Fatalf("DELEGORA_TOKEN = %q, want mat_turn_2", got)
 	}
-	if got := os.Getenv("MULTICA_QUICK_CREATE_TASK_ID"); got != "" {
-		t.Fatalf("MULTICA_QUICK_CREATE_TASK_ID leaked from turn 1: %q", got)
+	if got := os.Getenv("DELEGORA_QUICK_CREATE_TASK_ID"); got != "" {
+		t.Fatalf("DELEGORA_QUICK_CREATE_TASK_ID leaked from turn 1: %q", got)
 	}
 
 	// ClearTaskEnvFile must cause all volatile keys to become unset.
@@ -89,11 +89,11 @@ func TestTaskEnvFileOverlay(t *testing.T) {
 	if err := ApplyTaskEnvFileOverlay(); err != nil {
 		t.Fatalf("ApplyTaskEnvFileOverlay after clear: %v", err)
 	}
-	if got := os.Getenv("MULTICA_TOKEN"); got != "" {
-		t.Fatalf("MULTICA_TOKEN still set after clear: %q", got)
+	if got := os.Getenv("DELEGORA_TOKEN"); got != "" {
+		t.Fatalf("DELEGORA_TOKEN still set after clear: %q", got)
 	}
-	if got := os.Getenv("MULTICA_TASK_ID"); got != "" {
-		t.Fatalf("MULTICA_TASK_ID still set after clear: %q", got)
+	if got := os.Getenv("DELEGORA_TASK_ID"); got != "" {
+		t.Fatalf("DELEGORA_TASK_ID still set after clear: %q", got)
 	}
 }
 
@@ -182,7 +182,7 @@ func TestNewWarmSessionPoolFromEnvDisableSwitch(t *testing.T) {
 	t.Setenv(warmPoolEnvEnabled, "0")
 	if pool := NewWarmSessionPoolFromEnv(slog.New(slog.NewTextHandler(io.Discard, nil))); pool != nil {
 		pool.Close()
-		t.Fatal("expected nil pool when MULTICA_WARM_POOL=0")
+		t.Fatal("expected nil pool when DELEGORA_WARM_POOL=0")
 	}
 
 	t.Setenv(warmPoolEnvEnabled, "1")
@@ -190,7 +190,7 @@ func TestNewWarmSessionPoolFromEnvDisableSwitch(t *testing.T) {
 	t.Setenv(warmPoolEnvMaxIdle, "4")
 	pool := NewWarmSessionPoolFromEnv(slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if pool == nil {
-		t.Fatal("expected non-nil pool when MULTICA_WARM_POOL=1")
+		t.Fatal("expected non-nil pool when DELEGORA_WARM_POOL=1")
 	}
 	defer pool.Close()
 	if pool.idleTTL != 3*time.Minute || pool.maxIdle != 4 {
@@ -214,7 +214,7 @@ func TestCodexWarmPoolReuseAndTokenIsolation(t *testing.T) {
 	}
 
 	// Fake codex app-server that serves multiple turns on the same process,
-	// reads MULTICA_TOKEN from MULTICA_TASK_ENV_FILE on each turn, and reports
+	// reads DELEGORA_TOKEN from DELEGORA_TASK_ENV_FILE on each turn, and reports
 	// cumulative thread token usage.
 	fakeCodex := filepath.Join(dir, "codex")
 	script := `#!/bin/sh
@@ -236,9 +236,9 @@ while IFS= read -r line; do
       turn_num=$((turn_num + 1))
       printf '{"jsonrpc":"2.0","id":%s,"result":{"turn":{"id":"turn-%s"}}}\n' "$id" "$turn_num"
       printf '{"jsonrpc":"2.0","method":"turn/started","params":{"threadId":"thr-warm-1","turn":{"id":"turn-%s"}}}\n' "$turn_num"
-      tok=$(sed -n 's/.*"MULTICA_TOKEN":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
-      tid=$(sed -n 's/.*"MULTICA_TASK_ID":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
-      static_tok="${MULTICA_TOKEN:-EMPTY}"
+      tok=$(sed -n 's/.*"DELEGORA_TOKEN":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
+      tid=$(sed -n 's/.*"DELEGORA_TASK_ID":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
+      static_tok="${DELEGORA_TOKEN:-EMPTY}"
       total_in=$((turn_num * 100))
       total_out=$((turn_num * 10))
       printf '{"jsonrpc":"2.0","method":"thread/tokenUsage/updated","params":{"threadId":"thr-warm-1","turnId":"turn-%s","tokenUsage":{"total":{"inputTokens":%d,"outputTokens":%d},"last":{"inputTokens":100,"outputTokens":10}}}}\n' "$turn_num" "$total_in" "$total_out"
@@ -266,10 +266,10 @@ done
 			WarmPool:       pool,
 			Env: map[string]string{
 				"CODEX_HOME":           codexHome,
-				"MULTICA_TOKEN":        token,
-				"MULTICA_TASK_ID":      taskID,
-				"MULTICA_AGENT_ID":     "agent-1",
-				"MULTICA_WORKSPACE_ID": "ws-1",
+				"DELEGORA_TOKEN":        token,
+				"DELEGORA_TASK_ID":      taskID,
+				"DELEGORA_AGENT_ID":     "agent-1",
+				"DELEGORA_WORKSPACE_ID": "ws-1",
 			},
 		})
 		if err != nil {
@@ -372,9 +372,9 @@ while IFS= read -r line; do
   case "$line" in
     *'"type":"user"'*)
       turn=$((turn + 1))
-      tok=$(sed -n 's/.*"MULTICA_TOKEN":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
-      tid=$(sed -n 's/.*"MULTICA_TASK_ID":"\([^"]*\)".*/\1/p' "$MULTICA_TASK_ENV_FILE")
-      static_tok="${MULTICA_TOKEN:-EMPTY}"
+      tok=$(sed -n 's/.*"DELEGORA_TOKEN":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
+      tid=$(sed -n 's/.*"DELEGORA_TASK_ID":"\([^"]*\)".*/\1/p' "$DELEGORA_TASK_ENV_FILE")
+      static_tok="${DELEGORA_TOKEN:-EMPTY}"
       if [ "$turn" = "1" ]; then
         printf '{"type":"system","subtype":"init","session_id":"claude-warm-1"}\n'
       fi
@@ -409,10 +409,10 @@ done
 			TaskID:         taskID,
 			WarmPool:       pool,
 			Env: map[string]string{
-				"MULTICA_TOKEN":        token,
-				"MULTICA_TASK_ID":      taskID,
-				"MULTICA_AGENT_ID":     "agent-c1",
-				"MULTICA_WORKSPACE_ID": "ws-1",
+				"DELEGORA_TOKEN":        token,
+				"DELEGORA_TASK_ID":      taskID,
+				"DELEGORA_AGENT_ID":     "agent-c1",
+				"DELEGORA_WORKSPACE_ID": "ws-1",
 			},
 		})
 		if err != nil {
@@ -557,10 +557,10 @@ done
 				TaskID:         "task-err-" + tc.name,
 				WarmPool:       pool,
 				Env: map[string]string{
-					"MULTICA_TOKEN":        "mat_err",
-					"MULTICA_TASK_ID":      "task-err-" + tc.name,
-					"MULTICA_AGENT_ID":     "agent-err",
-					"MULTICA_WORKSPACE_ID": "ws-err",
+					"DELEGORA_TOKEN":        "mat_err",
+					"DELEGORA_TASK_ID":      "task-err-" + tc.name,
+					"DELEGORA_AGENT_ID":     "agent-err",
+					"DELEGORA_WORKSPACE_ID": "ws-err",
 				},
 			})
 			if err != nil {
@@ -647,7 +647,7 @@ done
 			Logger:         slog.New(slog.NewTextHandler(io.Discard, nil)),
 			TaskID:         taskID,
 			WarmPool:       pool,
-			Env:            map[string]string{"MULTICA_TASK_ID": taskID},
+			Env:            map[string]string{"DELEGORA_TASK_ID": taskID},
 		})
 		if err != nil {
 			t.Fatalf("New(claude): %v", err)

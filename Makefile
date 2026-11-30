@@ -13,17 +13,17 @@ POSTGRES_USER ?= multica
 POSTGRES_PASSWORD ?= multica
 POSTGRES_PORT ?= 5432
 PORT := $(or $(BACKEND_PORT),$(API_PORT),$(SERVER_PORT),$(PORT),8080)
-ifeq ($(origin MULTICA_PUBLIC_URL), undefined)
-MULTICA_PUBLIC_URL := http://localhost:$(PORT)
+ifeq ($(origin DELEGORA_PUBLIC_URL), undefined)
+DELEGORA_PUBLIC_URL := http://localhost:$(PORT)
 endif
 FRONTEND_PORT ?= 3000
 FRONTEND_ORIGIN ?= http://localhost:$(FRONTEND_PORT)
-MULTICA_APP_URL ?= $(FRONTEND_ORIGIN)
+DELEGORA_APP_URL ?= $(FRONTEND_ORIGIN)
 DATABASE_URL ?= postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
 NEXT_PUBLIC_API_URL ?= http://localhost:$(PORT)
 NEXT_PUBLIC_WS_URL ?= ws://localhost:$(PORT)/ws
 GOOGLE_REDIRECT_URI ?= $(FRONTEND_ORIGIN)/auth/callback
-MULTICA_SERVER_URL ?= ws://localhost:$(PORT)/ws
+DELEGORA_SERVER_URL ?= ws://localhost:$(PORT)/ws
 # Local dev defaults only. Compose passes LOCAL_UPLOAD_BASE_URL and APP_ENV to
 # the self-host backend (where APP_ENV defaults to production); matching on the
 # goal (not the variable's origin) also covers nested selfhost-*start.
@@ -36,11 +36,11 @@ endif
 
 export
 
-# Not `?=`: the bare export above hands every recipe MULTICA_ARGS= (defined, empty). A nested
+# Not `?=`: the bare export above hands every recipe DELEGORA_ARGS= (defined, empty). A nested
 # `make cli ARGS=...` (scripts/dev-full.sh start_daemon) would see it defined, keep it empty and run the
 # CLI with no arguments, which prints the help.
-ifeq ($(strip $(MULTICA_ARGS)),)
-MULTICA_ARGS := $(ARGS)
+ifeq ($(strip $(DELEGORA_ARGS)),)
+DELEGORA_ARGS := $(ARGS)
 endif
 
 COMPOSE := docker compose
@@ -120,20 +120,20 @@ selfhost: ## Create .env if needed, then pull and start the official self-hosted
 			sed -i '' "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i '' -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
-			sed -i '' "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i '' "s#^DELEGORA_VCS_SECRET_KEY=.*#DELEGORA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
 			sed -i '' "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
-			sed -i '' "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i '' "s#^DELEGORA_MFA_SECRET_KEY=.*#DELEGORA_MFA_SECRET_KEY=$$MFA#" .env; \
 			sed -i '' "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		else \
 			sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
-			sed -i "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i "s#^DELEGORA_VCS_SECRET_KEY=.*#DELEGORA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
 			sed -i "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
-			sed -i "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i "s#^DELEGORA_MFA_SECRET_KEY=.*#DELEGORA_MFA_SECRET_KEY=$$MFA#" .env; \
 			sed -i "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		fi; \
-		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, MULTICA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, MULTICA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
+		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, DELEGORA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, DELEGORA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
 	fi
 	@$(MAKE) --no-print-directory selfhost-start ENV_FILE=.env
 
@@ -144,7 +144,7 @@ selfhost-start:
 	@echo "==> Pulling official Delegora images..."
 	@if ! $(COMPOSE) -f docker-compose.selfhost.yml pull --ignore-buildable; then \
 		echo ""; \
-		echo "Official images for tag '$${MULTICA_IMAGE_TAG:-latest}' are not published yet."; \
+		echo "Official images for tag '$${DELEGORA_IMAGE_TAG:-latest}' are not published yet."; \
 		echo "If this is before the first GHCR release, build from the current checkout:"; \
 		echo "  make selfhost-build"; \
 		exit 1; \
@@ -168,20 +168,20 @@ selfhost-build: ## Build backend/web from the current checkout and start the sel
 			sed -i '' "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i '' "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i '' -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
-			sed -i '' "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i '' "s#^DELEGORA_VCS_SECRET_KEY=.*#DELEGORA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
 			sed -i '' "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
-			sed -i '' "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i '' "s#^DELEGORA_MFA_SECRET_KEY=.*#DELEGORA_MFA_SECRET_KEY=$$MFA#" .env; \
 			sed -i '' "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		else \
 			sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$$JWT/" .env; \
 			sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$PGPASS/" .env; \
 			sed -i -E "s#^(DATABASE_URL=postgres://[^:]+:)[^@]*(@.*)#\1$$PGPASS\2#" .env; \
-			sed -i "s#^MULTICA_VCS_SECRET_KEY=.*#MULTICA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
+			sed -i "s#^DELEGORA_VCS_SECRET_KEY=.*#DELEGORA_VCS_SECRET_KEY=$$VCSKEY#" .env; \
 			sed -i "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$$HUBS3/" .env; \
-			sed -i "s#^MULTICA_MFA_SECRET_KEY=.*#MULTICA_MFA_SECRET_KEY=$$MFA#" .env; \
+			sed -i "s#^DELEGORA_MFA_SECRET_KEY=.*#DELEGORA_MFA_SECRET_KEY=$$MFA#" .env; \
 			sed -i "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$$SESS/" .env; \
 		fi; \
-		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, MULTICA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, MULTICA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
+		echo "==> Generated random JWT_SECRET, POSTGRES_PASSWORD, DELEGORA_VCS_SECRET_KEY, HUB_S3_SECRET_KEY, DELEGORA_MFA_SECRET_KEY, and PLATFORM_SESSION_SECRET"; \
 	fi
 	@$(MAKE) --no-print-directory selfhost-build-start ENV_FILE=.env
 
@@ -198,12 +198,12 @@ stack-start: ## Start the self-hosted stack from the images make build-all built
 		exit 1; \
 	fi
 	@echo "==> Starting Delegora from local images (delegora-*:local)..."
-	MULTICA_IMAGE_TAG=local \
-	MULTICA_BACKEND_IMAGE=delegora-backend \
-	MULTICA_WEB_IMAGE=delegora-web \
-	MULTICA_COLLAB_IMAGE=delegora-collab \
-	MULTICA_LANDING_IMAGE=delegora-landing \
-	MULTICA_PLATFORM_IMAGE=delegora-platform \
+	DELEGORA_IMAGE_TAG=local \
+	DELEGORA_BACKEND_IMAGE=delegora-backend \
+	DELEGORA_WEB_IMAGE=delegora-web \
+	DELEGORA_COLLAB_IMAGE=delegora-collab \
+	DELEGORA_LANDING_IMAGE=delegora-landing \
+	DELEGORA_PLATFORM_IMAGE=delegora-platform \
 	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
 	@bash scripts/selfhost-wait.sh official
 
@@ -269,7 +269,7 @@ api-dev: catalog-build ## Run only the Go backend for the current env file
 web-dev: ## Run only the Next.js dev server for the current env file
 	pnpm dev:web
 
-collab-dev: ## Run only the live doc co-editing service (needs COLLAB_SECRET, MULTICA_API_URL)
+collab-dev: ## Run only the live doc co-editing service (needs COLLAB_SECRET, DELEGORA_API_URL)
 	pnpm dev:collab
 
 desktop-dev: ## Run only the Electron desktop app for the current env file
@@ -306,7 +306,7 @@ start: catalog-build ## Start backend and frontend for the current checkout and 
 stop: ## Stop every process of this checkout's stack (app ports, go/next/turbo, installed daemon) for a clean make dev-full
 	$(REQUIRE_ENV)
 	@echo "Stopping services..."
-	@bash scripts/stop-stack.sh "$(CURDIR)" "$(MULTICA_INSTALL_PATH)" "$(PORT)" "$(FRONTEND_PORT)"
+	@bash scripts/stop-stack.sh "$(CURDIR)" "$(DELEGORA_INSTALL_PATH)" "$(PORT)" "$(FRONTEND_PORT)"
 	@case "$(DATABASE_URL)" in \
 		""|*@localhost:*|*@localhost/*|*@127.0.0.1:*|*@127.0.0.1/*|*@\[::1\]:*|*@\[::1\]/*) \
 			echo "✓ App processes stopped. Shared PostgreSQL is still running on localhost:$(POSTGRES_PORT)." ;; \
@@ -407,11 +407,11 @@ server: catalog-build ## Run only the Go server for the current checkout
 # Built, never `go run`: the daemon re-execs its own binary as the
 # execution-environment helper, and go run deletes that binary on exit.
 daemon: catalog-build ## Restart the local agent daemon using the CLI's stored auth/session
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/multica
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/delegora
 	server/bin/delegora daemon restart --profile local
 
-cli: ## Run the multica CLI with ARGS or MULTICA_ARGS from source
-	@$(MAKE) multica MULTICA_ARGS="$(MULTICA_ARGS)"
+cli: ## Run the delegora CLI with ARGS or DELEGORA_ARGS from source
+	@$(MAKE) delegora DELEGORA_ARGS="$(DELEGORA_ARGS)"
 
 agent-pack: ## Install an agent pack into the current workspace (PACK=market-strategist ARGS=--dry-run)
 	@test -n "$(PACK)" || { echo "Usage: make agent-pack PACK=<name> [ARGS=--dry-run]"; ls catalog/packs; exit 2; }
@@ -424,14 +424,14 @@ catalog-build: ## Generate the code built from catalog/ (not committed); the Go 
 # the execution-environment helper (and autostart records it), and go run deletes that binary on exit,
 # so tasks fail with "fork/exec /tmp/go-build...". Those subcommands build server/bin/delegora first.
 # Other subcommands keep go run, which never replaces a binary a running daemon may be watching.
-MULTICA_NEEDS_BUILT_BINARY := $(and $(filter daemon,$(word 1,$(MULTICA_ARGS))),$(filter start restart autostart,$(word 2,$(MULTICA_ARGS))))
+DELEGORA_NEEDS_BUILT_BINARY := $(and $(filter daemon,$(word 1,$(DELEGORA_ARGS))),$(filter start restart autostart,$(word 2,$(DELEGORA_ARGS))))
 
-delegora: catalog-build ## Run the multica CLI entrypoint directly from the Go source tree (daemon start/restart/autostart run the built server/bin/delegora)
-ifneq ($(MULTICA_NEEDS_BUILT_BINARY),)
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/multica
-	cd server && ./bin/delegora $(MULTICA_ARGS)
+delegora: catalog-build ## Run the delegora CLI entrypoint directly from the Go source tree (daemon start/restart/autostart run the built server/bin/delegora)
+ifneq ($(DELEGORA_NEEDS_BUILT_BINARY),)
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/delegora
+	cd server && ./bin/delegora $(DELEGORA_ARGS)
 else
-	cd server && go run -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" ./cmd/multica $(MULTICA_ARGS)
+	cd server && go run -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" ./cmd/delegora $(DELEGORA_ARGS)
 endif
 
 VERSION ?= $(shell git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null || echo dev)
@@ -452,17 +452,17 @@ DATE    ?= $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')
 build: EXE = $(if $(filter windows,$(or $(GOOS),$(shell go env GOOS))),.exe,)
 build: catalog-build ## Build the server, CLI, and migrate binaries into server/bin, then install the daemon binary
 	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT)" -o bin/server$(EXE) ./cmd/server
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora$(EXE) ./cmd/multica
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora$(EXE) ./cmd/delegora
 	cd server && go build -o bin/migrate$(EXE) ./cmd/migrate
 	@$(MAKE) -s install-daemon
 
 # Installs the binary built into server/bin on this machine, so `delegora` on PATH runs this checkout's code.
 # Uses sudo because the default path is root-owned; the password prompt needs a terminal.
-MULTICA_INSTALL_PATH ?= /usr/local/bin/delegora
+DELEGORA_INSTALL_PATH ?= /usr/local/bin/delegora
 
-install-daemon: ## Install server/bin/delegora to MULTICA_INSTALL_PATH (default /usr/local/bin/delegora, uses sudo)
-	sudo install -m 755 server/bin/delegora $(MULTICA_INSTALL_PATH)
-	@echo "✓ Installed $(MULTICA_INSTALL_PATH) from this checkout ($(VERSION))"
+install-daemon: ## Install server/bin/delegora to DELEGORA_INSTALL_PATH (default /usr/local/bin/delegora, uses sudo)
+	sudo install -m 755 server/bin/delegora $(DELEGORA_INSTALL_PATH)
+	@echo "✓ Installed $(DELEGORA_INSTALL_PATH) from this checkout ($(VERSION))"
 
 test: catalog-build ## Run Go tests against the <name>_test database (migrations applied there)
 	$(REQUIRE_ENV)

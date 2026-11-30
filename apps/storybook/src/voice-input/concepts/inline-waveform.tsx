@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ArrowUp, Check, Mic, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Kbd, KbdGroup } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowUp, Check, Mic, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Kbd, KbdGroup } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import { CHAT_SCRIPT } from "../copy";
 import { useStoryEnv } from "../env";
 import { AddButton, AgentPicker, ChatWindowFrame, ComposerSurface, DraftEditor, SendButton, useDemoChat } from "../chat-frame";

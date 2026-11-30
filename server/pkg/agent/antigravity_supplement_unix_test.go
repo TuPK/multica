@@ -16,7 +16,7 @@ import (
 func TestAntigravityExecuteSteersRunningTurnThroughHooks(t *testing.T) {
 	t.Parallel()
 	// "delivered": agy records the injected guidance as the step's user input.
-	// "foreign hook input": Multica's reply was not applied; another hook
+	// "foreign hook input": Delegora's reply was not applied; another hook
 	// injected its own input, which carries no marker.
 	for name, wantDelivered := range map[string]bool{"delivered": true, "foreign hook input": false} {
 		t.Run(name, func(t *testing.T) {
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 printf 'I0630 1 common.go:156] CLI app data directory: %s\n' '` + appDataDir + `' >> "$log"
-printf '%s\n%s\n' "$MULTICA_ANTIGRAVITY_HOOK_URL" "$MULTICA_ANTIGRAVITY_HOOK_TOKEN" > hook-env.txt
+printf '%s\n%s\n' "$DELEGORA_ANTIGRAVITY_HOOK_URL" "$DELEGORA_ANTIGRAVITY_HOOK_TOKEN" > hook-env.txt
 printf '%s\n' '{"event":"init","conversation_id":"conv-steer","init":{}}'
 printf '%s\n' '{"type":"USER_INPUT","step_index":0,"content":"original goal"}' >> '` + transcript + `'
 printf '%s\n' '{"event":"step_update","step_update":{"conversation_id":"conv-steer","step_index":0,"state":"DONE","step_type":"user_input"}}'
@@ -166,7 +166,7 @@ func TestAntigravityExecuteWithoutNegotiationInstallsNothing(t *testing.T) {
 	t.Parallel()
 	cwd := t.TempDir()
 	script := `#!/bin/sh
-printf '%s\n' "${MULTICA_ANTIGRAVITY_HOOK_URL:-unset}" > hook-env.txt
+printf '%s\n' "${DELEGORA_ANTIGRAVITY_HOOK_URL:-unset}" > hook-env.txt
 ls -a .agents > agents-dir.txt 2>&1 || true
 printf '%s\n' '{"event":"init","conversation_id":"conv-plain","init":{}}'
 printf '%s\n' '{"event":"result","result":{"conversation_id":"conv-plain","status":"SUCCESS","response":"done"}}'

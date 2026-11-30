@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "@multica/core/i18n";
+import type { SupportedLocale } from "@delegora/core/i18n";
 
 // HTML lang uses BCP-47 region tags widely recognized by screen readers and
 // font stacks. i18next keeps zh-Hans internally because that is the resource

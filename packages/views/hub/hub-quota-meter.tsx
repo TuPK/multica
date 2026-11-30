@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { hubQuotaOptions, type HubQuotaUsage } from "@multica/core/hub";
-import { cn } from "@multica/ui/lib/utils";
+import { hubQuotaOptions, type HubQuotaUsage } from "@delegora/core/hub";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { formatHubSize } from "./hub-files";
 import { hubQuotaLevel, type HubQuotaLevel } from "./hub-quota-state";

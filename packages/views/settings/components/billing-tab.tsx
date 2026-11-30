@@ -14,7 +14,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   api,
   ApiError,
@@ -23,8 +23,8 @@ import {
   getPlanLimitReached,
   planLimitReached,
   subscribePlanLimitReached,
-} from "@multica/core/api";
-import { autopilotQuotaUsageOptions } from "@multica/core/autopilots";
+} from "@delegora/core/api";
+import { autopilotQuotaUsageOptions } from "@delegora/core/autopilots";
 import {
   type WorkspaceOrder,
   useCancelWorkspaceScheduledPlanChange,
@@ -48,11 +48,11 @@ import {
   workspaceSubscriptionPricesOptions,
   workspaceSubscriptionSummaryOptions,
   workspaceSubscriptionUsageOptions,
-} from "@multica/core/billing";
-import { useFeatureEnabled } from "@multica/core/config";
-import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@multica/core/feature-flags";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useCan } from "@multica/core/permissions";
+} from "@delegora/core/billing";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@delegora/core/feature-flags";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useCan } from "@delegora/core/permissions";
 import type {
   PurchaseWorkspaceSeatsRequest,
   QuotaRequest,
@@ -62,12 +62,12 @@ import type {
   WorkspacePlanChangePreview,
   WorkspaceSeatPurchasePreview,
   WorkspaceSubscriptionInterval,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
+} from "@delegora/ui/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,10 +77,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   Dialog,
   DialogContent,
@@ -88,29 +88,29 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverDescription,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/popover";
 import {
   Progress,
   ProgressLabel,
   ProgressValue,
-} from "@multica/ui/components/ui/progress";
+} from "@delegora/ui/components/ui/progress";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useLocale, useT } from "../../i18n";
 import { useNavigation } from "../../navigation";
 import { openExternal } from "../../platform";

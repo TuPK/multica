@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialFigure, useDemoCopy } from "./demo-kit";
 
 type Command = "mention" | "issue";
@@ -12,7 +12,7 @@ const copy = {
     title: "How messages flow between your chat app and Delegora",
     tabs: { mention: "@mention → Quick reply", issue: "/issue → Tracked issue" } as Record<Command, string>,
     channelZone: "SLACK / LARK / TELEGRAM / WECOM / DISCORD",
-    multicaZone: "MULTICA WORKSPACE",
+    delegoraZone: "DELEGORA WORKSPACE",
     msgMention: "@Engineer Summarize today's failed CI checks",
     msgIssue: "/issue Fix flaky checkout test on Safari",
     bridgeTitle: "Connected Bot",
@@ -32,7 +32,7 @@ const copy = {
     title: "外部聊天工具与 Delegora 之间的消息流转",
     tabs: { mention: "@提及 → 群内直接回复", issue: "/issue → 建单并启动运行" } as Record<Command, string>,
     channelZone: "SLACK / 飞书 / 钉钉 / 企业微信 / TELEGRAM",
-    multicaZone: "MULTICA 工作区",
+    delegoraZone: "DELEGORA 工作区",
     msgMention: "@Engineer 汇总今天失败的 CI 检查",
     msgIssue: "/issue 修复 Safari 结算页偶发测试失败",
     bridgeTitle: "已接入的智能体 Bot",
@@ -52,7 +52,7 @@ const copy = {
     title: "外部聊天工具與 Delegora 之間的訊息流轉",
     tabs: { mention: "@提及 → 群內回覆", issue: "/issue → 建立任務並執行" } as Record<Command, string>,
     channelZone: "SLACK / 飛書 / 釘釘 / 企業微信 / TELEGRAM",
-    multicaZone: "MULTICA 工作區",
+    delegoraZone: "DELEGORA 工作區",
     msgMention: "@Engineer 彙整今天失敗的 CI 檢查",
     msgIssue: "/issue 修復 Safari 結帳頁偶發測試失敗",
     bridgeTitle: "已接入的智能體 Bot",
@@ -72,7 +72,7 @@ const copy = {
     title: "チャットツールと Delegora 間のメッセージ連携",
     tabs: { mention: "@メンション → スレッド返信", issue: "/issue → タスク作成・実行" } as Record<Command, string>,
     channelZone: "SLACK / LARK / TELEGRAM / DISCORD",
-    multicaZone: "MULTICA ワークスペース",
+    delegoraZone: "DELEGORA ワークスペース",
     msgMention: "@Engineer 今日の失敗した CI をまとめて",
     msgIssue: "/issue Safari の決済テストの失敗を修正",
     bridgeTitle: "連携済み Bot",
@@ -92,7 +92,7 @@ const copy = {
     title: "외부 메신저와 Delegora 간 메시지 흐름",
     tabs: { mention: "@멘션 → 스레드 답변", issue: "/issue → 태스크 생성·실행" } as Record<Command, string>,
     channelZone: "SLACK / LARK / TELEGRAM / DISCORD",
-    multicaZone: "MULTICA 워크스페이스",
+    delegoraZone: "DELEGORA 워크스페이스",
     msgMention: "@Engineer 오늘 실패한 CI 체크 요약해 줘",
     msgIssue: "/issue Safari 결제 테스트 간헐 실패 수정",
     bridgeTitle: "연결된 Bot",
@@ -112,7 +112,7 @@ const copy = {
     title: "Échanges entre votre messagerie et Delegora",
     tabs: { mention: "@mention → Réponse directe", issue: "/issue → Création de tâche" } as Record<Command, string>,
     channelZone: "SLACK / LARK / TELEGRAM / DISCORD",
-    multicaZone: "ESPACE MULTICA",
+    delegoraZone: "ESPACE DELEGORA",
     msgMention: "@Engineer Résume les échecs CI du jour",
     msgIssue: "/issue Corriger le test Safari instable",
     bridgeTitle: "Bot connecté",
@@ -132,7 +132,7 @@ const copy = {
     title: "Como as mensagens fluem entre seu app de chat e o Delegora",
     tabs: { mention: "@menção → Resposta rápida", issue: "/issue → Tarefa acompanhada" } as Record<Command, string>,
     channelZone: "SLACK / LARK / TELEGRAM / WECOM / DISCORD",
-    multicaZone: "ESPAÇO MULTICA",
+    delegoraZone: "ESPAÇO DELEGORA",
     msgMention: "@Engineer Resuma falhas CI",
     msgIssue: "/issue Corrigir teste Safari",
     bridgeTitle: "Bot conectado",
@@ -215,7 +215,7 @@ export function ChannelChatDemo() {
         {/* Right: Delegora Workspace Result */}
         <rect x="434" y="14" width="194" height="134" rx="5" fill="var(--background)" stroke="var(--border)" />
         <text x="446" y="33" fill="var(--muted-foreground)" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="0.7">
-          {t.multicaZone}
+          {t.delegoraZone}
         </text>
         <rect x="446" y="48" width="170" height="68" rx="4" fill="var(--accent)" stroke="var(--primary)" strokeWidth="1.4" />
         <text x="456" y="72" fill="var(--foreground)" fontSize="12" fontWeight="600">

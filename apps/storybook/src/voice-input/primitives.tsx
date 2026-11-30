@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { AlertCircle, MicOff, RotateCcw } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Kbd } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+import { AlertCircle, MicOff, RotateCcw } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Kbd } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import type { Copy } from "./copy";
 import type { VoiceError } from "./voice-session";
 import "./voice.css";

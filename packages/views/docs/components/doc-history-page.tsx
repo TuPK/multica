@@ -3,19 +3,19 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Button } from "@multica/ui/components/ui/button";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Button } from "@delegora/ui/components/ui/button";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
 import {
   docDetailOptions,
   docVersionsOptions,
   docVersionOptions,
   isDocNotFound,
   useUpdateDoc,
-} from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ReadonlyContent } from "../../editor";
 import { BreadcrumbHeader } from "../../layout/breadcrumb-header";
 import { AppLink, useNavigation } from "../../navigation";

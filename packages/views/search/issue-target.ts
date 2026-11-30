@@ -2,14 +2,14 @@
 
 import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import type { BatchIssueLabelOps, Issue, UpdateIssueRequest } from "@multica/core/types";
-import { errorCode } from "@multica/core/api";
-import { useCommandBarContextStore, type CommandBarContext } from "@multica/core/command-bar";
-import { noteInboxBarAction, type InboxBarAction } from "@multica/core/inbox/auto-archive";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useBatchUpdateIssues, useUpdateIssue } from "@multica/core/issues/mutations";
-import { useModalStore } from "@multica/core/modals";
+import type { BatchIssueLabelOps, Issue, UpdateIssueRequest } from "@delegora/core/types";
+import { errorCode } from "@delegora/core/api";
+import { useCommandBarContextStore, type CommandBarContext } from "@delegora/core/command-bar";
+import { noteInboxBarAction, type InboxBarAction } from "@delegora/core/inbox/auto-archive";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useBatchUpdateIssues, useUpdateIssue } from "@delegora/core/issues/mutations";
+import { useModalStore } from "@delegora/core/modals";
 import { runConfirmIntent } from "../issues/actions/run-confirm-gate";
 import { useBatchResultToast } from "../issues/components/batch-result-toast";
 import { useT } from "../i18n";

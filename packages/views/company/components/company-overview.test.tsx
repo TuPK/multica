@@ -20,8 +20,8 @@ vi.mock("@tanstack/react-query", () => ({
   }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/company", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/company", () => ({
   COMPANY_SLOTS: 6,
   companyFloorsOptions: () => ({ queryKey: ["floors"] }),
   useDeleteCompanyFloor: () => ({ mutate: vi.fn(), isPending: false }),
@@ -29,7 +29,7 @@ vi.mock("@multica/core/company", () => ({
   useCreateCompanyFloor: () => ({ mutate: vi.fn(), isPending: false }),
   useSetCompanySeats: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   squadListOptions: () => ({ queryKey: ["squads"] }),
   workspaceKeys: { squads: () => ["squads"], agents: () => ["agents"] },
@@ -83,7 +83,7 @@ function renderOverview(search = "") {
     pathname: "/acme/company",
     searchParams: new URLSearchParams(search),
     hash: "",
-    getShareableUrl: (path) => `https://multica.test${path}`,
+    getShareableUrl: (path) => `https://delegora.test${path}`,
   };
   renderWithI18n(
     <NavigationProvider value={adapter}>

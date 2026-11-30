@@ -1,4 +1,4 @@
-module github.com/multica-ai/multica/platform-management
+module github.com/TuPK/multica/platform-management
 
 go 1.26.9
 

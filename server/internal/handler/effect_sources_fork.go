@@ -7,11 +7,11 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	publicapiv1 "github.com/multica-ai/multica/server/pkg/publicapi/v1"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	publicapiv1 "github.com/TuPK/multica/server/pkg/publicapi/v1"
 )
 
 // effectStatusRecorder keeps the status a handler wrote, so the effect event can
@@ -33,7 +33,7 @@ func (rec *effectStatusRecorder) Write(b []byte) (int, error) {
 	return rec.ResponseWriter.Write(b)
 }
 
-// EffectCLIMiddleware logs each mutating request that comes from the multica CLI as
+// EffectCLIMiddleware logs each mutating request that comes from the delegora CLI as
 // one write_internal effect (durable spec 4.5, source cli). A request the policy
 // blocks gets 403. It is a no-op for other clients, for reads, and for requests
 // that are not a workspace member's: those reach the handler, which refuses them.
@@ -71,7 +71,7 @@ func (h *Handler) EffectCLIMiddleware(next http.Handler) http.Handler {
 			Target:        r.Method + " " + r.URL.Path,
 			Class:         connectedapps.EffectWriteInternal,
 			Reversibility: connectedapps.ReversibilityReversible,
-			Summary:       "multica CLI: " + r.Method + " " + r.URL.Path,
+			Summary:       "delegora CLI: " + r.Method + " " + r.URL.Path,
 			Prior:         connectedapps.PolicyAllow,
 		}
 		if task, ok := h.taskFromRequestHeader(r); ok {

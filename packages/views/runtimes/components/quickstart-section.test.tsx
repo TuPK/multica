@@ -2,18 +2,18 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { RuntimeQuickstartRequest } from "@multica/core/types";
-import { I18nProvider } from "@multica/core/i18n/react";
+import type { RuntimeQuickstartRequest } from "@delegora/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enRuntimes from "../../locales/en/runtimes.json";
 
 const mockQuickstart = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   useRuntimeQuickstart: (...args: unknown[]) => mockQuickstart(...args),
 }));
 

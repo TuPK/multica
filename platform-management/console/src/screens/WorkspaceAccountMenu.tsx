@@ -6,7 +6,7 @@ import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ArrowUpCircle, Ban, CalendarClock, CheckCircle2, Download, Lock, RotateCcw, Trash2, UserPlus } from "@multica/ui/icons";
+import { ArrowUpCircle, Ban, CalendarClock, CheckCircle2, Download, Lock, RotateCcw, Trash2, UserPlus } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { TypeToConfirmDialog } from "../components/TypeToConfirmDialog";

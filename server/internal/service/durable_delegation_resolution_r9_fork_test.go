@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 func TestDelegatedSettleResolvesOnlyAppliedPrediction(t *testing.T) {

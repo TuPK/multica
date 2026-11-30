@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Agent, AgentRuntime } from "@multica/core/types";
-import { ApiError } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
+import type { Agent, AgentRuntime } from "@delegora/core/types";
+import { ApiError } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../../locales/en/common.json";
 import enAgents from "../../../locales/en/agents.json";
 import { McpConfigTab } from "./mcp-config-tab";
@@ -27,7 +27,7 @@ const workspaceMcp = vi.hoisted(() => ({
 // The workspace section reads the agent's assignments plus the library.
 // Stubbing the query options keeps this a pure render test — the real ones
 // would hit fetch.
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentMcpServersOptions: (agentId: string) => ({
     queryKey: ["agents", agentId, "mcp-servers"],
     queryFn: () => Promise.resolve(workspaceMcp.assigned),
@@ -40,7 +40,7 @@ vi.mock("@multica/core/workspace/queries", () => ({
   }),
 }));
 
-vi.mock("@multica/core/workspace/mutations", () => ({
+vi.mock("@delegora/core/workspace/mutations", () => ({
   useAddAgentMcpServer: () => ({ mutateAsync: mockAddServer, isPending: false }),
   useSetAgentMcpServerEnabled: () => ({ mutateAsync: mockSetEnabled, isPending: false }),
   useRemoveAgentMcpServer: () => ({ mutateAsync: mockRemoveServer, isPending: false }),
@@ -58,10 +58,10 @@ const wsServer = (over: Record<string, unknown>) => ({
 
 // The tab reads discovery through runtimeCapabilitiesOptions; existing tests
 // render with runtime={null} so the query stays disabled and never fires.
-vi.mock("@multica/core/runtimes", async () => {
+vi.mock("@delegora/core/runtimes", async () => {
   const actual =
-    await vi.importActual<typeof import("@multica/core/runtimes")>(
-      "@multica/core/runtimes",
+    await vi.importActual<typeof import("@delegora/core/runtimes")>(
+      "@delegora/core/runtimes",
     );
   return {
     ...actual,

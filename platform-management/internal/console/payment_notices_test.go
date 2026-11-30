@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 )
 
 const (

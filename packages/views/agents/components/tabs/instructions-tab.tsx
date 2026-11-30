@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Save } from "@multica/ui/icons";
-import type { Agent } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+import { Loader2, Save } from "@delegora/ui/icons";
+import type { Agent } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { ReadonlyContent } from "../../../editor/readonly-content";
 import { useT } from "../../../i18n";
 import { SettingsViewTabs } from "../../../settings/components/settings-layout";

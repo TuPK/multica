@@ -2,17 +2,17 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { useChatStore } from "@multica/core/chat";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { useChatStore } from "@delegora/core/chat";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { useT } from "../../i18n";
 import { canAssignAgent } from "../../issues/components/pickers/assignee-picker";
 import { SettingsRow } from "./settings-layout";

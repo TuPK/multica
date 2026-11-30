@@ -13,14 +13,14 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/entitlement/entitlementtest"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/planlimit"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement/entitlementtest"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/planlimit"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Database tests for the quota gates of platform spec 5.7 and the owner limit.
@@ -401,7 +401,7 @@ func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 
 // ---- no cloud ---------------------------------------------------------------
 
-// MULTICA_CLOUD_URL empty: the client is disabled, every gate is off, and
+// DELEGORA_CLOUD_URL empty: the client is disabled, every gate is off, and
 // creation is as it was.
 func TestPlanLimitGatesAreOffWithoutACloudURL(t *testing.T) {
 	requirePlanLimitDB(t)

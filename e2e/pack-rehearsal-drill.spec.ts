@@ -242,7 +242,7 @@ test.describe("Pack rehearsal drill: the upstream bundle, import to published wo
     await noHorizontalScroll(page, "squad without a workflow at 1280px");
     await newWorkflow.click();
     await page.getByRole("button", { name: /import a file/i }).click();
-    await page.getByPlaceholder(/multica\.flow-manifest\/v1/).fill(readFileSync(MANIFEST_FILE, "utf8"));
+    await page.getByPlaceholder(/delegora\.flow-manifest\/v1/).fill(readFileSync(MANIFEST_FILE, "utf8"));
     await page.getByRole("button", { name: /^import$/i }).click();
     await page.waitForURL(new RegExp(`/squads/${done.squad_id}/workflows/[0-9a-f-]{36}`), { timeout: 30_000 });
     const draftId = page.url().split("/workflows/")[1]!.split(/[?#]/)[0]!;

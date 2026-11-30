@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_APPEARANCE, useAppearanceStore } from "@multica/core/appearance";
-import { UI_EASE_OUT_CSS } from "@multica/ui/lib/motion";
+import { DEFAULT_APPEARANCE, useAppearanceStore } from "@delegora/core/appearance";
+import { UI_EASE_OUT_CSS } from "@delegora/ui/lib/motion";
 import {
   createIssueDropAnimation,
   ISSUE_DROP_DURATION_MS,

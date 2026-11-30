@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { useCustomPricingStore } from "@multica/core/runtimes/custom-pricing-store";
-import type { AgentRuntime, RuntimeUsage } from "@multica/core/types";
+import { useCustomPricingStore } from "@delegora/core/runtimes/custom-pricing-store";
+import type { AgentRuntime, RuntimeUsage } from "@delegora/core/types";
 
 import {
   addDaysIso,

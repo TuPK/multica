@@ -86,7 +86,7 @@ if (!baseRef || !scenario) {
  */
 let apiUrl;
 if (scenario.core) {
-  const missing = ["MULTICA_DEV_PROFILE", "DATABASE_URL", "PORT"].filter((name) => !process.env[name]);
+  const missing = ["DELEGORA_DEV_PROFILE", "DATABASE_URL", "PORT"].filter((name) => !process.env[name]);
   if (missing.length > 0) {
     console.error(
       `--scenario ${scenarioName} needs a local API: start one with \`make up C=api ARGS="--ephemeral"\`, then run this ` +
@@ -277,7 +277,7 @@ async function measure(ref, label) {
     const buildEnv = { ...process.env, ...sameOrigin };
     const buildLog = execFileSync(
       "pnpm",
-      ["exec", "turbo", "build", "--filter=@multica/web", `--cache-dir=${buildCache}`],
+      ["exec", "turbo", "build", "--filter=@delegora/web", `--cache-dir=${buildCache}`],
       { cwd: checkout, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], env: buildEnv },
     );
     process.stdout.write(buildLog);
@@ -286,7 +286,7 @@ async function measure(ref, label) {
 
     port = await freePort();
     const startStart = Date.now();
-    server = spawn("pnpm", ["--filter", "@multica/web", "start"], {
+    server = spawn("pnpm", ["--filter", "@delegora/web", "start"], {
       cwd: checkout,
       env: { ...process.env, ...sameOrigin, PORT: String(port), REMOTE_API_URL: apiUrl ?? "http://127.0.0.1:1" },
       stdio: "ignore",

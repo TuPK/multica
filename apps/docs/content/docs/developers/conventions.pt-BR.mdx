@@ -31,11 +31,11 @@ O monorepo impõe fronteiras rígidas entre pacotes:
 | Pacote | Pode depender de | NÃO deve depender de |
 | --- | --- | --- |
 | `packages/core` | nada específico de aplicativo | `react-dom`, `next/*`, bibliotecas de UI, `process.env`, acesso direto a `localStorage` ou `sessionStorage` (persista via `StorageAdapter`; apenas `analytics/exception-dedupe.ts` e `appearance/safe-mode.ts` usam `sessionStorage` com escopo de aba) |
-| `packages/ui` | nada | `@multica/core`, lógica de negócios |
+| `packages/ui` | nada | `@delegora/core`, lógica de negócios |
 | `packages/views` | `core/`, `ui/` | `next/*`, `react-router-dom`, definições de store |
 | `apps/web/platform/` | `next/*` | outros aplicativos |
 | `apps/desktop/.../platform/` | `react-router-dom`, electron | outros aplicativos |
-| `apps/mobile/` | tipos e funções puras de `@multica/core`, por meio do subcaminho próprio de cada módulo | Páginas React de Web/Desktop, stores e implementações de plataforma, incluindo barrels do core que os reexportam |
+| `apps/mobile/` | tipos e funções puras de `@delegora/core`, por meio do subcaminho próprio de cada módulo | Páginas React de Web/Desktop, stores e implementações de plataforma, incluindo barrels do core que os reexportam |
 
 O `AGENTS.md` da raiz é a fonte para essas fronteiras e suas exceções restritas; altere ambos juntos. O lint impõe a linha de `packages/core` (`packages/core/eslint.config.mjs`) e os imports do core no mobile (`apps/mobile/eslint.config.js`).
 

@@ -17,7 +17,7 @@ set -euo pipefail
 #
 # A pack is a directory with pack.json, the agent's instructions file, and
 # skills/<name>/SKILL.md (plus supporting files) for every skill it lists.
-# Run `delegora login` first; set MULTICA_WORKSPACE_ID to pick a workspace.
+# Run `delegora login` first; set DELEGORA_WORKSPACE_ID to pick a workspace.
 # ==========================================================================
 
 usage() { sed -n '4,19p' "$0" | sed 's/^# \{0,1\}//'; }

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { RuntimeModel } from "@multica/core/types";
+import type { RuntimeModel } from "@delegora/core/types";
 import { commonModels, commonThinkingLevels, sharedValue, thinkingLevelsFor } from "./squad-bulk-execution";
 
 const LOW = { value: "low", label: "Low" };

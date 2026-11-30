@@ -2,30 +2,30 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { Issue, Project } from "@multica/core/types";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { childIssueProgressOptions } from "@multica/core/issues/queries";
-import { issueSurfaceGanttOptions } from "@multica/core/issues/surface/repository";
-import type { IssueSurfaceQueryPlan } from "@multica/core/issues/surface/query-plan";
+import type { Issue, Project } from "@delegora/core/types";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { childIssueProgressOptions } from "@delegora/core/issues/queries";
+import { issueSurfaceGanttOptions } from "@delegora/core/issues/surface/repository";
+import type { IssueSurfaceQueryPlan } from "@delegora/core/issues/surface/query-plan";
 import {
   filterDependencyState,
   type FilterDependencySource,
   type FilterDependencyState,
-} from "@multica/core/issues/surface/filter-dependency";
-import type { IssueStatus, ProjectStatus, PropertyFilterValue } from "@multica/core/types";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+} from "@delegora/core/issues/surface/filter-dependency";
+import type { IssueStatus, ProjectStatus, PropertyFilterValue } from "@delegora/core/types";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import {
   advancedFilterUsesField,
   statusColumnFilter,
   type AdvancedFilterGroup,
   type DueDateFilter,
-} from "@multica/core/issues/stores/filter-tree";
+} from "@delegora/core/issues/stores/filter-tree";
 import { useColumnWorkflow, workflowColumns } from "../utils/workflow-columns";
-import { issueBehavesAsAny, statusColumnKeys, visibleStatusKeys } from "@multica/core/issues";
+import { issueBehavesAsAny, statusColumnKeys, visibleStatusKeys } from "@delegora/core/issues";
 import type {
   IssueRelationFilter,
   NegatableFilterDimension,
-} from "@multica/core/issues/stores/view-store";
+} from "@delegora/core/issues/stores/view-store";
 import {
   applyIssueFilters,
   type IssueFilterState,

@@ -147,8 +147,8 @@ export function createZhDict(): LandingDict {
       {
         heading: "其他条件",
         bullets: [
-          "品牌：除非获得我们的书面品牌豁免，请保留 Multica 界面中显示的 Multica Logo、产品名称以及版权和署名信息。",
-          "署名：如果你只基于 Multica 的后端、守护进程或 CLI 构建产品、不使用 Multica 界面，需要保留版权和 NOTICE 信息，并在面向用户的文档中注明产品基于 Multica 构建，附上 [GitHub 仓库](https://github.com/multica-ai/multica)链接。",
+          "品牌：除非获得我们的书面品牌豁免，请保留 Delegora 界面中显示的 Delegora Logo、产品名称以及版权和署名信息。",
+          "署名：如果你只基于 Delegora 的后端、守护进程或 CLI 构建产品、不使用 Delegora 界面，需要保留版权和 NOTICE 信息，并在面向用户的文档中注明产品基于 Delegora 构建，附上 [GitHub 仓库](https://github.com/multica-ai/multica)链接。",
           "Fork：公开发布 fork 的源代码不算托管服务，不需要商业授权。但任何用这个 fork 运营托管服务的人，都需要各自获得商业授权。",
           "商业授权和品牌豁免是两项独立的授权，获得其中一项不代表获得另一项。",
         ],
@@ -299,7 +299,7 @@ export function createZhDict(): LandingDict {
           "小队交接会显示交给了谁及原因，达到上限、运行失败或小队归档时交回队长。",
           "使用 Hermes 0.22.3 及以上版本时，可在 Issue 和聊天中给运行中的 Hermes 追加指令。",
           "在聊天的「唤醒」面板里直接修改唤醒时间。",
-          "multica://open/chat 链接可在桌面端打开指定聊天，已打开的标签页会直接复用。",
+          "delegora://open/chat 链接可在桌面端打开指定聊天，已打开的标签页会直接复用。",
           "运行时列表会显示每个运行时的共享范围，所有者可直接在列表里修改。",
         ],
         improvements: [
@@ -458,7 +458,7 @@ export function createZhDict(): LandingDict {
         title: "智能体接入微信、聊天自动回访、回复中途补充要求，以及项目文件夹",
         changes: [],
         features: [
-          "扫码即可把智能体接入微信，在微信私聊中与它对话并收发文件。自托管服务器需配置 MULTICA_WEIXIN_SECRET_KEY 才能开启。",
+          "扫码即可把智能体接入微信，在微信私聊中与它对话并收发文件。自托管服务器需配置 DELEGORA_WEIXIN_SECRET_KEY 才能开启。",
           "在聊天中让智能体在某件事完成后告诉你，它会回到同一个对话里汇报。",
           "在聊天中让智能体找人要答复、决定或评审时，它默认会回来汇报结果。",
           "智能体在聊天中回复时，你可以继续补充要求，内容会并入当前回复，不会打断它。",
@@ -523,7 +523,7 @@ export function createZhDict(): LandingDict {
           "可从 Cmd+K 打开视图，侧栏视图都显示计数，桌面端的新建任务和搜索移到应用导航栏。",
           "内容字号与界面字号使用同样的滑块。",
           "新建任务窗口记住上次尺寸，PR 标记可直接打开 PR，侧栏项目可改用简洁图标。",
-          "主题商店始终开启，并按下载量排序；MULTICA_THEME_STORE 不再能关闭它。",
+          "主题商店始终开启，并按下载量排序；DELEGORA_THEME_STORE 不再能关闭它。",
         ],
         fixes: [
           "CLI 行内文本中的反斜杠按原样保留，Windows 路径、正则表达式和 LaTeX 不再被改写。依赖 \\n 等转义的脚本请改传真实字符，或使用命令支持的文件或 stdin 输入。",
@@ -587,7 +587,7 @@ export function createZhDict(): LandingDict {
           "修复 Antigravity 续跑、Hermes 检测、Linux 上的 ZCode、mise 安装的运行时，以及 macOS 上运行结束时误报失败。",
           "Claude 执行日志保留思考内容，Copilot 会上报新会话的用量。",
           "提高运行时并发上限后会立即开始等待中的任务，重复 checkout 会复用同一目录、分支和权限。",
-          "连接自托管服务器的守护进程默认在任务完成 14 天后删除其工作目录，与 Cloud 一致。如需保留，请在升级守护进程前设置 MULTICA_GC_COMPLETED_TASK_TTL=0。",
+          "连接自托管服务器的守护进程默认在任务完成 14 天后删除其工作目录，与 Cloud 一致。如需保留，请在升级守护进程前设置 DELEGORA_GC_COMPLETED_TASK_TTL=0。",
           "用量按准确的自然日统计，接受乱序上报，并补齐新模型的价格。",
           "修复了取消上传、安装失败、永不触发的计划、交付物链接、文件大小和环境变量编辑的一些小问题。",
         ],
@@ -668,7 +668,7 @@ export function createZhDict(): LandingDict {
           "技能列表支持搜索。",
           "可以在智能体属性侧栏查看和设置思考级别，Kiro 也会按设置的思考级别运行。",
           "守护进程的空闲和工具静默 watchdog 可以写在配置文件里，也可以用启动参数覆盖；设为 0s 关闭对应限制。",
-          "可以用 MULTICA_MAX_PREVIEW_SIZE 设置文本和 HTML 附件的内联预览上限，默认 2 MiB，最高 16 MiB。",
+          "可以用 DELEGORA_MAX_PREVIEW_SIZE 设置文本和 HTML 附件的内联预览上限，默认 2 MiB，最高 16 MiB。",
           "评论里的图片滚动到才加载，并预留好尺寸，长讨论不再频繁跳动。",
           "聊天历史和智能体的最近工作列表很长时也保持流畅。",
           "运行时侧栏显示在线机器数量。",
@@ -1798,7 +1798,7 @@ export function createZhDict(): LandingDict {
         fixes: [
           "跑不起来的智能体 CLI 会直接告诉你怎么修好。",
           "别人的私有运行时不会再被 API 或 CLI 拿去用。",
-          "任务残留不会再让整个目录里的 multica 命令失效。",
+          "任务残留不会再让整个目录里的 delegora 命令失效。",
           "用 Volta 或 Vite Plus 装的智能体现在能被识别了。",
           "对话里最后一条回复和输入框之间的间距回来了。",
           "深色模式下当前标签页不再出现暗色方块，悬停圆角也完整了。",
@@ -1979,7 +1979,7 @@ export function createZhDict(): LandingDict {
           "执行记录里能看到每次运行的花费，以及整个任务的合计。",
           "静音评论通知后，@ 到你的消息依然会送达。",
           "手机上聊天以全屏打开，输入框会浮在键盘上方。",
-          "手动替换 multica 或 Agent CLI 后自动生效，不用重启。",
+          "手动替换 delegora 或 Agent CLI 后自动生效，不用重启。",
         ],
         improvements: [
           "智能体每次运行读取的说明更短，留给工作的空间更多。",
@@ -2445,7 +2445,7 @@ export function createZhDict(): LandingDict {
           "创建任务时选择的标签，现在每次都会和任务一起保存。",
           "把带格式的文本粘贴进评论，不会再留下多余的 ++ 符号。",
           "鼠标只是从头像上划过时，不会再弹出悬浮卡片。",
-          "Linux 桌面应用现在会以 multica-desktop 的名字安装。",
+          "Linux 桌面应用现在会以 delegora-desktop 的名字安装。",
         ],
       },
       {
@@ -2751,7 +2751,7 @@ export function createZhDict(): LandingDict {
           "Slack 聊天智能体不再逐句解说自己在读历史，改为静默阅读、直接给出正式回复。",
           "自托管的本地磁盘部署中，附件预览（PDF / HTML）恢复正常显示。（社区反馈）",
           "修复了 Cursor 与 Kiro 运行时结束时 task 结果不入库的问题，最终回复不再丢失。",
-          "自托管的 docker-compose.selfhost.yml 现在会把 MULTICA_SLACK_SECRET_KEY 透传到后端容器。（社区反馈）",
+          "自托管的 docker-compose.selfhost.yml 现在会把 DELEGORA_SLACK_SECRET_KEY 透传到后端容器。（社区反馈）",
           "任务面板顶部「N 个任务正在处理中」的胶囊改为按任务数去重。",
           "自托管匿名来源统计的上报地址恢复到正式的 Delegora API。",
           "评论的定位高亮改为纯背景色，根评论和回复的行为保持一致。",
@@ -3838,7 +3838,7 @@ export function createZhDict(): LandingDict {
         ],
         improvements: [
           "Server 用 Redis 缓存 PAT / Daemon Token 校验，大型团队不再让 DB 抗下每次请求",
-          "后端支持通过 `MULTICA_CLAUDE_ARGS` / `MULTICA_CODEX_ARGS` 配置 Agent CLI 默认参数",
+          "后端支持通过 `DELEGORA_CLAUDE_ARGS` / `DELEGORA_CODEX_ARGS` 配置 Agent CLI 默认参数",
           "Manual 与 Agent 创建任务共享同一个 Dialog 外壳，picker Agent 会被默认设为 assignee",
         ],
         fixes: [
@@ -4289,7 +4289,7 @@ export function createZhDict(): LandingDict {
           "打开的任务不再分页限制全量加载，已关闭的任务滚动分页",
           "JWT 和 CloudFront Cookie 有效期从 72 小时延长至 30 天",
           "重新登录后记住上次选择的工作区",
-          "守护进程确保 Agent task 环境中 multica CLI 在 PATH 上",
+          "守护进程确保 Agent task 环境中 delegora CLI 在 PATH 上",
           "新增 PR 模板和面向 Agent 的 CLI 安装指南",
         ],
       },
@@ -4506,7 +4506,7 @@ export function createZhDict(): LandingDict {
         discordTitle: "加入 Discord",
         discordBody: "提问、分享工作流，和团队直接交流。",
         join: "加入",
-        xTitle: "关注 @MulticaAI",
+        xTitle: "关注 @DelegoraAI",
         xBody: "新版本发布和接下来的计划。",
         follow: "关注",
       },

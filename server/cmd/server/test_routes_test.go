@@ -7,16 +7,16 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
 )
 
-// routerWithTestRoutes builds a router with MULTICA_TEST_ROUTES set to flag. The
+// routerWithTestRoutes builds a router with DELEGORA_TEST_ROUTES set to flag. The
 // router reads the flag when it is built, so each case builds its own.
 func routerWithTestRoutes(t *testing.T, flag string) *httptest.Server {
 	t.Helper()
-	t.Setenv("MULTICA_TEST_ROUTES", flag)
+	t.Setenv("DELEGORA_TEST_ROUTES", flag)
 	// Test routes need a development environment: any other APP_ENV, unset included, is production.
 	t.Setenv("APP_ENV", "development")
 	srv := httptest.NewServer(NewRouter(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil))

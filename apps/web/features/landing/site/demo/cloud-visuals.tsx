@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, ChevronDown, CircleCheck, GitBranch, GitPullRequest, Laptop, Lock, Plus, Server, X, type IconComponent } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { StatusIcon } from "@multica/views/issues/components/status-icon";
-import { PriorityIcon } from "@multica/views/issues/components/priority-icon";
-import { ProviderLogo } from "@multica/views/runtimes/components/provider-logo";
+import { Check, ChevronDown, CircleCheck, GitBranch, GitPullRequest, Laptop, Lock, Plus, Server, X, type IconComponent } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { StatusIcon } from "@delegora/views/issues/components/status-icon";
+import { PriorityIcon } from "@delegora/views/issues/components/priority-icon";
+import { ProviderLogo } from "@delegora/views/runtimes/components/provider-logo";
 import { Chip } from "./feature-visuals";
 import {
   AppWindow,

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatWakeup } from "@multica/core/types";
+import type { ChatWakeup } from "@delegora/core/types";
 import enChat from "../../locales/en/chat.json";
 import enCommon from "../../locales/en/common.json";
 import enInbox from "../../locales/en/inbox.json";
@@ -10,11 +10,11 @@ import enInbox from "../../locales/en/inbox.json";
 const reschedule = vi.hoisted(() => vi.fn());
 const toastError = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/api", async (original) => ({
-  ...(await original<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (original) => ({
+  ...(await original<typeof import("@delegora/core/api")>()),
   api: { rescheduleChatWakeup: reschedule },
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
 vi.mock("sonner", () => ({ toast: { error: toastError } }));
 
 import { ChatWakeupHeaderButton } from "./chat-wakeups";

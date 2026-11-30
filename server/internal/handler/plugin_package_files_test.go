@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 var pluginFilesKeySeq atomic.Int64
@@ -106,7 +106,7 @@ func TestPluginPackageVersionFilesListsSortedFiles(t *testing.T) {
 	if len(list.Files) != 4 {
 		t.Fatalf("files=%d want 4: %s", len(list.Files), recorder.Body.String())
 	}
-	wantOrder := []string{"README.md", "multica.plugin.json", "skills/a/SKILL.md", "ui/main.js"}
+	wantOrder := []string{"README.md", "delegora.plugin.json", "skills/a/SKILL.md", "ui/main.js"}
 	for i, path := range wantOrder {
 		if list.Files[i].Path != path {
 			t.Fatalf("file %d path=%q want %q", i, list.Files[i].Path, path)
@@ -118,7 +118,7 @@ func TestPluginPackageVersionFilesListsSortedFiles(t *testing.T) {
 }
 
 // seededManifestText is what the seeded version's manifest `{"manifest_version":1}`
-// renders to as multica.plugin.json: two-space indent and a trailing newline.
+// renders to as delegora.plugin.json: two-space indent and a trailing newline.
 const seededManifestText = "{\n  \"manifest_version\": 1\n}\n"
 
 func TestPluginPackageVersionFilesListsVirtualManifestForEmptyVersion(t *testing.T) {
@@ -140,7 +140,7 @@ func TestPluginPackageVersionFilesListsVirtualManifestForEmptyVersion(t *testing
 	}
 	got := list.Files[0]
 	wantSum := sha256.Sum256([]byte(seededManifestText))
-	if got.Path != "multica.plugin.json" || got.SizeBytes != int64(len(seededManifestText)) || got.SHA256 != fmt.Sprintf("%x", wantSum) {
+	if got.Path != "delegora.plugin.json" || got.SizeBytes != int64(len(seededManifestText)) || got.SHA256 != fmt.Sprintf("%x", wantSum) {
 		t.Fatalf("virtual manifest entry = %+v", got)
 	}
 }
@@ -151,7 +151,7 @@ func TestPluginPackageVersionFileContentServesVirtualManifest(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	testHandler.GetPluginPackageVersionFileContent(recorder, pluginHandlerRequest(http.MethodGet,
-		pluginFilesPath(testWorkspaceID, packageID, versionID, pluginPathQuery("multica.plugin.json")), nil,
+		pluginFilesPath(testWorkspaceID, packageID, versionID, pluginPathQuery("delegora.plugin.json")), nil,
 		pluginFilesParams(testWorkspaceID, packageID, versionID)))
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("content status=%d body=%s", recorder.Code, recorder.Body.String())
@@ -176,7 +176,7 @@ func TestPluginPackageVersionFileContentServesVirtualManifest(t *testing.T) {
 		t.Fatalf("decode list: %v", err)
 	}
 	for _, entry := range list.Files {
-		if entry.Path == "multica.plugin.json" && (entry.SHA256 != got.SHA256 || entry.SizeBytes != got.SizeBytes) {
+		if entry.Path == "delegora.plugin.json" && (entry.SHA256 != got.SHA256 || entry.SizeBytes != got.SizeBytes) {
 			t.Fatalf("list entry %+v disagrees with content %+v", entry, got)
 		}
 	}
@@ -185,7 +185,7 @@ func TestPluginPackageVersionFileContentServesVirtualManifest(t *testing.T) {
 func TestPluginPackageVersionRealManifestFileWinsOverVirtual(t *testing.T) {
 	withPluginsV1Flag(t, testHandler, true)
 	real := []byte("{\"real\":true}")
-	packageID, versionID := seedPublishedVersion(t, testWorkspaceID, map[string][]byte{"multica.plugin.json": real})
+	packageID, versionID := seedPublishedVersion(t, testWorkspaceID, map[string][]byte{"delegora.plugin.json": real})
 
 	listRecorder := httptest.NewRecorder()
 	testHandler.ListPluginPackageVersionFiles(listRecorder, pluginHandlerRequest(http.MethodGet,
@@ -200,7 +200,7 @@ func TestPluginPackageVersionRealManifestFileWinsOverVirtual(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	testHandler.GetPluginPackageVersionFileContent(recorder, pluginHandlerRequest(http.MethodGet,
-		pluginFilesPath(testWorkspaceID, packageID, versionID, pluginPathQuery("multica.plugin.json")), nil,
+		pluginFilesPath(testWorkspaceID, packageID, versionID, pluginPathQuery("delegora.plugin.json")), nil,
 		pluginFilesParams(testWorkspaceID, packageID, versionID)))
 	var got pluginFileContentResponse
 	if err := json.Unmarshal(recorder.Body.Bytes(), &got); err != nil {

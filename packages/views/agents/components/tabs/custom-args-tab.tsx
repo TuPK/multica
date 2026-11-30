@@ -8,12 +8,12 @@ import {
   Save,
   Terminal,
   Trash2,
-} from "@multica/ui/icons";
-import type { Agent, RuntimeDevice } from "@multica/core/types";
-import { createSafeId } from "@multica/core/utils";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/icons";
+import type { Agent, RuntimeDevice } from "@delegora/core/types";
+import { createSafeId } from "@delegora/core/utils";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Input } from "@delegora/ui/components/ui/input";
 import { toast } from "sonner";
 import { useT } from "../../../i18n";
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AppCatalogEntry } from "@multica/core/types";
+import type { AppCatalogEntry } from "@delegora/core/types";
 import { formatCategoryName, groupAppsByCategory, knownCategory, normalizeCategory } from "./categories";
 
 const app = (slug: string, entry: Partial<AppCatalogEntry> = {}) => ({

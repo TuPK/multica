@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 // newSelfReloadTestDaemon returns a Daemon wired for trySelfReload: a stubbed
@@ -26,7 +26,7 @@ func newSelfReloadTestDaemon(t *testing.T, runningVersion string) (*Daemon, *ato
 		resolveSelfExecutable = origResolve
 		isBrewInstall = origBrew
 	})
-	binary := filepath.Join(t.TempDir(), "multica")
+	binary := filepath.Join(t.TempDir(), "delegora")
 	resolveSelfExecutable = func() (string, error) { return binary, nil }
 	isBrewInstall = func() bool { return false }
 
@@ -263,7 +263,7 @@ func TestTrySelfReload_ReleasesBarrierWhenHandoffFails(t *testing.T) {
 
 // TestAutoUpdateLoop_WatchesTheBinaryWhenAutoUpdateIsOff is the review's first
 // product decision: the on-disk check must not sit behind
-// MULTICA_DAEMON_AUTO_UPDATE. Self-hosted daemons default auto-update off
+// DELEGORA_DAEMON_AUTO_UPDATE. Self-hosted daemons default auto-update off
 // (MUL-2381), and "don't pull from GitHub" is not "don't follow the binary I
 // replaced myself".
 func TestAutoUpdateLoop_WatchesTheBinaryWhenAutoUpdateIsOff(t *testing.T) {

@@ -53,7 +53,7 @@ for (const [name, code] of ALLOWED) {
 }
 
 test("message points to the core helpers", () => {
-  assert.match(NO_SYSTEM_ONLY_REDUCED_MOTION.message, /@multica\/core\/appearance/);
+  assert.match(NO_SYSTEM_ONLY_REDUCED_MOTION.message, /@delegora\/core\/appearance/);
 });
 
 // The real package configs: views, web and desktop follow the Appearance

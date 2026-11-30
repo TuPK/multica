@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Clock } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { AlertTriangle, Clock } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import type { AppAccountStatus } from "../../common/app-status";
 import { useT } from "../../i18n";
 

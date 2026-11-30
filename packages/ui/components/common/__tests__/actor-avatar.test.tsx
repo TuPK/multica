@@ -27,7 +27,7 @@ describe("ActorAvatar shape", () => {
 
   it("fills a system avatar with the mark's tile colour", () => {
     const avatar = avatarOf(<ActorAvatar name="Delegora" initials="M" isSystem />);
-    expect(avatar.classList).toContain("bg-multica-ink");
+    expect(avatar.classList).toContain("bg-delegora-ink");
     expect(avatar.classList).not.toContain("bg-muted");
   });
 });

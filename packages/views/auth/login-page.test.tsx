@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactElement, type ReactNode } from "react";
-import { ApiError } from "@multica/core/api";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { ApiError } from "@delegora/core/api";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { NavigationProvider } from "../navigation";
 import enCommon from "../locales/en/common.json";
 import enAuth from "../locales/en/auth.json";
@@ -67,7 +67,7 @@ vi.mock("@tanstack/react-query", async () => {
   return { ...actual, useQueryClient: () => ({ setQueryData: mockSetQueryData }) };
 });
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     // Zustand hook form — component may call useAuthStore(selector)
     (selector?: (s: unknown) => unknown) => {
@@ -90,8 +90,8 @@ vi.mock("@multica/core/auth", () => ({
   ),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     listWorkspaces: mockApiListWorkspaces,
     verifyCode: mockApiVerifyCode,
@@ -104,7 +104,7 @@ vi.mock("@multica/core/api", async (importOriginal) => ({
   },
 }));
 
-vi.mock("@multica/core/types", () => ({}));
+vi.mock("@delegora/core/types", () => ({}));
 
 // ---------------------------------------------------------------------------
 // Import after mocks
@@ -499,7 +499,7 @@ describe("LoginPage", () => {
   // -------------------------------------------------------------------------
 
   it("shows cli_confirm step when existing session + cliCallback", async () => {
-    localStorage.setItem("multica_token", "existing-jwt");
+    localStorage.setItem("delegora_token", "existing-jwt");
     // Cookie attempt fails first, then localStorage fallback succeeds
     mockApiGetMe
       .mockRejectedValueOnce(new Error("no cookie"))
@@ -534,14 +534,14 @@ describe("LoginPage", () => {
   });
 
   it("still finds the stored token after the cookie probe's 401 clears it", async () => {
-    localStorage.setItem("multica_token", "existing-jwt");
+    localStorage.setItem("delegora_token", "existing-jwt");
     // The cookie probe 401s, and a 401 ends the session — which wipes the very
     // key the localStorage fallback is about to look for. The component has to
     // have read it before probing, or token-mode users can never authorize a
     // CLI (they land on the email step instead).
     mockApiGetMe
       .mockImplementationOnce(() => {
-        localStorage.removeItem("multica_token");
+        localStorage.removeItem("delegora_token");
         return Promise.reject(new Error("no cookie"));
       })
       .mockResolvedValueOnce({
@@ -561,11 +561,11 @@ describe("LoginPage", () => {
       expect(screen.getByText(/authorize cli/i)).toBeInTheDocument();
     });
     expect(mockApiSetToken).toHaveBeenCalledWith("existing-jwt");
-    expect(localStorage.getItem("multica_token")).toBe("existing-jwt");
+    expect(localStorage.getItem("delegora_token")).toBe("existing-jwt");
   });
 
   it("CLI authorize button redirects to callback URL", async () => {
-    localStorage.setItem("multica_token", "existing-jwt");
+    localStorage.setItem("delegora_token", "existing-jwt");
     // Cookie attempt fails, localStorage fallback succeeds
     mockApiGetMe
       .mockRejectedValueOnce(new Error("no cookie"))
@@ -600,7 +600,7 @@ describe("LoginPage", () => {
   });
 
   it("'Use a different account' returns to email step", async () => {
-    localStorage.setItem("multica_token", "existing-jwt");
+    localStorage.setItem("delegora_token", "existing-jwt");
     // Cookie attempt fails, localStorage fallback succeeds
     mockApiGetMe
       .mockRejectedValueOnce(new Error("no cookie"))
@@ -879,7 +879,7 @@ describe("LoginPage", () => {
 
       expect(onSuccess).not.toHaveBeenCalled();
       expect(mockApiListWorkspaces).not.toHaveBeenCalled();
-      expect(localStorage.getItem("multica_token")).toBeNull();
+      expect(localStorage.getItem("delegora_token")).toBeNull();
 
       const mfaInput = screen.getByLabelText(/authenticator or recovery code/i);
       expect(mfaInput).toHaveAttribute("maxLength", "32");
@@ -1083,7 +1083,7 @@ describe("LoginPage", () => {
           "cli-mfa-token",
           "112233",
         );
-        expect(localStorage.getItem("multica_token")).toBe("cli-mfa-jwt");
+        expect(localStorage.getItem("delegora_token")).toBe("cli-mfa-jwt");
         expect(mockApiSetToken).toHaveBeenCalledWith("cli-mfa-jwt");
         expect(onTokenObtained).toHaveBeenCalled();
         expect(screen.getByTestId("cli-callback-host")).toHaveTextContent(

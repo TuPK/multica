@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCreateIssue } from "@multica/core/issues/mutations";
-import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import type { IssueWorkflow, RoomWorkflowCheck, Squad } from "@multica/core/types";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCreateIssue } from "@delegora/core/issues/mutations";
+import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import type { IssueWorkflow, RoomWorkflowCheck, Squad } from "@delegora/core/types";
 import {
   Dialog,
   DialogContent,
@@ -15,10 +15,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Loader2 } from "@delegora/ui/icons";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import {

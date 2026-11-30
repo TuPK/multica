@@ -91,7 +91,7 @@ describe("useUpdateFlowDraft", () => {
 describe("useExportFlowDraft", () => {
   it("reads the manifest of the draft from the server", async () => {
     const { wrapper } = setup();
-    fakeApi.exportFlowDraft.mockResolvedValue({ format: "multica.flow-manifest/v1", name: "F", doc: {} });
+    fakeApi.exportFlowDraft.mockResolvedValue({ format: "delegora.flow-manifest/v1", name: "F", doc: {} });
 
     const { result } = renderHook(() => useExportFlowDraft(), { wrapper });
     await act(async () => {

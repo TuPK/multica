@@ -120,7 +120,7 @@ describe("buildAiVisitRecord", () => {
       pathname: "/docs/agents",
       headers: headers({
         "user-agent": "ChatGPT-User/1.0",
-        cookie: "multica_session=secret",
+        cookie: "delegora_session=secret",
         authorization: "Bearer secret",
         "x-forwarded-for": "203.0.113.7",
       }),

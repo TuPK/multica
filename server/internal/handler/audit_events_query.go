@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/auditaction"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/auditaction"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 const (

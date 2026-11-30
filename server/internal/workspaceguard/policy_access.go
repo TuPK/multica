@@ -10,11 +10,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/sso"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/sso"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Session is what a request proves about how its caller signed in.
@@ -92,7 +92,7 @@ func CheckWorkspaceAccess(p workspacepolicy.Policy, s Session, now time.Time) st
 // PolicyFeatureAvailable reports whether the plan of a workspace includes
 // workspace_policies. Cloud sends `enforce` for a plan without the feature and
 // `off` for one with it; a stale or missing answer counts as available, as for
-// every other gate. With no provider (no MULTICA_CLOUD_URL) it is available.
+// every other gate. With no provider (no DELEGORA_CLOUD_URL) it is available.
 func PolicyFeatureAvailable(ctx context.Context, provider entitlement.Provider, workspaceID pgtype.UUID) bool {
 	if provider == nil || !workspaceID.Valid {
 		return true

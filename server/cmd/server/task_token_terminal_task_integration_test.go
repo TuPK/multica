@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/auth"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/auth"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // TestTaskTokenRejectedAfterOfflineSweepFailsTask is the GitHub #11378

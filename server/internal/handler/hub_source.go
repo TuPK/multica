@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/hub"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // Hub sources are the places skills and plugins are pulled from (spec 5.2).
@@ -225,7 +225,7 @@ func (h *Handler) sealHubCredential(w http.ResponseWriter, sourceType string, to
 	}
 	if h.HubSecrets == nil {
 		writeErrorCode(w, http.StatusConflict, "secrets_not_configured",
-			"source credentials are disabled: the Hub secret key (MULTICA_HUB_SECRET_KEY) is not configured")
+			"source credentials are disabled: the Hub secret key (DELEGORA_HUB_SECRET_KEY) is not configured")
 		return nil, false
 	}
 	sealed, err := h.HubSecrets.Seal([]byte(token))

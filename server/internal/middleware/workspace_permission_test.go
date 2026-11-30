@@ -11,8 +11,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/multica-ai/multica/server/internal/membergroup"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/membergroup"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // permissionDB answers the member lookup with a member of role and the

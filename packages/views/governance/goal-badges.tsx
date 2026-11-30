@@ -1,8 +1,8 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
-import { cn } from "@multica/ui/lib/utils";
-import type { GoalConfidence, GoalStatus } from "@multica/core/governance";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { cn } from "@delegora/ui/lib/utils";
+import type { GoalConfidence, GoalStatus } from "@delegora/core/governance";
 import { useT } from "../i18n";
 
 /** A goal's status as a small badge. An unknown status reads as unknown. */

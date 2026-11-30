@@ -3,9 +3,9 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { cachedInboxSnoozedUntil, useSnoozeInbox, useUnsnoozeInbox } from "@multica/core/inbox/mutations";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { cachedInboxSnoozedUntil, useSnoozeInbox, useUnsnoozeInbox } from "@delegora/core/inbox/mutations";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
 import { useLocale, useT } from "../../i18n";
 import { formatSnoozeTime } from "./inbox-snooze-time";
 import { toastInboxUndo } from "./inbox-undo-toast";

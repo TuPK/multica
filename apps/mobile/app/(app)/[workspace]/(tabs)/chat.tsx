@@ -48,14 +48,14 @@ import type {
   Agent,
   ChatMessage,
   ChatPendingTask,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   enqueuePendingChatTask,
   hideQueuedChatMessages,
   removePendingChatTask,
-} from "@multica/core/chat/pending";
-import { refetchChatSessionsAfterCommit } from "@multica/core/chat/session-list";
-import { canAssignAgentToIssue } from "@multica/core/permissions/rules";
+} from "@delegora/core/chat/pending";
+import { refetchChatSessionsAfterCommit } from "@delegora/core/chat/session-list";
+import { canAssignAgentToIssue } from "@delegora/core/permissions/rules";
 import { api } from "@/data/api";
 import { useAuthStore } from "@/data/auth-store";
 import { useWorkspaceStore } from "@/data/workspace-store";

@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/execenv"
-	"github.com/multica-ai/multica/server/internal/daemon/repocache"
+	"github.com/TuPK/multica/server/internal/daemon/execenv"
+	"github.com/TuPK/multica/server/internal/daemon/repocache"
 )
 
 // newGCTestDaemon creates a minimal Daemon for GC testing with a mock HTTP server.
@@ -553,7 +553,7 @@ func TestRunGC_SharedRootPreservesForeignDirectories(t *testing.T) {
 	d.runGC(context.Background())
 
 	if got, err := os.ReadFile(database); err != nil || string(got) != "do not delete" {
-		t.Fatalf("GC mutated non-Multica data under a shared root: data=%q err=%v", got, err)
+		t.Fatalf("GC mutated non-Delegora data under a shared root: data=%q err=%v", got, err)
 	}
 }
 
@@ -2095,16 +2095,16 @@ if [ "$3" = "gc" ]; then
   : > "$2/refs/remotes/origin/main.lock"
   : > "$2/objects/pack/tmp_pack_new"
   trap 'exit 143' TERM INT
-  : > "$MULTICA_TEST_MAINTENANCE_STARTED"
+  : > "$DELEGORA_TEST_MAINTENANCE_STARTED"
   while :; do sleep 1; done
 fi
-exec "$MULTICA_TEST_REAL_GIT" "$@"
+exec "$DELEGORA_TEST_REAL_GIT" "$@"
 `
 	if err := os.WriteFile(fakeGit, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MULTICA_TEST_REAL_GIT", realGit)
-	t.Setenv("MULTICA_TEST_MAINTENANCE_STARTED", startedPath)
+	t.Setenv("DELEGORA_TEST_REAL_GIT", realGit)
+	t.Setenv("DELEGORA_TEST_MAINTENANCE_STARTED", startedPath)
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
 	pruneDone := make(chan struct{})

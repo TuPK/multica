@@ -18,9 +18,9 @@ Feishu/Lark, Slack, DingTalk, WeCom, Telegram, and WeChat are available. WeChat 
 | DM the agent | Supported | Supported | Supported | Supported | Supported | Only the account that scanned the QR code |
 | Groups or channels | Triggered by @-mentioning the Bot | Triggered by @-mentioning the Bot | Triggered by @-mentioning the Bot | Triggered by @-mentioning the Bot | Triggered by @-mentioning or replying to the Bot | Not supported |
 | Create issues | `/issue` message command; creates the issue from your input as-is | `/issue` slash command; the agent writes up the description before creating | `/issue` message command; creates the issue from your input as-is | `/issue` message command; creates the issue from your input as-is | `/issue` message command; creates the issue from your input as-is | `/issue` message command; creates the issue from your input as-is |
-| List commands | `/help` | `@Multica /help` | `/help` | `/help` | `/help` | `/help` |
-| Start a new Chat | `/new [message]` | DM: `/new [message]`; channel/thread: `@Multica /new [message]` | `/new [message]` | `/new [message]` | `/new [message]` | `/new [message]` |
-| Clear the current Chat context | `/clear [message]` | DM: `/clear [message]`; channel/thread: `@Multica /clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` |
+| List commands | `/help` | `@Delegora /help` | `/help` | `/help` | `/help` | `/help` |
+| Start a new Chat | `/new [message]` | DM: `/new [message]`; channel/thread: `@Delegora /new [message]` | `/new [message]` | `/new [message]` | `/new [message]` | `/new [message]` |
+| Clear the current Chat context | `/clear [message]` | DM: `/clear [message]`; channel/thread: `@Delegora /clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` |
 | Connection | Platform long connection | Socket Mode | Stream mode | Platform long connection | `getUpdates` long polling | iLink long polling |
 
 New connections are currently open only for mainland-China Feishu; existing international Lark connections keep working and can still be managed.
@@ -57,13 +57,13 @@ Channel messages that don't @-mention the Bot never trigger the agent and never 
 
 ## Conversation controls
 
-Send `/help` in a DM (on Slack, use `@Multica /help`), or @-mention the Bot with `/help` in a group or channel, to list the available commands: `/help`, `/new [message]`, `/clear [message]`, and `/issue <title>` (subsequent lines become the description). This includes WeCom and WeChat (DMs only). Delegora replies directly without creating a Chat or run or changing the active Chat. On Slack, `@Multica /help` lists the message commands. Native `/issue <description>` starts a separate flow where the agent creates an issue from your description.
+Send `/help` in a DM (on Slack, use `@Delegora /help`), or @-mention the Bot with `/help` in a group or channel, to list the available commands: `/help`, `/new [message]`, `/clear [message]`, and `/issue <title>` (subsequent lines become the description). This includes WeCom and WeChat (DMs only). Delegora replies directly without creating a Chat or run or changing the active Chat. On Slack, `@Delegora /help` lists the message commands. Native `/issue <description>` starts a separate flow where the agent creates an issue from your description.
 
 `/new` creates a new Delegora Chat and routes later messages from that external conversation to it. `/new <message>` creates the Chat and uses the message as its first turn. The previous Chat remains stored and usable in Delegora.
 
 `/clear` stays in the current Delegora Chat but starts a new agent-visible context. The full Chat history remains available in Delegora, while the agent cannot retrieve messages from before the boundary. `/clear <message>` uses the message as the first turn in the new context; a bare `/clear` applies to the next real message.
 
-On Slack, `/new` and `/clear` are native slash commands in a DM. A native slash-command payload does not identify a channel thread, so use `@Multica /new [message]` or `@Multica /clear [message]` inside the target thread.
+On Slack, `/new` and `/clear` are native slash commands in a DM. A native slash-command payload does not identify a channel thread, so use `@Delegora /new [message]` or `@Delegora /clear [message]` inside the target thread.
 
 ## Session isolation
 
@@ -99,12 +99,12 @@ After disconnecting, the Bot stops receiving new messages. Existing Delegora con
 A self-hosted deployment must configure a 32-byte encryption key for each platform before Delegora opens its connection entry point:
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 These keys encrypt stored Bot credentials. See [Environment variables](/environment-variables) for how to generate, store, and rotate them. Delegora Cloud already has this configured.
@@ -114,7 +114,7 @@ WeCom can only send replies through the WebSocket held by one process. What happ
 - **Sharded or dual relay mode** (`REDIS_URL` set — the default with Redis): the reply is forwarded to the replica holding the connection and delivered, so WeCom can run on several replicas.
 - **Legacy relay mode, or no Redis**: the reply is dropped. Run the WeCom-enabled backend as a single replica in this configuration.
 
-In every mode, a reply produced while no replica holds a live connection (all mid-reconnect) is not delivered. The replica that routed it later checks whether any replica claimed the delivery and, if none did, increments `multica_wecom_outbound_dropped_total{reason="no_live_connection"}`, so the metric shows how often this happens. If that loss is unacceptable, a single replica remains the most conservative deployment.
+In every mode, a reply produced while no replica holds a live connection (all mid-reconnect) is not delivered. The replica that routed it later checks whether any replica claimed the delivery and, if none did, increments `delegora_wecom_outbound_dropped_total{reason="no_live_connection"}`, so the metric shows how often this happens. If that loss is unacceptable, a single replica remains the most conservative deployment.
 
 ## Next steps
 

@@ -19,14 +19,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 var testHandler *Handler
@@ -67,7 +67,7 @@ const handlerTestName = "Handler Test User"
 
 var (
 	handlerTestSuffix        string
-	handlerTestEmail         = "handler-test@multica.ai"
+	handlerTestEmail         = "handler-test@delegora.io.vn"
 	handlerTestWorkspaceSlug = "handler-tests"
 )
 
@@ -101,7 +101,7 @@ func requireTestDatabaseURL(raw string) error {
 		return fmt.Errorf("DATABASE_URL is not a valid URL: %w", err)
 	}
 	name := strings.TrimPrefix(u.Path, "/")
-	if name == "multica" || !strings.HasSuffix(name, "_test") {
+	if name == "delegora" || !strings.HasSuffix(name, "_test") {
 		return fmt.Errorf("database %q is not a test database; use one whose name ends in _test", name)
 	}
 	return nil
@@ -167,7 +167,7 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	handlerTestSuffix = hex.EncodeToString(suffixBytes[:])
-	handlerTestEmail = handlerTestUniqueEmail("handler-test@multica.ai")
+	handlerTestEmail = handlerTestUniqueEmail("handler-test@delegora.io.vn")
 	handlerTestWorkspaceSlug = handlerTestSlug("handler-tests")
 
 	testUserID, testWorkspaceID, err = setupHandlerTestFixture(ctx, pool)
@@ -2304,7 +2304,7 @@ func TestCreateWorkspaceInvalidSlugReturnsBadRequest(t *testing.T) {
 }
 
 func TestSendCode(t *testing.T) {
-	email := handlerTestUniqueEmail("sendcode-test@multica.ai")
+	email := handlerTestUniqueEmail("sendcode-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	w := httptest.NewRecorder()
 	body := map[string]string{"email": email}
@@ -2339,7 +2339,7 @@ func TestSendCodeDbError(t *testing.T) {
 	cancel()
 
 	w := httptest.NewRecorder()
-	body := map[string]string{"email": "dberror-test@multica.ai"}
+	body := map[string]string{"email": "dberror-test@delegora.io.vn"}
 	var buf bytes.Buffer
 	json.NewEncoder(&buf).Encode(body)
 	req := httptest.NewRequest("POST", "/auth/send-code", &buf)
@@ -2362,7 +2362,7 @@ func TestSendCodeDbError(t *testing.T) {
 }
 
 func TestSendCodeRateLimit(t *testing.T) {
-	email := handlerTestUniqueEmail("ratelimit-test@multica.ai")
+	email := handlerTestUniqueEmail("ratelimit-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	t.Cleanup(func() {
 		testPool.Exec(context.Background(), `DELETE FROM verification_code WHERE email = $1`, email)
@@ -2393,7 +2393,7 @@ func TestSendCodeRateLimit(t *testing.T) {
 }
 
 func TestVerifyCode(t *testing.T) {
-	email := handlerTestUniqueEmail("verify-test@multica.ai")
+	email := handlerTestUniqueEmail("verify-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	ctx := context.Background()
 
@@ -2473,7 +2473,7 @@ func TestVerifyCodeRejectsDevCodeUnlessExplicitlyConfigured(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	t.Setenv("APP_ENV", "")
 
-	email := handlerTestUniqueEmail("dev-code-disabled-test@multica.ai")
+	email := handlerTestUniqueEmail("dev-code-disabled-test@delegora.io.vn")
 	ctx := context.Background()
 
 	t.Cleanup(func() {
@@ -2497,7 +2497,7 @@ func TestVerifyCodeAcceptsConfiguredDevCodeOutsideProduction(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "888888")
 	t.Setenv("APP_ENV", "development")
 
-	email := handlerTestUniqueEmail("dev-code-enabled-test@multica.ai")
+	email := handlerTestUniqueEmail("dev-code-enabled-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	ctx := context.Background()
 
@@ -2523,7 +2523,7 @@ func TestVerifyCodeRejectsConfiguredDevCodeInProduction(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "888888")
 	t.Setenv("APP_ENV", "production")
 
-	email := handlerTestUniqueEmail("dev-code-production-test@multica.ai")
+	email := handlerTestUniqueEmail("dev-code-production-test@delegora.io.vn")
 	ctx := context.Background()
 
 	t.Cleanup(func() {
@@ -2546,7 +2546,7 @@ func TestVerifyCodeRejectsConfiguredDevCodeInProduction(t *testing.T) {
 func TestVerifyCodeWrongCode(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 
-	email := handlerTestUniqueEmail("wrong-code-test@multica.ai")
+	email := handlerTestUniqueEmail("wrong-code-test@delegora.io.vn")
 	ctx := context.Background()
 
 	t.Cleanup(func() {
@@ -2576,7 +2576,7 @@ func TestVerifyCodeWrongCode(t *testing.T) {
 func TestVerifyCodeBruteForceProtection(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 
-	email := handlerTestUniqueEmail("bruteforce-test@multica.ai")
+	email := handlerTestUniqueEmail("bruteforce-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	ctx := context.Background()
 
@@ -2627,7 +2627,7 @@ func TestVerifyCodeBruteForceProtection(t *testing.T) {
 // The account is registered by platform management, then signs in for the
 // first time with no workspace yet.
 func TestVerifyCodeRegisteredUserHasNoWorkspace(t *testing.T) {
-	email := handlerTestUniqueEmail("workspace-verify-test@multica.ai")
+	email := handlerTestUniqueEmail("workspace-verify-test@delegora.io.vn")
 	loginAccount(t, email, "")
 	ctx := context.Background()
 

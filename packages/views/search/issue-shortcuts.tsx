@@ -2,12 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useCommandBarContextStore } from "@multica/core/command-bar";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useAuthStore } from "@multica/core/auth";
-import { quickActionListOptions } from "@multica/core/quick-actions";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import { getShortcut, shortcutMatchesEvent, type ShortcutActionId } from "@multica/core/shortcuts";
+import { useCommandBarContextStore } from "@delegora/core/command-bar";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useAuthStore } from "@delegora/core/auth";
+import { quickActionListOptions } from "@delegora/core/quick-actions";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import { getShortcut, shortcutMatchesEvent, type ShortcutActionId } from "@delegora/core/shortcuts";
 import { isPageShortcutEvent } from "../common/page-shortcut";
 import { composerFocusFor } from "../issues/components/composer-focus";
 import { useT } from "../i18n";

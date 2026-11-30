@@ -5,19 +5,19 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
-import { useAuthStore } from "@multica/core/auth";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { canAssignAgentToIssue, useIsGuest } from "@multica/core/permissions";
-import { isDeletedComment } from "@multica/core/issues/comment-deletion";
-import { parseMentions } from "@multica/core/issues/comment-trigger-outcomes";
-import { issueDetailOptions, issueKeys } from "@multica/core/issues/queries";
-import { buildQuickActionBody, quickActionListOptions } from "@multica/core/quick-actions";
-import type { Agent, AgentSkillSummary, AgentTask, Issue, MemberWithUser, Squad, TimelineEntry } from "@multica/core/types";
+import { useAuthStore } from "@delegora/core/auth";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { canAssignAgentToIssue, useIsGuest } from "@delegora/core/permissions";
+import { isDeletedComment } from "@delegora/core/issues/comment-deletion";
+import { parseMentions } from "@delegora/core/issues/comment-trigger-outcomes";
+import { issueDetailOptions, issueKeys } from "@delegora/core/issues/queries";
+import { buildQuickActionBody, quickActionListOptions } from "@delegora/core/quick-actions";
+import type { Agent, AgentSkillSummary, AgentTask, Issue, MemberWithUser, Squad, TimelineEntry } from "@delegora/core/types";
 import {
   agentListOptions,
   memberListOptions,
   squadListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { useT } from "../../i18n";
 import { commentTriggerPreviewSignature, type UseCommentTriggerPreviewResult } from "./use-comment-trigger-preview";
 

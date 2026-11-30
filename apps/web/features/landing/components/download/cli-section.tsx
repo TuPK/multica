@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { CliInstallCommand } from "@multica/views/common/cli-install-command";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { CliInstallCommand } from "@delegora/views/common/cli-install-command";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale } from "../../i18n";
 import { Container, Eyebrow, focusRing } from "../../site/primitives";
 

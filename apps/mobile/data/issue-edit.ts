@@ -1,4 +1,4 @@
-import type { UpdateIssueRequest } from "@multica/core/types";
+import type { UpdateIssueRequest } from "@delegora/core/types";
 
 /**
  * Mobile keeps text edits last-write-wins until it has a conflict comparison

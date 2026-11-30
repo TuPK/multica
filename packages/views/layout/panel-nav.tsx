@@ -2,11 +2,11 @@
 
 import { createContext, useContext, useId, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { ChevronDown } from "@multica/ui/icons";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { useScrollFade } from "@multica/ui/hooks/use-scroll-fade";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { ChevronDown } from "@delegora/ui/icons";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { useScrollFade } from "@delegora/ui/hooks/use-scroll-fade";
 import { AppLink } from "../navigation";
 
 /**

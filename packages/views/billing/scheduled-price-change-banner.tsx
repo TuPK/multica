@@ -1,12 +1,12 @@
 "use client";
 
-import type { ScheduledPriceChange } from "@multica/core/billing";
-import { AlertCircle } from "@multica/ui/icons";
+import type { ScheduledPriceChange } from "@delegora/core/billing";
+import { AlertCircle } from "@delegora/ui/icons";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
+} from "@delegora/ui/components/ui/alert";
 import { useLocale, useT } from "../i18n";
 import { formatUsageMoney, formatUsageUtcDate } from "./usage-card";
 

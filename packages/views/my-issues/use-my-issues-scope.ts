@@ -5,7 +5,7 @@ import {
   myIssuesScopeFor,
   myIssuesViewStore,
   type MyIssuesScope,
-} from "@multica/core/issues/stores/my-issues-view-store";
+} from "@delegora/core/issues/stores/my-issues-view-store";
 import { useNavigation } from "../navigation";
 
 /** The scope the current My issues location shows. */

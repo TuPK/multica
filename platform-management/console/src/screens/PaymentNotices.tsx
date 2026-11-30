@@ -13,7 +13,7 @@ import {
 } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
-import { Inbox, RefreshCw, X } from "@multica/ui/icons";
+import { Inbox, RefreshCw, X } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { RowActions } from "../components/RowActions";
 import { EmptyState } from "../components/EmptyState";

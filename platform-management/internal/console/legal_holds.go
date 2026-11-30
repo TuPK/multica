@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/multica-ai/multica/platform-management/internal/legalhold"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/legalhold"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Legal holds (spec R6 section 3c.7, QT11, M50): only system_admin places, releases

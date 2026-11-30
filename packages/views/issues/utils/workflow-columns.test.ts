@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import type { IssueWorkflow, IssueWorkflowStep } from "@multica/core/types";
-import type { RoomIssueRef, RoomRoster } from "@multica/core/issue-workflows/queries";
+import type { IssueWorkflow, IssueWorkflowStep } from "@delegora/core/types";
+import type { RoomIssueRef, RoomRoster } from "@delegora/core/issue-workflows/queries";
 import {
   mergeColumnWorkflows,
   projectBoardWorkflows,
@@ -79,8 +79,8 @@ const mockState = vi.hoisted(() => ({
   roster: { squads: undefined, agents: undefined } as RoomRoster,
 }));
 
-vi.mock("@multica/core/issue-workflows", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/issue-workflows")>();
+vi.mock("@delegora/core/issue-workflows", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/issue-workflows")>();
   return {
     ...actual,
     useIssueWorkflows: () => ({ workflows: mockState.workflows, isLoaded: true }),

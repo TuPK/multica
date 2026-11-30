@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { FEATURE_LOCKED_CODE, workspaceFeatureKeys } from "@multica/core/billing";
-import { connectedAppsKeys } from "@multica/core/connected-apps";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { FEATURE_LOCKED_CODE, workspaceFeatureKeys } from "@delegora/core/billing";
+import { connectedAppsKeys } from "@delegora/core/connected-apps";
 import { useT } from "../../i18n";
 import { useNavigation } from "../../navigation";
 import { isDesktopShell } from "../../platform";

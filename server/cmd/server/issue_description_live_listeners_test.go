@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func publishDescriptionChange(bus *events.Bus, issueID, actorID, prev, next string, extra map[string]any) {
@@ -48,7 +48,7 @@ func TestActivityLiveDescriptionSessionIsOneEntryPerEditor(t *testing.T) {
 		cleanupActivities(t, issueID)
 		cleanupTestIssue(t, issueID)
 	})
-	bobEmail := "live-desc-bob@multica.ai"
+	bobEmail := "live-desc-bob@delegora.io.vn"
 	bob := createNotificationMember(t, bobEmail)
 	t.Cleanup(func() { cleanupTestUser(t, bobEmail) })
 
@@ -87,7 +87,7 @@ func TestNotificationLiveDescriptionMentionNotifiesOnce(t *testing.T) {
 	queries := db.New(testPool)
 	bus := newNotificationBus(t, queries)
 
-	mentionedEmail := "live-desc-mentioned@multica.ai"
+	mentionedEmail := "live-desc-mentioned@delegora.io.vn"
 	mentioned := createNotificationMember(t, mentionedEmail)
 	t.Cleanup(func() { cleanupTestUser(t, mentionedEmail) })
 

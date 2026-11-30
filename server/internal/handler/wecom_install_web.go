@@ -16,8 +16,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // beginWecomInstallResponse tells the client which session to poll and how

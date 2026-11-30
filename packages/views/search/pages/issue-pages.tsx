@@ -3,26 +3,26 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CalendarClock, CalendarX, FolderMinus, Lock, Network, UserMinus, Zap } from "@multica/ui/icons";
+import { CalendarClock, CalendarX, FolderMinus, Lock, Network, UserMinus, Zap } from "@delegora/ui/icons";
 import { Command as CommandPrimitive } from "cmdk";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { PRIORITY_DISPLAY_ORDER } from "@multica/core/issues/config";
-import { addDaysDateOnly, todayDateOnly } from "@multica/core/issues/date";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { PRIORITY_DISPLAY_ORDER } from "@delegora/core/issues/config";
+import { addDaysDateOnly, todayDateOnly } from "@delegora/core/issues/date";
 import {
   sharedWorkflowStatusKeys,
   stepHandsOff,
   useIssueWorkflows,
   useRoomRoster,
   workflowStep,
-} from "@multica/core/issue-workflows";
-import { issueLabelsOptions, labelListOptions } from "@multica/core/labels/queries";
-import { useAttachLabelToIssue, useDetachLabel } from "@multica/core/labels/mutations";
-import { takeInboxBarAction } from "@multica/core/inbox/auto-archive";
-import { useModalStore } from "@multica/core/modals";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { selectableProjects } from "@multica/core/projects";
-import { quickActionListOptions } from "@multica/core/quick-actions";
-import type { Issue, IssuePriority, Label } from "@multica/core/types";
+} from "@delegora/core/issue-workflows";
+import { issueLabelsOptions, labelListOptions } from "@delegora/core/labels/queries";
+import { useAttachLabelToIssue, useDetachLabel } from "@delegora/core/labels/mutations";
+import { takeInboxBarAction } from "@delegora/core/inbox/auto-archive";
+import { useModalStore } from "@delegora/core/modals";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { selectableProjects } from "@delegora/core/projects";
+import { quickActionListOptions } from "@delegora/core/quick-actions";
+import type { Issue, IssuePriority, Label } from "@delegora/core/types";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { PriorityIcon } from "../../issues/components/priority-icon";
 import { useQuickActionRunner } from "../../issues/hooks/use-quick-action-runner";
@@ -38,7 +38,7 @@ import { AgentPresenceText, ActorRow, IssueResultRow } from "../result-rows";
 import { useActorDirectory } from "../use-actor-directory";
 import { useServerSearch } from "../use-server-search";
 import type { IssueTarget } from "../types";
-import { paletteColor } from "@multica/core/appearance";
+import { paletteColor } from "@delegora/core/appearance";
 
 /** The value every target issue shares, or undefined when they differ. */
 function common<T>(issues: Issue[], pick: (issue: Issue) => T): T | undefined {

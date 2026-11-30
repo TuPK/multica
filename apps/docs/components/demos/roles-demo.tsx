@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Crown, Minus, Shield, User } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, Crown, Minus, Shield, User } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialUtility, useDemoCopy } from "./demo-kit";
 
 type Role = "owner" | "admin" | "member";

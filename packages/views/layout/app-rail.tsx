@@ -3,8 +3,8 @@
 import { useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   DndContext,
   PointerSensor,
@@ -16,42 +16,42 @@ import {
 import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CheckCheck, ExternalLink, Link2, RotateCcw, Settings, Users, type IconComponent } from "@multica/ui/icons";
+import { CheckCheck, ExternalLink, Link2, RotateCcw, Settings, Users, type IconComponent } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useChatStore } from "@multica/core/chat";
-import { useMarkAllChatSessionsRead } from "@multica/core/chat/mutations";
-import { chatSessionsOptions } from "@multica/core/chat/queries";
-import { countUnreadChatMessages } from "@multica/core/chat/unread";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
+import { useChatStore } from "@delegora/core/chat";
+import { useMarkAllChatSessionsRead } from "@delegora/core/chat/mutations";
+import { chatSessionsOptions } from "@delegora/core/chat/queries";
+import { countUnreadChatMessages } from "@delegora/core/chat/unread";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import {
   deduplicateInboxItems,
   inboxListOptions,
   useInboxUnreadCount,
-} from "@multica/core/inbox/queries";
-import { useMarkAllInboxRead } from "@multica/core/inbox/mutations";
-import { useInboxSnoozeWake } from "@multica/core/inbox/use-snooze-wake";
-import { useSidebarTreeStore } from "@multica/core/issues/stores/sidebar-tree-store";
-import { resolveRailOrder, useRailOrderStore } from "@multica/core/navigation";
-import { useIsGuest } from "@multica/core/permissions";
+} from "@delegora/core/inbox/queries";
+import { useMarkAllInboxRead } from "@delegora/core/inbox/mutations";
+import { useInboxSnoozeWake } from "@delegora/core/inbox/use-snooze-wake";
+import { useSidebarTreeStore } from "@delegora/core/issues/stores/sidebar-tree-store";
+import { resolveRailOrder, useRailOrderStore } from "@delegora/core/navigation";
+import { useIsGuest } from "@delegora/core/permissions";
 import {
   RAIL_SPACES,
   useCurrentWorkspace,
   useWorkspacePaths,
   type AppSpaceId,
   type RailSpaceId,
-} from "@multica/core/paths";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { CappedNumberFlow } from "@multica/ui/components/ui/number-flow";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/core/paths";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { CappedNumberFlow } from "@delegora/ui/components/ui/number-flow";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useAppForeground } from "../common/use-app-foreground";
 import { useRowMenu } from "../common/point-menu";
 import { useT } from "../i18n";

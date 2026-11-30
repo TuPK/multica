@@ -19,7 +19,7 @@ import {
   Layers,
   Pencil,
   Plus,
-  Trash2 } from "@multica/ui/icons";
+  Trash2 } from "@delegora/ui/icons";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";

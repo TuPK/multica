@@ -6,7 +6,7 @@ import type {
   ChatPendingTask,
   ChatQuickActionsPayload,
   TaskMessagePayload,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 
 import {
   appendTaskMessage,
@@ -17,7 +17,7 @@ import {
   seedAcceptedPendingTask,
   seedPendingTaskFromQueued,
 } from "./chat-ws-updaters";
-import { hideQueuedChatMessages } from "@multica/core/chat/pending";
+import { hideQueuedChatMessages } from "@delegora/core/chat/pending";
 import { chatKeys } from "@/data/queries/chat";
 
 // chat-ws-updaters imports chatKeys from data/queries/chat, which transitively

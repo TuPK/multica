@@ -1,24 +1,24 @@
 "use client";
 
 import { useCallback, type ReactNode } from "react";
-import { ChevronRight, Globe, Lock, Settings2, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { ChevronRight, Globe, Lock, Settings2, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import type {
   Agent,
   AgentRuntime,
   MemberWithUser,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   type AgentPresenceDetail,
   effectiveAccessScope,
   qoderAgentId,
   summarizeActivityWindow,
   useWorkspaceActivityMap,
-} from "@multica/core/agents";
-import { useFeatureEnabled } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { providerDisplayName } from "@multica/core/runtimes";
+} from "@delegora/core/agents";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { providerDisplayName } from "@delegora/core/runtimes";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ObjectPanelSection, ObjectProperty } from "../../layout/object-page";
 import { ProviderLogo } from "../../runtimes/components/provider-logo";

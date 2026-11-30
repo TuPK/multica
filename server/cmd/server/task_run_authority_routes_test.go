@@ -11,10 +11,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
 )
 
 // A task token authenticates as its runtime owner. These tests put the
@@ -91,7 +91,7 @@ func newRunAuthorityFixture(t *testing.T) *runAuthorityFixture {
 		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": db.UserID})
 	}))
 	t.Cleanup(fleet.Close)
-	t.Setenv("MULTICA_CLOUD_URL", fleet.URL)
+	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)
 
 	f.router, _ = NewRouterWithOptions(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil, RouterOptions{})
 	return f

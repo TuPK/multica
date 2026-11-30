@@ -5,9 +5,9 @@ import { autoUpdate, computePosition, flip, offset, shift, size } from "@floatin
 import { ReactRenderer } from "@tiptap/react";
 import { exitSuggestion, type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
 import type { PluginKey } from "@tiptap/pm/state";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import { contextMenuOrigin } from "@multica/ui/lib/context-menu-origin";
-import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import { contextMenuOrigin } from "@delegora/ui/lib/context-menu-origin";
+import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 
 interface SuggestionPopupRenderOptions<
   TItem,

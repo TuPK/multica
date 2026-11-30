@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type { SystemWakeup } from "@multica/core/types";
+import type { SystemWakeup } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { SystemWakeupChips } from "./system-wakeup-chip";
 
@@ -17,10 +17,10 @@ vi.mock("../../navigation", () => ({
     </a>
   ),
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ autopilots: () => "/acme/autopilots" }),
 }));
-vi.mock("@multica/core/issues", () => ({
+vi.mock("@delegora/core/issues", () => ({
   issueSystemWakeupsOptions: () => ({ queryKey: ["system"] }),
   useUpdateIssueSystemWakeup: () => ({ mutateAsync: updateSystem, isPending: false }),
 }));

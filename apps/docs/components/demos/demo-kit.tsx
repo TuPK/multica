@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Pause, Play, RotateCcw } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Pause, Play, RotateCcw } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useDocsLocale } from "@/components/locale-link";
 import type { Lang } from "@/lib/i18n";
 import { demoChromeCopy } from "@/lib/translations";

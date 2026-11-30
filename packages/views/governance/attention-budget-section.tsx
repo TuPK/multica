@@ -9,19 +9,19 @@ import {
   useSetAttentionBudget,
   type AttentionBudget,
   type AttentionSplit,
-} from "@multica/core/governance";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DURABLE_FLAGS } from "@multica/core/durable";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/governance";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DURABLE_FLAGS } from "@delegora/core/durable";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { useT } from "../i18n";
 
 const MAX_MINUTES_PER_WEEK = 7 * 24 * 60;

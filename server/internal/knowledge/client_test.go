@@ -236,7 +236,7 @@ func TestEnsureTenantQuotaIsTyped(t *testing.T) {
 
 func TestCreateWorkspaceKeyReturnsToken(t *testing.T) {
 	m := newMock(t).withLogin().onFixture("POST /api/v1/tenants/10002/api-keys", 201, "apikey_create")
-	key, err := newClient(t, m).CreateWorkspaceKey(context.Background(), "10002", "multica")
+	key, err := newClient(t, m).CreateWorkspaceKey(context.Background(), "10002", "delegora")
 	if err != nil {
 		t.Fatalf("CreateWorkspaceKey: %v", err)
 	}
@@ -249,7 +249,7 @@ func TestCreateWorkspaceKeyReturnsToken(t *testing.T) {
 		t.Fatalf("key creation must use the owner's login and name the tenant: %v", req.Header)
 	}
 	body := decode(t, req.Body)
-	if body["full_access"] != true || body["name"] != "multica" {
+	if body["full_access"] != true || body["name"] != "delegora" {
 		t.Fatalf("body = %v", body)
 	}
 }

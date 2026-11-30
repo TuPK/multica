@@ -21,7 +21,7 @@ Considere o `package.json` da raiz, o `server/go.mod` e os workflows de CI como 
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make dev
 ```
 
@@ -41,8 +41,8 @@ O código fixo de verificação local vem da configuração de desenvolvimento. 
 O repositório permite executar o checkout principal e várias worktrees ao mesmo tempo. Eles compartilham o mesmo contêiner PostgreSQL, mas usam bancos de dados e portas separados.
 
 ```bash
-git worktree add ../multica-feature -b feat/my-change main
-cd ../multica-feature
+git worktree add ../delegora-feature -b feat/my-change main
+cd ../delegora-feature
 make setup-worktree
 make start-worktree
 ```
@@ -165,7 +165,7 @@ Use uma transação de aplicação na camada de serviço quando múltiplas escri
 Execute primeiro a verificação mais próxima da alteração e depois amplie o escopo. Para alterações apenas na documentação (Docs):
 
 ```bash
-pnpm --filter @multica/docs typecheck
+pnpm --filter @delegora/docs typecheck
 ```
 
 Para alterações compartilhadas de frontend:

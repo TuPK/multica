@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api/client";
-import type { IssueWorkflow, RoomWorkflowCheck, RoomWorkflowPolicy } from "@multica/core/types";
-import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
+import { ApiError } from "@delegora/core/api/client";
+import type { IssueWorkflow, RoomWorkflowCheck, RoomWorkflowPolicy } from "@delegora/core/types";
+import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
 import { renderWithI18n } from "../../test/i18n";
 import {
   isRoomWorkflowCode,
@@ -29,8 +29,8 @@ const mocks = vi.hoisted(() => ({
   user: { id: "user-1", name: "Ada", email: "ada@example.test" },
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const { ApiError: RealApiError } = await import("@multica/core/api/client");
+vi.mock("@delegora/core/api", async () => {
+  const { ApiError: RealApiError } = await import("@delegora/core/api/client");
   return {
     ApiError: RealApiError,
     api: {
@@ -45,17 +45,17 @@ vi.mock("@multica/core/api", async () => {
   };
 });
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     workflow: () => "/acme/workflow",
   }),
 }));
 
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = Object.assign(
     (selector?: (state: { user: typeof mocks.user }) => unknown) => {
       const state = { user: mocks.user };

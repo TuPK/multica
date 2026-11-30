@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { IssueProperty } from "@multica/core/types";
+import type { IssueProperty } from "@delegora/core/types";
 import { isCustomPropertyReadOnly } from "./custom-property-picker";
 
 const MEMBER = "member:11111111-1111-4111-8111-111111111111";

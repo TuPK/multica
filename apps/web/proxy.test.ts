@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest, type NextFetchEvent } from "next/server";
-import { MULTICA_LOCALE_HEADER } from "./lib/locale-routing";
+import { DELEGORA_LOCALE_HEADER } from "./lib/locale-routing";
 import { config, proxy } from "./proxy";
 
 function makeRequest(
   path: string,
   cookies: Record<string, string> = {},
-  host = "app.multica.test",
+  host = "app.delegora.test",
 ) {
   const cookieHeader = Object.entries(cookies)
     .map(([key, value]) => `${key}=${value}`)
@@ -53,7 +53,7 @@ function withoutRuntimeUpstreams(run: () => void) {
 
 describe("proxy legacy workspace route redirects", () => {
   const sessionCookies = {
-    multica_logged_in: "1",
+    delegora_logged_in: "1",
     last_workspace_slug: "acme",
   };
 
@@ -73,7 +73,7 @@ describe("proxy legacy workspace route redirects", () => {
     "redirects legacy /%s URLs through the last workspace slug",
     (segment, expectedPath) => {
       expect(redirectLocation(`/${segment}?tab=all`, sessionCookies)).toBe(
-        `https://app.multica.test${expectedPath}?tab=all`,
+        `https://app.delegora.test${expectedPath}?tab=all`,
       );
     },
   );
@@ -81,12 +81,12 @@ describe("proxy legacy workspace route redirects", () => {
   it("preserves nested legacy paths and query strings", () => {
     expect(
       redirectLocation("/squads/squad-123?view=members", sessionCookies),
-    ).toBe("https://app.multica.test/acme/squads/squad-123?view=members");
+    ).toBe("https://app.delegora.test/acme/squads/squad-123?view=members");
   });
 
   it("sends logged-out legacy URLs to login", () => {
     expect(redirectLocation("/usage?tab=billing")).toBe(
-      "https://app.multica.test/login?tab=billing",
+      "https://app.delegora.test/login?tab=billing",
     );
   });
 
@@ -97,15 +97,15 @@ describe("proxy legacy workspace route redirects", () => {
     // instead. The deep-link query is dropped because feeding a legacy path
     // back through `next` would return here and loop.
     expect(
-      redirectLocation("/squads?view=members", { multica_logged_in: "1" }),
-    ).toBe("https://app.multica.test/login");
+      redirectLocation("/squads?view=members", { delegora_logged_in: "1" }),
+    ).toBe("https://app.delegora.test/login");
   });
 
   it.each(["delegora.io.vn"])(
     "resolves a slugless session off the marketing host %s instead of stranding it",
     (host) => {
       expect(
-        redirectLocation("/inbox", { multica_logged_in: "1" }, host),
+        redirectLocation("/inbox", { delegora_logged_in: "1" }, host),
       ).toBe(`https://${host}/login`);
     },
   );
@@ -116,7 +116,7 @@ describe("proxy legacy workspace route redirects", () => {
 
   it("redirects app-host root URLs to the last workspace's company page", () => {
     expect(redirectLocation("/", sessionCookies)).toBe(
-      "https://app.multica.test/acme/company",
+      "https://app.delegora.test/acme/company",
     );
   });
 
@@ -128,20 +128,20 @@ describe("proxy legacy workspace route redirects", () => {
   );
 
   it("sends logged-out app-host visits to the root and marketing pages to sign-in", () => {
-    expect(redirectLocation("/")).toBe("https://app.multica.test/login");
-    expect(redirectLocation("/download")).toBe("https://app.multica.test/login");
-    expect(redirectLocation("/zh/download")).toBe("https://app.multica.test/login");
+    expect(redirectLocation("/")).toBe("https://app.delegora.test/login");
+    expect(redirectLocation("/download")).toBe("https://app.delegora.test/login");
+    expect(redirectLocation("/zh/download")).toBe("https://app.delegora.test/login");
   });
 
   it("sends a logged-in app-host root visit without a last workspace to sign-in", () => {
-    expect(redirectLocation("/", { multica_logged_in: "1" })).toBe(
-      "https://app.multica.test/login",
+    expect(redirectLocation("/", { delegora_logged_in: "1" })).toBe(
+      "https://app.delegora.test/login",
     );
   });
 
   it("keeps a workspace whose slug looks like a language prefix on its own URLs", () => {
     expect(
-      redirectLocation("/zh", { multica_logged_in: "1", last_workspace_slug: "zh" }),
+      redirectLocation("/zh", { delegora_logged_in: "1", last_workspace_slug: "zh" }),
     ).toBeNull();
   });
 
@@ -164,7 +164,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
-        res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+        res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
       ).toBe("vi");
     });
   });
@@ -185,7 +185,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
-        res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+        res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
       ).toBe("vi");
     });
   });
@@ -274,7 +274,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
-        res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+        res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
       ).toBe("vi");
     } finally {
       restoreEnv("REMOTE_API_URL", previous);
@@ -286,51 +286,51 @@ describe("proxy root and locale handling", () => {
   it("redirects logged-in root visits to the last workspace's company page", () => {
     const res = proxy(
       makeRequest("/", {
-        multica_logged_in: "1",
+        delegora_logged_in: "1",
         last_workspace_slug: "acme",
       }),
     );
 
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
-      "https://app.multica.test/acme/company",
+      "https://app.delegora.test/acme/company",
     );
   });
 
   it("forwards locale on login requests", () => {
-    const res = proxy(makeRequest("/login", { "multica-locale": "zh-Hans" }));
+    const res = proxy(makeRequest("/login", { "delegora-locale": "zh-Hans" }));
 
     expect(res.status).toBe(200);
     expect(res.headers.get("location")).toBeNull();
     expect(
-      res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+      res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
     ).toBe("zh-Hans");
   });
 
   it("defaults locale to vi on unauthenticated requests without a cookie", () => {
-    const req = new NextRequest("https://app.multica.test/login", {
+    const req = new NextRequest("https://app.delegora.test/login", {
       headers: { "accept-language": "en-US,en;q=0.9" },
     });
     const res = proxy(req);
 
     expect(res.status).toBe(200);
     expect(
-      res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+      res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
     ).toBe("vi");
   });
 
   it("preserves English cookie selection over Vietnamese default", () => {
-    const res = proxy(makeRequest("/login", { "multica-locale": "en" }));
+    const res = proxy(makeRequest("/login", { "delegora-locale": "en" }));
 
     expect(res.status).toBe(200);
     expect(
-      res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+      res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`),
     ).toBe("en");
   });
 });
 
 describe("proxy marketing-site language URLs", () => {
-  const localeOf = (res: Response) => res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`);
+  const localeOf = (res: Response) => res.headers.get(`x-middleware-request-${DELEGORA_LOCALE_HEADER}`);
   const withAcceptLanguage = (path: string, acceptLanguage: string) =>
     new NextRequest(`https://delegora.io.vn${path}`, { headers: { "accept-language": acceptLanguage } });
 
@@ -340,7 +340,7 @@ describe("proxy marketing-site language URLs", () => {
     ["/ko/usecases/auto-data-analysis", "/usecases/auto-data-analysis", "ko"],
     ["/ja/about?ref=x", "/about?ref=x", "ja"],
   ])("serves %s as %s in its language", (path, page, locale) => {
-    const res = proxy(makeRequest(path, { "multica-locale": "en" }, "delegora.io.vn"));
+    const res = proxy(makeRequest(path, { "delegora-locale": "en" }, "delegora.io.vn"));
 
     expect(res.headers.get("location")).toBeNull();
     expect(res.headers.get("x-middleware-rewrite")).toBe(`https://delegora.io.vn${page}`);
@@ -356,29 +356,29 @@ describe("proxy marketing-site language URLs", () => {
   });
 
   it("keeps locales without a translated site on the English URL", () => {
-    const res = proxy(makeRequest("/about", { "multica-locale": "fr" }, "delegora.io.vn"));
+    const res = proxy(makeRequest("/about", { "delegora-locale": "fr" }, "delegora.io.vn"));
 
     expect(res.headers.get("location")).toBeNull();
     expect(localeOf(res)).toBe("fr");
   });
 
   it.each([
-    ["/", { "multica-locale": "zh-Hans" }, "/zh"],
-    ["/download?started=mac", { "multica-locale": "ko" }, "/ko/download?started=mac"],
-    ["/about", { "multica-locale": "zh-Hant" }, "/zh/about"],
+    ["/", { "delegora-locale": "zh-Hans" }, "/zh"],
+    ["/download?started=mac", { "delegora-locale": "ko" }, "/ko/download?started=mac"],
+    ["/about", { "delegora-locale": "zh-Hant" }, "/zh/about"],
   ])("sends %s to the language the visitor picked", (path, cookies, location) => {
     expect(redirectLocation(path, cookies, "delegora.io.vn")).toBe(`https://delegora.io.vn${location}`);
   });
 
   it("leaves app routes under a language-like slug to the app", () => {
-    const res = proxy(makeRequest("/zh/issues", { "multica-locale": "ja" }));
+    const res = proxy(makeRequest("/zh/issues", { "delegora-locale": "ja" }));
 
     expect(res.headers.get("x-middleware-rewrite")).toBeNull();
     expect(localeOf(res)).toBe("ja");
   });
 
   it("keeps the bare root of an existing workspace with a language slug", () => {
-    const res = proxy(makeRequest("/ko", { multica_logged_in: "1", last_workspace_slug: "ko" }));
+    const res = proxy(makeRequest("/ko", { delegora_logged_in: "1", last_workspace_slug: "ko" }));
 
     expect(res.headers.get("x-middleware-rewrite")).toBeNull();
   });
@@ -418,7 +418,7 @@ describe("proxy AI visit log", () => {
 
   it("logs AI crawlers on marketing pages and root crawler files", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    visit("/download", { "user-agent": CLAUDE_BOT, cookie: "multica_logged_in=1" });
+    visit("/download", { "user-agent": CLAUDE_BOT, cookie: "delegora_logged_in=1" });
     visit("/zh/about", { "user-agent": "ChatGPT-User/1.0" });
     visit("/llms.txt", { "user-agent": "curl/8.7.1" });
 
@@ -427,7 +427,7 @@ describe("proxy AI visit log", () => {
       expect.objectContaining({ path: "/zh/about", agent: "ChatGPT-User" }),
       expect.objectContaining({ path: "/llms.txt", signal: "markdown-request", format: "markdown" }),
     ]);
-    expect(JSON.stringify(info.mock.calls)).not.toContain("multica_logged_in");
+    expect(JSON.stringify(info.mock.calls)).not.toContain("delegora_logged_in");
   });
 
   it("trusts the Host header over the address the server is bound to", () => {
@@ -454,7 +454,7 @@ describe("proxy AI visit log", () => {
 
   it("records the redirect status the proxy answers with", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    visit("/about", { "user-agent": "GPTBot/1.1", cookie: "multica-locale=ko" });
+    visit("/about", { "user-agent": "GPTBot/1.1", cookie: "delegora-locale=ko" });
     expect(loggedLines(info)).toEqual([expect.objectContaining({ path: "/about", status: 307 })]);
   });
 
@@ -466,7 +466,7 @@ describe("proxy AI visit log", () => {
     });
     visit("/acme/issues", { "user-agent": CLAUDE_BOT });
     visit("/docs/agents", { "user-agent": CLAUDE_BOT });
-    visit("/download", { "user-agent": CLAUDE_BOT }, "app.multica.test");
+    visit("/download", { "user-agent": CLAUDE_BOT }, "app.delegora.test");
     expect(info).not.toHaveBeenCalled();
   });
 });

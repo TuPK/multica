@@ -28,13 +28,13 @@ func TestHubMetricsRegistryExposesEveryFamilyPrewarmed(t *testing.T) {
 	reg.MustRegister(NewBusinessMetrics().Collectors()...)
 
 	want := map[string]int{
-		"multica_hub_sync_duration_seconds":    1,
-		"multica_hub_sync_runs_total":          2,
-		"multica_hub_sync_items_checked_total": 1,
-		"multica_hub_sync_updates_found_total": 1,
-		"multica_hub_import_commits_total":     6,
-		"multica_hub_bundle_builds_total":      2,
-		"multica_hub_storage_errors_total":     3,
+		"delegora_hub_sync_duration_seconds":    1,
+		"delegora_hub_sync_runs_total":          2,
+		"delegora_hub_sync_items_checked_total": 1,
+		"delegora_hub_sync_updates_found_total": 1,
+		"delegora_hub_import_commits_total":     6,
+		"delegora_hub_bundle_builds_total":      2,
+		"delegora_hub_storage_errors_total":     3,
 	}
 	for name, series := range want {
 		if got := hubSeriesCount(t, reg, name); got != series {

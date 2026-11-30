@@ -3,19 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FolderGit2, GitBranch, MoreHorizontal, RefreshCw, Unplug } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
+import { FolderGit2, GitBranch, MoreHorizontal, RefreshCw, Unplug } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,18 +33,18 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { vcsConnectionsOptions } from "@multica/core/vcs";
-import { api } from "@multica/core/api";
-import type { ConnectVCSResponse, VCSProvider } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { vcsConnectionsOptions } from "@delegora/core/vcs";
+import { api } from "@delegora/core/api";
+import type { ConnectVCSResponse, VCSProvider } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { SettingsRow } from "./settings-layout";
 import { HostMark, HostStatus } from "./code-host";
@@ -156,7 +156,7 @@ export function VCSConnectionRows() {
           <>
             {t(($) => $.vcs.not_configured)}{" "}
             <code className="rounded-xs bg-muted px-1 py-0.5 text-micro">
-              MULTICA_VCS_SECRET_KEY
+              DELEGORA_VCS_SECRET_KEY
             </code>
           </>
         )

@@ -7,11 +7,11 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "@multica/ui/components/ui/card";
-import { Input } from "@multica/ui/components/ui/input";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
-import { paths } from "@multica/core/paths";
+} from "@delegora/ui/components/ui/card";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
+import { paths } from "@delegora/core/paths";
 import {
   AuthGoogleButton,
   AuthScreenShell,

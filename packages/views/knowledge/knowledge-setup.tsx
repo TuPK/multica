@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { ExternalLink } from "@multica/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { ExternalLink } from "@delegora/ui/icons";
 import {
   knowledgeRepoSyncOptions,
   knowledgeSourcesOptions,
@@ -24,7 +24,7 @@ import {
   type KnowledgeRepoSync,
   type KnowledgeRepoSyncRequest,
   type KnowledgeSource,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 import { KnowledgeAccessEditor } from "./knowledge-access";
 

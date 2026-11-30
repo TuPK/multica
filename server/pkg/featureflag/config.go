@@ -11,8 +11,8 @@ import (
 
 // EnvFlagFile is the environment variable consulted by NewServiceFromEnv to
 // locate a YAML rule file. It follows the same convention as the other
-// MULTICA_*_CONFIG / MULTICA_*_FILE knobs documented in .env.example.
-const EnvFlagFile = "MULTICA_FEATURE_FLAGS_FILE"
+// DELEGORA_*_CONFIG / DELEGORA_*_FILE knobs documented in .env.example.
+const EnvFlagFile = "DELEGORA_FEATURE_FLAGS_FILE"
 
 // EnvOverridePrefix is the prefix EnvProvider uses when NewServiceFromEnv
 // composes the standard provider chain. Individual flags can be overridden
@@ -116,14 +116,14 @@ func parseRulesYAML(data []byte) (map[string]Rule, error) {
 	return out, nil
 }
 
-// NewServiceFromEnv constructs a Service wired with the standard multica
+// NewServiceFromEnv constructs a Service wired with the standard delegora
 // config sources, in order of decreasing precedence:
 //
 //  1. EnvProvider (FF_<KEY> overrides — Ops kill switches, fastest path).
-//  2. StaticProvider loaded from the YAML file at MULTICA_FEATURE_FLAGS_FILE
+//  2. StaticProvider loaded from the YAML file at DELEGORA_FEATURE_FLAGS_FILE
 //     (when the env var is set and the file exists).
 //
-// When MULTICA_FEATURE_FLAGS_FILE is unset, the Service still works — the
+// When DELEGORA_FEATURE_FLAGS_FILE is unset, the Service still works — the
 // EnvProvider is the sole layer, and IsEnabled falls through to the
 // caller's default for any flag without an FF_<KEY> override. The server
 // can therefore boot before any flag config is authored.

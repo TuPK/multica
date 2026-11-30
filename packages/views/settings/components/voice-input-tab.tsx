@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { cn } from "@multica/ui/lib/utils";
-import { useShortcut } from "@multica/core/shortcuts";
+} from "@delegora/ui/components/ui/select";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { cn } from "@delegora/ui/lib/utils";
+import { useShortcut } from "@delegora/core/shortcuts";
 import {
   MAX_VOCABULARY_WORDS,
   pickVoiceModel,
@@ -20,7 +20,7 @@ import {
   VOICE_LANGUAGES,
   type VoiceActivation,
   type VoiceLanguage,
-} from "@multica/core/voice";
+} from "@delegora/core/voice";
 import { SegmentedToggle } from "../../common/segmented-toggle";
 import { ShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { AppLink, useOptionalNavigation } from "../../navigation";

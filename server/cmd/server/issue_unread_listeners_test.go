@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func issueUnreadRows(t *testing.T, issueID string) map[string][2]string {
@@ -35,8 +35,8 @@ func TestIssueUnread_RunEndMarksSubscribedMembers(t *testing.T) {
 	registerIssueUnreadListeners(bus, queries)
 
 	emails := []string{
-		"unread-subscriber@multica.ai", "unread-delegated@multica.ai",
-		"unread-opted-out@multica.ai", "unread-outsider@multica.ai",
+		"unread-subscriber@delegora.io.vn", "unread-delegated@delegora.io.vn",
+		"unread-opted-out@delegora.io.vn", "unread-outsider@delegora.io.vn",
 	}
 	t.Cleanup(func() {
 		for _, email := range emails {

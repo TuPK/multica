@@ -31,7 +31,7 @@ export const useProjectTabStore = create<ProjectTabState>()(
         }),
     }),
     {
-      name: "multica_project_tab",
+      name: "delegora_project_tab",
       storage: createJSONStorage(() => defaultStorage),
       partialize: ({ lastTab }) => ({ lastTab }),
       merge: (persisted, current) => {

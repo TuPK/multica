@@ -29,7 +29,7 @@ import {
 // - The 14-day probation check, which the scheduler runs with no HTTP trigger. It is
 //   a Go test (probation_test.go).
 // - The hourly retrospective job is run over HTTP by POST /api/test/retro/evaluate,
-//   which exists only when the server runs with MULTICA_TEST_ROUTES=1 (runbook
+//   which exists only when the server runs with DELEGORA_TEST_ROUTES=1 (runbook
 //   phase 4, section 0). The job's own code runs; only the clock is replaced.
 //
 // Where a step needs data that a nightly job would write (built-in metric readings,

@@ -140,7 +140,7 @@
   "not_found": {
     "title": "Không tìm thấy trang",
     "description": "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
-    "back_to_multica": "Quay lại Delegora"
+    "back_to_delegora": "Quay lại Delegora"
   },
   "navigation": {
     "open_in_new_tab": "Mở trong tab mới"

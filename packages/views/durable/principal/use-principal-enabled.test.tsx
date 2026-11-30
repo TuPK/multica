@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePrincipalEnabled } from "./use-principal-enabled";
 
 const feature = vi.hoisted(() => ({ enabled: false }));
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useFeatureEnabled: (_key: string, fallback: boolean) => (feature.enabled ? true : fallback),
 }));
 

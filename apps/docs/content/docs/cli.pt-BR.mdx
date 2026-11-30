@@ -88,7 +88,7 @@ delegora workspace list
 delegora workspace switch <slug>
 ```
 
-Os comandos seguintes usam esse espaço de trabalho. Um comando isolado pode sobrescrevê-lo com `--workspace-id`, ou você pode definir `MULTICA_WORKSPACE_ID`.
+Os comandos seguintes usam esse espaço de trabalho. Um comando isolado pode sobrescrevê-lo com `--workspace-id`, ou você pode definir `DELEGORA_WORKSPACE_ID`.
 
 Convide membros:
 
@@ -340,7 +340,7 @@ delegora env list
 delegora env stop web
 ```
 
-`delegora env` (forma longa `delegora environment`) inicia os ambientes que um repositório declara em `.multica/environments.toml`. O daemon os supervisiona, então eles continuam rodando após o fim da execução, aparecem na barra lateral da tarefa e param ao atingir o TTL. `start` aguarda até o ambiente responder e imprime sua URL. Esses comandos usam a credencial da execução em andamento, portanto funcionam apenas dentro de uma execução de agente; no seu próprio computador, use a barra lateral da tarefa. Veja [Ambientes](/environments) para o formato do arquivo e exemplos.
+`delegora env` (forma longa `delegora environment`) inicia os ambientes que um repositório declara em `.delegora/environments.toml`. O daemon os supervisiona, então eles continuam rodando após o fim da execução, aparecem na barra lateral da tarefa e param ao atingir o TTL. `start` aguarda até o ambiente responder e imprime sua URL. Esses comandos usam a credencial da execução em andamento, portanto funcionam apenas dentro de uma execução de agente; no seu próprio computador, use a barra lateral da tarefa. Veja [Ambientes](/environments) para o formato do arquivo e exemplos.
 
 ## Projetos, espaços de trabalho e automações
 
@@ -449,7 +449,7 @@ Scripts devem usar saída JSON em vez de interpretar as tabelas voltadas ao term
 
 ## Perfis e configuração
 
-A configuração padrão fica em `~/.multica/config.json`. Use `--profile <name>` para isolar um conjunto separado de endereço do servidor, token, espaço de trabalho padrão e estado do daemon:
+A configuração padrão fica em `~/.delegora/config.json`. Use `--profile <name>` para isolar um conjunto separado de endereço do servidor, token, espaço de trabalho padrão e estado do daemon:
 
 ```bash
 delegora setup self-host --profile staging \
@@ -459,14 +459,14 @@ delegora setup self-host --profile staging \
 delegora issue list --profile staging
 ```
 
-Perfis nomeados ficam em `~/.multica/profiles/<name>/config.json`. Inspecione os valores atuais:
+Perfis nomeados ficam em `~/.delegora/profiles/<name>/config.json`. Inspecione os valores atuais:
 
 ```bash
 delegora config show
 delegora config show --profile staging
 ```
 
-Não defina `MULTICA_DAEMON_PORT` no shell do host, serviço Compose ou entrypoint de contêiner que inicia um daemon. O daemon do host normalmente deriva sua porta de saúde de `--profile`; se essa porta não puder ser vinculada, ele usa uma porta loopback disponível e injeta a porta real nas execuções de agente por conta própria. Remova a variável completamente de ambientes de inicialização antigos: as versões 0.4.22 e 0.4.23 caso contrário confundem esse shell com uma execução gerenciada e recusam o login. Versões mais novas permitem que o login humano protegido e `daemon status` se recuperem quando a porta é o único sinal de execução, mas comandos comuns de API e de resolução de perfil permanecem intencionalmente bloqueados (fail-closed) até a variável ser removida.
+Não defina `DELEGORA_DAEMON_PORT` no shell do host, serviço Compose ou entrypoint de contêiner que inicia um daemon. O daemon do host normalmente deriva sua porta de saúde de `--profile`; se essa porta não puder ser vinculada, ele usa uma porta loopback disponível e injeta a porta real nas execuções de agente por conta própria. Remova a variável completamente de ambientes de inicialização antigos: as versões 0.4.22 e 0.4.23 caso contrário confundem esse shell com uma execução gerenciada e recusam o login. Versões mais novas permitem que o login humano protegido e `daemon status` se recuperem quando a porta é o único sinal de execução, mas comandos comuns de API e de resolução de perfil permanecem intencionalmente bloqueados (fail-closed) até a variável ser removida.
 
 Quando a CLI roda dentro de uma execução de agente gerenciada pelo daemon, ela não carrega nem modifica esses arquivos de perfil pertencentes ao usuário humano. Comandos da API do Delegora autenticam-se com a credencial com escopo de execução injetada pelo daemon. `config show` e `config set` usam estado privado local da execução; comandos humanos/locais como `login`, `logout`, `setup`, `workspace switch`, alterações de caminho de perfil de runtime local, `daemon start` / `stop` / `restart`, `daemon logs` e `daemon probe-runtimes` ficam indisponíveis. `auth status` não imprime conteúdo de token nesse contexto.
 
@@ -575,7 +575,7 @@ Migração da análise em CSV: substitua `--attachment a,b` por `--attachment a 
 
 | Comando | Subcomando | Finalidade | Principais flags |
 | --- | --- | --- | --- |
-| `daemon` | `start` | Iniciar o daemon local | `--foreground`, `--device-name`, `--runtime-name`, `--workspaces-root`, `--poll-interval`, `--heartbeat-interval`, `--agent-timeout` (`0` significa sem limite), `--max-concurrent-tasks`, `--no-auto-update`; cada uma tem uma variável de ambiente `MULTICA_*` correspondente |
+| `daemon` | `start` | Iniciar o daemon local | `--foreground`, `--device-name`, `--runtime-name`, `--workspaces-root`, `--poll-interval`, `--heartbeat-interval`, `--agent-timeout` (`0` significa sem limite), `--max-concurrent-tasks`, `--no-auto-update`; cada uma tem uma variável de ambiente `DELEGORA_*` correspondente |
 | | `stop` / `status` / `restart` | Parar, verificar status, reiniciar (`restart` aceita as mesmas flags de `start`) | |
 | | `logs` | Ver logs do daemon | `--follow`, `--lines` |
 | | `disk-usage` | Ver uso de disco local | `--by-workspace`, `--by-task`, `--top` |

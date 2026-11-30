@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // Every write of issue.flow names the seq it read and stores seq+1, so two

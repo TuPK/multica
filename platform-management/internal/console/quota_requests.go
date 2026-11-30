@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/lifecycle"
-	"github.com/multica-ai/multica/platform-management/internal/quota"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/lifecycle"
+	"github.com/TuPK/multica/platform-management/internal/quota"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Quota requests (spec R6 section 3c.5, QT7): a request to raise a workspace's

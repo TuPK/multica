@@ -2,24 +2,24 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   canManageInitiatives,
   initiativeListOptions,
   pipelineListOptions,
-} from "@multica/core/pipeline";
-import { squadListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/core/pipeline";
+import { squadListOptions } from "@delegora/core/workspace/queries";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Button } from "@multica/ui/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@multica/ui/components/ui/sheet";
-import { Plus, Workflow } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/select";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@delegora/ui/components/ui/sheet";
+import { Plus, Workflow } from "@delegora/ui/icons";
 import { CollectionPageHeader } from "../layout/collection-page";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";

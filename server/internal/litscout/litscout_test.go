@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
-	"github.com/multica-ai/multica/server/internal/litscout/source"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/source"
 )
 
 func md(title, author, doi string) paper.Metadata {

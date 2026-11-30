@@ -2,27 +2,27 @@
 
 import { useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Agent, AgentStatus, ProjectStatus, Squad } from "@multica/core/types";
-import { projectListOptions } from "@multica/core/projects/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Agent, AgentStatus, ProjectStatus, Squad } from "@delegora/core/types";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import {
   attentionBudgetOptions,
   budgetPace,
   budgetsOptions,
   type Budget,
   type BudgetState,
-} from "@multica/core/governance";
-import { digestOptions, projectSquadIds } from "@multica/core/company";
+} from "@delegora/core/governance";
+import { digestOptions, projectSquadIds } from "@delegora/core/company";
 import {
   dashboardAgentRunTimeOptions,
   dashboardFailuresDailyOptions,
   dashboardRunTimeDailyOptions,
   dashboardUsageByAgentOptions,
   dashboardUsageDailyOptions,
-} from "@multica/core/dashboard";
-import { Progress } from "@multica/ui/components/ui/progress";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/dashboard";
+import { Progress } from "@delegora/ui/components/ui/progress";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import { useViewingTimezone } from "../../common/use-viewing-timezone";
 import { DailyCostChart, DailyErrorsChart, DailyTasksChart } from "../../runtimes/components/charts";
 import {

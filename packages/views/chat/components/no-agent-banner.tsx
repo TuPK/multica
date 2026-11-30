@@ -1,7 +1,7 @@
 "use client";
 
-import { Bot } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Bot } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { CHAT_COLUMN, CHAT_GUTTER } from "./chat-column";
 import { useT } from "../../i18n";
 

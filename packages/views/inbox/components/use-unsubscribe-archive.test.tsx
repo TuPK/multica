@@ -1,18 +1,18 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createQueryClient } from "@multica/core/query-client";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { createQueryClient } from "@delegora/core/query-client";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { toast } from "sonner";
 import enInbox from "../../locales/en/inbox.json";
 import { useUnsubscribeArchive } from "./use-unsubscribe-archive";
 import { useKeptOpenInboxRow } from "./use-kept-open-inbox-row";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
-import type { InboxItem } from "@multica/core/types";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
+import type { InboxItem } from "@delegora/core/types";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-review" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-review" }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 

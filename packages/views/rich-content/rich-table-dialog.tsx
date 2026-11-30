@@ -19,19 +19,19 @@ import {
   type Row,
   type SortingState,
 } from "@tanstack/react-table";
-import { Check, Copy, Search, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { DataTable } from "@multica/ui/components/ui/data-table";
+import { Check, Copy, Search, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { DataTable } from "@delegora/ui/components/ui/data-table";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { SortHeader, compareCells, textWidth } from "../editor/table-preview";
 import { tableToCsv, type RichTableModel } from "./rich-table-model";

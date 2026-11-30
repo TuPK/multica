@@ -26,11 +26,11 @@ import {
   SquarePen,
   X,
   type IconComponent,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { ShimmerText } from "@multica/ui/components/common/shimmer-text";
-import { StatusIcon } from "@multica/views/issues/components/status-icon";
-import { PriorityIcon } from "@multica/views/issues/components/priority-icon";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { ShimmerText } from "@delegora/ui/components/common/shimmer-text";
+import { StatusIcon } from "@delegora/views/issues/components/status-icon";
+import { PriorityIcon } from "@delegora/views/issues/components/priority-icon";
 import {
   APP_CARD,
   AppRail,

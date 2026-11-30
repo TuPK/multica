@@ -2,11 +2,11 @@
 
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { DRAFT_NEW_SESSION, useChatStore } from "@multica/core/chat";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { DRAFT_NEW_SESSION, useChatStore } from "@delegora/core/chat";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
 import { canAssignAgent } from "../issues/components/pickers/assignee-picker";
 import { useNavigation } from "../navigation";
 

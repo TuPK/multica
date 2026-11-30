@@ -34,7 +34,7 @@ func isNotesTeardownFile(slash string) bool {
 	return false
 }
 
-func TestMulticaServerNeverReadsPlatformNotes(t *testing.T) {
+func TestDelegoraServerNeverReadsPlatformNotes(t *testing.T) {
 	if _, err := os.Stat(serverDir); err != nil {
 		t.Fatalf("server directory: %v", err)
 	}

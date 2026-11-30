@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/knowledge"
 )
 
 // uploadRequest builds a multipart upload as a request from userID, with the

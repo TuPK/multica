@@ -2,7 +2,7 @@
  * The current user's role in a workspace, read from the cached member list.
  * Mirrors `useCurrentMember` / `useIsGuest` in `packages/core/permissions`.
  */
-import type { MemberRole, MemberWithUser } from "@multica/core/types";
+import type { MemberRole, MemberWithUser } from "@delegora/core/types";
 
 export function memberRoleOf(
   members: readonly MemberWithUser[] | undefined,

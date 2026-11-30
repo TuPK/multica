@@ -81,7 +81,7 @@ export const koSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       tagline: "사람과 에이전트가 함께 일하는 팀의 워크스페이스.",
       navigation: "푸터",
       language: "언어",
-      copyright: "© {year} Multica. All rights reserved.",
+      copyright: "© {year} Delegora. All rights reserved.",
       starTurns: "모두 함께 이 별을 {count}바퀴 돌렸어요",
     },
     localeSuggestion: {

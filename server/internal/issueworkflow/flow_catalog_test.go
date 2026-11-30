@@ -9,7 +9,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/catalog"
 )
 
 // catalogFlow is one entry of the generated flows.json (scripts/catalog build-workflows.mjs).

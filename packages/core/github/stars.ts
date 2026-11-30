@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-export const MULTICA_GITHUB_REPO = "multica-ai/multica";
-export const MULTICA_GITHUB_URL = `https://github.com/${MULTICA_GITHUB_REPO}`;
+export const DELEGORA_GITHUB_REPO = "multica-ai/multica";
+export const DELEGORA_GITHUB_URL = `https://github.com/${DELEGORA_GITHUB_REPO}`;
 
 /**
  * Star count for the Delegora repository, or null when GitHub cannot be reached
@@ -11,7 +11,7 @@ export const MULTICA_GITHUB_URL = `https://github.com/${MULTICA_GITHUB_REPO}`;
  */
 export async function fetchGithubStars(): Promise<number | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${MULTICA_GITHUB_REPO}`, {
+    const res = await fetch(`https://api.github.com/repos/${DELEGORA_GITHUB_REPO}`, {
       headers: { Accept: "application/vnd.github+json" },
     });
     if (!res.ok) return null;
@@ -24,7 +24,7 @@ export async function fetchGithubStars(): Promise<number | null> {
 
 export function githubStarsOptions() {
   return queryOptions({
-    queryKey: ["github", "stars", MULTICA_GITHUB_REPO] as const,
+    queryKey: ["github", "stars", DELEGORA_GITHUB_REPO] as const,
     queryFn: fetchGithubStars,
     staleTime: 6 * 60 * 60 * 1000,
     retry: false,

@@ -356,12 +356,12 @@ func TestCreateWorktreeContextCancelsRunningGitProcessTree(t *testing.T) {
 	binDir := t.TempDir()
 	marker := filepath.Join(t.TempDir(), "git-descendant-survived")
 	script := filepath.Join(binDir, "git")
-	body := "#!/bin/sh\n(sleep 0.5; echo leaked > \"$MULTICA_TEST_GIT_MARKER\") &\nwait\n"
+	body := "#!/bin/sh\n(sleep 0.5; echo leaked > \"$DELEGORA_TEST_GIT_MARKER\") &\nwait\n"
 	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Setenv("MULTICA_TEST_GIT_MARKER", marker)
+	t.Setenv("DELEGORA_TEST_GIT_MARKER", marker)
 
 	root := t.TempDir()
 	cache := New(root, testLogger())
@@ -2179,7 +2179,7 @@ func TestCreateWorktreeInstallsCoAuthoredByHook(t *testing.T) {
 		t.Fatalf("git log failed: %v", err)
 	}
 	commitMsg := string(out)
-	expectedTrailer := "Co-authored-by: multica-agent <github@multica.ai>"
+	expectedTrailer := "Co-authored-by: delegora-agent <github@delegora.io.vn>"
 	if !strings.Contains(commitMsg, expectedTrailer) {
 		t.Errorf("commit message missing Co-authored-by trailer.\ngot:\n%s", commitMsg)
 	}
@@ -2211,7 +2211,7 @@ func TestCoAuthoredByHookIdempotent(t *testing.T) {
 	}
 
 	// Commit with the trailer already in the message.
-	trailer := "Co-authored-by: multica-agent <github@multica.ai>"
+	trailer := "Co-authored-by: delegora-agent <github@delegora.io.vn>"
 	if err := os.WriteFile(filepath.Join(result.Path, "test.txt"), []byte("hello\n"), 0o644); err != nil {
 		t.Fatalf("write test file: %v", err)
 	}
@@ -2298,14 +2298,14 @@ func TestCreateWorktreeRemovesCoAuthoredByHookWhenDisabled(t *testing.T) {
 		t.Fatalf("git log failed: %v", err)
 	}
 	commitMsg := string(out)
-	if strings.Contains(commitMsg, "Co-authored-by: multica-agent") {
+	if strings.Contains(commitMsg, "Co-authored-by: delegora-agent") {
 		t.Errorf("commit unexpectedly carries the Co-authored-by trailer with setting disabled.\ngot:\n%s", commitMsg)
 	}
 }
 
 // TestCreateWorktreeRemovesLegacyCoAuthoredByHook verifies the migration
 // path: bare clones already on disk from previous daemon versions carry a
-// prepare-commit-msg hook that does NOT include the multicaHookMarker
+// prepare-commit-msg hook that does NOT include the delegoraHookMarker
 // sentinel — only the older `# Installed by the Delegora daemon.` comment.
 // Toggling the workspace setting off must still remove those legacy hooks,
 // otherwise users who flip the toggle in production keep seeing the trailer
@@ -2321,7 +2321,7 @@ func TestCreateWorktreeRemovesLegacyCoAuthoredByHook(t *testing.T) {
 	}
 
 	// Seed the bare cache with the exact hook content shipped by the
-	// previous daemon release (no multicaHookMarker line). Keeping a
+	// previous daemon release (no delegoraHookMarker line). Keeping a
 	// verbatim copy here means the test fails if recognition logic ever
 	// drifts away from what production hosts actually have on disk.
 	const legacyHook = `#!/bin/sh
@@ -2336,7 +2336,7 @@ case "$COMMIT_SOURCE" in
   merge|squash) exit 0 ;;
 esac
 
-TRAILER="Co-authored-by: multica-agent <github@multica.ai>"
+TRAILER="Co-authored-by: delegora-agent <github@delegora.io.vn>"
 
 # Don't add if already present.
 if grep -qF "$TRAILER" "$COMMIT_MSG_FILE"; then
@@ -2384,7 +2384,7 @@ git interpret-trailers --in-place --trailer "$TRAILER" "$COMMIT_MSG_FILE"
 	if err != nil {
 		t.Fatalf("git log failed: %v", err)
 	}
-	if commitMsg := string(out); strings.Contains(commitMsg, "Co-authored-by: multica-agent") {
+	if commitMsg := string(out); strings.Contains(commitMsg, "Co-authored-by: delegora-agent") {
 		t.Errorf("commit unexpectedly carries the Co-authored-by trailer after legacy hook removal.\ngot:\n%s", commitMsg)
 	}
 }
@@ -2409,7 +2409,7 @@ func TestRemoveCoAuthoredByHookPreservesUserHook(t *testing.T) {
 		t.Fatalf("create hooks dir: %v", err)
 	}
 	hookPath := filepath.Join(hooksDir, "prepare-commit-msg")
-	userHook := "#!/bin/sh\n# user hook, not Multica\nexit 0\n"
+	userHook := "#!/bin/sh\n# user hook, not Delegora\nexit 0\n"
 	if err := os.WriteFile(hookPath, []byte(userHook), 0o755); err != nil {
 		t.Fatalf("seed user hook: %v", err)
 	}
@@ -2651,7 +2651,7 @@ func TestCoAuthoredByStateStopsTrailerInExistingCheckout(t *testing.T) {
 		return string(out)
 	}
 
-	if msg := commit("a.txt", "enabled commit"); !strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commit("a.txt", "enabled commit"); !strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Fatalf("precondition: commit made with the setting on lacks the trailer.\ngot:\n%s", msg)
 	}
 
@@ -2661,10 +2661,10 @@ func TestCoAuthoredByStateStopsTrailerInExistingCheckout(t *testing.T) {
 		t.Fatalf("WriteCoAuthoredByState(false) failed: %v", err)
 	}
 
-	if msg := commit("b.txt", "disabled commit"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commit("b.txt", "disabled commit"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("commit in the existing checkout still carries the trailer after the toggle was turned off.\ngot:\n%s", msg)
 	}
-	if msg := commit("c.txt", "disabled commit, no-verify", "--no-verify"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commit("c.txt", "disabled commit, no-verify", "--no-verify"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("--no-verify commit still carries the trailer after the toggle was turned off.\ngot:\n%s", msg)
 	}
 
@@ -2672,7 +2672,7 @@ func TestCoAuthoredByStateStopsTrailerInExistingCheckout(t *testing.T) {
 	if err := cache.WriteCoAuthoredByState("ws-1", true); err != nil {
 		t.Fatalf("WriteCoAuthoredByState(true) failed: %v", err)
 	}
-	if msg := commit("d.txt", "re-enabled commit"); !strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commit("d.txt", "re-enabled commit"); !strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("commit missing the trailer after the toggle was turned back on.\ngot:\n%s", msg)
 	}
 }
@@ -2760,7 +2760,7 @@ func TestWriteCoAuthoredByStateIsAtomic(t *testing.T) {
 // under the old release, so the migration path has to be tested against the
 // real bytes rather than against a hook this PR's code produced.
 const releasedUngatedHook = `#!/bin/sh
-# multica:prepare-commit-msg:co-authored-by
+# delegora:prepare-commit-msg:co-authored-by
 # Delegora: add Co-authored-by trailer for the Delegora Agent.
 # Installed by the Delegora daemon. Do not edit — it will be overwritten.
 
@@ -2772,7 +2772,7 @@ case "$COMMIT_SOURCE" in
   merge|squash) exit 0 ;;
 esac
 
-TRAILER="Co-authored-by: multica-agent <github@multica.ai>"
+TRAILER="Co-authored-by: delegora-agent <github@delegora.io.vn>"
 
 # Don't add if already present.
 if grep -qF "$TRAILER" "$COMMIT_MSG_FILE"; then
@@ -2835,7 +2835,7 @@ func TestReconcileCoAuthoredByHooksMigratesReleasedHook(t *testing.T) {
 	t.Parallel()
 	cache, worktreePath, hookPath := seedUpgradedHost(t, "55555555-0000-0000-0000-000000000000")
 
-	if msg := commitInWorktree(t, worktreePath, "a.txt", "before the toggle"); !strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, worktreePath, "a.txt", "before the toggle"); !strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Fatalf("precondition: the previous release's hook should still add the trailer.\ngot:\n%s", msg)
 	}
 
@@ -2851,7 +2851,7 @@ func TestReconcileCoAuthoredByHooksMigratesReleasedHook(t *testing.T) {
 	if _, err := os.Stat(hookPath); !os.IsNotExist(err) {
 		t.Errorf("expected the previous release's hook to be removed at %s, stat err=%v", hookPath, err)
 	}
-	if msg := commitInWorktree(t, worktreePath, "b.txt", "after the toggle"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, worktreePath, "b.txt", "after the toggle"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("upgraded host still adds the trailer after the toggle was turned off.\ngot:\n%s", msg)
 	}
 }
@@ -2877,7 +2877,7 @@ func TestReconcileCoAuthoredByHooksUpgradesReleasedHookInPlace(t *testing.T) {
 	if !strings.Contains(string(hook), filepath.ToSlash(cache.CoAuthoredByStatePath("ws-1"))) {
 		t.Fatalf("hook was not upgraded to read the state file.\ngot:\n%s", hook)
 	}
-	if msg := commitInWorktree(t, worktreePath, "a.txt", "still enabled"); !strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, worktreePath, "a.txt", "still enabled"); !strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("upgraded hook dropped the trailer while the setting is on.\ngot:\n%s", msg)
 	}
 
@@ -2885,7 +2885,7 @@ func TestReconcileCoAuthoredByHooksUpgradesReleasedHookInPlace(t *testing.T) {
 	if err := cache.WriteCoAuthoredByState("ws-1", false); err != nil {
 		t.Fatalf("WriteCoAuthoredByState failed: %v", err)
 	}
-	if msg := commitInWorktree(t, worktreePath, "b.txt", "toggled off"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, worktreePath, "b.txt", "toggled off"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("upgraded hook ignored the published state.\ngot:\n%s", msg)
 	}
 }
@@ -2962,7 +2962,7 @@ func TestCreateWorktreeDoesNotResurrectDisabledState(t *testing.T) {
 	if strings.TrimSpace(string(state)) != "0" {
 		t.Errorf("state = %q, want it left at 0: a checkout must not republish its snapshot", state)
 	}
-	if msg := commitInWorktree(t, result.Path, "a.txt", "checked out with a stale snapshot"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, result.Path, "a.txt", "checked out with a stale snapshot"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("commit carries the trailer although the workspace setting is off.\ngot:\n%s", msg)
 	}
 }
@@ -3001,7 +3001,7 @@ func TestReconcileCoAuthoredByHookInCheckoutMigratesReleasedHook(t *testing.T) {
 	if err := os.WriteFile(hookPath, []byte(releasedUngatedHook), 0o755); err != nil {
 		t.Fatalf("seed previous-release hook: %v", err)
 	}
-	if msg := commitInWorktree(t, result.Path, "a.txt", "before the toggle"); !strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, result.Path, "a.txt", "before the toggle"); !strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Fatalf("precondition: the previous release's hook should still add the trailer.\ngot:\n%s", msg)
 	}
 
@@ -3015,7 +3015,7 @@ func TestReconcileCoAuthoredByHookInCheckoutMigratesReleasedHook(t *testing.T) {
 	if _, err := os.Stat(hookPath); !os.IsNotExist(err) {
 		t.Errorf("expected the hook to be removed at %s, stat err=%v", hookPath, err)
 	}
-	if msg := commitInWorktree(t, result.Path, "b.txt", "after the toggle"); strings.Contains(msg, "Co-authored-by: multica-agent") {
+	if msg := commitInWorktree(t, result.Path, "b.txt", "after the toggle"); strings.Contains(msg, "Co-authored-by: delegora-agent") {
 		t.Errorf("isolated checkout still adds the trailer after the toggle was turned off.\ngot:\n%s", msg)
 	}
 }

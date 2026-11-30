@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useAppearanceStore } from "@multica/core/appearance";
+import { useAppearanceStore } from "@delegora/core/appearance";
 import { renderWithI18n } from "../../test/i18n";
 import { CollectionBatchBar } from "./collection-batch-bar";
 

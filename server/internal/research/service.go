@@ -15,12 +15,12 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // SecretKeyEnv names the base64 32-byte key that seals the stored API keys.
-const SecretKeyEnv = "MULTICA_RESEARCH_SECRET_KEY"
+const SecretKeyEnv = "DELEGORA_RESEARCH_SECRET_KEY"
 
 // ErrNotConfigured means no sealing key is available, so an API key can be neither stored nor read.
 var ErrNotConfigured = errors.New("the server has no key to seal research API keys: set " + SecretKeyEnv)
@@ -37,7 +37,7 @@ type Service struct {
 	Box *secretbox.Box
 }
 
-// NewBox builds the sealing box. MULTICA_RESEARCH_SECRET_KEY wins. Without it a key is derived from
+// NewBox builds the sealing box. DELEGORA_RESEARCH_SECRET_KEY wins. Without it a key is derived from
 // JWT_SECRET, which every deployment has, so the page works without extra setup; rotating
 // JWT_SECRET then makes the stored keys unreadable and they must be entered again. fromJWT
 // reports which was used. The box is nil only when neither secret exists.
@@ -54,7 +54,7 @@ func NewBox() (box *secretbox.Box, fromJWT bool, err error) {
 	if jwt == "" {
 		return nil, false, nil
 	}
-	sum := sha256.Sum256([]byte("multica-research-secretbox-v1\x00" + jwt))
+	sum := sha256.Sum256([]byte("delegora-research-secretbox-v1\x00" + jwt))
 	b, err := secretbox.New(sum[:])
 	return b, true, err
 }

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { AppCatalogEntry } from "@multica/core/types";
+import type { AppCatalogEntry } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import {
   formatCategoryName,

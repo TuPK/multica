@@ -140,7 +140,7 @@
   "not_found": {
     "title": "Page introuvable",
     "description": "La page recherchée n'existe pas ou a été déplacée.",
-    "back_to_multica": "Retour à Delegora"
+    "back_to_delegora": "Retour à Delegora"
   },
   "navigation": {
     "open_in_new_tab": "Ouvrir dans un nouvel onglet"

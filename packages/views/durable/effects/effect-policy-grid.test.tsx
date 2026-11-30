@@ -2,16 +2,16 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "@multica/core/api";
-import type { PolicyCell } from "@multica/core/durable/effects";
+import { api } from "@delegora/core/api";
+import type { PolicyCell } from "@delegora/core/durable/effects";
 import { renderWithI18n } from "../../test/i18n";
 import { EffectPolicyGrid } from "./effect-policy-grid";
 
 const { role } = vi.hoisted(() => ({ role: { value: "owner" as "owner" | "member" } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/permissions", () => ({ useCurrentMember: () => ({ role: role.value }) }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/permissions", () => ({ useCurrentMember: () => ({ role: role.value }) }));
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { request: vi.fn() },
 }));
 

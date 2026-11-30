@@ -6,13 +6,13 @@ import {
   Bot,
   Lock,
   Package,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import type {
   Agent,
   AgentRuntime,
   MemberWithUser,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   type AgentActivity,
   agentRunCounts30dOptions,
@@ -22,7 +22,7 @@ import {
   useWorkspacePresenceMap,
   VISIBILITY_TOOLTIP,
   type AgentPresenceDetail,
-} from "@multica/core/agents";
+} from "@delegora/core/agents";
 import {
   type AgentListFilters,
   useAgentsViewStore,
@@ -30,24 +30,24 @@ import {
   type AgentColumnKey,
   type AgentsScope,
   type AgentSortField,
-} from "@multica/core/agents/stores";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/core/agents/stores";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   agentListOptions,
   memberListOptions,
-} from "@multica/core/workspace/queries";
-import { runtimeDisplayLabel, runtimeListOptions } from "@multica/core/runtimes";
-import { useModalStore } from "@multica/core/modals";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+} from "@delegora/core/workspace/queries";
+import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
+import { useModalStore } from "@delegora/core/modals";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+} from "@delegora/ui/components/ui/tooltip";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { useNavigation } from "../../navigation";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ProviderLogo } from "../../runtimes/components/provider-logo";
@@ -172,11 +172,11 @@ export function rowMatchesFilters(
 
 /**
  * Bulk-access dialog confirm-button enablement is centralized in
- * `@multica/core/agents` as `isAccessChangeReady` (MUL-3963). The dialog
+ * `@delegora/core/agents` as `isAccessChangeReady` (MUL-3963). The dialog
  * consumes it; the picker also gates its internal Save button on the same
  * predicate (its own Save button is hidden via `hideFooter` in the bulk flow).
  */
-import { isAccessChangeReady } from "@multica/core/agents";
+import { isAccessChangeReady } from "@delegora/core/agents";
 import { AgentBatchToolbar } from "./agent-batch-toolbar";
 import { AgentsIntro } from "./agents-intro";
 export { isAccessChangeReady };

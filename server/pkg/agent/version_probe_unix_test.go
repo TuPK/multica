@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // fakeHermesForVersionProbe writes a fake hermes that appends each argv it is

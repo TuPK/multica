@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func updateQoderIssueStatus(ctx context.Context, q *db.Queries, task db.AgentTaskQueue, params db.UpdateIssueStatusParams) (db.Issue, error) {

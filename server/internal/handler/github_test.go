@@ -22,11 +22,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func TestExtractIdentifiers(t *testing.T) {
@@ -317,7 +317,7 @@ func TestGitHubStateDesktopAndLegacyLinks(t *testing.T) {
 }
 
 func TestGitHubConnectUsesUnifiedState(t *testing.T) {
-	t.Setenv("GITHUB_APP_SLUG", "multica-test")
+	t.Setenv("GITHUB_APP_SLUG", "delegora-test")
 	t.Setenv("GITHUB_APP_ID", "11111")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY", "configured-key")
 	t.Setenv("GITHUB_APP_CLIENT_ID", "test-client")
@@ -355,7 +355,7 @@ func TestGitHubSetupCallbackReturnsToInitiatingClient(t *testing.T) {
 		t.Skip("handler fixture requires a database")
 	}
 	t.Setenv("GITHUB_WEBHOOK_SECRET", "callback-test-secret")
-	t.Setenv("FRONTEND_ORIGIN", "https://app.multica.test")
+	t.Setenv("FRONTEND_ORIGIN", "https://app.delegora.test")
 	t.Setenv("GITHUB_APP_ID", "")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY", "")
 	installationID := time.Now().UnixNano()
@@ -400,7 +400,7 @@ func TestGitHubSetupCallbackReturnsToInitiatingClient(t *testing.T) {
 
 func TestGitHubSetupCallbackUnifiedErrorTarget(t *testing.T) {
 	t.Setenv("GITHUB_WEBHOOK_SECRET", "test-secret-123")
-	t.Setenv("FRONTEND_ORIGIN", "https://app.multica.test/")
+	t.Setenv("FRONTEND_ORIGIN", "https://app.delegora.test/")
 	state, err := signState("11111111-2222-3333-4444-555555555555")
 	if err != nil {
 		t.Fatal(err)
@@ -408,7 +408,7 @@ func TestGitHubSetupCallbackUnifiedErrorTarget(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/github/setup?installation_id=not-a-number&state="+url.QueryEscape(state), nil)
 	rec := httptest.NewRecorder()
 	(&Handler{}).GitHubSetupCallback(rec, req)
-	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "https://app.multica.test/settings?tab=code&github_error=bad_installation_id" {
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "https://app.delegora.test/settings?tab=code&github_error=bad_installation_id" {
 		t.Fatalf("callback: %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 }
@@ -2158,7 +2158,7 @@ func TestGitHubRoutes_RoleGating(t *testing.T) {
 	mkUser := func(t *testing.T, label string) string {
 		t.Helper()
 		var id string
-		email := fmt.Sprintf("github-routes-%s-%s@multica.ai", slug, label)
+		email := fmt.Sprintf("github-routes-%s-%s@delegora.io.vn", slug, label)
 		dbfx.QueryRow(t, `
 INSERT INTO "user" (name, email) VALUES ($1, $2) RETURNING id
 `, "GHR "+label, email).Scan(&id)
@@ -3626,7 +3626,7 @@ func TestWebhook_UninstallDeletesAllBindings(t *testing.T) {
 }
 
 func TestParseCIEventTargets(t *testing.T) {
-	base := `"installation":{"id":42},"repository":{"name":"multica","owner":{"login":"multica-ai"}}`
+	base := `"installation":{"id":42},"repository":{"name":"delegora","owner":{"login":"multica-ai"}}`
 	for _, tc := range []struct {
 		name        string
 		body        string
@@ -3667,7 +3667,7 @@ func TestParseCIEventTargets(t *testing.T) {
 		},
 		{
 			name:   "missing installation is ignored",
-			body:   `{"repository":{"name":"multica","owner":{"login":"multica-ai"}},"sha":"abc"}`,
+			body:   `{"repository":{"name":"delegora","owner":{"login":"multica-ai"}},"sha":"abc"}`,
 			wantOK: false,
 		},
 	} {
@@ -3679,7 +3679,7 @@ func TestParseCIEventTargets(t *testing.T) {
 			if !ok {
 				return
 			}
-			if instID != 42 || owner != "multica-ai" || repo != "multica" {
+			if instID != 42 || owner != "multica-ai" || repo != "delegora" {
 				t.Fatalf("target=(%d,%s/%s), want (42,multica-ai/multica)", instID, owner, repo)
 			}
 			if !reflect.DeepEqual(numbers, tc.wantNumbers) || sha != tc.wantSHA {

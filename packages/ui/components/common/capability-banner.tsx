@@ -1,5 +1,5 @@
-import { Lock } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Lock } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 
 type Resource = "agent" | "skill" | "comment" | "runtime" | "workspace";
 

@@ -7,8 +7,8 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
 @import "@astryxdesign/charts/charts.css";
-@import "@multica/ui/styles/tokens.css";
-@import "@multica/ui/styles/base.css";
+@import "@delegora/ui/styles/tokens.css";
+@import "@delegora/ui/styles/base.css";
 
 /* Scan the shared UI primitives too: Dialog, Select, Tabs, and Button classes
    live in packages/ui, outside this app's source tree, and would not be generated. */
@@ -16,9 +16,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Bridge @multica/ui semantic CSS variables directly to the live Astryx Neutral
+/* Bridge @delegora/ui semantic CSS variables directly to the live Astryx Neutral
    tokens provided by @astryxdesign/theme-neutral/theme.css so remaining
-   @multica/ui controls (Dialogs, Selects, Inputs, Checkboxes, Tabs, DatePicker)
+   @delegora/ui controls (Dialogs, Selects, Inputs, Checkboxes, Tabs, DatePicker)
    follow the real Astryx <Theme theme={neutralTheme}> in both light and dark modes
    without duplicating raw color values. */
 @layer astryx-theme {

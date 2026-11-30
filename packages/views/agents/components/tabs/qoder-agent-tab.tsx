@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import type { Agent } from "@multica/core/types";
-import { qoderAgentId, qoderDefaultRepository } from "@multica/core/agents";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import type { Agent } from "@delegora/core/types";
+import { qoderAgentId, qoderDefaultRepository } from "@delegora/core/agents";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import { QoderAgentSelect } from "../qoder-agent-select";
 import { useT } from "../../../i18n";
 

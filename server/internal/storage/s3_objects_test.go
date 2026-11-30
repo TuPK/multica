@@ -219,12 +219,12 @@ func TestHubStorageFromEnvFallsBackWhenBucketUnset(t *testing.T) {
 func TestNewHubS3StorageFromEnvReadsHubVariablesAndCreatesBucket(t *testing.T) {
 	var creates int
 	srv := fakeS3(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPut && r.URL.Path == "/multica-hub" {
+		if r.Method == http.MethodPut && r.URL.Path == "/delegora-hub" {
 			creates++
 		}
 		w.WriteHeader(http.StatusOK)
 	})
-	t.Setenv("HUB_S3_BUCKET", "multica-hub")
+	t.Setenv("HUB_S3_BUCKET", "delegora-hub")
 	t.Setenv("HUB_S3_REGION", "")
 	t.Setenv("HUB_S3_ENDPOINT", srv.URL)
 	t.Setenv("HUB_S3_ACCESS_KEY", "hub-key")
@@ -239,8 +239,8 @@ func TestNewHubS3StorageFromEnvReadsHubVariablesAndCreatesBucket(t *testing.T) {
 	if store == nil {
 		t.Fatal("NewHubS3StorageFromEnv() = nil")
 	}
-	if store.bucket != "multica-hub" || store.region != "us-east-1" {
-		t.Fatalf("bucket/region = %q/%q, want multica-hub/us-east-1", store.bucket, store.region)
+	if store.bucket != "delegora-hub" || store.region != "us-east-1" {
+		t.Fatalf("bucket/region = %q/%q, want delegora-hub/us-east-1", store.bucket, store.region)
 	}
 	if !store.usePathStyle {
 		t.Fatal("usePathStyle = false, want true for a custom endpoint")
@@ -257,7 +257,7 @@ func TestNewHubS3StorageFromEnvReadsHubVariablesAndCreatesBucket(t *testing.T) {
 }
 
 func TestNewHubS3StorageFromEnvDoesNotInheritAttachmentEndpoint(t *testing.T) {
-	t.Setenv("HUB_S3_BUCKET", "multica-hub")
+	t.Setenv("HUB_S3_BUCKET", "delegora-hub")
 	t.Setenv("HUB_S3_ENDPOINT", "")
 	t.Setenv("HUB_S3_ACCESS_KEY", "hub-key")
 	t.Setenv("HUB_S3_SECRET_KEY", "hub-secret")

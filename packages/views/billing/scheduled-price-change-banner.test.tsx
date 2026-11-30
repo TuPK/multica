@@ -1,9 +1,9 @@
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ScheduledPriceChange } from "@multica/core/billing";
-import { configStore } from "@multica/core/config";
-import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@multica/core/feature-flags";
-import type { WorkspaceSubscriptionSummary } from "@multica/core/types";
+import type { ScheduledPriceChange } from "@delegora/core/billing";
+import { configStore } from "@delegora/core/config";
+import { BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG } from "@delegora/core/feature-flags";
+import type { WorkspaceSubscriptionSummary } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { ScheduledPriceChangeBanner } from "./scheduled-price-change-banner";
 
@@ -63,7 +63,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   useQuery: (options: unknown) => mocks.useQuery(options),
 }));
 
-vi.mock("@multica/core/billing", () => ({
+vi.mock("@delegora/core/billing", () => ({
   appCallUsageOptions: (wsId: string) => ({ queryKey: ["workspace-app-call-usage", wsId] }),
   resolveAppCallRow: () => null,
   workspaceBillingProfileOptions: (wsId: string) => ({
@@ -102,14 +102,14 @@ vi.mock("@multica/core/billing", () => ({
   usePurchaseWorkspaceSeats: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-vi.mock("@multica/core/permissions", () => ({ useCan: () => ({ allowed: true }) }));
-vi.mock("@multica/core/autopilots", () => ({
+vi.mock("@delegora/core/permissions", () => ({ useCan: () => ({ allowed: true }) }));
+vi.mock("@delegora/core/autopilots", () => ({
   autopilotQuotaUsageOptions: (wsId: string) => ({
     queryKey: ["autopilots", wsId, "usage"],
   }),
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", slug: "acme", name: "Acme" }),
 }));
 

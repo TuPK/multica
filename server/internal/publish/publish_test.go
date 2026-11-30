@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // fakeAyrshare serves one fixed response and counts the calls it receives. Tests

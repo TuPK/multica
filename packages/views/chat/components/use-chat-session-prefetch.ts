@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { prefetchChatSession, sortChatSessions } from "@multica/core/chat/queries";
-import { chatAppRequestsOptions } from "@multica/core/connected-apps";
-import { useFeatureEnabled } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import type { ChatSession } from "@multica/core/types";
+import { prefetchChatSession, sortChatSessions } from "@delegora/core/chat/queries";
+import { chatAppRequestsOptions } from "@delegora/core/connected-apps";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import type { ChatSession } from "@delegora/core/types";
 
 /** Sessions warmed when idle and nothing is selected yet. */
 export const CHAT_IDLE_PREFETCH_LIMIT = 2;

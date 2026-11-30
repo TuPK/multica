@@ -1,5 +1,5 @@
 // rekey_secrets re-seals integration secrets stored under a replaced key
-// (MULTICA_*_SECRET_KEY_PREVIOUS) with the current MULTICA_*_SECRET_KEY.
+// (DELEGORA_*_SECRET_KEY_PREVIOUS) with the current DELEGORA_*_SECRET_KEY.
 //
 // --integrations names what to scan (comma-separated, or "all"); each named
 // integration's current key must be set. Without --apply it only reports,
@@ -22,9 +22,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/secretrekey"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/secretrekey"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 )
 
 const advisoryLockName = "rekey_secrets"

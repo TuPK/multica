@@ -13,7 +13,7 @@ const { pushState, replaceState } = window.history;
 
 afterEach(() => {
   Object.assign(window.history, { pushState, replaceState });
-  for (const k of ["__multicaGoogleAnalytics", `ga-disable-${ID}`, "dataLayer", "gtag"]) delete w[k];
+  for (const k of ["__delegoraGoogleAnalytics", `ga-disable-${ID}`, "dataLayer", "gtag"]) delete w[k];
   document.querySelectorAll("script").forEach((s) => s.remove());
   window.history.replaceState(null, "", "/");
 });

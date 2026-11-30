@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GOVERNANCE_EVENT_KINDS } from "@multica/core/governance";
+import { GOVERNANCE_EVENT_KINDS } from "@delegora/core/governance";
 
 // The server writes governance kinds from `GovernanceKind*` constants. The
 // client lists them in GOVERNANCE_EVENT_KINDS and labels each one under

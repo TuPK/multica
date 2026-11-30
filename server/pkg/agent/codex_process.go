@@ -321,7 +321,7 @@ func (b *codexBackend) spawnCodexProcess(
 	childEnv := b.cfg.Env
 	if pooled {
 		var err error
-		sessionDir, err = os.MkdirTemp("", "multica-codex-warm-*")
+		sessionDir, err = os.MkdirTemp("", "delegora-codex-warm-*")
 		if err != nil {
 			return nil, fmt.Errorf("create warm codex session dir: %w", err)
 		}

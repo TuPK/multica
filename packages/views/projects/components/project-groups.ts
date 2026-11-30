@@ -1,5 +1,5 @@
-import type { ProjectGroupBy } from "@multica/core/projects";
-import type { Project, UpdateProjectRequest } from "@multica/core/types";
+import type { ProjectGroupBy } from "@delegora/core/projects";
+import type { Project, UpdateProjectRequest } from "@delegora/core/types";
 
 export type ProjectGroupField = Exclude<ProjectGroupBy, "none">;
 

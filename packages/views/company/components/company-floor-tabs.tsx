@@ -2,24 +2,24 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Ellipsis, Plus } from "@multica/ui/icons";
+import { Ellipsis, Plus } from "@delegora/ui/icons";
 import {
   COMPANY_FLOOR_NAME_MAX_LENGTH,
   COMPANY_MAX_FLOORS,
   useCreateCompanyFloor,
   useUpdateCompanyFloor,
   type CompanyFloor,
-} from "@multica/core/company";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/company";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Input } from "@multica/ui/components/ui/input";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Input } from "@delegora/ui/components/ui/input";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { FloorDeleteDialog } from "./company-floor-dialogs";
 

@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 const (
@@ -27,7 +27,7 @@ func Detect(b *hub.Bundle) (Format, error) {
 		signs = append(signs, FormatNativeBundle)
 	}
 	if hasFile(b, packManifest) {
-		signs = append(signs, FormatMulticaPack)
+		signs = append(signs, FormatDelegoraPack)
 	}
 	if len(agentFiles(b)) > 0 {
 		signs = append(signs, FormatClaudeAgents)

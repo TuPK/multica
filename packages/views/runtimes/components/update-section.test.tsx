@@ -2,17 +2,17 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { api, ApiError } from "@multica/core/api";
-import type { RuntimeUpdate } from "@multica/core/types";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { api, ApiError } from "@delegora/core/api";
+import type { RuntimeUpdate } from "@delegora/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enRuntimes from "../../locales/en/runtimes.json";
 import { UpdateSection } from "./update-section";
 
 const TEST_RESOURCES = { en: { common: enCommon, runtimes: enRuntimes } };
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ApiError: (await importOriginal<typeof import("@multica/core/api")>()).ApiError,
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ApiError: (await importOriginal<typeof import("@delegora/core/api")>()).ApiError,
   api: {
     initiateUpdate: vi.fn(),
     getUpdateResult: vi.fn(),

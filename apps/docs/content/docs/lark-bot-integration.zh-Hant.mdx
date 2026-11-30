@@ -93,7 +93,7 @@ Safari 登入成功後仍然停留在登入頁。
 Delegora Cloud 無需額外配置。自託管部署需要先設定一個用於加密 Bot 憑據的金鑰：
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64 編碼的 32 位元組金鑰>
+DELEGORA_LARK_SECRET_KEY=<base64 編碼的 32 位元組金鑰>
 ```
 
 可以這樣生成：
@@ -104,7 +104,7 @@ openssl rand -base64 32
 
 重啟 API 服務後，再從 AI 代理的 **訊息渠道** 頁面連線 Bot。該金鑰需要長期儲存：更換或丟失後，已有憑據無法解密，需要重新連線。
 
-`MULTICA_LARK_HTTP_BASE_URL` 和 `MULTICA_LARK_CALLBACK_BASE_URL` 只用於代理、測試等特殊部署，正常情況下不需要設定。
+`DELEGORA_LARK_HTTP_BASE_URL` 和 `DELEGORA_LARK_CALLBACK_BASE_URL` 只用於代理、測試等特殊部署，正常情況下不需要設定。
 
 ## 常見問題
 

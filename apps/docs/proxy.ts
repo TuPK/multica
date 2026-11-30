@@ -4,7 +4,7 @@ import {
   prefersMarkdown,
   reportAiVisit,
   type AiVisitFormat,
-} from "@multica/core/ai-traffic";
+} from "@delegora/core/ai-traffic";
 import { i18n } from "@/lib/i18n";
 
 const BASE_PATH = "/docs";

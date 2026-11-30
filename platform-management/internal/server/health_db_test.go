@@ -10,8 +10,8 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // Database test: skipped unless PLATFORM_TEST_DATABASE_URL names a *_test

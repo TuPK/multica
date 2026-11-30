@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { UserMinus } from "@multica/ui/icons";
+import { UserMinus } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { memberListOptions, agentListOptions } from "@multica/core/workspace/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useAuthStore } from "@multica/core/auth";
-import { canChangeProjectLead, useProjectAccessManagerId } from "@multica/core/projects/access";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import type { Project, UpdateProjectRequest } from "@multica/core/types";
+import { memberListOptions, agentListOptions } from "@delegora/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useAuthStore } from "@delegora/core/auth";
+import { canChangeProjectLead, useProjectAccessManagerId } from "@delegora/core/projects/access";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import type { Project, UpdateProjectRequest } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { matchesPinyin } from "../../editor/extensions/pinyin-match";
 import { ActorAvatar } from "../../common/actor-avatar";

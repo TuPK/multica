@@ -16,7 +16,7 @@ vi.mock("./use-dashboard-guard", () => ({
   useDashboardGuard: () => mockGuard.current,
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: (s: unknown) => unknown) => {
       const state = { refreshMe: vi.fn() };

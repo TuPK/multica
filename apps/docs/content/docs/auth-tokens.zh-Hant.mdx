@@ -9,7 +9,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 瀏覽器登入會話
 
-透過信箱驗證碼或 Google 登入後，Delegora 會把 JWT 儲存到名為 `multica_auth` 的 HttpOnly cookie 中。瀏覽器自動攜帶它，JavaScript 無法直接讀取。
+透過信箱驗證碼或 Google 登入後，Delegora 會把 JWT 儲存到名為 `delegora_auth` 的 HttpOnly cookie 中。瀏覽器自動攜帶它，JavaScript 無法直接讀取。
 
 會話預設有效 30 天，但這不是從登入起算的倒計時：持續使用的會話會在到期前自動續期，所以不需要每隔一段時間重新登入一次。續期只在剩餘有效期過半之後才發生，因此閒置的會話可能在最後一次使用後不到 30 天就失效。自託管管理員可以透過 `AUTH_TOKEN_TTL` 調整有效期，見[登入與註冊](/auth-setup#登入有效期)。退出登入會清除當前瀏覽器的認證與 CSRF cookie。
 
@@ -36,8 +36,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 執行 `delegora login` 時，CLI 會透過瀏覽器完成登入，再建立一個有效期為 90 天的 PAT，儲存到當前 profile 的配置檔案：
 
 ```text
-~/.multica/config.json
-~/.multica/profiles/<name>/config.json
+~/.delegora/config.json
+~/.delegora/profiles/<name>/config.json
 ```
 
 守護程序使用同一個 PAT 連線 Delegora。帶過期時間的 `mul_` PAT 在剩餘有效期不足 7 天時自動續期，延長到當時起 90 天後。續期失敗不會改變令牌本身；令牌已經過期或被吊銷時，需要重新執行 `delegora login`。
@@ -53,18 +53,18 @@ delegora login --token
 把 PAT 放進 `Authorization` header：
 
 ```bash
-export MULTICA_TOKEN='mul_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+export DELEGORA_TOKEN='mul_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 
-curl https://api.multica.ai/api/me \
-  -H "Authorization: Bearer $MULTICA_TOKEN"
+curl https://api.delegora.io.vn/api/me \
+  -H "Authorization: Bearer $DELEGORA_TOKEN"
 ```
 
 呼叫工作區級 API 時，還需要按介面要求提供工作區：
 
 ```bash
-curl https://api.multica.ai/api/issues \
-  -H "Authorization: Bearer $MULTICA_TOKEN" \
-  -H "X-Workspace-ID: $MULTICA_WORKSPACE_ID"
+curl https://api.delegora.io.vn/api/issues \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" \
+  -H "X-Workspace-ID: $DELEGORA_WORKSPACE_ID"
 ```
 
 指令碼中的令牌取自 secret manager 或受保護的環境變數，不要硬編碼。自託管例項把網域替換為自己的公開 API 地址。

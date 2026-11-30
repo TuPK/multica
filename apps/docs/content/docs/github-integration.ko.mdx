@@ -51,7 +51,7 @@ GitHub에서 사용자 인증을 반환하지 않으면 App이 이미 설치되�
 | 설정 | 역할 |
 |---|---|
 | PR 사이드바 | 태스크 상세 화면에 연결된 pull request를 표시합니다. |
-| Co-authored-by | 에이전트가 만든 commit에 `Co-authored-by: multica-agent <github@multica.ai>`를 추가합니다. |
+| Co-authored-by | 에이전트가 만든 commit에 `Co-authored-by: delegora-agent <github@delegora.io.vn>`를 추가합니다. |
 | PR 자동 연결 | 브랜치 이름이나 제목에 태스크 번호가 있거나, 본문에서 closing keyword 바로 뒤에 태스크 번호를 쓴 PR을 해당 태스크에 연결합니다. |
 | PR 병합 후 태스크 상태 | 태스크에 연결된 PR이 모두 병합되면 태스크를 특정 상태(기본값 `Done`)로 바꿀지, 바꾸지 않을지 정합니다. [PR 병합 후 상태 변경](#pr-병합-후-상태-변경)을 참고하세요. |
 | PR 카드 → CI와 merge 가능 여부 | 연결된 각 PR에 대해 Delegora는 App 신원으로 GitHub API에서 snapshot을 가져와 CI 상태와 merge 가능 여부를 카드에 표시합니다. [태스크에서 PR 확인](#태스크에서-pr-확인)을 참고하세요. |
@@ -80,7 +80,7 @@ Resolves MUL-123
 
 본문에 `Related to MUL-123`처럼 단순히 언급만 하면 해당 태스크와 전혀 연결되지 않습니다. Commit message와 PR 댓글도 연결을 트리거하지 않습니다.
 
-직접 연결할 수도 있습니다. 태스크의 **Pull requests** 영역에서 **+** 버튼을 누르고 PR URL을 붙여넣습니다. PR이 없는 태스크에서는 이 영역이 숨겨지므로, 대신 사이드바 아래쪽의 **… 추가** 행(**Pull request 추가**, **깨우기 또는 Pull request 추가** 등)을 사용합니다. PR을 태스크에서 빼려면 해당 행의 **⋯** 메뉴에서 **태스크에서 제거**를 선택합니다. 이후 Multica는 제목이나 브랜치를 보고 다시 연결하지 않습니다.
+직접 연결할 수도 있습니다. 태스크의 **Pull requests** 영역에서 **+** 버튼을 누르고 PR URL을 붙여넣습니다. PR이 없는 태스크에서는 이 영역이 숨겨지므로, 대신 사이드바 아래쪽의 **… 추가** 행(**Pull request 추가**, **깨우기 또는 Pull request 추가** 등)을 사용합니다. PR을 태스크에서 빼려면 해당 행의 **⋯** 메뉴에서 **태스크에서 제거**를 선택합니다. 이후 Delegora는 제목이나 브랜치를 보고 다시 연결하지 않습니다.
 
 ## 태스크에서 PR 확인
 
@@ -142,7 +142,7 @@ GitHub의 **Developer settings → GitHub Apps**에서 App을 만들고 다음 �
 
 | 필드 | 값 |
 |---|---|
-| Homepage URL | Delegora 프런트엔드 주소. 예: `https://multica.example.com` |
+| Homepage URL | Delegora 프런트엔드 주소. 예: `https://delegora.example.com` |
 | Callback URL | `https://<api-host>/api/github/setup` |
 | Request user authorization (OAuth) during installation | 활성화 |
 | Webhook URL | `https://<api-host>/api/webhooks/github` |
@@ -174,14 +174,14 @@ PR snapshot은 Pull requests, Checks 및 Commit statuses REST API로 가져옵�
 
 ### 환경 변수 설정 [#2-환경-변수-설정]
 
-App의 공개 주소에서 slug를 확인합니다. 예를 들어 `https://github.com/apps/multica-acme`의 slug는 `multica-acme`입니다.
+App의 공개 주소에서 slug를 확인합니다. 예를 들어 `https://github.com/apps/delegora-acme`의 slug는 `delegora-acme`입니다.
 
 ```dotenv
-GITHUB_APP_SLUG=multica-acme
+GITHUB_APP_SLUG=delegora-acme
 GITHUB_WEBHOOK_SECRET=<App을 만들 때 입력한 webhook secret>
 GITHUB_APP_CLIENT_ID=<Client ID>
 GITHUB_APP_CLIENT_SECRET=<Client secret>
-FRONTEND_ORIGIN=https://multica.example.com
+FRONTEND_ORIGIN=https://delegora.example.com
 ```
 
 새 연결에는 이 절의 GitHub 변수 여섯 개가 모두 필요하며 `GITHUB_APP_ID`와 `GITHUB_APP_PRIVATE_KEY`도 포함됩니다. 하나라도 없으면 연결 버튼이 비활성화됩니다. webhook 수신에는 `GITHUB_WEBHOOK_SECRET`만 필요하며 기존 연결은 계속 작동합니다. 배포 전에 첫 번째 Callback URL을 이 endpoint로 설정하고 설치 시 OAuth 승인을 활성화하세요. 이 옵션이 활성화되면 GitHub는 별도의 Setup URL을 사용하지 않습니다.

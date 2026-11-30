@@ -7,17 +7,17 @@ import {
   useSaveEffectPolicyOverride,
   type Decision,
   type PolicyCell,
-} from "@multica/core/durable/effects";
-import { canGovern } from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
+} from "@delegora/core/durable/effects";
+import { canGovern } from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   Table,
   TableBody,
@@ -25,7 +25,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@multica/ui/components/ui/table";
+} from "@delegora/ui/components/ui/table";
 import { useT } from "../../i18n";
 
 const LEVELS = [0, 1, 2, 3] as const;

@@ -38,8 +38,8 @@ async function openPipeline(browser: Browser, token: string, workspaceSlug: stri
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/${workspaceSlug}/pipeline`, { waitUntil: "domcontentloaded" });
@@ -51,7 +51,7 @@ test("the pipeline board shows an initiative, its panel opens, and Force is for 
   const api = await createTestApi();
   const member = new TestApiClient();
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const memberEmail = `e2e-phase3-member-${id}@multica.ai`;
+  const memberEmail = `e2e-phase3-member-${id}@delegora.io.vn`;
   const contexts: { close: () => Promise<void> }[] = [];
   try {
     const workspace = await api.createWorkspace(`Phase 3 UI ${id}`, `e2e-phase3-ui-${id}`);

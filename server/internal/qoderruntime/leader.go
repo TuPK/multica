@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // squadLeader holds what a squad-leader run needs to deliver its turn. The
@@ -80,7 +80,7 @@ func (b *Bridge) deliverLeader(ctx context.Context, r *run) error {
 		}
 		return fail("the bridge restarted before the squad leader turn was delivered; trigger the leader again")
 	}
-	taskAPI := *b.multica
+	taskAPI := *b.delegora
 	taskAPI.token = l.token
 	outcome, reason, comment := parseLeaderOutput(r.Output)
 	if outcome == "action" && comment == "" && r.Failure == "" {

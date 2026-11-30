@@ -13,15 +13,15 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
-} from "@multica/ui/icons";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/icons";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { flattenHubTree, type HubPathError, type HubTreeRow } from "./hub-files";
 

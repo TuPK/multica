@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/selfexec"
+	"github.com/TuPK/multica/server/internal/selfexec"
 )
 
 // ChecksumManifestName is the asset name GoReleaser publishes for the
@@ -33,11 +33,11 @@ const ChecksumManifestName = "checksums.txt"
 
 const defaultReleaseAPIBaseURL = "https://api.github.com"
 
-// MULTICA_RELEASE_API_BASE_URL points at a GitHub Releases API-compatible
-// mirror. MULTICA_RELEASE_DOWNLOAD_BASE_URL points at an artifact mirror
+// DELEGORA_RELEASE_API_BASE_URL points at a GitHub Releases API-compatible
+// mirror. DELEGORA_RELEASE_DOWNLOAD_BASE_URL points at an artifact mirror
 // serving /<tag>/<asset-name>; when unset, the release-provided URLs win.
-const releaseAPIBaseURLEnv = "MULTICA_RELEASE_API_BASE_URL"
-const releaseDownloadBaseURLEnv = "MULTICA_RELEASE_DOWNLOAD_BASE_URL"
+const releaseAPIBaseURLEnv = "DELEGORA_RELEASE_API_BASE_URL"
+const releaseDownloadBaseURLEnv = "DELEGORA_RELEASE_DOWNLOAD_BASE_URL"
 
 const DefaultUpdateDownloadTimeout = 120 * time.Second
 
@@ -175,11 +175,11 @@ func releaseAssetCandidates(targetVersion, goos, goarch string) []string {
 	version := strings.TrimPrefix(tag, "v")
 	ext := releaseArchiveExtension(goos)
 	// Prefer the versioned name (current scheme); fall back to the legacy
-	// `multica_{os}_{arch}` name for releases that still ship it. These are the
+	// `delegora_{os}_{arch}` name for releases that still ship it. These are the
 	// upstream release assets this command downloads, so they keep upstream naming.
 	return []string{
-		fmt.Sprintf("multica-cli-%s-%s-%s.%s", version, goos, goarch, ext),
-		fmt.Sprintf("multica_%s_%s.%s", goos, goarch, ext),
+		fmt.Sprintf("delegora-cli-%s-%s-%s.%s", version, goos, goarch, ext),
+		fmt.Sprintf("delegora_%s_%s.%s", goos, goarch, ext),
 	}
 }
 
@@ -278,7 +278,7 @@ func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
 	return &release, nil
 }
 
-// FetchLatestRelease fetches the latest release tag from the multica GitHub repo.
+// FetchLatestRelease fetches the latest release tag from the delegora GitHub repo.
 func FetchLatestRelease() (*GitHubRelease, error) {
 	client := &http.Client{Timeout: 10 * time.Second}
 	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/latest", nil)
@@ -451,9 +451,9 @@ func UpdateViaDownloadWithTimeout(targetVersion string, downloadTimeout time.Dur
 
 	// Extract the binary from the archive.
 	// The upstream archive carries the binary under its upstream name.
-	binaryName := "multica"
+	binaryName := "delegora"
 	if runtime.GOOS == "windows" {
-		binaryName = "multica.exe"
+		binaryName = "delegora.exe"
 	}
 	var binaryData []byte
 	if runtime.GOOS == "windows" {
@@ -467,7 +467,7 @@ func UpdateViaDownloadWithTimeout(targetVersion string, downloadTimeout time.Dur
 
 	// Atomic replace: write to temp file, then rename over the original.
 	dir := filepath.Dir(exePath)
-	tmpFile, err := os.CreateTemp(dir, "multica-update-*")
+	tmpFile, err := os.CreateTemp(dir, "delegora-update-*")
 	if err != nil {
 		return "", fmt.Errorf("create temp file: %w", err)
 	}

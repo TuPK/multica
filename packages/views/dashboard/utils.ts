@@ -8,12 +8,12 @@ import type {
   DashboardFailureDaily,
   DashboardFailureByAgent,
   DashboardFailureBySquad,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import {
   FAILURE_CLASSES,
   failureClassOf,
   type FailureClass,
-} from "@multica/core/dashboard";
+} from "@delegora/core/dashboard";
 import {
   addDaysIso,
   estimateCost,
@@ -558,7 +558,7 @@ export function formatDuration(seconds: number, lessThanMinuteLabel: string): st
 // expired in the queue never started.
 //
 // Everything here folds raw reasons into the seven display classes from
-// `@multica/core/dashboard`; the raw reason survives only in
+// `@delegora/core/dashboard`; the raw reason survives only in
 // `aggregateFailureReasons`, which powers the detail rows under the class
 // summary.
 

@@ -14,14 +14,14 @@
 # The names and rules follow the code that reads them:
 #   APP_ENV, JWT_SECRET                 server/cmd/server/main.go, server/internal/auth/jwt.go
 #   RESEND_API_KEY, SMTP_HOST           server/cmd/server/main.go, server/internal/service/email.go
-#   FRONTEND_ORIGIN, MULTICA_APP_URL,   server/cmd/server/router.go, server/internal/realtime/hub.go
+#   FRONTEND_ORIGIN, DELEGORA_APP_URL,   server/cmd/server/router.go, server/internal/realtime/hub.go
 #   CORS_ALLOWED_ORIGINS,
-#   MULTICA_PUBLIC_URL, MULTICA_TRUSTED_PROXIES
+#   DELEGORA_PUBLIC_URL, DELEGORA_TRUSTED_PROXIES
 #   RATE_LIMIT_TRUSTED_PROXIES          server/cmd/server/router.go
-#   MULTICA_DEV_VERIFICATION_CODE       server/internal/handler/auth.go
+#   DELEGORA_DEV_VERIFICATION_CODE       server/internal/handler/auth.go
 #   PLATFORM_APP_URL, PLATFORM_CONSOLE_ORIGIN,
 #   PLATFORM_DEV_VERIFICATION_CODE      platform-management/internal/config/config.go
-#   MULTICA_PLUGIN_DEV_ORIGINS, _CA     server/internal/service/plugin.go
+#   DELEGORA_PLUGIN_DEV_ORIGINS, _CA     server/internal/service/plugin.go
 #   GOOGLE_CLIENT_ID, GOOGLE_REDIRECT_URI server/internal/handler/auth.go
 set -euo pipefail
 set -f # values are split on commas only; never glob-expanded
@@ -110,15 +110,15 @@ else
     fail "JWT_SECRET must be at least 32 characters"
   fi
   case "$JWT_VALUE" in
-    multica-dev-secret-change-in-production | change-me-in-production)
+    delegora-dev-secret-change-in-production | change-me-in-production)
       fail "JWT_SECRET is a publicly known default; generate a new one" ;;
   esac
 fi
 
 check_public_origins FRONTEND_ORIGIN "$(lookup FRONTEND_ORIGIN)"
-check_public_origins MULTICA_APP_URL "$(lookup MULTICA_APP_URL)"
+check_public_origins DELEGORA_APP_URL "$(lookup DELEGORA_APP_URL)"
 check_public_origins CORS_ALLOWED_ORIGINS "$(lookup CORS_ALLOWED_ORIGINS)"
-check_public_origins MULTICA_PUBLIC_URL "$(lookup MULTICA_PUBLIC_URL)"
+check_public_origins DELEGORA_PUBLIC_URL "$(lookup DELEGORA_PUBLIC_URL)"
 check_public_origins PLATFORM_APP_URL "$(lookup PLATFORM_APP_URL)"
 check_public_origins PLATFORM_CONSOLE_ORIGIN "$(lookup PLATFORM_CONSOLE_ORIGIN)"
 
@@ -126,8 +126,8 @@ if [ -z "$(lookup RESEND_API_KEY)" ] && [ -z "$(lookup SMTP_HOST)" ]; then
   fail "RESEND_API_KEY or SMTP_HOST must be set; without an email provider, login codes are only written to the log"
 fi
 
-if [ -z "$(lookup MULTICA_TRUSTED_PROXIES)" ]; then
-  fail "MULTICA_TRUSTED_PROXIES is not set; behind nginx the backend would take the proxy address as every client IP"
+if [ -z "$(lookup DELEGORA_TRUSTED_PROXIES)" ]; then
+  fail "DELEGORA_TRUSTED_PROXIES is not set; behind nginx the backend would take the proxy address as every client IP"
 fi
 if [ -z "$(lookup RATE_LIMIT_TRUSTED_PROXIES)" ]; then
   fail "RATE_LIMIT_TRUSTED_PROXIES is not set; behind nginx every user would share one rate-limit bucket"
@@ -142,17 +142,17 @@ case ",$PROFILES," in
     ;;
 esac
 
-if [ -n "$(lookup MULTICA_DEV_VERIFICATION_CODE)" ]; then
-  fail "MULTICA_DEV_VERIFICATION_CODE must be empty in production (it fixes the login code)"
+if [ -n "$(lookup DELEGORA_DEV_VERIFICATION_CODE)" ]; then
+  fail "DELEGORA_DEV_VERIFICATION_CODE must be empty in production (it fixes the login code)"
 fi
 if [ -n "$(lookup PLATFORM_DEV_VERIFICATION_CODE)" ]; then
   fail "PLATFORM_DEV_VERIFICATION_CODE must be empty in production (it fixes the login code)"
 fi
-if [ -n "$(lookup MULTICA_PLUGIN_DEV_ORIGINS)" ]; then
-  fail "MULTICA_PLUGIN_DEV_ORIGINS must be empty in production"
+if [ -n "$(lookup DELEGORA_PLUGIN_DEV_ORIGINS)" ]; then
+  fail "DELEGORA_PLUGIN_DEV_ORIGINS must be empty in production"
 fi
-if [ -n "$(lookup MULTICA_PLUGIN_DEV_CA)" ]; then
-  fail "MULTICA_PLUGIN_DEV_CA must be empty in production"
+if [ -n "$(lookup DELEGORA_PLUGIN_DEV_CA)" ]; then
+  fail "DELEGORA_PLUGIN_DEV_CA must be empty in production"
 fi
 
 if [ -n "$(lookup GOOGLE_CLIENT_ID)" ]; then
@@ -160,7 +160,7 @@ if [ -n "$(lookup GOOGLE_CLIENT_ID)" ]; then
   if [ -n "$TLS_DOMAIN_VALUE" ]; then
     expected_redirect="https://app.$TLS_DOMAIN_VALUE/auth/callback"
   else
-    app_url="$(lookup MULTICA_APP_URL)"
+    app_url="$(lookup DELEGORA_APP_URL)"
     expected_redirect="${app_url%/}/auth/callback"
   fi
   if [ "$(lookup GOOGLE_REDIRECT_URI)" != "$expected_redirect" ]; then

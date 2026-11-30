@@ -5,18 +5,18 @@ import {
   useParams,
   useRouteError,
 } from "react-router-dom";
-import { AlertTriangle, RotateCw, X } from "@multica/ui/icons";
-import { useAuthStore } from "@multica/core/auth";
-import { setCurrentWorkspace } from "@multica/core/platform";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { useWorkspaceList } from "@multica/core/workspace";
-import { Button } from "@multica/ui/components/ui/button";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { ModalRegistry } from "@multica/views/modals/registry";
-import { WorkspacePresencePrefetch } from "@multica/views/layout";
-import { VoiceWorkspaceWords } from "@multica/views/voice";
-import { DragStrip, WindowTitleBarProvider } from "@multica/views/platform";
-import { useT } from "@multica/views/i18n";
+import { AlertTriangle, RotateCw, X } from "@delegora/ui/icons";
+import { useAuthStore } from "@delegora/core/auth";
+import { setCurrentWorkspace } from "@delegora/core/platform";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import { Button } from "@delegora/ui/components/ui/button";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { ModalRegistry } from "@delegora/views/modals/registry";
+import { WorkspacePresencePrefetch } from "@delegora/views/layout";
+import { VoiceWorkspaceWords } from "@delegora/views/voice";
+import { DragStrip, WindowTitleBarProvider } from "@delegora/views/platform";
+import { useT } from "@delegora/views/i18n";
 import type { IssueWindowContext } from "../../../shared/issue-window";
 import { DesktopAuthRecoveryPage } from "../pages/auth-recovery";
 import { IssueDetailPage } from "../pages/issue-detail-page";
@@ -71,7 +71,7 @@ function IssueWindowRoute() {
     return (
       <IssueWindowFrame>
         <div className="flex min-h-0 flex-1 items-center justify-center">
-          <MulticaIcon mode="think" size={40} />
+          <DelegoraIcon mode="think" size={40} />
         </div>
       </IssueWindowFrame>
     );

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { ArrowUpCircle } from "@multica/ui/icons";
-import type { HubItemKind, HubItemMeta } from "@multica/core/hub";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { ArrowUpCircle } from "@delegora/ui/icons";
+import type { HubItemKind, HubItemMeta } from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { HubUpdateDialog } from "./hub-update-dialog";
 

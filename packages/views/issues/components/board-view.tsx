@@ -1,7 +1,7 @@
 "use client";
 
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { cn } from "@multica/ui/lib/utils";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { cn } from "@delegora/ui/lib/utils";
 
 import { useState, useCallback, useMemo, useEffect, useRef, memo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,13 +22,13 @@ import type {
   IssueStatus,
   Project,
   IssueProperty,
-} from "@multica/core/types";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
-import { propertyIdFromViewKey } from "@multica/core/issues/stores/view-store";
-import { propertyListOptions, useSetIssueProperty, useUnsetIssueProperty } from "@multica/core/properties";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { IssueGrouping, StaticSortField } from "@multica/core/issues/stores/view-store";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/core/types";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
+import { propertyIdFromViewKey } from "@delegora/core/issues/stores/view-store";
+import { propertyListOptions, useSetIssueProperty, useUnsetIssueProperty } from "@delegora/core/properties";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { IssueGrouping, StaticSortField } from "@delegora/core/issues/stores/view-store";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { BoardColumn, BOARD_CARD_WIDTH, type BoardColumnGroup } from "./board-column";
 import { BoardWorkflowContext, type BoardWorkflowContextValue } from "./board-workflow-context";
 import {
@@ -38,11 +38,11 @@ import {
   useRoomRoster,
   workflowAllowsStatus,
   workflowStep,
-} from "@multica/core/issue-workflows";
+} from "@delegora/core/issue-workflows";
 import { mergeColumnWorkflows, projectBoardWorkflows } from "../utils/workflow-columns";
 import { WorkflowHandoffConfirmDialog } from "../../workflow/handoff-confirm-dialog";
 import { stepHandlerActor, useStepHandlerLabel } from "../../workflow/step-handler";
-import { projectListOptions } from "@multica/core/projects/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import { BoardCardContent } from "./board-card";
 import { InfiniteScrollSentinel } from "./infinite-scroll-sentinel";
 import { ListLoadMoreFooter } from "./list-load-more-footer";

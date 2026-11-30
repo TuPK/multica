@@ -10,7 +10,7 @@ import type { Sample } from "./perf-target";
 
 /** The Work panel's Inbox section at its largest limit, twenty rows. */
 export function inboxStorage(slug: string): Record<string, string> {
-  return { [`multica_sidebar_tree:${slug}`]: JSON.stringify({ state: { inboxSettings: { limit: 20 } }, version: 0 }) };
+  return { [`delegora_sidebar_tree:${slug}`]: JSON.stringify({ state: { inboxSettings: { limit: 20 } }, version: 0 }) };
 }
 
 export const detailSelector = '[data-mc="issue-detail"][data-view="page"]';

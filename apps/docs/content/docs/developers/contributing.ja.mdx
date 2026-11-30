@@ -21,7 +21,7 @@ Delegora は Go バックエンドと pnpm monorepo で構成されています�
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 make dev
 ```
 
@@ -41,8 +41,8 @@ API: http://localhost:8080
 このリポジトリでは、メイン checkout と複数の worktree を同時に実行できます。1 つの PostgreSQL コンテナを共有しますが、データベースとポートは分かれています。
 
 ```bash
-git worktree add ../multica-feature -b feat/my-change main
-cd ../multica-feature
+git worktree add ../delegora-feature -b feat/my-change main
+cd ../delegora-feature
 make setup-worktree
 make start-worktree
 ```
@@ -165,7 +165,7 @@ Migration は `server/migrations/`、クエリは `server/pkg/db/queries/` に�
 まず変更に最も近いチェックを実行し、その後に範囲を広げます。Docs だけの変更例:
 
 ```bash
-pnpm --filter @multica/docs typecheck
+pnpm --filter @delegora/docs typecheck
 ```
 
 共有フロントエンドの変更:

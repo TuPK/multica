@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/hub"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // hubGitHubCodeload serves repository zips the way codeload.github.com does, by

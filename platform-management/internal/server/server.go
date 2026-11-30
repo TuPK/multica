@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/console"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/console"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 const healthTimeout = 3 * time.Second

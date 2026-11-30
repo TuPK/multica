@@ -4,17 +4,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { autopilotKeys } from "@multica/core/autopilots";
+import { autopilotKeys } from "@delegora/core/autopilots";
 import {
   companySetupKeys,
   proposalKeys,
   type Brief,
   type CompanySetupReadiness,
   type Proposal,
-} from "@multica/core/company";
-import { knowledgeKeys } from "@multica/core/knowledge";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Autopilot, Squad } from "@multica/core/types";
+} from "@delegora/core/company";
+import { knowledgeKeys } from "@delegora/core/knowledge";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Autopilot, Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyBriefDialog } from "./company-brief-dialog";
 
@@ -32,15 +32,15 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   DRAFT_NEW_SESSION: "__new__",
   useChatStore: Object.assign(() => undefined, { getState: () => mocks.chat }),
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ chat: () => "/acme/chat" }),
 }));
 
@@ -48,18 +48,18 @@ vi.mock("../../navigation", () => ({
   useNavigation: () => ({ pathname: "/acme/issues", push: mocks.push }),
 }));
 
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useDecideProposal: () => ({ mutate: mocks.decide, isPending: false }),
 }));
 
-vi.mock("@multica/core/autopilots", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/autopilots")>()),
+vi.mock("@delegora/core/autopilots", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/autopilots")>()),
   useTriggerAutopilot: () => ({ mutate: mocks.trigger, isPending: false }),
 }));
 
-vi.mock("@multica/core/knowledge", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/knowledge")>()),
+vi.mock("@delegora/core/knowledge", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/knowledge")>()),
   useCreateKnowledgeDocument: () => ({ mutate: mocks.save, isPending: false }),
 }));
 

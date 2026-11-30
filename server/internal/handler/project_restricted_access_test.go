@@ -14,9 +14,9 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/projectaccess"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/projectaccess"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // hiddenProjectRoute is one project route called with the id of a project in
@@ -41,7 +41,7 @@ func TestRestrictedProjectRoutesAnswerMissing(t *testing.T) {
 	f := newRestrictedFixture(t)
 	resourceID := uuid.NewString()
 	dbfx.Exec(t, `INSERT INTO project_resource (id, project_id, workspace_id, resource_type, resource_ref, position)
-		VALUES ($1, $2, $3, 'github_repo', '{"url":"https://github.com/multica-test/restricted"}'::jsonb, 0)`,
+		VALUES ($1, $2, $3, 'github_repo', '{"url":"https://github.com/delegora-test/restricted"}'::jsonb, 0)`,
 		resourceID, f.restrictedProjectID, testWorkspaceID)
 	dbfx.Cleanup(t, `DELETE FROM project_resource WHERE project_id = $1`, f.restrictedProjectID)
 
@@ -53,7 +53,7 @@ func TestRestrictedProjectRoutesAnswerMissing(t *testing.T) {
 		{"ListProjectResources", "GET", nil, testHandler.ListProjectResources, projectIDParams},
 		{"CreateProjectResource", "POST", map[string]any{
 			"resource_type": "github_repo",
-			"resource_ref":  map[string]any{"url": "https://github.com/multica-test/added"},
+			"resource_ref":  map[string]any{"url": "https://github.com/delegora-test/added"},
 		}, testHandler.CreateProjectResource, projectIDParams},
 		{"UpdateProjectResource", "PUT", map[string]any{"label": "relabelled"}, testHandler.UpdateProjectResource, withResource},
 		{"DeleteProjectResource", "DELETE", nil, testHandler.DeleteProjectResource, withResource},

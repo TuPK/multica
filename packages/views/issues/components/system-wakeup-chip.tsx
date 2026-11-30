@@ -2,14 +2,14 @@
 
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, BellOff, Pencil } from "@multica/ui/icons";
+import { Bell, BellOff, Pencil } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { issueSystemWakeupsOptions, useUpdateIssueSystemWakeup } from "@multica/core/issues";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { SystemWakeup } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Switch } from "@multica/ui/components/ui/switch";
+import { issueSystemWakeupsOptions, useUpdateIssueSystemWakeup } from "@delegora/core/issues";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { SystemWakeup } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import { WakeupInstructionText } from "./wakeup-instruction-text";
 import { AttachableTextarea } from "../../editor/attachable-textarea";
 import {
@@ -17,9 +17,9 @@ import {
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/popover";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { AppLink } from "../../navigation";
 import { wakeupsHref } from "../../autopilots/components/wakeups-tab";

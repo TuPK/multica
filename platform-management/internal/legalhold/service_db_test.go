@@ -10,7 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // Database tests: skipped unless PLATFORM_TEST_DATABASE_URL names a *_test

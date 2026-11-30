@@ -2,9 +2,9 @@
 
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, forwardRef } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { prefersReducedMotion, useReducedMotion } from "@multica/core/appearance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { UI_EASE_IN, UI_EASE_OUT, UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { prefersReducedMotion, useReducedMotion } from "@delegora/core/appearance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { UI_EASE_IN, UI_EASE_OUT, UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import { useTraceIssueLabels } from "./use-trace-issue-labels";
 import { Virtuoso, type VirtuosoHandle, type Components } from "react-virtuoso";
 import {
@@ -32,7 +32,7 @@ import {
   TriangleAlert,
   Trash2,
   Lock,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -44,20 +44,20 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { canPurgeRunLog, useCurrentMember } from "@multica/core/permissions";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { chatKeys } from "@multica/core/chat/queries";
-import { issueKeys } from "@multica/core/issues/queries";
-import { agentTasksKeys } from "@multica/core/agents/queries";
-import { cn } from "@multica/ui/lib/utils";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { Button } from "@multica/ui/components/ui/button";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { canPurgeRunLog, useCurrentMember } from "@delegora/core/permissions";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { chatKeys } from "@delegora/core/chat/queries";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { agentTasksKeys } from "@delegora/core/agents/queries";
+import { cn } from "@delegora/ui/lib/utils";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { Button } from "@delegora/ui/components/ui/button";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -65,22 +65,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { ActorAvatar } from "../actor-avatar";
 import { AttributionBadge } from "../../issues/components/attribution-badge";
 import { plainTriggerSummary, useFormatSpend } from "../../issues/components/task-run-labels";
 import { cancellationActorLabel, cancelReasonLabel, failureReasonLabel } from "../../agents/components/tabs/task-failure";
 import { RichContent } from "../../rich-content";
-import { api } from "@multica/core/api";
+import { api } from "@delegora/core/api";
 import {
   useTranscriptViewStore,
   type TranscriptFilterKey,
   type TranscriptSortDirection,
-} from "@multica/core/agents/stores";
-import type { AgentTask, Agent, AgentRuntime } from "@multica/core/types/agent";
-import { resolveWorkdirCopyTarget } from "@multica/core/issues";
-import { runtimeDisplayName, providerDisplayName } from "@multica/core/runtimes";
-import { useCustomPricingStore } from "@multica/core/runtimes/custom-pricing-store";
+} from "@delegora/core/agents/stores";
+import type { AgentTask, Agent, AgentRuntime } from "@delegora/core/types/agent";
+import { resolveWorkdirCopyTarget } from "@delegora/core/issues";
+import { runtimeDisplayName, providerDisplayName } from "@delegora/core/runtimes";
+import { useCustomPricingStore } from "@delegora/core/runtimes/custom-pricing-store";
 import { redactSecrets } from "./redact";
 import {
   createLiveEndFollow,
@@ -133,7 +133,7 @@ import {
 import { formatBytes } from "../format-bytes";
 import "../../editor/styles/code.css";
 import "./task-transcript.css";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 
 // The run surface, read in four layers: what happened (header), what it
 // produced (outcome), where the time went (timeline), and the evidence (steps).

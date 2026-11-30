@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ExternalLink, Search } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { ExternalLink, Search } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { useConfigStore } from "@multica/core/config";
-import { useAppearanceStore, useInstalledThemesStore, type Theme } from "@multica/core/appearance";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { useConfigStore } from "@delegora/core/config";
+import { useAppearanceStore, useInstalledThemesStore, type Theme } from "@delegora/core/appearance";
 import {
   readStoreTheme,
   storeThemeScreenshotOptions,
@@ -26,7 +26,7 @@ import {
   themeStoreKeys,
   type StoreTheme,
   type StoreThemeMode,
-} from "@multica/core/appearance/theme-store";
+} from "@delegora/core/appearance/theme-store";
 import { useLocale, useT } from "../../i18n";
 import { SegmentedToggle } from "../../common/segmented-toggle";
 import { openExternal } from "../../platform/open-external";

@@ -17,10 +17,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // fakeTranscript is task_message as ListTaskProgressSince sees it. Rows are
@@ -323,7 +323,7 @@ func TestARevokedInstallationGetsNoHandOver(t *testing.T) {
 //
 // REVERSE VERIFICATION: delete the return in progressTarget's ErrNoRows case
 // for the delivery row, and the browser run's tool call is painted.
-func TestARunTypedInMulticaShowsNoStepsInTheRoomsBubble(t *testing.T) {
+func TestARunTypedInDelegoraShowsNoStepsInTheRoomsBubble(t *testing.T) {
 	t.Parallel()
 	rig := newProgressRig(t)
 	rig.askFrom(t, "REQ-A", rig.chatType)

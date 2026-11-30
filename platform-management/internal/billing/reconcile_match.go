@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 )
 
 // Review reasons the reconciler gives (spec 7.2, step 7). ambiguous_code and

@@ -16,7 +16,7 @@
 #
 # Environment:
 #   WEKNORA_SRC       a WeKnora checkout that contains BASE_COMMIT (default: a
-#                     clone of upstream under ~/.cache/multica/weknora-src)
+#                     clone of upstream under ~/.cache/delegora/weknora-src)
 #   WEKNORA_UPSTREAM  upstream URL used when the default clone is created
 #                     (default: https://github.com/Tencent/WeKnora.git)
 #   KNOWLEDGE_BASE    the published image the patches are built on
@@ -42,7 +42,7 @@ for arg in "$@"; do
   esac
 done
 
-SRC="${WEKNORA_SRC:-$HOME/.cache/multica/weknora-src}"
+SRC="${WEKNORA_SRC:-$HOME/.cache/delegora/weknora-src}"
 if [ -z "${WEKNORA_SRC:-}" ] && [ ! -d "$SRC/.git" ]; then
   mkdir -p "$(dirname "$SRC")"
   git clone --quiet "$UPSTREAM" "$SRC"

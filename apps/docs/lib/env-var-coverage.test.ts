@@ -7,7 +7,7 @@ import { type RuntimeExemption, undocumentedRuntimes } from "./undocumented-runt
 
 // The per-tool tables on the environment variables page are hand-written in
 // every locale, so a new built-in runtime used to land without its
-// `MULTICA_<PREFIX>` or `MULTICA_<PREFIX>_ARGS` entry and only got caught by a
+// `DELEGORA_<PREFIX>` or `DELEGORA_<PREFIX>_ARGS` entry and only got caught by a
 // later docs sweep. This reads the daemon sources that define those variables
 // and requires each one in every locale. The sources are listed in the "docs"
 // group of .github/ci-paths.json so a server-only runtime PR still runs it.
@@ -24,7 +24,7 @@ const sources = {
 
 const undocumentedPrefixes: Record<string, RuntimeExemption> = Object.fromEntries(
   Object.entries(undocumentedRuntimes).map(([id, exemption]) => [
-    `MULTICA_${id.toUpperCase()}`,
+    `DELEGORA_${id.toUpperCase()}`,
     exemption,
   ]),
 );
@@ -39,18 +39,18 @@ function matchAll(source: string, pattern: RegExp): string[] {
   return [...source.matchAll(pattern)].map((match) => match[1]!);
 }
 
-// A runtime is detected through MULTICA_<PREFIX>_PATH (a CLI) or
-// MULTICA_<PREFIX>_ENDPOINT (a remote service such as museapp).
+// A runtime is detected through DELEGORA_<PREFIX>_PATH (a CLI) or
+// DELEGORA_<PREFIX>_ENDPOINT (a remote service such as museapp).
 function extractProbePrefixes(goSource: string): string[] {
-  return matchAll(goSource, /"(MULTICA_[A-Z0-9]+)_(?:PATH|ENDPOINT)"/g);
+  return matchAll(goSource, /"(DELEGORA_[A-Z0-9]+)_(?:PATH|ENDPOINT)"/g);
 }
 
 function extractRegistryPrefixes(goSource: string): string[] {
-  return matchAll(goSource, /\bEnvPrefix:\s*"(MULTICA_[A-Z0-9]+)"/g);
+  return matchAll(goSource, /\bEnvPrefix:\s*"(DELEGORA_[A-Z0-9]+)"/g);
 }
 
 function extractArgsVariables(goSource: string): string[] {
-  return matchAll(goSource, /\bshellArgsFromEnv\("(MULTICA_[A-Z0-9]+_ARGS)"\)/g);
+  return matchAll(goSource, /\bshellArgsFromEnv\("(DELEGORA_[A-Z0-9]+_ARGS)"\)/g);
 }
 
 function defaultOffFlags(goSource: string): Set<string> {
@@ -79,8 +79,8 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// A prefix counts only as its own inline-code token (`MULTICA_QWEN`), so
-// `MULTICA_QWENPAW` or `MULTICA_QWEN_ARGS` cannot stand in for it.
+// A prefix counts only as its own inline-code token (`DELEGORA_QWEN`), so
+// `DELEGORA_QWENPAW` or `DELEGORA_QWEN_ARGS` cannot stand in for it.
 function documentsPrefix(mdx: string, prefix: string): boolean {
   return mdx.includes(`\`${prefix}\``);
 }
@@ -98,25 +98,25 @@ function localeFile(lang: Lang): string {
 describe("extractors", () => {
   it("finds CLI and endpoint prefixes, but not other _PATH variables", () => {
     const go = [
-      'if e, ok := probe("MULTICA_QWEN_PATH", "qwen", "MULTICA_QWEN_MODEL"); ok {',
-      'if e, ok := probe("MULTICA_QWENPAW_PATH", "qwenpaw", ""); ok {',
-      'if strings.TrimSpace(os.Getenv("MULTICA_MUSEAPP_ENDPOINT")) != "" {',
-      'os.Getenv("MULTICA_DSH_PLUGIN_PATH")',
+      'if e, ok := probe("DELEGORA_QWEN_PATH", "qwen", "DELEGORA_QWEN_MODEL"); ok {',
+      'if e, ok := probe("DELEGORA_QWENPAW_PATH", "qwenpaw", ""); ok {',
+      'if strings.TrimSpace(os.Getenv("DELEGORA_MUSEAPP_ENDPOINT")) != "" {',
+      'os.Getenv("DELEGORA_DSH_PLUGIN_PATH")',
     ].join("\n");
     expect(extractProbePrefixes(go)).toEqual([
-      "MULTICA_QWEN",
-      "MULTICA_QWENPAW",
-      "MULTICA_MUSEAPP",
+      "DELEGORA_QWEN",
+      "DELEGORA_QWENPAW",
+      "DELEGORA_MUSEAPP",
     ]);
   });
 
   it("finds registry prefixes and _ARGS variables", () => {
-    expect(extractRegistryPrefixes('\t\tEnvPrefix:         "MULTICA_OMP",')).toEqual([
-      "MULTICA_OMP",
+    expect(extractRegistryPrefixes('\t\tEnvPrefix:         "DELEGORA_OMP",')).toEqual([
+      "DELEGORA_OMP",
     ]);
     expect(
-      extractArgsVariables('ampArgs, err := shellArgsFromEnv("MULTICA_AMP_ARGS")'),
-    ).toEqual(["MULTICA_AMP_ARGS"]);
+      extractArgsVariables('ampArgs, err := shellArgsFromEnv("DELEGORA_AMP_ARGS")'),
+    ).toEqual(["DELEGORA_AMP_ARGS"]);
   });
 
   it("treats only flags whose IsEnabled default is false as default-off", () => {
@@ -133,11 +133,11 @@ describe("extractors", () => {
   });
 
   it("matches prefixes and variables as whole tokens", () => {
-    const mdx = "| Qwen | `MULTICA_QWENPAW` |\n`MULTICA_QWEN_ARGS`";
-    expect(documentsPrefix(mdx, "MULTICA_QWEN")).toBe(false);
-    expect(documentsPrefix(mdx, "MULTICA_QWENPAW")).toBe(true);
-    expect(documentsVariable(mdx, "MULTICA_QWEN_ARGS")).toBe(true);
-    expect(documentsVariable(mdx, "MULTICA_QWENPAW_ARGS")).toBe(false);
+    const mdx = "| Qwen | `DELEGORA_QWENPAW` |\n`DELEGORA_QWEN_ARGS`";
+    expect(documentsPrefix(mdx, "DELEGORA_QWEN")).toBe(false);
+    expect(documentsPrefix(mdx, "DELEGORA_QWENPAW")).toBe(true);
+    expect(documentsVariable(mdx, "DELEGORA_QWEN_ARGS")).toBe(true);
+    expect(documentsVariable(mdx, "DELEGORA_QWENPAW_ARGS")).toBe(false);
   });
 });
 
@@ -166,10 +166,10 @@ describe("environment variables docs", () => {
 
   it("still recognizes how the daemon declares runtime variables", () => {
     const names = prefixes.map((p) => p.name);
-    expect(names).toContain("MULTICA_CLAUDE");
-    expect(names).toContain("MULTICA_OMP");
-    expect(names).toContain("MULTICA_MUSEAPP");
-    expect(argsVariables.map((v) => v.name)).toContain("MULTICA_CLAUDE_ARGS");
+    expect(names).toContain("DELEGORA_CLAUDE");
+    expect(names).toContain("DELEGORA_OMP");
+    expect(names).toContain("DELEGORA_MUSEAPP");
+    expect(argsVariables.map((v) => v.name)).toContain("DELEGORA_CLAUDE_ARGS");
   });
 
   it("has a page for every locale", () => {
@@ -189,7 +189,7 @@ describe("environment variables docs", () => {
       for (const { name, source } of argsVariables) {
         if (name.replace(/_ARGS$/, "") in undocumentedPrefixes) continue;
         if (!documentsVariable(mdx, name)) {
-          missing.push(`${file}: ${name} missing from the MULTICA_<PREFIX>_ARGS list (read in ${source})`);
+          missing.push(`${file}: ${name} missing from the DELEGORA_<PREFIX>_ARGS list (read in ${source})`);
         }
       }
     }

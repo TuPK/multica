@@ -133,7 +133,7 @@
   "not_found": {
     "title": "Página no encontrada",
     "description": "La página que buscas no existe o se ha movido.",
-    "back_to_multica": "Volver a Delegora"
+    "back_to_delegora": "Volver a Delegora"
   },
   "navigation": {
     "open_in_new_tab": "Abrir en una pestaña nueva"

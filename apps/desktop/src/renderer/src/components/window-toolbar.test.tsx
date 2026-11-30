@@ -1,8 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { RESOURCES } from "@delegora/views/locales";
 
 const historyState = vi.hoisted(() => ({
   canGoBack: true,
@@ -27,7 +27,7 @@ vi.mock("@/hooks/use-tab-history", () => ({
   useTabHistory: () => historyState,
 }));
 
-vi.mock("@multica/views/layout", () => ({
+vi.mock("@delegora/views/layout", () => ({
   useTabPresentation: (url: string, fallbackTitle?: string) => ({
     visual: { kind: "icon", icon: "Inbox" },
     title: fallbackTitle ?? `Title ${url}`,
@@ -36,7 +36,7 @@ vi.mock("@multica/views/layout", () => ({
   useAppShell: () => shellState.current,
 }));
 
-vi.mock("@multica/ui/components/ui/sidebar", () => ({
+vi.mock("@delegora/ui/components/ui/sidebar", () => ({
   SidebarTrigger: (props: ComponentProps<"button">) => (
     <button type="button" aria-label="Toggle sidebar" {...props} />
   ),

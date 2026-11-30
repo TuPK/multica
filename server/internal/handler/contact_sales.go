@@ -10,10 +10,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/logger"
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/logger"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Public, unauthenticated endpoint for the landing-page "Contact Sales"
@@ -103,7 +103,7 @@ type CreateContactSalesRequest struct {
 	Goals         string `json:"goals"`
 	// Source identifies where the form was opened from. Frontend
 	// enumerates {page, onboarding, agents_page}; the metric label
-	// `multica_contact_sales_submitted_total{source=...}` reads it
+	// `delegora_contact_sales_submitted_total{source=...}` reads it
 	// via the metrics.NormalizeContactSalesSource allow-list, anything
 	// else collapses to "other". Empty falls back to "page" so legacy
 	// clients that don't send the field don't blackhole the metric.

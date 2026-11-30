@@ -2,7 +2,7 @@
 
 import { AppLink } from "../../navigation";
 import { yieldsToTextMenu } from "../../common/point-menu";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
 import { IssueChip, useChipIssue } from "./issue-chip";
 import { IssueHoverCard } from "./issue-hover-card";
 import { useT } from "../../i18n";

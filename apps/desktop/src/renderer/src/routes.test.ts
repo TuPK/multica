@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { parseTabSubject } from "@multica/core/paths";
+import { parseTabSubject } from "@delegora/core/paths";
 import { appRoutes } from "./routes";
 
 function collect(routes: RouteObject[]): RouteObject[] {

@@ -1,4 +1,4 @@
-import { DocsHomePage } from "@multica/views/docs";
+import { DocsHomePage } from "@delegora/views/docs";
 import { DocRoute, DocHistoryRoute, DocFolderRoute } from "./pages/doc-pages";
 import { useLayoutEffect } from "react";
 import { createMemoryRouter, Outlet, useLocation, useParams } from "react-router-dom";
@@ -18,31 +18,31 @@ import {
   RuntimeSettingsPage,
 } from "./pages/runtime-detail-page";
 import { AttachmentPreviewRoute } from "./pages/attachment-preview-page";
-import { IssuesPage } from "@multica/views/issues/components";
-import { ProjectsPage } from "@multica/views/projects/components";
-import { DashboardPage } from "@multica/views/dashboard";
-import { AutopilotsPage } from "@multica/views/autopilots/components";
-import { MyIssuesPage } from "@multica/views/my-issues";
-import { CompanyPage } from "@multica/views/company";
-import { KnowledgePage } from "@multica/views/knowledge";
-import { PipelinePage } from "@multica/views/pipeline";
-import { GovernancePage } from "@multica/views/governance";
-import { SkillsPage } from "@multica/views/skills";
-import { WorkflowManagePage, WorkflowDesignerPage } from "@multica/views/workflow";
-import { HubItemPage, HubPage } from "@multica/views/hub";
-import { AppsPage } from "@multica/views/apps";
+import { IssuesPage } from "@delegora/views/issues/components";
+import { ProjectsPage } from "@delegora/views/projects/components";
+import { DashboardPage } from "@delegora/views/dashboard";
+import { AutopilotsPage } from "@delegora/views/autopilots/components";
+import { MyIssuesPage } from "@delegora/views/my-issues";
+import { CompanyPage } from "@delegora/views/company";
+import { KnowledgePage } from "@delegora/views/knowledge";
+import { PipelinePage } from "@delegora/views/pipeline";
+import { GovernancePage } from "@delegora/views/governance";
+import { SkillsPage } from "@delegora/views/skills";
+import { WorkflowManagePage, WorkflowDesignerPage } from "@delegora/views/workflow";
+import { HubItemPage, HubPage } from "@delegora/views/hub";
+import { AppsPage } from "@delegora/views/apps";
 import { DesktopRuntimesPage } from "./components/desktop-runtimes-page";
 import { DesktopAgentsPage } from "./components/desktop-agents-page";
-import { ManualCreateAgentPage } from "@multica/views/agents";
+import { ManualCreateAgentPage } from "@delegora/views/agents";
 import { DesktopChooseRuntimePage } from "./components/desktop-choose-runtime-page";
 import { AgentCreatedPage } from "./pages/agent-created-page";
-import { SquadsPage, SquadDetailPage as SquadDetailPageView } from "@multica/views/squads/components";
-import { AllViewsPage } from "@multica/views/issue-views";
-import { InboxPage } from "@multica/views/inbox";
-import { ChatPage } from "@multica/views/chat";
-import { SettingsPage } from "@multica/views/settings";
-import { useT } from "@multica/views/i18n";
-import { Download, Server } from "@multica/ui/icons";
+import { SquadsPage, SquadDetailPage as SquadDetailPageView } from "@delegora/views/squads/components";
+import { AllViewsPage } from "@delegora/views/issue-views";
+import { InboxPage } from "@delegora/views/inbox";
+import { ChatPage } from "@delegora/views/chat";
+import { SettingsPage } from "@delegora/views/settings";
+import { useT } from "@delegora/views/i18n";
+import { Download, Server } from "@delegora/ui/icons";
 import { DaemonSettingsTab } from "./components/daemon-settings-tab";
 import { UpdatesSettingsTab } from "./components/updates-settings-tab";
 import { WorkspaceRouteLayout } from "./components/workspace-route-layout";
@@ -125,7 +125,7 @@ function PageShell() {
  * next render pass.
  *
  * Routes carry no titles. Tab and window titles are resolved from the URL by
- * `parseTabSubject` (@multica/core/paths), so a new route segment needs a case
+ * `parseTabSubject` (@delegora/core/paths), so a new route segment needs a case
  * there or it renders as "Unknown page" (routes.test.ts enforces this).
  */
 export const appRoutes: RouteObject[] = [

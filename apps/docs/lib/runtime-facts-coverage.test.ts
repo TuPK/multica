@@ -121,12 +121,12 @@ function extractRegistryRuntimes(goSource: string): Runtime[] {
   );
 }
 
-// probe("MULTICA_CURSOR_PATH", "cursor-agent", ...) followed by
+// probe("DELEGORA_CURSOR_PATH", "cursor-agent", ...) followed by
 // agents["cursor"] = e ties a runtime ID to the CLI the docs list.
 function extractProbeRuntimes(goSource: string): Runtime[] {
   return [
     ...goSource.matchAll(
-      /probe\("MULTICA_[A-Z0-9]+_PATH",\s*"([^"]+)"[^\n]*\n\s*agents\["([a-z0-9]+)"\]/g,
+      /probe\("DELEGORA_[A-Z0-9]+_PATH",\s*"([^"]+)"[^\n]*\n\s*agents\["([a-z0-9]+)"\]/g,
     ),
   ].map((m) => ({ id: m[2]!, command: m[1]! }));
 }
@@ -255,7 +255,7 @@ describe("extractors", () => {
 
   it("ties probed runtime IDs to their commands", () => {
     const go = [
-      'if e, ok := probe("MULTICA_CURSOR_PATH", "cursor-agent", "MULTICA_CURSOR_MODEL"); ok {',
+      'if e, ok := probe("DELEGORA_CURSOR_PATH", "cursor-agent", "DELEGORA_CURSOR_MODEL"); ok {',
       '\tagents["cursor"] = e',
       "}",
     ].join("\n");

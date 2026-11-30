@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Plug } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { appCatalogOptions, appsOverviewOptions } from "@multica/core/connected-apps";
+import { AlertCircle, Plug } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { appCatalogOptions, appsOverviewOptions } from "@delegora/core/connected-apps";
 import { ComposioToolkitLogo } from "../../common/composio-toolkit-logo";
 import { useComposioAvailable } from "../../common/use-composio-available";
 import { CollectionPageState } from "../../layout/collection-page";
@@ -19,7 +19,7 @@ import { AppActivityCard } from "./app-activity-card";
 import { AppAgentsCard } from "./app-agents-card";
 import { AppCapabilitiesCard } from "./app-capabilities-card";
 
-const LAYOUT_ID = "multica_app_detail_layout";
+const LAYOUT_ID = "delegora_app_detail_layout";
 
 /** One app: its accounts, which agents use it and as whom, and what they did. */
 export function AppDetailPage({ toolkitSlug }: { toolkitSlug: string }) {

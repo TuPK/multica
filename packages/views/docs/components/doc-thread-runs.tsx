@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, Loader2, Square } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { useCancelDocTaskRun } from "@multica/core/docs";
-import type { AgentTask, DocTaskRun } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
+import { AlertCircle, Loader2, Square } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { useCancelDocTaskRun } from "@delegora/core/docs";
+import type { AgentTask, DocTaskRun } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { redactSecrets } from "../../common/task-transcript/redact";
 import { runOutcomeLabel } from "../../agents/components/tabs/task-failure";

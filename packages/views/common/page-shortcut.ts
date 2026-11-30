@@ -1,6 +1,6 @@
-import { useModalStore } from "@multica/core/modals";
-import { isEditableShortcutTarget, isPortalLayerShortcutTarget } from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+import { useModalStore } from "@delegora/core/modals";
+import { isEditableShortcutTarget, isPortalLayerShortcutTarget } from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 
 /**
  * Whether a keydown is free for a single-key page shortcut: not handled

@@ -1,7 +1,7 @@
 "use client";
 
-import { Archive, ArchiveRestore } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { Archive, ArchiveRestore } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   SettingsCard,
   SettingsRow,

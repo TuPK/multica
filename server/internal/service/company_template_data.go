@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/catalog"
 )
 
 // The starter company's data (spec 3.4): the floors, the squad cards, the

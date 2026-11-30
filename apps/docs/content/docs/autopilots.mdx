@@ -70,7 +70,7 @@ Cron has no seconds field, and timezones use IANA names like `Asia/Shanghai`. Be
 After adding a webhook trigger, Delegora generates a unique URL. Send it a JSON object or array to trigger the autopilot:
 
 ```bash
-curl -X POST "$MULTICA_WEBHOOK_URL" \
+curl -X POST "$DELEGORA_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-001" \
   -d '{"event":"build.completed","eventPayload":{"status":"success"}}'

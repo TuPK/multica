@@ -2,16 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueStatusCategory } from "@multica/core/issues";
-import { runQueueWaitingOn, runQueueWaitsOptions } from "@multica/core/issues/queries";
-import type { Issue, RunQueueSetting } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { cn } from "@multica/ui/lib/utils";
-import { Check, ListOrdered, Search } from "@multica/ui/icons";
+import { api } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { runQueueWaitingOn, runQueueWaitsOptions } from "@delegora/core/issues/queries";
+import type { Issue, RunQueueSetting } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { cn } from "@delegora/ui/lib/utils";
+import { Check, ListOrdered, Search } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { useRunQueueApply } from "./use-run-queue-apply";
 

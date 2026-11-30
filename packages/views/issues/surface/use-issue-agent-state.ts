@@ -2,9 +2,9 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import type { AgentTask } from "@multica/core/types";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import type { AgentTask } from "@delegora/core/types";
 import { selectIssueTasks } from "./activity";
 import {
   groupExecutionTasksByActor,

@@ -11,10 +11,10 @@ import {
   type BriefFeedback,
   type BriefFeedbackRating,
   type BriefFeedbackTag,
-} from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Button } from "@multica/ui/components/ui/button";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Loader2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 const NOTE_MAX_LENGTH = 500;

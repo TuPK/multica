@@ -19,14 +19,14 @@ export interface CollabConfig {
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): CollabConfig {
   const secret = env.COLLAB_SECRET?.trim() ?? "";
-  const apiUrl = env.MULTICA_API_URL?.trim().replace(/\/+$/, "") ?? "";
+  const apiUrl = env.DELEGORA_API_URL?.trim().replace(/\/+$/, "") ?? "";
   if (!secret) throw new Error("COLLAB_SECRET is required");
-  if (!apiUrl) throw new Error("MULTICA_API_URL is required");
+  if (!apiUrl) throw new Error("DELEGORA_API_URL is required");
   return {
     port: Number(env.COLLAB_PORT || 8095),
     secret,
     apiUrl,
-    cdnDomain: env.MULTICA_CDN_DOMAIN?.trim() ?? "",
+    cdnDomain: env.DELEGORA_CDN_DOMAIN?.trim() ?? "",
     storeDebounceMs: Number(env.COLLAB_STORE_DEBOUNCE_MS || 5000),
     storeMaxDebounceMs: Number(env.COLLAB_STORE_MAX_DEBOUNCE_MS || 30000),
   };

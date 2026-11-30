@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import type { CompanyFloor } from "@multica/core/company";
+import type { CompanyFloor } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyFloorTabs } from "./company-floor-tabs";
 
@@ -13,8 +13,8 @@ const mutations = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), remove: 
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useCreateCompanyFloor: () => ({ mutate: mutations.create, isPending: false }),
   useUpdateCompanyFloor: () => ({ mutate: mutations.update }),
   useDeleteCompanyFloor: () => ({ mutate: mutations.remove, isPending: false }),

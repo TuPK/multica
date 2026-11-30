@@ -3,7 +3,7 @@ package entitlement
 import (
 	"context"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Sibling is one workspace of a tenant with the plan it is on and its limit

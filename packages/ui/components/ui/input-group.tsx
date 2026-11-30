@@ -3,12 +3,12 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@multica/ui/lib/utils"
-import { Button } from "@multica/ui/components/ui/button"
-import { Input } from "@multica/ui/components/ui/input"
-import { SelectTrigger } from "@multica/ui/components/ui/select"
-import { Textarea } from "@multica/ui/components/ui/textarea"
-import { TimeInput } from "@multica/ui/components/ui/time-input"
+import { cn } from "@delegora/ui/lib/utils"
+import { Button } from "@delegora/ui/components/ui/button"
+import { Input } from "@delegora/ui/components/ui/input"
+import { SelectTrigger } from "@delegora/ui/components/ui/select"
+import { Textarea } from "@delegora/ui/components/ui/textarea"
+import { TimeInput } from "@delegora/ui/components/ui/time-input"
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

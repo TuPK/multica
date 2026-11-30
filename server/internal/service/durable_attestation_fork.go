@@ -19,7 +19,7 @@ import (
 
 // attestationKeyEnv names the environment variable that holds the base64 seed.
 // D28: no generated fallback and no storage of the key in the database.
-const attestationKeyEnv = "MULTICA_ATTESTATION_KEY"
+const attestationKeyEnv = "DELEGORA_ATTESTATION_KEY"
 
 var (
 	// ErrAttestationDisabled means no signing key is configured. Issuing is off;
@@ -40,7 +40,7 @@ type KeySet struct {
 	Keys map[string]ed25519.PublicKey
 }
 
-// AttestationKeyFromEnv reads the signing seed from MULTICA_ATTESTATION_KEY. An
+// AttestationKeyFromEnv reads the signing seed from DELEGORA_ATTESTATION_KEY. An
 // unset or empty variable returns ErrAttestationDisabled. A set but malformed
 // value is an error of its own, so a misconfigured key is not silently disabled.
 func AttestationKeyFromEnv() (ed25519.PrivateKey, error) {
@@ -132,7 +132,7 @@ func Verify(doc []byte, keys KeySet) error {
 	return nil
 }
 
-// PublicKeysDocument renders the body of /.well-known/multica-attestation-keys.json.
+// PublicKeysDocument renders the body of /.well-known/delegora-attestation-keys.json.
 // KeySet holds only public keys, so no seed can appear in the output.
 func PublicKeysDocument(keys KeySet) ([]byte, error) {
 	ids := make([]string, 0, len(keys.Keys))

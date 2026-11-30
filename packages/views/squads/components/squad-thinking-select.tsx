@@ -1,16 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { runtimeModelsOptions } from "@multica/core/runtimes";
-import { Brain, ChevronDown } from "@multica/ui/icons";
+import { runtimeModelsOptions } from "@delegora/core/runtimes";
+import { Brain, ChevronDown } from "@delegora/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 import { findModelCapabilityEntry } from "../../agents/components/inspector/model-capability";
 
 // The radio value that stands for "follow CLI config". Radio items need a

@@ -1,15 +1,15 @@
-# @multica/plugin-sdk
+# @delegora/plugin-sdk
 
 What a Delegora plugin surface imports.
 
 ```js
-import { multica } from "@multica/plugin-sdk";
+import { delegora } from "@delegora/plugin-sdk";
 
-const ctx   = await multica.context.get();
-const issue = await multica.issue.get();
-await multica.issue.comment({ body: "hello" });
-const note  = await multica.storage.user.get("note");
-multica.ui.resize(320);
+const ctx   = await delegora.context.get();
+const issue = await delegora.issue.get();
+await delegora.issue.comment({ body: "hello" });
+const note  = await delegora.storage.user.get("note");
+delegora.ui.resize(320);
 ```
 
 ## What a surface is
@@ -28,7 +28,7 @@ The frame is mounted with `sandbox="allow-scripts"` and **not**
 before you write one:
 
 - **No browser storage.** `localStorage`, `sessionStorage` and cookies all throw
-  or are empty. Use `multica.storage` — it is server-side, scoped per workspace
+  or are empty. Use `delegora.storage` — it is server-side, scoped per workspace
   or per member, and survives the frame.
 - **`Origin: null` on your own requests.** If your surface calls your backend
   directly, that backend must accept a null origin in CORS.
@@ -59,7 +59,7 @@ user's own session. Two limits apply at once:
 
 So a member without access to an issue gets a 404 through your surface too, and
 a scope the admin declined is a 403 that names it. Errors are
-`MulticaPluginError` with a `status` mirroring HTTP.
+`DelegoraPluginError` with a `status` mirroring HTTP.
 
 A comment you post is authored by **the user**, recorded as having been made
 through your plugin. It does not run `@mention` trigger dispatch — a surface
@@ -92,10 +92,10 @@ so it is safe to use anywhere a value is expected. A token the host does not
 define is not sent; give it a fallback (`var(--chart-1, steelblue)`) if your
 surface needs one.
 
-`multica.ui.onThemeChange(fn)` if you need to react in JS, for example to
+`delegora.ui.onThemeChange(fn)` if you need to react in JS, for example to
 redraw a canvas chart with the new colours.
 
 ## Sizing
 
-The frame does not auto-size. Call `multica.ui.resize(px)` after your content
+The frame does not auto-size. Call `delegora.ui.resize(px)` after your content
 settles; the host clamps the value.

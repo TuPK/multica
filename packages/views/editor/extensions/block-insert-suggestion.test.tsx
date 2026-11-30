@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enEditor from "../../locales/en/editor.json";
 import zhEditor from "../../locales/zh-Hans/editor.json";
 import {

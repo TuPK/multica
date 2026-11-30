@@ -6,15 +6,15 @@ import {
   dateOnlyToLocalDate,
   formatDateOnly,
   isPastDateOnly,
-} from "@multica/core/issues/date";
-import { Check } from "@multica/ui/icons";
-import { LazyCalendar } from "@multica/ui/components/ui/lazy-calendar";
+} from "@delegora/core/issues/date";
+import { Check } from "@delegora/ui/icons";
+import { LazyCalendar } from "@delegora/ui/components/ui/lazy-calendar";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-} from "@multica/ui/components/ui/popover";
-import { DeferredTooltip } from "@multica/ui/components/common/deferred-tooltip";
+} from "@delegora/ui/components/ui/popover";
+import { DeferredTooltip } from "@delegora/ui/components/common/deferred-tooltip";
 import { DeferredPopup } from "./deferred-popup";
 import { useLocale } from "../i18n";
 
@@ -56,7 +56,7 @@ interface DateOnlyPickerProps {
  * Entity-agnostic calendar-day picker: the shared behaviour behind every
  * start/due-date pill (issues, projects, …). It owns the Popover + Calendar +
  * clear wiring and the calendar-day transport ("YYYY-MM-DD", no timezone shift,
- * via @multica/core/issues/date); each entity wraps it to supply only the field
+ * via @delegora/core/issues/date); each entity wraps it to supply only the field
  * name (through `onChange`), the icon, and the localized copy. Keeping this in
  * one place stops the per-entity pills from drifting in behaviour or display
  * formatting.

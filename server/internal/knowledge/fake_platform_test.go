@@ -25,7 +25,7 @@ func TestFakeEnsureUserKeepsFirstPassword(t *testing.T) {
 func TestFakeAddTenantMemberNeedsTenantAndLogin(t *testing.T) {
 	f := NewFake()
 	ctx := context.Background()
-	tenant, _ := f.EnsureTenant(ctx, "multica-ws", "")
+	tenant, _ := f.EnsureTenant(ctx, "delegora-ws", "")
 	if err := f.AddTenantMember(ctx, tenant.ID, "nobody@example.test", "admin"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("a missing login err = %v, want ErrNotFound", err)
 	}
@@ -44,7 +44,7 @@ func TestFakeAddTenantMemberNeedsTenantAndLogin(t *testing.T) {
 func TestFakeModelTestFailsOnlyTheMarkedModel(t *testing.T) {
 	f := NewFake()
 	ctx := context.Background()
-	tenant, _ := f.EnsureTenant(ctx, "multica-ws", "")
+	tenant, _ := f.EnsureTenant(ctx, "delegora-ws", "")
 	ws := f.Workspace(f.mustKey(t, tenant.ID))
 	chat, err := ws.EnsureModel(ctx, ModelSpec{Name: "summary-chat", Type: ModelTypeKnowledgeQA, BaseURL: "https://llm.example.test/v1"})
 	if err != nil {
@@ -68,7 +68,7 @@ func TestFakeModelTestFailsOnlyTheMarkedModel(t *testing.T) {
 func TestFakeDataSourcesAreListedUnderTheirBaseOnly(t *testing.T) {
 	f := NewFake()
 	ctx := context.Background()
-	tenant, _ := f.EnsureTenant(ctx, "multica-ws", "")
+	tenant, _ := f.EnsureTenant(ctx, "delegora-ws", "")
 	ws := f.Workspace(f.mustKey(t, tenant.ID))
 	kb, err := ws.CreateKnowledgeBase(ctx, KnowledgeBaseSpec{Name: "Market", EmbeddingModelID: f.mustEmbedding(t, ws)})
 	if err != nil {
@@ -92,7 +92,7 @@ func TestFakeDataSourcesAreListedUnderTheirBaseOnly(t *testing.T) {
 func TestFakeUpdateKnowledgeBaseSetsWikiAndSummaries(t *testing.T) {
 	f := NewFake()
 	ctx := context.Background()
-	tenant, _ := f.EnsureTenant(ctx, "multica-ws", "")
+	tenant, _ := f.EnsureTenant(ctx, "delegora-ws", "")
 	ws := f.Workspace(f.mustKey(t, tenant.ID))
 	kb, _ := ws.CreateKnowledgeBase(ctx, KnowledgeBaseSpec{Name: "Company", EmbeddingModelID: f.mustEmbedding(t, ws)})
 	chat, _ := ws.EnsureModel(ctx, ModelSpec{Name: "summary-chat", Type: ModelTypeKnowledgeQA, BaseURL: "https://llm.example.test/v1"})

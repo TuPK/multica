@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/catalog"
+	"github.com/TuPK/multica/server/internal/catalog"
 )
 
 // The server finds these catalog templates by name. If a template is renamed in catalog/, the server

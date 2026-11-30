@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // gateAttempt logs a post before it is sent (durable spec 4.5, source

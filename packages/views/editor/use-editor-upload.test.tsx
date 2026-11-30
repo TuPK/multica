@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import enEditor from "../locales/en/editor.json";
 import enBilling from "../locales/en/billing.json";
 
@@ -14,14 +14,14 @@ vi.mock("sonner", () => ({
   toast: { error: mockToastError },
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/api")>("@multica/core/api");
+vi.mock("@delegora/core/api", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/api")>("@delegora/core/api");
   return { ApiError: actual.ApiError, api: { uploadFile: mockUploadFile } };
 });
 
 // The storage notice reads the caller's role; outside a workspace route it
 // has none and shows the member copy.
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (state: { user: null }) => unknown) => select({ user: null }),
 }));
 

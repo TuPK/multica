@@ -1,9 +1,9 @@
 "use client";
 
-import { parseGovernanceTab, type GovernanceTab } from "@multica/core/paths";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { Shield } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { parseGovernanceTab, type GovernanceTab } from "@delegora/core/paths";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { Shield } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { CollectionPageHeader } from "../layout/collection-page";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";

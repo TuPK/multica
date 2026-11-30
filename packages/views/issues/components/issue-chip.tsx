@@ -1,12 +1,12 @@
 "use client";
 
-import { ApiError } from "@multica/core/api";
-import { issueStatusCategory } from "@multica/core/issues";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { ApiError } from "@delegora/core/api";
+import { issueStatusCategory } from "@delegora/core/issues";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { issueListOptions, issueDetailOptions } from "@multica/core/issues/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { issueListOptions, issueDetailOptions } from "@delegora/core/issues/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import { StatusIcon } from "./status-icon";
 
 /**

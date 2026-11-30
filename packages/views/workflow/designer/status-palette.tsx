@@ -1,9 +1,9 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Plus } from "@multica/ui/icons";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Plus } from "@delegora/ui/icons";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { useT } from "../../i18n";

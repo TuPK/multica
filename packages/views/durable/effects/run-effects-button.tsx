@@ -1,11 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { effectListOptions } from "@multica/core/durable/effects";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Popover, PopoverContent, PopoverTrigger } from "@multica/ui/components/ui/popover";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { ShieldCheck } from "@multica/ui/icons";
+import { effectListOptions } from "@delegora/core/durable/effects";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Popover, PopoverContent, PopoverTrigger } from "@delegora/ui/components/ui/popover";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { ShieldCheck } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { EffectRow } from "./effect-row";
 import { useEffectsEnabled } from "./use-effects-enabled";

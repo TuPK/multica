@@ -11,7 +11,7 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-const generatedDBPkg = "github.com/multica-ai/multica/server/pkg/db/generated"
+const generatedDBPkg = "github.com/TuPK/multica/server/pkg/db/generated"
 
 // guardedRowFields are the generated row fields that hold an agent secret
 // column. Only the codec helpers may read them: anything else would read a

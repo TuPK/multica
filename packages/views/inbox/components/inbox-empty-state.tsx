@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useReducedMotion } from "@multica/core/appearance";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   AlarmClock,
   Archive,
@@ -12,23 +12,23 @@ import {
   Filter,
   Inbox,
   Undo2,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { MulticaBleedMark } from "@multica/ui/components/common/multica-graphics";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { DelegoraBleedMark } from "@delegora/ui/components/common/delegora-graphics";
 import {
   undoArchiveInboxBatch,
   undoUnsubscribeArchiveInbox,
   useUnsnoozeInbox,
-} from "@multica/core/inbox/mutations";
-import { inboxKeys } from "@multica/core/inbox/queries";
+} from "@delegora/core/inbox/mutations";
+import { inboxKeys } from "@delegora/core/inbox/queries";
 import {
   useInboxSelectionStore,
   type InboxTab,
   type LastInboxCleared,
-} from "@multica/core/inbox/selection-store";
+} from "@delegora/core/inbox/selection-store";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useLocale, useT } from "../../i18n";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { useNavigation } from "../../navigation";
 import { inboxTabHref } from "./inbox-view";
 import { formatSnoozeTime } from "./inbox-snooze-time";
@@ -42,7 +42,7 @@ import { useRestoreInbox } from "./use-leave-inbox-row";
  * - Quiet empty states for the Snoozed and Archived tabs.
  * - Filtered-empty state when active filters hid remaining notifications
  *   (never confused with true Inbox Zero).
- * - Calm Inbox Zero state with MulticaBleedMark, persistent inline undo for
+ * - Calm Inbox Zero state with DelegoraBleedMark, persistent inline undo for
  *   the action that just cleared the Inbox, and snoozed summary when any
  *   issues are waiting to return.
  */
@@ -233,7 +233,7 @@ export function InboxEmptyState({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
-      <MulticaBleedMark
+      <DelegoraBleedMark
         key={bleedKey}
         enterDelay={rises ? 0.2 : undefined}
         className="pointer-events-none absolute -right-[14%] -bottom-[26%] w-[min(560px,58%)] text-muted"

@@ -173,7 +173,7 @@ var allFileBasedProviders = []string{
 // invariant the issue (MUL-2784) calls out: a user repo that contained
 // nothing related to Delegora before a task ran must contain nothing
 // related to Delegora after the task finishes — no .agent_context/,
-// no .claude/skills/, no .multica/, no stub directories. The test
+// no .claude/skills/, no .delegora/, no stub directories. The test
 // runs the full Prepare → Inject → Cleanup cycle for every file-based
 // provider against a fresh empty workdir and asserts the directory is
 // byte-exactly empty again.
@@ -220,7 +220,7 @@ func TestPrepareThenCleanupSidecarsRoundTripEmptyWorkdir(t *testing.T) {
 // hand-authored skill under the same parent directory we use, Cleanup
 // must leave it bit-for-bit intact. The user-skill payload is laid down
 // BEFORE Prepare runs and snapshotted; after Cleanup the user's skill
-// must still exist and the Multica-written sibling must be gone.
+// must still exist and the Delegora-written sibling must be gone.
 func TestPrepareThenCleanupSidecarsPreservesUserSkillSibling(t *testing.T) {
 	t.Parallel()
 	// One representative case per provider that writes into a
@@ -382,7 +382,7 @@ func TestPrepareThenCleanupSidecarsRepeatedCycles(t *testing.T) {
 }
 
 // TestPrepareThenCleanupSidecarsWithProjectResources extends the
-// round-trip to the .multica/project/resources.json branch — a separate
+// round-trip to the .delegora/project/resources.json branch — a separate
 // sidecar write that creates its own intermediate directory tree.
 func TestPrepareThenCleanupSidecarsWithProjectResources(t *testing.T) {
 	t.Parallel()
@@ -439,10 +439,10 @@ func TestCleanupSidecarsLeavesUserContentInTrackedDirIntact(t *testing.T) {
 	workDir := t.TempDir()
 	envRoot := t.TempDir()
 
-	// Imagine Prepare wrote .multica/sidecar.txt and created
-	// .multica/ + .multica/project/, then exited. Between Prepare
-	// and Cleanup the user dropped their own file under .multica/.
-	managedDir := filepath.Join(workDir, ".multica")
+	// Imagine Prepare wrote .delegora/sidecar.txt and created
+	// .delegora/ + .delegora/project/, then exited. Between Prepare
+	// and Cleanup the user dropped their own file under .delegora/.
+	managedDir := filepath.Join(workDir, ".delegora")
 	managedProject := filepath.Join(managedDir, "project")
 	managedFile := filepath.Join(managedProject, "resources.json")
 	if err := os.MkdirAll(managedProject, 0o755); err != nil {
@@ -474,7 +474,7 @@ func TestCleanupSidecarsLeavesUserContentInTrackedDirIntact(t *testing.T) {
 	if _, err := os.Stat(managedProject); !os.IsNotExist(err) {
 		t.Errorf("inner managed dir %s should be empty and removed, stat err=%v", managedProject, err)
 	}
-	// .multica still holds user-notes.txt, so rmdir must have been
+	// .delegora still holds user-notes.txt, so rmdir must have been
 	// skipped silently — the directory must survive.
 	got, err := os.ReadFile(userFile)
 	if err != nil {
@@ -625,7 +625,7 @@ func TestSidecarManifestRoundTripJSON(t *testing.T) {
 // matrix below replays the user-skill-already-present scenario per
 // provider and asserts byte-exact round-trip — including that the
 // user's SKILL.md bytes survive the task untouched and our
-// collision-free sibling (which lives under .../issue-review-multica/)
+// collision-free sibling (which lives under .../issue-review-delegora/)
 // is fully cleaned up.
 //
 // Codex skills live under codex-home (not workdir), so the per-skill
@@ -662,7 +662,7 @@ var sameSlugSkillProviderCases = []struct {
 // Prepare → Inject → Cleanup cycle with a Delegora skill of the same
 // name, and assert the workdir snapshot is byte-identical to the
 // seed. The user's SKILL.md must not be touched, and the Delegora
-// sibling (which lives at `<slug>-multica`) must be fully removed by
+// sibling (which lives at `<slug>-delegora`) must be fully removed by
 // CleanupSidecars.
 func TestPrepareThenCleanupSidecarsSameSlugCollisionPerProvider(t *testing.T) {
 	t.Parallel()
@@ -698,7 +698,7 @@ func TestPrepareThenCleanupSidecarsSameSlugCollisionPerProvider(t *testing.T) {
 					{
 						Name:        "Issue Review",
 						Description: "Delegora's version",
-						Content:     "---\nname: issue-review\n---\n\nMultica skill content.\n",
+						Content:     "---\nname: issue-review\n---\n\nDelegora skill content.\n",
 						Files: []SkillFileContextForEnv{
 							{Path: "templates/checklist.md", Content: "- [ ] check"},
 						},
@@ -732,7 +732,7 @@ func TestPrepareThenCleanupSidecarsSameSlugCollisionPerProvider(t *testing.T) {
 
 // TestPrepareThenCleanupSidecarsIssueContextCollisionPerProvider is
 // the matching byte-exact matrix for `.agent_context/issue_context.md`
-// — a Multica-only namespace file. If the user already has a file at
+// — a Delegora-only namespace file. If the user already has a file at
 // that path, the writer must refuse to overwrite it (the runtime
 // brief carries the same facts anyway) and CleanupSidecars must
 // leave the user's file alone. This covers EVERY file-based provider
@@ -778,8 +778,8 @@ func TestPrepareThenCleanupSidecarsIssueContextCollisionPerProvider(t *testing.T
 }
 
 // TestPrepareThenCleanupSidecarsProjectResourcesCollisionPerProvider
-// is the matching byte-exact matrix for `.multica/project/
-// resources.json` — the other Multica-only namespace file. Same
+// is the matching byte-exact matrix for `.delegora/project/
+// resources.json` — the other Delegora-only namespace file. Same
 // invariant: pre-existing user content survives the round-trip
 // untouched even when the task ships project resources of its own.
 func TestPrepareThenCleanupSidecarsProjectResourcesCollisionPerProvider(t *testing.T) {
@@ -791,11 +791,11 @@ func TestPrepareThenCleanupSidecarsProjectResourcesCollisionPerProvider(t *testi
 			workDir := t.TempDir()
 			envRoot := t.TempDir()
 
-			if err := os.MkdirAll(filepath.Join(workDir, ".multica", "project"), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Join(workDir, ".delegora", "project"), 0o755); err != nil {
 				t.Fatalf("seed dir: %v", err)
 			}
 			userBody := `{"user":"owns this file"}`
-			userPath := filepath.Join(workDir, ".multica", "project", "resources.json")
+			userPath := filepath.Join(workDir, ".delegora", "project", "resources.json")
 			if err := os.WriteFile(userPath, []byte(userBody), 0o644); err != nil {
 				t.Fatalf("seed user file: %v", err)
 			}
@@ -831,8 +831,8 @@ func TestPrepareThenCleanupSidecarsProjectResourcesCollisionPerProvider(t *testi
 }
 
 // TestAllocateCollisionFreeSkillDir pins the slug-suffix policy:
-// first try the natural slug, then `-multica`, then `-multica-2`,
-// `-multica-3`, … The PR-review concern is "Delegora skill must still
+// first try the natural slug, then `-delegora`, then `-delegora-2`,
+// `-delegora-3`, … The PR-review concern is "Delegora skill must still
 // be discoverable" — this test demonstrates that we pick a sibling
 // path under the same skillsParent rather than dropping the skill or
 // nesting it under the user's directory.
@@ -852,7 +852,7 @@ func TestAllocateCollisionFreeSkillDir(t *testing.T) {
 		t.Errorf("first allocation path = %q, want under parent", dir)
 	}
 
-	// 2) Pre-existing user dir at the base slug → bump to `-multica`.
+	// 2) Pre-existing user dir at the base slug → bump to `-delegora`.
 	if err := os.MkdirAll(filepath.Join(parent, "issue-review"), 0o755); err != nil {
 		t.Fatalf("seed user dir: %v", err)
 	}
@@ -860,25 +860,25 @@ func TestAllocateCollisionFreeSkillDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if slug != "issue-review-multica" {
-		t.Errorf("second allocation should bump to `-multica`; got %q", slug)
+	if slug != "issue-review-delegora" {
+		t.Errorf("second allocation should bump to `-delegora`; got %q", slug)
 	}
-	if dir != filepath.Join(parent, "issue-review-multica") {
+	if dir != filepath.Join(parent, "issue-review-delegora") {
 		t.Errorf("second allocation path = %q, want under parent", dir)
 	}
 
 	// 3) Pre-existing collision at the bumped slug too → bump again.
-	if err := os.MkdirAll(filepath.Join(parent, "issue-review-multica"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(parent, "issue-review-delegora"), 0o755); err != nil {
 		t.Fatalf("seed bumped dir: %v", err)
 	}
 	slug, dir, err = allocateCollisionFreeSkillDir(parent, "issue-review")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if slug != "issue-review-multica-2" {
-		t.Errorf("third allocation should be `-multica-2`; got %q", slug)
+	if slug != "issue-review-delegora-2" {
+		t.Errorf("third allocation should be `-delegora-2`; got %q", slug)
 	}
-	if dir != filepath.Join(parent, "issue-review-multica-2") {
+	if dir != filepath.Join(parent, "issue-review-delegora-2") {
 		t.Errorf("third allocation path = %q, want under parent", dir)
 	}
 }
@@ -917,9 +917,9 @@ func TestPrepareThenCleanupSidecarsMultiSkillCollisionFreeAllocation(t *testing.
 		t.Fatalf("writeContextFiles: %v", err)
 	}
 
-	multicaDir := filepath.Join(workDir, ".claude", "skills", "issue-review-multica")
-	if _, err := os.Stat(filepath.Join(multicaDir, "SKILL.md")); err != nil {
-		t.Errorf("Delegora sibling skill should exist at %s: %v", multicaDir, err)
+	delegoraDir := filepath.Join(workDir, ".claude", "skills", "issue-review-delegora")
+	if _, err := os.Stat(filepath.Join(delegoraDir, "SKILL.md")); err != nil {
+		t.Errorf("Delegora sibling skill should exist at %s: %v", delegoraDir, err)
 	}
 	got, err := os.ReadFile(userFile)
 	if err != nil {
@@ -937,7 +937,7 @@ func TestPrepareThenCleanupSidecarsMultiSkillCollisionFreeAllocation(t *testing.
 	if err := CleanupSidecars(envRoot); err != nil {
 		t.Fatalf("CleanupSidecars: %v", err)
 	}
-	if _, err := os.Stat(multicaDir); !os.IsNotExist(err) {
+	if _, err := os.Stat(delegoraDir); !os.IsNotExist(err) {
 		t.Errorf("Delegora sibling should be removed by Cleanup; stat err=%v", err)
 	}
 	got, err = os.ReadFile(userFile)

@@ -53,8 +53,8 @@ if ! printf '%s' "$name" | grep -Eq '^[A-Za-z0-9_]+$'; then
 fi
 
 lowered_name=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
-if [ "$lowered_name" = "multica" ]; then
-  reject "database name '$name' is the shared development database (multica); use a dedicated test database"
+if [ "$lowered_name" = "delegora" ]; then
+  reject "database name '$name' is the shared development database (delegora); use a dedicated test database"
 fi
 
 if ! printf '%s' "$name" | grep -Eq '^.+_test$'; then

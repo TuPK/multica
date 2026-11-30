@@ -27,8 +27,8 @@ The self-host compose file starts SeaweedFS as the `seaweedfs` service. SeaweedF
 
    ```bash
    HUB_S3_SECRET_KEY=<the value you generated>
-   # Optional. Defaults to multica-hub.
-   HUB_S3_ACCESS_KEY=multica-hub
+   # Optional. Defaults to delegora-hub.
+   HUB_S3_ACCESS_KEY=delegora-hub
    ```
 
    The compose file refuses to start SeaweedFS without `HUB_S3_SECRET_KEY`.
@@ -36,9 +36,9 @@ The self-host compose file starts SeaweedFS as the `seaweedfs` service. SeaweedF
 2. Point the backend at the store. When `HUB_S3_ENDPOINT` is set, the backend creates the bucket on startup if it does not exist.
 
    ```bash
-   HUB_S3_BUCKET=multica-hub
+   HUB_S3_BUCKET=delegora-hub
    HUB_S3_ENDPOINT=http://seaweedfs:8333
-   HUB_S3_ACCESS_KEY=multica-hub
+   HUB_S3_ACCESS_KEY=delegora-hub
    HUB_S3_SECRET_KEY=<the same value>
    ```
 
@@ -48,7 +48,7 @@ Leave `HUB_S3_BUCKET` unset to keep bundles in the attachment store instead.
 
 ## Local development with make dev-full
 
-On a development checkout, `make dev-full` starts the same SeaweedFS service and writes the values the host-run backend (`make dev`) reads into `.env` or `.env.worktree`. You do not set them by hand. The S3 API and the SeaweedFS status page are published on free loopback ports (from 8333 and 9333), and `HUB_S3_ENDPOINT` points at the S3 port on `localhost`. A worktree or a second checkout that finds the store already running uses its ports and credentials. The store's data stays in the `multica_seaweedfs-data` volume. See the [fresh-machine install runbook](https://github.com/multica-ai/multica/blob/main/docs/engineering/runbooks/fresh-machine-install.md#removing-the-local-stores) for how to remove it.
+On a development checkout, `make dev-full` starts the same SeaweedFS service and writes the values the host-run backend (`make dev`) reads into `.env` or `.env.worktree`. You do not set them by hand. The S3 API and the SeaweedFS status page are published on free loopback ports (from 8333 and 9333), and `HUB_S3_ENDPOINT` points at the S3 port on `localhost`. A worktree or a second checkout that finds the store already running uses its ports and credentials. The store's data stays in the `delegora_seaweedfs-data` volume. See the [fresh-machine install runbook](https://github.com/multica-ai/multica/blob/main/docs/engineering/runbooks/fresh-machine-install.md#removing-the-local-stores) for how to remove it.
 
 ## Variables
 
@@ -62,7 +62,7 @@ On a development checkout, `make dev-full` starts the same SeaweedFS service and
 | `HUB_S3_USE_PATH_STYLE` | `true` when `HUB_S3_ENDPOINT` is set | Address buckets as `endpoint/bucket` instead of `bucket.endpoint`. Most self-hosted stores need `true`. |
 | `HUB_S3_PUBLIC_ENDPOINT` | unset | Address that browsers and the desktop app use to reach the store. Download links are signed against it. |
 | `HUB_MAX_UPLOAD_BYTES` | `16777216` (16 MiB) | Largest `.zip` or `.skill` archive accepted by the upload preview. Zero, blank or non-numeric values keep the default. |
-| `MULTICA_HUB_SECRET_KEY` | unset | Base64 of 32 random bytes (`openssl rand -base64 32`). Seals the access tokens of private sources. Unset, a source cannot take a credential. See [Hub sources](/hub#private-sources). |
+| `DELEGORA_HUB_SECRET_KEY` | unset | Base64 of 32 random bytes (`openssl rand -base64 32`). Seals the access tokens of private sources. Unset, a source cannot take a credential. See [Hub sources](/hub#private-sources). |
 
 ### Download links
 

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/trust"
+	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
 // The routes of the seat client (server/internal/seatcapacity/client.go, do and

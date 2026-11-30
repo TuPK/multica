@@ -12,8 +12,8 @@ import (
 
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // These tests write audit_event rows and add a failing trigger on that table.

@@ -138,10 +138,10 @@ describe("held upgrade invitations", () => {
     expect(readUpgradeInvite("acme", token, storage, now + 3 * 60 * 60 * 1000)).toBeNull();
     expect(storage.data.size).toBe(0);
 
-    storage.setItem("multica:upgrade_invite:acme", "{not json");
+    storage.setItem("delegora:upgrade_invite:acme", "{not json");
     expect(listCheckoutHeldInvites("acme", storage, now)).toEqual([]);
     storage.setItem(
-      "multica:upgrade_invite:acme",
+      "delegora:upgrade_invite:acme",
       JSON.stringify({ invites: { t1: { email: "x@acme.io", role: "owner", savedAt: now, checkout: null } } }),
     );
     expect(readUpgradeInvite("acme", "t1", storage, now)).toBeNull();

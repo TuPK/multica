@@ -534,7 +534,7 @@
     "title": "Qoder Cloud Agents runtime",
     "description": "Connect Qoder Cloud Agents. Delegora manages execution and stores credentials encrypted. Workspace administrators can change this configuration.",
     "loading": "Loading…",
-    "unavailable": "이 서버에는 아직 Qoder Cloud Agents가 활성화되지 않았습니다. 서버 관리자가 자격 증명 암호화(MULTICA_VCS_SECRET_KEY)를 설정해야 합니다.",
+    "unavailable": "이 서버에는 아직 Qoder Cloud Agents가 활성화되지 않았습니다. 서버 관리자가 자격 증명 암호화(DELEGORA_VCS_SECRET_KEY)를 설정해야 합니다.",
     "online": "Online",
     "error": "Connection error",
     "starting": "Starting",

@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestSquadHandoffRound(t *testing.T) {
@@ -327,7 +327,7 @@ func TestListSquadBriefs(t *testing.T) {
 		}
 	}
 
-	stranger := createPlainMember(t, "squad-briefs-stranger@multica.test")
+	stranger := createPlainMember(t, "squad-briefs-stranger@delegora.test")
 	w = httptest.NewRecorder()
 	testHandler.ListSquadBriefs(w, squadScopeReq(stranger, http.MethodGet, "/api/squads/"+f.squadID+"/briefs", nil, map[string]string{"id": f.squadID}))
 	if w.Code != http.StatusForbidden {

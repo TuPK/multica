@@ -8,8 +8,8 @@ import {
   DuplicateIssueErrorBodySchema,
   type DuplicateIssueErrorBody,
   parseWithFallback,
-} from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
+} from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   completeOnboarding,
   ONBOARDING_STEP_ORDER,
@@ -17,9 +17,9 @@ import {
   useBootstrapMika,
   type OnboardingStep,
   type QuestionnaireAnswers,
-} from "@multica/core/onboarding";
-import { useWorkspaceList } from "@multica/core/workspace";
-import type { AgentRuntime, Workspace } from "@multica/core/types";
+} from "@delegora/core/onboarding";
+import { useWorkspaceList } from "@delegora/core/workspace";
+import type { AgentRuntime, Workspace } from "@delegora/core/types";
 import { StepWelcome } from "./steps/step-welcome";
 import { StepShell } from "./components/step-shell";
 import { StepAboutYou } from "./steps/step-about-you";
@@ -34,7 +34,7 @@ import {
   pickContentLang,
 } from "./templates";
 import { useT } from "../i18n";
-import { issueRouteRef, type IssueRouteRef } from "@multica/core/paths";
+import { issueRouteRef, type IssueRouteRef } from "@delegora/core/paths";
 
 const EMPTY_QUESTIONNAIRE: QuestionnaireAnswers = {
   source: [],

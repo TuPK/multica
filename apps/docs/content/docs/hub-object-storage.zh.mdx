@@ -27,8 +27,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 
    ```bash
    HUB_S3_SECRET_KEY=<你生成的值>
-   # 可选，默认为 multica-hub
-   HUB_S3_ACCESS_KEY=multica-hub
+   # 可选，默认为 delegora-hub
+   HUB_S3_ACCESS_KEY=delegora-hub
    ```
 
    如果没有设置 `HUB_S3_SECRET_KEY`，compose 文件会拒绝启动 SeaweedFS。
@@ -36,9 +36,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 2. 让后端连接该存储。设置了 `HUB_S3_ENDPOINT` 时，后端会在启动时创建不存在的存储桶。
 
    ```bash
-   HUB_S3_BUCKET=multica-hub
+   HUB_S3_BUCKET=delegora-hub
    HUB_S3_ENDPOINT=http://seaweedfs:8333
-   HUB_S3_ACCESS_KEY=multica-hub
+   HUB_S3_ACCESS_KEY=delegora-hub
    HUB_S3_SECRET_KEY=<与上面相同的值>
    ```
 
@@ -48,7 +48,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 使用 make dev-full 进行本地开发
 
-在开发检出目录中，`make dev-full` 会启动同一个 SeaweedFS 服务，并把宿主机上运行的后端（`make dev`）所需的值写入 `.env` 或 `.env.worktree`。你不需要手动设置这些值。S3 API 和 SeaweedFS 状态页会发布到空闲的本机回环端口（从 8333 和 9333 开始），`HUB_S3_ENDPOINT` 指向 `localhost` 上的 S3 端口。如果发现存储已在运行，另一个工作树或检出目录会使用它的端口和凭据。存储数据保存在 `multica_seaweedfs-data` 卷中。移除方法见[全新机器安装手册](https://github.com/multica-ai/multica/blob/main/docs/engineering/runbooks/fresh-machine-install.md#removing-the-local-stores)。
+在开发检出目录中，`make dev-full` 会启动同一个 SeaweedFS 服务，并把宿主机上运行的后端（`make dev`）所需的值写入 `.env` 或 `.env.worktree`。你不需要手动设置这些值。S3 API 和 SeaweedFS 状态页会发布到空闲的本机回环端口（从 8333 和 9333 开始），`HUB_S3_ENDPOINT` 指向 `localhost` 上的 S3 端口。如果发现存储已在运行，另一个工作树或检出目录会使用它的端口和凭据。存储数据保存在 `delegora_seaweedfs-data` 卷中。移除方法见[全新机器安装手册](https://github.com/multica-ai/multica/blob/main/docs/engineering/runbooks/fresh-machine-install.md#removing-the-local-stores)。
 
 ## 变量
 
@@ -62,7 +62,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | `HUB_S3_USE_PATH_STYLE` | 设置了 `HUB_S3_ENDPOINT` 时为 `true` | 以 `endpoint/bucket` 的形式访问存储桶，而不是 `bucket.endpoint`。大多数自托管存储需要设为 `true`。 |
 | `HUB_S3_PUBLIC_ENDPOINT` | 未设置 | 浏览器和桌面客户端访问存储的地址。下载链接会使用该地址签名。 |
 | `HUB_MAX_UPLOAD_BYTES` | `16777216`（16 MiB） | 上传预览接受的最大 `.zip` 或 `.skill` 压缩包大小。设为零、留空或不是数字时保持默认值。 |
-| `MULTICA_HUB_SECRET_KEY` | 未设置 | 32 个随机字节的 base64 编码（可用 `openssl rand -base64 32` 生成）。用于加密私有来源的访问令牌。未设置时，来源无法保存凭证。详见 [Hub 来源](/hub#私有来源)。 |
+| `DELEGORA_HUB_SECRET_KEY` | 未设置 | 32 个随机字节的 base64 编码（可用 `openssl rand -base64 32` 生成）。用于加密私有来源的访问令牌。未设置时，来源无法保存凭证。详见 [Hub 来源](/hub#私有来源)。 |
 
 ### 下载链接
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import type { Attachment } from "@multica/core/types";
+import type { Attachment } from "@delegora/core/types";
 
 const { getAttachmentForDownload, openAt, tryOpen, download, toastError } = vi.hoisted(() => ({
   getAttachmentForDownload: vi.fn(),
@@ -10,10 +10,10 @@ const { getAttachmentForDownload, openAt, tryOpen, download, toastError } = vi.h
   toastError: vi.fn(),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { getBaseUrl: () => "https://api.example", getAttachmentForDownload },
 }));
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useConfigStore: (select: (s: { attachmentPublicUrl: string; cdnDomain: string }) => unknown) =>
     select({ attachmentPublicUrl: "https://files.example", cdnDomain: "static.example" }),
 }));

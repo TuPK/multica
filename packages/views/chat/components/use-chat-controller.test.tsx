@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { Agent, ChatPendingTask, ChatSession, Project } from "@multica/core/types";
+import type { Agent, ChatPendingTask, ChatSession, Project } from "@delegora/core/types";
 
 interface QueuedRestore {
   id: string;
@@ -84,19 +84,19 @@ const h = vi.hoisted(() => {
   };
 });
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/platform", () => ({
   getCurrentWsId: () => "ws-1",
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (sel: (s: { user: { id: string } }) => unknown) =>
     sel({ user: { id: "user-1" } }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
 }));
-vi.mock("@multica/core/projects/queries", () => ({
+vi.mock("@delegora/core/projects/queries", () => ({
   projectListOptions: () => ({ queryKey: ["projects"] }),
 }));
 // Steerable per test: the invoke rule is what decides whether an OPEN session's
@@ -107,7 +107,7 @@ vi.mock("../../issues/components/pickers/assignee-picker", () => ({
     invokableAgentIds.current === null ||
     invokableAgentIds.current.includes(agent.id),
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   ApiError: class ApiError extends Error {
     constructor(
       message: string,
@@ -126,16 +126,16 @@ vi.mock("@multica/core/api", () => ({
   // failures have no reason code.
   dispatchReasonCode: () => undefined,
 }));
-vi.mock("@multica/core/agents", () => ({
+vi.mock("@delegora/core/agents", () => ({
   isAgentRuntimeBound: (agent: { runtime_id: string; runtime_bound?: boolean }) =>
     agent.runtime_bound !== false && agent.runtime_id.length > 0,
   useAgentPresenceDetail: () => ({ availability: "online" }),
   useWorkspaceAgentAvailability: () => "available",
 }));
-vi.mock("@multica/core/hooks/use-file-upload", () => ({
+vi.mock("@delegora/core/hooks/use-file-upload", () => ({
   useFileUpload: () => ({ uploadWithToast: vi.fn() }),
 }));
-vi.mock("@multica/core/chat/mutations", () => ({
+vi.mock("@delegora/core/chat/mutations", () => ({
   useCreateChatSession: () => ({ mutateAsync: h.createSessionMutate }),
   useMarkChatSessionRead: () => ({ mutate: h.markReadMutate }),
   useSetChatSessionArchived: () => ({ mutate: h.archivedMutate }),
@@ -148,16 +148,16 @@ vi.mock("@multica/core/chat/mutations", () => ({
 vi.mock("../../common/use-app-foreground", () => ({
   useAppForeground: () => h.appForeground.value,
 }));
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   useChatStore: Object.assign(
     (sel: (s: typeof h.store) => unknown) => sel(h.store),
     { getState: () => h.store },
   ),
 }));
-vi.mock("@multica/core/realtime", () => ({
+vi.mock("@delegora/core/realtime", () => ({
   removeChatMessageFromCaches: h.removeFromCaches,
 }));
-vi.mock("@multica/core/logger", () => ({
+vi.mock("@delegora/core/logger", () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }));
 vi.mock("../../i18n", () => ({ useT: () => ({ t: () => "x" }) }));
@@ -195,8 +195,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
 });
 
 import { useChatController } from "./use-chat-controller";
-import { api, ApiError } from "@multica/core/api";
-import { chatKeys } from "@multica/core/chat/queries";
+import { api, ApiError } from "@delegora/core/api";
+import { chatKeys } from "@delegora/core/chat/queries";
 
 // --- Fixtures ---------------------------------------------------------------
 function makeSession(

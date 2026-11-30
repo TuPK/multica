@@ -23,11 +23,11 @@ import (
 	"sync"
 	"time"
 
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Service-level errors surfaced to the handler layer.
@@ -104,11 +104,11 @@ type Config struct {
 	// StateSecret signs the connect-state HMAC. Required (non-empty).
 	StateSecret []byte
 	// CallbackBaseURL is the absolute, public base URL of THIS API, with no
-	// trailing slash (e.g. "https://multica.ai"). The Composio callback
+	// trailing slash (e.g. "https://delegora.io.vn"). The Composio callback
 	// URL is built as CallbackBaseURL + CallbackPath. Required.
 	CallbackBaseURL string
 	// FrontendBaseURL is the web app base used to build the post-callback
-	// browser redirect (e.g. "https://multica.ai"). May be empty, in which
+	// browser redirect (e.g. "https://delegora.io.vn"). May be empty, in which
 	// case CallbackRedirect returns a site-relative path.
 	FrontendBaseURL string
 	// StateTTL overrides the default connect-state lifetime. Zero uses
@@ -255,7 +255,7 @@ var userKeySchemes = []string{"API_KEY", "BEARER_TOKEN", "BASIC"}
 
 // userKeyScheme returns the scheme to register for a toolkit a member connects
 // with their own credentials, or "" when it offers none. A scheme whose auth
-// config needs a project-level value does not count: Multica has none to give.
+// config needs a project-level value does not count: Delegora has none to give.
 func userKeyScheme(tk sdk.Toolkit) string {
 	if tk.NoAuth {
 		return ""

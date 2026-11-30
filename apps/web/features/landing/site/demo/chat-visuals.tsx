@@ -1,15 +1,15 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
-import { Hash, MessageSquare, Plus } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { StatusIcon } from "@multica/views/issues/components/status-icon";
-import { DingTalkMark } from "@multica/views/settings/components/dingtalk-mark";
-import { LarkMark } from "@multica/views/settings/components/lark-mark";
-import { SlackMark } from "@multica/views/settings/components/slack-mark";
-import { TelegramMark } from "@multica/views/settings/components/telegram-mark";
-import { WecomMark } from "@multica/views/settings/components/wecom-mark";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
+import { Hash, MessageSquare, Plus } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { StatusIcon } from "@delegora/views/issues/components/status-icon";
+import { DingTalkMark } from "@delegora/views/settings/components/dingtalk-mark";
+import { LarkMark } from "@delegora/views/settings/components/lark-mark";
+import { SlackMark } from "@delegora/views/settings/components/slack-mark";
+import { TelegramMark } from "@delegora/views/settings/components/telegram-mark";
+import { WecomMark } from "@delegora/views/settings/components/wecom-mark";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import { Avatar, BACKEND, FLOATING, LEAD, LEO, MIA, SAM, TRIAGE, ZoomCanvas, type Actor } from "./mock-kit";
 
 /*
@@ -35,7 +35,7 @@ const BOT = { name: "Delegora", agent: BACKEND };
 function Message({ actor, bot, time, children }: { actor: Actor; bot?: boolean; time: string; children: ReactNode }) {
   return (
     <div className="flex gap-2.5">
-      <span className="pt-0.5">{bot ? <MulticaIcon shape="circle" size={24} /> : <Avatar actor={actor} size={24} />}</span>
+      <span className="pt-0.5">{bot ? <DelegoraIcon shape="circle" size={24} /> : <Avatar actor={actor} size={24} />}</span>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-caption">
           <span className="font-semibold">{bot ? BOT.name : actor.name}</span>
@@ -102,7 +102,7 @@ function ChannelConversation() {
         Export for the Northwind workspace failed again last night.
       </Message>
       <Message actor={MIA} time="9:41">
-        <Mention>@Multica</Mention> why did last night’s export job fail?
+        <Mention>@Delegora</Mention> why did last night’s export job fail?
       </Message>
       <ThreadReplies count={2}>
         <Message actor={BOT.agent} bot time="9:42">
@@ -221,7 +221,7 @@ export function MentionVisual() {
   return (
     <ChatWindow title="eng-support" icon={Hash} composer="Reply in thread" className={PANEL}>
       <Message actor={SAM} time="11:20">
-        <Mention>@Multica</Mention> why is the checkout test flaky?
+        <Mention>@Delegora</Mention> why is the checkout test flaky?
       </Message>
       <ThreadReplies count={1}>
         <Message actor={BOT.agent} bot time="11:21">

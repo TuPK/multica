@@ -1,11 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useModalStore } from "@multica/core/modals";
-import { issueRouteRef, useWorkspacePaths } from "@multica/core/paths";
-import { isEditableShortcutTarget, isPortalLayerShortcutTarget } from "@multica/core/shortcuts";
-import type { Issue } from "@multica/core/types";
-import { isImeComposing } from "@multica/core/utils";
+import { useModalStore } from "@delegora/core/modals";
+import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
+import { isEditableShortcutTarget, isPortalLayerShortcutTarget } from "@delegora/core/shortcuts";
+import type { Issue } from "@delegora/core/types";
+import { isImeComposing } from "@delegora/core/utils";
 import { useIntentNavigate } from "../../navigation";
 import { useRegisterCommandBarContext } from "../../search/register-context";
 import {

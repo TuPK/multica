@@ -1,4 +1,4 @@
-import { AgentsPage } from "@multica/views/agents/agents-page";
+import { AgentsPage } from "@delegora/views/agents/agents-page";
 
 // Web has no bundled daemon, so the runtime filter always groups
 // local-mode runtimes under "Remote" (buildRuntimeMachines has no

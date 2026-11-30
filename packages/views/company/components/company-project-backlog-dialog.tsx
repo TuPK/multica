@@ -1,15 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useModalStore } from "@multica/core/modals";
-import type { Project, Squad } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { issueKeys } from "@multica/core/issues/queries";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Plus } from "@multica/ui/icons";
+import { api } from "@delegora/core/api";
+import { useModalStore } from "@delegora/core/modals";
+import type { Project, Squad } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Plus } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 
 /**

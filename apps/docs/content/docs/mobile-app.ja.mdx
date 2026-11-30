@@ -30,7 +30,7 @@ Xcode や実機の開発環境がまだ設定されていない場合は、先�
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 pnpm install
 ```
 </Step>
@@ -59,7 +59,7 @@ Apple Developer Program アカウントで署名すると有効期間が長く�
 Xcode が `No matching provisioning profiles found` と報告する場合、デフォルトの bundle identifier があなたの Apple ID に属していない可能性があります。自分が管理する逆ドメイン名に切り替えて再ビルドしてください:
 
 ```bash
-export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.multica
+export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.delegora
 pnpm ios:mobile:device:prod:release
 ```
 
@@ -77,7 +77,7 @@ pnpm ios:mobile:device:prod:release
 
 ## セルフホストインスタンスへの接続
 
-Release ビルドは API アドレスをアプリに埋め込みます。`apps/mobile/.env.production` は公開されている multica.ai のデフォルト値とともにコミットされているため、新しくクローンした状態でも本番ビルドができます。
+Release ビルドは API アドレスをアプリに埋め込みます。`apps/mobile/.env.production` は公開されている delegora.io.vn のデフォルト値とともにコミットされているため、新しくクローンした状態でも本番ビルドができます。
 
 セルフホストインスタンスに接続するには:
 
@@ -90,7 +90,7 @@ EXPO_PUBLIC_API_URL=https://api.example.com
 EXPO_PUBLIC_WEB_URL=https://app.example.com
 ```
 
-`.local` ファイルはコミット済みのデフォルトをキーごとに上書きし、gitignore されるため、個人の API アドレスがリポジトリに入ることはありません。`EXPO_PUBLIC_API_URL` は必須です。`EXPO_PUBLIC_WEB_URL` は "Copy link" や "Open on web" などの入口に使われます。両方を設定してください。書かなかったキーには multica.ai のデフォルト値が使われるため、これらの入口がセルフホストインスタンスではなく multica.ai を開きます。
+`.local` ファイルはコミット済みのデフォルトをキーごとに上書きし、gitignore されるため、個人の API アドレスがリポジトリに入ることはありません。`EXPO_PUBLIC_API_URL` は必須です。`EXPO_PUBLIC_WEB_URL` は "Copy link" や "Open on web" などの入口に使われます。両方を設定してください。書かなかったキーには delegora.io.vn のデフォルト値が使われるため、これらの入口がセルフホストインスタンスではなく delegora.io.vn を開きます。
 </Step>
 <Step>
 ビルドコマンド `pnpm ios:mobile:device:prod:release` を再実行します。iPhone がこの API アドレスに到達できる必要があります。LAN のアドレスを使う場合は `localhost` と書かないでください。iPhone 上では iPhone 自身を指します。

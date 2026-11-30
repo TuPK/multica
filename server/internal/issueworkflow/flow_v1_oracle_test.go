@@ -1,7 +1,7 @@
 package issueworkflow
 
 import (
-	"github.com/multica-ai/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/issuestatus"
 )
 
 // The schema 1 decision functions as they were when the flow engine was

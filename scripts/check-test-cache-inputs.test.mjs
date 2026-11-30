@@ -28,12 +28,12 @@ function fixture(t) {
 
   write("pnpm-workspace.yaml", "packages:\n  - apps/*\n  - packages/*\n");
   ciPaths({ frontend: ["apps/web/**", "packages/**"], docs: ["apps/docs/**"] });
-  pkg("packages/core", "@multica/core");
-  pkg("packages/ui", "@multica/ui", { "@multica/core": "workspace:*" });
-  pkg("packages/views", "@multica/views", { "@multica/ui": "workspace:*" });
-  pkg("packages/ee", "@multica/ee", { "@multica/views": "workspace:*" }, null);
-  pkg("apps/web", "@multica/web", { "@multica/views": "workspace:*" });
-  pkg("apps/docs", "@multica/docs");
+  pkg("packages/core", "@delegora/core");
+  pkg("packages/ui", "@delegora/ui", { "@delegora/core": "workspace:*" });
+  pkg("packages/views", "@delegora/views", { "@delegora/ui": "workspace:*" });
+  pkg("packages/ee", "@delegora/ee", { "@delegora/views": "workspace:*" }, null);
+  pkg("apps/web", "@delegora/web", { "@delegora/views": "workspace:*" });
+  pkg("apps/docs", "@delegora/docs");
   write("packages/core/tokens.css", ":root {}\n");
   write("packages/ee/locales/en.json", "{}\n");
   write("apps/web/app/globals.css", "body {}\n");
@@ -63,7 +63,7 @@ test("a relative read of a non-dependency fails until it is declared", (t) => {
   const { write, inputs, passes, failsNaming } = fixture(t);
   passes("a clean tree should pass");
   write(viewsTest, 'const css = readFileSync(resolve(__dirname, "../../../apps/web/app/globals.css"), "utf8");\n');
-  failsNaming(["@multica/views", `${viewsTest}:1`, "apps/web/app/globals.css", "packages/views/turbo.json"], "an app stylesheet is outside views' hash");
+  failsNaming(["@delegora/views", `${viewsTest}:1`, "apps/web/app/globals.css", "packages/views/turbo.json"], "an app stylesheet is outside views' hash");
   inputs("packages/views", ["$TURBO_ROOT$/apps/web/app/*.css"]);
   passes("a matching input should declare it");
 });
@@ -103,7 +103,7 @@ test("template prefixes and process.cwd() are followed", (t) => {
     'const root = resolve(process.cwd(), "../..");',
     "const locale = (l) => readFileSync(join(root, `packages/ee/locales/${l}.json`));",
   ].join("\n"));
-  failsNaming(["@multica/web", "packages/ee/locales/"], "web does not depend on ee");
+  failsNaming(["@delegora/web", "packages/ee/locales/"], "web does not depend on ee");
 });
 
 test("fixture strings, parent-dir steps and paths outside the repo are not reads", (t) => {

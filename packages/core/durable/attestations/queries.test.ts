@@ -42,7 +42,7 @@ describe("attestation query options", () => {
     const opts = attestationKeySetOptions("ws-1");
     const result = await opts.queryFn!({} as never);
 
-    expect(request).toHaveBeenCalledWith("/.well-known/multica-attestation-keys.json");
+    expect(request).toHaveBeenCalledWith("/.well-known/delegora-attestation-keys.json");
     expect(result.host).toBe("delegora.example.com");
     expect(result.keys).toHaveLength(1);
   });

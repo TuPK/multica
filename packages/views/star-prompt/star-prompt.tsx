@@ -2,16 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star, X } from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
-import { useChatStore } from "@multica/core/chat";
-import { formatStarCount, githubStarsOptions, MULTICA_GITHUB_URL } from "@multica/core/github/stars";
-import { createLogger } from "@multica/core/logger";
-import { needsSourceBackfill } from "@multica/core/onboarding";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useDevPromptStore, useSessionPromptStore } from "@multica/core/session-prompt";
+import { Star, X } from "@delegora/ui/icons";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { useChatStore } from "@delegora/core/chat";
+import { formatStarCount, githubStarsOptions, DELEGORA_GITHUB_URL } from "@delegora/core/github/stars";
+import { createLogger } from "@delegora/core/logger";
+import { needsSourceBackfill } from "@delegora/core/onboarding";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useDevPromptStore, useSessionPromptStore } from "@delegora/core/session-prompt";
 import {
   agentDoneIssueCountOptions,
   claimStarPromptShowing,
@@ -20,8 +20,8 @@ import {
   starPromptDue,
   useStarPromptStore,
   type StarPromptMoment,
-} from "@multica/core/star-prompt";
-import { agentListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/core/star-prompt";
+import { agentListOptions } from "@delegora/core/workspace/queries";
 import { isFloatingChatRouteSuppressed } from "../chat/floating-chat-visibility";
 import { isQuietMoment } from "../common/quiet-moment";
 import { useT } from "../i18n";
@@ -161,7 +161,7 @@ export function StarPrompt() {
           {t(($) => $.star_prompt.later)}
         </Button>
         <a
-          href={MULTICA_GITHUB_URL}
+          href={DELEGORA_GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t(($) => $.star_prompt.star_label)}

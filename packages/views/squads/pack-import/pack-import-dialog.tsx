@@ -2,16 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCommitPack, usePreviewPack, packConflictPrevious, packErrorCode, packNameConflicts } from "@multica/core/packs";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
-import type { PackCommitResponse, PackPreview, PackPreviousInstall } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { AlertCircle, AlertTriangle, Loader2, Package } from "@multica/ui/icons";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCommitPack, usePreviewPack, packConflictPrevious, packErrorCode, packNameConflicts } from "@delegora/core/packs";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
+import type { PackCommitResponse, PackPreview, PackPreviousInstall } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { AlertCircle, AlertTriangle, Loader2, Package } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { buildCommitRequest, initialChoices, installBlocker, type PackChoices } from "./pack-choices";
 import { PackLeaderPicker } from "./pack-leader-picker";

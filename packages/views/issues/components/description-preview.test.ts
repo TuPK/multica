@@ -5,7 +5,7 @@ import { descriptionPreview } from "./description-preview";
 
 const ATTACHMENT_ID = "0f8a1b2c-3d4e-4f50-9a6b-7c8d9e0f1a2b";
 const IMAGE = `![](/api/attachments/${ATTACHMENT_ID}/download)`;
-const MARKER = `<!-- multica:channel-media:${ATTACHMENT_ID} -->`;
+const MARKER = `<!-- delegora:channel-media:${ATTACHMENT_ID} -->`;
 
 describe("descriptionPreview", () => {
   // A `/issue` message carrying an image materializes into image Markdown plus

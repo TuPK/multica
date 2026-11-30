@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/auth"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/auth"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
 )
 
 // mintRunToken issues a task token for a running task of agentID on

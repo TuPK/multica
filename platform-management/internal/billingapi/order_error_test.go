@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/billing"
 )
 
 func TestNoProviderIs503WithRetryAfter(t *testing.T) {

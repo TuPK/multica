@@ -1,16 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   canManageInitiatives,
   initiativeDetailOptions,
   type Pipeline,
   type PipelineStage,
-} from "@multica/core/pipeline";
-import type { Squad } from "@multica/core/types";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
+} from "@delegora/core/pipeline";
+import type { Squad } from "@delegora/core/types";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
 import { useT } from "../i18n";
 import { AppLink } from "../navigation";
 import { InitiativeActions } from "./initiative-actions";

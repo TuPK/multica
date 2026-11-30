@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 import { HocuspocusProvider } from "@hocuspocus/provider";
-import { COLLAB_FIELD, createDocumentCodec } from "@multica/views/editor/schema/codec";
+import { COLLAB_FIELD, createDocumentCodec } from "@delegora/views/editor/schema/codec";
 import { COMPACT_STATE_MIN_BYTES } from "./documents";
 import { createCollabServer } from "./server";
 import { signTicket, type Actor } from "./ticket";

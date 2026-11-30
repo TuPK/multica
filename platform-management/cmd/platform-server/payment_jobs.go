@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
-	"github.com/multica-ai/multica/platform-management/internal/jobs"
+	"github.com/TuPK/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/jobs"
 )
 
 const (

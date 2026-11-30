@@ -2,19 +2,19 @@ import { useState, type ReactNode } from "react";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@multica/core/api";
-import { useAppearanceStore } from "@multica/core/appearance";
-import { createQueryClient } from "@multica/core/query-client";
+import { ApiError } from "@delegora/core/api";
+import { useAppearanceStore } from "@delegora/core/appearance";
+import { createQueryClient } from "@delegora/core/query-client";
 import {
   DEFAULT_SIDEBAR_INBOX_SETTINGS,
   useSidebarTreeStore,
-} from "@multica/core/issues/stores/sidebar-tree-store";
-import { useInboxFilterStore } from "@multica/core/inbox/filter-store";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import type { Agent, AgentTask, InboxItem, SnoozedInboxIssue } from "@multica/core/types";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { inboxKeys, snoozedInboxOptions } from "@multica/core/inbox/queries";
+} from "@delegora/core/issues/stores/sidebar-tree-store";
+import { useInboxFilterStore } from "@delegora/core/inbox/filter-store";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import type { Agent, AgentTask, InboxItem, SnoozedInboxIssue } from "@delegora/core/types";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { inboxKeys, snoozedInboxOptions } from "@delegora/core/inbox/queries";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { PanelBody } from "../panel-nav";
@@ -38,23 +38,23 @@ const state = vi.hoisted(() => ({
 }));
 
 const apiMock = vi.hoisted(() => ({ listInbox: vi.fn(), listArchivedInboxPage: vi.fn(), getIssue: vi.fn() }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: apiMock,
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace("acme") };
 });
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
-vi.mock("@multica/core/inbox/queries", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/inbox/queries")>()),
+vi.mock("@delegora/core/inbox/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/inbox/queries")>()),
   useInboxUnreadCount: () => state.unread,
 }));
-vi.mock("@multica/core/inbox/mutations", () => ({
+vi.mock("@delegora/core/inbox/mutations", () => ({
   useArchiveInbox: () => ({
     mutate: state.archive,
     mutateAsync: (id: string) => {
@@ -76,14 +76,14 @@ vi.mock("@multica/core/inbox/mutations", () => ({
   useUnsnoozeInbox: () => ({ mutateAsync: state.unsnooze }),
   cachedInboxSnoozedUntil: () => null,
 }));
-vi.mock("@multica/core/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/hooks")>()),
+vi.mock("@delegora/core/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/hooks")>()),
   useWorkspaceId: () => "ws-1",
 }));
-vi.mock("@multica/core/notification-preferences/mutations", () => ({
+vi.mock("@delegora/core/notification-preferences/mutations", () => ({
   useUpdateNotificationPreferences: () => ({ mutate: vi.fn() }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Leo Park", getActorInitials: () => "LP", getActorAvatarUrl: () => null }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null }));
@@ -101,11 +101,11 @@ vi.mock("../../inbox/components/inbox-context-menu", async (importOriginal) => {
 vi.mock("../../agents/components/agent-avatar-stack", () => ({
   AgentAvatarStack: ({ agentIds }: { agentIds: string[] }) => <span data-testid="agents">{agentIds.join(",")}</span>,
 }));
-vi.mock("@multica/ui/hooks/use-mobile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/ui/hooks/use-mobile")>()),
+vi.mock("@delegora/ui/hooks/use-mobile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/ui/hooks/use-mobile")>()),
   useIsCompact: () => state.compact,
 }));
-vi.mock("@multica/ui/components/common/tooltip-hint", () => ({
+vi.mock("@delegora/ui/components/common/tooltip-hint", () => ({
   TooltipHint: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 

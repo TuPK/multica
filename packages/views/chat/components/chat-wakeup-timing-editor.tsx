@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { CalendarDays, TriangleAlert } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { LazyCalendar } from "@multica/ui/components/ui/lazy-calendar";
-import { TimeInput } from "@multica/ui/components/ui/time-input";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { useRescheduleChatWakeup } from "@multica/core/chat/mutations";
-import type { ChatWakeup } from "@multica/core/types";
+import { CalendarDays, TriangleAlert } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { LazyCalendar } from "@delegora/ui/components/ui/lazy-calendar";
+import { TimeInput } from "@delegora/ui/components/ui/time-input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { useRescheduleChatWakeup } from "@delegora/core/chat/mutations";
+import type { ChatWakeup } from "@delegora/core/types";
 import { useLocale, useT } from "../../i18n";
 import { formatSnoozeTime } from "../../inbox/components/inbox-snooze-time";
 import {

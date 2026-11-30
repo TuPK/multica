@@ -1,5 +1,5 @@
 {
-  "name": "@multica/core",
+  "name": "@delegora/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -273,9 +273,9 @@
     "react": "catalog:"
   },
   "devDependencies": {
-    "@multica/eslint-config": "workspace:*",
-    "@multica/tsconfig": "workspace:*",
-    "@multica/vitest-setup": "workspace:*",
+    "@delegora/eslint-config": "workspace:*",
+    "@delegora/tsconfig": "workspace:*",
+    "@delegora/vitest-setup": "workspace:*",
     "@testing-library/react": "catalog:",
     "@types/react": "catalog:",
     "@typescript/native": "catalog:",

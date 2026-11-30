@@ -2,23 +2,23 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Loader2, Maximize2, Square } from "@multica/ui/icons";
+import { ChevronRight, Loader2, Maximize2, Square } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { issueTasksOptions } from "@multica/core/issues/queries";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useCustomPricingStore } from "@multica/core/runtimes/custom-pricing-store";
-import type { AgentTask } from "@multica/core/types";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { api } from "@delegora/core/api";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useCustomPricingStore } from "@delegora/core/runtimes/custom-pricing-store";
+import type { AgentTask } from "@delegora/core/types";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useTimeAgo } from "../../i18n";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AgentAvatarStack } from "../../agents/components/agent-avatar-stack";
 import { formatDuration } from "../../agents/components/agent-activity-hover-content";

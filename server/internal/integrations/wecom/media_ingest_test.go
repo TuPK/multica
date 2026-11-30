@@ -18,8 +18,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 )
 
 // ---- fakes for the two durable seams ----
@@ -644,7 +644,7 @@ func TestResolveMediaSurvivesAConnectionThatWentAway(t *testing.T) {
 // nothing on its own, and the one thing it learns that cannot be recovered
 // later is what Content-Disposition the object came with — the URL it came
 // from lapses in five minutes, so a filename questioned tomorrow can never be
-// checked against the header that produced it. Under MULTICA_WECOM_TRACE the
+// checked against the header that produced it. Under DELEGORA_WECOM_TRACE the
 // raw value goes to the log beside the name parsed out of it, on both ingest
 // paths, and the pre-signed URL does not.
 //

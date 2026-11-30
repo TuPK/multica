@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle } from "@multica/ui/icons";
-import { pluginInvocationsOptions } from "@multica/core/plugins";
-import type { PluginHook, PluginInvocation } from "@multica/core/types";
-import { cn } from "@multica/ui/lib/utils";
+import { AlertTriangle } from "@delegora/ui/icons";
+import { pluginInvocationsOptions } from "@delegora/core/plugins";
+import type { PluginHook, PluginInvocation } from "@delegora/core/types";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale, useT } from "../i18n";
 
 /**

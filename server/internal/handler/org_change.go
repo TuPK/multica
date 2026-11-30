@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // orgChanges returns the organisation change service the proposal kinds and the

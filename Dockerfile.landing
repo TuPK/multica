@@ -17,16 +17,16 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/mobile/patches/ apps/mobile/patches/
 COPY patches/ patches/
 COPY apps/landing/ apps/landing/
-RUN pnpm install --frozen-lockfile --filter @multica/landing...
+RUN pnpm install --frozen-lockfile --filter @delegora/landing...
 
 ARG PUBLIC_APP_URL=http://localhost:30000
 ARG PUBLIC_PLATFORM_URL=http://localhost:30001
 ENV PUBLIC_APP_URL=${PUBLIC_APP_URL}
 ENV PUBLIC_PLATFORM_URL=${PUBLIC_PLATFORM_URL}
 
-RUN pnpm --filter @multica/landing build
+RUN pnpm --filter @delegora/landing build
 
-# Daemon client binaries (the `multica` CLI) for each desktop platform, served from /downloads.
+# Daemon client binaries (the `delegora` CLI) for each desktop platform, served from /downloads.
 FROM golang:1.27.4-alpine AS clients
 
 RUN apk add --no-cache bash nodejs zip

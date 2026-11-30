@@ -28,8 +28,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/platform-management/internal/backfill"
-	"github.com/multica-ai/multica/platform-management/internal/schemacheck"
+	"github.com/TuPK/multica/platform-management/internal/backfill"
+	"github.com/TuPK/multica/platform-management/internal/schemacheck"
 )
 
 const pingTimeout = 10 * time.Second

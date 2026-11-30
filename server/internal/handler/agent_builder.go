@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // agentBuilderSystemKeyPrefix marks the hidden execution carrier behind an
@@ -125,7 +125,7 @@ func (h *Handler) CreateAgentBuilderSession(w http.ResponseWriter, r *http.Reque
 
 	builder, err := qtx.CreateAgentBuilder(r.Context(), db.CreateAgentBuilderParams{
 		WorkspaceID:  workspaceUUID,
-		Name:         fmt.Sprintf(".multica-agent-builder-%s", flowID),
+		Name:         fmt.Sprintf(".delegora-agent-builder-%s", flowID),
 		RuntimeMode:  runtime.RuntimeMode,
 		RuntimeID:    runtime.ID,
 		OwnerID:      ownerUUID,
@@ -432,7 +432,7 @@ type SwitchAgentBuilderRuntimeResponse struct {
 // chat_session.runtime_id is deliberately left pointing at the old runtime: the
 // daemon only resumes a stored provider session when that pointer matches the
 // claiming task's runtime, so leaving it stale is what makes B start a fresh
-// provider session instead of resuming A's. Multica-side chat history and the
+// provider session instead of resuming A's. Delegora-side chat history and the
 // draft are untouched.
 func (h *Handler) SwitchAgentBuilderRuntime(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)

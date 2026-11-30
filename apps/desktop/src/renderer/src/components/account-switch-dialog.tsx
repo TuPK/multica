@@ -7,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { useT } from "@multica/views/i18n";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { useT } from "@delegora/views/i18n";
 
 export interface DesktopAccountSwitchDialogProps {
   open: boolean;

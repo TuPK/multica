@@ -69,25 +69,25 @@ vi.mock("@tanstack/react-query", () => ({
   queryOptions: (options: unknown) => options,
 }));
 
-vi.mock("@multica/core/projects", () => ({
+vi.mock("@delegora/core/projects", () => ({
   projectResourcesOptions: () => ({ queryKey: ["project-resources"], queryFn: vi.fn() }),
   useCreateProjectResource: () => ({ mutateAsync: state.createMock, isPending: false }),
   useUpdateProjectResource: () => ({ mutateAsync: state.updateMock }),
   useDeleteProjectResource: () => ({ mutateAsync: vi.fn() }),
 }));
 
-vi.mock("@multica/core/config", () => ({
+vi.mock("@delegora/core/config", () => ({
   useConfigStore: (selector: (s: { localWorktreeSupported: boolean }) => unknown) =>
     selector({ localWorktreeSupported: true }),
 }));
 
-vi.mock("@multica/core/runtimes", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/runtimes")>()),
+vi.mock("@delegora/core/runtimes", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/runtimes")>()),
   runtimeListOptions: () => ({ queryKey: ["runtimes"], queryFn: vi.fn() }),
   runtimeAdvertisesLocalWorktree: () => true,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "workspace-1", slug: "ws", repos: [] }),
 }));
 vi.mock("../../platform/local-directory", () => ({
@@ -99,7 +99,7 @@ vi.mock("../../platform/use-local-daemon-status", () => ({
   useLocalDaemonStatus: () => state.daemon,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: state.copyText }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText: state.copyText }));
 
 import { ProjectResourcesSection } from "./project-resources-section";
 

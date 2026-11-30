@@ -1,8 +1,8 @@
-import { ListTodo, Zap } from "@multica/ui/icons";
+import { ListTodo, Zap } from "@delegora/ui/icons";
 import { act, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { SidebarProvider, useSidebar } from "@multica/ui/components/ui/sidebar";
+import { SidebarProvider, useSidebar } from "@delegora/ui/components/ui/sidebar";
 import { renderWithI18n } from "../test/i18n";
 import { AppShellProvider } from "./app-shell-context";
 import {

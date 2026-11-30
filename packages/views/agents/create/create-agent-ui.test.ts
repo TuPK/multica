@@ -2,12 +2,12 @@ import { createElement } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { ApiError } from "@multica/core/api";
-import type { Agent } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import type { Agent } from "@delegora/core/types";
 import {
   cacheAgentResponse,
   workspaceKeys,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { AgentNameField } from "./agent-configuration-panel";
 import { CreateAgentFooter } from "./create-agent-footer";
 import { draftPreview } from "./unfinished-drafts";
@@ -220,7 +220,7 @@ describe("Unfinished draft preview", () => {
       draftPreview({
         last_message_role: "user",
         last_message_content:
-          'MULTICA_AGENT_BUILDER_INPUT\n{"user_request":"Create a release manager","current_draft":{"name":"X"}}',
+          'DELEGORA_AGENT_BUILDER_INPUT\n{"user_request":"Create a release manager","current_draft":{"name":"X"}}',
       }),
     ).toBe("Create a release manager");
   });

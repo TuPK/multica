@@ -1,6 +1,6 @@
 "use client";
 
-import localeResources from "@multica/views/locales/ja";
+import localeResources from "@delegora/views/locales/ja";
 import type { LocaleBundleProps } from "../locale-bundle";
 
 const resources = { "ja": localeResources };

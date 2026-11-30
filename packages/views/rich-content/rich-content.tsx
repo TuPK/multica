@@ -39,18 +39,18 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
-import { cn } from "@multica/ui/lib/utils";
-import { useWorkspaceSlug } from "@multica/core/paths";
-import { useConfigStore } from "@multica/core/config";
-import type { Attachment } from "@multica/core/types";
-// Subpath imports, not the @multica/ui/markdown barrel: the barrel also
+import { cn } from "@delegora/ui/lib/utils";
+import { useWorkspaceSlug } from "@delegora/core/paths";
+import { useConfigStore } from "@delegora/core/config";
+import type { Attachment } from "@delegora/core/types";
+// Subpath imports, not the @delegora/ui/markdown barrel: the barrel also
 // exports the shiki-based CodeBlock, which would pull shiki into the chunk.
-import { isAllowedFileCardHref } from "@multica/ui/markdown/file-cards";
-import { isIssueIdentifier } from "@multica/ui/markdown/issue-identifiers";
+import { isAllowedFileCardHref } from "@delegora/ui/markdown/file-cards";
+import { isIssueIdentifier } from "@delegora/ui/markdown/issue-identifiers";
 import {
   markdownSanitizeSchema,
   markdownUrlTransform,
-} from "@multica/ui/markdown/sanitize";
+} from "@delegora/ui/markdown/sanitize";
 import {
   resolveClickIntent,
   useAppOrigin,
@@ -86,7 +86,7 @@ import { getTextContent } from "./rich-table-model";
 import { rendersAsPlainText } from "./markdown-limit";
 import { downloadBlob } from "../editor/utils/mermaid-export";
 import { useT } from "../i18n";
-import { Download } from "@multica/ui/icons";
+import { Download } from "@delegora/ui/icons";
 import "katex/dist/katex.min.css";
 import "../editor/styles/index.css";
 import "./rich-content.css";

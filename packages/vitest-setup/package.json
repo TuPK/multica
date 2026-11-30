@@ -1,5 +1,5 @@
 {
-  "name": "@multica/vitest-setup",
+  "name": "@delegora/vitest-setup",
   "version": "0.0.0",
   "private": true,
   "type": "module",

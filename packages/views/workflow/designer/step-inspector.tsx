@@ -1,17 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import {
   ArrowRight,
   ChevronDown,
@@ -20,10 +20,10 @@ import {
   Plus,
   Trash2,
   X,
-} from "@multica/ui/icons";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import type { IssueWorkflowHandlerType } from "@multica/core/types";
+} from "@delegora/ui/icons";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import type { IssueWorkflowHandlerType } from "@delegora/core/types";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { ActorAvatar } from "../../common/actor-avatar";

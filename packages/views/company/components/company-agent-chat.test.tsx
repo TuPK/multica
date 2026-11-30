@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Agent, ChatSession } from "@multica/core/types";
+import type { Agent, ChatSession } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyAgentChat } from "./company-agent-chat";
 
@@ -26,11 +26,11 @@ const controller = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: controller.toast }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { quickCreateIssue: controller.quickCreate },
 }));
-vi.mock("@multica/core/chat/use-quick-actions-pending-timeout", () => ({ useQuickActionsPendingTimeout: () => {} }));
+vi.mock("@delegora/core/chat/use-quick-actions-pending-timeout", () => ({ useQuickActionsPendingTimeout: () => {} }));
 vi.mock("../../chat/components/use-quick-actions-failure-toast", () => ({ useQuickActionsFailureToast: () => {} }));
 vi.mock("../../chat/components/use-chat-controller", () => ({ useChatController: () => controller.value }));
 vi.mock("../../editor/content-editor", async () => {

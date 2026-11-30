@@ -2,16 +2,16 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+import { Search } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   knowledgeKindsOptions,
   knowledgeSearchOptions,
   type KnowledgeBase,
   type KnowledgeHit,
-} from "@multica/core/knowledge";
+} from "@delegora/core/knowledge";
 import { useT } from "../i18n";
 import {
   ASK_SECRETARY_RESULT_LIMIT,

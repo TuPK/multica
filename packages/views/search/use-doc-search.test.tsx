@@ -7,7 +7,7 @@ const index = vi.hoisted(() => ({
   searchProjects: vi.fn(),
   searchDocs: vi.fn(),
 }));
-vi.mock("@multica/core/search-index", () => index);
+vi.mock("@delegora/core/search-index", () => index);
 
 import { DOC_SEARCH_DEBOUNCE_MS, useDocSearch } from "./use-doc-search";
 import { useServerSearch } from "./use-server-search";

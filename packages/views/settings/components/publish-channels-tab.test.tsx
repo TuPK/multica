@@ -5,8 +5,8 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithI18n } from "../../test/i18n";
-import { ApiError } from "@multica/core/api";
-import type { PublishChannel } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import type { PublishChannel } from "@delegora/core/types";
 
 const createTestQueryClient = () =>
   new QueryClient({
@@ -42,15 +42,15 @@ const testState = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-test-1",
 }));
 
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({ member: { role: testState.role } }),
 }));
 
-vi.mock("@multica/core/publish-channels", () => ({
+vi.mock("@delegora/core/publish-channels", () => ({
   usePublishChannels: () => ({
     data: testState.channels,
     isLoading: testState.isLoading,
@@ -120,7 +120,7 @@ describe("PublishChannelsTab", () => {
         id: "pc-ready",
         platform: "x",
         market: "intl",
-        account_name: "@multica_hq",
+        account_name: "@delegora_hq",
         status: "ready",
         status_detail: "",
         last_checked_at: "2026-11-12T08:00:00Z",
@@ -150,7 +150,7 @@ describe("PublishChannelsTab", () => {
         id: "pc-expired",
         platform: "threads",
         market: "vn",
-        account_name: "multica_vn",
+        account_name: "delegora_vn",
         status: "expired",
         status_detail: "OAuth session expired. Reconnect required.",
         last_checked_at: "2026-11-11T12:00:00Z",
@@ -161,10 +161,10 @@ describe("PublishChannelsTab", () => {
     renderTab();
 
     // Check account names
-    expect(screen.getByText("@multica_hq")).toBeInTheDocument();
+    expect(screen.getByText("@delegora_hq")).toBeInTheDocument();
     expect(screen.getByText("Delegora Inc")).toBeInTheDocument();
     expect(screen.getByText("Delegora Vietnam")).toBeInTheDocument();
-    expect(screen.getByText("multica_vn")).toBeInTheDocument();
+    expect(screen.getByText("delegora_vn")).toBeInTheDocument();
 
     // Check state badges
     expect(screen.getByText("Ready")).toBeInTheDocument();
@@ -288,7 +288,7 @@ describe("PublishChannelsTab", () => {
         id: "pc-1",
         platform: "x",
         market: "intl",
-        account_name: "@multica_hq",
+        account_name: "@delegora_hq",
         status: "ready",
         status_detail: "",
         last_checked_at: null,
@@ -318,7 +318,7 @@ describe("PublishChannelsTab", () => {
         id: "pc-1",
         platform: "x",
         market: "intl",
-        account_name: "@multica_hq",
+        account_name: "@delegora_hq",
         status: "ready",
         status_detail: "",
         last_checked_at: null,
@@ -362,7 +362,7 @@ describe("PublishChannelsTab", () => {
         id: "pc-1",
         platform: "x",
         market: "intl",
-        account_name: "@multica_hq",
+        account_name: "@delegora_hq",
         status: "ready",
         status_detail: "",
         last_checked_at: null,

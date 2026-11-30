@@ -12,8 +12,8 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { configStore } from "@multica/core/config";
-import type { Attachment } from "@multica/core/types";
+import { configStore } from "@delegora/core/config";
+import type { Attachment } from "@delegora/core/types";
 
 const APP_ORIGIN = "https://app.example";
 
@@ -23,8 +23,8 @@ vi.mock("../issues/hooks", () => ({
 
 // Only the workspace hooks are stubbed — the real path helpers stay in place so
 // the reserved-slug rule that decides in-app vs external is the shipped one.
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({
     issueDetail: (id: string) => `/test/issues/${id}`,
     projectDetail: (id: string) => `/test/projects/${id}`,
@@ -59,7 +59,7 @@ vi.mock("../editor/use-download-attachment", () => ({
 }));
 
 const getAttachmentForDownload = vi.hoisted(() => vi.fn());
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { getBaseUrl: () => "", getAttachmentForDownload },
 }));
 
@@ -98,15 +98,15 @@ let openSpy: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   navigatedPaths = [];
   act(() => {
-    configStore.getState().setAttachmentPublicUrl("https://multica-api.erlinerd.com");
+    configStore.getState().setAttachmentPublicUrl("https://delegora-api.erlinerd.com");
     configStore.getState().setCdnConfig({ cdnDomain: CDN_DOMAIN });
   });
-  window.addEventListener("multica:navigate", captureNavigate);
+  window.addEventListener("delegora:navigate", captureNavigate);
   openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
 });
 
 afterEach(() => {
-  window.removeEventListener("multica:navigate", captureNavigate);
+  window.removeEventListener("delegora:navigate", captureNavigate);
   vi.restoreAllMocks();
   downloadAttachmentSpy.mockClear();
   getAttachmentForDownload.mockReset();
@@ -192,7 +192,7 @@ describe("RichContent link routing", () => {
   // credentialed hook.
   it("downloads a non-previewable attachment link through the download hook (WK-11)", async () => {
     const id = "01a13179-08aa-7898-ae86-3a1994d2147e";
-    const download = `https://multica-api.erlinerd.com/api/attachments/${id}/download`;
+    const download = `https://delegora-api.erlinerd.com/api/attachments/${id}/download`;
     getAttachmentForDownload.mockResolvedValue(attachmentRecord(id, "audit.zip", "application/zip"));
     renderContent(`[audit.zip](${download})`);
 
@@ -206,12 +206,12 @@ describe("RichContent link routing", () => {
 
   it("recognizes the API-host link when runtime config arrives after rendering", async () => {
     const id = "01a13179-08aa-7898-ae86-3a1994d2147e";
-    const download = `https://multica-api.erlinerd.com/api/attachments/${id}/download`;
+    const download = `https://delegora-api.erlinerd.com/api/attachments/${id}/download`;
     getAttachmentForDownload.mockResolvedValue(attachmentRecord(id, "report.zip", "application/zip"));
     act(() => configStore.getState().setAttachmentPublicUrl(""));
     renderContent(`[report.zip](${download})`);
 
-    act(() => configStore.getState().setAttachmentPublicUrl("https://multica-api.erlinerd.com"));
+    act(() => configStore.getState().setAttachmentPublicUrl("https://delegora-api.erlinerd.com"));
     screen.getByText("report.zip").click();
 
     await vi.waitFor(() => expect(downloadAttachmentSpy).toHaveBeenCalledWith(id));

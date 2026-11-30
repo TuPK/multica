@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import type { AgentTask } from "@multica/core/types";
-import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import type { AgentTask } from "@delegora/core/types";
+import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 
 const EMPTY_IDS: ReadonlySet<string> = new Set();
 

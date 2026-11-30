@@ -1,5 +1,5 @@
 // A cross-process lock for the build. `build` removes and rewrites the generated directories, so two
-// builds that overlap (turbo dev, `make test`, `make multica` and an agent's go test all run it) fail with
+// builds that overlap (turbo dev, `make test`, `make delegora` and an agent's go test all run it) fail with
 // ENOTEMPTY or ENOENT inside rmSync/writeFileSync. The lock is a directory: mkdir is atomic on every
 // platform, and the owner's pid lets a waiter take over from a build that was killed.
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ const POLL_MS = 50;
 const STALE_MS = 120_000;
 
 export function defaultLockDir(repoRoot) {
-  return join(tmpdir(), `multica-catalog-build-${createHash("sha1").update(repoRoot).digest("hex").slice(0, 12)}.lock`);
+  return join(tmpdir(), `delegora-catalog-build-${createHash("sha1").update(repoRoot).digest("hex").slice(0, 12)}.lock`);
 }
 
 function sleep(ms) {

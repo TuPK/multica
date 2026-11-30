@@ -27,8 +27,8 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const (
@@ -81,10 +81,10 @@ func setupScanDB(t *testing.T, agents int) (context.Context, *pgxpool.Pool) {
 		}
 	}
 	// The connect audit row names the installer, so the initiator must exist.
-	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom scan initiator', 'wecom-scan-initiator@multica.test') ON CONFLICT (id) DO NOTHING`, wcScanUser)
+	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'wecom scan initiator', 'wecom-scan-initiator@delegora.test') ON CONFLICT (id) DO NOTHING`, wcScanUser)
 	exec(`INSERT INTO workspace (id, name, slug, description) VALUES ($1, 'wecom scan', 'wecom-scan', '')`, wcScanWS)
 	exec(`INSERT INTO agent_runtime (id, workspace_id, name, runtime_mode, provider)
-VALUES ($1, $2, 'wecom scan runtime', 'local', 'multica_daemon')`, wcScanRuntime, wcScanWS)
+VALUES ($1, $2, 'wecom scan runtime', 'local', 'delegora_daemon')`, wcScanRuntime, wcScanWS)
 	for i := 0; i < agents; i++ {
 		exec(`INSERT INTO agent (id, workspace_id, name, runtime_mode, runtime_id)
 VALUES ($1, $2, $3, 'local', $4)`, wcScanAgent(i), wcScanWS, fmt.Sprintf("wecom scan %d", i), wcScanRuntime)

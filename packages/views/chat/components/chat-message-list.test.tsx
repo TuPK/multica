@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { chatKeys } from "@multica/core/chat/queries";
-import { TooltipProvider } from "@multica/ui/components/ui/tooltip";
-import type { Attachment, TaskMessagePayload } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { chatKeys } from "@delegora/core/chat/queries";
+import { TooltipProvider } from "@delegora/ui/components/ui/tooltip";
+import type { Attachment, TaskMessagePayload } from "@delegora/core/types";
 import type { ReactElement } from "react";
 import enChat from "../../locales/en/chat.json";
 import zhHansAgents from "../../locales/zh-Hans/agents.json";

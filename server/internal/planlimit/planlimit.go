@@ -7,8 +7,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Code is the machine-readable code of a refused creation. Clients translate by
@@ -40,7 +40,7 @@ type Policy struct {
 
 // Resolve reads the gate from provider. Do it before opening the creating
 // transaction: a policy fetch is a network call and must not hold a connection
-// or a lock. A nil provider (no MULTICA_CLOUD_URL) is off.
+// or a lock. A nil provider (no DELEGORA_CLOUD_URL) is off.
 //
 // Unlike the issue gate, a limit of 0 is enforced: a plan feature that is not
 // included is served as `enforce` with limit 0, and a resource gate of 0 means

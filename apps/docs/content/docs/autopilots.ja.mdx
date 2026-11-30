@@ -70,7 +70,7 @@ Cron に秒は含まれません。タイムゾーンには `Asia/Shanghai` の�
 Webhook トリガーを追加すると、Delegora が一意の URL を生成します。この URL に JSON オブジェクトまたは配列を送ると、オートパイロットをトリガーできます。
 
 ```bash
-curl -X POST "$MULTICA_WEBHOOK_URL" \
+curl -X POST "$DELEGORA_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-001" \
   -d '{"event":"build.completed","eventPayload":{"status":"success"}}'

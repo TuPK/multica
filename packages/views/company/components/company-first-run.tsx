@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Building2 } from "@multica/ui/icons";
-import { useModalStore } from "@multica/core/modals";
-import { Button } from "@multica/ui/components/ui/button";
+import { Building2 } from "@delegora/ui/icons";
+import { useModalStore } from "@delegora/core/modals";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../../i18n";
 import { useCompanyAdmin } from "../lib/use-company-admin";
 import { CompanyStarterWizard } from "./company-starter-wizard";

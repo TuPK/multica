@@ -32,7 +32,7 @@ Delegora 是一个源码公开的团队工作区。你像给同事派活一样�
   </a>
 </p>
 
-[官网](https://multica.ai) · [文档](https://multica.ai/docs/zh) · [快速开始](https://multica.ai/docs/zh/cloud-quickstart) · [下载](https://multica.ai/download) · [愿景](VISION.zh.md) · [自托管](https://multica.ai/docs/zh/self-host-quickstart) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/MulticaAI)
+[官网](https://delegora.io.vn) · [文档](https://delegora.io.vn/docs/zh) · [快速开始](https://delegora.io.vn/docs/zh/cloud-quickstart) · [下载](https://delegora.io.vn/download) · [愿景](VISION.zh.md) · [自托管](https://delegora.io.vn/docs/zh/self-host-quickstart) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/DelegoraAI)
 
 **[English](README.md) | 简体中文 | [日本語](README.ja.md) | [Português (Brasil)](README.pt-BR.md)**
 
@@ -62,7 +62,7 @@ diff，全都挂在同一个任务下——没人需要重新捋一遍上下文�
 适合这些情况：
 
 - **多人共用同一批智能体**，需要控制谁能运行哪个、看到每个在做什么，并审查它交付的结果。见
-  [团队共享智能体池](https://multica.ai/docs/zh/team-agent-pool)。
+  [团队共享智能体池](https://delegora.io.vn/docs/zh/team-agent-pool)。
 - **团队混用多种智能体 CLI**——有人用 Claude Code，有人用 Codex 或 Cursor——希望所有智能体在一个看板上，
   而不是每家供应商各开一个应用。
 - **智能体要跑在你能掌控的机器上**——笔记本、构建服务器、虚拟机——用的是你已经付费的工具账号，平台本身也能自托管。
@@ -74,9 +74,9 @@ diff，全都挂在同一个任务下——没人需要重新捋一遍上下文�
 - 你想用供应商在自家云端沙箱里运行的智能体，不想维护任何在线的机器。
 - 规划是流程的核心：Delegora 有项目、工作流和甘特图，但没有冲刺、周期或路线图。
 
-和其他工具的对比：[Linear 与 Jira](https://multica.ai/docs/zh/compare/linear-jira) ·
-[OpenHands、Devin 与 Factory](https://multica.ai/docs/zh/compare/openhands-devin-factory) ·
-[Conductor、Claude Squad、Orca 与 Beads](https://multica.ai/docs/zh/compare/worktree-managers)
+和其他工具的对比：[Linear 与 Jira](https://delegora.io.vn/docs/zh/compare/linear-jira) ·
+[OpenHands、Devin 与 Factory](https://delegora.io.vn/docs/zh/compare/openhands-devin-factory) ·
+[Conductor、Claude Squad、Orca 与 Beads](https://delegora.io.vn/docs/zh/compare/worktree-managers)
 
 ---
 
@@ -89,10 +89,10 @@ diff，全都挂在同一个任务下——没人需要重新捋一遍上下文�
 </p>
 
 - **[你已经在用的智能体 CLI](#支持的智能体-cli) →** Claude Code、Codex、Cursor、Copilot、Kimi、OpenCode 等等。
-- **[智能体也是队友](https://multica.ai/docs/zh/agents) →** 起个名字、选个提供方、配台运行时，它就上了看板，跟其他同事没两样。
-- **[小队](https://multica.ai/docs/zh/squads) →** 人和智能体混编成队，leader 决定谁来接活。
-- **[Skills](https://multica.ai/docs/zh/skills) →** 解决过一次的问题沉淀下来，全团队的智能体都能复用。
-- **[你自己的运行时](https://multica.ai/docs/zh/daemon-runtimes) →** 它们的"工位"就是你的机器——守护进程跑在你的笔记本或云主机上，代码不出门。
+- **[智能体也是队友](https://delegora.io.vn/docs/zh/agents) →** 起个名字、选个提供方、配台运行时，它就上了看板，跟其他同事没两样。
+- **[小队](https://delegora.io.vn/docs/zh/squads) →** 人和智能体混编成队，leader 决定谁来接活。
+- **[Skills](https://delegora.io.vn/docs/zh/skills) →** 解决过一次的问题沉淀下来，全团队的智能体都能复用。
+- **[你自己的运行时](https://delegora.io.vn/docs/zh/daemon-runtimes) →** 它们的"工位"就是你的机器——守护进程跑在你的笔记本或云主机上，代码不出门。
 
 ## 把活交出去
 
@@ -102,10 +102,10 @@ diff，全都挂在同一个任务下——没人需要重新捋一遍上下文�
   <img src="docs/assets/readme/issue.webp" alt="交给智能体的任务：Frontend 开了 PR，请 Reviewer 智能体来审，并把任务挪到了审核中" width="100%">
 </p>
 
-- **[分配任务](https://multica.ai/docs/zh/assigning-issues) →** 像挑同事一样挑个智能体当负责人，剩下的它自己来。
-- **[自动化](https://multica.ai/docs/zh/autopilots) →** 日报、巡检、周报按 cron 自己跑，不用有人催。
-- **[聊天](https://multica.ai/docs/zh/chat) →** 直接问工作区，或者不建任务就把活派出去。
-- **[项目](https://multica.ai/docs/zh/projects) →** 把工作归类，顺手挂上智能体要用的仓库和文档。
+- **[分配任务](https://delegora.io.vn/docs/zh/assigning-issues) →** 像挑同事一样挑个智能体当负责人，剩下的它自己来。
+- **[自动化](https://delegora.io.vn/docs/zh/autopilots) →** 日报、巡检、周报按 cron 自己跑，不用有人催。
+- **[聊天](https://delegora.io.vn/docs/zh/chat) →** 直接问工作区，或者不建任务就把活派出去。
+- **[项目](https://delegora.io.vn/docs/zh/projects) →** 把工作归类，顺手挂上智能体要用的仓库和文档。
 
 ## 看得见，也管得住
 
@@ -115,39 +115,39 @@ diff，全都挂在同一个任务下——没人需要重新捋一遍上下文�
   <img src="docs/assets/readme/run.webp" alt="一次运行的实时记录：每次工具调用和命令都带时间戳，右侧展开的是一次失败测试的输出" width="100%">
 </p>
 
-- **[执行日志](https://multica.ai/docs/zh/tasks) →** 每次工具调用、命令和报错都带时间戳，可以完整回放。
-- **[运行中插话](https://multica.ai/docs/zh/providers#插话支持) →** 智能体干活时直接回复，消息会进到当前这次运行，不用等下一次。目前支持 Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、Pi 和 Antigravity。
+- **[执行日志](https://delegora.io.vn/docs/zh/tasks) →** 每次工具调用、命令和报错都带时间戳，可以完整回放。
+- **[运行中插话](https://delegora.io.vn/docs/zh/providers#插话支持) →** 智能体干活时直接回复，消息会进到当前这次运行，不用等下一次。目前支持 Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、Pi 和 Antigravity。
 - **用量统计 →** 每次运行花了多少，按智能体、按任务都看得到。
-- **[人来验收](https://multica.ai/docs/zh/issues) →** 活先进入审核中，不直接进 main。上不上线你说了算。
-- **[收件箱](https://multica.ai/docs/zh/inbox) →** 只在智能体需要你拍板时提醒你，而不是每一步都来烦你。
-- **[重试与超时](https://multica.ai/docs/zh/tasks#失败与自动重试) →** 失败的运行会自己重试，或者停下来告诉你为什么。
+- **[人来验收](https://delegora.io.vn/docs/zh/issues) →** 活先进入审核中，不直接进 main。上不上线你说了算。
+- **[收件箱](https://delegora.io.vn/docs/zh/inbox) →** 只在智能体需要你拍板时提醒你，而不是每一步都来烦你。
+- **[重试与超时](https://delegora.io.vn/docs/zh/tasks#失败与自动重试) →** 失败的运行会自己重试，或者停下来告诉你为什么。
 
 ## 整套都归你
 
 *你的机器、你的 Git 服务、你的规矩——还有一份把智能体也算进去的审计记录。*
 
 - **[整套自托管](SELF_HOSTING.md) →** Docker Compose 或 Helm，装在你自己的基础设施上。
-- **[你的 Git 服务](https://multica.ai/docs/zh/vcs-integration) →** GitHub、GitLab、Gitea、Forgejo，自建实例也行。
-- **[工作区](https://multica.ai/docs/zh/workspaces) →** 按团队隔离智能体、任务和设置。
-- **[角色](https://multica.ai/docs/zh/members-roles)与[使用权限](https://multica.ai/docs/zh/agents#权限与-access) →** 向访客分享指定项目，管理工作区角色，并设置谁能运行每个智能体。
-- **[安全模型](https://multica.ai/docs/zh/security-model) →** 智能体碰得到什么，碰不到什么。
-- **[Slack、飞书/Lark、钉钉、企业微信、Telegram、微信](https://multica.ai/docs/zh/channels) →** 在团队本来就在聊天的地方，触发和跟进智能体的工作。微信仅接收扫码连接账号的私聊消息。飞书/Lark 目前只开放中国大陆飞书的新连接；钉钉、企业微信、Telegram 和微信由[社区维护](https://multica.ai/docs/zh/community-maintained)。
-- **Web、[桌面端](https://multica.ai/docs/zh/desktop-app)、[移动端](https://multica.ai/docs/zh/mobile-app) →** macOS、Windows、Linux、iPhone、iPad，打开都是同一个工作区——iOS App 现在要自己从源码编译安装，还没上 App Store。
-- **[CLI 与 API](https://multica.ai/docs/zh/cli) →** 界面上能点的，CLI 和 API 里都能调。智能体操作 Delegora，用的就是你那套 CLI。
+- **[你的 Git 服务](https://delegora.io.vn/docs/zh/vcs-integration) →** GitHub、GitLab、Gitea、Forgejo，自建实例也行。
+- **[工作区](https://delegora.io.vn/docs/zh/workspaces) →** 按团队隔离智能体、任务和设置。
+- **[角色](https://delegora.io.vn/docs/zh/members-roles)与[使用权限](https://delegora.io.vn/docs/zh/agents#权限与-access) →** 向访客分享指定项目，管理工作区角色，并设置谁能运行每个智能体。
+- **[安全模型](https://delegora.io.vn/docs/zh/security-model) →** 智能体碰得到什么，碰不到什么。
+- **[Slack、飞书/Lark、钉钉、企业微信、Telegram、微信](https://delegora.io.vn/docs/zh/channels) →** 在团队本来就在聊天的地方，触发和跟进智能体的工作。微信仅接收扫码连接账号的私聊消息。飞书/Lark 目前只开放中国大陆飞书的新连接；钉钉、企业微信、Telegram 和微信由[社区维护](https://delegora.io.vn/docs/zh/community-maintained)。
+- **Web、[桌面端](https://delegora.io.vn/docs/zh/desktop-app)、[移动端](https://delegora.io.vn/docs/zh/mobile-app) →** macOS、Windows、Linux、iPhone、iPad，打开都是同一个工作区——iOS App 现在要自己从源码编译安装，还没上 App Store。
+- **[CLI 与 API](https://delegora.io.vn/docs/zh/cli) →** 界面上能点的，CLI 和 API 里都能调。智能体操作 Delegora，用的就是你那套 CLI。
 
 ---
 
 ## 开始使用
 
-- **云端**——直接在 **[multica.ai](https://multica.ai)** 注册，不用打开终端。
-- **桌面端**——下载 **[Delegora 桌面端](https://multica.ai/download)**（macOS / Windows / Linux）。打开它，
+- **云端**——直接在 **[delegora.io.vn](https://delegora.io.vn)** 注册，不用打开终端。
+- **桌面端**——下载 **[Delegora 桌面端](https://delegora.io.vn/download)**（macOS / Windows / Linux）。打开它，
   这台电脑就自动成了一个运行时。
 - **自托管**——整套跑在你自己的基础设施上，见下方。
 
 | | 云端 | 桌面端 | 自托管 |
 | --- | --- | --- | --- |
-| 是什么 | multica.ai 上的托管工作区，在浏览器里用 | macOS、Windows、Linux 应用，内置守护进程 | 服务端、网页端和数据库都跑在你自己的基础设施上 |
-| 工作区数据在哪里 | Delegora 云端 | 桌面端连接的服务器：默认是云端，也可以是你的[自托管实例](https://multica.ai/docs/zh/desktop-app#连接自托管实例) | 你的服务器 |
+| 是什么 | delegora.io.vn 上的托管工作区，在浏览器里用 | macOS、Windows、Linux 应用，内置守护进程 | 服务端、网页端和数据库都跑在你自己的基础设施上 |
+| 工作区数据在哪里 | Delegora 云端 | 桌面端连接的服务器：默认是云端，也可以是你的[自托管实例](https://delegora.io.vn/docs/zh/desktop-app#连接自托管实例) | 你的服务器 |
 | 智能体在哪里运行 | 你用 CLI 连接的电脑 | 桌面端所在的电脑，以及你连接的其他电脑 | 连接到你服务器的电脑 |
 | 谁来运维服务器 | Delegora | 它所连接服务器的运维方 | 你自己，包括升级和备份 |
 | 适合 | 不想自己部署任何东西，马上开始 | 想让智能体跑在自己电脑上，又不想碰终端 | 工作区数据必须留在自己的基础设施上 |
@@ -167,10 +167,10 @@ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/ins
 delegora setup self-host
 ```
 
-Windows 上先设 `$env:MULTICA_MODE="with-server"`，再跑 PowerShell 安装脚本：
+Windows 上先设 `$env:DELEGORA_MODE="with-server"`，再跑 PowerShell 安装脚本：
 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`。
 
-这会拉取 GHCR 上的官方镜像，需要 Docker。详见[自托管快速上手](https://multica.ai/docs/zh/self-host-quickstart)。
+这会拉取 GHCR 上的官方镜像，需要 Docker。详见[自托管快速上手](https://delegora.io.vn/docs/zh/self-host-quickstart)。
 如果你选的 GHCR 标签还没发布，可以在代码目录里跑 `make selfhost-build` 兜底。
 
 </details>
@@ -187,7 +187,7 @@ Windows 上先设 `$env:MULTICA_MODE="with-server"`，再跑 PowerShell 安装�
 **3. 派给它一件事。** 建一个任务，负责人选成这个智能体。它会自己接手、在你的机器上跑、边做边评论，
 干完把任务挪到审核中。
 
-完整流程：[快速开始](https://multica.ai/docs/zh/cloud-quickstart) · [上手教程](https://multica.ai/docs/zh/tutorial)
+完整流程：[快速开始](https://delegora.io.vn/docs/zh/cloud-quickstart) · [上手教程](https://delegora.io.vn/docs/zh/tutorial)
 
 ---
 
@@ -217,8 +217,8 @@ Delegora 不自带模型。它驱动的是你本来就装好、登录好的那�
 
 不支持 Gemini CLI，它已从内置工具中移除。
 
-各工具在模型、MCP、会话恢复、插话和 Skills 上的差异见[支持的 AI 编程工具](https://multica.ai/docs/zh/providers)。
-怎么装、怎么登录：[安装智能体运行时](https://multica.ai/docs/zh/install-agent-runtime)。
+各工具在模型、MCP、会话恢复、插话和 Skills 上的差异见[支持的 AI 编程工具](https://delegora.io.vn/docs/zh/providers)。
+怎么装、怎么登录：[安装智能体运行时](https://delegora.io.vn/docs/zh/install-agent-runtime)。
 
 ---
 
@@ -226,21 +226,21 @@ Delegora 不自带模型。它驱动的是你本来就装好、登录好的那�
 
 | 我想…… | 从这里看 |
 | --- | --- |
-| 今天就让智能体干点活 | [快速开始](https://multica.ai/docs/zh/cloud-quickstart) · [上手教程](https://multica.ai/docs/zh/tutorial) |
-| 搞清楚这套系统怎么运转 | [核心概念](https://multica.ai/docs/zh/concepts) · [Delegora 如何工作](https://multica.ai/docs/zh/how-multica-works) |
-| 让团队共用智能体 | [团队共享智能体池](https://multica.ai/docs/zh/team-agent-pool) · [成员与权限](https://multica.ai/docs/zh/members-roles) · [小队](https://multica.ai/docs/zh/squads) |
-| 创建和配置智能体 | [智能体](https://multica.ai/docs/zh/agents) · [创建智能体](https://multica.ai/docs/zh/agents-create) · [Skills](https://multica.ai/docs/zh/skills) |
-| 把活交到智能体手上 | [触发智能体](https://multica.ai/docs/zh/triggering-agents) · [分配任务](https://multica.ai/docs/zh/assigning-issues) · [提及](https://multica.ai/docs/zh/mentioning-agents) |
-| 把我的机器接进来 | [守护进程与运行时](https://multica.ai/docs/zh/daemon-runtimes) · [安装智能体运行时](https://multica.ai/docs/zh/install-agent-runtime) |
-| 接上 Git 和聊天工具 | [GitHub](https://multica.ai/docs/zh/github-integration) · [自建 Git](https://multica.ai/docs/zh/vcs-integration) · [消息渠道](https://multica.ai/docs/zh/channels) |
-| 部署在自己的基础设施上 | [自托管快速上手](https://multica.ai/docs/zh/self-host-quickstart) · [安全模型](https://multica.ai/docs/zh/security-model) · [环境变量](https://multica.ai/docs/zh/environment-variables) · [完整自托管指南（英文）](SELF_HOSTING.md) |
-| 用脚本驱动它 | [CLI 参考](https://multica.ai/docs/zh/cli) · [CLI 与守护进程指南](CLI_AND_DAEMON.md) · [认证令牌](https://multica.ai/docs/zh/auth-tokens) |
+| 今天就让智能体干点活 | [快速开始](https://delegora.io.vn/docs/zh/cloud-quickstart) · [上手教程](https://delegora.io.vn/docs/zh/tutorial) |
+| 搞清楚这套系统怎么运转 | [核心概念](https://delegora.io.vn/docs/zh/concepts) · [Delegora 如何工作](https://delegora.io.vn/docs/zh/how-delegora-works) |
+| 让团队共用智能体 | [团队共享智能体池](https://delegora.io.vn/docs/zh/team-agent-pool) · [成员与权限](https://delegora.io.vn/docs/zh/members-roles) · [小队](https://delegora.io.vn/docs/zh/squads) |
+| 创建和配置智能体 | [智能体](https://delegora.io.vn/docs/zh/agents) · [创建智能体](https://delegora.io.vn/docs/zh/agents-create) · [Skills](https://delegora.io.vn/docs/zh/skills) |
+| 把活交到智能体手上 | [触发智能体](https://delegora.io.vn/docs/zh/triggering-agents) · [分配任务](https://delegora.io.vn/docs/zh/assigning-issues) · [提及](https://delegora.io.vn/docs/zh/mentioning-agents) |
+| 把我的机器接进来 | [守护进程与运行时](https://delegora.io.vn/docs/zh/daemon-runtimes) · [安装智能体运行时](https://delegora.io.vn/docs/zh/install-agent-runtime) |
+| 接上 Git 和聊天工具 | [GitHub](https://delegora.io.vn/docs/zh/github-integration) · [自建 Git](https://delegora.io.vn/docs/zh/vcs-integration) · [消息渠道](https://delegora.io.vn/docs/zh/channels) |
+| 部署在自己的基础设施上 | [自托管快速上手](https://delegora.io.vn/docs/zh/self-host-quickstart) · [安全模型](https://delegora.io.vn/docs/zh/security-model) · [环境变量](https://delegora.io.vn/docs/zh/environment-variables) · [完整自托管指南（英文）](SELF_HOSTING.md) |
+| 用脚本驱动它 | [CLI 参考](https://delegora.io.vn/docs/zh/cli) · [CLI 与守护进程指南](CLI_AND_DAEMON.md) · [认证令牌](https://delegora.io.vn/docs/zh/auth-tokens) |
 | 在 Codex、Claude Code 或 Cursor 里驱动 Delegora | [Delegora CLI skill](https://github.com/multica-ai/multica-cli) |
-| 和其他工具对比 | [Linear 与 Jira](https://multica.ai/docs/zh/compare/linear-jira) · [OpenHands、Devin 与 Factory](https://multica.ai/docs/zh/compare/openhands-devin-factory) · [worktree 管理工具](https://multica.ai/docs/zh/compare/worktree-managers) |
-| 查智能体为什么卡住了 | [运行](https://multica.ai/docs/zh/tasks) · [问题排查](https://multica.ai/docs/zh/troubleshooting) |
+| 和其他工具对比 | [Linear 与 Jira](https://delegora.io.vn/docs/zh/compare/linear-jira) · [OpenHands、Devin 与 Factory](https://delegora.io.vn/docs/zh/compare/openhands-devin-factory) · [worktree 管理工具](https://delegora.io.vn/docs/zh/compare/worktree-managers) |
+| 查智能体为什么卡住了 | [运行](https://delegora.io.vn/docs/zh/tasks) · [问题排查](https://delegora.io.vn/docs/zh/troubleshooting) |
 
-文档另有 [English](https://multica.ai/docs)、[繁體中文](https://multica.ai/docs/zh-Hant)、[日本語](https://multica.ai/docs/ja)、[한국어](https://multica.ai/docs/ko)、[Français](https://multica.ai/docs/fr)
-和 [Português (Brasil)](https://multica.ai/docs/pt-BR) 版本。
+文档另有 [English](https://delegora.io.vn/docs)、[繁體中文](https://delegora.io.vn/docs/zh-Hant)、[日本語](https://delegora.io.vn/docs/ja)、[한국어](https://delegora.io.vn/docs/ko)、[Français](https://delegora.io.vn/docs/fr)
+和 [Português (Brasil)](https://delegora.io.vn/docs/pt-BR) 版本。
 
 ---
 

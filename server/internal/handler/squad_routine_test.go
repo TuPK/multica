@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 func listRoutinesAs(t *testing.T, userID, squadID string) *testutil.Response {
@@ -260,9 +260,9 @@ func TestSquadRoutineUnlinkKeepsOrPausesAutopilot(t *testing.T) {
 // owned by someone else cannot be linked or paused by the creator.
 func TestSquadRoutinePermissions(t *testing.T) {
 	suffix := uniqueSuffix()
-	creatorID := createPlainMember(t, "routine-creator-"+suffix+"@multica.test")
-	otherID := createPlainMember(t, "routine-other-"+suffix+"@multica.test")
-	outsiderID := dbfx.User(t, "Routine Outsider", "routine-outsider-"+suffix+"@multica.test")
+	creatorID := createPlainMember(t, "routine-creator-"+suffix+"@delegora.test")
+	otherID := createPlainMember(t, "routine-other-"+suffix+"@delegora.test")
+	outsiderID := dbfx.User(t, "Routine Outsider", "routine-outsider-"+suffix+"@delegora.test")
 	leaderID := createHandlerTestAgent(t, "routine-perm-leader-"+suffix, nil)
 	squad := createSquadAs(t, creatorID, "Routine Permission Squad", leaderID)
 	dbfx.Cleanup(t, `DELETE FROM squad_routine WHERE squad_id = $1`, squad.ID)

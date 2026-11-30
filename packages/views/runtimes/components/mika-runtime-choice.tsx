@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgentRuntime } from "@multica/core/types";
+import type { AgentRuntime } from "@delegora/core/types";
 import { ModelDropdown } from "../../agents/components/model-dropdown";
 import { RuntimePicker } from "../../agents/components/runtime-picker";
 import { CompactRuntimeRow } from "./compact-runtime-row";

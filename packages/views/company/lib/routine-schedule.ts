@@ -1,4 +1,4 @@
-import { ROUTINE_CADENCES, type RoutineCadence } from "@multica/core/company";
+import { ROUTINE_CADENCES, type RoutineCadence } from "@delegora/core/company";
 
 /**
  * The cron each cadence preset saves. The server owns the mapping (it turns a

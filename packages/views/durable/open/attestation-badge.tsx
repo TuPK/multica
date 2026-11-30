@@ -3,11 +3,11 @@
 import {
   serializeAttestationBody,
   useVerifyAttestationQuery,
-} from "@multica/core/durable/attestations";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Loader2, ShieldCheck, ShieldOff } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/durable/attestations";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Loader2, ShieldCheck, ShieldOff } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { useReachEnabled } from "../reach/use-reach-enabled";
 

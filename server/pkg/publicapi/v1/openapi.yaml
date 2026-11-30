@@ -7,7 +7,7 @@ info:
     API is the first deployed consumer and applies installation identity plus
     manifest scopes. Plugin-specific context and storage remain extensions.
 servers:
-  - url: https://plugin-api.multica.ai/v1
+  - url: https://plugin-api.delegora.io.vn/v1
     description: Installed Plugin and invocation callback tokens
 security:
   - pluginBearer: []
@@ -16,7 +16,7 @@ paths:
     get:
       operationId: getPluginContext
       summary: Get the authorized Plugin invocation context
-      x-multica-contract: plugin_extension
+      x-delegora-contract: plugin_extension
       responses:
         "200":
           description: Plugin context
@@ -32,8 +32,8 @@ paths:
     get:
       operationId: getIssue
       summary: Get an issue
-      x-multica-contract: shared_resource
-      x-multica-scope: issues:read
+      x-delegora-contract: shared_resource
+      x-delegora-scope: issues:read
       responses:
         "200":
           description: Issue
@@ -49,8 +49,8 @@ paths:
     patch:
       operationId: patchIssue
       summary: Update an issue title or description
-      x-multica-contract: shared_resource
-      x-multica-scope: issues:write
+      x-delegora-contract: shared_resource
+      x-delegora-scope: issues:write
       parameters:
         - $ref: "#/components/parameters/IfMatch"
       requestBody:
@@ -77,8 +77,8 @@ paths:
     get:
       operationId: listIssueComments
       summary: List the newest 200 comments in chronological order
-      x-multica-contract: shared_resource
-      x-multica-scope: comments:read
+      x-delegora-contract: shared_resource
+      x-delegora-scope: comments:read
       responses:
         "200":
           description: Comments
@@ -91,8 +91,8 @@ paths:
     post:
       operationId: createIssueComment
       summary: Create an issue comment without mention dispatch
-      x-multica-contract: shared_resource
-      x-multica-scope: comments:write
+      x-delegora-contract: shared_resource
+      x-delegora-scope: comments:write
       requestBody:
         required: true
         content:
@@ -123,8 +123,8 @@ paths:
         creator; plugin-only credentials cannot read them. Issue-scoped callbacks
         can read only tasks belonging to that issue. Missing or inaccessible
         tasks return 404; lookup failures return a retryable 500.
-      x-multica-contract: shared_resource
-      x-multica-scope: tasks:read
+      x-delegora-contract: shared_resource
+      x-delegora-scope: tasks:read
       parameters:
         - name: since
           in: query
@@ -149,7 +149,7 @@ paths:
     get:
       operationId: listPluginStorageKeys
       summary: List Plugin storage keys
-      x-multica-contract: plugin_extension
+      x-delegora-contract: plugin_extension
       parameters:
         - $ref: "#/components/parameters/StorageScope"
       responses:
@@ -168,7 +168,7 @@ paths:
     get:
       operationId: getPluginStorageValue
       summary: Get a Plugin storage value
-      x-multica-contract: plugin_extension
+      x-delegora-contract: plugin_extension
       responses:
         "200":
           description: Storage value
@@ -181,7 +181,7 @@ paths:
     put:
       operationId: putPluginStorageValue
       summary: Put a Plugin storage value
-      x-multica-contract: plugin_extension
+      x-delegora-contract: plugin_extension
       requestBody:
         required: true
         content:
@@ -196,7 +196,7 @@ paths:
     delete:
       operationId: deletePluginStorageValue
       summary: Delete a Plugin storage value
-      x-multica-contract: plugin_extension
+      x-delegora-contract: plugin_extension
       responses:
         "204":
           description: Deleted

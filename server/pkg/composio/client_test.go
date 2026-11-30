@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/composio"
-	"github.com/multica-ai/multica/server/pkg/composio/composiotest"
+	"github.com/TuPK/multica/server/pkg/composio"
+	"github.com/TuPK/multica/server/pkg/composio/composiotest"
 )
 
 // newTestServer wires up a httptest.Server with the provided handler and

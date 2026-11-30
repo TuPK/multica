@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // reviewEvents counts the policy sections of weekly reviews recorded for a workspace.

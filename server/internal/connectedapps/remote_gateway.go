@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // ServeRemoteApp is the MCP server a run sees for one remote app, under the

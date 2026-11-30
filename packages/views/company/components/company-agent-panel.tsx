@@ -2,19 +2,19 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Building2, ChevronDown, ListTodo } from "@multica/ui/icons";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { Agent, Issue } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowLeft, Building2, ChevronDown, ListTodo } from "@delegora/ui/icons";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { Agent, Issue } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useT } from "../../i18n";
 import { IssueDetail } from "../../issues/components/issue-detail";
 import { RunQueueControl, RunQueueWaitingLabel } from "../../issues/components/run-queue-control";
 import { AgentRunTranscriptButton } from "../../issues/components/agent-run-transcript-button";
-import { issueDetailOptions } from "@multica/core/issues/queries";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
 import { CompanyAgentChat } from "./company-agent-chat";
 import { CompanyAgentNewIssue } from "./company-agent-new-issue";
 import { CompanyAgentWork } from "./company-agent-work";

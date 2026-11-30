@@ -1,22 +1,22 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider, focusManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError } from "@multica/core/api";
-import { createQueryClient } from "@multica/core/query-client";
-import { issueKeys } from "@multica/core/issues/queries";
-import type { Issue, ListIssuesCache } from "@multica/core/types";
+import { api, ApiError } from "@delegora/core/api";
+import { createQueryClient } from "@delegora/core/query-client";
+import { issueKeys } from "@delegora/core/issues/queries";
+import type { Issue, ListIssuesCache } from "@delegora/core/types";
 import { IssueChip } from "./issue-chip";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { getIssue: vi.fn() },
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "workspace-1",
 }));
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ colorOf: () => null, iconOf: () => null }),
 }));
 

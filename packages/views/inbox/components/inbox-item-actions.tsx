@@ -1,8 +1,8 @@
 "use client";
 
-import { Archive, ArchiveRestore, BellOff, Check, CircleDot, ExternalLink, Trash2 } from "@multica/ui/icons";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
-import type { InboxItem } from "@multica/core/types";
+import { Archive, ArchiveRestore, BellOff, Check, CircleDot, ExternalLink, Trash2 } from "@delegora/ui/icons";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
+import type { InboxItem } from "@delegora/core/types";
 import type { RowActionItem } from "../../common/row-actions-menu";
 import { useIntentNavigate } from "../../navigation";
 import { useT } from "../../i18n";

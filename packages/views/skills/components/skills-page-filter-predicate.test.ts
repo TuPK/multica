@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { SkillListFilters } from "@multica/core/skills/stores";
-import type { Agent, Label, SkillSummary } from "@multica/core/types";
+import type { SkillListFilters } from "@delegora/core/skills/stores";
+import type { Agent, Label, SkillSummary } from "@delegora/core/types";
 import {
   matchesSkillSearch,
   rowMatchesFilters,

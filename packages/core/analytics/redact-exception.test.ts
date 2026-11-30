@@ -10,8 +10,8 @@ describe("redactText", () => {
 
   it("strips URL query strings that may carry tokens, keeping host + path", () => {
     expect(
-      redactText("fetch failed https://api.multica.ai/issues?token=abc123secret"),
-    ).toBe("fetch failed https://api.multica.ai/issues?[redacted]");
+      redactText("fetch failed https://api.delegora.io.vn/issues?token=abc123secret"),
+    ).toBe("fetch failed https://api.delegora.io.vn/issues?[redacted]");
   });
 
   it("redacts long opaque tokens (JWT / API key / uuid)", () => {

@@ -19,7 +19,7 @@ const PASSES = [
   { name: "system reduced motion", options: { reducedMotion: true }, reduced: true },
   {
     name: "Appearance Reduce motion",
-    options: { storage: { multica_appearance: JSON.stringify({ state: { reduceMotion: true }, version: 0 }) } },
+    options: { storage: { delegora_appearance: JSON.stringify({ state: { reduceMotion: true }, version: 0 }) } },
     reduced: true,
   },
 ];

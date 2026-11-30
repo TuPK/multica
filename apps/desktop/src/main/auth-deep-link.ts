@@ -29,7 +29,7 @@ function safeNonceEquals(expected: string, actual: string): boolean {
  *
  * Security invariants:
  * - Main generates the one-time nonce and appends it to the login URL.
- * - `multica://auth/callback` is accepted only when a login is pending,
+ * - `delegora://auth/callback` is accepted only when a login is pending,
  *   unexpired, and carries the exact matching nonce.
  * - Matching consumes the nonce (single-use; replays are rejected).
  * - A mismatched nonce does NOT clear a legitimate in-flight login, preventing

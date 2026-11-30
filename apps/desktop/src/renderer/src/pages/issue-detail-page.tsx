@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { IssueDetailRoute } from "@multica/views/issues/components";
+import { IssueDetailRoute } from "@delegora/views/issues/components";
 
 export function IssueDetailPage({ onDelete }: { onDelete?: () => void }) {
   // React Router hands `name` over decoded; on the plain issue route it is

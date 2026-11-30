@@ -64,7 +64,7 @@ const USAGE = `Usage: node scripts/dev-fixtures.mjs <all | chat | builder | issu
   --json    print the created ids and URLs as JSON instead of text; task adds task_id, auth_token and agent_id,
             guest adds guest_token and guest_user_id
 
-A held task stays running for the server's reconnect grace (MULTICA_RUNTIME_RECONNECT_GRACE,
+A held task stays running for the server's reconnect grace (DELEGORA_RUNTIME_RECONNECT_GRACE,
 3 hours by default), but without --hold the runtime itself shows offline after about 150 seconds.
 
 The app request goes to the person who started the run for an app the agent lacks or a personal
@@ -121,9 +121,9 @@ function parseCli(argv) {
 }
 
 function loadProfile(env) {
-  if (!env.MULTICA_DEV_PROFILE) fail("MULTICA_DEV_PROFILE is not set; run this through `make env-exec`.");
-  const home = env.MULTICA_DEV_PROFILES_HOME || join(homedir(), ".multica", "profiles");
-  const dir = join(home, env.MULTICA_DEV_PROFILE);
+  if (!env.DELEGORA_DEV_PROFILE) fail("DELEGORA_DEV_PROFILE is not set; run this through `make env-exec`.");
+  const home = env.DELEGORA_DEV_PROFILES_HOME || join(homedir(), ".delegora", "profiles");
+  const dir = join(home, env.DELEGORA_DEV_PROFILE);
   const file = join(dir, "config.json");
   let config;
   try {
@@ -166,7 +166,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const LONG_LOG_LINE =
   "2026-11-09T06:48:19.632113Z WARN  daemon/claim runtime=4f1c2a7e-0b8d-4c55-9a51-2f0f7a3c9e10 task=0193c2d4-5b6a-7e8f-9a0b-1c2d3e4f5a6b " +
   "agent=fixture-agent attempt=3 elapsed_ms=48213 queue_depth=17 lease_expires_at=2026-11-09T06:53:19Z " +
-  'reason="prepare lease extended twice; workspace checkout still copying node_modules from cache /Users/dev/multica_workspaces/dev/4f1c2a7e/workdir"';
+  'reason="prepare lease extended twice; workspace checkout still copying node_modules from cache /Users/dev/delegora_workspaces/dev/4f1c2a7e/workdir"';
 
 const WIDE_TABLE = `| Runtime | Provider | Region | p50 latency | p95 latency | Error rate | Tasks / day | Queue depth | Last deploy | Owner |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -237,7 +237,7 @@ I drafted **Runtime Watch** around that report. Should it post to an issue every
 // Mirrors encodeBuilderInput in packages/core/agents/builder-protocol.ts, so the
 // studio decodes the user turn the way it decodes one it sent itself.
 function builderInput(runtime) {
-  return `MULTICA_AGENT_BUILDER_INPUT\n${JSON.stringify(
+  return `DELEGORA_AGENT_BUILDER_INPUT\n${JSON.stringify(
     {
       user_request: BUILDER_PROMPT,
       current_draft: {
@@ -539,7 +539,7 @@ const GUEST_ISSUES = {
 
 const guestMention = (guest) => `[@${guest.name}](mention://member/${guest.id})`;
 // `make up` writes the code into the env file, which `make env-exec` exports.
-const devCode = () => process.env.MULTICA_DEV_VERIFICATION_CODE || "888888";
+const devCode = () => process.env.DELEGORA_DEV_VERIFICATION_CODE || "888888";
 
 // -------------------------------------------------------------- fixtures ---
 
@@ -723,7 +723,7 @@ async function ensureMember(request, profile) {
   await post("/auth/send-code", { email: MEMBER_EMAIL });
   const { token } = await post("/auth/verify-code", {
     email: MEMBER_EMAIL,
-    code: process.env.MULTICA_DEV_VERIFICATION_CODE || "888888",
+    code: process.env.DELEGORA_DEV_VERIFICATION_CODE || "888888",
   });
   const asMember = client({ ...profile, token });
   await asMember("PATCH", "/api/me", { name: "Alice" });
@@ -742,7 +742,7 @@ async function ensureMember(request, profile) {
 // Calls the apps gateway the claim handed this run, the way an agent's MCP
 // client does. Null when the claim has none: Composio is off.
 function appsGateway(task) {
-  const server = task.agent?.mcp_config?.mcpServers?.multica_apps ?? task.mcp_config?.mcpServers?.multica_apps;
+  const server = task.agent?.mcp_config?.mcpServers?.delegora_apps ?? task.mcp_config?.mcpServers?.delegora_apps;
   if (!server?.url) return null;
   let id = 0;
   return async function call(name, args = {}) {
@@ -1176,7 +1176,7 @@ async function main() {
   }
   if (result.guest && !json) {
     const { guest_email, guest_code, guest_token, inbox_unread_issues } = result.guest;
-    console.log(`[dev-fixtures] ${"".padEnd(12)}sign in as ${guest_email} with code ${guest_code}, or set localStorage multica_token:`);
+    console.log(`[dev-fixtures] ${"".padEnd(12)}sign in as ${guest_email} with code ${guest_code}, or set localStorage delegora_token:`);
     console.log(`[dev-fixtures] ${"".padEnd(12)}${guest_token}`);
     console.log(`[dev-fixtures] ${"".padEnd(12)}${inbox_unread_issues} unread issues in the guest's Inbox`);
   }

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { errorCode } from "@multica/core/api";
-import { companySquadMembersOptions } from "@multica/core/company";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { errorCode } from "@delegora/core/api";
+import { companySquadMembersOptions } from "@delegora/core/company";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   initiativeActions,
   useAdvanceInitiative,
@@ -16,8 +16,8 @@ import {
   useShelveInitiative,
   type Initiative,
   type PipelineStage,
-} from "@multica/core/pipeline";
-import { useCurrentMember } from "@multica/core/permissions";
+} from "@delegora/core/pipeline";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -26,9 +26,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 
 // The server's stable codes for a refused transition. Any other code, or none,

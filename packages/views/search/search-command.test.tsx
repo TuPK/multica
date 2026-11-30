@@ -2,34 +2,34 @@ import { act, type ReactNode } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import { DEFAULT_APPEARANCE, useAppearanceStore, useInstalledThemesStore } from "@multica/core/appearance";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses/queries";
+import { DEFAULT_APPEARANCE, useAppearanceStore, useInstalledThemesStore } from "@delegora/core/appearance";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses/queries";
 import {
   useCommandBarContextStore,
   useSearchStore,
   type CommandBarContext,
-} from "@multica/core/command-bar";
-import { takeInboxBarAction } from "@multica/core/inbox/auto-archive";
-import { inboxUnreadSummaryOptions } from "@multica/core/inbox/queries";
-import { useActiveIssueViewStore } from "@multica/core/issue-views/active-view-store";
-import { issueViewEverywhereOptions } from "@multica/core/issue-views/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { configStore } from "@multica/core/config";
-import { docTreeOptions } from "@multica/core/docs";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { issueDetailOptions, issueTasksOptions, issueTimelineOptions } from "@multica/core/issues/queries";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { quickActionListOptions } from "@multica/core/quick-actions";
-import { WORKSPACE_PAGES } from "@multica/core/paths";
-import type { Issue } from "@multica/core/types";
+} from "@delegora/core/command-bar";
+import { takeInboxBarAction } from "@delegora/core/inbox/auto-archive";
+import { inboxUnreadSummaryOptions } from "@delegora/core/inbox/queries";
+import { useActiveIssueViewStore } from "@delegora/core/issue-views/active-view-store";
+import { issueViewEverywhereOptions } from "@delegora/core/issue-views/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { configStore } from "@delegora/core/config";
+import { docTreeOptions } from "@delegora/core/docs";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { issueDetailOptions, issueTasksOptions, issueTimelineOptions } from "@delegora/core/issues/queries";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { quickActionListOptions } from "@delegora/core/quick-actions";
+import { WORKSPACE_PAGES } from "@delegora/core/paths";
+import type { Issue } from "@delegora/core/types";
 import {
   agentListOptions,
   memberListOptions,
   skillListOptions,
   squadListOptions,
   workspaceListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { RESOURCES } from "../locales";
 import enLayout from "../locales/en/layout.json";
 import zhHansProjects from "../locales/zh-Hans/projects.json";
@@ -37,7 +37,7 @@ import { registerComposerFocus } from "../issues/components/composer-focus";
 import { SearchCommand } from "./search-command";
 import { DOC_SEARCH_DEBOUNCE_MS } from "./use-doc-search";
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog([]),
 }));
 
@@ -85,7 +85,7 @@ const {
     ),
     mockPush: vi.fn(),
     mockPathname: { current: "/ws-test/issues" },
-    mockGetShareableUrl: vi.fn((p: string) => `https://app.multica/${p}`),
+    mockGetShareableUrl: vi.fn((p: string) => `https://app.delegora/${p}`),
     mockRecentItems: { current: [] as Array<{ id: string; visitedAt: number }> },
     mockOpenModal: vi.fn(),
     mockToast: toast,
@@ -167,15 +167,15 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: mockApi,
 }));
 
-vi.mock("@multica/core/auth", async (importOriginal) => {
+vi.mock("@delegora/core/auth", async (importOriginal) => {
   const state = { user: { id: "user-me", name: "Me Myself", email: "me@example.com" } };
   return {
-    ...(await importOriginal<typeof import("@multica/core/auth")>()),
+    ...(await importOriginal<typeof import("@delegora/core/auth")>()),
     useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), {
       getState: () => state,
     }),
@@ -185,18 +185,18 @@ vi.mock("@multica/core/auth", async (importOriginal) => {
 const composio = vi.hoisted(() => ({ available: true }));
 vi.mock("../common/use-composio-available", () => ({ useComposioAvailable: () => composio.available }));
 
-vi.mock("@multica/core/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/hooks")>()),
+vi.mock("@delegora/core/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/hooks")>()),
   useWorkspaceId: () => "ws-test",
 }));
 
-vi.mock("@multica/core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core")>()),
+vi.mock("@delegora/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core")>()),
   useWorkspaceId: () => "ws-test",
 }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return {
     ...actual,
     useWorkspacePaths: () => actual.paths.workspace("ws-test"),
@@ -210,8 +210,8 @@ vi.mock("../common/actor-avatar", () => ({
   ),
 }));
 
-vi.mock("@multica/core/issues/stores", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/issues/stores")>();
+vi.mock("@delegora/core/issues/stores", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/issues/stores")>();
   const EMPTY: Array<{ id: string; visitedAt: number }> = [];
   return {
     ...actual,
@@ -236,10 +236,10 @@ vi.mock("@multica/core/issues/stores", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/modals", async (importOriginal) => {
+vi.mock("@delegora/core/modals", async (importOriginal) => {
   const state = { open: mockOpenModal };
   return {
-    ...(await importOriginal<typeof import("@multica/core/modals")>()),
+    ...(await importOriginal<typeof import("@delegora/core/modals")>()),
     useModalStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), {
       getState: () => state,
     }),
@@ -258,7 +258,7 @@ vi.mock("../navigation/context", () => {
   return { useNavigation: adapter, useOptionalNavigation: adapter };
 });
 
-vi.mock("@multica/ui/components/common/theme-provider", () => ({
+vi.mock("@delegora/ui/components/common/theme-provider", () => ({
   useTheme: () => ({ theme: mockTheme.current, setTheme: mockSetTheme }),
 }));
 
@@ -392,7 +392,7 @@ describe("SearchCommand", () => {
     configStore.getState().setFeatureFlags({ [DOCS_V1_FLAG]: true });
     mockPush.mockReset();
     mockPathname.current = "/ws-test/issues";
-    mockGetShareableUrl.mockReset().mockImplementation((p: string) => `https://app.multica/${p}`);
+    mockGetShareableUrl.mockReset().mockImplementation((p: string) => `https://app.delegora/${p}`);
     mockRecentItems.current = [];
     mockOpenModal.mockReset();
     mockToast.mockReset();
@@ -562,7 +562,7 @@ describe("SearchCommand", () => {
       fireEvent.click(await screen.findByText("Settings"), { metaKey: true });
 
       expect(open).toHaveBeenCalledWith(
-        "https://app.multica//ws-test/settings",
+        "https://app.delegora//ws-test/settings",
         "_blank",
         "noopener,noreferrer",
       );
@@ -580,7 +580,7 @@ describe("SearchCommand", () => {
       fireEvent.keyDown(input(), { key: "Enter", metaKey: true });
 
       expect(open).toHaveBeenCalledWith(
-        "https://app.multica//ws-test/settings",
+        "https://app.delegora//ws-test/settings",
         "_blank",
         "noopener,noreferrer",
       );
@@ -1039,7 +1039,7 @@ describe("SearchCommand", () => {
       fireEvent.click(await rowText("Open bugs"), { metaKey: true });
 
       expect(open).toHaveBeenCalledWith(
-        "https://app.multica//ws-test/issues?view=view-bugs",
+        "https://app.delegora//ws-test/issues?view=view-bugs",
         "_blank",
         "noopener,noreferrer",
       );
@@ -1173,7 +1173,7 @@ describe("SearchCommand", () => {
       await user.type(input(), "copy");
       await user.click(await rowText("Copy issue link"));
 
-      await waitFor(() => expect(writeSpy).toHaveBeenCalledWith("https://app.multica//ws-test/issues/MUL-42"));
+      await waitFor(() => expect(writeSpy).toHaveBeenCalledWith("https://app.delegora//ws-test/issues/MUL-42"));
 
       act(() => useSearchStore.setState({ open: true }));
       await user.type(input(), "copy");

@@ -8,14 +8,14 @@ import {
   type ShortcutActionId,
   type ShortcutChord,
   type ShortcutPlatform,
-} from "@multica/core/shortcuts";
+} from "@delegora/core/shortcuts";
 import {
   Kbd,
   KbdGlyph,
   type KbdGlyphName,
   type KbdSize,
-} from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 
 type ShortcutToken = {
   id: string;

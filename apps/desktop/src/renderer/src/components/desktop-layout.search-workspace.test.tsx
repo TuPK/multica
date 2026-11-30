@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
-import { CoreProvider } from "@multica/core/platform";
-import { useSearchStore } from "@multica/core/command-bar";
-import { useAuthStore } from "@multica/core/auth";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { workspaceListOptions } from "@multica/core/workspace";
-import { RESOURCES } from "@multica/views/locales";
+import { CoreProvider } from "@delegora/core/platform";
+import { useSearchStore } from "@delegora/core/command-bar";
+import { useAuthStore } from "@delegora/core/auth";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { workspaceListOptions } from "@delegora/core/workspace";
+import { RESOURCES } from "@delegora/views/locales";
 import { useTabStore } from "@/stores/tab-store";
 import { getAppRouter } from "@/platform/tab-coordinator";
 import { createDesktopLocaleAdapter } from "@/platform/i18n-adapter";
@@ -153,7 +153,7 @@ beforeAll(async () => {
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Missing fixture HTTP port");
   baseUrl = `http://127.0.0.1:${address.port}`;
-  localStorage.setItem("multica_token", "synthetic-loopback-token");
+  localStorage.setItem("delegora_token", "synthetic-loopback-token");
   const native = {
     platform: "darwin",
     windowContext: { kind: "main" },

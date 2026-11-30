@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/accountdeletion"
+	"github.com/TuPK/multica/platform-management/accountdeletion"
 )
 
 // userColumnNames are the exact column names that can hold a user id, besides

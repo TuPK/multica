@@ -1,4 +1,4 @@
-import type { AppAccountScope, AppsOverview } from "@multica/core/types";
+import type { AppAccountScope, AppsOverview } from "@delegora/core/types";
 import { appAccountStatus, type AppAccountStatus } from "../../common/app-status";
 
 /**

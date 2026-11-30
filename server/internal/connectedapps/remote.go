@@ -15,10 +15,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	composiointeg "github.com/multica-ai/multica/server/internal/integrations/composio"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/remotemcp"
+	composiointeg "github.com/TuPK/multica/server/internal/integrations/composio"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/remotemcp"
 )
 
 // RemoteApp is an app whose own MCP server Delegora connects to as an OAuth
@@ -40,7 +40,7 @@ var BuiltinRemoteApps = []RemoteApp{
 
 // RemoteProvider tags a remote MCP app in a run's connected-app metadata. Its
 // tools are served under their own MCP server, not the apps_* meta tools.
-const RemoteProvider = "multica_remote"
+const RemoteProvider = "delegora_remote"
 
 // RemoteCallbackPath is the public OAuth redirect URI path.
 const RemoteCallbackPath = "/api/apps/oauth/callback"

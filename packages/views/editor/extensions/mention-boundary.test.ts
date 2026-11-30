@@ -4,7 +4,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Suggestion } from "@tiptap/suggestion";
 import type { QueryClient } from "@tanstack/react-query";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { createMarkdownPasteExtension } from "./markdown-paste";
 import { SuggestionTriggerArmingExtension } from "./suggestion-trigger-arming";
 
@@ -15,22 +15,22 @@ import { SuggestionTriggerArmingExtension } from "./suggestion-trigger-arming";
 // whether the picker opens lives inside Tiptap's `findSuggestionMatch` and
 // @tiptap/suggestion's `shouldShow` call, not in anything this package owns.
 
-vi.mock("@multica/core/platform", () => ({
+vi.mock("@delegora/core/platform", () => ({
   getCurrentWsId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ iconOf: () => null, colorOf: () => null }),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     searchIssues: vi.fn().mockResolvedValue({ issues: [] }),
     searchProjects: vi.fn().mockResolvedValue({ projects: [] }),
   },
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: { getState: () => ({ user: { id: "u1" } }) },
 }));
 

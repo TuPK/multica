@@ -6,7 +6,7 @@ import { api } from "@/data/api";
 import { clearSsoVerifier, takeSsoVerifier } from "@/lib/sso-handoff";
 
 /**
- * Landing route for multica://sso-complete, the end of the system-browser SSO
+ * Landing route for delegora://sso-complete, the end of the system-browser SSO
  * flow. `code` is exchanged (with the in-memory verifier) for a session;
  * `error` or any failure returns to /login with a message.
  */

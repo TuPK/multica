@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { FlowDraftEditorPage } from "@multica/views/squads/flow-designer";
+import { FlowDraftEditorPage } from "@delegora/views/squads/flow-designer";
 
 export default function FlowDraftEditorRoute({
   params,

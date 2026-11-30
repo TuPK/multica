@@ -11,9 +11,9 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
-import { cn } from "@multica/ui/lib/utils";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { FileUploadButton } from "@delegora/ui/components/common/file-upload-button";
+import { cn } from "@delegora/ui/lib/utils";
 import { useEditorUpload } from "./use-editor-upload";
 
 type AttachableTextareaProps = Omit<ComponentProps<typeof Textarea>, "value" | "onChange"> & {

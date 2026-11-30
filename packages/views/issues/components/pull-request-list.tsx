@@ -18,7 +18,7 @@ import {
   GitPullRequestDraft,
   TriangleAlert,
   XCircle,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   issuePullRequestsOptions,
   derivePullRequestVerdict,
@@ -29,15 +29,15 @@ import {
   useSetIssuePRAutoComplete,
   useUnlinkIssuePullRequest,
   type PullRequestVerdict,
-} from "@multica/core/github";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+} from "@delegora/core/github";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import type {
   GitHubPullRequest,
   PRAutoComplete,
-} from "@multica/core/types";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
+} from "@delegora/core/types";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,8 +45,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT, useTimeAgo } from "../../i18n";
 import { useStatusLabel } from "../utils/status-label";
 import { StatusIcon } from "./status-icon";

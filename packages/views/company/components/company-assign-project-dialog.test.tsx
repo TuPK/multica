@@ -8,9 +8,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { projectKeys } from "@multica/core/projects/queries";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { Project, Squad } from "@multica/core/types";
+import { projectKeys } from "@delegora/core/projects/queries";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { Project, Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyAssignProjectDialog } from "./company-assign-project-dialog";
 
@@ -19,9 +19,9 @@ const mutations = vi.hoisted(() => ({
   unassign: vi.fn(),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useAssignSquadProject: () => ({ mutate: mutations.assign, isPending: false }),
   useUnassignSquadProject: () => ({ mutate: mutations.unassign, isPending: false }),
 }));

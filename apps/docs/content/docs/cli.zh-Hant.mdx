@@ -88,7 +88,7 @@ delegora workspace list
 delegora workspace switch <slug>
 ```
 
-之後的命令會使用這個工作區。單次命令可以透過 `--workspace-id` 臨時覆蓋，也可以設定 `MULTICA_WORKSPACE_ID`。
+之後的命令會使用這個工作區。單次命令可以透過 `--workspace-id` 臨時覆蓋，也可以設定 `DELEGORA_WORKSPACE_ID`。
 
 邀請成員：
 
@@ -331,7 +331,7 @@ delegora env list
 delegora env stop web
 ```
 
-`delegora env`（完整寫法 `delegora environment`）啟動倉庫在 `.multica/environments.toml` 裡宣告的環境。環境由守護程序託管，執行結束後繼續執行，顯示在任務側欄裡，TTL 到期時停止。`start` 會等環境能回應後印出它的 URL。這些命令使用目前執行的憑據，所以只能在 AI 代理的執行中使用；在你自己的電腦上請用任務側欄。檔案格式和範例見[環境](/environments)。
+`delegora env`（完整寫法 `delegora environment`）啟動倉庫在 `.delegora/environments.toml` 裡宣告的環境。環境由守護程序託管，執行結束後繼續執行，顯示在任務側欄裡，TTL 到期時停止。`start` 會等環境能回應後印出它的 URL。這些命令使用目前執行的憑據，所以只能在 AI 代理的執行中使用；在你自己的電腦上請用任務側欄。檔案格式和範例見[環境](/environments)。
 
 ## 專案、工作區和自動化
 
@@ -440,7 +440,7 @@ delegora agent list --output json
 
 ## Profile 與配置
 
-預設配置儲存在 `~/.multica/config.json`。使用 `--profile <name>` 可以隔離另一套服務地址、令牌、預設工作區和守護程序狀態：
+預設配置儲存在 `~/.delegora/config.json`。使用 `--profile <name>` 可以隔離另一套服務地址、令牌、預設工作區和守護程序狀態：
 
 ```bash
 delegora setup self-host --profile staging \
@@ -450,7 +450,7 @@ delegora setup self-host --profile staging \
 delegora issue list --profile staging
 ```
 
-命名 profile 儲存在 `~/.multica/profiles/<name>/config.json`。檢視當前值：
+命名 profile 儲存在 `~/.delegora/profiles/<name>/config.json`。檢視當前值：
 
 ```bash
 delegora config show
@@ -558,7 +558,7 @@ CLI 配置檔案包含可代表你訪問 Delegora 的令牌。不要提交到倉
 
 | 命令 | 子命令 | 用途 | 關鍵 flag |
 | --- | --- | --- | --- |
-| `daemon` | `start` | 啟動本機守護程序 | `--foreground`、`--device-name`、`--runtime-name`、`--workspaces-root`、`--poll-interval`、`--heartbeat-interval`、`--agent-timeout`（`0` 表示不設上限）、`--max-concurrent-tasks`、`--no-auto-update`；均有對應的 `MULTICA_*` 環境變數 |
+| `daemon` | `start` | 啟動本機守護程序 | `--foreground`、`--device-name`、`--runtime-name`、`--workspaces-root`、`--poll-interval`、`--heartbeat-interval`、`--agent-timeout`（`0` 表示不設上限）、`--max-concurrent-tasks`、`--no-auto-update`；均有對應的 `DELEGORA_*` 環境變數 |
 | | `stop` / `status` / `restart` | 停止、檢視狀態、重啟（`restart` 與 `start` 同一套 flag） | |
 | | `logs` | 檢視守護程序日誌 | `--follow`、`--lines` |
 | | `disk-usage` | 檢視本機磁碟佔用 | `--by-workspace`、`--by-task`、`--top` |

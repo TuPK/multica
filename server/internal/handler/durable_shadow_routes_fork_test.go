@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The shadow run routes (durable spec 9.4 and 9.5): a person sees the estimate, and a start over

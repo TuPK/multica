@@ -88,7 +88,7 @@ delegora workspace list
 delegora workspace switch <slug>
 ```
 
-之后的命令会使用这个工作区。单次命令可以通过 `--workspace-id` 临时覆盖，也可以设置 `MULTICA_WORKSPACE_ID`。
+之后的命令会使用这个工作区。单次命令可以通过 `--workspace-id` 临时覆盖，也可以设置 `DELEGORA_WORKSPACE_ID`。
 
 邀请成员：
 
@@ -340,7 +340,7 @@ delegora env list
 delegora env stop web
 ```
 
-`delegora env`（完整写法 `delegora environment`）启动仓库在 `.multica/environments.toml` 里声明的环境。环境由守护进程托管，运行结束后继续运行，显示在任务侧栏里，TTL 到期时停止。`start` 会等环境能响应后打印它的 URL。这些命令使用当前运行的凭据，所以只能在智能体的运行中使用；在你自己的电脑上请用任务侧栏。文件格式和示例见[环境](/environments)。
+`delegora env`（完整写法 `delegora environment`）启动仓库在 `.delegora/environments.toml` 里声明的环境。环境由守护进程托管，运行结束后继续运行，显示在任务侧栏里，TTL 到期时停止。`start` 会等环境能响应后打印它的 URL。这些命令使用当前运行的凭据，所以只能在智能体的运行中使用；在你自己的电脑上请用任务侧栏。文件格式和示例见[环境](/environments)。
 
 ## 项目、工作区和自动化
 
@@ -449,7 +449,7 @@ delegora agent list --output json
 
 ## Profile 与配置
 
-默认配置保存在 `~/.multica/config.json`。使用 `--profile <name>` 可以隔离另一套服务地址、令牌、默认工作区和守护进程状态：
+默认配置保存在 `~/.delegora/config.json`。使用 `--profile <name>` 可以隔离另一套服务地址、令牌、默认工作区和守护进程状态：
 
 ```bash
 delegora setup self-host --profile staging \
@@ -459,7 +459,7 @@ delegora setup self-host --profile staging \
 delegora issue list --profile staging
 ```
 
-命名 profile 保存在 `~/.multica/profiles/<name>/config.json`。查看当前值：
+命名 profile 保存在 `~/.delegora/profiles/<name>/config.json`。查看当前值：
 
 ```bash
 delegora config show
@@ -567,7 +567,7 @@ CLI 配置文件包含可代表你访问 Delegora 的令牌。不要提交到仓
 
 | 命令 | 子命令 | 用途 | 关键 flag |
 | --- | --- | --- | --- |
-| `daemon` | `start` | 启动本机守护进程 | `--foreground`、`--device-name`、`--runtime-name`、`--workspaces-root`、`--poll-interval`、`--heartbeat-interval`、`--agent-timeout`（`0` 表示不设上限）、`--max-concurrent-tasks`、`--no-auto-update`；均有对应的 `MULTICA_*` 环境变量 |
+| `daemon` | `start` | 启动本机守护进程 | `--foreground`、`--device-name`、`--runtime-name`、`--workspaces-root`、`--poll-interval`、`--heartbeat-interval`、`--agent-timeout`（`0` 表示不设上限）、`--max-concurrent-tasks`、`--no-auto-update`；均有对应的 `DELEGORA_*` 环境变量 |
 | | `stop` / `status` / `restart` | 停止、查看状态、重启（`restart` 与 `start` 同一套 flag） | |
 | | `logs` | 查看守护进程日志 | `--follow`、`--lines` |
 | | `disk-usage` | 查看本机磁盘占用 | `--by-workspace`、`--by-task`、`--top` |

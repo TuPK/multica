@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { publishPayload, type Proposal } from "@multica/core/company";
-import { Badge } from "@multica/ui/components/ui/badge";
+import { publishPayload, type Proposal } from "@delegora/core/company";
+import { Badge } from "@delegora/ui/components/ui/badge";
 import {
   Calendar,
   Clock,
@@ -10,8 +10,8 @@ import {
   Globe,
   Megaphone,
   Tag,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { PrincipalPredictionLine } from "../../durable/principal/prediction-line";
 import { useT } from "../../i18n";
 import { CompanyProposalDecision } from "./company-proposal-decision";

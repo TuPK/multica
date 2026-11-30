@@ -15,7 +15,7 @@
  */
 
 import { useMemo, type CSSProperties } from "react";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { highlightCodeHtml } from "./syntax-highlight";
 import { highlightToLines } from "../common/task-transcript/diff-highlight";
 import "./styles/code.css";

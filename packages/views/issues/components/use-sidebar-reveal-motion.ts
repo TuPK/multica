@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { prefersReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT_CSS, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 
 function fold(element: HTMLElement | null, open: boolean) {
   const slot = element?.closest<HTMLElement>("[data-issue-sidebar-section]");

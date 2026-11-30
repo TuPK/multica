@@ -5,8 +5,8 @@ import { useState, type ReactNode } from "react";
 import {
   collectDeliverableFiles,
   type DeliverableFile,
-} from "@multica/core/attachments/deliverables";
-import type { Attachment, TimelineEntry } from "@multica/core/types";
+} from "@delegora/core/attachments/deliverables";
+import type { Attachment, TimelineEntry } from "@delegora/core/types";
 import { renderWithI18n } from "../../../test/i18n";
 
 const {
@@ -27,18 +27,18 @@ const {
   originalBlobMock: vi.fn(async (_id: string) => new Blob(["original"], { type: "image/jpeg" })),
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { getBaseUrl: () => "", getAttachmentOriginalBlob: originalBlobMock },
 }));
 
-vi.mock("@multica/ui/lib/clipboard", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/ui/lib/clipboard")>()),
+vi.mock("@delegora/ui/lib/clipboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/ui/lib/clipboard")>()),
   copyImage: copyImageMock,
   copyText: copyTextMock,
 }));
 
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({
     getActorName: (type: string, id: string) => (type === "agent" ? `Agent ${id}` : `Member ${id}`),
   }),
@@ -57,7 +57,7 @@ vi.mock("../../../editor/hooks/use-inline-media-url", () => ({
   useAttachmentThumbnailURL: (_id: string, path: string) => ({ url: path, pending: false, failed: false }),
 }));
 
-vi.mock("@multica/core/workspace/avatar-url", () => ({
+vi.mock("@delegora/core/workspace/avatar-url", () => ({
   resolvePublicFileUrl: (url: string) => url,
 }));
 
@@ -570,8 +570,8 @@ describe("a thumbnail tile's right-click menu", () => {
   it.each(surfaces)(
     "%s: without the async Clipboard API, offers the original in the viewer instead of a copy that fails",
     async (_surface, renderSurface) => {
-      const actual = await vi.importActual<typeof import("@multica/ui/lib/clipboard")>(
-        "@multica/ui/lib/clipboard",
+      const actual = await vi.importActual<typeof import("@delegora/ui/lib/clipboard")>(
+        "@delegora/ui/lib/clipboard",
       );
       copyImageMock.mockImplementation(actual.copyImage);
       onTestFinished(() => {

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Bot, Users } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Bot, Users } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   AVATAR_SIZE_PX,
   DEFAULT_AVATAR_SIZE,
   type AvatarSize,
-} from "@multica/ui/lib/avatar-size";
-import { parseAvatarEmoji } from "@multica/ui/lib/avatar-emoji";
-import { MulticaIcon } from "./multica-icon";
+} from "@delegora/ui/lib/avatar-size";
+import { parseAvatarEmoji } from "@delegora/ui/lib/avatar-emoji";
+import { DelegoraIcon } from "./delegora-icon";
 
 interface ActorAvatarProps {
   name: string;
@@ -60,7 +60,7 @@ function ActorAvatar({
         // The system mark draws a round tile; filling the box with the tile
         // colour keeps it whole when a theme squares the avatar.
         showsSystemMark
-          ? "bg-multica-ink dark:bg-multica-paper"
+          ? "bg-delegora-ink dark:bg-delegora-paper"
           : (!avatarUrl || emoji || imgError) && "bg-muted text-muted-foreground",
         className,
         // rounded-avatar stays last so a call-site `className` can never
@@ -87,7 +87,7 @@ function ActorAvatar({
         />
       ) : isSystem ? (
         // `size` only picks the optical size; the slot decides the rendered size.
-        <MulticaIcon shape="circle" size={AVATAR_SIZE_PX[size]} style={{ width: "100%", height: "100%" }} />
+        <DelegoraIcon shape="circle" size={AVATAR_SIZE_PX[size]} style={{ width: "100%", height: "100%" }} />
       ) : isAgent ? (
         <Bot style={{ width: scaled(0.55), height: scaled(0.55) }} />
       ) : isSquad ? (

@@ -21,7 +21,7 @@ export const useCompanyBriefStore = create<CompanyBriefState>()(
       markBriefSeen: (briefId) => set({ lastSeenBriefId: briefId }),
     }),
     {
-      name: "multica_office_brief",
+      name: "delegora_office_brief",
       storage: createJSONStorage(() => createWorkspaceAwareStorage(defaultStorage)),
     },
   ),

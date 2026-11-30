@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 )
 
 // enricherFakeClient is a programmable APIClient for enricher tests. It

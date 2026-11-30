@@ -10,7 +10,7 @@
  * cookies, desktop uses localStorage via StorageAdapter.
  */
 import { create } from "zustand";
-import type { User } from "@multica/core/types";
+import type { User } from "@delegora/core/types";
 import { api, ApiError, type LoginResponse, type VerifyCodeResponse } from "./api";
 import { clearToken, getToken, setToken } from "./secure-storage";
 import { invalidateSessionEpoch } from "./session-epoch";

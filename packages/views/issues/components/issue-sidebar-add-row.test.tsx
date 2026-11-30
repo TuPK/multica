@@ -9,23 +9,23 @@ import type {
   IssueWakeup,
   ListGitHubInstallationsResponse,
   ListVCSConnectionsResponse,
-} from "@multica/core/types";
-import { githubInstallationsOptions, issuePullRequestsOptions } from "@multica/core/github";
-import { vcsConnectionsOptions } from "@multica/core/vcs/queries";
-import { issueDetailOptions, issueDuplicatesOptions, issueEnvironmentsOptions } from "@multica/core/issues/queries";
-import { issueWakeupsOptions } from "@multica/core/issues";
-import { useIssueSidebarSectionsStore } from "@multica/core/issues/stores";
+} from "@delegora/core/types";
+import { githubInstallationsOptions, issuePullRequestsOptions } from "@delegora/core/github";
+import { vcsConnectionsOptions } from "@delegora/core/vcs/queries";
+import { issueDetailOptions, issueDuplicatesOptions, issueEnvironmentsOptions } from "@delegora/core/issues/queries";
+import { issueWakeupsOptions } from "@delegora/core/issues";
+import { useIssueSidebarSectionsStore } from "@delegora/core/issues/stores";
 import { renderWithI18n } from "../../test/i18n";
 import { IssueSidebarAddRow, useIssueSidebarAddables } from "./issue-sidebar-add-row";
 
 let repos: unknown[] = [{ url: "https://github.com/acme/app" }];
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useCurrentWorkspace: () => ({ id: "ws-1", repos }),
 }));
 
-vi.mock("@multica/core/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/hooks")>()),
+vi.mock("@delegora/core/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/hooks")>()),
   useWorkspaceId: () => "ws-1",
 }));
 vi.mock("../utils/status-options", () => ({ useIssueStatusOptions: () => ({ options: [], workflow: null }) }));

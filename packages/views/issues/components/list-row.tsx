@@ -7,15 +7,15 @@ import { CSS } from "@dnd-kit/utilities";
 import { AppLink } from "../../navigation";
 import type { Issue, Project,
   IssueProperty,
-} from "@multica/core/types";
-import { formatDateOnly } from "@multica/core/issues/date";
+} from "@delegora/core/types";
+import { formatDateOnly } from "@delegora/core/issues/date";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { PropertyIcon } from "../../common/property-icon";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
 import { useQuery } from "@tanstack/react-query";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { propertyListOptions } from "@multica/core/properties";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { propertyListOptions } from "@delegora/core/properties";
 import { CustomPropertyValueDisplay } from "./pickers/custom-property-picker";
 import { ProjectIcon } from "../../projects/components/project-icon";
 import { PriorityIcon } from "./priority-icon";

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Uploads from our servers to the WeChat CDN were measured at ~20 KB/s, so a

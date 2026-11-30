@@ -47,11 +47,11 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -67,12 +67,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        ko: "https://www.multica.ai/docs/ko/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        ko: "https://www.delegora.io.vn/docs/ko/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -82,12 +82,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        ja: "https://www.multica.ai/docs/ja/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        ja: "https://www.delegora.io.vn/docs/ja/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -97,12 +97,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "zh-Hant": "https://www.multica.ai/docs/zh-Hant/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        "zh-Hant": "https://www.delegora.io.vn/docs/zh-Hant/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -112,12 +112,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        fr: "https://www.multica.ai/docs/fr/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        fr: "https://www.delegora.io.vn/docs/fr/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -127,12 +127,12 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates(["agents"])).toEqual({
-      canonical: "https://www.multica.ai/docs/agents",
+      canonical: "https://www.delegora.io.vn/docs/agents",
       languages: {
-        en: "https://www.multica.ai/docs/agents",
-        zh: "https://www.multica.ai/docs/zh/agents",
-        "pt-BR": "https://www.multica.ai/docs/pt-BR/agents",
-        "x-default": "https://www.multica.ai/docs/agents",
+        en: "https://www.delegora.io.vn/docs/agents",
+        zh: "https://www.delegora.io.vn/docs/zh/agents",
+        "pt-BR": "https://www.delegora.io.vn/docs/pt-BR/agents",
+        "x-default": "https://www.delegora.io.vn/docs/agents",
       },
     });
   });
@@ -141,11 +141,11 @@ describe("docsAlternates", () => {
     const { docsAlternates } = await import("./site");
 
     expect(docsAlternates([])).toEqual({
-      canonical: "https://www.multica.ai/docs",
+      canonical: "https://www.delegora.io.vn/docs",
       languages: {
-        en: "https://www.multica.ai/docs",
-        zh: "https://www.multica.ai/docs/zh",
-        "x-default": "https://www.multica.ai/docs",
+        en: "https://www.delegora.io.vn/docs",
+        zh: "https://www.delegora.io.vn/docs/zh",
+        "x-default": "https://www.delegora.io.vn/docs",
       },
     });
   });

@@ -78,8 +78,8 @@ export async function signIn(page: Page, api: TestApiClient) {
   const token = api.getToken();
   if (!token) throw new Error("the persona has no token");
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
 }
 

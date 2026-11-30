@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	sdk "github.com/multica-ai/multica/server/pkg/composio"
+	sdk "github.com/TuPK/multica/server/pkg/composio"
 )
 
 // catalogFakeSDK serves a toolkit catalog and records the auth configs

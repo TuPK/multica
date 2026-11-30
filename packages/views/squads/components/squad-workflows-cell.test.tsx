@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
-import type { Squad } from "@multica/core/types";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { SquadWorkflowsCell } from "./squad-workflows-cell";
 

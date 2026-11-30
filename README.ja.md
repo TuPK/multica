@@ -33,7 +33,7 @@ Delegora はソース公開型のワークスペースです。チームメイ�
   </a>
 </p>
 
-[Web サイト](https://multica.ai) · [ドキュメント](https://multica.ai/docs/ja) · [クイックスタート](https://multica.ai/docs/ja/cloud-quickstart) · [ダウンロード](https://multica.ai/download) · [ビジョン](VISION.md) · [セルフホスト](https://multica.ai/docs/ja/self-host-quickstart) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/MulticaAI)
+[Web サイト](https://delegora.io.vn) · [ドキュメント](https://delegora.io.vn/docs/ja) · [クイックスタート](https://delegora.io.vn/docs/ja/cloud-quickstart) · [ダウンロード](https://delegora.io.vn/download) · [ビジョン](VISION.md) · [セルフホスト](https://delegora.io.vn/docs/ja/self-host-quickstart) · [Discord](https://discord.gg/W8gYBn226t) · [X](https://x.com/DelegoraAI)
 
 **[English](README.md) | [简体中文](README.zh.md) | 日本語 | [Português (Brasil)](README.pt-BR.md)**
 
@@ -65,7 +65,7 @@ Delegora は、こうしたエージェントとチームメイトを 1 つの�
 次のような場合に向いています。
 
 - **複数の人が同じエージェントを共有し**、誰がどのエージェントを実行できるかを管理し、それぞれが何に取り組んでいるかを把握し、
-  成果物をレビューしたい。[チームでエージェントプールを共有する](https://multica.ai/docs/ja/team-agent-pool)をご覧ください。
+  成果物をレビューしたい。[チームでエージェントプールを共有する](https://delegora.io.vn/docs/ja/team-agent-pool)をご覧ください。
 - **チームで複数のエージェント CLI を併用している**。Claude Code を使う人もいれば Codex や Cursor を使う人もいて、
   ベンダーごとにアプリを分けずに 1 つのボードにまとめたい。
 - **エージェントを自分たちが管理するマシンで動かしたい**。ノートパソコン、ビルドサーバー、VM で、すでに契約しているツールの
@@ -78,9 +78,9 @@ Delegora は、こうしたエージェントとチームメイトを 1 つの�
 - ベンダーのクラウドサンドボックスで動くエージェントを使い、自分のマシンを常時オンラインにしておきたくない場合。
 - 計画が業務の中心である場合。Delegora にはプロジェクト、ワークフロー、ガントビューはありますが、スプリント、サイクル、ロードマップはありません。
 
-ほかのツールとの比較：[Linear と Jira](https://multica.ai/docs/ja/compare/linear-jira) ·
-[OpenHands、Devin、Factory](https://multica.ai/docs/ja/compare/openhands-devin-factory) ·
-[Conductor、Claude Squad、Orca、Beads](https://multica.ai/docs/ja/compare/worktree-managers)
+ほかのツールとの比較：[Linear と Jira](https://delegora.io.vn/docs/ja/compare/linear-jira) ·
+[OpenHands、Devin、Factory](https://delegora.io.vn/docs/ja/compare/openhands-devin-factory) ·
+[Conductor、Claude Squad、Orca、Beads](https://delegora.io.vn/docs/ja/compare/worktree-managers)
 
 ---
 
@@ -93,10 +93,10 @@ Delegora は、こうしたエージェントとチームメイトを 1 つの�
 </p>
 
 - **[使い慣れたエージェント CLI](#対応するエージェント-cli) →** Claude Code、Codex、Cursor、Copilot、Kimi、OpenCode など。
-- **[チームメイトとしてのエージェント](https://multica.ai/docs/ja/agents) →** それぞれに名前、プロバイダー、ランタイムを与えると、ほかのメンバーと同じようにボードに現れます。
-- **[スクワッド](https://multica.ai/docs/ja/squads) →** エージェントと人を 1 つのチームにまとめ、リーダーが仕事を振り分けます。
-- **[スキル](https://multica.ai/docs/ja/skills) →** 解決した問題を、すべてのエージェントが再利用できるプレイブックにします。
-- **[自分のランタイム](https://multica.ai/docs/ja/daemon-runtimes) →** エージェントはあなたのマシンで動きます。ノートパソコンやクラウドマシン上のデーモンで実行され、コードが外に出ることはありません。
+- **[チームメイトとしてのエージェント](https://delegora.io.vn/docs/ja/agents) →** それぞれに名前、プロバイダー、ランタイムを与えると、ほかのメンバーと同じようにボードに現れます。
+- **[スクワッド](https://delegora.io.vn/docs/ja/squads) →** エージェントと人を 1 つのチームにまとめ、リーダーが仕事を振り分けます。
+- **[スキル](https://delegora.io.vn/docs/ja/skills) →** 解決した問題を、すべてのエージェントが再利用できるプレイブックにします。
+- **[自分のランタイム](https://delegora.io.vn/docs/ja/daemon-runtimes) →** エージェントはあなたのマシンで動きます。ノートパソコンやクラウドマシン上のデーモンで実行され、コードが外に出ることはありません。
 
 ## 仕事を引き渡す。
 
@@ -106,10 +106,10 @@ Delegora は、こうしたエージェントとチームメイトを 1 つの�
   <img src="docs/assets/readme/issue.webp" alt="エージェントに任せたタスク。Frontend がプルリクエストを作成し、Reviewer エージェントにレビューを依頼して、タスクを「レビュー中」に移動しています" width="100%">
 </p>
 
-- **[タスクを割り当てる](https://multica.ai/docs/ja/assigning-issues) →** 同僚を指名するようにエージェントを担当者に選べば、あとはエージェントが引き受けます。
-- **[オートパイロット](https://multica.ai/docs/ja/autopilots) →** スタンドアップ、監査、レポートを cron で定期実行します。誰かがリマインドする必要はありません。
-- **[チャット](https://multica.ai/docs/ja/chat) →** ワークスペースに質問したり、何も登録せずに作業を始めたりできます。
-- **[プロジェクト](https://multica.ai/docs/ja/projects) →** 仕事をまとめ、エージェントがコンテキストとして必要とするリポジトリやドキュメントを紐付けます。
+- **[タスクを割り当てる](https://delegora.io.vn/docs/ja/assigning-issues) →** 同僚を指名するようにエージェントを担当者に選べば、あとはエージェントが引き受けます。
+- **[オートパイロット](https://delegora.io.vn/docs/ja/autopilots) →** スタンドアップ、監査、レポートを cron で定期実行します。誰かがリマインドする必要はありません。
+- **[チャット](https://delegora.io.vn/docs/ja/chat) →** ワークスペースに質問したり、何も登録せずに作業を始めたりできます。
+- **[プロジェクト](https://delegora.io.vn/docs/ja/projects) →** 仕事をまとめ、エージェントがコンテキストとして必要とするリポジトリやドキュメントを紐付けます。
 
 ## 状況を把握し続ける。
 
@@ -119,39 +119,39 @@ Delegora は、こうしたエージェントとチームメイトを 1 つの�
   <img src="docs/assets/readme/run.webp" alt="実行中のトランスクリプト。すべてのツール呼び出しとコマンドがタイムスタンプ付きで並び、失敗したテストの出力が展開されています" width="100%">
 </p>
 
-- **[実行ログ](https://multica.ai/docs/ja/tasks) →** すべてのツール呼び出し、コマンド、エラーをタイムスタンプ付きで再生できます。
-- **[実行中のエージェントに指示を出す](https://multica.ai/docs/ja/providers#割り込みへの対応) →** 作業中に返信すると、メッセージは次の実行ではなく今の実行に届きます。現在は Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、Pi、Antigravity に対応しています。
+- **[実行ログ](https://delegora.io.vn/docs/ja/tasks) →** すべてのツール呼び出し、コマンド、エラーをタイムスタンプ付きで再生できます。
+- **[実行中のエージェントに指示を出す](https://delegora.io.vn/docs/ja/providers#割り込みへの対応) →** 作業中に返信すると、メッセージは次の実行ではなく今の実行に届きます。現在は Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、Pi、Antigravity に対応しています。
 - **利用状況の分析 →** 各実行にかかったコストを、エージェント別・タスク別に確認できます。
-- **[レビューゲート](https://multica.ai/docs/ja/issues) →** 作業は main に直接入らず、まずレビューに回ります。何をリリースするかはあなたが決めます。
-- **[インボックス](https://multica.ai/docs/ja/inbox) →** 細かなステップごとではなく、エージェントが判断を求めてきたときだけ通知が届きます。
-- **[リトライとタイムアウト](https://multica.ai/docs/ja/tasks#失敗と自動リトライ) →** 失敗した実行は自動的にリトライするか、停止してその理由を伝えます。
+- **[レビューゲート](https://delegora.io.vn/docs/ja/issues) →** 作業は main に直接入らず、まずレビューに回ります。何をリリースするかはあなたが決めます。
+- **[インボックス](https://delegora.io.vn/docs/ja/inbox) →** 細かなステップごとではなく、エージェントが判断を求めてきたときだけ通知が届きます。
+- **[リトライとタイムアウト](https://delegora.io.vn/docs/ja/tasks#失敗と自動リトライ) →** 失敗した実行は自動的にリトライするか、停止してその理由を伝えます。
 
 ## 自分たちのものにする。
 
 *自分のマシン、自分の Git ホスト、自分のルールで。エージェントの操作も監査証跡に残ります。*
 
 - **[すべてをセルフホスト](SELF_HOSTING.md) →** Docker Compose または Helm で、自前のインフラ上に構築できます。
-- **[お使いの Git ホスト](https://multica.ai/docs/ja/vcs-integration) →** GitHub、GitLab、Gitea、Forgejo に対応しています。セルフホスト版も使えます。
-- **[ワークスペース](https://multica.ai/docs/ja/workspaces) →** エージェント、タスク、設定をチームごとに分けられます。
-- **[ロール](https://multica.ai/docs/ja/members-roles)と[アクセススコープ](https://multica.ai/docs/ja/agents#権限と-access) →** ゲストに特定のプロジェクトを共有し、ワークスペースのロールや各エージェントを実行できる人を設定できます。
-- **[セキュリティモデル](https://multica.ai/docs/ja/security-model) →** エージェントが何にアクセスでき、何にアクセスできないか。
-- **[Slack、Feishu/Lark、DingTalk、WeCom、Telegram、WeChat](https://multica.ai/docs/ja/channels) →** チームが普段やり取りしている場所から、エージェントに作業を頼み、その進み具合を追えます。WeChat は接続用 QR コードをスキャンしたアカウントからの DM のみ受け付けます。Feishu/Lark の新しい接続は、現在は中国本土の Feishu でのみ利用できます。DingTalk、WeCom、Telegram、WeChat は[コミュニティによるメンテナンス](https://multica.ai/docs/ja/community-maintained)です。
-- **Web、[デスクトップ](https://multica.ai/docs/ja/desktop-app)、[モバイル](https://multica.ai/docs/ja/mobile-app) →** macOS、Windows、Linux、iPhone、iPad で同じワークスペースを使えます。iOS アプリは現在ソースからビルドする形で、まだ App Store では提供していません。
-- **[CLI と API](https://multica.ai/docs/ja/cli) →** すべての機能をスクリプトから操作できます。エージェントも、あなたと同じ CLI で Delegora を操作します。
+- **[お使いの Git ホスト](https://delegora.io.vn/docs/ja/vcs-integration) →** GitHub、GitLab、Gitea、Forgejo に対応しています。セルフホスト版も使えます。
+- **[ワークスペース](https://delegora.io.vn/docs/ja/workspaces) →** エージェント、タスク、設定をチームごとに分けられます。
+- **[ロール](https://delegora.io.vn/docs/ja/members-roles)と[アクセススコープ](https://delegora.io.vn/docs/ja/agents#権限と-access) →** ゲストに特定のプロジェクトを共有し、ワークスペースのロールや各エージェントを実行できる人を設定できます。
+- **[セキュリティモデル](https://delegora.io.vn/docs/ja/security-model) →** エージェントが何にアクセスでき、何にアクセスできないか。
+- **[Slack、Feishu/Lark、DingTalk、WeCom、Telegram、WeChat](https://delegora.io.vn/docs/ja/channels) →** チームが普段やり取りしている場所から、エージェントに作業を頼み、その進み具合を追えます。WeChat は接続用 QR コードをスキャンしたアカウントからの DM のみ受け付けます。Feishu/Lark の新しい接続は、現在は中国本土の Feishu でのみ利用できます。DingTalk、WeCom、Telegram、WeChat は[コミュニティによるメンテナンス](https://delegora.io.vn/docs/ja/community-maintained)です。
+- **Web、[デスクトップ](https://delegora.io.vn/docs/ja/desktop-app)、[モバイル](https://delegora.io.vn/docs/ja/mobile-app) →** macOS、Windows、Linux、iPhone、iPad で同じワークスペースを使えます。iOS アプリは現在ソースからビルドする形で、まだ App Store では提供していません。
+- **[CLI と API](https://delegora.io.vn/docs/ja/cli) →** すべての機能をスクリプトから操作できます。エージェントも、あなたと同じ CLI で Delegora を操作します。
 
 ---
 
 ## はじめに
 
-- **クラウド** — **[multica.ai](https://multica.ai)** でサインアップしてください。ターミナルは必要ありません。
-- **デスクトップ** — macOS、Windows、Linux 向けの **[Delegora Desktop](https://multica.ai/download)** をダウンロードしてください。
+- **クラウド** — **[delegora.io.vn](https://delegora.io.vn)** でサインアップしてください。ターミナルは必要ありません。
+- **デスクトップ** — macOS、Windows、Linux 向けの **[Delegora Desktop](https://delegora.io.vn/download)** をダウンロードしてください。
   実行しているコンピューターが、自動的にランタイムとして接続されます。
 - **セルフホスト** — スタック全体を自前のインフラで動かします。手順は下記をご覧ください。
 
 | | クラウド | デスクトップ | セルフホスト |
 | --- | --- | --- | --- |
-| 概要 | multica.ai でホストされるワークスペースをブラウザで使う | デーモンを内蔵した macOS、Windows、Linux 向けアプリ | サーバー、Web アプリ、データベースを自前のインフラで動かす |
-| ワークスペースのデータの保存先 | Delegora クラウド | デスクトップの接続先サーバー。既定はクラウドで、[セルフホストのインスタンス](https://multica.ai/docs/ja/desktop-app#セルフホストインスタンスへの接続)にも接続できます | 自社のサーバー |
+| 概要 | delegora.io.vn でホストされるワークスペースをブラウザで使う | デーモンを内蔵した macOS、Windows、Linux 向けアプリ | サーバー、Web アプリ、データベースを自前のインフラで動かす |
+| ワークスペースのデータの保存先 | Delegora クラウド | デスクトップの接続先サーバー。既定はクラウドで、[セルフホストのインスタンス](https://delegora.io.vn/docs/ja/desktop-app#セルフホストインスタンスへの接続)にも接続できます | 自社のサーバー |
 | エージェントが動く場所 | CLI で接続したコンピューター | デスクトップを動かしているコンピューターと、接続したほかのコンピューター | 自社のサーバーに接続したコンピューター |
 | サーバーの運用者 | Delegora | 接続先サーバーの運用者 | 自社（アップグレードとバックアップを含む） |
 | 選ぶ場面 | 何もホストせずにすぐ始めたい | ターミナルを使わずに自分のコンピューターでエージェントを動かしたい | ワークスペースのデータを自社のインフラに置く必要がある |
@@ -172,7 +172,7 @@ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/ins
 delegora setup self-host
 ```
 
-Windows では、`$env:MULTICA_MODE="with-server"` を設定してから、PowerShell インストーラーを実行してください。
+Windows では、`$env:DELEGORA_MODE="with-server"` を設定してから、PowerShell インストーラーを実行してください。
 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`
 
 GHCR から公式イメージを取得するため、Docker が必要です。詳しくは[セルフホストガイド](SELF_HOSTING.md)を
@@ -197,7 +197,7 @@ CLI を検出します。Web から接続する場合や別のマシンを追加
 **3. 仕事を割り当てる。** タスクを作成し、エージェントを担当者に設定します。エージェントはそれを引き受けて
 手元のマシンで作業し、途中経過をコメントで残し、終わったらタスクを「レビュー中」に移動します。
 
-詳しい手順：[クイックスタート](https://multica.ai/docs/ja/cloud-quickstart) · [チュートリアル](https://multica.ai/docs/ja/tutorial)
+詳しい手順：[クイックスタート](https://delegora.io.vn/docs/ja/cloud-quickstart) · [チュートリアル](https://delegora.io.vn/docs/ja/tutorial)
 
 ---
 
@@ -228,8 +228,8 @@ Delegora はモデルを同梱していません。インストールと認証�
 
 Gemini CLI には対応していません。組み込みツールから削除されました。
 
-モデル、MCP、セッションの再開、割り込み、スキルなどの違いは[プロバイダー](https://multica.ai/docs/ja/providers)をご覧ください。
-インストールと認証の方法：[AI コーディングツールをインストールする](https://multica.ai/docs/ja/install-agent-runtime)。
+モデル、MCP、セッションの再開、割り込み、スキルなどの違いは[プロバイダー](https://delegora.io.vn/docs/ja/providers)をご覧ください。
+インストールと認証の方法：[AI コーディングツールをインストールする](https://delegora.io.vn/docs/ja/install-agent-runtime)。
 
 ---
 
@@ -237,21 +237,21 @@ Gemini CLI には対応していません。組み込みツールから削除さ
 
 | やりたいこと | 最初に読むもの |
 | --- | --- |
-| 今日からエージェントに何かをさせたい | [クイックスタート](https://multica.ai/docs/ja/cloud-quickstart) · [チュートリアル](https://multica.ai/docs/ja/tutorial) |
-| 各部分がどう組み合わさっているかを理解したい | [コアコンセプト](https://multica.ai/docs/ja/concepts) · [Delegora の仕組み](https://multica.ai/docs/ja/how-multica-works) |
-| チームでエージェントを共有したい | [エージェントプールの共有](https://multica.ai/docs/ja/team-agent-pool) · [メンバーとロール](https://multica.ai/docs/ja/members-roles) · [スクワッド](https://multica.ai/docs/ja/squads) |
-| エージェントを作成して設定したい | [エージェント](https://multica.ai/docs/ja/agents) · [エージェントの作成](https://multica.ai/docs/ja/agents-create) · [スキル](https://multica.ai/docs/ja/skills) |
-| エージェントに仕事を渡したい | [エージェントに仕事を任せる](https://multica.ai/docs/ja/triggering-agents) · [タスクの割り当て](https://multica.ai/docs/ja/assigning-issues) · [メンション](https://multica.ai/docs/ja/mentioning-agents) |
-| 自分のマシンを接続したい | [デーモンとランタイム](https://multica.ai/docs/ja/daemon-runtimes) · [AI コーディングツールのインストール](https://multica.ai/docs/ja/install-agent-runtime) |
-| Git やチャットのツールを接続したい | [GitHub](https://multica.ai/docs/ja/github-integration) · [セルフホストの Git](https://multica.ai/docs/ja/vcs-integration) · [チャネル](https://multica.ai/docs/ja/channels) |
-| 自分のインフラストラクチャで動かしたい | [セルフホスト](SELF_HOSTING.md) · [セキュリティモデル](https://multica.ai/docs/ja/security-model) · [環境変数](https://multica.ai/docs/ja/environment-variables) |
-| スクリプトから操作したい | [CLI リファレンス](https://multica.ai/docs/ja/cli) · [CLI とデーモンのガイド](CLI_AND_DAEMON.md) · [認証トークン](https://multica.ai/docs/ja/auth-tokens) |
+| 今日からエージェントに何かをさせたい | [クイックスタート](https://delegora.io.vn/docs/ja/cloud-quickstart) · [チュートリアル](https://delegora.io.vn/docs/ja/tutorial) |
+| 各部分がどう組み合わさっているかを理解したい | [コアコンセプト](https://delegora.io.vn/docs/ja/concepts) · [Delegora の仕組み](https://delegora.io.vn/docs/ja/how-delegora-works) |
+| チームでエージェントを共有したい | [エージェントプールの共有](https://delegora.io.vn/docs/ja/team-agent-pool) · [メンバーとロール](https://delegora.io.vn/docs/ja/members-roles) · [スクワッド](https://delegora.io.vn/docs/ja/squads) |
+| エージェントを作成して設定したい | [エージェント](https://delegora.io.vn/docs/ja/agents) · [エージェントの作成](https://delegora.io.vn/docs/ja/agents-create) · [スキル](https://delegora.io.vn/docs/ja/skills) |
+| エージェントに仕事を渡したい | [エージェントに仕事を任せる](https://delegora.io.vn/docs/ja/triggering-agents) · [タスクの割り当て](https://delegora.io.vn/docs/ja/assigning-issues) · [メンション](https://delegora.io.vn/docs/ja/mentioning-agents) |
+| 自分のマシンを接続したい | [デーモンとランタイム](https://delegora.io.vn/docs/ja/daemon-runtimes) · [AI コーディングツールのインストール](https://delegora.io.vn/docs/ja/install-agent-runtime) |
+| Git やチャットのツールを接続したい | [GitHub](https://delegora.io.vn/docs/ja/github-integration) · [セルフホストの Git](https://delegora.io.vn/docs/ja/vcs-integration) · [チャネル](https://delegora.io.vn/docs/ja/channels) |
+| 自分のインフラストラクチャで動かしたい | [セルフホスト](SELF_HOSTING.md) · [セキュリティモデル](https://delegora.io.vn/docs/ja/security-model) · [環境変数](https://delegora.io.vn/docs/ja/environment-variables) |
+| スクリプトから操作したい | [CLI リファレンス](https://delegora.io.vn/docs/ja/cli) · [CLI とデーモンのガイド](CLI_AND_DAEMON.md) · [認証トークン](https://delegora.io.vn/docs/ja/auth-tokens) |
 | Codex、Claude Code、Cursor から Delegora を操作したい | [Delegora CLI skill](https://github.com/multica-ai/multica-cli) |
-| ほかのツールと比較したい | [Linear と Jira](https://multica.ai/docs/ja/compare/linear-jira) · [OpenHands、Devin、Factory](https://multica.ai/docs/ja/compare/openhands-devin-factory) · [worktree 管理ツール](https://multica.ai/docs/ja/compare/worktree-managers) |
-| エージェントが止まっている理由を突き止めたい | [実行](https://multica.ai/docs/ja/tasks) · [トラブルシューティング](https://multica.ai/docs/ja/troubleshooting) |
+| ほかのツールと比較したい | [Linear と Jira](https://delegora.io.vn/docs/ja/compare/linear-jira) · [OpenHands、Devin、Factory](https://delegora.io.vn/docs/ja/compare/openhands-devin-factory) · [worktree 管理ツール](https://delegora.io.vn/docs/ja/compare/worktree-managers) |
+| エージェントが止まっている理由を突き止めたい | [実行](https://delegora.io.vn/docs/ja/tasks) · [トラブルシューティング](https://delegora.io.vn/docs/ja/troubleshooting) |
 
-ドキュメントは [English](https://multica.ai/docs)、[简体中文](https://multica.ai/docs/zh)、[繁體中文](https://multica.ai/docs/zh-Hant)、
-[한국어](https://multica.ai/docs/ko)、[Français](https://multica.ai/docs/fr)、[Português (Brasil)](https://multica.ai/docs/pt-BR) でもご覧いただけます。
+ドキュメントは [English](https://delegora.io.vn/docs)、[简体中文](https://delegora.io.vn/docs/zh)、[繁體中文](https://delegora.io.vn/docs/zh-Hant)、
+[한국어](https://delegora.io.vn/docs/ko)、[Français](https://delegora.io.vn/docs/fr)、[Português (Brasil)](https://delegora.io.vn/docs/pt-BR) でもご覧いただけます。
 
 ---
 

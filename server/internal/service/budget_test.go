@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
-	"github.com/multica-ai/multica/platform-management/pricing"
+	"github.com/TuPK/multica/platform-management/pricing"
 	"os"
 	"sort"
 	"sync/atomic"
@@ -12,11 +12,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // Pure rules: period windows, the cost of a usage row, scope coverage, the
@@ -211,7 +211,7 @@ func newBudgetFixture(t *testing.T) budgetFixture {
 	pool := newResolveOriginatorPool(t)
 	n := budgetSeq.Add(1)
 	base := testutil.New(pool, "", "")
-	owner := base.User(t, "budget owner", fmt.Sprintf("budget-owner-%d-%d@multica.test", time.Now().UnixNano(), n))
+	owner := base.User(t, "budget owner", fmt.Sprintf("budget-owner-%d-%d@delegora.test", time.Now().UnixNano(), n))
 	ws := base.Workspace(t, "budget ws", fmt.Sprintf("budget-ws-%d-%d", time.Now().UnixNano(), n))
 	base.Member(t, ws, owner, "owner")
 	fx := testutil.New(pool, ws, owner)
@@ -610,10 +610,10 @@ func TestAutopilotScheduleIsSkippedWhileABudgetHoldsRoutineRuns(t *testing.T) {
 // admission cost at p99 with 50 budgets and 10,000 queued tasks must stay under
 // 2 ms. It is slow and needs a database, so it runs only when asked:
 //
-//	MULTICA_BUDGET_SPIKE=1 go test ./internal/service -run TestBudgetGateAdmissionSpikeP99 -v
+//	DELEGORA_BUDGET_SPIKE=1 go test ./internal/service -run TestBudgetGateAdmissionSpikeP99 -v
 func TestBudgetGateAdmissionSpikeP99(t *testing.T) {
-	if os.Getenv("MULTICA_BUDGET_SPIKE") != "1" {
-		t.Skip("set MULTICA_BUDGET_SPIKE=1 to run the admission spike")
+	if os.Getenv("DELEGORA_BUDGET_SPIKE") != "1" {
+		t.Skip("set DELEGORA_BUDGET_SPIKE=1 to run the admission spike")
 	}
 	f := newBudgetFixture(t)
 	ctx := context.Background()

@@ -66,10 +66,10 @@ Chaque mise à jour des instructions d'un agent écrit une révision, quelle que
 Sur la page de l'agent, l'historique liste les révisions. Restaurer une révision écrit une nouvelle révision contenant l'ancien texte, de sorte que rien n'est perdu.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions"
-curl -X POST -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions"
+curl -X POST -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
 ```
 
 L'historique des révisions commence au premier changement enregistré. Les changements antérieurs n'y figurent pas. Les agents porteurs de type constructeur ne sont pas suivis.

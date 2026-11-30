@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	"github.com/multica-ai/multica/server/internal/runtimeapps"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	"github.com/TuPK/multica/server/internal/runtimeapps"
 )
 
 // This file holds the runtime brief assembler — the post-MUL-3560 path
@@ -44,17 +44,17 @@ import (
 func writeHeader(b *strings.Builder) {
 	b.WriteString("# Delegora Agent Runtime\n\n")
 	b.WriteString("You are a coding agent in the Delegora platform. Use the `delegora` CLI to interact with the platform.\n\n")
-	fmt.Fprintf(b, "The daemon sets `MULTICA_CLI_PATH` to its own CLI executable. For every `multica ...` command shown in this brief, user messages, or skills, invoke `%s ...` instead. This keeps CLI features aligned with the daemon even when a login shell reorders PATH to an older installed CLI. Keep the executable path quoted; do not resolve `delegora` through PATH.\n\n", multicaCLICommand())
+	fmt.Fprintf(b, "The daemon sets `DELEGORA_CLI_PATH` to its own CLI executable. For every `delegora ...` command shown in this brief, user messages, or skills, invoke `%s ...` instead. This keeps CLI features aligned with the daemon even when a login shell reorders PATH to an older installed CLI. Keep the executable path quoted; do not resolve `delegora` through PATH.\n\n", delegoraCLICommand())
 	if runtimeGOOS == "windows" {
-		b.WriteString("The invocation above uses PowerShell. In Git Bash, use `\"$MULTICA_CLI_PATH\" ...`.\n\n")
+		b.WriteString("The invocation above uses PowerShell. In Git Bash, use `\"$DELEGORA_CLI_PATH\" ...`.\n\n")
 	}
 }
 
-func multicaCLICommand() string {
+func delegoraCLICommand() string {
 	if runtimeGOOS == "windows" {
-		return `& "$env:MULTICA_CLI_PATH"`
+		return `& "$env:DELEGORA_CLI_PATH"`
 	}
-	return `"$MULTICA_CLI_PATH"`
+	return `"$DELEGORA_CLI_PATH"`
 }
 
 // writeBackgroundTaskSafetySlim states the task-lifetime and external-work
@@ -73,8 +73,8 @@ func writeBackgroundTaskSafetySlim(b *strings.Builder, provider string) {
 		b.WriteString("Delegora marks the task terminal the moment your top-level turn exits — any run-owned work still active is orphaned, its result lost, and the final comment you meant to post never sends. There is no background-completion wakeup, whatever a tool response promises; an issue or chat wakeup (`delegora issue wakeup create` / `delegora chat wakeup create`) is different — the platform stores it and starts a new run later. Never background-and-yield: collect required results inside foreground tool calls that block to completion, run unobservable work synchronously, and never end a turn \"standing by\" for something to finish — that message becomes your final output.\n\n")
 	}
 	b.WriteString("External systems triggered by your completed actions — CI, GitHub Actions after a successful push — are not run-owned: do not wait for them, and do not run `gh pr checks --watch`, `gh run watch`, or sleep/retry polls. A repo's merge gate (\"CI must be green before merge\") is NOT your delivery acceptance criteria. Deliver what you have — \"Local tests pass; CI running: <PR link>\" is a complete hand-off. The one exception: when the trigger comment or the issue's acceptance criteria explicitly ask for the CI result, collect it as ONE foreground blocking call (`gh pr checks <pr> --watch`) inside this same turn.\n\n")
-	b.WriteString("A user explicitly asking for a local service to stay available after the turn is a persistent service handoff, not background-and-yield — allowed only when the running service itself is the requested deliverable. Detach its lifecycle from this run first (durable logs, a recorded cleanup handle such as PID/profile), verify readiness, and reply with the URL, logs, and stop instructions. Without a supervisor, describe survival as best-effort, not guaranteed. When the repository declares the service in `.multica/environments.toml`, start it with `delegora env start <name>` instead: the daemon supervises it, keeps its log, stops it at its TTL, and shows it in the issue sidebar.\n\n")
-	b.WriteString("Never terminate `delegora` or `multica.exe` by executable name: a long-lived matching process may be the workspace daemon. Cancel only the exact child PID you started, and before terminating it compare that PID with `delegora daemon status --output json`; never kill it if it is the reported daemon PID.\n\n")
+	b.WriteString("A user explicitly asking for a local service to stay available after the turn is a persistent service handoff, not background-and-yield — allowed only when the running service itself is the requested deliverable. Detach its lifecycle from this run first (durable logs, a recorded cleanup handle such as PID/profile), verify readiness, and reply with the URL, logs, and stop instructions. Without a supervisor, describe survival as best-effort, not guaranteed. When the repository declares the service in `.delegora/environments.toml`, start it with `delegora env start <name>` instead: the daemon supervises it, keeps its log, stops it at its TTL, and shows it in the issue sidebar.\n\n")
+	b.WriteString("Never terminate `delegora` or `delegora.exe` by executable name: a long-lived matching process may be the workspace daemon. Cancel only the exact child PID you started, and before terminating it compare that PID with `delegora daemon status --output json`; never kill it if it is the reported daemon PID.\n\n")
 }
 
 // writeAgentIdentity emits the Agent Identity heading and (optionally) the
@@ -198,12 +198,12 @@ func BuildConnectedAppsBlock(apps []runtimeapps.ConnectedApp) string {
 		if name == "" {
 			name = toolkitSlug
 		}
-		if app.Provider == "multica" {
+		if app.Provider == "delegora" {
 			gateway = serverName
 			fmt.Fprintf(&lines, "- %s (`%s`) via MCP server `%s`%s\n", name, toolkitSlug, serverName, gatewayAppDetail(app))
 			continue
 		}
-		if app.Provider == "multica_remote" {
+		if app.Provider == "delegora_remote" {
 			// Served by Delegora under the app's own server name: its tools
 			// are called directly, not through the apps_* meta tools.
 			remote = true
@@ -225,7 +225,7 @@ func BuildConnectedAppsBlock(apps []runtimeapps.ConnectedApp) string {
 	}
 	if remote {
 		b.WriteString("Call the tools of an app on its own MCP server directly. " +
-			"For a `not connected` account, call `apps_request_connection` on `multica_apps` and end your turn.\n")
+			"For a `not connected` account, call `apps_request_connection` on `delegora_apps` and end your turn.\n")
 	}
 	b.WriteString("\n")
 	return b.String()
@@ -273,7 +273,7 @@ func sanitizeBriefCodeToken(s string) string {
 // writeAvailableCommands emits the slim Available Commands section.
 // MUL-8292 cut it from ~4.4k back to ~3.4k bytes: each bullet keeps the
 // signature and the behaviour needed at the call site, and points to
-// `--help` / the multica-platform references for the rest (wakeup condition
+// `--help` / the delegora-platform references for the rest (wakeup condition
 // catalogue, PR snapshot mechanics, actor filters, repeated file rules).
 // TestAvailableCommandsKeepsCompressedContracts pins what stayed. Every
 // test-asserted substring is
@@ -305,7 +305,7 @@ func writeAvailableCommands(b *strings.Builder, ctx TaskContextForEnv) {
 	b.WriteString("- `delegora issue assign <id> (--to X | --to-id <uuid> | --unassign)` — change ownership; assigning to an agent can start a run.\n")
 	writeIssueStatusCommand(b, ctx)
 	b.WriteString(duplicateOfCommandLine)
-	b.WriteString("- `delegora issue wakeup <create|list|get|update|disable|trigger|delete|runs|events>` — persist an event, condition or time wakeup on this issue, then finish the current run. When the platform can check the fact itself, use one `--until-*` condition so no run starts before it holds; check the rule's `last_error` for missing PR links or snapshots, which are retried automatically. Conditions, PR rules and actor filters: `delegora issue wakeup create --help` and the multica-platform issues reference.\n")
+	b.WriteString("- `delegora issue wakeup <create|list|get|update|disable|trigger|delete|runs|events>` — persist an event, condition or time wakeup on this issue, then finish the current run. When the platform can check the fact itself, use one `--until-*` condition so no run starts before it holds; check the rule's `last_error` for missing PR links or snapshots, which are retried automatically. Conditions, PR rules and actor filters: `delegora issue wakeup create --help` and the delegora-platform issues reference.\n")
 	b.WriteString("- `delegora issue children <id> [--output json]` — list a parent's sub-issues grouped by stage.\n")
 	if ctx.DocsEnabled {
 		b.WriteString("- `delegora doc list|search|get|create|edit|update|move|history|restore|comment|folder` — workspace docs and folders (`doc folder list|create|update|move`); `doc search <query>` matches titles and content; people may be editing a doc live, so change part of it with `doc edit <id> --old <exact text> --new <text>` (`--old-file` / `--new-file` for multi-line text or anything with code or quotes); `doc update` rewrites the whole doc and needs `--base-revision` from `delegora doc get`; `doc comment list <id>` shows the open review threads on a doc and `doc comment add <id> --parent <comment-id>` replies in one; `doc history` / `doc restore` read and roll back versions (details: `delegora doc update --help`, `delegora doc edit --help`).\n")
@@ -568,8 +568,8 @@ func writeProjectContext(b *strings.Builder, ctx TaskContextForEnv) {
 		b.WriteString("\n\n")
 	}
 	if len(ctx.ProjectResources) > 0 {
-		// No path in a code span: H3 reads `.multica/...` as a repo path in any
-		// repository that does not git-ignore .multica/. The CLI lists the same data.
+		// No path in a code span: H3 reads `.delegora/...` as a repo path in any
+		// repository that does not git-ignore .delegora/. The CLI lists the same data.
 		b.WriteString("Project resources (also listed by `delegora project resource list`):\n\n")
 		for _, r := range ctx.ProjectResources {
 			fmt.Fprintf(b, "- %s\n", formatProjectResource(r))
@@ -669,7 +669,7 @@ func writeWorkflowDocComment(b *strings.Builder) {
 func writeWorkflowQuickCreate(b *strings.Builder) {
 	b.WriteString("**This task was triggered by quick-create.** There is NO existing Delegora issue. The per-turn user message carries this run's field values — what to put in the title, description, assignee, project and parent. It does not restate the rules below; they hold for the run whatever that message says, and they still hold if it never arrived.\n\n")
 	b.WriteString("Hard guardrails:\n")
-	fmt.Fprintf(b, "- Run exactly one `%s issue create --output json` invocation, then exit. Do not retry for any reason, even on a non-zero exit — the issue may already exist, and a second attempt would create a duplicate.\n", multicaCLICommand())
+	fmt.Fprintf(b, "- Run exactly one `%s issue create --output json` invocation, then exit. Do not retry for any reason, even on a non-zero exit — the issue may already exist, and a second attempt would create a duplicate.\n", delegoraCLICommand())
 	b.WriteString("- Do NOT call `delegora issue get`, `delegora issue status`, or `delegora issue comment add` for this task — there is no issue to query, transition, or comment on. The platform writes the user's success/failure inbox notification automatically based on whether `delegora issue create` succeeded.\n")
 	b.WriteString("- On success, read the created issue's `identifier` (preferred) or `id` (fallback) from the JSON response, then print exactly one line and exit: `Created <identifier-or-id>: <title>`. No commentary, no follow-up tool calls. Do not scrape human-readable output, and never assume a workspace issue prefix such as `MUL-` — workspaces can set their own.\n")
 	b.WriteString("- On a CLI error or a JSON parse error, exit with that error as the only output. Do not retry.\n\n")
@@ -821,7 +821,7 @@ func writeIssueStatusRulesForStatusMap(b *strings.Builder, ctx TaskContextForEnv
 
 // writeSubIssueCreation emits the Sub-issue Creation section.
 //
-// MUL-5442 demotes the full todo/backlog/stage playbook to the multica-platform
+// MUL-5442 demotes the full todo/backlog/stage playbook to the delegora-platform
 // built-in skill: the semantics are only needed at the moment an agent is about
 // to create sub-issues, and that moment is exactly what triggers the skill. The
 // brief keeps the one-line map so the flags remain discoverable without it.
@@ -842,7 +842,7 @@ func writeSubIssueCreation(b *strings.Builder, ctx TaskContextForEnv) {
 // platformSkillName is the built-in skill that holds Delegora's platform
 // contracts. It mirrors service.PlatformSkillName, which the daemon must not
 // import; the brief's rendered-output tests pin the two together.
-const platformSkillName = "multica-platform"
+const platformSkillName = "delegora-platform"
 
 // platformSkillDomains is the domain list from the platform skill's
 // description, repeated in the brief's recall hint for agents that never read
@@ -980,7 +980,7 @@ func writeAttachments(b *strings.Builder) {
 	b.WriteString("An attachment you download lands in your own workdir: that local path is a private working copy, not something the reader can open — the link rules in `## Output` apply to it too.\n\n")
 }
 
-// writeAlwaysUseCLI emits the "must go through the multica CLI" guardrail
+// writeAlwaysUseCLI emits the "must go through the delegora CLI" guardrail
 // (compressed).
 func writeAlwaysUseCLI(b *strings.Builder) {
 	b.WriteString("## Important: Always Use the `delegora` CLI\n\n")
@@ -1018,7 +1018,7 @@ func writeDeliveryInvariant(b *strings.Builder) {
 // Only surfaces the web renders get it: channel chats, autopilot run results
 // and quick-create stdout do not render these blocks.
 func writeInlineBlocksPolicy(b *strings.Builder) {
-	b.WriteString("\n**Charts and diagrams:** put them in the text as a fenced `html` or `mermaid` code block — it renders in place (name it with `title=\"...\"` after the language). An attached file, HTML included, shows as a card instead. Theming and sizing: the multica-platform issues reference.\n")
+	b.WriteString("\n**Charts and diagrams:** put them in the text as a fenced `html` or `mermaid` code block — it renders in place (name it with `title=\"...\"` after the language). An attached file, HTML included, shows as a card instead. Theming and sizing: the delegora-platform issues reference.\n")
 }
 
 // writeOutput emits the kind-specific Output section: the always-on delivery

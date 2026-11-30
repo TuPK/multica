@@ -12,11 +12,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/auditaction"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/auditaction"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Tests of the account group routes (platform spec 7b.2, rules 1 to 6 and 12
@@ -670,7 +670,7 @@ func TestMemberGroupGateLoweringThePlanKeepsExistingGroups(t *testing.T) {
 	e.do(http.MethodDelete, "/groups/"+g.ID, e.owner, nil).Want(http.StatusNoContent)
 }
 
-// With no entitlement provider (MULTICA_CLOUD_URL empty) the gate is off.
+// With no entitlement provider (DELEGORA_CLOUD_URL empty) the gate is off.
 func TestMemberGroupGateOffWithoutAnEntitlementProvider(t *testing.T) {
 	e := newMGEnv(t)
 	prior := testHandler.Entitlements

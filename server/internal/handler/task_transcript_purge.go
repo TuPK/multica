@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // TaskTranscriptPurgeResponse is the record a purge leaves on the run.

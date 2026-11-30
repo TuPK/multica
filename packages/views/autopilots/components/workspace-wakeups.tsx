@@ -2,24 +2,24 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { AlarmClock, Bell, Clock3, AlertCircle, ListChecks, TriangleAlert } from "@multica/ui/icons";
+import { AlarmClock, Bell, Clock3, AlertCircle, ListChecks, TriangleAlert } from "@delegora/ui/icons";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
 import {
   workspaceWakeupsInfiniteOptions,
   useDisableWorkspaceWakeups,
   useDisableIssueWakeup,
   useEnableIssueWakeup,
   useUpdateIssueSystemWakeup,
-} from "@multica/core/issues/wakeups";
+} from "@delegora/core/issues/wakeups";
 import type {
   Issue,
   WorkspaceWakeup,
   WorkspaceWakeupFilters,
-} from "@multica/core/types";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/types";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +29,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -37,8 +37,8 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@multica/ui/components/ui/dialog";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dialog";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale, useT } from "../../i18n";
 import {
   CollectionCreateButton,

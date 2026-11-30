@@ -1,4 +1,4 @@
-import type { FlowFactInfo } from "@multica/core/types";
+import type { FlowFactInfo } from "@delegora/core/types";
 import type {
   Condition,
   ConditionField,

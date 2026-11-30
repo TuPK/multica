@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
-import { AlertCircle, Loader2, Lock, Plus, X } from "@multica/ui/icons";
-import { ApiError, clientErrorMessage, errorCode } from "@multica/core/api";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
+import { AlertCircle, Loader2, Lock, Plus, X } from "@delegora/ui/icons";
+import { ApiError, clientErrorMessage, errorCode } from "@delegora/core/api";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
 import {
   useSSODomains,
   useUpdateWorkspacePolicy,
   useWorkspacePolicy,
-} from "@multica/core/security";
-import type { PolicyFloor } from "@multica/core/types";
-import { Alert, AlertDescription } from "@multica/ui/components/ui/alert";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Switch } from "@multica/ui/components/ui/switch";
+} from "@delegora/core/security";
+import type { PolicyFloor } from "@delegora/core/types";
+import { Alert, AlertDescription } from "@delegora/ui/components/ui/alert";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import { toast } from "sonner";
 import { useT } from "../../i18n";
 import {

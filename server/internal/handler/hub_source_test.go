@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // Test rows are named after the test so they are unique across the shared
@@ -211,7 +211,7 @@ func TestHubSource_CrossWorkspaceIsolation(t *testing.T) {
 }
 
 func TestHubSource_MembersCannotManageSources(t *testing.T) {
-	memberID := dbfx.User(t, hubTestLabel(t, "member"), "hub-source-member-"+strings.ReplaceAll(t.Name(), "/", "-")+"@multica.ai")
+	memberID := dbfx.User(t, hubTestLabel(t, "member"), "hub-source-member-"+strings.ReplaceAll(t.Name(), "/", "-")+"@delegora.io.vn")
 	dbfx.Member(t, testWorkspaceID, memberID, "member")
 
 	testutil.Call(t, testHandler.ListHubSources,

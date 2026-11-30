@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { useAuthStore } from "@multica/core/auth";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { useAuthStore } from "@delegora/core/auth";
 import {
   companyFloorsOptions,
   companySquadMembersOptions,
@@ -11,14 +11,14 @@ import {
   squadRoutinesOptions,
   findSquadProject,
   type FloorRoom,
-} from "@multica/core/company";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { agentListOptions, squadListOptions, squadMemberStatusOptions } from "@multica/core/workspace/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { SquadMemberStatus } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
+} from "@delegora/core/company";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { agentListOptions, squadListOptions, squadMemberStatusOptions } from "@delegora/core/workspace/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { SquadMemberStatus } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useT } from "../../i18n";
 import { SquadAutonomyEditor } from "../../governance/squad-autonomy-editor";
@@ -28,7 +28,7 @@ import { CompanyRoutines } from "./company-routines";
 import { CompanySquadAttention } from "./company-squad-attention";
 import { CompanySquadHandoff } from "./company-squad-handoff";
 import { CompanySquadSeatMenu } from "./company-squad-seat-menu";
-import { projectListOptions } from "@multica/core/projects/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import { useAddSquadToCompany } from "../lib/use-add-squad-to-company";
 import { useIssuePeekActions } from "../../issues/surface/peek-context";
 

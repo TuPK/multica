@@ -161,7 +161,7 @@ func (c Command) withProbeDirectory() (Command, func(), error) {
 	if err != nil {
 		return c, nil, err
 	}
-	dir, err := os.MkdirTemp("", "multica-probe-*")
+	dir, err := os.MkdirTemp("", "delegora-probe-*")
 	if err != nil {
 		return c, nil, err
 	}

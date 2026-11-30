@@ -20,14 +20,14 @@ import {
   Webhook,
   X as XIcon,
   Zap,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/dialog";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
 import {
   Popover,
   PopoverTrigger,
@@ -35,27 +35,27 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverDescription,
-} from "@multica/ui/components/ui/popover";
-import { Button } from "@multica/ui/components/ui/button";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
+} from "@delegora/ui/components/ui/popover";
+import { Button } from "@delegora/ui/components/ui/button";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
 import {
   useCreateAutopilot,
   useCreateAutopilotTrigger,
   useUpdateAutopilot,
   useUpdateAutopilotTrigger,
-} from "@multica/core/autopilots/mutations";
-import { buildAutopilotWebhookUrl } from "@multica/core/autopilots";
-import { api } from "@multica/core/api";
+} from "@delegora/core/autopilots/mutations";
+import { buildAutopilotWebhookUrl } from "@delegora/core/autopilots";
+import { api } from "@delegora/core/api";
 import type {
   AutopilotAssigneeType,
   AutopilotCollaborator,
   AutopilotExecutionMode,
   AutopilotTrigger,
   UpdateAutopilotRequest,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { TitleEditor, ContentEditor, type TitleEditorRef } from "../../editor";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { SegmentedToggle } from "../../common/segmented-toggle";

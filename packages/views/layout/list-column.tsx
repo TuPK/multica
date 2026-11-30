@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { useSidebarSafe } from "@multica/ui/components/ui/sidebar";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { useSidebarSafe } from "@delegora/ui/components/ui/sidebar";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
 import { useAppShell } from "./app-shell-context";
 import { PanelResizeHandle, type PanelWidth } from "./panel-resize-handle";
 import { LIST_COLUMN_WIDTH_CLASS, NAV_COLUMN_MOTION_CLASS, NAV_PEEK_CLASS } from "./rail-styles";

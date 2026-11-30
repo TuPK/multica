@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { X, Plus, Filter, ExternalLink } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
+import { X, Plus, Filter, ExternalLink } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import type { WebhookEventFilter } from "@multica/core/types";
+} from "@delegora/ui/components/ui/select";
+import type { WebhookEventFilter } from "@delegora/core/types";
 import { useT } from "../../i18n";
-import { useConfigStore } from "@multica/core/config";
+import { useConfigStore } from "@delegora/core/config";
 import {
   CONDITION_OPS,
   MAX_CONDITIONS,

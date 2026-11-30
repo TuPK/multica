@@ -18,9 +18,9 @@ Feishu/Lark, Slack, DingTalk, WeCom, Telegram et WeChat sont pris en charge. WeC
 | Messages directs à l'agent | Pris en charge | Pris en charge | Pris en charge | Pris en charge | Pris en charge | Uniquement le compte qui a scanné le QR code |
 | Groupes ou canaux | Déclenché en @mentionnant le bot | Déclenché en @mentionnant le bot | Déclenché en @mentionnant le bot | Déclenché en @mentionnant le bot | Déclenché en @mentionnant le bot ou en lui répondant | Non pris en charge |
 | Créer des tâches | Commande de message `/issue` ; crée la tâche à partir de votre saisie telle quelle | Commande slash `/issue` ; l'agent rédige la description avant de créer la tâche | Commande de message `/issue` ; crée la tâche à partir de votre saisie telle quelle | Commande de message `/issue` ; crée la tâche à partir de votre saisie telle quelle | Commande de message `/issue` ; crée la tâche à partir de votre saisie telle quelle | Commande de message `/issue` ; crée la tâche à partir de votre saisie telle quelle |
-| Afficher les commandes | `/help` | `@Multica /help` | `/help` | `/help` | `/help` | `/help` |
-| Démarrer une nouvelle discussion | `/new [message]` | Message direct : `/new [message]` ; canal/fil : `@Multica /new [message]` | `/new [message]` | `/new [message]` | `/new [message]` | `/new [message]` |
-| Effacer le contexte de la discussion en cours | `/clear [message]` | Message direct : `/clear [message]` ; canal/fil : `@Multica /clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` |
+| Afficher les commandes | `/help` | `@Delegora /help` | `/help` | `/help` | `/help` | `/help` |
+| Démarrer une nouvelle discussion | `/new [message]` | Message direct : `/new [message]` ; canal/fil : `@Delegora /new [message]` | `/new [message]` | `/new [message]` | `/new [message]` | `/new [message]` |
+| Effacer le contexte de la discussion en cours | `/clear [message]` | Message direct : `/clear [message]` ; canal/fil : `@Delegora /clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` | `/clear [message]` |
 | Connexion | Connexion longue de la plateforme | Socket Mode | Mode Stream | Connexion longue de la plateforme | Long polling `getUpdates` | Long polling iLink |
 
 Les nouvelles connexions ne sont actuellement ouvertes qu'à Feishu en Chine continentale ; les connexions Lark internationales existantes continuent de fonctionner et peuvent toujours être gérées.
@@ -57,13 +57,13 @@ Les messages de canal qui ne @mentionnent pas le bot ne déclenchent jamais l'ag
 
 ## Contrôle des conversations
 
-Envoyez `/help` dans un message direct (sur Slack, utilisez `@Multica /help`), ou @mentionnez le bot avec `/help` dans un groupe ou un canal, pour afficher `/help`, `/new [message]`, `/clear [message]` et `/issue <titre>` (les lignes suivantes servent de description). WeCom et WeChat (messages directs uniquement) sont également pris en charge. Delegora répond directement sans créer de discussion, de tâche ni d'exécution et sans changer la discussion active. Sur Slack, `@Multica /help` affiche les commandes de message. La commande native `/issue <description>` suit un flux distinct où l'agent crée une tâche à partir de votre description.
+Envoyez `/help` dans un message direct (sur Slack, utilisez `@Delegora /help`), ou @mentionnez le bot avec `/help` dans un groupe ou un canal, pour afficher `/help`, `/new [message]`, `/clear [message]` et `/issue <titre>` (les lignes suivantes servent de description). WeCom et WeChat (messages directs uniquement) sont également pris en charge. Delegora répond directement sans créer de discussion, de tâche ni d'exécution et sans changer la discussion active. Sur Slack, `@Delegora /help` affiche les commandes de message. La commande native `/issue <description>` suit un flux distinct où l'agent crée une tâche à partir de votre description.
 
 `/new` crée une nouvelle discussion Delegora et y achemine les messages suivants de cette conversation externe. `/new <message>` crée la discussion et utilise le message comme premier tour. La discussion précédente reste enregistrée et utilisable dans Delegora.
 
 `/clear` reste dans la discussion Delegora en cours, mais démarre un nouveau contexte visible par l'agent. L'historique complet de la discussion reste disponible dans Delegora, tandis que l'agent ne peut plus récupérer les messages antérieurs à cette limite. `/clear <message>` utilise le message comme premier tour du nouveau contexte ; un `/clear` seul s'applique au prochain vrai message.
 
-Sur Slack, `/new` et `/clear` sont des commandes slash natives dans un message direct. La charge utile d'une commande slash native n'identifie pas le fil d'un canal : utilisez donc `@Multica /new [message]` ou `@Multica /clear [message]` dans le fil cible.
+Sur Slack, `/new` et `/clear` sont des commandes slash natives dans un message direct. La charge utile d'une commande slash native n'identifie pas le fil d'un canal : utilisez donc `@Delegora /new [message]` ou `@Delegora /clear [message]` dans le fil cible.
 
 ## Isolation des sessions
 
@@ -99,12 +99,12 @@ Après la déconnexion, le bot ne reçoit plus de nouveaux messages. Les convers
 Un déploiement auto-hébergé doit configurer une clé de chiffrement de 32 octets pour chaque plateforme avant que Delegora n'ouvre le point d'entrée de connexion correspondant :
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Ces clés chiffrent les identifiants de bot stockés. Consultez [Variables d'environnement](/environment-variables) pour savoir comment les générer, les stocker et les renouveler. Delegora Cloud est déjà configuré.
@@ -114,7 +114,7 @@ WeCom ne peut envoyer ses réponses que par le WebSocket détenu par un processu
 - **Mode de relais sharded ou dual** (`REDIS_URL` défini — le mode par défaut avec Redis) : la réponse est transmise à la réplique qui détient la connexion, puis livrée ; WeCom peut donc tourner sur plusieurs répliques.
 - **Mode de relais legacy, ou sans Redis** : la réponse est abandonnée. Dans cette configuration, exécutez le backend avec WeCom activé sur une seule réplique.
 
-Quel que soit le mode, une réponse produite alors qu'aucune réplique ne détient de connexion active (toutes en cours de reconnexion) n'est pas livrée. La réplique qui l'a routée vérifie ensuite si une réplique a pris en charge la livraison et, sinon, incrémente `multica_wecom_outbound_dropped_total{reason="no_live_connection"}` : cette métrique indique la fréquence de ces pertes. Si elles sont inacceptables, une réplique unique reste le déploiement le plus prudent.
+Quel que soit le mode, une réponse produite alors qu'aucune réplique ne détient de connexion active (toutes en cours de reconnexion) n'est pas livrée. La réplique qui l'a routée vérifie ensuite si une réplique a pris en charge la livraison et, sinon, incrémente `delegora_wecom_outbound_dropped_total{reason="no_live_connection"}` : cette métrique indique la fréquence de ces pertes. Si elles sont inacceptables, une réplique unique reste le déploiement le plus prudent.
 
 ## Étapes suivantes
 

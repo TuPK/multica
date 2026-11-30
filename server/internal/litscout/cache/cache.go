@@ -20,13 +20,13 @@ type Cache struct {
 	Now func() time.Time
 }
 
-// DefaultDir is <user cache dir>/multica/litscout.
+// DefaultDir is <user cache dir>/delegora/litscout.
 func DefaultDir() (string, error) {
 	base, err := os.UserCacheDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "multica", "litscout"), nil
+	return filepath.Join(base, "delegora", "litscout"), nil
 }
 
 // Key hashes the source, the query and the request parameters (without credentials).

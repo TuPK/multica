@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import viCommon from "@multica/views/locales/vi/common.json";
-import viAuth from "@multica/views/locales/vi/auth.json";
-import viSettings from "@multica/views/locales/vi/settings.json";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import viCommon from "@delegora/views/locales/vi/common.json";
+import viAuth from "@delegora/views/locales/vi/auth.json";
+import viSettings from "@delegora/views/locales/vi/settings.json";
 import { DesktopLoginPage } from "./login";
 
 const mockAuthStore = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const mockAuthStore = vi.hoisted(() => ({
   accessNotAllowed: false,
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: (s: typeof mockAuthStore) => unknown) =>
       selector ? selector(mockAuthStore) : mockAuthStore,

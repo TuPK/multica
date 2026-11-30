@@ -1,9 +1,9 @@
 "use client";
 
 import { toast } from "sonner";
-import { Loader2, RefreshCw } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { HubQuotaExceededError, useSyncHubSource, type HubSource } from "@multica/core/hub";
+import { Loader2, RefreshCw } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { HubQuotaExceededError, useSyncHubSource, type HubSource } from "@delegora/core/hub";
 import { useT } from "../i18n";
 import { errorMessage } from "./hub-import-request";
 import { syncCounts } from "./hub-source-sync";

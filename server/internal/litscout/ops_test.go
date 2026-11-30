@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/litscout/source"
+	"github.com/TuPK/multica/server/internal/litscout/source"
 )
 
 func fastClient() *source.Client {

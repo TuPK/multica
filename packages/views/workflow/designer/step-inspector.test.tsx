@@ -7,7 +7,7 @@ import { renderWithI18n } from "../../test/i18n";
 import { StepInspector, type StepInspectorProps } from "./step-inspector";
 import type { IssueWorkflowStep } from "../types";
 
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({
     statuses: [
       { id: "s-todo", key: "todo", name: "To Do" },
@@ -31,7 +31,7 @@ vi.mock("../../issues/utils/status-label", () => ({
   },
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({
     queryKey: ["members"],
     queryFn: () => [{ id: "m-1", name: "Alice", email: "alice@example.com" }],

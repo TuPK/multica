@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 )
 
 // Preview is what a person reads before approving a rehearsed action (durable spec

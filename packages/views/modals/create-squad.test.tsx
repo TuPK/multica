@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent, MemberWithUser, Squad } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent, MemberWithUser, Squad } from "@delegora/core/types";
 import enCommon from "../locales/en/common.json";
 import enModals from "../locales/en/modals.json";
 import enAgents from "../locales/en/agents.json";
@@ -45,35 +45,35 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: mocks.invalidate }),
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
   workspaceKeys: { squads: (id: string) => ["squads", id] },
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     createSquad: (...args: unknown[]) => mocks.createSquad(...args),
     addSquadMember: (...args: unknown[]) => mocks.addSquadMember(...args),
   },
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (s: { user: { id: string } | null }) => unknown) =>
     selector({ user: { id: ME } }),
 }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     squadDetail: (id: string) => `/test-ws/squads/${id}`,
   }),
 }));
 
-vi.mock("@multica/core/utils", () => ({
+vi.mock("@delegora/core/utils", () => ({
   isImeComposing: () => false,
 }));
 
@@ -115,12 +115,12 @@ vi.mock("../agents/components/char-counter", () => ({
 }));
 
 // Keep picker rows inline while exercising the real Base UI trigger semantics.
-vi.mock("@multica/ui/components/ui/popover", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/ui/components/ui/popover")>()),
+vi.mock("@delegora/ui/components/ui/popover", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/ui/components/ui/popover")>()),
   PopoverContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@multica/ui/components/ui/dialog", () => ({
+vi.mock("@delegora/ui/components/ui/dialog", () => ({
   Dialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   DialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   DialogHeader: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -128,7 +128,7 @@ vi.mock("@multica/ui/components/ui/dialog", () => ({
   DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
 }));
 
-vi.mock("@multica/ui/components/ui/button", () => ({
+vi.mock("@delegora/ui/components/ui/button", () => ({
   Button: ({
     children,
     disabled,
@@ -146,13 +146,13 @@ vi.mock("@multica/ui/components/ui/button", () => ({
   ),
 }));
 
-vi.mock("@multica/ui/components/ui/input", () => ({
+vi.mock("@delegora/ui/components/ui/input", () => ({
   Input: (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input {...props} />
   ),
 }));
 
-vi.mock("@multica/ui/components/ui/label", () => ({
+vi.mock("@delegora/ui/components/ui/label", () => ({
   Label: ({ children, className }: { children: ReactNode; className?: string }) => (
     <label className={className}>{children}</label>
   ),

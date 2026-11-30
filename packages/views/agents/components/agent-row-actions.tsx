@@ -9,16 +9,16 @@ import {
   RotateCcw,
   Settings2,
   Square,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { Agent } from "@multica/core/types";
-import type { AgentPresenceDetail } from "@multica/core/agents";
-import { isArchivableAgent, isMikaAgent } from "@multica/core/onboarding";
-import { api } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import type { Agent } from "@delegora/core/types";
+import type { AgentPresenceDetail } from "@delegora/core/agents";
+import { isArchivableAgent, isMikaAgent } from "@delegora/core/onboarding";
+import { api } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,11 +28,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 import { AppLink, useIntentNavigate } from "../../navigation";
 import { CollectionRowMenu } from "../../layout/collection-list";

@@ -3,7 +3,7 @@ package pack
 import (
 	"fmt"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 // readPackAttestations collects attestations/*.json carried by a Hub agent template bundle

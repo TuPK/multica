@@ -3,15 +3,15 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, errorCode } from "@multica/core/api";
-import { Button } from "@multica/ui/components/ui/button";
-import { Card, CardContent } from "@multica/ui/components/ui/card";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { useAuthStore } from "@multica/core/auth";
-import { isMemberLimitReachedError } from "@multica/core/billing";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import type { ShareLinkInfo, Workspace } from "@multica/core/types";
-import { useT } from "@multica/views/i18n";
+import { api, errorCode } from "@delegora/core/api";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Card, CardContent } from "@delegora/ui/components/ui/card";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { useAuthStore } from "@delegora/core/auth";
+import { isMemberLimitReachedError } from "@delegora/core/billing";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import type { ShareLinkInfo, Workspace } from "@delegora/core/types";
+import { useT } from "@delegora/views/i18n";
 
 function JoinInner() {
   const { t } = useT("invite");

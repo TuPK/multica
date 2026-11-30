@@ -8,20 +8,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { QRCode } from "react-qr-code";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { api, clientErrorMessage } from "@multica/core/api";
-import type { WeixinLogin } from "@multica/core/types";
+import { api, clientErrorMessage } from "@delegora/core/api";
+import type { WeixinLogin } from "@delegora/core/types";
 import {
   weixinKeys,
   isWeixinLoginPending,
   isWeixinVerificationRequired,
   weixinConflict,
-} from "@multica/core/weixin";
-import { Button } from "@multica/ui/components/ui/button";
-import { DialogFooter } from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { BookOpen } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/core/weixin";
+import { Button } from "@delegora/ui/components/ui/button";
+import { DialogFooter } from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { BookOpen } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 
 const pollsProvider = (status?: string) =>

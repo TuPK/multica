@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Ban, CircleCheck, Clock, XCircle } from "@multica/ui/icons";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@multica/ui/components/ui/tooltip";
-import { cn } from "@multica/ui/lib/utils";
-import { useFeatureEnabled } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { appCatalogOptions, issueAppCallsOptions } from "@multica/core/connected-apps";
-import type { IssueAppCall } from "@multica/core/types";
+import { Ban, CircleCheck, Clock, XCircle } from "@delegora/ui/icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@delegora/ui/components/ui/tooltip";
+import { cn } from "@delegora/ui/lib/utils";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { appCatalogOptions, issueAppCallsOptions } from "@delegora/core/connected-apps";
+import type { IssueAppCall } from "@delegora/core/types";
 import { ComposioToolkitLogo } from "../../common/composio-toolkit-logo";
 import { useT } from "../../i18n";
 

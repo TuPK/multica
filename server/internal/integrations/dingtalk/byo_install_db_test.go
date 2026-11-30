@@ -9,10 +9,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/integrations/channel/engine"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func dingtalkInstallTestDB(t *testing.T) *pgxpool.Pool {
@@ -53,7 +53,7 @@ func TestRegisterBYO_DifferentAppKey_IsolatesIdentityStateDB(t *testing.T) {
 		workspaceID    = "d1470000-0000-4000-8000-000000000001"
 		agentID        = "d1470000-0000-4000-8000-000000000002"
 		installerID    = "d1470000-0000-4000-8000-000000000003"
-		multicaUserID  = "d1470000-0000-4000-8000-000000000004"
+		delegoraUserID  = "d1470000-0000-4000-8000-000000000004"
 		oldInstallID   = "d1470000-0000-4000-8000-000000000010"
 		chatSessionID  = "d1470000-0000-4000-8000-000000000020"
 		bindingID      = "d1470000-0000-4000-8000-000000000021"
@@ -91,9 +91,9 @@ func TestRegisterBYO_DifferentAppKey_IsolatesIdentityStateDB(t *testing.T) {
 		}
 	}
 	// The connect audit row names the installer, so the installer must exist.
-	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'dingtalk byo installer', 'dingtalk-byo-installer@multica.test') ON CONFLICT (id) DO NOTHING`, installerID)
+	exec(`INSERT INTO "user" (id, name, email) VALUES ($1, 'dingtalk byo installer', 'dingtalk-byo-installer@delegora.test') ON CONFLICT (id) DO NOTHING`, installerID)
 	// byoParams registers the replacement as this initiator.
-	exec(`INSERT INTO "user" (id, name, email) VALUES ('33333333-3333-3333-3333-333333333333', 'dingtalk byo initiator', 'dingtalk-byo-initiator@multica.test') ON CONFLICT (id) DO NOTHING`)
+	exec(`INSERT INTO "user" (id, name, email) VALUES ('33333333-3333-3333-3333-333333333333', 'dingtalk byo initiator', 'dingtalk-byo-initiator@delegora.test') ON CONFLICT (id) DO NOTHING`)
 	exec(`
 INSERT INTO channel_installation (id, workspace_id, agent_id, channel_type, config, installer_user_id)
 VALUES ($1, $2, $3, 'dingtalk', jsonb_build_object('app_id', $4::text), $5)
@@ -101,7 +101,7 @@ VALUES ($1, $2, $3, 'dingtalk', jsonb_build_object('app_id', $4::text), $5)
 	exec(`
 INSERT INTO channel_user_binding (workspace_id, multica_user_id, installation_id, channel_type, channel_user_id)
 VALUES ($1, $2, $3, 'dingtalk', $4)
-`, workspaceID, multicaUserID, oldInstallID, staffID)
+`, workspaceID, delegoraUserID, oldInstallID, staffID)
 	exec(`
 INSERT INTO channel_chat_session_binding (id, chat_session_id, installation_id, channel_type, channel_chat_id, chat_type)
 VALUES ($1, $2, $3, 'dingtalk', $4, 'p2p')

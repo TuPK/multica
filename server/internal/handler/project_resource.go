@@ -14,9 +14,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	agentpkg "github.com/multica-ai/multica/server/pkg/agent"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	agentpkg "github.com/TuPK/multica/server/pkg/agent"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // ProjectResourceResponse is the JSON shape returned by the project resource API.
@@ -972,7 +972,7 @@ func parseUUIDLoose(s string) (pgtype.UUID, error) {
 
 // claimProjectContext is the project-scoped context a daemon claim exposes to
 // the agent: the project identity the prompt names, the resource manifest
-// execenv materializes into .multica/project/resources.json, and the repo list
+// execenv materializes into .delegora/project/resources.json, and the repo list
 // `delegora repo checkout` reads.
 type claimProjectContext struct {
 	ProjectID   string

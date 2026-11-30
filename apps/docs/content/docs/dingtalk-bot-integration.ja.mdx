@@ -50,7 +50,7 @@ DingTalk 連携は[コミュニティがメンテナンス](/community-maintaine
 </Step>
 <Step>
 
-### DingTalk アカウントと Delegora アカウントを連携する [#5-dingtalk-アカウントと-multica-アカウントを連携する]
+### DingTalk アカウントと Delegora アカウントを連携する [#5-dingtalk-アカウントと-delegora-アカウントを連携する]
 
 DingTalk で Bot に DM を送るか、グループで @ メンションすると、アカウント連携のリクエストが始まります。Bot から DM でリンクが届きます（有効期間は約 15 分）。リンクを開き、接続成功のメッセージが表示されたら完了です。
 
@@ -105,7 +105,7 @@ Delegora は DingTalk メッセージを受信すると、元のユーザーメ�
 Delegora Cloud ユーザーはこのセクションをスキップできます。セルフホスト環境では、DingTalk の `AppSecret` を暗号化するためのキーを先に設定します。
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 次のコマンドで生成できます。
@@ -116,7 +116,7 @@ openssl rand -base64 32
 
 API サービスを再起動した後、DingTalk に接続します。このキーは長期間保存してください。変更または紛失すると、既存のトークンを復号できず、再接続が必要になります。
 
-アカウント連携リンクは `MULTICA_APP_URL` を使用し、未設定の場合は `FRONTEND_ORIGIN` にフォールバックします。メンバーがアクセスできる Delegora のアドレスを指定してください。
+アカウント連携リンクは `DELEGORA_APP_URL` を使用し、未設定の場合は `FRONTEND_ORIGIN` にフォールバックします。メンバーがアクセスできる Delegora のアドレスを指定してください。
 
 ## 次に
 

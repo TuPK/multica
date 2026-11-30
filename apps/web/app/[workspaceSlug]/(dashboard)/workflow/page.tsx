@@ -1,1 +1,1 @@
-export { WorkflowManagePage as default } from "@multica/views/workflow";
+export { WorkflowManagePage as default } from "@delegora/views/workflow";

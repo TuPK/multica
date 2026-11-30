@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { paths, useHasOnboarded } from "@multica/core/paths";
-import type { Invitation } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { paths, useHasOnboarded } from "@delegora/core/paths";
+import type { Invitation } from "@delegora/core/types";
 import {
   workspaceKeys,
   workspaceListOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { useNavigation } from "../navigation";
 
 /**

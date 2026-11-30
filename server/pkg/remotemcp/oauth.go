@@ -148,7 +148,7 @@ func DiscoverOAuth(ctx context.Context, rawEndpoint string, allowedHosts []strin
 }
 
 func probeResourceMetadataURL(ctx context.Context, endpoint *url.URL) string {
-	payload := []byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"multica-oauth-discovery","version":"1"}}}`)
+	payload := []byte(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"delegora-oauth-discovery","version":"1"}}}`)
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), bytes.NewReader(payload))
 	if err != nil {
 		return ""

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
-	"github.com/multica-ai/multica/platform-management/internal/tenantstatus"
+	"github.com/TuPK/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/tenantstatus"
 )
 
 // TenantStatuses locks and unlocks a whole tenant (spec R6 section 3c.9, M52).

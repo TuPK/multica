@@ -46,8 +46,8 @@ import {
 } from "../schema";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
-import { shouldAutoLink } from "@multica/ui/markdown/linkify";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
+import { shouldAutoLink } from "@delegora/ui/markdown/linkify";
 import { BaseMentionExtension } from "./mention-extension";
 import { createMentionSuggestion, type MentionItem } from "./mention-suggestion";
 import {

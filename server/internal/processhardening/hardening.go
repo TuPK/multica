@@ -12,7 +12,7 @@ import (
 
 // EnvAllowDump opts out, for debugging a process with a core dump or a
 // debugger attached. Accepts the usual boolean spellings.
-const EnvAllowDump = "MULTICA_ALLOW_PROCESS_DUMP"
+const EnvAllowDump = "DELEGORA_ALLOW_PROCESS_DUMP"
 
 // Result reports what Apply did. Supported is false on platforms where the
 // hardening is not implemented (it is Linux-only).

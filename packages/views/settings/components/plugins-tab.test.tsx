@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enSettings from "../../locales/en/settings.json";
 
@@ -33,7 +33,7 @@ vi.mock("@tanstack/react-query", () => ({
       : { data: data.installed, isLoading: false, isError: false },
 }));
 
-vi.mock("@multica/core/plugins", () => ({
+vi.mock("@delegora/core/plugins", () => ({
   pluginInstallationsOptions: () => ({ queryKey: ["plugins", "installed"] }),
   pluginPackagesOptions: () => ({ queryKey: ["plugins", "packages"] }),
   usePreviewPlugin: () => ({ mutateAsync: mockPreview, isPending: false }),
@@ -45,11 +45,11 @@ vi.mock("@multica/core/plugins", () => ({
   useDeletePluginPackage: () => ({ mutateAsync: mockDeletePackage, isPending: false }),
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "workspace-1", name: "Acme", slug: "acme" }),
 }));
 
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({ role: data.role, isLoading: false }),
 }));
 

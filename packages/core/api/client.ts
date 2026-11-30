@@ -1277,8 +1277,8 @@ const CSRF_REJECTED_ERROR = "CSRF validation failed";
 
 // One header, two possible values — see ApiClient.readCsrfValue.
 const CSRF_HEADER = "X-CSRF-Token";
-const CSRF_COOKIE = "multica_csrf";
-const SESSION_CSRF_COOKIE = "multica_csrf_session";
+const CSRF_COOKIE = "delegora_csrf";
+const SESSION_CSRF_COOKIE = "delegora_csrf_session";
 
 /**
  * Whether a request body can be sent a second time. Strings and multipart
@@ -2957,8 +2957,8 @@ export class ApiClient extends ForkApiMethods {
     });
   }
 
-  // Cloud Billing — proxies to multica-cloud /api/v1/billing/*. The
-  // multica-api server stamps X-User-ID and forwards bytes; everything
+  // Cloud Billing — proxies to delegora-cloud /api/v1/billing/*. The
+  // delegora-api server stamps X-User-ID and forwards bytes; everything
   // here is upstream-shaped. See packages/core/types/billing.ts for the
   // response field documentation.
 
@@ -4402,7 +4402,7 @@ export class ApiClient extends ForkApiMethods {
   }
 
   /**
-   * Publishes from a directory the operator hosts (MULTICA_PLUGIN_DIR) — the
+   * Publishes from a directory the operator hosts (DELEGORA_PLUGIN_DIR) — the
    * development channel, so iterating on a surface does not mean zipping and
    * uploading after every edit. It still produces an immutable version.
    */
@@ -4492,7 +4492,7 @@ export class ApiClient extends ForkApiMethods {
       : "";
     return this.fetch<unknown>(`/api/plugin-bridge/v1${request.path}${query}`, {
       method: request.method,
-      headers: { "X-Multica-Plugin-Installation": installationId },
+      headers: { "X-Delegora-Plugin-Installation": installationId },
       body: request.body === undefined ? undefined : JSON.stringify(request.body),
     });
   }
@@ -4513,7 +4513,7 @@ export class ApiClient extends ForkApiMethods {
   ): Promise<PluginHookResult> {
     const raw = await this.fetch<unknown>(`/api/plugin-bridge/v1/hooks/${encodeURIComponent(hookKey)}`, {
       method: "POST",
-      headers: { "X-Multica-Plugin-Installation": installationId },
+      headers: { "X-Delegora-Plugin-Installation": installationId },
       body: JSON.stringify({ trigger: request.trigger, issue_id: request.issueId, input: request.input }),
     });
     return parseWithFallback(raw, PluginHookResultSchema, {

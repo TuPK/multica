@@ -174,7 +174,7 @@ const (
 	// routing work into a CLI that cannot start.
 	dshMismatchRuntimeWithoutProfile dshProfileMismatch = "runtime-without-profile"
 	// dshMismatchProfileWithoutRuntime is the mirror image, and is what a
-	// manual `dsh plugin --profile multica add` produces.
+	// manual `dsh plugin --profile delegora add` produces.
 	dshMismatchProfileWithoutRuntime dshProfileMismatch = "profile-without-runtime"
 )
 
@@ -206,7 +206,7 @@ func (m dshProfileMismatch) forcesEveryTick() bool {
 // was not looking — is caught on the very next tick rather than never.
 func (d *Daemon) dshRuntimeProfileMismatch() dshProfileMismatch {
 	registered := d.dshRuntimeRegistered()
-	if registered == dshMulticaProfilePresent() {
+	if registered == dshDelegoraProfilePresent() {
 		return dshMismatchNone
 	}
 	if registered {

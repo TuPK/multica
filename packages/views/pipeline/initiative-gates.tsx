@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useQuestionOpenedAt } from "@multica/core/durable/attention";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useDecideInitiativeGate, type InitiativeGate } from "@multica/core/pipeline";
-import type { GateOutcome } from "@multica/core/company";
-import { Button } from "@multica/ui/components/ui/button";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useDecideInitiativeGate, type InitiativeGate } from "@delegora/core/pipeline";
+import type { GateOutcome } from "@delegora/core/company";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 
 // The outcomes an operate review offers, in the order the buttons show them.

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowUpRight, Bot, Check, Loader2, Lock, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { ArrowUpRight, Bot, Check, Loader2, Lock, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,13 +12,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { api } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { refreshFeaturesOnLockedError } from "@multica/core/billing";
-import { appsOverviewOptions } from "@multica/core/connected-apps";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { AppAccountScope, AppActionClass } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dialog";
+import { api } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { refreshFeaturesOnLockedError } from "@delegora/core/billing";
+import { appsOverviewOptions } from "@delegora/core/connected-apps";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { AppAccountScope, AppActionClass } from "@delegora/core/types";
 import { ComposioToolkitLogo } from "./composio-toolkit-logo";
 import { useViewerAppsOverview } from "./use-viewer-apps-overview";
 import { usePaidFeatureErrorMessage } from "../billing";

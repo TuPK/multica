@@ -6,10 +6,10 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	dbfx "github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
+	dbfx "github.com/TuPK/multica/server/internal/testutil"
 )
 
 // TestGuestsFailClosedWhenCloudPlansAreUnavailable assembles the real router
@@ -28,7 +28,7 @@ func TestGuestsFailClosedWhenCloudPlansAreUnavailable(t *testing.T) {
 
 	check := func(t *testing.T, cloudURL string, wantOffered bool) {
 		t.Helper()
-		t.Setenv("MULTICA_CLOUD_URL", cloudURL)
+		t.Setenv("DELEGORA_CLOUD_URL", cloudURL)
 		router, _ := NewRouterWithOptions(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil, RouterOptions{})
 
 		var config struct {

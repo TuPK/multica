@@ -10,11 +10,11 @@ import {
   within,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
-import { configStore } from "@multica/core/config";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import type { Agent } from "@multica/core/types";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { ApiError } from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import type { Agent } from "@delegora/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import { RESOURCES } from "../../locales";
 import enBilling from "../../locales/en/billing.json";
 import {
@@ -155,15 +155,15 @@ const mockCopyText = vi.hoisted(() => vi.fn());
 const mockApiRequest = vi.hoisted(() => vi.fn());
 const mockListRuntimes = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
-vi.mock("@multica/core/agents", () => ({
+vi.mock("@delegora/core/agents", () => ({
   isAgentRuntimeBound: (agent: { runtime_id: string; runtime_bound?: boolean }) =>
     agent.runtime_bound !== false && agent.runtime_id.length > 0,
   useWorkspacePresenceMap: () => ({ byAgent: presenceRef.current }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: (wsId: string) => ({
     queryKey: ["agents", wsId],
     queryFn: () => Promise.resolve(agentsRef.current),
@@ -208,14 +208,14 @@ vi.mock("@multica/core/workspace/queries", () => ({
     ],
   },
 }));
-vi.mock("@multica/core/runtimes", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/runtimes")>()),
+vi.mock("@delegora/core/runtimes", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/runtimes")>()),
   runtimeListOptions: (wsId: string) => ({
     queryKey: ["runtimes", wsId],
     queryFn: () => Promise.resolve(runtimesRef.current),
   }),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   type AuthState = { user: { id: string } | null };
   const state = (): AuthState => ({ user: currentUserRef.current });
   const useAuthStore = Object.assign(
@@ -225,12 +225,12 @@ vi.mock("@multica/core/auth", () => {
   );
   return { useAuthStore };
 });
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: Object.assign(vi.fn(), {
     getState: () => ({ open: mockModalOpen }),
   }),
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     agents: () => "/acme/agents",
     agentDetail: (id: string) => `/acme/agents/${id}`,
@@ -238,7 +238,7 @@ vi.mock("@multica/core/paths", () => ({
     chat: () => "/acme/chat",
   }),
 }));
-vi.mock("@multica/core/api", () => {
+vi.mock("@delegora/core/api", () => {
   class ApiError extends Error {
     status: number;
     body: unknown;
@@ -268,7 +268,7 @@ vi.mock("@multica/core/api", () => {
     },
   };
 });
-vi.mock("@multica/ui/lib/clipboard", () => ({
+vi.mock("@delegora/ui/lib/clipboard", () => ({
   copyText: mockCopyText,
 }));
 vi.mock("sonner", () => ({

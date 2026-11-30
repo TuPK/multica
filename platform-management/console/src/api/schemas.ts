@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseWithFallback } from "@multica/core/api/schema";
+import { parseWithFallback } from "@delegora/core/api/schema";
 
 // Every schema here is lenient on purpose: a missing optional field takes a
 // default, and a string enum the console does not know becomes "unknown", so

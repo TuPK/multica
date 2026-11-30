@@ -605,7 +605,7 @@
     },
     "publish": {
       "title": "Xuất bản một plugin",
-      "hint": "Một tệp .zip chứa multica.plugin.json và mọi tệp mà nó nêu tên.",
+      "hint": "Một tệp .zip chứa delegora.plugin.json và mọi tệp mà nó nêu tên.",
       "upload": "Tải lên gói",
       "published": "Đã xuất bản {{name}} {{version}}",
       "empty": "Chưa có plugin nào được xuất bản trong không gian làm việc này.",
@@ -1388,8 +1388,8 @@
       "auto_stop_description": "Dừng daemon khi Desktop đóng.",
       "cli_status": "Trạng thái CLI",
       "cli_checking": "Đang kiểm tra...",
-      "cli_installed": "CLI multica đã được cài và có trong PATH.",
-      "cli_missing": "Không tìm thấy CLI multica. Hãy cài đặt để bật quản lý daemon.",
+      "cli_installed": "CLI delegora đã được cài và có trong PATH.",
+      "cli_missing": "Không tìm thấy CLI delegora. Hãy cài đặt để bật quản lý daemon.",
       "installation_guide": "Hướng dẫn cài đặt",
       "diagnostics_title": "Chẩn đoán",
       "state": "Trạng thái",
@@ -1752,12 +1752,12 @@
     "save": "Lưu",
     "remove": "Xóa",
     "loading": "Đang tải",
-    "keys_unavailable": "Máy chủ này không thể lưu khóa API. Hãy nhờ người vận hành đặt MULTICA_RESEARCH_SECRET_KEY hoặc JWT_SECRET.",
+    "keys_unavailable": "Máy chủ này không thể lưu khóa API. Hãy nhờ người vận hành đặt DELEGORA_RESEARCH_SECRET_KEY hoặc JWT_SECRET.",
     "toast_saved": "Đã lưu cài đặt nghiên cứu",
     "toast_removed": "Đã xóa khóa",
     "toast_invalid": "Giá trị đó không được chấp nhận",
     "toast_failed": "Không thể lưu cài đặt",
-    "toast_secret_missing": "Máy chủ này không thể lưu khóa API. Hãy nhờ người vận hành đặt MULTICA_RESEARCH_SECRET_KEY."
+    "toast_secret_missing": "Máy chủ này không thể lưu khóa API. Hãy nhờ người vận hành đặt DELEGORA_RESEARCH_SECRET_KEY."
   },
   "audit": {
     "title": "Nhật ký kiểm toán",

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/mfa"
-	"github.com/multica-ai/multica/server/internal/sso/ssotest"
+	"github.com/TuPK/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/sso/ssotest"
 )
 
 const testRedirect = "https://api.example.test/auth/sso/callback"

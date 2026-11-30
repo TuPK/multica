@@ -1,20 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { FlowDoc, FlowDocStep, FlowIssue } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import type { FlowDoc, FlowDocStep, FlowIssue } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { AlertCircle, AlertTriangle, Plus, RotateCcw, Search } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { AlertCircle, AlertTriangle, Plus, RotateCcw, Search } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
-import { cn } from "@multica/ui/lib/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { stepKeyOfIssue } from "./problems-panel";
 import { STEP_TEMPLATE_IDS, type StepTemplateId } from "./step-templates";
 

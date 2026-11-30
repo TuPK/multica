@@ -14,36 +14,36 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/server/internal/accountprovision"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/daemonws"
-	"github.com/multica-ai/multica/server/internal/database"
-	"github.com/multica-ai/multica/server/internal/dbreader"
-	"github.com/multica-ai/multica/server/internal/dbstartup"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/inbox"
-	"github.com/multica-ai/multica/server/internal/integrations/wecom"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/maintenance"
-	"github.com/multica-ai/multica/server/internal/memberprovision"
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
-	"github.com/multica-ai/multica/server/internal/planlimit"
-	"github.com/multica-ai/multica/server/internal/processhardening"
-	"github.com/multica-ai/multica/server/internal/profiling"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/scheduler"
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/staffdeletion"
-	"github.com/multica-ai/multica/server/internal/usagesnapshot"
-	"github.com/multica-ai/multica/server/internal/workspacedeletion"
-	"github.com/multica-ai/multica/server/internal/workspaceexport"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
-	"github.com/multica-ai/multica/server/pkg/llm"
+	"github.com/TuPK/multica/server/internal/accountprovision"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/daemonws"
+	"github.com/TuPK/multica/server/internal/database"
+	"github.com/TuPK/multica/server/internal/dbreader"
+	"github.com/TuPK/multica/server/internal/dbstartup"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/inbox"
+	"github.com/TuPK/multica/server/internal/integrations/wecom"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/maintenance"
+	"github.com/TuPK/multica/server/internal/memberprovision"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	"github.com/TuPK/multica/server/internal/planlimit"
+	"github.com/TuPK/multica/server/internal/processhardening"
+	"github.com/TuPK/multica/server/internal/profiling"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/scheduler"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/staffdeletion"
+	"github.com/TuPK/multica/server/internal/usagesnapshot"
+	"github.com/TuPK/multica/server/internal/workspacedeletion"
+	"github.com/TuPK/multica/server/internal/workspaceexport"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/llm"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -89,7 +89,7 @@ func redisClientName(existing, suffix string) string {
 	if existing != "" {
 		return existing + ":" + suffix
 	}
-	return "multica-api:" + suffix
+	return "delegora-api:" + suffix
 }
 
 func closeRedisClient(label string, client redis.UniversalClient) {
@@ -167,7 +167,7 @@ func envNonNegativeInt(name string, def int) int {
 	return v
 }
 
-// maxLLMRetriesLimit caps MULTICA_LLM_MAX_RETRIES. The ceiling is a latency
+// maxLLMRetriesLimit caps DELEGORA_LLM_MAX_RETRIES. The ceiling is a latency
 // budget, not a taste call: SDK backoff is 0.5s doubling to an 8s cap, so 6
 // retries spend ~21s and 10 spend ~48s sleeping before the last attempt. Every
 // internal caller of pkg/llm runs under a far tighter deadline (8s for chat
@@ -175,7 +175,7 @@ func envNonNegativeInt(name string, def int) int {
 // it only converts a retryable upstream failure into a deadline-exceeded one.
 const maxLLMRetriesLimit = 5
 
-// parseLLMMaxRetries turns the raw MULTICA_LLM_MAX_RETRIES value into the
+// parseLLMMaxRetries turns the raw DELEGORA_LLM_MAX_RETRIES value into the
 // tri-state llm.Config.MaxRetries expects: nil for unset (use the default),
 // llm.Retries(0) to disable retries, llm.Retries(N) for a ceiling of N.
 //
@@ -207,7 +207,7 @@ func parseLLMMaxRetries(raw string) (*llm.RetryOverride, error) {
 	return override, nil
 }
 
-// parseLLMDisableThinking turns the raw MULTICA_LLM_DISABLE_THINKING value
+// parseLLMDisableThinking turns the raw DELEGORA_LLM_DISABLE_THINKING value
 // into the bool llm.Config.DisableThinking expects. It follows the
 // parseLLMMaxRetries contract: unset is a valid state (the knob stays off),
 // and anything that does not read as a deliberate true/false stops the boot
@@ -363,11 +363,11 @@ func main() {
 	if os.Getenv("RESEND_API_KEY") == "" && strings.TrimSpace(os.Getenv("SMTP_HOST")) == "" {
 		slog.Warn("no email backend configured (RESEND_API_KEY and SMTP_HOST both empty) — verification codes will be printed to the log instead of emailed.")
 	}
-	if os.Getenv("MULTICA_DEV_VERIFICATION_CODE") != "" {
+	if os.Getenv("DELEGORA_DEV_VERIFICATION_CODE") != "" {
 		if !auth.IsDevEnv(os.Getenv("APP_ENV")) {
-			slog.Warn("MULTICA_DEV_VERIFICATION_CODE is set but ignored outside development/local/test environments.", "app_env", os.Getenv("APP_ENV"))
+			slog.Warn("DELEGORA_DEV_VERIFICATION_CODE is set but ignored outside development/local/test environments.", "app_env", os.Getenv("APP_ENV"))
 		} else {
-			slog.Warn("MULTICA_DEV_VERIFICATION_CODE is enabled. Use it only for local development or private test instances.")
+			slog.Warn("DELEGORA_DEV_VERIFICATION_CODE is enabled. Use it only for local development or private test instances.")
 		}
 	}
 
@@ -375,9 +375,9 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	shutdownHoldDuration := envNonNegativeDuration("MULTICA_SHUTDOWN_HOLD_DURATION", 0)
+	shutdownHoldDuration := envNonNegativeDuration("DELEGORA_SHUTDOWN_HOLD_DURATION", 0)
 
-	// Feature flags: loaded once at startup from MULTICA_FEATURE_FLAGS_FILE
+	// Feature flags: loaded once at startup from DELEGORA_FEATURE_FLAGS_FILE
 	// (a YAML rule set) with FF_<KEY> env overrides layered on top.
 	// See server/pkg/featureflag for the schema and lifecycle rules.
 	//
@@ -386,7 +386,7 @@ func main() {
 	// default, so existing code paths are unchanged until someone adds a
 	// rule. A misconfigured (malformed / missing) file surfaces as a hard
 	// error so operators see misconfig the same way they do for any other
-	// MULTICA_*_FILE knob.
+	// DELEGORA_*_FILE knob.
 	flags, err := featureflag.NewServiceFromEnv(featureflag.WithLogger(slog.Default()))
 	if err != nil {
 		slog.Error("feature flag configuration failed to load", "error", err)
@@ -691,9 +691,9 @@ func main() {
 	// Validate the LLM retry budget before the router exists: an operator who
 	// typed a value we cannot honor should see the boot stop, the same way a
 	// malformed feature-flag file does above.
-	llmMaxRetries, err := parseLLMMaxRetries(os.Getenv("MULTICA_LLM_MAX_RETRIES"))
+	llmMaxRetries, err := parseLLMMaxRetries(os.Getenv("DELEGORA_LLM_MAX_RETRIES"))
 	if err != nil {
-		slog.Error("invalid MULTICA_LLM_MAX_RETRIES", "error", err)
+		slog.Error("invalid DELEGORA_LLM_MAX_RETRIES", "error", err)
 		os.Exit(1)
 	}
 	var readRecorder dbreader.Recorder
@@ -703,9 +703,9 @@ func main() {
 
 	// Same contract for the thinking-off hint: an unparseable value must stop
 	// the boot rather than read as "disabled" and look configured.
-	llmDisableThinking, err := parseLLMDisableThinking(os.Getenv("MULTICA_LLM_DISABLE_THINKING"))
+	llmDisableThinking, err := parseLLMDisableThinking(os.Getenv("DELEGORA_LLM_DISABLE_THINKING"))
 	if err != nil {
-		slog.Error("invalid MULTICA_LLM_DISABLE_THINKING", "error", err)
+		slog.Error("invalid DELEGORA_LLM_DISABLE_THINKING", "error", err)
 		os.Exit(1)
 	}
 
@@ -784,7 +784,7 @@ func main() {
 	}
 
 	// Start background sweeper to mark stale runtimes as offline.
-	runtimeReconnectGrace := envDuration("MULTICA_RUNTIME_RECONNECT_GRACE", defaultRuntimeReconnectGrace)
+	runtimeReconnectGrace := envDuration("DELEGORA_RUNTIME_RECONNECT_GRACE", defaultRuntimeReconnectGrace)
 	if runtimeReconnectGrace < minimumRuntimeReconnectGrace {
 		slog.Warn("runtime reconnect grace is shorter than heartbeat freshness; clamping",
 			"configured", runtimeReconnectGrace,

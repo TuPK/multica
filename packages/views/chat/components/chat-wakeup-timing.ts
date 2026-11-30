@@ -1,4 +1,4 @@
-import type { ChatWakeup, ChatWakeupTiming } from "@multica/core/types";
+import type { ChatWakeup, ChatWakeupTiming } from "@delegora/core/types";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;

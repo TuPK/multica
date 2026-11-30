@@ -9,9 +9,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/agentsecret"
-	"github.com/multica-ai/multica/server/internal/datakey"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/agentsecret"
+	"github.com/TuPK/multica/server/internal/datakey"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 type overlayKeyStore struct {

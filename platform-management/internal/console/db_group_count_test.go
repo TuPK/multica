@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Database test: skipped unless PLATFORM_TEST_DATABASE_URL names a *_test

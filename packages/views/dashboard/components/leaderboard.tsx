@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment, useMemo, useState, type CSSProperties } from "react";
-import { ChevronDown, ChevronRight, EyeOff, Trash2 } from "@multica/ui/icons";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
+import { ChevronDown, ChevronRight, EyeOff, Trash2 } from "@delegora/ui/icons";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { formatTokens } from "../../runtimes/utils";
 import { useT } from "../../i18n";
@@ -19,7 +19,7 @@ import {
 } from "../utils";
 import { Segmented } from "./dashboard-shared";
 import "./leaderboard.css";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 
 // Which metric ranks the leaderboard. Drives row order, progress bar
 // width, and which column header is emphasised — keeping the three in

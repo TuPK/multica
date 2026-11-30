@@ -48,7 +48,7 @@ Delegora n'a pas de visionneuse de diff intégrée ni de terminal par tâche. La
 
 ## Comment faire tourner plusieurs Claude Code sans conflit dans Delegora ?
 
-Assignez des tâches distinctes à un ou plusieurs agents sur le même runtime. Chaque exécution a son propre répertoire de travail sous `~/multica_workspaces`, et les dépôts sont extraits d'un cache partagé, généralement sous forme de git worktrees séparés, si bien que les exécutions parallèles ne modifient pas la même copie. Par défaut, un ordinateur mène jusqu'à 20 exécutions à la fois, et chaque agent jusqu'à 6 ; voir [Limites de parallélisme](/daemon-runtimes#limites-de-parallélisme). Les exécutions parallèles partagent toujours la capacité de la machine et les limites d'usage du compte Claude Code.
+Assignez des tâches distinctes à un ou plusieurs agents sur le même runtime. Chaque exécution a son propre répertoire de travail sous `~/delegora_workspaces`, et les dépôts sont extraits d'un cache partagé, généralement sous forme de git worktrees séparés, si bien que les exécutions parallèles ne modifient pas la même copie. Par défaut, un ordinateur mène jusqu'à 20 exécutions à la fois, et chaque agent jusqu'à 6 ; voir [Limites de parallélisme](/daemon-runtimes#limites-de-parallélisme). Les exécutions parallèles partagent toujours la capacité de la machine et les limites d'usage du compte Claude Code.
 
 Pour travailler directement dans un dossier existant de votre machine, ajoutez-le comme [ressource de projet](/project-resources) et choisissez si l'agent le modifie sur place ou dans un worktree isolé.
 

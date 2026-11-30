@@ -1,5 +1,5 @@
 import { diff3Merge, diffIndices } from "node-diff3";
-import type { DocumentCodec, JSONContent } from "@multica/views/editor/schema/codec";
+import type { DocumentCodec, JSONContent } from "@delegora/views/editor/schema/codec";
 
 export interface MergeConflict {
   /** The live document's version of the contested blocks, as Markdown. */

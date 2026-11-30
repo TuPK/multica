@@ -14,7 +14,7 @@ import {
   toStoredAgentDraft,
   useManualAgentDraftStore,
   type AgentDraft,
-} from "@multica/core/agents";
+} from "@delegora/core/agents";
 
 /**
  * Keeps the manual creation form across navigation (#6287).

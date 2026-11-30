@@ -2,26 +2,26 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CircleEqual, Flag, Plus, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { CircleEqual, Flag, Plus, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@multica/ui/components/ui/hover-card";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueRouteRef, useWorkspacePaths } from "@multica/core/paths";
-import { useUpdateIssueBlockers, useUpdateIssueBlocking } from "@multica/core/issues/blockers";
-import { issueDuplicatesOptions } from "@multica/core/issues/queries";
-import { workflowAllowsStatus } from "@multica/core/issue-workflows";
-import { useModalStore } from "@multica/core/modals";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import type { Issue } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@delegora/ui/components/ui/hover-card";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
+import { useUpdateIssueBlockers, useUpdateIssueBlocking } from "@delegora/core/issues/blockers";
+import { issueDuplicatesOptions } from "@delegora/core/issues/queries";
+import { workflowAllowsStatus } from "@delegora/core/issue-workflows";
+import { useModalStore } from "@delegora/core/modals";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import type { Issue } from "@delegora/core/types";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";
 import { IssueSidebarCollapsible, IssueSidebarSectionHeader } from "./issue-sidebar-section";

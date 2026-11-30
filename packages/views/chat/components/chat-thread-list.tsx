@@ -16,28 +16,28 @@ import {
   PinOff,
   Square,
   Trash2,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
 import { toast } from "sonner";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
-import { useWorkspacePresenceMap } from "@multica/core/agents";
-import { api } from "@multica/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
+import { useWorkspacePresenceMap } from "@delegora/core/agents";
+import { api } from "@delegora/core/api";
 import {
   pendingChatTasksOptions,
   chatKeys,
   myChatWakeupsOptions,
   sortChatSessions,
-} from "@multica/core/chat/queries";
+} from "@delegora/core/chat/queries";
 import {
   useDeleteChatSession,
   useSetChatSessionArchived,
   useSetChatSessionPinned,
   useUpdateChatSession,
-} from "@multica/core/chat/mutations";
-import { useChatStore } from "@multica/core/chat";
-import type { Agent, ChatSession, PendingChatTasksResponse } from "@multica/core/types";
+} from "@delegora/core/chat/mutations";
+import { useChatStore } from "@delegora/core/chat";
+import type { Agent, ChatSession, PendingChatTasksResponse } from "@delegora/core/types";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { DeferredTooltip } from "../../common/deferred-tooltip";
 import {
@@ -48,8 +48,8 @@ import {
 } from "../../common/row-actions-menu";
 import { CLOSED_ROW_MENU, shouldOpenRowMenu, type RowMenuState } from "../../common/point-menu";
 import { resolveClickIntent, useOptionalNavigation } from "../../navigation";
-import { createLogger } from "@multica/core/logger";
-import { removeChatMessageFromCaches } from "@multica/core/realtime";
+import { createLogger } from "@delegora/core/logger";
+import { removeChatMessageFromCaches } from "@delegora/core/realtime";
 import { useLocale, useT } from "../../i18n";
 import { SessionHistoryList } from "./session-history-list";
 import { SessionRenameInput } from "./session-rename-input";

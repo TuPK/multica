@@ -13,15 +13,15 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
 )
 
 // Read-only access to the files of a published version.
 //
 // The files are the ones publish stored in plugin_package_file, plus one virtual
-// file: the manifest, served as multica.plugin.json. The manifest lives in
+// file: the manifest, served as delegora.plugin.json. The manifest lives in
 // plugin_package_version.manifest, so it is rendered from there on read. A real
 // file row with the same path always wins. Nothing here rewrites a row. Ownership is checked in two steps: the
 // package must belong to the workspace, and the version must belong to that
@@ -86,7 +86,7 @@ func (s *PluginService) ListPackageVersionFiles(ctx context.Context, workspaceID
 }
 
 // manifestVirtualFile renders the version's manifest as the file the draft
-// builder reads at multica.plugin.json: indented JSON with a trailing newline.
+// builder reads at delegora.plugin.json: indented JSON with a trailing newline.
 // The list and the content endpoint both call this, so the size and digest the
 // list reports are the digest of the bytes the content endpoint returns.
 func manifestVirtualFile(version db.PluginPackageVersion) (db.PluginPackageFile, error) {

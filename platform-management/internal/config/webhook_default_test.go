@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/billing"
 )
 
 // TestWebhookDisabledByDefault is the P42 part of AC61: with every R4 payment

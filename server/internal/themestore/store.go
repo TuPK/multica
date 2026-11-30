@@ -335,7 +335,7 @@ func (s *Store) get(ctx context.Context, u *url.URL, limit int64) ([]byte, error
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "multica-theme-store")
+	req.Header.Set("User-Agent", "delegora-theme-store")
 	res, err := s.client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUpstream, err)

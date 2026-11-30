@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Spec R6 section 3b.3 (QT3): tenant users, and removal or role change as

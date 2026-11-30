@@ -2,15 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { clientErrorMessage } from "@multica/core/api";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { flowErrorCode } from "@multica/core/flow-drafts";
-import { latestProposalFile, proposalFilesOptions, proposalSource, useImportFlowProposal } from "@multica/core/packs";
-import { useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { FlowDraft } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Bot, Loader2 } from "@multica/ui/icons";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { flowErrorCode } from "@delegora/core/flow-drafts";
+import { latestProposalFile, proposalFilesOptions, proposalSource, useImportFlowProposal } from "@delegora/core/packs";
+import { useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { FlowDraft } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Bot, Loader2 } from "@delegora/ui/icons";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";
 

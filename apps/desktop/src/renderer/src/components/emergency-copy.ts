@@ -1,6 +1,6 @@
-import type { SupportedLocale } from "@multica/core/i18n";
+import type { SupportedLocale } from "@delegora/core/i18n";
 
-const LOCALE_STORAGE_KEY = "multica-locale";
+const LOCALE_STORAGE_KEY = "delegora-locale";
 
 function matchSupportedLocale(raw: string): SupportedLocale {
   const parts = raw

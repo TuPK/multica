@@ -18,7 +18,7 @@ const { apiMock, providers, sockets } = vi.hoisted(() => ({
   sockets: [] as Array<{ destroyed: boolean }>,
 }));
 
-vi.mock("@multica/core/api", () => ({ api: apiMock }));
+vi.mock("@delegora/core/api", () => ({ api: apiMock }));
 vi.mock("@hocuspocus/provider", () => {
   class HocuspocusProviderWebsocket {
     status = "disconnected";

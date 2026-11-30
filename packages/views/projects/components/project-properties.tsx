@@ -1,17 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, Lock } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, Lock } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import type { Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from "@multica/core/types";
-import { PROJECT_PRIORITY_ORDER, PROJECT_STATUS_CONFIG, PROJECT_STATUS_ORDER } from "@multica/core/projects/config";
-import { useActorName } from "@multica/core/workspace/hooks";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import type { Project, ProjectPriority, ProjectStatus, UpdateProjectRequest } from "@delegora/core/types";
+import { PROJECT_PRIORITY_ORDER, PROJECT_STATUS_CONFIG, PROJECT_STATUS_ORDER } from "@delegora/core/projects/config";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { PriorityIcon } from "../../issues/components/priority-icon";
 import { ObjectPanelSection, ObjectProperty } from "../../layout/object-page";

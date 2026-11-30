@@ -1,8 +1,8 @@
 "use client";
 
-import type { FlowIssue, PackCommitResponse } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Check } from "@multica/ui/icons";
+import type { FlowIssue, PackCommitResponse } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Check } from "@delegora/ui/icons";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";
 

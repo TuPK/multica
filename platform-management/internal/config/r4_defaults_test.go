@@ -3,7 +3,7 @@ package config
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/billing"
 )
 
 // TestEveryR4SettingEmptyBehavesAsBefore is AC61 for the configuration: with

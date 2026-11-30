@@ -27,7 +27,7 @@ type restrictedFixture struct {
 func addPlainMember(t *testing.T, label string) string {
 	t.Helper()
 	ctx := context.Background()
-	email := "restricted-" + label + "-" + uuid.NewString()[:8] + "@multica.test"
+	email := "restricted-" + label + "-" + uuid.NewString()[:8] + "@delegora.test"
 	var userID string
 	if err := testPool.QueryRow(ctx,
 		`INSERT INTO "user" (name, email) VALUES ($1, $2) RETURNING id`, label, email).Scan(&userID); err != nil {

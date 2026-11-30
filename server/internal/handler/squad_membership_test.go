@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestAddSquadMember_WaitsForMemberRevocation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	userID := dbfx.User(t, "Squad member", "squad-revocation-race@multica.ai")
+	userID := dbfx.User(t, "Squad member", "squad-revocation-race@delegora.io.vn")
 	memberID := dbfx.Member(t, testWorkspaceID, userID, "member")
 	leaderID := dbfx.Agent(t, "Squad revocation leader", "")
 	squadID := dbfx.Squad(t, "Squad revocation", leaderID)

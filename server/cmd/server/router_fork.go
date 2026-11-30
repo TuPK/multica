@@ -10,10 +10,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/service"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/service"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // registerForkWorkspaceRoutes mounts the routes only this fork has, inside the
@@ -349,7 +349,7 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 
 // registerForkPublicRoutes mounts the attestation routes that need no session (durable spec 13.2):
 // the published keys, and verification, which verifyLimit rate limits. It also sets the
-// attestation service from the environment. The signing key is MULTICA_ATTESTATION_KEY (D28); a
+// attestation service from the environment. The signing key is DELEGORA_ATTESTATION_KEY (D28); a
 // missing key leaves issuing off and keeps the other routes working.
 func registerForkPublicRoutes(r chi.Router, h *handler.Handler, queries *db.Queries, verifyLimit func(http.Handler) http.Handler) {
 	h.SetAttestations(newAttestationServiceFromEnv(queries))

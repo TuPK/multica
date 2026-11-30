@@ -2,12 +2,12 @@ import { render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { SupportedLocale } from "@multica/core/i18n";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { workspaceListOptions } from "@multica/core/workspace";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { SupportedLocale } from "@delegora/core/i18n";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { workspaceListOptions } from "@delegora/core/workspace";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { RESOURCES } from "@delegora/views/locales";
 import { DocumentTitleSync } from "./document-title-sync";
 
 function makeClient() {

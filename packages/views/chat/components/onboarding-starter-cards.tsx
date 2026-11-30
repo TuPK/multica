@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Clock, LoaderCircle } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowUpRight, Check, Clock, LoaderCircle } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
-import type { ChatQuickAction } from "@multica/core/types";
+} from "@delegora/ui/components/ui/tooltip";
+import type { ChatQuickAction } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 /**

@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/workspacestate"
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/platform-management/workspacestate"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // StateReader reads a workspace's state. *workspacestate.Guard is one.

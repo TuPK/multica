@@ -6,12 +6,12 @@ import {
   type RefObject,
 } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT } from "@delegora/ui/lib/motion";
 import { toast } from "sonner";
-import { X, Plus, Pin, PinOff, ListX, ListEnd, AppWindow, Link2 } from "@multica/ui/icons";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { useNavigation } from "@multica/views/navigation";
+import { X, Plus, Pin, PinOff, ListX, ListEnd, AppWindow, Link2 } from "@delegora/ui/icons";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { useNavigation } from "@delegora/views/navigation";
 import {
   DndContext,
   PointerSensor,
@@ -36,17 +36,17 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@multica/ui/components/ui/context-menu";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { useScrollFade } from "@multica/ui/hooks/use-scroll-fade";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/context-menu";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { useScrollFade } from "@delegora/ui/hooks/use-scroll-fade";
+import { cn } from "@delegora/ui/lib/utils";
 import { useTabStore, useActiveGroup, type Tab } from "@/stores/tab-store";
-import { paths } from "@multica/core/paths";
-import { useT } from "@multica/views/i18n";
+import { paths } from "@delegora/core/paths";
+import { useT } from "@delegora/views/i18n";
 import {
   useTabPresentation,
   ResourceLeadingVisual,
-} from "@multica/views/layout";
+} from "@delegora/views/layout";
 import { parseIssueWindowPath } from "../../../shared/issue-window";
 
 const TAB_SCROLL_FADE_SIZE = 24;
@@ -178,7 +178,7 @@ function SortableTabItem({
   // The tab's leading visual and title are derived live from its URL and the
   // query cache — a resource's own icon/status/avatar and its real title,
   // updated as the cache updates. `tab.title` is only a persisted first-frame
-  // fallback. See @multica/views useTabPresentation.
+  // fallback. See @delegora/views useTabPresentation.
   const { visual, title, titleResolved, issueIdentity } = useTabPresentation(tab.url, tab.title, { fetch: true });
   const issueUuid = issueIdentity?.id;
   const issueIdentifier = issueIdentity?.identifier;

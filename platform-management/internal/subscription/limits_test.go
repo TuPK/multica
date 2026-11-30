@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/plan"
+	"github.com/TuPK/multica/platform-management/internal/plan"
 )
 
 // Spec R6 section 3b.4 (QT4, D97): a tenant-wide limit override writes every

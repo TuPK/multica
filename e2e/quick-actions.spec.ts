@@ -101,8 +101,8 @@ test("renders assistant quick actions and sends the hidden prompt", async ({
     // link as already applied, so the workspace rehydration that follows
     // cleared the session and stripped it from the URL.
     await page.addInitScript((authToken) => {
-      localStorage.setItem("multica_token", authToken);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", authToken);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, token);
 
     await page.setViewportSize({ width: 1440, height: 960 });

@@ -247,7 +247,7 @@ func TestQuickCreateBriefOwnsRunAndOutputRules(t *testing.T) {
 
 	for _, want := range []string{
 		// exactly one create, no retry — a retry would duplicate the issue
-		"Run exactly one `" + multicaCLICommand() + " issue create --output json` invocation",
+		"Run exactly one `" + delegoraCLICommand() + " issue create --output json` invocation",
 		"Do not retry for any reason",
 		// no issue to query, transition, or comment on
 		"Do NOT call `delegora issue get`, `delegora issue status`, or `delegora issue comment add`",
@@ -394,7 +394,7 @@ func TestBackgroundTaskSafetySlimHardPins(t *testing.T) {
 		"verify readiness",
 		"URL, logs, and stop instructions",
 		"survival as best-effort, not guaranteed",
-		"Never terminate `delegora` or `multica.exe` by executable name",
+		"Never terminate `delegora` or `delegora.exe` by executable name",
 		"exact child PID you started",
 		"`delegora daemon status --output json`",
 		"never kill it if it is the reported daemon PID",

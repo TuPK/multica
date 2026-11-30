@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "@multica/ui/icons";
+import { ArrowUpRight } from "@delegora/ui/icons";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { ActionLink, Container, Section, SectionHeader } from "./primitives";
 import { AgentSessionVisual, CliScene } from "./demo/cli-visuals";
@@ -79,7 +79,7 @@ const INSTALL: { title: string; body: string; code: CodeVariant[] }[] = [
   {
     title: "Check it’s running",
     body: "See who you’re signed in as and which coding tools the daemon found. Your computer is now a runtime you can assign agents to.",
-    code: [{ label: "Terminal", code: "delegora auth status\nmultica daemon status" }],
+    code: [{ label: "Terminal", code: "delegora auth status\ndelegora daemon status" }],
   },
 ];
 
@@ -154,7 +154,7 @@ function AgentDriven() {
       <Container className="grid items-center gap-site-block lg:grid-cols-2 lg:gap-16">
         <div
           role="img"
-          aria-label="A Claude Code session asked to pick up ACM-163: it reads the issue and its comment threads with multica, finds a fixed timeout in the checkout test, writes a reply to a file, and posts it as a comment."
+          aria-label="A Claude Code session asked to pick up ACM-163: it reads the issue and its comment threads with delegora, finds a fixed timeout in the checkout test, writes a reply to a file, and posts it as a comment."
           data-frost="cli"
           className="site-frost flex h-[26rem] items-center justify-center overflow-hidden rounded-site-panel max-lg:order-2"
         >

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { isImeComposing } from "@multica/core/utils";
-import { contextMenuOrigin } from "@multica/ui/lib/context-menu-origin";
+import { isImeComposing } from "@delegora/core/utils";
+import { contextMenuOrigin } from "@delegora/ui/lib/context-menu-origin";
 import { useT } from "../../i18n";
 
 /**

@@ -15,13 +15,13 @@ base_env() {
 APP_ENV=production
 JWT_SECRET=0123456789abcdef0123456789abcdef
 FRONTEND_ORIGIN=https://app.delegora.io.vn
-MULTICA_APP_URL=https://app.delegora.io.vn
+DELEGORA_APP_URL=https://app.delegora.io.vn
 CORS_ALLOWED_ORIGINS=https://app.delegora.io.vn
-MULTICA_PUBLIC_URL=https://app.delegora.io.vn
+DELEGORA_PUBLIC_URL=https://app.delegora.io.vn
 PLATFORM_APP_URL=https://platform.delegora.io.vn
 PLATFORM_CONSOLE_ORIGIN=https://platform.delegora.io.vn
 RESEND_API_KEY=re_test_key
-MULTICA_TRUSTED_PROXIES=172.16.0.0/12
+DELEGORA_TRUSTED_PROXIES=172.16.0.0/12
 RATE_LIMIT_TRUSTED_PROXIES=172.16.0.0/12
 COMPOSE_PROFILES=proxy
 TLS_DOMAIN=delegora.io.vn
@@ -123,15 +123,15 @@ expect_fail "APP_ENV unset fails" "$(make_env app-env-unset -APP_ENV)" "APP_ENV 
 # JWT_SECRET
 expect_fail "JWT_SECRET unset fails" "$(make_env jwt-unset -JWT_SECRET)" "JWT_SECRET is not set"
 expect_fail "JWT_SECRET of 31 characters fails" "$(make_env jwt-short JWT_SECRET=0123456789abcdef0123456789abcde)" "at least 32 characters"
-expect_fail "default dev JWT_SECRET fails" "$(make_env jwt-default JWT_SECRET=multica-dev-secret-change-in-production)" "publicly known default"
+expect_fail "default dev JWT_SECRET fails" "$(make_env jwt-default JWT_SECRET=delegora-dev-secret-change-in-production)" "publicly known default"
 expect_fail "change-me JWT_SECRET fails" "$(make_env jwt-change-me JWT_SECRET=change-me-in-production)" "publicly known default"
 
 # Public origins
 expect_fail "FRONTEND_ORIGIN over http fails" "$(make_env frontend-http FRONTEND_ORIGIN=http://app.delegora.io.vn)" "FRONTEND_ORIGIN must start with https://"
-expect_fail "MULTICA_APP_URL on localhost fails" "$(make_env app-url-localhost MULTICA_APP_URL=https://localhost:3000)" "MULTICA_APP_URL must not point at localhost"
-expect_fail "MULTICA_APP_URL unset fails" "$(make_env app-url-unset -MULTICA_APP_URL)" "MULTICA_APP_URL is not set"
+expect_fail "DELEGORA_APP_URL on localhost fails" "$(make_env app-url-localhost DELEGORA_APP_URL=https://localhost:3000)" "DELEGORA_APP_URL must not point at localhost"
+expect_fail "DELEGORA_APP_URL unset fails" "$(make_env app-url-unset -DELEGORA_APP_URL)" "DELEGORA_APP_URL is not set"
 expect_fail "CORS_ALLOWED_ORIGINS with 127.0.0.1 fails" "$(make_env cors-loopback CORS_ALLOWED_ORIGINS=https://app.delegora.io.vn,https://127.0.0.1:3000)" "CORS_ALLOWED_ORIGINS must not point at localhost"
-expect_fail "MULTICA_PUBLIC_URL over http fails" "$(make_env public-http MULTICA_PUBLIC_URL=http://api.delegora.io.vn)" "MULTICA_PUBLIC_URL must start with https://"
+expect_fail "DELEGORA_PUBLIC_URL over http fails" "$(make_env public-http DELEGORA_PUBLIC_URL=http://api.delegora.io.vn)" "DELEGORA_PUBLIC_URL must start with https://"
 expect_fail "PLATFORM_APP_URL over http fails" "$(make_env platform-app-http PLATFORM_APP_URL=http://platform.delegora.io.vn)" "PLATFORM_APP_URL must start with https://"
 expect_fail "PLATFORM_CONSOLE_ORIGIN on localhost fails" "$(make_env console-localhost PLATFORM_CONSOLE_ORIGIN=https://localhost:30001)" "PLATFORM_CONSOLE_ORIGIN must not point at localhost"
 expect_fail "PLATFORM_APP_URL unset fails" "$(make_env platform-app-unset -PLATFORM_APP_URL)" "PLATFORM_APP_URL is not set"
@@ -141,7 +141,7 @@ expect_fail "no email provider fails" "$(make_env no-email -RESEND_API_KEY)" "RE
 expect_pass "SMTP_HOST alone is an email provider" "$(make_env smtp-only -RESEND_API_KEY SMTP_HOST=smtp.example.com)"
 
 # Trusted proxies
-expect_fail "MULTICA_TRUSTED_PROXIES unset fails" "$(make_env trusted-unset -MULTICA_TRUSTED_PROXIES)" "MULTICA_TRUSTED_PROXIES is not set"
+expect_fail "DELEGORA_TRUSTED_PROXIES unset fails" "$(make_env trusted-unset -DELEGORA_TRUSTED_PROXIES)" "DELEGORA_TRUSTED_PROXIES is not set"
 expect_fail "RATE_LIMIT_TRUSTED_PROXIES unset fails" "$(make_env rate-unset -RATE_LIMIT_TRUSTED_PROXIES)" "RATE_LIMIT_TRUSTED_PROXIES is not set"
 
 # TLS settings only when the proxy profile runs
@@ -152,11 +152,11 @@ expect_pass "proxy among several profiles passes with TLS set" "$(make_env proxy
 expect_fail "proxy among several profiles needs TLS_DOMAIN" "$(make_env proxy-list-no-tls -TLS_DOMAIN 'COMPOSE_PROFILES=collab, proxy')" "TLS_DOMAIN is not set"
 
 # Dev verification codes and plugin dev hooks must be empty
-expect_fail "MULTICA_DEV_VERIFICATION_CODE set fails" "$(make_env mul-dev-code MULTICA_DEV_VERIFICATION_CODE=123456)" "MULTICA_DEV_VERIFICATION_CODE must be empty"
+expect_fail "DELEGORA_DEV_VERIFICATION_CODE set fails" "$(make_env mul-dev-code DELEGORA_DEV_VERIFICATION_CODE=123456)" "DELEGORA_DEV_VERIFICATION_CODE must be empty"
 expect_fail "PLATFORM_DEV_VERIFICATION_CODE set fails" "$(make_env platform-dev-code PLATFORM_DEV_VERIFICATION_CODE=123456)" "PLATFORM_DEV_VERIFICATION_CODE must be empty"
-expect_pass "empty dev verification codes pass" "$(make_env dev-codes-empty MULTICA_DEV_VERIFICATION_CODE= PLATFORM_DEV_VERIFICATION_CODE=)"
-expect_fail "MULTICA_PLUGIN_DEV_ORIGINS set fails" "$(make_env plugin-origins MULTICA_PLUGIN_DEV_ORIGINS=https://127.0.0.1:8443)" "MULTICA_PLUGIN_DEV_ORIGINS must be empty"
-expect_fail "MULTICA_PLUGIN_DEV_CA set fails" "$(make_env plugin-ca MULTICA_PLUGIN_DEV_CA=/etc/ssl/dev-ca.pem)" "MULTICA_PLUGIN_DEV_CA must be empty"
+expect_pass "empty dev verification codes pass" "$(make_env dev-codes-empty DELEGORA_DEV_VERIFICATION_CODE= PLATFORM_DEV_VERIFICATION_CODE=)"
+expect_fail "DELEGORA_PLUGIN_DEV_ORIGINS set fails" "$(make_env plugin-origins DELEGORA_PLUGIN_DEV_ORIGINS=https://127.0.0.1:8443)" "DELEGORA_PLUGIN_DEV_ORIGINS must be empty"
+expect_fail "DELEGORA_PLUGIN_DEV_CA set fails" "$(make_env plugin-ca DELEGORA_PLUGIN_DEV_CA=/etc/ssl/dev-ca.pem)" "DELEGORA_PLUGIN_DEV_CA must be empty"
 
 # Google redirect is a warning only
 google_ok="$(make_env google-ok GOOGLE_CLIENT_ID=client.apps.example GOOGLE_REDIRECT_URI=https://app.delegora.io.vn/auth/callback)"

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { SupportedLocale } from "@multica/core/i18n";
-import { RESOURCES } from "@multica/views/locales";
-import { useContextMenuScope, type ContextMenuScope } from "@multica/views/common/context-menu-scope";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { SupportedLocale } from "@delegora/core/i18n";
+import { RESOURCES } from "@delegora/views/locales";
+import { useContextMenuScope, type ContextMenuScope } from "@delegora/views/common/context-menu-scope";
 import type { ContextMenuRequest } from "../../../shared/context-menu";
 import { NativeContextMenu, tableToMarkdown } from "./native-context-menu";
 
@@ -13,7 +13,7 @@ const api = vi.hoisted(() => ({
   copyText: vi.fn(async (_text: string) => true),
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: api.copyText }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText: api.copyText }));
 
 beforeEach(() => {
   api.listener = null;

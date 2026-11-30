@@ -3,11 +3,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { configStore } from "@multica/core/config";
-import type { DaemonConfigStatus, DaemonSetupTarget } from "@multica/core/runtimes";
-import { runtimeKeys } from "@multica/core/runtimes/queries";
-import type { AgentRuntime } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { configStore } from "@delegora/core/config";
+import type { DaemonConfigStatus, DaemonSetupTarget } from "@delegora/core/runtimes";
+import { runtimeKeys } from "@delegora/core/runtimes/queries";
+import type { AgentRuntime } from "@delegora/core/types";
 import enCommon from "../../locales/en/common.json";
 import enRuntimes from "../../locales/en/runtimes.json";
 import { ConnectRemoteDialog } from "./connect-remote-dialog";
@@ -22,8 +22,8 @@ const workspaceState = vi.hoisted(() => ({
 }));
 const authState = vi.hoisted(() => ({ user: { id: "user-test" } as { id: string } | null }));
 const runtimeApi = vi.hoisted(() => ({ listRuntimes: vi.fn<() => Promise<AgentRuntime[]>>() }));
-vi.mock("@multica/core/api", () => ({ api: runtimeApi }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/api", () => ({ api: runtimeApi }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (select: (state: typeof authState) => unknown) => select(authState),
     { getState: () => authState },
@@ -48,13 +48,13 @@ const clipboard = vi.hoisted(() => ({
   copyText: vi.fn<(text: string) => Promise<boolean>>(),
 }));
 
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: clipboard.copyText }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText: clipboard.copyText }));
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => workspaceState.id,
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   paths: {
     workspace: () => ({
       agents: () => "/agents",
@@ -72,7 +72,7 @@ const wsEventState = vi.hoisted(() => ({
 const WINDOWS_CMD =
   "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex";
 
-vi.mock("@multica/core/realtime", () => ({
+vi.mock("@delegora/core/realtime", () => ({
   useWSEvent: (_event: string, handler: (payload: unknown) => void) => {
     wsEventState.handler = handler;
   },

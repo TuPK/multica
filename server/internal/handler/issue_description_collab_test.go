@@ -8,11 +8,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/collab"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/collab"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 func getIssueForTest(t *testing.T, id string) IssueResponse {

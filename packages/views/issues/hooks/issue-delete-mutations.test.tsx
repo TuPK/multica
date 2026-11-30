@@ -5,13 +5,13 @@ import {
   QueryClientProvider,
   QueryObserver,
 } from "@tanstack/react-query";
-import { setApiInstance } from "@multica/core/api";
-import { agentTaskSnapshotKeys, agentTasksKeys } from "@multica/core/agents/queries";
-import { useBatchDeleteIssues, useDeleteIssue } from "@multica/core/issues/mutations";
-import { issueKeys } from "@multica/core/issues/queries";
-import { labelKeys } from "@multica/core/labels/queries";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import { setApiInstance } from "@delegora/core/api";
+import { agentTaskSnapshotKeys, agentTasksKeys } from "@delegora/core/agents/queries";
+import { useBatchDeleteIssues, useDeleteIssue } from "@delegora/core/issues/mutations";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { labelKeys } from "@delegora/core/labels/queries";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import type {
   AgentTask,
   Attachment,
@@ -22,7 +22,7 @@ import type {
   ListIssuesCache,
   TimelineEntry,
   Workspace,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 
 const WS_ID = "ws-1";
 const SLUG = "test";

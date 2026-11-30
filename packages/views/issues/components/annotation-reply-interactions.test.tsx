@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/core";
-import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@multica/core/shortcuts";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { useCommentDraftStore } from "@multica/core/issues/stores";
-import { composeAnnotatedReply, type ReplyAnnotation } from "@multica/core/drafts/reply-annotation";
+import { configureShortcutPlatform, createShortcutChord, useShortcutStore } from "@delegora/core/shortcuts";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { useCommentDraftStore } from "@delegora/core/issues/stores";
+import { composeAnnotatedReply, type ReplyAnnotation } from "@delegora/core/drafts/reply-annotation";
 import { toast } from "sonner";
 import { renderWithI18n } from "../../test/i18n";
 import { useCommentAnnotations } from "./use-comment-annotations";
@@ -14,15 +14,15 @@ import { ReplyInput } from "./reply-input";
 import { CommentInput } from "./comment-input";
 
 // Avatar profile navigation is unrelated to composer behavior.
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null, AgentStatusDot: () => null }));
 
-const preview = vi.hoisted(() => vi.fn<typeof import("@multica/core/api")["api"]["previewCommentTriggers"]>(async () => ({ agents: [], blocked: [] })));
-vi.mock("@multica/core/api", async (original) => {
-  const actual = await original<typeof import("@multica/core/api")>();
+const preview = vi.hoisted(() => vi.fn<typeof import("@delegora/core/api")["api"]["previewCommentTriggers"]>(async () => ({ agents: [], blocked: [] })));
+vi.mock("@delegora/core/api", async (original) => {
+  const actual = await original<typeof import("@delegora/core/api")>();
   return { ...actual, api: { ...actual.api, getBaseUrl: () => "https://api.example.test", previewCommentTriggers: preview, listTasksByIssue: vi.fn(async () => []),
     listWorkspaces: vi.fn(async () => [{ id: "workspace", slug: "test", name: "Test" }]),
     listMembers: vi.fn(async () => []), listAgents: vi.fn(async () => []), listSquads: vi.fn(async () => []),

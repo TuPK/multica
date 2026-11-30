@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/auditstore"
-	"github.com/multica-ai/multica/server/internal/issuestatus"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/auditstore"
+	"github.com/TuPK/multica/server/internal/issuestatus"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 var testPool *pgxpool.Pool
@@ -31,7 +31,7 @@ func requireTestDatabaseURL(raw string) error {
 		return fmt.Errorf("DATABASE_URL is not a valid URL: %w", err)
 	}
 	name := strings.TrimPrefix(u.Path, "/")
-	if name == "multica" || !strings.HasSuffix(name, "_test") {
+	if name == "delegora" || !strings.HasSuffix(name, "_test") {
 		return fmt.Errorf("database %q is not a test database; use one whose name ends in _test", name)
 	}
 	return nil

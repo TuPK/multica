@@ -10,9 +10,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/service"
-	proposalkinds "github.com/multica-ai/multica/server/internal/service/proposal_kinds"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/service"
+	proposalkinds "github.com/TuPK/multica/server/internal/service/proposal_kinds"
 )
 
 // Standing approvals (spec 4.4). Reads are open to every member. Creating and

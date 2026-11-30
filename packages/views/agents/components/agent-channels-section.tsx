@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { Agent } from "@multica/core/types";
-import { dingtalkAgentGroupsOptions } from "@multica/core/dingtalk";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { ExternalLink, MoreHorizontal, Plus } from "@multica/ui/icons";
+import type { Agent } from "@delegora/core/types";
+import { dingtalkAgentGroupsOptions } from "@delegora/core/dingtalk";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { ExternalLink, MoreHorizontal, Plus } from "@delegora/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 
 import { docsLocalePrefix } from "../../common/docs-locale";
 import { ObjectSection, ObjectSectionAction } from "../../layout/object-page";

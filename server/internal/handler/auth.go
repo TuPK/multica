@@ -23,13 +23,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/platform-management/accountdeletion"
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/consent"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/logger"
-	"github.com/multica-ai/multica/server/internal/planlimit"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/accountdeletion"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/consent"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/planlimit"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Sign-in creates an account only through public signup (signupOpenFor). A new
@@ -51,7 +51,7 @@ const (
 )
 
 const (
-	devVerificationCodeEnv = "MULTICA_DEV_VERIFICATION_CODE"
+	devVerificationCodeEnv = "DELEGORA_DEV_VERIFICATION_CODE"
 
 	// Per-email cross-code lockout defaults: after 10 consecutive failed
 	// verification attempts across one or more codes, lock the email for 15m

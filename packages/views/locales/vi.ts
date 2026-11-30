@@ -1,4 +1,4 @@
-import type { LocaleResources } from "@multica/core/i18n";
+import type { LocaleResources } from "@delegora/core/i18n";
 import viDocs from "./vi/docs.json";
 import viCommon from "./vi/common.json";
 import viAuth from "./vi/auth.json";

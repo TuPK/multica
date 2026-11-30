@@ -27,7 +27,7 @@ Delegora Desktop은 macOS, Windows, Linux에서 사용할 수 있습니다. Web 
 
 <Steps>
 <Step>
-[Delegora 다운로드 페이지](https://multica.ai/download)에서 운영체제와 프로세서 아키텍처에 맞는 설치 패키지를 선택합니다.
+[Delegora 다운로드 페이지](https://delegora.io.vn/download)에서 운영체제와 프로세서 아키텍처에 맞는 설치 패키지를 선택합니다.
 
 | 플랫폼 | 설치 패키지 |
 | --- | --- |
@@ -81,7 +81,7 @@ Desktop은 이 컴퓨터에서 음성을 텍스트로 변환해 채팅, 댓글, 
 로그인하면 Desktop이 현재 Delegora 서비스 전용 CLI profile을 만들고 이 profile로 데몬을 시작합니다. profile은 다음 위치에 있습니다.
 
 ```text
-~/.multica/profiles/desktop-<host>/
+~/.delegora/profiles/desktop-<host>/
 ```
 
 터미널에서 사용하는 기본 profile을 읽거나 덮어쓰지 않습니다. 다른 데몬을 직접 동시에 시작하면 Delegora에는 각각 별도 런타임으로 표시됩니다.
@@ -104,7 +104,7 @@ Desktop 설정에서 실행 상태와 로그를 확인할 수 있습니다. 도�
 
 ## 자체 호스팅 인스턴스 연결
 
-Desktop은 기본적으로 Delegora Cloud에 연결됩니다. 자체 호스팅 인스턴스에 연결하려면 사용자 디렉터리의 `.multica` 안에 `desktop.json`을 만들고 다음 내용을 넣습니다.
+Desktop은 기본적으로 Delegora Cloud에 연결됩니다. 자체 호스팅 인스턴스에 연결하려면 사용자 디렉터리의 `.delegora` 안에 `desktop.json`을 만들고 다음 내용을 넣습니다.
 
 ```json
 {
@@ -118,18 +118,18 @@ Desktop은 기본적으로 Delegora Cloud에 연결됩니다. 자체 호스팅 �
 
 | 플랫폼 | 경로 |
 | --- | --- |
-| macOS | `/Users/<사용자>/.multica/desktop.json` |
-| Linux | `/home/<사용자>/.multica/desktop.json` |
+| macOS | `/Users/<사용자>/.delegora/desktop.json` |
+| Linux | `/home/<사용자>/.delegora/desktop.json` |
 
 </Tab>
 <Tab value="Windows">
 
-파일 경로는 `C:\Users\<사용자>\.multica\desktop.json`입니다.
+파일 경로는 `C:\Users\<사용자>\.delegora\desktop.json`입니다.
 
 메모장이나 PowerShell 리디렉션으로 만들면 Desktop이 읽을 수 없는 파일이 되기 쉬우므로([Windows: 파일 이름과 인코딩 확인](#windows-파일-이름과-인코딩-확인) 참고), PowerShell에서 한 번에 만드는 것을 권장합니다.
 
 ```powershell
-$dir = "$env:USERPROFILE\.multica"
+$dir = "$env:USERPROFILE\.delegora"
 New-Item -ItemType Directory -Force $dir | Out-Null
 $json = @'
 {
@@ -146,7 +146,7 @@ $json = @'
 위 경로는 기본 위치입니다. 홈 디렉터리를 옮겼거나 리디렉션한 경우에는 실제 경로를 사용하세요.
 
 <Callout type="warning">
-이 파일은 CLI의 `~/.multica/config.json`과 **다른 파일**이며 키 이름도 다릅니다. CLI는 `server_url`을, Desktop은 `apiUrl`을 사용합니다. Desktop은 CLI 설정을 읽지 않고 `~/.multica/profiles/desktop-<host>/` 아래에 별도의 daemon 프로필을 관리합니다. `config.json`을 수정해도 Desktop이 연결하는 서버는 바뀌지 않습니다.
+이 파일은 CLI의 `~/.delegora/config.json`과 **다른 파일**이며 키 이름도 다릅니다. CLI는 `server_url`을, Desktop은 `apiUrl`을 사용합니다. Desktop은 CLI 설정을 읽지 않고 `~/.delegora/profiles/desktop-<host>/` 아래에 별도의 daemon 프로필을 관리합니다. `config.json`을 수정해도 Desktop이 연결하는 서버는 바뀌지 않습니다.
 </Callout>
 
 `apiUrl`은 backend의 공개 주소로 필수이며 `http` 또는 `https`를 사용해야 합니다. 다음 두 주소는 생략할 수 있으며 Desktop이 자동으로 추론합니다.
@@ -184,7 +184,7 @@ Desktop은 브라우저와 실행 컴퓨터에서 모두 접근할 수 있는 �
 
 Windows에서 흔히 쓰는 두 가지 방법으로 파일을 만들면 Desktop이 읽을 수 없는 파일이 생깁니다.
 
-- **메모장이 `.txt`를 덧붙입니다.** `desktop.json`으로 저장해도 실제로는 `desktop.json.txt`가 될 수 있으며, Desktop은 이를 파일이 없는 것으로 처리합니다. 파일 탐색기에서 파일 확장명 표시를 켜거나 저장 대화 상자에서 *모든 파일*을 선택하세요. 실제 파일 이름을 확인하려면 PowerShell에서 `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop.json*"`를 실행하세요. `Name` 열이 정확히 `desktop.json`이어야 합니다.
+- **메모장이 `.txt`를 덧붙입니다.** `desktop.json`으로 저장해도 실제로는 `desktop.json.txt`가 될 수 있으며, Desktop은 이를 파일이 없는 것으로 처리합니다. 파일 탐색기에서 파일 확장명 표시를 켜거나 저장 대화 상자에서 *모든 파일*을 선택하세요. 실제 파일 이름을 확인하려면 PowerShell에서 `Get-ChildItem "$env:USERPROFILE\.delegora" -Filter "desktop.json*"`를 실행하세요. `Name` 열이 정확히 `desktop.json`이어야 합니다.
 - **PowerShell 리디렉션은 UTF-16이나 BOM을 씁니다.** `> desktop.json`과 `Out-File`은 파싱할 수 없는 인코딩을 만들 수 있으며, 설정 오류로 나타납니다.
 
 위 Windows 탭의 PowerShell 명령을 쓰면 두 문제를 모두 피할 수 있습니다.
@@ -194,7 +194,7 @@ Windows에서 흔히 쓰는 두 가지 방법으로 파일을 만들면 Desktop�
 Windows 보안이 `Trojan:Script/Wacatac.B!ml` 같은 위협을 보고하고 Desktop 설치 경로 안의 파일을 격리합니다. 격리되는 대상은 보통 앱 실행 파일이 아니라 함께 포함된 CLI입니다.
 
 ```text
-C:\Users\<사용자>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
+C:\Users\<사용자>\AppData\Local\Programs\@delegoradesktop\resources\app.asar.unpacked\resources\bin\delegora.exe
 ```
 
 오탐입니다. `!ml` 접미사는 이 판정이 악성코드 시그니처 일치가 아니라 Defender의 머신러닝 휴리스틱에서 나왔다는 뜻입니다. Delegora의 Windows 빌드는 아직 Authenticode 코드 서명을 하지 않았고, 갓 배포된 서명 없는 바이너리가 백그라운드 프로세스를 띄우고 네트워크 연결을 여는 바이너리는 이런 휴리스틱에서 의심스럽게 평가되기 쉽습니다. 모든 Windows 산출물은 이 저장소의 공개 소스에서 GitHub Actions로 빌드됩니다.
@@ -202,7 +202,7 @@ C:\Users\<사용자>\AppData\Local\Programs\@multicadesktop\resources\app.asar.u
 직접 검증할 수도 있습니다. 모든 GitHub 릴리스에는 CLI 아카이브 전체를 포함한 `checksums.txt`가 함께 게시됩니다.
 
 ```powershell
-Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\delegora-cli-<version>-windows-amd64.zip -Algorithm SHA256
 ```
 
 출력된 해시를 [최신 릴리스](https://github.com/multica-ai/multica/releases/latest)의 `checksums.txt` 해당 줄과 비교하세요.
@@ -216,10 +216,10 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 <Step>
 제외 항목 추가 (다시 격리되지 않도록): *바이러스 및 위협 방지* → *설정 관리* → *제외* → *제외 추가 또는 제거* → *폴더*에서 다음 두 경로를 모두 추가합니다.
 
-- `%LOCALAPPDATA%\Programs\@multicadesktop`
-- `%APPDATA%\Multica`
+- `%LOCALAPPDATA%\Programs\@delegoradesktop`
+- `%APPDATA%\Delegora`
 
-두 경로 모두 필요합니다. 포함된 CLI가 사라지면 Desktop이 대체 바이너리를 `%APPDATA%\Multica\bin`에 내려받기 때문에, 설치 폴더만 제외하면 새로 받은 파일이 다시 격리되는 상황이 반복됩니다.
+두 경로 모두 필요합니다. 포함된 CLI가 사라지면 Desktop이 대체 바이너리를 `%APPDATA%\Delegora\bin`에 내려받기 때문에, 설치 폴더만 제외하면 새로 받은 파일이 다시 격리되는 상황이 반복됩니다.
 </Step>
 <Step>
 오탐을 Microsoft에 신고: [Microsoft Security Intelligence 파일 제출 페이지](https://www.microsoft.com/en-us/wdsi/filesubmission)에서 *Software developer*와 *Incorrectly detected as malware*를 선택하세요. 모든 사용자에 대해 탐지를 철회시키는 방법은 이것이며, 보통 며칠 안에 반영됩니다.
@@ -227,7 +227,7 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 </Steps>
 
 <Callout type="warning">
-이 제외 항목은 [다운로드 페이지](https://multica.ai/download) 또는 [GitHub 릴리스](https://github.com/multica-ai/multica/releases)에서 설치했고 체크섬이 일치하는 경우에만 추가하세요. 제외를 설정하면 해당 폴더 안의 모든 파일에 대해 실시간 보호가 꺼집니다.
+이 제외 항목은 [다운로드 페이지](https://delegora.io.vn/download) 또는 [GitHub 릴리스](https://github.com/multica-ai/multica/releases)에서 설치했고 체크섬이 일치하는 경우에만 추가하세요. 제외를 설정하면 해당 폴더 안의 모든 파일에 대해 실시간 보호가 꺼집니다.
 </Callout>
 
 ## 다음 단계

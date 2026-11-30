@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // The flags of flow authoring are off until an operator turns them on, and they

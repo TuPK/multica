@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { TaskMessagePayload } from "@multica/core/types/events";
+import type { TaskMessagePayload } from "@delegora/core/types/events";
 import {
   appendTimelineItem,
   buildTimeline,

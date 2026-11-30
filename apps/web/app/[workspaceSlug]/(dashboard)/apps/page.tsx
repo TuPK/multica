@@ -1,1 +1,1 @@
-export { AppsPage as default } from "@multica/views/apps";
+export { AppsPage as default } from "@delegora/views/apps";

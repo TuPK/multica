@@ -48,7 +48,7 @@
       ],
       // Consumed by `extends` in tsconfig.node.json / tsconfig.web.json.
       // knip follows `extends` from the default tsconfig.json only.
-      "ignoreDependencies": ["@multica/tsconfig"]
+      "ignoreDependencies": ["@delegora/tsconfig"]
     },
 
     "apps/docs": {},

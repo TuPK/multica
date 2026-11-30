@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/util"
+	"github.com/TuPK/multica/server/internal/util"
 )
 
 // Standing approvals (spec 4.4). A policy pre-authorises a narrow class of

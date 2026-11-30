@@ -1,5 +1,5 @@
 {
-  "format": "multica.flow-manifest/v1",
+  "format": "delegora.flow-manifest/v1",
   "name": "Dây chuyền lên sản phẩm mới",
   "doc": {
     "version": 2,

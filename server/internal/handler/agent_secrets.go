@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/agentsecret"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/agentsecret"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // This file is the only place in the handler package that reads or writes the

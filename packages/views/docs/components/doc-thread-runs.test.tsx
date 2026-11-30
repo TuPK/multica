@@ -1,19 +1,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { DocTaskRun } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { DocTaskRun } from "@delegora/core/types";
 import { DocThreadRun } from "./doc-thread-runs";
 import enAgents from "../../locales/en/agents.json";
 import enDocs from "../../locales/en/docs.json";
 import enIssues from "../../locales/en/issues.json";
 
 const { apiMock } = vi.hoisted(() => ({ apiMock: { cancelTaskById: vi.fn() } }));
-vi.mock("@multica/core/api", () => ({ api: apiMock }));
-vi.mock("@multica/core/hooks", async (original) => ({
+vi.mock("@delegora/core/api", () => ({ api: apiMock }));
+vi.mock("@delegora/core/hooks", async (original) => ({
   ...await original<object>(), useWorkspaceId: () => "ws-1",
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Writer" }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null }));

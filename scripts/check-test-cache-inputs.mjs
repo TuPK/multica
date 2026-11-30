@@ -50,8 +50,8 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependenc
 // tests (.github/workflows/ci.yml). `null`: CI does not run them.
 const CI_GROUP_DEFAULT = "frontend";
 const CI_GROUPS = new Map([
-  ["@multica/docs", "docs"],
-  ["@multica/mobile", null],
+  ["@delegora/docs", "docs"],
+  ["@delegora/mobile", null],
 ]);
 
 const toPosix = (path) => path.split(sep).join("/");

@@ -30,7 +30,7 @@ Xcode 或真机开发环境未配置时，先完成 Expo 的 [iOS Device 环境�
 
 ```bash
 git clone https://github.com/multica-ai/multica.git
-cd multica
+cd delegora
 pnpm install
 ```
 </Step>
@@ -59,7 +59,7 @@ Apple Developer Program 账号签名的有效期更长，也可以用于 TestFli
 如果 Xcode 提示 `No matching provisioning profiles found`，默认 bundle identifier 可能不属于你的 Apple ID。换成自己控制的反向域名后重新构建：
 
 ```bash
-export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.multica
+export EXPO_BUNDLE_IDENTIFIER_PROD=com.yourname.delegora
 pnpm ios:mobile:device:prod:release
 ```
 
@@ -77,7 +77,7 @@ pnpm ios:mobile:device:prod:release
 
 ## 连接自托管实例
 
-Release 构建会把 API 地址写入 App。`apps/mobile/.env.production` 已随仓库提交，默认指向 multica.ai 的公开后端，干净克隆即可构建生产版本。
+Release 构建会把 API 地址写入 App。`apps/mobile/.env.production` 已随仓库提交，默认指向 delegora.io.vn 的公开后端，干净克隆即可构建生产版本。
 
 要连接自托管实例：
 
@@ -90,7 +90,7 @@ EXPO_PUBLIC_API_URL=https://api.example.com
 EXPO_PUBLIC_WEB_URL=https://app.example.com
 ```
 
-`.local` 文件按 key 覆盖提交的默认值，且已被 gitignore，个人 API 地址不会进入仓库。`EXPO_PUBLIC_API_URL` 必填；`EXPO_PUBLIC_WEB_URL` 用于 "Copy link"、"Open on web" 等入口。两个都要设置：没写的 key 会沿用 multica.ai 的默认值，这些入口就会打开 multica.ai，而不是你的实例。
+`.local` 文件按 key 覆盖提交的默认值，且已被 gitignore，个人 API 地址不会进入仓库。`EXPO_PUBLIC_API_URL` 必填；`EXPO_PUBLIC_WEB_URL` 用于 "Copy link"、"Open on web" 等入口。两个都要设置：没写的 key 会沿用 delegora.io.vn 的默认值，这些入口就会打开 delegora.io.vn，而不是你的实例。
 </Step>
 <Step>
 重新运行构建命令 `pnpm ios:mobile:device:prod:release`。iPhone 必须能访问这个 API 地址；使用局域网地址时不要写 `localhost`，它在 iPhone 上指向手机本身。

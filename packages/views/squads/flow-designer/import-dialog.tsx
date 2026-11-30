@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { clientErrorMessage } from "@multica/core/api";
-import { useCreateFlowDraft } from "@multica/core/flow-drafts";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { Squad } from "@multica/core/types";
+import { clientErrorMessage } from "@delegora/core/api";
+import { useCreateFlowDraft } from "@delegora/core/flow-drafts";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { Squad } from "@delegora/core/types";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { AlertCircle, Loader2, Upload } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { AlertCircle, Loader2, Upload } from "@delegora/ui/icons";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import { cutDraftName } from "./draft-name";
@@ -25,7 +25,7 @@ export interface ImportDialogProps {
   squad: Squad;
 }
 
-const MANIFEST_FORMAT = "multica.flow-manifest/v1";
+const MANIFEST_FORMAT = "delegora.flow-manifest/v1";
 // A JSON example for the box, not copy to translate.
 const MANIFEST_PLACEHOLDER = `{"format": "${MANIFEST_FORMAT}", ...}`;
 // `limits.doc_bytes`: the most a document, and so a manifest, may hold.

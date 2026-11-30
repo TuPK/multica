@@ -4,17 +4,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { companySetupOptions, secretaryDeskDirectivesOptions, secretaryDeskRequestsOptions } from "@multica/core/company";
-import { squadListOptions } from "@multica/core/workspace/queries";
-import type { Issue, Squad } from "@multica/core/types";
+import { companySetupOptions, secretaryDeskDirectivesOptions, secretaryDeskRequestsOptions } from "@delegora/core/company";
+import { squadListOptions } from "@delegora/core/workspace/queries";
+import type { Issue, Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { SecretaryDeskDialog } from "./secretary-desk-dialog";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
 }));
 
@@ -73,7 +73,7 @@ function renderDesk({
     pathname: "/acme/company",
     searchParams: new URLSearchParams(),
     hash: "",
-    getShareableUrl: (path) => `https://multica.test${path}`,
+    getShareableUrl: (path) => `https://delegora.test${path}`,
   };
   return renderWithI18n(
     <NavigationProvider value={navigation}>

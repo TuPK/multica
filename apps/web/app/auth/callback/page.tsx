@@ -3,12 +3,12 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { sanitizeNextUrl, useAuthStore } from "@multica/core/auth";
-import { useConfigStore } from "@multica/core/config";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { paths, resolvePostAuthDestination } from "@multica/core/paths";
-import { api } from "@multica/core/api";
-import { createLogger } from "@multica/core/logger";
+import { sanitizeNextUrl, useAuthStore } from "@delegora/core/auth";
+import { useConfigStore } from "@delegora/core/config";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { paths, resolvePostAuthDestination } from "@delegora/core/paths";
+import { api } from "@delegora/core/api";
+import { createLogger } from "@delegora/core/logger";
 import {
   CliAuthorizeCard,
   validateCliCallback,
@@ -16,17 +16,17 @@ import {
   peekGoogleOAuthState,
   consumeGoogleOAuthState,
   buildDesktopCallbackUrl,
-} from "@multica/views/auth";
+} from "@delegora/views/auth";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "@multica/ui/components/ui/card";
-import { Button } from "@multica/ui/components/ui/button";
-import { useT } from "@multica/views/i18n";
-import { Loader2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/card";
+import { Button } from "@delegora/ui/components/ui/button";
+import { useT } from "@delegora/views/i18n";
+import { Loader2 } from "@delegora/ui/icons";
 import { CliCallbackError } from "@/features/auth/cli-callback-error";
 import { setLoggedInCookie } from "@/features/auth/auth-cookie";
 import { callbackErrorFrom, type CallbackError } from "./callback-error";

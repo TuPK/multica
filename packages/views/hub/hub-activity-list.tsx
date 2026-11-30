@@ -2,10 +2,10 @@
 
 import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Activity, ArrowUpCircle, FileText, GitBranch, RefreshCw } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { hubActivityInfiniteOptions, type HubActivityEntry, type HubActivityFilter } from "@multica/core/hub";
+import { Activity, ArrowUpCircle, FileText, GitBranch, RefreshCw } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { hubActivityInfiniteOptions, type HubActivityEntry, type HubActivityFilter } from "@delegora/core/hub";
 import { useT, useTimeAgo } from "../i18n";
 import { CollectionPageState } from "../layout/collection-page";
 import { hubActivityActionKey, hubActivityFacts, type HubActivityFact } from "./hub-activity-format";

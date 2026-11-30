@@ -1,16 +1,16 @@
 "use client";
 
-import type { FlowFactInfo } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
+import type { FlowFactInfo } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Plus, Trash2 } from "@multica/ui/icons";
+} from "@delegora/ui/components/ui/select";
+import { Plus, Trash2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import {
   enumValuesForField,

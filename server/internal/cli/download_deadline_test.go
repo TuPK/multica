@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/cli"
 )
 
 func TestDownloadFileCallerBudget(t *testing.T) {
 	for _, phase := range []string{"headers", "body"} {
 		t.Run(phase, func(t *testing.T) {
-			t.Setenv("MULTICA_HTTP_TIMEOUT", "100ms")
+			t.Setenv("DELEGORA_HTTP_TIMEOUT", "100ms")
 			var requests atomic.Int32
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				requests.Add(1)
@@ -133,7 +133,7 @@ func TestDownloadFileAlreadyFinishedContext(t *testing.T) {
 }
 
 func TestDownloadFileConcurrentBudgets(t *testing.T) {
-	t.Setenv("MULTICA_HTTP_TIMEOUT", "100ms")
+	t.Setenv("DELEGORA_HTTP_TIMEOUT", "100ms")
 	started := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/long" {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 )
 
 // TestBuildPreviewKinds: each kind of call shows what it will do: an email names its

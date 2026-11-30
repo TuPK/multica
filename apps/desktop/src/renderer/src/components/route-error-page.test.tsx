@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { RESOURCES } from "@multica/views/locales";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { RESOURCES } from "@delegora/views/locales";
 
 function render(ui: ReactElement) {
   return rtlRender(
@@ -20,7 +20,7 @@ const navigateActiveSession = vi.fn();
 
 let activeWorkspaceSlug: string | null = "acme";
 
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: {
     getState: () => ({ open: openModal }),
   },

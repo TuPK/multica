@@ -1,6 +1,6 @@
 import "./dom";
 import { describe, expect, it } from "vitest";
-import { createDocumentCodec, type JSONContent } from "@multica/views/editor/schema/codec";
+import { createDocumentCodec, type JSONContent } from "@delegora/views/editor/schema/codec";
 import { keepLiveBlocks, mergeDocuments } from "./merge";
 
 const codec = createDocumentCodec();

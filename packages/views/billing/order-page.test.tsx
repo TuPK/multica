@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import { renderWithI18n } from "../test/i18n";
 import {
   BillingOrder,
@@ -59,8 +59,8 @@ const mocks = vi.hoisted(() => ({
   workspaceId: "ws-456",
 }));
 
-vi.mock("@multica/core/api", async () => {
-  const actual = await vi.importActual<any>("@multica/core/api");
+vi.mock("@delegora/core/api", async () => {
+  const actual = await vi.importActual<any>("@delegora/core/api");
   return {
     ...actual,
     api: {
@@ -75,7 +75,7 @@ vi.mock("@multica/core/api", async () => {
   };
 });
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({
     id: mocks.workspaceId,
     slug: "acme",

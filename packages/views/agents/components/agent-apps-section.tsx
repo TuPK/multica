@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plug, Plus, Settings2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import type { Agent, AppAccountScope, AppConnection } from "@multica/core/types";
+import { Plug, Plus, Settings2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import type { Agent, AppAccountScope, AppConnection } from "@delegora/core/types";
 import { ConnectAppDialog } from "../../common/connect-app-dialog";
 import { AccountOwner, AccountRow } from "../../apps/components/account-row";
 import { AppAccountDialog } from "../../apps/components/app-account-dialog";

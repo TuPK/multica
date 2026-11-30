@@ -59,8 +59,8 @@ func TestLastOwnerCheckHoldsAgainstAConcurrentDemotion(t *testing.T) {
 			suffix := uuid.NewString()[:8]
 			workspaceID := dbfx.Workspace(t, "Last owner "+suffix, "last-owner-"+suffix)
 			dbfx.Cleanup(t, `DELETE FROM member WHERE workspace_id = $1`, workspaceID)
-			ownerA := dbfx.User(t, "Owner A "+suffix, "last-owner-a-"+suffix+"@multica.test")
-			ownerB := dbfx.User(t, "Owner B "+suffix, "last-owner-b-"+suffix+"@multica.test")
+			ownerA := dbfx.User(t, "Owner A "+suffix, "last-owner-a-"+suffix+"@delegora.test")
+			ownerB := dbfx.User(t, "Owner B "+suffix, "last-owner-b-"+suffix+"@delegora.test")
 			memberA := dbfx.Member(t, workspaceID, ownerA, "owner")
 			memberB := dbfx.Member(t, workspaceID, ownerB, "owner")
 

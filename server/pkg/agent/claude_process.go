@@ -174,7 +174,7 @@ func (b *claudeBackend) spawnClaudeProcess(ctx context.Context, execPath string,
 	childEnv := b.cfg.Env
 	if pooled {
 		var err error
-		sessionDir, err = os.MkdirTemp("", "multica-claude-warm-*")
+		sessionDir, err = os.MkdirTemp("", "delegora-claude-warm-*")
 		if err != nil {
 			return nil, nil, fmt.Errorf("create warm claude session dir: %w", err)
 		}

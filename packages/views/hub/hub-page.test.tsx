@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { HubSource } from "@multica/core/hub";
-import type { PluginPackage, SkillSummary } from "@multica/core/types";
+import type { HubSource } from "@delegora/core/hub";
+import type { PluginPackage, SkillSummary } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 
@@ -56,15 +56,15 @@ vi.mock("@tanstack/react-query", () => ({
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 const flags = vi.hoisted(() => ({ durableOpen: false }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_open" ? flags.durableOpen : fallback),
 }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({ userId: "u1", role: mocks.role, member: null, isLoading: false }),
 }));
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   const idle = { mutateAsync: vi.fn(), isPending: false };
   return {
     ...actual,
@@ -79,25 +79,25 @@ vi.mock("@multica/core/hub", async (importOriginal) => {
     useDeleteHubSource: () => idle,
   };
 });
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({
     skillDetail: (id: string) => `/acme/skills/${id}`,
     hubItem: (kind: string, id: string) => `/acme/hub/${kind}/${id}`,
   }),
 }));
-vi.mock("@multica/core/workspace/queries", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/workspace/queries")>()),
+vi.mock("@delegora/core/workspace/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/workspace/queries")>()),
   skillListOptions: () => ({ queryKey: ["skills"] }),
   agentListOptions: () => ({ queryKey: ["agents"] }),
 }));
-vi.mock("@multica/core/plugins", () => ({
+vi.mock("@delegora/core/plugins", () => ({
   pluginPackagesOptions: () => ({ queryKey: ["plugin-packages"] }),
   pluginInstallationsOptions: () => ({ queryKey: ["plugin-installations"] }),
 }));
 
-import { EMPTY_HUB_LIST_FILTERS, useHubViewStore } from "@multica/core/hub";
+import { EMPTY_HUB_LIST_FILTERS, useHubViewStore } from "@delegora/core/hub";
 import { HubPage, HUB_VIRTUALIZE_AFTER } from "./hub-page";
 
 const skill = (id: string, name: string, config: Record<string, unknown> = {}): SkillSummary =>

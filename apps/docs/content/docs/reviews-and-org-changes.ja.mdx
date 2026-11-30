@@ -66,10 +66,10 @@ delegora review list
 エージェントのページで、履歴にリビジョンが並びます。あるリビジョンを復元すると、古いテキストを持つ新しいリビジョンが書き込まれるので、何も失われません。
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions"
-curl -X POST -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions"
+curl -X POST -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
 ```
 
 リビジョンの履歴は、最初に記録された変更から始まります。それより前の変更は含まれません。ビルダーのキャリアエージェントは追跡されません。

@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { api } from "@multica/core/api";
-import { Download, Eye, ImageIcon, Link2 } from "@multica/ui/icons";
-import { canCopyImage, copyImage, copyText } from "@multica/ui/lib/clipboard";
+import { api } from "@delegora/core/api";
+import { Download, Eye, ImageIcon, Link2 } from "@delegora/ui/icons";
+import { canCopyImage, copyImage, copyText } from "@delegora/ui/lib/clipboard";
 import { useT } from "../i18n";
 import type { RowMenuState } from "../common/point-menu";
 import { RowActionsPointMenu, type RowActionItem } from "../common/row-actions-menu";

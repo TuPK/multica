@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Workspace } from "@multica/core/types";
+import type { Workspace } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { BriefCatchupSetting } from "./brief-catchup-setting";
 
 const mocks = vi.hoisted(() => ({ updateWorkspace: vi.fn() }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { updateWorkspace: mocks.updateWorkspace },
 }));
 

@@ -33,16 +33,16 @@ let owner: TestApiClient;
 // and the guest's, signed in here so no fixed verification code is needed.
 test.beforeAll(async ({}, testInfo) => {
   owner = new TestApiClient();
-  await owner.login(`e2e-guest-owner-${RUN}@multica.ai`, "E2E Guest Owner");
+  await owner.login(`e2e-guest-owner-${RUN}@delegora.io.vn`, "E2E Guest Owner");
   const workspace = await owner.ensureWorkspace(`E2E Guest ${RUN}`, `e2e-guest-${RUN}`);
   await owner.markUserOnboarded();
   slug = workspace.slug;
 
-  const guestEmail = `e2e-guest-${RUN}@multica.ai`;
+  const guestEmail = `e2e-guest-${RUN}@delegora.io.vn`;
   const guest = new TestApiClient();
   await guest.login(guestEmail, "E2E Guest");
 
-  const profiles = mkdtempSync(join(tmpdir(), "multica-e2e-guest-"));
+  const profiles = mkdtempSync(join(tmpdir(), "delegora-e2e-guest-"));
   try {
     const profile = join(profiles, "e2e-guest");
     mkdirSync(profile);
@@ -61,7 +61,7 @@ test.beforeAll(async ({}, testInfo) => {
     const output = execFileSync(
       process.execPath,
       [resolve("scripts/dev-fixtures.mjs"), "guest", "--json", "--guest-email", guestEmail],
-      { env: { ...env, MULTICA_DEV_PROFILES_HOME: profiles, MULTICA_DEV_PROFILE: "e2e-guest" }, encoding: "utf8" },
+      { env: { ...env, DELEGORA_DEV_PROFILES_HOME: profiles, DELEGORA_DEV_PROFILE: "e2e-guest" }, encoding: "utf8" },
     );
     fixture = JSON.parse(output).guest;
   } finally {
@@ -120,8 +120,8 @@ function watch(page: Page, { notFound = [] as string[] } = {}): PageWatch {
 
 async function openAsGuest(page: Page, path: string, options?: { notFound?: string[] }) {
   await page.addInitScript((token) => {
-    localStorage.setItem("multica_token", token);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", token);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, fixture.guest_token);
   const seen = watch(page, options);
   await page.goto(path, { waitUntil: "domcontentloaded" });

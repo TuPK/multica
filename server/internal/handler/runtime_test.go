@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestRuntimeHandlersRejectMalformedRuntimeID(t *testing.T) {
@@ -467,7 +467,7 @@ func TestResolveViewingTZ(t *testing.T) {
 	if err := testPool.QueryRow(ctx,
 		`INSERT INTO "user" (name, email, timezone)
 		 VALUES ('TZ Resolve', $1, 'Asia/Tokyo') RETURNING id`,
-		handlerTestUniqueEmail("tz-resolve@multica.ai"),
+		handlerTestUniqueEmail("tz-resolve@delegora.io.vn"),
 	).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
@@ -499,7 +499,7 @@ func TestResolveViewingTZ(t *testing.T) {
 	if err := testPool.QueryRow(ctx,
 		`INSERT INTO "user" (name, email)
 		 VALUES ('TZ Bare', $1) RETURNING id`,
-		handlerTestUniqueEmail("tz-bare@multica.ai"),
+		handlerTestUniqueEmail("tz-bare@delegora.io.vn"),
 	).Scan(&bareUserID); err != nil {
 		t.Fatalf("insert bare user: %v", err)
 	}
@@ -518,7 +518,7 @@ func TestResolveViewingTZ(t *testing.T) {
 	if err := testPool.QueryRow(ctx,
 		`INSERT INTO "user" (name, email, timezone)
 		 VALUES ('TZ Bad', $1, 'Bad/Zone') RETURNING id`,
-		handlerTestUniqueEmail("tz-bad@multica.ai"),
+		handlerTestUniqueEmail("tz-bad@delegora.io.vn"),
 	).Scan(&badTZUserID); err != nil {
 		t.Fatalf("insert bad-tz user: %v", err)
 	}

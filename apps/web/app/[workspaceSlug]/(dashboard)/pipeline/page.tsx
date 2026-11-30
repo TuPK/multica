@@ -1,7 +1,7 @@
 "use client";
 
-import { PipelinePage } from "@multica/views/pipeline";
-import { ErrorBoundary } from "@multica/ui/components/common/error-boundary";
+import { PipelinePage } from "@delegora/views/pipeline";
+import { ErrorBoundary } from "@delegora/ui/components/common/error-boundary";
 
 export default function Page() {
   return (

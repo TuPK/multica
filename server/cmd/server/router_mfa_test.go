@@ -10,10 +10,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/realtime"
 )
 
 var routeParam = regexp.MustCompile(`\{[^}]*\}`)
@@ -40,7 +40,7 @@ func serve(router http.Handler, method, path, bearer string) (status int) {
 // route that refuses an anonymous caller with 401 must refuse the pending
 // token with 401 or 403.
 func TestRouterMFAPendingTokenCallsNoOtherAPI(t *testing.T) {
-	t.Setenv("MULTICA_MFA_SECRET_KEY", "")
+	t.Setenv("DELEGORA_MFA_SECRET_KEY", "")
 	router, _ := NewRouterWithOptions(nil, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil, RouterOptions{})
 
 	pending, _, err := auth.IssueMFAPendingToken("11111111-2222-3333-4444-555555555555", []string{auth.AMROTP}, time.Now())

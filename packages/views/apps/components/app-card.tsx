@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronRight } from "@multica/ui/icons";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+import { ChevronRight } from "@delegora/ui/icons";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { ComposioToolkitLogo } from "../../common/composio-toolkit-logo";
 import { AppLink } from "../../navigation";
 

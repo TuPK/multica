@@ -3,7 +3,7 @@ package engine
 import (
 	"sync/atomic"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement"
 )
 
 // The media bind reads the workspace's storage quota from the entitlement

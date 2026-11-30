@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/salescollect"
+	"github.com/TuPK/multica/server/internal/salescollect"
 )
 
 // The daemon checks the Web engine (spec 4.13) on its own machine and reports the result for each of its

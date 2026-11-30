@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
-import { ArrowUp, ChevronLeft, ChevronUp, Loader2, Lock, Mic, Trash2 } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowUp, ChevronLeft, ChevronUp, Loader2, Lock, Mic, Trash2 } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
 import { CHAT_SCRIPT } from "../copy";
 import { useStoryEnv } from "../env";
 import { AddButton, AgentPicker, ChatWindowFrame, ComposerSurface, DraftEditor, SendButton, useDemoChat } from "../chat-frame";

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import { useAppearanceStore } from "@multica/core/appearance";
-import { chatKeys } from "@multica/core/chat/queries";
-import type { TaskMessagePayload } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import { useAppearanceStore } from "@delegora/core/appearance";
+import { chatKeys } from "@delegora/core/chat/queries";
+import type { TaskMessagePayload } from "@delegora/core/types";
 import type { ReactElement } from "react";
 import enChat from "../../locales/en/chat.json";
 import { ChatMessageList, type ChatMessageEnterTransition } from "./chat-message-list";

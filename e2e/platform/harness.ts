@@ -32,7 +32,7 @@ const REPO_ROOT = process.cwd();
 // Outside test-results/: Playwright clears that folder at the start of every run, which would force a rebuild.
 const BIN_DIR = resolve(REPO_ROOT, "platform-management", "bin");
 const BIN = resolve(BIN_DIR, "platform-server");
-const REDIS_CONTAINER = `multica-platform-e2e-redis-${process.pid}`;
+const REDIS_CONTAINER = `delegora-platform-e2e-redis-${process.pid}`;
 
 /** The test database URL, from the environment only. Never printed. */
 export function testDatabaseUrl(): string {
@@ -71,7 +71,7 @@ function buildServer(): void {
 
 function startRedis(): void {
   // A run that died before its teardown leaves its container holding the fixed port; clear those first.
-  const stale = execFileSync("docker", ["ps", "-aq", "--filter", "name=multica-platform-e2e-redis-"], {
+  const stale = execFileSync("docker", ["ps", "-aq", "--filter", "name=delegora-platform-e2e-redis-"], {
     encoding: "utf8",
     timeout: 60_000,
   }).trim();
@@ -233,7 +233,7 @@ export async function startPlatform(role: StaffSeed["role"] = "admin", options: 
     REDIS_URL: `redis://127.0.0.1:${REDIS_HOST_PORT}/0`,
     PLATFORM_ADMIN_EMAILS: email,
     PLATFORM_SESSION_SECRET: randomBytes(48).toString("hex"),
-    MULTICA_MFA_SECRET_KEY: MFA_KEY.toString("base64"),
+    DELEGORA_MFA_SECRET_KEY: MFA_KEY.toString("base64"),
     PLATFORM_APP_URL: "http://localhost:3000",
     FRONTEND_ORIGIN: "http://localhost:3000",
     PLATFORM_API_PORT: String(API_PORT),

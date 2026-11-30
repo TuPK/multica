@@ -2,27 +2,27 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpenText, ExternalLink, Package } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { cn } from "@multica/ui/lib/utils";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { BookOpenText, ExternalLink, Package } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { cn } from "@delegora/ui/lib/utils";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   hubKeys,
   useHubItem,
   useHubItemMeta,
   type HubItem,
   type HubItemKind,
-} from "@multica/core/hub";
-import { pluginPackagesOptions } from "@multica/core/plugins";
+} from "@delegora/core/hub";
+import { pluginPackagesOptions } from "@delegora/core/plugins";
 import {
   memberListOptions,
   skillDetailOptions,
   skillVersionsOptions,
-} from "@multica/core/workspace/queries";
+} from "@delegora/core/workspace/queries";
 import { useT, useTimeAgo } from "../i18n";
 import { CollectionPageState } from "../layout/collection-page";
 import { ObjectIconMark, ObjectIdentity, ObjectPage } from "../layout/object-page";
@@ -39,7 +39,7 @@ import { formatHubSize } from "./hub-files";
 import { useHubFiles } from "./use-hub-files";
 import { AttestationStatusBadge } from "../durable/open/attestation-badge";
 
-const HUB_ITEM_LAYOUT_ID = "multica_hub_item_layout";
+const HUB_ITEM_LAYOUT_ID = "delegora_hub_item_layout";
 const TABS = ["files", "overview", "versions", "usage", "source", "activity"] as const;
 type HubItemTab = (typeof TABS)[number];
 
@@ -167,7 +167,7 @@ function HubItemView({ item, wsId }: { item: HubItem; wsId: string }) {
   });
 
   const version = isSkill ? skillVersions.data?.[0]?.version : isPlugin ? newest?.version : item.version ?? undefined;
-  const reservedPath = isSkill ? "SKILL.md" : "multica.plugin.json";
+  const reservedPath = isSkill ? "SKILL.md" : "delegora.plugin.json";
   const publishedVersions = pkg?.versions.map((candidate) => candidate.version) ?? [];
 
   const header = (

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { Agent, MemberWithUser, Squad } from "@multica/core/types";
+import type { Agent, MemberWithUser, Squad } from "@delegora/core/types";
 import { commentMentionCandidates } from "./comment-mention-candidates";
 
 const members = [

@@ -46,15 +46,15 @@ test("app rail shows every space label whole, selected or not, in every language
     // loginAsDefault waits for the English "New Issue" label, which never
     // appears once the language changes.
     await page.addInitScript((token) => {
-      localStorage.setItem("multica_token", token);
-      localStorage.setItem("multica:chat:isOpen", "false");
+      localStorage.setItem("delegora_token", token);
+      localStorage.setItem("delegora:chat:isOpen", "false");
     }, api.getToken()!);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const tile = (space: string) => page.locator(`[data-slot="app-rail"] a[data-space="${space}"]`);
     const problems: string[] = [];
     for (const [index, locale] of SUPPORTED_LOCALES.entries()) {
-      await context.addCookies([{ name: "multica-locale", value: locale, url: baseURL }]);
+      await context.addCookies([{ name: "delegora-locale", value: locale, url: baseURL }]);
       if (index === 0) await page.goto(`/${workspace.slug}/issues`, { waitUntil: "domcontentloaded" });
       else await page.reload({ waitUntil: "domcontentloaded" });
       // Several languages share a label ("Auto" in en, fr and es), so only

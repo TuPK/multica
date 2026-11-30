@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { IssueView } from "@multica/core/api/schemas";
+import type { IssueView } from "@delegora/core/api/schemas";
 import { renderWithI18n } from "../test/i18n";
-import { useActiveIssueViewStore } from "@multica/core/issue-views/active-view-store";
+import { useActiveIssueViewStore } from "@delegora/core/issue-views/active-view-store";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 import { AllViewsPage } from "./all-views-page";
 
@@ -25,17 +25,17 @@ vi.mock("@tanstack/react-query", () => ({
     data: queryKey.includes("views") ? mocks.views : [],
   }),
 }));
-vi.mock("@multica/core/issue-views/queries", () => ({
+vi.mock("@delegora/core/issue-views/queries", () => ({
   issueViewEverywhereOptions: () => ({ queryKey: ["views"] }),
 }));
-vi.mock("@multica/core/projects/queries", () => ({
+vi.mock("@delegora/core/projects/queries", () => ({
   projectListOptions: () => ({ queryKey: ["projects"] }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"] }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     issues: () => "/acme/issues",
     myIssues: () => "/acme/my-issues",
@@ -43,7 +43,7 @@ vi.mock("@multica/core/paths", () => ({
     projectDetail: (id: string) => `/acme/projects/${id}`,
   }),
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: { user: { id: string } }) => unknown) => select({ user: { id: "me" } }),
 }));
 vi.mock("../common/actor-avatar", () => ({ ActorAvatar: () => null }));

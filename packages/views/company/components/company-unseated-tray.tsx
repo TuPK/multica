@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "@multica/ui/icons";
-import type { CompanyFloor } from "@multica/core/company";
-import type { Agent, Squad } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
+import { ChevronDown, ChevronRight } from "@delegora/ui/icons";
+import type { CompanyFloor } from "@delegora/core/company";
+import type { Agent, Squad } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { CompanyHomeSquadMenu } from "./company-home-squad-menu";

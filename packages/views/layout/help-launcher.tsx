@@ -11,7 +11,7 @@ import {
   Megaphone,
   MessageCircle,
   Star,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,13 +20,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { useModalStore } from "@multica/core/modals";
-import { useConfigStore } from "@multica/core/config";
-import { formatStarCount, githubStarsOptions, MULTICA_GITHUB_URL } from "@multica/core/github/stars";
-import { createLogger } from "@multica/core/logger";
-import { markStarPromptStarred } from "@multica/core/star-prompt";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { useModalStore } from "@delegora/core/modals";
+import { useConfigStore } from "@delegora/core/config";
+import { formatStarCount, githubStarsOptions, DELEGORA_GITHUB_URL } from "@delegora/core/github/stars";
+import { createLogger } from "@delegora/core/logger";
+import { markStarPromptStarred } from "@delegora/core/star-prompt";
 import { isDesktopShell } from "../platform/local-directory";
 import { DISCORD_URL, DiscordIcon } from "./discord";
 import { GitHubIcon } from "../onboarding/components/brand-icons";
@@ -143,7 +143,7 @@ export function HelpLauncher() {
           </DropdownMenuItem>
           <DropdownMenuItem
             render={
-              <a href={MULTICA_GITHUB_URL} target="_blank" rel="noopener noreferrer" />
+              <a href={DELEGORA_GITHUB_URL} target="_blank" rel="noopener noreferrer" />
             }
             onClick={() => {
               markStarPromptStarred().catch((err) => logger.warn("failed to record star click", err));

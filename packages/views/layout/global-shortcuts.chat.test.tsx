@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { configureShortcutPlatform } from "@multica/core/shortcuts";
-import { openCreateIssueWithPreference } from "@multica/core/issues/stores";
+import { configureShortcutPlatform } from "@delegora/core/shortcuts";
+import { openCreateIssueWithPreference } from "@delegora/core/issues/stores";
 import { useRef } from "react";
 import { useChatInputFocus } from "../chat/components/use-chat-input-focus";
 import { GlobalShortcuts } from "./global-shortcuts";
@@ -24,20 +24,20 @@ const h = vi.hoisted(() => ({
   guest: false,
 }));
 
-vi.mock("@multica/core/chat", () => ({
+vi.mock("@delegora/core/chat", () => ({
   useChatStore: Object.assign(
     (selector: (state: typeof h.chat) => unknown) => selector(h.chat),
     { getState: () => h.chat },
   ),
 }));
-vi.mock("@multica/core/issues/stores", () => ({
+vi.mock("@delegora/core/issues/stores", () => ({
   openCreateIssueWithPreference: vi.fn(),
 }));
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: { getState: () => ({ modal: null }) },
 }));
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => h.guest }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => h.guest }));
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1" }),
   useWorkspacePaths: () => ({
     inbox: () => "/acme/inbox",
@@ -54,11 +54,11 @@ vi.mock("@multica/core/paths", () => ({
     settings: () => "/acme/settings",
   }),
 }));
-vi.mock("@multica/ui/components/ui/sidebar", () => ({
+vi.mock("@delegora/ui/components/ui/sidebar", () => ({
   useSidebar: () => ({ toggleSidebar: h.toggleSidebar }),
 }));
 vi.mock("../navigation", () => ({ useNavigation: () => h.navigation }));
-vi.mock("@multica/core/command-bar", () => ({
+vi.mock("@delegora/core/command-bar", () => ({
   useSearchStore: { getState: () => ({ toggle: h.searchToggle }) },
 }));
 

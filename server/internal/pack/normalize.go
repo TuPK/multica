@@ -8,12 +8,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/hub"
+	"github.com/TuPK/multica/server/internal/hub"
 )
 
 const (
 	// nativeFormat is the value of "format" in squad-bundle.json.
-	nativeFormat = "multica.squad-bundle/v1"
+	nativeFormat = "delegora.squad-bundle/v1"
 	// maxReferences bounds the doc files that preview lists, and maxReferenceBytes the size of each file listed
 	// (spec 16.1). The instructions of an agent and a SKILL.md are never cut: they may hold the procedure.
 	maxReferences     = 20
@@ -39,8 +39,8 @@ func Normalize(b *hub.Bundle) (*Pack, error) {
 	switch format {
 	case FormatNativeBundle:
 		err = normalizeNative(b, p)
-	case FormatMulticaPack:
-		err = normalizeMulticaPack(b, p)
+	case FormatDelegoraPack:
+		err = normalizeDelegoraPack(b, p)
 	case FormatClaudeAgents:
 		normalizeClaudeAgents(b, p)
 	case FormatSkillsOnly:
@@ -181,7 +181,7 @@ type packFile struct {
 	Skills []string `json:"skills"`
 }
 
-func normalizeMulticaPack(b *hub.Bundle, p *Pack) error {
+func normalizeDelegoraPack(b *hub.Bundle, p *Pack) error {
 	var m packFile
 	if err := readJSON(b, packManifest, &m); err != nil {
 		return err

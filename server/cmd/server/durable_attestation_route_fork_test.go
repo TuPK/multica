@@ -12,10 +12,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/handler"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // durableOpenFlags turns durable_open on or off for a handler under test.
@@ -74,7 +74,7 @@ func TestWellKnownKeysArePublic(t *testing.T) {
 		r := chi.NewRouter()
 		registerForkPublicRoutes(r, &handler.Handler{FeatureFlags: durableOpenFlags(on)}, nil, func(next http.Handler) http.Handler { return next })
 		rec := httptest.NewRecorder()
-		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/.well-known/multica-attestation-keys.json", nil))
+		r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/.well-known/delegora-attestation-keys.json", nil))
 		return rec
 	}
 	rec := keysRequest(true)

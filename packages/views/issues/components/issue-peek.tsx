@@ -3,29 +3,29 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { ChevronDown, ChevronUp, Maximize2, X } from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { ChevronDown, ChevronUp, Maximize2, X } from "@delegora/ui/icons";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
-import { ErrorBoundary } from "@multica/ui/components/common/error-boundary";
-import { cn } from "@multica/ui/lib/utils";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { useModalStore } from "@multica/core/modals";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueRouteRef } from "@multica/core/issues/canonical-id";
-import { prefetchIssuePage } from "@multica/core/issues/queries";
-import { useIsGuest } from "@multica/core/permissions";
+} from "@delegora/ui/components/ui/tooltip";
+import { ErrorBoundary } from "@delegora/ui/components/common/error-boundary";
+import { cn } from "@delegora/ui/lib/utils";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { useModalStore } from "@delegora/core/modals";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueRouteRef } from "@delegora/core/issues/canonical-id";
+import { prefetchIssuePage } from "@delegora/core/issues/queries";
+import { useIsGuest } from "@delegora/core/permissions";
 import {
   createShortcutChord,
   isEditableShortcutTarget,
   isPortalLayerShortcutTarget,
-} from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+} from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 import { AppLink } from "../../navigation";
 import { PAGE_GUTTER } from "../../layout/page-header";
 import { WindowTitleBarProvider } from "../../platform/window-title-bar";

@@ -1,11 +1,11 @@
-import { Check, CheckCircle2, Loader2, XCircle } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useRuntimeQuickstart } from "@multica/core/runtimes";
+import { Check, CheckCircle2, Loader2, XCircle } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useRuntimeQuickstart } from "@delegora/core/runtimes";
 import type {
   RuntimeQuickstartRequest,
   RuntimeQuickstartStep,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 const stepIcon: Record<

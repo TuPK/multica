@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import type { SkillSummary, SquadPlugin, SquadSkill } from "@multica/core/types";
+import type { SkillSummary, SquadPlugin, SquadSkill } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { ObjectSection, ObjectSectionAction, ObjectSectionCard } from "../../layout/object-page";
-import { Plug, Plus, Sparkles, X } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+import { Plug, Plus, Sparkles, X } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import { SquadPickDialog, type PickItem } from "./squad-pick-dialog";
 
 /**

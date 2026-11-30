@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/service"
 )
 
 // Attachment storage limit (MUL-9489). The limit itself lives in

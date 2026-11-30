@@ -19,5 +19,5 @@ export const NO_SYSTEM_ONLY_REDUCED_MOTION = {
     `TemplateLiteral > TemplateElement:first-child[value.raw=${QUERY}]`,
   ].join(", "),
   message:
-    "A prefers-reduced-motion query sees only the system setting, not the Appearance Reduce motion switch. Use useReducedMotion() in render or prefersReducedMotion() outside it, both from @multica/core/appearance; in CSS use the motion-reduce: variants (packages/ui/docs/motion.md).",
+    "A prefers-reduced-motion query sees only the system setting, not the Appearance Reduce motion switch. Use useReducedMotion() in render or prefersReducedMotion() outside it, both from @delegora/core/appearance; in CSS use the motion-reduce: variants (packages/ui/docs/motion.md).",
 };

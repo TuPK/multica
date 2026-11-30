@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { cn } from "@multica/ui/lib/utils";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { cn } from "@delegora/ui/lib/utils";
 
 /**
  * The primary cell: leading icon, name, inline badges, then the description

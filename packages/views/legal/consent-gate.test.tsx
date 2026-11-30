@@ -9,7 +9,7 @@ const acceptState = vi.hoisted(() => ({
   isPending: false,
 }));
 
-vi.mock("@multica/core/account", () => ({
+vi.mock("@delegora/core/account", () => ({
   useAcceptConsents: () => ({
     mutateAsync: mockMutateAsync,
     isPending: acceptState.isPending,
@@ -26,7 +26,7 @@ const currentUserState = vi.hoisted(() => ({
   } | null,
 }));
 
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const useAuthStore = Object.assign(
     (
       selector?: (state: {

@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FlowDoc, FlowDraft } from "@multica/core/types";
-import { useCreateFlowDraft, useUpdateFlowDraft } from "@multica/core/flow-drafts";
+import type { FlowDoc, FlowDraft } from "@delegora/core/types";
+import { useCreateFlowDraft, useUpdateFlowDraft } from "@delegora/core/flow-drafts";
 import { useNavigation } from "../../navigation";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { useWorkspacePaths } from "@delegora/core/paths";
 
 export interface UseDraftBufferOptions {
   wsId: string;

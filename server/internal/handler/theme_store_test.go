@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/multica-ai/multica/server/internal/themestore"
+	"github.com/TuPK/multica/server/internal/themestore"
 )
 
 type themeStoreTransport func(*http.Request) (*http.Response, error)

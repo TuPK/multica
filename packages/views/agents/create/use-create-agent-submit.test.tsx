@@ -4,23 +4,23 @@ import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_AGENT_DRAFT } from "@multica/core/agents";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { Agent } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import { EMPTY_AGENT_DRAFT } from "@delegora/core/agents";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { Agent } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import enAgents from "../../locales/en/agents.json";
 import enBilling from "../../locales/en/billing.json";
-import { ApiError } from "@multica/core/api";
-import { workspaceFeatureKeys } from "@multica/core/billing";
+import { ApiError } from "@delegora/core/api";
+import { workspaceFeatureKeys } from "@delegora/core/billing";
 
 const mockCreateAgent = vi.hoisted(() => vi.fn());
 const mockReplace = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({
   useWorkspaceId: () => "ws-1",
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     agentDetail: (agentId: string) => `/acme/agents/${agentId}`,
     squadDetail: (squadId: string) => `/acme/squads/${squadId}`,
@@ -32,7 +32,7 @@ vi.mock("../../navigation", () => ({
   useNavigation: () => ({ replace: mockReplace }),
 }));
 
-vi.mock("@multica/core/api", () => {
+vi.mock("@delegora/core/api", () => {
   class ApiError extends Error {
     status: number;
     body: unknown;

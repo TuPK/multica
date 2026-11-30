@@ -33,9 +33,9 @@ Delegora는 파일 시스템 샌드박스를 제공하지 않습니다. 데몬�
 
 아래는 실제로 존재하는 격리이지만 편의성과 영향 범위 축소를 위한 것이며, 능동적으로 탈출을 시도하는 실행에 대한 보안 경계는 **아닙니다**:
 
-- **실행별 작업 디렉터리.** 각 실행은 `~/multica_workspaces/` 아래에 전용 workdir를 가지므로 동시에 진행되는 실행이 같은 체크아웃에서 충돌하지 않습니다.
+- **실행별 작업 디렉터리.** 각 실행은 `~/delegora_workspaces/` 아래에 전용 workdir를 가지므로 동시에 진행되는 실행이 같은 체크아웃에서 충돌하지 않습니다.
 - **실행별 에이전트 상태.** Codex 실행은 설정, 세션, 스킬을 담는 실행 범위 `CODEX_HOME`을 가지므로 `~/.codex/`를 오염시키지 않습니다.
-- **실행 범위 API 토큰.** 실행에 전달되는 `MULTICA_TOKEN`은 서버가 해당 에이전트와 실행에 바인딩하므로, 실행이 Delegora API에서 사용자나 다른 에이전트로 행세할 수 없습니다.
+- **실행 범위 API 토큰.** 실행에 전달되는 `DELEGORA_TOKEN`은 서버가 해당 에이전트와 실행에 바인딩하므로, 실행이 Delegora API에서 사용자나 다른 에이전트로 행세할 수 없습니다.
 
 ## 경계가 아닌 것
 
@@ -54,4 +54,4 @@ Linux에서 Codex 실행은 이전에 `workspace-write` 샌드박스와 실행�
 delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
-Codex의 실제 적용 설정을 확인하려면 해당 실행의 `CODEX_HOME` 아래 `config.toml`에 있는 관리 블록을 보세요. `# BEGIN multica-managed`와 `# END multica-managed` 사이의 내용은 실행할 때마다 데몬이 작성합니다.
+Codex의 실제 적용 설정을 확인하려면 해당 실행의 `CODEX_HOME` 아래 `config.toml`에 있는 관리 블록을 보세요. `# BEGIN delegora-managed`와 `# END delegora-managed` 사이의 내용은 실행할 때마다 데몬이 작성합니다.

@@ -17,7 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Issuing track-record attestations (spec 13.2, F12). The server signs an agent's scored track
@@ -25,14 +25,14 @@ import (
 // generated or stored in the database.
 
 // AttestationKeysPath is where a host publishes the public keys its attestations verify with.
-const AttestationKeysPath = "/.well-known/multica-attestation-keys.json"
+const AttestationKeysPath = "/.well-known/delegora-attestation-keys.json"
 
 // attestationMinResults is the number of scored outcomes an agent needs in the period (spec 13.2).
 const attestationMinResults = 30
 
 // AttestationRetiredKeysEnv lists the public keys of rotated-out signing keys, comma separated,
 // base64 encoded. They stay in the published set so older documents still verify (spec 13.2).
-const AttestationRetiredKeysEnv = "MULTICA_ATTESTATION_RETIRED_KEYS"
+const AttestationRetiredKeysEnv = "DELEGORA_ATTESTATION_RETIRED_KEYS"
 
 var (
 	// ErrAttestationSampleSmall: the agent has fewer than 30 scored outcomes in the period.
@@ -66,7 +66,7 @@ func KeyID(pub ed25519.PublicKey) string {
 	return "ed25519-" + hex.EncodeToString(sum[:8])
 }
 
-// RetiredKeysFromEnv parses MULTICA_ATTESTATION_RETIRED_KEYS. An unset variable has no retired keys.
+// RetiredKeysFromEnv parses DELEGORA_ATTESTATION_RETIRED_KEYS. An unset variable has no retired keys.
 func RetiredKeysFromEnv(raw string) ([]ed25519.PublicKey, error) {
 	var keys []ed25519.PublicKey
 	for _, part := range strings.Split(raw, ",") {

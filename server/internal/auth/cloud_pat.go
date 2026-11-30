@@ -163,7 +163,7 @@ type OwnerLookupFunc func(ctx context.Context, ownerID string) (bool, error)
 // A nil *CloudPATVerifier is safe — Verify returns
 // ErrCloudPATNotConfigured. The Auth/DaemonAuth middlewares treat
 // "verifier nil" the same as "fleet URL empty", so a server with no
-// MULTICA_CLOUD_URL configured simply rejects mcn_ tokens at
+// DELEGORA_CLOUD_URL configured simply rejects mcn_ tokens at
 // the prefix branch instead of nil-derefing.
 type CloudPATVerifier struct {
 	baseURL string
@@ -177,7 +177,7 @@ type CloudPATVerifier struct {
 // without churning every call site.
 type CloudPATVerifierConfig struct {
 	// FleetBaseURL is the Cloud Fleet base URL (e.g.
-	// https://fleet.multica.cloud). Trailing slashes are trimmed.
+	// https://fleet.delegora.cloud). Trailing slashes are trimmed.
 	// Empty disables the verifier — NewCloudPATVerifier returns nil.
 	FleetBaseURL string
 

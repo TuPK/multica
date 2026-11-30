@@ -9,8 +9,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/platform-management/audit"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/audit"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // staffAuditWriter is the audit.Writer the platform console uses, bound to the

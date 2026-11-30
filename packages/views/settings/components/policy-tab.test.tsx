@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ApiError } from "@multica/core/api";
+import { ApiError } from "@delegora/core/api";
 import { renderWithI18n } from "../../test/i18n";
 
 const mockApi = vi.hoisted(() => ({
@@ -17,17 +17,17 @@ const memberState = vi.hoisted(() => ({
   isLoading: false,
 }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: mockApi,
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme", slug: "acme" }),
 }));
 
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({
     role: memberState.role,
     isLoading: memberState.isLoading,
@@ -78,13 +78,13 @@ describe("PolicyTab", () => {
       domains: [
         {
           domain: "acme.com",
-          txt_name: "_multica.acme.com",
+          txt_name: "_delegora.acme.com",
           txt_value: "token-1",
           verified_at: "2026-01-01T00:00:00Z",
         },
         {
           domain: "pending.acme.com",
-          txt_name: "_multica.pending.acme.com",
+          txt_name: "_delegora.pending.acme.com",
           txt_value: "token-2",
           verified_at: null,
         },

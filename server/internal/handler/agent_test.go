@@ -13,7 +13,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // TestListWorkspaceAgentTaskSnapshot covers the agent presence snapshot endpoint:
@@ -199,7 +199,7 @@ func TestListWorkspaceWorkingAgents(t *testing.T) {
 	var outsiderUserID string
 	if err := testPool.QueryRow(ctx, `
 		INSERT INTO "user" (name, email)
-		VALUES ('Working Agents Outsider', 'working-agents-outsider-' || gen_random_uuid()::text || '@multica.test')
+		VALUES ('Working Agents Outsider', 'working-agents-outsider-' || gen_random_uuid()::text || '@delegora.test')
 		RETURNING id
 	`).Scan(&outsiderUserID); err != nil {
 		t.Fatalf("insert outsider user: %v", err)

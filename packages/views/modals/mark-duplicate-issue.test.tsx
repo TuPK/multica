@@ -2,11 +2,11 @@ import { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { ApiError } from "@multica/core/api";
-import { buildIssueStatusCatalog } from "@multica/core/issue-statuses";
-import { issueKeys } from "@multica/core/issues/queries";
-import { createQueryClient } from "@multica/core/query-client";
-import type { Issue } from "@multica/core/types";
+import { ApiError } from "@delegora/core/api";
+import { buildIssueStatusCatalog } from "@delegora/core/issue-statuses";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { createQueryClient } from "@delegora/core/query-client";
+import type { Issue } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { MarkDuplicateIssueModal } from "./mark-duplicate-issue";
 
@@ -19,12 +19,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: mocks.toast }));
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@multica/core/api")>(),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@delegora/core/api")>(),
   api: mocks,
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog(undefined),
 }));
 

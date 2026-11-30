@@ -395,7 +395,7 @@ keyword. Nothing that could load a resource or read another variable gets
 through.
 
 They follow the theme and mode as they change: a plugin surface receives a
-new set (`multica.ui.onThemeChange` in the
+new set (`delegora.ui.onThemeChange` in the
 [SDK](../packages/plugin-sdk/README.md#theme)), and an HTML block that
 uses any of them rebuilds with the new values, reruns its scripts and takes
 the app's `color-scheme`. In an HTML block, `--background` is the
@@ -471,9 +471,9 @@ The checker runs without installing the repository, from a sparse clone
 and Node 22.18 or newer:
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse https://github.com/multica-ai/multica.git multica-themes
-git -C multica-themes sparse-checkout set docs scripts packages/core packages/ui
-node multica-themes/scripts/theme-check.mjs path/to/paper
+git clone --depth 1 --filter=blob:none --sparse https://github.com/multica-ai/multica.git delegora-themes
+git -C delegora-themes sparse-checkout set docs scripts packages/core packages/ui
+node delegora-themes/scripts/theme-check.mjs path/to/paper
 ```
 
 ### Checking a theme
@@ -571,7 +571,7 @@ Themes not yet installed are listed most downloaded first. A self-hosted
 server counts its own downloads.
 
 A self-hosted server reads the official registry by default.
-`MULTICA_THEME_REGISTRY_URL` points it at another registry's `index.json`.
+`DELEGORA_THEME_REGISTRY_URL` points it at another registry's `index.json`.
 
 ## Variable reference
 

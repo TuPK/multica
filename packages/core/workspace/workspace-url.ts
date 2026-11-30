@@ -1,7 +1,7 @@
 // Brand host shown as the workspace URL prefix on the managed Delegora Cloud,
 // and the fallback whenever the deployment exposes no app URL. `/api/config`
 // deliberately omits `daemon_app_url` for the managed cloud (and for any
-// self-hosted server that has not set MULTICA_APP_URL / FRONTEND_ORIGIN), so
+// self-hosted server that has not set DELEGORA_APP_URL / FRONTEND_ORIGIN), so
 // this literal must remain the ultimate fallback.
 const BRAND_WORKSPACE_HOST = "app.delegora.io.vn";
 

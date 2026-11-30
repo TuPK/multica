@@ -78,7 +78,7 @@ esac
 exit 0
 STUB
 container_env="$tmp_dir/container-env"
-printf 'HUB_S3_ACCESS_KEY=multica-hub\n' >"$container_env"
+printf 'HUB_S3_ACCESS_KEY=delegora-hub\n' >"$container_env"
 
 # Health checks are plain GETs with no -K config and always succeed. S3 requests arrive as a
 # curl config on stdin. The stub logs argv and the config, answers HEAD/PUT from BUCKET_STATE,
@@ -128,7 +128,7 @@ export DEV_FULL_LIB=1
 # shellcheck disable=SC1091
 . "$root_dir/scripts/dev-full.sh"
 cd "$tmp_dir"
-MULTICA_PROFILE_CONFIG="$tmp_dir/no-profile.json"
+DELEGORA_PROFILE_CONFIG="$tmp_dir/no-profile.json"
 sleep() { :; }
 
 [ ! -s "$docker_log" ] || fail "sourcing the script must not call docker"
@@ -138,8 +138,8 @@ new_env secrets
 fill_hub_secrets >"$tmp_dir/out-secrets" 2>&1
 secret=$(env_value "$ENV_FILE" HUB_S3_SECRET_KEY)
 [[ "$secret" =~ ^[0-9a-f]{48}$ ]] || fail "HUB_S3_SECRET_KEY should be 48 hex characters, got ${#secret} characters"
-[ "$(env_value "$ENV_FILE" HUB_S3_ACCESS_KEY)" = multica-hub ] || fail "HUB_S3_ACCESS_KEY default missing"
-[ "$(env_value "$ENV_FILE" HUB_S3_BUCKET)" = multica-hub ] || fail "HUB_S3_BUCKET default missing"
+[ "$(env_value "$ENV_FILE" HUB_S3_ACCESS_KEY)" = delegora-hub ] || fail "HUB_S3_ACCESS_KEY default missing"
+[ "$(env_value "$ENV_FILE" HUB_S3_BUCKET)" = delegora-hub ] || fail "HUB_S3_BUCKET default missing"
 [ "$(env_value "$ENV_FILE" HUB_S3_REGION)" = us-east-1 ] || fail "HUB_S3_REGION default missing"
 [ "$(env_value "$ENV_FILE" HUB_S3_USE_PATH_STYLE)" = true ] || fail "HUB_S3_USE_PATH_STYLE default missing"
 require_absent "$tmp_dir/out-secrets" "$secret"
@@ -205,16 +205,16 @@ fi
 store_key='store&key\with-chars'
 printf 'HUB_S3_SECRET_KEY=%s\n' "$store_key" >"$container_env"
 new_env ports-adopt-credentials
-printf 'HUB_S3_API_PORT=8333\nHUB_S3_UI_PORT=9333\nHUB_S3_ACCESS_KEY=multica-hub\nHUB_S3_SECRET_KEY=this-checkout-generated\n' >>"$ENV_FILE"
-printf 'HUB_S3_ACCESS_KEY=multica-hub\nHUB_S3_SECRET_KEY=%s\n' "$store_key" >"$container_env"
+printf 'HUB_S3_API_PORT=8333\nHUB_S3_UI_PORT=9333\nHUB_S3_ACCESS_KEY=delegora-hub\nHUB_S3_SECRET_KEY=this-checkout-generated\n' >>"$ENV_FILE"
+printf 'HUB_S3_ACCESS_KEY=delegora-hub\nHUB_S3_SECRET_KEY=%s\n' "$store_key" >"$container_env"
 DOCKER_PUBLISHED_API=18444 DOCKER_PUBLISHED_UI=19444 must_succeed resolve_hub_ports
 [ "$(env_value "$ENV_FILE" HUB_S3_SECRET_KEY)" = "$store_key" ] || fail "the running store's secret must be adopted, byte for byte"
-[ "$(env_value "$ENV_FILE" HUB_S3_ACCESS_KEY)" = multica-hub ] || fail "the access key must be kept"
+[ "$(env_value "$ENV_FILE" HUB_S3_ACCESS_KEY)" = delegora-hub ] || fail "the access key must be kept"
 [ "$(grep -c '^HUB_S3_SECRET_KEY=' "$ENV_FILE")" = 1 ] || fail "adoption must replace the secret line, not add one"
 require_contains "$ENV_FILE" "KEEP_ME=1"
 require_absent "$tmp_dir/last-output" "$store_key"
 require_contains "$tmp_dir/last-output" "Set HUB_S3_SECRET_KEY in $ENV_FILE to the value the running SeaweedFS uses"
-printf 'HUB_S3_ACCESS_KEY=multica-hub\n' >"$container_env"
+printf 'HUB_S3_ACCESS_KEY=delegora-hub\n' >"$container_env"
 
 # ---------- Endpoint ----------
 new_env endpoint
@@ -251,15 +251,15 @@ resolve_hub_ports >/dev/null 2>&1
 resolve_hub_urls >/dev/null 2>&1
 secret=$(env_value "$ENV_FILE" HUB_S3_SECRET_KEY)
 ensure_hub_bucket >"$tmp_dir/out-bucket" 2>&1
-require_contains "$tmp_dir/out-bucket" "bucket multica-hub created"
-[ "$HUB_STORE_STATUS" = "running; bucket multica-hub created" ] || fail "status should say the bucket was created, got: $HUB_STORE_STATUS"
+require_contains "$tmp_dir/out-bucket" "bucket delegora-hub created"
+[ "$HUB_STORE_STATUS" = "running; bucket delegora-hub created" ] || fail "status should say the bucket was created, got: $HUB_STORE_STATUS"
 require_contains "$curl_log" 'request = "PUT"'
 require_absent "$tmp_dir/out-bucket" "$secret"
 if grep '^ARGV' "$curl_log" | grep -Fq -- "$secret"; then
   fail "the secret must not appear in curl's argument list"
 fi
 require_contains "$curl_log" 'aws-sigv4 = "aws:amz:us-east-1:s3"'
-require_contains "$curl_log" "user = \"multica-hub:$secret\""
+require_contains "$curl_log" "user = \"delegora-hub:$secret\""
 
 new_env bucket-exists
 fill_hub_secrets >/dev/null 2>&1
@@ -267,7 +267,7 @@ resolve_hub_ports >/dev/null 2>&1
 resolve_hub_urls >/dev/null 2>&1
 : >"$bucket_state"
 ensure_hub_bucket >"$tmp_dir/out-exists" 2>&1
-require_contains "$tmp_dir/out-exists" "bucket multica-hub exists"
+require_contains "$tmp_dir/out-exists" "bucket delegora-hub exists"
 if grep -Fq 'request = "PUT"' "$curl_log"; then
   fail "an existing bucket must not be created again"
 fi
@@ -302,7 +302,7 @@ resolve_hub_ports >/dev/null 2>&1
 resolve_hub_urls >/dev/null 2>&1
 : >"$bucket_state"
 ensure_hub_bucket >/dev/null 2>&1
-require_contains "$curl_log" 'user = "multica-hub:a\"b\\c"'
+require_contains "$curl_log" 'user = "delegora-hub:a\"b\\c"'
 
 # ---------- Start ----------
 new_env start
@@ -313,7 +313,7 @@ resolve_hub_urls >/dev/null 2>&1
 start_hub_store >"$tmp_dir/out-start" 2>&1
 require_contains "$docker_log" "--profile knowledge up -d seaweedfs"
 require_contains "$tmp_dir/out-start" "SeaweedFS answers at http://localhost:9333/cluster/status"
-require_contains "$tmp_dir/out-start" "bucket multica-hub exists"
+require_contains "$tmp_dir/out-start" "bucket delegora-hub exists"
 
 # ---------- Summary ----------
 new_env summary
@@ -326,9 +326,9 @@ set -a
 . "$ENV_FILE"
 set +a
 PORT=18080 FRONTEND_PORT=13000 KNOWLEDGE_URL=http://localhost:8090 KNOWLEDGE_UI_URL=http://localhost:8085
-HUB_STORE_STATUS="running; bucket multica-hub exists"
+HUB_STORE_STATUS="running; bucket delegora-hub exists"
 print_summary >"$tmp_dir/out-summary" 2>&1
-require_contains "$tmp_dir/out-summary" "Hub store     http://localhost:18333  (S3 API, bucket multica-hub)"
+require_contains "$tmp_dir/out-summary" "Hub store     http://localhost:18333  (S3 API, bucket delegora-hub)"
 require_contains "$tmp_dir/out-summary" "SeaweedFS UI  http://localhost:19333  (cluster status: /cluster/status)"
 require_contains "$tmp_dir/out-summary" "Running       Delegora API, Delegora web, platform console and API, WeKnora (knowledge-postgres knowledge-redis knowledge-docreader knowledge-app knowledge-ui), SeaweedFS (seaweedfs)"
 require_contains "$tmp_dir/out-summary" "compose --env-file $ENV_FILE -f docker-compose.selfhost.yml --profile knowledge stop knowledge-postgres knowledge-redis knowledge-docreader knowledge-app knowledge-ui seaweedfs"
@@ -336,15 +336,15 @@ require_absent "$tmp_dir/out-summary" "$(env_value "$ENV_FILE" HUB_S3_SECRET_KEY
 
 # ---------- Daemon ----------
 # `make dev-full` runs this script from a recipe, and the Makefile's bare `export` hands every recipe
-# MULTICA_ARGS= (defined, empty). The nested `make cli ARGS="daemon restart"` must still get its ARGS.
+# DELEGORA_ARGS= (defined, empty). The nested `make cli ARGS="daemon restart"` must still get its ARGS.
 # make -n only prints the recipe: nothing is built or restarted.
 make_bin=$(command -v make) || fail "make is not installed"
 dry_run="$tmp_dir/out-cli-dry-run"
-( cd "$root_dir" && env MULTICA_ARGS= "$make_bin" -n cli ARGS="daemon restart" ) >"$dry_run" 2>&1 \
+( cd "$root_dir" && env DELEGORA_ARGS= "$make_bin" -n cli ARGS="daemon restart" ) >"$dry_run" 2>&1 \
   || { sed 's/^/  /' "$dry_run" >&2; fail "make -n cli ARGS=\"daemon restart\" failed"; }
 require_contains "$dry_run" "./bin/delegora daemon restart"
-( cd "$root_dir" && env -u MULTICA_ARGS "$make_bin" -n cli ARGS="issue list" ) >"$dry_run" 2>&1
-require_contains "$dry_run" "./cmd/multica issue list"
+( cd "$root_dir" && env -u DELEGORA_ARGS "$make_bin" -n cli ARGS="issue list" ) >"$dry_run" 2>&1
+require_contains "$dry_run" "./cmd/delegora issue list"
 
 # start_daemon reports running only when the daemon it finds afterwards is not the one it found before.
 daemon_stub="$tmp_dir/daemon-cli"
@@ -370,7 +370,7 @@ run_start_daemon() { # pids before and after, as "before after" ("-" for none)
   { [ "$before" = - ] && echo || echo "$before"; [ "$after" = - ] && echo || echo "$after"; } >"$DAEMON_PIDS"
   : >"$MAKE_LOG"
   DAEMON_STATUS=""
-  MULTICA_PROFILE_CONFIG="$tmp_dir/profile.json" DAEMON_STATUS_BIN="$daemon_stub" PATH="$make_stub_dir:$PATH" start_daemon >"$tmp_dir/out-daemon" 2>&1
+  DELEGORA_PROFILE_CONFIG="$tmp_dir/profile.json" DAEMON_STATUS_BIN="$daemon_stub" PATH="$make_stub_dir:$PATH" start_daemon >"$tmp_dir/out-daemon" 2>&1
 }
 
 run_start_daemon 111 111
@@ -418,24 +418,24 @@ run_start_ollama "http://10.20.30.40:11434" 0
 require_contains "$tmp_dir/out-ollama" "not a local Ollama"
 
 run_start_ollama "http://host.docker.internal:11434" 0
-require_contains "$docker_log" "run -d --name multica-ollama --restart unless-stopped -p 172.17.0.1:11434:11434 -v multica-ollama:/root/.ollama ollama/ollama:latest"
-require_contains "$docker_log" "exec multica-ollama ollama pull bge-m3"
+require_contains "$docker_log" "run -d --name delegora-ollama --restart unless-stopped -p 172.17.0.1:11434:11434 -v delegora-ollama:/root/.ollama ollama/ollama:latest"
+require_contains "$docker_log" "exec delegora-ollama ollama pull bge-m3"
 
 run_start_ollama "http://host.docker.internal:11434" 1
-require_contains "$docker_log" "start multica-ollama"
+require_contains "$docker_log" "start delegora-ollama"
 if grep -Fq "run -d" "$docker_log"; then
   fail "an existing Ollama container must be started, not created again"
 fi
 
 # ---------- Platform secrets and Redis ----------
-# The platform refuses to start without MULTICA_MFA_SECRET_KEY and REDIS_URL.
+# The platform refuses to start without DELEGORA_MFA_SECRET_KEY and REDIS_URL.
 printf 'FRONTEND_PORT=30000\n' >"$ENV_FILE"
 fill_platform_secrets >/dev/null
-[ -n "$(env_value "$ENV_FILE" MULTICA_MFA_SECRET_KEY)" ] || fail "fill_platform_secrets must set MULTICA_MFA_SECRET_KEY"
+[ -n "$(env_value "$ENV_FILE" DELEGORA_MFA_SECRET_KEY)" ] || fail "fill_platform_secrets must set DELEGORA_MFA_SECRET_KEY"
 require_contains "$ENV_FILE" "REDIS_URL=redis://127.0.0.1:6379/0"
-before_mfa=$(env_value "$ENV_FILE" MULTICA_MFA_SECRET_KEY)
+before_mfa=$(env_value "$ENV_FILE" DELEGORA_MFA_SECRET_KEY)
 fill_platform_secrets >/dev/null
-[ "$(env_value "$ENV_FILE" MULTICA_MFA_SECRET_KEY)" = "$before_mfa" ] || fail "an existing MULTICA_MFA_SECRET_KEY must be kept"
+[ "$(env_value "$ENV_FILE" DELEGORA_MFA_SECRET_KEY)" = "$before_mfa" ] || fail "an existing DELEGORA_MFA_SECRET_KEY must be kept"
 
 run_start_platform_redis() { # REDIS_URL, and 1 when the Redis container already exists
   printf 'REDIS_URL=%s\n' "$1" >"$ENV_FILE"
@@ -454,10 +454,10 @@ run_start_platform_redis "redis://10.20.30.40:6379/0" 0
 require_contains "$tmp_dir/out-redis" "not a local Redis"
 
 run_start_platform_redis "redis://127.0.0.1:6379/0" 0
-require_contains "$docker_log" "run -d --name multica-platform-redis --restart unless-stopped -p 127.0.0.1:6379:6379 redis:7.0-alpine"
+require_contains "$docker_log" "run -d --name delegora-platform-redis --restart unless-stopped -p 127.0.0.1:6379:6379 redis:7.0-alpine"
 
 run_start_platform_redis "redis://127.0.0.1:6379/0" 1
-require_contains "$docker_log" "start multica-platform-redis"
+require_contains "$docker_log" "start delegora-platform-redis"
 if grep -Fq "run -d" "$docker_log"; then
   fail "an existing platform Redis container must be started, not created again"
 fi
@@ -476,10 +476,10 @@ make() { :; }
 wait_for_url() { echo "wait $1" >>"$order_log"; }
 seed_system_admin() { echo "seed" >>"$order_log"; }
 start_platform() { echo "platform" >>"$order_log"; }
-setup_multica_profile() { echo "profile" >>"$order_log"; }
+setup_delegora_profile() { echo "profile" >>"$order_log"; }
 start_daemon() { echo "daemon" >>"$order_log"; }
-start_multica
-# start_multica sets its own EXIT trap; restore the temporary directory cleanup.
+start_delegora
+# start_delegora sets its own EXIT trap; restore the temporary directory cleanup.
 trap 'rm -rf "$tmp_dir"' EXIT
 expected_order="wait Delegora API
 seed
@@ -490,7 +490,7 @@ daemon"
 if [ "$(cat "$order_log")" != "$expected_order" ]; then
   echo "Startup order was:" >&2
   sed 's/^/  /' "$order_log" >&2
-  fail "start_multica must wait for the API, start the platform, then await the web app"
+  fail "start_delegora must wait for the API, start the platform, then await the web app"
 fi
 
 echo "dev-full.test.sh: all checks passed"

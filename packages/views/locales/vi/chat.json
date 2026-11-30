@@ -79,7 +79,7 @@
       "runtime_access_revoked": "Quyền truy cập môi trường chạy đã bị thu hồi. Hãy gắn tác nhân với một môi trường chạy có thể truy cập trước khi chạy lại.",
       "manual": "Phản hồi này đã bị hủy.",
       "skill_bundle_unavailable": "Không thể tải các kỹ năng của tác nhân nên tác nhân chưa bao giờ bắt đầu. Thường đây là lỗi kết nối — vui lòng thử lại.",
-      "runtime_cli_timeout": "CLI OpenClaw cục bộ đã hết thời gian chờ trước khi trả lời. Hãy kiểm tra thiết lập CLI OpenClaw cục bộ hoặc tăng MULTICA_OPENCLAW_CLI_TIMEOUT trước khi thử lại.",
+      "runtime_cli_timeout": "CLI OpenClaw cục bộ đã hết thời gian chờ trước khi trả lời. Hãy kiểm tra thiết lập CLI OpenClaw cục bộ hoặc tăng DELEGORA_OPENCLAW_CLI_TIMEOUT trước khi thử lại.",
       "environment_prepare_failed": "Máy đang chạy tác nhân không thể thiết lập lần chạy này nên nó chưa bao giờ bắt đầu. Lỗi bên dưới cho biết điều gì thất bại — thường là hết dung lượng đĩa, thiếu quyền, thư mục đang được sử dụng, hoặc cấu hình cục bộ không đọc được. Đây không phải lỗi của tác nhân hay nhà cung cấp mô hình.",
       "local_directory_missing": "Thư mục cục bộ được liên kết với dự án này không còn tồn tại trên máy đang chạy tác nhân nên lần chạy chưa bắt đầu. Hãy khôi phục thư mục, rồi thử lại. Để dùng thư mục khác, hãy mở Tài nguyên → Thư mục cục bộ trong dự án bằng ứng dụng máy tính trên máy đó và liên kết tại đó — trình duyệt không thể chọn thư mục.",
       "provider_network": "Kết nối tới nhà cung cấp mô hình bị gián đoạn trước khi phản hồi hoàn tất. Hãy kiểm tra mạng và thử lại.",

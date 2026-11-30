@@ -140,7 +140,7 @@
   "not_found": {
     "title": "ページが見つかりません",
     "description": "お探しのページは存在しないか、移動しました。",
-    "back_to_multica": "Delegoraに戻る"
+    "back_to_delegora": "Delegoraに戻る"
   },
   "navigation": {
     "open_in_new_tab": "新しいタブで開く"

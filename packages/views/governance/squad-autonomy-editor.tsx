@@ -8,18 +8,18 @@ import {
   squadAutonomyOptions,
   useSetSquadAutonomy,
   type AutonomyLevel,
-} from "@multica/core/governance";
-import type { Squad } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Label } from "@multica/ui/components/ui/label";
+} from "@delegora/core/governance";
+import type { Squad } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 import { AUTONOMY_LEVEL_KEYS } from "./autonomy-levels";
 

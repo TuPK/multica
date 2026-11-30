@@ -38,8 +38,8 @@ delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200
 **Webhook** : relevés provenant de l'extérieur du produit, comme les inscriptions, le chiffre d'affaires ou la disponibilité. Envoyez-les avec un jeton d'accès personnel d'un membre de l'espace de travail (voir [Jetons d'authentification](/auth-tokens)) :
 
 ```bash
-curl -X POST "$MULTICA_API/api/metrics/signups/readings" \
-  -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+curl -X POST "$DELEGORA_API/api/metrics/signups/readings" \
+  -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
   -H "Content-Type: application/json" \
   -d '{"value": 128, "scope_type": "company", "source": "webhook", "note": "Weekly export"}'
 ```

@@ -1,10 +1,10 @@
 "use client";
 
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
 
 import { memo, useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { ChevronRight, Plus } from "@multica/ui/icons";
+import { ChevronRight, Plus } from "@delegora/ui/icons";
 import { Accordion } from "@base-ui/react/accordion";
 import {
   DndContext,
@@ -18,9 +18,9 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { Virtuoso } from "react-virtuoso";
-import { Button } from "@multica/ui/components/ui/button";
-import type { Issue, IssueStatus, Project } from "@multica/core/types";
-import { useViewStore } from "@multica/core/issues/stores/view-store-context";
+import { Button } from "@delegora/ui/components/ui/button";
+import type { Issue, IssueStatus, Project } from "@delegora/core/types";
+import { useViewStore } from "@delegora/core/issues/stores/view-store-context";
 import { StatusHeading } from "./status-heading";
 import { ListRow, DraggableListRow, rowParity, type ChildProgress } from "./list-row";
 import { useDragSettle } from "./use-drag-settle";

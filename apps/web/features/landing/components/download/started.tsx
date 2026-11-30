@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
-import { ArrowUpRight, Check, Star } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowUpRight, Check, Star } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { useLocale } from "../../i18n";
 import { PROVIDER_MARKS } from "../../site/demo/mock-kit";
 import { ActionLink, Container, Eyebrow, actionClassName, focusRing } from "../../site/primitives";
@@ -14,7 +14,7 @@ import { DiscordMark, GitHubMark, XMark, discordUrl, githubUrl, twitterUrl } fro
 const AGENTS = ["Claude Code", "Codex", "OpenCode"] as const;
 
 /** Opens the installed desktop app, or does nothing when it is not installed yet. */
-const OPEN_APP_URL = "multica://open";
+const OPEN_APP_URL = "delegora://open";
 
 type InstallStep = "dmg" | "zip" | "exe" | "appImage" | "deb" | "rpm";
 

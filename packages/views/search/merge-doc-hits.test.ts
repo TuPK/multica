@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { DocSummary, SearchDocResult } from "@multica/core/types";
+import type { DocSummary, SearchDocResult } from "@delegora/core/types";
 import { mergeDocHits } from "./use-root-model";
 
 const summary = (id: string, title: string): DocSummary => ({

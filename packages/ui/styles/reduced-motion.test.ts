@@ -215,7 +215,7 @@ describe("base.css under the system reduced-motion setting", () => {
         ".animate-onboarding-enter",
         ".animate-skeleton",
         ".border-beam-light",
-        ".multica-pop",
+        ".delegora-pop",
         ".shimmer-text-window",
       ]),
     );

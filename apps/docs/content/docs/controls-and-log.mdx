@@ -61,10 +61,10 @@ The log is an append-only record of the actions that change how the company is g
 Each entry has its kind, the actor (a person, an agent, the system, or a policy), the subject, a summary, and details. Open the **Log** tab in **Governance** to filter by kind, actor, or subject, and to export CSV.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/governance/events?kind=budget_hold" 
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  -o governance.csv "$MULTICA_API/api/governance/events.csv"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/governance/events?kind=budget_hold" 
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  -o governance.csv "$DELEGORA_API/api/governance/events.csv"
 ```
 
 The CSV export is capped at 50,000 rows. Beyond that it returns HTTP 413, so narrow the filters and export again.

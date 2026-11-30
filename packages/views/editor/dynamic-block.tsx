@@ -29,7 +29,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { prefersReducedMotion } from "@multica/core/appearance";
+import { prefersReducedMotion } from "@delegora/core/appearance";
 import {
   AppWindow,
   ChevronDown,
@@ -38,16 +38,16 @@ import {
   RotateCw,
   TriangleAlert,
   Workflow,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@multica/ui/components/ui/tabs";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { isImeComposing } from "@multica/core/utils";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { CopyCheckIcon } from "@delegora/ui/components/common/copy-check-icon";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { isImeComposing } from "@delegora/core/utils";
+import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { CodeBlockStatic } from "./code-block-static";
 

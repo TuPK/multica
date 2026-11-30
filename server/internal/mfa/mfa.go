@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 )
@@ -22,7 +22,7 @@ import (
 const (
 	// EnvKey names the variable holding the base64 32-byte key that seals TOTP
 	// secrets and keys the recovery-code hashes. With it unset MFA is off.
-	EnvKey = "MULTICA_MFA_SECRET_KEY"
+	EnvKey = "DELEGORA_MFA_SECRET_KEY"
 
 	// Issuer is the name an authenticator app shows for the entry.
 	Issuer = "Delegora"

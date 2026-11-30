@@ -153,10 +153,10 @@ func TestLockKeySpaceDiffersFromWorkspaceLocker(t *testing.T) {
 	for _, id := range []string{ws, tok, other} {
 		raw := uuidBytes(id)
 		sum := sha256.Sum256(append(append([]byte{}, prefix[1]...), raw...))
-		multica := int64(binary.BigEndian.Uint64(sum[:8]))
+		delegora := int64(binary.BigEndian.Uint64(sum[:8]))
 		ns, key := LockKey(id)
-		if packed := int64(ns)<<32 | int64(uint32(key)); packed == multica {
-			t.Errorf("the platform's lock for %s equals Delegora's %d", id, multica)
+		if packed := int64(ns)<<32 | int64(uint32(key)); packed == delegora {
+			t.Errorf("the platform's lock for %s equals Delegora's %d", id, delegora)
 		}
 		if ns2, key2 := LockKey(id); ns2 != ns || key2 != key {
 			t.Error("LockKey is not deterministic")

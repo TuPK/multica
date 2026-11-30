@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import { notificationPreferenceOptions } from "@multica/core/notification-preferences/queries";
-import { notificationPreferenceValue } from "@multica/core/notification-preferences/patch";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import { notificationPreferenceOptions } from "@delegora/core/notification-preferences/queries";
+import { notificationPreferenceValue } from "@delegora/core/notification-preferences/patch";
 import { useT } from "../../i18n";
 import type { SettingsSearchEntry } from "./settings-search";
 import { CHANNEL_INTEGRATIONS } from "./settings-navigation";

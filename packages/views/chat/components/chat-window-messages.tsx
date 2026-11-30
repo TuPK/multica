@@ -3,12 +3,12 @@
 import { useEffect, type ComponentProps, type ReactNode } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { motion, useIsPresent } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import type { AgentAvailability } from "@multica/core/agents";
-import type { ChatPendingTask, ChatQuickAction } from "@multica/core/types";
-import { chatMessagesPageOptions } from "@multica/core/chat/queries";
-import { hideQueuedChatMessages } from "@multica/core/chat/pending";
-import { useRegenerateChatQuickActions } from "@multica/core/chat/mutations";
+import { useReducedMotion } from "@delegora/core/appearance";
+import type { AgentAvailability } from "@delegora/core/agents";
+import type { ChatPendingTask, ChatQuickAction } from "@delegora/core/types";
+import { chatMessagesPageOptions } from "@delegora/core/chat/queries";
+import { hideQueuedChatMessages } from "@delegora/core/chat/pending";
+import { useRegenerateChatQuickActions } from "@delegora/core/chat/mutations";
 import { ChatMessageList, ChatMessageSkeleton } from "./chat-message-list";
 import { useChatWakeups } from "./chat-wakeups";
 

@@ -1,7 +1,7 @@
 package litscout
 
 import (
-	"github.com/multica-ai/multica/server/internal/litscout/paper"
+	"github.com/TuPK/multica/server/internal/litscout/paper"
 )
 
 // fuzzyTitleThreshold is the Indel ratio from which two titles count as the same, and only

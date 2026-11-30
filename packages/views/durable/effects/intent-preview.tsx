@@ -1,6 +1,6 @@
 "use client";
 
-import type { Intent } from "@multica/core/durable/intents";
+import type { Intent } from "@delegora/core/durable/intents";
 import { useT } from "../../i18n";
 
 /** The content a person reads before deciding on an intent: title, recipients, body and field changes. */

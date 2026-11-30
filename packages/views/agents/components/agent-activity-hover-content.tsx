@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell } from "@multica/ui/icons";
+import { Bell } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { runtimeListOptions } from "@multica/core/runtimes/queries";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import { deriveAgentPresenceDetail } from "@multica/core/agents/derive-presence";
-import type { AgentTask, Issue } from "@multica/core/types";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { runtimeListOptions } from "@delegora/core/runtimes/queries";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import { deriveAgentPresenceDetail } from "@delegora/core/agents/derive-presence";
+import type { AgentTask, Issue } from "@delegora/core/types";
 import { groupExecutionTasksByActor } from "../../issues/surface/execution-actors";
 import { workloadConfig } from "../presence";
 import { useT } from "../../i18n";

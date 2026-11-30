@@ -10,10 +10,10 @@ let slug: string;
 test.beforeEach(async () => {
   const suffix = `${Date.now()}-${test.info().workerIndex}`;
   bob = new TestApiClient();
-  await bob.login(`issue-live-bob-${suffix}@multica.ai`, "Bob Chen");
+  await bob.login(`issue-live-bob-${suffix}@delegora.io.vn`, "Bob Chen");
   await bob.markUserOnboarded();
   alice = new TestApiClient();
-  await alice.login(`issue-live-alice-${suffix}@multica.ai`, "Alice Park");
+  await alice.login(`issue-live-alice-${suffix}@delegora.io.vn`, "Alice Park");
   slug = (await alice.ensureWorkspace("Launch team", `issue-live-${suffix}`)).slug;
   await alice.markUserOnboarded();
   await alice.addMemberByEmail(bob.getEmail());
@@ -31,8 +31,8 @@ async function openLive(browser: Browser, token: string, issueId: string) {
     throw error;
   });
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   const ticket = page.waitForResponse((response) => response.url().endsWith(`/api/issues/${issueId}/collab-ticket`));
   await page.goto(`/${slug}/issues/${issueId}`);
@@ -115,8 +115,8 @@ test("typing before the live session is ready keeps the solo editor until it los
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, alice.getToken()!);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));

@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/quickstart"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/quickstart"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The catalog is the quickstart bundle's plugins, so the picker and the machine

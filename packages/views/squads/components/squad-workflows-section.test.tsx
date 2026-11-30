@@ -2,10 +2,10 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@multica/core/api/schemas";
-import type { IssueWorkflow, Squad, SquadWorkflowsResponse } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { EMPTY_FLOW_CAPABILITIES_RESPONSE } from "@delegora/core/api/schemas";
+import type { IssueWorkflow, Squad, SquadWorkflowsResponse } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { SquadWorkflowsSection } from "./squad-workflows-section";
 
@@ -13,7 +13,7 @@ import { SquadWorkflowsSection } from "./squad-workflows-section";
 
 const mocks = vi.hoisted(() => ({ navPush: vi.fn(), download: vi.fn(), toastError: vi.fn() }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("../../navigation", () => ({
   useNavigation: () => ({ push: mocks.navPush, replace: vi.fn(), pathname: "/acme/squads/sq-1" }),
   AppLink: ({ children, href, ...props }: React.ComponentProps<"a">) => (
@@ -22,7 +22,7 @@ vi.mock("../../navigation", () => ({
     </a>
   ),
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({
     squads: () => "/acme/squads",
     squadDetail: (id: string) => `/acme/squads/${id}`,
@@ -193,7 +193,7 @@ describe("SquadWorkflowsSection", () => {
   });
 
   it("exports the manifest of a flow workflow the server gives, and downloads it", async () => {
-    const manifest = { format: "multica.flow-manifest/v1", name: "Desk", doc: { version: 2 } };
+    const manifest = { format: "delegora.flow-manifest/v1", name: "Desk", doc: { version: 2 } };
     fakeApi.getIssueWorkflowFlowManifest.mockResolvedValue(manifest);
     serve([flowRow({ id: "wf-pub", name: "Desk · v1", version: 1 })], "wf-pub");
     renderSection(true);

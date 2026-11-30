@@ -140,7 +140,7 @@
   "not_found": {
     "title": "페이지를 찾을 수 없습니다",
     "description": "찾으시는 페이지가 없거나 이동되었습니다.",
-    "back_to_multica": "Delegora로 돌아가기"
+    "back_to_delegora": "Delegora로 돌아가기"
   },
   "navigation": {
     "open_in_new_tab": "새 탭에서 열기"

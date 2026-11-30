@@ -5,16 +5,16 @@ import { toast } from "sonner";
 import {
   useIssueWorkflows,
   useRoomWorkflowPolicy,
-} from "@multica/core/issue-workflows/hooks";
-import { useSetRoomWorkflowPolicy } from "@multica/core/issue-workflows/mutations";
-import type { RoomNonRequestKind, RoomWorkflowPolicy } from "@multica/core/types";
+} from "@delegora/core/issue-workflows/hooks";
+import { useSetRoomWorkflowPolicy } from "@delegora/core/issue-workflows/mutations";
+import type { RoomNonRequestKind, RoomWorkflowPolicy } from "@delegora/core/types";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { useT } from "../../i18n";
 import { SettingsCard, SettingsRow } from "./settings-layout";
 

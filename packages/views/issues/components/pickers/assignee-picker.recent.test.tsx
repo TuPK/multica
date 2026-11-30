@@ -3,12 +3,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { I18nProvider } from "@multica/core/i18n/react";
+import { I18nProvider } from "@delegora/core/i18n/react";
 import enIssues from "../../../locales/en/issues.json";
 import {
   useAssigneePicksStore,
   type AssigneePick,
-} from "@multica/core/issues/stores/assignee-picks-store";
+} from "@delegora/core/issues/stores/assignee-picks-store";
 import { AssigneePicker } from "./assignee-picker";
 
 const MEMBERS = [
@@ -40,16 +40,16 @@ vi.mock("@tanstack/react-query", () => ({
   },
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
-vi.mock("@multica/core/auth", () => ({ useAuthStore: () => ({ id: "user-1" }) }));
-vi.mock("@multica/core/agents", () => ({ isAgentRuntimeBound: () => true }));
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
+vi.mock("@delegora/core/auth", () => ({ useAuthStore: () => ({ id: "user-1" }) }));
+vi.mock("@delegora/core/agents", () => ({ isAgentRuntimeBound: () => true }));
+vi.mock("@delegora/core/permissions", () => ({
   canAssignAgentToIssue: () => ({ allowed: true }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: () => "Ada Lovelace" }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"] }),
   agentListOptions: () => ({ queryKey: ["agents"] }),
   squadListOptions: () => ({ queryKey: ["squads"] }),

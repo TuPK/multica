@@ -3,20 +3,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { Minus, Maximize2, Minimize2, ChevronDown, Plus, Check, Archive, Pencil, Loader2, Square, X } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@multica/ui/components/ui/tooltip";
+import { Minus, Maximize2, Minimize2, ChevronDown, Plus, Check, Archive, Pencil, Loader2, Square, X } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@delegora/ui/components/ui/tooltip";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useReducedMotion } from "@multica/core/appearance";
-import { api } from "@multica/core/api";
-import { isAgentRuntimeBound } from "@multica/core/agents";
+} from "@delegora/ui/components/ui/popover";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { api } from "@delegora/core/api";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { DeferredTooltip } from "../../common/deferred-tooltip";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
@@ -41,13 +41,13 @@ import { CollapsibleSlot } from "./collapsible-slot";
 import {
   pendingChatTasksOptions,
   chatKeys,
-} from "@multica/core/chat/queries";
-import { useUpdateChatSession } from "@multica/core/chat/mutations";
-import { useChatStore } from "@multica/core/chat";
-import { chatQuickActionsPendingOptions } from "@multica/core/chat/queries";
-import { useQuickActionsPendingTimeout } from "@multica/core/chat/use-quick-actions-pending-timeout";
+} from "@delegora/core/chat/queries";
+import { useUpdateChatSession } from "@delegora/core/chat/mutations";
+import { useChatStore } from "@delegora/core/chat";
+import { chatQuickActionsPendingOptions } from "@delegora/core/chat/queries";
+import { useQuickActionsPendingTimeout } from "@delegora/core/chat/use-quick-actions-pending-timeout";
 import { useQuickActionsFailureToast } from "./use-quick-actions-failure-toast";
-import { removeChatMessageFromCaches } from "@multica/core/realtime";
+import { removeChatMessageFromCaches } from "@delegora/core/realtime";
 import { useChatInputFocus } from "./use-chat-input-focus";
 import { useChatOpenReveal } from "./use-chat-open-reveal";
 import { ChatWindowMessages } from "./chat-window-messages";
@@ -64,12 +64,12 @@ import { ChatResizeHandles } from "./chat-resize-handles";
 import { useChatContextItems } from "./use-chat-context-items";
 import { useChatResize } from "./use-chat-resize";
 import { useVisualViewportKeyboard } from "./use-visual-viewport-keyboard";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import { CHAT_WINDOW_INSET, useChatWindowAnchor } from "./use-chat-window-anchor";
 import { useFormatTimeAgo } from "./use-format-time-ago";
 import { useChatController } from "./use-chat-controller";
-import { createLogger } from "@multica/core/logger";
-import type { Agent, ChatSession, PendingChatTasksResponse } from "@multica/core/types";
+import { createLogger } from "@delegora/core/logger";
+import type { Agent, ChatSession, PendingChatTasksResponse } from "@delegora/core/types";
 import { useT } from "../../i18n";
 
 const uiLogger = createLogger("chat.ui");

@@ -3,8 +3,8 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, BookOpenText, ExternalLink, Filter, LayoutGrid, List, Package } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
+import { ArrowDown, ArrowUp, BookOpenText, ExternalLink, Filter, LayoutGrid, List, Package } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -15,13 +15,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useCurrentMember } from "@multica/core/permissions";
-import { agentListOptions, selectSkillAssignments, skillListOptions } from "@multica/core/workspace/queries";
-import { pluginInstallationsOptions, pluginPackagesOptions } from "@multica/core/plugins";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { agentListOptions, selectSkillAssignments, skillListOptions } from "@delegora/core/workspace/queries";
+import { pluginInstallationsOptions, pluginPackagesOptions } from "@delegora/core/plugins";
 import {
   activeHubFilterCount,
   buildHubItems,
@@ -40,7 +40,7 @@ import {
   type HubStatusFilter,
   type HubUsageFilter,
   type HubViewMode,
-} from "@multica/core/hub";
+} from "@delegora/core/hub";
 import { CreateSkillDialog } from "../skills/components/create-skill-dialog";
 import { AppLink, useNavigation } from "../navigation";
 import { useT, useTimeAgo } from "../i18n";

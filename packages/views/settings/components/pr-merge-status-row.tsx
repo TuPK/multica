@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CircleOff } from "@multica/ui/icons";
-import { api } from "@multica/core/api";
-import { derivePRMergeStatus, PR_MERGE_STATUS_NONE } from "@multica/core/github";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useCurrentWorkspace } from "@multica/core/paths";
-import type { IssueStatusCategory, Workspace } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import { CircleOff } from "@delegora/ui/icons";
+import { api } from "@delegora/core/api";
+import { derivePRMergeStatus, PR_MERGE_STATUS_NONE } from "@delegora/core/github";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useCurrentWorkspace } from "@delegora/core/paths";
+import type { IssueStatusCategory, Workspace } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import {
   Select,
   SelectContent,
@@ -20,7 +20,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import { StatusIcon } from "../../issues/components/status-icon";
 import { useStatusLabel } from "../../issues/utils/status-label";
 import { useT } from "../../i18n";

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // The rules every Kit Viet flow manifest (catalog/workflows/flow_kv_*) must keep. They are the rules

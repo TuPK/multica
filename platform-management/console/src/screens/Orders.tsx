@@ -14,7 +14,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Copy, Check, CreditCard, ExternalLink } from "@multica/ui/icons";
+import { Copy, Check, CreditCard, ExternalLink } from "@delegora/ui/icons";
 import { RowActions } from "../components/RowActions";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { EmptyState } from "../components/EmptyState";

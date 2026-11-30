@@ -11,14 +11,14 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { ApiError } from "@multica/core/api/client";
-import type { Attachment } from "@multica/core/types";
+import { api } from "@delegora/core/api";
+import { ApiError } from "@delegora/core/api/client";
+import type { Attachment } from "@delegora/core/types";
 import {
   attachmentDownloadPath,
   attachmentIdFromDownloadURL,
   attachmentIdFromLocalUploadURL,
-} from "@multica/core/types/attachment-url";
+} from "@delegora/core/types/attachment-url";
 
 // Keep refetches well inside the server's signed-URL TTL (30 min default,
 // server/internal/handler/file.go) so a re-render never serves an expired

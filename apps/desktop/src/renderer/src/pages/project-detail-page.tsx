@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { ProjectDetail } from "@multica/views/projects/components";
+import { ProjectDetail } from "@delegora/views/projects/components";
 import { IssueViewUrlSync } from "@/platform/issue-view-tabs";
 
 export function ProjectDetailPage() {

@@ -23,7 +23,7 @@ for (const [platform, arch, goos, goarch, foreignCaller] of [
 ]) {
   for (const missingRevision of [false, true]) {
     test(`bundled ${platform}/${arch} preserves source-root commit (missing=${missingRevision}, foreignCaller=${foreignCaller})`, () => {
-      const root = mkdtempSync(join(tmpdir(), "multica-bundle-commit-"));
+      const root = mkdtempSync(join(tmpdir(), "delegora-bundle-commit-"));
       try {
         const scripts = join(root, "apps", "desktop", "scripts");
         const bin = join(root, "fake-bin");

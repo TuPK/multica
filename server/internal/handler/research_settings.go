@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/research"
+	"github.com/TuPK/multica/server/internal/research"
 )
 
 // Research Lab source settings. Reading the settings (never a key) is for any member. Changing them

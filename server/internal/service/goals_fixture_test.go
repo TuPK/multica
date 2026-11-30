@@ -10,9 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // govFixture is a workspace with an owner, one runtime, one agent that leads a
@@ -39,7 +39,7 @@ func newGovFixture(t *testing.T) govFixture {
 	govSeq++
 	n := govSeq + time.Now().UnixNano()
 	base := testutil.New(pool, "", "")
-	owner := base.User(t, "gov owner", fmt.Sprintf("gov-owner-%d@multica.test", n))
+	owner := base.User(t, "gov owner", fmt.Sprintf("gov-owner-%d@delegora.test", n))
 	ws := base.Workspace(t, "gov ws", fmt.Sprintf("gov-ws-%d", n))
 	base.Member(t, ws, owner, "owner")
 	fx := testutil.New(pool, ws, owner)

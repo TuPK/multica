@@ -2,9 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, Loader2 } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { fetchHubBundleDownload, getHubExportBlob, type HubItemKind } from "@multica/core/hub";
+import { Download, Loader2 } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { fetchHubBundleDownload, getHubExportBlob, type HubItemKind } from "@delegora/core/hub";
 import { useT } from "../i18n";
 
 /** Opens a fresh bundle link for one item. The link is presigned, so it is never reused. */
@@ -57,7 +57,7 @@ export function HubExportAllButton({ wsId }: { wsId: string }) {
   const exportAll = useMutation({
     mutationFn: () => getHubExportBlob(wsId),
     onSuccess: (blob) => {
-      saveBlob(blob, `multica-hub-${new Date().toISOString().slice(0, 10)}.zip`);
+      saveBlob(blob, `delegora-hub-${new Date().toISOString().slice(0, 10)}.zip`);
     },
     onError: () => {
       toast.error(t(($) => $.export.all_failed));

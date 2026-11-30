@@ -1,8 +1,8 @@
 "use client";
 
-import { Badge } from "@multica/ui/components/ui/badge";
-import { cn } from "@multica/ui/lib/utils";
-import type { Initiative } from "@multica/core/pipeline";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { cn } from "@delegora/ui/lib/utils";
+import type { Initiative } from "@delegora/core/pipeline";
 import { useT } from "../i18n";
 
 /**

@@ -572,7 +572,7 @@ done
 	}
 }
 
-// TestQwenpawExtraArgsReachTheCommandLine pins MULTICA_QWENPAW_ARGS end to
+// TestQwenpawExtraArgsReachTheCommandLine pins DELEGORA_QWENPAW_ARGS end to
 // end. config.go reads it and daemon.go forwards it as ExecOptions.ExtraArgs,
 // but the backend used to consume CustomArgs only, so the variable was read,
 // plumbed, and then silently dropped. ExtraArgs must land before CustomArgs,

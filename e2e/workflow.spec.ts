@@ -3,7 +3,7 @@ import { TestApiClient } from "./fixtures";
 
 // A fixed user and workspace, as loginAsDefault does, so repeated runs reuse
 // one workspace. The test saves nothing, so there is no data to remove.
-const WORKFLOW_E2E_EMAIL = "e2e-workflow@multica.ai";
+const WORKFLOW_E2E_EMAIL = "e2e-workflow@delegora.io.vn";
 const WORKFLOW_E2E_NAME = "E2E Workflow User";
 const WORKFLOW_E2E_WORKSPACE_SLUG = "e2e-workflow-workspace";
 
@@ -16,8 +16,8 @@ async function signIn(page: Page): Promise<string> {
   const token = api.getToken();
   if (!token) throw new Error("E2E login did not return an auth token");
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   return workspace.slug;
 }

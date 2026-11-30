@@ -10,26 +10,26 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Button } from "@multica/ui/components/ui/button";
-import { Spinner } from "@multica/ui/components/ui/spinner";
-import type { IssueAssigneeType, IssueStatus, RoomWorkflowCheck, UpdateIssueRequest } from "@multica/core/types";
-import { useUpdateIssue, useBatchUpdateIssues } from "@multica/core/issues/mutations";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@multica/core/issue-workflows/hooks";
-import { assigneeSquadId } from "@multica/core/company";
-import { agentListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/ui/components/ui/dialog";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
+import type { IssueAssigneeType, IssueStatus, RoomWorkflowCheck, UpdateIssueRequest } from "@delegora/core/types";
+import { useUpdateIssue, useBatchUpdateIssues } from "@delegora/core/issues/mutations";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
+import { assigneeSquadId } from "@delegora/core/company";
+import { agentListOptions } from "@delegora/core/workspace/queries";
 import { useBatchResultToast } from "../issues/components/batch-result-toast";
 import {
   parseRoomWorkflowRefusal,
   RoomWorkflowPrompt,
   shouldPromptForRoomWorkflow,
 } from "../issues/components/room-workflow-prompt";
-import { errorCode } from "@multica/core/api";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useShortcut, shortcutMatchesEvent, isPlainShortcut } from "@multica/core/shortcuts";
-import { isImeComposing } from "@multica/core/utils";
+import { errorCode } from "@delegora/core/api";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useShortcut, shortcutMatchesEvent, isPlainShortcut } from "@delegora/core/shortcuts";
+import { isImeComposing } from "@delegora/core/utils";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useStatusLabel } from "../issues/utils/status-label";
 import { useT } from "../i18n";

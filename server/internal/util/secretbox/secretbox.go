@@ -162,7 +162,7 @@ func LoadKey(envVar string) ([]byte, error) {
 }
 
 // PreviousKeySuffix names the env var holding the key replaced by the
-// current one, e.g. MULTICA_LARK_SECRET_KEY_PREVIOUS.
+// current one, e.g. DELEGORA_LARK_SECRET_KEY_PREVIOUS.
 const PreviousKeySuffix = "_PREVIOUS"
 
 // LoadPreviousKey reads envVar+PreviousKeySuffix. Unset returns nil with

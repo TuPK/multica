@@ -4,30 +4,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { CompanyTemplateApplyResult } from "@multica/core/company";
-import { COMPANY_SQUAD_KEYS } from "@multica/core/squads";
-import type { Squad } from "@multica/core/types";
-import { workspaceKeys } from "@multica/core/workspace/queries";
+import type { CompanyTemplateApplyResult } from "@delegora/core/company";
+import { COMPANY_SQUAD_KEYS } from "@delegora/core/squads";
+import type { Squad } from "@delegora/core/types";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyStarterWizard, companyWizardPhase } from "./company-starter-wizard";
 
 const api = vi.hoisted(() => ({ applyCompanyTemplate: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (s: { user: { id: string } }) => unknown) =>
     selector({ user: { id: "user-me" } }),
 }));
 
 // The runtime list is seeded in the query cache; the picker is replaced by a button that picks rt-1.
-vi.mock("@multica/core/runtimes", () => ({
+vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes-test"], queryFn: async () => [] }),
   isRuntimeUsableForUser: () => true,
 }));

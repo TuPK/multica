@@ -83,7 +83,7 @@ const BASE_FILES: Record<string, string> = {
   "src/pages/home.ts": "export {};\n",
   "docs/sdlc/environment.md": "# Environment\n\n- Ensure command: `pnpm env:ensure`\n",
   "CONTRIBUTING.md": "Conventional commits.\n",
-  ".gitignore": ".env\n.multica/\nnode_modules/\n",
+  ".gitignore": ".env\n.delegora/\nnode_modules/\n",
   ".env.example": "API_URL=\n",
 };
 
@@ -238,7 +238,7 @@ describe("check-harness", () => {
     it("fails on a missing link target but ignores URLs, anchors, globs, package specifiers, generated and git-ignored paths", () => {
       const noise = [
         "[site](https://example.com/a/b.md) [top](#policy) `src/**/*.ts` `react/jsx-runtime` `dist/app.js`",
-        "`node_modules/x/y.js` `.multica/runs/a.md` `http://localhost:3000/x` `GET /api/items` `@scope/pkg`",
+        "`node_modules/x/y.js` `.delegora/runs/a.md` `http://localhost:3000/x` `GET /api/items` `@scope/pkg`",
       ].join("\n");
       const { dir } = fixture({ agents: (sha) => `${AGENTS(sha)}\n${noise}\n[gone](docs/gone.md)\n` });
       expect(check(run(dir).report, "H3").details).toEqual(["path does not exist: docs/gone.md"]);
@@ -512,7 +512,7 @@ describe("check-harness", () => {
 
     it("kills a command that outlives --timeout, children included", async () => {
       const { dir } = runnable({ verify: "sleep 30 &\necho $! > child.pid\nwait\n" });
-      put(dir, { ".gitignore": ".env\n.multica/\nnode_modules/\nchild.pid\n" });
+      put(dir, { ".gitignore": ".env\n.delegora/\nnode_modules/\nchild.pid\n" });
       git(dir, "add", ".gitignore");
       git(dir, "commit", "-q", "-m", "ignore pid");
       const started = Date.now();

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { canDeleteDoc } from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { agentListOptions, memberListOptions } from "@multica/core/workspace/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { canDeleteDoc } from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
 
 type Deletable = Parameters<typeof canDeleteDoc>[0];
 

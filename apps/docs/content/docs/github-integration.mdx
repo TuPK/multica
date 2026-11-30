@@ -51,7 +51,7 @@ The **Pull requests & issues** section of **Settings → Code** has these settin
 | Switch | Effect |
 |---|---|
 | PR sidebar | Shows linked pull requests in issue detail. |
-| Co-authored-by | Adds `Co-authored-by: multica-agent <github@multica.ai>` to commits created by agents. |
+| Co-authored-by | Adds `Co-authored-by: delegora-agent <github@delegora.io.vn>` to commits created by agents. |
 | Auto-link PRs | Links a PR to the issue whose identifier is in its branch name or title, or follows a closing keyword in its body. |
 | After PRs merge, move the issue to | What merging every PR linked to an issue does: move it to a status (`Done` by default) or leave it alone. See [When merged PRs move an issue](#when-merged-prs-move-an-issue). |
 | PR card → CI & mergeability | For each linked PR, Delegora fetches a GitHub API snapshot as the App and shows its CI status and mergeability on the card. See [View PRs on an issue](#view-prs-on-an-issue). |
@@ -144,7 +144,7 @@ Create the App under GitHub's **Developer settings → GitHub Apps** and fill in
 
 | Field | Value |
 |---|---|
-| Homepage URL | Your Delegora frontend address, e.g. `https://multica.example.com` |
+| Homepage URL | Your Delegora frontend address, e.g. `https://delegora.example.com` |
 | Callback URL | `https://<api-host>/api/github/setup` |
 | Request user authorization (OAuth) during installation | Enable |
 | Webhook URL | `https://<api-host>/api/webhooks/github` |
@@ -176,14 +176,14 @@ This is the **Webhook secret**, not the OAuth Client secret. If the two sides ha
 
 ### Set environment variables [#2-set-environment-variables]
 
-Take the slug from the App's public URL. For example, the slug of `https://github.com/apps/multica-acme` is `multica-acme`.
+Take the slug from the App's public URL. For example, the slug of `https://github.com/apps/delegora-acme` is `delegora-acme`.
 
 ```dotenv
-GITHUB_APP_SLUG=multica-acme
+GITHUB_APP_SLUG=delegora-acme
 GITHUB_WEBHOOK_SECRET=<the webhook secret you entered when creating the App>
 GITHUB_APP_CLIENT_ID=<Client ID>
 GITHUB_APP_CLIENT_SECRET=<Client secret>
-FRONTEND_ORIGIN=https://multica.example.com
+FRONTEND_ORIGIN=https://delegora.example.com
 ```
 
 All six GitHub variables in this section are required for new connections, including `GITHUB_APP_ID` and `GITHUB_APP_PRIVATE_KEY`. Missing any of them disables Connect; webhook acceptance requires only `GITHUB_WEBHOOK_SECRET`. Existing bindings continue working. Set the first Callback URL to this endpoint and enable installation OAuth before deploying. GitHub does not use a separate Setup URL when installation OAuth is enabled.

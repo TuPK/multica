@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { MotionConfig } from "motion/react";
-import { useAppearanceStore } from "@multica/core/appearance";
+import { useAppearanceStore } from "@delegora/core/appearance";
 
 /**
  * Root motion configuration for Web and Desktop apps.

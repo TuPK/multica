@@ -31,14 +31,14 @@ test("closing floating chat releases its list and preserves the live composer", 
   page.on("pageerror", error => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await context.addCookies([
-    { name: "multica_logged_in", value: "1", url: origin },
+    { name: "delegora_logged_in", value: "1", url: origin },
     { name: "last_workspace_slug", value: "perf", url: origin },
   ]);
   await context.addInitScript(({ sessionId, agentId }) => {
-    localStorage.setItem("multica:chat:isOpen", "true");
-    localStorage.setItem("multica:chat:floatingChatEnabled", "true");
-    localStorage.setItem("multica:chat:activeSessionId:perf", sessionId);
-    localStorage.setItem("multica:chat:selectedAgentId:perf", agentId);
+    localStorage.setItem("delegora:chat:isOpen", "true");
+    localStorage.setItem("delegora:chat:floatingChatEnabled", "true");
+    localStorage.setItem("delegora:chat:activeSessionId:perf", sessionId);
+    localStorage.setItem("delegora:chat:selectedAgentId:perf", agentId);
   }, { sessionId, agentId });
   let latestContent = "Latest fixture message";
   const taskMessages = [{ task_id: taskId, seq: 0, type: "text", content: "Streaming fixture. " }];
@@ -168,7 +168,7 @@ test("closing floating chat releases its list and preserves the live composer", 
     getComputedStyle(element.closest('[aria-hidden]')!).transform)).toBe("none");
   finishUpload();
   await expect.poll(() => page.evaluate(() =>
-    localStorage.getItem("multica:chat:draft-attachments:perf"))).toContain("66666666-6666-4666-8666-666666666666");
+    localStorage.getItem("delegora:chat:draft-attachments:perf"))).toContain("66666666-6666-4666-8666-666666666666");
 
   latestContent = "Arrived while closed";
   for (let chunk = 0; chunk < 10; chunk++) {

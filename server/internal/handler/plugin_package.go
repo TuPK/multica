@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/multica-ai/multica/server/pkg/plugincontract"
+	"github.com/TuPK/multica/server/pkg/plugincontract"
 )
 
 // Publishing endpoints.
@@ -112,7 +112,7 @@ func (h *Handler) PublishPluginPackage(w http.ResponseWriter, r *http.Request) {
 const multipartOverheadBytes = 64 * 1024
 
 type publishLocalPluginRequest struct {
-	// Name is a directory under MULTICA_PLUGIN_DIR.
+	// Name is a directory under DELEGORA_PLUGIN_DIR.
 	Name string `json:"name"`
 }
 

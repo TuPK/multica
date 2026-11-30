@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ScrollRestorationProvider,
   useRestoredScrollRef,
-} from "@multica/views/platform";
+} from "@delegora/views/platform";
 import { getActiveTab, useTabStore } from "@/stores/tab-store";
 import {
   __resetTabCoordinatorForTests,

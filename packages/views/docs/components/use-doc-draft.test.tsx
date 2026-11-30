@@ -2,23 +2,23 @@ import { act, renderHook, cleanup } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StrictMode, useEffect, type ReactNode } from "react";
-import type { Doc } from "@multica/core/types";
-import { api } from "@multica/core/api";
-import { setDocDraft, useDocDraftStore } from "@multica/core/docs";
+import type { Doc } from "@delegora/core/types";
+import { api } from "@delegora/core/api";
+import { setDocDraft, useDocDraftStore } from "@delegora/core/docs";
 import {
   clearClientSessionData,
   setCurrentWorkspace,
-} from "@multica/core/platform";
+} from "@delegora/core/platform";
 import { useDocDraft } from "./use-doc-draft";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-review" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-review" }));
 const auth = vi.hoisted(() => ({
   user: { id: "u1" } as { id: string } | null,
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(vi.fn(), { getState: () => auth }),
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: { updateDoc: vi.fn(), getDoc: vi.fn() },
   ApiError: class ApiError extends Error {
     constructor(
@@ -230,7 +230,7 @@ it("drains edits made during an in-flight save after navigation using its new re
 it.each(["error", "conflict"])(
   "preserves the local draft on %s without retrying on unmount",
   async (kind) => {
-    const { ApiError } = await import("@multica/core/api");
+    const { ApiError } = await import("@delegora/core/api");
     vi.mocked(api.updateDoc).mockRejectedValue(
       kind === "conflict"
         ? new ApiError("Changed", 409, "Conflict", {
@@ -260,7 +260,7 @@ it.each(["error", "conflict"])(
 );
 
 it("retains the draft if the navigation flush conflicts and preserves it when reloading", async () => {
-  const { ApiError } = await import("@multica/core/api");
+  const { ApiError } = await import("@delegora/core/api");
   vi.mocked(api.updateDoc).mockRejectedValue(
     new ApiError("Changed", 409, "Conflict", { code: "revision_conflict" }),
   );

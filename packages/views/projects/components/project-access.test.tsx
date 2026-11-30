@@ -2,21 +2,21 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError, setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import type { Project, MemberWithUser, WorkspaceFeatureState } from "@multica/core/types";
-import { EMPTY_PROJECT } from "@multica/core/api/schemas";
+import { ApiError, setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import type { Project, MemberWithUser, WorkspaceFeatureState } from "@delegora/core/types";
+import { EMPTY_PROJECT } from "@delegora/core/api/schemas";
 import { renderWithI18n } from "../../test/i18n";
 import { ProjectAccessControl, ProjectAccessDraftPicker } from "./project-access";
 import { ProjectLeadPicker } from "./project-lead-picker";
 
 const state = vi.hoisted(() => ({ viewer: "owner" }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/auth", () => ({ useAuthStore: Object.assign((selector: (s: { user: { id: string } }) => unknown) => selector({ user: { id: state.viewer } }), { getState: () => ({ user: { id: state.viewer } }) }) }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/auth", () => ({ useAuthStore: Object.assign((selector: (s: { user: { id: string } }) => unknown) => selector({ user: { id: state.viewer } }), { getState: () => ({ user: { id: state.viewer } }) }) }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span aria-hidden="true" /> }));
 vi.mock("../../navigation", async (importOriginal) => ({ ...(await importOriginal<object>()), AppLink: ({ href, children, ...props }: React.ComponentProps<"a"> & { href: string }) => <a href={href} {...props}>{children}</a> }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({ ...(await importOriginal<object>()), useWorkspacePaths: () => ({ settings: () => "/acme/settings" }) }));
-vi.mock("@multica/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Lead" }) }));
+vi.mock("@delegora/core/paths", async (importOriginal) => ({ ...(await importOriginal<object>()), useWorkspacePaths: () => ({ settings: () => "/acme/settings" }) }));
+vi.mock("@delegora/core/workspace/hooks", () => ({ useActorName: () => ({ getActorName: () => "Lead" }) }));
 
 const members: MemberWithUser[] = [
   { id: "1", workspace_id: "ws", user_id: "owner", name: "Owner", email: "owner@test", role: "owner", avatar_url: null, created_at: "" },

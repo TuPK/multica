@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { continuous, NumberFlow } from "@multica/ui/components/ui/number-flow";
-import { WORDMARK, WORDMARK_STAR, WORDMARK_STROKE } from "@multica/ui/lib/multica-brand";
-import { cn } from "@multica/ui/lib/utils";
+import { continuous, NumberFlow } from "@delegora/ui/components/ui/number-flow";
+import { WORDMARK, WORDMARK_STAR, WORDMARK_STROKE } from "@delegora/ui/lib/delegora-brand";
+import { cn } from "@delegora/ui/lib/utils";
 import { Container } from "./primitives";
 
 /*

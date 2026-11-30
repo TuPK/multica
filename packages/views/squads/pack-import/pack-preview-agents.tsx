@@ -1,9 +1,9 @@
 "use client";
 
-import type { AgentRuntime, PackAgentAction, PackPreview } from "@multica/core/types";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Plus, Trash2 } from "@multica/ui/icons";
+import type { AgentRuntime, PackAgentAction, PackPreview } from "@delegora/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Plus, Trash2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import { extraAgentKey, oneAgentPerSkill, type AgentChoiceState, type ExtraAgentState, type PackChoices } from "./pack-choices";
 

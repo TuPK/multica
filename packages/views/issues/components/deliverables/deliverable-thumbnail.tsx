@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import type { Attachment } from "@multica/core/types";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { cn } from "@multica/ui/lib/utils";
+import type { Attachment } from "@delegora/core/types";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { cn } from "@delegora/ui/lib/utils";
 import { CLOSED_ROW_MENU, type RowMenuState } from "../../../common/point-menu";
 import { useDownloadAttachment } from "../../../editor";
 import {

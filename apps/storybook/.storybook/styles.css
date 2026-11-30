@@ -2,10 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "@multica/ui/styles/tokens.css";
-@import "@multica/ui/styles/theme-variables.css";
-@import "@multica/ui/styles/appearance.css";
-@import "@multica/ui/styles/base.css";
+@import "@delegora/ui/styles/tokens.css";
+@import "@delegora/ui/styles/theme-variables.css";
+@import "@delegora/ui/styles/appearance.css";
+@import "@delegora/ui/styles/base.css";
 
 @custom-variant dark (&:is(.dark *));
 

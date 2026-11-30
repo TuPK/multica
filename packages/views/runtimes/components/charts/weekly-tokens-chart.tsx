@@ -11,7 +11,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@multica/ui/components/ui/chart";
+} from "@delegora/ui/components/ui/chart";
 import { formatTokens, type WeeklyTokenData } from "../../utils";
 import { useLocale, useT } from "../../../i18n";
 

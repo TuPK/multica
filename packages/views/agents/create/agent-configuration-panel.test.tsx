@@ -3,20 +3,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { EMPTY_AGENT_DRAFT, type AgentDraft } from "@multica/core/agents";
-import type { MemberWithUser, WorkspaceFeatureState } from "@multica/core/types";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { EMPTY_AGENT_DRAFT, type AgentDraft } from "@delegora/core/agents";
+import type { MemberWithUser, WorkspaceFeatureState } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import enBilling from "../../locales/en/billing.json";
 import { AgentConfigurationPanel } from "./agent-configuration-panel";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null }));
 vi.mock("../../common/avatar-upload-control", () => ({ AvatarUploadControl: () => null }));
 vi.mock("../components/runtime-picker", () => ({ RuntimePicker: () => null }));
 vi.mock("../components/skill-multi-select", () => ({ SkillMultiSelect: () => null }));
-vi.mock("@multica/core/paths", async (importOriginal) => ({
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useWorkspacePaths: () => ({ settings: () => "/acme/settings" }),
 }));

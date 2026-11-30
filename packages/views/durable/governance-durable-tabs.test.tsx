@@ -3,13 +3,13 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
-import { Tabs, TabsList } from "@multica/ui/components/ui/tabs";
+import { Tabs, TabsList } from "@delegora/ui/components/ui/tabs";
 import { renderWithI18n } from "../test/i18n";
 import { useDurableGovernanceTabs } from "./governance-durable-tabs";
 
 const flags = vi.hoisted(() => ({ on: new Set<string>() }));
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (flag: string) => flags.on.has(flag),
 }));
 vi.mock("./effects/governance-effects-tab", () => ({

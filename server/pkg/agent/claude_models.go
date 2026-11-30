@@ -44,7 +44,7 @@ var claudeListModelsArgs = []string{
 // claudeListModelsRequestID labels our control request so the reply can be
 // picked out of the stream. Claude answers a discovery-only session in a single
 // stdout line today, but matching on the id keeps that from being load-bearing.
-const claudeListModelsRequestID = "multica-list-models"
+const claudeListModelsRequestID = "delegora-list-models"
 
 // claudeListModelsTimeout bounds one discovery round trip.
 //

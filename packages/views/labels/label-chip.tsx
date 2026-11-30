@@ -1,12 +1,12 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { Label } from "@multica/core/types";
-import { labelTextColor, paletteColor, paletteSlot } from "@multica/core/appearance";
-import { X } from "@multica/ui/icons";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import type { Label } from "@delegora/core/types";
+import { labelTextColor, paletteColor, paletteSlot } from "@delegora/core/appearance";
+import { X } from "@delegora/ui/icons";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import { useT } from "../i18n";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 
 interface LabelChipProps {
   label: Label;

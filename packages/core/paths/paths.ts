@@ -23,7 +23,7 @@ declare const issueRouteRefBrand: unique symbol;
  * that rewrite mounts the page and refetches the issue a second time.
  *
  * Branded so a bare `issue.id` cannot reach `issueDetail`: build one with
- * `issueRouteRef`, or with `useIssueRouteRef` (`@multica/core/issues/canonical-id`)
+ * `issueRouteRef`, or with `useIssueRouteRef` (`@delegora/core/issues/canonical-id`)
  * when only the UUID is at hand.
  */
 export type IssueRouteRef = string & { readonly [issueRouteRefBrand]: true };

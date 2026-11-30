@@ -2,13 +2,13 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type Comp
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import type { UploadResult } from "@multica/core/hooks/use-file-upload";
-import type { AgentSkillSummary, Attachment } from "@multica/core/types";
+import type { UploadResult } from "@delegora/core/hooks/use-file-upload";
+import type { AgentSkillSummary, Attachment } from "@delegora/core/types";
 import type { Editor } from "@tiptap/core";
-import { useCommentComposerStore, useCommentDraftStore } from "@multica/core/issues/stores";
-import { issueKeys } from "@multica/core/issues/queries";
-import { workspaceKeys } from "@multica/core/workspace/queries";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
+import { useCommentComposerStore, useCommentDraftStore } from "@delegora/core/issues/stores";
+import { issueKeys } from "@delegora/core/issues/queries";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
 import { renderWithI18n } from "../../test/i18n";
 import { CommentInput } from "./comment-input";
 import { ReplyInput } from "./reply-input";
@@ -20,7 +20,7 @@ type QuickActionMenuProp = {
   getSkills?: (editor: Editor) => AgentSkillSummary[];
 };
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: { getState: () => ({ user: { id: "user-1" } }) },
 }));
 
@@ -66,11 +66,11 @@ const editorUploadSignal = vi.hoisted(
 // the same or the two records drift apart only in tests.
 let mockUploadIdSeq = 0;
 
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useIsGuest: () => false,
 }));
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getBaseUrl: () => "https://api.example.test",
     uploadFile: apiUploadFile,
@@ -86,9 +86,9 @@ vi.mock("@multica/core/api", () => ({
   },
 }));
 
-vi.mock("@multica/core/hooks/use-file-upload", async () => ({
-  ...(await vi.importActual<typeof import("@multica/core/hooks/use-file-upload")>(
-    "@multica/core/hooks/use-file-upload",
+vi.mock("@delegora/core/hooks/use-file-upload", async () => ({
+  ...(await vi.importActual<typeof import("@delegora/core/hooks/use-file-upload")>(
+    "@delegora/core/hooks/use-file-upload",
   )),
   useFileUpload: () => ({ uploadWithToast }),
 }));
@@ -102,8 +102,8 @@ vi.mock("../../common/actor-avatar", () => ({
   AgentStatusDot: () => null,
 }));
 
-vi.mock("@multica/core/agents", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/agents")>()),
+vi.mock("@delegora/core/agents", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/agents")>()),
   useAgentPresenceDetail: () => "loading",
 }));
 

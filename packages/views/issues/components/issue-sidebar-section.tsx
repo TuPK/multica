@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { ChevronRight } from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { Collapsible, CollapsibleContent } from "@multica/ui/components/ui/collapsible";
-import { cn } from "@multica/ui/lib/utils";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { ChevronRight } from "@delegora/ui/icons";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { Collapsible, CollapsibleContent } from "@delegora/ui/components/ui/collapsible";
+import { cn } from "@delegora/ui/lib/utils";
 
 /**
  * Shared disclosure header; actions stay outside the disclosure button.

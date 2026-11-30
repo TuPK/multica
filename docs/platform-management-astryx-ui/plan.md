@@ -6,8 +6,8 @@ Ngày cập nhật: `2026-11-19` (sau khi rà soát lại mã nguồn tại comm
 Quy ước kiểm chứng từ [`AGENTS.md`](../../AGENTS.md):
 - Trước khi chạy `vitest` hoặc `tsc` trực tiếp: chạy `pnpm catalog:build`.
 - Kiểm tra nhanh trong lúc lặp (narrow checks):
-  - Console: `pnpm --filter @multica/platform-console typecheck` và `pnpm --filter @multica/platform-console test`
-  - Views: `pnpm --filter @multica/views typecheck` và `pnpm --filter @multica/views exec vitest run <tệp-test>`
+  - Console: `pnpm --filter @delegora/platform-console typecheck` và `pnpm --filter @delegora/platform-console test`
+  - Views: `pnpm --filter @delegora/views typecheck` và `pnpm --filter @delegora/views exec vitest run <tệp-test>`
 - Kiểm tra tổng thể cuối mỗi đợt: `pnpm typecheck`, `pnpm lint`, `pnpm test`.
 - Không sửa đổi bất kỳ cổng dịch vụ nào (`30002`, `30000`, `30001`, `8095`) và không chạm tới cơ sở dữ liệu hay backend Go.
 
@@ -58,8 +58,8 @@ Thứ tự thực hiện không đổi: **1 → 2 → (3, 4, 5, 6, 7, 9 song son
 **Lệnh kiểm chứng:**
 ```bash
 pnpm catalog:build
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console test
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console test
 ```
 
 ---
@@ -85,8 +85,8 @@ pnpm --filter @multica/platform-console test
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/components/Layout.test.tsx src/App.test.tsx src/screens/Login.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/components/Layout.test.tsx src/App.test.tsx src/screens/Login.test.tsx
 ```
 
 ---
@@ -99,13 +99,13 @@ pnpm --filter @multica/platform-console exec vitest run src/components/Layout.te
 
 **Thay đổi cụ thể:**
 1. `Overview.tsx`: `PageHeader`. Thay `text-title-xl` (`:71,85,99,113,127,141`) bằng `text-display-sm font-semibold tabular-nums`. Thay `text-emerald-600` (`:82,85`) bằng `text-success`. Giữ KPI `Card` (`shadow-none border-surface-border`). Thêm thẻ `Pending Orders` khi `pending_orders` có dữ liệu. Thêm `Section` *Subscriptions by Plan* (`by_plan`) và *Platform Usage Snapshot* (`usage_*`, `MetadataList`, `formatBytes(usage_storage_bytes)`).
-2. `Tenants.tsx`, `Users.tsx`: `PageHeader`; thanh lọc `HStack` với `Input` và icon `Search` từ `@multica/ui/icons`; bảng trong `rounded-lg border border-surface-border bg-surface`; `slug`/`id` dùng `font-mono text-caption`; `EmptyState` có `Clear search`.
-3. `Audit.tsx`: thay `<select id="audit-action-select">` (`:68`) bằng `Select` của `@multica/ui`, giữ `aria-label="Action"`; thêm nút `Clear filters`.
+2. `Tenants.tsx`, `Users.tsx`: `PageHeader`; thanh lọc `HStack` với `Input` và icon `Search` từ `@delegora/ui/icons`; bảng trong `rounded-lg border border-surface-border bg-surface`; `slug`/`id` dùng `font-mono text-caption`; `EmptyState` có `Clear search`.
+3. `Audit.tsx`: thay `<select id="audit-action-select">` (`:68`) bằng `Select` của `@delegora/ui`, giữ `aria-label="Action"`; thêm nút `Clear filters`.
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/screens/Overview.test.tsx src/screens/Tenants.test.tsx src/screens/Users.test.tsx src/screens/Audit.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/screens/Overview.test.tsx src/screens/Tenants.test.tsx src/screens/Users.test.tsx src/screens/Audit.test.tsx
 ```
 
 ---
@@ -132,15 +132,15 @@ pnpm --filter @multica/platform-console exec vitest run src/screens/Overview.tes
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/api/schemas.test.ts src/api/hooks.test.tsx src/screens/TenantDetail.test.tsx src/screens/UserDetail.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/api/schemas.test.ts src/api/hooks.test.tsx src/screens/TenantDetail.test.tsx src/screens/UserDetail.test.tsx
 ```
 
 ---
 
 ### Slice 5: `Orders` và `Staff`
 
-**Mục tiêu:** Dùng `Tabs` của `@multica/ui`; hiển thị `kind`; thêm `Write off` cho đơn `usage` của `admin`; thay `<select>` thô trong `Staff`.
+**Mục tiêu:** Dùng `Tabs` của `@delegora/ui`; hiển thị `kind`; thêm `Write off` cho đơn `usage` của `admin`; thay `<select>` thô trong `Staff`.
 
 **Tệp chạm tới:** `screens/Orders.tsx`, `Orders.test.tsx`, `Staff.tsx`, `Staff.test.tsx`.
 
@@ -155,8 +155,8 @@ pnpm --filter @multica/platform-console exec vitest run src/api/schemas.test.ts 
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/screens/Orders.test.tsx src/screens/Staff.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/screens/Orders.test.tsx src/screens/Staff.test.tsx
 ```
 
 ---
@@ -186,8 +186,8 @@ pnpm --filter @multica/platform-console exec vitest run src/screens/Orders.test.
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/api/schemas.test.ts src/api/hooks.test.tsx src/screens/Plans.test.tsx src/screens/PriceSchedule.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/api/schemas.test.ts src/api/hooks.test.tsx src/screens/Plans.test.tsx src/screens/PriceSchedule.test.tsx
 ```
 
 ---
@@ -204,15 +204,15 @@ pnpm --filter @multica/platform-console exec vitest run src/api/schemas.test.ts 
 
 **Thay đổi cụ thể:**
 1. Thay `role="tab"` tự chế (`:534`) bằng `Tabs`.
-2. Thay 3 `<select>` (`:689`, `:830`, `:883`) và checkbox (`:908`) bằng `@multica/ui`. Giữ nhãn `aria-label` để test không đổi.
+2. Thay 3 `<select>` (`:689`, `:830`, `:883`) và checkbox (`:908`) bằng `@delegora/ui`. Giữ nhãn `aria-label` để test không đổi.
 3. Thay `amber-*`/`emerald-*` (`:170`, `:185`, `:512`) bằng token ngữ nghĩa.
 4. `PageHeader` với nút `Create account`. Giữ kiểm tra khớp email (`email_confirm`) và hiển thị lỗi theo trường `fields`.
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/screens/Accounts.test.tsx src/App.test.tsx
-pnpm --filter @multica/platform-console build
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/screens/Accounts.test.tsx src/App.test.tsx
+pnpm --filter @delegora/platform-console build
 ```
 
 ---
@@ -231,9 +231,9 @@ pnpm --filter @multica/platform-console build
 - `packages/views/settings/components/account-tab.tsx` (sửa)
 - `packages/views/settings/components/billing-tab.tsx` (sửa nhẹ: `Banner` cho `scheduled_price_change`, thẻ `usage`)
 - `packages/views/billing/billing-test-page.tsx` (sửa: màu cứng `red-*`/`amber-` → token ngữ nghĩa; route `/billing` đang dùng)
-- `packages/views/settings/components/brief-catchup-setting.tsx` (sửa: `<select>` → `Select` của `@multica/ui`)
-- `packages/views/settings/components/settings-page.tsx` (sửa: `<select>` → `Select` của `@multica/ui`)
-- `packages/views/settings/components/settings-layout.tsx` (sửa: `role="tab"` tự dựng → `Tabs` của `@multica/ui`)
+- `packages/views/settings/components/brief-catchup-setting.tsx` (sửa: `<select>` → `Select` của `@delegora/ui`)
+- `packages/views/settings/components/settings-page.tsx` (sửa: `<select>` → `Select` của `@delegora/ui`)
+- `packages/views/settings/components/settings-layout.tsx` (sửa: `role="tab"` tự dựng → `Tabs` của `@delegora/ui`)
 - `packages/views/settings/components/publish-channels-tab.tsx` (sửa: `emerald-`/`amber-` → `--success`/`--warning`; 2 `<select>` → `Select`)
 - `packages/views/settings/components/wecom-tab.tsx`, `telegram-tab.tsx`, `slack-tab.tsx`, `dingtalk-tab.tsx`, `composio-tab.tsx` (sửa: `emerald-`/`amber-` → `--success`/`--warning`)
 
@@ -249,8 +249,8 @@ pnpm --filter @multica/platform-console build
 **Lệnh kiểm chứng:**
 ```bash
 pnpm catalog:build
-pnpm --filter @multica/views typecheck
-pnpm --filter @multica/views exec vitest run billing/order-page.test.tsx settings/components/audit-log-tab.test.tsx settings/components/billing-tab.test.tsx settings/components/tokens-tab.test.tsx settings/components/account-tab.test.tsx
+pnpm --filter @delegora/views typecheck
+pnpm --filter @delegora/views exec vitest run billing/order-page.test.tsx settings/components/audit-log-tab.test.tsx settings/components/billing-tab.test.tsx settings/components/tokens-tab.test.tsx settings/components/account-tab.test.tsx
 ```
 
 ---
@@ -272,8 +272,8 @@ pnpm --filter @multica/views exec vitest run billing/order-page.test.tsx setting
 
 **Lệnh kiểm chứng:**
 ```bash
-pnpm --filter @multica/platform-console typecheck
-pnpm --filter @multica/platform-console exec vitest run src/screens/PaymentNotices.test.tsx src/screens/EinvoiceFailures.test.tsx
+pnpm --filter @delegora/platform-console typecheck
+pnpm --filter @delegora/platform-console exec vitest run src/screens/PaymentNotices.test.tsx src/screens/EinvoiceFailures.test.tsx
 ```
 
 ---
@@ -287,7 +287,7 @@ pnpm catalog:build
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm --filter @multica/platform-console build
+pnpm --filter @delegora/platform-console build
 git diff --check
 ```
 
@@ -312,8 +312,8 @@ Lần chạy grep chốt cho 20 dòng khớp. Không dòng nào nằm trong các
 | 1 | `packages/views/billing/billing-test-page.tsx:471` | `red-7`, `red-4` (màu cứng) | Có. Tệp này được route `/billing` trong `apps/web` dùng, không chỉ là trang thử. |
 | 2 | `packages/views/billing/billing-test-page.tsx:620` | `red-5`, `red-7`, `red-4` (màu cứng) | Có, như trên. |
 | 3 | `packages/views/billing/billing-test-page.tsx:621` | `amber-` (màu cứng) | Có, như trên. |
-| 4 | `packages/views/settings/components/brief-catchup-setting.tsx:62` | `<select` (thẻ select gốc) | Có. Spec yêu cầu dùng `Select` của `@multica/ui`. |
-| 5 | `packages/views/settings/components/settings-layout.tsx:368` | `role="tab"` (tự dựng) | Có. Spec yêu cầu dùng `Tabs` của `@multica/ui`. |
+| 4 | `packages/views/settings/components/brief-catchup-setting.tsx:62` | `<select` (thẻ select gốc) | Có. Spec yêu cầu dùng `Select` của `@delegora/ui`. |
+| 5 | `packages/views/settings/components/settings-layout.tsx:368` | `role="tab"` (tự dựng) | Có. Spec yêu cầu dùng `Tabs` của `@delegora/ui`. |
 | 6 | `packages/views/settings/components/settings-page.tsx:511` | `<select` (thẻ select gốc) | Có, như dòng 4. |
 | 7 | `packages/views/settings/components/publish-channels-tab.tsx:151` | `emerald-` ×4 (màu cứng) | Có. Nên dùng `--success`. |
 | 8 | `packages/views/settings/components/publish-channels-tab.tsx:276` | `emerald-` ×4 (màu cứng) | Có, như dòng 7. |
@@ -332,4 +332,4 @@ Lần chạy grep chốt cho 20 dòng khớp. Không dòng nào nằm trong các
 
 **Kết luận:** cả 20 dòng đều là vi phạm thật theo quy tắc token và primitive trong spec §5.1 (mục 4). **Quyết định:** mở rộng Slice 8 (người dùng chốt). Mọi tệp trên đã được thêm vào "Tệp chạm tới" và "Thay đổi cụ thể" của Slice 8. Gate không đổi: vẫn yêu cầu kết quả rỗng.
 
-**Trạng thái: đã xử lý.** Grep chốt trả về 0 dòng. `pnpm --filter @multica/views typecheck` đạt. `pnpm --filter @multica/views exec vitest run settings billing` đạt (54 file, 626 test). `pnpm --filter @multica/platform-console test` đạt (22 file, 301 test).
+**Trạng thái: đã xử lý.** Grep chốt trả về 0 dòng. `pnpm --filter @delegora/views typecheck` đạt. `pnpm --filter @delegora/views exec vitest run settings billing` đạt (54 file, 626 test). `pnpm --filter @delegora/platform-console test` đạt (22 file, 301 test).

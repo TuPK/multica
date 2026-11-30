@@ -2,10 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery, useMutationState } from "@tanstack/react-query";
-import type { Issue, IssueReaction } from "@multica/core/types";
-import { issueDetailOptions } from "@multica/core/issues/queries";
-import { useToggleIssueReaction, type ToggleIssueReactionVars } from "@multica/core/issues/mutations";
-import { useWorkspaceId } from "@multica/core/hooks";
+import type { Issue, IssueReaction } from "@delegora/core/types";
+import { issueDetailOptions } from "@delegora/core/issues/queries";
+import { useToggleIssueReaction, type ToggleIssueReactionVars } from "@delegora/core/issues/mutations";
+import { useWorkspaceId } from "@delegora/core/hooks";
 
 const NO_REACTIONS: IssueReaction[] = [];
 

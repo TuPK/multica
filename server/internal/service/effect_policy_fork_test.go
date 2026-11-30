@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 )
 
 // specTable is spec 4.3 written out by hand, one row per effect/reversibility

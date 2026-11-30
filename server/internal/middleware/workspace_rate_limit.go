@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/multica-ai/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/entitlement"
 )
 
 // daemonPathPrefix is the one place that exempts daemon traffic from the

@@ -56,7 +56,7 @@ func (b *Bridge) prepare(ctx context.Context, t *claimedTask) (*run, error) {
 		}
 		fmt.Fprintf(&p, "\nRun: %s\n\nUser message:\n%s\n", t.ID, t.ChatMessage)
 		if len(t.ChatAttachments) > 0 {
-			taskAPI := *b.multica
+			taskAPI := *b.delegora
 			taskAPI.token = t.AuthToken
 			attachments := chatAttachments(t.ChatAttachments)
 			// Each message mounts under its own run, so files with the same
@@ -143,7 +143,7 @@ func chatAudience(channelType, chatType string) string {
 }
 
 func (b *Bridge) issuePrompt(ctx context.Context, t *claimedTask, r *run, p *strings.Builder) error {
-	taskAPI := *b.multica
+	taskAPI := *b.delegora
 	taskAPI.token = t.AuthToken
 	var issue struct {
 		Title       string       `json:"title"`
@@ -227,7 +227,7 @@ func BranchName(identifier, title string) string {
 			slug = slug[:40]
 		}
 	}
-	branch := "multica/" + strings.ToLower(identifier)
+	branch := "delegora/" + strings.ToLower(identifier)
 	if slug != "" {
 		branch += "-" + slug
 	}

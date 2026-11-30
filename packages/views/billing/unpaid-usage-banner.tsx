@@ -1,12 +1,12 @@
 "use client";
 
-import { AlertCircle } from "@multica/ui/icons";
+import { AlertCircle } from "@delegora/ui/icons";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@multica/ui/components/ui/alert";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/components/ui/alert";
+import { Button } from "@delegora/ui/components/ui/button";
 import { useT } from "../i18n";
 
 export interface UnpaidUsageBannerProps {

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
-import type { Issue } from "@multica/core/types";
+import type { Issue } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { IssueSidebarFooter } from "./issue-sidebar-footer";
 
 const names: Record<string, string> = { "agent-1": "Xeon", "user-1": "Jiayuan" };
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => names[id] ?? "Unknown" }),
 }));
 vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => "Asia/Shanghai" }));

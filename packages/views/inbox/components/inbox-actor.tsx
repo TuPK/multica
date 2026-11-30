@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { InboxItem } from "@multica/core/types";
-import { useActorName } from "@multica/core/workspace/hooks";
+import type { InboxItem } from "@delegora/core/types";
+import { useActorName } from "@delegora/core/workspace/hooks";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { InboxDetailLabel } from "./inbox-detail-label";
 

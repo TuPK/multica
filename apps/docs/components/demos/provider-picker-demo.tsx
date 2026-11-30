@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Cpu, History, Plug } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { Check, Cpu, History, Plug } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { EditorialUtility, useDemoCopy } from "./demo-kit";
 import { TOOLS } from "./provider-picker-tools";
 
@@ -16,7 +16,7 @@ const copy = {
     title: "Filter AI coding tools by capability",
     needs: {
       resume: "Session resumption",
-      mcp: "Multica-managed MCP",
+      mcp: "Delegora-managed MCP",
       model: "Model picked in Delegora",
     } as Record<Need, string>,
     matching: (n: number, total: number) => `${n} / ${total} tools`,

@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { memberListOptions } from "@multica/core/workspace/queries";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { memberListOptions } from "@delegora/core/workspace/queries";
 
 /** Whether the viewer is an owner or admin of the workspace: the boss, who arranges floors and seats. */
 export function useCompanyAdmin(): boolean {

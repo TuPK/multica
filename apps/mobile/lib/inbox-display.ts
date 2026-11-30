@@ -6,8 +6,8 @@
  * the title a user sees in the mobile inbox MUST match what they see on
  * web for the same item. When the web version changes, sync this file.
  */
-import type { InboxItem, TimelineEntry } from "@multica/core/types";
-import { groupInboxItemsByIssue } from "@multica/core/inbox/group";
+import type { InboxItem, TimelineEntry } from "@delegora/core/types";
+import { groupInboxItemsByIssue } from "@delegora/core/inbox/group";
 import { i18n } from "@/lib/i18n/singleton";
 
 function formatResetAt(value: string | undefined): string {

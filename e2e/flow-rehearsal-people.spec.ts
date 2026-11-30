@@ -20,8 +20,8 @@ import { asAgent, callApi, persona, rawApi, removeRun, shot, signIn, workspaceSl
 // Needs a backend with FF_FLOW_AUTHORING and FF_FLOW_GRAPH_V2 on and a web app pointing at it.
 
 const RUN = Date.now().toString(36);
-const OWNER_EMAIL = `p28-owner-${RUN}@multica.ai`;
-const MEMBER_EMAIL = `p28-member-${RUN}@multica.ai`;
+const OWNER_EMAIL = `p28-owner-${RUN}@delegora.io.vn`;
+const MEMBER_EMAIL = `p28-member-${RUN}@delegora.io.vn`;
 const WORKSPACE_SLUG = `p28-${RUN}`;
 
 const AGENT_ROLES = ["docs_reader", "customs_research", "drafter", "docs_gate", "customs_gate", "handover_gate"] as const;
@@ -48,7 +48,7 @@ function tradeCopyManifest() {
   });
   // Every step of the copy shows a status of its own; the names are made by this run.
   for (const step of doc.steps) if (step.status?.name) step.status.name = `${step.status.name} ${RUN}`.slice(0, 40);
-  return { format: "multica.flow-manifest/v1", name: `Trade copy ${RUN}`, doc };
+  return { format: "delegora.flow-manifest/v1", name: `Trade copy ${RUN}`, doc };
 }
 
 interface FlowTaskView {
@@ -178,7 +178,7 @@ test.describe.serial("P28: the Trade copy, from the owner's draft to the release
     await expect(newWorkflow).toBeVisible({ timeout: 90_000 });
     await newWorkflow.click();
     await page.getByRole("button", { name: /import a file/i }).click();
-    await page.getByPlaceholder(/multica\.flow-manifest\/v1/).fill(JSON.stringify(tradeCopyManifest()));
+    await page.getByPlaceholder(/delegora\.flow-manifest\/v1/).fill(JSON.stringify(tradeCopyManifest()));
     await page.getByRole("button", { name: /^import$/i }).click();
     await page.waitForURL(new RegExp(`/squads/${squadId}/workflows/[0-9a-f-]{36}`), { timeout: 60_000 });
     draftId = page.url().split("/workflows/")[1]!.split(/[?#]/)[0]!;

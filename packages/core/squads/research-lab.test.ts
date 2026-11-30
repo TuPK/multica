@@ -28,11 +28,11 @@ const bodyOf = (name: string) => [skill(name).content, ...skill(name).files.map(
 
 /** Every `delegora research <command>` an instruction or skill mentions. */
 const commandsIn = (text: string) =>
-  [...text.matchAll(/(?:multica|delegora) research ([a-z][a-z-]*)/g)].map((m) => m[1]!);
+  [...text.matchAll(/(?:delegora|delegora) research ([a-z][a-z-]*)/g)].map((m) => m[1]!);
 
 /** The subcommands of `delegora research`, read from the CLI source so the skills cannot drift from it. */
 const CLI_COMMANDS = [
-  ...readFileSync(resolve(__dirname, "../../../server/cmd/multica/cmd_research.go"), "utf8").matchAll(
+  ...readFileSync(resolve(__dirname, "../../../server/cmd/delegora/cmd_research.go"), "utf8").matchAll(
     /^var research([A-Za-z]+)Cmd = &cobra\.Command\{\n\tUse:\s+"([a-z][a-z-]*)/gm,
   ),
 ]

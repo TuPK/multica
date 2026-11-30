@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
-	"github.com/multica-ai/multica/platform-management/internal/testdb"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 func TestUsageViewBuildsMetersFromTheMonthsRows(t *testing.T) {

@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, GitBranch } from "@multica/ui/icons";
-import { projectResourcesOptions } from "@multica/core/projects";
-import type { Agent, LocalDirectoryResourceRef, ProjectResource } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { isAgentRuntimeBound } from "@multica/core/agents";
-import { runtimeListOptions } from "@multica/core/runtimes";
+import { FolderOpen, GitBranch } from "@delegora/ui/icons";
+import { projectResourcesOptions } from "@delegora/core/projects";
+import type { Agent, LocalDirectoryResourceRef, ProjectResource } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
+import { runtimeListOptions } from "@delegora/core/runtimes";
 import { useLocalDaemonStatus } from "../../platform";
 import { useT } from "../../i18n";
 import { localDirectoryLabel } from "./local-directory-label";

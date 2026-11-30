@@ -1,12 +1,12 @@
 "use client";
 
 import { toast } from "sonner";
-import { VERIFICATION_MODES, type VerificationMode } from "@multica/core/durable/outcomes";
-import { usePinTrackRecord, useTrackRecords, type TrackRecord } from "@multica/core/durable/track-records";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useCurrentMember } from "@multica/core/permissions";
-import { canGovern } from "@multica/core/governance";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
+import { VERIFICATION_MODES, type VerificationMode } from "@delegora/core/durable/outcomes";
+import { usePinTrackRecord, useTrackRecords, type TrackRecord } from "@delegora/core/durable/track-records";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useCurrentMember } from "@delegora/core/permissions";
+import { canGovern } from "@delegora/core/governance";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { useT } from "../../i18n";
 
 // "Automatic" is the mode the server picks from the record; choosing it unpins the agent.

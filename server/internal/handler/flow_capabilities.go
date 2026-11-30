@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
 )
 
 // FlowCapabilitiesResponse is what this server understands of a flow document, so

@@ -2,13 +2,13 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { Archive, ArchiveRestore } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import type { ShortcutActionId } from "@multica/core/shortcuts";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { Archive, ArchiveRestore } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import type { ShortcutActionId } from "@delegora/core/shortcuts";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useT } from "../../i18n";
 

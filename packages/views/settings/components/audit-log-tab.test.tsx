@@ -10,11 +10,11 @@ const currentMemberState = vi.hoisted(() => ({
   keys: [] as string[],
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme" }),
 }));
 
-vi.mock("@multica/core/permissions", () => ({
+vi.mock("@delegora/core/permissions", () => ({
   useCurrentMember: () => ({
     role: currentMemberState.role,
     isLoading: false,
@@ -95,7 +95,7 @@ const mockAuditState = vi.hoisted(() => ({
 
 const mockExportCsv = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/audit", () => ({
+vi.mock("@delegora/core/audit", () => ({
   AUDIT_ACTIONS: [
     "member.role_changed",
     "member.removed",

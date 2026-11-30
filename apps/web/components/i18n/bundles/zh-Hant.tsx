@@ -1,6 +1,6 @@
 "use client";
 
-import localeResources from "@multica/views/locales/zh-Hant";
+import localeResources from "@delegora/views/locales/zh-Hant";
 import type { LocaleBundleProps } from "../locale-bundle";
 
 const resources = { "zh-Hant": localeResources };

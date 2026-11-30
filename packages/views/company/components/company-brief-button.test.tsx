@@ -4,11 +4,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { briefKeys, useCompanyBriefStore, type Brief } from "@multica/core/company";
+import { briefKeys, useCompanyBriefStore, type Brief } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyBriefButton } from "./company-brief-button";
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 vi.mock("../lib/use-company-admin", () => ({ useCompanyAdmin: () => true }));
 

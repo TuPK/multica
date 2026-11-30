@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/service"
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/service"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 const taxonomyADR = "# Storage\n\n## Context\n\nqueue latency grew.\n\n## Decision\n\nuse partitioned tables.\n\n## Consequences\n\nmigrations get longer.\n"

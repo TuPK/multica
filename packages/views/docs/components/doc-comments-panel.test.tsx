@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "@multica/core/i18n/react";
-import type { DocComment } from "@multica/core/types";
+import { I18nProvider } from "@delegora/core/i18n/react";
+import type { DocComment } from "@delegora/core/types";
 import { DocCommentsPanel, groupDocThreads } from "./doc-comments-panel";
 import enDocs from "../../locales/en/docs.json";
 
@@ -13,20 +13,20 @@ const { createMock, resolveMock, removeMock } = vi.hoisted(() => ({
   removeMock: vi.fn(),
 }));
 
-vi.mock("@multica/core/docs", () => ({
+vi.mock("@delegora/core/docs", () => ({
   docTaskRunsOptions: (_ws: string, docId: string) => ({ queryKey: ["doc-runs", docId], queryFn: async () => [] }),
   useCreateDocComment: () => ({ mutateAsync: createMock, isPending: false }),
   useSetDocCommentResolved: () => ({ mutateAsync: resolveMock, isPending: false }),
   useDeleteDocComment: () => ({ mutateAsync: removeMock, isPending: false }),
 }));
-vi.mock("@multica/core/hooks", async (original) => ({
+vi.mock("@delegora/core/hooks", async (original) => ({
   ...await original<object>(), useWorkspaceId: () => "ws-1",
 }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: { user: { id: string } }) => unknown) => select({ user: { id: "me" } }),
 }));
-vi.mock("@multica/core/appearance", () => ({ useReducedMotion: () => true }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/appearance", () => ({ useReducedMotion: () => true }));
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (_type: string, id: string) => (id === "me" ? "Jiayuan" : "Lambda") }),
 }));
 vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => null }));

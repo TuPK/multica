@@ -1,6 +1,6 @@
 "use client";
 
-import type { Project } from "@multica/core/types";
+import type { Project } from "@delegora/core/types";
 import { ObjectPanelSection } from "../../layout/object-page";
 import { useT } from "../../i18n";
 import { ProjectActivityFeed } from "./project-activity";

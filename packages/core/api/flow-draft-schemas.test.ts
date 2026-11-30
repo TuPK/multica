@@ -155,12 +155,12 @@ describe("flow trace (simulate)", () => {
 
 describe("flow manifest (export)", () => {
   it("falls back to an empty manifest when the answer is not an object", () => {
-    for (const raw of bodies) expect(parse(FlowManifestResponseSchema, raw, EMPTY_FLOW_MANIFEST_RESPONSE).format).toBe("multica.flow-manifest/v1");
+    for (const raw of bodies) expect(parse(FlowManifestResponseSchema, raw, EMPTY_FLOW_MANIFEST_RESPONSE).format).toBe("delegora.flow-manifest/v1");
   });
 
   it("reads a missing or malformed field as its default", () => {
     expect(FlowManifestResponseSchema.parse({ format: 3, name: null, doc: "x" })).toMatchObject({
-      format: "multica.flow-manifest/v1",
+      format: "delegora.flow-manifest/v1",
       name: "",
       doc: EMPTY_FLOW_DRAFT.doc,
     });

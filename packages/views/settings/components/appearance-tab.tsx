@@ -16,17 +16,17 @@ import {
   RotateCcw,
   Sun,
   TriangleAlert,
-} from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -36,11 +36,11 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Input } from "@multica/ui/components/ui/input";
-import { Slider } from "@multica/ui/components/ui/slider";
-import { Switch } from "@multica/ui/components/ui/switch";
-import { useTheme } from "@multica/ui/components/common/theme-provider";
+} from "@delegora/ui/components/ui/select";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Slider } from "@delegora/ui/components/ui/slider";
+import { Switch } from "@delegora/ui/components/ui/switch";
+import { useTheme } from "@delegora/ui/components/common/theme-provider";
 import {
   BUILT_IN_THEMES,
   CJK_FONTS,
@@ -84,9 +84,9 @@ import {
   type ThemeOptionValue,
   type ThemedColor,
   type UiFont,
-} from "@multica/core/appearance";
-import { storeThemeState, storeThemesOptions } from "@multica/core/appearance/theme-store";
-import { useConfigStore } from "@multica/core/config";
+} from "@delegora/core/appearance";
+import { storeThemeState, storeThemesOptions } from "@delegora/core/appearance/theme-store";
+import { useConfigStore } from "@delegora/core/config";
 import { useLocale, useT } from "../../i18n";
 import { SegmentedToggle } from "../../common/segmented-toggle";
 import { docsLocalePrefix } from "../../common/docs-locale";

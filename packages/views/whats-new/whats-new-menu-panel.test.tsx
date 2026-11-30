@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { act, fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useSearchStore } from "@multica/core/command-bar";
-import { configStore } from "@multica/core/config";
-import { Command, Globe, Terminal } from "@multica/ui/icons";
-import type { User } from "@multica/core/types";
+import { useSearchStore } from "@delegora/core/command-bar";
+import { configStore } from "@delegora/core/config";
+import { Command, Globe, Terminal } from "@delegora/ui/icons";
+import type { User } from "@delegora/core/types";
 import enLayout from "../locales/en/layout.json";
 import { HelpLauncher } from "../layout/help-launcher";
 import type { WhatsNewRelease } from "./releases";
@@ -22,20 +22,20 @@ const authStore = vi.hoisted(() => {
   return create<{ user: Partial<User> | null }>(() => ({ user: null }));
 });
 
-vi.mock("@multica/core/auth", () => ({ useAuthStore: authStore }));
+vi.mock("@delegora/core/auth", () => ({ useAuthStore: authStore }));
 
-vi.mock("@multica/core/whats-new", async () => {
-  const actual = await vi.importActual<typeof import("@multica/core/whats-new")>("@multica/core/whats-new");
+vi.mock("@delegora/core/whats-new", async () => {
+  const actual = await vi.importActual<typeof import("@delegora/core/whats-new")>("@delegora/core/whats-new");
   return { ...actual, markWhatsNewSeen: mocks.markWhatsNewSeen };
 });
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ runtimes: () => "/acme/runtimes", settings: () => "/acme/settings" }),
 }));
 
 vi.mock("../navigation", () => ({ useNavigation: () => ({ push: mocks.push }) }));
 
-vi.mock("@multica/ui/components/common/tooltip-hint", () => ({
+vi.mock("@delegora/ui/components/common/tooltip-hint", () => ({
   TooltipHint: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 

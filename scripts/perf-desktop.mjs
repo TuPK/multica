@@ -60,7 +60,7 @@ const CDP_TIMEOUT_MS = 120_000;
 
 for (const s of scenarios) if (!SPECS[s]) fail(`unknown scenario ${s}; pick from ${Object.keys(SPECS).join(", ")}`);
 const env = process.env;
-if (!env.PORT || !/^dev-/.test(env.MULTICA_DEV_PROFILE ?? "")) {
+if (!env.PORT || !/^dev-/.test(env.DELEGORA_DEV_PROFILE ?? "")) {
   fail('run through `make env-exec ARGS="-- node scripts/perf-desktop.mjs ..."` so the specs reach this environment\'s API.');
 }
 
@@ -120,12 +120,12 @@ async function main() {
   onSignal("SIGINT", 130);
   onSignal("SIGTERM", 143);
   if (attach) {
-    cdpUrl = env.MULTICA_DEV_DESKTOP_CDP_URL;
+    cdpUrl = env.DELEGORA_DEV_DESKTOP_CDP_URL;
     if (!cdpUrl) fail('--attach needs the managed Desktop with a DevTools port: make up C=desktop ARGS="--cdp"');
     await waitForCdp(cdpUrl, Date.now() + 30_000, null);
   } else if (!has("skip-build")) {
     log("building Desktop (production bundle)");
-    const code = await run("pnpm", ["--filter", "@multica/desktop", "build"], {
+    const code = await run("pnpm", ["--filter", "@delegora/desktop", "build"], {
       cwd: repoRoot,
       env: {
         ...env,
@@ -144,11 +144,11 @@ async function main() {
       const electron = createRequire(join(desktopDir, "package.json"))("electron");
       const port = await freePort();
       cdpUrl = `http://127.0.0.1:${port}`;
-      const appEnv = { ...env, DESKTOP_APP_SUFFIX: `Perf ${env.MULTICA_DEV_ENV ?? env.MULTICA_DEV_PROFILE}` };
+      const appEnv = { ...env, DESKTOP_APP_SUFFIX: `Perf ${env.DELEGORA_DEV_ENV ?? env.DELEGORA_DEV_PROFILE}` };
       // Without these the main process loads the built renderer from disk and
       // starts signed out; the specs sign in themselves.
       delete appEnv.ELECTRON_RENDERER_URL;
-      delete appEnv.MULTICA_DEV_AUTH_TOKEN;
+      delete appEnv.DELEGORA_DEV_AUTH_TOKEN;
       const appLog = createWriteStream(join(outDir, "desktop.log"));
       app = spawn(electron, [desktopDir, `--remote-debugging-port=${port}`], { env: appEnv, stdio: ["ignore", "pipe", "pipe"] });
       app.stdout.pipe(appLog);

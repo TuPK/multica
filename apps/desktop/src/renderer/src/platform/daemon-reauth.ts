@@ -1,4 +1,4 @@
-import { useAuthStore } from "@multica/core/auth";
+import { useAuthStore } from "@delegora/core/auth";
 import { toast } from "sonner";
 import type { DaemonTranslator } from "../components/daemon-i18n";
 
@@ -23,7 +23,7 @@ export async function reauthenticateDaemon(
   t: DaemonTranslator,
 ): Promise<void> {
   const user = useAuthStore.getState().user;
-  const token = localStorage.getItem("multica_token");
+  const token = localStorage.getItem("delegora_token");
   if (!user || !token) {
     // No usable session at all — the standard recovery is the login page.
     useAuthStore.getState().logout();

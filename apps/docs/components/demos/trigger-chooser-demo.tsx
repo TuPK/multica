@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowRight } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { LocaleLink } from "@/components/locale-link";
 import { EditorialUtility, useDemoCopy } from "./demo-kit";
 

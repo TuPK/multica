@@ -3,7 +3,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import type { Proposal } from "@multica/core/company";
+import type { Proposal } from "@delegora/core/company";
 import { splitDecisionQueue, useDecisionQueue } from "./decision-queue";
 
 const NOW = Date.parse("2026-11-02T12:00:00Z");

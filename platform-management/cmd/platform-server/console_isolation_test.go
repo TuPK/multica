@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/console"
-	"github.com/multica-ai/multica/platform-management/internal/pricechange"
-	"github.com/multica-ai/multica/platform-management/internal/subscription"
+	"github.com/TuPK/multica/platform-management/internal/console"
+	"github.com/TuPK/multica/platform-management/internal/pricechange"
+	"github.com/TuPK/multica/platform-management/internal/subscription"
 )
 
 // TestConsoleRoutesDoNotReadWorkspaceContent is the route-table half of AC46

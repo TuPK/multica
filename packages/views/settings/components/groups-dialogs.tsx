@@ -3,20 +3,20 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Search, Trash2, Users } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+import { Loader2, Search, Trash2, Users } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,8 +26,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { api, errorCode } from "@multica/core/api";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { api, errorCode } from "@delegora/core/api";
 import {
   groupKeys,
   memberGroupDetailOptions,
@@ -39,10 +39,10 @@ import {
   useSetMemberGroupPermissions,
   useUpdateMemberGroup,
   type MemberGroup,
-} from "@multica/core/groups";
-import type { PermissionKey } from "@multica/core/permissions";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import type { MemberWithUser } from "@multica/core/types";
+} from "@delegora/core/groups";
+import type { PermissionKey } from "@delegora/core/permissions";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import type { MemberWithUser } from "@delegora/core/types";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useT } from "../../i18n";
 

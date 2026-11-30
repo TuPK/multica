@@ -20,7 +20,7 @@ func allowlistFixture(t *testing.T) (agentID, agentOwnerID string) {
 		INSERT INTO "user" (name, email)
 		VALUES ('Allowlist Owner', $1)
 		RETURNING id
-	`, handlerTestUniqueEmail("allowlist-owner@multica.test")).Scan(&agentOwnerID); err != nil {
+	`, handlerTestUniqueEmail("allowlist-owner@delegora.test")).Scan(&agentOwnerID); err != nil {
 		t.Fatalf("create owner user: %v", err)
 	}
 	t.Cleanup(func() {

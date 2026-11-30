@@ -7,7 +7,7 @@ import { renderWithI18n } from "../../test/i18n";
 import { DesignerCanvas } from "./designer-canvas";
 import type { IssueWorkflowStep } from "../types";
 
-vi.mock("@multica/core/issue-statuses/hooks", () => {
+vi.mock("@delegora/core/issue-statuses/hooks", () => {
   // The real hook returns a stable catalog between renders; so does this mock.
   const catalog = {
     statuses: [
@@ -31,7 +31,7 @@ vi.mock("../../issues/utils/status-label", () => ({
   },
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"], queryFn: () => [] }),
   agentListOptions: () => ({ queryKey: ["agents"], queryFn: () => [] }),
 }));

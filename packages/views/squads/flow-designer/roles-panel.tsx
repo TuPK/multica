@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { FlowDoc, FlowDocRole } from "@multica/core/types";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { AlertCircle, Plus, Trash2, UserPlus } from "@multica/ui/icons";
+import type { FlowDoc, FlowDocRole } from "@delegora/core/types";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { AlertCircle, Plus, Trash2, UserPlus } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink } from "../../navigation";
 
 export interface RoleChoice {

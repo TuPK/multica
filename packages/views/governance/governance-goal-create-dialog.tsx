@@ -9,12 +9,12 @@ import {
   type CreateGoalRequest,
   type GoalScopeType,
   type KeyResultInput,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { companyFloorsOptions } from "@multica/core/company";
-import { initiativeListOptions } from "@multica/core/pipeline";
-import { agentListOptions, memberListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { companyFloorsOptions } from "@delegora/core/company";
+import { initiativeListOptions } from "@delegora/core/pipeline";
+import { agentListOptions, memberListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -22,16 +22,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/components/ui/dialog";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
-import { Textarea } from "@multica/ui/components/ui/textarea";
+} from "@delegora/ui/components/ui/select";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 
 // The server's limits: a title in characters, a goal's why in bytes-ish characters.

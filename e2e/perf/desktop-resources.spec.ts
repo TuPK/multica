@@ -50,13 +50,13 @@ const report: Record<string, unknown> = {};
 test.beforeAll(async ({ browser }) => {
   test.skip(!runIdle && !runMemory, "set PERF_SCENARIO=desktop-resources (or desktop-idle / desktop-memory)");
   expect(PLATFORM, "these scenarios measure the Electron app: set PERF_PLATFORM=desktop").toBe("desktop");
-  expect(process.env.MULTICA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
+  expect(process.env.DELEGORA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
   test.setTimeout(900_000);
   const api = await perfApi();
   token = api.getToken()!;
   manifest = await ensureDataset(api);
   target = await perfTarget(browser, token);
-  appPid = Number(process.env.PERF_DESKTOP_PID) || cdpOwnerPid(process.env.PERF_DESKTOP_CDP_URL || process.env.MULTICA_DEV_DESKTOP_CDP_URL!);
+  appPid = Number(process.env.PERF_DESKTOP_PID) || cdpOwnerPid(process.env.PERF_DESKTOP_CDP_URL || process.env.DELEGORA_DEV_DESKTOP_CDP_URL!);
   snapshotTree(appPid);
 });
 

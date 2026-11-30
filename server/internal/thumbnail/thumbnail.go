@@ -13,7 +13,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/multica-ai/multica/server/internal/imagemetadata"
+	"github.com/TuPK/multica/server/internal/imagemetadata"
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )

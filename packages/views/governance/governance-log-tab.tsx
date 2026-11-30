@@ -11,17 +11,17 @@ import {
   useExportGovernanceEvents,
   type GovernanceEvent,
   type GovernanceSubjectType,
-} from "@multica/core/governance";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { Button } from "@multica/ui/components/ui/button";
+} from "@delegora/core/governance";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@multica/ui/components/ui/select";
+} from "@delegora/ui/components/ui/select";
 import {
   Table,
   TableBody,
@@ -29,9 +29,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@multica/ui/components/ui/table";
-import { Download, FileArchive } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/table";
+import { Download, FileArchive } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { ExportHistoryDialog } from "../durable/open/export-history-dialog";
 import { PAGE_GUTTER } from "../layout/page-header";
 import { useLocale, useT } from "../i18n";

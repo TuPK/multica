@@ -15,7 +15,7 @@ import (
 	"github.com/coreos/go-oidc/v3/oidc"
 	"golang.org/x/oauth2"
 
-	"github.com/multica-ai/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/mfa"
 )
 
 // Errors a sign-in can end with. None of them carries text from a provider's
@@ -33,7 +33,7 @@ var (
 const (
 	// PendingCookie holds the sealed Pending between /auth/sso/start and the
 	// callback.
-	PendingCookie = "multica_sso"
+	PendingCookie = "delegora_sso"
 	// PendingTTL is how long a started login may take to come back.
 	PendingTTL = 10 * time.Minute
 

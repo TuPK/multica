@@ -7,8 +7,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/handler"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/handler"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Kinds of member request the job runs through the handler (spec R6 D94).

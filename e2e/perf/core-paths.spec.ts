@@ -64,7 +64,7 @@ const report: { issue: Record<string, unknown>[]; inbox: Record<string, unknown>
 test.beforeAll(async () => {
   test.skip(!runIssue && !runInbox, "set PERF_SCENARIO=core-paths (or core-issue / core-inbox)");
   test.setTimeout(900_000);
-  expect(process.env.MULTICA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
+  expect(process.env.DELEGORA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
   const api = await perfApi();
   token = api.getToken()!;
   manifest = await ensureDataset(api);

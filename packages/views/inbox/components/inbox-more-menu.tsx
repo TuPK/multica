@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BellOff, Check, CircleDot, ListTree, MoreHorizontal } from "@multica/ui/icons";
-import { IconButton } from "@multica/ui/components/common/icon-button";
+import { BellOff, Check, CircleDot, ListTree, MoreHorizontal } from "@delegora/ui/icons";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,14 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import type { InboxUnsubscribeScope } from "@multica/core/inbox/mutations";
-import { useToggleIssueSubscriber, useUnsubscribeFromIssueSubtree } from "@multica/core/issues/mutations";
-import { childIssuesOptions, issueDetailOptions, issueSubscribersOptions } from "@multica/core/issues/queries";
-import { isOwnIssue } from "@multica/core/issues/ownership";
-import { agentListOptions } from "@multica/core/workspace/queries";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import type { InboxUnsubscribeScope } from "@delegora/core/inbox/mutations";
+import { useToggleIssueSubscriber, useUnsubscribeFromIssueSubtree } from "@delegora/core/issues/mutations";
+import { childIssuesOptions, issueDetailOptions, issueSubscribersOptions } from "@delegora/core/issues/queries";
+import { isOwnIssue } from "@delegora/core/issues/ownership";
+import { agentListOptions } from "@delegora/core/workspace/queries";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useT } from "../../i18n";
 import { useInboxShortcut } from "./use-inbox-shortcut";

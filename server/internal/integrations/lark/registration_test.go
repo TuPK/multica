@@ -101,8 +101,8 @@ func TestRegistrationClient_Begin_HappyPath(t *testing.T) {
 	if q.Get("tp") != "sdk" {
 		t.Errorf("qr tp=%q want sdk", q.Get("tp"))
 	}
-	if !strings.HasPrefix(q.Get("source"), "go-sdk/multica") {
-		t.Errorf("qr source=%q want go-sdk/multica", q.Get("source"))
+	if !strings.HasPrefix(q.Get("source"), "go-sdk/delegora") {
+		t.Errorf("qr source=%q want go-sdk/delegora", q.Get("source"))
 	}
 	// The name preset pre-fills the Lark PersonalAgent creation form so
 	// the bot defaults to "<agent> - Delegora" rather than the

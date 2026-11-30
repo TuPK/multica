@@ -34,7 +34,7 @@ import {
   Link as LinkIcon,
   Maximize2,
   Trash2,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import {
   useCallback,
   useEffect,
@@ -46,17 +46,17 @@ import {
 } from "react";
 import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/dom";
 import { toast } from "sonner";
-import { cn } from "@multica/ui/lib/utils";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { api } from "@multica/core/api";
-import { useConfigStore } from "@multica/core/config";
-import type { Attachment as AttachmentRecord } from "@multica/core/types";
+import { cn } from "@delegora/ui/lib/utils";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { api } from "@delegora/core/api";
+import { useConfigStore } from "@delegora/core/config";
+import type { Attachment as AttachmentRecord } from "@delegora/core/types";
 import {
   attachmentDownloadPath,
   attachmentIdFromDownloadURL,
   attachmentIdFromLocalUploadURL,
   attachmentIdFromStorageURL,
-} from "@multica/core/types/attachment-url";
+} from "@delegora/core/types/attachment-url";
 import { useT } from "../i18n";
 import { DeferredTooltip } from "../common/deferred-tooltip";
 import {

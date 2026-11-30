@@ -1,13 +1,13 @@
 "use client";
 
-import { UserRound } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { cn } from "@multica/ui/lib/utils";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { noteInboxBarAction, takeInboxBarAction } from "@multica/core/inbox/auto-archive";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { Issue, QuickAction, UpdateIssueRequest } from "@multica/core/types";
+import { UserRound } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { cn } from "@delegora/ui/lib/utils";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { noteInboxBarAction, takeInboxBarAction } from "@delegora/core/inbox/auto-archive";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { Issue, QuickAction, UpdateIssueRequest } from "@delegora/core/types";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { ActionShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useT } from "../../i18n";

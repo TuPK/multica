@@ -14,10 +14,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // briefPushTestChat is the chat app the fixture registers its notifier under.
@@ -78,7 +78,7 @@ func newBriefPushFixture(t *testing.T) *briefPushFixture {
 	pool := sharedTestPool(t)
 	n := briefPushSeq.Add(1)
 	fx := testutil.New(pool, "", "")
-	owner := fx.User(t, "boss", fmt.Sprintf("brief-push-boss-%d@multica.test", n))
+	owner := fx.User(t, "boss", fmt.Sprintf("brief-push-boss-%d@delegora.test", n))
 	slug := fmt.Sprintf("brief-push-ws-%d", n)
 	ws := fx.Workspace(t, "brief push ws", slug)
 	fx.Member(t, ws, owner, "owner")
@@ -102,7 +102,7 @@ func newBriefPushFixture(t *testing.T) *briefPushFixture {
 func (f *briefPushFixture) member(extra testutil.Cols) (userID, bindingID string) {
 	f.t.Helper()
 	seq := briefPushSeq.Add(1)
-	userID = f.fx.User(f.t, fmt.Sprintf("member %d", seq), fmt.Sprintf("brief-push-member-%d@multica.test", seq), extra)
+	userID = f.fx.User(f.t, fmt.Sprintf("member %d", seq), fmt.Sprintf("brief-push-member-%d@delegora.test", seq), extra)
 	f.fx.Member(f.t, f.ws, userID, "member")
 	bindingID = f.binding(userID, fmt.Sprintf("%d", 4000+seq))
 	return userID, bindingID

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { ErrorBoundary } from "@multica/ui/components/common/error-boundary";
-import { Button } from "@multica/ui/components/ui/button";
-import { captureException } from "@multica/core/analytics";
-import { DragStrip } from "@multica/views/platform";
+import { ErrorBoundary } from "@delegora/ui/components/common/error-boundary";
+import { Button } from "@delegora/ui/components/ui/button";
+import { captureException } from "@delegora/core/analytics";
+import { DragStrip } from "@delegora/views/platform";
 import {
   DESKTOP_EMERGENCY_COPY,
   resolveDesktopEmergencyLocale,

@@ -6,10 +6,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/connectedapps"
-	"github.com/multica-ai/multica/server/internal/entitlement"
-	composio "github.com/multica-ai/multica/server/internal/integrations/composio"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/connectedapps"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	composio "github.com/TuPK/multica/server/internal/integrations/composio"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // Paid feature team_app_accounts (MUL-9491): team Apps accounts, their use

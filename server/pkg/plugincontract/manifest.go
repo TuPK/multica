@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/eventcontract"
+	"github.com/TuPK/multica/server/pkg/eventcontract"
 	"github.com/robfig/cron/v3"
 )
 
@@ -31,7 +31,7 @@ const (
 	ManifestVersion1 = 1
 
 	// ManifestFilename is the conventional file name inside a plugin package.
-	ManifestFilename = "multica.plugin.json"
+	ManifestFilename = "delegora.plugin.json"
 
 	// MaxManifestSize bounds a fetched manifest before it is parsed.
 	MaxManifestSize = 1 << 20

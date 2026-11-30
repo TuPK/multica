@@ -2,7 +2,7 @@ import type {
   IssueWorkflowTemplateStep,
   IssueWorkflowTransition,
   NewWorkflowStatus,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import type { IssueWorkflowStep } from "../types";
 
 /** A new transition id, unique within the draft. */

@@ -16,13 +16,13 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/auth"
-	"github.com/multica-ai/multica/server/internal/mfa"
-	"github.com/multica-ai/multica/server/internal/middleware"
-	"github.com/multica-ai/multica/server/internal/seatcapacity"
-	"github.com/multica-ai/multica/server/internal/sso"
-	"github.com/multica-ai/multica/server/internal/sso/ssotest"
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
+	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/mfa"
+	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/seatcapacity"
+	"github.com/TuPK/multica/server/internal/sso"
+	"github.com/TuPK/multica/server/internal/sso/ssotest"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
 )
 
 const ssoTestPublicURL = "https://api.example.test"
@@ -54,8 +54,8 @@ func ssoRouter(s *SSOHandler) http.Handler {
 func newSSOEnv(t *testing.T) *ssoEnv {
 	t.Helper()
 	t.Setenv(mfa.EnvKey, base64.StdEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))
-	t.Setenv("MULTICA_PUBLIC_URL", ssoTestPublicURL)
-	t.Setenv("MULTICA_APP_URL", "https://app.example.test")
+	t.Setenv("DELEGORA_PUBLIC_URL", ssoTestPublicURL)
+	t.Setenv("DELEGORA_APP_URL", "https://app.example.test")
 
 	idp := ssotest.New(t)
 	ws := domainWorkspace(t)

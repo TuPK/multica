@@ -19,9 +19,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/daemon/processtree"
-	"github.com/multica-ai/multica/server/internal/util"
-	"github.com/multica-ai/multica/server/pkg/redact"
+	"github.com/TuPK/multica/server/internal/daemon/processtree"
+	"github.com/TuPK/multica/server/internal/util"
+	"github.com/TuPK/multica/server/pkg/redact"
 )
 
 // gitEnv returns an environment for git subprocesses that contact remotes.
@@ -172,7 +172,7 @@ type CachedRepo struct {
 
 // Cache manages bare git clones for workspace repositories.
 type Cache struct {
-	root        string // base directory for all caches (e.g. ~/multica_workspaces/.repos)
+	root        string // base directory for all caches (e.g. ~/delegora_workspaces/.repos)
 	logger      *slog.Logger
 	renameCache func(string, string) error
 	// repoLocks maps bare repo path → dedicated mutex. Any mutating operation
@@ -524,7 +524,7 @@ func (c *Cache) prepareBarePathContext(ctx context.Context, workspaceID, repoURL
 // out in months. atime is worse: noatime is common on Linux and Windows
 // disables it by default. So the signal has to be written explicitly, at the
 // one place that means a repo was really used — CreateWorktree.
-const lastUsedFile = ".multica_last_used"
+const lastUsedFile = ".delegora_last_used"
 
 // MarkUsed records that this bare repo was just used for a checkout. Callers
 // must already hold the repo lock. Best-effort: a failed stamp only risks the
@@ -1153,9 +1153,9 @@ func (c *Cache) logCheckoutReady(msg, repoURL, baseRef string, result *WorktreeR
 }
 
 const (
-	isolatedCheckoutConfigKey   = "multica.checkout-mode"
+	isolatedCheckoutConfigKey   = "delegora.checkout-mode"
 	isolatedCheckoutConfigValue = "isolated"
-	isolatedCacheRemoteName     = "multica-cache"
+	isolatedCacheRemoteName     = "delegora-cache"
 )
 
 func (c *Cache) createOrUpdateIsolatedCheckoutContext(ctx context.Context, barePath, repoURL, checkoutPath, branchName, baseRef string, fresh bool) (*WorktreeResult, error) {
@@ -2040,22 +2040,22 @@ func bareHeadBranchContext(ctx context.Context, barePath string) string {
 	return ref
 }
 
-// multicaHookMarker is a sentinel comment embedded in every prepare-commit-msg
+// delegoraHookMarker is a sentinel comment embedded in every prepare-commit-msg
 // hook installed by the daemon. removeCoAuthoredByHookContext uses it to recognize
 // hooks it owns so it never deletes a hook installed by the user or another
 // tool. Do not change without bumping the recognition logic.
-const multicaHookMarker = "# multica:prepare-commit-msg:co-authored-by"
+const delegoraHookMarker = "# delegora:prepare-commit-msg:co-authored-by"
 
 // daemonInstalledHookSignatures lists substrings that identify a
 // prepare-commit-msg hook as one the daemon installed. removeCoAuthoredByHookContext
-// treats a hook as Multica-owned if its content contains ANY of these
+// treats a hook as Delegora-owned if its content contains ANY of these
 // substrings. The list deliberately includes the legacy comment that the
-// daemon used before multicaHookMarker existed, so disabling the toggle on
+// daemon used before delegoraHookMarker existed, so disabling the toggle on
 // existing installations still cleans up old hooks seeded by previous daemon
 // versions. Add to this list — never remove from it — so future tweaks to
 // prepareCommitMsgHook keep recognizing every previously-shipped variant.
 var daemonInstalledHookSignatures = []string{
-	multicaHookMarker,
+	delegoraHookMarker,
 	"# Installed by the Delegora daemon.",
 }
 
@@ -2066,7 +2066,7 @@ var daemonInstalledHookSignatures = []string{
 // commits under the current value. Without it the decision would be frozen
 // into the hook file at checkout time (MUL-6921).
 const (
-	coAuthoredByStateFile     = ".multica_co_authored_by"
+	coAuthoredByStateFile     = ".delegora_co_authored_by"
 	coAuthoredByStateEnabled  = "1"
 	coAuthoredByStateDisabled = "0"
 )
@@ -2306,7 +2306,7 @@ fi
 `, shellSingleQuoted(filepath.ToSlash(statePath)))
 	}
 	return `#!/bin/sh
-# multica:prepare-commit-msg:co-authored-by
+# delegora:prepare-commit-msg:co-authored-by
 # Delegora: add Co-authored-by trailer for the Delegora Agent.
 # Installed by the Delegora daemon. Do not edit — it will be overwritten.
 
@@ -2318,7 +2318,7 @@ case "$COMMIT_SOURCE" in
   merge|squash) exit 0 ;;
 esac
 
-` + gate + `TRAILER="Co-authored-by: multica-agent <github@multica.ai>"
+` + gate + `TRAILER="Co-authored-by: delegora-agent <github@delegora.io.vn>"
 
 # Don't add if already present.
 if grep -qF "$TRAILER" "$COMMIT_MSG_FILE"; then
@@ -2363,7 +2363,7 @@ func installCoAuthoredByHookContext(ctx context.Context, worktreePath, statePath
 // script, and this path rewrites hooks in repos with checkouts live on them.
 func writeHookFile(hookPath, contents string) error {
 	dir := filepath.Dir(hookPath)
-	tmp, err := os.CreateTemp(dir, ".multica-hook-*")
+	tmp, err := os.CreateTemp(dir, ".delegora-hook-*")
 	if err != nil {
 		return err
 	}

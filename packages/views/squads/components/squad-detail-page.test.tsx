@@ -2,7 +2,7 @@ import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Issue, Squad, SquadMember, SquadMemberStatus } from "@multica/core/types";
+import type { Issue, Squad, SquadMember, SquadMemberStatus } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { SquadDetailPage } from "./squad-detail-page";
@@ -41,13 +41,13 @@ vi.mock("@tanstack/react-query", () => ({
     isPending: false,
   }),
 }));
-vi.mock("@multica/core/company", () => ({
+vi.mock("@delegora/core/company", () => ({
   companyFloorsOptions: () => ({ queryKey: ["floors"] }),
 }));
 vi.mock("../../company/lib/use-add-squad-to-company", () => ({
   useAddSquadToCompany: () => ({ addSquad: vi.fn(), pending: false }),
 }));
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   squadListOptions: () => ({ queryKey: ["squads-list"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
@@ -59,18 +59,18 @@ vi.mock("@multica/core/workspace/queries", () => ({
   squadBriefsOptions: () => ({ queryKey: ["briefs"] }),
   workspaceKeys: { squads: () => ["squads"], agents: () => ["agents"], squadBriefs: () => ["briefs"] },
 }));
-vi.mock("@multica/core/runtimes", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/runtimes")>()),
+vi.mock("@delegora/core/runtimes", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/runtimes")>()),
   runtimeListOptions: () => ({ queryKey: ["runtimes"] }),
   runtimeCapabilitiesOptions: () => ({ queryKey: ["capabilities"] }),
   runtimeModelsOptions: () => ({ queryKey: ["models"] }),
 }));
-vi.mock("@multica/core/api", () => ({ api: mocks.api }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/api", () => ({ api: mocks.api }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (select: (s: { user: { id: string } }) => unknown) => select({ user: { id: mocks.userId } }),
 }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/paths", () => ({
   issueRouteRef: (issue: { id: string; identifier?: string | null }) => issue.identifier || issue.id,
   useCurrentWorkspace: () => ({ id: "ws-1", slug: "acme" }),
   useWorkspacePaths: () => ({
@@ -82,10 +82,10 @@ vi.mock("@multica/core/paths", () => ({
 }));
 // The skill picker pulls in workspace route icons this suite does not mock.
 vi.mock("../../agents/components/skill-picker-list", () => ({ SkillPickerList: () => null }));
-vi.mock("@multica/core/modals", () => ({
+vi.mock("@delegora/core/modals", () => ({
   useModalStore: { getState: () => ({ open: mocks.openModal }) },
 }));
-vi.mock("@multica/core/issue-statuses/hooks", () => ({
+vi.mock("@delegora/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => ({ categoryOf: () => "started", colorOf: () => undefined, iconOf: () => undefined }),
 }));
 vi.mock("../../issues/utils/status-label", () => ({
@@ -125,7 +125,7 @@ vi.mock("../../editor/title-editor", () => ({
     />
   ),
 }));
-vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: mocks.copyText }));
+vi.mock("@delegora/ui/lib/clipboard", () => ({ copyText: mocks.copyText }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 // jsdom gives every element a zero-size rect, so a live resize handle claims
@@ -136,7 +136,7 @@ vi.mock("react-resizable-panels", () => ({
     current: { isCollapsed: () => false, expand: vi.fn(), collapse: vi.fn() },
   }),
 }));
-vi.mock("@multica/ui/components/ui/resizable", () => ({
+vi.mock("@delegora/ui/components/ui/resizable", () => ({
   ResizablePanelGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizablePanel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ResizableHandle: () => null,
@@ -179,7 +179,7 @@ const RUNTIMES = [
   { id: "rt-1", name: "Laptop", owner_id: "creator", status: "online", visibility: "private", shared_with: [] },
   { id: "rt-2", name: "Workstation", owner_id: "creator", status: "offline", visibility: "private", shared_with: [] },
   { id: "rt-other", name: "Not mine", owner_id: "someone-else", status: "online", visibility: "private", shared_with: [] },
-] as unknown as import("@multica/core/types").RuntimeDevice[];
+] as unknown as import("@delegora/core/types").RuntimeDevice[];
 
 const ISSUE = {
   id: "i-1",
@@ -229,7 +229,7 @@ function renderPage(search = "") {
     pathname: "/acme/squads/sq-1",
     searchParams: new URLSearchParams(search),
     hash: "",
-    getShareableUrl: (path) => `https://multica.test${path}`,
+    getShareableUrl: (path) => `https://delegora.test${path}`,
   };
   renderWithI18n(
     <NavigationProvider value={adapter}>
@@ -281,7 +281,7 @@ describe("SquadDetailPage", () => {
 
     await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(await screen.findByRole("menuitem", { name: "Copy link" }));
-    expect(mocks.copyText).toHaveBeenCalledWith("https://multica.test/acme/squads/sq-1");
+    expect(mocks.copyText).toHaveBeenCalledWith("https://delegora.test/acme/squads/sq-1");
 
     await user.click(screen.getByRole("button", { name: "More actions" }));
     await user.click(await screen.findByRole("menuitem", { name: "Create agent" }));

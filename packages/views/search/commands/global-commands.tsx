@@ -11,15 +11,15 @@ import {
   Palette,
   SquarePen,
   Zap,
-} from "@multica/ui/icons";
-import { useChatStore } from "@multica/core/chat";
-import type { CommandBarContext } from "@multica/core/command-bar";
-import { useArchiveAllReadInbox, useMarkAllInboxRead } from "@multica/core/inbox/mutations";
-import { openCreateIssueWithPreference } from "@multica/core/issues/stores";
-import { useModalStore } from "@multica/core/modals";
-import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { useShortcut } from "@multica/core/shortcuts";
+} from "@delegora/ui/icons";
+import { useChatStore } from "@delegora/core/chat";
+import type { CommandBarContext } from "@delegora/core/command-bar";
+import { useArchiveAllReadInbox, useMarkAllInboxRead } from "@delegora/core/inbox/mutations";
+import { openCreateIssueWithPreference } from "@delegora/core/issues/stores";
+import { useModalStore } from "@delegora/core/modals";
+import { useCurrentWorkspace, useWorkspacePaths } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { useShortcut } from "@delegora/core/shortcuts";
 import { isFloatingChatRouteSuppressed } from "../../chat/floating-chat-visibility";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";

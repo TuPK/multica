@@ -2,17 +2,17 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { docTreeOptions } from "@multica/core/docs";
-import { chatSessionsOptions } from "@multica/core/chat/queries";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { issueViewEverywhereOptions } from "@multica/core/issue-views/queries";
-import { BUILTIN_VIEW_KEYS, type BuiltinViewKey } from "@multica/core/issue-views/sidebar-views";
-import { useIsGuest } from "@multica/core/permissions";
-import { skillListOptions, workspaceListOptions } from "@multica/core/workspace/queries";
-import type { IssueView } from "@multica/core/api/schemas";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { docTreeOptions } from "@delegora/core/docs";
+import { chatSessionsOptions } from "@delegora/core/chat/queries";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { issueViewEverywhereOptions } from "@delegora/core/issue-views/queries";
+import { BUILTIN_VIEW_KEYS, type BuiltinViewKey } from "@delegora/core/issue-views/sidebar-views";
+import { useIsGuest } from "@delegora/core/permissions";
+import { skillListOptions, workspaceListOptions } from "@delegora/core/workspace/queries";
+import type { IssueView } from "@delegora/core/api/schemas";
 import type {
   Autopilot,
   ChatSession,
@@ -20,7 +20,7 @@ import type {
   MemberWithUser,
   SkillSummary,
   Workspace,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { useBuiltinViewLabel } from "../issue-views/builtin-views";
 import { scoreRow, scoreText } from "./matching";
 import { useActorDirectory, type AgentEntry, type SquadEntry } from "./use-actor-directory";

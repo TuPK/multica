@@ -9,9 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func TestBriefCatchupSettingsReadDefaultsAndValues(t *testing.T) {
@@ -129,7 +129,7 @@ func newBriefCatchupFixture(t *testing.T) *briefCatchupFixture {
 	pool := sharedTestPool(t)
 	n := briefCatchupSeq.Add(1)
 	fx := testutil.New(pool, "", "")
-	owner := fx.User(t, "boss", fmt.Sprintf("brief-catchup-boss-%d@multica.test", n))
+	owner := fx.User(t, "boss", fmt.Sprintf("brief-catchup-boss-%d@delegora.test", n))
 	ws := fx.Workspace(t, "brief catch-up ws", fmt.Sprintf("brief-catchup-ws-%d", n))
 	fx.Member(t, ws, owner, "owner")
 	fx.WorkspaceID = ws

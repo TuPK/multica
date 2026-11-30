@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/memberrequest"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/memberrequest"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // MemberRequests is the staff add-member service (spec R6 section 4).

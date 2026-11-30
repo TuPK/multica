@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { issueTasksOptions } from "@multica/core/issues/queries";
+import { issueTasksOptions } from "@delegora/core/issues/queries";
 import { TranscriptButton } from "../../common/task-transcript";
 import { useT } from "../../i18n";
 import { pickAgentRunTask } from "./agent-run-transcript";

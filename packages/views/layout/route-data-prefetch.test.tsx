@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
-import { issueKeys } from "@multica/core/issues/queries";
-import type { Issue } from "@multica/core/types";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
+import { issueKeys } from "@delegora/core/issues/queries";
+import type { Issue } from "@delegora/core/types";
 import { NavigationProvider, AppLink, type NavigationAdapter } from "../navigation";
 import { RouteDataPrefetch } from "./route-data-prefetch";
 

@@ -1,4 +1,4 @@
-import type { HubSyncResult } from "@multica/core/hub";
+import type { HubSyncResult } from "@delegora/core/hub";
 import { useLocale, useT } from "../i18n";
 
 /** Auto-sync choices in seconds. 0 turns auto-sync off. */

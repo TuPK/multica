@@ -1,4 +1,4 @@
-import { RESERVED_SLUGS } from "@multica/core/paths";
+import { RESERVED_SLUGS } from "@delegora/core/paths";
 
 type RuntimeEnv = Record<string, string | undefined>;
 

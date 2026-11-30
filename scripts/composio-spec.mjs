@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The part of Composio's v3.1 OpenAPI spec that Multica depends on, and a
+// The part of Composio's v3.1 OpenAPI spec that Delegora depends on, and a
 // checker for responses against it. scripts/fake-composio.test.mjs runs the
 // local fake against it, and server/pkg/composio/composiotest embeds the same
 // snapshot for the Go SDK tests and fakes.

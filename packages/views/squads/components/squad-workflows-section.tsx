@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import {
   AlertCircle,
   CheckCircle2,
@@ -17,24 +17,24 @@ import {
   RefreshCw,
   Workflow,
   Zap,
-} from "@multica/ui/icons";
-import type { IssueWorkflow, Squad } from "@multica/core/types";
-import { clientErrorMessage } from "@multica/core/api";
+} from "@delegora/ui/icons";
+import type { IssueWorkflow, Squad } from "@delegora/core/types";
+import { clientErrorMessage } from "@delegora/core/api";
 import {
   flowDraftsOptions,
   useCreateFlowDraft,
   useExportIssueWorkflowManifest,
   useFlowCapabilities,
-} from "@multica/core/flow-drafts";
-import { useFlowInsights } from "@multica/core/packs";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/core/flow-drafts";
+import { useFlowInsights } from "@delegora/core/packs";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink, useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import {
   squadWorkflowsOptions,
   useSetFlowAuto,
   useSetSquadActiveWorkflow,
-} from "@multica/core/issue-workflows";
+} from "@delegora/core/issue-workflows";
 import { WorkflowGraphSheet } from "./workflow-graph-sheet";
 import { canTrialRun, TrialRunDialog } from "./trial-run-dialog";
 import { cutDraftName } from "../flow-designer/draft-name";

@@ -9,8 +9,8 @@ import {
   useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   AlertCircle,
   AlertTriangle,
@@ -28,7 +28,7 @@ import {
   RotateCw,
   Save,
   Trash2,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { SkillIcon } from "../lib/skill-icon";
 import type {
   Agent,
@@ -37,13 +37,13 @@ import type {
   Skill,
   SkillFile,
   UpdateSkillRequest,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
+import { api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   agentListOptions,
   memberListOptions,
@@ -51,13 +51,13 @@ import {
   skillDetailOptions,
   skillVersionsOptions,
   workspaceKeys,
-} from "@multica/core/workspace/queries";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { runtimeListOptions } from "@multica/core/runtimes";
-import { parseFrontmatter } from "@multica/core/skills/frontmatter";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
+} from "@delegora/core/workspace/queries";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { runtimeListOptions } from "@delegora/core/runtimes";
+import { parseFrontmatter } from "@delegora/core/skills/frontmatter";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -65,17 +65,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import { AppLink, useNavigation } from "../../navigation";
 import { PAGE_GUTTER, PAGE_RAIL } from "../../layout/page-header";
 import { CollectionPageState } from "../../layout/collection-page";
@@ -91,8 +91,8 @@ import {
 } from "../../layout/object-page";
 import { RichContent } from "../../rich-content";
 import { useCanEditSkill } from "../hooks/use-can-edit-skill";
-import { useSkillPermissions } from "@multica/core/permissions";
-import { CapabilityBanner } from "@multica/ui/components/common/capability-banner";
+import { useSkillPermissions } from "@delegora/core/permissions";
+import { CapabilityBanner } from "@delegora/ui/components/common/capability-banner";
 import { isRefreshableOrigin, readOrigin } from "../lib/origin";
 import { isMarkdownPath, type FileMode } from "./file-viewer";
 import { SKILL_MD, SkillFilesEditor } from "./skill-files-editor";
@@ -217,7 +217,7 @@ function readView(value: string | null): DetailView {
   return value === "files" || value === "versions" ? value : "overview";
 }
 
-const SKILL_DETAIL_LAYOUT_ID = "multica_skill_detail_layout";
+const SKILL_DETAIL_LAYOUT_ID = "delegora_skill_detail_layout";
 
 function Notice({
   title,

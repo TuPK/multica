@@ -7,9 +7,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/integrations/channel"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
-	"github.com/multica-ai/multica/server/pkg/dbid"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // BriefPushPreference is a member's choice to receive the brief in a chat app
@@ -194,7 +194,7 @@ func (h *Handler) UpdateBriefPushPreference(w http.ResponseWriter, r *http.Reque
 		binding, err := h.Queries.GetChannelUserBindingInWorkspace(r.Context(), db.GetChannelUserBindingInWorkspaceParams{
 			ID: bindingUUID, WorkspaceID: wsUUID,
 		})
-		if err != nil || uuidToString(binding.MulticaUserID) != uuidToString(userUUID) {
+		if err != nil || uuidToString(binding.DelegoraUserID) != uuidToString(userUUID) {
 			writeError(w, http.StatusBadRequest, notYours)
 			return
 		}

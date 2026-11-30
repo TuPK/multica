@@ -3,16 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { agentTaskSnapshotOptions } from "@multica/core/agents";
-import { setApiInstance } from "@multica/core/api";
-import type { ApiClient } from "@multica/core/api/client";
-import { type InboxBarAction, noteInboxAutoArchive, noteInboxBarAction } from "@multica/core/inbox/auto-archive";
-import { useInboxFilterStore } from "@multica/core/inbox/filter-store";
-import { inboxListOptions, snoozedInboxOptions } from "@multica/core/inbox/queries";
-import { useInboxSelectionStore } from "@multica/core/inbox/selection-store";
-import { childIssuesOptions, issueDetailOptions, issueSubscribersOptions } from "@multica/core/issues/queries";
-import { agentListOptions } from "@multica/core/workspace/queries";
-import type { Agent, AgentTask, InboxItem, Issue, SnoozedInboxIssue } from "@multica/core/types";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { setApiInstance } from "@delegora/core/api";
+import type { ApiClient } from "@delegora/core/api/client";
+import { type InboxBarAction, noteInboxAutoArchive, noteInboxBarAction } from "@delegora/core/inbox/auto-archive";
+import { useInboxFilterStore } from "@delegora/core/inbox/filter-store";
+import { inboxListOptions, snoozedInboxOptions } from "@delegora/core/inbox/queries";
+import { useInboxSelectionStore } from "@delegora/core/inbox/selection-store";
+import { childIssuesOptions, issueDetailOptions, issueSubscribersOptions } from "@delegora/core/issues/queries";
+import { agentListOptions } from "@delegora/core/workspace/queries";
+import type { Agent, AgentTask, InboxItem, Issue, SnoozedInboxIssue } from "@delegora/core/types";
 import { renderWithI18n } from "../../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../../navigation";
 import { takeInboxUndo } from "../../../inbox/components/inbox-undo-toast";
@@ -29,19 +29,19 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() } }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
-vi.mock("@multica/core/permissions", () => ({ useIsGuest: () => false }));
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws" }));
+vi.mock("@delegora/core/permissions", () => ({ useIsGuest: () => false }));
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (state: { user: { id: string } }) => unknown) => selector({ user: { id: "member-1" } }),
 }));
-vi.mock("@multica/core/paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/paths")>();
+vi.mock("@delegora/core/paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/paths")>();
   return { ...actual, useWorkspacePaths: () => actual.paths.workspace("acme") };
 });
 // Archive runs through the real mutation, so the tests see React Query drop
 // per-call callbacks when the next issue's page replaces the header.
-vi.mock("@multica/core/inbox/mutations", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/inbox/mutations")>()),
+vi.mock("@delegora/core/inbox/mutations", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/inbox/mutations")>()),
   useUnsubscribeArchiveInbox: () => ({ mutate: state.unsubscribeArchive }),
   undoUnsubscribeArchiveInbox: vi.fn(),
   useMarkInboxRead: () => ({ mutate: state.markRead }),

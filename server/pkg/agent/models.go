@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/multica-ai/multica/server/pkg/taskfailure"
+	"github.com/TuPK/multica/server/pkg/taskfailure"
 )
 
 // Model describes a single LLM model exposed by an agent provider.
@@ -430,7 +430,7 @@ func ModelSelectorMustBeProviderQualified(providerType string) bool {
 // `provider/id` selector) want the qualified form, but `agent.model` holds
 // whatever was persisted — and for gateway-style providers the bare model id
 // is itself slash-shaped (`claude/claude-opus-5` under provider
-// `multica-anthropic`). The slash is therefore not a provider boundary and
+// `delegora-anthropic`). The slash is therefore not a provider boundary and
 // cannot be guessed at: the catalog is the only thing that knows which
 // provider owns an id. Callers get the qualified id when exactly one provider
 // claims the value, and the input untouched otherwise.
@@ -722,7 +722,7 @@ func claudeStaticModels() []Model {
 func codexStaticModels() []Model {
 	// `Default` here is NOT a user-facing "default model" badge — the picker
 	// stopped rendering that (Delegora follows the CLI config when the model is
-	// unset). It only marks the current flagship (multica#2009). It is
+	// unset). It only marks the current flagship (delegora#2009). It is
 	// deliberately NOT used to validate effort for an empty (follow-CLI-config)
 	// model: that config can resolve to any model, so ValidateThinkingLevel
 	// fails an empty codex model closed rather than borrowing this entry's
@@ -778,8 +778,8 @@ func codexStaticModels() []Model {
 func discoverTraecliModels(ctx context.Context, runtimeCmd Command) ([]Model, error) {
 	return discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "traecli",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-traecli-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-traecli-discovery-",
 		acpArgs:      []string{"acp", "serve", "--yolo"},
 	})
 }
@@ -1267,8 +1267,8 @@ func discoverPiModelsRPC(ctx context.Context, runtimeCmd Command, lookedUp strin
 
 	encoder := json.NewEncoder(stdin)
 	requests := []map[string]string{
-		{"id": "multica-state", "type": "get_state"},
-		{"id": "multica-models", "type": "get_available_models"},
+		{"id": "delegora-state", "type": "get_state"},
+		{"id": "delegora-models", "type": "get_available_models"},
 	}
 	for _, request := range requests {
 		if err := encoder.Encode(request); err != nil {
@@ -1291,12 +1291,12 @@ func discoverPiModelsRPC(ctx context.Context, runtimeCmd Command, lookedUp strin
 			continue
 		}
 		switch {
-		case response.ID == "multica-state" || response.Command == "get_state":
+		case response.ID == "delegora-state" || response.Command == "get_state":
 			stateDone = true
 			if response.Success {
 				_ = json.Unmarshal(response.Data, &state)
 			}
-		case response.ID == "multica-models" || response.Command == "get_available_models":
+		case response.ID == "delegora-models" || response.Command == "get_available_models":
 			modelsDone = true
 			if response.Success {
 				var payload struct {
@@ -1719,9 +1719,9 @@ func parseOmpEfforts(raw json.RawMessage) []string {
 func discoverHermesModels(ctx context.Context, runtimeCmd Command) ([]Model, error) {
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "hermes",
-		clientName:   "multica-model-discovery",
+		clientName:   "delegora-model-discovery",
 		extraEnv:     []string{"HERMES_YOLO_MODE=1"},
-		tmpdirPrefix: "multica-hermes-discovery-",
+		tmpdirPrefix: "delegora-hermes-discovery-",
 		strictErrors: true,
 		timeout:      hermesDiscoveryTimeout,
 		// Session options describe only the current model; probe other models
@@ -1758,7 +1758,7 @@ func discoverHermesModels(ctx context.Context, runtimeCmd Command) ([]Model, err
 // Fixed prose, no interpolation, for the same reason the task hint is: this
 // text is error copy, and nothing user-controlled belongs in a string other
 // code may match on.
-const hermesDiscoveryUnconfiguredHint = " [multica] this is what hermes reported to the daemon, " +
+const hermesDiscoveryUnconfiguredHint = " [delegora] this is what hermes reported to the daemon, " +
 	"which runs `hermes acp` with its OWN environment — not your login shell. " +
 	"Credentials exported only from a shell rc file are invisible to it. " +
 	"Reproduce with `env -i HOME=\"$HOME\" PATH=\"$PATH\" hermes model`: if that fails while a plain " +
@@ -1819,8 +1819,8 @@ func discoverKimiModels(ctx context.Context, runtimeCmd Command) ([]Model, error
 	var acpVersion string
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "kimi",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-kimi-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-kimi-discovery-",
 		inspectInit: func(initResult json.RawMessage) {
 			acpVersion = acpAgentInfoVersion(initResult)
 		},
@@ -2052,9 +2052,9 @@ func acpConfigOptionCurrentValue(raw json.RawMessage, configID string) (string, 
 func discoverReasonixModels(ctx context.Context, runtimeCmd Command) ([]Model, error) {
 	return discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:       "reasonix",
-		clientName:       "multica-model-discovery",
+		clientName:       "delegora-model-discovery",
 		acpArgs:          reasonixACPLaunchArgs(),
-		tmpdirPrefix:     "multica-reasonix-discovery-",
+		tmpdirPrefix:     "delegora-reasonix-discovery-",
 		isolatedStateEnv: "REASONIX_STATE_HOME",
 		annotate:         annotateACPThinkingForSessionModel,
 	})
@@ -2065,8 +2065,8 @@ func discoverReasonixModels(ctx context.Context, runtimeCmd Command) ([]Model, e
 func discoverKiroModels(ctx context.Context, runtimeCmd Command) ([]Model, error) {
 	return discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "kiro-cli",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-kiro-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-kiro-discovery-",
 		enrich:       enrichKiroModelThinking,
 	})
 }
@@ -2093,8 +2093,8 @@ func discoverKiroModels(ctx context.Context, runtimeCmd Command) ([]Model, error
 func discoverCopilotModels(ctx context.Context, runtimeCmd Command) (Catalog, error) {
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "copilot",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-copilot-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-copilot-discovery-",
 		acpArgs:      []string{"--acp"},
 	})
 	if err != nil || len(models) == 0 {
@@ -2113,9 +2113,9 @@ func discoverCopilotModels(ctx context.Context, runtimeCmd Command) (Catalog, er
 func discoverQoderModels(ctx context.Context, runtimeCmd Command, defaultBin string) ([]Model, error) {
 	return discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   defaultBin,
-		clientName:   "multica-model-discovery",
+		clientName:   "delegora-model-discovery",
 		acpArgs:      []string{"--yolo", "--acp"},
-		tmpdirPrefix: "multica-qoder-discovery-",
+		tmpdirPrefix: "delegora-qoder-discovery-",
 	})
 }
 
@@ -2748,8 +2748,8 @@ func discoverGrokModels(ctx context.Context, runtimeCmd Command) (Catalog, error
 	// after initialize returns the methods this installed CLI actually offers.
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "grok",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-grok-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-grok-discovery-",
 		acpArgs:      []string{"--no-auto-update", "agent", "--always-approve", "stdio"},
 		annotate:     annotateGrokThinkingFromACP,
 		selectAuthMethod: func(initResult json.RawMessage, childEnv []string) (string, error) {
@@ -3183,8 +3183,8 @@ func isOpenclawIdentifier(s string) bool {
 func discoverCodebuddyModels(ctx context.Context, runtimeCmd Command) (Catalog, error) {
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "codebuddy",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-codebuddy-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-codebuddy-discovery-",
 		acpArgs:      []string{"--acp"},
 		strictErrors: true,
 		annotate:     annotateCodebuddyThinkingFromACP,
@@ -3269,8 +3269,8 @@ func codebuddyStaticModels() []Model {
 func discoverDimModels(ctx context.Context, runtimeCmd Command) (Catalog, error) {
 	models, err := discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
 		defaultBin:   "dim",
-		clientName:   "multica-model-discovery",
-		tmpdirPrefix: "multica-dim-discovery-",
+		clientName:   "delegora-model-discovery",
+		tmpdirPrefix: "delegora-dim-discovery-",
 		acpArgs:      []string{"acp"},
 	})
 	if err != nil || len(models) == 0 {

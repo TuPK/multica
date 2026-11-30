@@ -3,7 +3,7 @@ package auditaction
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/audit"
+	"github.com/TuPK/multica/platform-management/audit"
 )
 
 // The workspace audit log accepts the actions the platform console writes, so a

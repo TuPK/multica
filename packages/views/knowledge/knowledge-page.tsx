@@ -9,25 +9,25 @@ import {
   ExternalLink,
   Loader2,
   WifiOff,
-} from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+} from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@multica/ui/components/ui/tabs";
-import { useWorkspaceId } from "@multica/core/hooks";
+} from "@delegora/ui/components/ui/tabs";
+import { useWorkspaceId } from "@delegora/core/hooks";
 import {
   knowledgeBasesOptions,
   knowledgeStatusOptions,
   useEnableKnowledge,
   type KnowledgeState,
-} from "@multica/core/knowledge";
-import { canManageKnowledge, useCurrentMember } from "@multica/core/permissions";
-import { useCurrentWorkspace } from "@multica/core/paths";
+} from "@delegora/core/knowledge";
+import { canManageKnowledge, useCurrentMember } from "@delegora/core/permissions";
+import { useCurrentWorkspace } from "@delegora/core/paths";
 import { CollectionPageHeader, CollectionPageState } from "../layout/collection-page";
 import { useT } from "../i18n";
 import { KnowledgeExplorer } from "./knowledge-explorer";

@@ -2,19 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueries, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useCurrentWorkspace, useWorkspacePaths, issueRouteRef } from "@multica/core/paths";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useModalStore } from "@multica/core/modals";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
-import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
-import { isImeComposing } from "@multica/core/utils";
-import { getShortcut, shortcutMatchesEvent } from "@multica/core/shortcuts";
+import { api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useCurrentWorkspace, useWorkspacePaths, issueRouteRef } from "@delegora/core/paths";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useModalStore } from "@delegora/core/modals";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
+import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
+import { isImeComposing } from "@delegora/core/utils";
+import { getShortcut, shortcutMatchesEvent } from "@delegora/core/shortcuts";
 import { useLocale, useT, useTimeAgo } from "../../i18n";
-import { agentListOptions, memberListOptions, skillListOptions, squadListOptions, squadMemberStatusOptions, squadPluginCatalogOptions, squadPluginsOptions, squadSkillsOptions, workspaceKeys } from "@multica/core/workspace/queries";
-import { isRuntimeUsableForUser, runtimeCapabilitiesOptions, runtimeDisplayLabel, runtimeListOptions, runtimeModelsOptions } from "@multica/core/runtimes";
-import { companyFloorsOptions } from "@multica/core/company";
+import { agentListOptions, memberListOptions, skillListOptions, squadListOptions, squadMemberStatusOptions, squadPluginCatalogOptions, squadPluginsOptions, squadSkillsOptions, workspaceKeys } from "@delegora/core/workspace/queries";
+import { isRuntimeUsableForUser, runtimeCapabilitiesOptions, runtimeDisplayLabel, runtimeListOptions, runtimeModelsOptions } from "@delegora/core/runtimes";
+import { companyFloorsOptions } from "@delegora/core/company";
 import { useAddSquadToCompany } from "../../company/lib/use-add-squad-to-company";
 import { AppLink, currentPath, useNavigation } from "../../navigation";
 import {
@@ -45,13 +45,13 @@ import {
   Trash2,
   UserPlus,
   Users,
-} from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Label } from "@multica/ui/components/ui/label";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
+} from "@delegora/ui/icons";
+import { Button, buttonVariants } from "@delegora/ui/components/ui/button";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Label } from "@delegora/ui/components/ui/label";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,12 +60,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -73,7 +73,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -83,10 +83,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@multica/ui/components/ui/alert-dialog";
-import { ActorAvatar as ActorAvatarBase } from "@multica/ui/components/common/actor-avatar";
-import { copyText } from "@multica/ui/lib/clipboard";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/alert-dialog";
+import { ActorAvatar as ActorAvatarBase } from "@delegora/ui/components/common/actor-avatar";
+import { copyText } from "@delegora/ui/lib/clipboard";
+import { cn } from "@delegora/ui/lib/utils";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";
 import { ContentEditor } from "../../editor/content-editor";
@@ -111,7 +111,7 @@ import { SquadThinkingSelect } from "./squad-thinking-select";
 import { SquadBulkSelect } from "./squad-bulk-select";
 import { commonModels, commonThinkingLevels, settleAgentWrites, sharedValue, thinkingLevelsFor } from "../lib/squad-bulk-execution";
 import { buildModelChangeUpdate, type ModelCatalog } from "../../agents/components/inspector/model-change-cleanup";
-import type { Issue, Squad, SquadHandoffMode, SquadMember, SquadMemberStatus, Agent, MemberWithUser, RuntimeDevice, RuntimeModel, SquadPlugin } from "@multica/core/types";
+import type { Issue, Squad, SquadHandoffMode, SquadMember, SquadMemberStatus, Agent, MemberWithUser, RuntimeDevice, RuntimeModel, SquadPlugin } from "@delegora/core/types";
 import { matchesPinyin } from "../../editor/extensions/pinyin-match";
 import { SquadBriefsSection, SquadHandoffSection } from "./squad-handoff-sections";
 
@@ -496,7 +496,7 @@ export function SquadDetailView({
   };
 
   const segments = [{ href: p.squads(), label: t(($) => $.page.title) }];
-  const layoutId = "multica_squad_detail_layout";
+  const layoutId = "delegora_squad_detail_layout";
 
   if (!squad) {
     if (squadError) {

@@ -4,7 +4,7 @@ import type {
   PackCommitRequest,
   PackPreview,
   PackSkillConflictChoice,
-} from "@multica/core/types";
+} from "@delegora/core/types";
 
 /** What the person decided for one agent of the pack. */
 export interface AgentChoiceState {

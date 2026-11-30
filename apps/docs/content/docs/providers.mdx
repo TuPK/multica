@@ -19,7 +19,7 @@ Install steps are in [Install AI coding tools](/install-agent-runtime).
 
 <ProviderPickerDemo />
 
-| Tool | Detected command | Session resumption | Multica-managed MCP | Model picked in Delegora | Skill injection path |
+| Tool | Detected command | Session resumption | Delegora-managed MCP | Model picked in Delegora | Skill injection path |
 |---|---|---:|---:|---:|---|
 | Antigravity | `agy` | ✓ | — | ✓ | `.agents/skills/` |
 | Claude Code | `claude` | ✓ | ✓ | ✓ | `.claude/skills/` |
@@ -63,7 +63,7 @@ For Amp, the model field selects an Amp **mode**, such as `high`, rather than an
 
 Amp also requires `AMP_API_KEY` in the daemon or agent environment; a saved interactive login alone is not enough.
 
-"Multica-managed MCP" means you can define MCP servers in the agent configuration and Delegora passes them to the tool before a run. The column only says whether Delegora can configure it for you, not whether the tool has other ways to configure MCP.
+"Delegora-managed MCP" means you can define MCP servers in the agent configuration and Delegora passes them to the tool before a run. The column only says whether Delegora can configure it for you, not whether the tool has other ways to configure MCP.
 
 Tools with — under "Model picked in Delegora" take their model from their own configuration; see [Model sources](#model-sources).
 
@@ -85,7 +85,7 @@ Every tool in the table connects the same way: the Delegora daemon on a computer
 3. Check that the tool shows up as a runtime under that computer on the **Runtimes** page, or with `delegora runtime list`. After installing another tool, run `delegora daemon restart` or reopen Desktop.
 4. [Create an agent](/agents-create) on that runtime and assign it an issue.
 
-If the tool is installed somewhere the daemon's `PATH` does not reach, point `MULTICA_<PREFIX>_PATH` at it; see [Environment variables](/environment-variables#daemon-configuration). One computer can host several tools, and a workspace can mix computers, so a team can run Claude Code on one machine and Codex or Kimi on another from the same board.
+If the tool is installed somewhere the daemon's `PATH` does not reach, point `DELEGORA_<PREFIX>_PATH` at it; see [Environment variables](/environment-variables#daemon-configuration). One computer can host several tools, and a workspace can mix computers, so a team can run Claude Code on one machine and Codex or Kimi on another from the same board.
 
 ## Steer a running run
 
@@ -120,7 +120,7 @@ QwenPaw, MiniMax Code, and ZeroClaw are exceptions: they do not accept a model c
 
 For Antigravity, use the model picker to select the exact reasoning variant shown by `agy models`, including any suffix. Delegora has no separate **Thinking** setting for Antigravity. If you pass `--effort` in custom arguments, Antigravity checks whether it can be combined with the selected model.
 
-DeepSeek Harness advertises its model catalog from the runtime itself (`dsh --profile multica --list-models`). Its model ids use the `provider/model` form (for example `deepseek-official/deepseek-chat`), so select the full id from the list.
+DeepSeek Harness advertises its model catalog from the runtime itself (`dsh --profile delegora --list-models`). Its model ids use the `provider/model` form (for example `deepseek-official/deepseek-chat`), so select the full id from the list.
 
 <Callout type="info">
 Model names are not shared across tools. After switching AI coding tools, the previous model value is invalid in the new tool and needs to be selected again.

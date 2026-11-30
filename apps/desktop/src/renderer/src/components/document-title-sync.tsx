@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useTabPresentation } from "@multica/views/layout";
+import { useTabPresentation } from "@delegora/views/layout";
 
 /**
  * Desktop's writer of document.title (the OS window title); shared pages only

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { paths } from "@multica/core/paths";
-import type { InboxItem } from "@multica/core/types";
+import { paths } from "@delegora/core/paths";
+import type { InboxItem } from "@delegora/core/types";
 import {
   getInboxDisplayTitle,
   getQuickCreateOutcomeDetail,

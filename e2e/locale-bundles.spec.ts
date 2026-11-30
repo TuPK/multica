@@ -33,7 +33,7 @@ test("Russian login keeps translations out of HTML and downloads only its langua
 }) => {
   if (!baseURL) throw new Error("Locale bundle regression requires a baseURL");
   await context.addCookies([
-    { name: "multica-locale", value: "ru", url: baseURL },
+    { name: "delegora-locale", value: "ru", url: baseURL },
   ]);
   // Exercise the real page and providers with a deterministic logged-out API.
   await context.route("**/api/config", (route) => route.fulfill({

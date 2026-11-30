@@ -54,7 +54,7 @@ function cacheKey(chart: string): string {
   for (let i = 0; i < chart.length; i++) {
     hash = ((hash << 5) + hash) ^ chart.charCodeAt(i);
   }
-  return `multica:mermaid:layout:${(hash >>> 0).toString(36)}`;
+  return `delegora:mermaid:layout:${(hash >>> 0).toString(36)}`;
 }
 
 beforeEach(() => {

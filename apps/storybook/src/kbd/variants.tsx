@@ -12,9 +12,9 @@ import {
   Option,
   Space,
   type IconComponent,
-} from "@multica/ui/icons";
-import { Kbd } from "@multica/ui/components/ui/kbd";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { Kbd } from "@delegora/ui/components/ui/kbd";
+import { cn } from "@delegora/ui/lib/utils";
 import { OpticalKbdGlyph, type OpticalGlyphName } from "./kbd-glyphs";
 
 export type DemoPlatform = "macos" | "windows";

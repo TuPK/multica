@@ -1,16 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { runtimeModelsOptions } from "@multica/core/runtimes";
-import { ChevronDown } from "@multica/ui/icons";
+import { runtimeModelsOptions } from "@delegora/core/runtimes";
+import { ChevronDown } from "@delegora/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/components/ui/dropdown-menu";
+import { cn } from "@delegora/ui/lib/utils";
 
 // The radio value that stands for "runtime default". Radio items need a
 // non-empty value, and "" is how an agent stores "no model chosen".

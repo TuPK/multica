@@ -4,8 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { FloorRoom } from "@multica/core/company";
-import type { Squad } from "@multica/core/types";
+import type { FloorRoom } from "@delegora/core/company";
+import type { Squad } from "@delegora/core/types";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyRoomOverlays } from "./company-room-overlays";
 import type { CompanyStage } from "./company-canvas";

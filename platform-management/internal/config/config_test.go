@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/billing"
 )
 
 const goodSecret = "0123456789abcdef0123456789abcdef" // 32 bytes
@@ -17,7 +17,7 @@ func resendEnv() map[string]string {
 		"REDIS_URL":               "redis://cache:6379/0",
 		"PLATFORM_ADMIN_EMAILS":   "ops@example.com",
 		"PLATFORM_SESSION_SECRET": goodSecret,
-		"MULTICA_MFA_SECRET_KEY":  "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+		"DELEGORA_MFA_SECRET_KEY":  "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
 		"RESEND_API_KEY":          "re_test",
 		"RESEND_FROM_EMAIL":       "platform@example.com",
 
@@ -794,12 +794,12 @@ func TestMFASecretKey(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := resendEnv()
-			env["MULTICA_MFA_SECRET_KEY"] = value
+			env["DELEGORA_MFA_SECRET_KEY"] = value
 			_, err := load(env)
 			if err == nil {
 				t.Fatal("expected an error")
 			}
-			if got := variables(err); len(got) != 1 || got[0] != "MULTICA_MFA_SECRET_KEY" {
+			if got := variables(err); len(got) != 1 || got[0] != "DELEGORA_MFA_SECRET_KEY" {
 				t.Fatalf("variables = %v", got)
 			}
 			if value != "" && strings.Contains(err.Error(), value) {

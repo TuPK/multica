@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "@multica/ui/icons";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { projectListOptions } from "@multica/core/projects/queries";
-import type { IssueScope } from "@multica/core/issues/surface/scope";
-import { Button } from "@multica/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
+import { ChevronDown } from "@delegora/ui/icons";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import type { IssueScope } from "@delegora/core/issues/surface/scope";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import { useT } from "../../i18n";
 import { IssueSurface } from "../../issues/surface/issue-surface";
 import { ProjectIcon } from "../../projects/components/project-icon";

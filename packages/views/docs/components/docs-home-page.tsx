@@ -1,11 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { docTreeOptions } from "@multica/core/docs";
-import { FileText, Folder } from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { docTreeOptions } from "@delegora/core/docs";
+import { FileText, Folder } from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
 import { PageHeader } from "../../layout/page-header";
 import { AppLink } from "../../navigation";
 import { useT } from "../../i18n";

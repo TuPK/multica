@@ -4,12 +4,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { parseWithFallback } from "@multica/core/api/schema";
+import { parseWithFallback } from "@delegora/core/api/schema";
 import {
   BriefPushBindingListSchema,
   type BriefPushBinding,
   type BriefPushPreference,
-} from "@multica/core/company";
+} from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../../navigation";
 import { CompanyBriefDelivery } from "./company-brief-delivery";
@@ -20,13 +20,13 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ settings: () => "/acme/settings" }),
 }));
 
-vi.mock("@multica/core/api", () => ({
+vi.mock("@delegora/core/api", () => ({
   api: {
     getBriefPushPreference: mocks.get,
     updateBriefPushPreference: mocks.update,

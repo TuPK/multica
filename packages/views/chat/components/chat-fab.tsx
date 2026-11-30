@@ -1,26 +1,26 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { MessageCircle } from "@multica/ui/icons";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { MessageCircle } from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
-import { cn } from "@multica/ui/lib/utils";
-import { useChatStore } from "@multica/core/chat";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
+import { cn } from "@delegora/ui/lib/utils";
+import { useChatStore } from "@delegora/core/chat";
 import {
   chatSessionsOptions,
   countUnreadChatSessions,
   hasPendingChatTasksOptions,
-} from "@multica/core/chat/queries";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { createLogger } from "@multica/core/logger";
-import { useShortcut } from "@multica/core/shortcuts";
+} from "@delegora/core/chat/queries";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { createLogger } from "@delegora/core/logger";
+import { useShortcut } from "@delegora/core/shortcuts";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@multica/ui/components/ui/tooltip";
-import { useIsMobile } from "@multica/ui/hooks/use-mobile";
+} from "@delegora/ui/components/ui/tooltip";
+import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import { ShortcutKeycaps } from "../../common/shortcut-keycaps";
 import { useT } from "../../i18n";
 

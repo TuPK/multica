@@ -1,12 +1,12 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Search, SquarePen } from "@multica/ui/icons";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { useSearchStore } from "@multica/core/command-bar";
-import { openCreateIssueWithPreference } from "@multica/core/issues/stores";
-import { useIssueDraftStore } from "@multica/core/issues/stores/draft-store";
-import { useShortcut } from "@multica/core/shortcuts";
+import { Search, SquarePen } from "@delegora/ui/icons";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { useSearchStore } from "@delegora/core/command-bar";
+import { openCreateIssueWithPreference } from "@delegora/core/issues/stores";
+import { useIssueDraftStore } from "@delegora/core/issues/stores/draft-store";
+import { useShortcut } from "@delegora/core/shortcuts";
 import { ShortcutKeycaps } from "../common/shortcut-keycaps";
 import { useT } from "../i18n";
 import { useNavigation } from "../navigation";

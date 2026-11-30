@@ -1,4 +1,4 @@
-import type { Issue, IssueBlocker } from "@multica/core/types";
+import type { Issue, IssueBlocker } from "@delegora/core/types";
 
 export interface IssueRelations {
   /** Unfinished issues this one waits for. */

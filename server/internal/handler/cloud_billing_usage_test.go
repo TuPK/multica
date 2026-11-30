@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/cloudruntime"
-	"github.com/multica-ai/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
 const platformUsageBody = `{"billing_model":"usage","usage":{"period_start":"2031-03-01T00:00:00Z","period_end":"2031-04-01T00:00:00Z","currency":"vnd","accrued_amount":123,"credit_limit":null,"unpaid_order_id":null,"meters":[]}}`

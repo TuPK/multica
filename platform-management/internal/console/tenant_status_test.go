@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/tenantstatus"
+	"github.com/TuPK/multica/platform-management/internal/tenantstatus"
 )
 
 // Spec R6 section 3c.9 (QT19, M52): a tenant lock is one call for every workspace,

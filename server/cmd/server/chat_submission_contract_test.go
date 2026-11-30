@@ -13,12 +13,12 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/multica-ai/multica/server/internal/analytics"
-	"github.com/multica-ai/multica/server/internal/events"
-	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
-	"github.com/multica-ai/multica/server/internal/realtime"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/analytics"
+	"github.com/TuPK/multica/server/internal/events"
+	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	"github.com/TuPK/multica/server/internal/realtime"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/protocol"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -189,7 +189,7 @@ func TestChatSubmissionConcurrentFirstSendAndPersistentReplay(t *testing.T) {
 	}
 	var sentMetrics float64
 	for _, family := range families {
-		if family.GetName() == "multica_chat_message_sent_total" {
+		if family.GetName() == "delegora_chat_message_sent_total" {
 			for _, metric := range family.Metric {
 				sentMetrics += metric.GetCounter().GetValue()
 			}

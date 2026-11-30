@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/workspaceguard"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/workspaceguard"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // BindingToken is the public shape of a freshly minted token. The raw
@@ -59,7 +59,7 @@ type InstallerBinder interface {
 type InstallerBindParams struct {
 	WorkspaceID    pgtype.UUID
 	InstallationID pgtype.UUID
-	MulticaUserID  pgtype.UUID // the installer's Delegora account
+	DelegoraUserID  pgtype.UUID // the installer's Delegora account
 	LarkOpenID     OpenID      // the installer's per-installation open_id
 }
 
@@ -121,7 +121,7 @@ func (s *BindingTokenService) Mint(ctx context.Context, workspaceID, installatio
 
 // RedeemAndBind atomically consumes a raw token and writes the
 // lark_user_binding row in a single DB transaction. The redeemer's
-// identity is the supplied multicaUserID (taken from the session by
+// identity is the supplied delegoraUserID (taken from the session by
 // the handler, never from the token), so a stolen token cannot bind
 // a Lark open_id to an attacker's account.
 //
@@ -145,7 +145,7 @@ func (s *BindingTokenService) Mint(ctx context.Context, workspaceID, installatio
 // On the happy path the consume + bind commit together: a successful
 // return guarantees both the consumed_at write and the binding row
 // landed; a returned error guarantees neither did.
-func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, multicaUserID pgtype.UUID) (RedeemedBindingToken, error) {
+func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, delegoraUserID pgtype.UUID) (RedeemedBindingToken, error) {
 	if s.tx == nil {
 		return RedeemedBindingToken{}, errors.New("lark: BindingTokenService missing TxStarter")
 	}
@@ -170,7 +170,7 @@ func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, mul
 	// a non-member's attempt does not burn the token — same outcome the
 	// FK violation produced.
 	member, err := qtx.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{
-		UserID:      multicaUserID,
+		UserID:      delegoraUserID,
 		WorkspaceID: row.WorkspaceID,
 	})
 	if err != nil {
@@ -187,7 +187,7 @@ func (s *BindingTokenService) RedeemAndBind(ctx context.Context, raw string, mul
 
 	_, err = qtx.CreateLarkUserBinding(ctx, CreateUserBindingParams{
 		WorkspaceID:    row.WorkspaceID,
-		MulticaUserID:  multicaUserID,
+		DelegoraUserID:  delegoraUserID,
 		InstallationID: row.InstallationID,
 		ChannelUserID:  row.ChannelUserID,
 	})
@@ -252,7 +252,7 @@ func (s *BindingTokenService) BindInstallerTx(ctx context.Context, qtx *ChannelS
 	// Explicit membership gate, replacing the removed member FK
 	// (MUL-3515 §4): the installer must be a member of the workspace
 	// they are binding into.
-	isMember, err := q.IsWorkspaceMember(ctx, p.WorkspaceID, p.MulticaUserID)
+	isMember, err := q.IsWorkspaceMember(ctx, p.WorkspaceID, p.DelegoraUserID)
 	if err != nil {
 		return fmt.Errorf("check membership: %w", err)
 	}
@@ -261,7 +261,7 @@ func (s *BindingTokenService) BindInstallerTx(ctx context.Context, qtx *ChannelS
 	}
 	_, err = q.CreateLarkUserBinding(ctx, CreateUserBindingParams{
 		WorkspaceID:    p.WorkspaceID,
-		MulticaUserID:  p.MulticaUserID,
+		DelegoraUserID:  p.DelegoraUserID,
 		InstallationID: p.InstallationID,
 		ChannelUserID:  string(p.LarkOpenID),
 	})

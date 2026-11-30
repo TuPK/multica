@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { publishPayload, type Proposal } from "@multica/core/company";
+import { publishPayload, type Proposal } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { PublishProposalSummary, PublishProposalView } from "./publish-proposal-view";
 import { CompanyDecisionsDialog } from "./company-decisions-dialog";
@@ -13,19 +13,19 @@ const decide = vi.hoisted(() => ({ mutate: vi.fn() }));
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock("sonner", () => ({ toast: toasts }));
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
-vi.mock("@multica/core/company", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/company")>()),
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/company", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/company")>()),
   useDecideProposal: () => ({ mutate: decide.mutate, isPending: false }),
 }));
-vi.mock("@multica/core/issues/queries", () => ({
+vi.mock("@delegora/core/issues/queries", () => ({
   issueDetailOptions: () => ({ queryKey: ["issue-detail"], queryFn: () => null }),
 }));
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useWorkspacePaths: () => ({ issueDetail: (id: string) => `/acme/issues/${id}` }),
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme", slug: "acme" }),
 }));
-vi.mock("@multica/core/workspace/hooks", () => ({
+vi.mock("@delegora/core/workspace/hooks", () => ({
   useActorName: () => ({ getActorName: (type: string, id: string) => `${type} ${id}` }),
 }));
 vi.mock("../../editor/readonly-content", () => ({
@@ -55,10 +55,10 @@ function makePublishProposal(extra: Partial<Proposal> = {}): Proposal {
         {
           channel_id: "ch-x",
           platform: "x",
-          account_name: "@multica_hq",
+          account_name: "@delegora_hq",
           text: "Excited to introduce Delegora Content Studio with autonomous agents!",
           media_url: "https://example.com/banner.png",
-          hashtags: ["multica", "ai"],
+          hashtags: ["delegora", "ai"],
         },
         {
           channel_id: "ch-li",
@@ -111,8 +111,8 @@ describe("PublishProposalView and publishPayload", () => {
       expect(payload?.scheduled_at).toBeNull();
       expect(payload?.channels).toHaveLength(2);
       expect(payload?.channels[0]?.platform).toBe("x");
-      expect(payload?.channels[0]?.account_name).toBe("@multica_hq");
-      expect(payload?.channels[0]?.hashtags).toEqual(["multica", "ai"]);
+      expect(payload?.channels[0]?.account_name).toBe("@delegora_hq");
+      expect(payload?.channels[0]?.hashtags).toEqual(["delegora", "ai"]);
     });
 
     it("returns null for non-object or empty payload without item_id or channels", () => {
@@ -163,7 +163,7 @@ describe("PublishProposalView and publishPayload", () => {
       expect(screen.getByText("Channels (2)")).toBeInTheDocument();
 
       // Channel texts & accounts
-      expect(screen.getByText("@multica_hq")).toBeInTheDocument();
+      expect(screen.getByText("@delegora_hq")).toBeInTheDocument();
       expect(screen.getByText("Delegora Official")).toBeInTheDocument();
       expect(
         screen.getByText("Excited to introduce Delegora Content Studio with autonomous agents!"),
@@ -179,7 +179,7 @@ describe("PublishProposalView and publishPayload", () => {
       );
 
       // Hashtags
-      expect(screen.getByText("#multica")).toBeInTheDocument();
+      expect(screen.getByText("#delegora")).toBeInTheDocument();
       expect(screen.getByText("#ai")).toBeInTheDocument();
       expect(screen.getByText("#ContentMarketing")).toBeInTheDocument();
     });
@@ -333,7 +333,7 @@ describe("PublishProposalView and publishPayload", () => {
       expect(screen.getAllByText("Launch announcement post").length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText("Item: cs-item-42")).toBeInTheDocument();
       expect(screen.getByText("Market: International (intl)")).toBeInTheDocument();
-      expect(screen.getByText("@multica_hq")).toBeInTheDocument();
+      expect(screen.getByText("@delegora_hq")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     });
   });

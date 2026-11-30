@@ -21,9 +21,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // The repo-docs sync (plan 10.12). A repository's docs directory is kept in one
@@ -323,7 +323,7 @@ func (gitRepoDocs) Snapshot(ctx context.Context, cfg RepoSyncSettings) ([]RepoDo
 // its pointer text, which then fails the reference kind's heading check and is
 // recorded as a failed file.
 func cloneRepoDocs(ctx context.Context, repo, branch, docsPath string) ([]RepoDoc, error) {
-	dir, err := os.MkdirTemp("", "multica-repo-docs-")
+	dir, err := os.MkdirTemp("", "delegora-repo-docs-")
 	if err != nil {
 		return nil, fmt.Errorf("repo sync: temporary directory: %w", err)
 	}

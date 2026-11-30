@@ -2,8 +2,8 @@
 
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { clientErrorMessage, dispatchReasonCode } from "@multica/core/api";
-import { useTriggerAutopilot } from "@multica/core/autopilots/mutations";
+import { clientErrorMessage, dispatchReasonCode } from "@delegora/core/api";
+import { useTriggerAutopilot } from "@delegora/core/autopilots/mutations";
 import { useT } from "../../i18n";
 import { runNowBlockedKey, runNowToastKind } from "./run-now-toast";
 

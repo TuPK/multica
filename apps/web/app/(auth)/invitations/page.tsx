@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { paths } from "@multica/core/paths";
-import { workspaceListOptions } from "@multica/core/workspace/queries";
-import { InvitationsPage } from "@multica/views/invitations";
+import { useAuthStore } from "@delegora/core/auth";
+import { paths } from "@delegora/core/paths";
+import { workspaceListOptions } from "@delegora/core/workspace/queries";
+import { InvitationsPage } from "@delegora/views/invitations";
 
 export default function InvitationsRoutePage() {
   const router = useRouter();

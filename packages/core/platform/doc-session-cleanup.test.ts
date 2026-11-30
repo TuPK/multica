@@ -19,14 +19,14 @@ it("clears document drafts on an expired-session cold start before opening Docs"
   });
   localStorage.setItem("doc-drafts:acme", privateDraft);
   localStorage.setItem("doc-drafts:globex", privateDraft);
-  localStorage.setItem("multica_locale", "zh-Hans");
+  localStorage.setItem("delegora_locale", "zh-Hans");
   const client = new QueryClient(); // No cached workspace list at cold start.
 
   clearClientSessionData(client);
 
   expect(localStorage.getItem("doc-drafts:acme")).toBeNull();
   expect(localStorage.getItem("doc-drafts:globex")).toBeNull();
-  expect(localStorage.getItem("multica_locale")).toBe("zh-Hans");
+  expect(localStorage.getItem("delegora_locale")).toBe("zh-Hans");
 
   // A second account entering the same workspace cannot hydrate A's draft.
   setCurrentWorkspace("acme", "ws");

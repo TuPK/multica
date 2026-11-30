@@ -6,7 +6,7 @@ import { renderWithI18n as render } from "../test/i18n";
 const mockRefreshMe = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const mockLogout = vi.hoisted(() => vi.fn());
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
     (selector?: (s: unknown) => unknown) => {
       const state = { refreshMe: mockRefreshMe };

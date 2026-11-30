@@ -56,12 +56,12 @@ echo "==> Pulling and starting the stack on $TARGET"
 ssh "$TARGET" bash -s <<EOF
 set -euo pipefail
 cd "$REMOTE_DIR"
-export MULTICA_IMAGE_TAG="$TAG"
-export MULTICA_BACKEND_IMAGE="$NS/delegora-backend"
-export MULTICA_WEB_IMAGE="$NS/delegora-web"
-export MULTICA_COLLAB_IMAGE="$NS/delegora-collab"
-export MULTICA_LANDING_IMAGE="$NS/delegora-landing"
-export MULTICA_PLATFORM_IMAGE="$NS/delegora-platform"
+export DELEGORA_IMAGE_TAG="$TAG"
+export DELEGORA_BACKEND_IMAGE="$NS/delegora-backend"
+export DELEGORA_WEB_IMAGE="$NS/delegora-web"
+export DELEGORA_COLLAB_IMAGE="$NS/delegora-collab"
+export DELEGORA_LANDING_IMAGE="$NS/delegora-landing"
+export DELEGORA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull
 \$COMPOSE up -d

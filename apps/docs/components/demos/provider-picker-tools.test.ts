@@ -8,7 +8,7 @@ import { TOOLS } from "./provider-picker-tools";
 // "Supported tools" table below it is written by hand in every locale. Nothing
 // else ties the two together, so a tool added to the table never reached the
 // filter. Table rows are the ones whose second cell (the detected command)
-// starts with a backtick. Columns 3–5 are Session resumption, Multica-managed
+// starts with a backtick. Columns 3–5 are Session resumption, Delegora-managed
 // MCP and Model picked in Delegora: "—" means no, anything else (✓, a localized
 // "Mode") means yes.
 

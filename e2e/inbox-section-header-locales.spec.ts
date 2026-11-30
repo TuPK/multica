@@ -60,8 +60,8 @@ test("Work panel Inbox header keeps every tab label whole and clear of its actio
     // appears once the language changes.
     await page.addInitScript(
       ({ token, width }) => {
-        localStorage.setItem("multica_token", token);
-        localStorage.setItem("multica:chat:isOpen", "false");
+        localStorage.setItem("delegora_token", token);
+        localStorage.setItem("delegora:chat:isOpen", "false");
         localStorage.setItem("sidebar_width", String(width));
       },
       { token: api.getToken()!, width: DEFAULT_SIDEBAR_WIDTH },
@@ -71,7 +71,7 @@ test("Work panel Inbox header keeps every tab label whole and clear of its actio
     const tab = (id: string) => page.locator(`[data-inbox-tab="${id}"]`);
     const problems: string[] = [];
     for (const [index, locale] of SUPPORTED_LOCALES.entries()) {
-      await context.addCookies([{ name: "multica-locale", value: locale, url: baseURL }]);
+      await context.addCookies([{ name: "delegora-locale", value: locale, url: baseURL }]);
       if (index === 0) await page.goto(`/${workspace.slug}/issues`, { waitUntil: "domcontentloaded" });
       else await page.reload({ waitUntil: "domcontentloaded" });
       await expect(tab("inbox"), `${locale}: Inbox tab label`).toContainText(inboxTabLabel[locale]!, {

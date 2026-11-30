@@ -50,7 +50,7 @@ Ouvrez la page **Credentials & Basic Information** et copiez le **Client ID (App
 </Step>
 <Step>
 
-### Associer vos comptes DingTalk et Delegora [#5-associer-vos-comptes-dingtalk-et-multica]
+### Associer vos comptes DingTalk et Delegora [#5-associer-vos-comptes-dingtalk-et-delegora]
 
 Envoyez un message direct au bot dans DingTalk ou @mentionnez-le dans un groupe pour déclencher une demande d'association. Le bot vous envoie un lien en message direct (valable environ 15 minutes) ; ouvrez-le, et l'association est terminée dès que le message de confirmation s'affiche.
 
@@ -105,7 +105,7 @@ Envoyez `/clear` pour conserver la discussion Delegora en cours tout en appliqua
 Les utilisateurs de Delegora Cloud peuvent ignorer cette section. Un déploiement auto-hébergé doit d'abord définir une clé pour chiffrer l'`AppSecret` DingTalk :
 
 ```dotenv
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 Générez-en une avec :
@@ -116,7 +116,7 @@ openssl rand -base64 32
 
 Redémarrez le service API, puis connectez DingTalk. Conservez cette clé de façon permanente : si elle est modifiée ou perdue, les jetons existants ne peuvent plus être déchiffrés et la connexion doit être reconfigurée.
 
-Les URL d'association de compte utilisent `MULTICA_APP_URL`, ou `FRONTEND_ORIGIN` si elle n'est pas définie. L'URL doit pointer vers une adresse Delegora accessible aux membres.
+Les URL d'association de compte utilisent `DELEGORA_APP_URL`, ou `FRONTEND_ORIGIN` si elle n'est pas définie. L'URL doit pointer vers une adresse Delegora accessible aux membres.
 
 ## Étapes suivantes
 

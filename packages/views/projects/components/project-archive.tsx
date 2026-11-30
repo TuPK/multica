@@ -3,10 +3,10 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Archive } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
-import { Button } from "@multica/ui/components/ui/button";
-import { Spinner } from "@multica/ui/components/ui/spinner";
+import { Archive } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Spinner } from "@delegora/ui/components/ui/spinner";
 import {
   Dialog,
   DialogContent,
@@ -14,11 +14,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@multica/ui/components/ui/dialog";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { autopilotListOptions } from "@multica/core/autopilots/queries";
-import { useArchiveProject, useRestoreProject } from "@multica/core/projects";
-import type { Project, ProjectStatus } from "@multica/core/types";
+} from "@delegora/ui/components/ui/dialog";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { autopilotListOptions } from "@delegora/core/autopilots/queries";
+import { useArchiveProject, useRestoreProject } from "@delegora/core/projects";
+import type { Project, ProjectStatus } from "@delegora/core/types";
 import { useT } from "../../i18n";
 import { CollectionTag } from "../../layout/collection-list";
 

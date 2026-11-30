@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { DocTaskRun } from "@multica/core/types";
+import type { DocTaskRun } from "@delegora/core/types";
 import { docThreadRuns } from "./doc-thread-runs";
 
 function run(id: string, agentId: string, docThreadId: string, status: string): DocTaskRun {

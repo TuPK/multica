@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import { DRAFT_NEW_SESSION, useChatStore } from "@multica/core/chat";
-import type { KnowledgeHit } from "@multica/core/knowledge";
-import { paths, useWorkspaceSlug } from "@multica/core/paths";
+import { DRAFT_NEW_SESSION, useChatStore } from "@delegora/core/chat";
+import type { KnowledgeHit } from "@delegora/core/knowledge";
+import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import { useNavigation } from "../navigation";
 import { isWebLink } from "./web-link";
 

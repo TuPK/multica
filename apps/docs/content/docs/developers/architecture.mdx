@@ -19,7 +19,7 @@ Web / Desktop / Mobile / CLI
      local daemon ─── AI coding tools
 ```
 
-For a product-facing explanation, see [How Delegora works](/how-multica-works). This page focuses on how the code is layered.
+For a product-facing explanation, see [How Delegora works](/how-delegora-works). This page focuses on how the code is layered.
 
 ## Repository layout
 
@@ -56,7 +56,7 @@ apps/web/platform/         Next.js routing adapter
 apps/desktop/.../platform/ Electron routing adapter
 ```
 
-Mobile does not reuse these React pages. It may import types and pure functions from `@multica/core`, but it owns its UI, query keys, state, realtime subscriptions, and release process.
+Mobile does not reuse these React pages. It may import types and pure functions from `@delegora/core`, but it owns its UI, query keys, state, realtime subscriptions, and release process.
 
 ## Frontend state
 

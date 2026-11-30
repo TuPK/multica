@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { DocFolder, DocSummary } from "@multica/core/types";
+import type { DocFolder, DocSummary } from "@delegora/core/types";
 import { canDropInto, folderAndDescendants } from "./doc-tree";
 
 const folders = [

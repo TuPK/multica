@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { PluginPackage } from "@multica/core/types";
+import type { PluginPackage } from "@delegora/core/types";
 import { renderWithI18n } from "../test/i18n";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
 
@@ -17,25 +17,25 @@ const mocks = vi.hoisted(() => ({
   meta: undefined as undefined | Record<string, unknown>,
 }));
 
-vi.mock("@multica/core/config", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/config")>()),
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: (key: string, fallback: boolean) => key === "durable_open" ? mocks.open : fallback,
 }));
 
-vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
+vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
-vi.mock("@multica/core/paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/paths")>()),
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
   useWorkspacePaths: () => ({ hub: () => "/acme/hub" }),
 }));
 
-vi.mock("@multica/core/auth", () => ({
+vi.mock("@delegora/core/auth", () => ({
   useAuthStore: (selector: (state: { user: { id: string } }) => unknown) =>
     selector({ user: { id: "me" } }),
 }));
 
-vi.mock("@multica/core/hub", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@multica/core/hub")>();
+vi.mock("@delegora/core/hub", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@delegora/core/hub")>();
   return {
     ...actual,
     useHubItem: () => ({ item: mocks.item, isLoading: false, isError: false }),
@@ -61,7 +61,7 @@ vi.mock("@multica/core/hub", async (importOriginal) => {
   };
 });
 
-vi.mock("@multica/core/plugins", () => ({
+vi.mock("@delegora/core/plugins", () => ({
   pluginPackagesOptions: () => ({
     queryKey: ["plugin-packages"],
     queryFn: async () => ({ packages: mocks.packages }),
@@ -72,7 +72,7 @@ vi.mock("@multica/core/plugins", () => ({
   }),
 }));
 
-vi.mock("@multica/core/workspace/queries", () => ({
+vi.mock("@delegora/core/workspace/queries", () => ({
   memberListOptions: () => ({ queryKey: ["members"], queryFn: async () => [] }),
   skillDetailOptions: () => ({ queryKey: ["skill"], queryFn: async () => null }),
   skillVersionsOptions: () => ({ queryKey: ["skill-versions"], queryFn: async () => [] }),
@@ -90,7 +90,7 @@ vi.mock("@tanstack/react-virtual", () => ({
   }),
 }));
 
-vi.mock("@multica/ui/hooks/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@delegora/ui/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
 import { HubItemPage } from "./hub-item-page";
 
@@ -257,7 +257,7 @@ describe("HubItemPage", () => {
 
   it("opens a fresh bundle link for the item", async () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    const { fetchHubBundleDownload } = await import("@multica/core/hub");
+    const { fetchHubBundleDownload } = await import("@delegora/core/hub");
     mocks.item = pluginItem();
     mocks.packages = [plugin];
     const user = userEvent.setup();

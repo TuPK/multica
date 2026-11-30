@@ -41,7 +41,7 @@ func TestFinalizeAutoMergesDeliveredBranchIntoCheckedOutBranch(t *testing.T) {
 	if _, err := gitTry(t, repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+branch); err == nil {
 		t.Errorf("branch %s still exists after a successful merge", branch)
 	}
-	if refs := gitRun(t, repo, "for-each-ref", "--format=%(refname)", "refs/multica"); refs != "" {
+	if refs := gitRun(t, repo, "for-each-ref", "--format=%(refname)", "refs/delegora"); refs != "" {
 		t.Errorf("snapshot refs left behind after a merge:\n%s", refs)
 	}
 

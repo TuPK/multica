@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
-import type { Agent, AgentSkillSummary, AgentTask, MemberWithUser, Squad, TimelineEntry } from "@multica/core/types";
+import type { Agent, AgentSkillSummary, AgentTask, MemberWithUser, Squad, TimelineEntry } from "@delegora/core/types";
 import { createEditorExtensions } from "../../editor/extensions";
 import { resolveIssueSlashSkills, type IssueSlashSkillContext } from "./use-quick-action-menu";
 

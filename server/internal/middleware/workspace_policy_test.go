@@ -10,8 +10,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/multica-ai/multica/server/internal/workspacepolicy"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/workspacepolicy"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 const policyOtherWorkspace = "44444444-4444-4444-8444-444444444444"

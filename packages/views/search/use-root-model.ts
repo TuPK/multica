@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CommandBarContext } from "@multica/core/command-bar";
-import { useFeatureEnabled } from "@multica/core/config";
-import { DOCS_V1_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { WORKSPACE_PAGES, type WorkspacePageKey } from "@multica/core/paths";
-import { useIsGuest } from "@multica/core/permissions";
-import { partitionAggregatedSearchResults } from "@multica/core/search/cancelled-rank";
-import type { SearchDocResult, SearchIssueResult, SearchProjectResult } from "@multica/core/types";
+import type { CommandBarContext } from "@delegora/core/command-bar";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { WORKSPACE_PAGES, type WorkspacePageKey } from "@delegora/core/paths";
+import { useIsGuest } from "@delegora/core/permissions";
+import { partitionAggregatedSearchResults } from "@delegora/core/search/cancelled-rank";
+import type { SearchDocResult, SearchIssueResult, SearchProjectResult } from "@delegora/core/types";
 import { useComposioAvailable } from "../common/use-composio-available";
 import { useT } from "../i18n";
 import { useAgentCommandGroup, useAutopilotCommandGroup, useChatCommandGroup, useInboxCommandGroup, useProjectCommandGroup } from "./commands/context-commands";

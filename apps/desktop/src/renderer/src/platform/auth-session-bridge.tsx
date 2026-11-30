@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAuthStore, type AuthStatus } from "@multica/core/auth";
+import { useAuthStore, type AuthStatus } from "@delegora/core/auth";
 
 export function authSessionReportValue(
   status: AuthStatus,

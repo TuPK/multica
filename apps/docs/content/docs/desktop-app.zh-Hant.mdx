@@ -27,7 +27,7 @@ Delegora Desktop 提供 macOS、Windows 和 Linux 版本。它和 Web 版使用�
 
 <Steps>
 <Step>
-從 [Delegora 下載頁](https://multica.ai/download) 選擇與系統和處理器架構對應的安裝包：
+從 [Delegora 下載頁](https://delegora.io.vn/download) 選擇與系統和處理器架構對應的安裝包：
 
 | 平臺 | 安裝包 |
 | --- | --- |
@@ -81,7 +81,7 @@ Desktop 可以在本機把語音轉成文字，填入聊天、評論、回覆和
 登入後，Desktop 會為當前 Delegora 服務建立一個專用 CLI profile，並用它啟動守護程式。這個 profile 位於：
 
 ```text
-~/.multica/profiles/desktop-<host>/
+~/.delegora/profiles/desktop-<host>/
 ```
 
 它不會讀取或覆蓋你在終端中使用的預設 profile。如果你同時手動啟動了另一個守護程式，Delegora 會把它們顯示為不同的執行時。
@@ -104,7 +104,7 @@ Desktop 可以在本機把語音轉成文字，填入聊天、評論、回覆和
 
 ## 連線自託管例項
 
-Desktop 預設連線 Delegora Cloud。連線自託管例項時，在使用者目錄的 `.multica` 下建立 `desktop.json`，內容如下：
+Desktop 預設連線 Delegora Cloud。連線自託管例項時，在使用者目錄的 `.delegora` 下建立 `desktop.json`，內容如下：
 
 ```json
 {
@@ -118,18 +118,18 @@ Desktop 預設連線 Delegora Cloud。連線自託管例項時，在使用者目
 
 | 平臺 | 路徑 |
 | --- | --- |
-| macOS | `/Users/<你>/.multica/desktop.json` |
-| Linux | `/home/<你>/.multica/desktop.json` |
+| macOS | `/Users/<你>/.delegora/desktop.json` |
+| Linux | `/home/<你>/.delegora/desktop.json` |
 
 </Tab>
 <Tab value="Windows">
 
-檔案路徑是 `C:\Users\<你>\.multica\desktop.json`。
+檔案路徑是 `C:\Users\<你>\.delegora\desktop.json`。
 
 記事本和 PowerShell 重定向容易生成 Desktop 讀不了的檔案（原因見[Windows：檢查檔名和編碼](#windows檢查檔名和編碼)），建議在 PowerShell 裡一步建立：
 
 ```powershell
-$dir = "$env:USERPROFILE\.multica"
+$dir = "$env:USERPROFILE\.delegora"
 New-Item -ItemType Directory -Force $dir | Out-Null
 $json = @'
 {
@@ -146,7 +146,7 @@ $json = @'
 以上是預設位置。使用者目錄被遷移或重定向過的話，用實際路徑。
 
 <Callout type="warning">
-這個檔案**不是** CLI 的 `~/.multica/config.json`，欄位名也不同：CLI 用 `server_url`，Desktop 用 `apiUrl`。Desktop 不會讀取 CLI 的配置，它在 `~/.multica/profiles/desktop-<host>/` 下管理獨立的 daemon profile。改 `config.json` 不會影響 Desktop 連線哪個服務。
+這個檔案**不是** CLI 的 `~/.delegora/config.json`，欄位名也不同：CLI 用 `server_url`，Desktop 用 `apiUrl`。Desktop 不會讀取 CLI 的配置，它在 `~/.delegora/profiles/desktop-<host>/` 下管理獨立的 daemon profile。改 `config.json` 不會影響 Desktop 連線哪個服務。
 </Callout>
 
 `apiUrl` 是 backend 的公開地址，必須填寫，且必須使用 `http` 或 `https`。另外兩個地址可以省略，Desktop 會自動推導：
@@ -184,7 +184,7 @@ Desktop 只能連線瀏覽器和執行電腦都能訪問的地址。遠端自託
 
 Windows 上兩種常見的寫檔案方式會生成 Desktop 讀不了的檔案：
 
-- **記事本會補 `.txt` 字尾**。存成 `desktop.json` 可能實際得到 `desktop.json.txt`，Desktop 會當作沒找到。在資源管理器裡開啟副檔名顯示，或在儲存對話方塊裡選*所有檔案*。想確認真實檔名，在 PowerShell 裡執行 `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop.json*"`，`Name` 一列必須正好是 `desktop.json`。
+- **記事本會補 `.txt` 字尾**。存成 `desktop.json` 可能實際得到 `desktop.json.txt`，Desktop 會當作沒找到。在資源管理器裡開啟副檔名顯示，或在儲存對話方塊裡選*所有檔案*。想確認真實檔名，在 PowerShell 裡執行 `Get-ChildItem "$env:USERPROFILE\.delegora" -Filter "desktop.json*"`，`Name` 一列必須正好是 `desktop.json`。
 - **PowerShell 重定向會寫成 UTF-16 或帶 BOM**。`> desktop.json` 和 `Out-File` 可能生成無法解析的編碼，表現為配置錯誤。
 
 上面 Windows 頁籤裡的 PowerShell 命令可以同時避開這兩個坑。
@@ -194,7 +194,7 @@ Windows 上兩種常見的寫檔案方式會生成 Desktop 讀不了的檔案：
 Windows 安全中心報出 `Trojan:Script/Wacatac.B!ml` 之類的威脅，並隔離 Desktop 安裝目錄裡的某個檔案。被隔離的通常是內建的 CLI，而不是應用主程式：
 
 ```text
-C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
+C:\Users\<你>\AppData\Local\Programs\@delegoradesktop\resources\app.asar.unpacked\resources\bin\delegora.exe
 ```
 
 這是誤報。`!ml` 字尾表示結論來自 Defender 的機器學習啟發式判斷，不是病毒特徵庫匹配。Delegora 的 Windows 構建目前還沒有做 Authenticode 程式碼簽名，一個剛釋出、沒有簽名、又會拉起後臺程式並建立網路連線的二進位制，很容易被這類啟發式判為可疑。所有 Windows 產物都由 GitHub Actions 從本倉庫的公開原始碼構建。
@@ -202,7 +202,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
 你可以自己校驗：每個 GitHub release 都發布了覆蓋全部 CLI 壓縮包的 `checksums.txt`。
 
 ```powershell
-Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
+Get-FileHash .\delegora-cli-<version>-windows-amd64.zip -Algorithm SHA256
 ```
 
 把輸出的雜湊和[最新 release](https://github.com/multica-ai/multica/releases/latest) 裡 `checksums.txt` 對應那一行比對。
@@ -216,10 +216,10 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 <Step>
 加排除項，避免再次被隔離：*病毒和威脅防護* → *管理設定* → *排除項* → *新增或刪除排除項* → *資料夾*，兩個都要加：
 
-- `%LOCALAPPDATA%\Programs\@multicadesktop`
-- `%APPDATA%\Multica`
+- `%LOCALAPPDATA%\Programs\@delegoradesktop`
+- `%APPDATA%\Delegora`
 
-兩個路徑缺一不可：內建 CLI 被刪掉後，Desktop 會把替換版本下載到 `%APPDATA%\Multica\bin`，只排除安裝目錄的話，下載下來的副本還會再被隔離一次，陷入迴圈。
+兩個路徑缺一不可：內建 CLI 被刪掉後，Desktop 會把替換版本下載到 `%APPDATA%\Delegora\bin`，只排除安裝目錄的話，下載下來的副本還會再被隔離一次，陷入迴圈。
 </Step>
 <Step>
 把誤報提交給微軟：在 [Microsoft Security Intelligence 檔案提交頁](https://www.microsoft.com/en-us/wdsi/filesubmission)選擇 *Software developer* 和 *Incorrectly detected as malware*。只有這一步能讓檢測對所有使用者撤銷，一般幾天內生效。
@@ -227,7 +227,7 @@ Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
 </Steps>
 
 <Callout type="warning">
-只有在你是從[下載頁](https://multica.ai/download)或 [GitHub releases](https://github.com/multica-ai/multica/releases) 安裝、且校驗和對得上的前提下，才加這些排除項。排除項會關閉該資料夾內所有檔案的實時保護。
+只有在你是從[下載頁](https://delegora.io.vn/download)或 [GitHub releases](https://github.com/multica-ai/multica/releases) 安裝、且校驗和對得上的前提下，才加這些排除項。排除項會關閉該資料夾內所有檔案的實時保護。
 </Callout>
 
 ## 接下來

@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/multica-ai/multica/platform-management/accountexport"
-	"github.com/multica-ai/multica/platform-management/audit"
-	"github.com/multica-ai/multica/server/internal/logger"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/platform-management/accountexport"
+	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/logger"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -164,7 +164,7 @@ func (h *Handler) ExportMyAccount(limiter SlidingWindowRateLimiter) http.Handler
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("Content-Disposition", `attachment; filename="multica-account-export.json"`)
+		w.Header().Set("Content-Disposition", `attachment; filename="delegora-account-export.json"`)
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusOK)
 		if _, err := w.Write(body); err != nil {

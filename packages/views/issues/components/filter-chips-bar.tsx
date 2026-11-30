@@ -1,11 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@multica/core/appearance";
-import { useIssueStatuses } from "@multica/core/issue-statuses/hooks";
+import { useReducedMotion } from "@delegora/core/appearance";
+import { useIssueStatuses } from "@delegora/core/issue-statuses/hooks";
 import { useStatusLabel } from "../utils/status-label";
 import { useMemo, type ReactNode } from "react";
-import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
+import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@delegora/ui/lib/motion";
 import {
   Bot,
   CalendarClock,
@@ -21,34 +21,34 @@ import {
   User,
   UserPen,
   X,
-} from "@multica/ui/icons";
+} from "@delegora/ui/icons";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@multica/ui/components/ui/button";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { cn } from "@multica/ui/lib/utils";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { memberListOptions, agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { projectListOptions } from "@multica/core/projects/queries";
-import { PROJECT_STATUS_CONFIG } from "@multica/core/projects/config";
-import { labelListOptions } from "@multica/core/labels/queries";
-import { propertyListOptions } from "@multica/core/properties";
-import { isActorPropertyType, parseActorRef, propertyFilterValueKey, type PropertyFilterValue } from "@multica/core/types";
+import { Button } from "@delegora/ui/components/ui/button";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { cn } from "@delegora/ui/lib/utils";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { memberListOptions, agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { projectListOptions } from "@delegora/core/projects/queries";
+import { PROJECT_STATUS_CONFIG } from "@delegora/core/projects/config";
+import { labelListOptions } from "@delegora/core/labels/queries";
+import { propertyListOptions } from "@delegora/core/properties";
+import { isActorPropertyType, parseActorRef, propertyFilterValueKey, type PropertyFilterValue } from "@delegora/core/types";
 import {
   type ActorFilterValue,
   type FilterDimension,
   type FilterSnapshot,
   type IssueDateFilter,
   type NegatableFilterDimension,
-} from "@multica/core/issues/stores/view-store";
+} from "@delegora/core/issues/stores/view-store";
 import {
   actorFilterKey,
   type IssueViewBaseline,
-} from "@multica/core/issue-views/baseline";
-import { useViewStore, useViewStoreApi } from "@multica/core/issues/stores/view-store-context";
+} from "@delegora/core/issue-views/baseline";
+import { useViewStore, useViewStoreApi } from "@delegora/core/issues/stores/view-store-context";
 import {
   advancedFilterSignature,
   countAdvancedConditions,
-} from "@multica/core/issues/stores/filter-tree";
+} from "@delegora/core/issues/stores/filter-tree";
 import { DUE_DATE_LABEL_KEY, RELATION_LABEL_KEY } from "./filter-field-options";
 import { usePropertyValueName } from "./property-filter-options";
 import { StatusIcon } from "./status-icon";
@@ -56,7 +56,7 @@ import { PriorityIcon } from "./priority-icon";
 import { ActorAvatar } from "../../common/actor-avatar";
 import { useProjectStatusLabels } from "../../projects/components/labels";
 import { useT } from "../../i18n";
-import { paletteColor } from "@multica/core/appearance";
+import { paletteColor } from "@delegora/core/appearance";
 
 /** One rendered chip: a dimension with its selected values summarised. */
 export interface FilterChip {

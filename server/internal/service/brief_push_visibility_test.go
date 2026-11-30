@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // A brief push names pending decisions with the recipient's project scope: a
@@ -47,7 +47,7 @@ func TestBriefPushVisibility_HiddenDecisionIsNotNamed(t *testing.T) {
 		for _, b := range s.msg.Buttons {
 			text += " " + b.Label + " " + b.CallbackData + " " + b.LinkURL
 		}
-		switch uuidString(s.binding.MulticaUserID) {
+		switch uuidString(s.binding.DelegoraUserID) {
 		case member:
 			memberText = text
 		case f.owner:

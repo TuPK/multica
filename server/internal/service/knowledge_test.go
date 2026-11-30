@@ -11,10 +11,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/multica-ai/multica/server/internal/knowledge"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util/secretbox"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/knowledge"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 type knowledgeEnv struct {
@@ -137,7 +137,7 @@ func TestKnowledgeEnableProvisionsEverything(t *testing.T) {
 
 	// The tenant is named after the workspace, and the key is stored sealed.
 	tenants := e.fake.Tenants()
-	if len(tenants) != 1 || tenants[0].Name != "multica-"+e.wsID {
+	if len(tenants) != 1 || tenants[0].Name != "delegora-"+e.wsID {
 		t.Fatalf("tenants = %+v", tenants)
 	}
 	row, err := e.q.GetWorkspaceKnowledge(context.Background(), e.ws)

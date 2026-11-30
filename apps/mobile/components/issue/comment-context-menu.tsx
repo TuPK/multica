@@ -11,7 +11,7 @@ import { router } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { useQuery } from "@tanstack/react-query";
-import type { Reaction, TimelineEntry } from "@multica/core/types";
+import type { Reaction, TimelineEntry } from "@delegora/core/types";
 import { useAuthStore } from "@/data/auth-store";
 import { useWorkspaceStore } from "@/data/workspace-store";
 import { useCommentSelectStore } from "@/data/comment-select-store";

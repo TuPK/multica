@@ -18,9 +18,9 @@ import { ChannelChatDemo } from "@/components/demos/channel-chat-demo";
 | エージェントとの DM | 対応 | 対応 | 対応 | 対応 | 対応 | QR コードをスキャンしたアカウントのみ |
 | グループまたはチャンネル | Bot を @メンションするとトリガー | Bot を @メンションするとトリガー | Bot を @メンションするとトリガー | Bot を @メンションするとトリガー | Bot を @メンション、または Bot に返信するとトリガー | 非対応 |
 | タスクの作成 | `/issue` メッセージコマンド。入力内容からそのまま作成 | `/issue` スラッシュコマンド。エージェントが説明を整理してから作成 | `/issue` メッセージコマンド。入力内容からそのまま作成 | `/issue` メッセージコマンド。入力内容からそのまま作成 | `/issue` メッセージコマンド。入力内容からそのまま作成 | `/issue` メッセージコマンド。入力内容からそのまま作成 |
-| コマンドの確認 | `/help` | `@Multica /help` | `/help` | `/help` | `/help` | `/help` |
-| 新しい Chat を開始 | `/new [メッセージ]` | DM: `/new [メッセージ]`、チャンネル/スレッド: `@Multica /new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` |
-| 現在の Chat のコンテキストをクリア | `/clear [メッセージ]` | DM: `/clear [メッセージ]`、チャンネル/スレッド: `@Multica /clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` |
+| コマンドの確認 | `/help` | `@Delegora /help` | `/help` | `/help` | `/help` | `/help` |
+| 新しい Chat を開始 | `/new [メッセージ]` | DM: `/new [メッセージ]`、チャンネル/スレッド: `@Delegora /new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` | `/new [メッセージ]` |
+| 現在の Chat のコンテキストをクリア | `/clear [メッセージ]` | DM: `/clear [メッセージ]`、チャンネル/スレッド: `@Delegora /clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` | `/clear [メッセージ]` |
 | 接続方式 | プラットフォームの常時接続 | Socket Mode | Stream モード | プラットフォームの常時接続 | `getUpdates` long polling | iLink ロングポーリング |
 
 新規接続は現在、中国本土版の Feishu でのみ利用できます。既存の国際版 Lark 接続は、引き続き利用および管理できます。
@@ -57,13 +57,13 @@ Bot を @メンションしていないチャンネルメッセージはエー�
 
 ## 会話コンテキストを操作する
 
-DM で `/help`（Slack では `@Multica /help`）を送信するか、グループやチャンネルで Bot を @メンションして `/help` を送信すると、利用可能なコマンドが表示されます。`/help`、`/new [メッセージ]`、`/clear [メッセージ]`、`/issue <タイトル>`（2 行目以降は説明）です。WeCom と WeChat（DM のみ）でも利用できます。Delegora は直接返信し、Chat や実行を作成せず、現在の Chat も変更しません。Slack の `@Multica /help` ではメッセージコマンドが表示されます。ネイティブ `/issue <説明>` は、エージェントが説明からタスクを作成する別のフローです。
+DM で `/help`（Slack では `@Delegora /help`）を送信するか、グループやチャンネルで Bot を @メンションして `/help` を送信すると、利用可能なコマンドが表示されます。`/help`、`/new [メッセージ]`、`/clear [メッセージ]`、`/issue <タイトル>`（2 行目以降は説明）です。WeCom と WeChat（DM のみ）でも利用できます。Delegora は直接返信し、Chat や実行を作成せず、現在の Chat も変更しません。Slack の `@Delegora /help` ではメッセージコマンドが表示されます。ネイティブ `/issue <説明>` は、エージェントが説明からタスクを作成する別のフローです。
 
 `/new` は新しい Delegora Chat を作成し、その外部会話からの後続メッセージを新しい Chat へルーティングします。`/new <メッセージ>` では、そのメッセージが最初のターンになります。以前の Chat は Delegora に保存され、引き続き利用できます。
 
 `/clear` は現在の Delegora Chat を維持したまま、エージェントから見えるコンテキストだけを新しくします。Chat の全履歴は Delegora に残りますが、エージェントは境界より前のメッセージを取得できません。`/clear <メッセージ>` では、そのメッセージが新しいコンテキストの最初のターンになります。引数なしの `/clear` は次の実メッセージに適用されます。
 
-Slack の DM では、`/new` と `/clear` はネイティブスラッシュコマンドです。ネイティブ slash command payload ではチャンネル内の対象スレッドを特定できないため、対象スレッドで `@Multica /new [メッセージ]` または `@Multica /clear [メッセージ]` を送信してください。
+Slack の DM では、`/new` と `/clear` はネイティブスラッシュコマンドです。ネイティブ slash command payload ではチャンネル内の対象スレッドを特定できないため、対象スレッドで `@Delegora /new [メッセージ]` または `@Delegora /clear [メッセージ]` を送信してください。
 
 ## セッションの分離
 
@@ -99,12 +99,12 @@ Delegora がエージェントを実行するのは、アカウント連携が�
 セルフホスト環境では、Delegora が接続エンドポイントを有効にする前に、プラットフォームごとに 32 バイトの暗号化キーを設定する必要があります。
 
 ```dotenv
-MULTICA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
-MULTICA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_LARK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_SLACK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_DINGTALK_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WECOM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_TELEGRAM_SECRET_KEY=<base64-encoded 32-byte key>
+DELEGORA_WEIXIN_SECRET_KEY=<base64-encoded 32-byte key>
 ```
 
 これらのキーは、保存された Bot の認証情報を暗号化します。生成、保管、ローテーションの方法は[環境変数](/environment-variables)を参照してください。Delegora Cloud ではすでに設定済みです。
@@ -114,7 +114,7 @@ WeCom の返信は、1 つのプロセスが保持する WebSocket からしか�
 - **シャード / デュアルリレーモード**（`REDIS_URL` を設定、Redis がある場合のデフォルト）：返信は接続を保持するレプリカへ転送されて配信されるため、マルチレプリカで運用できます。
 - **レガシーリレーモード、または Redis なし**：返信は破棄されます。この構成では WeCom を有効にしたバックエンドを単一レプリカで運用してください。
 
-どのモードでも、どのレプリカも接続を保持していない瞬間（全て再接続中）に生成された返信は配信されません。転送したレプリカは後から、いずれかのレプリカがその配信を引き受けたかを確認し、誰も引き受けていなければ `multica_wecom_outbound_dropped_total{reason="no_live_connection"}` を加算します。取りこぼしの頻度はこの指標で確認できます。この損失が許容できない場合は、単一レプリカが最も保守的な構成です。
+どのモードでも、どのレプリカも接続を保持していない瞬間（全て再接続中）に生成された返信は配信されません。転送したレプリカは後から、いずれかのレプリカがその配信を引き受けたかを確認し、誰も引き受けていなければ `delegora_wecom_outbound_dropped_total{reason="no_live_connection"}` を加算します。取りこぼしの頻度はこの指標で確認できます。この損失が許容できない場合は、単一レプリカが最も保守的な構成です。
 
 ## 次のステップ
 

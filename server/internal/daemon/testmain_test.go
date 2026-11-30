@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // TestMain redirects the home environment variables to one scratch directory
@@ -21,18 +21,18 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	}
 	for _, key := range []string{
-		"MULTICA_AGENT_ID",
-		"MULTICA_TASK_ID",
-		"MULTICA_TOKEN",
-		"MULTICA_DAEMON_PORT",
-		"MULTICA_WORKSPACE_ID",
-		"MULTICA_SERVER_URL",
-		"MULTICA_TASK_CONFIG_ROOT",
+		"DELEGORA_AGENT_ID",
+		"DELEGORA_TASK_ID",
+		"DELEGORA_TOKEN",
+		"DELEGORA_DAEMON_PORT",
+		"DELEGORA_WORKSPACE_ID",
+		"DELEGORA_SERVER_URL",
+		"DELEGORA_TASK_CONFIG_ROOT",
 	} {
 		os.Unsetenv(key)
 	}
 
-	scratchHome, err := testutil.IsolateUserHome("multica-daemon-tests-home-")
+	scratchHome, err := testutil.IsolateUserHome("delegora-daemon-tests-home-")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "isolate internal/daemon test home: %v\n", err)
 		os.Exit(1)

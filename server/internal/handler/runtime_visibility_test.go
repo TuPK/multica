@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/internal/util"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // TestCanUseRuntimeForAgent_Pure exercises the pure predicate behind the
@@ -94,7 +94,7 @@ func runtimeVisibilityFixture(t *testing.T) (runtimeID, runtimeOwnerID, plainMem
 		INSERT INTO "user" (name, email)
 		VALUES ('Runtime Owner', $1)
 		RETURNING id
-	`, handlerTestUniqueEmail("runtime-owner@multica.test")).Scan(&runtimeOwnerID); err != nil {
+	`, handlerTestUniqueEmail("runtime-owner@delegora.test")).Scan(&runtimeOwnerID); err != nil {
 		t.Fatalf("create runtime owner user: %v", err)
 	}
 	t.Cleanup(func() {
@@ -113,7 +113,7 @@ func runtimeVisibilityFixture(t *testing.T) (runtimeID, runtimeOwnerID, plainMem
 		INSERT INTO "user" (name, email)
 		VALUES ('Plain Runtime Member', $1)
 		RETURNING id
-	`, handlerTestUniqueEmail("plain-runtime-member@multica.test")).Scan(&plainMemberID); err != nil {
+	`, handlerTestUniqueEmail("plain-runtime-member@delegora.test")).Scan(&plainMemberID); err != nil {
 		t.Fatalf("create plain member user: %v", err)
 	}
 	t.Cleanup(func() {

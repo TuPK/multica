@@ -32,8 +32,8 @@ async function openGovernance(browser: Browser, client: TestApiClient, slug: str
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.addInitScript((t) => {
-    localStorage.setItem("multica_token", t);
-    localStorage.setItem("multica:chat:isOpen", "false");
+    localStorage.setItem("delegora_token", t);
+    localStorage.setItem("delegora:chat:isOpen", "false");
   }, token);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/${slug}/governance${tab ? `?tab=${tab}` : ""}`, { waitUntil: "domcontentloaded" });

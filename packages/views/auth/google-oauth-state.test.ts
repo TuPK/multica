@@ -70,10 +70,10 @@ describe("google-oauth-state", () => {
 
   it("builds Desktop callback URLs with optional nonce", () => {
     expect(buildDesktopCallbackUrl("jwt-1")).toBe(
-      "multica://auth/callback?token=jwt-1",
+      "delegora://auth/callback?token=jwt-1",
     );
     expect(buildDesktopCallbackUrl("jwt-1", "nonce-42")).toBe(
-      "multica://auth/callback?token=jwt-1&nonce=nonce-42",
+      "delegora://auth/callback?token=jwt-1&nonce=nonce-42",
     );
   });
 });

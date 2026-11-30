@@ -112,7 +112,7 @@ export function isDynamicBlockLanguage(language: unknown): language is "html" | 
  * Transaction meta: the position of the dynamic block whose source should
  * open. The NodeView at that position switches to its source view.
  */
-export const OPEN_BLOCK_SOURCE_META = "multica:openBlockSource";
+export const OPEN_BLOCK_SOURCE_META = "delegora:openBlockSource";
 
 /** Whether `node` at `pos` is a dynamic block currently showing its preview. */
 function isPreviewedBlock(editor: Editor, typeName: string, node: PMNode | null | undefined, pos: number): boolean {

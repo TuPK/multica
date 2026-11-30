@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { docCommentsOptions, docDetailOptions } from "@multica/core/docs";
-import { useAuthStore } from "@multica/core/auth";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import { useWS } from "@multica/core/realtime";
+import { docCommentsOptions, docDetailOptions } from "@delegora/core/docs";
+import { useAuthStore } from "@delegora/core/auth";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import { useWS } from "@delegora/core/realtime";
 import { useWarmRoute } from "../../navigation";
 import { findDocSession, liveEditingOff, prefetchDocLive } from "./doc-live-session";
 

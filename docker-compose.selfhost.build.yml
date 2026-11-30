@@ -3,7 +3,7 @@
 
 services:
   backend:
-    image: multica-backend:dev
+    image: delegora-backend:dev
     build:
       context: .
       dockerfile: Dockerfile
@@ -13,7 +13,7 @@ services:
         DATE: ${DATE:-unknown}
 
   frontend:
-    image: multica-web:dev
+    image: delegora-web:dev
     build:
       context: .
       dockerfile: Dockerfile.web
@@ -21,7 +21,7 @@ services:
         NEXT_PUBLIC_APP_VERSION: dev
 
   collab:
-    image: multica-collab:dev
+    image: delegora-collab:dev
     build:
       context: .
       dockerfile: Dockerfile.collab

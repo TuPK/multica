@@ -30,7 +30,7 @@ let target: Target;
 
 test.beforeAll(async ({ browser }) => {
   test.skip(!enabled, "set PERF_SCENARIO=inbox-heap");
-  expect(process.env.MULTICA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
+  expect(process.env.DELEGORA_DEV_PROFILE, "run through `make env-exec` against an isolated environment").toMatch(/^dev-/);
   test.setTimeout(900_000);
   const api = await perfApi();
   token = api.getToken()!;

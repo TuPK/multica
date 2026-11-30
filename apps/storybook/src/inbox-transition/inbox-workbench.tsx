@@ -21,16 +21,16 @@ import {
   Sparkles,
   Undo2,
   X,
-} from "@multica/ui/icons";
-import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { MulticaBleedMark } from "@multica/ui/components/common/multica-graphics";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Kbd } from "@multica/ui/components/ui/kbd";
-import { Skeleton } from "@multica/ui/components/ui/skeleton";
-import { cn } from "@multica/ui/lib/utils";
+} from "@delegora/ui/icons";
+import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { DelegoraBleedMark } from "@delegora/ui/components/common/delegora-graphics";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Kbd } from "@delegora/ui/components/ui/kbd";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { cn } from "@delegora/ui/lib/utils";
 import type { Lang } from "../voice-input/copy";
 import { useStoryEnv } from "../voice-input/env";
 import { ACTORS, createSeedIssues, type DemoInboxIssue, type IssuePriority, type IssueStatus } from "./data";
@@ -1180,7 +1180,7 @@ export function InboxWorkbench({
                   bodyEnterClass,
                 )}
               >
-                <MulticaBleedMark
+                <DelegoraBleedMark
                   enterDelay={0.15}
                   className="pointer-events-none absolute -right-[12%] -bottom-[24%] w-[min(460px,52%)] text-muted"
                 />

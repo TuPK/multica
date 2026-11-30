@@ -3,19 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Building2, Loader2, Pencil, Plug, ShieldCheck } from "@multica/ui/icons";
-import { Badge } from "@multica/ui/components/ui/badge";
-import { Button } from "@multica/ui/components/ui/button";
-import { Input } from "@multica/ui/components/ui/input";
-import { Textarea } from "@multica/ui/components/ui/textarea";
-import { cn } from "@multica/ui/lib/utils";
-import { ApiError, api } from "@multica/core/api";
-import { useAuthStore } from "@multica/core/auth";
-import { useFeatureEnabled } from "@multica/core/config";
-import { useQuestionOpenedAt } from "@multica/core/durable/attention";
-import { COMPOSIO_MCP_APPS_FLAG } from "@multica/core/feature-flags";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { FEATURE_LOCKED_CODE, workspaceFeatureKeys } from "@multica/core/billing";
+import { Building2, Loader2, Pencil, Plug, ShieldCheck } from "@delegora/ui/icons";
+import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Input } from "@delegora/ui/components/ui/input";
+import { Textarea } from "@delegora/ui/components/ui/textarea";
+import { cn } from "@delegora/ui/lib/utils";
+import { ApiError, api } from "@delegora/core/api";
+import { useAuthStore } from "@delegora/core/auth";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
+import { COMPOSIO_MCP_APPS_FLAG } from "@delegora/core/feature-flags";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { FEATURE_LOCKED_CODE, workspaceFeatureKeys } from "@delegora/core/billing";
 import {
   appCatalogOptions,
   appsOverviewOptions,
@@ -24,10 +24,10 @@ import {
   issueAppRequestsOptions,
   useDecideAppRequest,
   useDismissTeamAppRequests,
-} from "@multica/core/connected-apps";
-import { useActorName } from "@multica/core/workspace/hooks";
-import type { AppRequest } from "@multica/core/types";
-import { useWorkspacePaths } from "@multica/core/paths";
+} from "@delegora/core/connected-apps";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import type { AppRequest } from "@delegora/core/types";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { useLocale, useT } from "../i18n";
 import { AppLink, useNavigation } from "../navigation";
 import { appAccountStatus } from "./app-status";

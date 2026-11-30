@@ -17,20 +17,20 @@ import {
   Pencil,
   Plus,
   Trash2,
-} from "@multica/ui/icons";
-import { Button } from "@multica/ui/components/ui/button";
-import { Collapsible, CollapsibleContent } from "@multica/ui/components/ui/collapsible";
-import { IconButton } from "@multica/ui/components/common/icon-button";
-import { cn } from "@multica/ui/lib/utils";
-import { TruncatedTooltip } from "@multica/ui/components/common/truncated-tooltip";
-import { Input } from "@multica/ui/components/ui/input";
+} from "@delegora/ui/icons";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Collapsible, CollapsibleContent } from "@delegora/ui/components/ui/collapsible";
+import { IconButton } from "@delegora/ui/components/common/icon-button";
+import { cn } from "@delegora/ui/lib/utils";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@multica/ui/components/ui/dialog";
+} from "@delegora/ui/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -39,13 +39,13 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogCancel,
-} from "@multica/ui/components/ui/alert-dialog";
+} from "@delegora/ui/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from "@multica/ui/components/ui/dropdown-menu";
+} from "@delegora/ui/components/ui/dropdown-menu";
 import {
   docTreeOptions,
   useCreateDoc,
@@ -57,10 +57,10 @@ import {
   useDeleteDoc,
   useDeleteDocFolder,
   removeDocDraft,
-} from "@multica/core/docs";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { useWorkspacePaths } from "@multica/core/paths";
-import type { DocSummary, DocFolder } from "@multica/core/types";
+} from "@delegora/core/docs";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { useWorkspacePaths } from "@delegora/core/paths";
+import type { DocSummary, DocFolder } from "@delegora/core/types";
 import { AppLink, useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
 import {

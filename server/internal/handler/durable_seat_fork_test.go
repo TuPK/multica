@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/multica-ai/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
 // seatRequest is a request on a seat as the given caller. An agent caller sends the headers

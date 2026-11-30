@@ -3,7 +3,7 @@ package config
 import (
 	"testing"
 
-	"github.com/multica-ai/multica/platform-management/internal/billing"
+	"github.com/TuPK/multica/platform-management/internal/billing"
 )
 
 func TestVatRateOfForeignCurrencyDefaultsToZero(t *testing.T) {

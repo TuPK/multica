@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/db"
-	"github.com/multica-ai/multica/platform-management/pricing"
+	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/pricing"
 )
 
 // Window names accepted by the console. "all" covers the workspace's life, from

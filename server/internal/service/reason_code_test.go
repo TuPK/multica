@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/multica-ai/multica/server/internal/dispatch"
-	db "github.com/multica-ai/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/internal/dispatch"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // TestDispatchFailReasonCode is the regression for Elon must-fix 2, case 1: a
@@ -236,7 +236,7 @@ func TestRuntimeUnusableNotice(t *testing.T) {
 func TestRuntimeProfileNoticeIncludesManualMigrationPath(t *testing.T) {
 	verdict := runtimeVerdict(db.AgentRuntime{
 		Status:   "offline",
-		Metadata: []byte(`{"offline_reason":{"code":"dsh_profile","detail":"the multica DSH profile needs manual migration","installing":false}}`),
+		Metadata: []byte(`{"offline_reason":{"code":"dsh_profile","detail":"the delegora DSH profile needs manual migration","installing":false}}`),
 	}, db.Agent{})
 	if !verdict.Blocked() || verdict.Reason != dispatch.ReasonRuntimeProfileMissing {
 		t.Fatalf("migration must refuse the trigger with the existing profile reason: %+v", verdict)
@@ -246,7 +246,7 @@ func TestRuntimeProfileNoticeIncludesManualMigrationPath(t *testing.T) {
 		"Kit",
 		"https://github.com/multica-ai/dsh-multica-runtime",
 		"`dsh.profile.bundles`",
-		"replace `dsh-profile-multica` with `@multica-ai/dsh-runtime`",
+		"replace `dsh-profile-delegora` with `@multica-ai/dsh-runtime`",
 		"back up",
 		"will not migrate",
 		"core packages",

@@ -8,12 +8,12 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/multica-ai/multica/server/internal/events"
-	"github.com/multica-ai/multica/server/internal/featureflags"
-	"github.com/multica-ai/multica/server/internal/issueworkflow"
-	"github.com/multica-ai/multica/server/internal/testutil"
-	"github.com/multica-ai/multica/server/pkg/featureflag"
-	"github.com/multica-ai/multica/server/pkg/protocol"
+	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/TuPK/multica/server/pkg/protocol"
 )
 
 // Drafts of a flow workflow, the capabilities route, and the routes that check,
@@ -275,7 +275,7 @@ func TestFlowDraft_LimitPerSquad(t *testing.T) {
 func TestFlowDraft_ImportManifestStrict(t *testing.T) {
 	rig := newDraftRig(t, 1)
 	doc := loadFlowFixture(t, "research")
-	good := map[string]any{"format": "multica.flow-manifest/v1", "name": "Research", "doc": doc}
+	good := map[string]any{"format": "delegora.flow-manifest/v1", "name": "Research", "doc": doc}
 
 	var d FlowDraftResponse
 	rig.createDraft(map[string]any{"from": map[string]any{"kind": "manifest", "manifest": good}}).Want(http.StatusCreated).JSON(&d)
@@ -285,10 +285,10 @@ func TestFlowDraft_ImportManifestStrict(t *testing.T) {
 
 	for name, manifest := range map[string]map[string]any{
 		"unknown format": {"format": "other/v9", "name": "x", "doc": doc},
-		"unknown key":    {"format": "multica.flow-manifest/v1", "name": "x", "doc": doc, "extra": true},
-		"broken doc":     {"format": "multica.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "steps": "not a list"}},
-		"newer version":  {"format": "multica.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 3}},
-		"doc too large":  {"format": "multica.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "notes": strings.Repeat("x", issueworkflow.DocMaxBytes+1024)}},
+		"unknown key":    {"format": "delegora.flow-manifest/v1", "name": "x", "doc": doc, "extra": true},
+		"broken doc":     {"format": "delegora.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "steps": "not a list"}},
+		"newer version":  {"format": "delegora.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 3}},
+		"doc too large":  {"format": "delegora.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "notes": strings.Repeat("x", issueworkflow.DocMaxBytes+1024)}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			wantCode(t, rig.createDraft(map[string]any{"name": "Bad", "from": map[string]any{"kind": "manifest", "manifest": manifest}}),
@@ -313,7 +313,7 @@ func TestFlowDraft_ImportManifestStrict(t *testing.T) {
 	rig.patchDraft(d.ID, map[string]any{"revision": d.Revision, "doc": bound}).Want(http.StatusOK)
 	var manifest FlowManifestResponse
 	rig.call(testHandler.ExportFlowDraft, nil, "GET", "/flow-drafts/"+d.ID+"/export", nil, "draftId", d.ID).Want(http.StatusOK).JSON(&manifest)
-	if manifest.Format != "multica.flow-manifest/v1" || strings.Contains(string(manifest.Doc), `"bind"`) {
+	if manifest.Format != "delegora.flow-manifest/v1" || strings.Contains(string(manifest.Doc), `"bind"`) {
 		t.Fatalf("manifest = %s %s", manifest.Format, manifest.Doc)
 	}
 }

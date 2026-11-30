@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 // The stateless check of a manifest: POST /api/flow/validate (spec 7.1, 10, 16.4).
@@ -15,7 +15,7 @@ func (rig *draftRig) manifestOf(doc map[string]any) map[string]any {
 	for _, role := range asMaps(doc["roles"]) {
 		delete(role, "bind")
 	}
-	return map[string]any{"format": "multica.flow-manifest/v1", "name": "Checked", "doc": doc}
+	return map[string]any{"format": "delegora.flow-manifest/v1", "name": "Checked", "doc": doc}
 }
 
 func callValidateFlow(t *testing.T, as func(*http.Request) *http.Request, body any) *testutil.Response {
@@ -54,7 +54,7 @@ func TestValidateFlowManifest_ChecksAManifestAgainstASquad(t *testing.T) {
 	// A document that does not even parse is reported as issues too.
 	out = FlowValidationResponse{}
 	callValidateFlow(t, nil, map[string]any{"manifest": map[string]any{
-		"format": "multica.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "steps": "not a list"},
+		"format": "delegora.flow-manifest/v1", "name": "x", "doc": map[string]any{"version": 2, "steps": "not a list"},
 	}}).Want(http.StatusOK).JSON(&out)
 	if out.OK || len(out.Issues) == 0 {
 		t.Fatalf("an unreadable document validated: %+v", out)
@@ -81,7 +81,7 @@ func TestValidateFlowManifest_PeopleInAManifestAreNotChecked(t *testing.T) {
 	// A manifest carries no people. One that does is read as an import reads it: without them.
 	doc := rig.publishableDoc(rig.agents[0])
 	asMaps(doc["roles"])[0]["bind"] = map[string]any{"agent_ids": []string{"00000000-0000-4000-8000-000000000001"}}
-	manifest := map[string]any{"format": "multica.flow-manifest/v1", "name": "Bound", "doc": doc}
+	manifest := map[string]any{"format": "delegora.flow-manifest/v1", "name": "Bound", "doc": doc}
 	var out FlowValidationResponse
 	callValidateFlow(t, nil, map[string]any{"manifest": manifest, "squad_id": rig.squadID}).Want(http.StatusOK).JSON(&out)
 	for _, issue := range out.Issues {
@@ -97,7 +97,7 @@ func TestValidateFlowManifest_RejectsWhatIsNotAManifest(t *testing.T) {
 	for name, body := range map[string]map[string]any{
 		"no manifest":    {},
 		"other format":   {"manifest": map[string]any{"format": "other/v1", "name": "x", "doc": map[string]any{}}},
-		"unknown key":    {"manifest": map[string]any{"format": "multica.flow-manifest/v1", "name": "x", "doc": good["doc"], "extra": 1}},
+		"unknown key":    {"manifest": map[string]any{"format": "delegora.flow-manifest/v1", "name": "x", "doc": good["doc"], "extra": 1}},
 		"manifest a doc": {"manifest": good["doc"]},
 	} {
 		t.Run(name, func(t *testing.T) {

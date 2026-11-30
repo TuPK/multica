@@ -38,13 +38,13 @@ func TestClassifyNetworkError(t *testing.T) {
 		{"wrapped deadline", fmt.Errorf("resolve issue: %w", context.DeadlineExceeded), KindNetworkTimeout},
 		{"net timeout", timeoutErr{}, KindNetworkTimeout},
 		{"tls handshake timeout (net.Error)", tlsHandshakeTimeoutErr{}, KindNetworkTLSHandshakeTimeout},
-		{"dns", &net.DNSError{Err: "no such host", Name: "api.multica.ai", IsNotFound: true}, KindNetworkDNS},
+		{"dns", &net.DNSError{Err: "no such host", Name: "api.delegora.io.vn", IsNotFound: true}, KindNetworkDNS},
 		{"connection refused", syscall.ECONNREFUSED, KindNetworkRefused},
 		{"x509 unknown authority", x509.UnknownAuthorityError{}, KindNetworkTLS},
-		{"x509 hostname", x509.HostnameError{Host: "api.multica.ai"}, KindNetworkTLS},
+		{"x509 hostname", x509.HostnameError{Host: "api.delegora.io.vn"}, KindNetworkTLS},
 		{"timeout string fallback", errors.New("Get \"https://x\": net/http: request canceled (Client.Timeout exceeded)"), KindNetworkTimeout},
-		{"tls handshake timeout string", errors.New("Post \"https://api.multica.ai/api/tokens\": net/http: TLS handshake timeout"), KindNetworkTLSHandshakeTimeout},
-		{"dns string fallback", errors.New("dial tcp: lookup api.multica.ai: no such host"), KindNetworkDNS},
+		{"tls handshake timeout string", errors.New("Post \"https://api.delegora.io.vn/api/tokens\": net/http: TLS handshake timeout"), KindNetworkTLSHandshakeTimeout},
+		{"dns string fallback", errors.New("dial tcp: lookup api.delegora.io.vn: no such host"), KindNetworkDNS},
 		{"refused string fallback", errors.New("dial tcp 127.0.0.1:443: connect: connection refused"), KindNetworkRefused},
 		{"tls string fallback", errors.New("x509: certificate signed by unknown authority"), KindNetworkTLS},
 		{"offline catch-all", errors.New("write: connection reset by peer"), KindNetworkOffline},
@@ -108,7 +108,7 @@ func TestFormatErrorAllKinds(t *testing.T) {
 
 func TestFormatErrorNetwork(t *testing.T) {
 	withLang(t, "en_US.UTF-8")
-	raw := errors.New("Get \"https://api.multica.ai/api/issues/abc\": context deadline exceeded")
+	raw := errors.New("Get \"https://api.delegora.io.vn/api/issues/abc\": context deadline exceeded")
 	netErr := &NetworkError{Kind: KindNetworkTimeout, Op: "GET /api/issues/abc", Err: raw}
 	wrapped := fmt.Errorf("resolve issue: %w", netErr)
 
@@ -117,7 +117,7 @@ func TestFormatErrorNetwork(t *testing.T) {
 		t.Errorf("expected friendly timeout message, got %q", got)
 	}
 	// Must not leak the URL or internal verb chain when debug is off.
-	if strings.Contains(got, "api.multica.ai") || strings.Contains(got, "resolve issue") {
+	if strings.Contains(got, "api.delegora.io.vn") || strings.Contains(got, "resolve issue") {
 		t.Errorf("user message leaked internal detail: %q", got)
 	}
 }
@@ -428,7 +428,7 @@ func TestHTTPTimeout(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("MULTICA_HTTP_TIMEOUT", tc.val)
+			t.Setenv("DELEGORA_HTTP_TIMEOUT", tc.val)
 			if got := httpTimeout().String(); got != tc.want {
 				t.Errorf("httpTimeout() with %q = %s, want %s", tc.val, got, tc.want)
 			}
@@ -483,7 +483,7 @@ func TestErrorKindString(t *testing.T) {
 }
 
 // TestFormatErrorRejectedTaskTokenDoesNotSuggestAnotherCredential is GH #7522
-// in one assertion. The generic 401 copy tells the reader to run `multica
+// in one assertion. The generic 401 copy tells the reader to run `delegora
 // login` or ask an administrator for valid credentials. That is right for a
 // person and wrong for an agent: after its task token stopped working mid-run,
 // one read the daemon owner's profile PAT and kept working under the member's
@@ -690,11 +690,11 @@ func TestServerErrorCode(t *testing.T) {
 
 // TestFormatErrorTLSHandshakeTimeoutHint is GH #8654 in one assertion. A
 // Windows user whose network dropped the two-packet ClientHello saw only
-// "Request timed out ... raise the limit with MULTICA_HTTP_TIMEOUT", which
+// "Request timed out ... raise the limit with DELEGORA_HTTP_TIMEOUT", which
 // cannot help: the handshake has its own fixed budget. The copy has to name
 // the one knob that does (GODEBUG=tlsmlkem=0), in both languages.
 func TestFormatErrorTLSHandshakeTimeoutHint(t *testing.T) {
-	raw := errors.New("Post \"https://api.multica.ai/api/tokens\": net/http: TLS handshake timeout")
+	raw := errors.New("Post \"https://api.delegora.io.vn/api/tokens\": net/http: TLS handshake timeout")
 	err := wrapTransport(nil, raw)
 
 	var netErr *NetworkError
@@ -744,7 +744,7 @@ func TestWithUserMessageUnlessNetwork(t *testing.T) {
 	})
 
 	t.Run("transport failure keeps the network copy", func(t *testing.T) {
-		underlying := wrapTransport(nil, errors.New("Get \"https://api.multica.ai/api/me\": net/http: TLS handshake timeout"))
+		underlying := wrapTransport(nil, errors.New("Get \"https://api.delegora.io.vn/api/me\": net/http: TLS handshake timeout"))
 		err := WithUserMessageUnlessNetwork(hint, underlying)
 		if err != underlying {
 			t.Fatalf("expected the *NetworkError to pass through unchanged, got %T", err)

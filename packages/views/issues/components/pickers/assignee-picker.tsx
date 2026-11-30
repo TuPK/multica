@@ -1,16 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Lock, UserMinus } from "@multica/ui/icons";
-import type { Agent, IssueAssigneeType, MemberRole, MemberWithUser, Squad, UpdateIssueRequest } from "@multica/core/types";
+import { Lock, UserMinus } from "@delegora/ui/icons";
+import type { Agent, IssueAssigneeType, MemberRole, MemberWithUser, Squad, UpdateIssueRequest } from "@delegora/core/types";
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@multica/core/auth";
-import { isAgentRuntimeBound } from "@multica/core/agents";
-import { canAssignAgentToIssue } from "@multica/core/permissions";
-import { useActorName } from "@multica/core/workspace/hooks";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { memberListOptions, agentListOptions, squadListOptions } from "@multica/core/workspace/queries";
-import { useAssigneePicksStore, selectAssigneePicks, rankAssigneePicks } from "@multica/core/issues/stores/assignee-picks-store";
+import { useAuthStore } from "@delegora/core/auth";
+import { isAgentRuntimeBound } from "@delegora/core/agents";
+import { canAssignAgentToIssue } from "@delegora/core/permissions";
+import { useActorName } from "@delegora/core/workspace/hooks";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { memberListOptions, agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
+import { useAssigneePicksStore, selectAssigneePicks, rankAssigneePicks } from "@delegora/core/issues/stores/assignee-picks-store";
 import { ActorAvatar } from "../../../common/actor-avatar";
 import { DeferredPopup } from "../../../common/deferred-popup";
 import {

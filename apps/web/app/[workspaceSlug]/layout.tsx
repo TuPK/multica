@@ -3,13 +3,13 @@
 import { use, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, usePathname } from "next/navigation";
-import { WorkspaceSlugProvider, paths } from "@multica/core/paths";
-import { workspaceBySlugOptions } from "@multica/core/workspace";
-import { setCurrentWorkspace } from "@multica/core/platform";
-import { useAuthStore } from "@multica/core/auth";
-import { NoAccessPage } from "@multica/views/workspace/no-access-page";
-import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
-import { useWorkspaceSeen } from "@multica/views/workspace/use-workspace-seen";
+import { WorkspaceSlugProvider, paths } from "@delegora/core/paths";
+import { workspaceBySlugOptions } from "@delegora/core/workspace";
+import { setCurrentWorkspace } from "@delegora/core/platform";
+import { useAuthStore } from "@delegora/core/auth";
+import { NoAccessPage } from "@delegora/views/workspace/no-access-page";
+import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
+import { useWorkspaceSeen } from "@delegora/views/workspace/use-workspace-seen";
 import { workspaceSlugFromPathname } from "@/lib/workspace-slug-from-pathname";
 
 export default function WorkspaceLayout({
@@ -78,7 +78,7 @@ export default function WorkspaceLayout({
 
   const loadingIndicator = (
     <div className="flex h-svh items-center justify-center">
-      <MulticaIcon mode="think" size={40} />
+      <DelegoraIcon mode="think" size={40} />
     </div>
   );
 

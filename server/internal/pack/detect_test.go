@@ -11,7 +11,7 @@ func TestDetect_OrderAndAmbiguity(t *testing.T) {
 		want Format
 	}{
 		{"native_bundle", FormatNativeBundle},
-		{"multica_pack", FormatMulticaPack},
+		{"delegora_pack", FormatDelegoraPack},
 		{"claude_agents", FormatClaudeAgents},
 		{"skills_only", FormatSkillsOnly},
 	} {
@@ -35,7 +35,7 @@ func TestDetect_OrderAndAmbiguity(t *testing.T) {
 		"squad-bundle.json and agents/*.md": {dir: "native_bundle", set: map[string]string{
 			"agents/extra.md": "---\nname: extra\ndescription: An agent next to a native bundle.\n---\n\nText.\n",
 		}},
-		"pack.json and agents/*.md": {dir: "multica_pack", set: map[string]string{
+		"pack.json and agents/*.md": {dir: "delegora_pack", set: map[string]string{
 			"agents/extra.md": "---\nname: extra\ndescription: An agent next to a pack.\n---\n\nText.\n",
 		}},
 		"squad-bundle.json and pack.json, one more": {dir: "native_bundle", set: map[string]string{"pack.json": "{}"}},

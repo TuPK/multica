@@ -66,10 +66,10 @@ Every update to an agent's instructions writes a revision, whatever the path: th
 On the agent's page, its history lists the revisions. Restoring one writes a new revision with the old text, so nothing is lost.
 
 ```bash
-curl -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions"
-curl -X POST -H "Authorization: Bearer $MULTICA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
-  "$MULTICA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
+curl -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions"
+curl -X POST -H "Authorization: Bearer $DELEGORA_TOKEN" -H "X-Workspace-ID: $WORKSPACE_ID" \
+  "$DELEGORA_API/api/agents/<agent-id>/instruction-revisions/<revision>/restore"
 ```
 
 Revision history starts at the first recorded change. Changes made before that are not in it. Builder carrier agents are not tracked.

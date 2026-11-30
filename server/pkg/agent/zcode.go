@@ -1103,7 +1103,7 @@ func zcodeWriteReverseResult(w io.Writer, id json.RawMessage, result any) {
 // response shape {id, result|error}: the error must sit at the top level,
 // not nested inside result.
 func zcodeWriteReverseUnsupported(w io.Writer, id json.RawMessage, method string) {
-	zcodeWriteReverseError(w, id, -32601, fmt.Sprintf("method not supported by multica: %s", method))
+	zcodeWriteReverseError(w, id, -32601, fmt.Sprintf("method not supported by delegora: %s", method))
 }
 
 func zcodeWriteReverseError(w io.Writer, id json.RawMessage, code int, message string) {
@@ -1192,7 +1192,7 @@ func (c *zcodeClient) handleLine(line string) {
 		case "session/requestRuntimePreferences":
 			c.respond(msg.ID, zcodeRuntimePreferencesDefaults())
 		default:
-			c.respondError(msg.ID, -32601, fmt.Sprintf("method not supported by multica: %s", msg.Method))
+			c.respondError(msg.ID, -32601, fmt.Sprintf("method not supported by delegora: %s", msg.Method))
 		}
 	case hasID:
 		// Response to one of our requests. Our ids are plain ints.

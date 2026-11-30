@@ -1,27 +1,27 @@
 "use client";
 
 import { useMemo, useState, type ComponentProps } from "react";
-import { Globe, Lock, Users } from "@multica/ui/icons";
+import { Globe, Lock, Users } from "@delegora/ui/icons";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AgentRuntime } from "@multica/core/types";
-import { useWorkspaceId } from "@multica/core/hooks";
-import { memberListOptions } from "@multica/core/workspace/queries";
-import { useUpdateRuntime } from "@multica/core/runtimes/mutations";
-import { refreshFeaturesOnLockedError, usePaidFeatureAccess } from "@multica/core/billing";
-import { Button } from "@multica/ui/components/ui/button";
-import { Checkbox } from "@multica/ui/components/ui/checkbox";
-import { Input } from "@multica/ui/components/ui/input";
+import type { AgentRuntime } from "@delegora/core/types";
+import { useWorkspaceId } from "@delegora/core/hooks";
+import { memberListOptions } from "@delegora/core/workspace/queries";
+import { useUpdateRuntime } from "@delegora/core/runtimes/mutations";
+import { refreshFeaturesOnLockedError, usePaidFeatureAccess } from "@delegora/core/billing";
+import { Button } from "@delegora/ui/components/ui/button";
+import { Checkbox } from "@delegora/ui/components/ui/checkbox";
+import { Input } from "@delegora/ui/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@multica/ui/components/ui/popover";
+} from "@delegora/ui/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@multica/ui/components/ui/tooltip";
+} from "@delegora/ui/components/ui/tooltip";
 import { ActorAvatar } from "../../common/actor-avatar";
 import {
   PaidFeatureNotice,

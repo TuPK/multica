@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/internal/invoice"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/internal/invoice"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Route: POST /einvoices/{orderId}/retry (billing, admin). Role and not-found

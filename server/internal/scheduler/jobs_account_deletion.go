@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountdeletion"
-	"github.com/multica-ai/multica/server/internal/legalhold"
+	"github.com/TuPK/multica/platform-management/accountdeletion"
+	"github.com/TuPK/multica/server/internal/legalhold"
 )
 
 // JobNameAccountDeletion is the canonical name used in audit rows. Stable

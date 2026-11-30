@@ -2,12 +2,12 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SidebarProvider, useSidebar } from "@multica/ui/components/ui/sidebar";
-import { configStore } from "@multica/core/config";
+import { SidebarProvider, useSidebar } from "@delegora/ui/components/ui/sidebar";
+import { configStore } from "@delegora/core/config";
 import {
   BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG,
   PLUGINS_V1_FLAG,
-} from "@multica/core/feature-flags";
+} from "@delegora/core/feature-flags";
 import { renderWithI18n } from "../../test/i18n";
 import { ScrollRestorationProvider } from "../../platform";
 
@@ -77,15 +77,15 @@ vi.mock("../../common/use-composio-available", () => ({
   useComposioAvailable: () => shell.appsAvailable,
 }));
 
-vi.mock("@multica/core/paths", () => ({
+vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme" }),
   useWorkspacePaths: () => ({ autopilots: () => "/acme/autopilots", apps: () => "/acme/apps" }),
 }));
-vi.mock("@multica/core/workspace/avatar-url", () => ({
+vi.mock("@delegora/core/workspace/avatar-url", () => ({
   resolvePublicFileUrl: (url: string | null | undefined) => url ?? null,
 }));
-vi.mock("@multica/core/permissions", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/permissions")>()),
+vi.mock("@delegora/core/permissions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
   useCurrentMember: () => ({ role: shell.role, isLoading: false }),
   useCan: (_wsId: string, key: string) => ({
     allowed: shell.role === "owner" || shell.role === "admin" || shell.keys.includes(key),
@@ -93,7 +93,7 @@ vi.mock("@multica/core/permissions", async (importOriginal) => ({
     message: "",
   }),
 }));
-vi.mock("@multica/core/auth", () => {
+vi.mock("@delegora/core/auth", () => {
   const state = { user: { id: "user-1", name: "Ada Lovelace", avatar_url: null } };
   const useAuthStore = Object.assign(
     (selector?: (s: typeof state) => unknown) =>
@@ -120,7 +120,7 @@ vi.mock("../../navigation/context", async (importOriginal) => ({
 // Compact by default: that is the width where the nav is a sheet and this
 // trigger is the only way to reach it.
 const layout = { compact: true };
-vi.mock("@multica/ui/hooks/use-mobile", () => ({
+vi.mock("@delegora/ui/hooks/use-mobile", () => ({
   useIsMobile: () => layout.compact,
   useIsCompact: () => layout.compact,
 }));

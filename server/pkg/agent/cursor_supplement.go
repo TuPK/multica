@@ -20,21 +20,21 @@ import (
 	"unicode/utf16"
 )
 
-// CursorHookHelperArg selects the Cursor hook relay mode of the multica
+// CursorHookHelperArg selects the Cursor hook relay mode of the delegora
 // binary. Cursor runs it at tool boundaries; it forwards the hook event to the
 // run's loopback endpoint and prints the hook output Cursor expects.
-const CursorHookHelperArg = "__multica_cursor_hook"
+const CursorHookHelperArg = "__delegora_cursor_hook"
 
 const (
-	cursorHookURLEnv   = "MULTICA_CURSOR_HOOK_URL"
-	cursorHookTokenEnv = "MULTICA_CURSOR_HOOK_TOKEN"
+	cursorHookURLEnv   = "DELEGORA_CURSOR_HOOK_URL"
+	cursorHookTokenEnv = "DELEGORA_CURSOR_HOOK_TOKEN"
 	// Cursor drops, rather than truncates, additional_context longer than
 	// 10,000 JavaScript string units.
 	cursorHookContextLimit    = 10000
 	cursorHookTimeoutSeconds  = 10
 	cursorHookRequestLimit    = 64 << 10
 	cursorHookStdinLimit      = 64 << 20
-	cursorGuidanceTagPrefix   = "[MULTICA-GUIDANCE nonce="
+	cursorGuidanceTagPrefix   = "[DELEGORA-GUIDANCE nonce="
 	cursorHookRelayEmptyReply = "{}"
 )
 

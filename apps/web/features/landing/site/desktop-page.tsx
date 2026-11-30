@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { ArrowRight, ArrowUpRight } from "@multica/ui/icons";
-import { cn } from "@multica/ui/lib/utils";
+import { ArrowRight, ArrowUpRight } from "@delegora/ui/icons";
+import { cn } from "@delegora/ui/lib/utils";
 import { docsHrefForLocale, useLocale } from "../i18n";
 import { ActionLink, Container, Section, SectionHeader } from "./primitives";
 import { DaemonVisual, DesktopScene, TabsVisual } from "./demo/desktop-visuals";
@@ -209,7 +209,7 @@ function SelfHosted() {
             <ArrowUpRight className="size-4" aria-hidden />
           </ActionLink>
         </div>
-        <CodeBlock variants={[{ label: "~/.multica/desktop.json", code: DESKTOP_CONFIG }]} />
+        <CodeBlock variants={[{ label: "~/.delegora/desktop.json", code: DESKTOP_CONFIG }]} />
       </Container>
     </Section>
   );

@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Brain, ChevronDown } from "@multica/ui/icons";
-import type { RuntimeModelThinkingLevel } from "@multica/core/types";
-import { Label } from "@multica/ui/components/ui/label";
+import { Brain, ChevronDown } from "@delegora/ui/icons";
+import type { RuntimeModelThinkingLevel } from "@delegora/core/types";
+import { Label } from "@delegora/ui/components/ui/label";
 import {
   PickerItem,
   PropertyPicker,
 } from "../../../issues/components/pickers";
 import { CHIP_CLASS } from "./chip";
 import { useT } from "../../../i18n";
-import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
+import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 
 /**
  * Per-agent reasoning/effort picker (MUL-2339). Renders only when the

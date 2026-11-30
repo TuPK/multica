@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multica-ai/multica/platform-management/accountguard"
-	"github.com/multica-ai/multica/platform-management/internal/session"
-	"github.com/multica-ai/multica/platform-management/internal/staff"
+	"github.com/TuPK/multica/platform-management/accountguard"
+	"github.com/TuPK/multica/platform-management/internal/session"
+	"github.com/TuPK/multica/platform-management/internal/staff"
 )
 
 // Identity is the signed-in staff member the middleware puts in the context.
@@ -40,7 +40,7 @@ func IdentityFrom(ctx context.Context) (Identity, bool) {
 //
 // Every failure, including a store error, is the same 404 an unknown route
 // gives. Only the mpa_session cookie is read: Authorization headers and the
-// multica_auth cookie are ignored.
+// delegora_auth cookie are ignored.
 func (h *Handler) RequirePlatformStaff(roles ...staff.Role) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

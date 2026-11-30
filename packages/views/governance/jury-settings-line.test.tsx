@@ -4,13 +4,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { api } from "@multica/core/api";
-import { WorkspaceSlugProvider } from "@multica/core/paths";
+import { api } from "@delegora/core/api";
+import { WorkspaceSlugProvider } from "@delegora/core/paths";
 import { renderWithI18n } from "../test/i18n";
 import { JurySettingsLine } from "./jury-settings-line";
 
-vi.mock("@multica/core/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@multica/core/api")>()),
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: { listWorkspaces: vi.fn() },
 }));
 
