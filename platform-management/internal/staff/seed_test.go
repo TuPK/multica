@@ -40,7 +40,9 @@ type fakeQueries struct {
 	reactivate []db.ReactivateStaffParams
 	state      map[pgtype.UUID]db.GetAccountStateRow
 
-	userErr, activeErr, insertErr, reactivateErr error
+	created []db.CreateSeedUserParams
+
+	userErr, activeErr, insertErr, reactivateErr, createErr error
 }
 
 func newFakeQueries() *fakeQueries {
@@ -99,6 +101,22 @@ func (q *fakeQueries) InsertStaff(_ context.Context, arg db.InsertStaffParams) (
 	}
 	q.inserted = append(q.inserted, arg)
 	q.active[arg.UserID] = db.PlatformStaff{UserID: arg.UserID, Role: arg.Role}
+	return 1, nil
+}
+
+func (q *fakeQueries) CreateSeedUser(_ context.Context, arg db.CreateSeedUserParams) (int64, error) {
+	if q.createErr != nil {
+		return 0, q.createErr
+	}
+	if _, ok := q.users[arg.Email]; ok {
+		return 0, nil
+	}
+	q.created = append(q.created, arg)
+	id := pgtype.UUID{Valid: true}
+	id.Bytes[0] = byte(len(q.users) + 1)
+	id.Bytes[15] = 0xcc
+	q.users[arg.Email] = id
+	q.emails[id] = arg.Email
 	return 1, nil
 }
 
@@ -175,20 +193,23 @@ func TestSeedLeavesAnActiveRowAlone(t *testing.T) {
 	}
 }
 
-func TestSeedSkipsAnEmailWithoutAnAccountAndKeepsGoing(t *testing.T) {
+func TestSeedCreatesAnAccountForAnEmailWithoutOne(t *testing.T) {
 	q := newFakeQueries()
 	q.addUser(t, "second@example.com")
 	log, buf := logger()
 	err := NewSeeder(q, []string{"first@example.com", "second@example.com"}, log).SeedAll(context.Background())
 	if err != nil {
-		t.Fatalf("a missing account must not fail the seeding: %v", err)
+		t.Fatalf("seeding: %v", err)
 	}
-	if len(q.inserted) != 1 {
-		t.Fatalf("inserted = %+v, want only the second", q.inserted)
+	if len(q.created) != 1 || q.created[0].Email != "first@example.com" || q.created[0].Name != "first" {
+		t.Fatalf("created = %+v, want one account named first for first@example.com", q.created)
+	}
+	if len(q.inserted) != 2 {
+		t.Fatalf("inserted = %+v, want a system_admin row for both emails", q.inserted)
 	}
 	logs := buf.String()
 	if !strings.Contains(logs, emailhash.Of("first@example.com")) {
-		t.Errorf("the skipped email is not logged by hash: %s", logs)
+		t.Errorf("the created account is not logged by hash: %s", logs)
 	}
 	if strings.Contains(logs, "first@example.com") {
 		t.Errorf("the log has the email address: %s", logs)

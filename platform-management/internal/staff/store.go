@@ -20,6 +20,7 @@ type Queries interface {
 	GetAccountState(ctx context.Context, userID pgtype.UUID) (db.GetAccountStateRow, error)
 	InsertStaff(ctx context.Context, arg db.InsertStaffParams) (int64, error)
 	ReactivateStaff(ctx context.Context, arg db.ReactivateStaffParams) (int64, error)
+	CreateSeedUser(ctx context.Context, arg db.CreateSeedUserParams) (int64, error)
 }
 
 // Store reads staff, users and account state from the database. It is the

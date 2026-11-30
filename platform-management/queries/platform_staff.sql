@@ -51,3 +51,12 @@ WHERE user_id = $1 AND revoked_at IS NULL;
 SELECT * FROM platform_staff
 WHERE revoked_at IS NULL
 ORDER BY created_at, user_id;
+
+-- name: CreateSeedUser :execrows
+-- Creates the Delegora account of a platform admin email from the configuration,
+-- when that email has none yet. The account is approved (the column default), so
+-- the administrator can sign in at once. Does nothing when the email already has an
+-- account.
+INSERT INTO "user" (name, email)
+VALUES (@name::text, @email::text)
+ON CONFLICT DO NOTHING;

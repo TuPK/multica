@@ -11,6 +11,29 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createSeedUser = `-- name: CreateSeedUser :execrows
+INSERT INTO "user" (name, email)
+VALUES ($1::text, $2::text)
+ON CONFLICT DO NOTHING
+`
+
+type CreateSeedUserParams struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+// Creates the Delegora account of a platform admin email from the configuration,
+// when that email has none yet. The account is approved (the column default), so
+// the administrator can sign in at once. Does nothing when the email already has an
+// account.
+func (q *Queries) CreateSeedUser(ctx context.Context, arg CreateSeedUserParams) (int64, error) {
+	result, err := q.db.Exec(ctx, createSeedUser, arg.Name, arg.Email)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getAccountState = `-- name: GetAccountState :one
 SELECT status, sessions_valid_after FROM platform_account
 WHERE user_id = $1

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -34,8 +35,9 @@ func NewSeeder(q Queries, emails []string, log *slog.Logger) *Seeder {
 	return &Seeder{q: q, emails: emails, log: log}
 }
 
-// SeedAll seeds every configured email. An email with no Delegora account is
-// logged and skipped. It returns the first database error.
+// SeedAll seeds every configured email. An email with no Delegora account gets
+// one first, so the configuration alone makes a working administrator on any
+// deployment. It returns the first database error.
 func (s *Seeder) SeedAll(ctx context.Context) error {
 	for _, email := range s.emails {
 		if err := s.SeedEmail(ctx, email); err != nil {
@@ -51,10 +53,11 @@ func (s *Seeder) SeedEmail(ctx context.Context, email string) error {
 	hash := emailhash.Of(email)
 	userID, err := s.q.GetUserIDByEmail(ctx, email)
 	if errors.Is(err, pgx.ErrNoRows) {
-		s.log.Info("platform admin has no Delegora account yet; skipped", "email_hash", hash)
-		return nil
-	}
-	if err != nil {
+		userID, err = s.createAccount(ctx, email, hash)
+		if err != nil {
+			return err
+		}
+	} else if err != nil {
 		return fmt.Errorf("seed staff: look up user: %w", err)
 	}
 
@@ -87,6 +90,24 @@ func (s *Seeder) SeedEmail(ctx context.Context, email string) error {
 		s.log.Info("platform admin seeded", "email_hash", hash)
 	}
 	return nil
+}
+
+// createAccount creates the Delegora account of an administrator email that has
+// none, and returns its user id. The name is the part of the address before the @.
+func (s *Seeder) createAccount(ctx context.Context, email, hash string) (pgtype.UUID, error) {
+	name, _, _ := strings.Cut(email, "@")
+	n, err := s.q.CreateSeedUser(ctx, db.CreateSeedUserParams{Name: name, Email: email})
+	if err != nil {
+		return pgtype.UUID{}, fmt.Errorf("seed staff: create account: %w", err)
+	}
+	userID, err := s.q.GetUserIDByEmail(ctx, email)
+	if err != nil {
+		return pgtype.UUID{}, fmt.Errorf("seed staff: look up created user: %w", err)
+	}
+	if n > 0 {
+		s.log.Info("platform admin account created", "email_hash", hash)
+	}
+	return userID, nil
 }
 
 func isUniqueViolation(err error) bool {
