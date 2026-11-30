@@ -71,9 +71,9 @@ const (
 	slashInternalErrorText    = "⚠️ Something went wrong creating the issue. Please try again."
 	slashDisabledText         = "This Slack app isn't connected to Delegora (or was disconnected). Ask a workspace admin to reconnect it."
 	slashNewStartedText       = "✅ Started a new Delegora chat."
-	slashNewThreadGuideText   = "In a channel, start the new chat from the target thread with `@Multica /new`."
+	slashNewThreadGuideText   = "In a channel, start the new chat from the target thread with `@Delegora /new`."
 	slashClearStartedText     = "✅ Cleared the agent context in this Delegora chat."
-	slashClearThreadGuideText = "In a channel, clear the target thread's context with `@Multica /clear`."
+	slashClearThreadGuideText = "In a channel, clear the target thread's context with `@Delegora /clear`."
 )
 
 // slashQueries is the narrow slice of generated queries the slash-command

@@ -131,7 +131,7 @@ func resolveFromEmail(smtpHost string) string {
 		if resendFrom != "" {
 			return resendFrom
 		}
-		return "noreply@multica.ai"
+		return "noreply@delegora.io.vn"
 	}
 	if smtpFrom := strings.TrimSpace(os.Getenv("SMTP_FROM_EMAIL")); smtpFrom != "" {
 		return smtpFrom
@@ -392,7 +392,7 @@ func (s *EmailService) SendVerificationCode(to, code string) error {
 func (s *EmailService) SendInvitationEmail(to, inviterName, workspaceName, invitationID string) error {
 	appURL := strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN"))
 	if appURL == "" {
-		appURL = "https://multica.ai"
+		appURL = "https://delegora.io.vn"
 	}
 	inviteURL := fmt.Sprintf("%s/invite/%s", appURL, invitationID)
 
@@ -440,7 +440,7 @@ func buildInvitationParams(from, to, inviterName, workspaceName, inviteURL strin
 func (s *EmailService) SendAccountDeletionScheduledEmail(to, scheduledAt string) error {
 	appURL := strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN"))
 	if appURL == "" {
-		appURL = "https://multica.ai"
+		appURL = "https://delegora.io.vn"
 	}
 	if s.smtpHost != "" {
 		params := buildAccountDeletionScheduledParams(s.fromEmail, to, scheduledAt, appURL)
@@ -484,7 +484,7 @@ func (s *EmailService) SendMFADisabledEmail(to string) error {
 	}
 	appURL := strings.TrimSpace(os.Getenv("FRONTEND_ORIGIN"))
 	if appURL == "" {
-		appURL = "https://multica.ai"
+		appURL = "https://delegora.io.vn"
 	}
 	params := buildMFADisabledParams(s.fromEmail, to, appURL)
 	if s.smtpHost != "" {
