@@ -70,13 +70,18 @@ func specMatrix() []matrixRow {
 		{"M43", ActionRuntimeUnregister, All, Own, None, None},
 		{"SU1", ActionSignupApprovalsRead, All, None, None, None},
 		{"SU2", ActionSignupApprovalsDecide, All, None, None, None},
+		{"TM1", ActionTenantWorkspacesAdd, All, None, None, None},
+		{"TM2", ActionTenantWorkspacesRemove, All, None, None, None},
+		{"TM3", ActionTenantWorkspacesMove, All, None, None, None},
+		{"TM4", ActionTenantUsersAdd, All, None, None, None},
+		{"TM5", ActionTenantBulkStatus, All, None, None, None},
 	}
 }
 
 func TestPermissionMatrixMatchesSpec(t *testing.T) {
 	rows := specMatrix()
-	if len(rows) != 54 {
-		t.Fatalf("the hand-written matrix has %d rows, want 54", len(rows))
+	if len(rows) != 59 {
+		t.Fatalf("the hand-written matrix has %d rows, want 59", len(rows))
 	}
 	for _, r := range rows {
 		for role, want := range map[Role]Access{

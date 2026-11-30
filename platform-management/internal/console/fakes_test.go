@@ -503,6 +503,10 @@ type fakeStore struct {
 	tenantPolicy map[string]tenantpolicy.Stored
 	// createdTenants holds the names of the tenants InsertTenant made, in order.
 	createdTenants []string
+	// links is the tenant of each workspace link (the reader's wsTenant map);
+	// tenantNames names each tenant.
+	links       map[string]string
+	tenantNames map[string]string
 }
 
 type fakeExport struct {
@@ -547,6 +551,7 @@ func newFakeStore() *fakeStore {
 type snapshot struct {
 	exports       []fakeExport
 	memberChanges []MemberChange
+	links         map[string]string
 	running       map[string]bool
 	accounts      map[string]string
 	sessions      map[string]time.Time
@@ -574,6 +579,7 @@ func (s *fakeStore) snap() snapshot {
 	c.exports = append([]fakeExport(nil), s.exports...)
 	c.memberChanges = append([]MemberChange(nil), s.memberChanges...)
 	c.running = maps.Clone(s.running)
+	c.links = maps.Clone(s.links)
 	return c
 }
 
@@ -583,6 +589,9 @@ func (s *fakeStore) restore(c snapshot) {
 	s.mfaRows = c.mfaRows
 	s.exports, s.running = c.exports, c.running
 	s.memberChanges = c.memberChanges
+	// In place: the reader shares this map as its workspace tenants.
+	clear(s.links)
+	maps.Copy(s.links, c.links)
 }
 
 func (s *fakeStore) orderRow(o billing.Order) OrderRow {
@@ -944,6 +953,9 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		holds:     &fakeLegalHolds{},
 	}
 	e.reader.store = e.store
+	e.store.links = e.reader.wsTenant
+	e.store.tenantNames = map[string]string{tenantID: "Acme tenant", otherTenantID: "Other tenant"}
+	e.tstat.links = e.reader.wsTenant
 	payments, err := billing.New(billing.Deps{
 		Runner: fakeBillingRunner{e.store}, Provider: billing.ProviderManual,
 		Workspaces: noopInvalidator{}, Entitlements: noopEntitlements{},
@@ -1015,4 +1027,39 @@ func (e *env) doWith(user, method, path, body, originHeader string) *httptest.Re
 	rec := httptest.NewRecorder()
 	e.h.ServeHTTP(rec, req)
 	return rec
+}
+
+// WorkspaceTenantLinkForUpdate, LinkWorkspace, UnlinkWorkspace and TenantName are
+// the link writes of the fake store. LinkWorkspace refuses a second link, as the
+// database would with one row per workspace.
+func (t *fakeTx) WorkspaceTenantLinkForUpdate(_ context.Context, ws string) (string, bool, error) {
+	tn, ok := t.s.links[ws]
+	return tn, ok, nil
+}
+
+func (t *fakeTx) LinkWorkspace(_ context.Context, tenant, ws string) error {
+	if _, ok := t.s.links[ws]; ok {
+		return errors.New("duplicate tenant link")
+	}
+	t.s.links[ws] = tenant
+	return nil
+}
+
+func (t *fakeTx) UnlinkWorkspace(_ context.Context, ws string) error {
+	delete(t.s.links, ws)
+	return nil
+}
+
+func (t *fakeTx) TenantName(_ context.Context, id string) (string, bool, error) {
+	name, ok := t.s.tenantNames[id]
+	return name, ok, nil
+}
+
+// UserOtherTenant returns the fake tenant of the user when it is not tenantID.
+func (r *fakeReader) UserOtherTenant(_ context.Context, userID, tenantID string) (TenantRef, bool, error) {
+	tn, ok := r.userTenant[userID]
+	if !ok || tn == tenantID {
+		return TenantRef{}, false, nil
+	}
+	return TenantRef{ID: tn, Name: r.store.tenantNames[tn]}, true, nil
 }

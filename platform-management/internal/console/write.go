@@ -231,39 +231,9 @@ func (h *Handler) setUserStatus(w http.ResponseWriter, r *http.Request) {
 
 	changed := false
 	err = h.Runner.InTx(r.Context(), func(tx Tx) error {
-		email, found, err := tx.UserEmail(r.Context(), id)
-		if err != nil {
-			return err
-		}
-		if !found {
-			return notFound()
-		}
-		acct, found, err := tx.Account(r.Context(), id)
-		if err != nil {
-			return err
-		}
-		from := accountguard.Active
-		if found {
-			from = accountguard.State(acct.Status)
-		}
-		if from != accountguard.Active && from != accountguard.Suspended {
-			return &apiError{Status: http.StatusConflict, Code: "account_locked",
-				Message: "the account is pending deletion or deleted"}
-		}
-		if from == to {
-			return nil
-		}
-		if err := tx.SetAccountStatus(r.Context(), id, string(to), reason, a.ID); err != nil {
-			return err
-		}
-		changed = true
-		return audit.Record(r.Context(), tx, a.staffEntry(audit.Entry{
-			Action:      audit.ActionAccountStatusChanged,
-			TargetType:  targetUser,
-			TargetID:    id,
-			TargetLabel: email,
-			Detail:      map[string]any{"from": string(from), "to": string(to), "reason": reason},
-		}))
+		var err error
+		changed, err = applyAccountStatus(r.Context(), tx, a, id, to, reason)
+		return err
 	})
 	if err != nil {
 		h.fail(w, r, "set account status", err)
@@ -273,6 +243,44 @@ func (h *Handler) setUserStatus(w http.ResponseWriter, r *http.Request) {
 		h.afterAccountChange(r.Context(), id, accountcache.KindStatus)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"changed": changed, "status": string(to)})
+}
+
+// applyAccountStatus sets one account's status inside the caller's transaction,
+// with its audit row. It reports whether the state changed. An unknown account
+// is a 404 and a pending or deleted one a 409 account_locked, both as *apiError.
+func applyAccountStatus(ctx context.Context, tx Tx, a actor, userID string, to accountguard.State, reason string) (bool, error) {
+	email, found, err := tx.UserEmail(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	if !found {
+		return false, notFound()
+	}
+	acct, found, err := tx.Account(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	from := accountguard.Active
+	if found {
+		from = accountguard.State(acct.Status)
+	}
+	if from != accountguard.Active && from != accountguard.Suspended {
+		return false, &apiError{Status: http.StatusConflict, Code: "account_locked",
+			Message: "the account is pending deletion or deleted"}
+	}
+	if from == to {
+		return false, nil
+	}
+	if err := tx.SetAccountStatus(ctx, userID, string(to), reason, a.ID); err != nil {
+		return false, err
+	}
+	return true, audit.Record(ctx, tx, a.staffEntry(audit.Entry{
+		Action:      audit.ActionAccountStatusChanged,
+		TargetType:  targetUser,
+		TargetID:    userID,
+		TargetLabel: email,
+		Detail:      map[string]any{"from": string(from), "to": string(to), "reason": reason},
+	}))
 }
 
 type reasonBody struct {

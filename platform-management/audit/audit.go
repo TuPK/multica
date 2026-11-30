@@ -85,6 +85,10 @@ const (
 	ActionSignupRejected                      = "user.signup_rejected"
 	ActionAuditExported                       = "audit.exported"
 	ActionTenantStatusChanged                 = "tenant.status_changed"
+	ActionTenantWorkspaceAdded                = "tenant.workspace_added"
+	ActionTenantWorkspaceRemoved              = "tenant.workspace_removed"
+	ActionTenantWorkspaceMoved                = "tenant.workspace_moved"
+	ActionTenantBulkStatusChanged             = "tenant.bulk_status_changed"
 	ActionDeletionNoticeSent                  = "deletion.notice_sent"
 	ActionDeletionNoticeFailed                = "deletion.notice_failed"
 	ActionLegalHoldPlaced                     = "legal_hold.placed"
@@ -221,6 +225,10 @@ var Catalog = []string{
 	ActionSignupRejected,
 	ActionAuditExported,
 	ActionTenantStatusChanged,
+	ActionTenantWorkspaceAdded,
+	ActionTenantWorkspaceRemoved,
+	ActionTenantWorkspaceMoved,
+	ActionTenantBulkStatusChanged,
 	ActionDeletionNoticeSent,
 	ActionDeletionNoticeFailed,
 	ActionLegalHoldPlaced,

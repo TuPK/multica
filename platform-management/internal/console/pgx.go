@@ -1586,3 +1586,78 @@ func (r *PgxReader) WorkspaceLimits(ctx context.Context, workspaceID string, now
 	}
 	return out, nil
 }
+
+// UserOtherTenant implements Reader.
+func (r *PgxReader) UserOtherTenant(ctx context.Context, userID, tenantID string) (TenantRef, bool, error) {
+	uid, err := parseUUID(userID)
+	if err != nil {
+		return TenantRef{}, false, nil
+	}
+	tid, err := parseUUID(tenantID)
+	if err != nil {
+		return TenantRef{}, false, nil
+	}
+	row, err := r.q.OtherTenantOfUser(ctx, db.OtherTenantOfUserParams{UserID: uid, TenantID: tid})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return TenantRef{}, false, nil
+	}
+	if err != nil {
+		return TenantRef{}, false, err
+	}
+	return TenantRef{ID: row.TenantID, Name: row.TenantName}, true, nil
+}
+
+// WorkspaceTenantLinkForUpdate implements Tx.
+func (t *pgxTx) WorkspaceTenantLinkForUpdate(ctx context.Context, workspaceID string) (string, bool, error) {
+	ws, err := parseUUID(workspaceID)
+	if err != nil {
+		return "", false, err
+	}
+	tenant, err := t.q.LockWorkspaceTenantLink(ctx, ws)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return tenant, true, nil
+}
+
+// LinkWorkspace implements Tx.
+func (t *pgxTx) LinkWorkspace(ctx context.Context, tenantID, workspaceID string) error {
+	ws, err := parseUUID(workspaceID)
+	if err != nil {
+		return err
+	}
+	tn, err := parseUUID(tenantID)
+	if err != nil {
+		return err
+	}
+	return t.q.InsertWorkspaceTenantLink(ctx, db.InsertWorkspaceTenantLinkParams{WorkspaceID: ws, TenantID: tn})
+}
+
+// UnlinkWorkspace implements Tx.
+func (t *pgxTx) UnlinkWorkspace(ctx context.Context, workspaceID string) error {
+	ws, err := parseUUID(workspaceID)
+	if err != nil {
+		return err
+	}
+	_, err = t.q.DeleteWorkspaceTenantLink(ctx, ws)
+	return err
+}
+
+// TenantName implements Tx.
+func (t *pgxTx) TenantName(ctx context.Context, id string) (string, bool, error) {
+	tid, err := parseUUID(id)
+	if err != nil {
+		return "", false, nil
+	}
+	name, err := t.q.TenantNameByID(ctx, tid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return name, true, nil
+}

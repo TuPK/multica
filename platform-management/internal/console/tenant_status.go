@@ -13,6 +13,8 @@ import (
 // *tenantstatus.Service is one.
 type TenantStatuses interface {
 	SetStatus(ctx context.Context, by tenantstatus.Actor, tenantID, status, reason string) ([]string, error)
+	// SetWorkspaces sets the status of several workspaces of a tenant, with a result per id.
+	SetWorkspaces(ctx context.Context, by tenantstatus.Actor, tenantID string, ids []string, status, reason string) ([]tenantstatus.ItemResult, error)
 }
 
 // setTenantStatus locks a tenant (every workspace of it) or unlocks it (M52).

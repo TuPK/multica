@@ -366,6 +366,9 @@ type Reader interface {
 	WorkspaceInScope(ctx context.Context, workspaceID string, scope Scope) (bool, error)
 	// UserInScope reports whether the user is a member of a workspace of scope.
 	UserInScope(ctx context.Context, userID string, scope Scope) (bool, error)
+	// UserOtherTenant returns the tenant, other than tenantID, of a workspace the
+	// user is a member of; found is false when the user belongs to no other tenant.
+	UserOtherTenant(ctx context.Context, userID, tenantID string) (ref TenantRef, found bool, err error)
 
 	// GetWorkspace returns found == false for an unknown workspace.
 	GetWorkspace(ctx context.Context, id string) (d WorkspaceDetail, found bool, err error)
@@ -400,6 +403,12 @@ type Reader interface {
 	GetOrder(ctx context.Context, id string) (o OrderRow, found bool, err error)
 	// RecentOrders returns a workspace's newest orders first, up to limit.
 	RecentOrders(ctx context.Context, workspaceID string, limit int) ([]OrderRow, error)
+}
+
+// TenantRef names a tenant in a conflict answer.
+type TenantRef struct {
+	ID   string
+	Name string
 }
 
 // Account is the stored state of an account. found is false for an account
@@ -470,6 +479,16 @@ type Tx interface {
 	CancelOrder(ctx context.Context, id string) (billing.Order, error)
 	// InsertTenant adds an empty tenant with no workspace and returns its id.
 	InsertTenant(ctx context.Context, name, createdBy string) (string, error)
+
+	// WorkspaceTenantLinkForUpdate returns the tenant a workspace is linked to and
+	// locks the link row; found is false when the workspace has no link.
+	WorkspaceTenantLinkForUpdate(ctx context.Context, workspaceID string) (tenantID string, found bool, err error)
+	// LinkWorkspace links a workspace to a tenant. The workspace must have no link.
+	LinkWorkspace(ctx context.Context, tenantID, workspaceID string) error
+	// UnlinkWorkspace removes the link of a workspace, if it has one.
+	UnlinkWorkspace(ctx context.Context, workspaceID string) error
+	// TenantName returns found == false for an unknown tenant.
+	TenantName(ctx context.Context, id string) (name string, found bool, err error)
 
 	audit.Writer
 }

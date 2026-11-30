@@ -3,6 +3,7 @@ package console
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/TuPK/multica/platform-management/internal/tenantstatus"
@@ -13,6 +14,25 @@ import (
 
 type fakeTenantStatus struct {
 	calls []string
+	// links is the tenant of each workspace; SetWorkspaces applies only the ids of tenant.
+	links map[string]string
+	// batches records each SetWorkspaces call as "tenant status ids...".
+	batches []string
+}
+
+// SetWorkspaces applies the ids linked to the tenant and reports the rest as
+// not_in_tenant, as the real service does. Each applied workspace is changed.
+func (f *fakeTenantStatus) SetWorkspaces(_ context.Context, _ tenantstatus.Actor, tenant string, ids []string, status, reason string) ([]tenantstatus.ItemResult, error) {
+	f.batches = append(f.batches, tenant+" "+status+" "+strings.Join(ids, ","))
+	out := make([]tenantstatus.ItemResult, 0, len(ids))
+	for _, id := range ids {
+		if f.links[id] != tenant {
+			out = append(out, tenantstatus.ItemResult{ID: id, Code: tenantstatus.CodeNotInTenant})
+			continue
+		}
+		out = append(out, tenantstatus.ItemResult{ID: id, Changed: true})
+	}
+	return out, nil
 }
 
 func (f *fakeTenantStatus) SetStatus(_ context.Context, by tenantstatus.Actor, tenant, status, reason string) ([]string, error) {
