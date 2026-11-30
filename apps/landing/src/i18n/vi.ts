@@ -17,6 +17,7 @@ export const vi = {
       { href: "#quy-trinh-dong", label: "Quy trình động" },
       { href: "#cach-lam", label: "Cách làm" },
       { href: "#gia", label: "Giá" },
+      { href: "#tai-client", label: "Tải client" },
       { href: "/huong-dan/", label: "Hướng dẫn" },
     ],
     login: "Đăng nhập",
@@ -446,6 +447,20 @@ export const vi = {
       { no: "BƯỚC 2", icon: "i-office", title: "Chọn phòng ban", text: "Bắt đầu với bộ công ty khởi động hoặc một đội theo ngành. Thêm phòng khi công việc lớn lên.", to: "Vài phút để dựng" },
       { no: "BƯỚC 3", icon: "i-check", title: "Giao việc, duyệt kết quả", text: "Đội tự nhận việc và chuyển nhau làm tiếp. Mỗi sáng bạn nhận bản tin và duyệt những gì cần bạn.", to: "Bạn là người ký cuối" },
     ],
+  },
+  daemonClient: {
+    tag: "Client",
+    h2: "Cài client lên máy, máy đó trở thành nơi agent làm việc.",
+    p: "Client chạy agent trên máy của bạn và giữ kết nối với Delegora. Tải về, đăng nhập một lần, rồi chạy hai lệnh bên dưới.",
+    macos: { name: "macOS", note: "Chạy trên macOS 12 trở lên.", primary: "Tải về (Apple silicon)", secondary: "Tải về (Intel)" },
+    windows: { name: "Windows", note: "Chạy trên Windows 10 trở lên.", primary: "Tải về (64-bit)", secondary: "Tải về (ARM64)" },
+    linux: { name: "Linux", note: "Ubuntu, Debian, Fedora và các bản phân phối khác.", primary: "Tải về (x86_64)", secondary: "Tải về (ARM64)" },
+    steps: [
+      { text: "Giải nén file vừa tải, rồi mở terminal trong thư mục đó.", cmd: "" },
+      { text: "Đăng nhập một lần:", cmd: "delegora login" },
+      { text: "Bắt đầu kết nối tới Delegora:", cmd: "delegora daemon start" },
+    ],
+    checksums: "Kiểm tra checksum (checksums.txt)",
   },
   pricing: {
     tag: "Giá",

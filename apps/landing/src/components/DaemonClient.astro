@@ -1,0 +1,63 @@
+---
+// Download section for the daemon client (the `delegora` CLI). The archives are built by
+// scripts/build-daemon-clients.sh into public/downloads, and nginx serves them from /downloads.
+import { getDict, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang).daemonClient;
+
+const platforms = [
+  {
+    ...t.macos,
+    primaryFile: "delegora-cli-darwin-arm64.tar.gz",
+    secondaryFile: "delegora-cli-darwin-amd64.tar.gz",
+  },
+  {
+    ...t.windows,
+    primaryFile: "delegora-cli-windows-amd64.zip",
+    secondaryFile: "delegora-cli-windows-arm64.zip",
+  },
+  {
+    ...t.linux,
+    primaryFile: "delegora-cli-linux-amd64.tar.gz",
+    secondaryFile: "delegora-cli-linux-arm64.tar.gz",
+  },
+];
+---
+
+<section id="tai-client">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="tag">{t.tag}</div>
+      <h2 style="margin-top:18px">{t.h2}</h2>
+      <p>{t.p}</p>
+    </div>
+    <div class="prices">
+      {
+        platforms.map((p) => (
+          <div class="price client-card rv">
+            <div class="plan">{p.name}</div>
+            <p class="client-note">{p.note}</p>
+            <a class="btn btn-primary" href={`/downloads/${p.primaryFile}`} download>{p.primary}</a>
+            <a class="btn btn-ghost" href={`/downloads/${p.secondaryFile}`} download>{p.secondary}</a>
+          </div>
+        ))
+      }
+    </div>
+    <ol class="client-steps rv">
+      {
+        t.steps.map((s) => (
+          <li>
+            <span>{s.text}</span>
+            {s.cmd && <code>{s.cmd}</code>}
+          </li>
+        ))
+      }
+    </ol>
+    <p class="client-checksum rv"><a href="/downloads/checksums.txt">{t.checksums}</a></p>
+  </div>
+</section>

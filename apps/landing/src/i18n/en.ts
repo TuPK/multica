@@ -19,6 +19,7 @@ export const en: Dict = {
       { href: "#quy-trinh-dong", label: "Dynamic workflow" },
       { href: "#cach-lam", label: "How it works" },
       { href: "#gia", label: "Pricing" },
+      { href: "#tai-client", label: "Client" },
       { href: "/en/guide/", label: "Guide" },
     ],
     login: "Sign in",
@@ -448,6 +449,20 @@ export const en: Dict = {
       { no: "STEP 2", icon: "i-office", title: "Choose your teams", text: "Start with the starter company or one industry team. Add more as work grows.", to: "Minutes to set up" },
       { no: "STEP 3", icon: "i-check", title: "Assign work, review results", text: "Teams pick up work and hand it on to each other. Every morning you get a brief and approve what needs you.", to: "You sign last" },
     ],
+  },
+  daemonClient: {
+    tag: "Client",
+    h2: "Install the client on your machine, and that machine becomes where your agents work.",
+    p: "The client runs agents on your machine and keeps it connected to Delegora. Download it, sign in once, then run the two commands below.",
+    macos: { name: "macOS", note: "Runs on macOS 12 or later.", primary: "Download (Apple silicon)", secondary: "Download (Intel)" },
+    windows: { name: "Windows", note: "Runs on Windows 10 or later.", primary: "Download (64-bit)", secondary: "Download (ARM64)" },
+    linux: { name: "Linux", note: "Ubuntu, Debian, Fedora and other distributions.", primary: "Download (x86_64)", secondary: "Download (ARM64)" },
+    steps: [
+      { text: "Unzip the downloaded file, then open a terminal in that folder.", cmd: "" },
+      { text: "Sign in once:", cmd: "delegora login" },
+      { text: "Start connecting to Delegora:", cmd: "delegora daemon start" },
+    ],
+    checksums: "Verify checksums (checksums.txt)",
   },
   pricing: {
     tag: "Pricing",

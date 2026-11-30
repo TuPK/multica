@@ -98,3 +98,6 @@ perf-report/
 
 # Built CLI binary
 server/cmd/multica/multica
+
+# Daemon client archives built by scripts/build-daemon-clients.sh (not committed)
+apps/landing/public/downloads/

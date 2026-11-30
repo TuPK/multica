@@ -272,6 +272,15 @@ body{margin:0;background:var(--bg)}
 .mc .price li{position:relative;padding-left:28px;color:var(--soft);font-size:16px}
 .mc .price li::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:5px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
 .mc .price .btn{margin-top:36px}
+.mc .client-card .btn{margin-top:12px}
+.mc .client-card .btn:first-of-type{margin-top:28px}
+.mc .client-note{margin:14px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
+.mc .client-steps{list-style:none;padding:0;margin:48px auto 0;max-width:720px;display:grid;gap:14px;counter-reset:step}
+.mc .client-steps li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;color:var(--soft);font-size:16px;counter-increment:step;padding-left:40px;position:relative}
+.mc .client-steps li::before{content:counter(step);position:absolute;left:0;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--accent)}
+.mc .client-steps code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.mc .client-checksum{text-align:center;margin:28px 0 0;font-size:14px}
+.mc .client-checksum a{color:var(--accent)}
 .mc .bill{display:grid;gap:10px;margin-top:22px}
 .mc .bill div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-size:15px}
 .mc .bill span{color:var(--soft)}
