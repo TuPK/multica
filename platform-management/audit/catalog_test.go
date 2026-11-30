@@ -53,6 +53,27 @@ func TestAuditCatalogHasMemberStaffActions(t *testing.T) {
 	}
 }
 
+// The tenant membership and bulk status actions of spec R6 section 3c.10.
+func TestAuditCatalogHasTenantMembershipActions(t *testing.T) {
+	for want, got := range map[string]string{
+		"tenant.workspace_added":     ActionTenantWorkspaceAdded,
+		"tenant.workspace_removed":   ActionTenantWorkspaceRemoved,
+		"tenant.workspace_moved":     ActionTenantWorkspaceMoved,
+		"tenant.bulk_status_changed": ActionTenantBulkStatusChanged,
+	} {
+		if got != want {
+			t.Errorf("constant = %q, want %q", got, want)
+		}
+		listed := false
+		for _, a := range Catalog {
+			listed = listed || a == want
+		}
+		if !listed {
+			t.Errorf("Catalog does not list %s", want)
+		}
+	}
+}
+
 func TestAuditCatalogHasDeletionActions(t *testing.T) {
 	for want, got := range map[string]string{
 		"workspace.immediate_deletion_requested": ActionWorkspaceImmediateDeletionRequested,
