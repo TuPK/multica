@@ -84,6 +84,8 @@ export const AUDIT_ACTIONS = [
   "subscription.changed",
   "plan.changed",
   "user.mfa_reset",
+  "user.signup_approved",
+  "user.signup_rejected",
   "billing.order_created",
   "billing.order_paid",
   "billing.order_expired",

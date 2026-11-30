@@ -1,7 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
 import "@multica/vitest-setup/web-storage";
-import { expect, vi } from "vitest";
+import { afterAll, expect, vi } from "vitest";
+
+// input-otp schedules short state updates (10 ms and 50 ms) that it does not
+// clear on unmount. A file whose last test mounts it would fire them after jsdom
+// is torn down, so give pending timers a chance to run before teardown.
+afterAll(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 60));
+});
 
 // Row actions render as inline buttons while the sidebar is collapsed and as a
 // "..." menu while it is expanded. Screen tests address the buttons directly,
@@ -12,11 +19,6 @@ vi.mock("../components/sidebar-state", () => ({
 }));
 
 configure({ asyncUtilTimeout: 5_000 });
-
-// jsdom doesn't implement elementFromPoint; input-otp uses it internally.
-if (typeof document.elementFromPoint !== "function") {
-  document.elementFromPoint = () => null;
-}
 
 // Astryx controls mark a disabled button with aria-disabled and keep it focusable,
 // so jest-dom's toBeDisabled (native disabled only) does not see them.
@@ -45,6 +47,24 @@ declare module "vitest" {
 // logic suites opt out of jsdom with `// @vitest-environment node` and share
 // this file, so there is no DOM to patch there.
 if (typeof window !== "undefined") {
+  // jsdom has no layout, so elementFromPoint cannot hit-test. Astryx menus and
+  // selectors resolve the row under a pointer with it on pointer-up, so a null
+  // answer would drop every pick. Answer with the element the pointer last
+  // touched, which is where user-event dispatched the press.
+  let lastPointerTarget: Element | null = null;
+  for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+    window.addEventListener(
+      type,
+      (event) => {
+        if (event.target instanceof Element) lastPointerTarget = event.target;
+      },
+      true,
+    );
+  }
+  if (typeof document.elementFromPoint !== "function") {
+    document.elementFromPoint = () => lastPointerTarget;
+  }
+
   if (typeof window.matchMedia !== "function") {
     window.matchMedia = (query: string) =>
       ({
