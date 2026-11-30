@@ -13,6 +13,10 @@ cd "$ROOT_DIR"
 export JWT_SECRET=test-secret-for-config-test
 # The Hub store secret is required the same way (the backend and SeaweedFS both read it).
 export HUB_S3_SECRET_KEY=test-hub-secret-for-config-test
+# The platform service requires these the same way (see docker-compose.selfhost.yml).
+export PLATFORM_SESSION_SECRET=test-platform-session-secret-for-config-test
+export MULTICA_MFA_SECRET_KEY=test-mfa-secret-for-config-test
+export PLATFORM_ADMIN_EMAILS=admin@example.com
 
 require_config() {
   local config=$1
@@ -489,7 +493,12 @@ run_recipe() {
   # empty value .env.example ships; docker-compose.selfhost.yml now refuses
   # to interpolate an empty JWT_SECRET. Seed the throwaway value into the
   # recipe .env so make, the stub, and Compose all see a usable secret.
-  sed "s/^JWT_SECRET=.*/JWT_SECRET=$JWT_SECRET/" "$recipe_dir/.env" >"$recipe_dir/.env.tmp"
+  sed -e "s/^JWT_SECRET=.*/JWT_SECRET=$JWT_SECRET/" \
+    -e "s/^PLATFORM_SESSION_SECRET=.*/PLATFORM_SESSION_SECRET=$PLATFORM_SESSION_SECRET/" \
+    -e "s/^MULTICA_MFA_SECRET_KEY=.*/MULTICA_MFA_SECRET_KEY=$MULTICA_MFA_SECRET_KEY/" \
+    -e "s/^PLATFORM_ADMIN_EMAILS=.*/PLATFORM_ADMIN_EMAILS=$PLATFORM_ADMIN_EMAILS/" \
+    -e "s/^HUB_S3_SECRET_KEY=.*/HUB_S3_SECRET_KEY=$HUB_S3_SECRET_KEY/" \
+    "$recipe_dir/.env" >"$recipe_dir/.env.tmp"
   mv "$recipe_dir/.env.tmp" "$recipe_dir/.env"
   if [ -n "$env_mutation" ]; then
     sed "$env_mutation" "$recipe_dir/.env" >"$recipe_dir/.env.tmp"
@@ -774,6 +783,9 @@ run_first_recipe() {
   local target=$1 layout=${2:-}
 
   rm -f "$recipe_dir/.env" "$recipe_dir/.env.worktree"
+  # make copies .env.example into .env and only generates the random secrets, so the
+  # operator-supplied platform admin list has to be in the template it copies from.
+  sed -i "s/^PLATFORM_ADMIN_EMAILS=.*/PLATFORM_ADMIN_EMAILS=$PLATFORM_ADMIN_EMAILS/" "$recipe_dir/.env.example"
   if [ "$layout" = "worktree" ]; then
     printf 'POSTGRES_PASSWORD=worktree-password\n' >"$recipe_dir/.env.worktree"
   fi
