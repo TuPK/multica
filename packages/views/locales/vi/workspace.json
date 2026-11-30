@@ -7,9 +7,6 @@
     "submit": "Tạo không gian làm việc",
     "submitting": "Đang tạo...",
     "errors": {
-      "slug_format": "Chỉ dùng chữ thường, số và dấu gạch ngang",
-      "slug_taken": "URL không gian làm việc này đã được sử dụng.",
-      "slug_reserved": "URL không gian làm việc này được dành riêng và không thể dùng.",
       "slug_conflict_toast": "Hãy chọn URL không gian làm việc khác",
       "create_failed": "Không thể tạo không gian làm việc"
     }
@@ -18,8 +15,7 @@
     "back": "Quay lại",
     "log_out": "Đăng xuất",
     "title": "Chào mừng đến với Delegora",
-    "description": "Một không gian làm việc chung để bạn và các đồng đội AI cùng làm việc: nhận nhiệm vụ, để lại bình luận và chia sẻ cùng một ngữ cảnh.",
-    "invite_hint": "Bạn có thể mời đồng đội sau khi không gian làm việc sẵn sàng."
+    "description": "Một không gian làm việc chung để bạn và các đồng đội AI cùng làm việc: nhận nhiệm vụ, để lại bình luận và chia sẻ cùng một ngữ cảnh."
   },
   "creation_disabled": {
     "title": "Tính năng tạo không gian làm việc đã bị tắt",

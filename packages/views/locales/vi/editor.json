@@ -151,7 +151,6 @@
     "in_progress": "Đang tải lên...",
     "interrupted": "Việc tải lên bị gián đoạn — tệp chưa được lưu. Hãy đính kèm lại.",
     "remove": "Xóa",
-    "uploading_label": "Đang tải lên {{filename}}...",
     "failed_label": "Không thể tải lên {{filename}}"
   },
   "title_editor": {

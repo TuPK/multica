@@ -104,7 +104,6 @@
     "members_optional": "(không bắt buộc)",
     "members_hint": "Trưởng nhóm có thể giao nhiệm vụ con cho các thành viên này.",
     "members_placeholder": "Thêm tác nhân hoặc thành viên không gian làm việc",
-    "members_selected_count_other": "Đã chọn {{count}}",
     "members_more_count": "+{{count}}",
     "members_remove_aria": "Xóa {{name}}",
     "picker_search_placeholder": "Tìm tác nhân và thành viên...",
@@ -242,7 +241,6 @@
     "toast_link_subissues_all_failed": "Không thể liên kết các nhiệm vụ con",
     "toast_link_subissues_partial": "Không thể liên kết {{failed}} trên {{total}} nhiệm vụ con",
     "toast_link_labels_failed": "Không thể gắn nhãn",
-    "toast_set_properties_failed": "Không thể đặt {{count}} giá trị thuộc tính tùy chỉnh",
     "unavailable_property_removed": "Một thuộc tính tùy chỉnh không khả dụng đã bị xóa khỏi bản nháp. Hãy xem lại trước khi gửi lại.",
     "switch_to_agent": "Chuyển sang Tác nhân",
     "switch_to_agent_tooltip": "Chuyển sang tạo cùng tác nhân — mô tả trong một dòng và để tác nhân tạo nhiệm vụ",
@@ -276,7 +274,6 @@
     },
     "agent": {
       "created_by": "Tạo bởi",
-      "select_agent_aria": "Chọn tác nhân",
       "pick_an_agent": "Chọn một tác nhân...",
       "all_actors": "Tất cả agent và squad",
       "frequent_actors_aria": "Thường dùng",

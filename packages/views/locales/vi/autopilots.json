@@ -13,7 +13,6 @@
       "next_run": "Lần chạy tiếp theo",
       "created": "Ngày tạo"
     },
-    "last_run_empty": "--",
     "no_matches": "Không có tự động hóa nào khớp",
     "retry": "Thử lại"
   },
@@ -328,7 +327,6 @@
     "toast_update_partial": "Đã cập nhật tự động hóa, nhưng không lưu được lịch",
     "toast_update_partial_with_reason": "Đã cập nhật tự động hóa, nhưng không lưu được lịch: {{reason}}",
     "toast_update_failed": "Không thể cập nhật tự động hóa",
-    "section_agent": "Tác nhân",
     "section_assignee": "Người được giao",
     "select_agent": "Chọn tác nhân",
     "select_assignee": "Chọn tác nhân hoặc nhóm",
@@ -338,10 +336,8 @@
     "section_output_mode": "Chế độ đầu ra",
     "section_subscribers": "Người theo dõi",
     "subscribers_hint": "Tự động theo dõi mọi nhiệm vụ mà tự động hóa này tạo ra",
-    "subscribers_empty": "Chưa có người theo dõi — thêm đồng đội để thông báo cho họ ở mọi lần chạy",
     "subscribers_add": "Thêm người theo dõi",
     "subscribers_search_placeholder": "Tìm thành viên theo tên...",
-    "subscribers_no_results": "Không có thành viên phù hợp",
     "subscribers_remove_tooltip": "Xóa",
     "section_schedule": "Lịch",
     "section_trigger_kind": "Kích hoạt",
@@ -550,7 +546,6 @@
     "cancel": "Hủy",
     "confirm": "Tắt",
     "disabling": "Đang tắt...",
-    "batch_result": "Đã tắt: {{succeeded}}. Thất bại: {{failed}}.",
     "scopes": {
       "active": "Đang chờ hoặc đang chạy",
       "all": "Tất cả lần đánh thức",

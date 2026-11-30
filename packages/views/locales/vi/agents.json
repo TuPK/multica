@@ -4,7 +4,6 @@
     "new_agent": "Tác nhân mới",
     "install_pack": "Cài đặt gói tác nhân",
     "show_archived": "Hiện đã lưu trữ ({{count}}) →",
-    "of_total": "{{visible}} trên {{total}}",
     "list_load_failed": "Không thể tải tác nhân",
     "list_load_failed_default": "Đã xảy ra lỗi khi tải danh sách tác nhân.",
     "try_again": "Thử lại",
@@ -18,12 +17,6 @@
   "scope": {
     "mine": "Của tôi",
     "all": "Tất cả"
-  },
-  "sort": {
-    "label_recent": "Hoạt động gần đây",
-    "label_name": "Tên",
-    "label_runs": "Nhiều lần chạy nhất",
-    "label_created": "Mới tạo gần đây"
   },
   "availability": {
     "all": "Tất cả",
@@ -42,7 +35,6 @@
     "overflow_aria_other": "Còn {{count}} tác nhân nữa"
   },
   "archived": {
-    "active_link": "Tác nhân đang hoạt động",
     "title": "Tác nhân đã lưu trữ"
   },
   "empty": {
@@ -61,8 +53,6 @@
     "title": "Không có kết quả khớp",
     "no_archived": "Chưa có tác nhân đã lưu trữ nào.",
     "no_filter_match": "Không có tác nhân nào khớp với bộ lọc này.",
-    "search_runtime_filtered": "Không có tác nhân nào trên \"{{machine}}\" khớp với \"{{query}}\".",
-    "runtime_filtered": "Không có tác nhân nào trên \"{{machine}}\".",
     "search_active": "Không có tác nhân nào khớp với \"{{query}}\".",
     "search_active_filtered": "Không có tác nhân nào khớp với \"{{query}}\" trong bộ lọc này.",
     "search_archived": "Không có tác nhân đã lưu trữ nào khớp với \"{{query}}\"."
@@ -72,7 +62,6 @@
     "status": "Trạng thái",
     "workload": "Khối lượng công việc",
     "runtime": "Môi trường chạy",
-    "activity_7d": "Hoạt động (7 ngày)",
     "runs": "Lần chạy",
     "last_active": "Hoạt động lần cuối",
     "model": "Mô hình",
@@ -86,17 +75,12 @@
     "needs_runtime": "Cần môi trường chạy",
     "no_description": "Không có mô tả",
     "fallback_runtime_cloud": "Đám mây",
-    "fallback_runtime_local": "Cục bộ",
     "actions_aria": "Thao tác hàng",
     "task_count_other": "{{count}} lần chạy"
   },
   "activity_tooltip": {
-    "created_today": "Tạo hôm nay",
-    "created_days_ago_other": "Tạo cách đây {{count}} ngày",
     "last_7_days": "7 ngày qua",
-    "no_activity": "Không có hoạt động",
-    "runs_other": "{{count}} lần chạy",
-    "failed_suffix": " · {{count}} thất bại ({{percent}}%)"
+    "runs_other": "{{count}} lần chạy"
   },
   "row_actions": {
     "cancel_all_tasks": "Hủy tất cả lần chạy",
@@ -173,33 +157,22 @@
     "qoder_execution_note": "Mô hình, công cụ và kỹ năng được đặt cho tác nhân trong Qoder Cloud Agents.",
     "section_access": "Quyền truy cập",
     "section_properties": "Thuộc tính",
-    "section_details": "Chi tiết",
-    "section_details_hint": "Thông tin quyền sở hữu và vòng đời, chỉ đọc.",
-    "section_integrations": "Tích hợp",
     "prop_runtime": "Môi trường chạy",
     "prop_model": "Mô hình",
     "prop_thinking": "Suy nghĩ",
     "prop_speed": "Tốc độ",
-    "prop_visibility": "Khả năng hiển thị",
     "prop_concurrency": "Đồng thời",
     "prop_owner": "Chủ sở hữu",
     "prop_created": "Ngày tạo",
-    "prop_updated": "Cập nhật",
     "avatar_label": "Ảnh đại diện",
     "name_label": "Tên",
     "description_label": "Mô tả",
-    "change_avatar_aria": "Đổi ảnh đại diện",
-    "avatar_updated_toast": "Đã cập nhật ảnh đại diện",
-    "avatar_upload_failed_toast": "Không thể tải ảnh đại diện lên",
     "rename_title": "Đổi tên tác nhân",
-    "rename_placeholder": "Tên tác nhân",
     "rename_required": "Cần nhập tên",
-    "edit_description_title": "Chỉnh sửa mô tả",
     "description_placeholder": "Tác nhân này làm gì?",
     "cancel": "Hủy"
   },
   "overview": {
-    "attention_title": "Có lần chạy cần chú ý",
     "attention_queued_other": "{{count}} lần chạy đang chờ trong khi môi trường chạy không khả dụng."
   },
   "sections": {
@@ -614,12 +587,7 @@
     "description_placeholder": "Tác nhân này làm gì?",
     "access": {
       "private_title": "Chỉ mình tôi",
-      "private_desc": "Chỉ bạn có thể chạy tác nhân này",
-      "public_title": "Chia sẻ",
-      "public_desc": "Chọn ai có thể chạy tác nhân này",
-      "public_workspace_option": "Mọi người trong không gian làm việc này",
-      "public_members_group": "Những người cụ thể",
-      "public_targets_empty_hint": "Chọn ít nhất một tùy chọn bên dưới — nếu không, tác nhân sẽ ở chế độ riêng tư."
+      "private_desc": "Chỉ bạn có thể chạy tác nhân này"
     },
     "runtime_label": "Môi trường chạy",
     "runtime_filter_mine": "Của tôi",
@@ -636,7 +604,6 @@
     "project_label": "Dự án",
     "project_none": "Không có dự án",
     "project_hint": "Bản sao sẽ tham gia nhóm của dự án này.",
-    "skill_attach_failed_toast": "Đã tạo tác nhân, nhưng không gắn được kỹ năng: {{error}}",
     "squad_join_failed_toast": "Đã tạo tác nhân \"{{name}}\" nhưng không thể tham gia nhóm: {{error}}. Bạn có thể thêm thủ công từ mục Thành viên.",
     "instructions": {
       "label": "Hướng dẫn",
@@ -655,10 +622,7 @@
     },
     "avatar": {
       "change_aria": "Đổi ảnh đại diện",
-      "upload_aria": "Tải ảnh đại diện lên",
-      "remove_aria": "Xóa ảnh đại diện",
-      "select_image_toast": "Vui lòng chọn một tệp hình ảnh.",
-      "upload_failed_toast": "Tải ảnh đại diện lên thất bại"
+      "remove_aria": "Xóa ảnh đại diện"
     }
   },
   "conversation_starters": {
@@ -706,8 +670,6 @@
       "char_count_other": "{{count}} ký tự"
     },
     "env": {
-      "intro_readonly": "Được đưa vào tiến trình tác nhân khi khởi động. Chỉ chủ sở hữu và quản trị viên không gian làm việc mới đọc hoặc sửa được giá trị; mọi lần hiện và sửa đều được ghi vào nhật ký kiểm toán.",
-      "empty_readonly": "Chưa cấu hình biến môi trường nào.",
       "intro_prefix": "Được đưa vào tiến trình tác nhân khi khởi động (ví dụ ",
       "intro_separator": ", ",
       "intro_suffix": ").",
@@ -910,18 +872,13 @@
       "empty_title": "Chưa gán kỹ năng nào",
       "remove_failed_toast": "Không thể xóa kỹ năng",
       "add_dialog_title": "Thêm kỹ năng",
-      "add_dialog_search_placeholder": "Tìm kỹ năng",
       "add_dialog_empty": "Tất cả kỹ năng của không gian làm việc đã được gán.",
-      "add_dialog_no_match": "Không có kỹ năng nào khớp với tìm kiếm của bạn.",
       "add_dialog_empty_partial": "Không còn kỹ năng nào để thêm — tác nhân này đã có tất cả.",
       "add_dialog_saving": "Đang thêm...",
       "add_dialog_confirm_default": "Thêm",
       "add_dialog_confirm_other": "Thêm {{count}} kỹ năng",
       "add_dialog_cancel": "Hủy",
       "add_failed_toast": "Không thể thêm kỹ năng"
-    },
-    "integrations": {
-      "members_note": "Xem và quản lý các kênh nhắn tin trên trang tác nhân."
     },
     "activity": {
       "status": {
@@ -1008,29 +965,21 @@
   "access": {
     "section_title": "Ai có thể chạy tác nhân này",
     "tooltip": "Quyền truy cập · ai được chạy tác nhân này",
-    "trigger_private": "Chỉ mình tôi",
-    "trigger_workspace": "Không gian làm việc",
     "scope_labels": {
       "workspace": "Không gian làm việc",
       "specific_people": "Những người cụ thể",
       "owner_only": "Chỉ chủ sở hữu"
     },
     "trigger_members_empty": "Những người cụ thể",
-    "trigger_team": "Nhóm",
     "private_title": "Chỉ mình tôi",
     "private_desc": "Chỉ bạn có thể chạy tác nhân này",
-    "shared_title": "Chia sẻ",
-    "shared_desc": "Chọn không gian làm việc hoặc những người cụ thể có thể chạy tác nhân này",
     "shared_target_required": "Chọn ít nhất một người trước khi lưu.",
     "workspace_title": "Toàn bộ không gian làm việc",
     "workspace_desc": "Mọi thành viên không gian làm việc đều có thể chạy tác nhân này",
     "members_title": "Những người cụ thể",
     "members_desc": "Chỉ những người bạn chọn mới có thể chạy tác nhân này",
     "team_title": "Công khai cho nhóm",
-    "team_desc": "Cấp quyền truy cập cho cả một nhóm",
-    "team_coming_soon": "Sắp ra mắt",
     "members_group": "Người",
-    "public_group": "Truy cập công khai",
     "owner_only_readonly": "Chỉ chủ sở hữu tác nhân mới có thể thay đổi ai được chạy tác nhân này.",
     "members_empty": "Không có thành viên không gian làm việc nào để chọn",
     "composio_switch_hint": "Lưu ý — tác nhân này đã bật các ứng dụng đã kết nối. Chia sẻ nó sẽ cho phép bất kỳ ai có quyền truy cập dùng các ứng dụng đó thông qua tác nhân này.",
@@ -1102,7 +1051,6 @@
     "copy_workdir": "Sao chép thư mục làm việc",
     "copy_project_directory": "Sao chép thư mục dự án",
     "close": "Đóng",
-    "fact_created": "Tạo {{time}}",
     "fact_took": "Mất {{duration}}",
     "details_input": "Đầu vào",
     "details_output": "Đầu ra",

@@ -34,7 +34,6 @@
     "placeholder_named": "Nhắn tin cho {{name}}...",
     "placeholder_default": "Bắt đầu nhắn tin...",
     "send_tooltip": "Gửi",
-    "queue_send_tooltip": "Xếp hàng tin nhắn",
     "stop_tooltip": "Dừng",
     "send_failed_toast": "Không thể gửi tin nhắn",
     "send_blocked_toast": "Chưa gửi tin nhắn — bạn không còn quyền dùng tác nhân này",
@@ -124,16 +123,12 @@
     },
     "stop_dialog": {
       "title": "Dừng lần chạy này?",
-      "description_with_title": "Thao tác này sẽ hủy lần chạy hiện tại của tác nhân trong \"{{title}}\". Nội dung đã tạo một phần sẽ được giữ lại trong cuộc trò chuyện.",
-      "description_default": "Thao tác này sẽ hủy lần chạy hiện tại của tác nhân. Nội dung đã tạo một phần sẽ được giữ lại trong cuộc trò chuyện.",
       "cancel": "Tiếp tục chạy",
       "confirm": "Dừng lần chạy",
       "confirming": "Đang dừng..."
     },
     "delete_dialog": {
       "title": "Xóa cuộc trò chuyện",
-      "description_with_title": "\"{{title}}\" và các tin nhắn của nó sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
-      "description_default": "Phiên trò chuyện này và các tin nhắn của nó sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
       "cancel": "Hủy",
       "confirm": "Xóa",
       "confirming": "Đang xóa..."
@@ -162,13 +157,7 @@
   },
   "empty_state": {
     "first_time_title": "Trò chuyện với các tác nhân của bạn",
-    "first_time_intro": "✨ Họ hiểu không gian làm việc của bạn —",
-    "first_time_pillars": "nhiệm vụ, dự án, kỹ năng",
-    "first_time_pillars_suffix": ".",
     "first_time_actions": "Hãy yêu cầu tóm tắt, lên kế hoạch cho ngày của bạn, hoặc giao một việc nhỏ.",
-    "returning_title_named": "Xin chào, tôi là {{name}}",
-    "returning_title_default": "Chào mừng đến với Delegora",
-    "returning_subtitle": "Hãy thử hỏi",
     "chat_with_named": "Trò chuyện với {{name}}"
   },
   "conversation_starters": {
@@ -248,7 +237,6 @@
     "you_prefix": "Bạn: ",
     "no_messages": "Chưa có tin nhắn",
     "no_response_preview": "Không có phản hồi bằng văn bản",
-    "quick_agents": "Tác nhân thường dùng",
     "add": "Thêm",
     "waiting": "Đang chờ phản hồi",
     "pin": "Ghim",
