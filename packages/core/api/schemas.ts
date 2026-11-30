@@ -1228,6 +1228,7 @@ export interface AppConfigResponse {
    * servers, so the app shows no Browse entry and makes no store requests. */
   theme_store_enabled?: boolean;
   server_version?: string;
+  platform_console_url?: string;
 }
 
 // Schemas for the highest-risk API endpoints — those whose responses drive
@@ -1521,6 +1522,7 @@ export const AppConfigSchema = z.object({
   comment_delete_keep_replies_supported: BooleanWithDefaultSchema(false),
   theme_store_enabled: BooleanWithDefaultSchema(false),
   server_version: OptionalStringSchema,
+  platform_console_url: OptionalStringSchema,
 }).loose();
 
 export const EMPTY_APP_CONFIG: AppConfigResponse = {
@@ -3569,6 +3571,7 @@ export const UserSchema = z.object({
       if (value === undefined) return "approved";
       return isApprovalStatus(value) ? value : "pending";
     }),
+  is_platform_staff: BooleanWithDefaultSchema(false),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -3585,6 +3588,7 @@ export const EMPTY_USER: User = {
   // EMPTY_USER stands in for an unreadable /api/me, so it must not pass the
   // approval screen.
   approval_status: "pending",
+  is_platform_staff: false,
   created_at: "",
   updated_at: "",
 };

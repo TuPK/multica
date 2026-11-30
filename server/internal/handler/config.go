@@ -126,6 +126,8 @@ type AppConfig struct {
 	// which is continuously deployed so its users can't act on the version —
 	// and empty for dev builds that aren't stamped via -X main.version.
 	ServerVersion string `json:"server_version,omitempty"`
+	// PlatformConsoleURL points platform staff to the external platform console.
+	PlatformConsoleURL string `json:"platform_console_url,omitempty"`
 }
 
 // GetConfig is mounted on the public (unauthenticated) route group because
@@ -157,6 +159,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 		config.CdnSigned = true
 	}
 	config.DaemonServerURL, config.DaemonAppURL = daemonSetupURLsFromEnv()
+	config.PlatformConsoleURL = platformConsoleURLFromEnv(r)
 	config.DaemonSetupTarget = "self_host"
 	config.VCSIntegrationAvailable = h.cfg.VCSIntegrationEnabled
 	config.ThemeStoreEnabled = h.ThemeStore != nil

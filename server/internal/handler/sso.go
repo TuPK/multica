@@ -549,7 +549,7 @@ func (s *SSOHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	}
 	if pend.Mobile {
 		sealed, err := sealSSOHandoff(crypto, ssoHandoff{
-			Purpose: ssoHandoffPurpose, Token: token, User: s.h.userToResponse(user),
+			Purpose: ssoHandoffPurpose, Token: token, User: s.h.userResponseForRequest(r.Context(), user),
 			Challenge: pend.Challenge, ExpiresAt: time.Now().Add(ssoHandoffTTL).Unix(),
 		})
 		if err != nil {

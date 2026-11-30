@@ -105,6 +105,8 @@ type UserResponse struct {
 	// approval). Always serialized. Clients treat a missing key as approved (an
 	// older server has no gate) and an unknown value as pending.
 	ApprovalStatus string `json:"approval_status"`
+	// IsPlatformStaff reports whether the user has an active platform_staff row.
+	IsPlatformStaff bool `json:"is_platform_staff"`
 }
 
 // MaxProfileDescriptionLen caps the user-supplied profile_description body.
@@ -560,7 +562,7 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	slog.Info("user logged in", append(logger.RequestAttrs(r), "user_id", uuidToString(user.ID), "email", user.Email)...)
 	writeJSON(w, http.StatusOK, LoginResponse{
 		Token: tokenString,
-		User:  h.userToResponse(user),
+		User:  h.userResponseForRequest(r.Context(), user),
 	})
 }
 
@@ -582,7 +584,7 @@ func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := h.userToResponse(user)
+	resp := h.userResponseForRequest(r.Context(), user)
 	pending, err := pendingConsents(r.Context(), h.Queries, user.ID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to load consent state")
@@ -847,7 +849,7 @@ func (h *Handler) GoogleLogin(w http.ResponseWriter, r *http.Request) {
 	slog.Info("user logged in via google", append(logger.RequestAttrs(r), "user_id", uuidToString(user.ID), "email", user.Email)...)
 	writeJSON(w, http.StatusOK, LoginResponse{
 		Token: tokenString,
-		User:  h.userToResponse(user),
+		User:  h.userResponseForRequest(r.Context(), user),
 	})
 }
 
@@ -974,5 +976,5 @@ func (h *Handler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, h.userToResponse(updatedUser))
+	writeJSON(w, http.StatusOK, h.userResponseForRequest(r.Context(), updatedUser))
 }

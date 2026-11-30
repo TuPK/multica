@@ -2,10 +2,20 @@ import type { ReactNode } from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_APPEARANCE, useAppearanceStore, useInstalledThemesStore } from "@multica/core/appearance";
+import { configStore } from "@multica/core/config";
 import { renderWithI18n } from "../test/i18n";
 import { AccountMenu } from "./account-menu";
 
 const theme = vi.hoisted(() => ({ current: "light", setTheme: vi.fn() }));
+const authState = vi.hoisted(() => ({
+  user: {
+    id: "user-1",
+    name: "Jiayuan",
+    email: "jiayuan@example.com",
+    avatar_url: null,
+    is_platform_staff: false as boolean | undefined,
+  },
+}));
 
 vi.mock("@multica/ui/components/common/theme-provider", () => ({
   useTheme: () => ({
@@ -15,10 +25,9 @@ vi.mock("@multica/ui/components/common/theme-provider", () => ({
   }),
 }));
 vi.mock("@multica/core/auth", () => {
-  const state = { user: { id: "user-1", name: "Jiayuan", email: "jiayuan@example.com", avatar_url: null } };
   return {
-    useAuthStore: Object.assign((selector: (s: typeof state) => unknown) => selector(state), {
-      getState: () => state,
+    useAuthStore: Object.assign((selector: (s: typeof authState) => unknown) => selector(authState), {
+      getState: () => authState,
     }),
   };
 });
@@ -54,8 +63,16 @@ function openThemeMenu() {
 
 beforeEach(() => {
   theme.current = "light";
+  authState.user = {
+    id: "user-1",
+    name: "Jiayuan",
+    email: "jiayuan@example.com",
+    avatar_url: null,
+    is_platform_staff: false,
+  };
   useAppearanceStore.setState(DEFAULT_APPEARANCE);
   useInstalledThemesStore.setState({ themes: [], folders: {}, fromStore: {} });
+  configStore.setState({ platformConsoleUrl: "", daemonAppUrl: "" });
 });
 
 afterEach(() => {
@@ -116,6 +133,47 @@ describe("AccountMenu theme submenu", () => {
     expect(await screen.findByRole("menuitem", { name: "Appearance settings" })).toHaveAttribute(
       "href",
       "/acme/settings?tab=appearance",
+    );
+  });
+});
+
+describe("AccountMenu platform console link", () => {
+  it("hides the platform console item for non-staff users", () => {
+    renderWithI18n(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+
+    expect(screen.queryByRole("menuitem", { name: "Platform console" })).not.toBeInTheDocument();
+  });
+
+  it("hides the platform console item when is_platform_staff is absent", () => {
+    authState.user.is_platform_staff = undefined;
+    renderWithI18n(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+
+    expect(screen.queryByRole("menuitem", { name: "Platform console" })).not.toBeInTheDocument();
+  });
+
+  it("shows the platform console item pointing at configured URL for platform staff", () => {
+    authState.user.is_platform_staff = true;
+    configStore.setState({ platformConsoleUrl: "https://platform.delegora.io.vn" });
+    renderWithI18n(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+
+    const item = screen.getByRole("menuitem", { name: "Platform console" });
+    expect(item).toHaveAttribute("href", "https://platform.delegora.io.vn");
+    expect(item).toHaveAttribute("target", "_blank");
+    expect(item).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("derives the console URL from daemonAppUrl when backend config omits it", () => {
+    authState.user.is_platform_staff = true;
+    configStore.setState({ daemonAppUrl: "https://app.delegora.io.vn" });
+    renderWithI18n(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+
+    expect(screen.getByRole("menuitem", { name: "Platform console" })).toHaveAttribute(
+      "href",
+      "https://platform.delegora.io.vn",
     );
   });
 });

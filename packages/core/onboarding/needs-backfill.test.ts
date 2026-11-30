@@ -16,6 +16,7 @@ const BASE_USER: User = {
   profile_description: "",
   timezone: null,
   approval_status: "approved",
+  is_platform_staff: false,
   created_at: "2025-01-01T00:00:00Z",
   updated_at: "2025-01-01T00:00:00Z",
 };

@@ -1,6 +1,15 @@
 import { createStore } from "zustand/vanilla";
 import { useStore } from "zustand";
 import type { DaemonConfigStatus, DaemonSetupTarget } from "../runtimes/commands";
+import { resolvePlatformConsoleUrl } from "./platform-console-url";
+
+export {
+  DEFAULT_PLATFORM_CONSOLE_URL,
+  canAccessPlatformConsole,
+  normalizePlatformConsoleOrigin,
+  resolvePlatformConsoleUrl,
+  type ResolvePlatformConsoleUrlOptions,
+} from "./platform-console-url";
 
 export type AppConfigLoadStatus = "idle" | "loading" | "ready" | "error";
 
@@ -58,6 +67,7 @@ interface ConfigState {
   // servers and off when the operator turned it off: no Browse entry, no
   // store requests.
   themeStoreEnabled: boolean;
+  platformConsoleUrl: string;
   setConfigStatus: (status: AppConfigLoadStatus) => void;
   setCdnConfig: (config: { cdnDomain: string; cdnSigned?: boolean }) => void;
   setAttachmentPublicUrl: (url?: string) => void;
@@ -82,6 +92,7 @@ interface ConfigState {
   setIssueCreatePropertiesSupported: (supported?: boolean) => void;
   setCommentDeleteKeepRepliesSupported: (supported?: boolean) => void;
   setThemeStoreEnabled: (enabled?: boolean) => void;
+  setPlatformConsoleUrl: (url?: string) => void;
 }
 
 export const configStore = createStore<ConfigState>((set) => ({
@@ -106,6 +117,7 @@ export const configStore = createStore<ConfigState>((set) => ({
   issueCreatePropertiesSupported: false,
   commentDeleteKeepRepliesSupported: false,
   themeStoreEnabled: false,
+  platformConsoleUrl: "",
   setConfigStatus: (configStatus) => set({ configStatus }),
   setCdnConfig: ({ cdnDomain, cdnSigned = false }) => set({ cdnDomain, cdnSigned }),
   setAttachmentPublicUrl: (url = "") => set({ attachmentPublicUrl: url }),
@@ -147,6 +159,7 @@ export const configStore = createStore<ConfigState>((set) => ({
   setCommentDeleteKeepRepliesSupported: (supported = false) =>
     set({ commentDeleteKeepRepliesSupported: supported === true }),
   setThemeStoreEnabled: (enabled = false) => set({ themeStoreEnabled: enabled === true }),
+  setPlatformConsoleUrl: (url = "") => set({ platformConsoleUrl: url }),
 }));
 
 export function useConfigStore(): ConfigState;
@@ -167,4 +180,13 @@ export function useFeatureEnabled(key: string, defaultValue = false): boolean {
   return useConfigStore((state) =>
     featureFlagEnabled(state.featureFlags, key, defaultValue),
   );
+}
+
+export function usePlatformConsoleUrl(appUrl?: string): string {
+  const configuredUrl = useConfigStore((state) => state.platformConsoleUrl);
+  const daemonAppUrl = useConfigStore((state) => state.daemonAppUrl);
+  return resolvePlatformConsoleUrl({
+    configuredUrl,
+    appUrl: appUrl ?? daemonAppUrl,
+  });
 }

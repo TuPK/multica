@@ -12,11 +12,13 @@ import {
   Moon,
   Palette,
   Settings2,
+  Shield,
   Sun,
   User,
 } from "@multica/ui/icons";
 import { useAppearanceStore } from "@multica/core/appearance";
 import { useAuthStore } from "@multica/core/auth";
+import { canAccessPlatformConsole, usePlatformConsoleUrl } from "@multica/core/config";
 import { useWorkspacePaths } from "@multica/core/paths";
 import type { SupportedLocale } from "@multica/core/i18n";
 import { resolvePublicFileUrl } from "@multica/core/workspace/avatar-url";
@@ -90,6 +92,8 @@ export function AccountMenu() {
   const { themes: colorThemes, selected: selectedTheme } = useColorThemes();
   const themeLabel = useThemeLabel();
   const language = useLanguageSwitch();
+  const showPlatformConsole = canAccessPlatformConsole(user);
+  const platformConsoleUrl = usePlatformConsoleUrl();
   const modeValue = (mode ?? "system") as (typeof THEMES)[number]["value"];
   const name = user?.name ?? "";
   const avatar = (size: "md" | "lg") => (
@@ -201,6 +205,18 @@ export function AccountMenu() {
             {t(($) => $.account.shortcuts)}
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {showPlatformConsole && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <ExternalItem
+                href={platformConsoleUrl}
+                icon={<Shield />}
+                label={t(($) => $.account.platform_console)}
+              />
+            </DropdownMenuGroup>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <ExternalItem

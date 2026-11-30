@@ -117,6 +117,8 @@ export interface User {
    * key from an older server reads as approved).
    */
   approval_status: "pending" | "approved" | "rejected";
+  /** True when the user holds an active platform_staff grant. */
+  is_platform_staff: boolean;
   created_at: string;
   updated_at: string;
 }

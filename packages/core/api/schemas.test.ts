@@ -80,7 +80,12 @@ import {
   EMPTY_PLUGIN_INSTALLATION_LIST,
   EMPTY_PLUGIN_PREVIEW,
 } from "./schemas";
-import { IssueViewSchema, IssueViewListSchema, SidebarProjectPrefsDocSchema } from "./schemas";
+import {
+  EMPTY_APP_CONFIG,
+  IssueViewSchema,
+  IssueViewListSchema,
+  SidebarProjectPrefsDocSchema,
+} from "./schemas";
 import type { SidebarIssueAssignee } from "../issues/stores/sidebar-tree-store";
 import {
   ListIssueStatusesResponseSchema,
@@ -3310,4 +3315,87 @@ describe("UserSchema approval_status", () => {
     expect(parsed.timezone).toBe("Asia/Tokyo");
     expect(parsed.approval_status).toBe("pending");
   });
+});
+
+describe("UserSchema is_platform_staff", () => {
+  const base = {
+    id: "11111111-1111-1111-1111-111111111111",
+    name: "Ada",
+    email: "ada@example.com",
+  };
+
+  it("defaults to false when missing (older server)", () => {
+    expect(
+      parseWithFallback(base, UserSchema, EMPTY_USER, { endpoint: "GET /api/me" })
+        .is_platform_staff,
+    ).toBe(false);
+    expect(EMPTY_USER.is_platform_staff).toBe(false);
+  });
+
+  it("preserves explicit boolean true and false", () => {
+    expect(
+      parseWithFallback(
+        { ...base, is_platform_staff: true },
+        UserSchema,
+        EMPTY_USER,
+        { endpoint: "GET /api/me" },
+      ).is_platform_staff,
+    ).toBe(true);
+    expect(
+      parseWithFallback(
+        { ...base, is_platform_staff: false },
+        UserSchema,
+        EMPTY_USER,
+        { endpoint: "GET /api/me" },
+      ).is_platform_staff,
+    ).toBe(false);
+  });
+
+  it.each([
+    ["null", null],
+    ["a string", "true"],
+    ["a number", 1],
+    ["an object", { staff: true }],
+  ])("falls back to false without rejecting the user when %s", (_label, value) => {
+    const parsed = parseWithFallback(
+      { ...base, is_platform_staff: value, timezone: "Asia/Ho_Chi_Minh" },
+      UserSchema,
+      EMPTY_USER,
+      { endpoint: "GET /api/me" },
+    );
+    expect(parsed.is_platform_staff).toBe(false);
+    expect(parsed.timezone).toBe("Asia/Ho_Chi_Minh");
+    expect(parsed.name).toBe("Ada");
+  });
+});
+
+describe("AppConfigSchema platform_console_url", () => {
+  it("defaults to undefined when omitted and preserves valid strings", () => {
+    const missing = parseWithFallback({}, AppConfigSchema, EMPTY_APP_CONFIG, {
+      endpoint: "GET /api/config",
+    });
+    expect(missing.platform_console_url).toBeUndefined();
+
+    const present = parseWithFallback(
+      { platform_console_url: "https://platform.delegora.io.vn" },
+      AppConfigSchema,
+      EMPTY_APP_CONFIG,
+      { endpoint: "GET /api/config" },
+    );
+    expect(present.platform_console_url).toBe("https://platform.delegora.io.vn");
+  });
+
+  it.each([null, 123, { url: "https://platform.delegora.io.vn" }])(
+    "falls back to undefined when malformed (%j)",
+    (value) => {
+      const parsed = parseWithFallback(
+        { platform_console_url: value, allow_signup: false },
+        AppConfigSchema,
+        EMPTY_APP_CONFIG,
+        { endpoint: "GET /api/config" },
+      );
+      expect(parsed.platform_console_url).toBeUndefined();
+      expect(parsed.allow_signup).toBe(false);
+    },
+  );
 });

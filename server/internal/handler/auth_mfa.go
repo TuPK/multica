@@ -141,6 +141,6 @@ func (h *Handler) VerifyMFA(w http.ResponseWriter, r *http.Request) {
 	slog.Info("user logged in with mfa", append(logger.RequestAttrs(r), "user_id", uuidToString(user.ID))...)
 	writeJSON(w, http.StatusOK, LoginResponse{
 		Token: tokenString,
-		User:  h.userToResponse(user),
+		User:  h.userResponseForRequest(r.Context(), user),
 	})
 }
