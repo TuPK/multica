@@ -80,16 +80,15 @@ export function iconStarTransform(scale: number): string {
 // ---------- wordmark (G2): stroke 16, arch 62, x-height 76, ascender 30 ----------
 export const WORDMARK_STROKE = 16;
 /**
- * The star on the i: radius 16, centre 23 above the x-height, so its top clears
- * the l by 9 and its bottom clears the stem by 7. Stroke 18 in its own grid
- * (0.36× the letters) — the standalone 11 would vanish at this size.
+ * The star above the l: radius 16, its bottom clearing the ascender by 7. The
+ * wordmark has no i, so the star sits where the i-dot would be (provisional).
  */
-export const WORDMARK_STAR = { r: 16, cy: -23, stroke: 18 } as const;
+export const WORDMARK_STAR = { r: 16, cy: -53, stroke: 18 } as const;
 
 export interface WordmarkLetter {
   /** Centre-line, stroked at WORDMARK_STROKE. */
   d: string;
-  /** Filled star path (the i only). */
+  /** Filled star path (the l only). */
   star?: string;
 }
 
@@ -98,39 +97,45 @@ function buildWordmark() {
   const W = 62;
   const X = 76;
   const asc = 30;
+  // Descender of the g: centre-line 26 below the baseline.
+  const desc = 26;
   const gap = 12;
   const r = (W - t) / 2;
   const a = t / 2;
   const cy1 = a + r;
   const cy2 = X - a - r;
+  const mid = (cy1 + cy2) / 2;
   const c45 = Math.SQRT1_2;
+  const starCy = WORDMARK_STAR.cy;
   const A = (x1: number, y1: number) => `A${r3(r)} ${r3(r)} 0 0 1 ${r3(x1)} ${r3(y1)}`;
   const Ar = (x1: number, y1: number) => `A${r3(r)} ${r3(r)} 0 0 0 ${r3(x1)} ${r3(y1)}`;
+  // The bowl shared by a, d, g and o: two arcs of radius r joined by two straight sides.
+  const bowl = (x: number) =>
+    `M${r3(x + a)} ${r3(cy1)}${A(x + a + 2 * r, cy1)}V${r3(cy2)}${A(x + a, cy2)}Z`;
   const glyphs: Record<string, [number, (x: number) => string, ((x: number) => string)?]> = {
-    m: [4 * r + t, (x) => `M${r3(x + a)} ${X}V${r3(cy1)}${A(x + a + 2 * r, cy1)}V${X}M${r3(x + a + 2 * r)} ${r3(cy1)}${A(x + a + 4 * r, cy1)}V${X}`],
-    u: [2 * r + t, (x) => `M${r3(x + a)} 0V${r3(cy2)}${Ar(x + a + 2 * r, cy2)}M${r3(x + a + 2 * r)} 0V${X}`],
-    l: [t, (x) => `M${r3(x + a)} ${-asc}V${X}`],
-    t: [2.5 * t, (x) => `M${r3(x + 0.75 * t + a)} ${r3(-asc * 0.66)}V${X}M${r3(x)} ${r3(a)}H${r3(x + 2.5 * t)}`],
-    i: [t, (x) => `M${r3(x + a)} 0V${X}`, (x) => starPath(WORDMARK_STAR.stroke, x + a, WORDMARK_STAR.cy, WORDMARK_STAR.r)],
-    c: [(W / 2) * (1 + c45), (x) => {
+    d: [W, (x) => `${bowl(x)}M${r3(x + a + 2 * r)} ${-asc}V${X}`],
+    e: [W, (x) => {
       const cx = x + W / 2;
-      return `M${r3(cx + r * c45)} ${r3(cy1 - r * c45)}${Ar(cx - r, cy1)}V${r3(cy2)}${Ar(cx + r * c45, cy2 + r * c45)}`;
+      return `M${r3(cx + r * c45)} ${r3(cy1 - r * c45)}${Ar(cx - r, cy1)}V${r3(cy2)}${Ar(cx + r * c45, cy2 + r * c45)}M${r3(x + a)} ${r3(mid)}H${r3(x + a + 2 * r)}`;
     }],
-    a: [W, (x) => `M${r3(x + a)} ${r3(cy1)}${A(x + a + 2 * r, cy1)}V${r3(cy2)}${A(x + a, cy2)}ZM${r3(x + a + 2 * r)} 0V${X}`],
+    g: [W, (x) => `${bowl(x)}M${r3(x + a + 2 * r)} 0V${r3(X + desc - r)}${A(x + a, X + desc - r)}`],
+    l: [t, (x) => `M${r3(x + a)} ${-asc}V${X}`, (x) => starPath(WORDMARK_STAR.stroke, x + a, starCy, WORDMARK_STAR.r)],
+    o: [W, (x) => bowl(x)],
+    r: [r + t + 10, (x) => `M${r3(x + a)} ${X}V${r3(cy1)}${A(x + a + r, a)}`],
+    a: [W, (x) => `${bowl(x)}M${r3(x + a + 2 * r)} 0V${X}`],
   };
-  // Optical kerning: the four pairs that read loose at the default spacing.
-  const kern: Record<string, number> = { lt: 0.8, ti: 0.85, ic: 0.92, ca: 0.8 };
-  const word = "multica";
+  const word = "delegora";
   const letters: WordmarkLetter[] = [];
   let x = 0;
   for (let k = 0; k < word.length; k++) {
     const [w, d, star] = glyphs[word[k]!]!;
     letters.push({ d: d(x), star: star?.(x) });
     x += w;
-    if (k < word.length - 1) x += gap * (kern[word[k]! + word[k + 1]!] ?? 1);
+    if (k < word.length - 1) x += gap;
   }
-  const top = Math.min(-asc, WORDMARK_STAR.cy - WORDMARK_STAR.r) - 0.5;
-  return { letters, viewBox: `0 ${r3(top)} ${r3(x)} ${r3(X - top)}` };
+  const top = Math.min(-asc, starCy - WORDMARK_STAR.r) - 0.5;
+  const bottom = X + desc + a + 0.5;
+  return { letters, viewBox: `0 ${r3(top)} ${r3(x)} ${r3(bottom - top)}` };
 }
 
 export const WORDMARK = buildWordmark();

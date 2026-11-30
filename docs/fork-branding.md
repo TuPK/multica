@@ -28,4 +28,4 @@ repository or already holds data.
 
 ## Open
 
-- The wordmark artwork in `packages/ui/lib/delegora-brand.ts` is drawn from a glyph table that has no letters for "delegora". It still spells `multica` until new glyphs are designed.
+- The wordmark in `packages/ui/lib/delegora-brand.ts` (used by the README logo, the mobile logo, the CLI login page, and the landing footer) now spells `delegora`. The glyphs for d, e, g, o, r and the star over the l are a provisional design built from the same construction as the other letters. Brand review is needed.
