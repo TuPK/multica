@@ -68,6 +68,8 @@ import {
   useRetryDeletionRequest,
   useTenantUsers,
   useTenantUser,
+  useAssignUserToTenant,
+  useAssignWorkspaceToTenant,
   useDeactivateTenantUser,
   useRemoveWorkspaceMember,
   useChangeWorkspaceMemberRole,
@@ -2383,5 +2385,54 @@ describe("R6 S25 resources, limit overrides and runtimes hooks", () => {
     expect(invalidatedKeys).toContain(JSON.stringify(platformKeys.quotaRequests()));
     expect(invalidatedKeys).toContain(JSON.stringify(platformKeys.approvals()));
     expect(invalidatedKeys).toContain(JSON.stringify(platformKeys.legalHolds()));
+  });
+});
+
+describe("quick-assign mutations", () => {
+  it("POSTs the subject and confirm_move to the tenant routes", async () => {
+    const calls = stubFetch({
+      "POST /api/platform/tenants/t1/workspaces": noContent(),
+      "POST /api/platform/tenants/t1/users": noContent(),
+    });
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const workspaceHook = renderHook(() => useAssignWorkspaceToTenant(), { wrapper });
+    await act(async () => {
+      await workspaceHook.result.current.mutateAsync({ tenantId: "t1", workspaceId: "ws-9", confirmMove: true });
+    });
+    expect(calls[0]).toMatchObject({
+      method: "POST",
+      path: "/api/platform/tenants/t1/workspaces",
+      body: { workspace_id: "ws-9", confirm_move: true },
+    });
+
+    const userHook = renderHook(() => useAssignUserToTenant(), { wrapper });
+    await act(async () => {
+      await userHook.result.current.mutateAsync({ tenantId: "t1", userId: "u1", confirmMove: false });
+    });
+    expect(calls[1]).toMatchObject({
+      method: "POST",
+      path: "/api/platform/tenants/t1/users",
+      body: { user_id: "u1", confirm_move: false },
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: platformKeys.workspace("ws-9") });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: platformKeys.user("u1") });
+  });
+
+  it("surfaces the 409 conflict code so the dialog can ask before moving", async () => {
+    stubFetch({
+      "POST /api/platform/tenants/t1/users": json(409, {
+        code: "user_in_other_tenant",
+        error: "user belongs to another tenant",
+      }),
+    });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useAssignUserToTenant(), { wrapper });
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({ tenantId: "t1", userId: "u1", confirmMove: false }),
+      ).rejects.toMatchObject({ status: 409, code: "user_in_other_tenant" });
+    });
   });
 });

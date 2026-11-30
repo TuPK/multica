@@ -165,6 +165,7 @@ export function Users({ onSelectUser }: UsersProps) {
                         accountStatus={user.status}
                         canControlAccount={canControlAccount}
                         canDeleteAccount={canDeleteAccount && user.status !== "deleted"}
+                        canQuickAssign={me?.role === "system_admin"}
                       />
                     </TableCell>
                   </TableRow>

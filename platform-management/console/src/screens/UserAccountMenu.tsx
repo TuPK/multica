@@ -10,6 +10,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
 import { TypeToConfirmDialog } from "../components/TypeToConfirmDialog";
+import {
+  QuickAssignUserTenantDialog,
+  QuickAssignUserWorkspaceDialog,
+} from "./QuickAssignDialogs";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";
 import { getApiErrorMessage } from "../api/client";
@@ -33,6 +37,8 @@ interface UserAccountMenuProps {
   accountStatus: string;
   canControlAccount: boolean;
   canDeleteAccount: boolean;
+  // system_admin only: quick-assign the user to a tenant or workspace.
+  canQuickAssign?: boolean;
 }
 
 // Account-level actions for one user, shown in the Users table's row menu.
@@ -42,8 +48,12 @@ export function UserAccountMenu({
   email,
   accountStatus,
   canControlAccount,
-  canDeleteAccount }: UserAccountMenuProps) {
+  canDeleteAccount,
+  canQuickAssign = false }: UserAccountMenuProps) {
   const isSuspended = accountStatus === "suspended";
+
+  const [quickTenantOpen, setQuickTenantOpen] = useState(false);
+  const [quickWorkspaceOpen, setQuickWorkspaceOpen] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const {
@@ -166,6 +176,12 @@ export function UserAccountMenu({
   };
 
   const actions: RowAction[] = [
+    ...(canQuickAssign
+      ? [
+          { label: t("Quick assign to tenant"), onSelect: () => setQuickTenantOpen(true) },
+          { label: t("Quick assign to workspace"), onSelect: () => setQuickWorkspaceOpen(true) },
+        ]
+      : []),
     ...(canControlAccount
       ? [
           isSuspended
@@ -196,6 +212,16 @@ export function UserAccountMenu({
   return (
     <>
       <RowActions label={email} actions={actions} />
+      {quickTenantOpen && (
+        <QuickAssignUserTenantDialog userId={userId} email={email} onClose={() => setQuickTenantOpen(false)} />
+      )}
+      {quickWorkspaceOpen && (
+        <QuickAssignUserWorkspaceDialog
+          userId={userId}
+          email={email}
+          onClose={() => setQuickWorkspaceOpen(false)}
+        />
+      )}
       <ConfirmReasonDialog
         open={statusDialogOpen}
         onOpenChange={setStatusDialogOpen}
