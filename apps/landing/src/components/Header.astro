@@ -27,6 +27,15 @@ const langs: { code: Lang; label: string }[] = [
     <nav class="nav-links" aria-label={nav.mainAria}>
       {nav.items.map((i) => <a href={anchor(i.href)}>{i.label}</a>)}
     </nav>
+    <div class="nav-menu">
+      <button class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-menu-list" aria-label={nav.mainAria} data-nav-menu-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav id="nav-menu-list" class="nav-menu-list" aria-label={nav.mainAria} hidden>
+        {nav.items.map((i) => <a href={anchor(i.href)}>{i.label}</a>)}
+        <a class="nav-menu-login" href={urls.appLogin}>{nav.login}</a>
+      </nav>
+    </div>
     <div class="nav-right">
       <div class="lang" role="group" aria-label={nav.langAria}>
         {langs.map((l) => (
@@ -49,6 +58,26 @@ const langs: { code: Lang; label: string }[] = [
 </header>
 <div class="prog" aria-hidden="true"></div>
 
+<script>
+  // Opens the compact menu below 1440px. Escape and a click outside close it.
+  const menuBtn = document.querySelector<HTMLButtonElement>("[data-nav-menu-toggle]");
+  const menuList = document.getElementById("nav-menu-list");
+  const setMenu = (open: boolean) => {
+    if (!menuBtn || !menuList) return;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuList.hidden = !open;
+  };
+  menuBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMenu(menuBtn.getAttribute("aria-expanded") !== "true");
+  });
+  document.addEventListener("click", (e) => {
+    if (menuList && !menuList.hidden && !menuList.contains(e.target as Node)) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
+  });
+</script>
 <script>
   // Light is the default. The choice is saved so a returning visitor keeps it.
   const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");

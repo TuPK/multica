@@ -60,6 +60,24 @@ body{margin:0;background:var(--bg)}
 .mc .nav-links{display:flex;flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:14px;line-height:1.35;color:var(--soft);font-weight:500}
 .mc .nav-links a{white-space:nowrap}
 .mc .nav-links a:hover{color:var(--ink)}
+/* Below 1440px the links would wrap or collide with the actions: they move into a menu. */
+.mc .nav-menu{display:none;position:relative;flex:none;margin-left:auto}
+.mc .nav-menu+.nav-right{margin-left:0}
+.mc .nav-menu-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);color:var(--soft);display:grid;place-items:center;cursor:pointer;list-style:none}
+.mc .nav-menu-btn::-webkit-details-marker{display:none}
+.mc .nav-menu-btn:hover{border-color:var(--accent);color:var(--ink)}
+.mc .nav-menu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mc .nav-menu-btn svg{width:18px;height:18px}
+.mc .nav-menu-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--ink)}
+.mc .nav-menu-list{position:absolute;right:0;top:calc(100% + 10px);z-index:10;min-width:220px;display:flex;flex-direction:column;gap:2px;padding:8px;background:var(--bar);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.mc .nav-menu-list[hidden]{display:none}
+.mc .nav-menu-login{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding-top:12px!important}
+.mc .nav-menu-list a{padding:10px 12px;border-radius:8px;color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}
+.mc .nav-menu-list a:hover{color:var(--ink);background:var(--deep)}
+@media (max-width:1439px){
+  .mc .nav-links{display:none}
+  .mc .nav-menu{display:block}
+}
 .mc .nav-cta{height:44px;padding:0 18px;font-size:15px;border-radius:12px;white-space:nowrap;flex:none}
 .mc .nav-right{display:flex;align-items:center;gap:12px;flex:none}
 .mc .theme-btn{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--soft);display:inline-grid;place-items:center;cursor:pointer;transition:border-color .2s ease,color .2s ease}
@@ -352,6 +370,7 @@ body{margin:0;background:var(--bg)}
   .mc .btn{width:100%}
   .mc .topbar .nav-cta{padding:0 12px;font-size:14px;width:auto}
   .mc .topbar .wrap{gap:10px}
+  .mc .topbar .nav-right .btn-ghost{display:none}
   .mc .nav-right{gap:8px}
   .mc .lang a{padding:6px 10px}
   .mc .logo .logo-word{display:none}
