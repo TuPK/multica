@@ -12,7 +12,7 @@ Um ambiente chega ali de duas maneiras:
 
 | | Detectado | Declarado |
 |---|---|---|
-| De onde vem | O daemon encontra um servidor escutando dentro do diretório de uma execução | O repositório o descreve em `.multica/environments.toml`, e um agente o inicia com `multica env start` |
+| De onde vem | O daemon encontra um servidor escutando dentro do diretório de uma execução | O repositório o descreve em `.multica/environments.toml`, e um agente o inicia com `delegora env start` |
 | Configuração | Nenhuma | Adicione o arquivo ao repositório |
 | Após o término da execução | Continua rodando enquanto o processo existir | Supervisionado pelo daemon até ser parado ou o TTL expirar |
 | Pela barra lateral | Abrir, copiar URL, parar | Abrir, copiar URL, iniciar, parar, reiniciar, ver logs |
@@ -28,7 +28,7 @@ No macOS e no Linux, o daemon procura processos escutando em uma porta TCP aprox
 
 Ficam de fora:
 
-- as próprias ferramentas de código com IA e a CLI `multica`;
+- as próprias ferramentas de código com IA e a CLI `delegora`;
 - servidores rodando a partir do [diretório local](/project-resources) de um projeto, que são seus e não de uma execução;
 - servidores que já pertencem a um ambiente declarado, que são listados uma única vez sob aquele ambiente;
 - servidores de execuções que não pertencem a uma tarefa, como sessões de chat.
@@ -39,7 +39,7 @@ Um servidor detectado continua aparecendo depois que a execução termina, enqua
 
 ## Declarar ambientes [#declare]
 
-Adicione `.multica/environments.toml` na raiz do repositório e faça commit no branch do qual suas execuções fazem checkout. A barra lateral só encontra o arquivo na raiz de um checkout ou um diretório abaixo dele, e ignora arquivos com erro; `multica env start` informa o que está errado. Cada tabela `[environments.<name>]` é um ambiente:
+Adicione `.multica/environments.toml` na raiz do repositório e faça commit no branch do qual suas execuções fazem checkout. A barra lateral só encontra o arquivo na raiz de um checkout ou um diretório abaixo dele, e ignora arquivos com erro; `delegora env start` informa o que está errado. Cada tabela `[environments.<name>]` é um ambiente:
 
 ```toml
 [environments.web]
@@ -51,7 +51,7 @@ ttl = "24h"
 Um agente então o inicia de dentro do checkout:
 
 ```bash
-multica env start web
+delegora env start web
 ```
 
 O comando aguarda até o ambiente responder e imprime a URL dele. O ambiente aparece na barra lateral, continua rodando depois que a execução termina e para quando o TTL expira.
@@ -79,7 +79,7 @@ Cada ambiente recebe dez portas livres próprias, de `MULTICA_PORT` até `MULTIC
 |---|---|
 | `MULTICA_PORT` | A primeira porta do bloco, por exemplo `41000` |
 | `MULTICA_ENVIRONMENT` | O nome do ambiente |
-| `PATH` | O `PATH` do agente que executou `multica env start`, para que o toolchain do repositório seja encontrado. Uma inicialização pela barra lateral reutiliza o último usado por um agente para aquele ambiente na tarefa. |
+| `PATH` | O `PATH` do agente que executou `delegora env start`, para que o toolchain do repositório seja encontrado. Uma inicialização pela barra lateral reutiliza o último usado por um agente para aquele ambiente na tarefa. |
 
 Eles também herdam o ambiente do daemon, exceto suas variáveis `MULTICA_*`, incluindo credenciais: um ambiente não pode agir em nome da execução. Em `url` e `ready`, apenas `$MULTICA_PORT` (ou `${MULTICA_PORT}`) é substituída. Para usar uma segunda porta, calcule-a no shell, por exemplo `API_PORT=$((MULTICA_PORT + 1))`.
 
@@ -178,26 +178,26 @@ Para declarar mais de um ambiente, adicione mais tabelas ao mesmo arquivo. Os pr
 
 | Comando | O que faz |
 |---|---|
-| `multica env start <name>` | Inicia o ambiente a partir do `.multica/environments.toml` encontrado no diretório atual ou em um diretório pai. Aguarda até ficar pronto e imprime a URL. Se esta tarefa já tiver um ambiente com esse nome rodando a partir do mesmo checkout, retorna-o inalterado. |
-| `multica env start <name> --wait=false` | Retorna assim que o ambiente inicia. |
-| `multica env list` | Lista os ambientes desta tarefa nesta máquina, com estado, URL e caminho do log. |
-| `multica env stop <name>` | Para o ambiente em execução desta tarefa com esse nome nesta máquina: executa o comando `stop` se houver, depois envia `SIGTERM` aos processos restantes e `SIGKILL` após 10 segundos. Se houver vários rodando com esse nome, para um deles; para parar um específico, use a barra lateral. |
+| `delegora env start <name>` | Inicia o ambiente a partir do `.multica/environments.toml` encontrado no diretório atual ou em um diretório pai. Aguarda até ficar pronto e imprime a URL. Se esta tarefa já tiver um ambiente com esse nome rodando a partir do mesmo checkout, retorna-o inalterado. |
+| `delegora env start <name> --wait=false` | Retorna assim que o ambiente inicia. |
+| `delegora env list` | Lista os ambientes desta tarefa nesta máquina, com estado, URL e caminho do log. |
+| `delegora env stop <name>` | Para o ambiente em execução desta tarefa com esse nome nesta máquina: executa o comando `stop` se houver, depois envia `SIGTERM` aos processos restantes e `SIGKILL` após 10 segundos. Se houver vários rodando com esse nome, para um deles; para parar um específico, use a barra lateral. |
 
-Todos os três aceitam `--output json`. `multica environment` é a forma longa de `multica env`.
+Todos os três aceitam `--output json`. `delegora environment` é a forma longa de `delegora env`.
 
 <Callout type="info">
 Esses comandos usam a credencial da execução em andamento, portanto **só funcionam dentro de uma execução de agente**. Executá-los no seu próprio terminal falha com `MULTICA_DAEMON_PORT not set`. Para iniciar ou parar um ambiente você mesmo, use a barra lateral.
 </Callout>
 
-Se o comando `start` encerrar antes de ficar pronto, `multica env start` falha e imprime as últimas linhas do log. Se ainda não estiver respondendo após 10 minutos, o comando retorna, o ambiente permanece como **Iniciando** e o motivo (como "sem resposta em http://localhost:41000") é exibido junto dele.
+Se o comando `start` encerrar antes de ficar pronto, `delegora env start` falha e imprime as últimas linhas do log. Se ainda não estiver respondendo após 10 minutos, o comando retorna, o ambiente permanece como **Iniciando** e o motivo (como "sem resposta em http://localhost:41000") é exibido junto dele.
 
-Ambientes pertencem à tarefa, não a uma única execução: uma execução posterior na mesma tarefa consegue listar e parar o que uma anterior iniciou. Iniciar um nome novamente reutiliza o ambiente em execução somente quando ele roda a partir do mesmo checkout nesta máquina. Uma execução com um checkout diferente inicia uma segunda instância com o mesmo nome, em suas próprias portas, então verifique `multica env list` antes de iniciar outro.
+Ambientes pertencem à tarefa, não a uma única execução: uma execução posterior na mesma tarefa consegue listar e parar o que uma anterior iniciou. Iniciar um nome novamente reutiliza o ambiente em execução somente quando ele roda a partir do mesmo checkout nesta máquina. Uma execução com um checkout diferente inicia uma segunda instância com o mesmo nome, em suas próprias portas, então verifique `delegora env list` antes de iniciar outro.
 
 ## Gerenciar ambientes na barra lateral [#sidebar]
 
 Cada ambiente mostra seu estado, quando começou ou terminou e quem o iniciou. O horário de expiração aparece na linha quando falta menos de uma hora e no tooltip da linha antes disso. **Abrir** abre a URL e **Copiar URL** a copia. Ambientes encerrados ficam recolhidos em "N encerrados".
 
-- **Iniciar**: clique em **+** ao lado de **Ambientes**. O menu lista os ambientes que a última execução em cada máquina declarou e inicia o que você escolher no código daquela execução. Também oferece pedir a um agente, por exemplo quando aquele código já foi limpo: o agente prepara o código e executa `multica env start`, ou descobre como iniciar o projeto se nada estiver declarado. Enquanto a tarefa não tiver ambientes, a seção fica oculta; assim que uma execução tiver declarado um, use a linha **Adicionar …** na parte inferior da barra lateral, como **Adicionar ambiente** ou **Adicionar despertar ou ambiente**. Para pedir a um agente que inicie um ambiente em uma tarefa cujas execuções não declararam nenhum, mencione o agente em um comentário.
+- **Iniciar**: clique em **+** ao lado de **Ambientes**. O menu lista os ambientes que a última execução em cada máquina declarou e inicia o que você escolher no código daquela execução. Também oferece pedir a um agente, por exemplo quando aquele código já foi limpo: o agente prepara o código e executa `delegora env start`, ou descobre como iniciar o projeto se nada estiver declarado. Enquanto a tarefa não tiver ambientes, a seção fica oculta; assim que uma execução tiver declarado um, use a linha **Adicionar …** na parte inferior da barra lateral, como **Adicionar ambiente** ou **Adicionar despertar ou ambiente**. Para pedir a um agente que inicie um ambiente em uma tarefa cujas execuções não declararam nenhum, mencione o agente em um comentário.
 - **Parar, reiniciar, ver logs**: abra o menu **Mais ações** de um ambiente. **Reiniciar** lê novamente a declaração no checkout, portanto o checkout e o `.multica/environments.toml` precisam ainda existir. Um servidor detectado oferece apenas **Parar**, após confirmação.
 
 Iniciar, parar e reiniciar exigem um membro do espaço de trabalho que tenha acesso à tarefa e permissão para usar o runtime daquela máquina (veja [Daemon e runtimes](/daemon-runtimes)). A máquina precisa estar online e com uma versão recente do Delegora compatível com controles de ambiente; caso contrário, os botões explicam o que está faltando. Ler logs exige apenas acesso à tarefa.
@@ -208,7 +208,7 @@ Iniciar, parar e reiniciar exigem um membro do espaço de trabalho que tenha ace
 
 Quando um ambiente trava, suas últimas duas linhas de saída são salvas com ele, para que a barra lateral possa mostrar o motivo do encerramento mesmo depois que a máquina ficar offline. Uma nova leitura requer a máquina online.
 
-O log completo permanece na máquina, em `<workspaces root>/.environments/v1/`, e é mantido por sete dias após o ambiente terminar. `multica env start` e `multica env list` imprimem o caminho dele.
+O log completo permanece na máquina, em `<workspaces root>/.environments/v1/`, e é mantido por sete dias após o ambiente terminar. `delegora env start` e `delegora env list` imprimem o caminho dele.
 
 <Callout type="warning">
 Qualquer pessoa com acesso à tarefa pode ler os logs de um ambiente. O Delegora oculta segredos reconhecíveis das linhas que envia e exclui leituras de log após dez minutos, mas não conte com isso: mantenha credenciais fora da saída dos seus servidores.
@@ -230,13 +230,13 @@ Enquanto o daemon está parado, ele não supervisiona nada; ambientes cujos proc
 
 Os agentes conhecem o formato: a skill de plataforma nativa do Delegora, que todo agente recebe, documenta `.multica/environments.toml` e como verificá-lo. Peça em uma tarefa, por exemplo:
 
-> Adicione um `.multica/environments.toml` para que o aplicativo web deste repositório possa ser iniciado com `multica env start`. Inicie-o uma vez para confirmar que funciona e depois abra um PR.
+> Adicione um `.multica/environments.toml` para que o aplicativo web deste repositório possa ser iniciado com `delegora env start`. Inicie-o uma vez para confirmar que funciona e depois abra um PR.
 
 O agente lê como o projeto inicia, escreve o arquivo com portas obtidas de `MULTICA_PORT`, inicia o ambiente para confirmar que ele responde e envia o arquivo como qualquer outra alteração. Depois do merge, toda execução futura pode iniciar o ambiente, assim como os membros pela barra lateral.
 
 ## Limitações conhecidas [#limitations]
 
-- **Somente macOS e Linux.** No Windows, servidores não são detectados e `multica env start` informa que ambientes ainda não são suportados.
+- **Somente macOS e Linux.** No Windows, servidores não são detectados e `delegora env start` informa que ambientes ainda não são suportados.
 - **Uma URL localhost abre apenas na máquina em que está rodando.** Quando o ambiente roda em outra máquina, como um servidor de build ou o computador de um colega, a barra lateral avisa; abra naquela máquina ou faça redirecionamento de porta por conta própria.
 - **Reinicializações do daemon com systemd.** No Linux com [iniciar no login](/daemon-runtimes#autostart), reiniciar ou atualizar o daemon também para seus ambientes declarados. Inicie-os novamente depois.
 - **Uma máquina por ambiente.** Um ambiente roda onde a execução que o iniciou rodou; ele não acompanha a tarefa para outra máquina.
@@ -244,5 +244,5 @@ O agente lê como o projeto inicia, escreve o arquivo com portas obtidas de `MUL
 ## Próximos passos
 
 - [Daemon e runtimes](/daemon-runtimes) — o daemon que detecta e supervisiona ambientes.
-- [Usando a CLI](/cli#environments) — os comandos `multica env` junto ao restante da CLI.
+- [Usando a CLI](/cli#environments) — os comandos `delegora env` junto ao restante da CLI.
 - [Execuções](/tasks) — de onde vem o diretório de uma execução.

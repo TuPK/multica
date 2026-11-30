@@ -68,7 +68,7 @@ else if (args[0] === "build") {
         assert.equal(build.goos, goos);
         assert.equal(build.goarch, goarch);
         assert.equal(build.cgo, "0");
-        const artifact = platform === "win32" ? "multica.exe" : "multica";
+        const artifact = platform === "win32" ? "delegora.exe" : "delegora";
         assert.equal(readFileSync(join(root, "apps", "desktop", "resources", "bin", artifact), "utf8"), "fake artifact");
       } finally {
         rmSync(root, { recursive: true, force: true });

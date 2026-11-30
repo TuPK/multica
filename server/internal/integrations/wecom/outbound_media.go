@@ -3,7 +3,7 @@ package wecom
 // outbound_media.go — delivering the files an agent produced.
 //
 // The agent's side of this already exists and is platform-agnostic: it runs
-// `multica attachment upload <path>`, the file lands in object storage, and
+// `delegora attachment upload <path>`, the file lands in object storage, and
 // CompleteTask binds the row to the assistant message it just wrote. What was
 // missing was the last hop. Everything downstream of that bind assumed a chat
 // window in a browser, so a WeCom conversation was told it could not take

@@ -109,7 +109,7 @@ backend コンテナは起動のたびにデータベースの migration を実�
 <Tabs items={["ローカルアクセス", "リモートアクセス"]}>
 <Tab value="ローカルアクセス">
 
-[http://localhost:3000](http://localhost:3000) をそのまま開きます。後で `multica setup self-host` を実行するときも、URL を渡す必要はありません。
+[http://localhost:3000](http://localhost:3000) をそのまま開きます。後で `delegora setup self-host` を実行するときも、URL を渡す必要はありません。
 
 </Tab>
 <Tab value="リモートアクセス" id="remote-access">
@@ -164,7 +164,7 @@ api.example.com {
 
 ```text
 multica.example.com {
-    # CLI の到達確認: `multica setup` は <server-url>/health に GET を送り 200 を要求する。
+    # CLI の到達確認: `delegora setup` は <server-url>/health に GET を送り 200 を要求する。
     # 古い frontend はこのパスを転送しないため、backend に直接ルーティングする
     handle /health {
         reverse_proxy 127.0.0.1:8080
@@ -195,7 +195,7 @@ multica.example.com {
 </Tab>
 </Tabs>
 
-**単一オリジン**（1 つのドメイン、または 1 台のホストに 1 つのポート。小規模サーバーで一般的な構成）では、デーモンが依存するパスを backend に明示的に転送し、残りを frontend に任せます。この場合は 2 つの URL をどちらもそこに向けます。`.env` の `FRONTEND_ORIGIN` と `MULTICA_APP_URL`、および `multica setup self-host` の `--server-url` と `--app-url` です。
+**単一オリジン**（1 つのドメイン、または 1 台のホストに 1 つのポート。小規模サーバーで一般的な構成）では、デーモンが依存するパスを backend に明示的に転送し、残りを frontend に任せます。この場合は 2 つの URL をどちらもそこに向けます。`.env` の `FRONTEND_ORIGIN` と `MULTICA_APP_URL`、および `delegora setup self-host` の `--server-url` と `--app-url` です。
 
 `.env` を変更したら、`up -d` でコンテナを作り直して新しい設定を反映します。
 
@@ -284,14 +284,14 @@ irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps
 <Tab value="このコンピュータ">
 
 ```bash
-multica setup self-host
+delegora setup self-host
 ```
 
 </Tab>
 <Tab value="別のマシン">
 
 ```bash
-multica setup self-host \
+delegora setup self-host \
   --server-url https://api.example.com \
   --app-url https://app.example.com
 ```
@@ -304,7 +304,7 @@ multica setup self-host \
 接続状態を確認します。
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 正常であれば、出力に次が表示されます。
@@ -327,7 +327,7 @@ Delegora に戻ります。ランタイム一覧にオンラインのランタ�
 
 ## よく使う管理コマンド
 
-以下のコマンドはすべて `multica` リポジトリのディレクトリで実行します。
+以下のコマンドはすべて `delegora` リポジトリのディレクトリで実行します。
 
 ```bash
 # 状態を確認する
@@ -374,10 +374,10 @@ migration は前方向のみで巻き戻せないため、大事な環境をア�
 
 ```bash
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_dump -U multica multica > multica-backup.sql && gzip multica-backup.sql
+  pg_dump -U delegora multica > multica-backup.sql && gzip multica-backup.sql
 ```
 
-`POSTGRES_USER` / `POSTGRES_DB` を `multica` のデフォルトから変更している場合は、`.env` の値に置き換えてください。データは `multica_pgdata` という名前付きボリュームにあり、`docker compose down` では消えませんが、`down -v` では消えます。
+`POSTGRES_USER` / `POSTGRES_DB` を `delegora` のデフォルトから変更している場合は、`.env` の値に置き換えてください。データは `multica_pgdata` という名前付きボリュームにあり、`docker compose down` では消えませんが、`down -v` では消えます。
 
 <Callout type="warning">
 **`pg_dump` を直接 `gzip` にパイプしないでください。** シェルはパイプラインの**最後**のコマンドの終了ステータスを返すため、`pg_dump … | gzip > backup.sql.gz` はダンプが失敗しても `0` で終了し、形式としては完全に正当な、中身が空の 20 バイトのアーカイブが残ります。先にファイルへリダイレクトすれば `pg_dump` 自身の終了ステータスが効くようになり、`&&` は実際に成功したダンプだけを圧縮します。
@@ -454,7 +454,7 @@ HTTP 200 かつ両方のチェックが `ok` でない場合、新しいバー�
 
 Helm には独自のアップグレード経路があります。values ファイルで `images.backend.tag` / `images.frontend.tag` に目的のリリースを設定し、`helm upgrade` を実行してください。タグを変えると Pod スペックが変わるため、Kubernetes が新しいイメージを取得して Deployment をロールします。これが確実な経路です。
 
-`kubectl -n multica rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/multica/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`MULTICA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
+`kubectl -n delegora rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/multica/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`MULTICA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
 
 </Accordion>
 </Accordions>
@@ -470,8 +470,8 @@ Helm には独自のアップグレード経路があります。values ファ�
 | `/readyz` が `ok` を返さない | `docker compose -f docker-compose.selfhost.yml logs backend postgres` を実行する。 |
 | 認証コードが届かない | コードを一度リクエストし、backend のログで `Verification code` を探す。 |
 | `setup self-host` が server に到達できないと報告する | 実行用コンピュータから `https://api.example.com/health` をリクエストし、DNS、TLS、リバースプロキシがすべて到達可能か確認する。404 が返る場合、プロキシが `/health` をこのパスを転送しない古い web リリースに向けているため、backend へ直接ルーティングすること（[トラブルシューティング](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)）。 |
-| デーモンが `Agents` を表示しない | AI コーディングツールが `PATH` にありログイン済みであることを確認し、`multica daemon restart` を実行する。 |
-| タスクがキューにとどまり続ける | `multica daemon status` を実行し、デーモンが起動していてワークスペースに接続していることを確認する。 |
+| デーモンが `Agents` を表示しない | AI コーディングツールが `PATH` にありログイン済みであることを確認し、`delegora daemon restart` を実行する。 |
+| タスクがキューにとどまり続ける | `delegora daemon status` を実行し、デーモンが起動していてワークスペースに接続していることを確認する。 |
 
 その他のケースは[トラブルシューティング](/troubleshooting)を参照してください。
 

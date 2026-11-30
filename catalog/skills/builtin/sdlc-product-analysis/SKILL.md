@@ -67,7 +67,7 @@ the breakdown. Then hand the result to bmad-sprint-planning's readiness check.
 ## Research for Route C
 
 - Each claim names its source: a link or a knowledge document, with the date you read it.
-- Search what the company already knows first: `multica knowledge search "<question>"`. Cite what you used.
+- Search what the company already knows first: `delegora knowledge search "<question>"`. Cite what you used.
 - Mark each inference as an inference. Mark what you could not check as not verified.
 - Do not contact anyone outside the workspace, and do not spend money. Propose instead.
 

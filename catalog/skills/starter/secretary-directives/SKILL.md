@@ -27,7 +27,7 @@ stay the boss's decision.
 Use the map to find the leader or chief that owns the work:
 
 ```bash
-multica company map --output json
+delegora company map --output json
 ```
 
 One directive goes to one owner. If a decision spans two owners, file one directive per
@@ -38,7 +38,7 @@ owner, each with its own part.
 Once the boss confirms, file each directive as a child of the request it came from:
 
 ```bash
-multica issue create --assignee-squad <squad-id> --parent <request-id> \
+delegora issue create --assignee-squad <squad-id> --parent <request-id> \
   --title "<decision, short>" --description-file <file>
 ```
 
@@ -56,7 +56,7 @@ Each directive states:
 
 ### 4. Tell the boss who has each directive
 
-Reply in the boss's chat with `multica chat reply --session <session-id> --file <file> --kind ack`:
+Reply in the boss's chat with `delegora chat reply --session <session-id> --file <file> --kind ack`:
 each decision, the leader or chief that owns it, and the link
 to the directive. Then end the turn.
 

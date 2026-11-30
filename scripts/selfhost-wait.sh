@@ -99,4 +99,4 @@ echo "        or read the generated code from backend logs when Resend is unset.
 echo ""
 echo "Next — install the CLI and connect your machine:"
 echo "  brew install multica-ai/tap/multica"
-echo "  multica setup self-host"
+echo "  delegora setup self-host"

@@ -89,7 +89,7 @@ func (s *KnowledgeService) UploadDocument(ctx context.Context, workspaceID pgtyp
 	}
 	kind, err := s.loadKnowledgeKind(ctx, workspaceID, in.Kind)
 	if errors.Is(err, ErrKnowledgeKindNotFound) {
-		return KnowledgeDocumentView{}, false, &KnowledgeInvalidError{"unknown kind " + in.Kind + "; see multica knowledge kinds"}
+		return KnowledgeDocumentView{}, false, &KnowledgeInvalidError{"unknown kind " + in.Kind + "; see delegora knowledge kinds"}
 	}
 	if err != nil {
 		return KnowledgeDocumentView{}, false, err

@@ -132,7 +132,7 @@ export interface DigestKnowledge {
   auto_published: DigestList<DigestAutoPublish>;
 }
 
-/** A question the Secretary put to a squad leader (`multica brief ask`). */
+/** A question the Secretary put to a squad leader (`delegora brief ask`). */
 export interface DigestInquiry {
   question: string;
   answered: boolean;

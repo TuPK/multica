@@ -13,7 +13,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// multica quick-action {list|get|create|update|archive|restore|delete|run} —
+// delegora quick-action {list|get|create|update|archive|restore|delete|run} —
 // workspace quick action presets ("who to call and what to say" on an issue).
 // See server/internal/handler/quick_action.go for the server contract:
 //   - public actions require workspace owner/admin and a publicly-invocable target;
@@ -84,9 +84,9 @@ var quickActionCreateCmd = &cobra.Command{
 	Short: "Create a quick action",
 	Long: `Create a quick action preset in the current workspace.
 
-  multica quick-action create --name "Merge" --prompt "merge"
-  multica quick-action create --name "Review" --agent Lambda --prompt-file ./review.md
-  multica quick-action create --name "Handoff" --squad JSquad --visibility private --prompt "Take over from here."
+  delegora quick-action create --name "Merge" --prompt "merge"
+  delegora quick-action create --name "Review" --agent Lambda --prompt-file ./review.md
+  delegora quick-action create --name "Handoff" --squad JSquad --visibility private --prompt "Take over from here."
 
 Omit --agent and --squad to create a targetless action that posts the prompt
 without @mentioning anyone. Visibility defaults to private; pass --visibility public
@@ -103,9 +103,9 @@ var quickActionUpdateCmd = &cobra.Command{
 	Long: `Update one or more fields of a quick action. Omitted flags keep their
 current values.
 
-  multica quick-action update "Review" --squad JSquad
-  multica quick-action update "Review" --clear-target
-  multica quick-action update "Review" --prompt-file ./review.md
+  delegora quick-action update "Review" --squad JSquad
+  delegora quick-action update "Review" --clear-target
+  delegora quick-action update "Review" --prompt-file ./review.md
 
 ` + quickActionRefNote + "\n\n" + quickActionHumanOnlyNote,
 	Args: exactArgs(1),
@@ -274,7 +274,7 @@ func resolveQuickActionRef(actions []quickActionDTO, ref string) (quickActionDTO
 		}
 	}
 
-	return quickActionDTO{}, fmt.Errorf("quick action %q not found; run `multica quick-action list --include-archived`", trimmed)
+	return quickActionDTO{}, fmt.Errorf("quick action %q not found; run `delegora quick-action list --include-archived`", trimmed)
 }
 
 func formatQuickActionTarget(a quickActionDTO, fullID bool) string {

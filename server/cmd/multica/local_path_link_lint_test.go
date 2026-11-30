@@ -274,16 +274,16 @@ func TestGuardLocalPathLinksHintIsPerCommand(t *testing.T) {
 	err := guardLocalPathLinks(
 		"[screenshot]("+shot+")",
 		"issue description",
-		"Attach the file with `multica issue update <issue-id> --attachment <path>` and drop the local-path link.",
+		"Attach the file with `delegora issue update <issue-id> --attachment <path>` and drop the local-path link.",
 	)
 	if err == nil {
 		t.Fatal("expected a hard failure")
 	}
 	msg := err.Error()
-	if !strings.Contains(msg, "multica issue update <issue-id> --attachment <path>") {
+	if !strings.Contains(msg, "delegora issue update <issue-id> --attachment <path>") {
 		t.Errorf("update hint missing, got: %v", msg)
 	}
-	if strings.Contains(msg, "multica issue comment add") {
+	if strings.Contains(msg, "delegora issue comment add") {
 		t.Errorf("update hint must not redirect to comment add, got: %v", msg)
 	}
 }

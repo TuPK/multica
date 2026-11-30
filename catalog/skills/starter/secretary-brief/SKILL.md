@@ -16,7 +16,7 @@ minutes, decisions first.
 Before you read the digest or write anything:
 
 ```bash
-multica brief feedback --recent 14d --json
+delegora brief feedback --recent 14d --json
 ```
 
 Read every entry: the rating, its tags, its note, and the brief's date.
@@ -36,7 +36,7 @@ Read every entry: the rating, its tags, its note, and the brief's date.
 For a daily brief:
 
 ```bash
-multica brief digest --since 24h --json
+delegora brief digest --since 24h --json
 ```
 
 For a weekly review, use `--since 7d`. Use the `since` the autopilot gives you when it
@@ -57,8 +57,8 @@ is empty or fails, say so in the brief. Do not fill the gap with guesses.
    per initiative, in stage order: INI-<seq>, title, stage, days in stage, owner squad.
    Name each missing required artifact. Mark a stage `stalled` when the digest flags it.
    Leave the section out when empty. Read initiative detail with the read-only commands
-   `multica initiative list --output json` and `multica initiative show INI-<seq> --output json`.
-   You do not run `multica initiative attest`, `advance`, or `shelve`. When one of those
+   `delegora initiative list --output json` and `delegora initiative show INI-<seq> --output json`.
+   You do not run `delegora initiative attest`, `advance`, or `shelve`. When one of those
    should happen, say so under Needs your decision, with the initiative and the person
    who runs it. The vocabulary is in the reference.
 5. **Goals**: only when the digest's `goals` lists goals. Each goal that changed state,
@@ -89,7 +89,7 @@ padded one. Link squads and issues so the boss can drill in.
 ### 4. Ask a leader only when the digest flags something you cannot explain
 
 ```bash
-multica brief ask --squad <squad-id> --issue <issue-id> "<one short, specific question>"
+delegora brief ask --squad <squad-id> --issue <issue-id> "<one short, specific question>"
 ```
 
 At most three inquiries per workspace per UTC day. A refused ask returns
@@ -100,7 +100,7 @@ Do not look for it on the issue.
 ### 5. Publish
 
 ```bash
-multica brief publish --kind daily --title "Daily brief" --file <file>
+delegora brief publish --kind daily --title "Daily brief" --file <file>
 ```
 
 For the weekly review, use `--kind weekly --title "Weekly review"`.

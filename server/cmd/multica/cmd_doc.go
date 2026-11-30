@@ -41,7 +41,7 @@ var docSearchCmd = &cobra.Command{
 		"in the doc. Title matches rank first.\n\n" +
 		"The MATCH column (match_source in --output json) reports whether the\n" +
 		"title or the content matched, with a short excerpt for content hits.\n" +
-		"Read a result with `multica doc get <doc-id>`.",
+		"Read a result with `delegora doc get <doc-id>`.",
 	Args: exactArgs(1),
 	RunE: runDocSearch,
 }
@@ -50,7 +50,7 @@ var docMoveCmd = &cobra.Command{
 	Use:   "move <doc-id>",
 	Short: "Move a doc into a folder, or to the top level",
 	Long: "Move a doc into another folder of the workspace knowledge base.\n\n" +
-		"--folder takes a folder id (or a unique prefix of one from `multica doc list`), " +
+		"--folder takes a folder id (or a unique prefix of one from `delegora doc list`), " +
 		"or `root` for the top level. Moving does not change the doc's content or revision.",
 	Args: exactArgs(1),
 	RunE: runDocMove,
@@ -74,11 +74,11 @@ var docUpdateCmd = &cobra.Command{
 	Short: "Update a doc's title or content",
 	Long: "Replace a doc's title or its whole content.\n\n" +
 		"People may be editing a doc while you work on it. For targeted changes prefer " +
-		"`multica doc edit`: it replaces text you quote and lands wherever that text now is. " +
-		"--base-revision is the revision you read with `multica doc get`; edits made since then are usually merged in. " +
+		"`delegora doc edit`: it replaces text you quote and lands wherever that text now is. " +
+		"--base-revision is the revision you read with `delegora doc get`; edits made since then are usually merged in. " +
 		"The update is refused, with nothing written, when you and someone else changed the same paragraph, " +
 		"and also when your revision is too old to merge from or the live-editing service is unavailable. " +
-		"On a refusal, run `multica doc get` and redo your change on that content; never resend the same body " +
+		"On a refusal, run `delegora doc get` and redo your change on that content; never resend the same body " +
 		"with the new revision, which would erase their edits. " +
 		"Pass --message to say what changed and why — it shows in the doc's history.",
 	Args: exactArgs(1),
@@ -89,7 +89,7 @@ var docEditCmd = &cobra.Command{
 	Use:   "edit <doc-id>",
 	Short: "Replace quoted text in a doc",
 	Long: "Replace text in a doc without rewriting the rest of it.\n\n" +
-		"--old must match the doc's current Markdown exactly once (copy it from `multica doc get --output content`, " +
+		"--old must match the doc's current Markdown exactly once (copy it from `delegora doc get --output content`, " +
 		"with enough surrounding text to be unique), or at least once with --replace-all. " +
 		"The edit applies to the live doc, so it is safe while people are editing; " +
 		"it fails, with nothing written, only when the quoted text is gone or, without --replace-all, appears more than once.",
@@ -103,7 +103,7 @@ var docHistoryCmd = &cobra.Command{
 	Long: "List the saved versions of a doc, newest first: who saved each one, its action " +
 		"(edit or restore) and the change summary. --output json adds the run and issue an agent saved it from.\n\n" +
 		"Pass --version <n> to get that version with its full content (`--output content` prints only the Markdown), " +
-		"for example to compare it with `multica doc get --output content` or to pick one for `multica doc restore`.",
+		"for example to compare it with `delegora doc get --output content` or to pick one for `delegora doc restore`.",
 	Args: exactArgs(1),
 	RunE: runDocHistory,
 }
@@ -111,11 +111,11 @@ var docHistoryCmd = &cobra.Command{
 var docRestoreCmd = &cobra.Command{
 	Use:   "restore <doc-id>",
 	Short: "Restore a doc to an earlier version",
-	Long: "Replace a doc's title and content with an earlier version from `multica doc history`.\n\n" +
+	Long: "Replace a doc's title and content with an earlier version from `delegora doc history`.\n\n" +
 		"The restore is saved as a new version, so nothing is lost: the content it replaces stays in the history. " +
 		"It replaces the whole doc, including edits made after the version you restore; " +
-		"to undo one change and keep the rest, use `multica doc edit` instead. " +
-		"--base-revision is the revision from `multica doc get`; when the doc changed after it, " +
+		"to undo one change and keep the rest, use `delegora doc edit` instead. " +
+		"--base-revision is the revision from `delegora doc get`; when the doc changed after it, " +
 		"live edits included, nothing is restored.",
 	Args: exactArgs(1),
 	RunE: runDocRestore,
@@ -149,7 +149,7 @@ var docCommentListCmd = &cobra.Command{
 		"Pass --thread <comment-id> to list one discussion only. " +
 		"Resolved threads are hidden unless you pass --include-resolved or --thread. " +
 		"The table shortens long comments; --output json has the full text.\n\n" +
-		"Reply in a thread with `multica doc comment add`. Starting a discussion, resolving one and " +
+		"Reply in a thread with `delegora doc comment add`. Starting a discussion, resolving one and " +
 		"deleting comments are reserved for people.",
 	Args: exactArgs(1),
 	RunE: runDocCommentList,
@@ -177,7 +177,7 @@ var docFolderUpdateCmd = &cobra.Command{
 	Aliases: []string{"rename"},
 	Short:   "Rename a doc folder",
 	Long: "Rename a folder in the workspace knowledge base.\n\n" +
-		"<folder-id> accepts a full folder id or a unique prefix from `multica doc list` or `multica doc folder list`.",
+		"<folder-id> accepts a full folder id or a unique prefix from `delegora doc list` or `delegora doc folder list`.",
 	Args: exactArgs(1),
 	RunE: runDocFolderUpdate,
 }
@@ -186,7 +186,7 @@ var docFolderMoveCmd = &cobra.Command{
 	Use:   "move <folder-id>",
 	Short: "Move a doc folder into another folder, or to the top level",
 	Long: "Move a folder into another folder of the workspace knowledge base.\n\n" +
-		"<folder-id> and --parent accept a full folder id or a unique prefix from `multica doc list` or `multica doc folder list`. " +
+		"<folder-id> and --parent accept a full folder id or a unique prefix from `delegora doc list` or `delegora doc folder list`. " +
 		"Pass `--parent root` to move the folder to the top level.",
 	Args: exactArgs(1),
 	RunE: runDocFolderMove,
@@ -259,9 +259,9 @@ func fetchDocTree(ctx context.Context, client *cli.APIClient) (docTree, error) {
 
 // resolveDocRef accepts a full id or an unambiguous id prefix from `doc list`.
 func resolveDocRef(ctx context.Context, client *cli.APIClient, ref string, folders bool) (string, error) {
-	kind, listHint := "doc", "run `multica doc list`"
+	kind, listHint := "doc", "run `delegora doc list`"
 	if folders {
-		kind, listHint = "folder", "run `multica doc folder list`"
+		kind, listHint = "folder", "run `delegora doc folder list`"
 	}
 	resolved, err := resolveIDByPrefixWithListHint(ctx, client, kind, ref, listHint, func(ctx context.Context, client *cli.APIClient) ([]idCandidate, error) {
 		tree, err := fetchDocTree(ctx, client)
@@ -299,21 +299,21 @@ func docWriteError(action string, base int64, err error) error {
 		switch {
 		case action == "restore doc" && strings.Contains(httpErr.Body, "revision_conflict"):
 			return fmt.Errorf("%s: the doc changed since revision %d, so nothing was restored. "+
-				"A restore replaces the whole doc, including those newer edits: run `multica doc get` to read them, "+
+				"A restore replaces the whole doc, including those newer edits: run `delegora doc get` to read them, "+
 				"and retry with the new --base-revision only if the whole doc should still go back to that version (%s)",
 				action, base, httpErr.Body)
 		case strings.Contains(httpErr.Body, "revision_conflict"):
 			return fmt.Errorf("%s: the doc changed since revision %d, so nothing was written. "+
-				"Run `multica doc get` for the latest content and revision, merge your change into it, and retry with the new --base-revision (%s)",
+				"Run `delegora doc get` for the latest content and revision, merge your change into it, and retry with the new --base-revision (%s)",
 				action, base, httpErr.Body)
 		case strings.Contains(httpErr.Body, "doc_merge_conflict"):
 			return fmt.Errorf("%s: someone changed the same paragraphs since revision %d, so nothing was written. "+
-				"The conflicts list both versions; run `multica doc get` and redo your change on that content, "+
-				"with `multica doc edit`, or `multica doc update` with the new --base-revision. "+
+				"The conflicts list both versions; run `delegora doc get` and redo your change on that content, "+
+				"with `delegora doc edit`, or `delegora doc update` with the new --base-revision. "+
 				"Do not resend the same body — it would erase their edits (%s)", action, base, httpErr.Body)
 		case strings.Contains(httpErr.Body, "doc_edit_failed"):
 			return fmt.Errorf("%s: nothing was written because --old does not match the doc exactly once. "+
-				"Run `multica doc get --output content`, quote the current text (with more context if it repeats), and retry (%s)",
+				"Run `delegora doc get --output content`, quote the current text (with more context if it repeats), and retry (%s)",
 				action, httpErr.Body)
 		}
 	}
@@ -533,7 +533,7 @@ func runDocCreate(cmd *cobra.Command, _ []string) error {
 func runDocUpdate(cmd *cobra.Command, args []string) error {
 	base, _ := cmd.Flags().GetInt64("base-revision")
 	if base <= 0 {
-		return fmt.Errorf("--base-revision is required: pass the revision from `multica doc get`")
+		return fmt.Errorf("--base-revision is required: pass the revision from `delegora doc get`")
 	}
 	content, hasContent, err := resolveSkillContentFlag(cmd)
 	if err != nil {
@@ -643,7 +643,7 @@ func runDocHistory(cmd *cobra.Command, args []string) error {
 	number, _ := cmd.Flags().GetInt("version")
 	output, _ := cmd.Flags().GetString("output")
 	if cmd.Flags().Changed("version") && number <= 0 {
-		return fmt.Errorf("--version must be a version number from `multica doc history`")
+		return fmt.Errorf("--version must be a version number from `delegora doc history`")
 	}
 	switch {
 	case number > 0 && output != "" && output != "json" && output != "content":
@@ -710,11 +710,11 @@ func runDocHistory(cmd *cobra.Command, args []string) error {
 func runDocRestore(cmd *cobra.Command, args []string) error {
 	number, _ := cmd.Flags().GetInt("version")
 	if number <= 0 {
-		return fmt.Errorf("--version is required: a version number from `multica doc history`")
+		return fmt.Errorf("--version is required: a version number from `delegora doc history`")
 	}
 	base, _ := cmd.Flags().GetInt64("base-revision")
 	if base <= 0 {
-		return fmt.Errorf("--base-revision is required: pass the revision from `multica doc get`")
+		return fmt.Errorf("--base-revision is required: pass the revision from `delegora doc get`")
 	}
 	body := map[string]any{"base_revision": base, "action": "restore", "action_ref": number}
 	if v, _ := cmd.Flags().GetString("message"); v != "" {

@@ -26,8 +26,8 @@ and fan out.
 Read the org map. Choose from it; never guess an id.
 
 ```bash
-multica company map --output json
-multica company map --floor <floor-id> --output json   # to narrow to one floor
+delegora company map --output json
+delegora company map --floor <floor-id> --output json   # to narrow to one floor
 ```
 
 The map lists each floor with its chief, and each squad with its leader, project and
@@ -55,7 +55,7 @@ names exactly one of `squad_id` or `agent_id`, and carries a `title` and the
 `description` of its child issue: the ask, written for that addressee.
 
 ```bash
-multica secretary ask --chat-session <session-id> \
+delegora secretary ask --chat-session <session-id> \
   --question-file <question.md> --addressees-file <addressees.json> \
   --due-date <YYYY-MM-DD> --deadline <RFC3339>
 ```
@@ -90,10 +90,10 @@ Reply in the boss's chat at once, with the reply command and `--kind ack`: who y
 asked, about what, and when you expect the answers.
 
 ```bash
-multica chat reply --session <session-id> --file <reply.md> --kind ack
+delegora chat reply --session <session-id> --file <reply.md> --kind ack
 ```
 
-The boss sees only what you write with `multica chat reply`. Your final message in this
+The boss sees only what you write with `delegora chat reply`. Your final message in this
 turn is not shown to the boss, so do not put the answer there.
 
 Then end the turn. Do not wait for the answers. They arrive in a later run, and the

@@ -18,15 +18,15 @@ Este documento foi elaborado para ser executado por agentes de IA. Siga exatamen
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server
 
 # Configurar a CLI para localhost, autenticar e iniciar o daemon
-multica setup self-host
+delegora setup self-host
 ```
 
-Aguarde a saída do servidor `✓ Delegora server is running and CLI is ready!` antes de executar `multica setup self-host`.
+Aguarde a saída do servidor `✓ Delegora server is running and CLI is ready!` antes de executar `delegora setup self-host`.
 
 **Resultado esperado:**
 - Frontend em http://localhost:3000
 - Backend em http://localhost:8080
-- CLI `multica` instalada e configurada para localhost
+- CLI `delegora` instalada e configurada para localhost
 
 ## Alternativa: configuração manual
 
@@ -35,10 +35,10 @@ git clone https://github.com/multica-ai/multica.git
 cd multica
 make selfhost
 brew install multica-ai/tap/multica
-multica setup self-host
+delegora setup self-host
 ```
 
-O comando `multica setup self-host` fará o seguinte:
+O comando `delegora setup self-host` fará o seguinte:
 1. Configurar a CLI para conectar-se a `localhost:8080` / `localhost:3000`
 2. Abrir o navegador para login — use o código enviado por e-mail ou o código gerado nos logs do backend quando o Resend não estiver configurado
 3. Descobrir espaços de trabalho automaticamente
@@ -47,7 +47,7 @@ O comando `multica setup self-host` fará o seguinte:
 ## Verificação
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 Deve exibir `running` com os agentes detectados.
@@ -56,7 +56,7 @@ Deve exibir `running` com os agentes detectados.
 
 ```bash
 # Parar o daemon
-multica daemon stop
+delegora daemon stop
 
 # Parar todos os serviços Docker
 cd multica
@@ -69,7 +69,7 @@ Se as portas padrão (`8080`/`3000`) já estiverem em uso:
 
 1. Edite `.env` e altere `PORT` e `FRONTEND_PORT`. Essas são portas do host; os contêineres continuam escutando em `8080`/`3000` internamente, então nenhum rebuild é necessário.
 2. Execute `make selfhost`
-3. Execute `multica setup self-host --port <PORT> --frontend-port <FRONTEND_PORT>`
+3. Execute `delegora setup self-host --port <PORT> --frontend-port <FRONTEND_PORT>`
 
 Edite o arquivo em vez de depender de variáveis de ambiente: o `make` usa `include` no `.env`, portanto um valor no arquivo tem precedência sobre a mesma variável definida no seu shell (`PORT=9100 make selfhost` é ignorado quando `.env` define `PORT`). Uma atribuição na linha de comando do `make` tem efeito (`make selfhost PORT=9100`), e ao invocar o Docker Compose diretamente acontece o inverso — nele, o ambiente tem precedência sobre `.env`.
 
@@ -79,5 +79,5 @@ Edite o arquivo em vez de depender de variáveis de ambiente: o `make` usa `incl
 
 - **Backend não está pronto:** `docker compose -f docker-compose.selfhost.yml logs backend`
 - **Frontend não está pronto:** `docker compose -f docker-compose.selfhost.yml logs frontend`
-- **Problemas no daemon:** `multica daemon logs`
+- **Problemas no daemon:** `delegora daemon logs`
 - **Verificações de integridade:** `curl http://localhost:8080/health` para liveness e `curl http://localhost:8080/readyz` para readiness com verificação de dependências

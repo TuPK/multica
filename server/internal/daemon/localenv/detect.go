@@ -29,7 +29,7 @@ type Listener struct {
 // agent started.
 type Detector struct {
 	// ignore holds command names that are never an environment: the agent
-	// CLIs themselves and the multica binary.
+	// CLIs themselves and the delegora binary.
 	ignore  map[string]bool
 	list    func(ctx context.Context) ([]Listener, error)
 	inspect func(ctx context.Context, pids []int) map[int]Process

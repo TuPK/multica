@@ -9,7 +9,7 @@ func TestBuildPromptAssignmentHandoffIsPerTurnContext(t *testing.T) {
 	note := "Only touch the login flow; do not change payments."
 	out := BuildPrompt(Task{IssueID: "issue-123", HandoffNote: note}, "claude")
 
-	for _, want := range []string{note, "handoff note", "multica issue get issue-123"} {
+	for _, want := range []string{note, "handoff note", "delegora issue get issue-123"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("assignment prompt missing %q:\n%s", want, out)
 		}

@@ -406,7 +406,7 @@ func (s *RetroService) afterFireDossier(ctx context.Context, ws, agent, retroIss
 // lessonTaskSteps tells the seat what to record and how, with the command the CLI runs.
 func lessonTaskSteps(source, ref string) string {
 	return "Record what this seat learned, at most three entries, each with the evidence it rests on:\n\n" +
-		"    multica seat lesson add --kind pitfall --text \"<one line>\" --evidence " + source + ":" + ref + "\n\n" +
+		"    delegora seat lesson add --kind pitfall --text \"<one line>\" --evidence " + source + ":" + ref + "\n\n" +
 		"Kinds: pitfall (avoid this), lesson (this worked), context, preference, contact. " +
 		"Add --work-class when the entry is for one kind of work. Add nothing when nothing new was learned. " +
 		"Then close this issue.\n"
@@ -444,8 +444,8 @@ func (s *DossierService) CleanupMonthly(ctx context.Context) (int, error) {
 			continue
 		}
 		body := fmt.Sprintf("Tidy the dossier of this seat for %s. Read the entries, then retire the duplicates and the entries that no longer hold:\n\n", month) +
-			"    multica seat lesson list --json\n" +
-			"    multica seat lesson retire <entry-id> --reason \"<why>\"\n\n" +
+			"    delegora seat lesson list --json\n" +
+			"    delegora seat lesson retire <entry-id> --reason \"<why>\"\n\n" +
 			"Give a reason for each retirement. Keep the rest. Entries a member wrote can only be retired by a member: leave them. Then close this issue.\n"
 		if err := s.fileSeatIssue(ctx, c.WorkspaceID, c.AgentID, title, body); err != nil {
 			slog.Warn("seat dossier cleanup: could not file the issue", "workspace_id", util.UUIDToString(c.WorkspaceID), "error", err)

@@ -292,9 +292,9 @@ SSL_CERT_DIR=/etc/ssl/certs:/etc/multica/ca-certs
 `/etc/multica/ca-certs` and sets `SSL_CERT_DIR` as above.
 
 ```bash
-kubectl -n multica create configmap multica-extra-ca --from-file=internal-ca.crt
-helm upgrade multica oci://ghcr.io/multica-ai/charts/multica \
-  --version <chart-version> -n multica --reuse-values \
+kubectl -n delegora create configmap multica-extra-ca --from-file=internal-ca.crt
+helm upgrade delegora oci://ghcr.io/multica-ai/charts/multica \
+  --version <chart-version> -n delegora --reuse-values \
   --set backend.extraCACerts.configMap=multica-extra-ca
 ```
 
@@ -322,7 +322,7 @@ recreates the backend without the CA.
 Things to know:
 
 - **The backend reads the CA only when it starts.** After you add or replace a
-  CA file, restart the backend: `kubectl -n multica rollout restart deploy/multica-backend`,
+  CA file, restart the backend: `kubectl -n delegora rollout restart deploy/multica-backend`,
   or `docker compose -f docker-compose.selfhost.yml -f docker-compose.ca.yml restart backend`.
   With Compose, `up -d` is not enough here: the container's configuration has
   not changed, so Compose keeps the running container. With Helm, a
@@ -461,11 +461,11 @@ Browser login callbacks accept only loopback hosts (`localhost`, `127.0.0.1`,
 `[::1]`) by default. For a browser on another LAN machine, enable
 `ALLOW_PRIVATE_CLI_CALLBACK=true` on the backend (so the web app also accepts
 strictly parsed RFC 1918 IPv4 literals) and run
-`multica login --callback-host <CLI-machine-LAN-IPv4>`. If route detection
+`delegora login --callback-host <CLI-machine-LAN-IPv4>`. If route detection
 selects an unsupported virtual-adapter address (for example `198.18.0.1`), login
 stops before opening the browser. When the browser and CLI run on the same
-machine, retry with `multica login --callback-host 127.0.0.1`; SSH-only machines
-can use token login (`multica login --token`) or the printed SSH tunnel
+machine, retry with `delegora login --callback-host 127.0.0.1`; SSH-only machines
+can use token login (`delegora login --token`) or the printed SSH tunnel
 instructions. The login page reports invalid callback links instead of treating
 them as ordinary web sign-ins.
 
@@ -595,7 +595,7 @@ docker compose -f docker-compose.selfhost.yml exec backend \
   ./backfill_task_usage_hourly --sleep-between-slices=2s
 
 # Kubernetes
-kubectl -n multica exec deploy/multica-backend -- \
+kubectl -n delegora exec deploy/multica-backend -- \
   ./backfill_task_usage_hourly --sleep-between-slices=2s
 ```
 

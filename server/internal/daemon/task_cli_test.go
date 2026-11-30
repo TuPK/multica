@@ -73,9 +73,9 @@ func TestTaskCLICommandSurvivesShellPathOverride(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cliPath := filepath.Join(binDir, "multica")
+	cliPath := filepath.Join(binDir, "delegora")
 	writeTestExecutable(t, cliPath, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"))
-	writeTestExecutable(t, filepath.Join(staleDir, "multica"), []byte("#!/bin/sh\nprintf '%s\\n' 'unknown flag: --assignee-picker' >&2\nexit 2\n"))
+	writeTestExecutable(t, filepath.Join(staleDir, "delegora"), []byte("#!/bin/sh\nprintf '%s\\n' 'unknown flag: --assignee-picker' >&2\nexit 2\n"))
 	stubTaskCLI(t, cliPath)
 	env := map[string]string{}
 	if err := configureTaskCLIEnvironment(env); err != nil {
@@ -91,7 +91,7 @@ func TestTaskCLICommandSurvivesShellPathOverride(t *testing.T) {
 		name, command, want string
 		wantErr             bool
 	}{
-		{"PATH lookup uses stale CLI", `multica`, "unknown flag: --assignee-picker\n", true},
+		{"PATH lookup uses stale CLI", `delegora`, "unknown flag: --assignee-picker\n", true},
 		{"explicit CLI supports picker", `"$MULTICA_CLI_PATH"`, "issue\ncreate\n--title\nA quoted title\n--assignee-picker\n", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

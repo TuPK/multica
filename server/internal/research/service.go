@@ -68,7 +68,7 @@ type Settings struct {
 	UpdatedAt                 *time.Time `json:"updated_at"`
 }
 
-// Credentials are the plaintext keys, for `multica research` only.
+// Credentials are the plaintext keys, for `delegora research` only.
 type Credentials struct {
 	OpenAlexKey  string `json:"openalex_api_key"`
 	S2Key        string `json:"semantic_scholar_api_key"`

@@ -626,7 +626,7 @@ func TestPrepareWithProjectResources(t *testing.T) {
 		"https://github.com/multica-ai/multica",
 		"checkout ref: `release/v2`",
 		"default branch hint: `main`",
-		"multica project resource list",
+		"delegora project resource list",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("CLAUDE.md missing %q", want)
@@ -809,7 +809,7 @@ func TestPrepareWithRepoContext(t *testing.T) {
 	}
 	s := string(content)
 	for _, want := range []string{
-		"multica repo checkout",
+		"delegora repo checkout",
 		"https://github.com/org/backend",
 		"[--ref <branch-or-sha>]",
 		"https://github.com/org/frontend",
@@ -1298,8 +1298,8 @@ func TestInjectRuntimeConfigClaude(t *testing.T) {
 	s := string(content)
 	for _, want := range []string{
 		"Delegora Agent Runtime",
-		"multica issue get",
-		"multica issue comment list",
+		"delegora issue get",
+		"delegora issue comment list",
 		// Skills are listed by on-disk slug: that is the directory
 		// writeSkillFiles creates and the only identifier the model can
 		// actually invoke (MUL-5529).
@@ -1401,9 +1401,9 @@ func TestInjectRuntimeConfigBackgroundTaskSafetyProviderAgnostic(t *testing.T) {
 				"verify readiness",
 				"URL, logs, and stop instructions",
 				"survival as best-effort, not guaranteed",
-				"Never terminate `multica` or `multica.exe` by executable name",
+				"Never terminate `delegora` or `multica.exe` by executable name",
 				"exact child PID you started",
-				"`multica daemon status --output json`",
+				"`delegora daemon status --output json`",
 				"never kill it if it is the reported daemon PID",
 			} {
 				if !strings.Contains(s, want) {
@@ -1448,18 +1448,18 @@ func TestInjectRuntimeConfigAvailableCommandsCoreOnly(t *testing.T) {
 	for _, want := range []string{
 		"## Available Commands",
 		"core agent loop and common issue create/update tasks",
-		"`multica <command> --help`",
-		"multica issue get <id> --output json",
-		"multica issue comment list <issue-id>",
-		"multica issue create --title",
-		"multica issue update <id>",
-		"multica issue assign <id>",
+		"`delegora <command> --help`",
+		"delegora issue get <id> --output json",
+		"delegora issue comment list <issue-id>",
+		"delegora issue create --title",
+		"delegora issue update <id>",
+		"delegora issue assign <id>",
 		"--description-file <path>",
 		"--parent \"\"",
-		"multica repo checkout <url>",
-		"multica issue status <id> <status>",
-		"multica issue comment add <issue-id>",
-		"multica issue comment add --help",
+		"delegora repo checkout <url>",
+		"delegora issue status <id> <status>",
+		"delegora issue comment add <issue-id>",
+		"delegora issue comment add --help",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("AGENTS.md missing core command/help text %q\n---\n%s", want, s)
@@ -1481,7 +1481,7 @@ func TestInjectRuntimeConfigAvailableCommandsCoreOnly(t *testing.T) {
 	}
 	for _, want := range []string{
 		"### Squad maintenance",
-		"multica squad member set-role <squad-id>",
+		"delegora squad member set-role <squad-id>",
 	} {
 		if !strings.Contains(string(leader), want) {
 			t.Errorf("squad-leader AGENTS.md missing %q\n---\n%s", want, leader)
@@ -1490,29 +1490,29 @@ func TestInjectRuntimeConfigAvailableCommandsCoreOnly(t *testing.T) {
 
 	for _, banned := range []string{
 		"--no-start",
-		"multica issue list [--status",
-		"multica issue label list",
-		"multica issue subscriber list",
-		"multica label list",
-		"multica workspace member list",
-		"multica agent list",
-		"multica squad list",
-		"multica issue runs",
-		"multica issue run-messages",
-		"multica attachment download",
-		"multica autopilot list",
-		"multica autopilot create",
-		"multica autopilot update",
-		"multica autopilot trigger",
-		"multica autopilot delete",
-		"multica project get",
-		"multica project resource list",
-		"multica issue label add",
-		"multica issue label remove",
-		"multica issue subscriber add",
-		"multica issue subscriber remove",
-		"multica issue comment delete",
-		"multica label create",
+		"delegora issue list [--status",
+		"delegora issue label list",
+		"delegora issue subscriber list",
+		"delegora label list",
+		"delegora workspace member list",
+		"delegora agent list",
+		"delegora squad list",
+		"delegora issue runs",
+		"delegora issue run-messages",
+		"delegora attachment download",
+		"delegora autopilot list",
+		"delegora autopilot create",
+		"delegora autopilot update",
+		"delegora autopilot trigger",
+		"delegora autopilot delete",
+		"delegora project get",
+		"delegora project resource list",
+		"delegora issue label add",
+		"delegora issue label remove",
+		"delegora issue subscriber add",
+		"delegora issue subscriber remove",
+		"delegora issue comment delete",
+		"delegora label create",
 	} {
 		if strings.Contains(s, banned) {
 			t.Errorf("AGENTS.md should not inject non-core command %q\n---\n%s", banned, s)
@@ -1564,7 +1564,7 @@ func TestInjectRuntimeConfigNoSkills(t *testing.T) {
 	}
 
 	s := string(content)
-	if !strings.Contains(s, "multica issue get") {
+	if !strings.Contains(s, "delegora issue get") {
 		t.Error("should reference multica CLI even without skills")
 	}
 	if strings.Contains(s, "## Skills") {
@@ -2291,7 +2291,7 @@ func TestPrepareWithRepoContextOpencode(t *testing.T) {
 	}
 	s := string(content)
 	for _, want := range []string{
-		"multica repo checkout",
+		"delegora repo checkout",
 		"https://github.com/org/backend",
 	} {
 		if !strings.Contains(s, want) {
@@ -2333,13 +2333,13 @@ func TestInjectRuntimeConfigRequiresExplicitCommentPost(t *testing.T) {
 			}
 			s := string(data)
 
-			// The workflow must contain an explicit `multica issue comment add`
+			// The workflow must contain an explicit `delegora issue comment add`
 			// invocation for this issue — not just a prose mention of posting.
 			mustContain := []string{
 				// MUL-5442 cross-channel dedup: the brief states the loop shape; the
 				// ready-to-run commands with real ids live in the per-turn message.
 				// Pin the command NAME and the flag mnemonics, not full templates.
-				"post it with `multica issue comment add` using",
+				"post it with `delegora issue comment add` using",
 				"mandatory",
 			}
 			for _, want := range mustContain {
@@ -2352,7 +2352,7 @@ func TestInjectRuntimeConfigRequiresExplicitCommentPost(t *testing.T) {
 			// output is not user-visible. This is the second line of defense
 			// in case the agent skips past the workflow steps.
 			for _, want := range []string{
-				"Final results MUST be delivered via `multica issue comment add`",
+				"Final results MUST be delivered via `delegora issue comment add`",
 				"does NOT see your terminal output",
 			} {
 				if !strings.Contains(s, want) {
@@ -2441,7 +2441,7 @@ func TestInjectRuntimeConfigCommentGuardrailIsProviderAgnostic(t *testing.T) {
 // `--content-stdin` rule was kept for years to defend against backtick / `$()`
 // substitution in the body (MUL-2904), but the heredoc/flag boundary turned out
 // to be its own structural bug: when a model wrapped extra flags around the
-// heredoc on `multica issue create`, the flags were silently swallowed into
+// heredoc on `delegora issue create`, the flags were silently swallowed into
 // stdin (OXY-78, OXY-76). The file path defeats both classes — the body never
 // reaches the shell, and all flags live on one shell-token line — and converges
 // the Linux/macOS template with the long-standing Windows file-only path.
@@ -2620,8 +2620,8 @@ func TestInjectRuntimeConfigAutopilotRunOnlyNoIssueWorkflow(t *testing.T) {
 	}
 
 	for _, absent := range []string{
-		"Run `multica issue get",
-		"Final results MUST be delivered via `multica issue comment add`",
+		"Run `delegora issue get",
+		"Final results MUST be delivered via `delegora issue comment add`",
 		// Per-run VALUES belong to the per-turn message, which renders them
 		// once (daemon.buildAutopilotPrompt). This file is the prompt-cache
 		// prefix, and its own contract is that no per-run identifier reaches
@@ -3755,7 +3755,7 @@ func TestEnsureCodexSandboxConfigDarwinFallsBack(t *testing.T) {
 
 // TestEnsureCodexSandboxConfigWindowsFallsBack pins MUL-4957: when a Windows
 // user has not opted into a native Codex sandbox, Codex cannot enforce
-// workspace-write and rejects mutation commands (e.g. `multica issue create`)
+// workspace-write and rejects mutation commands (e.g. `delegora issue create`)
 // "by policy". The daemon therefore defaults Windows to danger-full-access and
 // emits no workspace-write keys.
 func TestEnsureCodexSandboxConfigWindowsFallsBack(t *testing.T) {
@@ -5952,7 +5952,7 @@ func TestInjectRuntimeConfigBriefOmitsResumedThreadAnchor(t *testing.T) {
 		"No other new comments on this issue since your last run",
 		"issue-wide delta is empty",
 		"if resumed memory is not enough",
-		"multica issue comment list " + issueID + " --thread thread-root-1 --tail 30 --compact --output json",
+		"delegora issue comment list " + issueID + " --thread thread-root-1 --tail 30 --compact --output json",
 	} {
 		if !strings.Contains(hint, want) {
 			t.Errorf("resumed hint missing %q\n---\n%s", want, hint)
@@ -6005,7 +6005,7 @@ func TestInjectRuntimeConfigAssignmentTriggerScansRootsFirst(t *testing.T) {
 		}
 	}
 	for _, banned := range []string{
-		"multica issue comment list issue-1 --output json",
+		"delegora issue comment list issue-1 --output json",
 		"read the full comment history",
 		"read the full history page-by-page",
 		"`--recent` is a way to read the full history",
@@ -6068,7 +6068,7 @@ func TestInjectRuntimeConfigCatchUpScansRootsFirst(t *testing.T) {
 
 	// The workflow steps must not hand the agent a ready-to-paste bulk read;
 	// that is what made the mandatory step pull whole histories.
-	if strings.Contains(s, "multica issue comment list issue-1 --recent") {
+	if strings.Contains(s, "delegora issue comment list issue-1 --recent") {
 		t.Errorf("workflow steps must not present an issue-scoped --recent command\n---\n%s", s)
 	}
 	// The saturation warning belongs to the flag reference, which introduces
@@ -6114,15 +6114,15 @@ func TestBriefCarriesNoMetadataGuidance(t *testing.T) {
 		"Hints, not truth",
 		"never secrets or long content",
 		"Full write discipline:",
-		"multica issue metadata list <issue-id>",
-		"multica issue metadata set <issue-id> --key <k> --value <v> [--type string|number|bool]",
-		"multica issue metadata delete <issue-id> --key <k>",
+		"delegora issue metadata list <issue-id>",
+		"delegora issue metadata set <issue-id> --key <k> --value <v> [--type string|number|bool]",
+		"delegora issue metadata delete <issue-id> --key <k>",
 		"its JSON already carries the issue's `metadata` bag",
 		"What to look for: `## Issue Metadata`",
 		"the bar in `## Issue Metadata`",
 		// The standalone read step retired by #7016 must not come back
 		// through the phase-1 rewrite either.
-		"Read the metadata bag (`multica issue metadata list`)",
+		"Read the metadata bag (`delegora issue metadata list`)",
 	}
 
 	cases := []struct {
@@ -6199,7 +6199,7 @@ func TestBriefCarriesNoMetadataGuidance(t *testing.T) {
 				return
 			}
 			for _, want := range []string{
-				"1. Read the issue (`multica issue get`) to understand the context.",
+				"1. Read the issue (`delegora issue get`) to understand the context.",
 				"5. Before exiting, confirm the status still matches where things actually stand.",
 			} {
 				if !strings.Contains(s, want) {

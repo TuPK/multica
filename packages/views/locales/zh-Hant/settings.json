@@ -896,7 +896,7 @@
   },
   "tokens": {
     "title": "API Token",
-    "description": "個人訪問 token 讓 CLI 和外部整合可以代表你的帳號進行身份驗證。可透過 multica login --token 使用，或在呼叫 API 時作為 Bearer token 傳送。",
+    "description": "個人訪問 token 讓 CLI 和外部整合可以代表你的帳號進行身份驗證。可透過 delegora login --token 使用，或在呼叫 API 時作為 Bearer token 傳送。",
     "security_note": "Token 擁有你帳號的完整訪問權限，請像密碼一樣妥善保管。",
     "empty": "暫無 API token。",
     "load_failed": "無法載入 API token，請重新整理頁面重試。",

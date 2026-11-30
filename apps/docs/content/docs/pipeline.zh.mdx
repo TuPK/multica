@@ -43,11 +43,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 负责小队通过确认阶段来推进。成果齐备后，倡议即会前进。
 
 ```bash
-multica initiative list
-multica initiative show <id>
-multica initiative attest <id>   # 由负责小队执行：成果齐备时推进
-multica initiative advance <id>  # 在当前阶段允许时越过该阶段
-multica initiative shelve <id>   # 暂停倡议；仅限所有者和管理员
+delegora initiative list
+delegora initiative show <id>
+delegora initiative attest <id>   # 由负责小队执行：成果齐备时推进
+delegora initiative advance <id>  # 在当前阶段允许时越过该阶段
+delegora initiative shelve <id>   # 暂停倡议；仅限所有者和管理员
 ```
 
 其他操作通过 API 或应用完成：把倡议退回较早的阶段、关闭倡议，或恢复已暂停的倡议。暂停和关闭都会记录在治理日志中。

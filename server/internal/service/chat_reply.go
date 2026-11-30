@@ -17,7 +17,7 @@ import (
 )
 
 // Chat replies: the Secretary writes an assistant message into a chat session
-// from a run that is not a chat turn (`multica chat reply`). Only the workspace's
+// from a run that is not a chat turn (`delegora chat reply`). Only the workspace's
 // Secretary, only from a live run linked to the session, only when the run's
 // originator owns the session.
 

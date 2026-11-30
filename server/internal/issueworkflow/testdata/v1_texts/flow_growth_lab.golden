@@ -5,9 +5,9 @@ This issue is the task `search` of the request KV-1. Read the request first; do 
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -17,15 +17,15 @@ This issue is the task `search` of the request KV-1. Read the request first; do 
 This issue is the task "search" (Audit search visibility and content) of the request KV-1, run by the workflow flow_growth_lab at the step Gather. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-2 --attachment <file> --content "..."
-Done                → multica issue status KV-2 done
-Can't go on         → comment what is missing, then multica issue status KV-2 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-2 --attachment <file> --content "..."
+Done                → delegora issue status KV-2 done
+Can't go on         → comment what is missing, then delegora issue status KV-2 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gather / conversion / TaskDescription ===
 Audit pages, forms, sign-up flows and popups, and write the copy changes that would convert better, each with its evidence. Attach as 02-conversion.md.
 
@@ -33,9 +33,9 @@ This issue is the task `conversion` of the request KV-1. Read the request first;
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -45,15 +45,15 @@ This issue is the task `conversion` of the request KV-1. Read the request first;
 This issue is the task "conversion" (Audit conversion and write copy changes) of the request KV-1, run by the workflow flow_growth_lab at the step Gather. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-3 --attachment <file> --content "..."
-Done                → multica issue status KV-3 done
-Can't go on         → comment what is missing, then multica issue status KV-3 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-3 --attachment <file> --content "..."
+Done                → delegora issue status KV-3 done
+Can't go on         → comment what is missing, then delegora issue status KV-3 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gather / paid / TaskDescription ===
 Review the paid campaigns and creative: what to keep, cut or test, with the reason taken from the numbers. Attach as 03-paid.md.
 
@@ -61,9 +61,9 @@ This issue is the task `paid` of the request KV-1. Read the request first; do on
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -73,15 +73,15 @@ This issue is the task `paid` of the request KV-1. Read the request first; do on
 This issue is the task "paid" (Review paid campaigns and creative) of the request KV-1, run by the workflow flow_growth_lab at the step Gather. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-4 --attachment <file> --content "..."
-Done                → multica issue status KV-4 done
-Can't go on         → comment what is missing, then multica issue status KV-4 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-4 --attachment <file> --content "..."
+Done                → delegora issue status KV-4 done
+Can't go on         → comment what is missing, then delegora issue status KV-4 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gather / lifecycle / TaskDescription ===
 Review the email and onboarding sequences, churn and referral programmes, and pricing as a lifecycle lever, each with its evidence. Attach as 04-lifecycle.md.
 
@@ -89,9 +89,9 @@ This issue is the task `lifecycle` of the request KV-1. Read the request first; 
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -101,15 +101,15 @@ This issue is the task `lifecycle` of the request KV-1. Read the request first; 
 This issue is the task "lifecycle" (Review lifecycle, churn and pricing) of the request KV-1, run by the workflow flow_growth_lab at the step Gather. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-5 --attachment <file> --content "..."
-Done                → multica issue status KV-5 done
-Can't go on         → comment what is missing, then multica issue status KV-5 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-5 --attachment <file> --content "..."
+Done                → delegora issue status KV-5 done
+Can't go on         → comment what is missing, then delegora issue status KV-5 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gather / measure / TaskDescription ===
 Design the measurement and the experiments: hypothesis, metric, sample size and stop rule for each. The runtime has no analytics connection; say so when a conclusion needs one. Attach as 05-measure.md.
 
@@ -117,9 +117,9 @@ This issue is the task `measure` of the request KV-1. Read the request first; do
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -129,33 +129,33 @@ This issue is the task `measure` of the request KV-1. Read the request first; do
 This issue is the task "measure" (Design the measurement and experiments) of the request KV-1, run by the workflow flow_growth_lab at the step Gather. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-6 --attachment <file> --content "..."
-Done                → multica issue status KV-6 done
-Can't go on         → comment what is missing, then multica issue status KV-6 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-6 --attachment <file> --content "..."
+Done                → delegora issue status KV-6 done
+Can't go on         → comment what is missing, then delegora issue status KV-6 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / check / checker / TaskDescription ===
 Recompute every figure and check every claim against its source. A FAIL names the claim and what is wrong. Writes no recommendations of its own. Attach your verdict as 06-check.md.
 
 This issue is the task `checker` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-2 · search: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-3 · conversion: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-4 · paid: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-5 · lifecycle: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-6 · measure: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-2 · search: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-3 · conversion: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-4 · paid: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-5 · lifecycle: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-6 · measure: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -164,7 +164,7 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / check / checker / FlowTaskBrief ===
 This issue is the task "checker" (Check every recommendation and figure) of the request KV-1, run by the workflow flow_growth_lab at the step Check. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-2 · search
 - KV-3 · conversion
 - KV-4 · paid
@@ -173,15 +173,15 @@ Your input is the files attached to these tasks (download one with `multica atta
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Pass                → multica issue status KV-7 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-7 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-7 blocked --outcome blocked
+Pass                → delegora issue status KV-7 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-7 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-7 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gather / search / TaskDescription ===
 Audit SEO and AI-search visibility, site structure, content plans and link opportunities from the data you were given. Every finding has a source and a date. Missing data is marked MISSING, never estimated. Attach as 01-search.md.
 
@@ -193,9 +193,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -208,15 +208,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Attach your output  → multica issue comment add KV-8 --attachment <file> --content "..."
-Done                → multica issue status KV-8 done
-Can't go on         → comment what is missing, then multica issue status KV-8 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-8 --attachment <file> --content "..."
+Done                → delegora issue status KV-8 done
+Can't go on         → comment what is missing, then delegora issue status KV-8 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gather / conversion / TaskDescription ===
 Audit pages, forms, sign-up flows and popups, and write the copy changes that would convert better, each with its evidence. Attach as 02-conversion.md.
 
@@ -228,9 +228,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -243,15 +243,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Attach your output  → multica issue comment add KV-9 --attachment <file> --content "..."
-Done                → multica issue status KV-9 done
-Can't go on         → comment what is missing, then multica issue status KV-9 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-9 --attachment <file> --content "..."
+Done                → delegora issue status KV-9 done
+Can't go on         → comment what is missing, then delegora issue status KV-9 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gather / paid / TaskDescription ===
 Review the paid campaigns and creative: what to keep, cut or test, with the reason taken from the numbers. Attach as 03-paid.md.
 
@@ -263,9 +263,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -278,15 +278,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Attach your output  → multica issue comment add KV-10 --attachment <file> --content "..."
-Done                → multica issue status KV-10 done
-Can't go on         → comment what is missing, then multica issue status KV-10 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-10 --attachment <file> --content "..."
+Done                → delegora issue status KV-10 done
+Can't go on         → comment what is missing, then delegora issue status KV-10 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gather / lifecycle / TaskDescription ===
 Review the email and onboarding sequences, churn and referral programmes, and pricing as a lifecycle lever, each with its evidence. Attach as 04-lifecycle.md.
 
@@ -298,9 +298,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -313,15 +313,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Attach your output  → multica issue comment add KV-11 --attachment <file> --content "..."
-Done                → multica issue status KV-11 done
-Can't go on         → comment what is missing, then multica issue status KV-11 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-11 --attachment <file> --content "..."
+Done                → delegora issue status KV-11 done
+Can't go on         → comment what is missing, then delegora issue status KV-11 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gather / measure / TaskDescription ===
 Design the measurement and the experiments: hypothesis, metric, sample size and stop rule for each. The runtime has no analytics connection; say so when a conclusion needs one. Attach as 05-measure.md.
 
@@ -333,9 +333,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -348,26 +348,26 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Attach your output  → multica issue comment add KV-12 --attachment <file> --content "..."
-Done                → multica issue status KV-12 done
-Can't go on         → comment what is missing, then multica issue status KV-12 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-12 --attachment <file> --content "..."
+Done                → delegora issue status KV-12 done
+Can't go on         → comment what is missing, then delegora issue status KV-12 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / check / checker / TaskDescription ===
 Recompute every figure and check every claim against its source. A FAIL names the claim and what is wrong. Writes no recommendations of its own. Attach your verdict as 06-check.md.
 
 This issue is the task `checker` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-8 · search: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-9 · conversion: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-10 · paid: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-11 · lifecycle: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-12 · measure: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-8 · search: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-9 · conversion: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-10 · paid: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-11 · lifecycle: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-12 · measure: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -376,9 +376,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -387,7 +387,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / check / checker / FlowTaskBrief ===
 This issue is the task "checker" (Check every recommendation and figure) of the request KV-1, run by the workflow flow_growth_lab at the step Check. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-8 · search
 - KV-9 · conversion
 - KV-10 · paid
@@ -399,32 +399,32 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-7 · checker
 
 Your moves:
-Pass                → multica issue status KV-13 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-13 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-13 blocked --outcome blocked
+Pass                → delegora issue status KV-13 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-13 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-13 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === lead / plan step / FlowLeadBrief ===
 KV-1 is run by the workflow flow_growth_lab and is at the step todo. A server moves it: you do not split the work and you do not hand it out.
 
 Plan it:
-1. Read the request and its attachments: `multica issue get KV-1`.
-2. Run `multica issue flow show KV-1` to see the state.
-3. Choose the switches and run `multica issue flow plan KV-1`, for example `--switch customs_lookup=true`.
+1. Read the request and its attachments: `delegora issue get KV-1`.
+2. Run `delegora issue flow show KV-1` to see the state.
+3. Choose the switches and run `delegora issue flow plan KV-1`, for example `--switch customs_lookup=true`.
    The switches of this workflow:
    - focus: one of all, search, conversion, paid, lifecycle, measurement (now all)
-4. If the request lacks what the work needs, report it instead: `multica issue flow plan KV-1 --blocked --missing "<what>" --reason "<why>"`.
+4. If the request lacks what the work needs, report it instead: `delegora issue flow plan KV-1 --blocked --missing "<what>" --reason "<why>"`.
 
 Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
 The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
 === lead / after the plan / FlowLeadBrief ===
 KV-1 is run by the workflow flow_growth_lab and is at the step Gather. A server moves it: you do not split the work and you do not hand it out.
 
-When you are woken, run `multica issue flow advance KV-1`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.
+When you are woken, run `delegora issue flow advance KV-1`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.
 
 Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
 The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.

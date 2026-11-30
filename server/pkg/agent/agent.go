@@ -163,7 +163,7 @@ type ExecOptions struct {
 	// bmad-build-auto). Set for squad leader runs, which delegate the build to
 	// members instead of building themselves. Other providers ignore it.
 	DenyBuildSkills bool
-	// SupplementHookCommand is the argv of the provider's multica hook relay
+	// SupplementHookCommand is the argv of the provider's delegora hook relay
 	// (the daemon's own binary followed by CursorHookHelperArg or
 	// AntigravityHookHelperArg). The cursor and antigravity backends need it,
 	// with EnableTaskSupplement, to accept additional messages; other

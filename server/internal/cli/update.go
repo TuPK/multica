@@ -175,7 +175,8 @@ func releaseAssetCandidates(targetVersion, goos, goarch string) []string {
 	version := strings.TrimPrefix(tag, "v")
 	ext := releaseArchiveExtension(goos)
 	// Prefer the versioned name (current scheme); fall back to the legacy
-	// `multica_{os}_{arch}` name for releases that still ship it.
+	// `multica_{os}_{arch}` name for releases that still ship it. These are the
+	// upstream release assets this command downloads, so they keep upstream naming.
 	return []string{
 		fmt.Sprintf("multica-cli-%s-%s-%s.%s", version, goos, goarch, ext),
 		fmt.Sprintf("multica_%s_%s.%s", goos, goarch, ext),
@@ -320,7 +321,7 @@ func MatchKnownBrewPrefix(path string) string {
 	return ""
 }
 
-// IsBrewInstall checks whether the running multica binary was installed via Homebrew.
+// IsBrewInstall checks whether the running delegora binary was installed via Homebrew.
 // The check itself lives in brewInstallForPath (stable_exe.go) so it stays
 // one implementation with the stable-path resolver that depends on it.
 func IsBrewInstall() bool {
@@ -449,6 +450,7 @@ func UpdateViaDownloadWithTimeout(targetVersion string, downloadTimeout time.Dur
 	}
 
 	// Extract the binary from the archive.
+	// The upstream archive carries the binary under its upstream name.
 	binaryName := "multica"
 	if runtime.GOOS == "windows" {
 		binaryName = "multica.exe"

@@ -226,7 +226,7 @@ func (h *Handler) briefFeedbackReader(w http.ResponseWriter, r *http.Request) (p
 
 // ListBriefFeedbackRecent returns the workspace's ratings given in the last
 // days (default 14, at most 35), newest first. The Secretary reads it at the
-// start of each run; the CLI is `multica brief feedback --recent 14d --json`.
+// start of each run; the CLI is `delegora brief feedback --recent 14d --json`.
 //
 //	GET /api/briefs/feedback/recent?days=14
 func (h *Handler) ListBriefFeedbackRecent(w http.ResponseWriter, r *http.Request) {

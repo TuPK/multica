@@ -27,8 +27,8 @@ import endpoint. It accepts either a hosted URL or an uploaded local archive
 (`.skill` / `.zip`), driven by this CLI:
 
 ```bash
-multica skill import --url <url> --output json              # hosted source
-multica skill import --file <path-to.skill> --output json   # local archive
+delegora skill import --url <url> --output json              # hosted source
+delegora skill import --file <path-to.skill> --output json   # local archive
 ```
 
 The CLI defaults to `--on-conflict fail`. A URL import sends:
@@ -49,14 +49,14 @@ environment, not the Delegora workspace DB, so Delegora cannot manage or bind it
 ## Supported URL source families
 
 The import endpoint accepts these hosts (and `www.` variants). Pass any of these
-forms to `multica skill import --url <url> --output json`:
+forms to `delegora skill import --url <url> --output json`:
 
 ```bash
-multica skill import --url clawhub.ai/owner/skill --output json
-multica skill import --url skills.sh/owner/repo/skill --output json
-multica skill import --url github.com/owner/repo --output json
-multica skill import --url github.com/owner/repo/tree/main/path/to/skill --output json
-multica skill import --url github.com/owner/repo/blob/main/path/to/SKILL.md --output json
+delegora skill import --url clawhub.ai/owner/skill --output json
+delegora skill import --url skills.sh/owner/repo/skill --output json
+delegora skill import --url github.com/owner/repo --output json
+delegora skill import --url github.com/owner/repo/tree/main/path/to/skill --output json
+delegora skill import --url github.com/owner/repo/blob/main/path/to/SKILL.md --output json
 ```
 
 - `clawhub.ai`, `skills.sh`, `github.com` are the recognized hosts.
@@ -72,7 +72,7 @@ a failed listing is not treated as an empty directory.
 
 ## Local archive import
 
-`multica skill import --file <path> --output json` imports a skill from a local
+`delegora skill import --file <path> --output json` imports a skill from a local
 archive instead of a hosted URL. A `.skill` file is a standard zip — the format
 Anthropic's skill-creator `package_skill` produces — and a plain `.zip` of a
 skill folder works too. The server:
@@ -99,7 +99,7 @@ local archive still goes through `--url`.
 directly; search is not required by the API:
 
 ```bash
-multica skill import --url <url> --output json
+delegora skill import --url <url> --output json
 ```
 
 2. Treat the response as the source of truth. Current CLI imports use the
@@ -133,19 +133,19 @@ whether the import succeeded.
 assignments and appends the new id:
 
 ```bash
-multica agent skills add <agent-id> --skill-ids <skill-id> --output json
-multica agent skills list <agent-id> --output json
+delegora agent skills add <agent-id> --skill-ids <skill-id> --output json
+delegora agent skills list <agent-id> --output json
 ```
 
-After the final `multica agent skills list <agent-id> --output json`, verify the
+After the final `delegora agent skills list <agent-id> --output json`, verify the
 target skill id is present before claiming the skill is available to that agent.
 
 ## Additive add vs replace-all set
 
-`multica agent skills add` is additive: the server inserts the assignments
+`delegora agent skills add` is additive: the server inserts the assignments
 without clearing existing ones.
 
-`multica agent skills set` is replace-all: the server clears every current
+`delegora agent skills set` is replace-all: the server clears every current
 assignment, then re-adds exactly the ids you pass. `set` is the replacement
 path. Passing only one id to `set` leaves the agent with only that one skill and
 drops every previous assignment.
@@ -168,7 +168,7 @@ for the primary skill content" — only fires on the dedicated single-file endpo
 
 ## Same-name conflicts: --on-conflict
 
-Default behavior is safe: `multica skill import --url <url>` is equivalent to
+Default behavior is safe: `delegora skill import --url <url>` is equivalent to
 `--on-conflict fail`. If the imported skill name already exists, the command
 prints a structured `conflict` result and exits non-zero; no skill is created or
 updated.
@@ -192,16 +192,16 @@ Concrete examples:
 
 ```bash
 # Safe default. Fails with status=conflict if review-helper already exists.
-multica skill import --url https://skills.sh/acme/repo/review-helper --output json
+delegora skill import --url https://skills.sh/acme/repo/review-helper --output json
 
 # Replace the existing same-name skill, preserving its ID and agent bindings.
-multica skill import --url https://skills.sh/acme/repo/review-helper --on-conflict overwrite --output json
+delegora skill import --url https://skills.sh/acme/repo/review-helper --on-conflict overwrite --output json
 
 # Keep the existing skill and import a copy such as review-helper-2.
-multica skill import --url https://skills.sh/acme/repo/review-helper --on-conflict rename --output json
+delegora skill import --url https://skills.sh/acme/repo/review-helper --on-conflict rename --output json
 
 # Batch-friendly behavior: leave the existing skill alone and mark it skipped.
-multica skill import --url https://skills.sh/acme/repo/review-helper --on-conflict skip --output json
+delegora skill import --url https://skills.sh/acme/repo/review-helper --on-conflict skip --output json
 ```
 
 Legacy compatibility: clients that do not send `on_conflict` keep the old
@@ -223,7 +223,7 @@ non-zero for the default `fail` strategy. Treat `existing_skill.id` and
 `existing_skill.name` as the source of truth, then fetch details if needed:
 
 ```bash
-multica skill get <skill-id> --output json
+delegora skill get <skill-id> --output json
 ```
 
 Older servers may return a `409` whose body is only a string like `a skill with
@@ -231,8 +231,8 @@ this name already exists`, with no `existing_skill` key. Recover by finding the
 existing workspace skill yourself:
 
 ```bash
-multica skill list --output json
-multica skill get <skill-id> --output json
+delegora skill list --output json
+delegora skill get <skill-id> --output json
 ```
 
 Then report that the skill already exists and include its `id` / `name`. Do not
@@ -245,7 +245,7 @@ When the goal is to pull the latest version of a skill that is already in the
 workspace, prefer `refresh` over re-typing the import URL:
 
 ```bash
-multica skill refresh <skill-id> --output json
+delegora skill refresh <skill-id> --output json
 ```
 
 It sends `POST /api/skills/{id}/refresh` (empty body). The server re-downloads
@@ -261,7 +261,7 @@ skill in place:
   `import --on-conflict overwrite`, which stays creator-only.
 
 The success response is the plain skill-with-files shape (same as
-`multica skill get --with-content`), not the import result envelope. Failure
+`delegora skill get --with-content`), not the import result envelope. Failure
 modes to report instead of retrying in a loop:
 
 - `422`: the skill has no refreshable provenance (created manually, imported
@@ -274,18 +274,18 @@ modes to report instead of retrying in a loop:
 
 ## Editing a skill's content
 
-`multica skill update --content-file` and `multica skill files upsert` replace
+`delegora skill update --content-file` and `delegora skill files upsert` replace
 the whole SKILL.md body or the whole file. Workspace skills are shared, and
 another agent may be editing the same one: an update based on what you read a
 minute ago silently erases whatever they saved in between. Always edit from a
 revision:
 
 ```bash
-multica skill get <skill-id> --with-content --output json   # note "revision"
+delegora skill get <skill-id> --with-content --output json   # note "revision"
 # edit the content you just read, then:
-multica skill update <skill-id> --content-file ./SKILL.md --base-revision <revision> --output json
-multica skill files upsert <skill-id> --path notes.md --content-file ./notes.md --base-revision <revision> --output json
-multica skill files delete <skill-id> <file-id> --base-revision <revision>
+delegora skill update <skill-id> --content-file ./SKILL.md --base-revision <revision> --output json
+delegora skill files upsert <skill-id> --path notes.md --content-file ./notes.md --base-revision <revision> --output json
+delegora skill files delete <skill-id> <file-id> --base-revision <revision>
 ```
 
 Every successful write to the skill or any of its files moves `revision` up by
@@ -293,7 +293,7 @@ exactly one, so when you make several writes in a row, pass your previous
 `--base-revision` plus one to the next. If someone else saved in between, that
 next write conflicts, as it should. When the skill changed since `--base-revision`, the server
 answers `409` with `"code": "revision_conflict"` and the current
-`actual_revision`, and nothing is written. Run `multica skill get --with-content`
+`actual_revision`, and nothing is written. Run `delegora skill get --with-content`
 again, merge your change into the latest content, and retry with the new
 revision. Do not drop `--base-revision` to force the write through: that is the
 overwrite the check exists to stop.
@@ -303,16 +303,16 @@ for scripts written before skill revisions existed.
 
 ## Reading a skill back
 
-`multica skill get` and `multica skill files list` return **metadata only** —
+`delegora skill get` and `delegora skill files list` return **metadata only** —
 path, byte size and content hash per file, plus the size and hash of the
 SKILL.md body. That is what the conflict and verification steps above need, and
 it is what keeps a large skill inspectable at all: inlining every body made a
 ~600KB skill impossible to fetch over a slow link.
 
 ```bash
-multica skill get <skill-id> --output json                  # metadata
-multica skill get <skill-id> --with-content --output json   # bodies inlined
-multica skill files list <skill-id>                         # paths and sizes
+delegora skill get <skill-id> --output json                  # metadata
+delegora skill get <skill-id> --with-content --output json   # bodies inlined
+delegora skill files list <skill-id>                         # paths and sizes
 ```
 
 Reach for `--with-content` only when you are going to read the content. To find
@@ -336,13 +336,13 @@ add, use `add`.
 Correct import:
 
 ```bash
-multica skill import --url https://skills.sh/owner/repo/skill --output json
+delegora skill import --url https://skills.sh/owner/repo/skill --output json
 ```
 
 Agent binding after import, when the caller intentionally wants to mutate that
 agent's skill assignments:
 
 ```bash
-multica agent skills add <agent-id> --skill-ids <skill-id> --output json
-multica agent skills list <agent-id> --output json
+delegora agent skills add <agent-id> --skill-ids <skill-id> --output json
+delegora agent skills list <agent-id> --output json
 ```

@@ -75,13 +75,13 @@ import { QuickActionDemo } from "@/components/demos/quick-action-demo";
 
 ## 使用 CLI
 
-可以通过 `multica quick-action` 管理和执行快捷操作：
+可以通过 `delegora quick-action` 管理和执行快捷操作：
 
 ```bash
-multica quick-action list
-multica quick-action create --name "代码审查" --agent Reviewer --prompt-file ./review.md
-multica quick-action run "代码审查" MUL-123 --dry-run
-multica quick-action run "代码审查" MUL-123
+delegora quick-action list
+delegora quick-action create --name "代码审查" --agent Reviewer --prompt-file ./review.md
+delegora quick-action run "代码审查" MUL-123 --dry-run
+delegora quick-action run "代码审查" MUL-123
 ```
 
 快捷操作支持通过 UUID、唯一 UUID 前缀或精确名称（不区分大小写）指定。`--dry-run` 只预览渲染后的评论内容，不会实际发布。创建、更新、归档、恢复和删除操作仅限真人成员执行（`--visibility` 默认为 `private`，设为 `public` 需要工作区 `owner` 或 `admin` 权限）。完整子命令与参数见[使用 CLI](/cli)。

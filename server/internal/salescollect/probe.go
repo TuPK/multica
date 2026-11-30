@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// ProbeReport is what `multica sales probe` prints: the platform of an input, a verdict, and one
+// ProbeReport is what `delegora sales probe` prints: the platform of an input, a verdict, and one
 // candidate recipe per method that answered, each with a sample of signals. Probe uses no model
 // and never uses a paid provider or a login.
 type ProbeReport struct {

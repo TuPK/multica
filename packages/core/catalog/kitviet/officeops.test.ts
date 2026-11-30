@@ -110,7 +110,7 @@ describe("Office Ops (kv_officeops) squad template", () => {
     expect(KV_LEAD_NOTES.kv_officeops ?? "").toContain("Stop 1");
     expect(KV_LEAD_NOTES.kv_officeops ?? "").toContain("Stage order");
     expect(KV_LEAD_NOTES.kv_officeops ?? "").toContain("Nothing is booked");
-    expect(KV_LEAD_NOTES.kv_officeops ?? "").toContain("multica proposal create --squad");
+    expect(KV_LEAD_NOTES.kv_officeops ?? "").toContain("delegora proposal create --squad");
   });
 
   it("has no workflow", () => {

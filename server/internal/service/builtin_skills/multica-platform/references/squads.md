@@ -21,11 +21,11 @@ it does not run work by itself.
 Inspect first:
 
 ```bash
-multica issue get <issue-id> --output json
-multica squad get <squad-id> --output json
-multica squad member list <squad-id> --output json
-multica issue comment list <issue-id> --roots-only --summary --compact --output json
-multica issue comment list <issue-id> --thread <thread-id> --tail 30 --compact --output json
+delegora issue get <issue-id> --output json
+delegora squad get <squad-id> --output json
+delegora squad member list <squad-id> --output json
+delegora issue comment list <issue-id> --roots-only --summary --compact --output json
+delegora issue comment list <issue-id> --thread <thread-id> --tail 30 --compact --output json
 ```
 
 The two comment reads are a sequence: scan the roots first, then open the
@@ -50,13 +50,13 @@ Squad-routed work runs through the squad's `leader_id` agent. Consequences:
 Squad commands:
 
 ```bash
-multica squad list --output json
-multica squad get <squad-id> --output json
-multica squad create --name <name> --leader <agent-name-or-id> --output json
-multica squad update <squad-id> --instructions "<squad coordination policy>" --output json
-multica squad update <squad-id> --handoff-mode leader|direct --output json
-multica squad briefs <squad-id> [--agent <agent-name-or-id>] [--output json]
-multica squad delete <squad-id>
+delegora squad list --output json
+delegora squad get <squad-id> --output json
+delegora squad create --name <name> --leader <agent-name-or-id> --output json
+delegora squad update <squad-id> --instructions "<squad coordination policy>" --output json
+delegora squad update <squad-id> --handoff-mode leader|direct --output json
+delegora squad briefs <squad-id> [--agent <agent-name-or-id>] [--output json]
+delegora squad delete <squad-id>
 ```
 
 `squad briefs` prints the exact squad section each agent receives (leader
@@ -66,16 +66,16 @@ permission to manage the squad (its creator, or a workspace owner/admin).
 Member commands:
 
 ```bash
-multica squad member list <squad-id> --output json
-multica squad member add <squad-id> --member-id <id> --type agent|member --role <role> --output json
-multica squad member remove <squad-id> --member-id <id> --type agent|member
-multica squad member set-role <squad-id> --member-id <id> --member-type agent|member --role <role> --output json
+delegora squad member list <squad-id> --output json
+delegora squad member add <squad-id> --member-id <id> --type agent|member --role <role> --output json
+delegora squad member remove <squad-id> --member-id <id> --type agent|member
+delegora squad member set-role <squad-id> --member-id <id> --member-type agent|member --role <role> --output json
 ```
 
 Squad leader evaluation command:
 
 ```bash
-multica squad activity <issue-id> action|no_action|failed --reason "<why>" --output json
+delegora squad activity <issue-id> action|no_action|failed --reason "<why>" --output json
 ```
 
 `activity` is a write: it records the leader's evaluation decision on an issue.
@@ -98,10 +98,10 @@ outcome instead, and only when this turn has not already commented: on the
 Issue/comment commands often needed with squads:
 
 ```bash
-multica issue get <issue-id> --output json
-multica issue update <issue-id> --help
-multica issue comment list <issue-id> --roots-only --summary --compact --output json
-multica issue comment add <issue-id> --help
+delegora issue get <issue-id> --output json
+delegora issue update <issue-id> --help
+delegora issue comment list <issue-id> --roots-only --summary --compact --output json
+delegora issue comment add <issue-id> --help
 ```
 
 Comment reads stay bounded — the scan-then-expand sequence above, never one
@@ -249,7 +249,7 @@ the leader's current run started before the reply arrived, the reply is
 delivered in a follow-up run after that run completes, so the worker does not
 need to mention the leader again. An explicit `@agent` mention of the leader on
 an issue assigned to its squad also runs it as the leader, so
-`multica squad activity` works on that turn too.
+`delegora squad activity` works on that turn too.
 
 Squad mention format:
 
@@ -290,7 +290,7 @@ These actions can trigger agent work or mutate durable state:
 - commenting on a squad-assigned issue;
 - mentioning a squad;
 - creating or triggering squad-assigned autopilots;
-- recording squad activity with `multica squad activity`;
+- recording squad activity with `delegora squad activity`;
 - deleting/archiving a squad.
 
 ## Common wrong assumptions
@@ -313,4 +313,4 @@ These actions can trigger agent work or mutate durable state:
   wakes the leader with an explicit ask (including `in_review` when wrapping up).
 - Getting the leader briefing does NOT imply status authority. A squad
   `@`-mentioned into an issue assigned to someone else is a guest: roster and
-  delegation rules yes, `multica issue status` no.
+  delegation rules yes, `delegora issue status` no.

@@ -23,7 +23,7 @@ Delegora 不會替你做檔案系統沙箱。如果守護程序跑在你的個�
 
 按從輕到重排列，選擇適合你基礎設施的一種：
 
-1. **專用 Unix 使用者。** 建立一個 `multica` 使用者，只給它 AI 代理需要的倉庫和憑據，用該使用者執行守護程序。你自己的帳號完全不受影響。
+1. **專用 Unix 使用者。** 建立一個 `delegora` 使用者，只給它 AI 代理需要的倉庫和憑據，用該使用者執行守護程序。你自己的帳號完全不受影響。
 2. **容器。** 在容器裡執行守護程序，只掛載 AI 代理需要的目錄和金鑰。
 3. **虛擬機器。** 隔離最徹底，代價是要額外準備一臺機器。
 
@@ -51,7 +51,7 @@ Delegora 不會替你做檔案系統沙箱。如果守護程序跑在你的個�
 執行以無沙箱方式啟動時，守護程序會記錄 warn 級日誌：
 
 ```bash
-multica daemon logs --lines 200 | grep "codex sandbox"
+delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
 要確認 Codex 的實際生效配置，可以檢視該執行 `CODEX_HOME` 下 `config.toml` 中的託管塊——`# BEGIN multica-managed` 與 `# END multica-managed` 標記之間的內容由守護程序在每次執行時寫入。

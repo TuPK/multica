@@ -75,13 +75,13 @@ Si un clic vous indique que l’action ne peut pas s’exécuter, demandez à un
 
 ## Utiliser depuis la CLI
 
-Gérez et exécutez vos actions rapides avec `multica quick-action` :
+Gérez et exécutez vos actions rapides avec `delegora quick-action` :
 
 ```bash
-multica quick-action list
-multica quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
-multica quick-action run "Code Review" MUL-123 --dry-run
-multica quick-action run "Code Review" MUL-123
+delegora quick-action list
+delegora quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
+delegora quick-action run "Code Review" MUL-123 --dry-run
+delegora quick-action run "Code Review" MUL-123
 ```
 
 Une action peut être désignée par son UUID, un préfixe d’UUID unique ou son nom exact (insensible à la casse). `--dry-run` affiche un aperçu du commentaire sans le publier. La création, la modification, l’archivage, la restauration et la suppression sont réservés aux membres humains (`--visibility` vaut `private` par défaut ; `public` requiert le rôle `owner` ou `admin`). Voir [Utiliser la CLI](/cli) pour toutes les sous-commandes et options.

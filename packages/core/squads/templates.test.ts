@@ -146,7 +146,7 @@ describe("market research template", () => {
   });
 
   it("gives the critic the review role and keeps proposals behind it", () => {
-    expect(market.instructions).toContain("multica proposal create --squad");
+    expect(market.instructions).toContain("delegora proposal create --squad");
     expect(market.instructions).toContain("after the critic has reviewed them");
     expect(market.instructions).toContain("Do not write product code");
   });

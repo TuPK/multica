@@ -24,7 +24,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 所有者、管理员和小队负责人可以查看评分卡：
 
 ```bash
-multica review scorecards --subject-type squad --subject-id <squad-id> --period month
+delegora review scorecards --subject-type squad --subject-id <squad-id> --period month
 ```
 
 ## 评审
@@ -36,8 +36,8 @@ multica review scorecards --subject-type squad --subject-id <squad-id> --period 
 评审员用 JSON 文件发布：
 
 ```bash
-multica review publish --file review.json
-multica review list
+delegora review publish --file review.json
+delegora review list
 ```
 
 发布评审时，其中每项建议都会提交为一份 `org_change` 提案，你可以在相关证据旁边做决定。**治理**中的 Reviews 标签页列出评审，并显示提案 ID 而非链接。简报的 **People** 部分列出新的评审及其建议。

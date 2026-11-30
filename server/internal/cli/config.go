@@ -151,7 +151,7 @@ type CLIConfig struct {
 	AutoUpdateCheckInterval string `json:"auto_update_check_interval,omitempty"`
 
 	// DisableAutoReload, when true, stops the daemon from restarting into a
-	// multica binary that was replaced on disk out of band. Single-direction
+	// delegora binary that was replaced on disk out of band. Single-direction
 	// like DisableAutoUpdate, and separate from it on purpose: "don't pull
 	// new versions from GitHub" and "don't follow the binary I installed
 	// myself" are different decisions. Resolution precedence:
@@ -172,7 +172,7 @@ type CLIConfig struct {
 	// but the same logical profile may live at a different path on each
 	// machine (or not be on PATH at all). This map lets an operator pin the
 	// exact binary for a profile on this host via
-	// `multica runtime profile set-path`; the daemon prefers it over the
+	// `delegora runtime profile set-path`; the daemon prefers it over the
 	// PATH lookup in appendProfileRuntimes. Empty / absent means "resolve the
 	// profile's command_name on PATH" — the default behavior. The mapping is
 	// intentionally local-only (it is never sent to the server) because the

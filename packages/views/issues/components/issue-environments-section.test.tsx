@@ -691,13 +691,13 @@ describe("IssueEnvironmentsSection", () => {
     expect(createComment).toHaveBeenCalledTimes(1);
     const [{ content }] = createComment.mock.calls[0]!;
     expect(content).toMatch(/^\[@Lambda\]\(mention:\/\/agent\/agent-1\) /);
-    expect(content).toContain("multica env start");
+    expect(content).toContain("delegora env start");
   });
 
   it("shows the agent preparing the environment while its run is under way", async () => {
     mockTasks = [
       task({}),
-      task({ id: "task-2", status: "running", created_at: new Date().toISOString(), trigger_summary: "@Lambda Start the environment: get this issue's code ready, then run multica env start" }),
+      task({ id: "task-2", status: "running", created_at: new Date().toISOString(), trigger_summary: "@Lambda Start the environment: get this issue's code ready, then run delegora env start" }),
     ];
     renderSection();
     expect(await screen.findByText("Lambda is preparing the environment")).toBeVisible();

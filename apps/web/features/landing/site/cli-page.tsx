@@ -15,7 +15,7 @@ export function CliPage() {
         <Install />
         <Commands />
         <AgentDriven />
-        <CtaBand title="Connect your first computer" lead="Install the CLI, run multica setup, and assign an issue to an agent on that machine." />
+        <CtaBand title="Connect your first computer" lead="Install the CLI, run delegora setup, and assign an issue to an agent on that machine." />
       </div>
     </SitePage>
   );
@@ -35,7 +35,7 @@ function Hero() {
       eyebrow="Delegora CLI"
       title="Delegora from your terminal."
       subtitle="And from every agent you run."
-      lead="The multica command connects a computer as a runtime, then lets you, a script, or another coding agent work with issues, comments, and agents from the shell."
+      lead="The delegora command connects a computer as a runtime, then lets you, a script, or another coding agent work with issues, comments, and agents from the shell."
       actions={
         <>
           <ActionLink href="#install" size="lg">
@@ -48,7 +48,7 @@ function Hero() {
         </>
       }
       frost="cli"
-      label="A terminal on build-01 runs multica setup: it signs Leo Park in, starts the daemon, and multica daemon status reports Claude Code, Codex, and OpenCode. Beside it, build-01 appears on the Runtimes page as a new machine."
+      label="A terminal on build-01 runs delegora setup: it signs Leo Park in, starts the daemon, and delegora daemon status reports Claude Code, Codex, and OpenCode. Beside it, build-01 appears on the Runtimes page as a new machine."
     >
       <CliScene />
     </SurfaceHero>
@@ -69,17 +69,17 @@ const INSTALL: { title: string; body: string; code: CodeVariant[] }[] = [
     title: "Connect the computer",
     body: "Setup saves the server, signs you in through the browser, and starts the daemon. Running your own Delegora? Give it your server’s addresses.",
     code: [
-      { label: "Delegora Cloud", code: "multica setup" },
+      { label: "Delegora Cloud", code: "delegora setup" },
       {
         label: "Self-hosted",
-        code: "multica setup self-host \\\n  --server-url https://api.example.com \\\n  --app-url https://app.example.com",
+        code: "delegora setup self-host \\\n  --server-url https://api.example.com \\\n  --app-url https://app.example.com",
       },
     ],
   },
   {
     title: "Check it’s running",
     body: "See who you’re signed in as and which coding tools the daemon found. Your computer is now a runtime you can assign agents to.",
-    code: [{ label: "Terminal", code: "multica auth status\nmultica daemon status" }],
+    code: [{ label: "Terminal", code: "delegora auth status\nmultica daemon status" }],
   },
 ];
 
@@ -138,7 +138,7 @@ function Commands() {
         <dl className="grid border-t border-site-line sm:grid-cols-2 sm:gap-x-10">
           {COMMANDS.map((command) => (
             <div key={command.name} className="border-b border-site-line py-4">
-              <dt className="font-site-mono text-site-small text-site-ink">multica {command.name}</dt>
+              <dt className="font-site-mono text-site-small text-site-ink">delegora {command.name}</dt>
               <dd className="mt-1 text-site-small text-site-muted text-pretty">{command.body}</dd>
             </div>
           ))}

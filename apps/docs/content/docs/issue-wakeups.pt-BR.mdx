@@ -134,28 +134,28 @@ Proprietários e administradores do espaço de trabalho definem os padrões no c
 
 ## Permitir que agentes agendem seus próprios despertares [#cli]
 
-Durante uma execução, um agente usa `multica issue wakeup` para agendar a próxima execução na tarefa e então encerra a execução atual. Sem `--agent-id`, o despertar aponta para o agente que está rodando o comando. Você pode rodar os mesmos comandos pelo seu próprio terminal passando `--agent-id` para escolher o agente.
+Durante uma execução, um agente usa `delegora issue wakeup` para agendar a próxima execução na tarefa e então encerra a execução atual. Sem `--agent-id`, o despertar aponta para o agente que está rodando o comando. Você pode rodar os mesmos comandos pelo seu próprio terminal passando `--agent-id` para escolher o agente.
 
 ```bash
 # Verificar novamente amanhã às 09:00 (horário de Xangai)
-multica issue wakeup create OPS-56 --kind at --at 2026-10-21T09:00:00+08:00 \
+delegora issue wakeup create OPS-56 --kind at --at 2026-10-21T09:00:00+08:00 \
   --instruction "Check whether every supplier has sent a quote; if so, build a comparison table"
 
 # Verificar em dias úteis às 09:00 durante uma semana
-multica issue wakeup create OPS-56 --kind cron --cron "0 9 * * 1-5" --timezone Asia/Shanghai \
+delegora issue wakeup create OPS-56 --kind cron --cron "0 9 * * 1-5" --timezone Asia/Shanghai \
   --expires-in 168h --instruction "Check the quote emails and update the comparison table"
 
 # Aguardar até 3 dias pela resposta de Lei Li; despertar uma vez mesmo assim no vencimento
-multica issue wakeup create OPS-56 --event comment.created \
+delegora issue wakeup create OPS-56 --event comment.created \
   --filter-actor-type member --filter-actor-id <Lei-Li-user-id> \
   --expires-in 72h --on-timeout wake --instruction "Continue based on Lei Li's answer"
 
 # Aguardar até a tarefa entrar em revisão
-multica issue wakeup create OPS-56 --until-status in_review --instruction "Check the deliverables and summarize"
+delegora issue wakeup create OPS-56 --until-status in_review --instruction "Check the deliverables and summarize"
 ```
 
 - **Tempo**: `--kind at` com `--after 10m` ou `--at <horário RFC3339>`; `--kind every --every 1h` para um intervalo fixo de pelo menos 1 minuto; `--kind cron --cron "<expressão de 5 campos>"` com `--timezone` (UTC por padrão).
-- **Eventos**: liste os nomes dos eventos após `--event`, separados por vírgulas. `multica issue wakeup events` lista todos os eventos e filtros. `--mode continuous` faz a regra repetir.
+- **Eventos**: liste os nomes dos eventos após `--event`, separados por vírgulas. `delegora issue wakeup events` lista todos os eventos e filtros. `--mode continuous` faz a regra repetir.
 - **Condições**: `--until-status`, `--until-assignee`, `--until-label`, `--until-property`, `--until-children-done [--stage N]`, `--until-pr checks|merged|conflicts` e `--until-issue <issue> --until-issue-state done|ended|in_review|blocked`. Use apenas um `--until-*` por despertar, e nunca em conjunto com `--event`.
 - **Encerramentos**: a CLI não adiciona prazo final automaticamente. Use `--expires-in 72h` ou `--expires-at <horário RFC3339>`; `--on-timeout wake` faz uma regra de evento despertar o agente mais uma vez no prazo final. `--max-fires N` (1–1000) limita quantas execuções uma regra repetitiva pode iniciar.
 - **Onde os resultados aparecem**: `--parent <comment-id>` mantém a resposta da execução despertada no tópico original.
@@ -164,14 +164,14 @@ Para gerenciar regras existentes:
 
 | Comando | O que faz |
 |---|---|
-| `multica issue wakeup list <issue>` | Lista os despertares da tarefa |
-| `multica issue wakeup get <issue> <wakeup-id>` | Mostra a configuração completa de um despertar |
-| `multica issue wakeup runs <issue> <wakeup-id>` | Últimas execuções, o que as disparou, notas de verificação silenciosa e se cada uma comentou |
-| `multica issue wakeup update <issue> <wakeup-id>` | Substitui toda a configuração com as mesmas flags de `create` e reativa a regra |
-| `multica issue wakeup disable <issue> <wakeup-id>` | Desliga a regra e retira execuções que ainda não começaram |
-| `multica issue wakeup trigger <issue> <wakeup-id>` | Desperta o agente uma vez agora |
-| `multica issue wakeup delete <issue> <wakeup-id>` | Exclui a regra e retira execuções que ainda não começaram |
-| `multica issue wakeup checkin <issue> <wakeup-id> --note "..."` | Encerra silenciosamente uma verificação periódica quando não há nada que precise de resposta; só uma execução iniciada por essa regra pode chamá-lo |
+| `delegora issue wakeup list <issue>` | Lista os despertares da tarefa |
+| `delegora issue wakeup get <issue> <wakeup-id>` | Mostra a configuração completa de um despertar |
+| `delegora issue wakeup runs <issue> <wakeup-id>` | Últimas execuções, o que as disparou, notas de verificação silenciosa e se cada uma comentou |
+| `delegora issue wakeup update <issue> <wakeup-id>` | Substitui toda a configuração com as mesmas flags de `create` e reativa a regra |
+| `delegora issue wakeup disable <issue> <wakeup-id>` | Desliga a regra e retira execuções que ainda não começaram |
+| `delegora issue wakeup trigger <issue> <wakeup-id>` | Desperta o agente uma vez agora |
+| `delegora issue wakeup delete <issue> <wakeup-id>` | Exclui a regra e retira execuções que ainda não começaram |
+| `delegora issue wakeup checkin <issue> <wakeup-id> --note "..."` | Encerra silenciosamente uma verificação periódica quando não há nada que precise de resposta; só uma execução iniciada por essa regra pode chamá-lo |
 
 `list`, `get` e `runs` imprimem uma tabela com `--output table`. Para outros comandos, consulte [Usando a CLI](/cli).
 

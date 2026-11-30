@@ -23,7 +23,7 @@ Delegora 不会替你做文件系统沙箱。如果守护进程跑在你的个�
 
 按从轻到重排列，选择适合你基础设施的一种：
 
-1. **专用 Unix 用户。** 创建一个 `multica` 用户，只给它智能体需要的仓库和凭据，用该用户运行守护进程。你自己的账号完全不受影响。
+1. **专用 Unix 用户。** 创建一个 `delegora` 用户，只给它智能体需要的仓库和凭据，用该用户运行守护进程。你自己的账号完全不受影响。
 2. **容器。** 在容器里运行守护进程，只挂载智能体需要的目录和密钥。
 3. **虚拟机。** 隔离最彻底，代价是要额外准备一台机器。
 
@@ -51,7 +51,7 @@ Delegora 不会替你做文件系统沙箱。如果守护进程跑在你的个�
 运行以无沙箱方式启动时，守护进程会记录 warn 级日志：
 
 ```bash
-multica daemon logs --lines 200 | grep "codex sandbox"
+delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
 要确认 Codex 的实际生效配置，可以查看该运行 `CODEX_HOME` 下 `config.toml` 中的托管块——`# BEGIN multica-managed` 与 `# END multica-managed` 标记之间的内容由守护进程在每次运行时写入。

@@ -484,7 +484,7 @@ func TestProposalBrief_ListsRosterSkillsAndOutputContract(t *testing.T) {
 		"pdf-reading", "customs-codes",
 		"procedure.md", "Two checks before release.",
 		"flow.json", "multica.flow-manifest/v1", "flow-authoring",
-		"multica flow validate --file flow.json --squad 5f1c2b7e-0000-4000-8000-00000000aaaa",
+		"delegora flow validate --file flow.json --squad 5f1c2b7e-0000-4000-8000-00000000aaaa",
 	} {
 		if !strings.Contains(brief, want) {
 			t.Errorf("the brief lacks %q:\n%s", want, brief)

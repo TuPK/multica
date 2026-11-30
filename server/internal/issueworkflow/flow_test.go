@@ -675,9 +675,9 @@ func TestTaskDescription(t *testing.T) {
 		Inputs: []TaskInput{{Identifier: "MUL-9", Key: "crosscheck"}},
 	})
 	for _, want := range []string{
-		"Check the documents.", "MUL-7", "MUL-9 · crosscheck", "multica attachment download",
-		"multica issue status <id> done --outcome approved", "--outcome rejected",
-		"multica issue status <id> blocked --outcome blocked", "Closing this issue without",
+		"Check the documents.", "MUL-7", "MUL-9 · crosscheck", "delegora attachment download",
+		"delegora issue status <id> done --outcome approved", "--outcome rejected",
+		"delegora issue status <id> blocked --outcome blocked", "Closing this issue without",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("gate description is missing %q:\n%s", want, got)
@@ -695,7 +695,7 @@ func TestTaskDescription(t *testing.T) {
 		Task: work, RequestIdentifier: "MUL-7", Round: 1,
 		Rejected: []TaskInput{{Identifier: "MUL-11", Key: "docs_gate"}},
 	})
-	for _, want := range []string{"Rework (round 2)", "MUL-11 · docs_gate", "--attachment", "multica issue status <id> done`", "Closing this issue before you attached"} {
+	for _, want := range []string{"Rework (round 2)", "MUL-11 · docs_gate", "--attachment", "delegora issue status <id> done`", "Closing this issue before you attached"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("work description is missing %q:\n%s", want, got)
 		}
@@ -714,10 +714,10 @@ func TestFlowBrief_GateTask(t *testing.T) {
 	})
 	for _, want := range []string{
 		"Import & Export Desk", "MUL-7", "MUL-9", "docs_gate",
-		"multica issue status MUL-9 done --outcome approved",
-		"multica issue status MUL-9 done --outcome rejected",
-		"multica issue status MUL-9 blocked --outcome blocked",
-		"MUL-8 · crosscheck", "multica attachment download",
+		"delegora issue status MUL-9 done --outcome approved",
+		"delegora issue status MUL-9 done --outcome rejected",
+		"delegora issue status MUL-9 blocked --outcome blocked",
+		"MUL-8 · crosscheck", "delegora attachment download",
 		"The server refuses",
 	} {
 		if !strings.Contains(got, want) {
@@ -736,7 +736,7 @@ func TestFlowBrief_GateTask(t *testing.T) {
 func TestFlowBrief_WorkTaskNeedsAttachment(t *testing.T) {
 	work := Task{Key: "crosscheck", Title: "Cross-check", Kind: KindWork, Instructions: "Draft.", Requires: []string{RequireAttachment}}
 	got := FlowTaskBrief(FlowTaskBriefInput{WorkflowName: "Trade", RequestIdentifier: "MUL-7", TaskIdentifier: "MUL-8", StepName: "Draft", Task: work})
-	for _, want := range []string{"multica issue comment add MUL-8 --attachment", "multica issue status MUL-8 done", "attach"} {
+	for _, want := range []string{"delegora issue comment add MUL-8 --attachment", "delegora issue status MUL-8 done", "attach"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("work brief is missing %q:\n%s", want, got)
 		}
@@ -766,7 +766,7 @@ func TestFlowBrief_LeadPlan(t *testing.T) {
 		PlanStep: true, Switches: def.Flow.Switches, Values: def.Flow.DefaultSwitches(),
 	})
 	for _, want := range []string{
-		"multica issue flow show MUL-7", "multica issue flow plan MUL-7",
+		"delegora issue flow show MUL-7", "delegora issue flow plan MUL-7",
 		"--switch customs_lookup=true", "route", "shipment_dossier", "export",
 		"--blocked --missing", "Do not create sub-issues", "do not set the status",
 	} {
@@ -778,16 +778,16 @@ func TestFlowBrief_LeadPlan(t *testing.T) {
 
 func TestFlowBrief_LeadAfterThePlan(t *testing.T) {
 	got := FlowLeadBrief(FlowLeadBriefInput{WorkflowName: "Trade", RequestIdentifier: "MUL-7", Step: "gate", StepName: "Gate"})
-	for _, want := range []string{"multica issue flow advance MUL-7", "Gate", "Do not create sub-issues"} {
+	for _, want := range []string{"delegora issue flow advance MUL-7", "Gate", "Do not create sub-issues"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("lead brief is missing %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "multica issue flow plan") {
+	if strings.Contains(got, "delegora issue flow plan") {
 		t.Fatalf("a lead brief after the plan asks for a plan:\n%s", got)
 	}
 	stopped := FlowLeadBrief(FlowLeadBriefInput{WorkflowName: "Trade", RequestIdentifier: "MUL-7", Step: "blocked", StepName: "Blocked", Stop: Stop1})
-	if !strings.Contains(stopped, "stopped") || strings.Contains(stopped, "multica issue flow advance") {
+	if !strings.Contains(stopped, "stopped") || strings.Contains(stopped, "delegora issue flow advance") {
 		t.Fatalf("a stopped request waits for a person:\n%s", stopped)
 	}
 }

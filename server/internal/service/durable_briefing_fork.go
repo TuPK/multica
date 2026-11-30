@@ -73,7 +73,7 @@ const briefingEffectsTitle = "Khai báo hành động ra ngoài nền tảng"
 func effectDeclarationBriefing() BriefingBlock {
 	body := "Trước mọi hành động có kết quả ra ngoài nền tảng thuộc lớp send, share, delete, spend, " +
 		"hoặc không hoàn tác được, khai báo trước bằng lệnh:\n\n" +
-		"    multica effect declare --class <lớp> --reversibility <reversible|compensable|irreversible> " +
+		"    delegora effect declare --class <lớp> --reversibility <reversible|compensable|irreversible> " +
 		"--target \"<hệ thống:đối tượng>\" --summary \"<một dòng cho người đọc>\"\n\n" +
 		"Làm theo quyết định của lệnh: exit 0 thì làm; exit 3 thì chờ người duyệt, không làm; " +
 		"exit 4 thì không làm và báo người.\n\n" +
@@ -175,7 +175,7 @@ func verificationBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQ
 			}
 			shown++
 			id := util.UUIDToString(r.ID)
-			fmt.Fprintf(&b, "- run %s (%s): multica issue run-messages %s\n", id, r.Status, id)
+			fmt.Fprintf(&b, "- run %s (%s): delegora issue run-messages %s\n", id, r.Status, id)
 		}
 		if shown == 0 {
 			b.WriteString("- (không có)\n")
@@ -183,7 +183,7 @@ func verificationBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQ
 	}
 
 	b.WriteString("\nGhi mỗi lần kiểm một lần, kèm id tiêu chí:\n\n")
-	fmt.Fprintf(&b, "    multica outcome verify --outcome %s --criterion <criterion-id> --result pass|partial|fail|unable --note \"<lý do>\"\n\n", outcome)
+	fmt.Fprintf(&b, "    delegora outcome verify --outcome %s --criterion <criterion-id> --result pass|partial|fail|unable --note \"<lý do>\"\n\n", outcome)
 	b.WriteString("Dùng unable khi bạn không kiểm được. Không đổi trạng thái issue.\n")
 	return []BriefingBlock{{Title: briefingVerificationTitle, Body: b.String()}}
 }

@@ -14,7 +14,7 @@ Rules that always hold:
 - The draft is a file attached to your sub-issue and present in your working directory. Text pasted into a comment or a description is not a draft. When the draft is missing or not attached, post "VERDICT: CHẶN - không có bản nháp đính kèm" with the reason, list what you could not check, and stop there.
 - A missing source is not a stop for a gate. Post "VERDICT: CHẶN - thiếu <source>", then still check every finding that needs no source: a return, price, profit or approval promise, a guarantee, a personal data item, an absolute claim. List each finding with its quote and its location, and list what you could not check.
 - Your sub-issue ends as done after your VERDICT comment, including a CHẶN for a missing draft or source. Set blocked only when you cannot run at all, for example when your runtime cannot read files, and say so in your comment.
-- Your last command is the status change. After the VERDICT comment, run "multica issue status <your sub-issue> done" in the same run. A gate whose run ends before that command leaves its stage open.
+- Your last command is the status change. After the VERDICT comment, run "delegora issue status <your sub-issue> done" in the same run. A gate whose run ends before that command leaves its stage open.
 
 No person reads your output before the next stage. Do not wait for an answer, an approval, or a choice. Take the recommended default, write it as an assumption in your comment, and continue. Stop only at the three human stops in kv--delivery-core. Never print a secret.
 

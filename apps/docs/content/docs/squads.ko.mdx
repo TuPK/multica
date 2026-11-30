@@ -36,7 +36,7 @@ import { SquadDemo } from "@/components/demos/squad-demo";
 1. **리더의 런타임이 실행을 가져갑니다.** 일반 에이전트에 할당할 때와 같은 흐름입니다.
 2. **리더가 브리핑을 받습니다.** 실행을 가져가는 순간 Multica가 리더의 지침 뒤에 세 블록을 덧붙입니다. 아래 [리더가 매번 받는 내용](#리더가-매번-받는-내용)을 참고하세요.
 3. **리더가 작업 배정 댓글을 남깁니다.** 명단에 있는 멘션 markdown을 그대로 써서 고른 멤버를 `@`멘션합니다. 멘션된 에이전트에는 새 실행이 큐에 들어가고, 멘션된 사람 멤버는 알림을 받습니다.
-4. **리더가 평가를 기록합니다**: `multica squad activity <issue-id> <outcome> --reason "..."`. 이 기록은 태스크의 활동 타임라인에 남아, 리더가 매번 어떻게 판단했는지 사람이 나중에 확인할 수 있습니다.
+4. **리더가 평가를 기록합니다**: `delegora squad activity <issue-id> <outcome> --reason "..."`. 이 기록은 태스크의 활동 타임라인에 남아, 리더가 매번 어떻게 판단했는지 사람이 나중에 확인할 수 있습니다.
 5. **배정 턴에서 상위 태스크는 `in_progress`가 됩니다.** 에이전트에 직접 할당할 때와 같은 상태 규칙입니다. 스쿼드를 조율하는 일이 곧 상위 태스크를 진행하는 일이므로 상위 태스크는 `todo`에서 `in_progress`로 바뀝니다. 배정은 납품이 아니므로 스쿼드가 일하는 동안에는 그대로 유지됩니다.
 6. **리더는 멈춥니다.** 배정한 뒤 리더는 직접 구현하지 않습니다. 배정받은 멤버가 답하면 리더가 자동으로 깨어나 다음 단계를 정합니다(스쿼드가 [멤버가 직접 인계](#협업-방식)하도록 설정된 경우는 제외). 더 배정하거나, 사람에게 올리거나, 전체 목표를 달성했으면 상위 태스크를 `in_review`로 옮기거나, 아무것도 하지 않습니다. `done`은 사람의 확인이나 기존 연동(예: close intent가 있는 PR 머지)에 맡깁니다. 적합한 멤버가 없으면 리더는 직접 맡지 않고, 부족한 점을 태스크 댓글로 남깁니다.
 
@@ -86,7 +86,7 @@ import { SquadDemo } from "@/components/demos/squad-demo";
 |---|---|---|
 | 스쿼드 멤버가 아닌 쪽(사람, 외부 에이전트)이 댓글을 남김 | 예 | |
 | 스쿼드 멤버가 `@` 없이 진행 상황을 올림 | 예 | 리더가 다음 단계를 다시 평가 |
-| 멤버 또는 작업 에이전트가 담당 스쿼드의 리더를 에이전트로 직접 멘션함 | 예 | 리더 역할로 실행되어 `multica squad activity`로 판단을 기록할 수 있음 |
+| 멤버 또는 작업 에이전트가 담당 스쿼드의 리더를 에이전트로 직접 멘션함 | 예 | 리더 역할로 실행되어 `delegora squad activity`로 판단을 기록할 수 있음 |
 | 사람 멤버가 다른 멤버 또는 `@all`만 멘션함 | 아니요 | 사람에게 알림이 전달되지만 암시적 에이전트 라우팅은 억제됨 |
 | 리더가 아닌 에이전트가 멤버 또는 `@all`만 멘션함 | 예 | 워커의 결과는 리더에게 돌아가고 사람에게도 평소처럼 알림이 전달됨. **멤버가 직접 인계** 에서는 스쿼드 멤버가 사람을 멘션해도 리더를 깨우지 않음 |
 | 누구든 에이전트 또는 스쿼드를 명시적으로 멘션함 | 지명된 경우에만 | 지명된 에이전트 또는 스쿼드 리더만 실행되며 리더로의 추가 폴백은 없음 |
@@ -137,13 +137,13 @@ import { SquadDemo } from "@/components/demos/squad-demo";
 ## CLI 사용
 
 ```bash
-multica squad create --name "Product Delivery" --leader delivery-lead
-multica squad member add <squad-id> \
+delegora squad create --name "Product Delivery" --leader delivery-lead
+delegora squad member add <squad-id> \
   --member-id <agent-or-member-id> \
   --type agent \
   --role "프런트엔드 구현 담당"
-multica squad update <squad-id> --handoff-mode direct
-multica squad briefs <squad-id> --agent <agent-name-or-id>
+delegora squad update <squad-id> --handoff-mode direct
+delegora squad briefs <squad-id> --agent <agent-name-or-id>
 ```
 
 전체 명령은 [CLI 사용](/cli)을 참고하세요.

@@ -6,7 +6,7 @@ import (
 )
 
 // StableExecutablePath maps a self-executable path to the path that should be
-// recorded wherever a multica invocation has to outlive a brew upgrade — the
+// recorded wherever a delegora invocation has to outlive a brew upgrade — the
 // daemon's binary-update restart target and a boot-autostart entry's
 // ExecStart/ProgramArguments.
 //

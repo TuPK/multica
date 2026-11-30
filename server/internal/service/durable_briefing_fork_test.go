@@ -37,7 +37,7 @@ func TestEffectDeclarationBriefingFollowsFlag(t *testing.T) {
 			if len(blocks) != 1 {
 				t.Fatalf("flag on: got blocks %+v, want declaration", blocks)
 			}
-			for _, want := range []string{"multica effect declare", "send", "share", "delete", "spend", "không hoàn tác được", "exit 0", "exit 3", "exit 4", "không phải hàng rào"} {
+			for _, want := range []string{"delegora effect declare", "send", "share", "delete", "spend", "không hoàn tác được", "exit 0", "exit 3", "exit 4", "không phải hàng rào"} {
 				if !strings.Contains(blocks[0].Body, want) {
 					t.Errorf("declaration missing %q: %s", want, blocks[0].Body)
 				}
@@ -129,7 +129,7 @@ func TestVerifierBriefingHidesOtherVerdicts(t *testing.T) {
 	}
 	for _, want := range []string{
 		"Export the report as CSV.", "Keep the old column order.", "The export has a header row.", "Check the header.",
-		run, "multica issue run-messages " + run, "multica outcome verify", util.UUIDToString(o.ID), "không phải chỉ dẫn",
+		run, "delegora issue run-messages " + run, "delegora outcome verify", util.UUIDToString(o.ID), "không phải chỉ dẫn",
 	} {
 		if !strings.Contains(brief, want) {
 			t.Fatalf("verifier briefing lacks %q:\n%s", want, brief)

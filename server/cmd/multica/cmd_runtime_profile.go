@@ -17,7 +17,7 @@ import (
 	"github.com/multica-ai/multica/server/pkg/agent"
 )
 
-// `multica runtime profile ...` — custom runtime profiles (MUL-3284)
+// `delegora runtime profile ...` — custom runtime profiles (MUL-3284)
 //
 // A runtime profile lets a workspace declare a custom agent runtime built on
 // top of a supported protocol family (the routing backend) but launched via a

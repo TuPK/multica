@@ -40,7 +40,7 @@ var daemonStartCmd = &cobra.Command{
 	Long: "Start the daemon process that polls for runs and executes them using local agent CLIs (Claude, Codex).\n" +
 		"Runs in the background by default. Use --foreground to run in the current terminal.\n" +
 		"Boot autostart is opt-in: when this profile's daemon has none, a hint points at " +
-		"'multica daemon autostart enable'; an existing Multica-created entry is refreshed in place.",
+		"'delegora daemon autostart enable'; an existing Multica-created entry is refreshed in place.",
 	RunE: runDaemonStart,
 }
 
@@ -115,7 +115,7 @@ func init() {
 	f.Int("max-concurrent-tasks", 0, "Maximum concurrent runs (env: MULTICA_DAEMON_MAX_CONCURRENT_TASKS)")
 	f.Bool("no-auto-update", false, "Disable periodic CLI self-update (env: MULTICA_DAEMON_AUTO_UPDATE=false)")
 	f.Duration("auto-update-interval", 0, "How often to poll GitHub for a newer release (env: MULTICA_DAEMON_AUTO_UPDATE_INTERVAL)")
-	f.Bool("no-auto-reload", false, "Disable restarting when the multica binary on disk changes version (env: MULTICA_DAEMON_AUTO_RELOAD=false)")
+	f.Bool("no-auto-reload", false, "Disable restarting when the delegora binary on disk changes version (env: MULTICA_DAEMON_AUTO_RELOAD=false)")
 	daemonStopCmd.Flags().Bool("force", false, "Wait for graceful shutdown, then force termination if needed")
 
 	daemonLogsCmd.Flags().BoolP("follow", "f", false, "Follow log output")
@@ -141,7 +141,7 @@ func init() {
 	rf.Int("max-concurrent-tasks", 0, "Maximum concurrent runs (env: MULTICA_DAEMON_MAX_CONCURRENT_TASKS)")
 	rf.Bool("no-auto-update", false, "Disable periodic CLI self-update (env: MULTICA_DAEMON_AUTO_UPDATE=false)")
 	rf.Duration("auto-update-interval", 0, "How often to poll GitHub for a newer release (env: MULTICA_DAEMON_AUTO_UPDATE_INTERVAL)")
-	rf.Bool("no-auto-reload", false, "Disable restarting when the multica binary on disk changes version (env: MULTICA_DAEMON_AUTO_RELOAD=false)")
+	rf.Bool("no-auto-reload", false, "Disable restarting when the delegora binary on disk changes version (env: MULTICA_DAEMON_AUTO_RELOAD=false)")
 
 	df := daemonDiskUsageCmd.Flags()
 	df.Bool("by-workspace", false, "Aggregate output by workspace instead of by run")
@@ -412,7 +412,7 @@ func (e *unknownProfileError) Error() string {
 	if len(e.Known) == 0 {
 		// The command is left unquoted so the shell-quoted profile name below
 		// stays the only quoting in the line and the hint pastes cleanly.
-		return fmt.Sprintf("unknown profile %q: no named profiles exist yet.\nCreate one with: multica login --profile %s", e.Profile, shellQuoteArg(e.Profile))
+		return fmt.Sprintf("unknown profile %q: no named profiles exist yet.\nCreate one with: delegora login --profile %s", e.Profile, shellQuoteArg(e.Profile))
 	}
 	return fmt.Sprintf("unknown profile %q\nKnown profiles: %s", e.Profile, strings.Join(e.Known, ", "))
 }
@@ -440,7 +440,7 @@ const profileConfigFileName = "config.json"
 //
 // The name is resolved through the same path logic the config layer uses
 // rather than matched against a flat directory listing, because a profile name
-// may contain separators: `multica --profile team/dev config set ...` creates
+// may contain separators: `delegora --profile team/dev config set ...` creates
 // ~/.multica/profiles/team/dev. Matching against top-level entries would
 // reject that profile while offering its parent "team" as a suggestion.
 func profileExists(profile string) (bool, error) {
@@ -544,7 +544,7 @@ func requireKnownProfile(profile string) error {
 // the test binary itself, which ignores the daemon args and re-runs the suite.
 var daemonExecutable = selfexec.Resolve
 
-// requireDaemonAuth fails fast when the user never ran `multica login`. The
+// requireDaemonAuth fails fast when the user never ran `delegora login`. The
 // daemon child performs the same check (resolveAuth) and dies immediately,
 // but the background parent can't see that exit — it would poll the health
 // port for the full 45s readiness window and then print a vague "check logs"
@@ -557,9 +557,9 @@ func requireDaemonAuth(profile string) error {
 		return fmt.Errorf("load CLI config: %w", err)
 	}
 	if cfg.Token == "" {
-		loginHint := "multica login"
+		loginHint := "delegora login"
 		if profile != "" {
-			loginHint = fmt.Sprintf("multica login --profile %s", profile)
+			loginHint = fmt.Sprintf("delegora login --profile %s", profile)
 		}
 		return fmt.Errorf("you are not logged in. Run '%s' first, then start the daemon", loginHint)
 	}
@@ -608,7 +608,7 @@ func runDaemonBackground(cmd *cobra.Command) error {
 	}
 
 	// Hint about boot autostart / refresh an owned entry. Never creates a
-	// registration — only 'multica daemon autostart enable' does that.
+	// registration — only 'delegora daemon autostart enable' does that.
 	syncDaemonAutostart(profile, true)
 
 	// Resolve current executable so the foreground child reuses this binary.
@@ -799,7 +799,7 @@ func daemonStartupFailureError(logs daemonStartupLogs, waitErr error, profile, s
 	crashLines := readLogTailSince(logs.errLogPath, logs.errLogOffset, 40)
 	joined := strings.Join(append(append([]string{}, lines...), crashLines...), "\n")
 
-	loginHint := "multica login"
+	loginHint := "delegora login"
 	if profile != "" {
 		loginHint += " --profile " + profile
 	}
@@ -808,7 +808,7 @@ func daemonStartupFailureError(logs daemonStartupLogs, waitErr error, profile, s
 	case strings.Contains(joined, "auth token rejected") ||
 		strings.Contains(joined, "returned 401") ||
 		strings.Contains(joined, "not authenticated"):
-		return fmt.Errorf("daemon failed to start: the server rejected your login token (it may have expired or been revoked).\nRun '%s' to sign in again, then rerun 'multica daemon start'.\nFull log: %s", loginHint, logs.logPath)
+		return fmt.Errorf("daemon failed to start: the server rejected your login token (it may have expired or been revoked).\nRun '%s' to sign in again, then rerun 'delegora daemon start'.\nFull log: %s", loginHint, logs.logPath)
 	case strings.Contains(joined, "connection refused") ||
 		strings.Contains(joined, "no such host") ||
 		strings.Contains(joined, "i/o timeout") ||
@@ -817,7 +817,7 @@ func daemonStartupFailureError(logs daemonStartupLogs, waitErr error, profile, s
 		if serverURL != "" {
 			target += " at " + serverURL
 		}
-		return fmt.Errorf("daemon failed to start: cannot reach %s.\nMake sure the server is running and reachable, then rerun 'multica daemon start'.\nFull log: %s", target, logs.logPath)
+		return fmt.Errorf("daemon failed to start: cannot reach %s.\nMake sure the server is running and reachable, then rerun 'delegora daemon start'.\nFull log: %s", target, logs.logPath)
 	}
 
 	var b strings.Builder
@@ -1306,7 +1306,7 @@ func runDaemonForeground(cmd *cobra.Command) error {
 // kills the working daemon in the stop phase, and then fails the replacement
 // child's preflight, leaving no daemon at all (#5165). So probe the server
 // the daemon will talk to with the stored token (same whoami call as
-// `multica auth status`) and refuse to touch the running daemon on failure.
+// `delegora auth status`) and refuse to touch the running daemon on failure.
 func requireDaemonRestartPreflight(cmd *cobra.Command, profile string) error {
 	if err := requireDaemonAuth(profile); err != nil {
 		return err
@@ -1325,7 +1325,7 @@ func requireDaemonRestartPreflight(cmd *cobra.Command, profile string) error {
 		return fmt.Errorf("refusing to restart: invalid server URL %q: %w", rawURL, err)
 	}
 
-	loginHint := "multica login"
+	loginHint := "delegora login"
 	if profile != "" {
 		loginHint += " --profile " + profile
 	}
@@ -1336,11 +1336,11 @@ func requireDaemonRestartPreflight(cmd *cobra.Command, profile string) error {
 		var httpErr *cli.HTTPError
 		if errors.As(err, &httpErr) {
 			if httpErr.StatusCode == http.StatusUnauthorized {
-				return fmt.Errorf("refusing to restart: the server rejected your login token (it may have expired or been revoked); the running daemon was left untouched.\nRun '%s' to sign in again, then rerun 'multica daemon restart'", loginHint)
+				return fmt.Errorf("refusing to restart: the server rejected your login token (it may have expired or been revoked); the running daemon was left untouched.\nRun '%s' to sign in again, then rerun 'delegora daemon restart'", loginHint)
 			}
 			return fmt.Errorf("refusing to restart: preflight check against %s failed (%w); the running daemon was left untouched", baseURL, err)
 		}
-		return fmt.Errorf("refusing to restart: cannot reach the Delegora server at %s (%w); the running daemon was left untouched.\nMake sure the server is running and reachable, then rerun 'multica daemon restart'", baseURL, err)
+		return fmt.Errorf("refusing to restart: cannot reach the Delegora server at %s (%w); the running daemon was left untouched.\nMake sure the server is running and reachable, then rerun 'delegora daemon restart'", baseURL, err)
 	}
 	return nil
 }
@@ -2416,7 +2416,7 @@ func printDiskUsageOtherRootsHint(w io.Writer, report daemon.DiskUsageReport, pr
 		fmt.Fprintf(w, "  %s  # %s (%d run%s)\n",
 			s.Command, s.Root, s.TaskCount, pluralS(s.TaskCount))
 	}
-	fmt.Fprintln(w, "Run 'multica daemon disk-usage --all-profiles' for a combined total across all roots.")
+	fmt.Fprintln(w, "Run 'delegora daemon disk-usage --all-profiles' for a combined total across all roots.")
 }
 
 type diskUsageProfileSuggestion struct {
@@ -2433,7 +2433,7 @@ func diskUsageProfileSuggestions(currentProfile, currentRoot string) []diskUsage
 			if taskCount := countDiskUsageTaskDirs(root); taskCount > 0 {
 				out = append(out, diskUsageProfileSuggestion{
 					Profile:   "",
-					Command:   "multica daemon disk-usage",
+					Command:   "delegora daemon disk-usage",
 					Root:      root,
 					TaskCount: taskCount,
 				})
@@ -2467,7 +2467,7 @@ func diskUsageProfileSuggestions(currentProfile, currentRoot string) []diskUsage
 		}
 		out = append(out, diskUsageProfileSuggestion{
 			Profile:   profile,
-			Command:   "multica --profile " + shellQuoteArg(profile) + " daemon disk-usage",
+			Command:   "delegora --profile " + shellQuoteArg(profile) + " daemon disk-usage",
 			Root:      root,
 			TaskCount: taskCount,
 		})

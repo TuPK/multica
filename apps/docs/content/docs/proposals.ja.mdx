@@ -28,7 +28,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 スクワッドは CLI で提出します。CLI が対応していない種類は API で提出します。既定は決定のプロポーザルです。
 
 ```bash
-multica proposal create --squad "Market Research" --title "Pilot usage pricing" \
+delegora proposal create --squad "Market Research" --title "Pilot usage pricing" \
   --summary "..." --evidence https://example.com/study --recommendation "..." \
   --option "Keep flat pricing" --option "Usage pricing for pilots" \
   --cost-risk "..." --ask "Approve a two-week pilot" --handoff-squad "Build"
@@ -40,9 +40,9 @@ multica proposal create --squad "Market Research" --title "Pilot usage pricing" 
 
 | コマンド | 内容 |
 | --- | --- |
-| `multica proposal list --state pending --squad "Build"` | プロポーザルを新しい順に一覧表示します。状態は `pending`、`approved`、`rejected`、`revising`、`expired` です。 |
-| `multica proposal revise <proposal-id> ...` | あなたが修正を求めたプロポーザルを再提出します。すべてのセクションを再び記入します。 |
-| `multica proposal decide <proposal-id> --decision approve` | 承認または却下します。承認時の `--note` は任意です。運用フェーズのゲートを承認するには `--outcome continue`、`scale`、`sunset` のいずれかが必要です。 |
+| `delegora proposal list --state pending --squad "Build"` | プロポーザルを新しい順に一覧表示します。状態は `pending`、`approved`、`rejected`、`revising`、`expired` です。 |
+| `delegora proposal revise <proposal-id> ...` | あなたが修正を求めたプロポーザルを再提出します。すべてのセクションを再び記入します。 |
+| `delegora proposal decide <proposal-id> --decision approve` | 承認または却下します。承認時の `--note` は任意です。運用フェーズのゲートを承認するには `--outcome continue`、`scale`、`sunset` のいずれかが必要です。 |
 
 エージェントは決定できません。サーバーは、秘書を含むエージェントからの決定を拒否します。
 

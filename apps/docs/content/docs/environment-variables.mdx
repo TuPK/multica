@@ -31,7 +31,7 @@ You also need to pick an email service, otherwise verification codes and invitat
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | local `multica` database | PostgreSQL connection string |
+| `DATABASE_URL` | local `delegora` database | PostgreSQL connection string |
 | `DATABASE_MAX_CONNS` | `25` | Maximum database connections per API process |
 | `DATABASE_MIN_CONNS` | `5` | Minimum connections each API process keeps |
 | `DATABASE_SEARCH_WORK_MEM_MB` | `64` | PostgreSQL `work_mem` ceiling in MB for each search plan node; set `1`-`64` to lower it or `0` to keep the database/session default |
@@ -61,7 +61,7 @@ The primary and replica connection limits are independent. Budget their sum acro
 | `FRONTEND_ORIGIN` | empty | Frontend origin users visit; used for CORS, cookies, and invitation links |
 | `MULTICA_APP_URL` | falls back to `FRONTEND_ORIGIN` | User-reachable web URL; CLI sign-in and account-link URLs use it |
 | `MULTICA_PUBLIC_URL` | empty | Public API URL; used for webhook URLs and runtime connection instructions |
-| `MULTICA_DAEMON_SERVER_URL` | falls back to `MULTICA_PUBLIC_URL`, then `MULTICA_APP_URL` / `FRONTEND_ORIGIN` | Server URL the API process inserts into `multica setup self-host`; set it when daemons reach the API at a different URL than the public webhook URL |
+| `MULTICA_DAEMON_SERVER_URL` | falls back to `MULTICA_PUBLIC_URL`, then `MULTICA_APP_URL` / `FRONTEND_ORIGIN` | Server URL the API process inserts into `delegora setup self-host`; set it when daemons reach the API at a different URL than the public webhook URL |
 | `CORS_ALLOWED_ORIGINS` | empty | Extra allowed HTTP origins, comma-separated |
 | `ALLOWED_ORIGINS` | falls back to CORS / frontend origins | WebSocket origin allowlist, comma-separated |
 | `COOKIE_DOMAIN` | empty | Required when the frontend and API use different hosts and the browser talks to the API domain directly; keep empty for single-domain deployments |
@@ -257,7 +257,7 @@ The variables below are read on the computer that runs your agents, not in the A
 | `MULTICA_CODEX_TURN_INTERRUPT_TIMEOUT` | `2s` | Grace period after cancellation for Codex app-server to acknowledge `turn/interrupt` and emit `turn/completed`, preserving final token usage before forced process cleanup. On unusually slow hosts, tune this from the interrupt latency recorded in daemon logs |
 | `MULTICA_DAEMON_AUTO_UPDATE` | Cloud `true`; self-hosted `false` | Whether to check for and apply CLI updates automatically |
 | `MULTICA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | Update check interval |
-| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | Whether to restart into a `multica` binary replaced on disk out of band (`brew upgrade`, a re-download, a local build). Independent of `MULTICA_DAEMON_AUTO_UPDATE` |
+| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | Whether to restart into a `delegora` binary replaced on disk out of band (`brew upgrade`, a re-download, a local build). Independent of `MULTICA_DAEMON_AUTO_UPDATE` |
 | `MULTICA_WORKSPACES_ROOT` | `~/multica_workspaces` | Root directory for run working directories |
 | `MULTICA_AGENT_TEMP_BASE` | `/tmp` (Linux/macOS) | Linux/macOS only. Parent directory for private per-run temp dirs; must be an existing, writable absolute directory, and an invalid value fails run startup instead of falling back to `/tmp`. Pick a short path — child tools may bind AF_UNIX sockets under it, and `sun_path` is limited to 108 bytes on Linux and 104 on macOS |
 
@@ -293,7 +293,7 @@ The daemon periodically cleans up run directories, repository caches, session re
 
 ### Daemon logs [#daemon-logs]
 
-The daemon logs at `debug` by default. Set `LOG_LEVEL` (`debug`, `info`, `warn` or `error`) to change it, or save a profile default with `multica config set log_level info`. The environment variable overrides the profile.
+The daemon logs at `debug` by default. Set `LOG_LEVEL` (`debug`, `info`, `warn` or `error`) to change it, or save a profile default with `delegora config set log_level info`. The environment variable overrides the profile.
 
 When the daemon runs in the background (not attached to a terminal), it writes logs to `~/.multica/daemon.log`, or `~/.multica/profiles/<name>/daemon.log` for a named profile, rotating by size and compressing rotated files with gzip.
 
@@ -303,7 +303,7 @@ When the daemon runs in the background (not attached to a terminal), it writes l
 | `MULTICA_DAEMON_LOG_MAX_BACKUPS` | `daemon_log_max_backups` | `5` | Maximum number of rotated files kept |
 | `MULTICA_DAEMON_LOG_MAX_AGE_DAYS` | `daemon_log_max_age_days` | `30` | Days rotated files are kept |
 
-All three accept positive integers. Set the profile keys with `multica --profile dev config set <key> <value>`; `config show` displays the saved values. Pass `""` to clear a key. Changes apply on the next daemon start or restart. Valid environment values override the saved profile; unset, blank, zero, negative, malformed or overflowing values fall back to a valid profile value, then the defaults above. Size and age values must also fit their byte and duration conversions; `config set` rejects invalid values. Retention cannot be disabled with zero. A rotated file is deleted as soon as either the count or the age limit is reached. Crash output goes to `daemon.err.log` in the same directory, which is renamed to `daemon.err.log.1` at startup once it exceeds 5 MB.
+All three accept positive integers. Set the profile keys with `delegora --profile dev config set <key> <value>`; `config show` displays the saved values. Pass `""` to clear a key. Changes apply on the next daemon start or restart. Valid environment values override the saved profile; unset, blank, zero, negative, malformed or overflowing values fall back to a valid profile value, then the defaults above. Size and age values must also fit their byte and duration conversions; `config set` rejects invalid values. Retention cannot be disabled with zero. A rotated file is deleted as soon as either the count or the age limit is reached. Crash output goes to `daemon.err.log` in the same directory, which is renamed to `daemon.err.log.1` at startup once it exceeds 5 MB.
 
 ### Per-tool paths, models, and arguments
 
@@ -379,8 +379,8 @@ Owned Cursor background processes are also stopped when the run completes normal
 Common daemon-side settings can also be written to `~/.multica/config.json` instead of relying on shell environment variables; named profiles keep theirs at `~/.multica/profiles/<name>/config.json`:
 
 ```bash
-multica config set poll_interval 10s
-multica config show
+delegora config set poll_interval 10s
+delegora config show
 ```
 
 Supported keys:
@@ -413,7 +413,7 @@ Supported keys:
 A few value rules:
 
 - Duration keys take a positive Go duration such as `10s` or `2h`; negative values are always rejected. Only `agent_timeout`, `agent_idle_watchdog`, and `agent_tool_watchdog` also accept `0s`: for `agent_timeout` it removes the run time limit, and for the two watchdog keys the table says what it turns off.
-- Passing an empty string clears a persisted value and falls back to the env var or built-in default, for example `multica config set poll_interval ""`.
+- Passing an empty string clears a persisted value and falls back to the env var or built-in default, for example `delegora config set poll_interval ""`.
 - `max_concurrent_tasks` requires a non-negative integer.
 - Relative `workspaces_root` values are converted to absolute paths when saved.
 

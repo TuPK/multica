@@ -8,7 +8,7 @@ import { skillsetMembers } from "../catalog/skillsets";
  * rounds, screens the papers against written criteria, summarises only what the abstracts say, and
  * hands back a table and a digest in which every claim points at a paper. The deterministic work
  * (search, dedup, candidate ranking, checking the agents' files, the quality gate, the provenance
- * gate, export) is done by `multica research`, which uses no model. The agents plan, screen,
+ * gate, export) is done by `delegora research`, which uses no model. The agents plan, screen,
  * summarise and audit.
  *
  * Like Content Studio, each role's agent starts from an existing instruction template and the

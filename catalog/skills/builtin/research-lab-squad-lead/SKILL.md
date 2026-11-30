@@ -31,7 +31,7 @@ Defaults: `min_papers 10`, `max_papers 20`, `threshold 6`, `max_rounds 3`, sourc
 `crossref` and `arxiv` when the topic is computing or the first round is thin. Choose a threshold the criteria can bear:
 a narrow question wants 7, a survey 5.
 
-Start the run: `multica research init --query "<question>" --from-year Y --min-papers N --max-papers N --max-rounds R
+Start the run: `delegora research init --query "<question>" --from-year Y --min-papers N --max-papers N --max-rounds R
 --threshold T --language L --sources openalex,crossref`. Add `--allow-fulltext` only when the protocol says so. Post the
 protocol as a comment on the request.
 
@@ -49,7 +49,7 @@ Each round is two stages, created up front, the later one in backlog until the e
 | A | Literature Scout | `status` shows the new round, `candidates.json` exists, queries listed |
 | B | Relevance Screener | `ingest-scores` accepted the file; `status` shows no pending candidates |
 
-After stage B, **you** run `multica research gate` on the state attached to the Screener's report.
+After stage B, **you** run `delegora research gate` on the state attached to the Screener's report.
 
 ## 3. Follow the gate
 
@@ -60,8 +60,8 @@ After stage B, **you** run `multica research gate` on the state attached to the 
 | `summarize_available` | The limit is reached with too few papers. Go to stage C and say so in the final report. |
 | `stop_no_new_queries` | The Scout found nothing new. Go to stage C and say so. |
 
-If the Scout reports there is no new query, run `multica research gate --no-new-queries`. A third or later round may be
-a citation round (`multica research chase --top 5`) when the first rounds found few papers but the good ones are
+If the Scout reports there is no new query, run `delegora research gate --no-new-queries`. A third or later round may be
+a citation round (`delegora research chase --top 5`) when the first rounds found few papers but the good ones are
 well cited; give it to the Scout. You never raise `max_rounds` past what `init` set.
 
 Stage C: Evidence Synthesizer (summaries and claims). Stage D: Citation Auditor. If the Auditor says REQUEST CHANGES,
@@ -70,7 +70,7 @@ the requester, and do not export.
 
 ## 4. Verify, do not trust
 
-When a sub-issue reaches in_review, download its attached state, run `multica research status`, and compare it with the
+When a sub-issue reaches in_review, download its attached state, run `delegora research status`, and compare it with the
 report. A report is a claim until the command output supports it. If it meets the acceptance check, set it done; if not,
 comment the specific gap and set it back to todo. Treat an empty or malformed report as no progress; retry the same piece
 at most twice, then change the approach.
@@ -79,7 +79,7 @@ Do not do a member's work. Do not run `search`, `ingest-scores` or `ingest-summa
 
 ## 5. Export and report
 
-After a PASS or PASS WITH CONDITIONS, run `multica research export --bom` (the byte order mark lets a spreadsheet read
+After a PASS or PASS WITH CONDITIONS, run `delegora research export --bom` (the byte order mark lets a spreadsheet read
 Vietnamese text) and then post one final comment on the request, with `papers.csv`, `research_digest.md` and `state.json`
 attached:
 
@@ -93,5 +93,5 @@ Then set the request to in_review. Leave done to a person.
 
 ## 6. Measure (only when a gold file exists)
 
-If the requester gave a human-labelled gold file, run `multica research eval --gold gold.json` and quote its numbers as
+If the requester gave a human-labelled gold file, run `delegora research eval --gold gold.json` and quote its numbers as
 they are. Do not label papers yourself to make the numbers look good.

@@ -233,7 +233,7 @@ func buildProposalBrief(in proposalBrief) string {
 	b.WriteString("Turn a written procedure into a workflow for this squad. Your product is one file, `flow.json`. " +
 		"A person who manages the squad imports it as the draft \"" + in.DraftName + "\", reads it, tests it and publishes it. " +
 		"You write nothing else: you do not create drafts, publish, or bind people to roles.\n\n")
-	b.WriteString("Use the `flow-authoring` skill. If it is not installed on your runtime, run `multica flow capabilities` for the schema and the limits.\n\n")
+	b.WriteString("Use the `flow-authoring` skill. If it is not installed on your runtime, run `delegora flow capabilities` for the schema and the limits.\n\n")
 
 	b.WriteString("## The squad\n\n")
 	b.WriteString("Use these keys as `roles[].key` (kind `agent`) for the members that do tasks. They are suggestions; the person binds each role to a member when publishing.\n\n")
@@ -279,8 +279,8 @@ func buildProposalBrief(in proposalBrief) string {
 	b.WriteString("One file named `flow.json` (or ending in `flow.json`), attached to this issue:\n\n")
 	b.WriteString("- a manifest, `{\"format\": \"multica.flow-manifest/v1\", \"name\": \"...\", \"doc\": {...}}`, whose `doc` is a flow document of schema 2;\n")
 	b.WriteString("- with no `bind` on any role;\n")
-	fmt.Fprintf(&b, "- checked with `multica flow validate --file flow.json --squad %s` until it prints no errors. Warnings may remain; say which in your comment.\n\n", in.SquadID)
-	b.WriteString("Attach it in a comment: `multica issue comment add <this issue> --content \"...\" --attachment flow.json`. " +
+	fmt.Fprintf(&b, "- checked with `delegora flow validate --file flow.json --squad %s` until it prints no errors. Warnings may remain; say which in your comment.\n\n", in.SquadID)
+	b.WriteString("Attach it in a comment: `delegora issue comment add <this issue> --content \"...\" --attachment flow.json`. " +
 		"Attach a new file after each change; the newest one you attached is read.\n")
 	return b.String()
 }

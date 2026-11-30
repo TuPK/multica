@@ -2007,7 +2007,7 @@ type SetAgentTaskReplyChatSessionParams struct {
 	ReplyChatSessionID pgtype.UUID `json:"reply_chat_session_id"`
 }
 
-// Binds a run to the chat session it may reply into with `multica chat reply`.
+// Binds a run to the chat session it may reply into with `delegora chat reply`.
 // It is not chat_session_id: a run bound that way is a chat turn, and its
 // output would be written into the chat as the turn's outcome.
 func (q *Queries) SetAgentTaskReplyChatSession(ctx context.Context, arg SetAgentTaskReplyChatSessionParams) error {

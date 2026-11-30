@@ -210,7 +210,7 @@
     "toast_ref_updated": "Branche mise à jour",
     "toast_ref_cleared": "Retour à la branche par défaut",
     "toast_ref_update_failed": "Impossible de mettre à jour la branche",
-    "ref_error_commit": "Ceci est un commit, pas une branche. Pour une révision précise, utilisez multica repo checkout --ref.",
+    "ref_error_commit": "Ceci est un commit, pas une branche. Pour une révision précise, utilisez delegora repo checkout --ref.",
     "ref_default_label": "Branche par défaut",
     "repos_input_placeholder": "Rechercher ou coller une URL GitHub...",
     "repos_add_url": "Ajouter {{repo}}",

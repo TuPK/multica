@@ -12,7 +12,7 @@ import (
 // `--content-stdin` + HEREDOC mandate (#1795 / #1851 / MUL-2904) was kept
 // for years to defend against backtick / `$()` substitution in the body,
 // but the heredoc/flag boundary turned out to be fragile in its own right:
-// when a model wrapped extra flags around the heredoc on `multica issue
+// when a model wrapped extra flags around the heredoc on `delegora issue
 // create`, the flags got swallowed into stdin and silently dropped (OXY-78,
 // OXY-76). The file path defeats both classes — the body never reaches the
 // shell, and all flags live on one shell-token line.
@@ -29,7 +29,7 @@ func TestBuildCommentReplyInstructionsCodexLinux(t *testing.T) {
 	got := BuildCommentReplyInstructions("codex", issueID, triggerID, false)
 
 	for _, want := range []string{
-		"multica issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
+		"delegora issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
 		"Write the body file first",
 		"--content-file ./reply.md",
 		"#4182",
@@ -85,7 +85,7 @@ func TestBuildCommentReplyInstructionsNonCodexLinux(t *testing.T) {
 				got := BuildCommentReplyInstructions(provider, issueID, triggerID, false)
 
 				for _, want := range []string{
-					"multica issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
+					"delegora issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
 					// MUL-5442 cross-channel dedup: shell-hazard mechanics live in
 					// the brief's Comment Formatting; the cookbook keeps the
 					// file-first order, the command, and the pointer.
@@ -140,7 +140,7 @@ func TestBuildCommentReplyInstructionsWindowsUsesContentFile(t *testing.T) {
 		t.Run(provider+"/windows", func(t *testing.T) {
 			got := BuildCommentReplyInstructions(provider, issueID, triggerID, false)
 			for _, want := range []string{
-				"multica issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table",
+				"delegora issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table",
 				// MUL-5442 cross-channel dedup: the $OutputEncoding trap's
 				// full mechanics live once, in the brief's Windows Comment
 				// Formatting variant; the per-turn cookbook keeps the ban,
@@ -150,7 +150,7 @@ func TestBuildCommentReplyInstructionsWindowsUsesContentFile(t *testing.T) {
 				// Code with CLAUDE_CODE_USE_POWERSHELL_TOOL=0 runs Git Bash —
 				// so the Windows cookbook carries a `&&` variant too.
 				"Git Bash",
-				"multica issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
+				"delegora issue comment add " + issueID + " --parent " + triggerID + " --content-file ./reply.md --output table && rm ./reply.md",
 				"Write the body file first",
 				"never pipe via `--content-stdin`",
 				"PowerShell drops non-ASCII",
@@ -249,7 +249,7 @@ func TestWindowsCommentReplyInstructionsHaveNoStdin(t *testing.T) {
 		t.Run(provider, func(t *testing.T) {
 			s := BuildCommentReplyInstructions(provider, issueID, triggerID, false)
 			for _, want := range []string{
-				"multica issue comment add " + issueID + " --parent " + triggerID + " --content-file",
+				"delegora issue comment add " + issueID + " --parent " + triggerID + " --content-file",
 				"--content-file",
 			} {
 				if !strings.Contains(s, want) {
@@ -370,7 +370,7 @@ func TestBuildDocCommentReplyInstructionsWindowsVariants(t *testing.T) {
 	saved := runtimeGOOS
 	t.Cleanup(func() { runtimeGOOS = saved })
 
-	const bash = "    multica doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table && rm ./reply.md\n"
+	const bash = "    delegora doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table && rm ./reply.md\n"
 
 	runtimeGOOS = "linux"
 	got := BuildDocCommentReplyInstructions("doc-1", "thread-1")
@@ -384,7 +384,7 @@ func TestBuildDocCommentReplyInstructionsWindowsVariants(t *testing.T) {
 	runtimeGOOS = "windows"
 	got = BuildDocCommentReplyInstructions("doc-1", "thread-1")
 	for _, want := range []string{
-		"PowerShell:\n\n    multica doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table\n    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n    Remove-Item ./reply.md\n",
+		"PowerShell:\n\n    delegora doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table\n    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n    Remove-Item ./reply.md\n",
 		"Git Bash:\n\n" + bash,
 		"never pipe via `--content-stdin`",
 	} {
@@ -407,7 +407,7 @@ func TestBuildWakeupReplyInstructionsWindowsVariants(t *testing.T) {
 	saved := runtimeGOOS
 	t.Cleanup(func() { runtimeGOOS = saved })
 
-	const bash = "    multica issue comment add issue-1 --parent c-1 --content-file ./reply.md --output table && rm ./reply.md\n"
+	const bash = "    delegora issue comment add issue-1 --parent c-1 --content-file ./reply.md --output table && rm ./reply.md\n"
 
 	runtimeGOOS = "linux"
 	got := BuildWakeupReplyInstructions("issue-1", "c-1")
@@ -423,7 +423,7 @@ func TestBuildWakeupReplyInstructionsWindowsVariants(t *testing.T) {
 	runtimeGOOS = "windows"
 	got = BuildWakeupReplyInstructions("issue-1", "c-1")
 	for _, want := range []string{
-		"PowerShell:\n\n    multica issue comment add issue-1 --parent c-1 --content-file ./reply.md --output table\n    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n    Remove-Item ./reply.md\n",
+		"PowerShell:\n\n    delegora issue comment add issue-1 --parent c-1 --content-file ./reply.md --output table\n    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n    Remove-Item ./reply.md\n",
 		"Git Bash:\n\n" + bash,
 		"never pipe via `--content-stdin`",
 		"not a new comment trigger",

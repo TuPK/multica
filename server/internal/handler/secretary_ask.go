@@ -23,7 +23,7 @@ import (
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 )
 
-// `multica secretary ask` in one request. The Secretary files a request and its
+// `delegora secretary ask` in one request. The Secretary files a request and its
 // children, sets the request's metadata, and sets the deadline, all in one call,
 // so a request is never left half-filed. It accepts only from the Secretary's
 // own turn in the boss's chat, and the chat must be the one that turn belongs to.

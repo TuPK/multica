@@ -20,7 +20,7 @@ The [knowledge base](/knowledge-base) is organised by **kind**. A kind says what
 
 ## Kinds
 
-Each kind has a key, a default base, a review interval in days, and the headings a draft must carry. A draft that lacks a required heading is refused. These are the defaults; `multica knowledge kinds` lists them all.
+Each kind has a key, a default base, a review interval in days, and the headings a draft must carry. A draft that lacks a required heading is refused. These are the defaults; `delegora knowledge kinds` lists them all.
 
 | Key | Base | Review (days) | Required headings |
 | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ The full list has 26 kinds, including validation reports, analyses, launch plans
 An owner or admin edits a kind's name, review interval, required headings, template, and default base:
 
 ```bash
-multica knowledge kinds
-multica knowledge template adr                 # prints the Markdown skeleton
-multica knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
+delegora knowledge kinds
+delegora knowledge template adr                 # prints the Markdown skeleton
+delegora knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
 ```
 
 ## Filing a document
@@ -52,9 +52,9 @@ multica knowledge kind set adr --review-days 365 --required "Context,Decision,Co
 Agents and members create drafts with the metadata the kind and the initiative need:
 
 ```bash
-multica knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
+delegora knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
   --confidence high --valid-until 2027-01-01 --tag queues --supersedes <old-document-id>
-multica knowledge add --kb ventures --initiative <initiative-id> --stage validate \
+delegora knowledge add --kb ventures --initiative <initiative-id> --stage validate \
   --initiative-folder INI-3-invoicing --kind validation_report --title "Validation" --file validation.md
 ```
 
@@ -71,9 +71,9 @@ A publish policy says who publishes a draft. Each base and each kind can have on
 | `auto` | The draft publishes at once |
 
 ```bash
-multica knowledge policy list
-multica knowledge policy set --scope base --key engineering --mode auto_after_review
-multica knowledge policy unset --scope kind --key runbook
+delegora knowledge policy list
+delegora knowledge policy set --scope base --key engineering --mode auto_after_review
+delegora knowledge policy unset --scope kind --key runbook
 ```
 
 Auto-publishing is also gated by the squad's [autonomy level](/autonomy-and-approvals). A squad below level 2 does not auto-publish, and its drafts stay manual. Drafts from a squad with no owner squad do not auto-publish.
@@ -81,8 +81,8 @@ Auto-publishing is also gated by the squad's [autonomy level](/autonomy-and-appr
 A critic records its verdict with:
 
 ```bash
-multica knowledge review <draft-id> --verdict ok
-multica knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
+delegora knowledge review <draft-id> --verdict ok
+delegora knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
 ```
 
 ## The Librarian
@@ -97,7 +97,7 @@ The Librarian is an agent on the Executive Office squad, set up with the starter
 Its last run of each routine is shown by:
 
 ```bash
-multica knowledge health
+delegora knowledge health
 ```
 
 ## Retrieval eval
@@ -105,9 +105,9 @@ multica knowledge health
 Eval cases are questions the search should answer, with the document or kind that a good answer returns. They show whether the knowledge base still finds what matters.
 
 ```bash
-multica knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
-multica knowledge eval list
-multica knowledge eval run
+delegora knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
+delegora knowledge eval list
+delegora knowledge eval run
 ```
 
 `eval run` runs every case now and records the hit rate, which the digest reports. Any owner or admin can run it. A wrong expectation lowers the hit rate, so fix the case rather than ignoring it.

@@ -28,7 +28,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 스쿼드는 CLI로 제출합니다. CLI가 지원하지 않는 종류는 API로 제출합니다. 기본은 결정 제안입니다.
 
 ```bash
-multica proposal create --squad "Market Research" --title "Pilot usage pricing" \
+delegora proposal create --squad "Market Research" --title "Pilot usage pricing" \
   --summary "..." --evidence https://example.com/study --recommendation "..." \
   --option "Keep flat pricing" --option "Usage pricing for pilots" \
   --cost-risk "..." --ask "Approve a two-week pilot" --handoff-squad "Build"
@@ -40,9 +40,9 @@ multica proposal create --squad "Market Research" --title "Pilot usage pricing" 
 
 | 명령 | 설명 |
 | --- | --- |
-| `multica proposal list --state pending --squad "Build"` | 제안을 최신순으로 나열합니다. 상태는 `pending`, `approved`, `rejected`, `revising`, `expired`입니다. |
-| `multica proposal revise <proposal-id> ...` | 당신이 수정을 요청한 제안을 다시 제출합니다. 모든 섹션을 다시 채워야 합니다. |
-| `multica proposal decide <proposal-id> --decision approve` | 승인 또는 반려합니다. 승인 시 `--note`는 선택 사항입니다. 운영 단계 관문을 승인하려면 `--outcome continue`, `scale`, `sunset` 중 하나가 필요합니다. |
+| `delegora proposal list --state pending --squad "Build"` | 제안을 최신순으로 나열합니다. 상태는 `pending`, `approved`, `rejected`, `revising`, `expired`입니다. |
+| `delegora proposal revise <proposal-id> ...` | 당신이 수정을 요청한 제안을 다시 제출합니다. 모든 섹션을 다시 채워야 합니다. |
+| `delegora proposal decide <proposal-id> --decision approve` | 승인 또는 반려합니다. 승인 시 `--note`는 선택 사항입니다. 운영 단계 관문을 승인하려면 `--outcome continue`, `scale`, `sunset` 중 하나가 필요합니다. |
 
 에이전트는 결정할 수 없습니다. 서버는 비서를 포함한 에이전트의 결정 요청을 거부합니다.
 

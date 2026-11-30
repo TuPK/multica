@@ -243,7 +243,7 @@ func TestBrowserLoginInstructionsLANCallbackHint(t *testing.T) {
 	const loginURL = "https://multica.ai/login"
 
 	got := browserLoginInstructions(loginURL, "192.168.1.25", 43689, false)
-	for _, want := range []string{"192.168.1.25", "ALLOW_PRIVATE_CLI_CALLBACK=true", "multica login --token"} {
+	for _, want := range []string{"192.168.1.25", "ALLOW_PRIVATE_CLI_CALLBACK=true", "delegora login --token"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("LAN callback instructions missing %q:\n%s", want, got)
 		}
@@ -293,12 +293,12 @@ func TestLoginTokenFlagWiring(t *testing.T) {
 		t.Fatalf("loginCmd --token type = %q, want %q (regressed to bool?)", got, "string")
 	}
 	if tokenFlag.NoOptDefVal != tokenPromptSentinel {
-		t.Fatalf("loginCmd --token NoOptDefVal = %q, want %q (legacy `multica login --token` prompt mode would break)", tokenFlag.NoOptDefVal, tokenPromptSentinel)
+		t.Fatalf("loginCmd --token NoOptDefVal = %q, want %q (legacy `delegora login --token` prompt mode would break)", tokenFlag.NoOptDefVal, tokenPromptSentinel)
 	}
 }
 
 // TestLoginTokenHelpOutputRendersCleanly renders loginCmd's flag help through
-// the same pflag path `multica login -h` uses (FlagUsagesWrapped) and locks the
+// the same pflag path `delegora login -h` uses (FlagUsagesWrapped) and locks the
 // user-visible help contract that regressed. The original bug had two causes,
 // both invisible to the flag-wiring/parsing tests above:
 //   - The NoOptDefVal sentinel was "\x00prompt". pflag renders NoOptDefVal
@@ -591,7 +591,7 @@ func TestNormalizeAPIBaseURL(t *testing.T) {
 }
 
 // TestValidateLoginTokenPrefix pins the accepted PAT prefix set for
-// `multica login --token`. The original implementation hardcoded `mul_`
+// `delegora login --token`. The original implementation hardcoded `mul_`
 // only, which rejected legitimate Delegora Cloud Node PATs (`mcn_`) at
 // the CLI even though the server's middleware would have accepted them.
 // If a future change drops `mcn_` from the list (or accidentally
@@ -695,7 +695,7 @@ func TestRunAuthStatusDistinguishesVerificationFailure(t *testing.T) {
 				t.Fatal(err)
 			}
 			out := stderr.read()
-			if !strings.Contains(out, tc.message) || strings.Contains(out, "multica login") != tc.relogin || strings.Contains(out, token) {
+			if !strings.Contains(out, tc.message) || strings.Contains(out, "delegora login") != tc.relogin || strings.Contains(out, token) {
 				t.Fatalf("unexpected auth status output: %q", out)
 			}
 			if tc.debug {

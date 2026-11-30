@@ -71,7 +71,7 @@ brew install multica
 </Tabs>
 
 <Accordions>
-<Accordion title={<><code>multica login</code> fails</>} id="login">
+<Accordion title={<><code>delegora login</code> fails</>} id="login">
 
 Retry.
 
@@ -97,7 +97,7 @@ Check it.
 brew install multica
 \`\`\`
 
-### \`multica login\` fails
+### \`delegora login\` fails
 
 Retry.`);
   });

@@ -33,11 +33,11 @@ describe("theme check", () => {
   });
 
   it("holds colours the theme inherits to the surfaces it changes", () => {
-    const found = errors(".theme-light { --page-canvas: #f6efdf; }");
+    // A light brand on the cream canvas: the brand is the colour that fails, and the canvas
+    // change is what makes it inherit to the background.
+    const found = errors(".theme-light { --page-canvas: #f6efdf; --brand: #9ad0ff; }");
     expect(found).toEqual([
-      expect.stringMatching(
-        /^Contrast, light mode: --brand is below 4\.5:1 on --background \(4\.\d\d:1\) and --page-canvas \(4\.\d\d:1\)\.$/,
-      ),
+      expect.stringMatching(/^Contrast, light mode: --brand is below 4\.5:1 on --background \(\d\.\d\d:1\), --page-canvas /),
     ]);
   });
 

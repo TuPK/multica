@@ -33,7 +33,7 @@ Os agentes executam o trabalho nos computadores que você conecta. Abra **Runtim
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
-multica setup
+delegora setup
 ```
 
 </Tab>
@@ -41,13 +41,13 @@ multica setup
 
 ```powershell
 irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
-multica setup
+delegora setup
 ```
 
 </Tab>
 </Tabs>
 
-O comando `multica setup` abre o navegador para concluir o login e deixa o daemon rodando em segundo plano. Assim que o daemon ficar online, o diálogo geralmente detecta o computador em menos de um minuto.
+O comando `delegora setup` abre o navegador para concluir o login e deixa o daemon rodando em segundo plano. Assim que o daemon ficar online, o diálogo geralmente detecta o computador em menos de um minuto.
 
 **Verificação de sucesso**: um computador online aparece na lista de runtimes.
 
@@ -99,8 +99,8 @@ Após enviar, abra a tarefa: o log de execução mostra o status da execução, 
 
 | Sintoma | O que verificar primeiro |
 |---|---|
-| Nenhum runtime encontrado | Confirme se a ferramenta de código com IA está instalada e funciona no terminal. No Desktop, clique em **Atualizar**; no fluxo via CLI, execute `multica setup` novamente. |
-| Runtime aparece offline | Mantenha o Desktop aberto; no fluxo via CLI, execute `multica daemon status` e, se não estiver em execução, `multica daemon start`. |
+| Nenhum runtime encontrado | Confirme se a ferramenta de código com IA está instalada e funciona no terminal. No Desktop, clique em **Atualizar**; no fluxo via CLI, execute `delegora setup` novamente. |
+| Runtime aparece offline | Mantenha o Desktop aberto; no fluxo via CLI, execute `delegora daemon status` e, se não estiver em execução, `delegora daemon start`. |
 | Tarefa permanece na fila | Confirme se o runtime usado pelo agente está online. Quando um runtime atinge seu limite de concorrência, novas execuções ficam na fila. |
 
 Para mais cenários, consulte [Solução de problemas](/troubleshooting).

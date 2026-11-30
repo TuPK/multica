@@ -31,7 +31,7 @@ Você também precisa escolher um serviço de e-mail; caso contrário, códigos 
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `DATABASE_URL` | banco `multica` local | String de conexão do PostgreSQL |
+| `DATABASE_URL` | banco `delegora` local | String de conexão do PostgreSQL |
 | `DATABASE_MAX_CONNS` | `25` | Número máximo de conexões com o banco por processo da API |
 | `DATABASE_MIN_CONNS` | `5` | Número mínimo de conexões mantidas por cada processo da API |
 | `DATABASE_SEARCH_WORK_MEM_MB` | `64` | Teto de `work_mem` do PostgreSQL em MB para cada nó do plano de busca; defina entre `1` e `64` para reduzir ou `0` para manter o padrão do banco/sessão |
@@ -61,7 +61,7 @@ Os limites de conexão do primário e da réplica são independentes. Calcule a 
 | `FRONTEND_ORIGIN` | vazio | Origem do frontend acessada pelos usuários; usada para CORS, cookies e links de convite |
 | `MULTICA_APP_URL` | recai em `FRONTEND_ORIGIN` | URL web acessível pelo usuário; usada pelo login da CLI e links de vinculação de conta |
 | `MULTICA_PUBLIC_URL` | vazio | URL pública da API; usada para URLs de webhook e instruções de conexão de runtimes |
-| `MULTICA_DAEMON_SERVER_URL` | recai em `MULTICA_PUBLIC_URL`, depois `MULTICA_APP_URL` / `FRONTEND_ORIGIN` | URL de servidor que o processo da API insere em `multica setup self-host`; defina quando os daemons alcançam a API por uma URL diferente da URL pública de webhook |
+| `MULTICA_DAEMON_SERVER_URL` | recai em `MULTICA_PUBLIC_URL`, depois `MULTICA_APP_URL` / `FRONTEND_ORIGIN` | URL de servidor que o processo da API insere em `delegora setup self-host`; defina quando os daemons alcançam a API por uma URL diferente da URL pública de webhook |
 | `CORS_ALLOWED_ORIGINS` | vazio | Origens HTTP extras permitidas, separadas por vírgula |
 | `ALLOWED_ORIGINS` | recai nas origens de CORS / frontend | Lista de permissão de origens WebSocket, separadas por vírgula |
 | `COOKIE_DOMAIN` | vazio | Necessária quando o frontend e a API usam hosts diferentes e o navegador fala diretamente com o domínio da API; mantenha vazia em implantações de domínio único |
@@ -257,7 +257,7 @@ As variáveis abaixo são lidas no computador que executa seus agentes, e não n
 | `MULTICA_CODEX_TURN_INTERRUPT_TIMEOUT` | `2s` | Período de carência após o cancelamento para o app-server do Codex confirmar `turn/interrupt` e emitir `turn/completed`, preservando o uso final de tokens antes do encerramento forçado do processo. Em hosts excepcionalmente lentos, ajuste a partir da latência de interrupção registrada nos logs do daemon |
 | `MULTICA_DAEMON_AUTO_UPDATE` | Cloud `true`; self-hosted `false` | Define se o daemon verifica e aplica atualizações da CLI automaticamente |
 | `MULTICA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | Intervalo de verificação de atualizações |
-| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | Define se o daemon reinicia ao detectar um binário `multica` substituído em disco fora de banda (`brew upgrade`, novo download, build local). Independente de `MULTICA_DAEMON_AUTO_UPDATE` |
+| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | Define se o daemon reinicia ao detectar um binário `delegora` substituído em disco fora de banda (`brew upgrade`, novo download, build local). Independente de `MULTICA_DAEMON_AUTO_UPDATE` |
 | `MULTICA_WORKSPACES_ROOT` | `~/multica_workspaces` | Diretório raiz para os diretórios de trabalho das execuções |
 | `MULTICA_AGENT_TEMP_BASE` | `/tmp` (Linux/macOS) | Somente Linux/macOS. Diretório pai para diretórios temporários privados por execução; deve ser um diretório absoluto existente e gravável, e um valor inválido faz o início da execução falhar em vez de recair em `/tmp`. Escolha um caminho curto — ferramentas filhas podem criar sockets AF_UNIX ali, e `sun_path` é limitado a 108 bytes no Linux e 104 no macOS |
 
@@ -293,7 +293,7 @@ O daemon limpa periodicamente diretórios de execução, caches de repositórios
 
 ### Logs do daemon [#daemon-logs]
 
-O daemon registra logs no nível `debug` por padrão. Defina `LOG_LEVEL` (`debug`, `info`, `warn` ou `error`) para alterar, ou salve um padrão no perfil com `multica config set log_level info`. A variável de ambiente sobrescreve o perfil.
+O daemon registra logs no nível `debug` por padrão. Defina `LOG_LEVEL` (`debug`, `info`, `warn` ou `error`) para alterar, ou salve um padrão no perfil com `delegora config set log_level info`. A variável de ambiente sobrescreve o perfil.
 
 Quando o daemon roda em segundo plano (sem estar conectado a um terminal), ele grava os logs em `~/.multica/daemon.log`, ou em `~/.multica/profiles/<name>/daemon.log` para perfis nomeados, fazendo rotação por tamanho e compactando arquivos rotacionados com gzip.
 
@@ -303,7 +303,7 @@ Quando o daemon roda em segundo plano (sem estar conectado a um terminal), ele g
 | `MULTICA_DAEMON_LOG_MAX_BACKUPS` | `daemon_log_max_backups` | `5` | Número máximo de arquivos rotacionados mantidos |
 | `MULTICA_DAEMON_LOG_MAX_AGE_DAYS` | `daemon_log_max_age_days` | `30` | Dias durante os quais os arquivos rotacionados são mantidos |
 
-Todas as três aceitam inteiros positivos. Defina as chaves do perfil com `multica --profile dev config set <key> <value>`; `config show` exibe os valores salvos. Passe `""` para limpar uma chave. As alterações valem no próximo início ou reinício do daemon. Valores válidos de ambiente sobrescrevem o perfil salvo; valores não definidos, em branco, zero, negativos, malformados ou com estouro recaem para um valor válido do perfil e depois para os padrões acima. Valores de tamanho e idade também precisam caber nas conversões de bytes e duração; `config set` rejeita valores inválidos. A retenção não pode ser desativada com zero. Um arquivo rotacionado é apagado assim que o limite de quantidade ou de idade é atingido. A saída de crash vai para `daemon.err.log` no mesmo diretório, que é renomeado para `daemon.err.log.1` na inicialização quando ultrapassa 5 MB.
+Todas as três aceitam inteiros positivos. Defina as chaves do perfil com `delegora --profile dev config set <key> <value>`; `config show` exibe os valores salvos. Passe `""` para limpar uma chave. As alterações valem no próximo início ou reinício do daemon. Valores válidos de ambiente sobrescrevem o perfil salvo; valores não definidos, em branco, zero, negativos, malformados ou com estouro recaem para um valor válido do perfil e depois para os padrões acima. Valores de tamanho e idade também precisam caber nas conversões de bytes e duração; `config set` rejeita valores inválidos. A retenção não pode ser desativada com zero. Um arquivo rotacionado é apagado assim que o limite de quantidade ou de idade é atingido. A saída de crash vai para `daemon.err.log` no mesmo diretório, que é renomeado para `daemon.err.log.1` na inicialização quando ultrapassa 5 MB.
 
 ### Caminhos, modelos e argumentos por ferramenta
 
@@ -360,7 +360,7 @@ MULTICA_CLAUDE_ARGS=--max-turns 40
 
 ### Instalação de perfil do DeepSeek Harness
 
-`MULTICA_DSH_PROFILE_BUNDLE` é uma lista separada por vírgulas de bundles para instalar no perfil `multica` quando esse perfil está ausente, tentados em ordem, onde cada entrada é uma especificação npm, um diretório ou um tarball empacotado. Ela não vem definida por padrão. O protocolo `--stdio` operado pelo Delegora é fornecido por esse perfil, então uma variável vazia deixa a instalação do DSH intacta e o daemon relata o perfil ausente em vez de registrar um runtime inutilizável.
+`MULTICA_DSH_PROFILE_BUNDLE` é uma lista separada por vírgulas de bundles para instalar no perfil `delegora` quando esse perfil está ausente, tentados em ordem, onde cada entrada é uma especificação npm, um diretório ou um tarball empacotado. Ela não vem definida por padrão. O protocolo `--stdio` operado pelo Delegora é fornecido por esse perfil, então uma variável vazia deixa a instalação do DSH intacta e o daemon relata o perfil ausente em vez de registrar um runtime inutilizável.
 
 A ponte do próprio Delegora ainda não está em um registro npm público; como escolher um valor está explicado em [Instalar um runtime de agente](/install-agent-runtime). Tudo o que você definir aqui é instalado no home do DSH de todo host de daemon sem confirmação adicional, portanto trate isso como uma decisão de cadeia de suprimentos.
 
@@ -379,8 +379,8 @@ Processos em segundo plano pertencentes ao Cursor também são encerrados quando
 Configurações comuns do lado do daemon também podem ser gravadas em `~/.multica/config.json` em vez de depender de variáveis de ambiente do shell; perfis nomeados mantêm as suas em `~/.multica/profiles/<name>/config.json`:
 
 ```bash
-multica config set poll_interval 10s
-multica config show
+delegora config set poll_interval 10s
+delegora config show
 ```
 
 Chaves suportadas:
@@ -413,7 +413,7 @@ Chaves suportadas:
 Algumas regras de valores:
 
 - Chaves de duração aceitam uma duração positiva no formato Go, como `10s` ou `2h`; valores negativos são sempre rejeitados. Apenas `agent_timeout`, `agent_idle_watchdog` e `agent_tool_watchdog` também aceitam `0s`: para `agent_timeout`, isso remove o limite de tempo da execução, e para as duas chaves de watchdog a tabela explica o que é desativado.
-- Passar uma string vazia limpa um valor persistido e volta para a variável de ambiente ou o padrão interno, por exemplo `multica config set poll_interval ""`.
+- Passar uma string vazia limpa um valor persistido e volta para a variável de ambiente ou o padrão interno, por exemplo `delegora config set poll_interval ""`.
 - `max_concurrent_tasks` exige um inteiro não negativo.
 - Valores relativos de `workspaces_root` são convertidos em caminhos absolutos ao serem salvos.
 

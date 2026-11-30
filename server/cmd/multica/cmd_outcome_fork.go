@@ -12,7 +12,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// multica issue criteria {list|add|archive} and multica outcome {show|verify} (durable
+// delegora issue criteria {list|add|archive} and delegora outcome {show|verify} (durable
 // spec 2.7). Every command exits non-zero when the server refuses the request: the client
 // returns an error for any 4xx or 5xx status.
 
@@ -229,7 +229,7 @@ func runOutcomeVerify(cmd *cobra.Command, _ []string) error {
 	outcome, _ := cmd.Flags().GetString("outcome")
 	outcome = strings.TrimSpace(outcome)
 	if !uuidPattern.MatchString(outcome) {
-		return fmt.Errorf("--outcome is required and must be an outcome id; run `multica outcome show <issue>`")
+		return fmt.Errorf("--outcome is required and must be an outcome id; run `delegora outcome show <issue>`")
 	}
 	result, _ := cmd.Flags().GetString("result")
 	switch result {

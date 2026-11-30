@@ -1,6 +1,6 @@
 // Package execenv manages isolated per-task execution environments for the daemon.
 // Each task gets its own directory with injected context files. Repositories are
-// checked out on demand by the agent via `multica repo checkout`.
+// checked out on demand by the agent via `delegora repo checkout`.
 package execenv
 
 import (
@@ -198,7 +198,7 @@ type TaskContextForEnv struct {
 	// of the brief.
 	ChatChannelDeliversFiles bool
 	// DocsEnabled is the server's docs_v1 flag from the claim. The brief lists
-	// `multica doc` and mention://doc only when it is true, so agents are not
+	// `delegora doc` and mention://doc only when it is true, so agents are not
 	// sent to an API that answers 403 docs_disabled.
 	DocsEnabled bool
 
@@ -449,7 +449,7 @@ func readablePathSegment(label, fallback, id string) string {
 
 // Prepare creates an isolated execution environment for a task.
 // The workdir starts empty (no repo checkouts). The agent checks out repos
-// on demand via `multica repo checkout <url>`.
+// on demand via `delegora repo checkout <url>`.
 func Prepare(params PrepareParams, logger *slog.Logger) (*Environment, error) {
 	if params.WorkspacesRoot == "" {
 		return nil, fmt.Errorf("execenv: workspaces root is required")

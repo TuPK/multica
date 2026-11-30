@@ -754,9 +754,9 @@ func TestBrief_ListsInputsFeedbackSkillsAndVarCommands(t *testing.T) {
 	for _, want := range []string{
 		"--outcome made", "--outcome partial", // the keys of its own set
 		"slot `report`: at least 1, extension .md", // the file it must attach
-		"multica issue flow set", " score ",        // the command for the variable it sets
+		"delegora issue flow set", " score ",        // the command for the variable it sets
 		"pdf-reader", // the skill it uses
-		"multica issue status",
+		"delegora issue status",
 	} {
 		if !containsAll(brief.Brief, want) {
 			t.Errorf("the brief of the task lacks %q:\n%s", want, brief.Brief)

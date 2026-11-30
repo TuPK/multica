@@ -500,8 +500,8 @@ func (r *ReviewService) fileRoutineIssue(ctx context.Context, ws pgtype.UUID, re
 
 Cite the scorecard figures the review relies on. The server copies them from the stored scorecard.`,
 		start.Format("2006-01"),
-		"`multica review scorecards --period month --json`",
-		"`multica review publish --file <path>`")
+		"`delegora review scorecards --period month --json`",
+		"`delegora review publish --file <path>`")
 	if r.Issues == nil {
 		return errors.New("review routine has no issue service")
 	}

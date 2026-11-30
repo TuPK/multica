@@ -16,7 +16,7 @@ import (
 
 // TaskContextMarkerRelPath is a non-secret marker the daemon writes under the
 // task workdir. The CLI uses it as a fallback daemon-task signal when a child
-// sandbox strips all MULTICA_* env vars before invoking `multica`.
+// sandbox strips all MULTICA_* env vars before invoking `delegora`.
 const TaskContextMarkerRelPath = ".multica/daemon_task_context.json"
 
 // TaskContextMarkerManagedBy is the marker discriminator the CLI checks before
@@ -34,7 +34,7 @@ type taskContextMarkerFile struct {
 // EnsureWorkspacesRootMarker writes a persistent daemon-task marker at
 // {workspacesRoot}/.multica/daemon_task_context.json.
 //
-// The per-workdir marker only protects `multica` invocations whose cwd is
+// The per-workdir marker only protects `delegora` invocations whose cwd is
 // inside the workdir, because the CLI discovers markers by walking *up* from
 // cwd. A sandboxed subprocess that lost every MULTICA_* env var and escaped
 // to the workdir's parent directory sits above that marker, finds no daemon

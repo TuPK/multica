@@ -131,7 +131,7 @@ func TestNotification_SquadResult(t *testing.T) {
 }
 
 // leaderWakeup records a one-time wakeup the leader run left on issueID, the
-// way `multica issue wakeup create` does from inside that run.
+// way `delegora issue wakeup create` does from inside that run.
 func leaderWakeup(t *testing.T, fx squadHandoffFixture, issueID, leaderTask string, enabled bool) {
 	t.Helper()
 	fx.f.Insert(t, "issue_wakeup", testutil.Cols{

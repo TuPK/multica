@@ -174,7 +174,7 @@ func TestDeleteAgentRuntime_OnlineProfileInstanceRefusalSaysStopTheDaemon(t *tes
 }
 
 // The cascade endpoint shares the guard, so it must share the guidance —
-// `multica runtime delete --cascade` is the retry a blocked user reaches for.
+// `delegora runtime delete --cascade` is the retry a blocked user reaches for.
 func TestUnbindAgentsAndDeleteRuntime_ProfileInstanceRefusalCarriesGuidance(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")

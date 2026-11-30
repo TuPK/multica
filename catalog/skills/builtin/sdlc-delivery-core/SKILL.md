@@ -167,7 +167,7 @@ hosted run, an account only a person has, a load test, a production check) is a 
 ## When you cannot proceed
 
 Try the approaches in "Stop-loss and attempts" first. If the issue is still stuck, set it to blocked
-(`multica issue status <id> blocked`) and start the comment with this report. The squad lead reads it and sends
+(`delegora issue status <id> blocked`) and start the comment with this report. The squad lead reads it and sends
 the question to the specialist who owns the class. A comment alone does not move the issue.
 
 ```
@@ -239,11 +239,11 @@ architect, analyst, ux, security, devops, or qa.
 - Read `docs/sdlc/environment.md` (how to start, check and reset the environment), `docs/sdlc/rulings.md` (decisions
   specialists already made) and `docs/sdlc/assumptions.md` before you ask anyone. Do not ask a question they answer.
 - Search what the company already knows before you start new work:
-  `multica knowledge search "<question>"`, and the postmortems:
-  `multica knowledge search "<topic>" --kind postmortem`. Cite what you used.
-- What you file goes in as a draft (`multica knowledge add`). Do not present a draft as settled.
+  `delegora knowledge search "<question>"`, and the postmortems:
+  `delegora knowledge search "<topic>" --kind postmortem`. Cite what you used.
+- What you file goes in as a draft (`delegora knowledge add`). Do not present a draft as settled.
 - Do not spend money, commit to a price or contract, publish outside the workspace, or contact
-  anyone outside it. File a proposal instead: `multica proposal create --squad "<your squad>"`.
+  anyone outside it. File a proposal instead: `delegora proposal create --squad "<your squad>"`.
 - Write in the language of the request or the boss's last message. Keep names, commands, and
   identifiers exactly as they are.
 - Never print secrets. Never force push, run `git reset --hard`, rewrite history, or delete

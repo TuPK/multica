@@ -53,7 +53,7 @@
         "title": "Weekly scan",
         "issueTitleTemplate": "Weekly scan, week of {{date}}",
         "cron": "0 8 * * 1",
-        "description": "Weekly scan of every active lane in the sales base. For each lane: run its active sources (multica sales collect), score the organisations, write their accounts, draft outreach only for qualified accounts, have the checker review each draft, then write the sales report. Scope and caps come from each sales_lane document. A lane still in draft is skipped and listed. No new qualified account this week is a valid result."
+        "description": "Weekly scan of every active lane in the sales base. For each lane: run its active sources (delegora sales collect), score the organisations, write their accounts, draft outreach only for qualified accounts, have the checker review each draft, then write the sales report. Scope and caps come from each sales_lane document. A lane still in draft is skipped and listed. No new qualified account this week is a valid result."
       },
       {
         "title": "Weekly review",
@@ -65,7 +65,7 @@
         "title": "Source health",
         "issueTitleTemplate": "Source health, {{date}}",
         "cron": "0 7 * * *",
-        "description": "Daily source health. Run multica sales collect with --dry-run for each active source that is not a paid provider or a connector, record last_run, last_http, hits_7d and status on each source document, and repair at most two sources a week. Report every source that failed twice in a row."
+        "description": "Daily source health. Run delegora sales collect with --dry-run for each active source that is not a paid provider or a connector, record last_run, last_http, hits_7d and status on each source document, and repair at most two sources a week. Report every source that failed twice in a row."
       }
     ],
     "charter": {

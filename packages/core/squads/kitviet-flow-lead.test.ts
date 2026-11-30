@@ -11,7 +11,7 @@ import { KITVIET_PREVIOUS_AGENT_INSTRUCTIONS, KITVIET_PREVIOUS_SQUAD_INSTRUCTION
 
 const LEAD_SKILL = KITVIET_BUILTIN_SKILLS.find((s) => s.name === "kv--squad-lead")!.content;
 const LEAD_KIND = composeKvAgentInstructions({ kind: "kv_lead" });
-const FLOW_SHOW = "multica issue flow show";
+const FLOW_SHOW = "delegora issue flow show";
 
 describe("the lead reads the flow first", () => {
   it("starts its instructions with the flow check and keeps the old procedure", () => {
@@ -26,8 +26,8 @@ describe("the lead reads the flow first", () => {
   it("tells the lead, in the skill, how to work in each mode", () => {
     const mode = LEAD_SKILL.slice(LEAD_SKILL.indexOf("## Which mode"), LEAD_SKILL.indexOf("## Never"));
     expect(mode).toContain(`\`${FLOW_SHOW} <request id>\``);
-    expect(mode).toContain("multica issue flow plan <request id>");
-    expect(mode).toContain("multica issue flow advance <request id>");
+    expect(mode).toContain("delegora issue flow plan <request id>");
+    expect(mode).toContain("delegora issue flow advance <request id>");
     expect(mode).toContain("--blocked");
     expect(mode).toContain('{"managed": false}');
     expect(mode).toContain("Follow the steps below as written");

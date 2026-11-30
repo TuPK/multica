@@ -57,9 +57,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 从命令行保存草稿：
 
 ```bash
-multica knowledge add --kb market --title "Acme 定价，三月" --file notes.md
-multica knowledge add --kb product --title "结账规格" --text "..." --source-issue MUL-123
-multica knowledge add --kb market --title "竞争对手定价页" --url https://example.com/pricing
+delegora knowledge add --kb market --title "Acme 定价，三月" --file notes.md
+delegora knowledge add --kb product --title "结账规格" --text "..." --source-issue MUL-123
+delegora knowledge add --kb market --title "竞争对手定价页" --url https://example.com/pricing
 ```
 
 `--file`、`--text` 和 `--url` 三者只能选一个。URL 只在草稿发布时才会抓取。`--source-issue` 记录文档的来源，使文档可以链接回对应任务。`--idempotency-key` 使重试返回同一份草稿，而不是再创建一份；默认值由参数推导。
@@ -73,8 +73,8 @@ multica knowledge add --kb market --title "竞争对手定价页" --url https://
 **资料库** 标签页列出文档，可按知识库和状态筛选：全部、已发布、草稿或失败。搜索在知识页面中进行，每个结果显示分数和来源。搜索不会调用语言模型。
 
 ```bash
-multica knowledge search "我们对年度定价做过什么决定" --kb company --limit 5
-multica knowledge list --kb market --state published
+delegora knowledge search "我们对年度定价做过什么决定" --kb company --limit 5
+delegora knowledge list --kb market --state published
 ```
 
 搜索总会返回最接近的匹配结果，即使没有一个真正相关，因此需要检查结果是否与问题有关。每个结果都有分数，分数只说明匹配的接近程度，不代表结果正确。

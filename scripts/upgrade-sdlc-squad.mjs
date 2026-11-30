@@ -7,7 +7,7 @@
 //   node scripts/upgrade-sdlc-squad.mjs [--template sdlc_greenfield|sdlc_maintenance|sales_loop] [--apply]
 //
 // Without --apply it writes nothing: it reports what would change and asks the server to check the
-// workflow write (a dry run). It reads the server, workspace and token of `multica login` from
+// workflow write (a dry run). It reads the server, workspace and token of `delegora login` from
 // ~/.multica/config.json (override with MULTICA_SERVER_URL, MULTICA_WORKSPACE_ID, MULTICA_TOKEN).
 // It bundles packages/core/squads/upgrade.ts with the repo's esbuild.
 
@@ -29,7 +29,7 @@ const server = (process.env.MULTICA_SERVER_URL ?? cfg.server_url ?? "").replace(
 const workspaceId = process.env.MULTICA_WORKSPACE_ID ?? cfg.workspace_id;
 const token = process.env.MULTICA_TOKEN ?? cfg.token;
 if (!server || !workspaceId || !token) {
-  console.error("Missing server, workspace or token: run `multica login`, or set MULTICA_SERVER_URL, MULTICA_WORKSPACE_ID and MULTICA_TOKEN.");
+  console.error("Missing server, workspace or token: run `delegora login`, or set MULTICA_SERVER_URL, MULTICA_WORKSPACE_ID and MULTICA_TOKEN.");
   process.exit(1);
 }
 

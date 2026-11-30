@@ -14,17 +14,17 @@ import (
 
 func TestIssueFlowHelp(t *testing.T) {
 	want := map[string][]string{
-		"show":     {"multica issue flow show <id>", "not_managed", "step", "tasks"},
+		"show":     {"delegora issue flow show <id>", "not_managed", "step", "tasks"},
 		"plan":     {"--switch", "key=value", "--blocked", "--missing", "plan step"},
 		"advance":  {"idempotent", "do not set the status of the request"},
-		"switch":   {"multica issue flow switch <id> <key> <value>"},
+		"switch":   {"delegora issue flow switch <id> <key> <value>"},
 		"resume":   {"--to-step", "--reset-rework", "--reset-loops", "--skip-cancelled", "--acknowledge-skip-checkpoint", "squad"},
 		"detach":   {"--cancel-tasks", "ordinary sub-issues"},
-		"start":    {"multica issue flow start <id>", "--workflow", "--trial", "multica issue flow start MUL-12 --workflow", "rehearsal"},
-		"complete": {"multica issue flow complete <id> <step>", "--verdict", "--set", "--blocked", "plan"},
-		"vars":     {"multica issue flow vars <id>", "comma separated", "role the variable names"},
-		"set":      {"multica issue flow set <task-id> <key> <value>", "while the task is open", "requires a variable"},
-		"exits":    {"multica issue flow exits <id>", "manual step", "human checkpoint"},
+		"start":    {"delegora issue flow start <id>", "--workflow", "--trial", "delegora issue flow start MUL-12 --workflow", "rehearsal"},
+		"complete": {"delegora issue flow complete <id> <step>", "--verdict", "--set", "--blocked", "plan"},
+		"vars":     {"delegora issue flow vars <id>", "comma separated", "role the variable names"},
+		"set":      {"delegora issue flow set <task-id> <key> <value>", "while the task is open", "requires a variable"},
+		"exits":    {"delegora issue flow exits <id>", "manual step", "human checkpoint"},
 	}
 	commands := map[string]bool{}
 	for _, c := range issueFlowCmd.Commands() {
@@ -52,7 +52,7 @@ func TestIssueFlowHelp(t *testing.T) {
 	if flag := issueStatusCmd.Flag("outcome"); !strings.Contains(flag.Usage, "verdict key of your task") {
 		t.Errorf("the --outcome help of `issue status` does not say a task has verdicts of its own: %q", flag.Usage)
 	}
-	if !strings.Contains(issueStatusCmd.Long, "multica issue flow") {
+	if !strings.Contains(issueStatusCmd.Long, "delegora issue flow") {
 		t.Errorf("`issue status` help does not point at the flow commands:\n%s", issueStatusCmd.Long)
 	}
 }

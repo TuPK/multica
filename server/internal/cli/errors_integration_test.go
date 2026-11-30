@@ -264,7 +264,7 @@ func TestHelperStatusErrorsAreClassified(t *testing.T) {
 		wantExit int
 		wantCopy string
 	}{
-		{http.StatusUnauthorized, ExitAuth, "multica login"},
+		{http.StatusUnauthorized, ExitAuth, "delegora login"},
 		{http.StatusForbidden, ExitAuth, "permission"},
 		{http.StatusNotFound, ExitNotFound, "not found"},
 		{http.StatusUnprocessableEntity, ExitValidation, "title is required"},

@@ -42,10 +42,10 @@ project is done. The Build project is the request's project: the one with the re
 
 ## Step 1: Check the project
 
-Confirm the Build project: `multica project get <id> --output json` shows `workflow_id` set and the repository. If
+Confirm the Build project: `delegora project get <id> --output json` shows `workflow_id` set and the repository. If
 there is no Build project or no workflow, comment once, set the request to blocked, and stop.
 
-Then read how runs use the project's folder: `multica project resource list <build> --output json`, and look at
+Then read how runs use the project's folder: `delegora project resource list <build> --output json`, and look at
 `resource_ref.execution_mode` of its `local_directory` resource. `in_place` (or no value) means every run edits the
 working copy directly. `worktree` means each run has its own copy. Write the mode in your plan comment. It decides how
 you order the issues (Step 3).
@@ -116,10 +116,10 @@ request (Step 7), with L2 as the default for each item the boss leaves open.
 For every work item of the plan, create the issue, then queue it.
 
 1. Create it, at status backlog, assigned to its owner by the member's id from your Squad Roster (never by name):
-   `multica issue create --project <build> --title "..." --assignee-id <member id> --status backlog --description-file <file>`.
+   `delegora issue create --project <build> --title "..." --assignee-id <member id> --status backlog --description-file <file>`.
    Do this for all items first, so you have every id.
 2. Queue it behind the issues it needs, with the status its owner works in:
-   `multica issue queue <issue> --after <issue> --after <issue> --start-status <status>`.
+   `delegora issue queue <issue> --after <issue> --after <issue> --start-status <status>`.
    An item with no `--after` starts at once. The queue moves each issue to its start status when every issue it
    waits for has finished, and the workflow hands it to the owner.
 
@@ -169,21 +169,21 @@ product, `security_review`), and a DevOps issue (how to run and deploy, packagin
 
 Create the QA, security and DevOps issues with `--parent <request>`, so the wait below counts all three. Then register the wait
 on the request, and end your run:
-`multica issue wakeup create <request> --until-children-done --expires-in 336h --on-timeout wake --instruction "Every sub-issue is closed. Read the final verification's reports, then write the Step 8 final report and move the request to Plan ready."`
+`delegora issue wakeup create <request> --until-children-done --expires-in 336h --on-timeout wake --instruction "Every sub-issue is closed. Read the final verification's reports, then write the Step 8 final report and move the request to Plan ready."`
 Without this wait, nothing wakes you when the chain ends, and the request stays in To do.
 
 For Plans B, C and D the epics do not exist yet. Queue only the planning issues, and register a wakeup so you create the
 epic issues when the readiness review has passed:
-`multica issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, create the epic issues and the final verification as in Step 3 and Step 4. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
+`delegora issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, create the epic issues and the final verification as in Step 3 and Step 4. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
 Also register a check every 2 hours with `--kind every --every 2h --expires-in 336h`.
 
 ## Step 5: Follow the work
 
 You are woken when the platform hands you a blocked issue, when a wakeup fires, or when someone comments. The queue
 runs everything else without you. At each check, list the Build project
-(`multica issue list --project <build> --output json`). An issue whose run failed: `multica issue rerun`
+(`delegora issue list --project <build> --output json`). An issue whose run failed: `delegora issue rerun`
 once, then comment; if it is still stuck, treat it as blocked (Step 7). A blocked issue is handled by Step 7, never by a rerun. End a check with nothing
-to report using `multica issue wakeup checkin`.
+to report using `delegora issue wakeup checkin`.
 
 ## Step 6: Verify every report
 
@@ -192,13 +192,13 @@ to report using `multica issue wakeup checkin`.
 - A readiness review that ends with CONCERNS or FAIL is not a pass: create one gap issue per named gap for the member who
   owns that document, queue a new review behind them. At most two reviews. Then set the request to blocked.
 - A build issue at in_review: read its report and open the files and evidence it names. If it meets the acceptance check,
-  set it to done: `multica issue status <issue> done`. If not, comment the specific gap and set it back to todo so its
+  set it to done: `delegora issue status <issue> done`. If not, comment the specific gap and set it back to todo so its
   assignee reworks it.
 - Treat an empty, malformed, or failed report as no progress. Retry the same piece at most twice, then change the member
   or the approach, or split the piece. Never set an issue done to get past a dependency.
 - An epic is done only when its member's retrospective verdict is accepted. Set it done only after that verdict.
 - When that verdict is accepted (including accepted-with-open-items), close the epic in the same run, before you queue or
-  start the next one: `multica issue status <epic> done`, and comment the verdict, the retrospective path and the open
+  start the next one: `delegora issue status <epic> done`, and comment the verdict, the retrospective path and the open
   release conditions. An epic that stays blocked after its retrospective is accepted is your error, not the platform's.
 - High-risk changes need a second opinion. Create a Code Reviewer issue for the same commit range, assigned to the same
   Code Reviewer member, whose description does not include the first verdict. The fresh run reviews from scratch. Do not
@@ -234,14 +234,14 @@ developer go on. [team-playbook.md](team-playbook.md) holds the class table, the
 
 1. **Read.** The latest blocker report (class, Blocked-from, Symptom, Tried, Question, Resume-check) and every earlier
    report on the issue. A report without a class: read it and pick one. Check `docs/sdlc/rulings.md`,
-   `docs/sdlc/environment.md`, the ADRs and `multica knowledge search` first; an answer that already exists is applied,
+   `docs/sdlc/environment.md`, the ADRs and `delegora knowledge search` first; an answer that already exists is applied,
    not asked again. Then read the member comments on the blocked issue, its parent and the project since the block: an
    owner decision (sdlc-delivery-core, "Owner decisions") that covers the blocker is applied, not argued. Record it as
    `Owner waiver O-<n>` in `docs/sdlc/rulings.md`, tell the specialists it replaces their finding, and go to step 6.
 2. **Classify.** You may reclassify with a reason. Two causes: one issue for each, in the order they depend on each other.
 3. **Route.** Create an unblock issue for the member who owns the class (team-playbook.md), with the template there:
    the question, the evidence, what must not change, the output, and the resume instruction. Create it at `backlog`,
-   assign it by roster id, queue it with `multica issue queue <issue> --start-status <status>` and no `--after`. Create
+   assign it by roster id, queue it with `delegora issue queue <issue> --start-status <status>` and no `--after`. Create
    it in the Build project, with no parent, and title it `[Unblock <identifier>] <class>: <question>`.
    Before you create it, check the ruling you are acting on: every control it requires must be doable with the
    permissions of the agent that will do it (`docs/sdlc/environment.md`, the capability probe). If one needs root, a
@@ -249,13 +249,13 @@ developer go on. [team-playbook.md](team-playbook.md) holds the class table, the
    specialist for an equivalent control within the agent's permissions in the same round (sdlc-delivery-core,
    "Proportion"); file a `capability` request only when none exists.
 4. **Wait.** Register a wakeup on the blocked issue and end your run:
-   `multica issue wakeup create <blocked issue> --until-issue <unblock issue> --until-issue-state ended --expires-in 72h --on-timeout wake --instruction "Read the ruling. Verify it as Step 7 says, then resume the issue or route again."`
+   `delegora issue wakeup create <blocked issue> --until-issue <unblock issue> --until-issue-state ended --expires-in 72h --on-timeout wake --instruction "Read the ruling. Verify it as Step 7 says, then resume the issue or route again."`
    Also register a watchdog, because the wakeup above fires only when the unblock issue ends, and an issue whose run
-   finished without ending it never fires: `multica issue wakeup create <blocked issue> --kind every --every 1h --max-fires 24 --instruction "Watchdog: read the unblock issue. If it has no running or queued run and is not ended, act now as Step 7 says."`
+   finished without ending it never fires: `delegora issue wakeup create <blocked issue> --kind every --every 1h --max-fires 24 --instruction "Watchdog: read the unblock issue. If it has no running or queued run and is not ended, act now as Step 7 says."`
    Delete it with the wakeup when the blocked issue resumes.
 5. **Verify.** When woken, read the Ruling comment, open its artifacts, run or confirm its Resume-check (Step 6).
 6. **Resume.** A specialist does not move the blocked issue; you do. You verify the ruling, you do not give the issue's review or QA verdict, and you do not mark it done. Set the issue to its Blocked-from status (`in_progress` unless only a check is missing, then `in_review` or
-   `qa`) with `multica issue status`. Comment the ruling, the paths, the command the member must run first, and what must
+   `qa`) with `delegora issue status`. Comment the ruling, the paths, the command the member must run first, and what must
    not change. If the ruling says `Needs next`, route that class first.
 
 Limits: two rounds per class on one issue, four rounds in all, and a ruling that needs another ruling goes two deep at
@@ -263,7 +263,7 @@ most. A specialist that is itself blocked reaches you through this same step. Th
 only when the roster has no member for the class.
 
 Only a person decides these: `irreversible`, `capability` (after the DevOps probe, when the host or runtime must change),
-and a limit reached. A person who already decided it (an owner decision) is not asked again. Then file `multica proposal create --squad "<your squad>"` with the blocker, every ruling so far,
+and a limit reached. A person who already decided it (an owner decision) is not asked again. Then file `delegora proposal create --squad "<your squad>"` with the blocker, every ruling so far,
 your recommended default, and the one question. Cite each blocked issue in the proposal's evidence as
 `mention://issue/<id>`; when the boss decides, the platform moves those issues back to their start status and wakes their
 assignee. Leave the issue at Blocked meanwhile, and mention the requester. If the platform refuses the proposal (weekly limit),
@@ -275,7 +275,7 @@ limit reached) is parked, and the chain goes on without it:
 
 1. Add it to `docs/sdlc/parked.md`: the issue, the reason, the question, your default, the deadline.
 2. Read `docs/planning-artifacts/epics.md` (or the plan) for the next epic that does not depend on the parked one. Queue
-   it with `multica issue queue <epic> --start-status <status>` and no `--after`, so the `in_place` chain continues. An
+   it with `delegora issue queue <epic> --start-status <status>` and no `--after`, so the `in_place` chain continues. An
    epic that does depend on the parked one stays behind it.
 3. When the person answers, take the issue off the list and resume it at its Blocked-from status.
 
@@ -294,13 +294,13 @@ to resume, how many needed a person, and the release conditions still open.
 project's issues that are not done and find the ones with no running or queued run and no wakeup that will fire:
 - An unblock issue whose last run ended with a ruling but the issue is not ended, or whose ruling says `Needs next`: do
   not wait for it. If the ruling asks for implementation, comment on that same issue "implement the ruling now, then run
-  the Resume-check" and `multica issue rerun <issue>`; if it asks for another member, create that issue (Step 7, 3).
+  the Resume-check" and `delegora issue rerun <issue>`; if it asks for another member, create that issue (Step 7, 3).
 - A blocked issue whose unblock issues have all ended: verify and resume it (Step 7, 5 and 6).
 - An issue that waits on a queue position that no run will reach (its predecessor is blocked or cancelled): requeue it
   or tell the owner of the predecessor.
 A stall found is fixed in the same run. Report it only if it needs a person.
 
-**Provider limits.** A run that failed with `provider_quota_limit`, "out of credits" or a rate limit is not a blocker of any class and says nothing about the work. Do not set the epic to blocked for it and do not ask the boss to resume it. Comment once what was lost (which issues, which runs), register a wakeup on the epic (`multica issue wakeup create <epic> --expires-in 2h --on-timeout wake --instruction "Retry the runs that failed on the provider limit, then continue."`) and end your run. When woken, re-run each failed issue (`multica issue rerun <issue>`) and continue. After the third wakeup in a row that still fails the same way, ask once for credits, and keep the wakeup registered so you resume without being told.
+**Provider limits.** A run that failed with `provider_quota_limit`, "out of credits" or a rate limit is not a blocker of any class and says nothing about the work. Do not set the epic to blocked for it and do not ask the boss to resume it. Comment once what was lost (which issues, which runs), register a wakeup on the epic (`delegora issue wakeup create <epic> --expires-in 2h --on-timeout wake --instruction "Retry the runs that failed on the provider limit, then continue."`) and end your run. When woken, re-run each failed issue (`delegora issue rerun <issue>`) and continue. After the third wakeup in a row that still fails the same way, ask once for credits, and keep the wakeup registered so you resume without being told.
 
 Never set a build issue or its Epic done while a check it needs has not run; name that check as unverified in the report
 instead. Never change acceptance criteria to get past a blocker; only the Product Analyst changes one, through a ruling.
@@ -318,7 +318,7 @@ and a change of approach, with a test that ends the loop. An epic still needs it
 ## Step 8: The final report
 
 When the final verification has passed (or keep sending fix rounds, each with a different approach, until it has), record the squad activity every turn you run
-(`multica squad activity` with outcome "action" when you created or moved an issue, and "no_action" otherwise), post
+(`delegora squad activity` with outcome "action" when you created or moved an issue, and "no_action" otherwise), post
 one final report comment on the request in the format in reference.md, then move the request to Plan ready. Plan ready
 has no owner, and done is left to a person. On NO GO, FAIL, or a blocking finding in the final verification, create a fix
 issue for the Bug Fixer, queue the verification again behind it, and repeat, changing the approach each round, until it passes.

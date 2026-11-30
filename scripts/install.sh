@@ -7,7 +7,7 @@
 # Install CLI + provision self-host server:
 #   curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server
 #
-# After installation, run `multica setup` to configure your environment.
+# After installation, run `delegora setup` to configure your environment.
 #
 set -euo pipefail
 
@@ -60,8 +60,8 @@ print_remote_server_token_hint() {
   printf "     1. On your local computer, open ${CYAN}https://multica.ai/settings?tab=tokens${RESET}\n"
   printf "        and create a token under ${BOLD}Settings > API Tokens${RESET}.\n"
   printf "     2. On this server, run:\n"
-  printf "        ${CYAN}multica login --token <YOUR_TOKEN>${RESET}\n"
-  printf "        ${CYAN}multica daemon start${RESET}\n"
+  printf "        ${CYAN}delegora login --token <YOUR_TOKEN>${RESET}\n"
+  printf "        ${CYAN}delegora daemon start${RESET}\n"
   printf "\n"
 }
 
@@ -238,7 +238,7 @@ install_cli_brew() {
       rm -f "$brew_log"
       ok "Delegora CLI already installed via Homebrew"
     else
-      warn "Failed to install multica via Homebrew. Falling back to GitHub Releases binary install."
+      warn "Failed to install delegora via Homebrew. Falling back to GitHub Releases binary install."
       _dump_brew_log "$brew_log"
       rm -f "$brew_log"
       return 1
@@ -276,14 +276,14 @@ install_cli_binary() {
   # installs can override the first choice with MULTICA_BIN_DIR.
   local bin_dir="${MULTICA_BIN_DIR:-/usr/local/bin}"
   if [ -w "$bin_dir" ]; then
-    mv "$tmp_dir/multica" "$bin_dir/multica"
+    mv "$tmp_dir/multica" "$bin_dir/delegora"
   elif command_exists sudo; then
-    sudo mv "$tmp_dir/multica" "$bin_dir/multica"
+    sudo mv "$tmp_dir/multica" "$bin_dir/delegora"
   else
     bin_dir="$HOME/.local/bin"
     mkdir -p "$bin_dir"
-    mv "$tmp_dir/multica" "$bin_dir/multica"
-    chmod +x "$bin_dir/multica"
+    mv "$tmp_dir/multica" "$bin_dir/delegora"
+    chmod +x "$bin_dir/delegora"
     # Add to PATH if not already there
     if ! echo "$PATH" | tr ':' '\n' | grep -q "^$bin_dir$"; then
       export PATH="$bin_dir:$PATH"
@@ -292,7 +292,7 @@ install_cli_binary() {
   fi
 
   rm -rf "$tmp_dir"
-  ok "Delegora CLI installed to $bin_dir/multica"
+  ok "Delegora CLI installed to $bin_dir/delegora"
 }
 
 add_to_path() {
@@ -379,10 +379,10 @@ upgrade_cli_brew() {
 }
 
 install_cli() {
-  if command_exists multica; then
+  if command_exists delegora; then
     local current_ver
-    # `multica version` outputs "multica 0.3.23 (commit: f46b929eb, built: 2026-06-16T10:11:56Z)" — extract just the version
-    current_ver=$(multica version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
+    # `delegora version` outputs "multica 0.3.23 (commit: f46b929eb, built: 2026-06-16T10:11:56Z)" — extract just the version
+    current_ver=$(delegora version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
 
     local latest_ver
     latest_ver=$(get_latest_version)
@@ -412,7 +412,7 @@ install_cli() {
     fi
 
     local new_ver
-    new_ver=$(multica version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
+    new_ver=$(delegora version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
     ok "Delegora CLI upgraded ($current_ver → $new_ver)"
     return 0
   fi
@@ -424,8 +424,8 @@ install_cli() {
   fi
 
   # Verify
-  if ! command_exists multica; then
-    fail "CLI installed but 'multica' not found on PATH. You may need to restart your shell."
+  if ! command_exists delegora; then
+    fail "CLI installed but 'delegora' not found on PATH. You may need to restart your shell."
   fi
 }
 
@@ -564,8 +564,8 @@ run_default() {
   printf "\n"
   printf "  ${BOLD}Next: configure your environment${RESET}\n"
   printf "\n"
-  printf "     ${CYAN}multica setup${RESET}                # Connect to Delegora Cloud (multica.ai)\n"
-  printf "     ${CYAN}multica setup self-host${RESET}       # Connect to a self-hosted server\n"
+  printf "     ${CYAN}delegora setup${RESET}                # Connect to Delegora Cloud (multica.ai)\n"
+  printf "     ${CYAN}delegora setup self-host${RESET}       # Connect to a self-hosted server\n"
   printf "\n"
   print_remote_server_token_hint
   printf "  ${BOLD}Self-hosting?${RESET} Install the server first:\n"
@@ -598,7 +598,7 @@ run_with_server() {
   printf "\n"
   printf "  ${BOLD}Next: configure your CLI to connect${RESET}\n"
   printf "\n"
-  printf "     ${CYAN}multica setup self-host${RESET}   # Configure + authenticate + start daemon\n"
+  printf "     ${CYAN}delegora setup self-host${RESET}   # Configure + authenticate + start daemon\n"
   printf "\n"
   printf "  ${BOLD}Login:${RESET} configure ${CYAN}RESEND_API_KEY${RESET} in .env for email codes,\n"
   printf "  or read the generated code from backend logs when Resend is unset.\n"
@@ -627,8 +627,8 @@ run_stop() {
     warn "No Delegora installation found at $INSTALL_DIR"
   fi
 
-  if command_exists multica; then
-    multica daemon stop 2>/dev/null && ok "Daemon stopped" || true
+  if command_exists delegora; then
+    delegora daemon stop 2>/dev/null && ok "Daemon stopped" || true
   fi
 
   printf "\n"
@@ -661,7 +661,7 @@ main() {
         echo "  MULTICA_SELFHOST_REF  Git ref to check out for self-host assets"
         echo "                        (default: latest release tag, falling back to main)"
         echo ""
-        echo "After installation, run 'multica setup' to configure your environment."
+        echo "After installation, run 'delegora setup' to configure your environment."
         exit 0
         ;;
       *) warn "Unknown option: $1" ;;

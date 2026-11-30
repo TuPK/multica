@@ -1,6 +1,6 @@
 // Package quickstart installs the team's Claude Code setup on a machine:
 // the claude CLI, plugin marketplaces, plugins and workspace skills. The
-// server sends the bundle and the daemon or the `multica quickstart` command
+// server sends the bundle and the daemon or the `delegora quickstart` command
 // runs the install, so both paths share this code.
 package quickstart
 

@@ -26,7 +26,7 @@ func BuildNewCommentsHint(issueID, triggerCommentID, triggerThreadID, newComment
 		"%d new comment(s) on this issue since your last run, across all threads — "+
 			"the server computed this delta, and reading it is the scan workflow step 2 requires. "+
 			"Read exactly those comments with "+
-			"`multica issue comment list %s --since %s --compact --output json` "+
+			"`delegora issue comment list %s --since %s --compact --output json` "+
 			"(every comment created after that anchor, in every thread — it also returns the triggering comment and your own replies, "+
 			"which the count above excludes, so expect more rows than that number).",
 		newCommentCount, issueID, newCommentsSince,
@@ -38,7 +38,7 @@ func BuildNewCommentsHint(issueID, triggerCommentID, triggerThreadID, newComment
 	}
 	return fmt.Sprintf(
 		"%s Triggering thread in full, if resumed memory is not enough for the reply: "+
-			"`multica issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
+			"`delegora issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
 		delta, issueID, threadID,
 	)
 }
@@ -76,7 +76,7 @@ func BuildResumedCommentsHint(issueID, triggerCommentID, triggerThreadID string)
 			"No other new comments on this issue since your last run — this turn's issue-wide delta is empty, "+
 			"which answers the scan workflow step 2 requires. "+
 			"Triggering thread in full, if resumed memory is not enough for the reply: "+
-			"`multica issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
+			"`delegora issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
 		issueID, threadID,
 	)
 }
@@ -99,17 +99,17 @@ func BuildResumedUnknownDeltaCommentsHint(issueID, triggerCommentID, triggerThre
 		return fmt.Sprintf(
 			"You're resuming the prior session, and the triggering comment is already included above. "+
 				"This turn carries no issue-wide comment delta, so nothing here answers the scan workflow step 2 requires — run it: "+
-				"`multica issue comment list %s --roots-only --summary --compact --output json`.\n\n",
+				"`delegora issue comment list %s --roots-only --summary --compact --output json`.\n\n",
 			issueID,
 		)
 	}
 	return fmt.Sprintf(
 		"You're resuming the prior session, and the triggering comment is already included above. "+
 			"This turn carries no issue-wide comment delta, so nothing here answers the scan workflow step 2 requires — run it: "+
-			"`multica issue comment list %s --roots-only --summary --compact --output json`, "+
+			"`delegora issue comment list %s --roots-only --summary --compact --output json`, "+
 			"and expand what its `last_activity_at` shows has moved. "+
 			"Triggering thread in full, if resumed memory is not enough for the reply: "+
-			"`multica issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
+			"`delegora issue comment list %s --thread %s --tail 30 --compact --output json`.\n\n",
 		issueID, issueID, threadID,
 	)
 }
@@ -146,7 +146,7 @@ func BuildColdCommentsHint(issueID, triggerCommentID, triggerThreadID string) st
 	// routing value (MUL-5721 OPT-1).
 	return fmt.Sprintf(
 		"Triggering thread: "+
-			"`multica issue comment list %s --thread %s --tail 30 --compact --output json` "+
+			"`delegora issue comment list %s --thread %s --tail 30 --compact --output json` "+
 			"(that thread's root + its 30 newest replies). "+
 			"The scan that workflow step 2 requires is the same command with `--roots-only --summary` in place of `--thread ... --tail 30`.\n\n",
 		issueID, threadID,
@@ -195,7 +195,7 @@ func buildCommentReplyInstructionsSlim(provider, issueID, triggerCommentID strin
 	if squadLeader {
 		lead = "Unless your outcome is `no_action`, post your reply as a comment — always use the trigger comment ID below, "
 	}
-	post := fmt.Sprintf("multica issue comment add %s --parent %s --content-file ./reply.md --output table", issueID, triggerCommentID)
+	post := fmt.Sprintf("delegora issue comment add %s --parent %s --content-file ./reply.md --output table", issueID, triggerCommentID)
 	if runtimeGOOS == "windows" {
 		return lead +
 			"do NOT reuse --parent values from previous turns in this session.\n\n" +
@@ -217,7 +217,7 @@ func buildCommentReplyInstructionsSlim(provider, issueID, triggerCommentID strin
 // to that original thread. It used to be a hand-written bash one-liner in
 // prompt.go, which PowerShell 5.1 cannot parse (MUL-10271).
 func BuildWakeupReplyInstructions(issueID, deliveryCommentID string) string {
-	post := fmt.Sprintf("multica issue comment add %s --parent %s --content-file ./reply.md --output table", issueID, deliveryCommentID)
+	post := fmt.Sprintf("delegora issue comment add %s --parent %s --content-file ./reply.md --output table", issueID, deliveryCommentID)
 	if runtimeGOOS == "windows" {
 		return "Post your result in the original delivery thread — this is not a new comment trigger. Write the body file first — never pipe via `--content-stdin` (PowerShell drops non-ASCII; full rules: ## Comment Formatting above). Use the variant for the shell your command tool runs:\n\n" +
 			gatedReplyPost(post) +
@@ -269,7 +269,7 @@ func gatedReplyPost(post string) string {
 // threadID. A doc run gets no `## Comment Formatting` section, so the Windows
 // variant carries the file-first encoding rule itself.
 func BuildDocCommentReplyInstructions(docID, threadID string) string {
-	post := fmt.Sprintf("multica doc comment add %s --parent %s --content-file ./reply.md --output table", docID, threadID)
+	post := fmt.Sprintf("delegora doc comment add %s --parent %s --content-file ./reply.md --output table", docID, threadID)
 	if runtimeGOOS == "windows" {
 		return "Write the reply to a UTF-8 file in your working directory with your file-write tool — never pipe via `--content-stdin` (PowerShell drops non-ASCII). Use the variant for the shell your command tool runs:\n\n" +
 			gatedReplyPost(post) +
@@ -332,7 +332,7 @@ func BuildMultiThreadCommentReplyInstructions(issueID string, targets []ThreadRe
 	// byte-for-byte.
 	lead := "This run coalesced comments from %d DISTINCT threads. Post ONE reply per thread"
 	if squadLeader {
-		lead = "This run coalesced comments from %d DISTINCT threads. **If your outcome is `no_action`, skip this ENTIRE fan-out block — post no replies at all and exit via `multica squad activity` as your leader rules direct; everything below applies only otherwise.** Otherwise, post ONE reply per thread"
+		lead = "This run coalesced comments from %d DISTINCT threads. **If your outcome is `no_action`, skip this ENTIRE fan-out block — post no replies at all and exit via `delegora squad activity` as your leader rules direct; everything below applies only otherwise.** Otherwise, post ONE reply per thread"
 	}
 	return fmt.Sprintf(
 		lead+" — %d in total. This OVERRIDES the \"post exactly one comment per run\" rule: for THIS run multiple replies are required and correct. Do NOT merge separate threads into one comment or post twice in the same thread.\n\n"+

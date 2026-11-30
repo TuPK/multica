@@ -23,7 +23,7 @@ C'est un choix délibéré. Les agents doivent installer des dépendances, lance
 
 Choisissez celle qui correspond à votre infrastructure — elles sont classées de la plus légère à la plus robuste :
 
-1. **Utilisateur Unix dédié.** Créez un utilisateur `multica`, donnez-lui uniquement les dépôts et les identifiants dont les agents ont besoin, et faites tourner le daemon sous cet utilisateur. Votre propre compte reste intact.
+1. **Utilisateur Unix dédié.** Créez un utilisateur `delegora`, donnez-lui uniquement les dépôts et les identifiants dont les agents ont besoin, et faites tourner le daemon sous cet utilisateur. Votre propre compte reste intact.
 2. **Conteneur.** Faites tourner le daemon dans un conteneur avec uniquement les montages et les secrets dont les agents ont besoin.
 3. **Machine virtuelle.** Isolation complète, au prix du provisionnement d'une machine.
 
@@ -51,7 +51,7 @@ Sous Linux, les exécutions Codex tournaient auparavant dans le sandbox `workspa
 Le daemon journalise le mode de sandbox effectif au niveau warn lorsqu'une exécution démarre sans sandbox :
 
 ```bash
-multica daemon logs --lines 200 | grep "codex sandbox"
+delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
 Pour confirmer la configuration Codex effective, lisez le bloc géré dans le `config.toml` situé sous le `CODEX_HOME` de l'exécution — la section comprise entre les marqueurs `# BEGIN multica-managed` et `# END multica-managed` est écrite par le daemon à chaque exécution.

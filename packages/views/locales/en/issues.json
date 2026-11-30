@@ -2649,7 +2649,7 @@
       "ask_agent_hint": "{{name}} will get this issue's code ready, then start the environment. If the project has no environment config, it works out how to start it.",
       "ask_any_agent_hint": "The agent will get this issue's code ready, then start the environment. If the project has no environment config, it works out how to start it.",
       "ask_failed": "Couldn't ask the agent",
-      "agent_instruction": "Start the environment: get this issue's code ready, then run `multica env start` for the environments the project declares; if it declares none, work out how to start it yourself. Keep it running and reply with its address."
+      "agent_instruction": "Start the environment: get this issue's code ready, then run `delegora env start` for the environments the project declares; if it declares none, work out how to start it yourself. Keep it running and reply with its address."
     },
     "log": {
       "title": "{{name}} · Logs",

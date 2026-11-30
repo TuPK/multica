@@ -27,7 +27,7 @@ func TestBriefingDeclarationBlockFollowsEffectsFlag(t *testing.T) {
 	if len(on) != 1 || on[0].Title != briefingEffectsTitle {
 		t.Fatalf("effects on: blocks = %+v, want one declaration block", on)
 	}
-	if !strings.Contains(on[0].Body, "multica effect declare") || !strings.Contains(on[0].Body, "exit 3") {
+	if !strings.Contains(on[0].Body, "delegora effect declare") || !strings.Contains(on[0].Body, "exit 3") {
 		t.Fatalf("declaration block does not name the command and the exit codes: %s", on[0].Body)
 	}
 

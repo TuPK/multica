@@ -26,11 +26,11 @@ const skill = (name: string) => {
 
 const bodyOf = (name: string) => [skill(name).content, ...skill(name).files.map((f) => f.content)].join("\n");
 
-/** Every `multica research <command>` an instruction or skill mentions. */
+/** Every `delegora research <command>` an instruction or skill mentions. */
 const commandsIn = (text: string) =>
-  [...text.matchAll(/multica research ([a-z][a-z-]*)/g)].map((m) => m[1]!);
+  [...text.matchAll(/(?:multica|delegora) research ([a-z][a-z-]*)/g)].map((m) => m[1]!);
 
-/** The subcommands of `multica research`, read from the CLI source so the skills cannot drift from it. */
+/** The subcommands of `delegora research`, read from the CLI source so the skills cannot drift from it. */
 const CLI_COMMANDS = [
   ...readFileSync(resolve(__dirname, "../../../server/cmd/multica/cmd_research.go"), "utf8").matchAll(
     /^var research([A-Za-z]+)Cmd = &cobra\.Command\{\n\tUse:\s+"([a-z][a-z-]*)/gm,
@@ -119,7 +119,7 @@ describe("research lab template", () => {
   });
 
   it("makes the lead follow the quality gate instead of deciding itself", () => {
-    expect(RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS.lab_lead).toContain("multica research gate");
+    expect(RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS.lab_lead).toContain("delegora research gate");
     expect(RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS.lab_lead).toContain("You do not decide to continue or stop yourself");
     expect(RESEARCH_LAB_TEMPLATE.instructions).toContain("Delegate only to the members listed on your Squad Roster");
     expect(RESEARCH_LAB_TEMPLATE.instructions).toContain("research-lab-delivery-core");
@@ -185,7 +185,7 @@ describe("research lab skills", () => {
     expect(core).toContain("**A paper without an abstract is not summarised.**");
     expect(core).toContain("`max_rounds` (default 3, never above 5)");
     expect(core).toContain("**Never print an API key.**");
-    expect(core).toContain("multica attachment download");
+    expect(core).toContain("delegora attachment download");
     for (const code of ["MISSING_ABSTRACT", "SCORED_FROM_TITLE_ONLY", "INSUFFICIENT_RESULTS_AFTER_MAX_ROUNDS", "DOI_UNRESOLVED", "LANGUAGE_MISMATCH"]) {
       expect(core, code).toContain(code);
     }

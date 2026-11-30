@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { brand } from "./brand-rules.mjs";
+import { brandFor } from "./brand-rules.mjs";
 
 const TEXT = /\.(md|mdx|go|ts|tsx|mjs|jsonc?|ya?ml|sh|txt)$/;
 const SKIP = /(^|\/)(generated|node_modules)\/|pnpm-lock\.yaml$|(^|\/)(server|packages)\/ee\//;
@@ -24,13 +24,13 @@ export function addedLinesByFile(diffText) {
   return out;
 }
 
-export function rebrandText(text, added) {
+export function rebrandText(text, added, path = "") {
   let changed = 0;
   const next = text
     .split("\n")
     .map((line) => {
       if (!added.has(line)) return line;
-      const b = brand(line);
+      const b = brandFor(path, line);
       if (b !== line) changed += 1;
       return b;
     })
@@ -55,7 +55,7 @@ export function rebrandUpstreamOnly({ root, base, fork, upstream }) {
     } catch {
       continue;
     }
-    const r = rebrandText(text, lines);
+    const r = rebrandText(text, lines, file);
     if (r.changed) {
       writeFileSync(join(root, file), r.text);
       rewritten.push({ file, lines: r.changed });

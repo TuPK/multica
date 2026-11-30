@@ -97,7 +97,7 @@ func TestGraphTaskTexts(t *testing.T) {
 		Requires: &Requires{Verdict: boolPtr(true), Files: []FileReq{{Slot: "report", Min: 1, Ext: []string{".md"}}}, Vars: []string{"score"}}}
 	in := GraphTaskText{RequestIdentifier: "MUL-1", TaskIdentifier: "MUL-2", StepName: "Build", Task: task, Row: OpenTask{Key: "make~2", Task: task, Index: 2, Count: 3, Item: "alpha `x`"}}
 	for name, text := range map[string]string{"description": GraphTaskDescription(g, in), "brief": GraphTaskBrief(g, in)} {
-		for _, want := range []string{"--outcome made", "--outcome partial", "slot `report`: at least 1, extension .md", "multica issue flow set MUL-2 score", "pdf-reader", "alpha 'x'"} {
+		for _, want := range []string{"--outcome made", "--outcome partial", "slot `report`: at least 1, extension .md", "delegora issue flow set MUL-2 score", "pdf-reader", "alpha 'x'"} {
 			if !strings.Contains(text, want) {
 				t.Errorf("the %s lacks %q:\n%s", name, want, text)
 			}

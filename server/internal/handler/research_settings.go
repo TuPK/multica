@@ -102,7 +102,7 @@ func (h *Handler) UpdateResearchSettings(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, settings)
 }
 
-// GetResearchCredentials (GET /api/research/credentials) returns the keys for `multica research`.
+// GetResearchCredentials (GET /api/research/credentials) returns the keys for `delegora research`.
 func (h *Handler) GetResearchCredentials(w http.ResponseWriter, r *http.Request) {
 	if !h.researchReady(w) {
 		return

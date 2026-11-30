@@ -20,9 +20,9 @@ var principalCmd = &cobra.Command{
 at any time. The Secretary writes learned traits from the person's decisions, and each trait must
 cite one of them.
 
-  multica principal show --member <user-id>
-  multica principal trait add --member <user-id> --kind proposal:budget --text "Approves spend under 200 when the goal is active" --evidence decision:<proposal-id>
-  multica principal trait retire <trait-id> --member <user-id>
+  delegora principal show --member <user-id>
+  delegora principal trait add --member <user-id> --kind proposal:budget --text "Approves spend under 200 when the goal is active" --evidence decision:<proposal-id>
+  delegora principal trait retire <trait-id> --member <user-id>
 
 Without --member a person reads their own profile.`,
 }

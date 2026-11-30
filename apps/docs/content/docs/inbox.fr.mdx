@@ -66,26 +66,26 @@ Les notifications appartiennent aux membres de l'espace de travail. Un agent peu
 Utilisez votre connexion CLI existante pour lire et traiter vos notifications. Lister ne marque rien comme lu :
 
 ```sh
-multica inbox count
-multica inbox list --unread --since 1d --output json
-multica inbox list --issue MUL-123
-multica inbox list --archived     # ou --snoozed
+delegora inbox count
+delegora inbox list --unread --since 1d --output json
+delegora inbox list --issue MUL-123
+delegora inbox list --archived     # ou --snoozed
 ```
 
-Chaque ligne indique l'ID de la notification, la clé de la tâche, le type, son auteur, le titre et un court résumé du commentaire ou du changement. `--unread`, `--issue` (une clé de tâche ou un UUID), `--since` (une date RFC 3339 ou une durée comme `2h`, `1d`, `1w`), `--project` et `--type` filtrent la liste. `--archived` lit toute l'archive page par page : une tâche archivée il y a longtemps reste trouvable et restaurable. `--project` accepte un UUID complet ou un préfixe d'ID unique, y compris l'ID court affiché par `multica project list` ; un préfixe sans correspondance ou ambigu produit une erreur. Le tableau garde aussi les ID de tâche, de commentaire et de projet, et abrège le résumé ; `--output json` donne le résumé complet.
+Chaque ligne indique l'ID de la notification, la clé de la tâche, le type, son auteur, le titre et un court résumé du commentaire ou du changement. `--unread`, `--issue` (une clé de tâche ou un UUID), `--since` (une date RFC 3339 ou une durée comme `2h`, `1d`, `1w`), `--project` et `--type` filtrent la liste. `--archived` lit toute l'archive page par page : une tâche archivée il y a longtemps reste trouvable et restaurable. `--project` accepte un UUID complet ou un préfixe d'ID unique, y compris l'ID court affiché par `delegora project list` ; un préfixe sans correspondance ou ambigu produit une erreur. Le tableau garde aussi les ID de tâche, de commentaire et de projet, et abrège le résumé ; `--output json` donne le résumé complet.
 
 Traitez les notifications avec les ID affichés par la liste :
 
 ```sh
-multica inbox read <id>...                      # unread <id>... annule
-multica inbox read --issue MUL-123              # toutes les notifications d'une tâche
-multica inbox archive <id>...                   # unarchive <id>... restaure
-multica inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w ; unsnooze <id>... y met fin
+delegora inbox read <id>...                      # unread <id>... annule
+delegora inbox read --issue MUL-123              # toutes les notifications d'une tâche
+delegora inbox archive <id>...                   # unarchive <id>... restaure
+delegora inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w ; unsnooze <id>... y met fin
 ```
 
 Comme dans l'application, marquer comme lue, archiver ou reporter une notification de tâche s'applique à toute la tâche, tandis que marquer une notification comme non lue ne change qu'elle. L'échec d'un ID n'arrête pas les autres ; la commande indique lesquels ont échoué et se termine avec un code non nul.
 
-Les actions groupées correspondent au menu de la boîte de réception : `multica inbox read --all`, et `multica inbox archive` avec `--all`, `--read` (tâches dont la notification la plus récente est lue) ou `--completed` (tâches dans un statut `done` ou `closed`). Elles exigent `--yes`, ou une confirmation saisie lors d'une exécution manuelle, et laissent de côté les tâches reportées, sauf `--completed` : comme dans l'application, il archive aussi une tâche terminée ou fermée même reportée, ce qui met fin au report. Chaque modification affiche le nombre de notifications réellement modifiées, tâches entières comprises ; une notification déjà dans cet état compte pour 0. `--output json` renvoie ce même nombre, avec le résultat de chaque ID. Le CLI ne permet pas de supprimer des notifications.
+Les actions groupées correspondent au menu de la boîte de réception : `delegora inbox read --all`, et `delegora inbox archive` avec `--all`, `--read` (tâches dont la notification la plus récente est lue) ou `--completed` (tâches dans un statut `done` ou `closed`). Elles exigent `--yes`, ou une confirmation saisie lors d'une exécution manuelle, et laissent de côté les tâches reportées, sauf `--completed` : comme dans l'application, il archive aussi une tâche terminée ou fermée même reportée, ce qui met fin au report. Chaque modification affiche le nombre de notifications réellement modifiées, tâches entières comprises ; une notification déjà dans cet état compte pour 0. `--output json` renvoie ce même nombre, avec le résultat de chaque ID. Le CLI ne permet pas de supprimer des notifications.
 
 Une exécution d'agent autorisée utilise son identifiant d'exécution pour tout cela, sans revenir à la connexion d'une personne.
 

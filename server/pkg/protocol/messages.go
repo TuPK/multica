@@ -54,7 +54,7 @@ const (
 	DaemonCapabilityPlatformSkillV1 = "platform-skill-v1"
 
 	// DaemonCapabilityCheckoutKeepsWorkV1 advertises that the daemon's
-	// `multica repo checkout` keeps an existing checkout that holds work
+	// `delegora repo checkout` keeps an existing checkout that holds work
 	// (uncommitted changes, untracked files, unpushed commits) instead of
 	// resetting it (MUL-7284).
 	//

@@ -64,7 +64,7 @@ func TestCommentReplyReceipt(t *testing.T) {
 				cmd := newIssueCommentAddTestCmd()
 				var flags []string
 				for _, line := range strings.Split(execenv.BuildCommentReplyInstructions("claude", issueID, parentID, false), "\n") {
-					if strings.HasPrefix(strings.TrimSpace(line), "multica issue comment add "+issueID+" ") {
+					if strings.HasPrefix(strings.TrimSpace(line), "delegora issue comment add "+issueID+" ") {
 						flags = strings.Fields(line)[5:]
 					}
 				}

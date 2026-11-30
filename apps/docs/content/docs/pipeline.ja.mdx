@@ -43,11 +43,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 責任スクワッドは、そのステージを確認（attest）することで進めます。成果物が揃うとイニシアチブは先へ進みます。
 
 ```bash
-multica initiative list
-multica initiative show <id>
-multica initiative attest <id>   # 責任スクワッドが実行。成果物が揃えば進む
-multica initiative advance <id>  # 現在のステージの終了条件が満たされていれば次へ進む
-multica initiative shelve <id>   # イニシアチブを一時停止。オーナーと管理者のみ
+delegora initiative list
+delegora initiative show <id>
+delegora initiative attest <id>   # 責任スクワッドが実行。成果物が揃えば進む
+delegora initiative advance <id>  # 現在のステージの終了条件が満たされていれば次へ進む
+delegora initiative shelve <id>   # イニシアチブを一時停止。オーナーと管理者のみ
 ```
 
 その他の操作は API またはアプリから行います。イニシアチブを前のステージに差し戻す、終了する、一時停止したものを再開する、などです。一時停止と終了はガバナンスログに記録されます。

@@ -109,12 +109,12 @@ O líder de um projeto privado pode ser um membro, um agente ou ninguém, como e
 - **CLI**: passe `--visibility private` para `project create` ou `project update`, usando `--member` (nome, e-mail ou ID de usuário; repetível) para a lista inicial. Gerencie a lista depois com `project member list|add|remove`.
 
 ```bash
-multica project create --title "Pricing revamp" --visibility private --member alice@example.com --member Bob
-multica project update <project-id> --visibility private --member alice@example.com
-multica project member add <project-id> carol@example.com
+delegora project create --title "Pricing revamp" --visibility private --member alice@example.com --member Bob
+delegora project update <project-id> --visibility private --member alice@example.com
+delegora project member add <project-id> carol@example.com
 ```
 
-Mudar um projeto privado de volta para **Todo o espaço de trabalho** torna o projeto e suas tarefas, comentários e anexos visíveis para membros com função `owner`, `admin` ou `member`. Convidados só veem o projeto se ele for compartilhado com eles. O app pede confirmação antes; `multica project update --visibility workspace` aplica a mudança imediatamente.
+Mudar um projeto privado de volta para **Todo o espaço de trabalho** torna o projeto e suas tarefas, comentários e anexos visíveis para membros com função `owner`, `admin` ou `member`. Convidados só veem o projeto se ele for compartilhado com eles. O app pede confirmação antes; `delegora project update --visibility workspace` aplica a mudança imediatamente.
 
 ### Recuperação pelo proprietário do espaço de trabalho [#workspace-owner-recovery]
 

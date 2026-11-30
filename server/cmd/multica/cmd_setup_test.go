@@ -307,7 +307,7 @@ func TestDispatchDaemonAfterSetup(t *testing.T) {
 			t.Fatal("dispatchDaemonAfterSetup: want active-task error")
 		}
 		if !strings.Contains(err.Error(), "2 active tasks") ||
-			!strings.Contains(err.Error(), "multica daemon restart") {
+			!strings.Contains(err.Error(), "delegora daemon restart") {
 			t.Fatalf("error = %q, want active count and restart guidance", err)
 		}
 		if len(calls) != 0 {

@@ -27,7 +27,7 @@ func TestSquadOperatingProtocolScopesParentStatusOwnership(t *testing.T) {
 	for _, want := range []string{
 		"Do NOT change this issue's status",
 		"not assigned to your squad",
-		"never run `multica issue status` on it",
+		"never run `delegora issue status` on it",
 	} {
 		if !strings.Contains(compactGuest, want) {
 			t.Errorf("expected guest-leader protocol to contain %q\n--- protocol ---\n%s", want, guest)
@@ -36,7 +36,7 @@ func TestSquadOperatingProtocolScopesParentStatusOwnership(t *testing.T) {
 	// The grant must be entirely absent — not merely qualified.
 	for _, forbidden := range []string{
 		"Own the parent issue status",
-		"multica issue status <issue-id> in_review",
+		"delegora issue status <issue-id> in_review",
 	} {
 		if strings.Contains(compactGuest, forbidden) {
 			t.Errorf("guest-leader protocol must not contain status grant %q\n--- protocol ---\n%s", forbidden, guest)
@@ -160,7 +160,7 @@ func TestSquadOperatingProtocolOwnsNoActionRule(t *testing.T) {
 
 		for _, want := range []string{
 			// the rule and how it is recorded
-			"multica squad activity <issue-id> <outcome> --reason",
+			"delegora squad activity <issue-id> <outcome> --reason",
 			"record `no_action` and exit silently",
 			// what "silently" forbids — MUL-2168 was a leader posting
 			// "no reply needed. Exiting silently."
@@ -550,7 +550,7 @@ func TestBuildSquadLeaderBriefing_ProposingToTheBossOnlyForScheduledSquads(t *te
 	compact := strings.Join(strings.Fields(out), " ")
 	for _, want := range []string{
 		"## Proposing to the boss",
-		"multica proposal create --squad " + uuidToString(squad.ID),
+		"delegora proposal create --squad " + uuidToString(squad.ID),
 		"--handoff-squad",
 		"reaches the boss in the Secretary's next brief",
 		"at most 3 waiting",
@@ -560,7 +560,7 @@ func TestBuildSquadLeaderBriefing_ProposingToTheBossOnlyForScheduledSquads(t *te
 		"cannot wait a day",
 		"1 urgent proposal in any rolling 7 days",
 		"No proposal is a valid result",
-		`multica squad activity <issue-id> no_action --reason "..."`,
+		`delegora squad activity <issue-id> no_action --reason "..."`,
 	} {
 		if !strings.Contains(compact, want) {
 			t.Errorf("expected the proposing block to contain %q\n--- briefing ---\n%s", want, out)
@@ -719,7 +719,7 @@ func TestSquadInitiativesBriefing(t *testing.T) {
 		"## Initiatives your squad owns",
 		"- INI-12 Invoicing tool, stage define",
 		"- INI-3 Pricing page, stage build",
-		"multica initiative show INI-<seq> --output json",
+		"delegora initiative show INI-<seq> --output json",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected the initiatives block to contain %q\n--- block ---\n%s", want, out)

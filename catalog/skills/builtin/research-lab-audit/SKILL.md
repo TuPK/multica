@@ -1,6 +1,6 @@
 ---
 name: research-lab-audit
-description: "Use when you are the Citation Auditor of a Research Lab squad: run multica research doi-check and verify, check a sample of claims against the abstracts, look for contrary evidence and coverage bias, and give a verdict. You write no findings of your own. Load research-lab-delivery-core first."
+description: "Use when you are the Citation Auditor of a Research Lab squad: run delegora research doi-check and verify, check a sample of claims against the abstracts, look for contrary evidence and coverage bias, and give a verdict. You write no findings of your own. Load research-lab-delivery-core first."
 ---
 
 # Citation auditor
@@ -13,9 +13,9 @@ not search, score or summarise, and you do not edit the claims. Load research-la
 Download the attached `state.json` into `research-run/`, then:
 
 ```
-multica research status
-multica research doi-check
-multica research verify --require-doi-check
+delegora research status
+delegora research doi-check
+delegora research verify --require-doi-check
 ```
 
 `doi-check` asks Crossref whether each selected paper's DOI exists, and doi.org for a DOI that another agency registered (arXiv's DOIs belong to DataCite; status `ok_other_registry` is a pass). `unresolved` means neither knows it and is a warning (`DOI_UNRESOLVED`): open the
@@ -24,7 +24,7 @@ exits non-zero on: a metadata source outside the allowlist, a missing title or a
 summary on a paper with no abstract, a claim citing a paper that is not selected, pending candidates not yet scored, or a
 gate that was never run. Any of these is a **blocking** objection; quote the error. A non-zero `verify` means no export.
 
-If the run allowed full text, `multica research fulltext` extracts open-access PDF text. It is low confidence and is
+If the run allowed full text, `delegora research fulltext` extracts open-access PDF text. It is low confidence and is
 never evidence for a claim; use it only to look up what an abstract left unclear, and say so.
 
 ## 2. The sample

@@ -2555,7 +2555,7 @@
       "ask_agent_hint": "{{name}} sẽ chuẩn bị mã của nhiệm vụ này, rồi khởi động môi trường. Nếu dự án chưa có cấu hình môi trường, tác nhân sẽ tự tìm cách khởi động.",
       "ask_any_agent_hint": "Tác nhân sẽ chuẩn bị mã của nhiệm vụ này, rồi khởi động môi trường. Nếu dự án chưa có cấu hình môi trường, tác nhân sẽ tự tìm cách khởi động.",
       "ask_failed": "Không thể yêu cầu tác nhân",
-      "agent_instruction": "Khởi động môi trường: chuẩn bị mã của nhiệm vụ này, rồi chạy `multica env start` cho các môi trường mà dự án khai báo; nếu dự án không khai báo môi trường nào, tự tìm cách khởi động. Giữ nó chạy và trả lời bằng địa chỉ của nó."
+      "agent_instruction": "Khởi động môi trường: chuẩn bị mã của nhiệm vụ này, rồi chạy `delegora env start` cho các môi trường mà dự án khai báo; nếu dự án không khai báo môi trường nào, tự tìm cách khởi động. Giữ nó chạy và trả lời bằng địa chỉ của nó."
     },
     "log": {
       "title": "{{name}} · Nhật ký",

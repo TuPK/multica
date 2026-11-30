@@ -337,7 +337,7 @@ function Get-WindowsCliArch {
 
 function Get-InstalledCliVersion {
     try {
-        $firstLine = multica version 2>$null | Select-Object -First 1
+        $firstLine = delegora version 2>$null | Select-Object -First 1
         if ("$firstLine" -match '\b(v?\d+(?:\.\d+)+)\b') {
             $version = $Matches[1]
             if ($version -notlike 'v*') {
@@ -431,11 +431,11 @@ function Install-CliBinary {
         Write-Fail "multica.exe not found in downloaded archive."
     }
 
-    Copy-Item $exeSrc (Join-Path $binDir "multica.exe") -Force
+    Copy-Item $exeSrc (Join-Path $binDir "delegora.exe") -Force
     Remove-Item $tmpDir -Recurse -Force
 
     Add-ToUserPath $binDir
-    Write-Ok "Delegora CLI installed to $binDir\multica.exe"
+    Write-Ok "Delegora CLI installed to $binDir\delegora.exe"
 }
 
 function Add-ToUserPath {
@@ -454,7 +454,7 @@ function Add-ToUserPath {
 }
 
 function Install-Cli {
-    if (Test-CommandExists "multica") {
+    if (Test-CommandExists "delegora") {
         $currentVer = Get-InstalledCliVersion
         $latestVer = Get-LatestVersion
 
@@ -485,7 +485,7 @@ function Install-Cli {
 
     Install-CliBinary
 
-    if (-not (Test-CommandExists "multica")) {
+    if (-not (Test-CommandExists "delegora")) {
         Write-Fail "CLI installed but 'multica' not found on PATH. Restart your terminal and try again."
     }
 }
@@ -619,8 +619,8 @@ function Start-DefaultInstall {
     Write-Host ""
     Write-Host "  Next: configure your environment"
     Write-Host ""
-    Write-Host "     multica setup               " -NoNewline; Write-Host "# Connect to Delegora Cloud (multica.ai)" -ForegroundColor DarkGray
-    Write-Host "     multica setup self-host      " -NoNewline; Write-Host "# Connect to a self-hosted server" -ForegroundColor DarkGray
+    Write-Host "     delegora setup               " -NoNewline; Write-Host "# Connect to Delegora Cloud (multica.ai)" -ForegroundColor DarkGray
+    Write-Host "     delegora setup self-host      " -NoNewline; Write-Host "# Connect to a self-hosted server" -ForegroundColor DarkGray
     Write-Host ""
     Write-Host "  Self-hosting? Install the server first:"
     Write-Host '     $env:MULTICA_MODE="with-server"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex'
@@ -651,7 +651,7 @@ function Start-LocalInstall {
     Write-Host ""
     Write-Host "  Next: configure your CLI to connect"
     Write-Host ""
-    Write-Host "     multica setup self-host  " -NoNewline; Write-Host "# Configure + authenticate + start daemon" -ForegroundColor DarkGray
+    Write-Host "     delegora setup self-host  " -NoNewline; Write-Host "# Configure + authenticate + start daemon" -ForegroundColor DarkGray
     Write-Host ""
     Write-Host "  Login: configure RESEND_API_KEY in .env for email codes,"
     Write-Host "  or read the generated code from backend logs when Resend is unset."
@@ -681,9 +681,9 @@ function Start-Stop {
         Write-Warn "No Delegora installation found at $InstallDir"
     }
 
-    if (Test-CommandExists "multica") {
+    if (Test-CommandExists "delegora") {
         try {
-            multica daemon stop 2>$null
+            delegora daemon stop 2>$null
             Write-Ok "Daemon stopped"
         } catch {}
     }

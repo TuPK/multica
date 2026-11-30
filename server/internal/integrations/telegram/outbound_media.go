@@ -1,7 +1,7 @@
 package telegram
 
 // Outbound media: the last hop for files an agent produced. The agent side is
-// platform-agnostic — `multica attachment upload <path>` puts the file in
+// platform-agnostic — `delegora attachment upload <path>` puts the file in
 // object storage and CompleteTask binds it to the assistant message. This file
 // sends those attachments into the Telegram chat once the reply text has
 // settled, each as its own sendPhoto / sendDocument / … message (Telegram has

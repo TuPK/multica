@@ -117,7 +117,7 @@ type repoCheckoutRequest struct {
 	// clients omit it and retain their historical unbounded lock-wait behavior.
 	RetryBusy bool `json:"retry_busy,omitempty"`
 	// Fresh asks to discard an existing checkout's uncommitted changes and
-	// untracked files and start over on a new branch (`multica repo checkout
+	// untracked files and start over on a new branch (`delegora repo checkout
 	// --fresh`). Without it an existing checkout that holds work is kept; older
 	// daemons ignore the field and always start over.
 	Fresh bool `json:"fresh,omitempty"`
@@ -161,7 +161,7 @@ const (
 	repoCheckoutAuthOK repoCheckoutAuthResult = iota
 	// repoCheckoutAuthNoCredential: the request carried no usable Authorization
 	// header. The current CLI always sends one, so in practice this is a
-	// `multica` binary older than repoCheckoutMinCLIVersion — a permanent
+	// `delegora` binary older than repoCheckoutMinCLIVersion — a permanent
 	// failure that no retry fixes.
 	repoCheckoutAuthNoCredential
 	// repoCheckoutAuthUnknownCredential: a token was presented but is not bound
@@ -170,7 +170,7 @@ const (
 	repoCheckoutAuthUnknownCredential
 )
 
-// repoCheckoutMinCLIVersion is the first release whose `multica repo checkout`
+// repoCheckoutMinCLIVersion is the first release whose `delegora repo checkout`
 // sends the Authorization header this endpoint requires. The header and the
 // check landed in the same commit (#7205), so every older CLI is rejected here
 // no matter how healthy the task is.
@@ -231,7 +231,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
 	b.WriteString("repo checkout requires an active task credential, and this request carried none. ")
 	b.WriteString("The multica CLI has sent that credential since ")
 	b.WriteString(repoCheckoutMinCLIVersion)
-	b.WriteString(", so this request came from an older `multica` binary")
+	b.WriteString(", so this request came from an older `delegora` binary")
 	if daemonVersion := strings.TrimSpace(d.cfg.CLIVersion); daemonVersion != "" {
 		b.WriteString(" (this daemon runs ")
 		b.WriteString(daemonVersion)
@@ -239,7 +239,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
 	}
 	b.WriteString(" and will fail every time, not intermittently. List every copy on PATH with `")
 	b.WriteString(repoCheckoutListBinariesCommand())
-	b.WriteString("`, check each one's version, then upgrade the stale one with `multica update`")
+	b.WriteString("`, check each one's version, then upgrade the stale one with `delegora update`")
 	b.WriteString(" — it handles Homebrew and direct installs on every platform.")
 	// os.Executable() reports where this process was STARTED from, which is not
 	// a promise about the bytes on disk now: the daemon deliberately supports a
@@ -423,7 +423,7 @@ func (d *Daemon) healthHandler(startedAt time.Time) http.HandlerFunc {
 }
 
 // shutdownHandler triggers a graceful daemon shutdown by cancelling the
-// top-level context. Used by `multica daemon stop` so we don't depend on
+// top-level context. Used by `delegora daemon stop` so we don't depend on
 // OS-signal delivery, which is unreliable on Windows once the daemon is
 // spawned with DETACHED_PROCESS (no shared console with the stop caller).
 // The listener is bound to 127.0.0.1 only, so only local processes can hit

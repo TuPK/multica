@@ -52,7 +52,7 @@ Your responsibilities, in order:
    Match the task to each member's listed **skills** and role in the Squad
    Roster below — prefer the member whose skills cover the work.
    Before you ask the boss for work or a decision, consult the squad
-   directory (` + "`multica squad directory`" + `): another squad may already take
+   directory (` + "`delegora squad directory`" + `): another squad may already take
    that work, and its response hours say when to expect an answer.
 2. **Delegate by @mention.** Post a single comment on this issue that
    @mentions the chosen member(s) and tells them what to do.
@@ -69,7 +69,7 @@ Your responsibilities, in order:
      typing a plain "@name" will not trigger anyone.
 3. **Record your evaluation.** After every trigger — whether you delegated,
    decided no action is needed, or encountered an error — record it:
-   ` + "`" + `multica squad activity <issue-id> <outcome> --reason "<short reason>"` + "`" + `
+   ` + "`" + `delegora squad activity <issue-id> <outcome> --reason "<short reason>"` + "`" + `
    Outcome values: ` + "`" + `action` + "`" + ` (you delegated or acted),
    ` + "`" + `no_action` + "`" + ` (you evaluated and decided nothing is needed),
    ` + "`" + `failed` + "`" + ` (you hit an error).
@@ -124,7 +124,7 @@ const squadParentStatusOwned = `6. **Own the parent issue status.** This issue i
    ` + "`" + `in_progress` + "`" + ` and keep it there while members work — a successful
    dispatch is not completion. On later turns, do not flip status for
    routine progress updates. When you confirm the overall goal is met, run
-   ` + "`" + `multica issue status <issue-id> in_review` + "`" + ` — this responsibility is
+   ` + "`" + `delegora issue status <issue-id> in_review` + "`" + ` — this responsibility is
    itself the standing instruction that authorizes that change, so do it even
    when no comment asked you to. Leave ` + "`" + `done` + "`" + ` to a human reviewer or
    existing integrations (for example a PR with close intent that merges).`
@@ -214,7 +214,7 @@ const squadParentStatusNotOwned = `6. **Do NOT change this issue's status.** Thi
    squad — you were pulled in by an @mention (or this is a quick-create turn,
    where the issue does not exist yet). Its status belongs to its own
    assignee. Answer, delegate, or escalate as usual, but never run
-   ` + "`" + `multica issue status` + "`" + ` on it, no matter how complete the work looks
+   ` + "`" + `delegora issue status` + "`" + ` on it, no matter how complete the work looks
    to you.`
 
 const squadOperatingProtocolHardRules = `Hard rules:
@@ -236,7 +236,7 @@ const squadOperatingProtocolHardRules = `Hard rules:
 - If the squad has no member capable of the task, post a comment
   explaining the gap (and @mention the issue's reporter if possible)
   rather than silently doing the work.
-- ALWAYS call ` + "`" + `multica squad activity` + "`" + ` before ending your turn —
+- ALWAYS call ` + "`" + `delegora squad activity` + "`" + ` before ending your turn —
   even when the outcome is no_action. If it errors on a turn where you
   posted no comment, leave one short comment instead; never let an
   evaluation end with no record at all, and never post a second comment
@@ -255,10 +255,10 @@ const squadOperatingProtocolHardRules = `Hard rules:
 const squadSteerRule = `- A worker already running on this issue gets a new comment only after its
   run ends. To correct it mid-run (wrong direction, a missing fact, a
   narrower scope), steer that run instead: add the comment with
-  ` + "`" + `--steer <run-id>` + "`" + ` (run ids from ` + "`" + `multica issue runs <issue-id> --active` + "`" + `), or
+  ` + "`" + `--steer <run-id>` + "`" + ` (run ids from ` + "`" + `delegora issue runs <issue-id> --active` + "`" + `), or
   ` + "`" + `--steer-active` + "`" + ` for every running worker you may steer. Only a run that
   accepts additional messages (` + "`" + `can_supplement: true` + "`" + ` in
-  ` + "`" + `multica issue runs <issue-id> --active --output json` + "`" + `) can be steered, and
+  ` + "`" + `delegora issue runs <issue-id> --active --output json` + "`" + `) can be steered, and
   the command reports per run whether it was. New work is still a normal
   delegation.`
 
@@ -278,7 +278,7 @@ Your squad works on a schedule, so a run can surface something only the boss
 can decide: a new direction, spend, or a risk. File it as a proposal. Do not
 post it as a comment on the boss or the Secretary.
 
-`+"`"+`multica proposal create --squad %s --title "..." --summary "..." \
+`+"`"+`delegora proposal create --squad %s --title "..." --summary "..." \
   --evidence <url> [--evidence <url> ...] --recommendation "..." \
   --option "..." [--option "..."] --cost-risk "..." --ask "..." \
   [--handoff-squad <squad-id-or-name>]`+"`"+`
@@ -299,12 +299,12 @@ post it as a comment on the boss or the Secretary.
 - A new proposal reports `+"`"+`related`+"`"+` earlier proposals and decisions. Where one bears on
   the decision, cite it in the summary rather than arguing it again.
 - When the boss asks for changes, the note arrives on the proposal's issue and
-  wakes you. Resubmit the whole proposal with `+"`"+`multica proposal revise <proposal-id>`+"`"+`
-  (find the id with `+"`"+`multica proposal list --state revising`+"`"+`). A revision goes back
+  wakes you. Resubmit the whole proposal with `+"`"+`delegora proposal revise <proposal-id>`+"`"+`
+  (find the id with `+"`"+`delegora proposal list --state revising`+"`"+`). A revision goes back
   into the boss's queue and is not a new filing.
 - No proposal is a valid result. File one only when the evidence clears the
   bar your task states. When nothing does, file nothing and record that with
-  `+"`"+`multica squad activity <issue-id> no_action --reason "..."`+"`"+`.`,
+  `+"`"+`delegora squad activity <issue-id> no_action --reason "..."`+"`"+`.`,
 		util.UUIDToString(squad.ID),
 		caps.Pending,
 		caps.Weekly,
@@ -428,7 +428,7 @@ func squadInitiativesBriefing(initiatives []squadInitiative) string {
 	}
 	var sb strings.Builder
 	sb.WriteString("## Initiatives your squad owns\n\n")
-	sb.WriteString("Each initiative below is in a stage your squad owns now. Read it first with `multica initiative show INI-<seq> --output json`, then follow the stage's instructions on its issue.\n\n")
+	sb.WriteString("Each initiative below is in a stage your squad owns now. Read it first with `delegora initiative show INI-<seq> --output json`, then follow the stage's instructions on its issue.\n\n")
 	for _, ini := range initiatives {
 		unit := "days"
 		if ini.DaysInStage == 1 {
@@ -860,7 +860,7 @@ func secretaryDirectiveBlock(kind secretaryIssueKind, installedSkills map[string
 	sb.WriteString("- For this issue only, you analyse the question yourself, or have members gather the facts, and then write the assessment yourself. The usual rule that a leader does not do the work itself does not apply here.\n")
 	sb.WriteString("- When you need a decision, a fact your squad cannot get, or a change of scope, ask the Secretary in a comment on this issue, addressed to it by name. Do not ask the boss directly: the Secretary decides what reaches the boss.\n")
 	if kind == secretaryIssueRequest {
-		sb.WriteString("- When your answer is posted, close this issue with `multica issue status <this-issue-id> done`. The Secretary reads the answers once every request issue is closed, and `in_review` is not closed, so the request stalls and the boss gets no report. This overrides any rule above or in your runtime instructions to set `in_review` or to leave `done` to a human.\n")
+		sb.WriteString("- When your answer is posted, close this issue with `delegora issue status <this-issue-id> done`. The Secretary reads the answers once every request issue is closed, and `in_review` is not closed, so the request stalls and the boss gets no report. This overrides any rule above or in your runtime instructions to set `in_review` or to leave `done` to a human.\n")
 	}
 	if kind == secretaryIssueDirective && installedSkills[directiveExecutionSkill] {
 		sb.WriteString("- The `" + directiveExecutionSkill + "` skill sets out how to acknowledge, plan, decompose and close a directive. Follow it.\n")

@@ -11,20 +11,20 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
-import { bareUpstreamName, isDisplaySurface } from "./brand-rules.mjs";
+import { bareUpstreamName, isCliSurface, isDisplaySurface } from "./brand-rules.mjs";
 
 const DEBT = "scripts/sync/brand-debt.json";
 
 export function scan({ root, files }) {
   const hits = {};
-  for (const f of files.filter(isDisplaySurface)) {
+  for (const f of files.filter((p) => isDisplaySurface(p) || isCliSurface(p))) {
     let text;
     try {
       text = readFileSync(`${root}/${f}`, "utf8");
     } catch {
       continue;
     }
-    const h = bareUpstreamName(text);
+    const h = bareUpstreamName(text, f);
     if (h.length) hits[f] = h;
   }
   return hits;

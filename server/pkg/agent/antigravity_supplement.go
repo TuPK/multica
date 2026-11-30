@@ -20,7 +20,7 @@ import (
 )
 
 // AntigravityHookHelperArg selects the Antigravity hook relay mode of the
-// multica binary. agy runs it before every model call of the turn; it forwards
+// delegora binary. agy runs it before every model call of the turn; it forwards
 // the hook event to the run's loopback endpoint and prints the hook output agy
 // expects.
 const AntigravityHookHelperArg = "__multica_antigravity_hook"
@@ -52,7 +52,7 @@ type antigravityHookRequest struct {
 
 // antigravitySupplementSession delivers additional guidance through an
 // Antigravity workspace hook. agy print mode reads no input after the prompt,
-// so a managed .agents/hooks.json runs the multica relay before each model
+// so a managed .agents/hooks.json runs the delegora relay before each model
 // call, and the relay asks this session, over a token-protected loopback
 // endpoint, for guidance to return as PreInvocation injectSteps userMessage
 // entries. agy appends each as a user_input step of the running turn, so the

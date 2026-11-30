@@ -973,7 +973,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			channelRouter.Register(slack.TypeSlack, slack.NewSlackResolverSet(queries, pool, slackReplier, slackTyping, slackMedia))
 			slack.NewOutbound(queries, box.Open, slog.Default()).Register(bus)
 
-			// On-demand history reader behind the unified `multica chat history`
+			// On-demand history reader behind the unified `delegora chat history`
 			// command (MUL-3871): pull the session's Slack conversation when the
 			// agent asks, instead of force-assembling it on every inbound.
 			h.SlackHistory = slack.NewHistory(queries, box.Open, slog.Default())
@@ -3245,7 +3245,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			r.Get("/api/agent-run-counts", h.GetWorkspaceAgentRunCounts)
 
 			// The Secretary files a request for a judgment question in one call
-			// (`multica secretary ask`). Only its own chat turn may file one.
+			// (`delegora secretary ask`). Only its own chat turn may file one.
 			r.Post("/api/secretary/requests", h.SecretaryAsk)
 
 			r.Route("/api/chat/sessions", func(r chi.Router) {

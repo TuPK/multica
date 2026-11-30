@@ -210,7 +210,7 @@
     "toast_ref_updated": "Branch updated",
     "toast_ref_cleared": "Back to the default branch",
     "toast_ref_update_failed": "Couldn't update the branch",
-    "ref_error_commit": "That's a commit, not a branch. For a specific revision, use --ref with multica repo checkout.",
+    "ref_error_commit": "That's a commit, not a branch. For a specific revision, use --ref with delegora repo checkout.",
     "ref_default_label": "Default branch",
     "repos_input_placeholder": "Search or paste a GitHub URL...",
     "repos_add_url": "Add {{repo}}",

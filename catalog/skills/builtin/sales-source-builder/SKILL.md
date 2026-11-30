@@ -1,6 +1,6 @@
 ---
 name: sales-source-builder
-description: "Use when you are the Scout of a Sales Loop squad and a source must be onboarded or repaired: identify the platform and kind of a link, handle, query, feed, file or description; walk the access ladder from the first-party connector down to the person's share; probe each rung with multica sales probe; check a sample of 20 items; write the recipe; show the boss ten signals before the source goes active; and end in a stated state (active, needs_connector, manual_only, blocked, or degraded), never silently."
+description: "Use when you are the Scout of a Sales Loop squad and a source must be onboarded or repaired: identify the platform and kind of a link, handle, query, feed, file or description; walk the access ladder from the first-party connector down to the person's share; probe each rung with delegora sales probe; check a sample of 20 items; write the recipe; show the boss ten signals before the source goes active; and end in a stated state (active, needs_connector, manual_only, blocked, or degraded), never silently."
 ---
 
 # Sales source builder
@@ -42,7 +42,7 @@ or admin's confirmation the first time. When a rung is not allowed, say so and m
 2. **Walk the ladder.** For each rung that applies, run it and record the attempt:
 
    ```bash
-   multica sales probe "<input>" --sample 20 --output json
+   delegora sales probe "<input>" --sample 20 --output json
    ```
 
    The probe tries feed discovery, JSON-LD, sitemap and a static fetch, and prints one candidate per method with its

@@ -72,7 +72,7 @@ describe("no untranslated attribute copy", () => {
 
   it.each([
     ['translated call', '<input placeholder={t(($) => $.search)} />'],
-    ['code tag text', '<code>multica daemon start</code>'],
+    ['code tag text', '<code>delegora daemon start</code>'],
     ['punctuation jsx text', '<span>/</span>'],
     ['URL literal', '<a title="https://example.com" />'],
     ['URL template', '<a title={`https://example.com/${id}`} />'],

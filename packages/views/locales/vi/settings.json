@@ -896,7 +896,7 @@
   },
   "tokens": {
     "title": "Mã API",
-    "description": "Mã truy cập cá nhân cho phép CLI và các tích hợp bên ngoài xác thực với tài khoản của bạn. Dùng qua multica login --token, hoặc làm Bearer token khi gọi API.",
+    "description": "Mã truy cập cá nhân cho phép CLI và các tích hợp bên ngoài xác thực với tài khoản của bạn. Dùng qua delegora login --token, hoặc làm Bearer token khi gọi API.",
     "security_note": "Mã truy cập có toàn quyền truy cập tài khoản của bạn — hãy coi nó như mật khẩu.",
     "empty": "Chưa có mã API nào.",
     "load_failed": "Không thể tải mã API của bạn. Hãy tải lại trang để thử lại.",

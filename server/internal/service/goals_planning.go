@@ -213,7 +213,7 @@ func planningIssueBody(squadName string, period time.Time, companyGoals []string
 	b.WriteString("```json\n")
 	b.WriteString(`{"title": "...", "why": "...", "period_start": "` + period.Format("2006-01-02") + `", "period_end": "` + period.AddDate(0, 3, -1).Format("2006-01-02") + `", "key_results": [{"title": "...", "metric_key": "...", "start_value": 0, "target_value": 0, "weight": 1}]}`)
 	b.WriteString("\n```\n\n")
-	b.WriteString("Then run `multica proposal create --kind goal --payload-file <file.json>` with those fields. Use metric keys the workspace has (`multica metric list`). Approval makes the goal active; your briefing then lists its key results each day.\n")
+	b.WriteString("Then run `delegora proposal create --kind goal --payload-file <file.json>` with those fields. Use metric keys the workspace has (`delegora metric list`). Approval makes the goal active; your briefing then lists its key results each day.\n")
 	return b.String()
 }
 

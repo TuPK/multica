@@ -111,7 +111,7 @@ var projectArchiveCmd = &cobra.Command{
 	Long: `Archive a project. It disappears from default project lists and pickers and
 accepts no new issues; its existing issues stay readable and editable, and its
 status is unchanged. Autopilots that file into it are paused. Undo with
-` + "`multica project restore <id>`" + `.`,
+` + "`delegora project restore <id>`" + `.`,
 	Args: exactArgs(1),
 	RunE: runProjectArchive,
 }
@@ -516,7 +516,7 @@ func runProjectGet(cmd *cobra.Command, args []string) error {
 	// stdout stays parseable; the `resource_count` field on the response is
 	// the programmatic equivalent. JSON numbers decode as float64.
 	if n, _ := project["resource_count"].(float64); n > 0 {
-		fmt.Fprintf(os.Stderr, "%d resource(s) attached — run `multica project resource list %s` to view.\n",
+		fmt.Fprintf(os.Stderr, "%d resource(s) attached — run `delegora project resource list %s` to view.\n",
 			int64(n), strVal(project, "id"))
 	}
 
@@ -781,7 +781,7 @@ func runProjectArchive(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("archive project: %w", err)
 	}
 
-	fmt.Fprintf(os.Stderr, "Project %s archived. Restore it with `multica project restore %s`.\n", strVal(result, "title"), strVal(result, "id"))
+	fmt.Fprintf(os.Stderr, "Project %s archived. Restore it with `delegora project restore %s`.\n", strVal(result, "title"), strVal(result, "id"))
 	if paused, _ := result["paused_autopilot_ids"].([]any); len(paused) > 0 {
 		ids := make([]string, 0, len(paused))
 		for _, id := range paused {

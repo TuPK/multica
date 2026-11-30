@@ -22,9 +22,9 @@ Pendant la pause, la publication automatique des connaissances et l'avancement a
 **Pause** dans l'en-tête de l'entreprise met l'entreprise en pause. La pause avec **stop running work** (arrêter le travail en cours) annule aussi les exécutions de routine et déléguées déjà en cours :
 
 ```bash
-multica company status
-multica company pause --stop-running
-multica company resume
+delegora company status
+delegora company pause --stop-running
+delegora company resume
 ```
 
 Les propriétaires et les administrateurs peuvent mettre en pause et reprendre. Les membres peuvent consulter l'état.
@@ -34,8 +34,8 @@ Les propriétaires et les administrateurs peuvent mettre en pause et reprendre. 
 Une plage calme est une période quotidienne, dans le fuseau horaire de l'espace de travail, pendant laquelle les exécutions de routine sont reportées. Par défaut, elle va de 22:00 à 07:00. Une exécution reportée démarre à la fin de la plage. Rien n'est abandonné.
 
 ```bash
-multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
-multica company quiet --disable
+delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
+delegora company quiet --disable
 ```
 
 Les heures sont au format `HH:MM` dans le fuseau horaire. Les plages calmes se règlent aussi dans l'onglet **Controls** (Contrôles).

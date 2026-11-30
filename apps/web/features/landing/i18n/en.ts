@@ -376,7 +376,7 @@ export function createEnDict(): LandingDict {
           "Trigger an agent from the Inbox and the Issue stays open, with the agent's live status in the bar and sidebar.",
           "On the Inbox page, press J and K to move between notifications and U to mark one unread.",
           "Right-click a notification in the Work panel to mark it unread, archive, or delete it.",
-          "New in the CLI: multica quick-action to manage quick actions and run one on an Issue.",
+          "New in the CLI: delegora quick-action to manage quick actions and run one on an Issue.",
         ],
         improvements: [
           "Dialogs, collapsible sections, tabs, drag and drop, desktop tab closing, and ⌘K drill-down animate more smoothly.",
@@ -420,7 +420,7 @@ export function createEnDict(): LandingDict {
           "Pinned items sit above the Inbox in the Work panel, and project and view counts are hidden by default.",
           "Keyboard shortcuts and product wording are consistent across the apps, including desktop window titles and mobile errors.",
           "Self-hosted Compose and Helm can set feature flags and pass every documented backend variable.",
-          "multica daemon status lists skipped agents, and disk usage marks in-place runs.",
+          "delegora daemon status lists skipped agents, and disk usage marks in-place runs.",
         ],
         fixes: [
           "Resending a comment after a lost response no longer posts it twice, and a doubled reaction is saved once.",
@@ -617,7 +617,7 @@ export function createEnDict(): LandingDict {
           "The Delegora website is redesigned, with its own address for each language (/zh, /ja, /ko).",
           "Settings → Appearance: pick one of five built-in themes and set fonts, sizes, density, and contrast.",
           "Private projects are available in every workspace. Their Issues are visible only to project members and workspace owners and admins.",
-          "An Issue's sidebar lists the services its runs started under Environments. On macOS and Linux, agents can keep a service running with multica env start.",
+          "An Issue's sidebar lists the services its runs started under Environments. On macOS and Linux, agents can keep a service running with delegora env start.",
           "Connected Apps is rebuilt in workspaces where it's enabled: connect team or personal accounts and choose which apps each agent uses.",
           "Select text to comment on it and reply right there.",
           "Copy a link that always opens the latest version of a deliverable.",
@@ -650,7 +650,7 @@ export function createEnDict(): LandingDict {
           "Hermes runs inside restricted Job Objects on Windows.",
           "A failed Issue list can be retried, and Issue mentions and pending invitations refresh when you return to the window.",
           "Search boxes in filter submenus accept typing again.",
-          "multica daemon start reports success only once the daemon is healthy.",
+          "delegora daemon start reports success only once the daemon is healthy.",
           "Channel binding pages such as Lark and Slack no longer clash with workspace URLs.",
           "Smaller fixes to the sidebar, squad pickers, autopilot run history, and the CLI.",
         ],
@@ -1817,7 +1817,7 @@ export function createEnDict(): LandingDict {
         fixes: [
           "An agent CLI that cannot run now tells you how to repair it.",
           "Someone else's private runtime can no longer be used from the API or CLI.",
-          "Leftover task files no longer break every multica command in a folder.",
+          "Leftover task files no longer break every delegora command in a folder.",
           "Agents installed through Volta or Vite Plus are now recognised.",
           "The gap between the last reply and the composer is back.",
           "In dark mode the active tab no longer prints dark squares, and hover corners stay round.",
@@ -1840,7 +1840,7 @@ export function createEnDict(): LandingDict {
           "Self-hosted setups can now keep task temp files on a bigger disk.",
         ],
         improvements: [
-          "`multica daemon logs` now tells you where the log file is.",
+          "`delegora daemon logs` now tells you where the log file is.",
           "A Hermes task now says which HERMES_HOME it read.",
         ],
         fixes: [
@@ -1879,7 +1879,7 @@ export function createEnDict(): LandingDict {
           "Bold text next to Chinese, Japanese and Korean punctuation renders again.",
           "On Android the keyboard stays open after you send or stop a message.",
           "Self-hosted Hermes chats no longer fail on every other message.",
-          "A leftover port setting no longer blocks `multica login`.",
+          "A leftover port setting no longer blocks `delegora login`.",
           "Cursor tasks now reach the MCP servers you configured.",
           "Issue titles created from Slack keep their links unchanged.",
           "A PR no longer closes a same-numbered Issue in another workspace.",
@@ -1999,7 +1999,7 @@ export function createEnDict(): LandingDict {
           "The execution log shows what each run cost, and the whole Issue's total.",
           "Muting comment notifications no longer hides messages that @-mention you.",
           "Chat on a phone opens full screen and the composer rides above the keyboard.",
-          "Replacing your multica or agent CLI now takes effect on its own, no restart.",
+          "Replacing your delegora or agent CLI now takes effect on its own, no restart.",
         ],
         improvements: [
           "Agents read shorter instructions each run, leaving more room for your work.",
@@ -2787,7 +2787,7 @@ export function createEnDict(): LandingDict {
           "Slack channels can backfill their conversation history into Delegora, so an agent has the prior context the moment it joins.",
           "Slack messages show a 👀 reaction while an agent is preparing its reply, and the reaction is always cleared on the way out.",
           "Skill bundles can be installed from a local .skill or .zip archive.",
-          "multica issue commands no longer accept short UUID prefixes — use the issue key (MUL-123) or the full UUID.",
+          "delegora issue commands no longer accept short UUID prefixes — use the issue key (MUL-123) or the full UUID.",
           "The Agents page is now usable on mobile.",
         ],
         improvements: [
@@ -3716,7 +3716,7 @@ export function createEnDict(): LandingDict {
         title: "Daemon Disk-Usage CLI, Timeline Polish & Task Usage Rollup",
         changes: [],
         features: [
-          "New `multica daemon disk-usage` CLI surfaces per-task and per-workspace disk footprint",
+          "New `delegora daemon disk-usage` CLI surfaces per-task and per-workspace disk footprint",
           "Skill picker in agent settings has a search box for fast lookup",
           "Daemon GC extends to chat, autopilot, and quick-create tasks",
           "Issue detail breadcrumb now shows the MUL-xxxx identifier for quick reference",
@@ -3800,8 +3800,8 @@ export function createEnDict(): LandingDict {
         title: "Repo Checkout `--ref`, Hermes Replay Fix & Multi-Replica Model Picker",
         changes: [],
         features: [
-          "`multica repo checkout --ref` targets a branch, tag, or specific commit when pulling a repo into the workspace",
-          "`multica agent avatar` uploads an agent avatar straight from the CLI",
+          "`delegora repo checkout --ref` targets a branch, tag, or specific commit when pulling a repo into the workspace",
+          "`delegora agent avatar` uploads an agent avatar straight from the CLI",
           "Inbox shows an archive button on done tasks; the redundant mark-as-done hover button is gone",
         ],
         improvements: [
@@ -3813,7 +3813,7 @@ export function createEnDict(): LandingDict {
           "Newly created agents show up everywhere immediately — the agent cache is hydrated on create",
           "Hermes no longer replays the previous answer when a new turn starts — historical chunks are gated behind a per-turn flag",
           "Codex runtime model picker exposes the GPT-5.5 family",
-          "`multica login --token <PAT>` accepts the PAT as a flag value instead of rejecting it",
+          "`delegora login --token <PAT>` accepts the PAT as a flag value instead of rejecting it",
           "CLI update completion status is now reliable",
           "Session resume is guarded by runtime, preventing cross-runtime resume",
           "Kanban display settings survive when dragging issues across columns",
@@ -3920,9 +3920,9 @@ export function createEnDict(): LandingDict {
         title: "Custom Agent Env, Better Failure Messages & Reliability Fixes",
         changes: [],
         features: [
-          "`multica agent create/update --custom-env KEY=VALUE` injects custom environment variables into agent runs",
+          "`delegora agent create/update --custom-env KEY=VALUE` injects custom environment variables into agent runs",
           "Agent failure messages now include a tail of the runtime CLI's stderr — much easier to debug runtime errors",
-          "CLI update download timeout is now configurable, so slow links no longer abort `multica update`",
+          "CLI update download timeout is now configurable, so slow links no longer abort `delegora update`",
         ],
         improvements: [
           "Daemon reports cancelled tasks as `cancelled` instead of `timeout`, and reconciles agent status when an issue's tasks are cancelled",
@@ -3999,7 +3999,7 @@ export function createEnDict(): LandingDict {
         changes: [],
         features: [
           "Desktop app cross-platform packaging — macOS, Windows, and Linux artifacts from a single release pipeline",
-          "`multica update` self-update command — upgrade the CLI and local daemon without reinstalling",
+          "`delegora update` self-update command — upgrade the CLI and local daemon without reinstalling",
           "Issue board paginates every status column, not only Done — large backlogs stay responsive",
         ],
         fixes: [
@@ -4016,7 +4016,7 @@ export function createEnDict(): LandingDict {
         title: "Per-Agent Models, Kimi Runtime & Self-Host Auth",
         changes: [],
         features: [
-          "Per-agent `model` field with a provider-aware dropdown — pick the LLM model for each agent from the UI or via `multica agent create/update --model`, with live discovery from each runtime's CLI",
+          "Per-agent `model` field with a provider-aware dropdown — pick the LLM model for each agent from the UI or via `delegora agent create/update --model`, with live discovery from each runtime's CLI",
           "Kimi CLI as a new agent runtime (Moonshot AI's `kimi-cli` over ACP), with model selection, auto-approved tool permissions, and streaming tool-call rendering",
           "Expand toggle on inline comment and reply editors for composing long text",
         ],
@@ -4164,7 +4164,7 @@ export function createEnDict(): LandingDict {
         title: "One-Click Setup, Self-Hosting & Stability",
         changes: [],
         features: [
-          "One-click install & setup — `curl | bash` installs CLI, `--with-server` bootstraps full self-hosting, `multica setup` configures your environment",
+          "One-click install & setup — `curl | bash` installs CLI, `--with-server` bootstraps full self-hosting, `delegora setup` configures your environment",
           "Self-hosted storage — local file fallback when S3 is unavailable, plus custom S3 endpoint support (MinIO)",
           "Inline property editing (priority, status, lead) on project list page",
         ],

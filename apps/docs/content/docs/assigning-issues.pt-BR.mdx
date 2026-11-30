@@ -89,13 +89,13 @@ Alterar ou remover um responsável normalmente não interrompe uma execução j�
 ## Usar pela CLI
 
 ```bash
-multica issue assign MUL-42 --to "Agent name"
-multica issue assign MUL-42 --to-id <agent-uuid> --no-start
-multica issue status MUL-42 in_progress --no-start
-multica issue assign MUL-42 --unassign
+delegora issue assign MUL-42 --to "Agent name"
+delegora issue assign MUL-42 --to-id <agent-uuid> --no-start
+delegora issue status MUL-42 in_progress --no-start
+delegora issue assign MUL-42 --unassign
 ```
 
-Em scripts, use `--to-id <uuid>` para evitar corresponder ao objeto errado com o mesmo nome. Consulte os UUIDs com `multica agent list --output json` ou `multica workspace member list --output json`.
+Em scripts, use `--to-id <uuid>` para evitar corresponder ao objeto errado com o mesmo nome. Consulte os UUIDs com `delegora agent list --output json` ou `delegora workspace member list --output json`.
 
 Use `--no-start` quando a atribuição servir apenas para registrar a responsabilidade sem criar uma nova execução — por exemplo, quando o mesmo agente já está cuidando da tarefa em outra execução. A mesma flag existe em `issue update` e `issue status`. Se um fluxo que altera apenas a responsabilidade mudar tanto a atribuição quanto o status, passe a flag nos dois comandos; suprimir o disparo na atribuição não suprime uma execução disparada por uma mudança de status posterior.
 

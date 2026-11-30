@@ -136,7 +136,7 @@ Ouvrez **Équipe → Tous les agents → Engineer** pour vérifier : le modèle 
 
 Le code vit dans un dépôt GitHub. Si la [CLI GitHub](https://cli.github.com) (`gh`) est installée et connectée sur votre ordinateur, un agent peut aussi créer et enregistrer le dépôt.
 
-Dans **Chat**, ouvrez une conversation avec **Engineer** et demandez-lui de créer un dépôt vide `personal-website` sur votre compte GitHub avec `gh`, puis de l'enregistrer dans l'espace de travail via `multica repo add` :
+Dans **Chat**, ouvrez une conversation avec **Engineer** et demandez-lui de créer un dépôt vide `personal-website` sur votre compte GitHub avec `gh`, puis de l'enregistrer dans l'espace de travail via `delegora repo add` :
 
 ![Engineer confirme la création et l'enregistrement de personal-website](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -226,7 +226,7 @@ Avant de valider, vous voulez vérifier deux choses : ouvrir le site en direct d
 
 Cliquez sur **Ask Delegora** en bas à droite de la barre d'état (ou appuyez sur `⌘J` / `⇧⌘J`), sélectionnez **Engineer**, tapez `@SITE-1` pour attacher le contexte de la tâche et posez vos deux questions.
 
-Engineer répond directement dans la fenêtre flottante : il a démarré le serveur local avec `multica env start web`, et expliqué que la PR #1 ne contenait pas `SITE-1` dans sa branche ni son titre — il vient de corriger le titre.
+Engineer répond directement dans la fenêtre flottante : il a démarré le serveur local avec `delegora env start web`, et expliqué que la PR #1 ne contenait pas `SITE-1` dans sa branche ni son titre — il vient de corriger le titre.
 
 ![Chat rapide flottant ouvert depuis la barre d'état sur SITE-1](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -254,7 +254,7 @@ Cliquez sur **Web app** dans **Environnements** pour ouvrir `http://localhost:41
 
 Cette revue a révélé deux habitudes récurrentes : ouvrir une PR sans l'identifiant de tâche (ce qui empêche le lien automatique) et perdre du temps en captures d'écran d'auto-vérification alors que vous préférez relire en direct via **Environnements**.
 
-Puisque ces deux règles valent pour toutes les tâches futures, enregistrez-les dans les instructions d'Engineer. Un agent peut mettre à jour sa propre configuration via `multica agent update` — demandez-le-lui dans le même chat :
+Puisque ces deux règles valent pour toutes les tâches futures, enregistrez-les dans les instructions d'Engineer. Un agent peut mettre à jour sa propre configuration via `delegora agent update` — demandez-le-lui dans le même chat :
 
 ![Demander à Engineer dans le Chat d'enregistrer les deux règles dans ses instructions](/images/docs/tutorial-chat-update-instructions.webp)
 

@@ -282,9 +282,9 @@ func (r *Recipe) Collectable() error {
 	if r.Method == "provider" {
 		// A paid provider is never called from here. Its monthly budget (spec 4.12) defaults to 0 USD
 		// and is set by an owner; until the provider adapter exists, the budget is not spent.
-		return errors.New("method provider runs in an agent task, not in multica sales collect: a paid provider needs a monthly budget set by an owner, and it is 0 USD until then")
+		return errors.New("method provider runs in an agent task, not in delegora sales collect: a paid provider needs a monthly budget set by an owner, and it is 0 USD until then")
 	}
-	return fmt.Errorf("method %s runs in an agent task, not in multica sales collect", r.Method)
+	return fmt.Errorf("method %s runs in an agent task, not in delegora sales collect", r.Method)
 }
 
 // usesEngine reports whether the recipe reads its page through the Web engine.

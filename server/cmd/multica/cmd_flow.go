@@ -15,7 +15,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica flow`: what a person or an agent needs to write a workflow file (spec 7.1 and 16.4).
+// `delegora flow`: what a person or an agent needs to write a workflow file (spec 7.1 and 16.4).
 // Both commands only read: the check writes nothing, and drafts and versions are made in the app.
 
 // flowManifestMaxBytes is a little over the largest manifest the server accepts, so a wrong file
@@ -28,7 +28,7 @@ var flowCmd = &cobra.Command{
 	Long: "Commands for writing a workflow as a file. A workflow is a manifest, a JSON file of format\n" +
 		"multica.flow-manifest/v1 that holds a flow document of schema 2. These commands check one\n" +
 		"and list the limits of the server; they do not create drafts or publish. For a request that a\n" +
-		"workflow runs, see `multica issue flow`.",
+		"workflow runs, see `delegora issue flow`.",
 }
 
 var flowValidateCmd = &cobra.Command{
@@ -41,7 +41,7 @@ var flowValidateCmd = &cobra.Command{
 		"checked. A manifest has no people in it, so a role with no one bound is not reported.\n\n" +
 		"The exit code is 0 when there is no error (warnings do not count) and not 0 when there is\n" +
 		"one or the file is not a manifest, so a script or an agent can loop until it passes.",
-	Example: "  multica flow validate --file flow.json\n  multica flow validate --file flow.json --squad 0b7d5a0e-3f3c-4a6e-9d58-5b0c1f1b7a11",
+	Example: "  delegora flow validate --file flow.json\n  delegora flow validate --file flow.json --squad 0b7d5a0e-3f3c-4a6e-9d58-5b0c1f1b7a11",
 	Args:    cobra.NoArgs,
 	RunE:    runFlowValidate,
 }
@@ -52,7 +52,7 @@ var flowCapabilitiesCmd = &cobra.Command{
 	Long: "Print the answer of the server on what a flow document may hold: the schema versions, the\n" +
 		"limits (steps, tasks, edges, sizes), the kinds and operators, the facts a condition can\n" +
 		"read, and the features turned on. Read it instead of remembering numbers.",
-	Example: "  multica flow capabilities",
+	Example: "  delegora flow capabilities",
 	Args:    cobra.NoArgs,
 	RunE:    runFlowCapabilities,
 }

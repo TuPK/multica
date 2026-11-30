@@ -33,7 +33,7 @@ Web([multica.ai](https://multica.ai)) 또는 [Delegora Desktop](https://multica.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
-multica setup
+delegora setup
 ```
 
 </Tab>
@@ -41,13 +41,13 @@ multica setup
 
 ```powershell
 irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
-multica setup
+delegora setup
 ```
 
 </Tab>
 </Tabs>
 
-`multica setup`이 브라우저를 열어 로그인을 마친 뒤 데몬을 백그라운드에서 실행합니다. 데몬이 온라인이 되면 보통 1분 안에 팝업이 이 컴퓨터를 감지합니다.
+`delegora setup`이 브라우저를 열어 로그인을 마친 뒤 데몬을 백그라운드에서 실행합니다. 데몬이 온라인이 되면 보통 1분 안에 팝업이 이 컴퓨터를 감지합니다.
 
 **성공 기준**: 런타임 목록에 온라인 컴퓨터가 표시됩니다.
 
@@ -99,8 +99,8 @@ multica setup
 
 | 증상 | 먼저 확인할 사항 |
 |---|---|
-| 런타임을 찾지 못함 | AI 코딩 도구가 설치되어 있고 터미널에서 실행되는지 확인합니다. Desktop에서는 "새로고침"을 클릭하고 CLI 방식에서는 `multica setup`을 다시 실행합니다. |
-| 런타임이 오프라인으로 표시됨 | Desktop을 계속 열어 둡니다. CLI 방식에서는 `multica daemon status`를 실행하고 시작되지 않았다면 `multica daemon start`를 실행합니다. |
+| 런타임을 찾지 못함 | AI 코딩 도구가 설치되어 있고 터미널에서 실행되는지 확인합니다. Desktop에서는 "새로고침"을 클릭하고 CLI 방식에서는 `delegora setup`을 다시 실행합니다. |
+| 런타임이 오프라인으로 표시됨 | Desktop을 계속 열어 둡니다. CLI 방식에서는 `delegora daemon status`를 실행하고 시작되지 않았다면 `delegora daemon start`를 실행합니다. |
 | 태스크가 계속 큐에서 대기함 | 에이전트가 사용하는 런타임이 온라인인지 확인합니다. 런타임이 동시 실행 상한에 도달하면 새 실행은 계속 대기합니다. |
 
 더 많은 경우는 [문제 해결](/troubleshooting)을 참고하세요.

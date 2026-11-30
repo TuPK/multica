@@ -471,7 +471,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 		{
 			file: "references/issues.md",
 			want: []string{
-				"multica issue pull-requests <issue-id> --output json",
+				"delegora issue pull-requests <issue-id> --output json",
 				"Default for code-changing issue work",
 				"open or update a PR before posting the final Delegora issue comment",
 				"This is a default, not",
@@ -518,7 +518,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				// answer from reading as an empty one, and the advisory line
 				// is a negative safety boundary: an agent that reads these as
 				// a lock will skip the coordination they exist to prompt.
-				"multica issue runs <issue-id> --siblings --output json",
+				"delegora issue runs <issue-id> --siblings --output json",
 				"capped at 20",
 				"Nothing here reserves an issue or serialises anything",
 				// #8008: the read path for typed properties. The flag, the
@@ -549,8 +549,8 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				// Per-turn workflow the runtime brief owns; duplicating it here
 				// is how the two drift apart.
 				"Start from the trigger, not from memory",
-				"multica issue comment list <issue-id> --thread <trigger-comment-id>",
-				"multica issue comment add <issue-id> --parent <trigger-comment-id>",
+				"delegora issue comment list <issue-id> --thread <trigger-comment-id>",
+				"delegora issue comment add <issue-id> --parent <trigger-comment-id>",
 			},
 		},
 		{
@@ -563,7 +563,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"--status backlog",
 				"`--stage <N>`",
 				"wakes the parent assignee when a stage",
-				"multica issue status <child-id> todo",
+				"delegora issue status <child-id> todo",
 				// MUL-8441: the brief's split rule is the short form of this
 				// section; the child-side half depends on the [Parent issue]
 				// block the daemon renders.
@@ -600,7 +600,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"A fenced `diff` of agent instructions cannot invoke",
 				"paste it into",
 				"Prose mentions in blockquotes still count",
-				"multica workspace member list --output json",
+				"delegora workspace member list --output json",
 				"enqueues a run for that agent",
 				"enqueues NOTHING",
 				"[@all](mention://all/all)",
@@ -622,15 +622,15 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"`instructions` is the runtime behavior contract",
 				"`conversation_starters`",
 				"`avatar_url` → a random `emoji:<glyph>`",
-				"multica agent create --name <name> --runtime-id <runtime-id>",
+				"delegora agent create --name <name> --runtime-id <runtime-id>",
 				"`model` is a first-class persisted column",
 				"custom_env",
 				"Never put credentials or other secrets in `custom_args`",
 				"--custom-env-stdin",
 				"--custom-env-file",
-				"multica agent skills add <agent-id> --skill-ids <skill-id> --output json",
-				"multica agent skills list <agent-id> --output json",
-				"multica agent get <agent-id> --output json",
+				"delegora agent skills add <agent-id> --skill-ids <skill-id> --output json",
+				"delegora agent skills list <agent-id> --output json",
+				"delegora agent get <agent-id> --output json",
 				"255",
 			},
 			notWant: []string{
@@ -651,7 +651,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"A squad is not an agent",
 				"squad's `leader_id` agent",
 				"squad members are not automatically fanned out",
-				"multica squad member set-role",
+				"delegora squad member set-role",
 				"mention://squad/<squad-id>",
 				"recording squad activity",
 				// The debugging entry point must stay a bounded two-step read
@@ -668,7 +668,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 			notWant: []string{
 				// MUL-5696: no unbounded comment pull. Both shapes contradict
 				// the brief's "two bounded reads, never one bulk pull".
-				"multica issue comment list <issue-id> --output json",
+				"delegora issue comment list <issue-id> --output json",
 				"--recent 10",
 			},
 		},
@@ -678,8 +678,8 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"An autopilot is not an agent",
 				"create_issue",
 				"run_only",
-				"multica autopilot trigger-add <autopilot-id> --kind schedule",
-				"multica autopilot trigger <autopilot-id> --output json",
+				"delegora autopilot trigger-add <autopilot-id> --kind schedule",
+				"delegora autopilot trigger <autopilot-id> --output json",
 				"Do not run `trigger`",
 				"webhook tokens",
 				"{{date}}",
@@ -693,8 +693,8 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 			file: "references/runtimes.md",
 			want: []string{
 				"the daemon polls and claims the task",
-				"multica runtime list --output json",
-				"multica repo checkout <url>",
+				"delegora runtime list --output json",
+				"delegora repo checkout <url>",
 				"MULTICA_DAEMON_PORT",
 				"resource_ref.ref",
 				"github_repo",
@@ -711,7 +711,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 			file: "references/environments.md",
 			want: []string{
 				".multica/environments.toml",
-				"multica env start <name>",
+				"delegora env start <name>",
 				// The port block is what keeps parallel runs from colliding;
 				// an agent that hard-codes a port breaks the second run.
 				"`MULTICA_PORT` through `MULTICA_PORT+9`",
@@ -730,10 +730,10 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 			want: []string{
 				"Projects are durable context containers",
 				".multica/project/resources.json",
-				"multica project resource list <project-id> --output json",
-				"multica project resource add <project-id> --type github_repo --url <github-url> --output json",
-				"multica project resource add <project-id> --type github_repo --url <github-url> --ref <branch-or-sha> --output json",
-				"multica project resource add <project-id> --type local_directory",
+				"delegora project resource list <project-id> --output json",
+				"delegora project resource add <project-id> --type github_repo --url <github-url> --output json",
+				"delegora project resource add <project-id> --type github_repo --url <github-url> --ref <branch-or-sha> --output json",
+				"delegora project resource add <project-id> --type local_directory",
 				"Project resources are durable and affect future tasks",
 				"github_repo.resource_ref.url",
 				"resource_ref.ref",
@@ -755,7 +755,7 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"does not switch to it",
 				"every save to the theme in use applies",
 				"**Import theme**",
-				"multica attachment upload <path>",
+				"delegora attachment upload <path>",
 			},
 		},
 		{
@@ -767,10 +767,10 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"Moves and folder commands do not take it",
 				"Prefer `doc edit` for a\ntargeted change",
 				"never retry the same body with a newer revision",
-				"multica doc comment list <doc-id>",
+				"delegora doc comment list <doc-id>",
 				"Starting a thread, resolving, reopening and deleting are reserved for people",
-				"multica doc comment add <doc-id> --parent <comment-id>",
-				"multica doc restore <doc-id> --version 3 --base-revision <revision>",
+				"delegora doc comment add <doc-id> --parent <comment-id>",
+				"delegora doc restore <doc-id> --version 3 --base-revision <revision>",
 				"To undo one change and keep the rest, use `doc edit` instead",
 				"Deleting a doc or a folder answers `403`",
 			},
@@ -781,17 +781,17 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"**runtime owner's** inbox",
 				"do not retry with another credential",
 				"Notifications cannot be deleted from the CLI",
-				"multica inbox list --unread --output json",
-				"multica inbox read --issue MUL-123",
-				"multica inbox snooze <id>... --until 3h",
-				"multica inbox read --all --yes",
+				"delegora inbox list --unread --output json",
+				"delegora inbox read --issue MUL-123",
+				"delegora inbox snooze <id>... --until 3h",
+				"delegora inbox read --all --yes",
 				"Only run a bulk change when the person asked for that sweep",
 			},
 		},
 		{
 			file: "references/skill-import.md",
 			want: []string{
-				"multica skill import --url <url> --output json",
+				"delegora skill import --url <url> --output json",
 				"/api/skills/import",
 				"clawhub.ai",
 				"skills.sh",
@@ -806,20 +806,20 @@ func TestPlatformSkillCoversPlatformContracts(t *testing.T) {
 				"409",
 				"existing_skill",
 				"legacy",
-				"multica skill list --output json",
+				"delegora skill list --output json",
 				"npx skills add",
-				"multica agent skills add <agent-id> --skill-ids <skill-id> --output json",
-				"multica agent skills list <agent-id> --output json",
+				"delegora agent skills add <agent-id> --skill-ids <skill-id> --output json",
+				"delegora agent skills list <agent-id> --output json",
 				"replace-all",
 				"`set` is the replacement path",
 				// MUL-9874: shared skills are edited from a revision so one
 				// agent's save cannot silently erase another's.
-				"multica skill update <skill-id> --content-file ./SKILL.md --base-revision <revision>",
+				"delegora skill update <skill-id> --content-file ./SKILL.md --base-revision <revision>",
 				"revision_conflict",
 				"Do not drop `--base-revision` to force the write through",
 			},
 			notWant: []string{
-				"multica agent skills set <agent-id> --skill-ids <skill-id>",
+				"delegora agent skills set <agent-id> --skill-ids <skill-id>",
 				"merge the new skill id with the existing ids",
 			},
 		},

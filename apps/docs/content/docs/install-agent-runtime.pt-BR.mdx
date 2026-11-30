@@ -215,13 +215,13 @@ Se o terminal encontra a ferramenta mas o Desktop ou o daemon em segundo plano n
 Inicie o daemon:
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 Se o daemon já estiver em execução, reinicie-o após instalar uma nova ferramenta:
 
 ```bash
-multica daemon restart
+delegora daemon restart
 ```
 
 </Tab>
@@ -247,7 +247,7 @@ Verifique nesta ordem:
 
 1. Execute a própria ferramenta em um terminal para confirmar que a instalação e o login foram concluídos.
 2. Verifique o nome real do comando e o caminho com `command -v` ou `Get-Command`.
-3. Execute `multica daemon logs -f` e procure erros de versão, caminho ou autenticação.
+3. Execute `delegora daemon logs -f` e procure erros de versão, caminho ou autenticação.
 4. Reinicie o daemon para que ele leia novamente o ambiente atual.
 5. Volte à página **Runtimes** e confirme que o computador e a ferramenta estão online.
 

@@ -121,7 +121,7 @@ type MediaRef struct {
 	// sent, and rendering it inline would state this sender attached it. The
 	// id is the point either way: it is what joins the marker to the entry
 	// the agent sees in the attachment list, and what it passes to
-	// `multica attachment download`.
+	// `delegora attachment download`.
 	InlineIDOnly bool
 }
 

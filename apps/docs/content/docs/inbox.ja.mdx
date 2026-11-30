@@ -66,26 +66,26 @@ import { InboxDemo } from "@/components/demos/inbox-demo";
 既存の CLI ログインで通知を読み取り、処理できます。一覧表示で既読になることはありません。
 
 ```sh
-multica inbox count
-multica inbox list --unread --since 1d --output json
-multica inbox list --issue MUL-123
-multica inbox list --archived     # または --snoozed
+delegora inbox count
+delegora inbox list --unread --since 1d --output json
+delegora inbox list --issue MUL-123
+delegora inbox list --archived     # または --snoozed
 ```
 
-各行には通知 ID、タスクキー、種類、送信元、タイトル、コメントや変更の短い要約が表示されます。`--unread`、`--issue`（タスクキーまたは UUID）、`--since`（RFC 3339 の時刻、または `2h`、`1d`、`1w` のような期間）、`--project`、`--type` で一覧を絞り込めます。`--archived` はアーカイブ全体をページごとに読むので、ずっと前にアーカイブしたタスクも見つけて復元できます。`--project` は完全な UUID または一意の ID プレフィックスを受け付け、`multica project list` に表示される短い ID も使えます。一致なしや曖昧な場合はエラーになります。表にはタスク、コメント、プロジェクトの ID も残り、要約は短く切られます。`--output json` には要約の全文が含まれます。
+各行には通知 ID、タスクキー、種類、送信元、タイトル、コメントや変更の短い要約が表示されます。`--unread`、`--issue`（タスクキーまたは UUID）、`--since`（RFC 3339 の時刻、または `2h`、`1d`、`1w` のような期間）、`--project`、`--type` で一覧を絞り込めます。`--archived` はアーカイブ全体をページごとに読むので、ずっと前にアーカイブしたタスクも見つけて復元できます。`--project` は完全な UUID または一意の ID プレフィックスを受け付け、`delegora project list` に表示される短い ID も使えます。一致なしや曖昧な場合はエラーになります。表にはタスク、コメント、プロジェクトの ID も残り、要約は短く切られます。`--output json` には要約の全文が含まれます。
 
 一覧に表示される ID で通知を処理します。
 
 ```sh
-multica inbox read <id>...                      # unread <id>... で元に戻す
-multica inbox read --issue MUL-123              # 1 つのタスクのすべての通知
-multica inbox archive <id>...                   # unarchive <id>... で復元
-multica inbox snooze <id>... --until tomorrow   # RFC 3339、30m、3h、1d、1w。unsnooze <id>... で終了
+delegora inbox read <id>...                      # unread <id>... で元に戻す
+delegora inbox read --issue MUL-123              # 1 つのタスクのすべての通知
+delegora inbox archive <id>...                   # unarchive <id>... で復元
+delegora inbox snooze <id>... --until tomorrow   # RFC 3339、30m、3h、1d、1w。unsnooze <id>... で終了
 ```
 
 アプリと同様に、タスクの通知を既読、アーカイブ、スヌーズにするとタスク全体に適用され、未読に戻すとその通知だけが変わります。1 つの ID が失敗しても残りは処理され、失敗した ID を報告してゼロ以外の終了コードで終わります。
 
-一括操作はインボックスのメニューと同じです。`multica inbox read --all` と、`--all`、`--read`（最新の通知が既読のタスク）、`--completed`（`done` または `closed` カテゴリのステータスのタスク）を付けた `multica inbox archive` です。`--yes` が必要で、手動で実行する場合は確認を入力することもできます。スヌーズ中のタスクは対象外ですが、`--completed` は例外です。アプリと同じく、完了またはクローズ済みのタスクはスヌーズ中でもアーカイブし、スヌーズを終了します。どの変更も、タスク全体を含めて実際に変更した通知の件数を出力します。すでにその状態だったものは 0 件です。`--output json` では同じ件数と ID ごとの結果を返します。CLI から通知は削除できません。
+一括操作はインボックスのメニューと同じです。`delegora inbox read --all` と、`--all`、`--read`（最新の通知が既読のタスク）、`--completed`（`done` または `closed` カテゴリのステータスのタスク）を付けた `delegora inbox archive` です。`--yes` が必要で、手動で実行する場合は確認を入力することもできます。スヌーズ中のタスクは対象外ですが、`--completed` は例外です。アプリと同じく、完了またはクローズ済みのタスクはスヌーズ中でもアーカイブし、スヌーズを終了します。どの変更も、タスク全体を含めて実際に変更した通知の件数を出力します。すでにその状態だったものは 0 件です。`--output json` では同じ件数と ID ごとの結果を返します。CLI から通知は削除できません。
 
 許可されたエージェント実行はこれらすべてにタスクの認証情報を使い、ユーザーのログイン情報にはフォールバックしません。
 

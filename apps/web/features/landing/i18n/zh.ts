@@ -360,7 +360,7 @@ export function createZhDict(): LandingDict {
           "在收件箱为 Issue 触发智能体后，Issue 保持打开，操作栏和侧栏实时显示智能体状态。",
           "在收件箱页面按 J、K 切换上一条和下一条通知，按 U 标为未读。",
           "在工作面板里右键一条通知，即可标为未读、归档或删除。",
-          "CLI 新增 multica quick-action，可管理快捷操作并对 Issue 运行。",
+          "CLI 新增 delegora quick-action，可管理快捷操作并对 Issue 运行。",
         ],
         improvements: [
           "弹窗、折叠区域、页签、拖拽、桌面端关闭标签页和 ⌘K 二级菜单的动画更顺滑。",
@@ -404,7 +404,7 @@ export function createZhDict(): LandingDict {
           "工作面板中置顶项排在收件箱上方，项目和视图的计数默认隐藏。",
           "各端的快捷键显示和产品用语保持一致，包括桌面端窗口标题和移动端错误提示。",
           "自托管的 Compose 和 Helm 可以设置功能开关，并传递所有已文档化的后端变量。",
-          "multica daemon status 会列出被跳过的智能体，磁盘用量会标明原地执行的运行。",
+          "delegora daemon status 会列出被跳过的智能体，磁盘用量会标明原地执行的运行。",
         ],
         fixes: [
           "评论提交响应丢失后重新发送不会再重复发布，重复添加同一反应也只保存一次。",
@@ -601,7 +601,7 @@ export function createZhDict(): LandingDict {
           "Delegora 官网改版，每种语言都有自己的地址（/zh、/ja、/ko）。",
           "「设置 → 外观」可以从 5 套内置主题中选择，并设置字体、字号、信息密度和对比度。",
           "所有工作区都可以使用私有项目，其中的任务只对项目成员以及工作区所有者和管理员可见。",
-          "任务侧栏的「环境」会列出它的运行启动的服务。在 macOS 和 Linux 上，智能体可以用 multica env start 让服务持续运行。",
+          "任务侧栏的「环境」会列出它的运行启动的服务。在 macOS 和 Linux 上，智能体可以用 delegora env start 让服务持续运行。",
           "Connected Apps 重新设计（在已启用的工作区可用）：可以连接团队或个人账号，并为每个智能体选择可用的应用。",
           "选中文字即可批注，并就地回复。",
           "可以复制一个始终打开交付物最新版本的链接。",
@@ -634,7 +634,7 @@ export function createZhDict(): LandingDict {
           "Hermes 可以在 Windows 受限的 Job Object 中运行。",
           "任务列表加载失败时可以重试，任务提及和待处理的邀请会在回到窗口时刷新。",
           "筛选子菜单里的搜索框可以重新输入了。",
-          "multica daemon start 只在守护进程健康后才报告成功。",
+          "delegora daemon start 只在守护进程健康后才报告成功。",
           "Lark、Slack 等频道绑定页面不再与工作区地址冲突。",
           "修复了侧栏、小队选择器、自动化运行历史和 CLI 的一些小问题。",
         ],
@@ -1820,7 +1820,7 @@ export function createZhDict(): LandingDict {
           "自托管时可以把任务临时文件放到更大的磁盘上。",
         ],
         improvements: [
-          "`multica daemon logs` 会直接告诉你日志文件在哪。",
+          "`delegora daemon logs` 会直接告诉你日志文件在哪。",
           "Hermes 任务现在会说清读的是哪个 HERMES_HOME。",
         ],
         fixes: [
@@ -1859,7 +1859,7 @@ export function createZhDict(): LandingDict {
           "中文、日文、韩文里紧贴标点的加粗又能正常显示了。",
           "安卓上发送或停止消息后，键盘不会再收起来。",
           "自托管的 Hermes 对话不会再每隔一条就报错。",
-          "残留的端口设置不会再让 `multica login` 失败。",
+          "残留的端口设置不会再让 `delegora login` 失败。",
           "Cursor 任务现在能用上你配好的 MCP 服务。",
           "在 Slack 里建任务，标题里的链接不再被改写。",
           "PR 不会再关掉另一个工作区里编号相同的任务。",
@@ -2767,7 +2767,7 @@ export function createZhDict(): LandingDict {
           "Slack 频道可以把过往对话回灌到 Delegora，智能体一进入频道即拥有完整上下文。",
           "Slack 智能体处理消息期间会在用户消息上加 👀 反应表情，处理结束后稳定清除，不再出现卡死。",
           "技能包支持从本地 .skill / .zip 归档导入。",
-          "multica issue 命令不再接受短 UUID 前缀，请使用任务 Key（MUL-123）或完整 UUID。",
+          "delegora issue 命令不再接受短 UUID 前缀，请使用任务 Key（MUL-123）或完整 UUID。",
           "Agents 页面适配移动端。",
         ],
         improvements: [
@@ -3695,7 +3695,7 @@ export function createZhDict(): LandingDict {
         title: "Daemon 磁盘占用 CLI、Timeline 打磨与 task 用量聚合提速",
         changes: [],
         features: [
-          "新增 `multica daemon disk-usage` CLI，按 task / workspace 维度查看磁盘占用",
+          "新增 `delegora daemon disk-usage` CLI，按 task / workspace 维度查看磁盘占用",
           "Skill Picker 弹窗新增搜索框，Agent 设置里挑技能更快",
           "Daemon GC 覆盖扩展到 chat、autopilot、quick-create task",
           "任务详情页面包屑直接显示 MUL-xxxx identifier",
@@ -3779,8 +3779,8 @@ export function createZhDict(): LandingDict {
         title: "Repo Checkout `--ref`、Hermes 历史回放修复与多副本 Model Picker",
         changes: [],
         features: [
-          "`multica repo checkout --ref` 支持按分支、tag 或指定 commit 拉取仓库",
-          "`multica agent avatar` 命令支持直接通过 CLI 上传 Agent 头像",
+          "`delegora repo checkout --ref` 支持按分支、tag 或指定 commit 拉取仓库",
+          "`delegora agent avatar` 命令支持直接通过 CLI 上传 Agent 头像",
           "Inbox 中已完成 task 新增 archive 按钮，移除冗余的 mark-as-done 悬浮按钮",
         ],
         improvements: [
@@ -3792,7 +3792,7 @@ export function createZhDict(): LandingDict {
           "新创建的 Agent 立刻在各处可见 —— 创建时即 hydrate Agent 缓存",
           "Hermes 在新一轮对话开始时不再重放上一轮答案 —— 历史 chunk 受单轮门禁限制",
           "Codex runtime 模型选择器开放 GPT-5.5 系列",
-          "`multica login --token <PAT>` 正确接收 PAT 作为参数值",
+          "`delegora login --token <PAT>` 正确接收 PAT 作为参数值",
           "CLI update 完成状态上报更可靠",
           "Session resume 按 runtime 正确守卫，避免跨 runtime 复用 session",
           "看板拖拽任务时显示设置不再丢失",
@@ -3899,9 +3899,9 @@ export function createZhDict(): LandingDict {
         title: "Agent 自定义环境变量、更清晰的失败信息与一系列稳定性修复",
         changes: [],
         features: [
-          "`multica agent create/update --custom-env KEY=VALUE` 支持为 Agent 注入自定义环境变量",
+          "`delegora agent create/update --custom-env KEY=VALUE` 支持为 Agent 注入自定义环境变量",
           "Agent 失败信息会带上 Runtime CLI 的 stderr 末尾片段，排查 Runtime 报错更直接",
-          "CLI 更新下载超时支持配置，弱网下 `multica update` 不再被默认超时切断",
+          "CLI 更新下载超时支持配置，弱网下 `delegora update` 不再被默认超时切断",
         ],
         improvements: [
           "Daemon 把取消的 task 上报为 `cancelled` 而非 `timeout`，并在按任务取消 task 时同步对齐 Agent 状态",
@@ -3978,7 +3978,7 @@ export function createZhDict(): LandingDict {
         changes: [],
         features: [
           "桌面应用跨平台打包——同一条发布流水线产出 macOS、Windows 和 Linux 安装包",
-          "新增 `multica update` 自更新命令——无需重装即可升级 CLI 和本地 Daemon",
+          "新增 `delegora update` 自更新命令——无需重装即可升级 CLI 和本地 Daemon",
           "任务看板所有状态列都支持分页（不再只是 Done 列），大积压下依然流畅",
         ],
         fixes: [
@@ -3995,7 +3995,7 @@ export function createZhDict(): LandingDict {
         title: "Agent 模型选择、Kimi Runtime 与自部署登录",
         changes: [],
         features: [
-          "Agent 新增 `model` 字段及按 Provider 聚合的模型下拉框——可在界面或通过 `multica agent create/update --model` 为每个 Agent 选择 LLM 模型，并从各 Runtime CLI 实时发现可用模型",
+          "Agent 新增 `model` 字段及按 Provider 聚合的模型下拉框——可在界面或通过 `delegora agent create/update --model` 为每个 Agent 选择 LLM 模型，并从各 Runtime CLI 实时发现可用模型",
           "新增 Kimi CLI Agent Runtime（Moonshot AI 的 `kimi-cli`，基于 ACP），支持模型选择、自动授权工具权限以及流式工具调用渲染",
           "评论和回复编辑器新增放大按钮，便于撰写长文本",
         ],
@@ -4143,7 +4143,7 @@ export function createZhDict(): LandingDict {
         title: "一键安装、自部署与稳定性",
         changes: [],
         features: [
-          "一键安装与配置——`curl | bash` 安装 CLI，`--with-server` 完整自部署，`multica setup` 配置连接环境",
+          "一键安装与配置——`curl | bash` 安装 CLI，`--with-server` 完整自部署，`delegora setup` 配置连接环境",
           "自部署存储——无 S3 时本地文件存储回退，支持自定义 S3 端点（MinIO）",
           "项目列表页支持行内编辑属性（优先级、状态、负责人）",
         ],

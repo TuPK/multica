@@ -38,9 +38,9 @@ GitHub のブランチ URL（`https://github.com/owner/repo/tree/branch`）を�
 
 リソースの `ref` には、以後の checkout がデフォルトで使うブランチ、タグ、またはコミットを指定できます。`default_branch_hint` はエージェントにデフォルトブランチのヒントを与えるだけで、ブランチの切り替えを強制しません。
 
-管理対象のリポジトリでは、エージェントはタスクの作業ディレクトリで起動します。`multica repo checkout` は通常、リポジトリ用のサブディレクトリを作成してそのパスを出力します。リポジトリのルートが必要なコマンドはそのパスで実行してください。エージェント自体をルートで起動する必要があり、ランタイムのマシンを管理できる場合は、既存のチェックアウトをローカルディレクトリとして追加します。`in_place` と `worktree` のどちらでも、エージェントはリポジトリのルートで起動します。git リポジトリには、実行を隔離して並行処理できる `worktree` モードを推奨します。[実行がディレクトリを共有する方法](#実行がディレクトリを共有する方法)を参照してください。
+管理対象のリポジトリでは、エージェントはタスクの作業ディレクトリで起動します。`delegora repo checkout` は通常、リポジトリ用のサブディレクトリを作成してそのパスを出力します。リポジトリのルートが必要なコマンドはそのパスで実行してください。エージェント自体をルートで起動する必要があり、ランタイムのマシンを管理できる場合は、既存のチェックアウトをローカルディレクトリとして追加します。`in_place` と `worktree` のどちらでも、エージェントはリポジトリのルートで起動します。git リポジトリには、実行を隔離して並行処理できる `worktree` モードを推奨します。[実行がディレクトリを共有する方法](#実行がディレクトリを共有する方法)を参照してください。
 
-チェックアウト先のサブディレクトリに別のリポジトリや残存ファイルがあり、パスの競合が報告された場合は、同じタスクの作業ディレクトリ内にある別のディレクトリから `multica repo checkout` を実行してください。必要な作業内容が残っていないか確認するまでは、元のディレクトリを残してください。
+チェックアウト先のサブディレクトリに別のリポジトリや残存ファイルがあり、パスの競合が報告された場合は、同じタスクの作業ディレクトリ内にある別のディレクトリから `delegora repo checkout` を実行してください。必要な作業内容が残っていないか確認するまでは、元のディレクトリを残してください。
 
 ## ローカルディレクトリの追加
 
@@ -211,37 +211,37 @@ Delegora が実行環境をクリーンアップするとき、紐づけたロ�
 
 ```bash
 # プロジェクト作成時にリポジトリを紐づける
-multica project create \
+delegora project create \
   --title "Agent UX" \
   --repo https://github.com/multica-ai/multica
 
 # リソースの一覧表示と追加
-multica project resource list <project-id>
-multica project resource add <project-id> \
+delegora project resource list <project-id>
+delegora project resource add <project-id> \
   --type github_repo \
   --url https://github.com/multica-ai/multica \
   --ref main
 
 # 特定のデーモン上のローカルディレクトリを紐づける
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id>
 
 # ローカル git リポジトリを紐づけ、実行を各自のワークツリーで並行処理する
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id> \
   --execution-mode worktree
 
 # 既存のローカルディレクトリのモードを切り替える
-multica project resource update <project-id> <resource-id> --execution-mode worktree
-multica project resource update <project-id> <resource-id> --execution-mode in_place
+delegora project resource update <project-id> <resource-id> --execution-mode worktree
+delegora project resource update <project-id> <resource-id> --execution-mode in_place
 
 
 # リソースを削除する
-multica project resource remove <project-id> <resource-id>
+delegora project resource remove <project-id> <resource-id>
 ```
 
 リソースの変更は、その後に作成される実行に反映されます。すでに終了した実行の記録が書き換えられることはありません。

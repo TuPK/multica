@@ -33,9 +33,9 @@ func buildDocCommentPrompt(task Task) string {
 	}
 
 	b.WriteString("Workflow:\n\n")
-	fmt.Fprintf(&b, "1. Read the doc: `multica doc get %s --output content`.\n", task.DocID)
-	fmt.Fprintf(&b, "2. Read the whole discussion: `multica doc comment list %s --thread %s --output json`.\n", task.DocID, task.DocThreadID)
-	b.WriteString("3. Do what the comment asks: `multica doc edit` for targeted changes, `multica doc update` only to rewrite the whole doc.\n")
+	fmt.Fprintf(&b, "1. Read the doc: `delegora doc get %s --output content`.\n", task.DocID)
+	fmt.Fprintf(&b, "2. Read the whole discussion: `delegora doc comment list %s --thread %s --output json`.\n", task.DocID, task.DocThreadID)
+	b.WriteString("3. Do what the comment asks: `delegora doc edit` for targeted changes, `delegora doc update` only to rewrite the whole doc.\n")
 	b.WriteString("4. Reply in this discussion before you exit — this step is mandatory. ")
 	b.WriteString(execenv.BuildDocCommentReplyInstructions(task.DocID, task.DocThreadID))
 	return b.String()

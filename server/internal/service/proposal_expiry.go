@@ -153,7 +153,7 @@ func (s *ProposalService) wakeLeaderAfterExpiry(ctx context.Context, res Proposa
 func proposalExpiredNote() string {
 	return fmt.Sprintf(
 		"This proposal expired: the boss made no decision within %d days, so it no longer counts "+
-			"against the squad's limits. If it still matters, file it again with `multica proposal create`, "+
+			"against the squad's limits. If it still matters, file it again with `delegora proposal create`, "+
 			"and cite this one.",
 		int(ProposalExpiryAfter.Hours()/24))
 }

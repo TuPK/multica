@@ -10,7 +10,7 @@
 //   --order     workflow statuses from first to last; a move to an earlier one counts as a return
 //               (default: backlog,todo,in_progress,in_review,qa,done, the SDLC Auto order)
 //   --from-dir  read <id>.issue.json, <id>.runs.json, <id>.usage.json, <id>.timeline.json and <id>.comments.json
-//               from a directory instead of calling the `multica` CLI
+//               from a directory instead of calling the `delegora` CLI
 //   --allow-mix measure issues with different harness fingerprints as one group. Off by default: each fingerprint gets its own table.
 //   --status-table  print the closeout table of the issues (id, title, status, assignee, parent) and nothing else
 //   --lint-report <file>  check a closeout report against the same issues: closing words are refused while an issue is not done
@@ -20,7 +20,7 @@
 // such line is grouped as `unknown` and always reported.
 //
 // The measures describe; with few issues they cannot show cause. The report always carries n.
-// Environment: MULTICA_BIN names the CLI binary (default `multica`).
+// Environment: MULTICA_BIN names the CLI binary (default `delegora`).
 // Exit code: 0 ok, 2 usage error.
 
 import { execFileSync } from "node:child_process";

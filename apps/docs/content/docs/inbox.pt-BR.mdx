@@ -66,26 +66,26 @@ As notificações da caixa de entrada pertencem aos membros do espaço de trabal
 Use seu login existente da CLI para ler e lidar com suas notificações. Listar nunca marca nada como lido:
 
 ```sh
-multica inbox count
-multica inbox list --unread --since 1d --output json
-multica inbox list --issue MUL-123
-multica inbox list --archived     # ou --snoozed
+delegora inbox count
+delegora inbox list --unread --since 1d --output json
+delegora inbox list --issue MUL-123
+delegora inbox list --archived     # ou --snoozed
 ```
 
-Cada linha mostra o ID da notificação, a chave da tarefa, o tipo, quem a originou, o título e um resumo curto do comentário ou alteração. `--unread`, `--issue` (chave da tarefa ou UUID), `--since` (horário RFC 3339 ou duração como `2h`, `1d`, `1w`), `--project` e `--type` filtram a lista. `--archived` percorre todo o arquivo página por página, para que uma tarefa arquivada há muito tempo ainda possa ser encontrada e restaurada. `--project` aceita um UUID completo ou um prefixo único de ID, incluindo o ID curto de `multica project list`; se não houver correspondência ou o prefixo for ambíguo, ocorre erro. A tabela também exibe os IDs de tarefa, comentário e projeto e trunca o resumo; `--output json` traz o resumo completo.
+Cada linha mostra o ID da notificação, a chave da tarefa, o tipo, quem a originou, o título e um resumo curto do comentário ou alteração. `--unread`, `--issue` (chave da tarefa ou UUID), `--since` (horário RFC 3339 ou duração como `2h`, `1d`, `1w`), `--project` e `--type` filtram a lista. `--archived` percorre todo o arquivo página por página, para que uma tarefa arquivada há muito tempo ainda possa ser encontrada e restaurada. `--project` aceita um UUID completo ou um prefixo único de ID, incluindo o ID curto de `delegora project list`; se não houver correspondência ou o prefixo for ambíguo, ocorre erro. A tabela também exibe os IDs de tarefa, comentário e projeto e trunca o resumo; `--output json` traz o resumo completo.
 
 Trate as notificações pelos IDs exibidos na lista:
 
 ```sh
-multica inbox read <id>...                      # unread <id>... desfaz
-multica inbox read --issue MUL-123              # todas as notificações de uma tarefa
-multica inbox archive <id>...                   # unarchive <id>... restaura
-multica inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w; unsnooze <id>... encerra
+delegora inbox read <id>...                      # unread <id>... desfaz
+delegora inbox read --issue MUL-123              # todas as notificações de uma tarefa
+delegora inbox archive <id>...                   # unarchive <id>... restaura
+delegora inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w; unsnooze <id>... encerra
 ```
 
 Assim como no app, marcar como lida, arquivar ou adiar uma notificação de uma tarefa se aplica à tarefa inteira, enquanto marcar como não lida altera apenas aquela notificação. Uma falha em um ID não interrompe os demais; o comando informa quais falharam e sai com código diferente de zero.
 
-As ações em lote correspondem ao menu da caixa de entrada: `multica inbox read --all` e `multica inbox archive` com `--all`, `--read` (tarefas cuja notificação mais recente já foi lida) ou `--completed` (tarefas em status `done` ou `closed`). Elas exigem `--yes` ou confirmação digitada quando executadas manualmente, e deixam tarefas adiadas intactas — exceto `--completed`: assim como no app, ele também arquiva uma tarefa concluída ou fechada mesmo adiada, encerrando o adiamento. Cada alteração informa quantas notificações realmente mudaram, incluindo tarefas inteiras; uma já naquele estado conta como 0. `--output json` retorna a mesma contagem com o resultado para cada ID. Não é possível excluir notificações pela CLI.
+As ações em lote correspondem ao menu da caixa de entrada: `delegora inbox read --all` e `delegora inbox archive` com `--all`, `--read` (tarefas cuja notificação mais recente já foi lida) ou `--completed` (tarefas em status `done` ou `closed`). Elas exigem `--yes` ou confirmação digitada quando executadas manualmente, e deixam tarefas adiadas intactas — exceto `--completed`: assim como no app, ele também arquiva uma tarefa concluída ou fechada mesmo adiada, encerrando o adiamento. Cada alteração informa quantas notificações realmente mudaram, incluindo tarefas inteiras; uma já naquele estado conta como 0. `--output json` retorna a mesma contagem com o resultado para cada ID. Não é possível excluir notificações pela CLI.
 
 Uma execução autorizada de agente usa a credencial da tarefa para tudo isso; ela nunca recorre ao login de uma pessoa.
 

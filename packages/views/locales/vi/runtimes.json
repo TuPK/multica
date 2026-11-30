@@ -673,7 +673,7 @@
       },
       "remote": {
         "title": "Máy khác, hai lệnh",
-        "description": "Cài đặt CLI trên máy chủ hoặc máy tính khác, rồi chạy multica setup để kết nối."
+        "description": "Cài đặt CLI trên máy chủ hoặc máy tính khác, rồi chạy delegora setup để kết nối."
       },
       "cloud": {
         "title": "Hoặc dùng một nút đám mây",

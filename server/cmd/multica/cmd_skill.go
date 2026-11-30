@@ -49,7 +49,7 @@ var skillUpdateCmd = &cobra.Command{
 	Use:   "update <id>",
 	Short: "Update a skill",
 	Long: "Update a skill. Content and description are replaced whole, so pass --base-revision " +
-		"(the revision from `multica skill get`): if anyone saved the skill since, nothing is written " +
+		"(the revision from `delegora skill get`): if anyone saved the skill since, nothing is written " +
 		"and you get a conflict instead of silently overwriting their change.",
 	Args: exactArgs(1),
 	RunE: runSkillUpdate,
@@ -190,7 +190,7 @@ func skillBaseRevision(cmd *cobra.Command) (int64, bool, error) {
 	}
 	base, _ := cmd.Flags().GetInt64("base-revision")
 	if base <= 0 {
-		return 0, false, fmt.Errorf("--base-revision must be a positive revision from `multica skill get`")
+		return 0, false, fmt.Errorf("--base-revision must be a positive revision from `delegora skill get`")
 	}
 	return base, true, nil
 }
@@ -201,7 +201,7 @@ func skillWriteError(action string, base int64, err error) error {
 	if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusConflict &&
 		strings.Contains(httpErr.Body, "revision_conflict") {
 		return fmt.Errorf("%s: the skill changed since revision %d, so nothing was written. "+
-			"Run `multica skill get --with-content` for the latest content and revision, merge your change into it, and retry with the new --base-revision (%s)",
+			"Run `delegora skill get --with-content` for the latest content and revision, merge your change into it, and retry with the new --base-revision (%s)",
 			action, base, httpErr.Body)
 	}
 	return fmt.Errorf("%s: %w", action, err)

@@ -28,9 +28,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 **수동** 측정값은 멤버나 에이전트가 기록합니다.
 
 ```bash
-multica metric list
-multica metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
-multica metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
+delegora metric list
+delegora metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
+delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
 ```
 
 `--scope`에는 `company`(기본값), `floor:<id>`, `squad:<id>`, `initiative:<id>`를 씁니다. 내장 지표는 수동 기록을 받지 않습니다.

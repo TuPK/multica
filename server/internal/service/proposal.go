@@ -431,7 +431,7 @@ func (s *ProposalService) checkLimits(ctx context.Context, q *db.Queries, p Prop
 		return &ProposalLimitError{Message: fmt.Sprintf(
 			"this squad has already filed %d proposals in the last 7 days (the limit); "+
 				"hold this one for next week, or fold it into a pending proposal. "+
-				"Record the decision to wait with `multica squad activity ... --reason`",
+				"Record the decision to wait with `delegora squad activity ... --reason`",
 			createdThisWeek)}
 	}
 
@@ -470,7 +470,7 @@ func (s *ProposalService) checkPendingSquadCap(ctx context.Context, q *db.Querie
 		return &ProposalLimitError{Message: fmt.Sprintf(
 			"this squad already has %d proposals waiting for the boss's decision (the limit); "+
 				"wait until some are decided before %s. If nothing new clears the bar, "+
-				"record that with `multica squad activity ... --reason`",
+				"record that with `delegora squad activity ... --reason`",
 			pendingInSquad, action)}
 	}
 	return nil
@@ -488,7 +488,7 @@ func (s *ProposalService) checkPendingWorkspaceCap(ctx context.Context, q *db.Qu
 		return &ProposalLimitError{Message: fmt.Sprintf(
 			"the boss already has %d proposals waiting across the workspace (the limit); "+
 				"decide the pending ones first, then %s. "+
-				"Record the decision to wait with `multica squad activity ... --reason`",
+				"Record the decision to wait with `delegora squad activity ... --reason`",
 			pendingInWorkspace, retry)}
 	}
 	return nil

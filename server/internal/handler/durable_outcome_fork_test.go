@@ -267,7 +267,7 @@ func TestClaimBriefCarriesTheChecksNotTheVerdicts(t *testing.T) {
 	if strings.Contains(brief, "OTHER-VERDICT-TEXT") {
 		t.Fatalf("the verifier's briefing shows another verdict:\n%s", brief)
 	}
-	for _, want := range []string{"The report has a header.", "multica outcome verify", o.outcome, "persona"} {
+	for _, want := range []string{"The report has a header.", "delegora outcome verify", o.outcome, "persona"} {
 		if !strings.Contains(brief, want) {
 			t.Fatalf("verifier briefing lacks %q:\n%s", want, brief)
 		}
@@ -276,7 +276,7 @@ func TestClaimBriefCarriesTheChecksNotTheVerdicts(t *testing.T) {
 	doerTask := db.AgentTaskQueue{ID: util.MustParseUUID(o.wsfx.Task(t, o.doer, testutil.Cols{"issue_id": o.issue, "status": "queued", "runtime_id": o.runtime})), IssueID: util.MustParseUUID(o.issue)}
 	resp = AgentTaskResponse{Agent: &TaskAgentData{}}
 	testHandler.applyDurableClaimBrief(ctx, doerTask, &resp)
-	if !strings.Contains(resp.Agent.Instructions, "Tiêu chí nghiệm thu của issue này") || strings.Contains(resp.Agent.Instructions, "multica outcome verify") {
+	if !strings.Contains(resp.Agent.Instructions, "Tiêu chí nghiệm thu của issue này") || strings.Contains(resp.Agent.Instructions, "delegora outcome verify") {
 		t.Fatalf("doer briefing = %q, want the criteria and no verification brief", resp.Agent.Instructions)
 	}
 }

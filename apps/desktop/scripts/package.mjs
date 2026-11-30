@@ -445,7 +445,7 @@ function main() {
       },
     );
 
-    const binary = target.platform === "win" ? "multica.exe" : "multica";
+    const binary = target.platform === "win" ? "delegora.exe" : "delegora";
     const stagedCli = resolve(desktopRoot, "resources", "bin", binary);
     const artifact = statSync(stagedCli, { throwIfNoEntry: false });
     if (!artifact?.isFile() || artifact.size === 0) {

@@ -204,6 +204,6 @@ func TestFlowCommandHelp(t *testing.T) {
 		}
 	}
 	if flowCmd.Parent() != rootCmd {
-		t.Error("`multica flow` is not a command of the root")
+		t.Error("`delegora flow` is not a command of the root")
 	}
 }

@@ -89,7 +89,7 @@ func TestDocHelpRendersWriteRules(t *testing.T) {
 	}{
 		{docUpdateCmd, []string{"--base-revision", "refused, with nothing written", "never resend the same body"}},
 		{docEditCmd, []string{"without --replace-all, appears more than once", "this or --old-file is required", "this or --new-file is required"}},
-		{docCommentListCmd, []string{"reserved for people", "multica doc comment add"}},
+		{docCommentListCmd, []string{"reserved for people", "delegora doc comment add"}},
 		{docCommentAddCmd, []string{"--parent string", "reserved for people"}},
 		{docMoveCmd, []string{`--folder string`, `or "root" for the top level`}},
 		{docFolderCreateCmd, []string{`--parent string`, `or "root" for the top level`}},
@@ -470,10 +470,10 @@ func TestResolveDocRefMatchesSharedPrefixRules(t *testing.T) {
 		{name: "uppercase prefix", ref: "ABCD1", want: docA},
 		{name: "prefix with dash", ref: "abcd5678-0", want: docB},
 		{name: "folder prefix", ref: "FEDC", folders: true, want: folderID},
-		{name: "doc prefix does not match folders", ref: "abcd1", folders: true, wantErr: []string{"no folder found", "`multica doc folder list`"}},
-		{name: "unmatched doc prefix", ref: "0000", wantErr: []string{"no doc found", "`multica doc list`"}},
+		{name: "doc prefix does not match folders", ref: "abcd1", folders: true, wantErr: []string{"no folder found", "`delegora doc folder list`"}},
+		{name: "unmatched doc prefix", ref: "0000", wantErr: []string{"no doc found", "`delegora doc list`"}},
 		{name: "too short prefix", ref: "abc", wantErr: []string{"resolve doc", "at least 4"}},
-		{name: "ambiguous prefix lists candidates", ref: "abcd", wantErr: []string{"ambiguous doc id prefix", docA, docB, "`multica doc list`"}},
+		{name: "ambiguous prefix lists candidates", ref: "abcd", wantErr: []string{"ambiguous doc id prefix", docA, docB, "`delegora doc list`"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := resolveDocRef(ctx, client, tc.ref, tc.folders)

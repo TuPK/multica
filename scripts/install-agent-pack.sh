@@ -17,7 +17,7 @@ set -euo pipefail
 #
 # A pack is a directory with pack.json, the agent's instructions file, and
 # skills/<name>/SKILL.md (plus supporting files) for every skill it lists.
-# Run `multica login` first; set MULTICA_WORKSPACE_ID to pick a workspace.
+# Run `delegora login` first; set MULTICA_WORKSPACE_ID to pick a workspace.
 # ==========================================================================
 
 usage() { sed -n '4,19p' "$0" | sed 's/^# \{0,1\}//'; }
@@ -42,11 +42,11 @@ done
 [ -n "$PACK_DIR" ] || { usage >&2; exit 2; }
 [ -f "$PACK_DIR/pack.json" ] || { echo "No pack.json in $PACK_DIR" >&2; exit 2; }
 
-for tool in multica jq zip; do
+for tool in delegora jq zip; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 2; }
 done
 
-multica auth status >/dev/null 2>&1 || { echo "Not logged in. Run: multica login" >&2; exit 2; }
+delegora auth status >/dev/null 2>&1 || { echo "Not logged in. Run: delegora login" >&2; exit 2; }
 
 PACK_JSON="$PACK_DIR/pack.json"
 AGENT_NAME=$(jq -er '.agent.name' "$PACK_JSON")
@@ -100,7 +100,7 @@ quiet() {
 declare -A SKILL_IDS=()
 while IFS=$'\t' read -r id name; do
   SKILL_IDS["$name"]="$id"
-done < <(multica skill list --output json | jq -r '.[] | [.id, .name] | @tsv')
+done < <(delegora skill list --output json | jq -r '.[] | [.id, .name] | @tsv')
 
 for name in "${SKILLS[@]}"; do
   exists=0; [ -n "${SKILL_IDS[$name]:-}" ] && exists=1
@@ -120,7 +120,7 @@ for name in "${SKILLS[@]}"; do
     (cd "${SKILL_DIRS[$name]}" && zip -qrX "$archive" . -x '.DS_Store' '*/.DS_Store')
   fi
   strategy=fail; [ "$exists" = 1 ] && strategy=overwrite
-  if out=$(multica skill import --file "$archive" --on-conflict "$strategy" --output json 2>&1); then
+  if out=$(delegora skill import --file "$archive" --on-conflict "$strategy" --output json 2>&1); then
     SKILL_IDS["$name"]=$(printf '%s' "$out" | jq -r '.skill.id // .id')
     say "$([ "$exists" = 1 ] && echo updated || echo imported)" "skill $name"
   else
@@ -129,12 +129,12 @@ for name in "${SKILLS[@]}"; do
 done
 
 # ---- agent ----------------------------------------------------------------
-AGENT_ID=$(multica agent list --output json \
+AGENT_ID=$(delegora agent list --output json \
   | jq -r --arg n "$AGENT_NAME" '[.[] | select(.name == $n and (.archived_at // null) == null)][0].id // empty')
 
 if [ -n "$AGENT_ID" ]; then
   if [ "$UPDATE" = 1 ] && [ "$DRY_RUN" = 0 ]; then
-    if quiet multica agent update "$AGENT_ID" --description "$AGENT_DESCRIPTION" \
+    if quiet delegora agent update "$AGENT_ID" --description "$AGENT_DESCRIPTION" \
          --instructions "$(cat "$INSTRUCTIONS_PATH")"; then
       say "updated" "agent $AGENT_NAME"
     else
@@ -145,17 +145,17 @@ if [ -n "$AGENT_ID" ]; then
   fi
 else
   if [ -z "$RUNTIME_ID" ]; then
-    RUNTIME_ID=$(multica runtime list --output json \
+    RUNTIME_ID=$(delegora runtime list --output json \
       | jq -r --arg p "$PROVIDER" '[.[] | select(.status == "online" and ($p == "" or .provider == $p))][0].id // empty')
   fi
   if [ -z "$RUNTIME_ID" ]; then
-    echo "No online ${PROVIDER:-agent} runtime found. Start the daemon (multica daemon start) or pass --runtime-id." >&2
+    echo "No online ${PROVIDER:-agent} runtime found. Start the daemon (delegora daemon start) or pass --runtime-id." >&2
     exit 1
   fi
   if [ "$DRY_RUN" = 1 ]; then
     say "would" "create agent $AGENT_NAME on runtime $RUNTIME_ID"
   else
-    if out=$(multica agent create --name "$AGENT_NAME" --runtime-id "$RUNTIME_ID" \
+    if out=$(delegora agent create --name "$AGENT_NAME" --runtime-id "$RUNTIME_ID" \
                --description "$AGENT_DESCRIPTION" --instructions "$(cat "$INSTRUCTIONS_PATH")" \
                --max-concurrent-tasks "$MAX_TASKS" --output json 2>&1); then
       AGENT_ID=$(printf '%s' "$out" | jq -r '.id')
@@ -168,7 +168,7 @@ fi
 
 # ---- attach skills --------------------------------------------------------
 if [ -n "$AGENT_ID" ] && [ "$DRY_RUN" = 0 ]; then
-  ATTACHED=$(multica agent skills list "$AGENT_ID" --output json | jq -r '.[].id')
+  ATTACHED=$(delegora agent skills list "$AGENT_ID" --output json | jq -r '.[].id')
   missing=()
   for name in "${SKILLS[@]}"; do
     id="${SKILL_IDS[$name]:-}"
@@ -177,7 +177,7 @@ if [ -n "$AGENT_ID" ] && [ "$DRY_RUN" = 0 ]; then
   done
   if [ "${#missing[@]}" -gt 0 ]; then
     joined=$(IFS=,; echo "${missing[*]}")
-    if quiet multica agent skills add "$AGENT_ID" --skill-ids "$joined"; then
+    if quiet delegora agent skills add "$AGENT_ID" --skill-ids "$joined"; then
       say "attached" "${#missing[@]} skill(s) to $AGENT_NAME"
     else
       fail "attaching skills to $AGENT_NAME"

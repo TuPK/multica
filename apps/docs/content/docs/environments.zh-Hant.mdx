@@ -12,7 +12,7 @@ AI 代理修改 Web 應用時，成果往往是一個能開啟的東西：開發
 
 | | 自動識別 | 宣告式 |
 |---|---|---|
-| 從哪裡來 | 守護程序發現某次執行的目錄裡有服務在監聽埠 | 倉庫在 `.multica/environments.toml` 裡描述，AI 代理用 `multica env start` 啟動 |
+| 從哪裡來 | 守護程序發現某次執行的目錄裡有服務在監聽埠 | 倉庫在 `.multica/environments.toml` 裡描述，AI 代理用 `delegora env start` 啟動 |
 | 需要設定 | 不需要 | 在倉庫裡加入這個檔案 |
 | 執行結束後 | 程序還在就一直顯示 | 由守護程序託管，直到被停止或 TTL 到期 |
 | 在側欄裡可以 | 開啟、複製位址、停止 | 開啟、複製位址、啟動、停止、重新啟動、查看日誌 |
@@ -28,7 +28,7 @@ AI 代理修改 Web 應用時，成果往往是一個能開啟的東西：開發
 
 以下不會被列進來：
 
-- AI 程式設計工具本身，以及 `multica` CLI；
+- AI 程式設計工具本身，以及 `delegora` CLI；
 - 從專案自己的[本機目錄](/project-resources)執行的服務，那是你自己啟動的，不屬於某次執行；
 - 已經屬於某個宣告式環境的服務，它們只在那個環境下面列一次；
 - 不在任務上的執行（例如聊天工作階段）啟動的服務。
@@ -39,7 +39,7 @@ AI 代理修改 Web 應用時，成果往往是一個能開啟的東西：開發
 
 ## 宣告環境 [#declare]
 
-在倉庫根目錄加入 `.multica/environments.toml`，並提交到執行會檢出的分支上。側欄只在檢出程式碼的根目錄或下一層目錄裡尋找這個檔案，檔案有錯誤時會略過；`multica env start` 會回報具體哪裡有問題。每個 `[environments.<name>]` 表是一個環境：
+在倉庫根目錄加入 `.multica/environments.toml`，並提交到執行會檢出的分支上。側欄只在檢出程式碼的根目錄或下一層目錄裡尋找這個檔案，檔案有錯誤時會略過；`delegora env start` 會回報具體哪裡有問題。每個 `[environments.<name>]` 表是一個環境：
 
 ```toml
 [environments.web]
@@ -51,7 +51,7 @@ ttl = "24h"
 AI 代理在自己檢出的程式碼目錄裡啟動它：
 
 ```bash
-multica env start web
+delegora env start web
 ```
 
 命令會等環境能回應後印出它的 URL。環境出現在側欄裡，執行結束後繼續執行，TTL 到期時自動停止。
@@ -79,7 +79,7 @@ multica env start web
 |---|---|
 | `MULTICA_PORT` | 埠段的第一個埠，例如 `41000` |
 | `MULTICA_ENVIRONMENT` | 環境名稱 |
-| `PATH` | 執行 `multica env start` 的 AI 代理的 `PATH`，這樣倉庫的工具鏈能被找到。從側欄啟動時，沿用 AI 代理上一次在這條任務上啟動這個環境時的 `PATH`。 |
+| `PATH` | 執行 `delegora env start` 的 AI 代理的 `PATH`，這樣倉庫的工具鏈能被找到。從側欄啟動時，沿用 AI 代理上一次在這條任務上啟動這個環境時的 `PATH`。 |
 
 它們還會繼承守護程序的環境變數，但不包括 `MULTICA_*` 變數（憑據也在其中）：環境不能以這次執行的身分操作。`url` 和 `ready` 裡只會替換 `$MULTICA_PORT`（或 `${MULTICA_PORT}`）。需要第二個埠時，在 shell 裡計算，例如 `API_PORT=$((MULTICA_PORT + 1))`。
 
@@ -178,26 +178,26 @@ services:
 
 | 命令 | 作用 |
 |---|---|
-| `multica env start <name>` | 按目前目錄或上層目錄裡找到的 `.multica/environments.toml` 啟動環境。等它就緒後印出 URL。這條任務上已有同名環境從同一份程式碼執行時，直接回傳它。 |
-| `multica env start <name> --wait=false` | 啟動後立即回傳。 |
-| `multica env list` | 列出這條任務在本機上的環境，包括狀態、URL 和日誌路徑。 |
-| `multica env stop <name>` | 停止這條任務在本機上同名的執行中環境：有 `stop` 命令就先執行它，再向剩餘程序發送 `SIGTERM`，10 秒後發送 `SIGKILL`。同名的有好幾個在執行時，只停止其中一個；要停止特定的那個，請用側欄。 |
+| `delegora env start <name>` | 按目前目錄或上層目錄裡找到的 `.multica/environments.toml` 啟動環境。等它就緒後印出 URL。這條任務上已有同名環境從同一份程式碼執行時，直接回傳它。 |
+| `delegora env start <name> --wait=false` | 啟動後立即回傳。 |
+| `delegora env list` | 列出這條任務在本機上的環境，包括狀態、URL 和日誌路徑。 |
+| `delegora env stop <name>` | 停止這條任務在本機上同名的執行中環境：有 `stop` 命令就先執行它，再向剩餘程序發送 `SIGTERM`，10 秒後發送 `SIGKILL`。同名的有好幾個在執行時，只停止其中一個；要停止特定的那個，請用側欄。 |
 
-三個命令都支援 `--output json`。`multica environment` 是 `multica env` 的完整寫法。
+三個命令都支援 `--output json`。`delegora environment` 是 `delegora env` 的完整寫法。
 
 <Callout type="info">
 這些命令使用目前執行的憑據，所以**只能在 AI 代理的執行中使用**。在你自己的終端機裡執行會報錯 `MULTICA_DAEMON_PORT not set`。想自己啟動或停止環境，請用側欄。
 </Callout>
 
-啟動命令在就緒前就退出時，`multica env start` 會失敗，並印出日誌的最後幾行。10 分鐘後仍未回應時，命令會回傳，環境保持**啟動中**，並附上原因（例如 "not answering at http://localhost:41000"）。
+啟動命令在就緒前就退出時，`delegora env start` 會失敗，並印出日誌的最後幾行。10 分鐘後仍未回應時，命令會回傳，環境保持**啟動中**，並附上原因（例如 "not answering at http://localhost:41000"）。
 
-環境屬於任務，而不是某一次執行：同一條任務上後來的執行可以列出並停止之前執行啟動的環境。再次啟動同名環境時，只有它在本機從同一份程式碼執行，才會重用正在執行的那個。用另一份程式碼的執行會以同樣的名字另起一份，使用自己的埠，所以啟動前先用 `multica env list` 看一下。
+環境屬於任務，而不是某一次執行：同一條任務上後來的執行可以列出並停止之前執行啟動的環境。再次啟動同名環境時，只有它在本機從同一份程式碼執行，才會重用正在執行的那個。用另一份程式碼的執行會以同樣的名字另起一份，使用自己的埠，所以啟動前先用 `delegora env list` 看一下。
 
 ## 在側欄裡管理環境 [#sidebar]
 
 每個環境顯示狀態、啟動或結束的時間和啟動者。不到 1 小時就到期時，到期時間顯示在這一列上，在那之前顯示在這一列的懸停提示裡。**開啟**會開啟它的 URL，**複製位址**會複製 URL。已經結束的環境收在"N 個已結束"裡。
 
-- **啟動**：點擊**環境**旁邊的 **+**。選單列出每台機器上最近一次執行宣告的環境，選中後用那次執行的程式碼啟動。選單也提供讓 AI 代理來啟動，例如那份程式碼已被清理時：AI 代理準備好程式碼後執行 `multica env start`；專案裡沒有宣告時，它會自己判斷怎麼啟動。任務還沒有環境時這個區域不顯示；有執行宣告過環境後，改用側欄底部以「新增」開頭的那一列，例如**新增環境**或**新增喚醒或環境**。任務的執行都沒有宣告環境時，想讓 AI 代理啟動，就在留言裡 @ AI 代理。
+- **啟動**：點擊**環境**旁邊的 **+**。選單列出每台機器上最近一次執行宣告的環境，選中後用那次執行的程式碼啟動。選單也提供讓 AI 代理來啟動，例如那份程式碼已被清理時：AI 代理準備好程式碼後執行 `delegora env start`；專案裡沒有宣告時，它會自己判斷怎麼啟動。任務還沒有環境時這個區域不顯示；有執行宣告過環境後，改用側欄底部以「新增」開頭的那一列，例如**新增環境**或**新增喚醒或環境**。任務的執行都沒有宣告環境時，想讓 AI 代理啟動，就在留言裡 @ AI 代理。
 - **停止、重新啟動、查看日誌**：開啟環境的**更多操作**選單。**重新啟動**會重新讀取程式碼裡的宣告，所以那份程式碼和其中的 `.multica/environments.toml` 必須還在。自動識別的服務只有**停止**，並且需要確認。
 
 啟動、停止和重新啟動需要工作區成員能存取這條任務，並且能使用那台機器的執行時（參見[守護程序與執行時](/daemon-runtimes)）。機器必須在線上，且上面的 Delegora 版本支援環境操作；否則按鈕會說明缺了什麼。查看日誌只需要能存取這條任務。
@@ -208,7 +208,7 @@ services:
 
 環境當機時，它最後兩行輸出會和環境一起儲存，所以即使機器離線，側欄也能顯示它為什麼退出。重新讀取日誌需要機器在線上。
 
-完整日誌留在那台機器上，位於 `<workspaces root>/.environments/v1/`，環境結束後保留七天。`multica env start` 和 `multica env list` 會印出它的路徑。
+完整日誌留在那台機器上，位於 `<workspaces root>/.environments/v1/`，環境結束後保留七天。`delegora env start` 和 `delegora env list` 會印出它的路徑。
 
 <Callout type="warning">
 能存取這條任務的人都能讀到環境的日誌。Delegora 會對上傳的內容做敏感資訊遮蔽，並在十分鐘後刪除讀取到的日誌，但不要依賴這些：別讓服務把憑據印到輸出裡。
@@ -230,13 +230,13 @@ services:
 
 AI 代理知道這個格式：每個 AI 代理都會收到 Delegora 內建的平台技能，其中說明了 `.multica/environments.toml` 的寫法和驗證方法。可以直接在任務裡提，例如：
 
-> 給這個倉庫加一個 `.multica/environments.toml`，讓 Web 應用可以用 `multica env start` 啟動。先啟動一次確認能用，再提 PR。
+> 給這個倉庫加一個 `.multica/environments.toml`，讓 Web 應用可以用 `delegora env start` 啟動。先啟動一次確認能用，再提 PR。
 
 AI 代理會先弄清專案怎麼啟動，用 `MULTICA_PORT` 寫好埠，啟動環境確認能回應，然後像其他改動一樣提交。合併之後，後續每次執行都能啟動這個環境，成員也能在側欄裡啟動。
 
 ## 已知限制 [#limitations]
 
-- **只支援 macOS 和 Linux。** 在 Windows 上不會識別服務，`multica env start` 會提示暫不支援。
+- **只支援 macOS 和 Linux。** 在 Windows 上不會識別服務，`delegora env start` 會提示暫不支援。
 - **localhost 位址只能在執行它的機器上開啟。** 環境執行在另一台機器上（例如建置機或同事的電腦）時，側欄會註明；請在那台機器上開啟，或者自己轉發埠。
 - **systemd 下重新啟動守護程序。** 在 Linux 上開啟了[開機自啟](/daemon-runtimes#autostart)時，重新啟動或更新守護程序會同時停止它託管的宣告式環境，之後需要重新啟動。
 - **一個環境只在一台機器上。** 環境執行在啟動它的那次執行所在的機器上，不會隨任務遷移。
@@ -244,5 +244,5 @@ AI 代理會先弄清專案怎麼啟動，用 `MULTICA_PORT` 寫好埠，啟動�
 ## 接下來
 
 - [守護程序與執行時](/daemon-runtimes) — 識別和託管環境的守護程序。
-- [使用 CLI](/cli#environments) — `multica env` 命令和 CLI 的其他命令。
+- [使用 CLI](/cli#environments) — `delegora env` 命令和 CLI 的其他命令。
 - [執行](/tasks) — 執行的目錄從哪裡來。

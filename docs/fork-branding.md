@@ -11,13 +11,14 @@ Change to **Delegora**:
 
 - UI copy and i18n bundles (`packages/views/locales/**`, `apps/web/features/landing/i18n/**`, mobile copy)
 - Page titles, metadata, emails, notifications, and error or CLI messages a user sees
+- The CLI binary and its commands: `delegora login`, `delegora daemon start`. The binary is `delegora` (`delegora.exe` on Windows). The command rule (`brandCli` in `scripts/sync/brand-rules.mjs`) maps upstream `multica <command>` to it, on CLI surfaces only: prose, docs, locales, the skill catalog, scripts, and the CLI's own Go code.
 - Docs prose and READMEs written for users (`README*.md`, `SELF_HOSTING*.md`, `apps/docs/content/**` prose)
 - Capitalized product name in prose: `Multica` → `Delegora`
 
 Keep as `multica` (do not rename):
 
 - Go module path, npm scopes (`@multica/*`), and import paths
-- Env vars (`MULTICA_*`), CLI binary and commands (`multica login`), config dirs (`.multica/`)
+- Env vars (`MULTICA_*`), config dirs (`.multica/`), the Go package path (`server/cmd/multica`)
 - HTTP headers and git trailers (`X-Multica-*`, `Multica-Workspace`, `Multica-Agent`)
 - Database names, cookies, Docker image names, storage keys
 - Domains and URLs (`multica.ai`, `github.com/multica-ai/multica`)

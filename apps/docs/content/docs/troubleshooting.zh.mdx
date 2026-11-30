@@ -13,10 +13,10 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 <Tab value="所有安装方式">
 
 ```bash
-multica version
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora version
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 </Tab>
@@ -40,9 +40,9 @@ curl -i https://api.example.com/readyz
 先运行：
 
 ```bash
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 如果 CLI 无法验证令牌，请先检查提示中的错误，再决定是否重新登录。
@@ -58,20 +58,20 @@ multica daemon logs --lines 100
 重新登录并重启守护进程：
 
 ```bash
-multica login
-multica daemon restart
+delegora login
+delegora daemon restart
 ```
 
-自托管部署还需要从**执行电脑**请求 API 的 `/health`。在服务器本机测试，看不出执行电脑这一侧的 DNS、TLS 或防火墙问题。需要修改地址时，重新运行 `multica setup self-host`，或检查当前 profile 的 `server_url`：
+自托管部署还需要从**执行电脑**请求 API 的 `/health`。在服务器本机测试，看不出执行电脑这一侧的 DNS、TLS 或防火墙问题。需要修改地址时，重新运行 `delegora setup self-host`，或检查当前 profile 的 `server_url`：
 
 ```bash
-multica config show
+delegora config show
 ```
 
 在 macOS 上，如果守护进程日志显示 `connect: no route to host`，但同一台 Mac 的终端可以成功运行 `curl -fsS <server-url>/health`，请记录同一时段内的两项结果。附上守护进程的启动方式（Desktop、登录服务或终端），以及 macOS 和守护进程的版本。终端的结果只说明该 shell 进程能连通。
 
 </Accordion>
-<Accordion title={<><code>multica setup</code> 报告服务器不可达</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> 报告服务器不可达</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
 
 CLI 的可达性探测会 GET `<server-url>/health` 并要求 200。backend 提供这个路径。新版 web 前端会把 `/health` 转发给 backend，旧版不会。反向代理如果把所有流量都转给旧版 frontend，就会返回 404，CLI 因此判断服务不可用，而服务其实是健康的。
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>multica login</code> 报告 TLS 握手超时</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> 报告 TLS 握手超时</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
 
-`multica login` 能打开浏览器、网页登录也能完成，但 CLI 仍以 "Sign-in did not complete" 或 "TLS 握手超时" 失败。`multica --debug login` 在 `POST /api/tokens` 上显示 `net/http: TLS handshake timeout`，而同一台机器上的 `curl.exe -I https://api.multica.ai` 或浏览器都能正常连接。
+`delegora login` 能打开浏览器、网页登录也能完成，但 CLI 仍以 "Sign-in did not complete" 或 "TLS 握手超时" 失败。`delegora --debug login` 在 `POST /api/tokens` 上显示 `net/http: TLS handshake timeout`，而同一台机器上的 `curl.exe -I https://api.multica.ai` 或浏览器都能正常连接。
 
 TCP 连接已建立，但 TLS 握手始终没有完成。Go 客户端（包括 Delegora CLI 和守护进程）默认在 TLS ClientHello 中携带后量子密钥交换，报文约 1.5 KB，会拆成两个包发送。部分安全软件、VPN、路由器和防火墙会丢弃这种握手；curl 的 ClientHello 小得多，所以能通过。
 
@@ -94,7 +94,7 @@ TCP 连接已建立，但 TLS 握手始终没有完成。Go 客户端（包括 D
 <Tab value="macOS / Linux">
 
 ```bash
-GODEBUG=tlsmlkem=0 multica --debug login
+GODEBUG=tlsmlkem=0 delegora --debug login
 ```
 
 </Tab>
@@ -102,7 +102,7 @@ GODEBUG=tlsmlkem=0 multica --debug login
 
 ```powershell
 $env:GODEBUG = 'tlsmlkem=0'
-multica --debug login
+delegora --debug login
 ```
 
 </Tab>
@@ -133,12 +133,12 @@ multica --debug login
 智能体默认最多同时执行 6 次运行，单个守护进程默认最多同时执行 20 次。达到上限时，新运行会留在队列中，等已有执行结束后再开始。运行时离线时，运行也会继续排队。只有该运行时心跳缺席超过重连宽限期、且该运行自己也已等满这么久，运行才会失败。所以排在忙碌运行时后面的长队列不会因为等得久而被判失败，指派给已经离线的机器时，也还有完整的一个宽限期可以把它唤醒。
 
 ```bash
-multica daemon status --output json
-multica agent get <agent-id>
-multica issue runs <issue-id>
+delegora daemon status --output json
+delegora agent get <agent-id>
+delegora issue runs <issue-id>
 ```
 
-如果运行时列表缺少预期工具，先在同一个系统账号和 `PATH` 中确认工具可以运行并且已经登录，再执行 `multica daemon restart`。
+如果运行时列表缺少预期工具，先在同一个系统账号和 `PATH` 中确认工具可以运行并且已经登录，再执行 `delegora daemon restart`。
 
 </Tab>
 <Tab value="waiting_local_directory">
@@ -147,7 +147,7 @@ multica issue runs <issue-id>
 
 直接修改模式（`in_place`）会串行执行对同一目录的写入。并行模式（`worktree`）使用独立的工作副本，但如果源路径与直接修改模式的运行共用，准备源目录快照时仍可能等待。见[项目资源](/project-resources#运行如何共享这个目录)。
 
-停止提示中的运行前，先确认它是否仍在执行。如果确实卡住，可以从执行日志中停止，或选择其他本地目录。如果目录已空闲，但守护进程正在执行其他工作，则等待执行槽位释放。目录互斥由守护进程在内存中维护，没有需要删除的锁文件。确认内存中的锁状态异常后，可使用 `multica daemon restart`。
+停止提示中的运行前，先确认它是否仍在执行。如果确实卡住，可以从执行日志中停止，或选择其他本地目录。如果目录已空闲，但守护进程正在执行其他工作，则等待执行槽位释放。目录互斥由守护进程在内存中维护，没有需要删除的锁文件。确认内存中的锁状态异常后，可使用 `delegora daemon restart`。
 
 </Tab>
 </Tabs>
@@ -177,15 +177,15 @@ multica issue runs <issue-id>
 </Accordion>
 <Accordion title="升级 CLI 后 macOS 上的运行卡住" id="runs-hang-on-macos-after-a-cli-upgrade" value="runs-hang-on-macos-after-a-cli-upgrade">
 
-通过 Homebrew 安装的 `multica` CLI 升级后（无论是 `brew upgrade`、`multica update`、**运行时**页面上的**更新**，还是守护进程自动更新），读取 `~/Desktop`、`~/Documents`、`~/Downloads`、iCloud 云盘或其他受保护文件夹的运行可能停滞：智能体进程不占用 CPU，运行既不结束也不失败。
+通过 Homebrew 安装的 `delegora` CLI 升级后（无论是 `brew upgrade`、`delegora update`、**运行时**页面上的**更新**，还是守护进程自动更新），读取 `~/Desktop`、`~/Documents`、`~/Downloads`、iCloud 云盘或其他受保护文件夹的运行可能停滞：智能体进程不占用 CPU，运行既不结束也不失败。
 
-这种情况出现在 macOS 把隐私权限（TCC）记在守护进程本身名下时，由 launchd 启动的守护进程（例如 LaunchAgent）就是如此：等待中的弹窗显示的是 `multica`，智能体启动的所有工具都沿用守护进程的授权。Homebrew 版 CLI 没有使用固定身份签名，macOS 只能把授权绑定到这一次构建及其解析后的路径，例如 `/opt/homebrew/Cellar/multica/<version>/bin/multica`。升级后，macOS 把新二进制当作另一个应用，重新请求授权。在有人处理之前，文件访问会一直阻塞，守护进程也无法感知有授权弹窗在等待。
+这种情况出现在 macOS 把隐私权限（TCC）记在守护进程本身名下时，由 launchd 启动的守护进程（例如 LaunchAgent）就是如此：等待中的弹窗显示的是 `delegora`，智能体启动的所有工具都沿用守护进程的授权。Homebrew 版 CLI 没有使用固定身份签名，macOS 只能把授权绑定到这一次构建及其解析后的路径，例如 `/opt/homebrew/Cellar/multica/<version>/bin/multica`。升级后，macOS 把新二进制当作另一个应用，重新请求授权。在有人处理之前，文件访问会一直阻塞，守护进程也无法感知有授权弹窗在等待。
 
 恢复访问：
 
 1. 在这台 Mac 上找到等待中的"想要访问"弹窗，点击**允许**，卡住的运行会继续。
-2. 无人值守的 Mac 请给新二进制授予完全磁盘访问权限。用 `realpath "$(command -v multica)"` 打印路径，然后在**系统设置 → 隐私与安全性 → 完全磁盘访问权限**中删除旧的 `multica` 条目并添加该路径（在文件选择器中按 ⌘⇧G 粘贴路径）。
-3. 按启动守护进程时的方式重启它：`multica daemon restart`；LaunchAgent 则用 `launchctl kickstart -k gui/$(id -u)/<label>`。
+2. 无人值守的 Mac 请给新二进制授予完全磁盘访问权限。用 `realpath "$(command -v multica)"` 打印路径，然后在**系统设置 → 隐私与安全性 → 完全磁盘访问权限**中删除旧的 `delegora` 条目并添加该路径（在文件选择器中按 ⌘⇧G 粘贴路径）。
+3. 按启动守护进程时的方式重启它：`delegora daemon restart`；LaunchAgent 则用 `launchctl kickstart -k gui/$(id -u)/<label>`。
 
 每次升级 CLI 后都需要重复这些步骤。只有连接 Delegora Cloud 的守护进程默认开启自动更新；用 `--no-auto-update` 启动守护进程后，只在你手动升级时更新。[桌面应用](/desktop-app)内置的 CLI 使用 Developer ID 签名，授权在升级后依然有效。
 
@@ -330,21 +330,21 @@ netstat -ano | findstr :8080
 
 | 组件 | 查看方式 |
 | --- | --- |
-| 后台守护进程 | `multica daemon logs --lines 100` |
-| 实时跟随守护进程日志 | `multica daemon logs --follow` |
+| 后台守护进程 | `delegora daemon logs --lines 100` |
+| 实时跟随守护进程日志 | `delegora daemon logs --follow` |
 | 默认 profile 的日志文件 | `~/.multica/daemon.log` |
 | 默认 profile 的启动或崩溃日志 | `~/.multica/daemon.err.log` |
 | 命名 profile | `~/.multica/profiles/<name>/` 下的对应日志 |
 | Docker backend | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | 浏览器 | 开发者工具中的 Console 和 Network |
 
-哪个文件是当前活跃的日志，取决于守护进程启动时使用的 profile。早前守护进程留下的旧日志也能正常打开，很容易看错文件。所以不要凭猜测打开文件：`multica daemon logs` 会在输出日志内容前先打印它解析到的绝对路径。读命名 profile 的日志时加上 `--profile <name>`。
+哪个文件是当前活跃的日志，取决于守护进程启动时使用的 profile。早前守护进程留下的旧日志也能正常打开，很容易看错文件。所以不要凭猜测打开文件：`delegora daemon logs` 会在输出日志内容前先打印它解析到的绝对路径。读命名 profile 的日志时加上 `--profile <name>`。
 
 需要直接观察守护进程启动过程时，可以改为前台运行：
 
 ```bash
-multica daemon stop
-multica daemon start --foreground
+delegora daemon stop
+delegora daemon start --foreground
 ```
 
 仍然无法定位时，到 [GitHub Issues](https://github.com/multica-ai/multica/issues) 搜索已有问题，或提交新的 issue。

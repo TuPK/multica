@@ -36,7 +36,7 @@ var proposalCreateCmd = &cobra.Command{
 Every section is required: the boss reads a fixed shape (summary, evidence,
 recommendation, options considered, cost and risk, ask).
 
-  multica proposal create --squad <squad> --title "Pilot usage pricing" \
+  delegora proposal create --squad <squad> --title "Pilot usage pricing" \
     --summary "..." --evidence <url> [--evidence <url> ...] \
     --recommendation "..." --option "..." [--option "..."] \
     --cost-risk "..." --ask "..." [--handoff-squad <squad>]
@@ -53,10 +53,10 @@ var proposalReviseCmd = &cobra.Command{
 	Use:   "revise <proposal-id>",
 	Short: "Resubmit a proposal the boss sent back for changes",
 	Long: `The boss asked for changes to a proposal, so it is back with your squad. Find
-it with "multica proposal list --state revising", then resubmit the whole body.
+it with "delegora proposal list --state revising", then resubmit the whole body.
 Every section is required, as for a new proposal:
 
-  multica proposal revise <proposal-id> --title "..." \
+  delegora proposal revise <proposal-id> --title "..." \
     --summary "..." --evidence <url> [--evidence <url> ...] \
     --recommendation "..." --option "..." [--option "..."] \
     --cost-risk "..." --ask "..."
@@ -332,7 +332,7 @@ func proposalDeliveryNote(p map[string]any) string {
 func runProposalRevise(cmd *cobra.Command, args []string) error {
 	id := strings.TrimSpace(args[0])
 	if !uuidPattern.MatchString(id) {
-		return fmt.Errorf("proposal id must be a UUID; find it with `multica proposal list --state revising`")
+		return fmt.Errorf("proposal id must be a UUID; find it with `delegora proposal list --state revising`")
 	}
 	in := readProposalBody(cmd)
 	if err := in.validateBody(); err != nil {
@@ -486,9 +486,9 @@ var proposalDecideCmd = &cobra.Command{
 	Long: `Approve or reject a pending proposal. An operate-stage review gate (at 30 and
 90 days after launch) is approved with its outcome:
 
-  multica proposal decide <proposal-id> --decision approve --outcome continue
-  multica proposal decide <proposal-id> --decision approve --outcome scale
-  multica proposal decide <proposal-id> --decision approve --outcome sunset
+  delegora proposal decide <proposal-id> --decision approve --outcome continue
+  delegora proposal decide <proposal-id> --decision approve --outcome scale
+  delegora proposal decide <proposal-id> --decision approve --outcome sunset
 
 Continue keeps the initiative operating; scale starts a follow-on at Define;
 sunset closes it. Other gates and proposals take no outcome.`,
@@ -502,7 +502,7 @@ var proposalDecideOutcomes = []string{"continue", "scale", "sunset"}
 func runProposalDecide(cmd *cobra.Command, args []string) error {
 	id := strings.TrimSpace(args[0])
 	if !uuidPattern.MatchString(id) {
-		return fmt.Errorf("proposal id must be a UUID; find it with `multica proposal list --state pending`")
+		return fmt.Errorf("proposal id must be a UUID; find it with `delegora proposal list --state pending`")
 	}
 	decision, _ := cmd.Flags().GetString("decision")
 	if decision != "approve" && decision != "reject" {

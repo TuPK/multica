@@ -20,7 +20,7 @@ builds:
   - id: multica
     main: ./cmd/multica
     dir: server
-    binary: multica
+    binary: delegora
     ldflags:
       - -s -w
       - -X main.version={{.Version}}

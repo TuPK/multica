@@ -57,9 +57,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 コマンドラインから下書きを保存するには、次のようにします。
 
 ```bash
-multica knowledge add --kb market --title "Acme 価格、3 月" --file notes.md
-multica knowledge add --kb product --title "チェックアウトの仕様" --text "..." --source-issue MUL-123
-multica knowledge add --kb market --title "競合の価格ページ" --url https://example.com/pricing
+delegora knowledge add --kb market --title "Acme 価格、3 月" --file notes.md
+delegora knowledge add --kb product --title "チェックアウトの仕様" --text "..." --source-issue MUL-123
+delegora knowledge add --kb market --title "競合の価格ページ" --url https://example.com/pricing
 ```
 
 `--file`、`--text`、`--url` のいずれか一つだけを指定します。URL は下書きが公開されるときにだけ取得されます。`--source-issue` は出典を記録し、ドキュメントからそのタスクへリンクできるようにします。`--idempotency-key` を指定すると、再試行時に二つ目の下書きを作らず、同じ下書きが返されます。既定値は引数から導出されます。
@@ -73,8 +73,8 @@ multica knowledge add --kb market --title "競合の価格ページ" --url https
 **ライブラリ** タブには、ナレッジベースと状態（すべて、公開済み、下書き、失敗）で絞り込んだドキュメントが一覧されます。検索はナレッジページで行い、各結果にスコアと出典が表示されます。検索では言語モデルを呼び出しません。
 
 ```bash
-multica knowledge search "年間価格について何を決めたか" --kb company --limit 5
-multica knowledge list --kb market --state published
+delegora knowledge search "年間価格について何を決めたか" --kb company --limit 5
+delegora knowledge list --kb market --state published
 ```
 
 検索は、どれも関係がなくても最も近い候補を必ず返します。質問に関係する結果かどうかを確認してください。各結果のスコアは一致の近さを示すもので、正しさを示すものではありません。

@@ -10,7 +10,7 @@ import (
 
 // Reproduction for the stuck task of the Kit Viet copy-flow runs: a daemon restart failed every run of a
 // task, the automatic retries were used up, and the task stayed in todo with no run and no stop code.
-// `multica issue flow advance` answered 200 with a noop and nothing else happened until a comment on the
+// `delegora issue flow advance` answered 200 with a noop and nothing else happened until a comment on the
 // task issue queued a run. The sweep would have caught it, but only for a flow with flow_auto set and the
 // runner on; a request the lead moves has no sweep for its agent tasks.
 
@@ -40,7 +40,7 @@ func manualFlowFixture(t *testing.T) (tradeFlowFixture, string) {
 	return f, uuidToString(request.ID)
 }
 
-// advanceAsManager is `multica issue flow advance`: the request of a member who manages the squad.
+// advanceAsManager is `delegora issue flow advance`: the request of a member who manages the squad.
 func advanceAsManager(t *testing.T, c flowCaller) FlowAdvanceResponse {
 	t.Helper()
 	var resp FlowAdvanceResponse

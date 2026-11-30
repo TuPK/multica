@@ -37,7 +37,7 @@ var detectSelfVersion = func(ctx context.Context, path string) (string, error) {
 	return ParseSelfVersion(string(out)), nil
 }
 
-// ParseSelfVersion pulls the version out of `multica --version` output, whose
+// ParseSelfVersion pulls the version out of `delegora --version` output, whose
 // first line is rendered by cmd/multica's version template:
 //
 //	multica 0.3.7 (commit: abc1234, built: 2026-07-29T10:00:00Z)
@@ -54,7 +54,7 @@ var detectSelfVersion = func(ctx context.Context, path string) (string, error) {
 func ParseSelfVersion(raw string) string {
 	line, _, _ := strings.Cut(raw, "\n")
 	line = strings.TrimSpace(line)
-	if fields := strings.Fields(line); len(fields) >= 2 && fields[0] == "multica" {
+	if fields := strings.Fields(line); len(fields) >= 2 && fields[0] == "delegora" {
 		return fields[1]
 	}
 	return line
@@ -91,7 +91,7 @@ var selfReloadCheckInterval = 10 * time.Minute
 var selfReloadProbeTimeout = 10 * time.Second
 
 // autoUpdateLoop owns everything that can end in "restart this daemon into a
-// different multica binary". It runs two independent checks on one goroutine,
+// different delegora binary". It runs two independent checks on one goroutine,
 // which is what keeps them from racing each other into triggerRestart:
 //
 //   - tryAutoUpdate: poll GitHub for a newer release and, when the daemon is
@@ -145,7 +145,7 @@ func (d *Daemon) autoUpdateLoop(ctx context.Context) {
 		d.logger.Info("auto-update: started", "interval", pullInterval, "current", d.cfg.CLIVersion)
 	}
 	if reloadEnabled {
-		d.logger.Info("auto-reload: watching the multica binary on disk",
+		d.logger.Info("auto-reload: watching the delegora binary on disk",
 			"interval", selfReloadCheckInterval, "current", d.cfg.CLIVersion)
 	}
 
@@ -290,7 +290,7 @@ func (d *Daemon) tryAutoUpdate(ctx context.Context) {
 	barrierReleased = true
 }
 
-// trySelfReload restarts the daemon when the multica binary on disk no longer
+// trySelfReload restarts the daemon when the delegora binary on disk no longer
 // reports the version compiled into this process.
 //
 // This is the out-of-band half of self-update. `brew upgrade multica`, a
@@ -384,7 +384,7 @@ func (d *Daemon) trySelfReload(ctx context.Context) {
 		return
 	}
 
-	reason := fmt.Sprintf("multica binary on disk reports %s, running %s", onDisk, d.cfg.CLIVersion)
+	reason := fmt.Sprintf("delegora binary on disk reports %s, running %s", onDisk, d.cfg.CLIVersion)
 	d.setReloadPending(reason)
 
 	if !d.trySetClaimBarrier() {
@@ -410,7 +410,7 @@ func (d *Daemon) trySelfReload(ctx context.Context) {
 	barrierReleased = true
 }
 
-// setReloadPending records that a multica version change is confirmed but the
+// setReloadPending records that a delegora version change is confirmed but the
 // restart is waiting for the daemon to go idle. Purely diagnostic — surfaced on
 // /health and `daemon status` — and it gates nothing, so it can never park the
 // daemon the way a pending-state machine could.

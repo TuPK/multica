@@ -16,7 +16,7 @@ import (
 )
 
 // Hook-based steering (Cursor, Antigravity) shares one transport: the agent
-// CLI runs the multica binary as a hook command, and that relay forwards the
+// CLI runs the delegora binary as a hook command, and that relay forwards the
 // ownership fields of the hook payload to the run's token-protected loopback
 // endpoint, then prints the endpoint's reply as the hook output.
 const (

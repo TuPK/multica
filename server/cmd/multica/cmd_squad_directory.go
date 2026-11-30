@@ -12,7 +12,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica squad directory` lists the squads a squad may ask for work (spec 3.5):
+// `delegora squad directory` lists the squads a squad may ask for work (spec 3.5):
 // what each takes on, how long it takes to answer, and its open requests.
 var squadDirectoryCmd = &cobra.Command{
 	Use:   "directory",

@@ -14,7 +14,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica issue flow`: the commands of a request that a workflow runs
+// `delegora issue flow`: the commands of a request that a workflow runs
 // (docs/engineering/kitviet-workflow-spec.md, section 7.2). The server decides
 // the steps, the tasks and the verdicts; these commands report the lead's plan
 // and ask the server to advance.
@@ -26,7 +26,7 @@ var issueFlowCmd = &cobra.Command{
 		"it opens a sub-issue for each task of a step, waits for all of them, and routes the\n" +
 		"request on the verdicts. Do not set the status of such a request and do not create\n" +
 		"sub-issues under it; use these commands.\n\n" +
-		"Start with `multica issue flow show <id>`. If it says the issue is not run by a\n" +
+		"Start with `delegora issue flow show <id>`. If it says the issue is not run by a\n" +
 		"flow, follow the ordinary procedure instead.",
 }
 
@@ -37,7 +37,7 @@ var issueFlowShowCmd = &cobra.Command{
 		"with their status and outcome, and the ways out of the step.\n\n" +
 		"When the issue is not run by a flow the command prints {\"managed\": false} (the server's\n" +
 		"flow_not_managed) and succeeds, so a lead can branch on it.",
-	Example: "  multica issue flow show MUL-12",
+	Example: "  delegora issue flow show MUL-12",
 	Args:    exactArgs(1),
 	RunE:    runIssueFlowShow,
 }
@@ -48,9 +48,9 @@ var issueFlowPlanCmd = &cobra.Command{
 	Long: "Leave the plan step: choose the switches of the flow and let the server open the first\n" +
 		"tasks. Only a request at the plan step can be planned.\n\n" +
 		"When the request lacks grounds (a document the work needs), report it instead:\n" +
-		"  multica issue flow plan <id> --blocked --missing \"invoice\" --reason \"...\"\n" +
+		"  delegora issue flow plan <id> --blocked --missing \"invoice\" --reason \"...\"\n" +
 		"The server stops the request and tells the requester.",
-	Example: "  multica issue flow plan MUL-12 --switch customs_lookup=true",
+	Example: "  delegora issue flow plan MUL-12 --switch customs_lookup=true",
 	Args:    exactArgs(1),
 	RunE:    runIssueFlowPlan,
 }
@@ -65,7 +65,7 @@ var issueFlowAdvanceCmd = &cobra.Command{
 		"its attempts the request stops and the answer says flow_task_stuck.\n" +
 		"Run it after a task closes; do not set the status of the request and do not create\n" +
 		"sub-issues under it yourself.",
-	Example: "  multica issue flow advance MUL-12",
+	Example: "  delegora issue flow advance MUL-12",
 	Args:    exactArgs(1),
 	RunE:    runIssueFlowAdvance,
 }
@@ -76,7 +76,7 @@ var issueFlowSwitchCmd = &cobra.Command{
 	Long: "Set one switch of the flow. A bool switch takes true or false; an enum switch takes one\n" +
 		"of its values. The lead sets switches when it plans; a member who manages the squad\n" +
 		"may set one at any step.",
-	Example: "  multica issue flow switch MUL-12 customs_lookup true\n  multica issue flow switch <id> <key> <value>",
+	Example: "  delegora issue flow switch MUL-12 customs_lookup true\n  delegora issue flow switch <id> <key> <value>",
 	Args:    exactArgs(3),
 	RunE:    runIssueFlowSwitch,
 }
@@ -87,7 +87,7 @@ var issueFlowResumeCmd = &cobra.Command{
 	Long: "Continue a request the server stopped. After a stop for missing grounds the tasks that\n" +
 		"blocked open again; after the rework rounds ran out the count starts over and the step's\n" +
 		"tasks open again. Only a member who manages the squad can resume.",
-	Example: "  multica issue flow resume MUL-12\n  multica issue flow resume MUL-12 --to-step draft --reset-rework",
+	Example: "  delegora issue flow resume MUL-12\n  delegora issue flow resume MUL-12 --to-step draft --reset-rework",
 	Args:    exactArgs(1),
 	RunE:    runIssueFlowResume,
 }
@@ -97,7 +97,7 @@ var issueFlowDetachCmd = &cobra.Command{
 	Short: "Take a request off its flow (squad managers)",
 	Long: "Stop the workflow from running the request. Its tasks become ordinary sub-issues, or\n" +
 		"are cancelled with --cancel-tasks. Only a member who manages the squad can detach.",
-	Example: "  multica issue flow detach MUL-12 --cancel-tasks",
+	Example: "  delegora issue flow detach MUL-12 --cancel-tasks",
 	Args:    exactArgs(1),
 	RunE:    runIssueFlowDetach,
 }
@@ -111,8 +111,8 @@ var issueFlowStartCmd = &cobra.Command{
 		"the squad's workflows; with --trial the run is a rehearsal, counted apart in the insights.\n" +
 		"Without --workflow, a trial rehearses the active workflow. Both are for the members who\n" +
 		"manage the squad.",
-	Example: "  multica issue flow start MUL-12\n" +
-		"  multica issue flow start MUL-12 --workflow 0e9bbf5a-3bd4-4c34-8d1c-6f6b1f1a9d10 --trial",
+	Example: "  delegora issue flow start MUL-12\n" +
+		"  delegora issue flow start MUL-12 --workflow 0e9bbf5a-3bd4-4c34-8d1c-6f6b1f1a9d10 --trial",
 	Args: exactArgs(1),
 	RunE: runIssueFlowStart,
 }
@@ -123,8 +123,8 @@ var issueFlowCompleteCmd = &cobra.Command{
 	Long: "Report the verdict of a lead step and set its variables in one call: the request goes on\n" +
 		"or, with --blocked, stops for missing grounds. `plan` is this command on the plan step.\n" +
 		"Only the lead of the squad and the members who manage it can complete a step.",
-	Example: "  multica issue flow complete MUL-12 plan --verdict planned --set depth=full\n" +
-		"  multica issue flow complete MUL-12 plan --blocked --missing \"invoice\" --reason \"...\"",
+	Example: "  delegora issue flow complete MUL-12 plan --verdict planned --set depth=full\n" +
+		"  delegora issue flow complete MUL-12 plan --blocked --missing \"invoice\" --reason \"...\"",
 	Args: exactArgs(2),
 	RunE: runIssueFlowComplete,
 }
@@ -135,7 +135,7 @@ var issueFlowVarsCmd = &cobra.Command{
 	Long: "Without a key, print the variables of the request. With a key and a value, set one: the\n" +
 		"role the variable names sets it at the steps it names, and a member who manages the\n" +
 		"squad may set it at any step. A list takes comma separated items.",
-	Example: "  multica issue flow vars MUL-12\n  multica issue flow vars MUL-12 depth full",
+	Example: "  delegora issue flow vars MUL-12\n  delegora issue flow vars MUL-12 depth full",
 	Args:    cobra.RangeArgs(1, 3),
 	RunE:    runIssueFlowVars,
 }
@@ -146,7 +146,7 @@ var issueFlowSetCmd = &cobra.Command{
 	Long: "Set a variable that your task lists (its description names them) while the task is open.\n" +
 		"A task that requires a variable does not close before it is set. A list takes comma\n" +
 		"separated items. The value is data of the declared type, never taken from text.",
-	Example: "  multica issue flow set MUL-13 topics \"pricing,regulation,competitors\"",
+	Example: "  delegora issue flow set MUL-13 topics \"pricing,regulation,competitors\"",
 	Args:    exactArgs(3),
 	RunE:    runIssueFlowSet,
 }
@@ -157,7 +157,7 @@ var issueFlowExitsCmd = &cobra.Command{
 	Long: "A request at a manual step waits for a person. Without an edge, print the ways out of the\n" +
 		"step; with one, take it. The member of the role of the step, and the members who manage\n" +
 		"the squad, may choose; the choice is the human checkpoint of the request.",
-	Example: "  multica issue flow exits MUL-12\n  multica issue flow exits MUL-12 release_done",
+	Example: "  delegora issue flow exits MUL-12\n  delegora issue flow exits MUL-12 release_done",
 	Args:    cobra.RangeArgs(1, 2),
 	RunE:    runIssueFlowExits,
 }

@@ -191,9 +191,9 @@ AI 代理詳情頁的 **MCP** 分三組列出這名 AI 代理能用的 MCP serve
 用 CLI 也能完成同樣的操作。配置裡通常有 token，用檔案或 stdin 傳入，不要直接寫在命令列引數裡：
 
 ```bash
-multica workspace mcp add linear --server-config-file ./linear.json
-multica workspace mcp list
-multica agent mcp add <agent-id> <server-id>
+delegora workspace mcp add linear --server-config-file ./linear.json
+delegora workspace mcp list
+delegora agent mcp add <agent-id> <server-id>
 ```
 
 ## 複製 AI 代理
@@ -205,7 +205,7 @@ multica agent mcp add <agent-id> <server-id>
 ## 使用 CLI 建立
 
 ```bash
-multica agent create \
+delegora agent create \
  --name "Frontend Reviewer" \
  --runtime-id <runtime-id> \
  --description "審查前端 Pull Request" \
@@ -218,7 +218,7 @@ multica agent create \
 已有配置相近的 AI 代理時，可以直接複製：
 
 ```bash
-multica agent copy <agent-id>
+delegora agent copy <agent-id>
 ```
 
 預設複製到同一執行時；加 `--runtime-id` 換到其他執行時，必須同時指定 `--model`。環境變數和 MCP 配置由伺服器複製，值不會經過 CLI；`runtime_config` 屬於本機配置，永不複製。`--custom-env` 或 `--mcp-config` 給出的值會取代複製來的值。工作區設定為始終遮蔽 MCP 配置時，不複製 MCP 配置。執行時繫結本身會保留。完整引數見[使用 CLI](/cli)。

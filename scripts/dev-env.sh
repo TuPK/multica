@@ -295,7 +295,7 @@ desktop_daemon_profile() {
 
 # A slot owns one backend port and one database name, both derived from its
 # offset, and destroy deletes by those names. Anything else in a manifest (the
-# shared 8080 backend, the default `multica` database) belongs to someone else.
+# shared 8080 backend, the default `delegora` database) belongs to someone else.
 valid_offset() {
   case "$1" in ""|*[!0-9]*|0?*) return 1 ;; esac
   [ "$1" -lt 1000 ]
@@ -1185,7 +1185,7 @@ start_daemon() {
   node "$REPO_ROOT/scripts/catalog/cli.mjs" build --target go >/dev/null || die "Failed to generate the catalog data the multica CLI embeds."
   info "Building $MULTICA_BIN (a go run daemon would fail every task later)."
   build_commit="$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || printf 'unknown')"
-  (cd "$REPO_ROOT/server" && go build -ldflags "-X main.buildCommit=$build_commit" -o bin/multica ./cmd/multica) || die "Failed to build the multica CLI."
+  (cd "$REPO_ROOT/server" && go build -ldflags "-X main.buildCommit=$build_commit" -o bin/delegora ./cmd/multica) || die "Failed to build the multica CLI."
   bin_hash="$(file_sha256 "$MULTICA_BIN")"
 
   status="$(daemon_status_json)"
@@ -1370,7 +1370,7 @@ stop_desktop_daemon() {
     return 0
   fi
   bin="$MULTICA_BIN"
-  [ -x "$bin" ] || bin="$DIR/apps/desktop/resources/bin/multica"
+  [ -x "$bin" ] || bin="$DIR/apps/desktop/resources/bin/delegora"
   if [ -x "$bin" ] && "${CLEAN_ENV[@]}" "$bin" daemon stop --force --profile "$profile" >/dev/null 2>&1 \
     && ! kill -0 "$pid" 2>/dev/null; then
     ok "stopped Desktop's daemon for profile $profile"
@@ -1402,7 +1402,7 @@ stop_component() {
       else
         pid="$(cat "$PROFILE_DIR/daemon.pid" 2>/dev/null || true)"
         if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-          warn "cannot stop daemon pid $pid because no usable multica binary was found"
+          warn "cannot stop daemon pid $pid because no usable delegora binary was found"
           return 1
         fi
         info "daemon skipped (no usable binary and no live profile pid)"
@@ -1573,7 +1573,7 @@ component_state() {
           return 0
         fi
         running_commit="$(json_field "$status" cli_commit || true)"
-        # Measured against server/bin/multica as it is now: an edit that has
+        # Measured against server/bin/delegora as it is now: an edit that has
         # not been rebuilt yet shows up only once `make up` compiles it.
         reason="$(daemon_stale_reason "$status" \
           "$(git -C "$DIR" rev-parse HEAD 2>/dev/null || printf 'unknown')" \
@@ -1722,9 +1722,9 @@ bind_paths() {
   DESKTOP_ENV_FILE="${DESKTOP_ENV_FILE:-$DIR/apps/desktop/.env.development.local}"
   DESKTOP_CDP_PORT="${DESKTOP_CDP_PORT:-}"
   EXPIRES_AT="${EXPIRES_AT:-}"
-  MULTICA_BIN="$DIR/server/bin/multica"
-  if [ ! -x "$MULTICA_BIN" ] && [ -x "$REPO_ROOT/server/bin/multica" ]; then
-    MULTICA_BIN="$REPO_ROOT/server/bin/multica"
+  MULTICA_BIN="$DIR/server/bin/delegora"
+  if [ ! -x "$MULTICA_BIN" ] && [ -x "$REPO_ROOT/server/bin/delegora" ]; then
+    MULTICA_BIN="$REPO_ROOT/server/bin/delegora"
   fi
   mkdir -p "$LOG_DIR"
 }

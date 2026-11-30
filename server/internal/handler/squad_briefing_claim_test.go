@@ -236,7 +236,7 @@ func TestClaim_NonLeaderTask_NoBriefing(t *testing.T) {
 }
 
 // TestClaim_DocsEnabledFollowsFlag pins docs_enabled on the claim: the daemon
-// writes `multica doc` into the agent brief only when the server says so.
+// writes `delegora doc` into the agent brief only when the server says so.
 func TestClaim_DocsEnabledFollowsFlag(t *testing.T) {
 	if testHandler == nil || testPool == nil {
 		t.Skip("database not available")

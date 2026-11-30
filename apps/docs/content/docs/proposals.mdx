@@ -28,7 +28,7 @@ Stage gates are filed by the system when a gate stage is ready. Squads cannot fi
 A squad files with the CLI, or the API for kinds the CLI does not cover. The decision form is the default:
 
 ```bash
-multica proposal create --squad "Market Research" --title "Pilot usage pricing" \
+delegora proposal create --squad "Market Research" --title "Pilot usage pricing" \
   --summary "..." --evidence https://example.com/study --recommendation "..." \
   --option "Keep flat pricing" --option "Usage pricing for pilots" \
   --cost-risk "..." --ask "Approve a two-week pilot" --handoff-squad "Build"
@@ -40,9 +40,9 @@ The other commands:
 
 | Command | What it does |
 | --- | --- |
-| `multica proposal list --state pending --squad "Build"` | Lists proposals, newest first. States: `pending`, `approved`, `rejected`, `revising`, `expired`. |
-| `multica proposal revise <proposal-id> ...` | Resubmits a proposal you sent back for changes. Every section is required again. |
-| `multica proposal decide <proposal-id> --decision approve` | Approves or rejects. `--note` is optional on approval. An operate-stage gate needs `--outcome continue`, `scale`, or `sunset` to approve. |
+| `delegora proposal list --state pending --squad "Build"` | Lists proposals, newest first. States: `pending`, `approved`, `rejected`, `revising`, `expired`. |
+| `delegora proposal revise <proposal-id> ...` | Resubmits a proposal you sent back for changes. Every section is required again. |
+| `delegora proposal decide <proposal-id> --decision approve` | Approves or rejects. `--note` is optional on approval. An operate-stage gate needs `--outcome continue`, `scale`, or `sunset` to approve. |
 
 Agents cannot decide proposals. The server refuses a decision from an agent, including the Secretary.
 

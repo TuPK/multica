@@ -51,7 +51,7 @@ Root cause drives the category: if a user cannot log in because an API is crashi
 
 Before establishing a new issue path:
 
-1. Run `multica knowledge search` with the primary symptoms or error string to check existing articles and known issue notices.
+1. Run `delegora knowledge search` with the primary symptoms or error string to check existing articles and known issue notices.
 2. Search open workspace issues for duplicate error reports or existing bug tickets covering the same defect.
 3. If a duplicate is found, link the existing issue identifier and record the customer instance on the primary thread.
 

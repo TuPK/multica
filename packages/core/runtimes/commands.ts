@@ -28,11 +28,11 @@ export function daemonCommands(config: DaemonSetupConfig): DaemonCommands {
     if (!normalizedServerUrl || !normalizedAppUrl) return { status: "incomplete" };
     return {
       status: "ready",
-      setupCmd: `multica setup self-host --server-url ${normalizedServerUrl} --app-url ${normalizedAppUrl}`,
-      tokenCmd: `multica config set server_url ${normalizedServerUrl}
-multica config set app_url ${normalizedAppUrl}
-multica login --token <YOUR_TOKEN>
-multica daemon start`,
+      setupCmd: `delegora setup self-host --server-url ${normalizedServerUrl} --app-url ${normalizedAppUrl}`,
+      tokenCmd: `delegora config set server_url ${normalizedServerUrl}
+delegora config set app_url ${normalizedAppUrl}
+delegora login --token <YOUR_TOKEN>
+delegora daemon start`,
     };
   }
 
@@ -40,10 +40,10 @@ multica daemon start`,
   if (config.target !== "cloud") return { status: "unknown" };
   return {
     status: "ready",
-    setupCmd: "multica setup",
-    tokenCmd: `multica config set server_url ${CLOUD_SERVER_URL}
-multica config set app_url ${CLOUD_APP_URL}
-multica login --token <YOUR_TOKEN>
-multica daemon start`,
+    setupCmd: "delegora setup",
+    tokenCmd: `delegora config set server_url ${CLOUD_SERVER_URL}
+delegora config set app_url ${CLOUD_APP_URL}
+delegora login --token <YOUR_TOKEN>
+delegora daemon start`,
   };
 }

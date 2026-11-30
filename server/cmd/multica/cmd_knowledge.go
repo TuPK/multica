@@ -39,7 +39,7 @@ var knowledgeAddCmd = &cobra.Command{
 	Long: `Save a document as a draft in a knowledge base. Give exactly one of --file,
 --text or --url.
 
-  multica knowledge add --kb market --title "Acme pricing" --file notes.md \
+  delegora knowledge add --kb market --title "Acme pricing" --file notes.md \
     [--source-issue MUL-123]
 
 A URL is only recorded: it is fetched when a person publishes the draft.
@@ -88,7 +88,7 @@ func addKnowledgeAddFlags(cmd *cobra.Command) {
 	cmd.Flags().String("url", "", "A web page to import when the draft is published")
 	cmd.Flags().String("source-issue", "", "The issue (e.g. MUL-123) this comes from")
 	cmd.Flags().String("idempotency-key", "", "Retry key; defaults to a hash of the arguments")
-	cmd.Flags().String("kind", "", "Document kind, such as adr or market_report; see multica knowledge kinds")
+	cmd.Flags().String("kind", "", "Document kind, such as adr or market_report; see delegora knowledge kinds")
 	cmd.Flags().String("initiative", "", "The initiative this document belongs to (its id)")
 	cmd.Flags().String("initiative-folder", "", "The initiative's folder in the ventures base, INI-<seq>-<slug>")
 	cmd.Flags().String("stage", "", "The pipeline stage the document was written in, such as validate")
@@ -601,7 +601,7 @@ var knowledgeTemplateCmd = &cobra.Command{
 	Long: `Print the template of a kind. Write your document from it: the server refuses
 a draft that lacks any heading in required_sections and lists the missing ones.
 
-  multica knowledge template adr > decision.md`,
+  delegora knowledge template adr > decision.md`,
 	Args: cobra.ExactArgs(1),
 	RunE: runKnowledgeTemplate,
 }
@@ -617,8 +617,8 @@ var knowledgeKindSetCmd = &cobra.Command{
 	Long: `Change a kind. A flag left out keeps the current value. The template must keep
 every required heading.
 
-  multica knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences"
-  multica knowledge kind set adr --template-file adr.md`,
+  delegora knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences"
+  delegora knowledge kind set adr --template-file adr.md`,
 	Args: cobra.ExactArgs(1),
 	RunE: runKnowledgeKindSet,
 }
@@ -629,8 +629,8 @@ var knowledgeReviewCmd = &cobra.Command{
 	Long: `Record a verdict on a draft. Only an agent of another squad may review; an "ok"
 publishes the draft when its kind or knowledge base is set to auto_after_review.
 
-  multica knowledge review <id> --verdict ok
-  multica knowledge review <id> --verdict changes --note "cite the latency numbers"`,
+  delegora knowledge review <id> --verdict ok
+  delegora knowledge review <id> --verdict changes --note "cite the latency numbers"`,
 	Args: cobra.ExactArgs(1),
 	RunE: runKnowledgeReview,
 }
@@ -653,7 +653,7 @@ var knowledgePolicySetCmd = &cobra.Command{
 	Long: `Modes: manual (a person publishes), auto_after_review (a critic from another squad
 attests, then it publishes), auto (it publishes at once). A kind's policy wins over its base's.
 
-  multica knowledge policy set --scope base --key engineering --mode auto_after_review`,
+  delegora knowledge policy set --scope base --key engineering --mode auto_after_review`,
 	Args: cobra.NoArgs,
 	RunE: runKnowledgePolicySet,
 }
@@ -675,7 +675,7 @@ var knowledgeEvalAddCmd = &cobra.Command{
 	Short: "Add a question the search should answer",
 	Long: `Add a case. Name the kind a good answer has, or the document it should return.
 
-  multica knowledge eval add --question "how do we store queues?" --kind adr`,
+  delegora knowledge eval add --question "how do we store queues?" --kind adr`,
 	Args: cobra.NoArgs,
 	RunE: runKnowledgeEvalAdd,
 }
@@ -766,7 +766,7 @@ func runKnowledgeTemplate(cmd *cobra.Command, args []string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("no kind %q; see multica knowledge kinds", args[0])
+	return fmt.Errorf("no kind %q; see delegora knowledge kinds", args[0])
 }
 
 func runKnowledgeKindSet(cmd *cobra.Command, args []string) error {

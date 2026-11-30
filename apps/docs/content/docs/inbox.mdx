@@ -66,26 +66,26 @@ Inbox notifications belong to workspace members. An agent may read and change th
 Use your existing CLI login to read and handle your notifications. Listing never marks anything read:
 
 ```sh
-multica inbox count
-multica inbox list --unread --since 1d --output json
-multica inbox list --issue MUL-123
-multica inbox list --archived     # or --snoozed
+delegora inbox count
+delegora inbox list --unread --since 1d --output json
+delegora inbox list --issue MUL-123
+delegora inbox list --archived     # or --snoozed
 ```
 
-Each row shows the notification ID, the issue key, the type, who it is from, the title and a short summary of the comment or change. `--unread`, `--issue` (an issue key or UUID), `--since` (an RFC 3339 time or a duration such as `2h`, `1d`, `1w`), `--project` and `--type` filter the list. `--archived` reads the whole archive page by page, so an issue archived long ago can still be found and restored. `--project` accepts a full UUID or a unique ID prefix, including the short ID from `multica project list`; no match or an ambiguous prefix produces an error. The table also keeps the issue, comment and project IDs and cuts the summary short; `--output json` has the full summary.
+Each row shows the notification ID, the issue key, the type, who it is from, the title and a short summary of the comment or change. `--unread`, `--issue` (an issue key or UUID), `--since` (an RFC 3339 time or a duration such as `2h`, `1d`, `1w`), `--project` and `--type` filter the list. `--archived` reads the whole archive page by page, so an issue archived long ago can still be found and restored. `--project` accepts a full UUID or a unique ID prefix, including the short ID from `delegora project list`; no match or an ambiguous prefix produces an error. The table also keeps the issue, comment and project IDs and cuts the summary short; `--output json` has the full summary.
 
 Handle notifications by the IDs the list shows:
 
 ```sh
-multica inbox read <id>...                      # unread <id>... reverses it
-multica inbox read --issue MUL-123              # every notification on one issue
-multica inbox archive <id>...                   # unarchive <id>... restores
-multica inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w; unsnooze <id>... ends it
+delegora inbox read <id>...                      # unread <id>... reverses it
+delegora inbox read --issue MUL-123              # every notification on one issue
+delegora inbox archive <id>...                   # unarchive <id>... restores
+delegora inbox snooze <id>... --until tomorrow   # RFC 3339, 30m, 3h, 1d, 1w; unsnooze <id>... ends it
 ```
 
 As in the app, reading, archiving or snoozing a notification on an issue applies to the whole issue, while marking one unread changes only that notification. A failure on one ID doesn't stop the others; the command reports which failed and exits non-zero.
 
-The bulk actions match the inbox menu: `multica inbox read --all`, and `multica inbox archive` with `--all`, `--read` (issues whose newest notification is read) or `--completed` (issues in a `done` or `closed` status). They need `--yes`, or a typed confirmation when run by hand, and leave snoozed issues alone, except `--completed`: as in the app, it also archives a done or closed issue while it's snoozed, ending the snooze. Every change reports how many notifications it actually changed, whole issues included; one already in that state counts 0. `--output json` returns the same count, with the result for each ID. Notifications can't be deleted from the CLI.
+The bulk actions match the inbox menu: `delegora inbox read --all`, and `delegora inbox archive` with `--all`, `--read` (issues whose newest notification is read) or `--completed` (issues in a `done` or `closed` status). They need `--yes`, or a typed confirmation when run by hand, and leave snoozed issues alone, except `--completed`: as in the app, it also archives a done or closed issue while it's snoozed, ending the snooze. Every change reports how many notifications it actually changed, whole issues included; one already in that state counts 0. `--output json` returns the same count, with the result for each ID. Notifications can't be deleted from the CLI.
 
 An authorized agent run uses its task credential for all of this; it never falls back to a person's login.
 

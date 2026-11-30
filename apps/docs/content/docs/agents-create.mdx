@@ -191,9 +191,9 @@ In the **Settings → MCP servers** list, each server shows "Used by N agents" o
 The CLI does the same. Configurations usually contain tokens, so pass them from a file or stdin rather than as a command-line argument:
 
 ```bash
-multica workspace mcp add linear --server-config-file ./linear.json
-multica workspace mcp list
-multica agent mcp add <agent-id> <server-id>
+delegora workspace mcp add linear --server-config-file ./linear.json
+delegora workspace mcp list
+delegora agent mcp add <agent-id> <server-id>
 ```
 
 ## Duplicating an agent
@@ -205,7 +205,7 @@ Workspace MCP server assignments are never copied and must be set again on the n
 ## Creating with the CLI
 
 ```bash
-multica agent create \
+delegora agent create \
   --name "Frontend Reviewer" \
   --runtime-id <runtime-id> \
   --description "Reviews frontend pull requests" \
@@ -218,7 +218,7 @@ Plaintext in command-line arguments ends up in shell history; stdin and permissi
 When a similarly configured agent already exists, copy it directly:
 
 ```bash
-multica agent copy <agent-id>
+delegora agent copy <agent-id>
 ```
 
 By default the copy stays on the same runtime; add `--runtime-id` to move it to another runtime, which also requires `--model`. Environment variables and MCP configuration are copied on the server, so the values never pass through the CLI. `runtime_config` is machine-local and is never copied. A value given with `--custom-env` or `--mcp-config` replaces the copied one. MCP configuration is not copied when the workspace always redacts it. The runtime binding itself is kept. Full flags in [Using the CLI](/cli).

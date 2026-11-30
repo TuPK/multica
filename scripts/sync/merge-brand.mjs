@@ -11,19 +11,19 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { brand, canon } from "./brand-rules.mjs";
+import { brandFor, canonFor } from "./brand-rules.mjs";
 
 /**
  * Pure core: three texts in, `{ text, conflict }` out. `text` carries conflict markers
  * when `conflict` is true. `mergeFile(ours, base, theirs)` must behave like
  * `git merge-file -p` and return `{ text, conflict }`.
  */
-export function mergeBranded({ base, ours, theirs }, mergeFile) {
-  const merged = mergeFile(canon(ours), canon(base), canon(theirs));
+export function mergeBranded({ base, ours, theirs, path = "" }, mergeFile) {
+  const merged = mergeFile(canonFor(path, ours), canonFor(path, base), canonFor(path, theirs));
   // Fork lines by their upstream spelling, consumed in order so repeated lines map 1:1.
   const pool = new Map();
   for (const line of ours.split("\n")) {
-    const key = canon(line);
+    const key = canonFor(path, line);
     if (!pool.has(key)) pool.set(key, []);
     pool.get(key).push(line);
   }
@@ -31,7 +31,7 @@ export function mergeBranded({ base, ours, theirs }, mergeFile) {
     .split("\n")
     .map((line) => {
       const queue = pool.get(line);
-      return queue?.length ? queue.shift() : brand(line);
+      return queue?.length ? queue.shift() : brandFor(path, line);
     })
     .join("\n");
   return { text, conflict: merged.conflict };
@@ -57,10 +57,10 @@ export function gitMergeFile(ours, base, theirs, markerSize = 7) {
 }
 
 export function main(argv) {
-  const [O, A, B, L] = argv;
+  const [O, A, B, L, P = ""] = argv;
   const [base, ours, theirs] = [O, A, B].map((f) => readFileSync(f, "utf8"));
   if ([base, ours, theirs].some((t) => t.includes("\0"))) return 1;
-  const { text, conflict } = mergeBranded({ base, ours, theirs }, (a, o, b) => gitMergeFile(a, o, b, Number(L) || 7));
+  const { text, conflict } = mergeBranded({ base, ours, theirs, path: P }, (a, o, b) => gitMergeFile(a, o, b, Number(L) || 7));
   writeFileSync(A, text);
   return conflict ? 1 : 0;
 }

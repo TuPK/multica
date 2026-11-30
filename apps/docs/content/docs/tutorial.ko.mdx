@@ -136,7 +136,7 @@ request is ambiguous, ask before acting.
 
 웹사이트 코드는 GitHub 저장소에 둡니다. 컴퓨터에 [GitHub CLI](https://cli.github.com)(`gh`)가 설치되고 로그인되어 있다면 저장소 생성과 등록도 에이전트에게 맡길 수 있습니다.
 
-**채팅** 에서 **Engineer** 를 선택해 GitHub 계정에 `personal-website` 빈 저장소를 만들고 `multica repo add` 로 워크스페이스에 등록해 달라고 요청합니다.
+**채팅** 에서 **Engineer** 를 선택해 GitHub 계정에 `personal-website` 빈 저장소를 만들고 `delegora repo add` 로 워크스페이스에 등록해 달라고 요청합니다.
 
 ![Engineer가 personal-website 저장소 생성 및 등록 완료를 회신](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -226,7 +226,7 @@ Open a pull request when it is ready.
 
 하단 상태 표시줄 오른쪽 끝의 **Ask Delegora** 를 클릭(또는 `⌘J` / `⇧⌘J`)하고 **Engineer** 를 선택한 뒤 `@SITE-1` 을 참조해 두 가지를 물어봅니다.
 
-Engineer가 플로팅 창에서 바로 답합니다. `multica env start web` 으로 로컬 서버를 띄웠으며, PR #1은 브랜치명과 제목에 `SITE-1` 이 빠져 자동 연결되지 않았기에 PR 제목을 업데이트했다고 알려 줍니다.
+Engineer가 플로팅 창에서 바로 답합니다. `delegora env start web` 으로 로컬 서버를 띄웠으며, PR #1은 브랜치명과 제목에 `SITE-1` 이 빠져 자동 연결되지 않았기에 PR 제목을 업데이트했다고 알려 줍니다.
 
 ![SITE-1에서 상태 표시줄로 연 플로팅 빠른 채팅 창](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -254,7 +254,7 @@ Engineer가 플로팅 창에서 바로 답합니다. `multica env start web` 으
 
 이번 검수에서 반복될 만한 습관 두 가지가 드러났습니다. PR에 태스크 번호를 빼먹어 자동 연결이 풀린 것과, 브라우저 프리뷰로 바로 볼 수 있는데도 반복 스크린샷 자가 점검에 시간을 쓴 것입니다.
 
-앞으로 모든 태스크에 적용될 규칙이므로, 같은 채팅에서 `multica agent update` 로 Engineer 자신의 지침에 직접 저장하라고 요청합니다.
+앞으로 모든 태스크에 적용될 규칙이므로, 같은 채팅에서 `delegora agent update` 로 Engineer 자신의 지침에 직접 저장하라고 요청합니다.
 
 ![채팅에서 Engineer에게 두 규칙을 자신의 지침에 반영하도록 요청](/images/docs/tutorial-chat-update-instructions.webp)
 

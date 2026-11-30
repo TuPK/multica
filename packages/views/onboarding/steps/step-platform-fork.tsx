@@ -420,7 +420,7 @@ function CliWaitingStatus({ dialogOpen }: { dialogOpen: boolean }) {
 
   if (commands.status !== "ready") return null;
 
-  // Stage thresholds are rough — `multica setup` typical flow is
+  // Stage thresholds are rough — `delegora setup` typical flow is
   //   ~1s save config → browser-tab auth (user-driven, 5–30s) →
   //   ~2s daemon boot → immediate WS register. So under 15s means
   //   "still normal", 15–45s means "probably stuck on browser auth",

@@ -149,13 +149,13 @@ Sempre que possível, uma nova tentativa preserva os arquivos que a execução a
 Encontre a execução de origem e tente novamente pela CLI:
 
 ```bash
-multica issue runs <issue-id> --full-id
-multica issue rerun-task <run-id>
+delegora issue runs <issue-id> --full-id
+delegora issue rerun-task <run-id>
 ```
 
 Um UUID completo de execução funciona sem `--issue`; prefixos curtos exigem `--issue` para selecionar a tarefa. Esse comando repete o agente original e o contexto de disparo com as mesmas regras de continuidade do botão de tentar novamente. Adicione `--fresh` para iniciar uma sessão e um diretório de trabalho novos.
 
-O antigo comando `multica issue rerun <issue-id>` está obsoleto e oculto da ajuda. Ele continua disponível para scripts existentes e segue iniciando o responsável atual com uma sessão e um diretório de trabalho novos.
+O antigo comando `delegora issue rerun <issue-id>` está obsoleto e oculto da ajuda. Ele continua disponível para scripts existentes e segue iniciando o responsável atual com uma sessão e um diretório de trabalho novos.
 
 ## Conclusão da execução e conclusão da tarefa
 

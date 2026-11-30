@@ -17,7 +17,7 @@ var principalPredictCmd = &cobra.Command{
 	Long: `The Secretary predicts a person's decision on a pending question. The prediction shows
 next to the question, and the person's decision resolves it.
 
-  multica principal predict --member <user-id> --subject proposal:<id> --kind proposal:hire --predicted approve --confidence 0.8 --why "Same as the last two hires" --traits <trait-id>,<trait-id>`,
+  delegora principal predict --member <user-id> --subject proposal:<id> --kind proposal:hire --predicted approve --confidence 0.8 --why "Same as the last two hires" --traits <trait-id>,<trait-id>`,
 	Args: cobra.NoArgs,
 	RunE: runPrincipalPredict,
 }

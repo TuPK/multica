@@ -12,7 +12,7 @@ func TestRoomWorkflowRefusalNamesTheNextStep(t *testing.T) {
 	refused := &cli.HTTPError{Method: "POST", Path: "/api/issues", StatusCode: 422,
 		Body: `{"code":"room_no_workflow_for_non_request","error":"not a request"}`}
 	got := roomWorkflowRefusal(refused).Error()
-	if !strings.Contains(got, "multica workflow config set default") {
+	if !strings.Contains(got, "delegora workflow config set default") {
 		t.Fatalf("message = %q, want the config command", got)
 	}
 

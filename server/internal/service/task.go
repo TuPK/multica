@@ -1730,7 +1730,7 @@ const QuickCreateContextType = "quick_create"
 // EnqueueQuickCreateTask creates a queued task that has no issue / chat /
 // autopilot link — the user's natural-language prompt is stored in the
 // task's context JSONB and the agent is expected to translate it into a
-// `multica issue create` call. Pre-validates that the agent is reachable
+// `delegora issue create` call. Pre-validates that the agent is reachable
 // (not archived, has a runtime) so the API can reject up-front rather than
 // queue a task no one will ever claim.
 //
@@ -2917,7 +2917,7 @@ func (s *TaskService) OpenMikaOnboardingChat(ctx context.Context, session db.Cha
 //
 // Before #1587 this path was "cancel rows and return", which left each affected
 // agent stuck at status="working" indefinitely, requiring a manual
-// `multica agent update <id> --status idle` to unwedge. It now reconciles agent
+// `delegora agent update <id> --status idle` to unwedge. It now reconciles agent
 // status and broadcasts task:cancelled, matching CancelTask and RerunIssue.
 func (s *TaskService) CancelTasksForIssue(ctx context.Context, issueID pgtype.UUID) error {
 	var cancelled []db.AgentTaskQueue
@@ -5339,7 +5339,7 @@ func (s *TaskService) writeChatCompletionOutcome(ctx context.Context, qtx *db.Qu
 		pendingAttachments = n
 	}
 
-	// A Secretary chat turn answers the boss only through `multica chat reply`,
+	// A Secretary chat turn answers the boss only through `delegora chat reply`,
 	// which the server checks by kind. The turn's own output is never written into
 	// the chat: a turn that replied adds no row, and a turn that did not reply
 	// gets the visible no_response outcome instead of an unchecked answer.
@@ -6531,7 +6531,7 @@ func (s *TaskService) RerunIssue(ctx context.Context, issueID pgtype.UUID, sourc
 	// active run reaches a terminal state. Rerun used to cancel these too, so
 	// asking an agent for another pass silently killed the pass it was still
 	// working on; interrupting an in-flight run is what CancelTask /
-	// `multica issue cancel-task` is for.
+	// `delegora issue cancel-task` is for.
 	clearPendingSlot := func() int {
 		var cancelled []db.AgentTaskQueue
 		// Atomic with the cancel: a pending coordinator task can already hold a
@@ -8745,7 +8745,7 @@ const quickCreateOversizedFailureDetail = "Quick create failed, but the agent's 
 
 // quickCreateFailureDetail extracts a user-facing failure reason from a
 // quick-create task's final output. The quick-create prompt instructs the agent
-// to exit with the CLI error as its only output when `multica issue create`
+// to exit with the CLI error as its only output when `delegora issue create`
 // fails, so this normally carries the real reason (e.g. an active-duplicate
 // message naming the existing issue). Returns "" when there is no usable output
 // so the caller falls back to a generic message; redaction is applied by

@@ -11,7 +11,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica company` reads and sets the company's controls (spec 4.5): pause,
+// `delegora company` reads and sets the company's controls (spec 4.5): pause,
 // resume and the daily quiet window. Owners and admins may change them; the
 // server decides, the CLI only sends the request.
 var companyCmd = &cobra.Command{
@@ -50,7 +50,7 @@ var companyQuietCmd = &cobra.Command{
 Without flags it prints the window. --enable or --disable switches it, and
 --start, --end and --timezone change it. Times are HH:MM in the timezone.
 
-  multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris`,
+  delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris`,
 	Args: cobra.NoArgs,
 	RunE: runCompanyQuiet,
 }
@@ -62,7 +62,7 @@ var companyExportCmd = &cobra.Command{
 instructions, pipelines, knowledge kinds, floor chiefs and the governance sections.
 Secrets, runtimes, documents and history are not exported; the document says so.
 
-  multica company export --file company.json`,
+  delegora company export --file company.json`,
 	Args: cobra.NoArgs,
 	RunE: runCompanyExport,
 }
@@ -74,7 +74,7 @@ var companyImportCmd = &cobra.Command{
 twice changes nothing. Agents are created on the runtime given with --runtime;
 without it they are reported as blocked. --dry-run prints the plan and writes nothing.
 
-  multica company import --file company.json --runtime <runtime-id> --dry-run`,
+  delegora company import --file company.json --runtime <runtime-id> --dry-run`,
 	Args: cobra.NoArgs,
 	RunE: runCompanyImport,
 }

@@ -21,16 +21,16 @@ Projects are durable context containers. Resources attached to a project can
 affect future agent tasks.
 
 ```bash
-multica project list --output json
-multica project get <project-id> --output json
-multica project resource list <project-id> --output json
+delegora project list --output json
+delegora project get <project-id> --output json
+delegora project resource list <project-id> --output json
 ```
 
 Project progress counts issues: `scope` leaves out cancelled issues, `completed`
 is the done category, and `started` issues are tracked separately without adding
 to `percent`. Read it from `progress` on the project, or from
-`multica project progress` for the weekly history, forecast and the
-per-assignee or per-label breakdown. `multica project activity` lists what
+`delegora project progress` for the weekly history, forecast and the
+per-assignee or per-label breakdown. `delegora project activity` lists what
 changed on the project's issues, newest first.
 
 Project resources are mutated through project resource commands/endpoints. Issue
@@ -57,30 +57,30 @@ Common resource types:
 ## CLI
 
 ```bash
-multica project list --output json
-multica project get <project-id> --output json
-multica project overview <project-id>                 # project + progress + resources + working agents + recent activity
-multica project progress <project-id> --output json   # scope/completed/started, weekly history, forecast, by assignee and label
-multica project progress <project-id> --by label      # per-label breakdown table
-multica project activity <project-id> --output json   # issue changes in the project, newest first; page with --before <next_cursor>
-multica project create --title "<title>" --repo <github-url> --output json
-multica project create --title "<title>" --start-date 2026-03-01 --due-date 2026-03-31 --output json
-multica project update <project-id> --title "<title>" --output json
-multica project update <project-id> --due-date 2026-04-15 --output json
-multica project update <project-id> --start-date "" --output json   # clear the start date
-multica project status <project-id> in_progress --output json
-multica project list --archived --output json
-multica project archive <project-id> --output json
-multica project restore <project-id> --output json
-multica project resource list <project-id> --output json
-multica project resource add <project-id> --type github_repo --url <github-url> --output json
-multica project resource add <project-id> --type github_repo --url <github-url> --ref <branch-or-sha> --output json
-multica project resource add <project-id> --type local_directory --local-path <abs-path> --daemon-id <daemon-id> --output json
-multica project resource add <project-id> --type local_directory --local-path <abs-path> --daemon-id <daemon-id> --execution-mode worktree --output json
-multica project resource update <project-id> <resource-id> --execution-mode in_place --output json
-multica project resource update <project-id> <resource-id> --url <new-github-url> --output json
-multica project resource update <project-id> <resource-id> --ref <branch-or-sha> --output json
-multica project resource remove <project-id> <resource-id> --output json
+delegora project list --output json
+delegora project get <project-id> --output json
+delegora project overview <project-id>                 # project + progress + resources + working agents + recent activity
+delegora project progress <project-id> --output json   # scope/completed/started, weekly history, forecast, by assignee and label
+delegora project progress <project-id> --by label      # per-label breakdown table
+delegora project activity <project-id> --output json   # issue changes in the project, newest first; page with --before <next_cursor>
+delegora project create --title "<title>" --repo <github-url> --output json
+delegora project create --title "<title>" --start-date 2026-03-01 --due-date 2026-03-31 --output json
+delegora project update <project-id> --title "<title>" --output json
+delegora project update <project-id> --due-date 2026-04-15 --output json
+delegora project update <project-id> --start-date "" --output json   # clear the start date
+delegora project status <project-id> in_progress --output json
+delegora project list --archived --output json
+delegora project archive <project-id> --output json
+delegora project restore <project-id> --output json
+delegora project resource list <project-id> --output json
+delegora project resource add <project-id> --type github_repo --url <github-url> --output json
+delegora project resource add <project-id> --type github_repo --url <github-url> --ref <branch-or-sha> --output json
+delegora project resource add <project-id> --type local_directory --local-path <abs-path> --daemon-id <daemon-id> --output json
+delegora project resource add <project-id> --type local_directory --local-path <abs-path> --daemon-id <daemon-id> --execution-mode worktree --output json
+delegora project resource update <project-id> <resource-id> --execution-mode in_place --output json
+delegora project resource update <project-id> <resource-id> --url <new-github-url> --output json
+delegora project resource update <project-id> <resource-id> --ref <branch-or-sha> --output json
+delegora project resource remove <project-id> <resource-id> --output json
 ```
 
 For `github_repo`, non-JSON `--ref` sets `resource_ref.ref`, the default
@@ -159,7 +159,7 @@ Archive and restore need the same permission as editing the project.
 A project has no `MUL-123`-style identifier, so writing its title as prose
 produces dead text — there is nothing for the reader's client to autolink. Use
 the mention-link form instead, with the project UUID from
-`multica project list --output json`:
+`delegora project list --output json`:
 
     [Roadmap](mention://project/<project-id>)
 
@@ -180,13 +180,13 @@ Add/update a project resource when the user asks for durable project context:
 "把这个 GitHub repo 绑到项目上", "以后都用这个 repo", "agent 总是拿不到这个项目的
 仓库", or "这个项目要在我的本地目录里跑".
 
-Project resources are durable and affect future tasks. `multica repo checkout`
+Project resources are durable and affect future tasks. `delegora repo checkout`
 is task-local checkout state.
 
 ## Debugging wrong context
 
-1. `multica project get <project-id> --output json`.
-2. `multica project resource list <project-id> --output json`.
+1. `delegora project get <project-id> --output json`.
+2. `delegora project resource list <project-id> --output json`.
 3. Check `github_repo.resource_ref.url`, optional `ref`, `default_branch_hint`,
    and `local_directory.resource_ref.daemon_id`.
 4. Updating resources is a durable mutation. After an update, listing the
@@ -267,20 +267,20 @@ Use these only when the task is about the workflow itself: who handles a
 status, a step's instructions, or which workflow a squad uses. Working an
 issue inside a workflow needs none of them.
 
-- Read first: `multica workflow list`, `multica workflow get <workflow>`
+- Read first: `delegora workflow list`, `delegora workflow get <workflow>`
   (an ID, ID prefix, exact name, or `default`), and
-  `multica workflow config get`, which shows what issues that are not requests
+  `delegora workflow config get`, which shows what issues that are not requests
   of a flow squad follow.
-- One step: `multica workflow handoff set <workflow> <status-key>` with
+- One step: `delegora workflow handoff set <workflow> <status-key>` with
   `--handler` (`none`, `project_lead`, `creator`, or a member/agent/squad),
   `--instructions` / `--instructions-file`, `--next`, `--back`. Flags you do
   not pass keep their current value. The change applies to every issue of the
   rooms that use that workflow.
-- Whole workflow: `multica workflow create|update --steps-file <json>`
-  replaces all steps; `multica workflow delete` is refused for Default, for
+- Whole workflow: `delegora workflow create|update --steps-file <json>`
+  replaces all steps; `delegora workflow delete` is refused for Default, for
   a workflow a squad still uses as its active one, and for the workflow the
   workspace chose for non-request issues.
-- What non-request issues of a flow squad follow: `multica workflow config set
+- What non-request issues of a flow squad follow: `delegora workflow config set
   <no-action|default|workflow> [workflow]`. Admins only.
 - Status catalog: a step's `new_status` may carry `icon` (`dotted`, `circle`,
   `half`, `three_quarters`, `check`, `slash`, `cross`; empty keeps the category
@@ -288,8 +288,8 @@ issue inside a workflow needs none of them.
   author declared. The field applies only when the status is created — a
   status that already exists by name is reused unchanged. Repair an existing
   catalog row, including on a workspace that synced before the field was
-  declared, with `multica issue-status update <key-or-name> --icon <value>`
-  (`--icon ""` resets it), and read the catalog with `multica issue-status
+  declared, with `delegora issue-status update <key-or-name> --icon <value>`
+  (`--icon ""` resets it), and read the catalog with `delegora issue-status
   list`. These commands edit the workspace catalog, not a workflow, and need
   workspace owner/admin.
 - Switching a squad's workflow goes through the squad's own settings, and a

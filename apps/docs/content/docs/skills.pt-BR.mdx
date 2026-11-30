@@ -34,7 +34,7 @@ Copiar de um runtime cria um retrato dos arquivos naquele momento. Alterações 
 O mesmo formato de arquivo compactado funciona pela CLI:
 
 ```bash
-multica skill import --file ./review-helper.skill
+delegora skill import --file ./review-helper.skill
 ```
 
 Se já existir uma skill com o mesmo nome no espaço de trabalho, a importação pode parar, sobrescrever o conteúdo existente, salvar com um novo nome ou ignorar. Sobrescrever via importação é restrito ao criador da skill; um `admin` do espaço de trabalho que consegue editar a skill no app ainda não pode sobrescrevê-la por importação. Para trazer uma versão mais recente de uma skill que já está no espaço de trabalho, use [Atualizando uma skill importada](#updating-an-imported-skill).
@@ -44,7 +44,7 @@ Se já existir uma skill com o mesmo nome no espaço de trabalho, a importação
 Uma skill importada do GitHub, ClawHub ou Skills.sh mantém referência à sua origem. Para baixar a versão mais recente, use **Atualizar** na página da skill (ou **Atualizar da origem** no menu da linha na lista) ou use a CLI:
 
 ```bash
-multica skill refresh <skill-id>
+delegora skill refresh <skill-id>
 ```
 
 A skill é baixada novamente da origem e substituída no local:

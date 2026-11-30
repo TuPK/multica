@@ -23,7 +23,7 @@ describe("daemonCommands", () => {
     if (result.status !== "ready") {
       throw new Error("expected confirmed Cloud commands");
     }
-    expect(result.setupCmd).toBe("multica setup");
+    expect(result.setupCmd).toBe("delegora setup");
     expect(result.tokenCmd).toContain("server_url https://app.delegora.io.vn");
     expect(result.tokenCmd).toContain("app_url https://app.delegora.io.vn");
   });
@@ -40,13 +40,13 @@ describe("daemonCommands", () => {
       throw new Error("expected self-host commands");
     }
     expect(result.setupCmd).toBe(
-      "multica setup self-host --server-url https://api.example.com --app-url https://app.example.com",
+      "delegora setup self-host --server-url https://api.example.com --app-url https://app.example.com",
     );
     expect(result.tokenCmd).toContain(
-      "multica config set server_url https://api.example.com",
+      "delegora config set server_url https://api.example.com",
     );
     expect(result.tokenCmd).toContain(
-      "multica config set app_url https://app.example.com",
+      "delegora config set app_url https://app.example.com",
     );
     expect(result.tokenCmd).not.toContain("multica.ai");
   });

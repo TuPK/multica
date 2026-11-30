@@ -56,7 +56,7 @@ var (
 // language and tone the boss can edit.
 const DailyBriefDescription = `Daily brief for the boss. The autopilot starts this run every morning; the boss can also start it by hand.
 
-Scope: the whole workspace, read through the digest. Start with ` + "`multica brief digest --since 24h --json`" + `, and open only the issues the digest flags. Write the brief to a file in the order of your instructions, then publish it with ` + "`multica brief publish --kind daily --title \"Daily brief\" --file <path>`" + `. If nothing needs the boss, publish a short brief that says so.
+Scope: the whole workspace, read through the digest. Start with ` + "`delegora brief digest --since 24h --json`" + `, and open only the issues the digest flags. Write the brief to a file in the order of your instructions, then publish it with ` + "`delegora brief publish --kind daily --title \"Daily brief\" --file <path>`" + `. If nothing needs the boss, publish a short brief that says so.
 
 Language: write in the language of the boss's last message to you. With no message from the boss, write in English.
 
@@ -66,9 +66,9 @@ Do not change any issue, proposal, or agent. Ask a leader only through a comment
 
 // WeeklyReviewDescription is the run prompt of the weekly review. The autopilot
 // is created paused; the boss turns it on when they want it.
-const WeeklyReviewDescription = `Weekly review for the boss, Friday afternoon. Look back over the week, not the last day: ` + "`multica brief digest --since 7d --json`" + `.
+const WeeklyReviewDescription = `Weekly review for the boss, Friday afternoon. Look back over the week, not the last day: ` + "`delegora brief digest --since 7d --json`" + `.
 
-Write the review to a file in the order of your instructions and publish it with ` + "`multica brief publish --kind weekly --title \"Weekly review\" --file <path>`" + `. Cover what shipped, what is stuck, the proposals still waiting for the boss, and what the Research floor found. The same rules as the daily brief apply: decision first, the boss's language, and no changes to issues, proposals, or agents.
+Write the review to a file in the order of your instructions and publish it with ` + "`delegora brief publish --kind weekly --title \"Weekly review\" --file <path>`" + `. Cover what shipped, what is stuck, the proposals still waiting for the boss, and what the Research floor found. The same rules as the daily brief apply: decision first, the boss's language, and no changes to issues, proposals, or agents.
 
 Language: write in the language of the boss's last message to you. With no message from the boss, write in English.
 

@@ -23,7 +23,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// loginTokenPrefixes are the token prefixes `multica login --token` accepts.
+// loginTokenPrefixes are the token prefixes `delegora login --token` accepts.
 // The CLI used to hardcode `mul_` only, which made it impossible to log in
 // with a Delegora Cloud Node PAT (`mcn_`) even though the server happily
 // authenticates both kinds. Keep this list in sync with the prefix branches
@@ -44,7 +44,7 @@ func validateLoginTokenPrefix(token string) error {
 
 var authCmd = &cobra.Command{
 	Use:   "auth",
-	Short: "Authenticate multica with Delegora",
+	Short: "Authenticate delegora with Delegora",
 }
 
 var authStatusCmd = &cobra.Command{
@@ -99,7 +99,7 @@ func resolveAppURL(cmd *cobra.Command) string {
 	if err == nil && cfg.AppURL != "" {
 		return strings.TrimRight(cfg.AppURL, "/")
 	}
-	fmt.Fprintln(os.Stderr, "No app URL configured. Run 'multica setup' first.")
+	fmt.Fprintln(os.Stderr, "No app URL configured. Run 'delegora setup' first.")
 	os.Exit(1)
 	return "" // unreachable
 }
@@ -206,7 +206,7 @@ func isSupportedCallbackHost(host string) bool {
 }
 
 func callbackHostError(host string) error {
-	return fmt.Errorf("cannot use %q as the login callback host: the web app accepts loopback hosts (localhost, 127.0.0.1, [::1]) by default, or RFC 1918 IPv4 addresses when the server sets ALLOW_PRIVATE_CLI_CALLBACK=true. If the browser runs on this machine, retry with --callback-host 127.0.0.1; otherwise enable ALLOW_PRIVATE_CLI_CALLBACK=true on the server and use --callback-host <this-machine-LAN-IP>, or sign in with multica login --token", host)
+	return fmt.Errorf("cannot use %q as the login callback host: the web app accepts loopback hosts (localhost, 127.0.0.1, [::1]) by default, or RFC 1918 IPv4 addresses when the server sets ALLOW_PRIVATE_CLI_CALLBACK=true. If the browser runs on this machine, retry with --callback-host 127.0.0.1; otherwise enable ALLOW_PRIVATE_CLI_CALLBACK=true on the server and use --callback-host <this-machine-LAN-IP>, or sign in with delegora login --token", host)
 }
 
 // urlPrivateIP returns the hostname of rawURL parsed as an RFC 1918 IP, or
@@ -355,7 +355,7 @@ func runAuthLoginBrowser(cmd *cobra.Command) error {
 		"expires_in_days": expiresInDays,
 	}, &patResp)
 	if err != nil {
-		return cli.WithUserMessageUnlessNetwork("Sign-in did not complete: the server could not issue an access token for the CLI. Run `multica login` again.", err)
+		return cli.WithUserMessageUnlessNetwork("Sign-in did not complete: the server could not issue an access token for the CLI. Run `delegora login` again.", err)
 	}
 
 	// Verify the PAT works.
@@ -365,7 +365,7 @@ func runAuthLoginBrowser(cmd *cobra.Command) error {
 		Email string `json:"email"`
 	}
 	if err := patClient.GetJSON(ctx, "/api/me", &me); err != nil {
-		return cli.WithUserMessageUnlessNetwork("Sign-in did not complete: the server did not accept the new credential. Run `multica login` again.", err)
+		return cli.WithUserMessageUnlessNetwork("Sign-in did not complete: the server did not accept the new credential. Run `delegora login` again.", err)
 	}
 
 	// Save to config. Reset workspace data on every login — the user or
@@ -431,7 +431,7 @@ func browserLoginInstructions(loginURL, callbackHost string, port int, remoteSSH
 		fmt.Fprintf(&b, "\nRemote SSH session detected. Before opening that URL on your local computer, forward the callback port in another terminal:\n  ssh -L %d:127.0.0.1:%d <user>@<remote-host>\nThen open the URL above in your local browser.\n", port, port)
 	}
 	if !callbackHostIsLoopback(callbackHost) {
-		fmt.Fprintf(&b, "\nThe browser will send your login to this machine's LAN address (%s). The web app accepts that only when the server sets ALLOW_PRIVATE_CLI_CALLBACK=true. If the browser says the callback address is not allowed, press Ctrl+C and either run multica login --callback-host 127.0.0.1 through an SSH port forward, or sign in with multica login --token.\n", callbackHost)
+		fmt.Fprintf(&b, "\nThe browser will send your login to this machine's LAN address (%s). The web app accepts that only when the server sets ALLOW_PRIVATE_CLI_CALLBACK=true. If the browser says the callback address is not allowed, press Ctrl+C and either run delegora login --callback-host 127.0.0.1 through an SSH port forward, or sign in with delegora login --token.\n", callbackHost)
 	}
 	fmt.Fprintln(&b, "\nWaiting for authentication...")
 	return b.String()
@@ -471,7 +471,7 @@ func runAuthLoginToken(cmd *cobra.Command, providedToken string) error {
 		Email string `json:"email"`
 	}
 	if err := client.GetJSON(ctx, "/api/me", &me); err != nil {
-		return cli.WithUserMessageUnlessNetwork("Could not sign in with that token — make sure it is valid and not expired, then run `multica login --token <token>` again.", err)
+		return cli.WithUserMessageUnlessNetwork("Could not sign in with that token — make sure it is valid and not expired, then run `delegora login --token <token>` again.", err)
 	}
 
 	profile := resolveProfile(cmd)
@@ -502,7 +502,7 @@ func runAuthStatus(cmd *cobra.Command, _ []string) error {
 	serverURL := resolveServerURL(cmd)
 
 	if token == "" {
-		fmt.Fprintln(os.Stderr, "Not authenticated. Run 'multica login' to authenticate.")
+		fmt.Fprintln(os.Stderr, "Not authenticated. Run 'delegora login' to authenticate.")
 		return nil
 	}
 
@@ -521,7 +521,7 @@ func runAuthStatus(cmd *cobra.Command, _ []string) error {
 			if taskContext {
 				fmt.Fprintln(os.Stderr, cli.FormatError(err, debugFlag))
 			} else {
-				fmt.Fprintln(os.Stderr, "Token is invalid or expired. Run 'multica login' to re-authenticate.")
+				fmt.Fprintln(os.Stderr, "Token is invalid or expired. Run 'delegora login' to re-authenticate.")
 			}
 		} else {
 			fmt.Fprintf(os.Stderr, "Could not verify the token: %s\n", cli.FormatError(err, debugFlag))

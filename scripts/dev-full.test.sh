@@ -342,7 +342,7 @@ make_bin=$(command -v make) || fail "make is not installed"
 dry_run="$tmp_dir/out-cli-dry-run"
 ( cd "$root_dir" && env MULTICA_ARGS= "$make_bin" -n cli ARGS="daemon restart" ) >"$dry_run" 2>&1 \
   || { sed 's/^/  /' "$dry_run" >&2; fail "make -n cli ARGS=\"daemon restart\" failed"; }
-require_contains "$dry_run" "./bin/multica daemon restart"
+require_contains "$dry_run" "./bin/delegora daemon restart"
 ( cd "$root_dir" && env -u MULTICA_ARGS "$make_bin" -n cli ARGS="issue list" ) >"$dry_run" 2>&1
 require_contains "$dry_run" "./cmd/multica issue list"
 

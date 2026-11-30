@@ -14,8 +14,8 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// Open Company Format (durable E2): `multica company export --history` writes a
-// package, and `multica company import` reads one. The server decides; these
+// Open Company Format (durable E2): `delegora company export --history` writes a
+// package, and `delegora company import` reads one. The server decides; these
 // functions only move the bytes. Each is called first thing from its command, and
 // returns handled=false for the legacy JSON, which the command then runs itself.
 

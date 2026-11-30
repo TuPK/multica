@@ -49,10 +49,10 @@ For multi-faceted questions, split into distinct lookup queries:
 
 ### Sub-Query Plan
 1. **Target Area:** [Architecture Decision]
-   - *Query String:* `multica knowledge search "[primary entity] [topic] decision"`
+   - *Query String:* `delegora knowledge search "[primary entity] [topic] decision"`
    - *Purpose:* Locate primary design rationale or ADR document.
 2. **Target Area:** [Implementation Status]
-   - *Query String:* `multica knowledge search "[feature flag] [component]"`
+   - *Query String:* `delegora knowledge search "[feature flag] [component]"`
    - *Purpose:* Identify recent configuration or rollout tickets.
 
 ### Synonyms and Variations

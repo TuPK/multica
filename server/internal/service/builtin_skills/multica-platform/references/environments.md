@@ -4,7 +4,7 @@ An environment is a dev server or app that runs for an issue and is listed in
 the issue sidebar's **Environments** section. It comes from one of two places:
 
 - **Declared**: the repository describes it in `.multica/environments.toml`,
-  and `multica env start <name>` starts it under the daemon. The daemon keeps
+  and `delegora env start <name>` starts it under the daemon. The daemon keeps
   its log, keeps it running after your run ends, stops it at its TTL, and lets
   members stop, restart and read its logs from the sidebar.
 - **Detected**: any process listening on a TCP port whose working directory is
@@ -17,10 +17,10 @@ running it.
 ## CLI
 
 ```bash
-multica env start <name>          # waits until ready, prints the URL
-multica env start <name> --wait=false
-multica env list --output json
-multica env stop <name>
+delegora env start <name>          # waits until ready, prints the URL
+delegora env start <name> --wait=false
+delegora env list --output json
+delegora env stop <name>
 ```
 
 These need the run's `MULTICA_DAEMON_PORT` and `MULTICA_TOKEN`, so they work
@@ -32,9 +32,9 @@ list and stop what an earlier run started.
 `start` reuses a running environment only when the issue, the machine, the
 name and the checkout all match. From a different checkout, the same name
 starts a second instance on its own ports, not the service an earlier run
-started; run `multica env list --output json` first and use the running one's
+started; run `delegora env list --output json` first and use the running one's
 URL when that is what you need. With several instances under one name,
-`multica env stop <name>` stops one of them, whichever it finds first.
+`delegora env stop <name>` stops one of them, whichever it finds first.
 
 Each environment's processes stop with it, even when another environment
 talks to them. Put servers that must keep running together, such as a web app
@@ -49,7 +49,7 @@ returns with the environment still starting; read the log path it printed.
 Put the file at the repository root, and commit it on the branch runs check
 out. The sidebar's start menu only finds it at the root of a repository checked
 out into the run's `workdir`, or one directory below that root, and skips a
-file that does not parse; `multica env start` reports the parse error.
+file that does not parse; `delegora env start` reports the parse error.
 
 ```toml
 [environments.web]                  # name: a-z 0-9 - _, at most 40, starts with a letter or digit
@@ -121,8 +121,8 @@ stop = "docker compose -p env-$MULTICA_PORT down"
 
 - Adding or changing `.multica/environments.toml` is a repository change.
   Make it when the task asks for it, and ship it like any other change.
-- After writing one, verify it: `multica env start <name>` from the checkout,
-  open the URL or `ready` endpoint, read the log, then `multica env stop <name>`
+- After writing one, verify it: `delegora env start <name>` from the checkout,
+  open the URL or `ready` endpoint, read the log, then `delegora env stop <name>`
   unless the user wants it kept running.
 - When the repository declares nothing and the user wants a service kept
   running, start it yourself under the runtime brief's persistent-service

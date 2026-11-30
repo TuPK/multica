@@ -22,9 +22,9 @@ While the company is paused, automatic knowledge publishing and pipeline auto-ad
 **Pause** in the Company header pauses it. Pause with **stop running work** also cancels the routine and delegated runs already in progress:
 
 ```bash
-multica company status
-multica company pause --stop-running
-multica company resume
+delegora company status
+delegora company pause --stop-running
+delegora company resume
 ```
 
 Owners and admins can pause and resume. Members can read the state.
@@ -34,8 +34,8 @@ Owners and admins can pause and resume. Members can read the state.
 A quiet window is a daily period, in the workspace's timezone, in which routine runs are deferred. The default is 22:00 to 07:00. A deferred run starts when the window ends. Nothing is dropped.
 
 ```bash
-multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
-multica company quiet --disable
+delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
+delegora company quiet --disable
 ```
 
 Times are `HH:MM` in the timezone. Quiet hours can also be set in the **Controls** tab.

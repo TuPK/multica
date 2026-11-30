@@ -119,8 +119,8 @@ O rodapé do diálogo informa que o custo é estimado e cita quaisquer modelos s
 ## Pela CLI
 
 ```bash
-multica issue usage <issue-id>
-multica runtime usage <runtime-id> --days 30
+delegora issue usage <issue-id>
+delegora runtime usage <runtime-id> --days 30
 ```
 
 `issue usage` imprime os totais de tokens de uma tarefa (entrada, saída, leitura de cache, escrita de cache) e as contagens de execuções. `RUNS` é o número de execuções finalizadas, `METERED_RUNS` quantas reportaram uso e `UNREPORTED` quantas não reportaram; quando alguma execução não reporta, os totais de tokens trazem o prefixo `>=` porque o valor real só pode ser maior.

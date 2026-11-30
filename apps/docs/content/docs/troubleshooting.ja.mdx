@@ -13,10 +13,10 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 <Tab value="すべてのインストール方法">
 
 ```bash
-multica version
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora version
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 </Tab>
@@ -40,9 +40,9 @@ curl -i https://api.example.com/readyz
 まず次を実行します。
 
 ```bash
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 CLI がトークンを検証できない場合は、再ログインする前に表示されたエラーを確認してください。
@@ -58,20 +58,20 @@ CLI がトークンを検証できない場合は、再ログインする前に�
 再ログインしてデーモンを再起動します。
 
 ```bash
-multica login
-multica daemon restart
+delegora login
+delegora daemon restart
 ```
 
-セルフホストのデプロイでは、さらに**実行用コンピューター**から API の `/health` をリクエストしてください。サーバー本体でのテストでは、実行用コンピューター側の DNS、TLS、ファイアウォールの問題は見えません。アドレスを変更する場合は `multica setup self-host` を再実行するか、現在のプロファイルの `server_url` を確認します。
+セルフホストのデプロイでは、さらに**実行用コンピューター**から API の `/health` をリクエストしてください。サーバー本体でのテストでは、実行用コンピューター側の DNS、TLS、ファイアウォールの問題は見えません。アドレスを変更する場合は `delegora setup self-host` を再実行するか、現在のプロファイルの `server_url` を確認します。
 
 ```bash
-multica config show
+delegora config show
 ```
 
 macOS でデーモンログに `connect: no route to host` が出る一方、同じ Mac のターミナルで `curl -fsS <server-url>/health` が成功する場合は、同じ時間帯の両方の結果を記録してください。デーモンの起動方法（Desktop、ログインサービス、ターミナル）と、macOS とデーモンのバージョンも添えてください。ターミナルでの成功は、そのシェルプロセスから接続できたことだけを示します。
 
 </Accordion>
-<Accordion title={<><code>multica setup</code> がサーバーに到達できないと報告する</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> がサーバーに到達できないと報告する</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
 
 CLI の到達確認は `<server-url>/health` に GET を送り、200 を要求します。backend はこのパスを提供します。現在の web リリースは `/health` を backend へ転送しますが、古いリリースは転送しません。すべてのトラフィックを古い frontend へ転送するリバースプロキシでは 404 が返り、CLI は稼働中のサーバーを到達不能と判断します。
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>multica login</code> が TLS ハンドシェイクのタイムアウトで失敗する</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> が TLS ハンドシェイクのタイムアウトで失敗する</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
 
-`multica login` でブラウザが開き、Web 側のサインインは完了するのに、CLI は「Sign-in did not complete」または「TLS handshake timed out」で失敗します。`multica --debug login` では `POST /api/tokens` に `net/http: TLS handshake timeout` と表示され、同じマシンの `curl.exe -I https://api.multica.ai` やブラウザは問題なく接続できます。
+`delegora login` でブラウザが開き、Web 側のサインインは完了するのに、CLI は「Sign-in did not complete」または「TLS handshake timed out」で失敗します。`delegora --debug login` では `POST /api/tokens` に `net/http: TLS handshake timeout` と表示され、同じマシンの `curl.exe -I https://api.multica.ai` やブラウザは問題なく接続できます。
 
 TCP 接続は確立されますが、TLS ハンドシェイクが完了しません。Delegora CLI とデーモンを含む Go クライアントは、既定で TLS ClientHello にポスト量子鍵交換を含めるため、ClientHello が約 1.5 KB になり 2 つのパケットに分割されます。一部のセキュリティソフト、VPN、ルーター、ファイアウォールはこのようなハンドシェイクを破棄します。curl の ClientHello はずっと小さいため通過します。
 
@@ -94,7 +94,7 @@ TCP 接続は確立されますが、TLS ハンドシェイクが完了しませ
 <Tab value="macOS / Linux">
 
 ```bash
-GODEBUG=tlsmlkem=0 multica --debug login
+GODEBUG=tlsmlkem=0 delegora --debug login
 ```
 
 </Tab>
@@ -102,7 +102,7 @@ GODEBUG=tlsmlkem=0 multica --debug login
 
 ```powershell
 $env:GODEBUG = 'tlsmlkem=0'
-multica --debug login
+delegora --debug login
 ```
 
 </Tab>
@@ -133,12 +133,12 @@ multica --debug login
 エージェントはデフォルトで最大 6 件、1 つのデーモンはデフォルトで最大 20 件の実行を同時に処理します。上限に達すると、新しい実行は進行中のものが終わるまでキューに残ります。ランタイムがオフラインの間も実行はキューに残り続け、そのランタイムが再接続猶予を超えてハートビートを停止し、かつ実行自体も同じ時間待った場合にのみ失敗します。そのため、取り込み中のランタイムの後ろに長い待ち行列ができても待ち時間を理由に失効することはなく、すでにオフラインのマシンに割り当てた場合も復帰させるための猶予がまるまる 1 回分残ります。
 
 ```bash
-multica daemon status --output json
-multica agent get <agent-id>
-multica issue runs <issue-id>
+delegora daemon status --output json
+delegora agent get <agent-id>
+delegora issue runs <issue-id>
 ```
 
-ランタイム一覧に期待するツールが表示されない場合は、まず同じシステムアカウントと `PATH` でツールが実行でき、ログイン済みであることを確認してから、`multica daemon restart` を実行してください。
+ランタイム一覧に期待するツールが表示されない場合は、まず同じシステムアカウントと `PATH` でツールが実行でき、ログイン済みであることを確認してから、`delegora daemon restart` を実行してください。
 
 </Tab>
 <Tab value="waiting_local_directory">
@@ -147,7 +147,7 @@ multica issue runs <issue-id>
 
 直接（`in_place`）モードでは、同じディレクトリへの書き込みを直列化します。並行（`worktree`）モードは別々の作業コピーを使いますが、同じソースパスを直接モードの実行と共有している場合、ソースのスナップショット作成時に待つことがあります。[プロジェクトリソース](/project-resources#実行がディレクトリを共有する方法)を参照してください。
 
-表示された保持者を停止する前に、その実行がまだ動いているか確認してください。実際に停止している場合は実行ログから停止するか、別のローカルディレクトリを選択してください。ディレクトリが空いていてもデーモンが他の処理を実行中なら、実行スロットが空くのを待ちます。ディレクトリの排他はデーモンのメモリ内で管理されるため、削除するロックファイルはありません。メモリ内のロック状態が古いと確認できた場合は `multica daemon restart` を使ってください。
+表示された保持者を停止する前に、その実行がまだ動いているか確認してください。実際に停止している場合は実行ログから停止するか、別のローカルディレクトリを選択してください。ディレクトリが空いていてもデーモンが他の処理を実行中なら、実行スロットが空くのを待ちます。ディレクトリの排他はデーモンのメモリ内で管理されるため、削除するロックファイルはありません。メモリ内のロック状態が古いと確認できた場合は `delegora daemon restart` を使ってください。
 
 </Tab>
 </Tabs>
@@ -177,15 +177,15 @@ Grok などの AI コーディングツールがターミナルでは動作す�
 </Accordion>
 <Accordion title="CLI のアップグレード後に macOS で実行が止まる" id="runs-hang-on-macos-after-a-cli-upgrade" value="runs-hang-on-macos-after-a-cli-upgrade">
 
-Homebrew でインストールした `multica` CLI が `brew upgrade`、`multica update`、**ランタイム**ページの**更新**、またはデーモンの自動更新でアップグレードされた後、`~/Desktop`、`~/Documents`、`~/Downloads`、iCloud Drive などの保護されたフォルダーを読み取る実行が進まなくなることがあります。エージェントのプロセスは CPU を使わず、実行は完了も失敗もしません。
+Homebrew でインストールした `delegora` CLI が `brew upgrade`、`delegora update`、**ランタイム**ページの**更新**、またはデーモンの自動更新でアップグレードされた後、`~/Desktop`、`~/Documents`、`~/Downloads`、iCloud Drive などの保護されたフォルダーを読み取る実行が進まなくなることがあります。エージェントのプロセスは CPU を使わず、実行は完了も失敗もしません。
 
-これは macOS がプライバシー権限（TCC）をデーモン自体に帰属させる場合に起こります。launchd から起動したデーモン（LaunchAgent など）がこれに当たり、待機中のダイアログには `multica` と表示され、エージェントが起動するすべてのツールはデーモンの許可を使います。Homebrew 版 CLI のバイナリは固定の ID で署名されていないため、macOS は許可をそのビルドと解決後のパス（例: `/opt/homebrew/Cellar/multica/<version>/bin/multica`）に結び付けます。アップグレード後、macOS は新しいバイナリを別のアプリとして扱い、再び許可を求めます。誰かが応答するまでファイルアクセスはブロックされ、デーモンは許可ダイアログが待機中であることを検知できません。
+これは macOS がプライバシー権限（TCC）をデーモン自体に帰属させる場合に起こります。launchd から起動したデーモン（LaunchAgent など）がこれに当たり、待機中のダイアログには `delegora` と表示され、エージェントが起動するすべてのツールはデーモンの許可を使います。Homebrew 版 CLI のバイナリは固定の ID で署名されていないため、macOS は許可をそのビルドと解決後のパス（例: `/opt/homebrew/Cellar/multica/<version>/bin/multica`）に結び付けます。アップグレード後、macOS は新しいバイナリを別のアプリとして扱い、再び許可を求めます。誰かが応答するまでファイルアクセスはブロックされ、デーモンは許可ダイアログが待機中であることを検知できません。
 
 アクセスを回復するには:
 
 1. その Mac で待機中の「アクセスしようとしています」ダイアログに**許可**で応答します。止まっていた実行が再開します。
-2. 無人で動かす Mac では、新しいバイナリにフルディスクアクセスを付与します。`realpath "$(command -v multica)"` でパスを表示し、**システム設定 → プライバシーとセキュリティ → フルディスクアクセス**で古い `multica` の項目を削除してそのパスを追加します（ファイル選択画面で ⌘⇧G を押すとパスを貼り付けられます）。
-3. デーモンを起動したときと同じ方法で再起動します。通常は `multica daemon restart`、LaunchAgent の場合は `launchctl kickstart -k gui/$(id -u)/<label>` です。
+2. 無人で動かす Mac では、新しいバイナリにフルディスクアクセスを付与します。`realpath "$(command -v multica)"` でパスを表示し、**システム設定 → プライバシーとセキュリティ → フルディスクアクセス**で古い `delegora` の項目を削除してそのパスを追加します（ファイル選択画面で ⌘⇧G を押すとパスを貼り付けられます）。
+3. デーモンを起動したときと同じ方法で再起動します。通常は `delegora daemon restart`、LaunchAgent の場合は `launchctl kickstart -k gui/$(id -u)/<label>` です。
 
 CLI をアップグレードするたびにこの手順を繰り返してください。自動更新がデフォルトで有効なのは Delegora Cloud に接続したデーモンだけです。`--no-auto-update` を付けてデーモンを起動すると、手動で実行したときだけアップグレードされます。[Delegora Desktop](/desktop-app) に同梱の CLI は Developer ID で署名されているため、アップグレード後も許可が維持されます。
 
@@ -330,21 +330,21 @@ netstat -ano | findstr :8080
 
 | コンポーネント | 確認方法 |
 | --- | --- |
-| バックグラウンドのデーモン | `multica daemon logs --lines 100` |
-| デーモンログのリアルタイム追跡 | `multica daemon logs --follow` |
+| バックグラウンドのデーモン | `delegora daemon logs --lines 100` |
+| デーモンログのリアルタイム追跡 | `delegora daemon logs --follow` |
 | デフォルトプロファイルのログファイル | `~/.multica/daemon.log` |
 | デフォルトプロファイルの起動・クラッシュログ | `~/.multica/daemon.err.log` |
 | 名前付きプロファイル | `~/.multica/profiles/<name>/` 配下の対応するログ |
 | Docker backend | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | ブラウザ | 開発者ツールの Console と Network |
 
-どのファイルが現在有効なログかは、デーモンを起動したプロファイルによって決まります。以前のデーモンが残した古いログもそのまま読めてしまうため、誤ったファイルを調べてしまいがちです。当て推量でファイルを開かないでください。`multica daemon logs` は内容を流す前に、解決した絶対パスを表示します。名前付きプロファイルのログを読むときは `--profile <name>` を付けます。
+どのファイルが現在有効なログかは、デーモンを起動したプロファイルによって決まります。以前のデーモンが残した古いログもそのまま読めてしまうため、誤ったファイルを調べてしまいがちです。当て推量でファイルを開かないでください。`delegora daemon logs` は内容を流す前に、解決した絶対パスを表示します。名前付きプロファイルのログを読むときは `--profile <name>` を付けます。
 
 デーモンの起動過程を直接観察したい場合は、フォアグラウンドで実行します。
 
 ```bash
-multica daemon stop
-multica daemon start --foreground
+delegora daemon stop
+delegora daemon start --foreground
 ```
 
 それでも特定できない場合は、[GitHub Issues](https://github.com/multica-ai/multica/issues) で既存の問題を検索するか、新しい issue を提出してください。

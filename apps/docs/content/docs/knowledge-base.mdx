@@ -58,9 +58,9 @@ A knowledge base is shared and long-lived. So writing and publishing are separat
 To save a draft from the command line:
 
 ```bash
-multica knowledge add --kb market --title "Acme pricing, March" --file notes.md
-multica knowledge add --kb product --title "Checkout spec" --text "..." --source-issue MUL-123
-multica knowledge add --kb market --title "Competitor page" --url https://example.com/pricing
+delegora knowledge add --kb market --title "Acme pricing, March" --file notes.md
+delegora knowledge add --kb product --title "Checkout spec" --text "..." --source-issue MUL-123
+delegora knowledge add --kb market --title "Competitor page" --url https://example.com/pricing
 ```
 
 Give exactly one of `--file`, `--text`, or `--url`. A URL is fetched only when the draft is published. `--source-issue` records where the document came from, so the document can link back to that issue. `--idempotency-key` makes a retry return the same draft instead of creating a second one; by default it is derived from the arguments.
@@ -72,8 +72,8 @@ You can also upload a file from the Knowledge page, or use **Save to knowledge**
 The **Library** tab lists documents, filtered by knowledge base and by state: all, published, draft, or failed. Search runs on the Knowledge page, and each result shows its score and source. Search makes no call to a language model.
 
 ```bash
-multica knowledge search "what did we decide about annual pricing" --kb company --limit 5
-multica knowledge list --kb market --state published
+delegora knowledge search "what did we decide about annual pricing" --kb company --limit 5
+delegora knowledge list --kb market --state published
 ```
 
 A search always returns the closest matches, even when none of them is relevant, so check that a result bears on your question. Each result has a score, and the score tells you how close the match is, not whether it is right.

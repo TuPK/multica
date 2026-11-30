@@ -11,7 +11,7 @@ const issueStateTestIssueID = "55555555-6666-7777-8888-999999999999"
 // spelled out here rather than taken from the helper so a silent reword of the
 // cold path fails this test instead of passing it. It asks for the issue read
 // in the same turn as the comment reads, not before them (MUL-10028).
-const coldIssueRead = "Read the issue with `multica issue get " + issueStateTestIssueID +
+const coldIssueRead = "Read the issue with `delegora issue get " + issueStateTestIssueID +
 	" --output json` in the same turn as any comment reads below (workflow step 2).\n\n"
 
 // TestBuildIssueStateHintUnchangedReplacesTheRead pins the one rendering that
@@ -49,7 +49,7 @@ func TestBuildIssueStateHintNamesChangedFields(t *testing.T) {
 	for _, want := range []string{
 		"Since your last run the issue changed: description, status",
 		"status: todo; assignee: member user-9",
-		"Read it: `multica issue get " + issueStateTestIssueID + " --output json`",
+		"Read it: `delegora issue get " + issueStateTestIssueID + " --output json`",
 	} {
 		if !strings.Contains(hint, want) {
 			t.Errorf("changed hint missing %q\n---\n%s", want, hint)

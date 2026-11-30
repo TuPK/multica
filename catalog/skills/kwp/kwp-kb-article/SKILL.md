@@ -14,7 +14,7 @@ Draft a structured knowledge base document from a resolved support ticket, techn
 
 Before drafting a new document:
 
-1. Execute `multica knowledge search` with the core error phrases, topic keywords, and feature names.
+1. Execute `delegora knowledge search` with the core error phrases, topic keywords, and feature names.
 2. If an existing article addresses the topic, format the output as an update proposal citing the existing document identifier rather than creating an unlinked duplicate.
 
 ### 2. Determine Article Type

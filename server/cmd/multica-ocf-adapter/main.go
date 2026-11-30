@@ -5,7 +5,7 @@
 // worker's output to stdout as pi-style JSON events. The daemon turns those events
 // into messages and the final complete or fail call.
 //
-// The adapter does not call the Delegora API. Commands the worker runs with `multica`
+// The adapter does not call the Delegora API. Commands the worker runs with `delegora`
 // use the task token the daemon put in the environment; the adapter does not read,
 // print or log it.
 package main

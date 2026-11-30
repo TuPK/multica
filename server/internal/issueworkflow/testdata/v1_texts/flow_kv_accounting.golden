@@ -7,9 +7,9 @@ This issue is the task `collector` of the request KV-1. Read the request first; 
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -19,15 +19,15 @@ This issue is the task `collector` of the request KV-1. Read the request first; 
 This issue is the task "collector" (Thu thập chứng từ và số liệu) of the request KV-1, run by the workflow flow_kv_accounting at the step Collect. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-2 --attachment <file> --content "..."
-Done                → multica issue status KV-2 done
-Can't go on         → comment what is missing, then multica issue status KV-2 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-2 --attachment <file> --content "..."
+Done                → delegora issue status KV-2 done
+Can't go on         → comment what is missing, then delegora issue status KV-2 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / collect / tax_research / TaskDescription ===
 Tra cứu quy định thuế. Chỉ đọc và trích dữ kiện từ các tệp đính kèm của request và từ nguồn mà vai của bạn được phép dùng; mỗi dữ kiện ghi kèm tệp và vị trí (hoặc nguồn và ngày mở nguồn). Không tính toán, không kết luận đúng sai. Đính kèm kết quả thành tệp `02-tax_research.md`. Tệp là đầu ra của task: server không cho đóng task khi chưa có tệp đính kèm. Nếu vai của bạn không có công cụ ghi, vẫn tạo tệp bằng shell rồi đính kèm.
 
@@ -37,9 +37,9 @@ This issue is the task `tax_research` of the request KV-1. Read the request firs
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -49,30 +49,30 @@ This issue is the task `tax_research` of the request KV-1. Read the request firs
 This issue is the task "tax_research" (Tra cứu quy định thuế) of the request KV-1, run by the workflow flow_kv_accounting at the step Collect. A server drives the workflow: do this task and nothing else.
 
 Your moves:
-Attach your output  → multica issue comment add KV-3 --attachment <file> --content "..."
-Done                → multica issue status KV-3 done
-Can't go on         → comment what is missing, then multica issue status KV-3 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-3 --attachment <file> --content "..."
+Done                → delegora issue status KV-3 done
+Can't go on         → comment what is missing, then delegora issue status KV-3 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / draft / reconciler / TaskDescription ===
 Lập bảng đối chiếu, chỉ từ dữ kiện đã thu thập ở các bước trước (tệp đính kèm của các task đó). Dữ kiện chưa có thì ghi [cần bổ sung], không bịa; mọi con số, mã và trích dẫn ghi là đề xuất cho người duyệt. Đính kèm bản nháp thành tệp `03-reconciler.md`. Không tự kết luận là đã soát.
 
 This issue is the task `reconciler` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-2 · collector: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-3 · tax_research: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-2 · collector: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-3 · tax_research: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -81,36 +81,36 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / draft / reconciler / FlowTaskBrief ===
 This issue is the task "reconciler" (Lập bảng đối chiếu) of the request KV-1, run by the workflow flow_kv_accounting at the step Draft. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-2 · collector
 - KV-3 · tax_research
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Attach your output  → multica issue comment add KV-4 --attachment <file> --content "..."
-Done                → multica issue status KV-4 done
-Can't go on         → comment what is missing, then multica issue status KV-4 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-4 --attachment <file> --content "..."
+Done                → delegora issue status KV-4 done
+Can't go on         → comment what is missing, then delegora issue status KV-4 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / draft / tax_drafter / TaskDescription ===
 Soạn công văn thuế, chỉ từ dữ kiện đã thu thập ở các bước trước (tệp đính kèm của các task đó). Dữ kiện chưa có thì ghi [cần bổ sung], không bịa; mọi con số, mã và trích dẫn ghi là đề xuất cho người duyệt. Đính kèm bản nháp thành tệp `04-tax_drafter.md`. Không tự kết luận là đã soát.
 
 This issue is the task `tax_drafter` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-2 · collector: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-3 · tax_research: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-2 · collector: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-3 · tax_research: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -119,21 +119,21 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / draft / tax_drafter / FlowTaskBrief ===
 This issue is the task "tax_drafter" (Soạn công văn thuế) of the request KV-1, run by the workflow flow_kv_accounting at the step Draft. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-2 · collector
 - KV-3 · tax_research
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Attach your output  → multica issue comment add KV-5 --attachment <file> --content "..."
-Done                → multica issue status KV-5 done
-Can't go on         → comment what is missing, then multica issue status KV-5 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-5 --attachment <file> --content "..."
+Done                → delegora issue status KV-5 done
+Can't go on         → comment what is missing, then delegora issue status KV-5 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gate / voucher_gate / TaskDescription ===
 Soát chứng từ. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -144,15 +144,15 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `voucher_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-4 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-5 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-4 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-5 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -161,21 +161,21 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / gate / voucher_gate / FlowTaskBrief ===
 This issue is the task "voucher_gate" (Soát chứng từ) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-4 · reconciler
 - KV-5 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Pass                → multica issue status KV-6 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-6 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-6 blocked --outcome blocked
+Pass                → delegora issue status KV-6 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-6 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-6 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gate / tax_gate / TaskDescription ===
 Soát nội dung thuế. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -186,15 +186,15 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `tax_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-4 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-5 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-4 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-5 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -203,21 +203,21 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / gate / tax_gate / FlowTaskBrief ===
 This issue is the task "tax_gate" (Soát nội dung thuế) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-4 · reconciler
 - KV-5 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Pass                → multica issue status KV-7 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-7 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-7 blocked --outcome blocked
+Pass                → delegora issue status KV-7 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-7 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-7 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / gate / numbers_gate / TaskDescription ===
 Soát số liệu kế toán. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -228,15 +228,15 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `numbers_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-4 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-5 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-4 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-5 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -245,21 +245,21 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / gate / numbers_gate / FlowTaskBrief ===
 This issue is the task "numbers_gate" (Soát số liệu kế toán) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-4 · reconciler
 - KV-5 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Pass                → multica issue status KV-8 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-8 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-8 blocked --outcome blocked
+Pass                → delegora issue status KV-8 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-8 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-8 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / handover / handover / TaskDescription ===
 Đối chiếu sản phẩm cuối với kế hoạch của lead trên request và với kết luận của mọi cổng. Ghi comment bàn giao liệt kê việc người nhận phải tự quyết trước khi gửi, nộp, ký hoặc công bố bất cứ thứ gì, kèm chỗ chưa xác minh và cảnh báo.
 
@@ -270,16 +270,16 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `handover` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-6 · voucher_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-7 · tax_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-8 · numbers_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-6 · voucher_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-7 · tax_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-8 · numbers_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -288,22 +288,22 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / handover / handover / FlowTaskBrief ===
 This issue is the task "handover" (Kiểm định bàn giao) of the request KV-1, run by the workflow flow_kv_accounting at the step Handover. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-6 · voucher_gate
 - KV-7 · tax_gate
 - KV-8 · numbers_gate
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Pass                → multica issue status KV-9 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-9 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-9 blocked --outcome blocked
+Pass                → delegora issue status KV-9 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-9 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-9 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 0 / in_review / export / TaskDescription ===
 Chỉ chạy sau khi comment dừng 2 đã đăng. Xuất sản phẩm ra tệp người yêu cầu cần (Word, Excel, PDF hoặc PowerPoint) bằng kỹ năng xuất tệp tương ứng của bộ, giữ nguyên nội dung đã duyệt, rồi đính kèm tệp vào comment cuối.
 
@@ -312,13 +312,13 @@ Thiếu thư viện xuất thì báo task bị chặn và nêu tên thư viện;
 This issue is the task `export` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-9 · handover: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-9 · handover: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
@@ -326,18 +326,18 @@ Judge the attached files only. Do not rely on the comments of whoever wrote them
 === round 0 / in_review / export / FlowTaskBrief ===
 This issue is the task "export" (Xuất tệp cho người yêu cầu) of the request KV-1, run by the workflow flow_kv_accounting at the step in_review. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-9 · handover
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
 Your moves:
-Done                → multica issue status KV-10 done
-Can't go on         → comment what is missing, then multica issue status KV-10 blocked --outcome blocked
+Done                → delegora issue status KV-10 done
+Can't go on         → comment what is missing, then delegora issue status KV-10 blocked --outcome blocked
 
 The server refuses:
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / collect / collector / TaskDescription ===
 Thu thập chứng từ và số liệu. Chỉ đọc và trích dữ kiện từ các tệp đính kèm của request và từ nguồn mà vai của bạn được phép dùng; mỗi dữ kiện ghi kèm tệp và vị trí (hoặc nguồn và ngày mở nguồn). Không tính toán, không kết luận đúng sai. Đính kèm kết quả thành tệp `01-collector.md`. Tệp là đầu ra của task: server không cho đóng task khi chưa có tệp đính kèm. Nếu vai của bạn không có công cụ ghi, vẫn tạo tệp bằng shell rồi đính kèm.
 
@@ -354,9 +354,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -372,15 +372,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Attach your output  → multica issue comment add KV-11 --attachment <file> --content "..."
-Done                → multica issue status KV-11 done
-Can't go on         → comment what is missing, then multica issue status KV-11 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-11 --attachment <file> --content "..."
+Done                → delegora issue status KV-11 done
+Can't go on         → comment what is missing, then delegora issue status KV-11 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / collect / tax_research / TaskDescription ===
 Tra cứu quy định thuế. Chỉ đọc và trích dữ kiện từ các tệp đính kèm của request và từ nguồn mà vai của bạn được phép dùng; mỗi dữ kiện ghi kèm tệp và vị trí (hoặc nguồn và ngày mở nguồn). Không tính toán, không kết luận đúng sai. Đính kèm kết quả thành tệp `02-tax_research.md`. Tệp là đầu ra của task: server không cho đóng task khi chưa có tệp đính kèm. Nếu vai của bạn không có công cụ ghi, vẫn tạo tệp bằng shell rồi đính kèm.
 
@@ -397,9 +397,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -415,23 +415,23 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Attach your output  → multica issue comment add KV-12 --attachment <file> --content "..."
-Done                → multica issue status KV-12 done
-Can't go on         → comment what is missing, then multica issue status KV-12 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-12 --attachment <file> --content "..."
+Done                → delegora issue status KV-12 done
+Can't go on         → comment what is missing, then delegora issue status KV-12 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / draft / reconciler / TaskDescription ===
 Lập bảng đối chiếu, chỉ từ dữ kiện đã thu thập ở các bước trước (tệp đính kèm của các task đó). Dữ kiện chưa có thì ghi [cần bổ sung], không bịa; mọi con số, mã và trích dẫn ghi là đề xuất cho người duyệt. Đính kèm bản nháp thành tệp `03-reconciler.md`. Không tự kết luận là đã soát.
 
 This issue is the task `reconciler` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-11 · collector: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-12 · tax_research: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-11 · collector: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-12 · tax_research: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -443,9 +443,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -454,7 +454,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / draft / reconciler / FlowTaskBrief ===
 This issue is the task "reconciler" (Lập bảng đối chiếu) of the request KV-1, run by the workflow flow_kv_accounting at the step Draft. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-11 · collector
 - KV-12 · tax_research
 Work from the attached files. Do not rely on the comments of whoever wrote them.
@@ -466,23 +466,23 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Attach your output  → multica issue comment add KV-13 --attachment <file> --content "..."
-Done                → multica issue status KV-13 done
-Can't go on         → comment what is missing, then multica issue status KV-13 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-13 --attachment <file> --content "..."
+Done                → delegora issue status KV-13 done
+Can't go on         → comment what is missing, then delegora issue status KV-13 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / draft / tax_drafter / TaskDescription ===
 Soạn công văn thuế, chỉ từ dữ kiện đã thu thập ở các bước trước (tệp đính kèm của các task đó). Dữ kiện chưa có thì ghi [cần bổ sung], không bịa; mọi con số, mã và trích dẫn ghi là đề xuất cho người duyệt. Đính kèm bản nháp thành tệp `04-tax_drafter.md`. Không tự kết luận là đã soát.
 
 This issue is the task `tax_drafter` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-11 · collector: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-12 · tax_research: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-11 · collector: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-12 · tax_research: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -494,9 +494,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content "..."`.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue before you attached a file to it.
@@ -505,7 +505,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / draft / tax_drafter / FlowTaskBrief ===
 This issue is the task "tax_drafter" (Soạn công văn thuế) of the request KV-1, run by the workflow flow_kv_accounting at the step Draft. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-11 · collector
 - KV-12 · tax_research
 Work from the attached files. Do not rely on the comments of whoever wrote them.
@@ -517,15 +517,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Attach your output  → multica issue comment add KV-14 --attachment <file> --content "..."
-Done                → multica issue status KV-14 done
-Can't go on         → comment what is missing, then multica issue status KV-14 blocked --outcome blocked
+Attach your output  → delegora issue comment add KV-14 --attachment <file> --content "..."
+Done                → delegora issue status KV-14 done
+Can't go on         → comment what is missing, then delegora issue status KV-14 blocked --outcome blocked
 
 The server refuses:
 - closing this issue before you attached a file to it;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gate / voucher_gate / TaskDescription ===
 Soát chứng từ. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -536,8 +536,8 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `voucher_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-13 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-14 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-13 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-14 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -549,9 +549,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -560,7 +560,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / gate / voucher_gate / FlowTaskBrief ===
 This issue is the task "voucher_gate" (Soát chứng từ) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-13 · reconciler
 - KV-14 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
@@ -572,15 +572,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Pass                → multica issue status KV-15 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-15 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-15 blocked --outcome blocked
+Pass                → delegora issue status KV-15 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-15 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-15 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gate / tax_gate / TaskDescription ===
 Soát nội dung thuế. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -591,8 +591,8 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `tax_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-13 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-14 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-13 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-14 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -604,9 +604,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -615,7 +615,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / gate / tax_gate / FlowTaskBrief ===
 This issue is the task "tax_gate" (Soát nội dung thuế) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-13 · reconciler
 - KV-14 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
@@ -627,15 +627,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Pass                → multica issue status KV-16 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-16 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-16 blocked --outcome blocked
+Pass                → delegora issue status KV-16 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-16 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-16 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / gate / numbers_gate / TaskDescription ===
 Soát số liệu kế toán. Chỉ đọc, không sửa gì: bạn chỉ có tệp bản nháp và nguồn được liên kết, không có lập luận của người soạn.
 
@@ -646,8 +646,8 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `numbers_gate` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-13 · reconciler: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-14 · tax_drafter: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-13 · reconciler: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-14 · tax_drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -659,9 +659,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -670,7 +670,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / gate / numbers_gate / FlowTaskBrief ===
 This issue is the task "numbers_gate" (Soát số liệu kế toán) of the request KV-1, run by the workflow flow_kv_accounting at the step Gate. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-13 · reconciler
 - KV-14 · tax_drafter
 Work from the attached files. Do not rely on the comments of whoever wrote them.
@@ -682,15 +682,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Pass                → multica issue status KV-17 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-17 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-17 blocked --outcome blocked
+Pass                → delegora issue status KV-17 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-17 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-17 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / handover / handover / TaskDescription ===
 Đối chiếu sản phẩm cuối với kế hoạch của lead trên request và với kết luận của mọi cổng. Ghi comment bàn giao liệt kê việc người nhận phải tự quyết trước khi gửi, nộp, ký hoặc công bố bất cứ thứ gì, kèm chỗ chưa xác minh và cảnh báo.
 
@@ -701,9 +701,9 @@ Mâu thuẫn giữa các nguồn, hoặc nguồn chưa được xác nhận, kh�
 This issue is the task `handover` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-15 · voucher_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-16 · tax_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
-- KV-17 · numbers_gate: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-15 · voucher_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-16 · tax_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+- KV-17 · numbers_gate: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -715,9 +715,9 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Pass: `multica issue status <id> done --outcome approved`.
-- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - Closing this issue without `--outcome approved` or `--outcome rejected`.
@@ -726,7 +726,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / handover / handover / FlowTaskBrief ===
 This issue is the task "handover" (Kiểm định bàn giao) of the request KV-1, run by the workflow flow_kv_accounting at the step Handover. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-15 · voucher_gate
 - KV-16 · tax_gate
 - KV-17 · numbers_gate
@@ -739,15 +739,15 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Pass                → multica issue status KV-18 done --outcome approved
-Fail                → comment each finding, then multica issue status KV-18 done --outcome rejected
-Can't go on         → comment what is missing, then multica issue status KV-18 blocked --outcome blocked
+Pass                → delegora issue status KV-18 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-18 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-18 blocked --outcome blocked
 
 The server refuses:
 - closing this issue without --outcome approved or --outcome rejected;
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === round 1 / in_review / export / TaskDescription ===
 Chỉ chạy sau khi comment dừng 2 đã đăng. Xuất sản phẩm ra tệp người yêu cầu cần (Word, Excel, PDF hoặc PowerPoint) bằng kỹ năng xuất tệp tương ứng của bộ, giữ nguyên nội dung đã duyệt, rồi đính kèm tệp vào comment cuối.
 
@@ -756,7 +756,7 @@ Thiếu thư viện xuất thì báo task bị chặn và nêu tên thư viện;
 This issue is the task `export` of the request KV-1. Read the request first; do only this task.
 
 ## Inputs
-- KV-18 · handover: the files attached to it (download one with `multica attachment download <attachment-id>`).
+- KV-18 · handover: the files attached to it (download one with `delegora attachment download <attachment-id>`).
 Judge the attached files only. Do not rely on the comments of whoever wrote them.
 
 ## Rework (round 2)
@@ -768,8 +768,8 @@ The previous round was rejected. Read what these tasks found and fix it:
 
 ## How to finish
 `<id>` is the identifier of this issue.
-- Done: `multica issue status <id> done`.
-- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
 
 ## What the server refuses
 - `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
@@ -777,7 +777,7 @@ The previous round was rejected. Read what these tasks found and fix it:
 === round 1 / in_review / export / FlowTaskBrief ===
 This issue is the task "export" (Xuất tệp cho người yêu cầu) of the request KV-1, run by the workflow flow_kv_accounting at the step in_review. A server drives the workflow: do this task and nothing else.
 
-Your input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
 - KV-18 · handover
 Work from the attached files. Do not rely on the comments of whoever wrote them.
 
@@ -788,32 +788,32 @@ This is round 2: the previous round was rejected by these gates. Read what they 
 - KV-9 · handover
 
 Your moves:
-Done                → multica issue status KV-19 done
-Can't go on         → comment what is missing, then multica issue status KV-19 blocked --outcome blocked
+Done                → delegora issue status KV-19 done
+Can't go on         → comment what is missing, then delegora issue status KV-19 blocked --outcome blocked
 
 The server refuses:
 - --outcome blocked with a done status, and any other outcome with a blocked status;
 - any change of the status of the request, and sub-issues created under it.
-Do not run `multica issue flow`: the lead of the squad does.
+Do not run `delegora issue flow`: the lead of the squad does.
 === lead / plan step / FlowLeadBrief ===
 KV-1 is run by the workflow flow_kv_accounting and is at the step todo. A server moves it: you do not split the work and you do not hand it out.
 
 Plan it:
-1. Read the request and its attachments: `multica issue get KV-1`.
-2. Run `multica issue flow show KV-1` to see the state.
-3. Choose the switches and run `multica issue flow plan KV-1`, for example `--switch customs_lookup=true`.
+1. Read the request and its attachments: `delegora issue get KV-1`.
+2. Run `delegora issue flow show KV-1` to see the state.
+3. Choose the switches and run `delegora issue flow plan KV-1`, for example `--switch customs_lookup=true`.
    The switches of this workflow:
    - route: one of month_close, tax_letter, tax_calendar (now month_close)
    - tax_lookup: true or false (now false)
    - export: true or false (now false)
-4. If the request lacks what the work needs, report it instead: `multica issue flow plan KV-1 --blocked --missing "<what>" --reason "<why>"`.
+4. If the request lacks what the work needs, report it instead: `delegora issue flow plan KV-1 --blocked --missing "<what>" --reason "<why>"`.
 
 Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
 The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
 === lead / after the plan / FlowLeadBrief ===
 KV-1 is run by the workflow flow_kv_accounting and is at the step Collect. A server moves it: you do not split the work and you do not hand it out.
 
-When you are woken, run `multica issue flow advance KV-1`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.
+When you are woken, run `delegora issue flow advance KV-1`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.
 
 Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
 The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.

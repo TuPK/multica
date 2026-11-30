@@ -43,11 +43,11 @@ Les administrateurs peuvent aussi **forcer** une initiative vers une étape. Le 
 Le squad responsable fait avancer son étape en la certifiant. L'initiative passe à l'étape suivante lorsque ses livrables sont en place.
 
 ```bash
-multica initiative list
-multica initiative show <id>
-multica initiative attest <id>   # par le squad responsable : avance quand les livrables sont en place
-multica initiative advance <id>  # au-delà de l'étape courante quand sa sortie le permet
-multica initiative shelve <id>   # met l'initiative en pause ; propriétaires et administrateurs seulement
+delegora initiative list
+delegora initiative show <id>
+delegora initiative attest <id>   # par le squad responsable : avance quand les livrables sont en place
+delegora initiative advance <id>  # au-delà de l'étape courante quand sa sortie le permet
+delegora initiative shelve <id>   # met l'initiative en pause ; propriétaires et administrateurs seulement
 ```
 
 D'autres mouvements passent par l'API ou l'application : renvoyer une initiative à une étape antérieure, la clore, ou reprendre une initiative mise en pause. La mise en pause et la clôture sont enregistrées dans le journal de gouvernance.

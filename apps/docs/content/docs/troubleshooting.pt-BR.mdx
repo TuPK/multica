@@ -13,10 +13,10 @@ Primeiro identifique em qual camada o problema está: no serviço do Delegora, n
 <Tab value="Qualquer instalação">
 
 ```bash
-multica version
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora version
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 </Tab>
@@ -40,9 +40,9 @@ curl -i https://api.example.com/readyz
 Execute isto primeiro:
 
 ```bash
-multica auth status
-multica daemon status --output json
-multica daemon logs --lines 100
+delegora auth status
+delegora daemon status --output json
+delegora daemon logs --lines 100
 ```
 
 Se a CLI não conseguir verificar o token, confira o erro informado antes de entrar novamente.
@@ -58,20 +58,20 @@ Causas comuns incluem:
 Faça login novamente e reinicie o daemon:
 
 ```bash
-multica login
-multica daemon restart
+delegora login
+delegora daemon restart
 ```
 
-Em implantações self-hosted, teste também `/health` da API a partir do **computador de execução** — testar no próprio servidor não revela problemas de DNS, TLS ou firewall do lado do computador de execução. Para alterar o endereço, execute novamente `multica setup self-host` ou confira o `server_url` do perfil atual:
+Em implantações self-hosted, teste também `/health` da API a partir do **computador de execução** — testar no próprio servidor não revela problemas de DNS, TLS ou firewall do lado do computador de execução. Para alterar o endereço, execute novamente `delegora setup self-host` ou confira o `server_url` do perfil atual:
 
 ```bash
-multica config show
+delegora config show
 ```
 
 No macOS, se os logs do daemon informarem `connect: no route to host` enquanto `curl -fsS <server-url>/health` funciona em um terminal no mesmo Mac, colete ambos os resultados na mesma janela de tempo. Inclua como o daemon foi iniciado (Desktop, serviço de login ou terminal) e as versões do macOS e do daemon. O resultado no shell confirma conectividade apenas para aquele processo de shell.
 
 </Accordion>
-<Accordion title={<><code>multica setup</code> informa que o servidor não está acessível</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
+<Accordion title={<><code>delegora setup</code> informa que o servidor não está acessível</>} id="multica-setup-reports-the-server-is-not-reachable" value="multica-setup-reports-the-server-is-not-reachable">
 
 A verificação de conectividade da CLI faz um GET em `<server-url>/health` e espera 200. O backend serve esse caminho. Versões atuais do frontend web encaminham `/health` para o backend, mas versões mais antigas não — um proxy reverso que encaminha tudo para um frontend antigo retorna 404, e a CLI conclui que o servidor está fora do ar mesmo com a stack saudável.
 
@@ -82,9 +82,9 @@ curl -fsS <server-url>/health
 ```
 
 </Accordion>
-<Accordion title={<><code>multica login</code> falha com timeout no handshake TLS</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
+<Accordion title={<><code>delegora login</code> falha com timeout no handshake TLS</>} id="multica-login-fails-with-a-tls-handshake-timeout" value="multica-login-fails-with-a-tls-handshake-timeout">
 
-`multica login` abre o navegador e o login na web é concluído, mas a CLI ainda falha com "Sign-in did not complete" ou "TLS handshake timed out". `multica --debug login` mostra `net/http: TLS handshake timeout` em `POST /api/tokens`, enquanto `curl.exe -I https://api.multica.ai` ou um navegador na mesma máquina conecta normalmente.
+`delegora login` abre o navegador e o login na web é concluído, mas a CLI ainda falha com "Sign-in did not complete" ou "TLS handshake timed out". `delegora --debug login` mostra `net/http: TLS handshake timeout` em `POST /api/tokens`, enquanto `curl.exe -I https://api.multica.ai` ou um navegador na mesma máquina conecta normalmente.
 
 A conexão TCP abre, mas o handshake TLS nunca termina. Clientes Go, incluindo a CLI e o daemon do Delegora, enviam um compartilhamento de chave pós-quântico no TLS ClientHello por padrão, o que o deixa com cerca de 1,5 KB e o divide em dois pacotes. Alguns softwares de segurança, VPNs, roteadores e firewalls descartam esse tipo de handshake; o curl envia um ClientHello bem menor e passa normalmente.
 
@@ -94,7 +94,7 @@ Confirme a causa tentando novamente com o compartilhamento de chave pós-quânti
 <Tab value="macOS / Linux">
 
 ```bash
-GODEBUG=tlsmlkem=0 multica --debug login
+GODEBUG=tlsmlkem=0 delegora --debug login
 ```
 
 </Tab>
@@ -102,7 +102,7 @@ GODEBUG=tlsmlkem=0 multica --debug login
 
 ```powershell
 $env:GODEBUG = 'tlsmlkem=0'
-multica --debug login
+delegora --debug login
 ```
 
 </Tab>
@@ -133,12 +133,12 @@ Abra o **log de execução** da tarefa e confira o status atual da execução e 
 Um agente executa no máximo 6 execuções simultâneas por padrão; um único daemon executa no máximo 20. Ao atingir o limite, novas execuções ficam na fila até que uma ativa termine. As execuções também continuam na fila enquanto o runtime está offline; elas só falham quando o runtime deixa de enviar heartbeats por mais tempo do que a janela de reconexão e a própria execução aguardou por esse mesmo tempo, então uma fila longa atrás de um runtime ocupado nunca expira por espera, e atribuir trabalho a uma máquina já offline ainda oferece a janela completa para trazê-la de volta.
 
 ```bash
-multica daemon status --output json
-multica agent get <agent-id>
-multica issue runs <issue-id>
+delegora daemon status --output json
+delegora agent get <agent-id>
+delegora issue runs <issue-id>
 ```
 
-Se a lista de runtimes não mostrar uma ferramenta esperada, confirme primeiro se a ferramenta roda e está autenticada sob a mesma conta do sistema e o mesmo `PATH`, e depois execute `multica daemon restart`.
+Se a lista de runtimes não mostrar uma ferramenta esperada, confirme primeiro se a ferramenta roda e está autenticada sob a mesma conta do sistema e o mesmo `PATH`, e depois execute `delegora daemon restart`.
 
 </Tab>
 <Tab value="waiting_local_directory">
@@ -147,7 +147,7 @@ Antes de iniciar, esta execução está aguardando seu diretório local ou uma v
 
 Execuções diretas (`in_place`) serializam gravações no mesmo diretório. Execuções paralelas (`worktree`) usam checkouts separados, mas preparar um snapshot de origem ainda pode esperar quando o caminho de origem é compartilhado com execuções diretas. Veja [Recursos do projeto](/project-resources#how-runs-share-the-directory).
 
-Confira se o detentor indicado ainda está em execução antes de interrompê-lo. Se estiver realmente travado, pare-o pelo log de execução ou escolha outro diretório local. Se o diretório estiver livre mas o daemon estiver executando outro trabalho, aguarde capacidade. O mutex de diretório fica na memória do daemon; não há arquivo de lock para apagar. Use `multica daemon restart` em caso de lock em memória comprovadamente preso.
+Confira se o detentor indicado ainda está em execução antes de interrompê-lo. Se estiver realmente travado, pare-o pelo log de execução ou escolha outro diretório local. Se o diretório estiver livre mas o daemon estiver executando outro trabalho, aguarde capacidade. O mutex de diretório fica na memória do daemon; não há arquivo de lock para apagar. Use `delegora daemon restart` em caso de lock em memória comprovadamente preso.
 
 </Tab>
 </Tabs>
@@ -177,15 +177,15 @@ Essas configurações se aplicam apenas ao processo da ferramenta daquele agente
 </Accordion>
 <Accordion title="Execuções travam no macOS após atualizar a CLI" id="runs-hang-on-macos-after-a-cli-upgrade" value="runs-hang-on-macos-after-a-cli-upgrade">
 
-Depois de atualizar a CLI `multica` instalada via Homebrew — por `brew upgrade`, `multica update`, **Atualizar** na página Runtimes ou pela atualização automática do daemon — uma execução que lê `~/Desktop`, `~/Documents`, `~/Downloads`, iCloud Drive ou outra pasta protegida pode parar de avançar: o processo do agente não consome CPU, e a execução nem termina nem falha.
+Depois de atualizar a CLI `delegora` instalada via Homebrew — por `brew upgrade`, `delegora update`, **Atualizar** na página Runtimes ou pela atualização automática do daemon — uma execução que lê `~/Desktop`, `~/Documents`, `~/Downloads`, iCloud Drive ou outra pasta protegida pode parar de avançar: o processo do agente não consome CPU, e a execução nem termina nem falha.
 
-Isso acontece quando o macOS atribui permissões de privacidade (TCC) ao próprio daemon, como ocorre com um daemon iniciado pelo launchd (por exemplo, um LaunchAgent): o aviso pendente cita `multica`, e toda ferramenta iniciada por um agente usa as permissões do daemon. O binário da CLI no Homebrew não é assinado com uma identidade estável, então o macOS vincula essas permissões àquela compilação exata no caminho resolvido, como `/opt/homebrew/Cellar/multica/<version>/bin/multica`. Após uma atualização, o macOS trata o novo binário como outro aplicativo e pergunta novamente. O acesso ao arquivo fica bloqueado até alguém responder ao aviso, e o daemon não tem como saber que há um aviso aguardando resposta.
+Isso acontece quando o macOS atribui permissões de privacidade (TCC) ao próprio daemon, como ocorre com um daemon iniciado pelo launchd (por exemplo, um LaunchAgent): o aviso pendente cita `delegora`, e toda ferramenta iniciada por um agente usa as permissões do daemon. O binário da CLI no Homebrew não é assinado com uma identidade estável, então o macOS vincula essas permissões àquela compilação exata no caminho resolvido, como `/opt/homebrew/Cellar/multica/<version>/bin/multica`. Após uma atualização, o macOS trata o novo binário como outro aplicativo e pergunta novamente. O acesso ao arquivo fica bloqueado até alguém responder ao aviso, e o daemon não tem como saber que há um aviso aguardando resposta.
 
 Para restaurar o acesso:
 
 1. Naquele Mac, responda ao aviso pendente "deseja acessar" com **Permitir**. A execução travada continua.
-2. Em um Mac que roda sem supervisão, conceda Acesso Total ao Disco ao novo binário. Imprima o caminho dele com `realpath "$(command -v multica)"` e, em **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**, remova a entrada antiga de `multica` e adicione esse caminho (pressione ⌘⇧G no seletor de arquivos para colá-lo).
-3. Reinicie o daemon da mesma forma que o iniciou: `multica daemon restart`, ou `launchctl kickstart -k gui/$(id -u)/<label>` para um LaunchAgent.
+2. Em um Mac que roda sem supervisão, conceda Acesso Total ao Disco ao novo binário. Imprima o caminho dele com `realpath "$(command -v multica)"` e, em **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**, remova a entrada antiga de `delegora` e adicione esse caminho (pressione ⌘⇧G no seletor de arquivos para colá-lo).
+3. Reinicie o daemon da mesma forma que o iniciou: `delegora daemon restart`, ou `launchctl kickstart -k gui/$(id -u)/<label>` para um LaunchAgent.
 
 Repita isso após cada atualização da CLI. A atualização automática vem ativada por padrão apenas para daemons conectados ao Delegora Cloud; inicie o daemon com `--no-auto-update` para que atualizações aconteçam apenas quando você as executar. A CLI empacotada no [Delegora Desktop](/desktop-app) é assinada com um Developer ID, portanto suas permissões sobrevivem às atualizações.
 
@@ -330,21 +330,21 @@ Se for outro checkout do Delegora, execute `make stop` naquele diretório primei
 
 | Componente | Como visualizar |
 | --- | --- |
-| Daemon em segundo plano | `multica daemon logs --lines 100` |
-| Acompanhar logs do daemon ao vivo | `multica daemon logs --follow` |
+| Daemon em segundo plano | `delegora daemon logs --lines 100` |
+| Acompanhar logs do daemon ao vivo | `delegora daemon logs --follow` |
 | Arquivo de log do perfil padrão | `~/.multica/daemon.log` |
 | Log de inicialização ou falha do perfil padrão | `~/.multica/daemon.err.log` |
 | Perfis nomeados | os logs correspondentes em `~/.multica/profiles/<name>/` |
 | Backend Docker | `docker compose -f docker-compose.selfhost.yml logs -f backend` |
 | Navegador | Console e Network nas ferramentas de desenvolvedor |
 
-Qual desses arquivos é o ativo depende do perfil com o qual o daemon foi iniciado, e um log antigo de um daemon anterior continua legível normalmente — a maneira mais fácil de depurar o arquivo errado. Não abra um no chute: `multica daemon logs` imprime o caminho absoluto resolvido antes de exibir o fluxo. Adicione `--profile <name>` para ler o log de um perfil nomeado.
+Qual desses arquivos é o ativo depende do perfil com o qual o daemon foi iniciado, e um log antigo de um daemon anterior continua legível normalmente — a maneira mais fácil de depurar o arquivo errado. Não abra um no chute: `delegora daemon logs` imprime o caminho absoluto resolvido antes de exibir o fluxo. Adicione `--profile <name>` para ler o log de um perfil nomeado.
 
 Para observar a inicialização do daemon diretamente, execute-o em primeiro plano:
 
 ```bash
-multica daemon stop
-multica daemon start --foreground
+delegora daemon stop
+delegora daemon start --foreground
 ```
 
 Se você ainda não conseguir identificar a causa, pesquise issues existentes ou abra uma nova no [GitHub Issues](https://github.com/multica-ai/multica/issues).

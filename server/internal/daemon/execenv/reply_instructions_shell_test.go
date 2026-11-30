@@ -43,7 +43,7 @@ func snippetBlock(t *testing.T, rendered, marker string) []string {
 	return nil
 }
 
-// stubMultica puts a fake `multica` on PATH that exits with the given code, so
+// stubMultica puts a fake `delegora` on PATH that exits with the given code, so
 // the snippet's failure handling can be exercised without the real CLI (and
 // without any network or agent binary — see the default-test rule in
 // CLAUDE.md). Returns the directory to prepend to PATH.
@@ -54,9 +54,9 @@ func snippetBlock(t *testing.T, rendered, marker string) []string {
 func stubMultica(t *testing.T, exitCode int) string {
 	t.Helper()
 	dir := t.TempDir()
-	name, body := "multica", "#!/bin/sh\nexit "+strconv.Itoa(exitCode)+"\n"
+	name, body := "delegora", "#!/bin/sh\nexit "+strconv.Itoa(exitCode)+"\n"
 	if runtime.GOOS == "windows" {
-		name, body = "multica.cmd", "@exit /b "+strconv.Itoa(exitCode)+"\r\n"
+		name, body = "delegora.cmd", "@exit /b "+strconv.Itoa(exitCode)+"\r\n"
 	}
 	if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o755); err != nil {
 		t.Fatal(err)

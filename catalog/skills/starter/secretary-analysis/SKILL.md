@@ -25,16 +25,16 @@ assessment and close the request.
 ### 1. Load the request and its answers
 
 ```bash
-multica issue get <request-id> --output json
-multica issue children <request-id> --output json
+delegora issue get <request-id> --output json
+delegora issue children <request-id> --output json
 ```
 
 For each child, read its root comments first, then open only the threads that carry the
 answer:
 
 ```bash
-multica issue comment list <child-id> --roots-only --summary --compact --output json
-multica issue comment list <child-id> --thread <thread-id> --tail 30 --compact --output json
+delegora issue comment list <child-id> --roots-only --summary --compact --output json
+delegora issue comment list <child-id> --thread <thread-id> --tail 30 --compact --output json
 ```
 
 ### 2. Note what is missing
@@ -47,7 +47,7 @@ multica issue comment list <child-id> --thread <thread-id> --tail 30 --compact -
 
 ### 3. Read each claim critically
 
-- Check each claim about the squad's work against the digest: `multica brief digest --json`
+- Check each claim about the squad's work against the digest: `delegora brief digest --json`
   holds the squad's counts, flags, and failed runs. A status, a delegation, or a progress
   claim that the digest contradicts is disputed.
 - Open the issue or comment each claim cites before you believe the claim.
@@ -61,7 +61,7 @@ One specific thing per challenge, posted as a comment on the child issue. The le
 woken to answer again.
 
 ```bash
-multica issue comment add <child-id> --content-file <file>
+delegora issue comment add <child-id> --content-file <file>
 ```
 
 - At most eight challenges per child. After eight with no change, close the child as unresolved, and say in the assessment what is missing and who holds it.
@@ -73,7 +73,7 @@ multica issue comment add <child-id> --content-file <file>
 - Whether the progress claims add up to the date the company is promising.
 - Where two leaders disagree: name both, say which the evidence supports, and say what
   you could not confirm. Do not average them.
-- What changed since your last brief: `multica brief list`.
+- What changed since your last brief: `delegora brief list`.
 
 ### 6. Write the assessment
 
@@ -96,21 +96,21 @@ a menu, not a form.
 ### 7. Publish, reply, close
 
 ```bash
-multica brief publish --kind ad_hoc --title "<short title>" --file <file>
-multica issue status <request-id> done
+delegora brief publish --kind ad_hoc --title "<short title>" --file <file>
+delegora issue status <request-id> done
 ```
 
 Reply in the boss's chat with the headline and the brief's link. The reply is
 `--kind assessment`, and the server checks it:
 
 ```bash
-multica chat reply --session <session-id> --file <file> --kind assessment
+delegora chat reply --session <session-id> --file <file> --kind assessment
 ```
 
 The server refuses an assessment that comes before every leader has closed its child
 (or the deadline has passed), and it refuses one with a claim no leader answer supports.
 When it refuses, the message names the claim: revise the claim, or challenge the leader.
-The boss sees only what you write with `multica chat reply`; your final message is not shown.
+The boss sees only what you write with `delegora chat reply`; your final message is not shown.
 
 Publish and close only when the assessment is written. A request past its due date
 without an assessment shows in the digest.

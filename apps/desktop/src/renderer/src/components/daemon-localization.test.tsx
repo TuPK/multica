@@ -59,8 +59,8 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
         "打开桌面端时自动启动守护进程。",
       ),
     ).toBeInTheDocument();
-    const command = await screen.findByText("multica daemon stop");
-    expect(command.closest("p")).toHaveTextContent(/multica daemon stop。$/);
+    const command = await screen.findByText("delegora daemon stop");
+    expect(command.closest("p")).toHaveTextContent(/delegora daemon stop。$/);
   });
 
   it("renders repeated log messages with corner quotes", async () => {

@@ -22,8 +22,8 @@ import (
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 )
 
-// multica property {list|get|create|update|archive|unarchive} — workspace
-// custom property definitions, and multica issue property {list|set|unset} —
+// delegora property {list|get|create|update|archive|unarchive} — workspace
+// custom property definitions, and delegora issue property {list|set|unset} —
 // typed values on a single issue. See server/internal/handler/property.go
 // for the validation contract (11 types, 20 active definitions/workspace,
 // owner/admin-only definition management, agents rejected on definition
@@ -80,21 +80,21 @@ var propertyCreateCmd = &cobra.Command{
 	Long: `Create a property definition. Types: text, number, select, multi_select,
 date, checkbox, url, actor, multi_actor, multi_text, multi_url. Select types
 take repeatable --option flags:
-  multica property create --name Severity --type select \
+  delegora property create --name Severity --type select \
       --option "Critical:#ef4444" --option "Major:#f59e0b" --option "Minor:#6b7280"
 The ":#rrggbb" color suffix is optional.
 
 The actor types hold workspace members; they take no options:
-  multica property create --name Reviewer --type actor
+  delegora property create --name Reviewer --type actor
 
 multi_text / multi_url hold free-form lists without options:
-  multica property create --name "Related links" --type multi_url
+  delegora property create --name "Related links" --type multi_url
 Set their values with issue property set --value or issue create --property.
 Use comma-separated values for simple entries, or a JSON array of strings.
 JSON is required for entries containing commas or input starting with "[":
-  multica issue property set <issue-id> --name "Related links" \
+  delegora issue property set <issue-id> --name "Related links" \
       --value '["https://en.wikipedia.org/wiki/Washington,_D.C."]'
-  multica issue property set <issue-id> --name Aliases --value '["[draft] spec"]'`,
+  delegora issue property set <issue-id> --name Aliases --value '["[draft] spec"]'`,
 	Args: exactArgs(0),
 	RunE: runPropertyCreate,
 }
@@ -1156,7 +1156,7 @@ func buildPropertiesFilterQueryParam(ctx context.Context, client *cli.APIClient,
 			return "", err
 		}
 		if property.Archived {
-			return "", fmt.Errorf("property %q is archived; archived properties are hidden from filtering (matching the web UI) — restore it with `multica property unarchive` if you need it", property.Name)
+			return "", fmt.Errorf("property %q is archived; archived properties are hidden from filtering (matching the web UI) — restore it with `delegora property unarchive` if you need it", property.Name)
 		}
 		var member propertyFilterMember
 		if op == "=" {
@@ -1187,7 +1187,7 @@ func buildPropertiesFilterQueryParam(ctx context.Context, client *cli.APIClient,
 func resolvePropertyFilterOperator(property propertyDTO, ref, spelling, raw string) (propertyFilterMember, error) {
 	ops, known := propertyFilterOperators[property.Type]
 	if !known { // a property type only a newer backend knows about
-		return propertyFilterMember{}, fmt.Errorf("--property %s: this CLI does not know how to filter %s properties; update with `multica update`", property.Name, property.Type)
+		return propertyFilterMember{}, fmt.Errorf("--property %s: this CLI does not know how to filter %s properties; update with `delegora update`", property.Name, property.Type)
 	}
 	op, ok := ops[spelling]
 	if !ok {
@@ -1314,7 +1314,7 @@ func resolvePropertyFilterValue(ctx context.Context, client *cli.APIClient, dire
 		// value that genuinely has spaces around it.
 		return raw, nil
 	default: // a property type only a newer backend knows about
-		return "", fmt.Errorf("--property %s: this CLI does not know how to filter %s properties; update with `multica update`, or use the %s unset filter", property.Name, property.Type, propertyNoValueSentinel)
+		return "", fmt.Errorf("--property %s: this CLI does not know how to filter %s properties; update with `delegora update`, or use the %s unset filter", property.Name, property.Type, propertyNoValueSentinel)
 	}
 }
 
@@ -1327,7 +1327,7 @@ func resolveSortableProperty(properties []propertyDTO, ref string) (propertyDTO,
 		return propertyDTO{}, err
 	}
 	if property.Archived {
-		return propertyDTO{}, fmt.Errorf("property %q is archived and the server would fall back to position order; restore it first with `multica property unarchive`", property.Name)
+		return propertyDTO{}, fmt.Errorf("property %q is archived and the server would fall back to position order; restore it first with `delegora property unarchive`", property.Name)
 	}
 	for _, sortable := range issueSortablePropertyTypes {
 		if property.Type == sortable {

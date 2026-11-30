@@ -62,7 +62,7 @@
             "title": "Run the bounded search rounds",
             "kind": "work",
             "role": "lab_scout",
-            "instructions": "Run the search rounds from the protocol with `multica research`, merge the duplicates, and attach the candidate list as 01-candidates.csv (id, title, DOI, year, source). Do not add a paper from memory.",
+            "instructions": "Run the search rounds from the protocol with `delegora research`, merge the duplicates, and attach the candidate list as 01-candidates.csv (id, title, DOI, year, source). Do not add a paper from memory.",
             "requires": [
               "attachment"
             ]

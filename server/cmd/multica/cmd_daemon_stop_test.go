@@ -24,7 +24,7 @@ func startStopLockHolder(t *testing.T, profile string, daemonName bool) (*exec.C
 	t.Helper()
 	executable := os.Args[0]
 	if daemonName {
-		name := "multica"
+		name := "delegora"
 		if runtime.GOOS == "windows" {
 			name += ".exe"
 		}

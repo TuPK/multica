@@ -39,7 +39,7 @@ O Delegora Desktop inicia o daemon automaticamente; nenhum comando extra é nece
 Na web, em um computador remoto ou em um ambiente sem interface gráfica, [instale a CLI do Delegora](/cli) primeiro e depois execute:
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 </Tab>
@@ -49,13 +49,13 @@ O daemon é executado em segundo plano por padrão. Comandos comuns:
 
 | Comando | Finalidade |
 | --- | --- |
-| `multica daemon status` | Mostra o status do daemon e da conexão, incluindo o motivo pelo qual algum agente detectado foi ignorado |
-| `multica daemon logs -f` | Acompanha os logs |
-| `multica daemon restart` | Reinicia o daemon e detecta novamente as ferramentas locais |
-| `multica daemon stop` | Para o daemon |
-| `multica daemon start --foreground` | Executa no terminal atual, para depuração |
+| `delegora daemon status` | Mostra o status do daemon e da conexão, incluindo o motivo pelo qual algum agente detectado foi ignorado |
+| `delegora daemon logs -f` | Acompanha os logs |
+| `delegora daemon restart` | Reinicia o daemon e detecta novamente as ferramentas locais |
+| `delegora daemon stop` | Para o daemon |
+| `delegora daemon start --foreground` | Executa no terminal atual, para depuração |
 
-Para colocar os diretórios de execução em outro disco, salve uma raiz para o perfil atual com `multica config set workspaces_root <path>`, ou passe `--workspaces-root <path>` para `daemon start` ou `daemon restart`. A flag sobrescreve `MULTICA_WORKSPACES_ROOT`, que sobrescreve a configuração do perfil. Diretórios de execuções existentes não são movidos quando a raiz é alterada.
+Para colocar os diretórios de execução em outro disco, salve uma raiz para o perfil atual com `delegora config set workspaces_root <path>`, ou passe `--workspaces-root <path>` para `daemon start` ou `daemon restart`. A flag sobrescreve `MULTICA_WORKSPACES_ROOT`, que sobrescreve a configuração do perfil. Diretórios de execuções existentes não são movidos quando a raiz é alterada.
 
 Na inicialização, o daemon detecta ferramentas de código com IA compatíveis no `PATH` e registra runtimes para os espaços de trabalho aos quais você tem permissão de conectar. Se uma ferramenta acabou de ser instalada ou autenticada, reinicie o daemon para detectá-la.
 
@@ -66,9 +66,9 @@ O daemon precisa detectar pelo menos uma ferramenta de código com IA nativa com
 Instale a CLI do Delegora e pelo menos uma ferramenta de código compatível na imagem. Execute o contêiner como um usuário não root. Defina `MULTICA_SERVER_URL` com a URL da API acessível de dentro do contêiner. Monte um token de acesso pessoal como segredo e passe-o para o login pela entrada padrão. Substitua `my-workspace` pelo slug do seu espaço de trabalho.
 
 ```bash
-multica --profile container login --token < /run/secrets/multica-pat
-multica --profile container workspace switch my-workspace
-exec multica --profile container daemon start --foreground --no-auto-update
+delegora --profile container login --token < /run/secrets/multica-pat
+delegora --profile container workspace switch my-workspace
+exec delegora --profile container daemon start --foreground --no-auto-update
 ```
 
 Execute o login e a seleção do espaço de trabalho ao provisionar o perfil. Para um runtime de longa duração, monte o `~/.multica` do usuário do contêiner em armazenamento persistente com permissão de escrita. Ele armazena o token de acesso do perfil e o ID do daemon. Se o diretório for perdido quando o contêiner for substituído, você precisará fazer login novamente e o daemon registrará um novo runtime. Agentes vinculados ao runtime original não conseguem assumir tarefas no contêiner substituto.
@@ -82,17 +82,17 @@ Configure a autenticação própria da ferramenta de código separadamente. Deix
 Um daemon iniciado pela CLI não volta sozinho após uma reinicialização. Para que ele inicie automaticamente, registre o perfil atual:
 
 ```bash
-multica daemon autostart enable
-multica daemon autostart status
-multica daemon autostart disable
+delegora daemon autostart enable
+delegora daemon autostart status
+delegora daemon autostart disable
 ```
 
-O comando registrado é `multica daemon start --foreground` para aquele perfil, iniciado pelo sistema operacional no login: um valor de registro Run para o usuário atual no Windows, um LaunchAgent em `~/Library/LaunchAgents` no macOS e uma unit de usuário do systemd no Linux, ou uma entrada XDG autostart quando nenhuma sessão de usuário do systemd estiver disponível. Para um perfil nomeado, adicione `--profile <name>`; cada perfil é registrado separadamente.
+O comando registrado é `delegora daemon start --foreground` para aquele perfil, iniciado pelo sistema operacional no login: um valor de registro Run para o usuário atual no Windows, um LaunchAgent em `~/Library/LaunchAgents` no macOS e uma unit de usuário do systemd no Linux, ou uma entrada XDG autostart quando nenhuma sessão de usuário do systemd estiver disponível. Para um perfil nomeado, adicione `--profile <name>`; cada perfil é registrado separadamente.
 
-- Somente `enable` cria o registro. `multica daemon start` nunca registra por conta própria; ele imprime uma dica de uma linha quando nada está registrado e, quando existe uma entrada criada pelo Delegora, atualiza o caminho do executável nela, de modo que atualizar ou mover a CLI não exige outro `enable`.
-- No macOS e no Linux, a sessão de login recebe apenas o `PATH` capturado do seu shell no momento do `enable`. Outras variáveis exportadas (chaves de API, `HTTPS_PROXY` etc.) não são herdadas. Salve configurações do daemon com `multica config set` e coloque outras variáveis no ambiente do seu usuário.
+- Somente `enable` cria o registro. `delegora daemon start` nunca registra por conta própria; ele imprime uma dica de uma linha quando nada está registrado e, quando existe uma entrada criada pelo Delegora, atualiza o caminho do executável nela, de modo que atualizar ou mover a CLI não exige outro `enable`.
+- No macOS e no Linux, a sessão de login recebe apenas o `PATH` capturado do seu shell no momento do `enable`. Outras variáveis exportadas (chaves de API, `HTTPS_PROXY` etc.) não são herdadas. Salve configurações do daemon com `delegora config set` e coloque outras variáveis no ambiente do seu usuário.
 - Uma unit de usuário do systemd inicia no login. Para iniciar no boot sem fazer login, execute `loginctl enable-linger <username>` conforme sugerido pela saída de `enable`.
-- `multica daemon stop` para o daemon em execução, mas mantém o registro.
+- `delegora daemon stop` para o daemon em execução, mas mantém o registro.
 - Se um arquivo que o Delegora não criou já estiver naquele local (sua própria unit do systemd, por exemplo), `enable` e `disable` se recusam a modificá-lo.
 - Um daemon iniciado pelo Desktop é gerenciado pelo Desktop; `daemon start` não exibe dica nem atualiza registro para ele.
 
@@ -129,7 +129,7 @@ Execuções aguardando um diretório local direto (Direct) não consomem um slot
 
 Quando um limite é atingido, novas execuções continuam entrando na fila. Ajuste a concorrência de um único agente nas configurações do agente e o limite global da máquina com `MULTICA_DAEMON_MAX_CONCURRENT_TASKS`. Execuções paralelas competem pela capacidade da máquina, pela cota da conta da ferramenta e pelo mesmo diretório de trabalho ao mesmo tempo.
 
-O uso de tokens, custos e falhas entre execuções são resumidos por espaço de trabalho na página [Análises](/analytics); `multica runtime usage <runtime-id>` mostra o uso de tokens de um único runtime.
+O uso de tokens, custos e falhas entre execuções são resumidos por espaço de trabalho na página [Análises](/analytics); `delegora runtime usage <runtime-id>` mostra o uso de tokens de um único runtime.
 
 Para runtimes do Claude Code e do Codex, a página do runtime também mostra **Limites**: quanto das janelas de sessão de 5 horas e semanal do plano a conta da CLI já usou, quando cada uma é redefinida e se o consumo está avançando mais rápido que o tempo decorrido. A CLI reporta esses valores enquanto executa tarefas, portanto os números refletem a execução mais recente do runtime. Contas baseadas em chave de API não têm limites de plano para exibir.
 
@@ -182,7 +182,7 @@ O login passa a valer a partir da próxima execução do agente, que o coleta da
 
 ## Limpeza e retenção [#cleanup]
 
-O daemon executa sua primeira limpeza cerca de 30 segundos após iniciar e, depois, a cada 2 horas. Diretórios em uso por uma execução em andamento nunca são limpos. `multica daemon disk-usage` mostra o uso por espaço de trabalho ou por execução. As durações abaixo são os padrões; as variáveis `MULTICA_GC_*` correspondentes estão em [Variáveis de ambiente](/environment-variables#gc).
+O daemon executa sua primeira limpeza cerca de 30 segundos após iniciar e, depois, a cada 2 horas. Diretórios em uso por uma execução em andamento nunca são limpos. `delegora daemon disk-usage` mostra o uso por espaço de trabalho ou por execução. As durações abaixo são os padrões; as variáveis `MULTICA_GC_*` correspondentes estão em [Variáveis de ambiente](/environment-variables#gc).
 
 A coluna `MODE` por execução marca execuções no local com `in place`. O JSON reporta essas linhas como `local_directory: true` quando os metadados da execução identificam esse modo.
 
@@ -205,7 +205,7 @@ Para um chat não arquivado em um diretório de trabalho gerenciado pelo Delegor
 
 Quando uma execução trabalha diretamente no local (in-place), seu diretório de trabalho é o diretório do seu projeto. O daemon não mexe nele durante a limpeza. Seu diretório de registros mantém os logs do daemon e `output/`. Após `MULTICA_GC_COMPLETED_TASK_TTL` (14 dias por padrão), o daemon remove todo o `codex-home` dele caso o histórico da sessão esteja armazenado fora do diretório de registros. Diretórios home com histórico de sessão local à execução são mantidos. Defina a variável como `0` para desativar a expiração do home. Uma execução posterior recria o home e reconecta o armazenamento da conversa; esse armazenamento ainda segue sua própria política de retenção de sessão abaixo.
 
-Por isso, o diretório de registros ainda pode aparecer em `multica daemon disk-usage --by-task` após o término da execução. O TTL de tarefa concluída não remove o diretório de registros nem expira homes de outros provedores, como um `hermes-home` mantido.
+Por isso, o diretório de registros ainda pode aparecer em `delegora daemon disk-usage --by-task` após o término da execução. O TTL de tarefa concluída não remove o diretório de registros nem expira homes de outros provedores, como um `hermes-home` mantido.
 
 ### Cache compartilhado de repositórios
 
@@ -273,15 +273,15 @@ A tabela lista as variáveis que runtimes personalizados podem usar hoje. Ela in
 | `MULTICA_TASK_CONFIG_ROOT` | Raiz privada local da configuração da CLI do Delegora para a execução | Informativo |
 | `MULTICA_TASK_WORKSPACES_ROOT` | Raiz dos workspaces de execução gerenciados pelo daemon | Informativo |
 | `MULTICA_AGENT_NAME` | Nome de exibição do agente atribuído | Informativo |
-| `MULTICA_DAEMON_PORT` | Porta local de saúde/API do daemon usada por comandos exclusivos de execução, como `multica repo checkout` | Informativo |
+| `MULTICA_DAEMON_PORT` | Porta local de saúde/API do daemon usada por comandos exclusivos de execução, como `delegora repo checkout` | Informativo |
 | `MULTICA_TASK_SLOT` | Slot no pool global de concorrência do daemon; útil para recursos indexados por slot, como GPUs | Informativo |
-| `MULTICA_REPO_CHECKOUT_MODE` | Definida como `isolated` apenas em execuções do Codex no Linux e no Windows, para que `multica repo checkout` crie um clone independente com `.git` dentro do diretório de trabalho; não definida nas demais execuções | Informativo |
+| `MULTICA_REPO_CHECKOUT_MODE` | Definida como `isolated` apenas em execuções do Codex no Linux e no Windows, para que `delegora repo checkout` crie um clone independente com `.git` dentro do diretório de trabalho; não definida nas demais execuções | Informativo |
 | `TMPDIR` | Diretório temporário privado para a execução ativa; também fornecido como `TMP` e `TEMP`, exceto no Windows, onde execuções herdam os caminhos temporários do usuário para o `/tmp` compartilhado do Git Bash; o Claude Code no Windows define `CLAUDE_CODE_TMPDIR` por padrão para o diretório temporário da execução | Informativo |
 
 O servidor determina a autoria das requisições feitas com `MULTICA_TOKEN`; escritas como comentários em tarefas são atribuídas ao agente designado e à execução ativa. Para detalhes completos de vínculo, permissões, atribuição, vida útil máxima de 24 horas e comportamento de limpeza do token, veja [Tokens temporários para execuções de agentes](/auth-tokens#temporary-tokens-for-agent-runs).
 
 <Callout type="info">
-Os runtimes nativos do **Codex** e do **Claude Code** reutilizam processos quentes (warm pool) do provedor entre turnos seguintes por padrão. Durante execuções em pool quente, variáveis por execução que mudam a cada turno (`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`) são fornecidas à CLI `multica` do daemon por meio de um arquivo de overlay privado por turno, em vez de serem definidas no ambiente estático do processo de longa duração do provedor; portanto, não há garantia de que apareçam no ambiente do processo do provedor ou em scripts filhos arbitrários. Execuções em diretório local no modo worktree e comandos de perfis de runtime personalizados iniciam um processo novo e recebem todas as variáveis da execução diretamente no ambiente. Defina `MULTICA_WARM_POOL=0` no daemon se um fluxo nativo do Codex ou do Claude Code precisar das variáveis de ambiente diretas legadas.
+Os runtimes nativos do **Codex** e do **Claude Code** reutilizam processos quentes (warm pool) do provedor entre turnos seguintes por padrão. Durante execuções em pool quente, variáveis por execução que mudam a cada turno (`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`) são fornecidas à CLI `delegora` do daemon por meio de um arquivo de overlay privado por turno, em vez de serem definidas no ambiente estático do processo de longa duração do provedor; portanto, não há garantia de que apareçam no ambiente do processo do provedor ou em scripts filhos arbitrários. Execuções em diretório local no modo worktree e comandos de perfis de runtime personalizados iniciam um processo novo e recebem todas as variáveis da execução diretamente no ambiente. Defina `MULTICA_WARM_POOL=0` no daemon se um fluxo nativo do Codex ou do Claude Code precisar das variáveis de ambiente diretas legadas.
 </Callout>
 
 <Callout type="warning">
@@ -336,13 +336,13 @@ Além disso:
 Se um daemon iniciado pelo Desktop não conseguir encontrar um comando que seu terminal consegue executar, defina um caminho absoluto para o computador atual:
 
 ```bash
-multica runtime profile set-path <profile-id> --path /absolute/path/to/command
+delegora runtime profile set-path <profile-id> --path /absolute/path/to/command
 ```
 
 Remova a substituição de caminho:
 
 ```bash
-multica runtime profile unset-path <profile-id>
+delegora runtime profile unset-path <profile-id>
 ```
 
 Editar um perfil afeta apenas execuções assumidas depois da alteração.
@@ -389,11 +389,11 @@ Para configuração de ponte standalone e limitações operacionais, veja o [REA
 
 Verifique nesta ordem:
 
-1. Execute `multica daemon status` para confirmar que o daemon está em execução.
-2. Execute `multica daemon logs -f` para procurar erros de login, rede ou detecção de ferramentas.
+1. Execute `delegora daemon status` para confirmar que o daemon está em execução.
+2. Execute `delegora daemon logs -f` para procurar erros de login, rede ou detecção de ferramentas.
 3. Execute `command -v <tool-command>` no mesmo ambiente para confirmar que o daemon consegue encontrá-lo.
 4. Abra a página **Runtimes** do Delegora e verifique se o computador de destino e a ferramenta de código com IA correspondente aparecem como online.
-5. Após instalar uma ferramenta, alterar o caminho ou atualizar um perfil, execute `multica daemon restart`.
+5. Após instalar uma ferramenta, alterar o caminho ou atualizar um perfil, execute `delegora daemon restart`.
 
 Se o problema persistir, veja [Solução de problemas](/troubleshooting).
 

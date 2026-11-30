@@ -39,7 +39,7 @@ Delegora Desktop은 데몬을 자동으로 시작하므로 별도 명령을 실�
 Web, 원격 컴퓨터, 화면 없는 환경에서는 먼저 [Delegora CLI를 설치](/cli)한 뒤 다음을 실행합니다.
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 </Tab>
@@ -49,13 +49,13 @@ multica daemon start
 
 | 명령 | 역할 |
 | --- | --- |
-| `multica daemon status` | 데몬 및 연결 상태와 감지된 에이전트가 건너뛰어진 이유를 표시 |
-| `multica daemon logs -f` | 로그 계속 보기 |
-| `multica daemon restart` | 데몬을 다시 시작하고 로컬 도구 다시 감지 |
-| `multica daemon stop` | 데몬 중지 |
-| `multica daemon start --foreground` | 디버깅을 위해 현재 터미널에서 실행 |
+| `delegora daemon status` | 데몬 및 연결 상태와 감지된 에이전트가 건너뛰어진 이유를 표시 |
+| `delegora daemon logs -f` | 로그 계속 보기 |
+| `delegora daemon restart` | 데몬을 다시 시작하고 로컬 도구 다시 감지 |
+| `delegora daemon stop` | 데몬 중지 |
+| `delegora daemon start --foreground` | 디버깅을 위해 현재 터미널에서 실행 |
 
-실행용 작업 디렉터리를 다른 디스크에 두려면 `multica config set workspaces_root <path>`로 현재 profile의 루트를 저장하거나 `daemon start` 또는 `daemon restart`에 `--workspaces-root <path>`를 전달합니다. flag는 `MULTICA_WORKSPACES_ROOT`보다 우선하고, 환경 변수는 profile 설정보다 우선합니다. 루트를 변경해도 기존 작업 디렉터리는 이동되지 않습니다.
+실행용 작업 디렉터리를 다른 디스크에 두려면 `delegora config set workspaces_root <path>`로 현재 profile의 루트를 저장하거나 `daemon start` 또는 `daemon restart`에 `--workspaces-root <path>`를 전달합니다. flag는 `MULTICA_WORKSPACES_ROOT`보다 우선하고, 환경 변수는 profile 설정보다 우선합니다. 루트를 변경해도 기존 작업 디렉터리는 이동되지 않습니다.
 
 시작할 때 데몬은 `PATH`에서 지원되는 AI 코딩 도구를 감지하고 사용자가 연결할 권한이 있는 워크스페이스에 런타임을 등록합니다. 도구를 방금 설치하거나 로그인했다면 데몬을 다시 시작하면 다시 감지됩니다.
 
@@ -66,9 +66,9 @@ multica daemon start
 이미지에 Delegora CLI와 지원되는 코딩 도구를 하나 이상 설치하고 컨테이너를 root가 아닌 사용자로 실행합니다. `MULTICA_SERVER_URL`에는 컨테이너에서 접근할 수 있는 API URL을 설정합니다. 개인 액세스 토큰을 시크릿으로 마운트한 뒤 표준 입력으로 로그인 명령에 전달합니다. `my-workspace`를 워크스페이스 슬러그로 바꿉니다.
 
 ```bash
-multica --profile container login --token < /run/secrets/multica-pat
-multica --profile container workspace switch my-workspace
-exec multica --profile container daemon start --foreground --no-auto-update
+delegora --profile container login --token < /run/secrets/multica-pat
+delegora --profile container workspace switch my-workspace
+exec delegora --profile container daemon start --foreground --no-auto-update
 ```
 
 프로필을 처음 구성할 때 로그인하고 워크스페이스를 선택합니다. 같은 런타임을 장기간 운영하려면 컨테이너 사용자의 `~/.multica`를 쓰기 가능한 영구 스토리지에 마운트해야 합니다. 이 디렉터리에는 프로필의 액세스 토큰과 데몬 ID가 저장됩니다. 컨테이너를 교체할 때 이 디렉터리가 사라지면 다시 로그인해야 하며 데몬은 새 런타임을 등록합니다. 기존 런타임에 할당된 에이전트는 새 컨테이너에서 태스크를 가져갈 수 없습니다.
@@ -82,17 +82,17 @@ exec multica --profile container daemon start --foreground --no-auto-update
 CLI로 시작한 데몬은 컴퓨터를 다시 시작해도 저절로 다시 켜지지 않습니다. 자동으로 시작하게 하려면 현재 프로필을 등록하세요.
 
 ```bash
-multica daemon autostart enable
-multica daemon autostart status
-multica daemon autostart disable
+delegora daemon autostart enable
+delegora daemon autostart status
+delegora daemon autostart disable
 ```
 
-등록되는 명령은 해당 프로필의 `multica daemon start --foreground`이며 로그인할 때 OS가 실행합니다. Windows에서는 현재 사용자의 Run 레지스트리 값, macOS에서는 `~/Library/LaunchAgents`의 LaunchAgent, Linux에서는 systemd 사용자 유닛을 쓰고, systemd 사용자 세션이 없으면 XDG autostart 항목을 씁니다. 이름 있는 프로필은 `--profile <name>`을 붙이며, 프로필마다 따로 등록됩니다.
+등록되는 명령은 해당 프로필의 `delegora daemon start --foreground`이며 로그인할 때 OS가 실행합니다. Windows에서는 현재 사용자의 Run 레지스트리 값, macOS에서는 `~/Library/LaunchAgents`의 LaunchAgent, Linux에서는 systemd 사용자 유닛을 쓰고, systemd 사용자 세션이 없으면 XDG autostart 항목을 씁니다. 이름 있는 프로필은 `--profile <name>`을 붙이며, 프로필마다 따로 등록됩니다.
 
-- 등록을 만드는 것은 `enable`뿐입니다. `multica daemon start`는 스스로 등록하지 않고, 등록이 없을 때 한 줄짜리 안내만 출력합니다. Delegora가 만든 등록이 있으면 그 안의 실행 파일 경로를 갱신하므로 CLI를 업그레이드하거나 옮겨도 `enable`을 다시 할 필요가 없습니다.
-- macOS와 Linux에서는 `enable`할 때 셸의 `PATH`만 로그인 세션으로 전달됩니다. 셸에서 export한 다른 변수(API 키, `HTTPS_PROXY` 등)는 전달되지 않습니다. 데몬 설정은 `multica config set`으로 저장하고 다른 변수는 사용자 환경에 두세요.
+- 등록을 만드는 것은 `enable`뿐입니다. `delegora daemon start`는 스스로 등록하지 않고, 등록이 없을 때 한 줄짜리 안내만 출력합니다. Delegora가 만든 등록이 있으면 그 안의 실행 파일 경로를 갱신하므로 CLI를 업그레이드하거나 옮겨도 `enable`을 다시 할 필요가 없습니다.
+- macOS와 Linux에서는 `enable`할 때 셸의 `PATH`만 로그인 세션으로 전달됩니다. 셸에서 export한 다른 변수(API 키, `HTTPS_PROXY` 등)는 전달되지 않습니다. 데몬 설정은 `delegora config set`으로 저장하고 다른 변수는 사용자 환경에 두세요.
 - systemd 사용자 유닛은 로그인할 때 시작됩니다. 로그인하지 않아도 부팅 시 시작하려면 `enable` 출력의 안내대로 `loginctl enable-linger <사용자 이름>`을 실행하세요.
-- `multica daemon stop`은 실행 중인 데몬만 멈추고 등록은 남겨 둡니다.
+- `delegora daemon stop`은 실행 중인 데몬만 멈추고 등록은 남겨 둡니다.
 - 같은 위치에 Delegora가 만들지 않은 파일(직접 작성한 systemd 유닛 등)이 있으면 `enable`과 `disable` 모두 그 파일을 수정하지 않습니다.
 - Desktop이 시작한 데몬은 Desktop이 관리합니다. `daemon start`는 이 데몬에 대해 안내를 출력하거나 등록을 갱신하지 않습니다.
 
@@ -129,7 +129,7 @@ multica daemon autostart disable
 
 상한에 도달하면 새 실행은 계속 큐에서 기다립니다. 에이전트 설정에서 개별 에이전트의 동시 실행 수를 조정할 수 있고 `MULTICA_DAEMON_MAX_CONCURRENT_TASKS`로 컴퓨터 전체 상한을 조정할 수도 있습니다. 병렬 실행은 컴퓨터 성능, 도구 계정 사용량, 같은 작업 디렉터리를 동시에 사용합니다.
 
-실행에 쓰인 토큰, 비용, 실패는 워크스페이스별로 [분석](/analytics) 페이지에 모여 있습니다. 런타임 하나의 토큰 사용량은 `multica runtime usage <runtime-id>`로도 볼 수 있습니다.
+실행에 쓰인 토큰, 비용, 실패는 워크스페이스별로 [분석](/analytics) 페이지에 모여 있습니다. 런타임 하나의 토큰 사용량은 `delegora runtime usage <runtime-id>`로도 볼 수 있습니다.
 
 Claude Code와 Codex 런타임 페이지에는 **한도**도 표시됩니다. CLI 계정이 요금제의 5시간 세션과 주간 한도를 얼마나 썼는지, 언제 초기화되는지, 사용량이 경과 시간보다 빠르게 늘고 있는지 보여 줍니다. 이 값은 CLI가 작업을 실행하는 동안 보고하므로 런타임의 최근 실행 시점 기준입니다. API 키 계정에는 요금제 한도가 없습니다.
 
@@ -182,7 +182,7 @@ cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~
 
 ## 정리와 보존 [#cleanup]
 
-데몬은 시작하고 약 30초 뒤에 처음 정리하고, 그 뒤로는 2시간마다 정리합니다. 진행 중인 실행이 쓰는 디렉터리는 정리하지 않습니다. `multica daemon disk-usage`로 워크스페이스별, 실행별 사용량을 볼 수 있습니다. 아래 기간은 기본값이며 해당 `MULTICA_GC_*` 변수는 [환경 변수](/environment-variables#gc)에 있습니다.
+데몬은 시작하고 약 30초 뒤에 처음 정리하고, 그 뒤로는 2시간마다 정리합니다. 진행 중인 실행이 쓰는 디렉터리는 정리하지 않습니다. `delegora daemon disk-usage`로 워크스페이스별, 실행별 사용량을 볼 수 있습니다. 아래 기간은 기본값이며 해당 `MULTICA_GC_*` 변수는 [환경 변수](/environment-variables#gc)에 있습니다.
 
 실행별 표의 `MODE` 열에는 직접 실행을 `in place`로 표시합니다. 실행 메타데이터에서 해당 모드를 확인할 수 있으면 JSON 출력의 해당 행에 `local_directory: true`가 포함됩니다.
 
@@ -205,7 +205,7 @@ cd ~/.multica/cursor-mcp-auth/<agent-id>/user-login/workdir && CURSOR_DATA_DIR=~
 
 직접 실행할 때는 프로젝트의 로컬 디렉터리를 작업 디렉터리로 사용합니다. 데몬은 정리할 때 이 디렉터리를 유지합니다. 실행 기록 디렉터리에는 daemon 로그와 `output/`을 유지합니다. 완료 후 `MULTICA_GC_COMPLETED_TASK_TTL`(기본 14일)이 지나고 세션 기록이 기록 디렉터리 밖에 있으면 `codex-home` 전체를 삭제합니다. 태스크 안에만 세션 기록이 있는 home은 유지합니다. `0`으로 설정하면 home 만료 삭제를 끕니다. 다음 실행은 home을 다시 만들고 대화 저장소를 연결합니다. 저장소에는 아래의 별도 보존 정책이 계속 적용됩니다.
 
-따라서 실행이 끝난 뒤에도 기록 디렉터리가 `multica daemon disk-usage --by-task`에 나타날 수 있습니다. 완료된 작업의 보존 기간이 지나도 기록 디렉터리나 보존된 `hermes-home`과 같은 다른 제공자의 홈은 삭제되지 않습니다.
+따라서 실행이 끝난 뒤에도 기록 디렉터리가 `delegora daemon disk-usage --by-task`에 나타날 수 있습니다. 완료된 작업의 보존 기간이 지나도 기록 디렉터리나 보존된 `hermes-home`과 같은 다른 제공자의 홈은 삭제되지 않습니다.
 
 ### 공유 저장소 캐시
 
@@ -273,15 +273,15 @@ Codex 기본 하위 에이전트도 기본적으로 꺼져 있습니다. Delegor
 | `MULTICA_TASK_CONFIG_ROOT` | 비공개 작업 로컬 Delegora CLI 설정 루트 | 참고 정보 |
 | `MULTICA_TASK_WORKSPACES_ROOT` | 데몬이 관리하는 작업 워크스페이스의 루트 | 참고 정보 |
 | `MULTICA_AGENT_NAME` | 할당된 에이전트의 표시 이름 | 참고 정보 |
-| `MULTICA_DAEMON_PORT` | `multica repo checkout` 같은 작업 전용 명령이 사용하는 로컬 데몬 상태/API 포트 | 참고 정보 |
+| `MULTICA_DAEMON_PORT` | `delegora repo checkout` 같은 작업 전용 명령이 사용하는 로컬 데몬 상태/API 포트 | 참고 정보 |
 | `MULTICA_TASK_SLOT` | 데몬 전체 동시 실행 풀의 슬롯. GPU 같은 슬롯 번호 기반 리소스에 사용 가능 | 참고 정보 |
-| `MULTICA_REPO_CHECKOUT_MODE` | Linux와 Windows의 Codex 실행에서만 `isolated`로 설정되어, `multica repo checkout`이 작업 디렉터리 안에 `.git`이 있는 독립 클론을 만듭니다. 다른 실행에서는 설정되지 않습니다 | 참고 정보 |
+| `MULTICA_REPO_CHECKOUT_MODE` | Linux와 Windows의 Codex 실행에서만 `isolated`로 설정되어, `delegora repo checkout`이 작업 디렉터리 안에 `.git`이 있는 독립 클론을 만듭니다. 다른 실행에서는 설정되지 않습니다 | 참고 정보 |
 | `TMPDIR` | 실행 중인 작업의 비공개 임시 디렉터리. `TMP`와 `TEMP`로도 제공하지만, Windows에서는 Git Bash의 공유 `/tmp`를 위해 작업이 사용자 temp 경로를 상속합니다. Windows Claude Code는 `CLAUDE_CODE_TMPDIR`의 기본값을 작업 임시 디렉터리로 지정 | 참고 정보 |
 
 `MULTICA_TOKEN`을 사용하는 요청의 작성자는 서버가 결정하며, 태스크 댓글 같은 쓰기는 할당된 에이전트와 실행 중인 작업에 귀속됩니다. 자격 증명의 전체 바인딩, 권한, 귀속, 최대 24시간의 유효 기간 및 정리 동작은 [에이전트 실행용 임시 토큰](/auth-tokens#에이전트-실행용-임시-토큰)을 참고하세요.
 
 <Callout type="info">
-기본 제공 **Codex** 및 **Claude Code** 런타임은 후속 턴을 위해 기본적으로 웜 프로세스 풀을 재사용합니다. 웜 풀 실행 중에는 턴마다 바뀌는 작업 변수(`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`)가 상주 프로세스의 정적 환경이 아니라 비공개 턴별 오버레이 파일을 통해 `multica` CLI에 전달되므로, 프로바이더 프로세스 환경이나 임의의 자식 스크립트에 노출되는 것은 보장되지 않습니다. 로컬 디렉터리의 워크트리 모드 실행과 사용자 지정 런타임 프로필 명령은 새 프로세스를 시작하고 모든 작업 변수를 해당 프로세스 환경에서 직접 받습니다. 기본 제공 Codex 또는 Claude Code에서 기존 직접 환경 변수가 필요하면 데몬에 `MULTICA_WARM_POOL=0`을 설정하세요.
+기본 제공 **Codex** 및 **Claude Code** 런타임은 후속 턴을 위해 기본적으로 웜 프로세스 풀을 재사용합니다. 웜 풀 실행 중에는 턴마다 바뀌는 작업 변수(`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`)가 상주 프로세스의 정적 환경이 아니라 비공개 턴별 오버레이 파일을 통해 `delegora` CLI에 전달되므로, 프로바이더 프로세스 환경이나 임의의 자식 스크립트에 노출되는 것은 보장되지 않습니다. 로컬 디렉터리의 워크트리 모드 실행과 사용자 지정 런타임 프로필 명령은 새 프로세스를 시작하고 모든 작업 변수를 해당 프로세스 환경에서 직접 받습니다. 기본 제공 Codex 또는 Claude Code에서 기존 직접 환경 변수가 필요하면 데몬에 `MULTICA_WARM_POOL=0`을 설정하세요.
 </Callout>
 
 <Callout type="warning">
@@ -334,13 +334,13 @@ Codex 기본 하위 에이전트도 기본적으로 꺼져 있습니다. Delegor
 Desktop이 시작한 데몬에서 터미널에서는 실행되는 명령을 찾지 못한다면 현재 컴퓨터에 절대 경로를 설정할 수 있습니다.
 
 ```bash
-multica runtime profile set-path <profile-id> --path /absolute/path/to/command
+delegora runtime profile set-path <profile-id> --path /absolute/path/to/command
 ```
 
 경로 덮어쓰기를 제거하려면 다음을 실행합니다.
 
 ```bash
-multica runtime profile unset-path <profile-id>
+delegora runtime profile unset-path <profile-id>
 ```
 
 설정 변경은 이후 가져가는 실행에만 적용됩니다.
@@ -385,11 +385,11 @@ Qoder Cloud Agents는 할당된 태스크를 원격 세션으로 실행합니다
 
 다음 순서로 확인하세요.
 
-1. `multica daemon status`를 실행해 데몬이 시작되었는지 확인합니다.
-2. `multica daemon logs -f`를 실행해 로그인, 네트워크, 도구 감지 오류를 확인합니다.
+1. `delegora daemon status`를 실행해 데몬이 시작되었는지 확인합니다.
+2. `delegora daemon logs -f`를 실행해 로그인, 네트워크, 도구 감지 오류를 확인합니다.
 3. 같은 실행 환경에서 `command -v <도구 명령>`을 실행해 데몬이 도구를 찾을 수 있는지 확인합니다.
 4. Delegora의 **런타임** 페이지를 열고 대상 컴퓨터와 해당 AI 코딩 도구가 온라인으로 표시되는지 확인합니다.
-5. 도구를 방금 설치했거나 경로 또는 설정을 변경했다면 `multica daemon restart`를 실행합니다.
+5. 도구를 방금 설치했거나 경로 또는 설정을 변경했다면 `delegora daemon restart`를 실행합니다.
 
 그래도 해결되지 않으면 [문제 해결](/troubleshooting)을 참고하세요.
 

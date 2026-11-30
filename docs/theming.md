@@ -584,43 +584,43 @@ and dark differ, both defaults are given.
 
 | Variable | Default (light / dark) | Use |
 | --- | --- | --- |
-| `--app-shell` | `oklch(0.964435 0.001327 286.375)` / `oklch(0.155 0.005 285.823)` | The frame around the page: rail, bottom bar, desktop toolbar and tab bar. |
-| `--page-canvas` | `oklch(0.988087 0 0)` / `oklch(0.18 0.005 285.823)` | The page that lists, boards and conversations sit on. |
+| `--app-shell` | `oklch(0.968 0.006 252)` / `oklch(0.155 0.005 285.823)` | The frame around the page: rail, bottom bar, desktop toolbar and tab bar. |
+| `--page-canvas` | `oklch(1 0 0)` / `oklch(0.18 0.005 285.823)` | The page that lists, boards and conversations sit on. |
 | `--surface` | `oklch(1 0 0)` / `oklch(0.21 0.006 285.885)` | Bounded content groups: cards, board cards, panels. |
 | `--surface-foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Text on a surface. |
 | `--surface-raised` | `oklch(1 0 0)` / `oklch(0.235 0.007 285.885)` | Menus, popovers and dialogs. |
-| `--surface-hover` | `oklch(0.967 0.001 286.375)` / `oklch(0.274 0.006 286.033)` | Row and card hover. |
-| `--surface-selected` | `oklch(0.95 0.002 286.375)` / `oklch(0.3 0.006 286.033)` | Selected rows and the active nav item. |
-| `--surface-selected-foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Text on a selected row. |
-| `--surface-border` | `oklch(0.92 0.004 286.32)` / `oklch(1 0 0 / 10%)` | Hairline around surfaces and the page. |
+| `--surface-hover` | `oklch(0.966 0.005 258.3)` / `oklch(0.274 0.006 286.033)` | Row and card hover. |
+| `--surface-selected` | `oklch(0.960 0.021 241.3)` / `oklch(0.3 0.006 286.033)` | Selected rows and the active nav item. |
+| `--surface-selected-foreground` | `oklch(0.150 0.002 286.1)` / `oklch(0.985 0 0)` | Text on a selected row. |
+| `--surface-border` | `oklch(0.922 0.006 250)` / `oklch(1 0 0 / 10%)` | Hairline around surfaces and the page. |
 | `--background` | `var(--page-canvas)` | Shadcn alias; follows `page-canvas` unless set. |
 | `--foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Body text. |
 | `--card` | `var(--surface)` | Shadcn alias; follows `surface` unless set. |
 | `--card-foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Text on a card. |
 | `--popover` | `var(--surface-raised)` | Shadcn alias; follows `surface-raised` unless set. |
 | `--popover-foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Text in menus and popovers. |
-| `--primary` | `oklch(0.21 0.006 285.885)` / `oklch(0.92 0.004 286.32)` | Primary buttons and strong marks; also used as text. Fills switches that are on unless `switch-checked-background` is set. |
-| `--primary-foreground` | `oklch(0.985 0 0)` / `oklch(0.21 0.006 285.885)` | Text on primary. |
-| `--secondary` | `oklch(0.967 0.001 286.375)` / `oklch(0.274 0.006 286.033)` | Secondary buttons. |
-| `--secondary-foreground` | `oklch(0.21 0.006 285.885)` / `oklch(0.985 0 0)` | Text on secondary. |
-| `--muted` | `oklch(0.967 0.001 286.375)` / `oklch(0.274 0.006 286.033)` | Quiet fills: group headers, code blocks, skeletons. |
+| `--primary` | `oklch(0.530 0.190 257.2)` / `oklch(0.92 0.004 286.32)` | Primary buttons and strong marks; also used as text. Fills switches that are on unless `switch-checked-background` is set. |
+| `--primary-foreground` | `oklch(1 0 0)` / `oklch(0.21 0.006 285.885)` | Text on primary. |
+| `--secondary` | `oklch(0.966 0.005 258.3)` / `oklch(0.274 0.006 286.033)` | Secondary buttons. |
+| `--secondary-foreground` | `oklch(0.178 0.000 89.9)` / `oklch(0.985 0 0)` | Text on secondary. |
+| `--muted` | `oklch(0.966 0.005 258.3)` / `oklch(0.274 0.006 286.033)` | Quiet fills: group headers, code blocks, skeletons. |
 | `--muted-foreground` | `oklch(0.505 0.016 285.938)` / `oklch(0.705 0.015 286.067)` | Secondary text. Must clear 4.5:1 on every surface. |
 | `--faint-foreground` | `oklch(0.606 0.016 285.938)` / `oklch(0.60 0.015 286.067)` | Marks that are not text: chevrons, separators, empty-state icons. |
-| `--accent` | `oklch(0.967 0.001 286.375)` / `oklch(0.274 0.006 286.033)` | Hover fill in menus and lists. |
-| `--accent-foreground` | `oklch(0.21 0.006 285.885)` / `oklch(0.985 0 0)` | Text on accent. |
-| `--border` | `oklch(0.945 0.003 286.32)` / `oklch(1 0 0 / 6%)` | Dividers and table borders. |
-| `--input` | `oklch(0.92 0.004 286.32)` / `oklch(1 0 0 / 15%)` | Input borders. Also fills pressed display chips and switches that are off, unless `display-chip-pressed-background` and `switch-unchecked-background` are set. |
-| `--ring` | `oklch(0.705 0.015 286.067)` / `oklch(0.552 0.016 285.938)` | Focus ring. |
-| `--sidebar` | `oklch(0.964435 0.001327 286.375)` / `oklch(0.21 0.006 285.885)` | Sidebar background (shadcn sidebar). |
+| `--accent` | `oklch(0.966 0.005 258.3)` / `oklch(0.274 0.006 286.033)` | Hover fill in menus and lists. |
+| `--accent-foreground` | `oklch(0.178 0.000 89.9)` / `oklch(0.985 0 0)` | Text on accent. |
+| `--border` | `oklch(0.935 0.006 250)` / `oklch(1 0 0 / 6%)` | Dividers and table borders. |
+| `--input` | `oklch(0.895 0.008 250)` / `oklch(1 0 0 / 15%)` | Input borders. Also fills pressed display chips and switches that are off, unless `display-chip-pressed-background` and `switch-unchecked-background` are set. |
+| `--ring` | `oklch(0.530 0.190 257.2)` / `oklch(0.552 0.016 285.938)` | Focus ring. |
+| `--sidebar` | `oklch(0.968 0.006 252)` / `oklch(0.21 0.006 285.885)` | Sidebar background (shadcn sidebar). |
 | `--sidebar-foreground` | `oklch(0.141 0.005 285.823)` / `oklch(0.985 0 0)` | Sidebar text. |
-| `--sidebar-primary` | `oklch(0.21 0.006 285.885)` / `oklch(0.488 0.243 264.376)` | Sidebar primary marks. |
-| `--sidebar-primary-foreground` | `oklch(0.985 0 0)` | Text on sidebar primary. |
-| `--sidebar-accent` | `oklch(0.935 0.003 286.375)` / `oklch(0.274 0.006 286.033)` | Rail hover and active fill. |
-| `--sidebar-accent-foreground` | `oklch(0.21 0.006 285.885)` / `oklch(0.985 0 0)` | Text on sidebar accent. |
-| `--sidebar-border` | `oklch(0.92 0.004 286.32)` / `oklch(1 0 0 / 10%)` | Sidebar borders. |
-| `--sidebar-ring` | `oklch(0.705 0.015 286.067)` / `oklch(0.552 0.016 285.938)` | Sidebar focus ring. |
-| `--brand` | `oklch(0.56079497 0.19449888 256.41258418)` / `oklch(0.65 0.16 255)` | Product colour: links, checkboxes, selection highlights. |
-| `--brand-foreground` | `oklch(0.985 0 0)` | Text on brand. |
+| `--sidebar-primary` | `oklch(0.530 0.190 257.2)` / `oklch(0.488 0.243 264.376)` | Sidebar primary marks. |
+| `--sidebar-primary-foreground` | `oklch(1 0 0)` / `oklch(0.985 0 0)` | Text on sidebar primary. |
+| `--sidebar-accent` | `oklch(0.945 0.010 250)` / `oklch(0.274 0.006 286.033)` | Rail hover and active fill. |
+| `--sidebar-accent-foreground` | `oklch(0.178 0.000 89.9)` / `oklch(0.985 0 0)` | Text on sidebar accent. |
+| `--sidebar-border` | `oklch(0.922 0.006 250)` / `oklch(1 0 0 / 10%)` | Sidebar borders. |
+| `--sidebar-ring` | `oklch(0.530 0.190 257.2)` / `oklch(0.552 0.016 285.938)` | Sidebar focus ring. |
+| `--brand` | `oklch(0.530 0.190 257.2)` / `oklch(0.65 0.16 255)` | Product colour: links, checkboxes, selection highlights. |
+| `--brand-foreground` | `oklch(1 0 0)` / `oklch(0.985 0 0)` | Text on brand. |
 | `--button-primary` | `--primary` | Primary button fill when it should differ from `primary`. |
 | `--button-primary-foreground` | `--primary-foreground` | Primary button text. |
 | `--button-primary-border` | `--button-primary` | Primary button border. |

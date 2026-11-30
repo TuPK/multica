@@ -20,14 +20,14 @@ run.
 | **D. Weekly review** | The `Weekly review` routine | Analyst reads won, lost and stale accounts and writes lessons; Writer proposes template changes; Checker reviews |
 | **E. Source onboarding** | An issue titled "Thêm nguồn: <link or description>", a lane that is new, or a source that has died | Scout runs the onboarding in sales-source-builder; the result is `active` or a stated stop state |
 | **F. Share and dig** | An issue titled "Chia sẻ: <link or pasted text>", or a shared CSV | Scout classifies the share, identifies the organisation, scores it, and creates or updates the account; Writer drafts a public reply or a message; Checker reviews |
-| **G. Won deal** | An opportunity becomes `won` | Post the handoff packet, then `multica squad handoff <request-id>` (see below) |
+| **G. Won deal** | An opportunity becomes `won` | Post the handoff packet, then `delegora squad handoff <request-id>` (see below) |
 
 Anything else: say which route fits in one comment and take the nearest one. A request that fits none is set to `blocked`
 with the question.
 
 ## Calibration (route A), day zero
 
-1. Read the KB: `multica knowledge search "<lane topic>" --kb sales`, then the company base for `product_brief`,
+1. Read the KB: `delegora knowledge search "<lane topic>" --kb sales`, then the company base for `product_brief`,
    `gtm_plan`, `market_report`, `customer_insight`, `competitor_profile`, `playbook` and `policy`. Read the project list
    too. Take the workspace language and time zone for the defaults.
 2. Draft what is missing with `confidence: low`: `sales_offer`, `sales_icp`, and a `sales_lane` in status `draft` with its
@@ -36,7 +36,7 @@ with the question.
 3. If there is no offer and no ICP and nothing can be inferred from the KB, do not guess. File one proposal asking for the
    minimum: what is sold, to whom, and where (see step 4), and stop the run.
 4. File one proposal, `decision`, with at most three questions. The command is
-   `multica proposal create --squad "Sales Loop" --title "<lane>: calibration" --summary "<the three questions with your draft answers>" --evidence <link to the offer and ICP documents> --recommendation "<the lane as drafted>" --option "confirm the draft" --option "change the draft" --cost-risk "<cost and risk, one line>" --ask "answer the three questions in your decision note"`. The three questions:
+   `delegora proposal create --squad "Sales Loop" --title "<lane>: calibration" --summary "<the three questions with your draft answers>" --evidence <link to the offer and ICP documents> --recommendation "<the lane as drafted>" --option "confirm the draft" --option "change the draft" --cost-risk "<cost and risk, one line>" --ask "answer the three questions in your decision note"`. The three questions:
    - what you sell (confirm the drafted offer);
    - who you sell to and where (confirm the lane);
    - what must never be said (confirm the limits).
@@ -54,7 +54,7 @@ with the question.
 When an opportunity reaches `won` (the notes say so, or a person sets it), the squad hands the deal to the delivery squad if the boss set a handoff rule for this squad:
 
 1. Post one handoff packet comment on the deal's issue: the opportunity document id, the account's name and contact path (with its `contact_source`), the approved quote from the opportunity's `## Quote (draft)` as the person approved it, the lane, and the open questions the boss must answer before delivery.
-2. Run `multica squad handoff <request-id>` on the deal's issue. The platform reads the squad's rule: `off` leaves the handoff to the boss, `ask` waits for approval, `auto` hands it off. Report the answer in the snapshot.
+2. Run `delegora squad handoff <request-id>` on the deal's issue. The platform reads the squad's rule: `off` leaves the handoff to the boss, `ask` waits for approval, `auto` hands it off. Report the answer in the snapshot.
 3. Never hand off a deal that is not `won`, and never a quote that a person has not approved.
 
 ## Weekly scan (route B)

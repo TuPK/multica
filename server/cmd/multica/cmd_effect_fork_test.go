@@ -2,7 +2,7 @@ package main
 
 import "testing"
 
-// TestDeclareExitCodes: `multica effect declare` exits 0 when the action may run, 3
+// TestDeclareExitCodes: `delegora effect declare` exits 0 when the action may run, 3
 // when it waits for the person, and 4 when the policy blocks it (durable spec 4.5).
 func TestDeclareExitCodes(t *testing.T) {
 	cases := map[string]int{

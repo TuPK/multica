@@ -28,7 +28,7 @@ const flowSweepPage = 200
 // request has no task to close: it plans, or reports the missing grounds.
 const (
 	flowRetryNote     = "An earlier run on this task ended without closing it. Read the task again, take a different approach, and close it with the commands in its description."
-	flowRetryLeadNote = "An earlier run on this request ended without a plan. Read the request again, post your plan, then run `multica issue flow plan <id>`. If the grounds are missing, run it with `--blocked`, `--missing` and `--reason` instead."
+	flowRetryLeadNote = "An earlier run on this request ended without a plan. Read the request again, post your plan, then run `delegora issue flow plan <id>`. If the grounds are missing, run it with `--blocked`, `--missing` and `--reason` instead."
 )
 
 var flowSweepCursor struct {

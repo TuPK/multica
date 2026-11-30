@@ -186,11 +186,11 @@ Delegora は最近の実行が継続的に失敗していないか定期的に�
 ## CLI を使う
 
 ```bash
-multica autopilot get <autopilot-id> --output json
-multica autopilot trigger <autopilot-id>
-multica autopilot runs <autopilot-id>
-multica autopilot deliveries <autopilot-id>
-multica autopilot trigger-rotate-url <autopilot-id> <trigger-id>
+delegora autopilot get <autopilot-id> --output json
+delegora autopilot trigger <autopilot-id>
+delegora autopilot runs <autopilot-id>
+delegora autopilot deliveries <autopilot-id>
+delegora autopilot trigger-rotate-url <autopilot-id> <trigger-id>
 ```
 
 `autopilot get` はデフォルトで `webhook_token`、`webhook_path`、`webhook_url` を `null` にし、代わりに `has_webhook_token` と `webhook_token_hint` を返します。実際の認証情報が必要な場合に限り `--show-secrets` を追加してください。CLI は警告を stderr に出力するので、パイプした JSON には影響しません。

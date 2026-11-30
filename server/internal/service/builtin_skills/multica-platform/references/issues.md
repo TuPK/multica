@@ -11,7 +11,7 @@ Product contracts the runtime brief does not fully encode.
 - [Charts and files in a comment](#charts-and-files-in-a-comment)
 - [Incorrect to correct](#incorrect-to-correct)
 
-To attach a local file to an existing issue description, use `multica issue update <id> --attachment <local-path>`. The CLI appends the file's Markdown reference to the end of the description; to replace an image, also remove the old reference with `multica issue edit-description <id> --old <old reference> --new ""`. Do not put local filesystem paths in the description.
+To attach a local file to an existing issue description, use `delegora issue update <id> --attachment <local-path>`. The CLI appends the file's Markdown reference to the end of the description; to replace an image, also remove the old reference with `delegora issue edit-description <id> --old <old reference> --new ""`. Do not put local filesystem paths in the description.
 
 ## PR linking
 
@@ -71,7 +71,7 @@ from branch names, GitHub search, memory, or stale values left on the issue by
 an earlier run.
 
 ```bash
-multica issue pull-requests <issue-id> --output json
+delegora issue pull-requests <issue-id> --output json
 ```
 
 Returns `{"pull_requests": [...], ...}`. Each element of `pull_requests` exposes:
@@ -106,7 +106,7 @@ If the command returns no linked PRs after a PR was opened, check the syntax
 first: the key must be in the PR title or branch, or right after a closing
 keyword in the body — a bare body mention does not count. When the syntax is the
 problem, editing the title re-runs the scan. Otherwise link the synced PR with
-`multica issue pull-requests link <issue-id> <pr-url>`; that also restores a PR
+`delegora issue pull-requests link <issue-id> <pr-url>`; that also restores a PR
 someone removed (removed PRs stay off until relinked). `unlink <issue-id> <pr>`
 (URL, number, or id) removes one and keeps it removed.
 
@@ -144,8 +144,8 @@ condition tree, relative due dates, project status — which `issue list`
 cannot express.
 
 ```bash
-multica view list --output json
-multica view issues "Bugs" --output json --fields identifier,title,status
+delegora view list --output json
+delegora view issues "Bugs" --output json --fields identifier,title,status
 ```
 
 `<view>` is an ID, ID prefix, or exact name. Pages hold at most 100 issues;
@@ -159,16 +159,16 @@ the same view the app saves: it appears in the owner's sidebar and stays
 editable in the app.
 
 ```bash
-multica view create --name "Open bugs" --label Bug --status done,cancelled --negate status --view-mode list
-multica view update "Open bugs" --priority urgent,high --visibility workspace
-multica view duplicate "Open bugs" --name "Urgent bugs" --priority urgent
-multica view delete "Urgent bugs"
+delegora view create --name "Open bugs" --label Bug --status done,cancelled --negate status --view-mode list
+delegora view update "Open bugs" --priority urgent,high --visibility workspace
+delegora view duplicate "Open bugs" --name "Urgent bugs" --priority urgent
+delegora view delete "Urgent bugs"
 ```
 
 - Filter flags take names (status, label, project, member, agent) and resolve
   them before writing; `--property` takes the `issue list --property` forms,
   `--negate <filter>` makes a filter "is not". Layout flags (`--view-mode`,
-  `--grouping`, `--sort`, ...) are in `multica view create --help`.
+  `--grouping`, `--sort`, ...) are in `delegora view create --help`.
 - `--scope` (`workspace` default, `my`, or a project via `--project <name>`)
   is fixed at creation. Views start private and owned by the runtime owner.
 - `update` changes only what its flags name; a list flag replaces that
@@ -189,15 +189,15 @@ values are validated against the definition (select options, date format,
 http(s) URL, member reference, free-form text/URL lists), visible in the
 issue sidebar, and addressed by name.
 
-- Read what exists before writing: `multica property list` shows the catalog;
-  `multica issue property list <issue-id>` shows values set on the issue.
+- Read what exists before writing: `delegora property list` shows the catalog;
+  `delegora issue property list <issue-id>` shows values set on the issue.
 - Set values by property name and option name — the CLI translates to ids:
 
 ```bash
-multica issue property set <issue-id> --name Environment --value staging
-multica issue property set <issue-id> --name Platforms --value "iOS,Android"
-multica issue property set <issue-id> --name Reviewer --value Bohan
-multica issue property unset <issue-id> --name Environment
+delegora issue property set <issue-id> --name Environment --value staging
+delegora issue property set <issue-id> --name Platforms --value "iOS,Android"
+delegora issue property set <issue-id> --name Reviewer --value Bohan
+delegora issue property unset <issue-id> --name Environment
 ```
 
 - A validation error lists the legal options — fix the value and retry.
@@ -223,10 +223,10 @@ multica issue property unset <issue-id> --name Environment
 - `issue list` filters and sorts by property with the same name addressing:
 
 ```bash
-multica issue list --property "Impact=High" --property "Impact=Medium" --output json
-multica issue list --property "QA Status=__none__" --status in_review --output json
-multica issue list --property "Effort>=3" --property "Due<2026-10-01" --output json
-multica issue list --sort property:Impact --direction desc --output json
+delegora issue list --property "Impact=High" --property "Impact=Medium" --output json
+delegora issue list --property "QA Status=__none__" --status in_review --output json
+delegora issue list --property "Effort>=3" --property "Due<2026-10-01" --output json
+delegora issue list --sort property:Impact --direction desc --output json
 ```
 
 - `--property` takes one `Name=Value` per flag. Repeating the same property
@@ -257,8 +257,8 @@ multica issue list --sort property:Impact --direction desc --output json
   no `property list` call is needed:
 
 ```bash
-multica issue list --status in_progress --output json --resolve-properties
-multica issue get <issue-id> --resolve-properties
+delegora issue list --status in_progress --output json --resolve-properties
+delegora issue get <issue-id> --resolve-properties
 ```
 
   Read `display` for a single value and `display_values` for a multi-value
@@ -320,7 +320,7 @@ archived statuses remain readable via an explicit status filter.
   task itself.
   A cancelled issue may also be marked as a **duplicate** of another issue.
   When you cancel an issue because the work already exists elsewhere, mark it
-  with `multica issue status <id> cancelled --duplicate-of <original>` rather
+  with `delegora issue status <id> cancelled --duplicate-of <original>` rather
   than cancelling and explaining in a comment: only the mark links the two.
   The original must not itself be a duplicate, and an issue that others are
   marked as duplicates of cannot be marked; the command reports both refusals.
@@ -330,7 +330,7 @@ archived statuses remain readable via an explicit status filter.
   status other than `cancelled` removes the mark, so reopen a duplicate only
   when it is really separate work. Marking logs `duplicate_marked` on the
   duplicate and `duplicate_added` on the original; removing the mark logs
-  `duplicate_unmarked` / `duplicate_removed` (`multica issue timeline --action`).
+  `duplicate_unmarked` / `duplicate_removed` (`delegora issue timeline --action`).
 - **Failed issue-triggered tasks** may roll an issue from `in_progress` back to
   `todo` when no active task / retry remains — that is the main server-owned
   status write on the agent-run path.
@@ -356,8 +356,8 @@ while a turn is running, and most turns never need it. Ask the server on the
 turns that do — before opening a PR against code a sibling issue also touches:
 
 ```bash
-multica issue runs <issue-id> --active --output json     # in-flight runs on this issue
-multica issue runs <issue-id> --siblings --output json   # ...and across the sub-issue family
+delegora issue runs <issue-id> --active --output json     # in-flight runs on this issue
+delegora issue runs <issue-id> --siblings --output json   # ...and across the sub-issue family
 ```
 
 `--active` drops the execution history and returns only `queued` / `dispatched`
@@ -369,7 +369,7 @@ open a second PR against the same code.
 
 The family read returns a compact row — task, issue, agent, status, started —
 not the full execution-log record. If you need a run's detail, follow the task
-id with `multica issue run-messages`.
+id with `delegora issue run-messages`.
 
 Rows come back running-first, newest-first within a status, and the family read
 is capped at 20. When the cap truncates the answer the CLI prints a warning on
@@ -438,7 +438,7 @@ MUL-123: fix login redirect        # correct — links the PR
 
 ## Issue wakeups
 
-Use `multica issue wakeup` to arrange a future ordinary run, then finish the
+Use `delegora issue wakeup` to arrange a future ordinary run, then finish the
 current run. A wakeup persists on the issue; it is not a sleeping process.
 
 - `wakeup events` lists supported business facts. These work with plugins disabled.
@@ -447,20 +447,20 @@ current run. A wakeup persists on the issue; it is not a sleeping process.
 - A condition lets the platform check a stored fact itself and wake the target only when it holds. Pass exactly one `--until-*` flag and no `--event`, `--task-id` or actor/agent filter; the rule stays `kind=event`. The platform checks about every 30 seconds, so a condition that already holds fires on the next check, except `--until-pr checks`, which ignores results that finished before registration. A condition wakes once by default. With `--mode continuous` it fires again only after the predicate turns false or the facts behind it change (a new check result or PR head, another linked PR merging, a resolved conflict coming back, the number of sub-issues changing).
 
 ```bash
-multica issue wakeup create <issue> --until-status in_review --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-pr checks --expires-in 2h --on-timeout wake --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-pr merged --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-pr conflicts --mode continuous --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-children-done --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-children-done --stage 2 --instruction-file ./instruction.md
-multica issue wakeup create <issue> --until-issue <other-issue-id> --until-issue-state done --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-status in_review --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-pr checks --expires-in 2h --on-timeout wake --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-pr merged --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-pr conflicts --mode continuous --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-children-done --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-children-done --stage 2 --instruction-file ./instruction.md
+delegora issue wakeup create <issue> --until-issue <other-issue-id> --until-issue-state done --instruction-file ./instruction.md
 ```
 
 - `--until-status KEY` — this issue's status is that key (built-in or one of the workspace's statuses).
 - `--until-pr checks` — a linked pull request's checks finished, passing or failing, on its current head. `--until-pr merged` — a linked pull request merged. `--until-pr conflicts` — an open linked GitHub pull request has merge conflicts on its current head, for example after another PR merged into its base; with `--mode continuous` it fires again each time a resolved conflict comes back or a new head is still conflicting. With several linked pull requests, any one satisfies it. These conditions inspect only PRs linked directly to this issue; they do not inherit a parent issue's PRs. Checks and conflicts also require server-side GitHub snapshots; conflicts are not detected on Forgejo, Gitea or GitLab pull requests. A missing link or snapshot is recorded in the rule's `last_error` and retried automatically rather than rejecting the rule.
 - `--until-children-done` — every sub-issue, staged or not, is closed (`done` or `cancelled`). With `--stage N` it waits only for staged sub-issues up to stage N, and stage N must have at least one. A parent with no sub-issues never fires. The parent's assignee already gets the sub-issue wakeup described under Stages in `references/sub-issues.md`; do not add this condition for the same wake.
 - `--until-issue ISSUE` — another issue in this workspace (identifier or UUID) reaches `--until-issue-state`: `done` (default), `ended` (done or cancelled), `in_review`, or `blocked`. This is how to wait on another issue; `--event` rules only see events on the issue they are registered on. Register it on the issue whose run should wake: a squad leader waiting on a sub-issue registers it on the squad's issue, so the run keeps the squad context.
-- The same form also accepts `--until-assignee member|agent|squad:ID`, `--until-label LABEL_ID`, and `--until-property PROPERTY_ID=VALUE` (VALUE may be JSON). `multica issue wakeup create --help` lists them.
+- The same form also accepts `--until-assignee member|agent|squad:ID`, `--until-label LABEL_ID`, and `--until-property PROPERTY_ID=VALUE` (VALUE may be JSON). `delegora issue wakeup create --help` lists them.
 - `wakeup create <issue> --kind at --after 10m --instruction-file ./instruction.md` schedules one run. Alternatively use `--at <RFC3339>`.
 - `wakeup create <issue> --kind every --every 1h --instruction-file ./instruction.md` schedules a repeating check. Or use `--kind cron --cron '0 * * * *' --timezone Asia/Shanghai`.
 - `--max-fires N` (1–1000) caps how many runs a repeating rule starts: every, cron, or `--mode continuous`. A once rule rejects it. Continuous event rules, conditions included, default to 20. The run that reaches the cap is still created, then the rule pauses with `paused_reason=max_fires`. Turning the rule back on clears the pause and restarts the count.

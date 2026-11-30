@@ -136,7 +136,7 @@ Abra **Equipe → Todos os agentes → Engineer** para conferir o resultado: o m
 
 O código do site fica em um repositório no GitHub. Se o seu computador tiver a [GitHub CLI](https://cli.github.com) (`gh`) instalada e autenticada, um agente pode criar e registrar o repositório para você também.
 
-No **Chat**, inicie uma conversa com **Engineer** e peça que crie um repositório vazio no GitHub chamado `personal-website` na sua conta e, em seguida, registre-o neste espaço de trabalho com `multica repo add`. O Engineer cria o repositório, faz o registro e responde com a URL:
+No **Chat**, inicie uma conversa com **Engineer** e peça que crie um repositório vazio no GitHub chamado `personal-website` na sua conta e, em seguida, registre-o neste espaço de trabalho com `delegora repo add`. O Engineer cria o repositório, faz o registro e responde com a URL:
 
 ![Engineer confirmando que personal-website foi criado e registrado](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -225,7 +225,7 @@ Antes de aprovar, você quer duas coisas: conferir o site ao vivo no navegador e
 
 Clique em **Perguntar ao Delegora** no canto inferior direito da barra de status (ou pressione `⌘J` / `⇧⌘J`), selecione **Engineer**, digite `@SITE-1` para anexar o contexto desta tarefa e faça as duas perguntas.
 
-O Engineer responde direto dentro da janela flutuante: iniciou o servidor de desenvolvimento com `multica env start web` e explica que o PR #1 não tinha `SITE-1` no nome da branch nem no título, então a vinculação automática não o capturou — e que ele já atualizou o título do PR.
+O Engineer responde direto dentro da janela flutuante: iniciou o servidor de desenvolvimento com `delegora env start web` e explica que o PR #1 não tinha `SITE-1` no nome da branch nem no título, então a vinculação automática não o capturou — e que ele já atualizou o título do PR.
 
 ![Chat rápido flutuante aberto pela barra de status inferior em SITE-1](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -253,7 +253,7 @@ Clique em **Web app** em **Ambientes** para abrir `http://localhost:41000` no na
 
 Essa revisão revelou dois hábitos recorrentes: o Engineer abriu um PR sem o ID da tarefa (quebrando a vinculação automática) e gastou tempo extra tirando capturas de tela repetitivas para autoverificação quando você prefere revisar ao vivo no navegador via **Ambientes**.
 
-Como ambos valem para toda tarefa futura, grave-os nas instruções do Engineer em vez de repeti-los em novas tarefas. Um agente pode atualizar a própria configuração por meio de `multica agent update` — basta pedir no mesmo chat:
+Como ambos valem para toda tarefa futura, grave-os nas instruções do Engineer em vez de repeti-los em novas tarefas. Um agente pode atualizar a própria configuração por meio de `delegora agent update` — basta pedir no mesmo chat:
 
 ![Pedindo ao Engineer no Chat para salvar ambas as regras nas próprias instruções](/images/docs/tutorial-chat-update-instructions.webp)
 

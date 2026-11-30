@@ -12,7 +12,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica initiative` reads the pipeline and moves initiatives (spec 3.1). The
+// `delegora initiative` reads the pipeline and moves initiatives (spec 3.1). The
 // server decides who may do what; the CLI only sends the request.
 var initiativeCmd = &cobra.Command{
 	Use:   "initiative",

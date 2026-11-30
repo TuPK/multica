@@ -28,7 +28,7 @@ Les portes d'étape sont déposées par le système lorsqu'une étape de porte e
 Un squad dépose avec la CLI, ou avec l'API pour les types que la CLI ne couvre pas. Le formulaire de décision est le formulaire par défaut :
 
 ```bash
-multica proposal create --squad "Market Research" --title "Pilot usage pricing" \
+delegora proposal create --squad "Market Research" --title "Pilot usage pricing" \
   --summary "..." --evidence https://example.com/study --recommendation "..." \
   --option "Keep flat pricing" --option "Usage pricing for pilots" \
   --cost-risk "..." --ask "Approve a two-week pilot" --handoff-squad "Build"
@@ -40,9 +40,9 @@ Les autres commandes :
 
 | Commande | Rôle |
 | --- | --- |
-| `multica proposal list --state pending --squad "Build"` | Liste les propositions, les plus récentes d'abord. États : `pending`, `approved`, `rejected`, `revising` et `expired`. |
-| `multica proposal revise <proposal-id> ...` | Redépose une proposition que vous avez renvoyée pour modifications. Toutes les sections sont à nouveau obligatoires. |
-| `multica proposal decide <proposal-id> --decision approve` | Approuve ou rejette. `--note` est facultatif à l'approbation. Une porte de la phase d'exploitation exige `--outcome continue`, `scale` ou `sunset` pour être approuvée. |
+| `delegora proposal list --state pending --squad "Build"` | Liste les propositions, les plus récentes d'abord. États : `pending`, `approved`, `rejected`, `revising` et `expired`. |
+| `delegora proposal revise <proposal-id> ...` | Redépose une proposition que vous avez renvoyée pour modifications. Toutes les sections sont à nouveau obligatoires. |
+| `delegora proposal decide <proposal-id> --decision approve` | Approuve ou rejette. `--note` est facultatif à l'approbation. Une porte de la phase d'exploitation exige `--outcome continue`, `scale` ou `sunset` pour être approuvée. |
 
 Les agents ne peuvent pas décider de propositions. Le serveur refuse une décision venant d'un agent, y compris celle du secrétaire.
 

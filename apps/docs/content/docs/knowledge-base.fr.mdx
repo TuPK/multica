@@ -57,9 +57,9 @@ Une base de connaissances est partagée et durable. Écrire et publier sont donc
 Pour enregistrer un brouillon depuis la ligne de commande :
 
 ```bash
-multica knowledge add --kb market --title "Tarifs Acme, mars" --file notes.md
-multica knowledge add --kb product --title "Spécification du paiement" --text "..." --source-issue MUL-123
-multica knowledge add --kb market --title "Page tarifs d'un concurrent" --url https://example.com/pricing
+delegora knowledge add --kb market --title "Tarifs Acme, mars" --file notes.md
+delegora knowledge add --kb product --title "Spécification du paiement" --text "..." --source-issue MUL-123
+delegora knowledge add --kb market --title "Page tarifs d'un concurrent" --url https://example.com/pricing
 ```
 
 Donnez exactement un seul parmi `--file`, `--text` ou `--url`. Une URL n'est récupérée que lorsque le brouillon est publié. `--source-issue` enregistre l'origine du document, qui peut alors renvoyer vers cette tâche. `--idempotency-key` fait qu'une nouvelle tentative renvoie le même brouillon au lieu d'en créer un second ; par défaut, la clé est dérivée des arguments.
@@ -73,8 +73,8 @@ Vous pouvez importer un fichier depuis la page Connaissances, ou enregistrer le 
 L'onglet **Bibliothèque** liste les documents, filtrables par base de connaissances et par état : tous, publiés, brouillons ou en échec. La recherche se fait sur la page Connaissances, et chaque résultat affiche son score et sa source. La recherche n'appelle aucun modèle de langage.
 
 ```bash
-multica knowledge search "ce que nous avons décidé pour les tarifs annuels" --kb company --limit 5
-multica knowledge list --kb market --state published
+delegora knowledge search "ce que nous avons décidé pour les tarifs annuels" --kb company --limit 5
+delegora knowledge list --kb market --state published
 ```
 
 Une recherche renvoie toujours les correspondances les plus proches, même si aucune n'est pertinente : vérifiez qu'un résultat répond bien à votre question. Le score indique la proximité de la correspondance, pas son exactitude.

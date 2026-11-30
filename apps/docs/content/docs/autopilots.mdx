@@ -186,11 +186,11 @@ Pausing manually stops schedules, webhooks, and **Run now**. Deletion is actuall
 ## Use the CLI
 
 ```bash
-multica autopilot get <autopilot-id> --output json
-multica autopilot trigger <autopilot-id>
-multica autopilot runs <autopilot-id>
-multica autopilot deliveries <autopilot-id>
-multica autopilot trigger-rotate-url <autopilot-id> <trigger-id>
+delegora autopilot get <autopilot-id> --output json
+delegora autopilot trigger <autopilot-id>
+delegora autopilot runs <autopilot-id>
+delegora autopilot deliveries <autopilot-id>
+delegora autopilot trigger-rotate-url <autopilot-id> <trigger-id>
 ```
 
 `autopilot get` sets `webhook_token`, `webhook_path`, and `webhook_url` to `null` by default, and returns `has_webhook_token` plus `webhook_token_hint` instead. Add `--show-secrets` only when you intentionally need the live credential; the CLI prints its warning to stderr, so piped JSON is unaffected.

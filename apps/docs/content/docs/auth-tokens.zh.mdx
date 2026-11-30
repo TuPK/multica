@@ -33,19 +33,19 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## CLI 与 PAT
 
-运行 `multica login` 时，CLI 会通过浏览器完成登录，再创建一个有效期为 90 天的 PAT，保存到当前 profile 的配置文件：
+运行 `delegora login` 时，CLI 会通过浏览器完成登录，再创建一个有效期为 90 天的 PAT，保存到当前 profile 的配置文件：
 
 ```text
 ~/.multica/config.json
 ~/.multica/profiles/<name>/config.json
 ```
 
-守护进程使用同一个 PAT 连接 Delegora。带过期时间的 `mul_` PAT 在剩余有效期不足 7 天时自动续期，延长到当时起 90 天后。续期失败不会改变令牌本身；令牌已经过期或被吊销时，需要重新运行 `multica login`。
+守护进程使用同一个 PAT 连接 Delegora。带过期时间的 `mul_` PAT 在剩余有效期不足 7 天时自动续期，延长到当时起 90 天后。续期失败不会改变令牌本身；令牌已经过期或被吊销时，需要重新运行 `delegora login`。
 
 无浏览器环境可以先在 Web 中创建 PAT，再让 CLI 安全地提示输入：
 
 ```bash
-multica login --token
+delegora login --token
 ```
 
 ## 在 API 请求中使用 PAT
@@ -71,7 +71,7 @@ curl https://api.multica.ai/api/issues \
 
 ## 退出登录与吊销
 
-`multica auth logout` 只删除当前 CLI profile 中保存的 PAT；Web 退出登录只删除当前浏览器的 cookie。它们不会吊销服务器上的个人访问令牌。
+`delegora auth logout` 只删除当前 CLI profile 中保存的 PAT；Web 退出登录只删除当前浏览器的 cookie。它们不会吊销服务器上的个人访问令牌。
 
 如果令牌可能泄露，到 **设置 → API Token** 中立即吊销。吊销后，这个 PAT 无法再次使用，已经保存它的其他电脑和脚本也会失去访问权限。
 

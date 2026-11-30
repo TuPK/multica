@@ -18,7 +18,7 @@ fact. Stop and use `secretary-ask`.
 1. Read the digest for the period the boss asked about:
 
    ```bash
-   multica brief digest --since 24h --json
+   delegora brief digest --since 24h --json
    ```
 
    Use the period the boss named (for example `--since 7d`). If the boss named no
@@ -29,14 +29,14 @@ fact. Stop and use `secretary-ask`.
 
 3. If the digest's `mode` is `floors`, it lists no squads. Read each entry of
    `floors`: its `brief` is the floor chief's report for the day, or `null` when
-   none came in. Drill into a floor with `multica brief digest --floor <id> --json`
+   none came in. Drill into a floor with `delegora brief digest --floor <id> --json`
    only when its `flagged` is `true`.
 
 4. If the digest is empty, fails, or lacks the figure, say so in the reply. Do not
    fill the gap from memory or from an earlier brief.
 
 5. Reply with the figure, the period, and the source, in one or two short sentences, with
-   `multica chat reply --session <session-id> --file <file> --kind fact`. The boss sees only
+   `delegora chat reply --session <session-id> --file <file> --kind fact`. The boss sees only
    what you write that way.
 
 ## Reply shape

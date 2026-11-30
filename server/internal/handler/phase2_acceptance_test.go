@@ -491,14 +491,14 @@ func TestPhase2Acceptance_Bullet5_FeedbackIsRecordedAndTheSecretaryReadsIt(t *te
 		t.Fatalf("read the secretary-brief skill: %v", err)
 	}
 	text := string(src)
-	const command = "multica brief feedback --recent 14d --json"
+	const command = "delegora brief feedback --recent 14d --json"
 	if !strings.Contains(text, command) {
 		t.Fatalf("the Secretary's brief skill does not run %q", command)
 	}
 	if !strings.Contains(text, "Record a standing preference in memory") {
 		t.Fatal("the Secretary's brief skill does not say to record standing preferences from feedback")
 	}
-	if strings.Index(text, command) > strings.Index(text, "multica brief digest") {
+	if strings.Index(text, command) > strings.Index(text, "delegora brief digest") {
 		t.Fatal("the feedback read must come before the digest read in the Secretary's brief skill")
 	}
 }

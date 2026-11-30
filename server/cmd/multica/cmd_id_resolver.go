@@ -201,12 +201,12 @@ func resolveIssueRef(ctx context.Context, client *cli.APIClient, input string) (
 	if _, err := normalizeUUIDPrefix(trimmed); err == nil {
 		return resolvedID{}, fmt.Errorf(
 			"issue ref %q looks like a short UUID prefix; short prefixes are no longer supported for issues. "+
-				"Use the issue key (e.g. MUL-123) shown by `multica issue list`, or pass the full UUID (run a list command with --full-id to copy it)",
+				"Use the issue key (e.g. MUL-123) shown by `delegora issue list`, or pass the full UUID (run a list command with --full-id to copy it)",
 			input,
 		)
 	}
 	return resolvedID{}, fmt.Errorf(
-		"issue ref %q is not a recognized issue reference; use the issue key (e.g. MUL-123) shown by `multica issue list`, or pass the full UUID",
+		"issue ref %q is not a recognized issue reference; use the issue key (e.g. MUL-123) shown by `delegora issue list`, or pass the full UUID",
 		input,
 	)
 }
@@ -319,7 +319,7 @@ func resolveTaskRunID(ctx context.Context, client *cli.APIClient, issueID, input
 		return resolvedID{ID: trimmed, Display: trimmed}, nil
 	}
 	if strings.TrimSpace(issueID) == "" {
-		return resolvedID{}, fmt.Errorf("short task run prefixes require --issue <issue-id>; pass a full task UUID or run `multica issue runs <issue-id> --full-id`")
+		return resolvedID{}, fmt.Errorf("short task run prefixes require --issue <issue-id>; pass a full task UUID or run `delegora issue runs <issue-id> --full-id`")
 	}
 	fetch := func(ctx context.Context, client *cli.APIClient) ([]idCandidate, error) {
 		return fetchTaskRunCandidatesForIssue(ctx, client, issueID)
@@ -393,7 +393,7 @@ func resolveProjectIDForNewWork(ctx context.Context, client *cli.APIClient, inpu
 		return resolvedID{}, err
 	}
 	if ref.Archived {
-		return resolvedID{}, fmt.Errorf("project %q is archived and accepts no new work; restore it first with: multica project restore %s", ref.Display, ref.ID)
+		return resolvedID{}, fmt.Errorf("project %q is archived and accepts no new work; restore it first with: delegora project restore %s", ref.Display, ref.ID)
 	}
 	return ref, nil
 }

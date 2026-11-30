@@ -172,7 +172,7 @@ func TestRunDaemonLogsAnnouncesResolvedPath(t *testing.T) {
 	}
 }
 
-// The announcement goes to stderr, so `multica daemon logs | grep ...` and a
+// The announcement goes to stderr, so `delegora daemon logs | grep ...` and a
 // redirect to a file keep seeing log content only.
 func TestRunDaemonLogsAnnouncementDoesNotPolluteStdout(t *testing.T) {
 	clearDaemonTaskEnv(t)

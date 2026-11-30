@@ -68,7 +68,7 @@ func TestBuildMetaSkillContentBriefContent(t *testing.T) {
 		AgentID:          "eve-1",
 	})
 
-	if !strings.Contains(out, "- `multica issue get <id> --output json` — full issue.\n") {
+	if !strings.Contains(out, "- `delegora issue get <id> --output json` — full issue.\n") {
 		t.Errorf("brief is missing the `issue get` one-liner\n---\n%s", out)
 	}
 	if strings.Contains(out, "Get full issue details.") {
@@ -76,7 +76,7 @@ func TestBuildMetaSkillContentBriefContent(t *testing.T) {
 	}
 }
 
-// TestBuildMetaSkillContentDocsFollowFlag pins that the `multica doc` command
+// TestBuildMetaSkillContentDocsFollowFlag pins that the `delegora doc` command
 // and the mention://doc form reach the brief only when the server's docs_v1
 // flag is on, so a deployment without Docs never points agents at it.
 func TestBuildMetaSkillContentDocsFollowFlag(t *testing.T) {
@@ -84,7 +84,7 @@ func TestBuildMetaSkillContentDocsFollowFlag(t *testing.T) {
 
 	for _, enabled := range []bool{false, true} {
 		out := buildMetaSkillContent("claude", TaskContextForEnv{IssueID: "issue-1", DocsEnabled: enabled})
-		for _, line := range []string{"`multica doc list|search|get|create|edit|update|move|history|restore|comment|folder`", "mention://doc/<doc-id>"} {
+		for _, line := range []string{"`delegora doc list|search|get|create|edit|update|move|history|restore|comment|folder`", "mention://doc/<doc-id>"} {
 			if got := strings.Contains(out, line); got != enabled {
 				t.Errorf("DocsEnabled=%v: brief contains %q = %v\n---\n%s", enabled, line, got, out)
 			}
@@ -153,7 +153,7 @@ func TestBuildMetaSkillContentSlimKindMatrix(t *testing.T) {
 		{"## Available Commands", allKinds},
 		{"## Issue Body Formatting", allKinds},
 		{"### Workflow", allKinds},
-		{"## Important: Always Use the `multica` CLI", allKinds},
+		{"## Important: Always Use the `delegora` CLI", allKinds},
 		{"## Output", allKinds},
 		{"## Comment Formatting", issueKinds},
 		{"## Repositories", map[taskKind]bool{
@@ -250,7 +250,7 @@ func TestQuickCreateBriefOwnsRunAndOutputRules(t *testing.T) {
 		"Run exactly one `" + multicaCLICommand() + " issue create --output json` invocation",
 		"Do not retry for any reason",
 		// no issue to query, transition, or comment on
-		"Do NOT call `multica issue get`, `multica issue status`, or `multica issue comment add`",
+		"Do NOT call `delegora issue get`, `delegora issue status`, or `delegora issue comment add`",
 		// the success line, and the reason it must not be scraped or
 		// prefix-guessed: workspaces set their own issue prefix, so a
 		// successful create must not read as failed
@@ -278,7 +278,7 @@ func TestQuickCreateBriefOwnsRunAndOutputRules(t *testing.T) {
 	}
 	for _, banned := range []string{
 		"Created <identifier-or-id>: <title>",
-		"Do NOT call `multica issue comment add`",
+		"Do NOT call `delegora issue comment add`",
 	} {
 		if strings.Contains(outputSection, banned) {
 			t.Errorf("## Output restates workflow rule %q\n---\n%s", banned, outputSection)
@@ -298,8 +298,8 @@ func TestSlimQuickCreateAvailableCommands(t *testing.T) {
 
 	for _, want := range []string{
 		"## Available Commands",
-		"multica issue create --title",
-		"`multica --help`",
+		"delegora issue create --title",
+		"`delegora --help`",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("quick_create slim Available Commands missing %q", want)
@@ -307,15 +307,15 @@ func TestSlimQuickCreateAvailableCommands(t *testing.T) {
 	}
 
 	for _, banned := range []string{
-		"multica issue get <id>",
-		"multica issue comment list <issue-id>",
-		"multica issue update <id>",
-		"multica issue status <id> <status>",
-		"multica issue comment add <issue-id>",
-		"multica issue children <id>",
-		"multica repo checkout <url>",
+		"delegora issue get <id>",
+		"delegora issue comment list <issue-id>",
+		"delegora issue update <id>",
+		"delegora issue status <id> <status>",
+		"delegora issue comment add <issue-id>",
+		"delegora issue children <id>",
+		"delegora repo checkout <url>",
 		"### Squad maintenance",
-		"multica squad member set-role",
+		"delegora squad member set-role",
 	} {
 		if strings.Contains(out, banned) {
 			t.Errorf("quick_create slim Available Commands should NOT advertise %q (hard guardrails forbid the call)", banned)
@@ -394,9 +394,9 @@ func TestBackgroundTaskSafetySlimHardPins(t *testing.T) {
 		"verify readiness",
 		"URL, logs, and stop instructions",
 		"survival as best-effort, not guaranteed",
-		"Never terminate `multica` or `multica.exe` by executable name",
+		"Never terminate `delegora` or `multica.exe` by executable name",
 		"exact child PID you started",
-		"`multica daemon status --output json`",
+		"`delegora daemon status --output json`",
 		"never kill it if it is the reported daemon PID",
 	} {
 		if !strings.Contains(out, want) {

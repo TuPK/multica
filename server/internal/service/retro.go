@@ -189,10 +189,10 @@ func RetroIssueBody(c RetroCandidate) string {
 	}
 	b.WriteString("\n## Root cause\n\nName the cause. Mark an inference as an inference and say what you verified.\n\n")
 	b.WriteString("## What to change\n\nUp to three improvements, each an instruction change, a charter change or a runbook. ")
-	b.WriteString("File each as a proposal with `multica proposal create`, with the evidence and the exact change.\n\n")
+	b.WriteString("File each as a proposal with `delegora proposal create`, with the evidence and the exact change.\n\n")
 	b.WriteString("## Deliverable\n\n")
-	b.WriteString("1. Search what the company already knows: `multica knowledge search \"<topic>\" --kind postmortem`.\n")
-	b.WriteString("2. Publish the postmortem, or the retrospective, as a knowledge document: check its headings with `multica knowledge template postmortem`, then `multica knowledge add --kind postmortem --title \"...\" --file <file>` and publish it.\n")
+	b.WriteString("1. Search what the company already knows: `delegora knowledge search \"<topic>\" --kind postmortem`.\n")
+	b.WriteString("2. Publish the postmortem, or the retrospective, as a knowledge document: check its headings with `delegora knowledge template postmortem`, then `delegora knowledge add --kind postmortem --title \"...\" --file <file>` and publish it.\n")
 	b.WriteString("3. File the improvement proposals, at most three.\n\n")
 	b.WriteString("Close this issue when the document is published and the proposals are filed.\n")
 	return b.String()

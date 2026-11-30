@@ -14,10 +14,10 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// multica issue batch update — one change applied to many issues through
+// delegora issue batch update — one change applied to many issues through
 // POST /api/issues/batch-update. Each issue is written on its own, so the
 // server answers with a result per issue: updated, unchanged, or skipped with
-// a reason. Deletion in batch is `multica issue delete <id>...`.
+// a reason. Deletion in batch is `delegora issue delete <id>...`.
 
 const issueBatchChunkSize = 100
 
@@ -98,7 +98,7 @@ func requireIssueBatchOps(ctx context.Context, client *cli.APIClient) error {
 		return fmt.Errorf("check batch support: %w", err)
 	}
 	if !config.Supported {
-		return errors.New("this server version does not support batch results or dry runs; update the server, or change issues one at a time with `multica issue update`")
+		return errors.New("this server version does not support batch results or dry runs; update the server, or change issues one at a time with `delegora issue update`")
 	}
 	return nil
 }

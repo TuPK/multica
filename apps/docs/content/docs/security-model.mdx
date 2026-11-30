@@ -23,7 +23,7 @@ This is deliberate. Agents are asked to install dependencies, run builds, use yo
 
 Pick whichever fits your infrastructure — they are listed from lightest to strongest:
 
-1. **Dedicated Unix user.** Create a `multica` user, give it only the repositories and credentials the agents need, and run the daemon as that user. Your own account stays untouched.
+1. **Dedicated Unix user.** Create a `delegora` user, give it only the repositories and credentials the agents need, and run the daemon as that user. Your own account stays untouched.
 2. **Container.** Run the daemon in a container with only the mounts and secrets the agents need.
 3. **Virtual machine.** Full isolation, at the cost of provisioning a machine.
 
@@ -51,7 +51,7 @@ On Linux, Codex runs previously ran under the `workspace-write` sandbox with a r
 The daemon logs the effective sandbox mode at warn level when a run starts unsandboxed:
 
 ```bash
-multica daemon logs --lines 200 | grep "codex sandbox"
+delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
 To confirm the effective Codex configuration, read the managed block in the run's `config.toml` under the run's `CODEX_HOME` — the section between the `# BEGIN multica-managed` and `# END multica-managed` markers is written by the daemon on every run.

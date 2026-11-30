@@ -11,7 +11,7 @@ test("scan reads display surfaces only; newHits respects the recorded debt", () 
   r.commit("x");
   const hits = scan({ root: r.dir, files: ["README.md", "server/x.go", "packages/views/locales/en/a.json"] });
   assert.deepEqual(Object.keys(hits).sort(), ["README.md", "packages/views/locales/en/a.json"]);
-  assert.deepEqual(newHits(hits, { "README.md": 1 }).map((b) => b.file), ["packages/views/locales/en/a.json"]);
-  assert.deepEqual(newHits(hits, { "README.md": 1, "packages/views/locales/en/a.json": 1 }), []);
+  assert.deepEqual(newHits(hits, { "README.md": 2 }).map((b) => b.file), ["packages/views/locales/en/a.json"]);
+  assert.deepEqual(newHits(hits, { "README.md": 2, "packages/views/locales/en/a.json": 1 }), []);
   r.cleanup();
 });

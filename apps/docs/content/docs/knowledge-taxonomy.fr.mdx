@@ -20,7 +20,7 @@ La [base de connaissances](/knowledge-base) est organisée par **type**. Un type
 
 ## Types
 
-Chaque type a une clé, une base par défaut, un intervalle de révision en jours, et les titres qu'un brouillon doit comporter. Un brouillon qui ne comporte pas un titre obligatoire est refusé. Ce sont les valeurs par défaut ; `multica knowledge kinds` les liste toutes.
+Chaque type a une clé, une base par défaut, un intervalle de révision en jours, et les titres qu'un brouillon doit comporter. Un brouillon qui ne comporte pas un titre obligatoire est refusé. Ce sont les valeurs par défaut ; `delegora knowledge kinds` les liste toutes.
 
 | Clé | Base | Révision (jours) | Titres obligatoires |
 | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ La liste complète compte 26 types, y compris les rapports de validation, les an
 Un propriétaire ou un administrateur modifie le nom, l'intervalle de révision, les titres obligatoires, le modèle et la base par défaut d'un type :
 
 ```bash
-multica knowledge kinds
-multica knowledge template adr                 # affiche le squelette Markdown
-multica knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
+delegora knowledge kinds
+delegora knowledge template adr                 # affiche le squelette Markdown
+delegora knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
 ```
 
 ## Déposer un document
@@ -52,9 +52,9 @@ multica knowledge kind set adr --review-days 365 --required "Context,Decision,Co
 Les membres et les agents créent des brouillons avec les métadonnées dont le type et l'initiative ont besoin :
 
 ```bash
-multica knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
+delegora knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
   --confidence high --valid-until 2027-01-01 --tag queues --supersedes <old-document-id>
-multica knowledge add --kb ventures --initiative <initiative-id> --stage validate \
+delegora knowledge add --kb ventures --initiative <initiative-id> --stage validate \
   --initiative-folder INI-3-invoicing --kind validation_report --title "Validation" --file validation.md
 ```
 
@@ -71,9 +71,9 @@ Une politique de publication détermine qui publie un brouillon. Chaque base et 
 | `auto` | Le brouillon est publié immédiatement |
 
 ```bash
-multica knowledge policy list
-multica knowledge policy set --scope base --key engineering --mode auto_after_review
-multica knowledge policy unset --scope kind --key runbook
+delegora knowledge policy list
+delegora knowledge policy set --scope base --key engineering --mode auto_after_review
+delegora knowledge policy unset --scope kind --key runbook
 ```
 
 La publication automatique est aussi soumise au [niveau d'autonomie](/autonomy-and-approvals) du squad. Un squad de niveau inférieur à 2 ne publie pas automatiquement, et ses brouillons restent manuels. Les brouillons sans squad d'appartenance ne sont pas publiés automatiquement.
@@ -81,8 +81,8 @@ La publication automatique est aussi soumise au [niveau d'autonomie](/autonomy-a
 Un relecteur enregistre son verdict ainsi :
 
 ```bash
-multica knowledge review <draft-id> --verdict ok
-multica knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
+delegora knowledge review <draft-id> --verdict ok
+delegora knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
 ```
 
 ## Le bibliothécaire
@@ -97,7 +97,7 @@ Le bibliothécaire est un agent du squad Executive Office, mis en place avec l'e
 Sa dernière exécution de chaque routine s'affiche avec :
 
 ```bash
-multica knowledge health
+delegora knowledge health
 ```
 
 ## Évaluation de la recherche
@@ -105,9 +105,9 @@ multica knowledge health
 Les cas d'évaluation sont des questions auxquelles la recherche doit répondre, avec le document ou le type qu'une bonne réponse doit renvoyer. Ils montrent si la base de connaissances trouve encore ce qui compte.
 
 ```bash
-multica knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
-multica knowledge eval list
-multica knowledge eval run
+delegora knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
+delegora knowledge eval list
+delegora knowledge eval run
 ```
 
 `eval run` exécute tous les cas immédiatement et enregistre le taux de réussite, que le condensé signale. Tout propriétaire ou administrateur peut le lancer. Une attente erronée fait baisser le taux de réussite : corrigez le cas plutôt que de l'ignorer.

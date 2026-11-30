@@ -54,7 +54,7 @@ func daemonExitReason(ctx context.Context, runErr error, restartBinary string) s
 	if restartBinary != "" {
 		return "restart into updated binary " + restartBinary
 	}
-	return "shutdown requested through the daemon health endpoint (multica daemon stop or restart)"
+	return "shutdown requested through the daemon health endpoint (delegora daemon stop or restart)"
 }
 
 // unrecordedExitNotice describes a previous daemon that never wrote a reason.

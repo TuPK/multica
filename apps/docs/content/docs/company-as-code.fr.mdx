@@ -12,7 +12,7 @@ Seuls les propriétaires et les administrateurs peuvent exporter ou importer.
 ## Export
 
 ```bash
-multica company export --file company.json
+delegora company export --file company.json
 ```
 
 L'export contient :
@@ -28,8 +28,8 @@ Il exclut les secrets, les runtimes, les documents de connaissance, l'avancement
 ## Import
 
 ```bash
-multica company import --file company.json --runtime <runtime-id> --dry-run
-multica company import --file company.json --runtime <runtime-id>
+delegora company import --file company.json --runtime <runtime-id> --dry-run
+delegora company import --file company.json --runtime <runtime-id>
 ```
 
 Lancez d'abord avec `--dry-run`. Il affiche le plan et n'écrit rien.

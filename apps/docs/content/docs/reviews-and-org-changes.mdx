@@ -24,7 +24,7 @@ Some figures are proxies. Done time is the time the issue last moved into a done
 Owners, admins, and the subject's leader can read scorecards:
 
 ```bash
-multica review scorecards --subject-type squad --subject-id <squad-id> --period month
+delegora review scorecards --subject-type squad --subject-id <squad-id> --period month
 ```
 
 ## Reviews
@@ -36,8 +36,8 @@ A review is a working tool, not a ranking. It is visible to owners, admins, and 
 The reviewer publishes with a JSON file:
 
 ```bash
-multica review publish --file review.json
-multica review list
+delegora review publish --file review.json
+delegora review list
 ```
 
 Publishing a review files each change it recommends as an `org_change` proposal, so you decide with the evidence next to the proposal. The Reviews tab in **Governance** lists reviews, and shows proposal ids rather than links. The brief's **People** section lists new reviews and their recommendations.

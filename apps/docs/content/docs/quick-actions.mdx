@@ -75,13 +75,13 @@ If clicking an action tells you it can't run, ask an admin to check the action's
 
 ## Use from the CLI
 
-Manage and run saved quick actions with `multica quick-action`:
+Manage and run saved quick actions with `delegora quick-action`:
 
 ```bash
-multica quick-action list
-multica quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
-multica quick-action run "Code Review" MUL-123 --dry-run
-multica quick-action run "Code Review" MUL-123
+delegora quick-action list
+delegora quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
+delegora quick-action run "Code Review" MUL-123 --dry-run
+delegora quick-action run "Code Review" MUL-123
 ```
 
 Actions can be referenced by UUID, unique UUID prefix, or exact name (case-insensitive). `--dry-run` previews the rendered comment without posting it. Creating, updating, archiving, restoring, and deleting quick actions require a human member (`--visibility` defaults to `private`; `public` requires workspace `owner` or `admin`). See [Using the CLI](/cli) for the full subcommand list and flags.

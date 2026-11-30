@@ -1,6 +1,6 @@
 ---
 name: sales-scouting
-description: "Use when you are the Scout of a Sales Loop squad: run the collectors for a lane's sources with multica sales collect, turn the raw items into normalised signals with a family and an entity key, qualify and score the organisations, write or update their sales_account documents, read the content of shared posts, and record each source's health. Covers the adapters, the scoring formula, and when to use a connector or a paid provider."
+description: "Use when you are the Scout of a Sales Loop squad: run the collectors for a lane's sources with delegora sales collect, turn the raw items into normalised signals with a family and an entity key, qualify and score the organisations, write or update their sales_account documents, read the content of shared posts, and record each source's health. Covers the adapters, the scoring formula, and when to use a connector or a paid provider."
 ---
 
 # Sales scouting
@@ -12,12 +12,12 @@ not write messages, quotes or posts; Writer and Deal Analyst do that from your d
 ## Run the sources
 
 - The sources of a lane are `sales_source` documents with `status: active`. List them:
-  `multica knowledge list --kb sales --kind sales_source --output json`, then keep the ones whose `## Record` says
+  `delegora knowledge list --kb sales --kind sales_source --output json`, then keep the ones whose `## Record` says
   `status: active` and whose `lane` matches (a source with no lane serves every lane it lists in `## What it gives`).
 - Read a source's `## Recipe` section: the JSON in its fenced block. Save it to a file and run the collector:
 
   ```bash
-  multica sales collect --recipe-file <file.json> --source-id <sales_source id> --output json
+  delegora sales collect --recipe-file <file.json> --source-id <sales_source id> --output json
   ```
 
   The output has `status` (`ok`, `degraded`, or `error`), `http_status`, `items_seen`, `field_coverage`, `warnings`, and
@@ -48,7 +48,7 @@ For each signal, in this order:
    Each term is between 0 and 1 and has its reason written next to it in the account's `## Fit` section. The thresholds
    come from the lane: `min_score` (default 60) for `qualified`, 40 to 59 for `watch`, below 40 dropped. A dropped
    candidate is listed with its reason in the scan's `sales_report`, so it is not searched again.
-4. **Write the account** with `multica knowledge add --kb sales --kind sales_account` and the idempotency key
+4. **Write the account** with `delegora knowledge add --kb sales --kind sales_account` and the idempotency key
    `sales:account:<lane>:<entity_key>`. Its `## Record` carries the stage, the score, the family, the signal URL and date,
    and the contact channel with its `contact_source`. Its `## Why now` says why this signal makes the timing right, in
    two sentences at most.

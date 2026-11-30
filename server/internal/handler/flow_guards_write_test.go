@@ -77,7 +77,7 @@ func TestGuard_AgentWriteToFlowRequest409(t *testing.T) {
 	id := uuidToString(request.ID)
 
 	body := agentSetStatus(t, id, f.Agents.Docs, "collect", "draft").Want(http.StatusConflict).Map()
-	if body["code"] != "flow_managed_request" || body["step"] != "collect" || body["hint"] != "multica issue flow advance" {
+	if body["code"] != "flow_managed_request" || body["step"] != "collect" || body["hint"] != "delegora issue flow advance" {
 		t.Fatalf("single update refusal = %v", body)
 	}
 	// The same rule holds on the batch path.
@@ -271,13 +271,13 @@ func TestClaimFlowBrief_WithoutProject(t *testing.T) {
 
 	// The lead reads the plan brief on the request at the plan step.
 	brief := claimBriefForTest(t, uuidToString(request.ID), run)
-	for _, want := range []string{"multica issue flow plan", "customs_lookup", "Do not create sub-issues"} {
+	for _, want := range []string{"delegora issue flow plan", "customs_lookup", "Do not create sub-issues"} {
 		if !strings.Contains(brief, want) {
 			t.Fatalf("lead brief is missing %q:\n%s", want, brief)
 		}
 	}
 	f.plan(t, request, nil)
-	if after := claimBriefForTest(t, uuidToString(request.ID), run); !strings.Contains(after, "multica issue flow advance") || strings.Contains(after, "flow plan") {
+	if after := claimBriefForTest(t, uuidToString(request.ID), run); !strings.Contains(after, "delegora issue flow advance") || strings.Contains(after, "flow plan") {
 		t.Fatalf("lead brief after the plan:\n%s", after)
 	}
 
@@ -285,7 +285,7 @@ func TestClaimFlowBrief_WithoutProject(t *testing.T) {
 	docs := tasksAt(t, request, "collect", 0)["docs"]
 	taskBrief := claimBriefForTest(t, docs, db.AgentTaskQueue{AgentID: parseUUID(f.Agents.Docs)})
 	identifier := fmt.Sprintf("-%d", loadIssueRow(t, docs).Number)
-	for _, want := range []string{"the task \"docs\"", "multica issue status", identifier + " done", "blocked --outcome blocked"} {
+	for _, want := range []string{"the task \"docs\"", "delegora issue status", identifier + " done", "blocked --outcome blocked"} {
 		if !strings.Contains(taskBrief, want) {
 			t.Fatalf("task brief is missing %q:\n%s", want, taskBrief)
 		}
@@ -297,7 +297,7 @@ func TestClaimFlowBrief_WithoutProject(t *testing.T) {
 	advance(t, request)
 	gate := tasksAt(t, request, "gate", 0)["docs_gate"]
 	gateBrief := claimBriefForTest(t, gate, db.AgentTaskQueue{AgentID: parseUUID(f.Agents.DocsGate)})
-	if !strings.Contains(gateBrief, "--outcome approved") || !strings.Contains(gateBrief, "--outcome rejected") || !strings.Contains(gateBrief, "multica attachment download") {
+	if !strings.Contains(gateBrief, "--outcome approved") || !strings.Contains(gateBrief, "--outcome rejected") || !strings.Contains(gateBrief, "delegora attachment download") {
 		t.Fatalf("gate brief:\n%s", gateBrief)
 	}
 }
@@ -311,7 +311,7 @@ func TestClaimBrief_NonFlowUnchanged(t *testing.T) {
 		"project_id": projectID, "status": "in_progress", "assignee_type": "agent", "assignee_id": agentID,
 	})
 	brief := claimBriefForTest(t, issueID, db.AgentTaskQueue{AgentID: parseUUID(agentID)})
-	if !strings.Contains(brief, "This project's workflow — Default") || strings.Contains(brief, "multica issue flow") {
+	if !strings.Contains(brief, "This project's workflow — Default") || strings.Contains(brief, "delegora issue flow") {
 		t.Fatalf("a plain issue reads the project's brief:\n%s", brief)
 	}
 }

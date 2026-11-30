@@ -24,7 +24,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 オーナー、管理者、対象のリーダーはスコアカードを閲覧できます。
 
 ```bash
-multica review scorecards --subject-type squad --subject-id <squad-id> --period month
+delegora review scorecards --subject-type squad --subject-id <squad-id> --period month
 ```
 
 ## レビュー
@@ -36,8 +36,8 @@ multica review scorecards --subject-type squad --subject-id <squad-id> --period 
 レビュアーは JSON ファイルで公開します。
 
 ```bash
-multica review publish --file review.json
-multica review list
+delegora review publish --file review.json
+delegora review list
 ```
 
 レビューを公開すると、推奨された変更はそれぞれ `org_change` プロポーザルとして提出されます。あなたは根拠を横に見ながら判断できます。**Governance** の Reviews タブにはレビューが一覧され、リンクではなくプロポーザル ID が表示されます。ブリーフの **People** セクションには、新しいレビューとその推奨が一覧されます。

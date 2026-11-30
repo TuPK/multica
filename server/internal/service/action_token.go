@@ -33,7 +33,7 @@ const (
 	actionTokenBodyLen  = 22
 	actionTokenMACLen   = 16
 	actionTokenLen      = actionTokenBodyLen + actionTokenMACLen
-	actionTokenKeyLabel = "multica channel action token v1"
+	actionTokenKeyLabel = "delegora channel action token v1"
 	// ActionTokenTTL is how long a button stays valid after the message is built.
 	ActionTokenTTL = 24 * time.Hour
 )

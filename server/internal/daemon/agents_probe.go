@@ -85,7 +85,7 @@ func cachedShellResolvedAgents() map[string]string {
 // This is pure discovery: no version detection and no minimum-version gate
 // (detectBuiltinRuntimes owns those, per registration round). The result is
 // therefore the machine's *availability* set, which is exactly what
-// /health.agents reports and what `multica daemon probe-runtimes` prints.
+// /health.agents reports and what `delegora daemon probe-runtimes` prints.
 //
 // It is called once from LoadConfig at startup and again from the periodic
 // workspace sync (refreshAgentAvailability), so a CLI the user installs while

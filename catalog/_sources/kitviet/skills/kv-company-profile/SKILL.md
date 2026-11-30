@@ -35,13 +35,13 @@ Put each section under its own heading so a squad reads only its own part.
 ## How to gather the facts
 
 1. Read the request and its attachments first. Many facts are already there (a company registration extract, an existing brand document, an accounting export header). Use them, and cite the attachment name next to each fact.
-2. Search the knowledge base for a current profile or a draft: `multica knowledge search "Hồ sơ đơn vị"`. If one exists, you update it as a new draft: you do not edit the published document.
+2. Search the knowledge base for a current profile or a draft: `delegora knowledge search "Hồ sơ đơn vị"`. If one exists, you update it as a new draft: you do not edit the published document.
 3. For each field still empty, decide by the rule of kv--delivery-core: a field that cannot be defaulted (the signatory, the accounting regime, the discount approver) is `[cần bổ sung: <field>]` and a stop 1 only if the squad cannot run without it. Every other empty field is written as `[cần bổ sung: <field>]` and does not stop the run; the squad works from the skill's defaults.
 4. Never invent a fact to fill a field: no company name, address, number, signatory or date that is not in the request, the attachments or a source you opened.
 
 ## Filing the draft
 
-File the draft with `multica knowledge add --kind reference --title "Hồ sơ đơn vị" --file <file> --confidence <low|medium|high> --valid-until <YYYY-MM-DD>`. Use `low` when any field is still `[cần bổ sung]`, `medium` when only minor fields are missing, and `high` when every field is sourced. The `--valid-until` date is one year after today's date from the request. You never publish. The company owner or an admin publishes it with `multica knowledge publish <id>`.
+File the draft with `delegora knowledge add --kind reference --title "Hồ sơ đơn vị" --file <file> --confidence <low|medium|high> --valid-until <YYYY-MM-DD>`. Use `low` when any field is still `[cần bổ sung]`, `medium` when only minor fields are missing, and `high` when every field is sourced. The `--valid-until` date is one year after today's date from the request. You never publish. The company owner or an admin publishes it with `delegora knowledge publish <id>`.
 
 ## Document template (Vietnamese)
 

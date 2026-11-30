@@ -271,7 +271,7 @@ func TestHealthHandlerRespondsWhileTerminalReportWriteHoldsQueue(t *testing.T) {
 
 // TestHealthHandlerReportsDeferredReload covers the "while waiting to restart,
 // the reason and state are visible" criterion. When trySelfReload has confirmed
-// a multica version change but the daemon was busy at the barrier check, the
+// a delegora version change but the daemon was busy at the barrier check, the
 // only way a user can tell why the daemon is still on the old version is this
 // field. It is omitempty, so an idle daemon must not emit the key at all.
 func TestHealthHandlerReportsDeferredReload(t *testing.T) {
@@ -305,7 +305,7 @@ func TestHealthHandlerReportsDeferredReload(t *testing.T) {
 
 	t.Run("explains a deferred restart", func(t *testing.T) {
 		d, probe := newHealthProbe(t)
-		d.setReloadPending("multica binary on disk reports 0.3.8, running 0.3.7")
+		d.setReloadPending("delegora binary on disk reports 0.3.8, running 0.3.7")
 
 		got, _ := probe()["reload_pending_reason"].(string)
 		if !strings.Contains(got, "0.3.8") {
@@ -541,7 +541,7 @@ func TestRepoCheckoutRejectsMissingTaskCredential(t *testing.T) {
 	for _, want := range []string{
 		repoCheckoutMinCLIVersion,
 		repoCheckoutListBinariesCommand(),
-		"multica update",
+		"delegora update",
 		"v1.0.0",
 	} {
 		if !strings.Contains(rec.Body.String(), want) {
@@ -549,7 +549,7 @@ func TestRepoCheckoutRejectsMissingTaskCredential(t *testing.T) {
 		}
 	}
 	// The endpoint serves Windows and Linux too, so the self-help commands must
-	// not be a macOS/Homebrew recipe. `multica update` resolves the install
+	// not be a macOS/Homebrew recipe. `delegora update` resolves the install
 	// method itself; a literal `brew upgrade` is unrunnable for most readers.
 	if strings.Contains(rec.Body.String(), "brew upgrade") {
 		t.Fatalf("rejection body hardcodes a platform-specific upgrade command: %s", rec.Body.String())
@@ -593,7 +593,7 @@ func TestRepoCheckoutRejectsUnknownTaskCredential(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), "not bound to a task running in this daemon") {
 		t.Fatalf("rejection body should explain the task is gone: %s", rec.Body.String())
 	}
-	if strings.Contains(rec.Body.String(), "multica update") {
+	if strings.Contains(rec.Body.String(), "delegora update") {
 		t.Fatalf("a live CLI must not be told to upgrade: %s", rec.Body.String())
 	}
 	if !strings.Contains(logs.String(), "unknown_credential") {
@@ -643,7 +643,7 @@ func TestRepoCheckoutAuthErrorSurfacesDeferredReload(t *testing.T) {
 	resolveSelfExecutable = func() (string, error) { return "/opt/multica/bin/multica", nil }
 
 	d := &Daemon{cfg: Config{CLIVersion: "v0.4.33"}}
-	d.setReloadPending("multica binary on disk reports v0.4.20, running v0.4.33")
+	d.setReloadPending("delegora binary on disk reports v0.4.20, running v0.4.33")
 
 	message := d.repoCheckoutAuthErrorMessage(repoCheckoutAuthNoCredential)
 	if !strings.Contains(message, "on-disk copy has since changed") {

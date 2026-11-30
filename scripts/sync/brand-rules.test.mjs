@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bareUpstreamName, brand, canon, isDisplaySurface } from "./brand-rules.mjs";
+import { bareUpstreamName, brand, brandCli, brandFor, canon, canonFor, isDisplaySurface } from "./brand-rules.mjs";
 
 test("brand() renames prose and keeps every identifier spelling", () => {
   const renamed = [
@@ -13,7 +13,6 @@ test("brand() renames prose and keeps every identifier spelling", () => {
   ];
   for (const [from, to] of renamed) assert.equal(brand(from), to);
   const kept = [
-    "multica login",
     "@multica/core",
     "X-Multica-Workspace",
     "Multica-Agent: a",
@@ -33,6 +32,39 @@ test("brand() renames prose and keeps every identifier spelling", () => {
   for (const s of kept) assert.equal(brand(s), s, s);
 });
 
+test("brandCli() renames command tokens and keeps paths, config dirs and env names", () => {
+  const renamed = [
+    ["run `multica login` now", "run `delegora login` now"],
+    ["multica daemon start", "delegora daemon start"],
+    ['fmt.Sprintf("multica login --profile %s", p)', 'fmt.Sprintf("delegora login --profile %s", p)'],
+    ['Use:           "multica",', 'Use:           "delegora",'],
+    ['SetVersionTemplate("multica {{.Version}}\n")', 'SetVersionTemplate("delegora {{.Version}}\n")'],
+    ['"multica --profile " + x', '"delegora --profile " + x'],
+  ];
+  for (const [from, to] of renamed) assert.equal(brandCli(from), to, from);
+  const kept = [
+    "~/.multica/config.json",
+    "dsh --profile multica --probe",
+    "the `multica` profile is installed",
+    "server/cmd/multica/main.go",
+    "github.com/multica-ai/multica/server",
+    "MULTICA_TOKEN=abc",
+    "multica-ocf-adapter: failed",
+    "multica_task_id",
+    "@multica/core",
+    'Namespace: "multica",',
+  ];
+  for (const s of kept) assert.equal(brandCli(s), s, s);
+});
+
+test("brandFor() and canonFor() apply the command rule only on CLI surfaces", () => {
+  assert.equal(brandFor("README.md", "multica login"), "delegora login");
+  assert.equal(brandFor("server/internal/cli/x.go", "multica login"), "delegora login");
+  assert.equal(brandFor(".github/workflows/ci.yml", "multica login"), "multica login");
+  assert.equal(canonFor("scripts/install.sh", "delegora setup"), "multica setup");
+  assert.equal(canonFor(".github/workflows/ci.yml", "delegora setup"), "delegora setup");
+});
+
 test("canon() and brand() round-trip plain prose", () => {
   const s = "Delegora runs your agents.";
   assert.equal(canon(s), "Multica runs your agents.");
@@ -40,8 +72,11 @@ test("canon() and brand() round-trip plain prose", () => {
 });
 
 test("bareUpstreamName() reports lines the rule would rename", () => {
-  const hits = bareUpstreamName("ok\nWelcome to Multica\nmultica login\n");
-  assert.deepEqual(hits, [{ line: 2, text: "Welcome to Multica" }]);
+  const hits = bareUpstreamName("ok\nWelcome to Multica\nmultica login\nplain\n");
+  assert.deepEqual(hits, [
+    { line: 2, text: "Welcome to Multica" },
+    { line: 3, text: "multica login" },
+  ]);
 });
 
 test("isDisplaySurface() matches reader-facing files only", () => {

@@ -1,6 +1,6 @@
 ---
 name: research-lab-search
-description: "Use when you are the Literature Scout of a Research Lab squad: turn the protocol into search queries, run a bounded search round with multica research search, merge duplicates with dedup, pick scoring candidates with prefilter, refine from borderline titles, and follow citations with chase. You never score papers. Load research-lab-delivery-core first."
+description: "Use when you are the Literature Scout of a Research Lab squad: turn the protocol into search queries, run a bounded search round with delegora research search, merge duplicates with dedup, pick scoring candidates with prefilter, refine from borderline titles, and follow citations with chase. You never score papers. Load research-lab-delivery-core first."
 ---
 
 # Literature scout
@@ -11,7 +11,7 @@ searcher who also scores keeps what it hoped to find. Load research-lab-delivery
 ## Start
 
 1. Get the run: download the attached `state.json` from the Lead's sub-issue into `research-run/` and read
-   `protocol.md`. Run `multica research status`.
+   `protocol.md`. Run `delegora research status`.
 2. Check the round: `search_round` against `max_rounds`. If the limit is reached, stop and tell the Lead; the tool would
    refuse anyway.
 
@@ -29,10 +29,10 @@ limit of papers per query comes from the run. Rules:
 Run them as one round:
 
 ```
-multica research search --query "graph retrieval augmented generation legal question answering" \
+delegora research search --query "graph retrieval augmented generation legal question answering" \
   --query "knowledge graph legal statutes retrieval" [--source openalex]
-multica research dedup
-multica research prefilter
+delegora research dedup
+delegora research prefilter
 ```
 
 `search` prints a count per source and query. A source that fails is reported as `SEARCH_FAILED[<source>]` and the others
@@ -56,7 +56,7 @@ cannot write a genuinely new query, report it, and the Lead runs `gate --no-new-
 
 ## Follow citations
 
-Only when the Lead asks, after the selected papers are known: `multica research chase --top 5 --per-paper 10`. It adds the
+Only when the Lead asks, after the selected papers are known: `delegora research chase --top 5 --per-paper 10`. It adds the
 works that cite the top selected papers and the works they cite, through OpenAlex, and spends one round. Papers without
 an OpenAlex id are skipped with a warning. Then `dedup` and `prefilter` as before.
 

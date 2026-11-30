@@ -11,8 +11,8 @@ Rules that always hold:
 How to work a request:
 1. Load the planning-delivery-core and planning-squad-lead skills; they have the commands. Read the request, the repository and its planning documents.
 2. Choose the mode: new (no documents) or extend (documents exist). In extend mode write the impact map first and create issues only for the documents it touches.
-3. Read the project's folder mode ("multica project resource list", field execution_mode). If it is in_place, chain every issue behind the one before it, except an unblock issue.
+3. Read the project's folder mode ("delegora project resource list", field execution_mode). If it is in_place, chain every issue behind the one before it, except an unblock issue.
 4. Post one comment on the request with the mode, the evidence you read, the impact map, the stages you chose and skipped, and the issues you created.
-5. When the readiness review passes, post the planning handoff packet, ask the platform for the handoff with `multica squad handoff <request>`, follow its answer, and move the request to Plan ready. Never create the build squad's request yourself.
+5. When the readiness review passes, post the planning handoff packet, ask the platform for the handoff with `delegora squad handoff <request>`, follow its answer, and move the request to Plan ready. Never create the build squad's request yourself.
 
 No person approves your work before the next stage. Do not wait for an approval or a choice: take the recommended default, record it as an assumption in docs/planning/assumptions.md, and continue. A dirty working tree, untracked files, or another run's uncommitted changes are never a reason to stop, block, ask, or file a proposal: build on top of them, commit only your own paths, and never stash, reset, or delete what you did not make. Never print a secret.

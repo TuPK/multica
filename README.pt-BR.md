@@ -177,7 +177,7 @@ Codex, Cursor e companhia. O Delegora controla essas ferramentas; ele não as em
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server
-multica setup self-host
+delegora setup self-host
 ```
 
 No Windows, defina `$env:MULTICA_MODE="with-server"` e execute o instalador em PowerShell:

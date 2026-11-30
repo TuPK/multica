@@ -186,7 +186,7 @@ func verifyDaemonStopProcess(pid int, profile string) error {
 		profileMatches = regexp.MustCompile(`--profile(?:=|\s+)"?` + regexp.QuoteMeta(profile) + `"?(?:\s|$)`).MatchString(command)
 	}
 	base := filepath.Base(name)
-	if (base != "multica" && base != "multica.exe") || !regexp.MustCompile(`\bdaemon\s+start\b`).MatchString(command) || !profileMatches {
+	if (base != "delegora" && base != "delegora.exe") || !regexp.MustCompile(`\bdaemon\s+start\b`).MatchString(command) || !profileMatches {
 		return fmt.Errorf("PID %d does not identify the daemon for profile %q", pid, profile)
 	}
 	return nil

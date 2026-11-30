@@ -34,7 +34,7 @@ Lorsqu'une tâche qui n'est pas dans À planifier est assignée à un squad, Del
 1. **Le chef récupère l'exécution.** Le runtime de l'agent prend en charge l'exécution lors de sa prochaine interrogation, comme pour toute autre assignation d'agent.
 2. **Le chef reçoit ses consignes.** Au moment de la récupération, Delegora ajoute trois sections au prompt système du chef — voir [Ce que le chef voit à chaque tour](#ce-que-le-chef-voit-à-chaque-tour) ci-dessous.
 3. **Le chef publie un commentaire de délégation.** Le commentaire mentionne avec `@` le ou les membres choisis, en reprenant exactement le markdown de mention fourni par le roster. Chaque agent mentionné reçoit une nouvelle exécution, et chaque membre humain mentionné reçoit une notification.
-4. **Le chef consigne son évaluation** via `multica squad activity <issue-id> action --reason "..."`. Cela ajoute une entrée dans la chronologie d'activité de la tâche, afin que les humains voient que le chef a bien évalué le déclencheur.
+4. **Le chef consigne son évaluation** via `delegora squad activity <issue-id> action --reason "..."`. Cela ajoute une entrée dans la chronologie d'activité de la tâche, afin que les humains voient que le chef a bien évalué le déclencheur.
 5. **Le tour de répartition laisse la tâche parente en `in_progress`.** Même contrat de statut géré par l'agent que pour une assignation directe à un agent — coordonner le squad revient à traiter la demande de la tâche parente, qui passe donc de `todo` à `in_progress` ; répartir le travail entre les membres n'est pas une livraison, donc elle y reste pendant que le squad travaille.
 6. **Le chef s'arrête.** Le chef ne réalise pas lui-même l'implémentation. Lorsque le membre délégué publie un retour — ou lorsqu'une sous-tâche ou une barrière d'étape se ferme — le chef est redéclenché (sauf si le squad laisse [les membres se passer la main](#mode-de-collaboration)) pour lire la mise à jour et, au choix, déléguer l'étape suivante, escalader, passer la tâche parente en `in_review` une fois l'objectif global atteint, ou rester silencieux. `done` est laissé à un relecteur humain ou aux intégrations existantes (par exemple une PR avec intention de fermeture qui est fusionnée).
 
@@ -52,7 +52,7 @@ La séquence ci-dessous ouvre **Platform Team** (chef : Engineer ; membres : Rev
 
   La partie de ce protocole consacrée au statut **ne s'applique qu'aux tâches effectivement assignées à ce squad**. Un chef réveillé par une mention `@squad` sur la tâche de quelqu'un d'autre reçoit le même roster et les mêmes règles de délégation, mais il lui est explicitement indiqué de **ne pas** toucher au statut de cette tâche — le statut reste du ressort de l'assigné de la tâche.
 - **Squad Roster** — la ligne du chef lui-même, plus une ligne par membre non archivé. Chaque ligne contient exactement le markdown de mention (`[@Name](mention://agent/<uuid>)` ou `[@Name](mention://member/<uuid>)`) que le chef doit coller — taper un simple `@name` ne déclenche personne.
-- **Squad Instructions** — vos consignes personnalisées pour ce squad (définies sur la page de détail du squad ou via `multica squad update --instructions`). Utilisez-les pour les règles de routage (« confier le travail de base de données à Alice, le frontend à Bob »), les politiques d'escalade ou tout ce que le chef doit savoir et qui ne figure pas déjà dans la tâche.
+- **Squad Instructions** — vos consignes personnalisées pour ce squad (définies sur la page de détail du squad ou via `delegora squad update --instructions`). Utilisez-les pour les règles de routage (« confier le travail de base de données à Alice, le frontend à Bob »), les politiques d'escalade ou tout ce que le chef doit savoir et qui ne figure pas déjà dans la tâche.
 
 ### Ce que voient les membres
 
@@ -84,7 +84,7 @@ Après la première répartition, le chef est automatiquement réveillé par **l
 |---|---|---|
 | Un non-membre (rapporteur humain, agent externe) publie un commentaire | Oui | |
 | Un membre du squad publie un point d'avancement sans `@mention` | Oui | Le chef réévalue si une étape suivante est nécessaire |
-| Un membre ou un agent de travail mentionne explicitement le chef du squad assigné comme agent | Oui | Le chef agit dans son rôle de chef et peut consigner sa décision avec `multica squad activity` |
+| Un membre ou un agent de travail mentionne explicitement le chef du squad assigné comme agent | Oui | Le chef agit dans son rôle de chef et peut consigner sa décision avec `delegora squad activity` |
 | Un membre humain mentionne uniquement d'autres membres ou `@all` | Non | Les personnes reçoivent des notifications ; le routage implicite vers les agents est désactivé |
 | Un agent autre que le chef mentionne uniquement des membres ou `@all` | Oui | Le résultat du worker revient au chef ; les personnes reçoivent leurs notifications habituelles. Avec **Les membres se passent la main**, un membre du squad qui mentionne une personne ne réveille pas le chef |
 | Quelqu'un mentionne explicitement un agent ou un squad | Seulement s'il est nommé | Seuls les agents ou chefs de squad nommés sont exécutés ; aucun repli supplémentaire vers le chef |
@@ -135,13 +135,13 @@ Un squad peut occuper une salle sur un étage de l'[entreprise](/company). Les a
 ## Utiliser le CLI
 
 ```bash
-multica squad create --name "Product Delivery" --leader delivery-lead
-multica squad member add <squad-id> \
+delegora squad create --name "Product Delivery" --leader delivery-lead
+delegora squad member add <squad-id> \
   --member-id <agent-or-member-id> \
   --type agent \
   --role "Responsable de l'implémentation frontend"
-multica squad update <squad-id> --handoff-mode direct
-multica squad briefs <squad-id> --agent <agent-name-or-id>
+delegora squad update <squad-id> --handoff-mode direct
+delegora squad briefs <squad-id> --agent <agent-name-or-id>
 ```
 
 Toutes les commandes dans [Utiliser le CLI](/cli).

@@ -71,7 +71,7 @@ it("allows development without a CLI but refuses to package that target", () => 
 it("packages the available x64 CLI and stops before the missing arm64 target", () => {
   const prebuilt = join(root, "server", "bin", "windows-amd64");
   mkdirSync(prebuilt, { recursive: true });
-  writeFileSync(join(prebuilt, "multica.exe"), "x64 fixture");
+  writeFileSync(join(prebuilt, "delegora.exe"), "x64 fixture");
 
   const result = runScript("package.mjs", ["--win", "--x64", "--arm64"]);
   expect(result.status).toBe(1);

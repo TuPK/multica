@@ -26,7 +26,7 @@
  * one, the server runs until Ctrl-C.
  *
  * Run through `make web-prod`, which is `make env-exec` around this script.
- * It refuses an environment whose web app `multica env start web` supervises:
+ * It refuses an environment whose web app `delegora env start web` supervises:
  * the daemon ends that environment once its web port stops answering.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -110,7 +110,7 @@ const READY_TIMEOUT_MS = 60_000;
 
 async function main() {
   if (claimedByDaemon()) {
-    fail("this web app is supervised by `multica env start web`, which ends the environment once its port stops answering. Measure in a `make up` environment instead.");
+    fail("this web app is supervised by `delegora env start web`, which ends the environment once its port stops answering. Measure in a `make up` environment instead.");
   }
   const before = status();
   const webState = before.components?.web?.state ?? "stopped";

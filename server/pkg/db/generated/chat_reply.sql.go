@@ -24,7 +24,7 @@ type CountRecentChatAssistantMessagesParams struct {
 	Since         pgtype.Timestamptz `json:"since"`
 }
 
-// Replies the Secretary writes into a chat session from a later run (`multica chat reply`).
+// Replies the Secretary writes into a chat session from a later run (`delegora chat reply`).
 // Assistant messages written to one session since a cut-off. Backs the per-session
 // cap on chat replies; every assistant row counts, so the cap bounds the whole session.
 func (q *Queries) CountRecentChatAssistantMessages(ctx context.Context, arg CountRecentChatAssistantMessagesParams) (int64, error) {

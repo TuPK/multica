@@ -13,7 +13,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// Exit codes of `multica effect declare` (durable spec 4.5): the agent reads the
+// Exit codes of `delegora effect declare` (durable spec 4.5): the agent reads the
 // decision from the code and from the JSON.
 const (
 	effectExitAllow = 0
@@ -40,10 +40,10 @@ var effectCmd = &cobra.Command{
 delete, a spend, or a write to an outside system. Declare one before you take it;
 the platform answers with the policy's decision.
 
-  multica effect declare --class send --reversibility irreversible \
+  delegora effect declare --class send --reversibility irreversible \
       --target "smtp:customer@example.com" --summary "Send the quote to the customer"
-  multica effect list --class send --json
-  multica effect undo <effect-id>
+  delegora effect list --class send --json
+  delegora effect undo <effect-id>
 
 declare exits 0 when the action may run, 3 when it waits for the person (confirm or
 rehearse), and 4 when the policy blocks it. The declaration is an agreement, not a
@@ -148,7 +148,7 @@ func runEffectList(cmd *cobra.Command, _ []string) error {
 func runEffectUndo(cmd *cobra.Command, args []string) error {
 	id := strings.TrimSpace(args[0])
 	if !uuidPattern.MatchString(id) {
-		return fmt.Errorf("%q is not an effect id; run `multica effect list`", id)
+		return fmt.Errorf("%q is not an effect id; run `delegora effect list`", id)
 	}
 	client, err := newAPIClient(cmd)
 	if err != nil {

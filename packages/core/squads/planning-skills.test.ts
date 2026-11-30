@@ -38,7 +38,7 @@ describe("built-in planning skills", () => {
     const lead = get("planning-squad-lead");
     expect(lead.files.map((f) => f.path)).toEqual(["reference.md"]);
     expect(lead.content).toContain("You never write the documents");
-    expect(lead.content).toContain("multica issue queue <issue> --after <issue>");
+    expect(lead.content).toContain("delegora issue queue <issue> --after <issue>");
     expect(lead.content).toContain("Folder mode `in_place`: one issue at a time, always");
     for (const status of ["research", "brief", "prd", "design", "architecture", "epics", "plan_review"]) {
       expect(lead.content, status).toContain("`" + status + "`");
@@ -51,10 +51,10 @@ describe("built-in planning skills", () => {
 
   it("ends the lead's run with one handoff request that follows the platform's answer", () => {
     const lead = get("planning-squad-lead").content;
-    expect(lead).toContain("multica squad handoff <request>");
+    expect(lead).toContain("delegora squad handoff <request>");
     for (const answer of ["handed_off", "pending", "off", "declined"]) expect(lead, answer).toContain("`" + answer + "`");
     expect(lead).toContain("Never create the build squad's request yourself");
-    expect(PLANNING_ROLE_AGENT_INSTRUCTIONS.plan_lead).toContain("multica squad handoff <request>");
+    expect(PLANNING_ROLE_AGENT_INSTRUCTIONS.plan_lead).toContain("delegora squad handoff <request>");
   });
 
   it("teaches the SDLC lead to read a planning handoff as a Plan A request", () => {

@@ -32,7 +32,7 @@ type squadLeader struct {
 }
 
 const leaderBridgeNote = `
-Squad leader on Qoder Cloud Agents: this session has no Delegora CLI. Never run ` + "`multica`" + ` commands; the bridge performs the delegation comment and the evaluation record from the Squad Operating Protocol for you. Do not change code or open pull requests. End your turn with a final message in exactly this form:
+Squad leader on Qoder Cloud Agents: this session has no Delegora CLI. Never run ` + "`delegora`" + ` commands; the bridge performs the delegation comment and the evaluation record from the Squad Operating Protocol for you. Do not change code or open pull requests. End your turn with a final message in exactly this form:
 
 OUTCOME: action | no_action | failed
 REASON: <one short line>

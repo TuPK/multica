@@ -109,12 +109,12 @@ import { ProjectDemo } from "@/components/demos/project-demo";
 - **CLI**：`project create` または `project update` に `--visibility private` を付け、`--member`（名前、メールアドレス、またはユーザー ID。繰り返し指定可）で最初のリストを指定します。その後は `project member list|add|remove` でリストを管理します。
 
 ```bash
-multica project create --title "Pricing revamp" --visibility private --member alice@example.com --member Bob
-multica project update <project-id> --visibility private --member alice@example.com
-multica project member add <project-id> carol@example.com
+delegora project create --title "Pricing revamp" --visibility private --member alice@example.com --member Bob
+delegora project update <project-id> --visibility private --member alice@example.com
+delegora project member add <project-id> carol@example.com
 ```
 
-プライベートプロジェクトを**ワークスペース全体**に戻すと、`owner`、`admin`、`member` がプロジェクトとその中のタスク、コメント、添付ファイルを見られるようになります。ゲストが閲覧できるのは、そのプロジェクトを共有されている場合だけです。アプリでは保存前に確認が表示されますが、`multica project update --visibility workspace` はすぐに反映されます。
+プライベートプロジェクトを**ワークスペース全体**に戻すと、`owner`、`admin`、`member` がプロジェクトとその中のタスク、コメント、添付ファイルを見られるようになります。ゲストが閲覧できるのは、そのプロジェクトを共有されている場合だけです。アプリでは保存前に確認が表示されますが、`delegora project update --visibility workspace` はすぐに反映されます。
 
 ### ワークスペースオーナーによる復旧 [#workspace-owner-recovery]
 

@@ -6,7 +6,7 @@ An agent for market analysis, customer segmentation, positioning, and finding cr
 
 In the app, open **Agents** and choose **Install agent pack**. It does the same as the command below, on the runtime you pick. The app reads the pack from the bundle that `pnpm catalog:build` generates.
 
-From the command line, on any machine running this checkout, after `multica login` and with the daemon running (`multica daemon start`):
+From the command line, on any machine running this checkout, after `delegora login` and with the daemon running (`delegora daemon start`):
 
 ```bash
 make agent-pack PACK=market-strategist
@@ -21,7 +21,7 @@ The command is safe to repeat. It imports the skills, creates the agent on your 
 | `ARGS="--runtime-id <id>"` | Create the agent on a specific runtime |
 | `MULTICA_WORKSPACE_ID=<id>` | Install into another workspace |
 
-Needs `multica`, `jq`, and `zip` on `PATH`. The same script works without `make`: `bash scripts/install-agent-pack.sh catalog/packs/market-strategist`.
+Needs `delegora`, `jq`, and `zip` on `PATH`. The same script works without `make`: `bash scripts/install-agent-pack.sh catalog/packs/market-strategist`.
 
 ## What it installs
 

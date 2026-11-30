@@ -2526,7 +2526,7 @@ func TestClaimTaskByRuntime_TaskWorkspaceMismatch_CancelsAndRejects(t *testing.T
 // comment, threaded under the trigger. Before the fix, CompleteTask exempted
 // comment-triggered tasks from the auto-synthesis path, so a Claude Code /
 // Codex / etc. agent that ended its run with only terminal text (no
-// `multica issue comment add` call) left the user staring at a "Completed"
+// `delegora issue comment add` call) left the user staring at a "Completed"
 // badge with no reply.
 func TestCompleteTask_CommentTriggered_SynthesizesCommentWhenAgentSilent(t *testing.T) {
 	if testHandler == nil {
@@ -3290,7 +3290,7 @@ func createAutoRetryForTest(t *testing.T, ctx context.Context, parentID string) 
 // gap. The retry row comes from the real CreateRetryTask so the query and the
 // claim are pinned together; the workdir reaches the daemon only when both
 // carry it (GH #7998). The workdir is offered only to a daemon whose
-// `multica repo checkout` keeps an existing checkout's work; an older daemon
+// `delegora repo checkout` keeps an existing checkout's work; an older daemon
 // keeps getting a fresh directory, because its checkout would reset the very
 // checkout being kept. Contrast a
 // force_fresh task with no retry lineage, which resumes nothing

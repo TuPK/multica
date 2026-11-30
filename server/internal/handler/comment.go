@@ -2927,7 +2927,7 @@ func (h *Handler) routeReplyToParentAuthor(ctx context.Context, issue db.Issue, 
 //
 // Without it, replying directly to a leader's comment demoted the next run to
 // a generic direct-agent task (MUL-4024's thread-parent gap): no squad
-// briefing at claim time, `multica squad activity` rejected, and — on a
+// briefing at claim time, `delegora squad activity` rejected, and — on a
 // project with a local_directory resource — the coordinator dragged into the
 // user's own directory, queued behind its path mutex and stripped of the
 // prior session it was still holding a workdir for (MUL-7006). Replying to a
@@ -3158,7 +3158,7 @@ func (h *Handler) routeAssigneeFallback(ctx context.Context, issue db.Issue, aut
 // leads it, else nil. An explicit @agent mention of that leader then runs in
 // the leader role, as the implicit squad-assignee wake does; a plain mention
 // task carries no is_leader_task / squad_id, so the leader could not record
-// `multica squad activity` for the turn (#8875).
+// `delegora squad activity` for the turn (#8875).
 func (h *Handler) assignedSquadLedBy(ctx context.Context, issue db.Issue, agentID pgtype.UUID) *db.Squad {
 	if !issue.AssigneeType.Valid || issue.AssigneeType.String != "squad" {
 		return nil

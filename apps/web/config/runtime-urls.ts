@@ -131,7 +131,7 @@ export function runtimeRewriteDestination(
   if (pathname === "/ws" || pathname === "/collab") {
     return appendPath(remoteApiUrl, pathname);
   }
-  // `multica setup self-host` probes `{server-url}/health` and treats any
+  // `delegora setup self-host` probes `{server-url}/health` and treats any
   // non-200 as "Server not reachable". The backend serves it, but a
   // same-origin reverse proxy that forwards everything to the web image left
   // the probe 404ing at the Next.js router, so setup failed against a healthy

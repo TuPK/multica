@@ -1,4 +1,4 @@
-.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build multica build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop deploy build-all stack-start up down status list destroy gc env-exe
+.PHONY: help makehelp web-dev web-prod collab-dev env-exec api-dev desktop-dev install-daemon landing landing-stop dev dev-full server daemon cli agent-pack catalog-build delegora build test migrate-up migrate-down sqlc seed clean setup start stop check worktree-env setup-main start-main stop-main check-main setup-worktree start-worktree stop-worktree check-worktree remove-worktree db-up db-down db-drop db-reset selfhost selfhost-start selfhost-build selfhost-build-start selfhost-stop deploy build-all stack-start up down status list destroy gc env-exe
 
 MAIN_ENV_FILE ?= .env
 WORKTREE_ENV_FILE ?= .env.worktree
@@ -407,8 +407,8 @@ server: catalog-build ## Run only the Go server for the current checkout
 # Built, never `go run`: the daemon re-execs its own binary as the
 # execution-environment helper, and go run deletes that binary on exit.
 daemon: catalog-build ## Restart the local agent daemon using the CLI's stored auth/session
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/multica ./cmd/multica
-	server/bin/multica daemon restart --profile local
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/multica
+	server/bin/delegora daemon restart --profile local
 
 cli: ## Run the multica CLI with ARGS or MULTICA_ARGS from source
 	@$(MAKE) multica MULTICA_ARGS="$(MULTICA_ARGS)"
@@ -422,14 +422,14 @@ catalog-build: ## Generate the code built from catalog/ (not committed); the Go 
 
 # `daemon start|restart|autostart` must run a built binary: the daemon re-execs its own executable as
 # the execution-environment helper (and autostart records it), and go run deletes that binary on exit,
-# so tasks fail with "fork/exec /tmp/go-build...". Those subcommands build server/bin/multica first.
+# so tasks fail with "fork/exec /tmp/go-build...". Those subcommands build server/bin/delegora first.
 # Other subcommands keep go run, which never replaces a binary a running daemon may be watching.
 MULTICA_NEEDS_BUILT_BINARY := $(and $(filter daemon,$(word 1,$(MULTICA_ARGS))),$(filter start restart autostart,$(word 2,$(MULTICA_ARGS))))
 
-multica: catalog-build ## Run the multica CLI entrypoint directly from the Go source tree (daemon start/restart/autostart run the built server/bin/multica)
+delegora: catalog-build ## Run the multica CLI entrypoint directly from the Go source tree (daemon start/restart/autostart run the built server/bin/delegora)
 ifneq ($(MULTICA_NEEDS_BUILT_BINARY),)
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/multica ./cmd/multica
-	cd server && ./bin/multica $(MULTICA_ARGS)
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora ./cmd/multica
+	cd server && ./bin/delegora $(MULTICA_ARGS)
 else
 	cd server && go run -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" ./cmd/multica $(MULTICA_ARGS)
 endif
@@ -452,16 +452,16 @@ DATE    ?= $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')
 build: EXE = $(if $(filter windows,$(or $(GOOS),$(shell go env GOOS))),.exe,)
 build: catalog-build ## Build the server, CLI, and migrate binaries into server/bin, then install the daemon binary
 	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT)" -o bin/server$(EXE) ./cmd/server
-	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/multica$(EXE) ./cmd/multica
+	cd server && go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.buildCommit=$(BUILD_COMMIT) -X main.date=$(DATE)" -o bin/delegora$(EXE) ./cmd/multica
 	cd server && go build -o bin/migrate$(EXE) ./cmd/migrate
 	@$(MAKE) -s install-daemon
 
-# Installs the binary built into server/bin on this machine, so `multica` on PATH runs this checkout's code.
+# Installs the binary built into server/bin on this machine, so `delegora` on PATH runs this checkout's code.
 # Uses sudo because the default path is root-owned; the password prompt needs a terminal.
-MULTICA_INSTALL_PATH ?= /usr/local/bin/multica
+MULTICA_INSTALL_PATH ?= /usr/local/bin/delegora
 
-install-daemon: ## Install server/bin/multica to MULTICA_INSTALL_PATH (default /usr/local/bin/multica, uses sudo)
-	sudo install -m 755 server/bin/multica $(MULTICA_INSTALL_PATH)
+install-daemon: ## Install server/bin/delegora to MULTICA_INSTALL_PATH (default /usr/local/bin/delegora, uses sudo)
+	sudo install -m 755 server/bin/delegora $(MULTICA_INSTALL_PATH)
 	@echo "✓ Installed $(MULTICA_INSTALL_PATH) from this checkout ($(VERSION))"
 
 test: catalog-build ## Run Go tests against the <name>_test database (migrations applied there)

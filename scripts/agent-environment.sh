@@ -121,9 +121,9 @@ release_component() {
   if [ -n "$(claim_holder "$other")" ]; then
     echo "$other still uses the API and database; kept them."
   elif [ "$(component_state "$other")" != stopped ]; then
-    echo "$other is running outside 'multica env'; kept the API and database."
+    echo "$other is running outside 'delegora env'; kept the API and database."
   elif [ -f "$BORROWED" ]; then
-    echo "The environment existed before 'multica env start'; kept it."
+    echo "The environment existed before 'delegora env start'; kept it."
   else
     bash "$DEV_ENV" destroy --yes
   fi
@@ -155,7 +155,7 @@ finish_start() {
 cmd_start() {
   local component="$1" status
   other_component "$component" >/dev/null
-  : "${MULTICA_PORT:?MULTICA_PORT is not set; start this through 'multica env start <name>'.}"
+  : "${MULTICA_PORT:?MULTICA_PORT is not set; start this through 'delegora env start <name>'.}"
 
   # Electron listens on nothing by itself. The DevTools port is what lets the
   # daemon find the app among this environment's processes and offer its

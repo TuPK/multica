@@ -93,11 +93,11 @@ describe("gates end done after posting their verdict (S7 D2, D4)", () => {
 
   it("the gate text makes the done status change the last command of the run", () => {
     expect(GATE).toContain("Your last command is the status change");
-    expect(GATE).toContain("multica issue status <your sub-issue> done");
+    expect(GATE).toContain("delegora issue status <your sub-issue> done");
   });
 
   it("the delivery core repeats the done step for a gate's verdict", () => {
-    expect(DELIVERY).toContain("multica issue status <sub-issue> done");
+    expect(DELIVERY).toContain("delegora issue status <sub-issue> done");
     expect(DELIVERY).toContain("including a gate that says `VERDICT: CHẶN`");
   });
 

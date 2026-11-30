@@ -26,20 +26,20 @@ Execution modes:
 ## CLI
 
 ```bash
-multica autopilot list --output json
-multica autopilot get <autopilot-id> --output json
-multica autopilot create --title "<title>" --description "<task prompt>" --agent <agent-name-or-id> --mode create_issue|run_only --output json
-multica autopilot create --title "<title>" --description "<task prompt>" --squad <squad-name-or-id> --mode create_issue|run_only --output json
-multica autopilot update <autopilot-id> --squad <squad-name-or-id> --output json
-multica autopilot update <autopilot-id> --status active|paused --output json
-multica autopilot runs <autopilot-id> --output json
-multica autopilot deliveries <autopilot-id> --output json
-multica autopilot trigger-add <autopilot-id> --kind schedule --cron "0 9 * * *" --timezone Asia/Shanghai --output json
-multica autopilot trigger-add <autopilot-id> --kind webhook --label "ci" --output json
-multica autopilot trigger-add <autopilot-id> --kind webhook --event-filters-file ./filters.json --output json
-multica autopilot trigger-update <autopilot-id> <trigger-id> --event-filters-file ./filters.json --output json
-multica autopilot trigger <autopilot-id> --output json
-multica autopilot trigger-rotate-url <autopilot-id> <trigger-id> --yes --output json
+delegora autopilot list --output json
+delegora autopilot get <autopilot-id> --output json
+delegora autopilot create --title "<title>" --description "<task prompt>" --agent <agent-name-or-id> --mode create_issue|run_only --output json
+delegora autopilot create --title "<title>" --description "<task prompt>" --squad <squad-name-or-id> --mode create_issue|run_only --output json
+delegora autopilot update <autopilot-id> --squad <squad-name-or-id> --output json
+delegora autopilot update <autopilot-id> --status active|paused --output json
+delegora autopilot runs <autopilot-id> --output json
+delegora autopilot deliveries <autopilot-id> --output json
+delegora autopilot trigger-add <autopilot-id> --kind schedule --cron "0 9 * * *" --timezone Asia/Shanghai --output json
+delegora autopilot trigger-add <autopilot-id> --kind webhook --label "ci" --output json
+delegora autopilot trigger-add <autopilot-id> --kind webhook --event-filters-file ./filters.json --output json
+delegora autopilot trigger-update <autopilot-id> <trigger-id> --event-filters-file ./filters.json --output json
+delegora autopilot trigger <autopilot-id> --output json
+delegora autopilot trigger-rotate-url <autopilot-id> <trigger-id> --yes --output json
 ```
 
 The assignee flags `--agent`, `--squad`, and `--squad-id` are mutually exclusive,
@@ -62,9 +62,9 @@ offline, quota exhausted, a duplicate already in flight — dispatched nothing, 
 its `failure_reason` says which. Do not report a manual run as done without
 seeing one of those two statuses.
 
-The default `multica autopilot list` table includes `LAST_STATUS`. Treat a
+The default `delegora autopilot list` table includes `LAST_STATUS`. Treat a
 healthy-looking `STATUS=active` row with `LAST_STATUS=failed` as a failing
-autopilot; inspect `multica autopilot runs <id> --output json` for the failure
+autopilot; inspect `delegora autopilot runs <id> --output json` for the failure
 reason.
 
 A webhook trigger accepts every event until it has event filters.
@@ -106,11 +106,11 @@ material into comments, logs, docs, or PRs.
 
 ## Debugging "why didn't it run"
 
-1. `multica autopilot get <id> --output json` — status, mode, assignee, triggers.
-2. `multica autopilot runs <id> --output json` — run status and failure reason.
-3. If assigned to a squad, inspect the squad: `multica squad get <squad-id> --output json`; execution goes to the leader.
-4. Inspect the target agent/runtime: `multica agent get <agent-id> --output json` and `multica runtime list --output json`.
-5. For webhooks, inspect deliveries with `multica autopilot deliveries <id> --output json`: `queued` means the worker has not completed dispatch; `failed` carries the worker error. A provider retry with the same `X-GitHub-Delivery` / `Idempotency-Key` reuses the original delivery.
+1. `delegora autopilot get <id> --output json` — status, mode, assignee, triggers.
+2. `delegora autopilot runs <id> --output json` — run status and failure reason.
+3. If assigned to a squad, inspect the squad: `delegora squad get <squad-id> --output json`; execution goes to the leader.
+4. Inspect the target agent/runtime: `delegora agent get <agent-id> --output json` and `delegora runtime list --output json`.
+5. For webhooks, inspect deliveries with `delegora autopilot deliveries <id> --output json`: `queued` means the worker has not completed dispatch; `failed` carries the worker error. A provider retry with the same `X-GitHub-Delivery` / `Idempotency-Key` reuses the original delivery.
    An `ignored` delivery created no run, so `runs` shows nothing for it. `trigger_disabled`, `autopilot_paused`, and `autopilot_archived` are recorded in its `error`; `quota_exceeded`, `event_filtered`, and `payload_filtered` in its `reason_code`. `event_filtered` means no row matched the event or action, and `payload_filtered` means a row matched but one of its `conditions` failed — `payload_condition_failure` names that condition and the payload value it saw.
 6. For `create_issue`, inspect the created issue if the run records one.
 

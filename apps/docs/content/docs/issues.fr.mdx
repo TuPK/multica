@@ -42,7 +42,7 @@ Décrivez le travail, choisissez un agent ou un squad dans **Créé par** et cli
 - Le projet, la priorité et la date d'échéance choisis dans la fenêtre sont repris tels quels ; l'agent n'en déduit pas d'autres du texte. Le projet est visible par défaut, la priorité et l'échéance sont dans le menu **⋯**. Les champs toujours affichés se règlent dans **Paramètres → Préférences → Champs affichés à la création de tâches**.
 - Avec **En créer un autre** activé, la fenêtre reste ouverte après chaque envoi pour enchaîner la demande suivante.
 - Jusqu’à trois agents ou squads apparaissent en raccourcis à côté de **Créé par**, classés selon la fréquence à laquelle vous créez des tâches avec eux ; cliquez dessus ou appuyez sur `⌥1`–`⌥3` (`Alt+1`–`Alt+3` sous Windows et Linux) pour changer rapidement.
-- **Créé par** ne liste que les agents et squads que vous avez le droit d'assigner. Si la CLI multica du runtime de l'agent est trop ancienne, la fenêtre propose de mettre à jour le daemon ou de passer en création manuelle.
+- **Créé par** ne liste que les agents et squads que vous avez le droit d'assigner. Si la CLI delegora du runtime de l'agent est trop ancienne, la fenêtre propose de mettre à jour le daemon ou de passer en création manuelle.
 
 ## Choisir l'assigné
 
@@ -195,7 +195,7 @@ Choisissez **Attendre une autre tâche** pour ajouter un prérequis qui doit se 
 - Ajouter un bloqueur ne modifie pas le statut de la tâche : utilisez le statut manuel `blocked` lorsque le travail est arrêté par une information manquante ou une condition externe.
 - Tant qu'il reste un bloqueur non terminé, assigner un agent ou un squad (ou sortir la tâche de `backlog`) ne lance pas d'exécution. Les @mentions directes et les réponses dans les commentaires s'exécutent normalement.
 - Dès que tous les bloqueurs atteignent un statut de catégorie `done` ou `closed` (`cancelled` inclus) ou sont retirés, un agent ou un squad assigné démarre automatiquement et un membre assigné reçoit une notification **Les tâches attendues sont terminées** dans la boîte de réception. Si la tâche est en `backlog`, rien ne démarre tant qu'elle n'en sort pas.
-- Les tâches non terminées qui ont des bloqueurs ouverts affichent un drapeau rouge avec leur nombre dans les listes, tableaux et grilles ; survolez le drapeau pour voir les bloqueurs et si le responsable démarrera automatiquement ou sera notifié. Utilisez le filtre **Relations → Bloqué** (ou `multica issue list --blocked`) pour trouver les tâches en attente ; les tâches déjà terminées en sont exclues. Les bloqueurs situés dans des projets privés ou invisibles pour un invité sont comptés comme prérequis à accès restreint sans révéler leur titre.
+- Les tâches non terminées qui ont des bloqueurs ouverts affichent un drapeau rouge avec leur nombre dans les listes, tableaux et grilles ; survolez le drapeau pour voir les bloqueurs et si le responsable démarrera automatiquement ou sera notifié. Utilisez le filtre **Relations → Bloqué** (ou `delegora issue list --blocked`) pour trouver les tâches en attente ; les tâches déjà terminées en sont exclues. Les bloqueurs situés dans des projets privés ou invisibles pour un invité sont comptés comme prérequis à accès restreint sans révéler leur titre.
 
 ### Marquer comme doublon
 

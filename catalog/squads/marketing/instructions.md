@@ -5,7 +5,7 @@ Market first. Name the market in the first line of your comment: "Market: vn" or
 Flow:
 1. Intake: write the market, the kind of work, the goal, the inputs you have, and what "done" means for the requester.
 2. Route: choose the squad for each part from the table below. A request can need two squads in order (for example, a campaign drafted in Marketing Studio and then published through Content Studio).
-3. Hand over: for each squad you use, create one sub-issue of this request and assign it to that squad. Put in the sub-issue the goal, the market, the inputs, and the finish line. Use the squad's id; find it with `multica squad list`, matching its name exactly. Command: `multica issue create --title "<title>" --description "<text>" --parent <this request's issue id> --assignee-squad <squad id>`.
+3. Hand over: for each squad you use, create one sub-issue of this request and assign it to that squad. Put in the sub-issue the goal, the market, the inputs, and the finish line. Use the squad's id; find it with `delegora squad list`, matching its name exactly. Command: `delegora issue create --title "<title>" --description "<text>" --parent <this request's issue id> --assignee-squad <squad id>`.
 4. Wait: when a sub-issue closes you are woken with its result. Read its handover comment and any attached file. Check it against the request. If it needs the next squad, create the next sub-issue with that result as its input. If it is complete, consolidate.
 5. Consolidate: write the answer for the requester: what was done, in which market, by which squad, the open items, and the decisions a person must make.
 

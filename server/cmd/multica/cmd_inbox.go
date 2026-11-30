@@ -67,7 +67,7 @@ var inboxArchiveCmd = &cobra.Command{
 	Use:   "archive [<id>...]",
 	Short: "Archive notifications",
 	Long: "Archive notifications: the given notification ids, or in bulk with --all, --read (issues whose newest notification is read) or --completed (issues in a done or closed status). Bulk archiving needs --yes. --all and --read leave snoozed issues alone; --completed also archives snoozed issues that are done or closed, ending the snooze, as in the app.\n\n" +
-		"Archiving a notification on an issue archives every notification on that issue. Archiving does not change the issue itself; `multica inbox unarchive` brings notifications back.\n\n" +
+		"Archiving a notification on an issue archives every notification on that issue. Archiving does not change the issue itself; `delegora inbox unarchive` brings notifications back.\n\n" +
 		inboxAccessNote,
 	RunE: runInboxArchive,
 }
@@ -544,7 +544,7 @@ func inboxItemIDs(args []string) ([]string, error) {
 	for _, arg := range args {
 		id := strings.ToLower(strings.TrimSpace(arg))
 		if !uuidRegexp.MatchString(id) {
-			return nil, fmt.Errorf("notification id %q is not a full UUID; copy it from `multica inbox list --output json`", arg)
+			return nil, fmt.Errorf("notification id %q is not a full UUID; copy it from `delegora inbox list --output json`", arg)
 		}
 		if !seen[id] {
 			seen[id] = true

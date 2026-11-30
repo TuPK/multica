@@ -4,7 +4,7 @@ Read this after SKILL.md. It shows what a plan looks like as issues, and the tem
 
 ## Folder mode decides the order
 
-Read it first (`multica project resource list <build> --output json`, `resource_ref.execution_mode`).
+Read it first (`delegora project resource list <build> --output json`, `resource_ref.execution_mode`).
 
 - **`in_place`: one issue at a time.** The plan is one chain. Every issue waits for the one before it. The examples below
   show the dependencies each item needs; in this mode you also chain the items that could otherwise run together.

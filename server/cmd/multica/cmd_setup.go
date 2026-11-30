@@ -27,7 +27,7 @@ authenticates via browser and starts the agent daemon.
 
 If a configuration already exists, you will be prompted before overwriting.
 
-Use 'multica setup self-host' to connect to a self-hosted server instead.
+Use 'delegora setup self-host' to connect to a self-hosted server instead.
 
 If you run this command over SSH on a remote machine, keep the localhost
 callback and follow the SSH tunnel hint printed during browser login. If your
@@ -35,7 +35,7 @@ browser can reach this CLI directly on a private network address, pass
 --callback-host <host-or-ip>.
 
 Use --profile to create an isolated configuration for a separate environment:
-  multica setup self-host --profile staging --server-url https://api-staging.co`,
+  delegora setup self-host --profile staging --server-url https://api-staging.co`,
 	RunE: runSetupCloud,
 }
 
@@ -49,7 +49,7 @@ callback and follow the SSH tunnel hint printed during browser login. If your
 browser can reach this CLI directly on a private network address, pass
 --callback-host <host-or-ip>.
 
-This is equivalent to running 'multica setup' without a subcommand.`,
+This is equivalent to running 'delegora setup' without a subcommand.`,
 	RunE: runSetupCloud,
 }
 
@@ -66,9 +66,9 @@ If you run this command from a different machine than the server, also pass
 the OAuth login flow can return the token to the CLI.
 
 Examples:
-  multica setup self-host
-  multica setup self-host --server-url https://api.internal.co --app-url https://app.internal.co
-  multica setup self-host --port 9090 --frontend-port 4000`,
+  delegora setup self-host
+  delegora setup self-host --server-url https://api.internal.co --app-url https://app.internal.co
+  delegora setup self-host --port 9090 --frontend-port 4000`,
 	RunE: runSetupSelfHost,
 }
 
@@ -195,7 +195,7 @@ func runSetupSelfHost(cmd *cobra.Command, args []string) error {
 	//
 	// Honor MULTICA_SERVER_URL / MULTICA_APP_URL when the matching flag is not
 	// set — consistent with the rest of the CLI (resolveServerURL) and with the
-	// env vars documented on the root --server-url flag and in `multica --help`.
+	// env vars documented on the root --server-url flag and in `delegora --help`.
 	// Before this, setup self-host read only the flags, so a self-hoster who set
 	// MULTICA_SERVER_URL still got the localhost default and an "unreachable"
 	// error (GitHub #3912).
@@ -245,7 +245,7 @@ func runSetupSelfHost(cmd *cobra.Command, args []string) error {
 			fmt.Fprintf(os.Stderr, "\n⚠ Server at %s returned HTTP %d (%s) from /health.\n", serverURL, probeResult.statusCode, http.StatusText(probeResult.statusCode))
 		}
 		fmt.Fprintln(os.Stderr, "  Your existing configuration was left unchanged.")
-		fmt.Fprintln(os.Stderr, "  Verify the URL, then re-run 'multica setup self-host' once the backend is healthy.")
+		fmt.Fprintln(os.Stderr, "  Verify the URL, then re-run 'delegora setup self-host' once the backend is healthy.")
 		return nil
 	}
 
@@ -305,7 +305,7 @@ func dispatchDaemonAfterSetup(
 			if activeTasks == 1 {
 				taskLabel = "task"
 			}
-			restartCmd := "multica daemon restart"
+			restartCmd := "delegora daemon restart"
 			if profile := resolveProfile(cmd); profile != "" {
 				restartCmd += " --profile " + profile
 			}

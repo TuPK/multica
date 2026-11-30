@@ -55,7 +55,7 @@ Order sub-issues of one parent with stages, not with `--blocked-by` chains.
 Parallel children — all start now:
 
 ```bash
-multica issue create --title "..." --parent <issue-id> --assignee <agent> --status todo
+delegora issue create --title "..." --parent <issue-id> --assignee <agent> --status todo
 ```
 
 ### Stages: order sub-issues into barrier groups
@@ -84,10 +84,10 @@ An agent cannot close a parent while sub-issues are open (`sub_issues_open`).
 
 ```bash
 # Stages start in order on their own; the parent reviews before Ship
-multica issue create --title "Research A" --parent <id> --assignee <agent> --stage 1 --status todo
-multica issue create --title "Research B" --parent <id> --assignee <agent> --stage 1 --status todo
-multica issue create --title "Build"      --parent <id> --assignee <agent> --stage 2 --status todo
-multica issue create --title "Ship"       --parent <id> --assignee <agent> --stage 3 --status backlog
+delegora issue create --title "Research A" --parent <id> --assignee <agent> --stage 1 --status todo
+delegora issue create --title "Research B" --parent <id> --assignee <agent> --stage 1 --status todo
+delegora issue create --title "Build"      --parent <id> --assignee <agent> --stage 2 --status todo
+delegora issue create --title "Ship"       --parent <id> --assignee <agent> --stage 3 --status backlog
 ```
 
 Build starts once both Research sub-issues end. When Build ends, you (the parent
@@ -96,8 +96,8 @@ assignee) are woken by the sub-issue wakeup because Ship is parked; its
 then promote the next stage:
 
 ```bash
-multica issue children <parent-id>   # sub-issues grouped by stage
-multica issue status <child-id> todo # promote when its deps are met
+delegora issue children <parent-id>   # sub-issues grouped by stage
+delegora issue status <child-id> todo # promote when its deps are met
 ```
 
 `issue children --output json` reports per-stage `done` counts, including custom
@@ -130,11 +130,11 @@ Serial / phased sub-issues (don't start the whole chain at once):
 
 ```bash
 # incorrect — all fire immediately, no ordering
-multica issue create --title "Step 2" --parent <issue-id> --assignee <agent> --status todo
-multica issue create --title "Step 3" --parent <issue-id> --assignee <agent> --status todo
+delegora issue create --title "Step 2" --parent <issue-id> --assignee <agent> --status todo
+delegora issue create --title "Step 3" --parent <issue-id> --assignee <agent> --status todo
 
 # correct — stage them; each step starts when the previous one ends
-multica issue create --title "Step 1" --parent <issue-id> --assignee <agent> --stage 1 --status todo
-multica issue create --title "Step 2" --parent <issue-id> --assignee <agent> --stage 2 --status todo
-multica issue create --title "Step 3" --parent <issue-id> --assignee <agent> --stage 3 --status todo
+delegora issue create --title "Step 1" --parent <issue-id> --assignee <agent> --stage 1 --status todo
+delegora issue create --title "Step 2" --parent <issue-id> --assignee <agent> --stage 2 --status todo
+delegora issue create --title "Step 3" --parent <issue-id> --assignee <agent> --stage 3 --status todo
 ```

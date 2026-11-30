@@ -22,9 +22,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 **公司**标题栏中的 **Pause**（暂停）即可暂停公司。选择 **stop running work**（停止运行中的工作）则还会取消正在进行的例行和委派运行：
 
 ```bash
-multica company status
-multica company pause --stop-running
-multica company resume
+delegora company status
+delegora company pause --stop-running
+delegora company resume
 ```
 
 所有者和管理员可以暂停和恢复。成员可以查看状态。
@@ -34,8 +34,8 @@ multica company resume
 安静时段是每天一段时间，按工作区时区计算，期间例行运行会被推迟。默认为 22:00 到 07:00。被推迟的运行会在时段结束时开始，不会丢失。
 
 ```bash
-multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
-multica company quiet --disable
+delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
+delegora company quiet --disable
 ```
 
 时间为时区内的 `HH:MM` 格式。安静时段也可以在 **Controls** 标签页中设置。

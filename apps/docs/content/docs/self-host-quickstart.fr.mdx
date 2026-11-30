@@ -109,7 +109,7 @@ Le conteneur backend exécute les migrations de base de données à chaque déma
 <Tabs items={["Accès local", "Accès distant"]}>
 <Tab value="Accès local">
 
-Ouvrez directement [http://localhost:3000](http://localhost:3000). Vous n'aurez pas non plus besoin de fournir d'URL lorsque vous lancerez `multica setup self-host` plus tard.
+Ouvrez directement [http://localhost:3000](http://localhost:3000). Vous n'aurez pas non plus besoin de fournir d'URL lorsque vous lancerez `delegora setup self-host` plus tard.
 
 </Tab>
 <Tab value="Accès distant" id="remote-access">
@@ -164,7 +164,7 @@ api.example.com {
 
 ```text
 multica.example.com {
-    # Sonde d'accessibilité du CLI : `multica setup` envoie un GET à <server-url>/health et
+    # Sonde d'accessibilité du CLI : `delegora setup` envoie un GET à <server-url>/health et
     # attend un 200 ; les anciennes versions web ne le relaient pas, il faut donc le router directement
     handle /health {
         reverse_proxy 127.0.0.1:8080
@@ -196,7 +196,7 @@ multica.example.com {
 </Tab>
 </Tabs>
 
-L'**origine unique** (un seul domaine, ou un seul hôte avec un seul port, courant sur les petits serveurs) route explicitement vers le backend les chemins indispensables au daemon et laisse le frontend gérer le reste. Faites alors pointer les deux URL vers elle : `FRONTEND_ORIGIN` et `MULTICA_APP_URL` dans `.env`, puis `--server-url` et `--app-url` dans `multica setup self-host`.
+L'**origine unique** (un seul domaine, ou un seul hôte avec un seul port, courant sur les petits serveurs) route explicitement vers le backend les chemins indispensables au daemon et laisse le frontend gérer le reste. Faites alors pointer les deux URL vers elle : `FRONTEND_ORIGIN` et `MULTICA_APP_URL` dans `.env`, puis `--server-url` et `--app-url` dans `delegora setup self-host`.
 
 Après avoir modifié `.env`, recréez les conteneurs avec `up -d` pour que la nouvelle configuration soit prise en compte :
 
@@ -285,14 +285,14 @@ Reliez ensuite le CLI à votre service. Choisissez l'endroit où tourne le servi
 <Tab value="Sur cet ordinateur">
 
 ```bash
-multica setup self-host
+delegora setup self-host
 ```
 
 </Tab>
 <Tab value="Sur une autre machine">
 
 ```bash
-multica setup self-host \
+delegora setup self-host \
   --server-url https://api.example.com \
   --app-url https://app.example.com
 ```
@@ -305,7 +305,7 @@ Si le service tourne sur une autre machine, passez les deux URL configurées pr�
 Vérifiez la connexion :
 
 ```bash
-multica daemon status
+delegora daemon status
 ```
 
 La sortie doit afficher :
@@ -328,7 +328,7 @@ Lorsque l'exécution apparaît comme terminée et que la réponse de l'agent s'a
 
 ## Commandes d'administration courantes
 
-Lancez-les toutes depuis le répertoire du dépôt `multica` :
+Lancez-les toutes depuis le répertoire du dépôt `delegora` :
 
 ```bash
 # Vérifier l'état
@@ -375,10 +375,10 @@ Les migrations ne vont que vers l'avant ; faites donc un dump avant de mettre à
 
 ```bash
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_dump -U multica multica > multica-backup.sql && gzip multica-backup.sql
+  pg_dump -U delegora multica > multica-backup.sql && gzip multica-backup.sql
 ```
 
-Utilisez vos propres `POSTGRES_USER` / `POSTGRES_DB` de `.env` si vous avez modifié les valeurs par défaut `multica`. Les données résident dans le volume nommé `multica_pgdata`, qui survit à `docker compose down`, mais pas à `down -v`.
+Utilisez vos propres `POSTGRES_USER` / `POSTGRES_DB` de `.env` si vous avez modifié les valeurs par défaut `delegora`. Les données résident dans le volume nommé `multica_pgdata`, qui survit à `docker compose down`, mais pas à `down -v`.
 
 <Callout type="warning">
 **Ne redirigez pas `pg_dump` directement vers `gzip` par un pipe.** Un shell renvoie le code de sortie de la *dernière* commande d'un pipeline : `pg_dump … | gzip > backup.sql.gz` se termine donc avec `0` même si le dump a échoué, ce qui laisse une archive de 20 octets parfaitement valide, mais vide. Rediriger d'abord vers un fichier fait compter le code de sortie de `pg_dump` lui-même, et `&&` ne compresse qu'un dump qui a réellement réussi.
@@ -455,7 +455,7 @@ La version que vous exécutez au final est déterminée par `docker compose pull
 
 Helm a son propre chemin de mise à niveau : définissez `images.backend.tag` / `images.frontend.tag` sur la version souhaitée dans votre fichier de valeurs, puis lancez `helm upgrade`. Changer le tag modifie la spécification du pod : Kubernetes télécharge donc la nouvelle image et redéploie progressivement les Deployments. C'est la méthode fiable.
 
-`kubectl -n multica rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `MULTICA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
+`kubectl -n delegora rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `MULTICA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
 
 </Accordion>
 </Accordions>
@@ -471,8 +471,8 @@ La [base de connaissances](/knowledge-base) est facultative. Elle nécessite le 
 | `/readyz` ne renvoie pas `ok` | Exécutez `docker compose -f docker-compose.selfhost.yml logs backend postgres`. |
 | Aucun code de vérification n'arrive | Demandez un code, puis cherchez `Verification code` dans les journaux du backend. |
 | `setup self-host` signale que le serveur est injoignable | Depuis l'ordinateur, envoyez une requête à `https://api.example.com/health` pour confirmer que le DNS, le TLS et le proxy inverse sont tous joignables. Un 404 signifie que le proxy envoie `/health` à une ancienne version web qui ne le relaie pas : routez-le vers le backend ([Dépannage](/troubleshooting#multica-setup-reports-the-server-is-not-reachable)). |
-| Le daemon n'affiche rien sous `Agents` | Vérifiez que les outils de codage IA sont dans le `PATH` et connectés, puis exécutez `multica daemon restart`. |
-| Les tâches restent en file d'attente | Exécutez `multica daemon status` pour confirmer que le daemon tourne et qu'il est connecté à l'espace de travail. |
+| Le daemon n'affiche rien sous `Agents` | Vérifiez que les outils de codage IA sont dans le `PATH` et connectés, puis exécutez `delegora daemon restart`. |
+| Les tâches restent en file d'attente | Exécutez `delegora daemon status` pour confirmer que le daemon tourne et qu'il est connecté à l'espace de travail. |
 
 Pour d'autres scénarios, consultez [Dépannage](/troubleshooting).
 

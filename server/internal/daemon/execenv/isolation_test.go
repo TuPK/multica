@@ -64,7 +64,7 @@ func preparationHelperTestCommand(setenv ...string) []string {
 
 // TestPreparationHelperProcess is both a no-op parent-side test and the child
 // entry point used by isolation tests. Keeping it in the package test binary
-// exercises the same stdin/stdout protocol as the real multica helper.
+// exercises the same stdin/stdout protocol as the real delegora helper.
 func TestPreparationHelperProcess(t *testing.T) {
 	if len(os.Args) == 0 || os.Args[len(os.Args)-1] != preparationHelperTestMode {
 		return

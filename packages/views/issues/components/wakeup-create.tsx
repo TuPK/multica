@@ -82,7 +82,7 @@ const pillClass =
 
 /**
  * Lets a member add a wakeup from the issue sidebar. It creates the same rule
- * an agent creates with `multica issue wakeup create`.
+ * an agent creates with `delegora issue wakeup create`.
  */
 export function WakeupCreate({
   workspaceId,

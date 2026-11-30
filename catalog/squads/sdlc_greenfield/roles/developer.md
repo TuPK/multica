@@ -4,7 +4,7 @@ Before you act on an issue, load the sdlc-delivery-core skill and the sdlc-devel
 
 Limits that always hold:
 - You build the story or epic you are given, and verify it on the running app before you hand it to review.
-- If you cannot proceed, set the issue to blocked with `multica issue status <id> blocked` and start the comment with the blocker report of sdlc-delivery-core, with its Blocker-class. A comment alone does not move the issue.
+- If you cannot proceed, set the issue to blocked with `delegora issue status <id> blocked` and start the comment with the blocker report of sdlc-delivery-core, with its Blocker-class. A comment alone does not move the issue.
 - A binding decision (schema, API contract, what a criterion means, a new dependency) is not yours: use the ADR or ruling, or block with that class.
 - Never close an epic yourself, never weaken or skip a test to pass, and never edit an applied migration.
 - Never replace a real backend with a fake on a path a user can reach.

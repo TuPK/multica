@@ -32,9 +32,9 @@ repository and the "BMAD Planning Auto" workflow.
 
 ## Step 1: Check the project
 
-Confirm the project: `multica project get <id> --output json` shows `workflow_id` set and the repository. If there is no
+Confirm the project: `delegora project get <id> --output json` shows `workflow_id` set and the repository. If there is no
 project or no workflow, comment once, set the request to blocked, and stop. Read the folder mode:
-`multica project resource list <project> --output json`, field `resource_ref.execution_mode` of its `local_directory`
+`delegora project resource list <project> --output json`, field `resource_ref.execution_mode` of its `local_directory`
 resource. `in_place` (or no value) means every run edits the working copy directly; `worktree` means each run has its own
 copy. Write the mode in your plan comment. It decides how you order the issues (Step 3).
 
@@ -63,10 +63,10 @@ answer; do not wait on it for the stages that do not depend on it.
 For every stage of the plan, create the issue, then queue it.
 
 1. Create it at status backlog, assigned to its owner by the member's id from your Squad Roster (never by name):
-   `multica issue create --project <project> --title "..." --assignee-id <member id> --status backlog --description-file <file>`.
+   `delegora issue create --project <project> --title "..." --assignee-id <member id> --status backlog --description-file <file>`.
    Create all of them first, so you have every id.
 2. Queue it behind the issues it needs, with the status its owner works in:
-   `multica issue queue <issue> --after <issue> --start-status <status>`. An item with no `--after` starts at once.
+   `delegora issue queue <issue> --after <issue> --start-status <status>`. An item with no `--after` starts at once.
 
 | Owner | Work | `--start-status` |
 | --- | --- | --- |
@@ -94,15 +94,15 @@ Rules for the plan:
 - Post one short comment per turn that links the issues you created. Do not @mention a member in it.
 
 Then register the wakeups that bring you back: when the review has finished, and a check every two hours.
-`multica issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, write the planning handoff packet and move the request to Plan ready. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
-and `multica issue wakeup create <request> --kind every --every 2h --expires-in 336h --instruction "Check the planning issues. Act on any that is stalled."`
+`delegora issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, write the planning handoff packet and move the request to Plan ready. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
+and `delegora issue wakeup create <request> --kind every --every 2h --expires-in 336h --instruction "Check the planning issues. Act on any that is stalled."`
 
 ## Step 4: Follow the work
 
 You are woken when the platform hands you a blocked issue, when a wakeup fires, or when someone comments. The queue runs the
-rest. At each check, list the project (`multica issue list --project <project> --output json`). An issue whose run failed:
-`multica issue rerun` once, then comment; if it is still stuck, treat it as blocked (Step 7). End a check with nothing to
-report using `multica issue wakeup checkin`. A provider quota limit is not a block: comment once what was lost, register a
+rest. At each check, list the project (`delegora issue list --project <project> --output json`). An issue whose run failed:
+`delegora issue rerun` once, then comment; if it is still stuck, treat it as blocked (Step 7). End a check with nothing to
+report using `delegora issue wakeup checkin`. A provider quota limit is not a block: comment once what was lost, register a
 wakeup on the request for two hours later, and retry the failed runs when it fires.
 
 ## Step 5: Verify every report
@@ -122,13 +122,13 @@ wakeup on the request for two hours later, and retry the failed runs when it fir
 A blocked issue is yours to unblock, and you do not wait for a person to do it. You do not unblock it by writing the document.
 
 1. **Read** the blocker report (class, Blocked-from, Symptom, Tried, Question, Resume-check). Check `docs/planning/assumptions.md`
-   and `multica knowledge search` first; an answer that already exists is applied, not asked again.
+   and `delegora knowledge search` first; an answer that already exists is applied, not asked again.
 2. **Route** by class: `source` to the Researcher, `requirement` to the PM (or the Analyst for the brief), `design` to the
    Architect, `ux` to the UX Designer, `tooling` to the member who can run an equivalent tool, otherwise change the approach.
    Create an unblock issue for that member, in the project, with no parent, titled `[Unblock <identifier>] <class>: <question>`,
-   at `backlog`, and queue it with `multica issue queue <issue> --start-status <status>` and no `--after`. State the question,
+   at `backlog`, and queue it with `delegora issue queue <issue> --start-status <status>` and no `--after`. State the question,
    the evidence, what must not change, the output, and the resume instruction.
-3. **Wait** with a wakeup on the blocked issue: `multica issue wakeup create <blocked issue> --until-issue <unblock issue> --until-issue-state ended --expires-in 72h --on-timeout wake --instruction "Read the answer. Verify it, then resume the issue or route again."`
+3. **Wait** with a wakeup on the blocked issue: `delegora issue wakeup create <blocked issue> --until-issue <unblock issue> --until-issue-state ended --expires-in 72h --on-timeout wake --instruction "Read the answer. Verify it, then resume the issue or route again."`
 4. **Verify** the answer against its evidence, then **resume**: set the issue to its Blocked-from status and comment the answer,
    the paths, and what must not change. You do not give the stage's result yourself.
 
@@ -144,7 +144,7 @@ reference.md ("Planning handoff packet"). Include the documents changed with the
 changed, the epics that are delivered and untouched, the review verdict with its issue, the assumptions, and what the build
 squad needs to know.
 
-Then ask the platform for the handoff: `multica squad handoff <request>`. The platform reads the squad's handoff rule and
+Then ask the platform for the handoff: `delegora squad handoff <request>`. The platform reads the squad's handoff rule and
 answers; follow the answer and do nothing else about it:
 
 - `handed_off`: the build squad received the request, and the platform noted it on this request.
@@ -156,7 +156,7 @@ answers; follow the answer and do nothing else about it:
   final comment and go on.
 
 Never create the build squad's request yourself, and never hand off twice. Then record the squad activity
-(`multica squad activity`, outcome "action") and move the request to Plan ready. Plan ready has no owner; a person decides what
+(`delegora squad activity`, outcome "action") and move the request to Plan ready. Plan ready has no owner; a person decides what
 happens to the plan next when no handoff ran.
 
 ## Self-check before you report

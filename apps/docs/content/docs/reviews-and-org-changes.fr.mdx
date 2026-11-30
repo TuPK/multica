@@ -24,7 +24,7 @@ Certains chiffres sont des indicateurs de substitution. La date de fin est l'heu
 Les propriétaires, les administrateurs et le responsable du sujet peuvent lire les scorecards :
 
 ```bash
-multica review scorecards --subject-type squad --subject-id <squad-id> --period month
+delegora review scorecards --subject-type squad --subject-id <squad-id> --period month
 ```
 
 ## Revues
@@ -36,8 +36,8 @@ Une revue est un outil de travail, non un classement. Elle est visible des propr
 Le relecteur publie avec un fichier JSON :
 
 ```bash
-multica review publish --file review.json
-multica review list
+delegora review publish --file review.json
+delegora review list
 ```
 
 La publication d'une revue dépose chaque changement recommandé comme proposition `org_change`, afin que vous décidiez avec les preuves à côté. L'onglet Reviews de **Gouvernance** liste les revues et affiche les identifiants de proposition plutôt que des liens. La section **People** du brief énumère les nouvelles revues et leurs recommandations.

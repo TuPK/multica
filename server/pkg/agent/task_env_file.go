@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// TaskEnvFileEnv points a daemon-managed `multica` CLI invocation at a private
+// TaskEnvFileEnv points a daemon-managed `delegora` CLI invocation at a private
 // 0o600 JSON overlay file holding the active turn's volatile per-task
 // environment variables (MULTICA_TOKEN, MULTICA_TASK_ID, etc.).
 //

@@ -174,7 +174,7 @@ func environmentStartSummary(env daemonEnvironment) string {
 	if env.ExpiresAt != nil {
 		fmt.Fprintf(&b, " It stops at %s", env.ExpiresAt.Local().Format(time.RFC3339))
 	}
-	fmt.Fprintf(&b, "; stop it sooner with `multica env stop %s`.", env.Name)
+	fmt.Fprintf(&b, "; stop it sooner with `delegora env stop %s`.", env.Name)
 	return b.String()
 }
 
@@ -247,7 +247,7 @@ func callDaemonEnvironment(parent context.Context, path string, body, out any, t
 		return fmt.Errorf("read daemon response: %w", err)
 	}
 	if resp.StatusCode == http.StatusNotFound && strings.HasPrefix(string(respBody), "404 page not found") {
-		return fmt.Errorf("this daemon does not support environments yet; update it with `multica update`")
+		return fmt.Errorf("this daemon does not support environments yet; update it with `delegora update`")
 	}
 	if resp.StatusCode == http.StatusUnauthorized {
 		httpErr := &cli.HTTPError{

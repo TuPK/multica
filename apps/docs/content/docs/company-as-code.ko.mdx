@@ -12,7 +12,7 @@ Company as code는 회사의 구조를 하나의 JSON 문서로 기술합니다.
 ## 내보내기
 
 ```bash
-multica company export --file company.json
+delegora company export --file company.json
 ```
 
 내보내기 파일에는 다음이 들어 있습니다.
@@ -28,8 +28,8 @@ multica company export --file company.json
 ## 가져오기
 
 ```bash
-multica company import --file company.json --runtime <runtime-id> --dry-run
-multica company import --file company.json --runtime <runtime-id>
+delegora company import --file company.json --runtime <runtime-id> --dry-run
+delegora company import --file company.json --runtime <runtime-id>
 ```
 
 먼저 `--dry-run`으로 실행하세요. 계획만 출력하고 아무것도 쓰지 않습니다.

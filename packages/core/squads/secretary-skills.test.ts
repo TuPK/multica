@@ -41,7 +41,7 @@ describe("secretary router", () => {
 
 describe("secretary facts", () => {
   it("answers from the digest at once, with its period", () => {
-    expect(read("secretary-facts")).toContain("multica brief digest --since 24h --json");
+    expect(read("secretary-facts")).toContain("delegora brief digest --since 24h --json");
   });
 });
 
@@ -49,19 +49,19 @@ describe("secretary ask", () => {
   const ask = read("secretary-ask");
 
   it("chooses addressees from the org map and never guesses an id", () => {
-    expect(ask).toContain("multica company map --output json");
+    expect(ask).toContain("delegora company map --output json");
     expect(ask).toContain("never guess an id");
   });
 
   it("files the whole request in one call, with the chat session it answers", () => {
-    expect(ask).toContain("multica secretary ask --chat-session <session-id>");
+    expect(ask).toContain("delegora secretary ask --chat-session <session-id>");
     expect(ask).toContain("--addressees-file <addressees.json>");
     expect(ask).toContain("The `chat-session` is the session of the boss's message you are answering.");
   });
 
   it("sets the deadline inside that call, and tells the boss with a typed reply", () => {
     expect(ask).toContain("the deadline wakeup");
-    expect(ask).toContain("multica chat reply --session <session-id> --file <reply.md> --kind ack");
+    expect(ask).toContain("delegora chat reply --session <session-id> --file <reply.md> --kind ack");
     expect(ask).toContain("Do not wait for the answers.");
   });
 
@@ -74,7 +74,7 @@ describe("secretary analysis", () => {
   const analysis = read("secretary-analysis");
 
   it("reads the answers and their threads before judging them", () => {
-    expect(analysis).toContain("multica issue children <request-id>");
+    expect(analysis).toContain("delegora issue children <request-id>");
     expect(analysis).toContain("--roots-only");
   });
 
@@ -84,8 +84,8 @@ describe("secretary analysis", () => {
   });
 
   it("publishes the assessment as an ad hoc brief and closes the request", () => {
-    expect(analysis).toContain("multica brief publish --kind ad_hoc");
-    expect(analysis).toContain("multica issue status <request-id> done");
+    expect(analysis).toContain("delegora brief publish --kind ad_hoc");
+    expect(analysis).toContain("delegora issue status <request-id> done");
   });
 });
 
@@ -93,8 +93,8 @@ describe("secretary brief", () => {
   const brief = read("secretary-brief");
 
   it("reads the boss's feedback before the digest", () => {
-    const feedback = brief.indexOf("multica brief feedback --recent 14d --json");
-    const digest = brief.indexOf("multica brief digest --since 24h --json");
+    const feedback = brief.indexOf("delegora brief feedback --recent 14d --json");
+    const digest = brief.indexOf("delegora brief digest --since 24h --json");
     expect(feedback).toBeGreaterThan(-1);
     expect(feedback).toBeLessThan(digest);
   });
@@ -122,14 +122,14 @@ describe("secretary brief", () => {
     expect(brief).toContain("`pending_drafts`");
   });
 
-  it("asks leaders only with multica brief ask, under the daily cap", () => {
-    expect(brief).toContain("multica brief ask --squad <squad-id> --issue <issue-id>");
+  it("asks leaders only with delegora brief ask, under the daily cap", () => {
+    expect(brief).toContain("delegora brief ask --squad <squad-id> --issue <issue-id>");
     expect(brief).toContain("At most three inquiries per workspace per UTC day");
     expect(brief).toContain("`inquiry_limit`");
   });
 
   it("keeps the pipeline vocabulary in its reference, and the initiative commands read-only", () => {
-    expect(brief).toContain("You do not run `multica initiative attest`");
+    expect(brief).toContain("You do not run `delegora initiative attest`");
     const reference = readFileSync(resolve(skillsDir, "secretary-brief", "reference.md"), "utf8");
     expect(reference).toContain("## Pipeline vocabulary");
     expect(reference).toContain("A stalled stage is one past its SLA days.");

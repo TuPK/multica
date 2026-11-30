@@ -32,8 +32,8 @@ var attestationCmd = &cobra.Command{
 An owner or an admin issues one for an agent with at least 30 scored outcomes in the period.
 Anyone can verify it against the published keys of the host that signed it.
 
-  multica attestation issue --agent <agent-id> --from 2026-08-01 --to 2026-10-31 --out record.json
-  multica attestation verify record.json
+  delegora attestation issue --agent <agent-id> --from 2026-08-01 --to 2026-10-31 --out record.json
+  delegora attestation verify record.json
 
 verify exits 0 when the signature checks out and 1 when it does not. It fetches the keys over
 HTTPS from the host the document names, so the server you talk to is not trusted to say so.`,

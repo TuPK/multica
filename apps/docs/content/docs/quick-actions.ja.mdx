@@ -75,13 +75,13 @@ Web またはデスクトップアプリでは、2 通りの使い方があり�
 
 ## CLI から使う
 
-保存したクイックアクションは `multica quick-action` で管理・実行できます。
+保存したクイックアクションは `delegora quick-action` で管理・実行できます。
 
 ```bash
-multica quick-action list
-multica quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
-multica quick-action run "Code Review" MUL-123 --dry-run
-multica quick-action run "Code Review" MUL-123
+delegora quick-action list
+delegora quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
+delegora quick-action run "Code Review" MUL-123 --dry-run
+delegora quick-action run "Code Review" MUL-123
 ```
 
 アクションは UUID、一意な UUID プレフィックス、または完全一致の名前（大文字・小文字を区別しない）で指定できます。`--dry-run` は投稿せずにレンダリング後のコメントをプレビューします。作成・更新・アーカイブ・復元・削除は人間のメンバーのみが実行できます（`--visibility` の既定値は `private`、`public` にはワークスペースの `owner` または `admin` 権限が必要）。サブコマンドとオプションの一覧は[CLI の使い方](/cli)を参照してください。

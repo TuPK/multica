@@ -39,7 +39,7 @@ func newSelfReloadTestDaemon(t *testing.T, runningVersion string) (*Daemon, *ato
 	return d, &restartCalls
 }
 
-// stubSelfVersion makes the `multica --version` probe report version (or fail).
+// stubSelfVersion makes the `delegora --version` probe report version (or fail).
 func stubSelfVersion(t *testing.T, version string, err error) *atomic.Int32 {
 	t.Helper()
 	orig := detectSelfVersion
@@ -361,12 +361,12 @@ func TestParseSelfVersion(t *testing.T) {
 	}{
 		{
 			name: "release build template",
-			raw:  "multica 0.3.7 (commit: abc1234, built: 2026-07-29T10:00:00Z)\ngo: go1.26.1, os/arch: darwin/arm64\n",
+			raw:  "delegora 0.3.7 (commit: abc1234, built: 2026-07-29T10:00:00Z)\ngo: go1.26.1, os/arch: darwin/arm64\n",
 			want: "0.3.7",
 		},
 		{
 			name: "dev build from git describe",
-			raw:  "multica v0.3.7-42-gabcdef0-dirty (commit: abcdef0, built: unknown)\n",
+			raw:  "delegora v0.3.7-42-gabcdef0-dirty (commit: abcdef0, built: unknown)\n",
 			want: "v0.3.7-42-gabcdef0-dirty",
 		},
 		{

@@ -183,11 +183,11 @@ Delegora 定期檢查近期執行是否持續失敗：過去 7 天內已完成�
 ## 使用 CLI
 
 ```bash
-multica autopilot get <autopilot-id> --output json
-multica autopilot trigger <autopilot-id>
-multica autopilot runs <autopilot-id>
-multica autopilot deliveries <autopilot-id>
-multica autopilot trigger-rotate-url <autopilot-id> <trigger-id>
+delegora autopilot get <autopilot-id> --output json
+delegora autopilot trigger <autopilot-id>
+delegora autopilot runs <autopilot-id>
+delegora autopilot deliveries <autopilot-id>
+delegora autopilot trigger-rotate-url <autopilot-id> <trigger-id>
 ```
 
 `autopilot get` 預設把 `webhook_token`、`webhook_path` 和 `webhook_url` 設為 `null`，並返回 `has_webhook_token` 與 `webhook_token_hint`。確實需要拿到當前有效憑證時才加 `--show-secrets`；CLI 把警告輸出到 stderr，管道中的 JSON 不受影響。

@@ -34,7 +34,7 @@ Quando uma tarefa fora de Backlog é atribuída a um squad, o Delegora enfileira
 1. **O líder assume a execução.** O runtime do agente coleta a execução na próxima verificação, assim como em qualquer outra atribuição direta a agente.
 2. **O líder recebe o briefing.** Ao assumir a execução, o Delegora anexa três seções ao prompt de sistema do líder — veja [O que o líder vê a cada turno](#what-the-leader-sees-on-every-turn) abaixo.
 3. **O líder publica um comentário de delegação.** O comentário menciona com `@` o(s) membro(s) escolhido(s) usando o markdown exato de menção da lista do squad. Cada agente mencionado recebe uma nova execução, e cada membro humano mencionado recebe uma notificação.
-4. **O líder registra sua avaliação** via `multica squad activity <issue-id> action --reason "..."`. Isso grava uma entrada na linha do tempo de atividades da tarefa para que as pessoas vejam que o líder realmente avaliou o disparo.
+4. **O líder registra sua avaliação** via `delegora squad activity <issue-id> action --reason "..."`. Isso grava uma entrada na linha do tempo de atividades da tarefa para que as pessoas vejam que o líder realmente avaliou o disparo.
 5. **O turno de despacho deixa a tarefa pai em `in_progress`.** Vale o mesmo contrato de status gerenciado por agentes de uma atribuição direta — coordenar o squad significa trabalhar na demanda da tarefa pai, então ela passa de `todo` para `in_progress`, e despachar membros ainda não é entrega, então ela permanece assim enquanto o squad trabalha.
 6. **O líder para.** O líder não faz a implementação por conta própria. Quando o membro delegado responde — ou quando uma subtarefa ou barreira de etapa se fecha — o líder é acionado novamente (a menos que o squad permita que os [membros passem o trabalho diretamente](#collaboration-mode)) para ler a atualização e delegar o próximo passo, escalar, mover a tarefa pai para `in_review` quando o objetivo geral for atingido ou permanecer em silêncio. O status `done` fica a cargo de um revisor humano ou de integrações existentes (por exemplo, um PR com intenção de fechamento que é mesclado).
 
@@ -52,7 +52,7 @@ Em cada execução do líder do squad, três blocos são anexados às instruçõ
 
   A parte de status desse protocolo é **restrita às tarefas realmente atribuídas a este squad**. Um líder acordado por uma menção `@squad` na tarefa de outra pessoa recebe a mesma lista de membros e as mesmas regras de delegação, mas é instruído explicitamente a **não** alterar o status daquela tarefa — o status continua sob controle do responsável da própria tarefa.
 - **Lista do Squad** — a linha do próprio líder mais uma linha para cada membro não arquivado. Cada linha traz o markdown exato de menção (`[@Name](mention://agent/<uuid>)` ou `[@Name](mention://member/<uuid>)`) que o líder deve colar — digitar um `@name` comum não aciona ninguém.
-- **Instruções do Squad** — suas orientações personalizadas para este squad (definidas na página de detalhes do squad ou via `multica squad update --instructions`). Use esse campo para regras de roteamento ("envie trabalho de banco de dados para Alice, frontend para Bob"), políticas de escalonamento ou qualquer outra informação que o líder precise saber e que não esteja na tarefa.
+- **Instruções do Squad** — suas orientações personalizadas para este squad (definidas na página de detalhes do squad ou via `delegora squad update --instructions`). Use esse campo para regras de roteamento ("envie trabalho de banco de dados para Alice, frontend para Bob"), políticas de escalonamento ou qualquer outra informação que o líder precise saber e que não esteja na tarefa.
 
 ### O que os membros veem
 
@@ -84,7 +84,7 @@ Após o primeiro despacho, o líder é acordado automaticamente pela **maioria d
 |---|---|---|
 | Um não membro (relator humano, agente externo) publica um comentário | Sim | |
 | Um membro do squad publica uma atualização de progresso sem `@mention` | Sim | O líder reavalia se há um próximo passo necessário |
-| Um membro ou agente executor menciona explicitamente o líder do squad atribuído como agente | Sim | Executa como líder do squad, permitindo que `multica squad activity` registre sua decisão |
+| Um membro ou agente executor menciona explicitamente o líder do squad atribuído como agente | Sim | Executa como líder do squad, permitindo que `delegora squad activity` registre sua decisão |
 | Um membro humano menciona apenas outros membros ou `@all` | Não | As pessoas recebem notificações; o roteamento implícito para agente é suprimido |
 | Um agente não líder menciona apenas membros ou `@all` | Sim | O resultado do agente executor ainda chega ao líder; as pessoas recebem notificações normalmente. Com **Membros passam diretamente**, um membro do squad que menciona uma pessoa não acorda o líder |
 | Qualquer pessoa menciona explicitamente um agente ou squad | Somente se citado | Apenas os agentes ou líderes de squad citados executam; não há fallback adicional para o líder |
@@ -131,13 +131,13 @@ O arquivamento não pode ser desfeito.
 ## Usando a CLI
 
 ```bash
-multica squad create --name "Product Delivery" --leader delivery-lead
-multica squad member add <squad-id> \
+delegora squad create --name "Product Delivery" --leader delivery-lead
+delegora squad member add <squad-id> \
   --member-id <agent-or-member-id> \
   --type agent \
   --role "Owns frontend implementation"
-multica squad update <squad-id> --handoff-mode direct
-multica squad briefs <squad-id> --agent <agent-name-or-id>
+delegora squad update <squad-id> --handoff-mode direct
+delegora squad briefs <squad-id> --agent <agent-name-or-id>
 ```
 
 Veja todos os comandos em [Usando a CLI](/cli).

@@ -87,14 +87,14 @@ IDs before writing. List flags are repeatable and also accept comma-separated
 values. Unset flags keep the app's defaults.
 
 --definition-file takes a JSON file with "query" and/or "display" objects,
-for example the output of ` + "`multica view get`" + ` edited by hand; flags apply on
+for example the output of ` + "`delegora view get`" + ` edited by hand; flags apply on
 top of it. --dry-run prints the request without saving. After saving, preview
-what the view lists with ` + "`multica view issues <view>`" + `.
+what the view lists with ` + "`delegora view issues <view>`" + `.
 
 Inside an agent run the view is created for, and owned by, the runtime owner.`,
-	Example: `  multica view create --name "Open bugs" --label Bug --status done --status cancelled --negate status
-  multica view create --name "My review queue" --scope my --scope-variant assigned --status in_review --view-mode list
-  multica view create --name "Launch" --project "Website" --view-mode table --sort due_date --visibility workspace`,
+	Example: `  delegora view create --name "Open bugs" --label Bug --status done --status cancelled --negate status
+  delegora view create --name "My review queue" --scope my --scope-variant assigned --status in_review --view-mode list
+  delegora view create --name "Launch" --project "Website" --view-mode table --sort due_date --visibility workspace`,
 	Args: exactArgs(0),
 	RunE: runViewCreate,
 }
@@ -116,9 +116,9 @@ change on top of the latest version. A --definition-file exported from this
 view with ` + "`view get`" + ` carries its own revision: if the view changed after the
 export, nothing is saved, so export it again and redo the edits. Only the owner can change a private view;
 a workspace-shared view can also be changed by workspace owners and admins.`,
-	Example: `  multica view update "Open bugs" --priority urgent --priority high
-  multica view update "Open bugs" --status "" --view-mode board --grouping assignee
-  multica view update 6a1b2c3d --visibility workspace --name "Team bugs"`,
+	Example: `  delegora view update "Open bugs" --priority urgent --priority high
+  delegora view update "Open bugs" --status "" --view-mode board --grouping assignee
+  delegora view update 6a1b2c3d --visibility workspace --name "Team bugs"`,
 	Args: exactArgs(1),
 	RunE: runViewUpdate,
 }
@@ -128,8 +128,8 @@ var viewDuplicateCmd = &cobra.Command{
 	Short: "Copy a saved view into a new view of your own",
 	Long: `Copy a saved view into a new private view you own, in the same scope. Any
 filter or display flag changes the copy, the same way it changes a view with
-` + "`multica view update`" + `; the original is left as it is.`,
-	Example: `  multica view duplicate "Open bugs" --name "Open bugs (urgent)" --priority urgent`,
+` + "`delegora view update`" + `; the original is left as it is.`,
+	Example: `  delegora view duplicate "Open bugs" --name "Open bugs (urgent)" --priority urgent`,
 	Args:    exactArgs(1),
 	RunE:    runViewDuplicate,
 }
@@ -242,7 +242,7 @@ func copyJSONObject(value any) (map[string]any, error) {
 func definitionOfView(view map[string]any) (issueViewDefinition, error) {
 	version, _ := view["definition_version"].(float64)
 	if version != issueViewDefinitionVersion {
-		return issueViewDefinition{}, fmt.Errorf("view %q is stored as definition_version %v, but this CLI writes version %d; update with `multica update`", strVal(view, "name"), view["definition_version"], issueViewDefinitionVersion)
+		return issueViewDefinition{}, fmt.Errorf("view %q is stored as definition_version %v, but this CLI writes version %d; update with `delegora update`", strVal(view, "name"), view["definition_version"], issueViewDefinitionVersion)
 	}
 	query, err := copyJSONObject(view["query"])
 	if err != nil {
@@ -281,7 +281,7 @@ func checkExportedRevision(file *viewDefinitionFile, view map[string]any) error 
 		return nil
 	}
 	if current, _ := view["revision"].(float64); file.Revision != current {
-		return fmt.Errorf("--definition-file was exported from view %q at revision %v, but the view is now at revision %v; nothing was saved. Export it again with `multica view get` and redo your edits", strVal(view, "name"), file.Revision, view["revision"])
+		return fmt.Errorf("--definition-file was exported from view %q at revision %v, but the view is now at revision %v; nothing was saved. Export it again with `delegora view get` and redo your edits", strVal(view, "name"), file.Revision, view["revision"])
 	}
 	return nil
 }
@@ -460,7 +460,7 @@ func (b *viewDefinitionBuilder) propertyKey(flag, value string, types []string) 
 		return "", err
 	}
 	if property.Archived {
-		return "", fmt.Errorf("--%s: property %q is archived; restore it first with `multica property unarchive`", flag, property.Name)
+		return "", fmt.Errorf("--%s: property %q is archived; restore it first with `delegora property unarchive`", flag, property.Name)
 	}
 	if !slices.Contains(types, property.Type) {
 		return "", fmt.Errorf("--%s: %s property %q cannot be used here; allowed property types: %s", flag, property.Type, property.Name, strings.Join(types, ", "))
@@ -1051,7 +1051,7 @@ func runViewUpdate(cmd *cobra.Command, args []string) error {
 		patch["definition_version"] = issueViewDefinitionVersion
 	}
 	if len(patch) == 1 {
-		return fmt.Errorf("nothing to update; pass at least one flag (see `multica view update --help`)")
+		return fmt.Errorf("nothing to update; pass at least one flag (see `delegora view update --help`)")
 	}
 
 	path := "/api/issue-views/" + url.PathEscape(strVal(view, "id"))

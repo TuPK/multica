@@ -136,7 +136,7 @@ request is ambiguous, ask before acting.
 
 网站代码托管在 GitHub 仓库里。只要这台电脑安装并登录了 [GitHub CLI](https://cli.github.com)（`gh`），创建和注册仓库同样可以交给智能体。
 
-在 **聊天** 中选择 **Engineer**，让它用 `gh` 在你的 GitHub 账号下创建一个名为 `personal-website` 的空仓库，再通过 `multica repo add` 注册到当前工作区。Engineer 执行完成后会回复仓库地址：
+在 **聊天** 中选择 **Engineer**，让它用 `gh` 在你的 GitHub 账号下创建一个名为 `personal-website` 的空仓库，再通过 `delegora repo add` 注册到当前工作区。Engineer 执行完成后会回复仓库地址：
 
 ![Engineer 回复已创建并注册 personal-website 仓库](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -226,7 +226,7 @@ Open a pull request when it is ready.
 
 点击底部状态栏最右侧的 **Ask Delegora**（或按 `⌘J` / `⇧⌘J`），选择 **Engineer**，输入 `@SITE-1` 带入当前任务上下文，把两件事一并问它。
 
-Engineer 直接在浮窗里回复：它已经通过 `multica env start web` 启动了本地预览服务；至于 PR #1，因为分支名和标题里漏掉了 `SITE-1` 没能触发自动关联，它已经把编号补进了 PR 标题。
+Engineer 直接在浮窗里回复：它已经通过 `delegora env start web` 启动了本地预览服务；至于 PR #1，因为分支名和标题里漏掉了 `SITE-1` 没能触发自动关联，它已经把编号补进了 PR 标题。
 
 ![在 SITE-1 页面打开底部状态栏的快捷聊天浮窗与 Engineer 对话](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -254,9 +254,9 @@ Engineer 直接在浮窗里回复：它已经通过 `multica env start web` 启�
 
 这轮验收暴露出两个会反复出现的习惯：提交 PR 时漏带任务编号导致无法自动关联；完成后反复截屏自查拉长了执行时间，而我们更习惯直接通过 **环境** 在浏览器里看效果。
 
-这两条规则对以后每条任务都适用，最省事的做法是直接固化进 Engineer 的指令。智能体支持用 `multica agent update` 更新自己的配置，在刚才的对话里直接让它写进去即可：
+这两条规则对以后每条任务都适用，最省事的做法是直接固化进 Engineer 的指令。智能体支持用 `delegora agent update` 更新自己的配置，在刚才的对话里直接让它写进去即可：
 
-![在聊天中让 Engineer 用 multica agent update 把两条规则写入自身指令](/images/docs/tutorial-chat-update-instructions.webp)
+![在聊天中让 Engineer 用 delegora agent update 把两条规则写入自身指令](/images/docs/tutorial-chat-update-instructions.webp)
 
 Engineer 完成更新，并坦诚提示了代价：取消截图自查后，页面视觉细节需要靠你的浏览器验收把关。打开 **团队 → 全部智能体 → Engineer**，可以看到新增的 **Working rules** 小节已经生效：
 

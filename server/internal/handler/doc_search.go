@@ -15,7 +15,7 @@ import (
 // substring match on the lowered phrase or on every whitespace-separated term,
 // ranked title hits first, run under the shared search timeout. It is the
 // server answer clients fall back to, and the one agents use through
-// `multica doc search`.
+// `delegora doc search`.
 
 const (
 	docSearchDefaultLimit = 20

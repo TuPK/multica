@@ -36,7 +36,7 @@ Document mandatory filter conditions for analytical queries:
 
 ## Data Context Knowledge Document Format
 
-File the extracted schema context into the workspace knowledge base as a draft using `multica knowledge add --kind reference`:
+File the extracted schema context into the workspace knowledge base as a draft using `delegora knowledge add --kind reference`:
 
 ```markdown
 # Data Context: [Domain / Database Name]

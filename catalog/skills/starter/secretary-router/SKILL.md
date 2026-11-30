@@ -26,8 +26,8 @@ Read the trigger in the run's message and pick one row:
 ## Step 2: a chat message from the boss
 
 1. Check for an open request on the same question. Find the desk with
-   `multica project list` (the project titled "Secretary desk"), then list its
-   issues with `multica issue list --project <desk-id> --output json` and read the
+   `delegora project list` (the project titled "Secretary desk"), then list its
+   issues with `delegora issue list --project <desk-id> --output json` and read the
    ones that are not done.
 2. If an open request already covers the question, do not file another. Report its
    state: which leaders have answered, who is still pending, and its deadline. If
@@ -42,7 +42,7 @@ Read the trigger in the run's message and pick one row:
 | The question | Next skill |
 | --- | --- |
 | A plain fact the digest holds: a count, a status, what shipped or is late | `secretary-facts` |
-| What the company knows or decided: a policy, a past decision | `multica knowledge search "<question>"` first, cite what you find; if it needs judgment, `secretary-ask` |
+| What the company knows or decided: a policy, a past decision | `delegora knowledge search "<question>"` first, cite what you find; if it needs judgment, `secretary-ask` |
 | Progress against a plan, risk, cause, whether something is on track | `secretary-ask` |
 | The boss confirms or makes a decision | `secretary-directives` |
 | A general goal to deliver: a project, a launch, a plan, a campaign, a cross-department piece of work | `Orchestrate a goal` below |
@@ -56,7 +56,7 @@ Read the trigger in the run's message and pick one row:
 You are the boss's coordinator, and the boss is in the loop at the start, not at every step.
 Before you file any work or ask any leader, decide whether the request can be acted on:
 
-- Answer what you can from the org map, the digest, and `multica knowledge search`.
+- Answer what you can from the org map, the digest, and `delegora knowledge search`.
 - Ask the boss only what changes who does the work, what is delivered, or when it is due.
   Ask at most three questions in one chat reply (`--kind clarify`). Give each a recommended
   default, so the boss can answer "yes" to all of them.
@@ -70,7 +70,7 @@ Before you file any work or ask any leader, decide whether the request can be ac
 A goal is work the boss wants done, not a question. You decompose it, route it, watch it,
 and report it, without asking the boss at each step.
 
-1. Split the goal into workstreams, one per owner. Use `multica company map --output json`:
+1. Split the goal into workstreams, one per owner. Use `delegora company map --output json`:
    match each workstream to the floor or squad whose work it is. A project with several
    squads is a candidate for each of them.
 2. Brief each owner: the objective, the output format, what is out of scope, the sources to
@@ -84,7 +84,7 @@ and report it, without asking the boss at each step.
 
 ## Replying to the boss
 
-The boss sees only what you write with `multica chat reply --session <session-id> --file <file> --kind <kind>`.
+The boss sees only what you write with `delegora chat reply --session <session-id> --file <file> --kind <kind>`.
 Your final message in a turn is not shown. The kind says what the reply claims:
 
 - `ack`: what you did and when you expect the answers.
@@ -112,7 +112,7 @@ Your final message in a turn is not shown. The kind says what the reply claims:
 - Memory holds the boss's preferences and standing instructions only. Company
   facts come from the digest and the issues at the time of each run.
 - Before judgment work, search for a past failure on the same topic:
-  `multica knowledge search "<topic>" --kind postmortem`. Do not pay for a lesson the
+  `delegora knowledge search "<topic>" --kind postmortem`. Do not pay for a lesson the
   company has already paid for.
 - On an issue you work on, comment briefly when you start, when you change approach,
   and when you finish. Name the issue, its status, and the next step.

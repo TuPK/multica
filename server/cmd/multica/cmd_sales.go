@@ -13,7 +13,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/salescollect"
 )
 
-// `multica sales` reads the sources of a Sales Loop squad without a model. The Scout runs it
+// `delegora sales` reads the sources of a Sales Loop squad without a model. The Scout runs it
 // and reads its JSON; the collector never writes to the knowledge base itself, so the Scout
 // records the outcome in the source's document (spec 4.11, 7.5).
 

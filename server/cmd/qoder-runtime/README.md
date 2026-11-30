@@ -61,7 +61,7 @@ before registering. Copy the `runtime_id` from its registration log and bind
 an existing Delegora agent:
 
 ```sh
-multica agent update <agent-id> --runtime-id <runtime-id>
+delegora agent update <agent-id> --runtime-id <runtime-id>
 ```
 
 Configure the model, tools and skills on the Qoder Agent. GitHub resources require

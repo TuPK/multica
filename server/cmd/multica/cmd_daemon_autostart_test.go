@@ -363,7 +363,7 @@ func TestSyncDaemonAutostart(t *testing.T) {
 		if writes != 0 {
 			t.Fatalf("writeAutostart calls = %d, want 0 — only 'enable' may create", writes)
 		}
-		if !strings.Contains(out, "multica daemon autostart enable") {
+		if !strings.Contains(out, "delegora daemon autostart enable") {
 			t.Errorf("stderr = %q, want the enable hint", out)
 		}
 	})

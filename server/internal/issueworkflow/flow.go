@@ -800,7 +800,7 @@ func TaskDescription(in TaskDescriptionInput) string {
 	if len(in.Inputs) > 0 {
 		b.WriteString("\n## Inputs\n")
 		for _, input := range in.Inputs {
-			fmt.Fprintf(&b, "- %s · %s: the files attached to it (download one with `multica attachment download <attachment-id>`).\n", input.Identifier, input.Key)
+			fmt.Fprintf(&b, "- %s · %s: the files attached to it (download one with `delegora attachment download <attachment-id>`).\n", input.Identifier, input.Key)
 		}
 		b.WriteString("Judge the attached files only. Do not rely on the comments of whoever wrote them.\n")
 	}
@@ -813,16 +813,16 @@ func TaskDescription(in TaskDescriptionInput) string {
 	b.WriteString("\n## How to finish\n")
 	b.WriteString("`<id>` is the identifier of this issue.\n")
 	if in.Task.Needs(RequireAttachment) {
-		b.WriteString("1. Attach your output as a file: `multica issue comment add <id> --attachment <file> --content \"...\"`.\n")
+		b.WriteString("1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content \"...\"`.\n")
 	}
 	switch {
 	case in.Task.Kind == KindGate || in.Task.Needs(RequireOutcome):
-		b.WriteString("- Pass: `multica issue status <id> done --outcome approved`.\n")
-		b.WriteString("- Fail: `multica issue status <id> done --outcome rejected`, after a comment that lists each finding.\n")
+		b.WriteString("- Pass: `delegora issue status <id> done --outcome approved`.\n")
+		b.WriteString("- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.\n")
 	default:
-		b.WriteString("- Done: `multica issue status <id> done`.\n")
+		b.WriteString("- Done: `delegora issue status <id> done`.\n")
 	}
-	b.WriteString("- You cannot go on (missing input or grounds): `multica issue status <id> blocked --outcome blocked`, after a comment that says what is missing.\n")
+	b.WriteString("- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.\n")
 	b.WriteString("\n## What the server refuses\n")
 	if in.Task.Kind == KindGate || in.Task.Needs(RequireOutcome) {
 		b.WriteString("- Closing this issue without `--outcome approved` or `--outcome rejected`.\n")
@@ -861,7 +861,7 @@ func FlowTaskBrief(in FlowTaskBriefInput) string {
 	fmt.Fprintf(&b, "This issue is the task %q (%s) of the request %s, run by the workflow %s at the step %s. A server drives the workflow: do this task and nothing else.\n",
 		in.Task.Key, in.Task.Title, in.RequestIdentifier, briefLine(in.WorkflowName), briefLine(in.StepName))
 	if len(in.Inputs) > 0 {
-		b.WriteString("\nYour input is the files attached to these tasks (download one with `multica attachment download <attachment-id>`):\n")
+		b.WriteString("\nYour input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):\n")
 		for _, input := range in.Inputs {
 			fmt.Fprintf(&b, "- %s · %s\n", input.Identifier, input.Key)
 		}
@@ -875,15 +875,15 @@ func FlowTaskBrief(in FlowTaskBriefInput) string {
 	}
 	b.WriteString("\nYour moves:\n")
 	if in.Task.Needs(RequireAttachment) {
-		fmt.Fprintf(&b, "Attach your output  → multica issue comment add %s --attachment <file> --content \"...\"\n", id)
+		fmt.Fprintf(&b, "Attach your output  → delegora issue comment add %s --attachment <file> --content \"...\"\n", id)
 	}
 	if in.Task.Kind == KindGate || in.Task.Needs(RequireOutcome) {
-		fmt.Fprintf(&b, "Pass                → multica issue status %s done --outcome approved\n", id)
-		fmt.Fprintf(&b, "Fail                → comment each finding, then multica issue status %s done --outcome rejected\n", id)
+		fmt.Fprintf(&b, "Pass                → delegora issue status %s done --outcome approved\n", id)
+		fmt.Fprintf(&b, "Fail                → comment each finding, then delegora issue status %s done --outcome rejected\n", id)
 	} else {
-		fmt.Fprintf(&b, "Done                → multica issue status %s done\n", id)
+		fmt.Fprintf(&b, "Done                → delegora issue status %s done\n", id)
 	}
-	fmt.Fprintf(&b, "Can't go on         → comment what is missing, then multica issue status %s blocked --outcome blocked\n", id)
+	fmt.Fprintf(&b, "Can't go on         → comment what is missing, then delegora issue status %s blocked --outcome blocked\n", id)
 	b.WriteString("\nThe server refuses:\n")
 	if in.Task.Kind == KindGate || in.Task.Needs(RequireOutcome) {
 		b.WriteString("- closing this issue without --outcome approved or --outcome rejected;\n")
@@ -893,7 +893,7 @@ func FlowTaskBrief(in FlowTaskBriefInput) string {
 	}
 	b.WriteString("- --outcome blocked with a done status, and any other outcome with a blocked status;\n")
 	b.WriteString("- any change of the status of the request, and sub-issues created under it.\n")
-	b.WriteString("Do not run `multica issue flow`: the lead of the squad does.\n")
+	b.WriteString("Do not run `delegora issue flow`: the lead of the squad does.\n")
 	return b.String()
 }
 
@@ -923,9 +923,9 @@ func FlowLeadBrief(in FlowLeadBriefInput) string {
 	case in.Stop != StopNone:
 		b.WriteString("\nThe request has stopped and waits for a person (a member who manages the squad resumes it). There is nothing for you to run now.\n")
 	case in.PlanStep:
-		fmt.Fprintf(&b, "\nPlan it:\n1. Read the request and its attachments: `multica issue get %s`.\n", id)
-		fmt.Fprintf(&b, "2. Run `multica issue flow show %s` to see the state.\n", id)
-		fmt.Fprintf(&b, "3. Choose the switches and run `multica issue flow plan %s`, for example `--switch customs_lookup=true`.\n", id)
+		fmt.Fprintf(&b, "\nPlan it:\n1. Read the request and its attachments: `delegora issue get %s`.\n", id)
+		fmt.Fprintf(&b, "2. Run `delegora issue flow show %s` to see the state.\n", id)
+		fmt.Fprintf(&b, "3. Choose the switches and run `delegora issue flow plan %s`, for example `--switch customs_lookup=true`.\n", id)
 		if len(in.Switches) > 0 {
 			b.WriteString("   The switches of this workflow:\n")
 			for _, s := range in.Switches {
@@ -941,9 +941,9 @@ func FlowLeadBrief(in FlowLeadBriefInput) string {
 				}
 			}
 		}
-		fmt.Fprintf(&b, "4. If the request lacks what the work needs, report it instead: `multica issue flow plan %s --blocked --missing \"<what>\" --reason \"<why>\"`.\n", id)
+		fmt.Fprintf(&b, "4. If the request lacks what the work needs, report it instead: `delegora issue flow plan %s --blocked --missing \"<what>\" --reason \"<why>\"`.\n", id)
 	default:
-		fmt.Fprintf(&b, "\nWhen you are woken, run `multica issue flow advance %s`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.\n", id)
+		fmt.Fprintf(&b, "\nWhen you are woken, run `delegora issue flow advance %s`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.\n", id)
 	}
 	b.WriteString("\nDo not create sub-issues under this request and do not set the status of the request: the server refuses both.\n")
 	b.WriteString("The server sets the status of the request when it stops. It posts the stop comment (the headers \"BLOCKED · stop 1\", \"BLOCKED · stop 3\" and \"IN REVIEW · stop 2\") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.\n")

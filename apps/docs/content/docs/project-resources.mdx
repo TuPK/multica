@@ -38,9 +38,9 @@ When creating a project, you can also pick repositories directly under **Repos**
 
 A resource's `ref` sets the branch, tag, or commit that later checkouts use by default. `default_branch_hint` only gives the agent a default-branch hint and does not force a branch switch.
 
-For a managed repository, the agent starts in the task working directory. `multica repo checkout` normally creates a subdirectory for the repository and prints its path. Run commands that need the repository root from that path. If the agent process itself must start at the root and you control the runtime computer, attach an existing checkout as a local directory. Both `in_place` and `worktree` start the agent at a repository root; prefer `worktree` for git repositories to keep runs isolated and parallel. See [How runs share the directory](#how-runs-share-the-directory).
+For a managed repository, the agent starts in the task working directory. `delegora repo checkout` normally creates a subdirectory for the repository and prints its path. Run commands that need the repository root from that path. If the agent process itself must start at the root and you control the runtime computer, attach an existing checkout as a local directory. Both `in_place` and `worktree` start the agent at a repository root; prefer `worktree` for git repositories to keep runs isolated and parallel. See [How runs share the directory](#how-runs-share-the-directory).
 
-If the repository's target subdirectory already contains another repository or leftover files and checkout reports a path conflict, run `multica repo checkout` from a different directory inside the same task working directory. Keep the original directory until you've checked whether it contains work you need.
+If the repository's target subdirectory already contains another repository or leftover files and checkout reports a path conflict, run `delegora repo checkout` from a different directory inside the same task working directory. Keep the original directory until you've checked whether it contains work you need.
 
 ## Add a local directory
 
@@ -129,7 +129,7 @@ If that state cannot be reproduced faithfully, including when there is more untr
 
 There is one branch per issue rather than one per run: `agent/<agent>/<issue>` (a chat gets `agent/<agent>/chat-<session>`). The run's **Run details** panel shows the branch name (and lets you copy it); you can also find it with `git branch`. Review it with `git log` / `git diff`, and merge or cherry-pick it yourself. Delegora does not merge it unless you opt in with `auto_merge` (see below).
 
-To opt in, turn on **Merge finished runs into the checked-out branch** when you choose `worktree` for the resource (or set it with `multica project resource add --execution-mode worktree --auto-merge`). Only completed runs are merged: a failed or cancelled run keeps its branch for you to review.
+To opt in, turn on **Merge finished runs into the checked-out branch** when you choose `worktree` for the resource (or set it with `delegora project resource add --execution-mode worktree --auto-merge`). Only completed runs are merged: a failed or cancelled run keeps its branch for you to review.
 
 After a completed run, Delegora merges its branch into the branch checked out in your repo with `git merge --no-ff`, then deletes the branch. The worktree is removed in both cases, as usual. The run's detail shows the outcome:
 
@@ -221,36 +221,36 @@ Delegora never deletes a linked local directory when cleaning up run environment
 
 ```bash
 # Link a repository when creating a project
-multica project create \
+delegora project create \
   --title "Agent UX" \
   --repo https://github.com/multica-ai/multica
 
 # List and add resources
-multica project resource list <project-id>
-multica project resource add <project-id> \
+delegora project resource list <project-id>
+delegora project resource add <project-id> \
   --type github_repo \
   --url https://github.com/multica-ai/multica \
   --ref main
 
 # Link a local directory on a specific daemon
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id>
 
 # Link a local git repo and let runs execute concurrently in their own worktrees
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id> \
   --execution-mode worktree
 
 # Switch an existing local directory between modes
-multica project resource update <project-id> <resource-id> --execution-mode worktree
-multica project resource update <project-id> <resource-id> --execution-mode in_place
+delegora project resource update <project-id> <resource-id> --execution-mode worktree
+delegora project resource update <project-id> <resource-id> --execution-mode in_place
 
 # Remove a resource
-multica project resource remove <project-id> <resource-id>
+delegora project resource remove <project-id> <resource-id>
 ```
 
 Resource changes affect runs created afterwards; they do not rewrite records of runs that already ended.

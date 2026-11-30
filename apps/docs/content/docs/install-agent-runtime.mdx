@@ -215,13 +215,13 @@ If the terminal finds the tool but Desktop or the background daemon does not, th
 Start the daemon:
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 If the daemon is already running, restart it after installing a new tool:
 
 ```bash
-multica daemon restart
+delegora daemon restart
 ```
 
 </Tab>
@@ -247,7 +247,7 @@ Check in order:
 
 1. Run the tool itself in a terminal to confirm installation and sign-in are complete.
 2. Check the actual command name and path with `command -v` or `Get-Command`.
-3. Run `multica daemon logs -f` and look for version, path, or authentication errors.
+3. Run `delegora daemon logs -f` and look for version, path, or authentication errors.
 4. Restart the daemon so it re-reads the current environment.
 5. Return to the **Runtimes** page and confirm the computer and the tool are online.
 

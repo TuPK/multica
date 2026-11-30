@@ -255,8 +255,8 @@ func (h *Handler) checkFlowRequestMove(r *http.Request, request db.Issue, to str
 		}
 		return &flowRejection{
 			Status: http.StatusConflict, Code: "flow_managed_request",
-			Message: "the workflow moves this request: do not set its status; run `multica issue flow advance <id>` instead",
-			Fields:  map[string]any{"step": run.state.Step, "hint": "multica issue flow advance"},
+			Message: "the workflow moves this request: do not set its status; run `delegora issue flow advance <id>` instead",
+			Fields:  map[string]any{"step": run.state.Step, "hint": "delegora issue flow advance"},
 		}
 	}
 	if actor.Member == nil || !h.canManageFlowRequest(r, *actor.Member, run) {
@@ -301,7 +301,7 @@ func (h *Handler) checkFlowChildCreate(ctx context.Context, workspaceID, parentI
 	}
 	return &flowRejection{
 		Status: http.StatusConflict, Code: "flow_children_managed",
-		Message: "the workflow opens the sub-issues of this request: do not create one; run `multica issue flow advance <id>`",
+		Message: "the workflow opens the sub-issues of this request: do not create one; run `delegora issue flow advance <id>`",
 		Fields:  map[string]any{"step": state.Step},
 	}
 }
@@ -386,7 +386,7 @@ func (h *Handler) checkFlowTaskWrite(r *http.Request, prev db.Issue, params db.U
 	if actor.Type == "agent" && issuestatus.Category(ctx, h.Queries, prev.WorkspaceID, to) == issuestatus.CategoryClosed {
 		return &flowRejection{
 			Status: http.StatusConflict, Code: "flow_task_cancel_forbidden",
-			Message: "an agent does not cancel a task of the workflow: if it cannot go on, run `multica issue status <id> blocked --outcome blocked`",
+			Message: "an agent does not cancel a task of the workflow: if it cannot go on, run `delegora issue status <id> blocked --outcome blocked`",
 			Fields:  taskFields,
 		}
 	}
@@ -411,7 +411,7 @@ func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Iss
 			return &flowRejection{
 				Status: http.StatusUnprocessableEntity, Code: "flow_outcome_invalid",
 				Message: "a task that is set to blocked reports the outcome blocked, not " + outcome +
-					": run `multica issue status <id> blocked --outcome blocked`",
+					": run `delegora issue status <id> blocked --outcome blocked`",
 				Fields: taskFields(map[string]any{"allowed_outcomes": []string{issueworkflow.OutcomeBlocked}}),
 			}
 		}
@@ -423,7 +423,7 @@ func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Iss
 	if outcome == issueworkflow.OutcomeBlocked {
 		return &flowRejection{
 			Status: http.StatusUnprocessableEntity, Code: "flow_outcome_invalid",
-			Message: "a task with the outcome blocked cannot be done: run `multica issue status <id> blocked --outcome blocked`",
+			Message: "a task with the outcome blocked cannot be done: run `delegora issue status <id> blocked --outcome blocked`",
 			Fields:  taskFields(map[string]any{"allowed_outcomes": verdicts}),
 		}
 	}
@@ -433,7 +433,7 @@ func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Iss
 			inSet = true
 		}
 	}
-	required := "this task closes only with a verdict: run `multica issue status <id> done --outcome " + describeVerdictKeys(verdicts, "` or `--outcome ") + "`"
+	required := "this task closes only with a verdict: run `delegora issue status <id> done --outcome " + describeVerdictKeys(verdicts, "` or `--outcome ") + "`"
 	invalid := "this task closes with the outcome " + describeVerdictKeys(verdicts, " or ") + ", not " + outcome
 	switch {
 	case spec.NeedsVerdict() && outcome == "":
@@ -457,7 +457,7 @@ func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Iss
 		if slot, count, ok := issueworkflow.SlotShortfall(files, have); !ok {
 			return &flowRejection{
 				Status: http.StatusUnprocessableEntity, Code: "flow_attachment_required",
-				Message: "this task closes only with a file you attached to it: run `multica issue comment add <id> --attachment <file>` first",
+				Message: "this task closes only with a file you attached to it: run `delegora issue comment add <id> --attachment <file>` first",
 				Fields:  taskFields(map[string]any{"slot": slot.Slot, "have": count, "min": slot.Min, "max": slot.Max}),
 			}
 		}
@@ -465,7 +465,7 @@ func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Iss
 	if missing := h.flowVarsNotSet(run, task, spec); len(missing) > 0 {
 		return &flowRejection{
 			Status: http.StatusUnprocessableEntity, Code: "flow_vars_required",
-			Message: "this task closes only after it set " + strings.Join(missing, ", ") + ": run `multica issue flow set <id> <key> <value>`",
+			Message: "this task closes only after it set " + strings.Join(missing, ", ") + ": run `delegora issue flow set <id> <key> <value>`",
 			Fields:  taskFields(map[string]any{"vars": missing}),
 		}
 	}

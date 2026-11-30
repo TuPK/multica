@@ -14,7 +14,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// multica issue delete <id>... — permanent deletion for one issue or a batch.
+// delegora issue delete <id>... — permanent deletion for one issue or a batch.
 //
 // The server exposes two routes: DELETE /api/issues/{id} for one issue and
 // POST /api/issues/batch-delete for a multi-select. The batch route accepts
@@ -122,7 +122,7 @@ func runIssueDelete(cmd *cobra.Command, args []string) error {
 				return err
 			}
 		}
-		return fmt.Errorf("server deleted %d of %d issues; the rest were already gone or not visible to this account — run `multica issue list` to check before retrying", result.Deleted, len(ids))
+		return fmt.Errorf("server deleted %d of %d issues; the rest were already gone or not visible to this account — run `delegora issue list` to check before retrying", result.Deleted, len(ids))
 	}
 	if output == "json" {
 		return cli.PrintJSON(os.Stdout, map[string]any{"ids": ids, "deleted": true})
@@ -148,7 +148,7 @@ func runIssueDeleteDryRun(cmd *cobra.Command, client *cli.APIClient, refs []reso
 		return issueDeleteError("check deletion", err)
 	}
 	if !resp.DryRun {
-		return errors.New("the server did not confirm a dry run; nothing is known about what it did — run `multica issue list` before retrying")
+		return errors.New("the server did not confirm a dry run; nothing is known about what it did — run `delegora issue list` before retrying")
 	}
 	return finishIssueBatch(cmd, resp)
 }

@@ -18,7 +18,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/litscout/source"
 )
 
-// `multica research` is the deterministic half of a Research Lab squad's literature workflow.
+// `delegora research` is the deterministic half of a Research Lab squad's literature workflow.
 // It uses no language model. The agents plan queries, score, refine and summarise; each of
 // their results goes through one of these commands, which checks it and updates the run's
 // state.json (docs/engineering/research-lab/litscout-research-spec.md).
@@ -191,7 +191,7 @@ func loadRun(cmd *cobra.Command) (*litscout.State, string, error) {
 	dir := researchDir(cmd)
 	s, err := litscout.Load(dir)
 	if err != nil {
-		return nil, dir, fmt.Errorf("%w (start a run with `multica research init`)", err)
+		return nil, dir, fmt.Errorf("%w (start a run with `delegora research init`)", err)
 	}
 	return s, dir, nil
 }

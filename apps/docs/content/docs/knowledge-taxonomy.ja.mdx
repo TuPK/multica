@@ -20,7 +20,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 種類
 
-各種類には、キー、既定のナレッジベース、日数で表したレビュー間隔、そして下書きが含まなければならない見出しがあります。必須の見出しを欠いた下書きは拒否されます。以下は既定値です。`multica knowledge kinds` ですべてを一覧できます。
+各種類には、キー、既定のナレッジベース、日数で表したレビュー間隔、そして下書きが含まなければならない見出しがあります。必須の見出しを欠いた下書きは拒否されます。以下は既定値です。`delegora knowledge kinds` ですべてを一覧できます。
 
 | キー | ナレッジベース | レビュー（日） | 必須の見出し |
 | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 オーナーまたは管理者は、種類の名前、レビュー間隔、必須の見出し、テンプレート、既定のナレッジベースを編集できます。
 
 ```bash
-multica knowledge kinds
-multica knowledge template adr                 # Markdown の雛形を表示
-multica knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
+delegora knowledge kinds
+delegora knowledge template adr                 # Markdown の雛形を表示
+delegora knowledge kind set adr --review-days 365 --required "Context,Decision,Consequences,Alternatives"
 ```
 
 ## ドキュメントを登録する
@@ -52,9 +52,9 @@ multica knowledge kind set adr --review-days 365 --required "Context,Decision,Co
 メンバーとエージェントは、種類とイニシアチブに必要なメタデータを付けて下書きを作成します。
 
 ```bash
-multica knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
+delegora knowledge add --kb engineering --kind adr --title "Use Postgres for queues" --file adr.md \
   --confidence high --valid-until 2027-01-01 --tag queues --supersedes <old-document-id>
-multica knowledge add --kb ventures --initiative <initiative-id> --stage validate \
+delegora knowledge add --kb ventures --initiative <initiative-id> --stage validate \
   --initiative-folder INI-3-invoicing --kind validation_report --title "Validation" --file validation.md
 ```
 
@@ -71,9 +71,9 @@ multica knowledge add --kb ventures --initiative <initiative-id> --stage validat
 | `auto` | 下書きが直ちに公開される |
 
 ```bash
-multica knowledge policy list
-multica knowledge policy set --scope base --key engineering --mode auto_after_review
-multica knowledge policy unset --scope kind --key runbook
+delegora knowledge policy list
+delegora knowledge policy set --scope base --key engineering --mode auto_after_review
+delegora knowledge policy unset --scope kind --key runbook
 ```
 
 自動公開は、スクワッドの[自律性レベル](/autonomy-and-approvals)にも制限されます。レベル2未満のスクワッドは自動公開せず、その下書きは手動のままです。所属スクワッドのない下書きは自動公開されません。
@@ -81,8 +81,8 @@ multica knowledge policy unset --scope kind --key runbook
 レビュアーは次のように結論を記録します。
 
 ```bash
-multica knowledge review <draft-id> --verdict ok
-multica knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
+delegora knowledge review <draft-id> --verdict ok
+delegora knowledge review <draft-id> --verdict changes --note "Add the sources for the pricing claim"
 ```
 
 ## ライブラリアン
@@ -97,7 +97,7 @@ multica knowledge review <draft-id> --verdict changes --note "Add the sources fo
 各ルーティンの直近の実行は、次のコマンドで確認できます。
 
 ```bash
-multica knowledge health
+delegora knowledge health
 ```
 
 ## 検索の評価
@@ -105,9 +105,9 @@ multica knowledge health
 評価ケースは、検索が答えるべき質問です。良い回答として返されるべきドキュメントや種類も添えます。ナレッジベースが今も重要なものを見つけられているかを示します。
 
 ```bash
-multica knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
-multica knowledge eval list
-multica knowledge eval run
+delegora knowledge eval add --question "What did we decide about annual pricing?" --kind decision_record
+delegora knowledge eval list
+delegora knowledge eval run
 ```
 
 `eval run` はすべてのケースを今すぐ実行し、ヒット率を記録します。ヒット率はダイジェストに表示されます。オーナーまたは管理者なら誰でも実行できます。期待値が誤っているとヒット率が下がるので、無視せずにケースを修正してください。

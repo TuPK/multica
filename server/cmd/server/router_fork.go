@@ -156,7 +156,7 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	})
 	// Research Lab source settings: the OpenAlex and Semantic Scholar keys. Members read what is
 	// configured (never a key); owners and admins change it; members and agents fetch the keys to run
-	// `multica research`.
+	// `delegora research`.
 	r.Route("/api/research", func(r chi.Router) {
 		r.Get("/settings", h.GetResearchSettings)
 		r.Put("/settings", h.UpdateResearchSettings)

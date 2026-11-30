@@ -28,9 +28,9 @@ A metric is a named series with a unit and a direction. Each reading has a value
 **Manual** readings come from a member or an agent:
 
 ```bash
-multica metric list
-multica metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
-multica metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
+delegora metric list
+delegora metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
+delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
 ```
 
 `--scope` takes `company` (the default), `floor:<id>`, `squad:<id>`, or `initiative:<id>`. Built-in metrics refuse manual readings.

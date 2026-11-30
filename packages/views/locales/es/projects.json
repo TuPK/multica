@@ -210,7 +210,7 @@
     "toast_ref_updated": "Rama actualizada",
     "toast_ref_cleared": "De vuelta a la rama por defecto",
     "toast_ref_update_failed": "No se ha podido actualizar la rama",
-    "ref_error_commit": "Eso es un commit, no una rama. Para una revisión concreta, usa --ref con multica repo checkout.",
+    "ref_error_commit": "Eso es un commit, no una rama. Para una revisión concreta, usa --ref con delegora repo checkout.",
     "ref_default_label": "Rama por defecto",
     "repos_input_placeholder": "Busca o pega una URL de GitHub...",
     "repos_add_url": "Añadir {{repo}}",

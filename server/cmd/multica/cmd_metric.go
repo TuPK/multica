@@ -15,7 +15,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// `multica metric` lists metrics and reports readings (spec 4.1). A reading is a
+// `delegora metric` lists metrics and reports readings (spec 4.1). A reading is a
 // manual report at a scope: company, floor:<id>, squad:<id> or initiative:<id>.
 // The server decides who may report and checks the scope.
 var metricCmd = &cobra.Command{
@@ -35,7 +35,7 @@ var metricReportCmd = &cobra.Command{
 	Short: "Report one reading of a manual metric",
 	Long: "Report one reading of a metric at a scope. The first report of a key creates a manual metric.\n" +
 		"Built-in metrics are computed by the company and refuse reports.",
-	Example: "  multica metric report --key mrr --scope initiative:<id> --value 1200 --note \"March close\"",
+	Example: "  delegora metric report --key mrr --scope initiative:<id> --value 1200 --note \"March close\"",
 	Args:    cobra.NoArgs,
 	RunE:    runMetricReport,
 }

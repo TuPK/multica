@@ -134,7 +134,7 @@ func TestCreateRetryTask_InheritsSquadID(t *testing.T) {
 // #8875: an explicit @agent mention of the leader of the squad the issue is
 // assigned to must enqueue a leader task (is_leader_task + squad_id), exactly
 // like the implicit squad-assignee wake, so the leader can record
-// `multica squad activity`. A plain @agent mention of a non-leader stays a
+// `delegora squad activity`. A plain @agent mention of a non-leader stays a
 // plain mention task.
 func TestCreateComment_LeaderAgentMentionOnAssignedSquadIssueIsLeaderTask(t *testing.T) {
 	if testHandler == nil || testPool == nil {

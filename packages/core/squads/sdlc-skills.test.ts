@@ -91,7 +91,7 @@ describe("built-in SDLC skills", () => {
     const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!;
     expect(lead.files.map((f) => f.path).sort()).toEqual(["reference.md", "team-playbook.md"]);
     expect(lead.content).toContain("reference.md");
-    expect(lead.content).toContain("multica issue queue <issue> --after <issue>");
+    expect(lead.content).toContain("delegora issue queue <issue> --after <issue>");
     expect(lead.files[0]!.content).toContain("Plan A: BMAD epics exist");
   });
 
@@ -100,7 +100,7 @@ describe("built-in SDLC skills", () => {
     expect(lead).toContain("## Your whole job: turn the request into issues");
     expect(lead).toContain("Never change its status or its assignee");
     expect(lead).toContain("--start-status");
-    expect(lead).toContain("multica issue queue <issue> --after <issue>");
+    expect(lead).toContain("delegora issue queue <issue> --after <issue>");
     for (const status of ["analysis", "design", "architecture", "plan_review", "todo", "qa", "security_review", "release_prep"]) {
       expect(lead, status).toContain("`" + status + "`");
     }

@@ -22,8 +22,8 @@ company, for the last completed week and month. A review judges one subject for
 one period from those figures and cites them. Only the workspace's reviewer agent
 publishes reviews; owners and admins read them.
 
-  multica review scorecards --period month --json
-  multica review publish --file review.json
+  delegora review scorecards --period month --json
+  delegora review publish --file review.json
 
 A subject with too few runs has an "insufficient" scorecard and is never reviewed.`,
 }
@@ -33,7 +33,7 @@ var reviewScorecardsCmd = &cobra.Command{
 	Short: "List scorecards you may read",
 	Long: `List the stored scorecards, newest period first.
 
-  multica review scorecards [--subject-type agent|squad|company] [--subject-id <id>] [--period week|month]`,
+  delegora review scorecards [--subject-type agent|squad|company] [--subject-id <id>] [--period week|month]`,
 	Args: cobra.NoArgs,
 	RunE: runReviewScorecards,
 }

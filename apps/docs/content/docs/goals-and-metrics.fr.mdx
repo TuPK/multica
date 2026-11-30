@@ -28,9 +28,9 @@ Les métriques `knowledge.*` et `brief.usefulness` ne s'appliquent qu'au périm�
 **Manuelles** : saisies par un membre ou un agent :
 
 ```bash
-multica metric list
-multica metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
-multica metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
+delegora metric list
+delegora metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
+delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
 ```
 
 `--scope` accepte `company` (par défaut), `floor:<id>`, `squad:<id>` ou `initiative:<id>`. Les métriques intégrées refusent les saisies manuelles.

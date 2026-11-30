@@ -136,7 +136,7 @@ Open **Team → All agents → Engineer** to check the result: the model is `cla
 
 The site's code lives in a GitHub repository. If your computer has the [GitHub CLI](https://cli.github.com) (`gh`) installed and signed in, an agent can create and register the repository for you too.
 
-In **Chat**, start a conversation with **Engineer** and ask it to create an empty GitHub repository named `personal-website` under your account, then register it in this workspace with `multica repo add`. Engineer creates the repo, registers it, and replies with the URL:
+In **Chat**, start a conversation with **Engineer** and ask it to create an empty GitHub repository named `personal-website` under your account, then register it in this workspace with `delegora repo add`. Engineer creates the repo, registers it, and replies with the URL:
 
 ![Engineer confirming personal-website was created and registered](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -226,7 +226,7 @@ Before signing off, you want two things: inspect the live site in a browser, and
 
 Click **Ask Delegora** at the bottom right of the status bar (or press `⌘J` / `⇧⌘J`), select **Engineer**, type `@SITE-1` to attach this issue's context, and ask both questions.
 
-Engineer replies right inside the floating window: it started the dev server with `multica env start web`, and explains that PR #1 lacked `SITE-1` in its branch name and title so auto-linking missed it — it has now updated the PR title.
+Engineer replies right inside the floating window: it started the dev server with `delegora env start web`, and explains that PR #1 lacked `SITE-1` in its branch name and title so auto-linking missed it — it has now updated the PR title.
 
 ![Floating Quick chat opened from the bottom status bar on SITE-1](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -254,7 +254,7 @@ Click **Web app** in **Environments** to open `http://localhost:41000` in your b
 
 This review uncovered two recurring habits: Engineer opened a PR without the issue ID (breaking auto-linking), and spent extra run time taking repetitive self-check screenshots when you prefer reviewing live in the browser via **Environments**.
 
-Because both apply to every future task, write them into Engineer's instructions rather than repeating them in future issues. An agent can update its own configuration through `multica agent update` — just ask it in the same chat:
+Because both apply to every future task, write them into Engineer's instructions rather than repeating them in future issues. An agent can update its own configuration through `delegora agent update` — just ask it in the same chat:
 
 ![Asking Engineer in Chat to save both rules into its own instructions](/images/docs/tutorial-chat-update-instructions.webp)
 

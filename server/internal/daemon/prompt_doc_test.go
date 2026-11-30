@@ -22,15 +22,15 @@ func TestBuildPromptDocCommentNamesDiscussionAndReplyCommand(t *testing.T) {
 		"> We ship on Friday.",
 		"[NEW COMMENT] Bohan",
 		"> Can you move this to Monday?\n> And say why.",
-		"multica doc get doc-1 --output content",
-		"multica doc comment list doc-1 --thread thread-1 --output json",
-		"multica doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table && rm ./reply.md",
+		"delegora doc get doc-1 --output content",
+		"delegora doc comment list doc-1 --thread thread-1 --output json",
+		"delegora doc comment add doc-1 --parent thread-1 --content-file ./reply.md --output table && rm ./reply.md",
 	} {
 		if !strings.Contains(prompt, want) {
 			t.Fatalf("prompt missing %q:\n%s", want, prompt)
 		}
 	}
-	if strings.Contains(prompt, "multica issue") {
+	if strings.Contains(prompt, "delegora issue") {
 		t.Fatalf("doc prompt must not send the agent to issue commands:\n%s", prompt)
 	}
 	// Rules that hold for every turn live once in the brief

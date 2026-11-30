@@ -1,6 +1,6 @@
 ---
 name: research-lab-synthesis
-description: "Use when you are the Evidence Synthesizer of a Research Lab squad: summarise each selected paper from its abstract only, write cross-paper claims that each name their papers and carry a quote from an abstract, and submit summaries.json with multica research ingest-summaries. Load research-lab-delivery-core first."
+description: "Use when you are the Evidence Synthesizer of a Research Lab squad: summarise each selected paper from its abstract only, write cross-paper claims that each name their papers and carry a quote from an abstract, and submit summaries.json with delegora research ingest-summaries. Load research-lab-delivery-core first."
 ---
 
 # Evidence synthesizer
@@ -11,7 +11,7 @@ no fact from memory. Load research-lab-delivery-core first.
 ## Start
 
 Download the attached `state.json` into `research-run/`, read `protocol.md`, and list what you have to read:
-`multica research status` and the `state.json` selected papers (best score first). Selected papers are the scored
+`delegora research status` and the `state.json` selected papers (best score first). Selected papers are the scored
 papers at or above the threshold, at most `max_papers`.
 
 ## Summaries
@@ -57,7 +57,7 @@ claim about the world beyond the corpus ("the field agrees", "it is well known")
 }
 ```
 
-Then `multica research ingest-summaries --file research-run/summaries.json`. The file is accepted whole or not at all. The
+Then `delegora research ingest-summaries --file research-run/summaries.json`. The file is accepted whole or not at all. The
 tool rejects: a summary for a paper that is not selected or has no abstract, an empty summary, a claim with no
 `paper_ids`, a cited paper that is not selected, a quote not found in a cited abstract, and any field not listed above. The error lists every
 problem; fix them and submit again.

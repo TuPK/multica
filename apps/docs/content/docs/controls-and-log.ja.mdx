@@ -22,9 +22,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 会社のヘッダーにある **Pause**（一時停止）で会社を一時停止します。**stop running work**（実行中の作業を停止）を付けると、進行中のルーティンとデリゲートの実行もキャンセルされます。
 
 ```bash
-multica company status
-multica company pause --stop-running
-multica company resume
+delegora company status
+delegora company pause --stop-running
+delegora company resume
 ```
 
 オーナーと管理者は一時停止と再開ができます。メンバーは状態を確認できます。
@@ -34,8 +34,8 @@ multica company resume
 静穏時間は、ワークスペースのタイムゾーンで定められた毎日の時間帯で、その間はルーティンの実行が延期されます。既定は22:00から07:00です。延期された実行は、時間帯の終わりに開始されます。何も破棄されません。
 
 ```bash
-multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
-multica company quiet --disable
+delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
+delegora company quiet --disable
 ```
 
 時刻はタイムゾーン内の `HH:MM` です。静穏時間は **Controls**（コントロール）タブでも設定できます。

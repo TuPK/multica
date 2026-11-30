@@ -206,7 +206,7 @@
     "toast_ref_updated": "Đã cập nhật nhánh",
     "toast_ref_cleared": "Đã quay lại nhánh mặc định",
     "toast_ref_update_failed": "Không thể cập nhật nhánh",
-    "ref_error_commit": "Đó là một commit, không phải nhánh. Với một bản sửa đổi cụ thể, hãy dùng --ref với multica repo checkout.",
+    "ref_error_commit": "Đó là một commit, không phải nhánh. Với một bản sửa đổi cụ thể, hãy dùng --ref với delegora repo checkout.",
     "ref_default_label": "Nhánh mặc định",
     "repos_input_placeholder": "Tìm kiếm hoặc dán URL GitHub...",
     "repos_add_url": "Thêm {{repo}}",

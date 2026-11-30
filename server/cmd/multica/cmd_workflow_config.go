@@ -99,7 +99,7 @@ func runWorkflowConfigSet(cmd *cobra.Command, args []string) error {
 		}
 	case "workflow":
 		if len(args) != 2 {
-			return fmt.Errorf("workflow needs the workflow to follow: multica workflow config set workflow <workflow>")
+			return fmt.Errorf("workflow needs the workflow to follow: delegora workflow config set workflow <workflow>")
 		}
 	default:
 		return fmt.Errorf("unknown choice %q: use no-action, default, or workflow", args[0])
@@ -144,7 +144,7 @@ func roomWorkflowRefusal(err error) error {
 	case "room_workflow_required":
 		return cli.WithUserMessageUnlessNetwork("the squad has no workflow yet: choose a workflow for it in the app's Workflow tab, then run this command again", err)
 	case "room_no_workflow_for_non_request":
-		return cli.WithUserMessageUnlessNetwork("this issue is not a request of its squad, and the workspace has not chosen a workflow for such issues: run `multica workflow config set default` (or `multica workflow config set workflow <workflow>`), then run this command again", err)
+		return cli.WithUserMessageUnlessNetwork("this issue is not a request of its squad, and the workspace has not chosen a workflow for such issues: run `delegora workflow config set default` (or `delegora workflow config set workflow <workflow>`), then run this command again", err)
 	}
 	return err
 }

@@ -75,13 +75,13 @@ import { QuickActionDemo } from "@/components/demos/quick-action-demo";
 
 ## CLI에서 사용하기
 
-저장한 퀵 액션은 `multica quick-action` 명령으로 관리하고 실행할 수 있습니다.
+저장한 퀵 액션은 `delegora quick-action` 명령으로 관리하고 실행할 수 있습니다.
 
 ```bash
-multica quick-action list
-multica quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
-multica quick-action run "Code Review" MUL-123 --dry-run
-multica quick-action run "Code Review" MUL-123
+delegora quick-action list
+delegora quick-action create --name "Code Review" --agent Reviewer --prompt-file ./review.md
+delegora quick-action run "Code Review" MUL-123 --dry-run
+delegora quick-action run "Code Review" MUL-123
 ```
 
 액션은 UUID, 고유한 UUID 접두사, 또는 대소문자를 구분하지 않는 정확한 이름으로 지정할 수 있습니다. `--dry-run`은 실제로 게시하지 않고 렌더링된 댓글을 미리 보여 줍니다. 생성, 수정, 보관, 복원, 삭제는 사람 멤버만 할 수 있습니다(`--visibility`의 기본값은 `private`이며 `public`은 워크스페이스 `owner` 또는 `admin` 권한이 필요합니다). 전체 하위 명령과 옵션은 [CLI 사용하기](/cli)를 참고하세요.

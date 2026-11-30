@@ -901,7 +901,7 @@
   },
   "tokens": {
     "title": "Tokens de API",
-    "description": "Los tokens de acceso personal permiten que la CLI y las integraciones externas se autentiquen con tu cuenta. Usa uno con multica login --token o como token Bearer al llamar a la API.",
+    "description": "Los tokens de acceso personal permiten que la CLI y las integraciones externas se autentiquen con tu cuenta. Usa uno con delegora login --token o como token Bearer al llamar a la API.",
     "security_note": "Un token concede acceso completo a tu cuenta: trátalo como una contraseña.",
     "empty": "Aún no hay tokens de API.",
     "load_failed": "No se han podido cargar tus tokens de API. Recarga la página para reintentarlo.",
@@ -1395,7 +1395,7 @@
       "auto_stop_description": "Detiene el daemon cuando se cierra la app de escritorio.",
       "cli_status": "Estado de la CLI",
       "cli_checking": "Comprobando…",
-      "cli_installed": "La CLI de multica está instalada y disponible en PATH.",
+      "cli_installed": "La CLI de delegora está instalada y disponible en PATH.",
       "cli_missing": "No se encontró la CLI de multica. Instálala para gestionar el daemon.",
       "installation_guide": "Guía de instalación",
       "diagnostics_title": "Diagnóstico",

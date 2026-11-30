@@ -19,7 +19,7 @@ review. It never sends anything.
 - The knowledge base (KB) is the only source of truth. Every account, opportunity, outreach draft, lesson, source and
   shared post is a KB document in the base `sales`, with its `kind` set. Do not keep state in issue comments, chat, or
   files in the repository.
-- Search before you write: `multica knowledge search "<query>" --kb sales` and `multica knowledge list --kb sales --kind
+- Search before you write: `delegora knowledge search "<query>" --kb sales` and `delegora knowledge list --kb sales --kind
   <kind> --output json`. Reuse the document that already exists; never create a second one for the same entity.
 - A document's structured values live in its `## Record` section, one `key: value` line per field, lowercase snake_case
   keys. Change a value by writing a new version with `--supersedes <old id>`; the old one is hidden once the new one is
@@ -94,7 +94,7 @@ review. It never sends anything.
 - Each lane has a weekly cap: qualified accounts (`weekly_cap`, default 10), drafts (default 20), new sources (default
   5). Stop at the cap and report it; a cap is not raised by the squad.
 - Paid providers (rung 6 of the access ladder) have a monthly budget per squad and per source, set by an owner or admin;
-  the default is 0 USD. `multica sales collect` refuses a run past the cap. Never work around a refused run.
+  the default is 0 USD. `delegora sales collect` refuses a run past the cap. Never work around a refused run.
 
 ## Self-check before you report
 

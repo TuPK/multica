@@ -26,12 +26,12 @@ var briefCmd = &cobra.Command{
 in time, computed by the server and bounded in size; a brief is the written
 report the boss reads.
 
-  multica brief digest --since 24h --json
-  multica brief publish --kind daily --title "Daily brief" --file brief.md
-  multica brief ask --squad <id> --issue <id> "Why did the pilot slip?"
-  multica brief feedback --recent 14d --json
-  multica brief list
-  multica brief show <id>`,
+  delegora brief digest --since 24h --json
+  delegora brief publish --kind daily --title "Daily brief" --file brief.md
+  delegora brief ask --squad <id> --issue <id> "Why did the pilot slip?"
+  delegora brief feedback --recent 14d --json
+  delegora brief list
+  delegora brief show <id>`,
 }
 
 var briefAskCmd = &cobra.Command{
@@ -47,7 +47,7 @@ live on. Pick the issue the digest flagged.
 At most three questions per workspace per UTC day. A fourth is refused with
 inquiry_limit; put that question in the next brief instead.
 
-  multica brief ask --squad <squad-id> --issue <issue-id> "What changed on the pilot?"`,
+  delegora brief ask --squad <squad-id> --issue <issue-id> "What changed on the pilot?"`,
 	Args: cobra.ExactArgs(1),
 	RunE: runBriefAsk,
 }
@@ -71,7 +71,7 @@ and be at most 20000 characters. If a heading is missing the server says which;
 fix the file and publish again. --proposal links a proposal the brief raises so
 the app can show Approve and Reject beneath it; repeat it for more.
 
-  multica brief publish --kind daily --title "Daily brief" --file brief.md \
+  delegora brief publish --kind daily --title "Daily brief" --file brief.md \
     --proposal <proposal-id>`,
 	Args: cobra.NoArgs,
 	RunE: runBriefPublish,
@@ -101,7 +101,7 @@ this at the start of every run and keeps standing preferences from it.
 --recent is a whole number of days with a d suffix, from 1d to 35d. Only the
 workspace's secretary agent or an admin member may read it.
 
-  multica brief feedback --recent 14d --json`,
+  delegora brief feedback --recent 14d --json`,
 	Args: cobra.NoArgs,
 	RunE: runBriefFeedback,
 }
@@ -133,7 +133,7 @@ func runBriefAsk(cmd *cobra.Command, args []string) error {
 
 	squad = strings.TrimSpace(squad)
 	if !uuidPattern.MatchString(squad) {
-		return fmt.Errorf("--squad is required and must be a squad id; run `multica squad list`")
+		return fmt.Errorf("--squad is required and must be a squad id; run `delegora squad list`")
 	}
 	issue = strings.TrimSpace(issue)
 	if issue == "" {
@@ -483,7 +483,7 @@ func runBriefFeedback(cmd *cobra.Command, _ []string) error {
 func runBriefShow(cmd *cobra.Command, args []string) error {
 	id := strings.TrimSpace(args[0])
 	if !uuidPattern.MatchString(id) {
-		return fmt.Errorf("%q is not a brief id; run `multica brief list`", id)
+		return fmt.Errorf("%q is not a brief id; run `delegora brief list`", id)
 	}
 	client, err := newAPIClient(cmd)
 	if err != nil {

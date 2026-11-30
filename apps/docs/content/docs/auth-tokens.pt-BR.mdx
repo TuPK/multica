@@ -33,19 +33,19 @@ Não coloque um PAT em repositórios, tarefas, comentários, capturas de tela ou
 
 ## A CLI e os PATs
 
-Quando você executa `multica login`, a CLI conclui o login pelo navegador, cria um PAT válido por 90 dias e o salva no arquivo de configuração do perfil atual:
+Quando você executa `delegora login`, a CLI conclui o login pelo navegador, cria um PAT válido por 90 dias e o salva no arquivo de configuração do perfil atual:
 
 ```text
 ~/.multica/config.json
 ~/.multica/profiles/<name>/config.json
 ```
 
-O daemon se conecta ao Delegora usando o mesmo PAT. Um PAT `mul_` com data de expiração renova-se automaticamente quando restam menos de 7 dias, estendendo a validade para 90 dias a partir daquele momento. Uma falha na renovação mantém o token inalterado; se um token tiver expirado ou sido revogado, execute `multica login` novamente.
+O daemon se conecta ao Delegora usando o mesmo PAT. Um PAT `mul_` com data de expiração renova-se automaticamente quando restam menos de 7 dias, estendendo a validade para 90 dias a partir daquele momento. Uma falha na renovação mantém o token inalterado; se um token tiver expirado ou sido revogado, execute `delegora login` novamente.
 
 Em uma máquina sem navegador, crie primeiro um PAT pela web e deixe a CLI solicitá-lo com segurança:
 
 ```bash
-multica login --token
+delegora login --token
 ```
 
 ## Usando um PAT em requisições à API
@@ -71,7 +71,7 @@ Em scripts, obtenha o token de um gerenciador de segredos ou de uma variável de
 
 ## Sair da conta e revogação
 
-`multica auth logout` remove apenas o PAT salvo no perfil atual da CLI; sair na web remove apenas os cookies do navegador atual. Nenhuma dessas ações revoga o token de acesso pessoal no servidor.
+`delegora auth logout` remove apenas o PAT salvo no perfil atual da CLI; sair na web remove apenas os cookies do navegador atual. Nenhuma dessas ações revoga o token de acesso pessoal no servidor.
 
 Se houver suspeita de vazamento de um token, revogue-o imediatamente em **Configurações → Tokens de API**. Depois de revogado, o PAT nunca mais pode ser usado, e todas as outras máquinas e scripts que o salvaram também perdem acesso.
 

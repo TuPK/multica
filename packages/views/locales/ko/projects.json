@@ -206,7 +206,7 @@
     "toast_ref_updated": "브랜치를 업데이트했습니다",
     "toast_ref_cleared": "기본 브랜치로 되돌렸습니다",
     "toast_ref_update_failed": "브랜치를 업데이트하지 못했습니다",
-    "ref_error_commit": "이것은 브랜치가 아니라 커밋입니다. 특정 리비전이 필요하면 multica repo checkout --ref를 사용하세요.",
+    "ref_error_commit": "이것은 브랜치가 아니라 커밋입니다. 특정 리비전이 필요하면 delegora repo checkout --ref를 사용하세요.",
     "ref_default_label": "기본 브랜치",
     "repos_input_placeholder": "검색하거나 GitHub URL 붙여넣기...",
     "repos_add_url": "{{repo}} 추가",

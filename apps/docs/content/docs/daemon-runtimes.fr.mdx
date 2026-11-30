@@ -39,7 +39,7 @@ Delegora Desktop démarre le daemon automatiquement ; aucune commande supplémen
 Sur le web, sur un ordinateur distant ou dans un environnement sans interface graphique, [installez d'abord le CLI Delegora](/cli), puis exécutez :
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 </Tab>
@@ -49,13 +49,13 @@ Par défaut, le daemon s'exécute en arrière-plan. Commandes courantes :
 
 | Commande | Rôle |
 | --- | --- |
-| `multica daemon status` | Afficher l’état du daemon et de la connexion, ainsi que les raisons pour lesquelles des agents détectés ont été ignorés |
-| `multica daemon logs -f` | Suivre les journaux |
-| `multica daemon restart` | Redémarrer le daemon et détecter à nouveau les outils locaux |
-| `multica daemon stop` | Arrêter le daemon |
-| `multica daemon start --foreground` | Exécuter dans le terminal courant, pour le débogage |
+| `delegora daemon status` | Afficher l’état du daemon et de la connexion, ainsi que les raisons pour lesquelles des agents détectés ont été ignorés |
+| `delegora daemon logs -f` | Suivre les journaux |
+| `delegora daemon restart` | Redémarrer le daemon et détecter à nouveau les outils locaux |
+| `delegora daemon stop` | Arrêter le daemon |
+| `delegora daemon start --foreground` | Exécuter dans le terminal courant, pour le débogage |
 
-Pour placer les répertoires de travail des exécutions sur un autre disque, enregistrez une racine pour le profil courant avec `multica config set workspaces_root <path>`, ou passez `--workspaces-root <path>` à `daemon start` ou `daemon restart`. L'option prime sur `MULTICA_WORKSPACES_ROOT`, qui prime elle-même sur la configuration du profil. Les répertoires d'exécution existants ne sont pas déplacés lorsque la racine change.
+Pour placer les répertoires de travail des exécutions sur un autre disque, enregistrez une racine pour le profil courant avec `delegora config set workspaces_root <path>`, ou passez `--workspaces-root <path>` à `daemon start` ou `daemon restart`. L'option prime sur `MULTICA_WORKSPACES_ROOT`, qui prime elle-même sur la configuration du profil. Les répertoires d'exécution existants ne sont pas déplacés lorsque la racine change.
 
 Au démarrage, le daemon détecte les outils de codage IA pris en charge présents dans le `PATH` et enregistre des runtimes pour les espaces de travail auxquels vous êtes autorisé à vous connecter. Si vous venez d'installer un outil ou de vous y connecter, redémarrez le daemon pour qu'il le détecte.
 
@@ -66,9 +66,9 @@ Pour démarrer, le daemon a besoin de détecter au moins un outil de codage IA i
 Installez le CLI Delegora et au moins un outil de développement pris en charge dans l’image. Exécutez le conteneur avec un utilisateur non root. Définissez `MULTICA_SERVER_URL` sur l’URL de l’API accessible depuis le conteneur. Montez un jeton d’accès personnel comme secret et transmettez-le à la commande de connexion par l’entrée standard. Remplacez `my-workspace` par le slug de votre espace de travail.
 
 ```bash
-multica --profile container login --token < /run/secrets/multica-pat
-multica --profile container workspace switch my-workspace
-exec multica --profile container daemon start --foreground --no-auto-update
+delegora --profile container login --token < /run/secrets/multica-pat
+delegora --profile container workspace switch my-workspace
+exec delegora --profile container daemon start --foreground --no-auto-update
 ```
 
 Connectez-vous et sélectionnez l’espace de travail lors de l’initialisation du profil. Pour conserver le même runtime dans la durée, montez le répertoire `~/.multica` de l’utilisateur du conteneur sur un stockage persistant accessible en écriture. Ce répertoire contient le jeton d’accès du profil et l’identifiant du daemon. Si le répertoire est perdu lors du remplacement du conteneur, vous devrez vous reconnecter et le daemon enregistrera un nouveau runtime. Les agents affectés au runtime d’origine ne pourront pas récupérer de tâches dans le nouveau conteneur.
@@ -82,17 +82,17 @@ Configurez séparément l’authentification de l’outil de développement. Lai
 Un daemon lancé depuis la CLI ne revient pas de lui-même après un redémarrage. Pour qu'il démarre automatiquement, enregistrez le profil courant :
 
 ```bash
-multica daemon autostart enable
-multica daemon autostart status
-multica daemon autostart disable
+delegora daemon autostart enable
+delegora daemon autostart status
+delegora daemon autostart disable
 ```
 
-La commande enregistrée est `multica daemon start --foreground` pour ce profil, lancée par le système à l'ouverture de session : une valeur de registre Run pour l'utilisateur courant sous Windows, un LaunchAgent dans `~/Library/LaunchAgents` sous macOS, et une unité utilisateur systemd sous Linux, ou une entrée XDG autostart quand aucune session utilisateur systemd n'est disponible. Pour un profil nommé, ajoutez `--profile <name>` ; chaque profil est enregistré séparément.
+La commande enregistrée est `delegora daemon start --foreground` pour ce profil, lancée par le système à l'ouverture de session : une valeur de registre Run pour l'utilisateur courant sous Windows, un LaunchAgent dans `~/Library/LaunchAgents` sous macOS, et une unité utilisateur systemd sous Linux, ou une entrée XDG autostart quand aucune session utilisateur systemd n'est disponible. Pour un profil nommé, ajoutez `--profile <name>` ; chaque profil est enregistré séparément.
 
-- Seul `enable` crée l'enregistrement. `multica daemon start` ne s'enregistre jamais de lui-même : il affiche une ligne d'indication quand rien n'est enregistré et, si un enregistrement créé par Delegora existe, il y met à jour le chemin de l'exécutable. Mettre à jour ou déplacer la CLI ne demande donc pas de relancer `enable`.
-- Sous macOS et Linux, la session ne reçoit que le `PATH` capturé dans votre shell au moment de `enable`. Les autres variables exportées (clés d'API, `HTTPS_PROXY`, etc.) ne suivent pas. Enregistrez les réglages du daemon avec `multica config set` et placez les autres variables dans votre environnement utilisateur.
+- Seul `enable` crée l'enregistrement. `delegora daemon start` ne s'enregistre jamais de lui-même : il affiche une ligne d'indication quand rien n'est enregistré et, si un enregistrement créé par Delegora existe, il y met à jour le chemin de l'exécutable. Mettre à jour ou déplacer la CLI ne demande donc pas de relancer `enable`.
+- Sous macOS et Linux, la session ne reçoit que le `PATH` capturé dans votre shell au moment de `enable`. Les autres variables exportées (clés d'API, `HTTPS_PROXY`, etc.) ne suivent pas. Enregistrez les réglages du daemon avec `delegora config set` et placez les autres variables dans votre environnement utilisateur.
 - Une unité utilisateur systemd démarre à l'ouverture de session. Pour démarrer au boot sans ouvrir de session, exécutez `loginctl enable-linger <utilisateur>` comme l'indique la sortie de `enable`.
-- `multica daemon stop` arrête le daemon en cours mais conserve l'enregistrement.
+- `delegora daemon stop` arrête le daemon en cours mais conserve l'enregistrement.
 - Si un fichier que Delegora n'a pas créé occupe déjà cet emplacement (votre propre unité systemd, par exemple), `enable` et `disable` refusent de le modifier.
 - Un daemon lancé par Desktop est géré par Desktop ; `daemon start` n'affiche pas d'indication et ne met pas à jour d'enregistrement pour lui.
 
@@ -129,7 +129,7 @@ Les exécutions qui attendent un répertoire local en mode Direct n'occupent pas
 
 Une fois une limite atteinte, les nouvelles exécutions restent en file d'attente. Le parallélisme d'un agent se règle dans ses paramètres, le plafond global de la machine avec `MULTICA_DAEMON_MAX_CONCURRENT_TASKS`. Les exécutions en parallèle se disputent en même temps la capacité de la machine, le quota du compte de l'outil et le même répertoire de travail.
 
-La consommation de tokens, les coûts et les échecs des exécutions sont regroupés par espace de travail sur la page [Statistiques](/analytics) ; `multica runtime usage <runtime-id>` affiche la consommation de tokens d'un seul runtime.
+La consommation de tokens, les coûts et les échecs des exécutions sont regroupés par espace de travail sur la page [Statistiques](/analytics) ; `delegora runtime usage <runtime-id>` affiche la consommation de tokens d'un seul runtime.
 
 Pour les runtimes Claude Code et Codex, la page du runtime affiche aussi les **Limites** : la part déjà utilisée des fenêtres de 5 heures et hebdomadaire du forfait du compte de la CLI, leur prochaine réinitialisation, et si la consommation va plus vite que le temps écoulé. La CLI les signale pendant l'exécution des tâches : les valeurs datent donc de la dernière exécution du runtime. Les comptes à clé API n'ont pas de limites de forfait.
 
@@ -182,7 +182,7 @@ La connexion s'applique à partir de l'exécution suivante de l'agent, qui la r�
 
 ## Nettoyage et conservation [#cleanup]
 
-Le daemon fait un premier nettoyage environ 30 secondes après son démarrage, puis toutes les 2 heures. Les répertoires utilisés par une exécution en cours ne sont jamais nettoyés. `multica daemon disk-usage` affiche l'occupation par espace de travail ou par exécution. Les durées ci-dessous sont les valeurs par défaut ; les variables `MULTICA_GC_*` correspondantes figurent dans [Variables d'environnement](/environment-variables#gc).
+Le daemon fait un premier nettoyage environ 30 secondes après son démarrage, puis toutes les 2 heures. Les répertoires utilisés par une exécution en cours ne sont jamais nettoyés. `delegora daemon disk-usage` affiche l'occupation par espace de travail ou par exécution. Les durées ci-dessous sont les valeurs par défaut ; les variables `MULTICA_GC_*` correspondantes figurent dans [Variables d'environnement](/environment-variables#gc).
 
 La colonne `MODE` du tableau par exécution indique les exécutions sur place avec `in place`. Dans la sortie JSON, les lignes correspondantes portent `local_directory: true` lorsque les métadonnées indiquent ce mode.
 
@@ -205,7 +205,7 @@ Pour un chat non archivé dans un répertoire de travail géré par Delegora, le
 
 Lors d’une exécution sur place, le répertoire de travail est le répertoire local du projet. Le daemon le laisse intact pendant le nettoyage. Le répertoire de suivi conserve les journaux du daemon et `output/`. Après `MULTICA_GC_COMPLETED_TASK_TTL` (14 jours par défaut), il supprime tout le `codex-home` si les historiques de session sont stockés hors du répertoire de suivi. Les homes contenant l'unique historique local sont conservés. La valeur `0` désactive cette expiration. Une exécution ultérieure recrée le home et reconnecte le stockage de conversation ; celui-ci reste soumis à sa propre politique de conservation ci-dessous.
 
-Le répertoire de suivi peut donc encore apparaître dans `multica daemon disk-usage --by-task` après la fin de l’exécution. Le délai des tâches terminées ne supprime ni le répertoire de suivi ni les répertoires personnels d’autres fournisseurs, comme un `hermes-home` conservé.
+Le répertoire de suivi peut donc encore apparaître dans `delegora daemon disk-usage --by-task` après la fin de l’exécution. Le délai des tâches terminées ne supprime ni le répertoire de suivi ni les répertoires personnels d’autres fournisseurs, comme un `hermes-home` conservé.
 
 ### Cache de dépôts partagé
 
@@ -273,15 +273,15 @@ Le tableau liste les variables que les runtimes personnalisés peuvent utiliser 
 | `MULTICA_TASK_CONFIG_ROOT` | Racine privée de configuration du CLI Delegora, propre à l'exécution | Indicatif |
 | `MULTICA_TASK_WORKSPACES_ROOT` | Racine des répertoires de travail des exécutions gérés par le daemon | Indicatif |
 | `MULTICA_AGENT_NAME` | Nom affiché de l'agent assigné | Indicatif |
-| `MULTICA_DAEMON_PORT` | Port local de santé/API du daemon utilisé par les commandes réservées aux exécutions, comme `multica repo checkout` | Indicatif |
+| `MULTICA_DAEMON_PORT` | Port local de santé/API du daemon utilisé par les commandes réservées aux exécutions, comme `delegora repo checkout` | Indicatif |
 | `MULTICA_TASK_SLOT` | Emplacement dans le pool de parallélisme global du daemon ; utile pour les ressources indexées par emplacement, comme les GPU | Indicatif |
-| `MULTICA_REPO_CHECKOUT_MODE` | Vaut `isolated` uniquement dans les exécutions Codex sous Linux et Windows, pour que `multica repo checkout` crée un clone autonome avec `.git` dans le répertoire de travail ; absente des autres exécutions | Indicatif |
+| `MULTICA_REPO_CHECKOUT_MODE` | Vaut `isolated` uniquement dans les exécutions Codex sous Linux et Windows, pour que `delegora repo checkout` crée un clone autonome avec `.git` dans le répertoire de travail ; absente des autres exécutions | Indicatif |
 | `TMPDIR` | Répertoire temporaire privé de l'exécution ; également fourni sous `TMP` et `TEMP`, sauf sous Windows, où les tâches héritent des chemins temporaires utilisateur pour le `/tmp` partagé de Git Bash ; Claude Code sous Windows utilise par défaut le répertoire temporaire de la tâche pour `CLAUDE_CODE_TMPDIR` | Indicatif |
 
 Le serveur détermine l'auteur des requêtes effectuées avec `MULTICA_TOKEN` ; les écritures telles que les commentaires de tâche sont attribuées à l'agent assigné et à l'exécution en cours. Pour tout savoir sur le rattachement du jeton, ses permissions, l'attribution, sa durée de vie maximale de 24 heures et son nettoyage, consultez [Jetons temporaires pour les exécutions d'agents](/auth-tokens#jetons-temporaires-pour-les-exécutions-dagents).
 
 <Callout type="info">
-Les runtimes intégrés **Codex** et **Claude Code** réutilisent par défaut des processus chauds entre les tours suivants d'une même conversation. Lors des exécutions en pool chaud, les variables propres à chaque tâche (`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`) sont transmises au CLI `multica` du daemon via un fichier de surcharge privé par tour plutôt que figées dans l'environnement statique du processus persistant ; elles ne sont donc pas garanties dans l'environnement du processus fournisseur ni dans les scripts enfants arbitraires. Les exécutions dans un répertoire local en mode worktree et les commandes de profil de runtime personnalisé démarrent un nouveau processus qui reçoit toutes les variables de la tâche directement dans son environnement. Définissez `MULTICA_WARM_POOL=0` sur le daemon si un workflow Codex ou Claude Code intégré nécessite l'ancien comportement direct par variables d'environnement.
+Les runtimes intégrés **Codex** et **Claude Code** réutilisent par défaut des processus chauds entre les tours suivants d'une même conversation. Lors des exécutions en pool chaud, les variables propres à chaque tâche (`MULTICA_TOKEN`, `MULTICA_TASK_ID`, `MULTICA_TASK_CONFIG_ROOT`, `MULTICA_TASK_SLOT`) sont transmises au CLI `delegora` du daemon via un fichier de surcharge privé par tour plutôt que figées dans l'environnement statique du processus persistant ; elles ne sont donc pas garanties dans l'environnement du processus fournisseur ni dans les scripts enfants arbitraires. Les exécutions dans un répertoire local en mode worktree et les commandes de profil de runtime personnalisé démarrent un nouveau processus qui reçoit toutes les variables de la tâche directement dans son environnement. Définissez `MULTICA_WARM_POOL=0` sur le daemon si un workflow Codex ou Claude Code intégré nécessite l'ancien comportement direct par variables d'environnement.
 </Callout>
 
 <Callout type="warning">
@@ -334,13 +334,13 @@ Auparavant, vos arguments étaient ajoutés en dernier. La plupart des commandes
 Si un daemon lancé par Desktop ne trouve pas une commande que votre terminal peut exécuter, définissez un chemin absolu pour l'ordinateur courant :
 
 ```bash
-multica runtime profile set-path <profile-id> --path /absolute/path/to/command
+delegora runtime profile set-path <profile-id> --path /absolute/path/to/command
 ```
 
 Supprimer le remplacement de chemin :
 
 ```bash
-multica runtime profile unset-path <profile-id>
+delegora runtime profile unset-path <profile-id>
 ```
 
 Modifier un profil n’affecte que les exécutions prises en charge par la suite.
@@ -387,11 +387,11 @@ Pour le déploiement du pont autonome et ses limites opérationnelles, consultez
 
 Vérifiez dans cet ordre :
 
-1. Exécutez `multica daemon status` pour confirmer que le daemon tourne.
-2. Exécutez `multica daemon logs -f` pour rechercher des erreurs d'authentification, de réseau ou de détection d'outils.
+1. Exécutez `delegora daemon status` pour confirmer que le daemon tourne.
+2. Exécutez `delegora daemon logs -f` pour rechercher des erreurs d'authentification, de réseau ou de détection d'outils.
 3. Exécutez `command -v <tool-command>` dans le même environnement pour confirmer que le daemon peut trouver l'outil.
 4. Ouvrez la page **Runtimes** de Delegora et vérifiez que l'ordinateur cible et l'outil de codage IA correspondant apparaissent en ligne.
-5. Après l'installation d'un outil, une modification du chemin ou la mise à jour d'un profil, exécutez `multica daemon restart`.
+5. Après l'installation d'un outil, une modification du chemin ou la mise à jour d'un profil, exécutez `delegora daemon restart`.
 
 Si le problème persiste, consultez [Dépannage](/troubleshooting).
 

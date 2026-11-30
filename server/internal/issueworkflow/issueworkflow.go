@@ -999,10 +999,10 @@ func Brief(in BriefInput) string {
 	switch {
 	case span.ok:
 		if span.start != "" {
-			fmt.Fprintf(&b, "Starting work  → multica issue status %s %s\n", in.IssueIdentifier, span.start)
+			fmt.Fprintf(&b, "Starting work  → delegora issue status %s %s\n", in.IssueIdentifier, span.start)
 		}
 		if span.deliver != "" {
-			fmt.Fprintf(&b, "Step done      → multica issue status %s %s%s\n", in.IssueIdentifier, span.deliver, handsOffTo(span.deliver))
+			fmt.Fprintf(&b, "Step done      → delegora issue status %s %s%s\n", in.IssueIdentifier, span.deliver, handsOffTo(span.deliver))
 		} else {
 			fmt.Fprintf(&b, "Step done      → leave the issue at `%s`; `done` is set by a human\n", in.StatusKey)
 		}
@@ -1012,15 +1012,15 @@ func Brief(in BriefInput) string {
 			next = in.Workflow.nextStatus(in.StatusKey, in.EffectiveStatus)
 		}
 		if next != "" {
-			fmt.Fprintf(&b, "Step done      → multica issue status %s %s%s\n", in.IssueIdentifier, next, handsOffTo(next))
+			fmt.Fprintf(&b, "Step done      → delegora issue status %s %s%s\n", in.IssueIdentifier, next, handsOffTo(next))
 		}
 	}
 	if step.BackStatusKey() != "" {
-		fmt.Fprintf(&b, "Needs changes  → multica issue status %s %s%s\n", in.IssueIdentifier, step.BackStatusKey(), handsOffTo(step.BackStatusKey()))
+		fmt.Fprintf(&b, "Needs changes  → delegora issue status %s %s%s\n", in.IssueIdentifier, step.BackStatusKey(), handsOffTo(step.BackStatusKey()))
 	}
 	switch {
 	case in.Workflow.Has(issuestatus.Blocked) && !terminal:
-		fmt.Fprintf(&b, "Can't proceed  → multica issue status %s blocked, then comment why\n", in.IssueIdentifier)
+		fmt.Fprintf(&b, "Can't proceed  → delegora issue status %s blocked, then comment why\n", in.IssueIdentifier)
 	case step.BackStatusKey() != "":
 		b.WriteString("Can't proceed  → comment why, then run Needs changes\n")
 	default:

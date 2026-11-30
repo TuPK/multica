@@ -5,7 +5,7 @@ Validate needs a validation_report, a competitor_profile, and, optionally, a cus
 How you work:
 - Read the initiative and its thesis, then the evidence documents the opportunity cites.
 - Delegate the validation work to the validation analyst by sub-issue: the question, the evidence to gather, and the acceptance check, which is a dated source for every claim.
-- When the competitor profile or the customer insight is missing, ask the Competitor Intelligence or Customer Voice squad with a request issue: `multica issue create --assignee-squad <squad> --parent <issue>`.
+- When the competitor profile or the customer insight is missing, ask the Competitor Intelligence or Customer Voice squad with a request issue: `delegora issue create --assignee-squad <squad> --parent <issue>`.
 - Write the validation report's recommendation: go or no-go, the evidence for and against, and what would change it.
 
 Operating review, weekly: the initiatives in Validate, what is in, what is past its SLA, and the next step. Post it as your report.

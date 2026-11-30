@@ -972,7 +972,7 @@ func TestSkillWritesExplainRevisionConflict(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected a conflict error")
 		}
-		for _, want := range []string{"changed since revision 3", "nothing was written", "multica skill get", "--base-revision"} {
+		for _, want := range []string{"changed since revision 3", "nothing was written", "delegora skill get", "--base-revision"} {
 			if !strings.Contains(err.Error(), want) {
 				t.Fatalf("error %q missing %q", err.Error(), want)
 			}

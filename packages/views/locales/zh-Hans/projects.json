@@ -206,7 +206,7 @@
     "toast_ref_updated": "分支已更新",
     "toast_ref_cleared": "已恢复为默认分支",
     "toast_ref_update_failed": "分支更新失败",
-    "ref_error_commit": "这是 commit，不是分支。需要指定某个版本时，请用 multica repo checkout --ref。",
+    "ref_error_commit": "这是 commit，不是分支。需要指定某个版本时，请用 delegora repo checkout --ref。",
     "ref_default_label": "默认分支",
     "repos_input_placeholder": "搜索或粘贴 GitHub 链接...",
     "repos_add_url": "添加 {{repo}}",

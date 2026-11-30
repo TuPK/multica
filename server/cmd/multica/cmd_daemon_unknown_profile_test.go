@@ -94,7 +94,7 @@ func TestRequireKnownProfile(t *testing.T) {
 		}
 	})
 
-	// Regression: profile names may contain separators. `multica --profile
+	// Regression: profile names may contain separators. `delegora --profile
 	// team/dev config set ...` creates ~/.multica/profiles/team/dev, so
 	// validating against a flat top-level listing would reject a profile the
 	// same CLI had just created, and suggest its parent "team" instead.
@@ -145,7 +145,7 @@ func TestRequireKnownProfile(t *testing.T) {
 		if len(unknown.Known) != 0 {
 			t.Fatalf("Known = %v, want empty", unknown.Known)
 		}
-		if !strings.Contains(unknown.Error(), "multica login --profile staging") {
+		if !strings.Contains(unknown.Error(), "delegora login --profile staging") {
 			t.Fatalf("error message %q should tell the user how to create it", unknown.Error())
 		}
 	})

@@ -191,9 +191,9 @@ Na lista **Configurações → Servidores MCP**, cada servidor mostra "Usado por
 A CLI faz o mesmo. Como as configurações costumam conter tokens, passe-as por arquivo ou stdin em vez de argumento de linha de comando:
 
 ```bash
-multica workspace mcp add linear --server-config-file ./linear.json
-multica workspace mcp list
-multica agent mcp add <agent-id> <server-id>
+delegora workspace mcp add linear --server-config-file ./linear.json
+delegora workspace mcp list
+delegora agent mcp add <agent-id> <server-id>
 ```
 
 ## Duplicando um agente
@@ -205,7 +205,7 @@ Valores de variáveis de ambiente, configurações de MCP e atribuições de ser
 ## Criando pela CLI
 
 ```bash
-multica agent create \
+delegora agent create \
   --name "Frontend Reviewer" \
   --runtime-id <runtime-id> \
   --description "Reviews frontend pull requests" \
@@ -218,7 +218,7 @@ Texto simples em argumentos de linha de comando acaba salvo no histórico do she
 Quando já existe um agente com configuração parecida, copie-o diretamente:
 
 ```bash
-multica agent copy <agent-id>
+delegora agent copy <agent-id>
 ```
 
 Por padrão, a cópia permanece no mesmo runtime; adicione `--runtime-id` para movê-la para outro runtime, o que também exige `--model`. Variáveis de ambiente, configuração de MCP e `runtime_config` nunca são copiados; o vínculo de runtime em si é mantido. Veja todas as flags em [Usando a CLI](/cli).

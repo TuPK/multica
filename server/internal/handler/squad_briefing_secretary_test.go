@@ -59,13 +59,13 @@ func TestSecretaryDirectiveBlockContent(t *testing.T) {
 // "move the parent to in_review" rule, and a directive keeps its own closing.
 func TestSecretaryDirectiveBlockClosesRequestChildAsDone(t *testing.T) {
 	request := secretaryDirectiveBlock(secretaryIssueRequest, map[string]bool{})
-	for _, want := range []string{"multica issue status", "done", "in_review", "overrides"} {
+	for _, want := range []string{"delegora issue status", "done", "in_review", "overrides"} {
 		if !strings.Contains(request, want) {
 			t.Errorf("request note missing %q:\n%s", want, request)
 		}
 	}
 	directive := secretaryDirectiveBlock(secretaryIssueDirective, map[string]bool{})
-	if strings.Contains(directive, "multica issue status") {
+	if strings.Contains(directive, "delegora issue status") {
 		t.Errorf("directive note must not set the status itself:\n%s", directive)
 	}
 }

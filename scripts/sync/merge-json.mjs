@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { brand, canon } from "./brand-rules.mjs";
+import { brandFor, canonFor } from "./brand-rules.mjs";
 import { gitMergeFile as gitMergeBranded, mergeBranded } from "./merge-brand.mjs";
 
 export class Unmergeable extends Error {}
@@ -20,11 +20,14 @@ const ABSENT = Symbol("absent");
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isScalar = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isScalarArray = (v) => Array.isArray(v) && v.every(isScalar);
+// Path of the file being merged; decides which surfaces get the CLI command rule.
+let activePath = "";
+const canon = (text) => canonFor(activePath, text);
 const ser = (v) => (v === ABSENT ? "\0absent" : canon(JSON.stringify(v)));
 const same = (x, y) => ser(x) === ser(y);
 
 function brandDeep(v) {
-  if (typeof v === "string") return brand(v);
+  if (typeof v === "string") return brandFor(activePath, v);
   if (Array.isArray(v)) return v.map(brandDeep);
   if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brandDeep(x)]));
   return v;
@@ -88,7 +91,8 @@ const format = (value, finalNewline) => JSON.stringify(value, null, 2) + (finalN
  * Pure core. Returns the merged file text, or throws Unmergeable. `mergeLines(ours, base,
  * theirs, {union})` behaves like `git merge-file -p [--union]` and returns `{ text, conflict }`.
  */
-export function mergeJson({ base, ours, theirs }, mergeLines) {
+export function mergeJson({ base, ours, theirs, path = "" }, mergeLines) {
+  activePath = path;
   const parse = (t) => {
     try {
       return JSON.parse(t);
@@ -118,8 +122,8 @@ function gitMergeFile(ours, base, theirs, { union = false } = {}) {
   }
 }
 
-export function main([O, A, B, L]) {
-  const input = { base: readFileSync(O, "utf8"), ours: readFileSync(A, "utf8"), theirs: readFileSync(B, "utf8") };
+export function main([O, A, B, L, P = ""]) {
+  const input = { base: readFileSync(O, "utf8"), ours: readFileSync(A, "utf8"), theirs: readFileSync(B, "utf8"), path: P };
   try {
     const text = mergeJson(input, gitMergeFile);
     writeFileSync(A, text);

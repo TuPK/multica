@@ -136,7 +136,7 @@ export function createKoDict(): LandingDict {
             "받은 항목에서 Issue에 에이전트를 실행해도 Issue가 열린 채로 남고, 막대와 사이드바에 에이전트 상태가 실시간으로 표시됩니다.",
             "받은 항목 페이지에서 J와 K로 알림 사이를 이동하고, U로 읽지 않음으로 표시합니다.",
             "작업 패널의 알림을 우클릭해 읽지 않음으로 표시, 보관, 삭제할 수 있습니다.",
-            "CLI 새 기능: multica quick-action으로 빠른 작업을 관리하고 Issue에 실행합니다.",
+            "CLI 새 기능: delegora quick-action으로 빠른 작업을 관리하고 Issue에 실행합니다.",
           ],
           improvements: [
             "대화 상자, 접는 영역, 탭, 드래그 앤 드롭, 데스크톱 탭 닫기, ⌘K 하위 메뉴 이동의 애니메이션이 더 부드러워졌습니다.",
@@ -180,7 +180,7 @@ export function createKoDict(): LandingDict {
             "작업 패널에서 고정 항목이 받은 항목 위에 오고, 프로젝트와 보기의 개수는 기본으로 숨겨집니다.",
             "단축키 표시와 제품 용어가 앱 전반에서 통일되었으며, 데스크톱 창 제목과 모바일 오류 메시지도 포함됩니다.",
             "셀프 호스팅 Compose와 Helm에서 기능 플래그를 설정하고, 문서화된 백엔드 변수를 모두 전달할 수 있습니다.",
-            "multica daemon status가 건너뛴 에이전트를 보여 주고, 디스크 사용량에서 제자리 실행을 구분합니다.",
+            "delegora daemon status가 건너뛴 에이전트를 보여 주고, 디스크 사용량에서 제자리 실행을 구분합니다.",
           ],
           fixes: [
             "응답을 받지 못한 댓글을 다시 보내도 두 번 게시되지 않고, 같은 반응을 겹쳐 눌러도 한 번만 저장됩니다.",
@@ -377,7 +377,7 @@ export function createKoDict(): LandingDict {
             "Delegora 웹사이트가 새로워졌고, 언어마다 전용 주소(/zh, /ja, /ko)가 생겼습니다.",
             "'설정 → 모양'에서 기본 제공 테마 5가지 중 하나를 고르고 글꼴, 글자 크기, 밀도, 대비를 조절할 수 있습니다.",
             "모든 워크스페이스에서 비공개 프로젝트를 쓸 수 있습니다. 그 Issue는 프로젝트 멤버와 워크스페이스 소유자·관리자만 볼 수 있습니다.",
-            "Issue 사이드바의 '환경'에 그 Issue의 실행이 시작한 서비스가 표시됩니다. macOS와 Linux에서는 에이전트가 multica env start로 서비스를 계속 실행해 둘 수 있습니다.",
+            "Issue 사이드바의 '환경'에 그 Issue의 실행이 시작한 서비스가 표시됩니다. macOS와 Linux에서는 에이전트가 delegora env start로 서비스를 계속 실행해 둘 수 있습니다.",
             "Connected Apps를 새로 만들었습니다(켜진 워크스페이스만). 팀 또는 개인 계정을 연결하고 에이전트별로 쓸 앱을 고를 수 있습니다.",
             "텍스트를 선택해 댓글을 달고 그 자리에서 답글을 쓸 수 있습니다.",
             "항상 산출물의 최신 버전을 여는 링크를 복사할 수 있습니다.",
@@ -410,7 +410,7 @@ export function createKoDict(): LandingDict {
             "Hermes가 Windows의 제한된 Job Object 안에서도 실행됩니다.",
             "Issue 목록을 불러오지 못하면 다시 시도할 수 있고, Issue 멘션과 대기 중인 초대는 창으로 돌아오면 새로 고쳐집니다.",
             "필터 하위 메뉴의 검색 상자에 다시 입력할 수 있습니다.",
-            "multica daemon start는 데몬이 정상 상태가 된 뒤에만 성공을 알립니다.",
+            "delegora daemon start는 데몬이 정상 상태가 된 뒤에만 성공을 알립니다.",
             "Lark, Slack 등 채널 연결 페이지가 워크스페이스 URL과 겹치지 않습니다.",
             "사이드바, 스쿼드 선택기, 오토파일럿 실행 기록, CLI의 작은 문제를 고쳤습니다.",
           ],
@@ -1596,7 +1596,7 @@ export function createKoDict(): LandingDict {
             "셀프호스팅에서 태스크 임시 파일을 더 큰 디스크에 둘 수 있어요.",
           ],
           improvements: [
-            "`multica daemon logs`가 로그 파일 위치를 바로 알려줍니다.",
+            "`delegora daemon logs`가 로그 파일 위치를 바로 알려줍니다.",
             "Hermes 태스크가 어떤 HERMES_HOME을 읽었는지 알려줍니다.",
           ],
           fixes: [
@@ -1635,7 +1635,7 @@ export function createKoDict(): LandingDict {
             "중국어, 일본어, 한국어 문장부호에 붙은 굵은 글씨가 다시 표시됩니다.",
             "Android에서 메시지를 보내거나 멈춘 뒤에도 키보드가 닫히지 않습니다.",
             "셀프호스팅 Hermes 대화가 한 번씩 번갈아 실패하지 않습니다.",
-            "남아 있던 포트 설정 때문에 `multica login`이 막히지 않습니다.",
+            "남아 있던 포트 설정 때문에 `delegora login`이 막히지 않습니다.",
             "Cursor 작업이 설정한 MCP 서버에 연결됩니다.",
             "Slack에서 만든 Issue 제목의 링크가 바뀌지 않습니다.",
             "PR이 다른 워크스페이스의 같은 번호 Issue를 닫지 않습니다.",
@@ -2542,7 +2542,7 @@ export function createKoDict(): LandingDict {
             "Slack 채널의 과거 대화를 Delegora로 백필할 수 있어, 에이전트가 채널에 합류한 순간부터 이전 맥락을 알 수 있습니다.",
             "Slack에서 에이전트가 응답을 준비하는 동안 사용자 메시지에 👀 반응이 표시되고, 종료 시 안정적으로 제거됩니다.",
             "스킬 번들을 로컬 .skill / .zip 아카이브에서 가져올 수 있습니다.",
-            "multica issue 계열 명령은 더 이상 짧은 UUID 접두사를 받지 않습니다. 태스크 Key(MUL-123) 또는 전체 UUID를 사용하세요.",
+            "delegora issue 계열 명령은 더 이상 짧은 UUID 접두사를 받지 않습니다. 태스크 Key(MUL-123) 또는 전체 UUID를 사용하세요.",
             "Agents 페이지가 모바일에 맞게 다듬어졌습니다.",
           ],
           improvements: [
@@ -3298,7 +3298,7 @@ export function createKoDict(): LandingDict {
           title: "데몬 디스크 사용량 CLI와 타임라인 개선",
           changes: [],
           features: [
-            "`multica daemon disk-usage`가 작업별, 워크스페이스별 디스크 사용량을 보여줍니다.",
+            "`delegora daemon disk-usage`가 작업별, 워크스페이스별 디스크 사용량을 보여줍니다.",
             "에이전트 설정의 스킬 picker에 검색 상자가 추가되고 데몬 GC 범위가 채팅, 오토파일럿, quick-create 작업까지 확장되었습니다.",
             "태스크 상세 breadcrumb에 빠른 참조용 식별자가 표시됩니다.",
           ],
@@ -3347,15 +3347,15 @@ export function createKoDict(): LandingDict {
           title: "Repo checkout --ref와 Hermes 재생 수정",
           changes: [],
           features: [
-            "`multica repo checkout --ref`가 브랜치, 태그, 특정 커밋을 대상으로 저장소를 가져올 수 있습니다.",
-            "`multica agent avatar`가 CLI에서 에이전트 아바타를 직접 업로드합니다.",
+            "`delegora repo checkout --ref`가 브랜치, 태그, 특정 커밋을 대상으로 저장소를 가져올 수 있습니다.",
+            "`delegora agent avatar`가 CLI에서 에이전트 아바타를 직접 업로드합니다.",
             "인박스 Done 작업에 보관 버튼이 추가되고 중복 mark-as-done hover 버튼은 제거되었습니다.",
           ],
           improvements: [
             "긴 타임라인 태스크 열기, multi-replica 모델 picker, 데몬 empty-claim cache TTL이 개선되었습니다.",
           ],
           fixes: [
-            "새 에이전트 즉시 표시, Hermes 이전 답변 재생, Codex GPT-5.5 모델 표시, `multica login --token`, CLI 업데이트 상태, session resume, Kanban 설정, 오토파일럿 반응형 등을 수정했습니다.",
+            "새 에이전트 즉시 표시, Hermes 이전 답변 재생, Codex GPT-5.5 모델 표시, `delegora login --token`, CLI 업데이트 상태, session resume, Kanban 설정, 오토파일럿 반응형 등을 수정했습니다.",
           ],
         },
         {
@@ -3431,7 +3431,7 @@ export function createKoDict(): LandingDict {
           title: "사용자 지정 에이전트 환경 변수와 더 나은 실패 메시지",
           changes: [],
           features: [
-            "`multica agent create/update --custom-env KEY=VALUE`가 에이전트 실행에 사용자 지정 환경 변수를 주입합니다.",
+            "`delegora agent create/update --custom-env KEY=VALUE`가 에이전트 실행에 사용자 지정 환경 변수를 주입합니다.",
             "에이전트 실패 메시지에 런타임 CLI stderr tail이 포함되어 디버깅이 쉬워졌습니다.",
             "CLI 업데이트 다운로드 timeout을 설정할 수 있습니다.",
           ],

@@ -144,7 +144,7 @@ Execute `/invite @your-bot` para adicionar o bot ao canal primeiro e depois envi
 
 O bot responde apenas a mensagens de canal que o mencionam explicitamente com `@`. Quando é executado, ele lê o contexto recente da thread dentro dos escopos permitidos por suas permissões.
 
-Os agentes podem usar `multica chat thread [<thread_id>] --output json` para ler uma thread no canal atual. O JSON inclui o `channel_id` do Slack quando disponível, além dos campos opcionais `channel_name` e `permalink`. Um ID de thread explícito seleciona a origem daquela thread, enquanto o prompt de cada tarefa identifica sua própria mensagem ou thread de origem. Uma DM sem thread não tem `thread_id`; sua resposta de histórico omite o permalink quando não há uma mensagem específica para vincular.
+Os agentes podem usar `delegora chat thread [<thread_id>] --output json` para ler uma thread no canal atual. O JSON inclui o `channel_id` do Slack quando disponível, além dos campos opcionais `channel_name` e `permalink`. Um ID de thread explícito seleciona a origem daquela thread, enquanto o prompt de cada tarefa identifica sua própria mensagem ou thread de origem. Uma DM sem thread não tem `thread_id`; sua resposta de histórico omite o permalink quando não há uma mensagem específica para vincular.
 
 Nomes de canais exigem a permissão de leitura de conversas correspondente do Slack, que o manifesto padrão não solicita. Os permalinks vêm do Slack e podem ficar indisponíveis se o acesso for negado, se uma mensagem tiver sido excluída ou se o Slack atingir tempo limite ou limite de taxa (rate limit). Metadados ausentes são omitidos sem impedir a leitura do histórico nem a execução da tarefa; não é necessário adicionar permissões nem reinstalar o app.
 

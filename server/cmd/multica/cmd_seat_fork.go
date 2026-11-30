@@ -19,9 +19,9 @@ var seatCmd = &cobra.Command{
 	Long: `A seat is an agent in the company. Its dossier holds what it has learned from past
 work. The dossier stays with the seat when the model in the seat changes.
 
-  multica seat lesson add --kind pitfall --text "The export drops the header row" --evidence outcome:<outcome-id>
-  multica seat lesson list
-  multica seat lesson retire <entry-id> --reason "Duplicates an entry from last week"
+  delegora seat lesson add --kind pitfall --text "The export drops the header row" --evidence outcome:<outcome-id>
+  delegora seat lesson list
+  delegora seat lesson retire <entry-id> --reason "Duplicates an entry from last week"
 
 Inside an agent's task the seat is the agent itself. Otherwise name it with --agent.`,
 }
@@ -157,7 +157,7 @@ func runSeatLessonList(cmd *cobra.Command, _ []string) error {
 func runSeatLessonRetire(cmd *cobra.Command, args []string) error {
 	entry := strings.TrimSpace(args[0])
 	if !uuidPattern.MatchString(entry) {
-		return fmt.Errorf("%q is not an entry id; run `multica seat lesson list`", entry)
+		return fmt.Errorf("%q is not an entry id; run `delegora seat lesson list`", entry)
 	}
 	seat, err := seatFromFlags(cmd)
 	if err != nil {

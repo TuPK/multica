@@ -4,7 +4,7 @@ package main
 //
 // A login entry re-invokes the profile's daemon so the machine brings it back
 // after a reboot / re-login. Registration is created ONLY by an explicit
-// `multica daemon autostart enable`:
+// `delegora daemon autostart enable`:
 //
 //	Windows   HKCU\...\Run value            (per-user, no elevation)
 //	macOS     ~/Library/LaunchAgents plist  (per-user, runs at login)
@@ -69,7 +69,7 @@ const (
 const (
 	// autostartManagedComment prefixes the first line of every unit and
 	// .desktop file Delegora writes.
-	autostartManagedComment = "# Managed by Delegora (multica daemon autostart); remove with 'multica daemon autostart disable'"
+	autostartManagedComment = "# Managed by Delegora (delegora daemon autostart); remove with 'delegora daemon autostart disable'"
 	// autostartPlistMarkerKey/Value are a key/value pair Delegora writes into
 	// every LaunchAgent; launchd ignores unknown plist keys.
 	autostartPlistMarkerKey   = "ManagedBy"
@@ -153,10 +153,10 @@ var daemonAutostartCmd = &cobra.Command{
 	Use:   "autostart",
 	Short: "Manage boot autostart for this profile's daemon",
 	Long: "Manage whether this profile's daemon starts automatically at login/boot.\n\n" +
-		"Registration is opt-in: only 'multica daemon autostart enable' creates it. The OS entry " +
-		"re-runs 'multica daemon start --foreground' for this profile — a Run key on Windows, a " +
+		"Registration is opt-in: only 'delegora daemon autostart enable' creates it. The OS entry " +
+		"re-runs 'delegora daemon start --foreground' for this profile — a Run key on Windows, a " +
 		"launchd LaunchAgent on macOS, a systemd user unit (or an XDG autostart entry when systemd " +
-		"is unavailable) on Linux. 'multica daemon start' never registers on its own; it only hints " +
+		"is unavailable) on Linux. 'delegora daemon start' never registers on its own; it only hints " +
 		"and refreshes an existing Multica-created entry. 'daemon stop' stops the daemon for now and " +
 		"does not remove the registration.",
 }
@@ -266,7 +266,7 @@ func runDaemonAutostartEnable(cmd *cobra.Command, _ []string) error {
 	// out the consequence — and where the rest has to live — at the moment
 	// of registration, not as a surprise after a reboot.
 	fmt.Fprintln(os.Stderr, "Note: only PATH is carried into the login session; shell-exported variables "+
-		"(API keys, HTTPS_PROXY, ...) are not. Persist daemon settings with 'multica config set' and put "+
+		"(API keys, HTTPS_PROXY, ...) are not. Persist daemon settings with 'delegora config set' and put "+
 		"other variables in your user environment.")
 	if state.Note != "" {
 		fmt.Fprintf(os.Stderr, "Note: %s\n", state.Note)
@@ -412,7 +412,7 @@ func shouldManageAutostart() bool {
 // syncDaemonAutostartDefault implements the `daemon start` contract:
 //
 //   - nothing registered at all → print a one-line hint (only where a human
-//     can see it) pointing at `multica daemon autostart enable`;
+//     can see it) pointing at `delegora daemon autostart enable`;
 //   - an enabled Multica-owned entry exists → silently rewrite it so a
 //     moved executable (Homebrew upgrade, self-update) or a refreshed PATH
 //     heals;
@@ -455,7 +455,7 @@ func syncDaemonAutostartDefault(profile string, announce bool) {
 		return
 	}
 	if announce {
-		fmt.Fprintln(os.Stderr, "Tip: run 'multica daemon autostart enable' to start this daemon at login")
+		fmt.Fprintln(os.Stderr, "Tip: run 'delegora daemon autostart enable' to start this daemon at login")
 	}
 }
 
@@ -581,7 +581,7 @@ func launchAgentLabel(profile string) string {
 }
 
 // launchAgentPlistContent renders the LaunchAgent. RunAtLoad starts it at
-// login; there is deliberately no KeepAlive — `multica daemon stop` and
+// login; there is deliberately no KeepAlive — `delegora daemon stop` and
 // logout must stay authoritative, and launchd would otherwise fight them by
 // restarting the daemon forever.
 func launchAgentPlistContent(spec autostartSpec, label string) string {
@@ -742,7 +742,7 @@ func systemdExecArg(s string) string {
 // the network gets a few chances to reach the server, while a persistent
 // failure (a manual daemon already holding the health port, a missing login)
 // stops after StartLimitBurst attempts instead of spinning forever.
-// `multica daemon stop` exits 0, so the restart policy never undoes it.
+// `delegora daemon stop` exits 0, so the restart policy never undoes it.
 //
 // RestartForceExitStatus pairs with daemonSystemdHandoffExitStatus: a
 // binary-update restart under this unit exits with that status instead of

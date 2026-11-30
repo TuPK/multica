@@ -28,9 +28,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 **手動** の読み取り値は、メンバーまたはエージェントが記録します。
 
 ```bash
-multica metric list
-multica metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
-multica metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
+delegora metric list
+delegora metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
+delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
 ```
 
 `--scope` には `company`（既定）、`floor:<id>`、`squad:<id>`、`initiative:<id>` を指定します。組み込みメトリクスは手動の記録を受け付けません。

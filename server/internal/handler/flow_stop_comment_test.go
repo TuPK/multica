@@ -24,7 +24,7 @@ func systemStopCommentCount(t *testing.T, request db.Issue, header string) int {
 	return dbfx.Count(t, `SELECT count(*) FROM comment WHERE issue_id = $1 AND author_type = 'system' AND content LIKE $2`, request.ID, header+"%")
 }
 
-// planBlockedByLead is the lead's report that grounds are missing, as `multica issue flow plan --blocked` sends it.
+// planBlockedByLead is the lead's report that grounds are missing, as `delegora issue flow plan --blocked` sends it.
 func planBlockedByLead(t *testing.T, request db.Issue) {
 	t.Helper()
 	_, err := testHandler.PlanFlow(context.Background(), loadIssueRow(t, uuidToString(request.ID)), FlowPlanInput{

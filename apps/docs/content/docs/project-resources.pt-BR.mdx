@@ -38,9 +38,9 @@ Ao criar um projeto, você também pode escolher repositórios diretamente em **
 
 O campo `ref` de um recurso define a branch, tag ou commit que checkouts futuros usam por padrão. Já `default_branch_hint` apenas dá ao agente uma dica de branch padrão e não força a troca de branch.
 
-Para um repositório gerenciado, o agente inicia no diretório de trabalho da tarefa. O comando `multica repo checkout` normalmente cria um subdiretório para o repositório e imprime seu caminho. Execute a partir desse caminho os comandos que precisam estar na raiz do repositório. Se o próprio processo do agente precisar iniciar na raiz e você controlar o computador do runtime, anexe um checkout existente como diretório local. Tanto `in_place` quanto `worktree` iniciam o agente na raiz de um repositório; prefira `worktree` em repositórios git para manter as execuções isoladas e paralelas. Consulte [Como as execuções compartilham o diretório](#how-runs-share-the-directory).
+Para um repositório gerenciado, o agente inicia no diretório de trabalho da tarefa. O comando `delegora repo checkout` normalmente cria um subdiretório para o repositório e imprime seu caminho. Execute a partir desse caminho os comandos que precisam estar na raiz do repositório. Se o próprio processo do agente precisar iniciar na raiz e você controlar o computador do runtime, anexe um checkout existente como diretório local. Tanto `in_place` quanto `worktree` iniciam o agente na raiz de um repositório; prefira `worktree` em repositórios git para manter as execuções isoladas e paralelas. Consulte [Como as execuções compartilham o diretório](#how-runs-share-the-directory).
 
-Se o subdiretório de destino do repositório já contiver outro repositório ou arquivos residuais e o checkout relatar conflito de caminho, execute `multica repo checkout` a partir de outro diretório dentro do mesmo diretório de trabalho da tarefa. Mantenha o diretório original até verificar se há trabalho seu que precisa ser preservado.
+Se o subdiretório de destino do repositório já contiver outro repositório ou arquivos residuais e o checkout relatar conflito de caminho, execute `delegora repo checkout` a partir de outro diretório dentro do mesmo diretório de trabalho da tarefa. Mantenha o diretório original até verificar se há trabalho seu que precisa ser preservado.
 
 ## Adicionar um diretório local
 
@@ -209,36 +209,36 @@ O Delegora nunca exclui um diretório local vinculado ao limpar ambientes de exe
 
 ```bash
 # Vincular um repositório ao criar um projeto
-multica project create \
+delegora project create \
   --title "Agent UX" \
   --repo https://github.com/multica-ai/multica
 
 # Listar e adicionar recursos
-multica project resource list <project-id>
-multica project resource add <project-id> \
+delegora project resource list <project-id>
+delegora project resource add <project-id> \
   --type github_repo \
   --url https://github.com/multica-ai/multica \
   --ref main
 
 # Vincular um diretório local em um daemon específico
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id>
 
 # Vincular um repositório git local e executar rodadas em paralelo nos próprios worktrees
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
   --type local_directory \
   --local-path /absolute/path/to/repo \
   --daemon-id <daemon-id> \
   --execution-mode worktree
 
 # Alternar um diretório local existente entre os modos
-multica project resource update <project-id> <resource-id> --execution-mode worktree
-multica project resource update <project-id> <resource-id> --execution-mode in_place
+delegora project resource update <project-id> <resource-id> --execution-mode worktree
+delegora project resource update <project-id> <resource-id> --execution-mode in_place
 
 # Remover um recurso
-multica project resource remove <project-id> <resource-id>
+delegora project resource remove <project-id> <resource-id>
 ```
 
 Alterações em recursos afetam apenas execuções criadas depois; elas não reescrevem registros de execuções que já terminaram.

@@ -835,7 +835,7 @@ func TestPackCommit_ExtraAgentsAndGenericLead(t *testing.T) {
 	// The lead was made from the catalog template: it follows the workflow, it does not split the work.
 	var leaderInstructions, leaderName string
 	dbfx.QueryRow(t, `SELECT a.instructions, a.name FROM squad s JOIN agent a ON a.id = s.leader_id WHERE s.id = $1`, *res.SquadID).Scan(&leaderInstructions, &leaderName)
-	if !strings.Contains(leaderInstructions, "multica issue flow show") || !strings.Contains(leaderInstructions, "You do not create sub-issues") {
+	if !strings.Contains(leaderInstructions, "delegora issue flow show") || !strings.Contains(leaderInstructions, "You do not create sub-issues") {
 		t.Errorf("the lead %q has instructions %.80q", leaderName, leaderInstructions)
 	}
 	var editorSkills, roles string

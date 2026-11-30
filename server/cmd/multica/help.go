@@ -127,7 +127,7 @@ func init() {
 var rootHelpTemplate = `Work seamlessly with Delegora from the command line.
 
 USAGE
-  multica <command> <subcommand> [flags]
+  delegora <command> <subcommand> [flags]
 {{range .Groups}}
 {{.Title}}
 {{formatCommandList (commandsInGroup $.Commands .ID)}}
@@ -135,17 +135,17 @@ USAGE
 FLAGS
 {{.LocalFlags.FlagUsages}}
 EXAMPLES
-  $ multica login
-  $ multica issue list --output json
-  $ multica daemon start
-  $ multica agent list --output json
+  $ delegora login
+  $ delegora issue list --output json
+  $ delegora daemon start
+  $ delegora agent list --output json
 
 ENVIRONMENT VARIABLES
   MULTICA_SERVER_URL    Override the default server URL
   MULTICA_WORKSPACE_ID  Set the active workspace
 
 LEARN MORE
-  Use ` + "`multica <command> <subcommand> --help`" + ` for more information about a command.
+  Use ` + "`delegora <command> <subcommand> --help`" + ` for more information about a command.
 `
 
 var subHelpTemplate = `{{if .Long}}{{.Long}}{{else}}{{.Short}}{{end}}
@@ -193,5 +193,5 @@ EXAMPLES
 {{- end}}
 
 LEARN MORE
-  Use ` + "`multica <command> <subcommand> --help`" + ` for more information about a command.
+  Use ` + "`delegora <command> <subcommand> --help`" + ` for more information about a command.
 `

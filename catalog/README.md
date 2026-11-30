@@ -19,7 +19,7 @@ Do not confuse it with `deploy/helm/multica/templates/` or `.github/ISSUE_TEMPLA
 | `agents/<id>/` | Agent instruction templates. `agents/_blocks/*.md` are shared text, used as `{{block:name}}` |
 | `companies/starter/` | The starter company: floors, squad cards, stage owners |
 | `packs/<id>/` | Agent packs (`pack.json`, instructions, skills), installable from the UI or `make agent-pack` |
-| `bundles/quickstart/` | What `multica quickstart` installs on a machine |
+| `bundles/quickstart/` | What `delegora quickstart` installs on a machine |
 | `_sources/kitviet/` | Inputs of the Kit Viet generator (vendored upstream, patches, squad configs). Not templates |
 
 ## Everyday work

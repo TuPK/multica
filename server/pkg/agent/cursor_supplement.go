@@ -54,7 +54,7 @@ type cursorHookRequest struct {
 
 // cursorSupplementSession delivers additional guidance through Cursor project
 // hooks. Cursor has no headless input channel, so a managed .cursor/hooks.json
-// runs the multica relay after each tool call and the relay asks this session,
+// runs the delegora relay after each tool call and the relay asks this session,
 // over a token-protected loopback endpoint, for guidance to attach as
 // additional_context. Cursor shows that context to the model beside the tool
 // result, so the prompt declares the per-run tag that marks it as genuine.

@@ -2104,7 +2104,7 @@ func TestResolveIssueRef(t *testing.T) {
 	t.Run("full UUID resolves locally with zero HTTP requests", func(t *testing.T) {
 		// A full UUID is self-identifying — the resolver used to GET
 		// /api/issues/<uuid> just to learn the id it already had, and
-		// agents pay that per `multica issue …` call during run
+		// agents pay that per `delegora issue …` call during run
 		// bootstrap (GH #7017). Any HTTP call here means the local
 		// resolve regressed.
 		var hits []string
@@ -3143,8 +3143,8 @@ func TestPickAssigneeFromFlags(t *testing.T) {
 // memberOrAgentKinds because their target schema rejects squads
 // (subscriber: server/internal/handler/handler.go:414;
 // project: server/migrations/034_projects.up.sql:10). Without this gating,
-// `multica issue subscriber add --user "<SquadName>"` or
-// `multica project create --lead "<SquadName>"` would resolve to
+// `delegora issue subscriber add --user "<SquadName>"` or
+// `delegora project create --lead "<SquadName>"` would resolve to
 // (squad, ...) and surface as a 500/403 server-side instead of a clean
 // CLI-side resolution error.
 func TestPickAssigneeFromFlagsMemberOrAgentKinds(t *testing.T) {
@@ -5791,7 +5791,7 @@ func TestRunIssueCommentListCompactWiring(t *testing.T) {
 }
 
 // TestIsTerminalChildIssue pins the stage-progress terminal test used by
-// `multica issue children --output json`. Since MUL-6243 a workspace can define
+// `delegora issue children --output json`. Since MUL-6243 a workspace can define
 // custom statuses, so counting only the literal done/cancelled would report
 // wrong progress to an agent reading the stage summary.
 func TestIsTerminalChildIssue(t *testing.T) {

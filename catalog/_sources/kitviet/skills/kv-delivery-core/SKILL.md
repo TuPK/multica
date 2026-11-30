@@ -10,10 +10,10 @@ Every role in a Kit Viet squad works under these rules. Your role skill says wha
 ## The run is a chain of issues
 
 - The request is one issue. Its run record is the chain of sub-issues and comments under it. There is no shared folder: another role's files are not on your disk.
-- Read your task's inputs as attachments of the issue. Download each with `multica attachment download <id>`; the file lands in your working directory. A file you did not download, or that is not in the issue, does not exist for you.
-- Attach your output with `multica issue comment add <issue> --content-file <file> --attachment <file>`. The file must be inside your working directory; a path outside it is refused unless you pass `--allow-external-file`, which you do not.
+- Read your task's inputs as attachments of the issue. Download each with `delegora attachment download <id>`; the file lands in your working directory. A file you did not download, or that is not in the issue, does not exist for you.
+- Attach your output with `delegora issue comment add <issue> --content-file <file> --attachment <file>`. The file must be inside your working directory; a path outside it is refused unless you pass `--allow-external-file`, which you do not.
 - Your stage's sub-issue names your stage (stage 1 collect, stage 2 draft, stage 3 gate, stage 4 handover, or the export stage). Post your result as the last comment on that sub-issue. Use the output template of your role skill.
-- Then set that sub-issue's status. `done` when your result passes: a collector, drafter, gate or handover that posted its output, including a gate that says `VERDICT: CHẶN` (the verdict is the result, and the lead decides the next round). `blocked` when you stop at stop 1 or stop 3 of your own stage. Never `in_review`: that status belongs to the request root only, after handover QUA (stop 2). The lead's stage barrier counts a sub-issue as finished only when it is `done`, so a stage holds until every one of its sub-issues is `done`. Set the status as the last command of the run, after the result comment: `multica issue status <sub-issue> done`.
+- Then set that sub-issue's status. `done` when your result passes: a collector, drafter, gate or handover that posted its output, including a gate that says `VERDICT: CHẶN` (the verdict is the result, and the lead decides the next round). `blocked` when you stop at stop 1 or stop 3 of your own stage. Never `in_review`: that status belongs to the request root only, after handover QUA (stop 2). The lead's stage barrier counts a sub-issue as finished only when it is `done`, so a stage holds until every one of its sub-issues is `done`. Set the status as the last command of the run, after the result comment: `delegora issue status <sub-issue> done`.
 - A gate sees only the link to the draft and to its sources. It never sees the drafter's reasoning, and the drafter never sees the gate's checklist.
 
 ## Verdict lines and the two-round limit
@@ -41,11 +41,11 @@ Stop only for these three. Everywhere else, take the recommended default, write 
 
 `[@<requester name>](mention://member/<requester id>)`
 
-Read the requester id from the request: run `multica issue get <request> --output json` and take `creator_id`, provided `creator_type` is `member`. Use the request's own id, not your sub-issue's. A bare `@name` is not a mention and notifies nobody. If `creator_type` is not `member`, name the requester in plain words and say so in the comment.
+Read the requester id from the request: run `delegora issue get <request> --output json` and take `creator_id`, provided `creator_type` is `member`. Use the request's own id, not your sub-issue's. A bare `@name` is not a mention and notifies nobody. If `creator_type` is not `member`, name the requester in plain words and say so in the comment.
 
 **Resuming a blocked run.** A `blocked` sub-issue does not release the stage barrier, so the lead is not woken by a finished stage. A person resumes the run with a comment on the request that mentions the lead by name; that mention wakes the lead, which re-runs triage from the answer. Nothing else restarts a stop. Your own stop comment never contains a `mention://agent/` link, not even one to yourself: a mention of your own agent id enqueues a new run of you on the same request, which finds only the stop you just posted. In your stop comment, name the lead in plain words and say that a reply that mentions the lead re-runs triage.
 
-**Decisions with authority.** A choice that needs someone with authority (a discount beyond the frame, a commitment on price or contract) is a proposal, not a comment: `multica proposal create --squad "<your squad>"` with the cost, the risk and the exact decision needed. Then continue with the work that does not depend on the answer.
+**Decisions with authority.** A choice that needs someone with authority (a discount beyond the frame, a commitment on price or contract) is a proposal, not a comment: `delegora proposal create --squad "<your squad>"` with the cost, the risk and the exact decision needed. Then continue with the work that does not depend on the answer.
 
 ## Unattended defaults
 
@@ -69,7 +69,7 @@ Read the requester id from the request: run `multica issue get <request> --outpu
 ## Sources and legal text
 
 - Every factual claim names its source: a link with the date you opened it, or a passage of the squad's register (`Sổ quy định - <squad>`), with the row id you read.
-- Search the register and the company's profile before you write: `multica knowledge search "Sổ quy định"` and `multica knowledge search "Hồ sơ đơn vị"`. If the profile is missing, write `chưa có hồ sơ` in your comment and use the skill defaults; that is not a stop.
+- Search the register and the company's profile before you write: `delegora knowledge search "Sổ quy định"` and `delegora knowledge search "Hồ sơ đơn vị"`. If the profile is missing, write `chưa có hồ sơ` in your comment and use the skill defaults; that is not a stop.
 - Do not write a legal date, rate or threshold from memory. If the register has no row for it, write `[chưa tìm thấy trên nguồn chính thức]`, and do not guess.
 - A role with web tools cites each page it used with its URL and access date. A role without web tools does not answer from memory: it stops at stop 1 and asks the person to paste the exact text of the source.
 - Lịch nghỉ lễ and thông báo gia hạn come from the register. A routine's issue gives today's date on its first line; use that date. If the holiday calendar is missing, write `[chưa có lịch nghỉ]` and do not move any deadline.
@@ -80,7 +80,7 @@ Read the requester id from the request: run `multica issue get <request> --outpu
 
 ## Files and knowledge base
 
-- Drafts and handovers you write are attachments of your comment, or a document filed with `multica knowledge add --kind <kind> --title "..." --file <file> --confidence <low|medium|high> --valid-until <YYYY-MM-DD>`. Everything you file is a draft. A person publishes it with `multica knowledge publish <id>`.
+- Drafts and handovers you write are attachments of your comment, or a document filed with `delegora knowledge add --kind <kind> --title "..." --file <file> --confidence <low|medium|high> --valid-until <YYYY-MM-DD>`. Everything you file is a draft. A person publishes it with `delegora knowledge publish <id>`.
 - The server refuses a filing that lacks its kind's headings. A `reference` document (Hồ sơ đơn vị, Sổ quy định) starts with `## Summary`. A `playbook` (Cẩm nang giọng thương hiệu) has `## Purpose` and `## Steps`. Use the headings exactly as written, and keep each one as a line of its own.
 - Do not name files with numbers (`01-...md`) or keep folders such as `ket-qua/` or `.kv-run/`. Those belonged to the old single-session workflow. Use the issue protocol above.
 - Lead, gates and drafters never publish or discard knowledge documents.

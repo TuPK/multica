@@ -101,7 +101,7 @@ func TestEnvironmentCommandsExplainAnOldDaemonAndDaemonErrors(t *testing.T) {
 		http.NotFound(w, r)
 	})
 	err := runEnvironmentList(newEnvironmentTestCmd(nil), nil)
-	if err == nil || !strings.Contains(err.Error(), "multica update") {
+	if err == nil || !strings.Contains(err.Error(), "delegora update") {
 		t.Fatalf("list against an old daemon = %v", err)
 	}
 	err = runEnvironmentStop(newEnvironmentTestCmd(nil), []string{"web"})
@@ -166,7 +166,7 @@ func TestEnvironmentUnauthorizedUsesTheFinalRequest(t *testing.T) {
 			}
 			formatted := cli.FormatError(err, false)
 			stop := cli.TaskTokenRejectedMessage()
-			if !strings.Contains(formatted, message) || strings.Contains(formatted, "multica login") || strings.Contains(formatted, stop) != tc.wantScoped {
+			if !strings.Contains(formatted, message) || strings.Contains(formatted, "delegora login") || strings.Contains(formatted, stop) != tc.wantScoped {
 				t.Errorf("formatted error = %q", formatted)
 			}
 		})

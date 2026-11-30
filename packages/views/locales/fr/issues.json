@@ -2649,7 +2649,7 @@
       "ask_agent_hint": "{{name}} préparera le code de cette tâche, puis démarrera l'environnement. Si le projet n'a pas de configuration des environnements, il décidera comment le démarrer.",
       "ask_any_agent_hint": "L'agent préparera le code de cette tâche, puis démarrera l'environnement. Si le projet n'a pas de configuration des environnements, il décidera comment le démarrer.",
       "ask_failed": "Impossible de solliciter l'agent",
-      "agent_instruction": "Démarre l'environnement : prépare le code de cette tâche, puis lance `multica env start` pour les environnements déclarés par le projet ; s'il n'en déclare aucun, décide toi-même comment le démarrer. Laisse-le tourner et réponds avec son adresse."
+      "agent_instruction": "Démarre l'environnement : prépare le code de cette tâche, puis lance `delegora env start` pour les environnements déclarés par le projet ; s'il n'en déclare aucun, décide toi-même comment le démarrer. Laisse-le tourner et réponds avec son adresse."
     },
     "log": {
       "title": "{{name}} · Journaux",

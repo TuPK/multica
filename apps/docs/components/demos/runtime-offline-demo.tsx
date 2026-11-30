@@ -24,7 +24,7 @@ const copy = {
     status: { offline: "Offline", online: "Online" },
     captions: {
       offline: "Runs stay pinned to the agent's bound runtime. Even when another teammate's machine is online, the run waits in the queue until the bound machine returns.",
-      online: "As soon as Desktop opens or `multica daemon start` reconnects the bound machine, the queued run is claimed automatically.",
+      online: "As soon as Desktop opens or `delegora daemon start` reconnects the bound machine, the queued run is claimed automatically.",
     },
   },
   zh: {
@@ -44,7 +44,7 @@ const copy = {
     status: { offline: "离线", online: "在线" },
     captions: {
       offline: "运行严格绑定到智能体配置的运行时。即使团队其他电脑在线，运行也会留在队列中等待，不会转移过去。",
-      online: "打开 Delegora Desktop 或运行 multica daemon start 重新上线后，守护进程会自动领取队列中的运行并开始执行。",
+      online: "打开 Delegora Desktop 或运行 delegora daemon start 重新上线后，守护进程会自动领取队列中的运行并开始执行。",
     },
   },
   "zh-Hant": {
@@ -64,7 +64,7 @@ const copy = {
     status: { offline: "離線", online: "線上" },
     captions: {
       offline: "執行嚴格綁定到智能體設定的執行環境。即使其他電腦在線上，執行也不會轉移過去。",
-      online: "重新開啟 Delegora Desktop 或執行 multica daemon start 上線後，佇列中的執行會自動被領取。",
+      online: "重新開啟 Delegora Desktop 或執行 delegora daemon start 上線後，佇列中的執行會自動被領取。",
     },
   },
   ja: {
@@ -84,7 +84,7 @@ const copy = {
     status: { offline: "オフライン", online: "オンライン" },
     captions: {
       offline: "実行は指定ランタイムに固定されます。別の PC がオンラインでも移動せずキューで待機します。",
-      online: "Desktop を開くか multica daemon start で再接続すると、待機中の実行が自動的に開始されます。",
+      online: "Desktop を開くか delegora daemon start で再接続すると、待機中の実行が自動的に開始されます。",
     },
   },
   ko: {
@@ -104,7 +104,7 @@ const copy = {
     status: { offline: "오프라인", online: "온라인" },
     captions: {
       offline: "실행은 에이전트에 지정된 런타임에 고정됩니다. 다른 컴퓨터가 온라인이어도 옮겨 가지 않습니다.",
-      online: "Desktop을 열거나 multica daemon start로 다시 연결되면 대기 중인 실행을 자동으로 가져옵니다.",
+      online: "Desktop을 열거나 delegora daemon start로 다시 연결되면 대기 중인 실행을 자동으로 가져옵니다.",
     },
   },
   fr: {
@@ -124,7 +124,7 @@ const copy = {
     status: { offline: "Hors ligne", online: "En ligne" },
     captions: {
       offline: "L'exécution reste liée au runtime choisi et attend en file même si d'autres machines sont en ligne.",
-      online: "Dès que Delegora Desktop ou multica daemon start se reconnecte, l'exécution en file démarre.",
+      online: "Dès que Delegora Desktop ou delegora daemon start se reconnecte, l'exécution en file démarre.",
     },
   },
   "pt-BR": {
@@ -144,7 +144,7 @@ const copy = {
     status: { offline: "Offline", online: "Online" },
     captions: {
       offline: "As execuções permanecem fixadas ao runtime vinculado ao agente. Mesmo com a máquina de outra pessoa da equipe online, a execução aguarda na fila até a máquina vinculada voltar.",
-      online: "Assim que o Desktop abre ou `multica daemon start` reconecta a máquina vinculada, a execução na fila é assumida automaticamente.",
+      online: "Assim que o Desktop abre ou `delegora daemon start` reconecta a máquina vinculada, a execução na fila é assumida automaticamente.",
     },
   },
 };

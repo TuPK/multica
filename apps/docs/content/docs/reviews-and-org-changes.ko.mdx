@@ -24,7 +24,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 소유자, 관리자, 대상의 리더는 스코어카드를 볼 수 있습니다.
 
 ```bash
-multica review scorecards --subject-type squad --subject-id <squad-id> --period month
+delegora review scorecards --subject-type squad --subject-id <squad-id> --period month
 ```
 
 ## 리뷰
@@ -36,8 +36,8 @@ multica review scorecards --subject-type squad --subject-id <squad-id> --period 
 리뷰어는 JSON 파일로 공개합니다.
 
 ```bash
-multica review publish --file review.json
-multica review list
+delegora review publish --file review.json
+delegora review list
 ```
 
 리뷰를 공개하면 권고된 변경 각각이 `org_change` 제안으로 올라옵니다. 근거를 옆에 두고 결정할 수 있습니다. **Governance**의 Reviews 탭은 리뷰를 나열하며, 링크 대신 제안 ID를 보여 줍니다. 브리프의 **People** 섹션은 새 리뷰와 그 권고를 나열합니다.

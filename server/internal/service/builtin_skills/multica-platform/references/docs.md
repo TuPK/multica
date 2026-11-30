@@ -1,10 +1,10 @@
 # Docs
 
 Docs are the workspace knowledge base: Markdown documents in a folder tree,
-edited live by people in the app while you work on them. `multica doc` reads
+edited live by people in the app while you work on them. `delegora doc` reads
 and writes the same docs the app shows.
 
-Docs can be turned off for a deployment. Then every `multica doc` command,
+Docs can be turned off for a deployment. Then every `delegora doc` command,
 `doc list` included, fails with the generic permission error; `--debug` shows
 the server's `docs_disabled` code. Tell the person Docs are not available here
 instead of retrying.
@@ -12,13 +12,13 @@ instead of retrying.
 ## Read first
 
 ```bash
-multica doc list --output json                     # every folder and doc
-multica doc search "release runbook" --output json # titles and content
-multica doc get <doc-id> --output json             # content plus current revision
-multica doc get <doc-id> --output content          # Markdown only
-multica doc comment list <doc-id>                  # open review threads
-multica doc history <doc-id>                       # versions, newest first
-multica doc history <doc-id> --version 3 --output content
+delegora doc list --output json                     # every folder and doc
+delegora doc search "release runbook" --output json # titles and content
+delegora doc get <doc-id> --output json             # content plus current revision
+delegora doc get <doc-id> --output content          # Markdown only
+delegora doc comment list <doc-id>                  # open review threads
+delegora doc history <doc-id>                       # versions, newest first
+delegora doc history <doc-id> --version 3 --output content
 ```
 
 Doc and folder arguments take a full id or a unique id prefix from
@@ -28,12 +28,12 @@ saved snapshot in its history. They are different numbers.
 ## Write
 
 ```bash
-multica doc edit <doc-id> --old "<exact current text>" --new "<replacement>" --message "why"
-multica doc edit <doc-id> --old-file ./old.md --new-file ./new.md --message "why"
-multica doc update <doc-id> --content-file ./doc.md --base-revision <revision> --message "why"
-multica doc create --title "Runbook" --folder <folder-id> --content-file ./doc.md --message "why"
-multica doc move <doc-id> --folder <folder-id|root>
-multica doc folder create --title "Ops" --parent <folder-id|root>
+delegora doc edit <doc-id> --old "<exact current text>" --new "<replacement>" --message "why"
+delegora doc edit <doc-id> --old-file ./old.md --new-file ./new.md --message "why"
+delegora doc update <doc-id> --content-file ./doc.md --base-revision <revision> --message "why"
+delegora doc create --title "Runbook" --folder <folder-id> --content-file ./doc.md --message "why"
+delegora doc move <doc-id> --folder <folder-id|root>
+delegora doc folder create --title "Ops" --parent <folder-id|root>
 ```
 
 People may be typing in the doc while you write. Prefer `doc edit` for a
@@ -56,7 +56,7 @@ with it. Moves and folder commands do not take it.
 ## Review comments
 
 Reviewers leave feedback as comment threads anchored to doc text. Before
-revising a doc someone reviewed, run `multica doc comment list <doc-id>`.
+revising a doc someone reviewed, run `delegora doc comment list <doc-id>`.
 Resolved threads are hidden unless you pass `--include-resolved` or
 `--thread`; each root comment's `anchor_quote` is the text it was left on,
 and `--output json` has the full comment text.
@@ -64,8 +64,8 @@ and `--output json` has the full comment text.
 You can reply in an existing thread:
 
 ```bash
-multica doc comment list <doc-id> --thread <comment-id> --output json   # one thread
-multica doc comment add <doc-id> --parent <comment-id> --content-file ./reply.md
+delegora doc comment list <doc-id> --thread <comment-id> --output json   # one thread
+delegora doc comment add <doc-id> --parent <comment-id> --content-file ./reply.md
 ```
 
 Starting a thread, resolving, reopening and deleting are reserved for people:
@@ -78,9 +78,9 @@ your issue comment, so the reviewer can resolve them.
 ## History and restore
 
 ```bash
-multica doc history <doc-id>                                   # who saved what, and why
-multica doc history <doc-id> --version 3 --output content      # one version's Markdown
-multica doc restore <doc-id> --version 3 --base-revision <revision> --message "why"
+delegora doc history <doc-id>                                   # who saved what, and why
+delegora doc history <doc-id> --version 3 --output content      # one version's Markdown
+delegora doc restore <doc-id> --version 3 --base-revision <revision> --message "why"
 ```
 
 A restore saves the chosen version as a new version, so the content it

@@ -78,10 +78,10 @@ describe("sales skills", () => {
   });
 
   it("names only commands the squad can run", () => {
-    expect(bodyOf("sales-scouting")).toContain("multica sales collect");
-    expect(bodyOf("sales-source-builder")).toContain("multica sales probe");
-    expect(bodyOf("sales-delivery-core")).toContain("multica knowledge search");
-    expect(bodyOf("sales-squad-lead")).toContain("multica proposal create");
+    expect(bodyOf("sales-scouting")).toContain("delegora sales collect");
+    expect(bodyOf("sales-source-builder")).toContain("delegora sales probe");
+    expect(bodyOf("sales-delivery-core")).toContain("delegora knowledge search");
+    expect(bodyOf("sales-squad-lead")).toContain("delegora proposal create");
   });
 
   it("keeps the source states the spec names, and every one has a stated next step", () => {
@@ -100,7 +100,7 @@ describe("sales skills", () => {
 
   it("hands a won deal off with the existing request command, and never a deal that is not won", () => {
     const lead = bodyOf("sales-squad-lead");
-    expect(lead).toContain("multica squad handoff <request-id>");
+    expect(lead).toContain("delegora squad handoff <request-id>");
     expect(lead).toContain("Never hand off a deal that is not `won`");
   });
 

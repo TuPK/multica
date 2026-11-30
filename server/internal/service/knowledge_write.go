@@ -541,7 +541,7 @@ func (s *KnowledgeService) resolveWriteKind(ctx context.Context, workspaceID pgt
 	}
 	k, err := s.loadKnowledgeKind(ctx, workspaceID, in.Kind)
 	if errors.Is(err, ErrKnowledgeKindNotFound) {
-		return "", &KnowledgeInvalidError{"unknown kind " + in.Kind + "; see multica knowledge kinds"}
+		return "", &KnowledgeInvalidError{"unknown kind " + in.Kind + "; see delegora knowledge kinds"}
 	}
 	if err != nil {
 		return "", err

@@ -189,9 +189,9 @@ Dans la liste **Paramètres → Serveurs MCP**, chaque serveur indique « Utilis
 Le CLI permet les mêmes opérations. Les configurations contiennent souvent des jetons : passez-les par un fichier ou par stdin plutôt qu'en argument de ligne de commande.
 
 ```bash
-multica workspace mcp add linear --server-config-file ./linear.json
-multica workspace mcp list
-multica agent mcp add <agent-id> <server-id>
+delegora workspace mcp add linear --server-config-file ./linear.json
+delegora workspace mcp list
+delegora agent mcp add <agent-id> <server-id>
 ```
 
 ## Dupliquer un agent
@@ -203,7 +203,7 @@ Les assignations de serveurs MCP de l'espace de travail ne sont jamais copiées 
 ## Créer avec le CLI
 
 ```bash
-multica agent create \
+delegora agent create \
   --name "Frontend Reviewer" \
   --runtime-id <runtime-id> \
   --description "Relit les pull requests frontend" \
@@ -216,7 +216,7 @@ Le texte en clair passé en argument de ligne de commande finit dans l'historiqu
 Lorsqu'un agent configuré de façon similaire existe déjà, copiez-le directement :
 
 ```bash
-multica agent copy <agent-id>
+delegora agent copy <agent-id>
 ```
 
 Par défaut, la copie reste sur le même runtime ; ajoutez `--runtime-id` pour la déplacer vers un autre runtime, ce qui requiert aussi `--model`. Les variables d'environnement et la configuration MCP sont copiées côté serveur, si bien que leurs valeurs ne passent jamais par le CLI. `runtime_config` est propre à la machine et n'est jamais copié. Une valeur donnée avec `--custom-env` ou `--mcp-config` remplace la valeur copiée ; la configuration MCP n'est pas copiée lorsque l'espace de travail la masque toujours. Le rattachement au runtime lui-même est conservé. Toutes les options dans [Utiliser le CLI](/cli).

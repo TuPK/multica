@@ -43,11 +43,11 @@ Admins can also **Force** an initiative to a stage. Force is recorded in the gov
 The owning squad moves its stage by attesting it. The initiative advances when its artifacts are in place.
 
 ```bash
-multica initiative list
-multica initiative show <id>
-multica initiative attest <id>   # as the owning squad: advances when artifacts are in place
-multica initiative advance <id>  # past the current stage when its exit allows it
-multica initiative shelve <id>   # pause the initiative; owners and admins only
+delegora initiative list
+delegora initiative show <id>
+delegora initiative attest <id>   # as the owning squad: advances when artifacts are in place
+delegora initiative advance <id>  # past the current stage when its exit allows it
+delegora initiative shelve <id>   # pause the initiative; owners and admins only
 ```
 
 Other moves are API and app actions: send an initiative back to an earlier stage, close it, or resume a shelved one. Shelving and closing are recorded in the governance log.

@@ -23,7 +23,7 @@ Delegora는 파일 시스템 샌드박스를 제공하지 않습니다. 데몬�
 
 인프라에 맞는 것을 선택하세요. 가벼운 순서대로 나열했습니다:
 
-1. **전용 Unix 사용자.** `multica` 사용자를 만들고 에이전트에 필요한 저장소와 자격 증명만 부여한 뒤 그 사용자로 데몬을 실행합니다. 본인 계정은 영향을 받지 않습니다.
+1. **전용 Unix 사용자.** `delegora` 사용자를 만들고 에이전트에 필요한 저장소와 자격 증명만 부여한 뒤 그 사용자로 데몬을 실행합니다. 본인 계정은 영향을 받지 않습니다.
 2. **컨테이너.** 필요한 마운트와 시크릿만 제공한 컨테이너에서 데몬을 실행합니다.
 3. **가상 머신.** 가장 강력한 격리이지만 머신을 따로 준비해야 합니다.
 
@@ -51,7 +51,7 @@ Linux에서 Codex 실행은 이전에 `workspace-write` 샌드박스와 실행�
 실행이 샌드박스 없이 시작되면 데몬이 warn 레벨 로그를 남깁니다:
 
 ```bash
-multica daemon logs --lines 200 | grep "codex sandbox"
+delegora daemon logs --lines 200 | grep "codex sandbox"
 ```
 
 Codex의 실제 적용 설정을 확인하려면 해당 실행의 `CODEX_HOME` 아래 `config.toml`에 있는 관리 블록을 보세요. `# BEGIN multica-managed`와 `# END multica-managed` 사이의 내용은 실행할 때마다 데몬이 작성합니다.

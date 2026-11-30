@@ -12,7 +12,7 @@ Transform disparate facts, search findings, and documentation snippets retrieved
 
 ### 1. Ingest Evidence via Workspace Search
 
-Retrieve reference materials by running `multica knowledge search`, querying issue discussion threads, inspecting task descriptions, and reviewing repository markdown documentation.
+Retrieve reference materials by running `delegora knowledge search`, querying issue discussion threads, inspecting task descriptions, and reviewing repository markdown documentation.
 
 Gather raw excerpts across sources:
 - Knowledge base entries and architectural decision records.
@@ -70,7 +70,7 @@ Every asserted fact must point to a verifiable source. Assess confidence using b
 - [Discrepancy observed between earlier guidelines and recent practice, if applicable]
 
 ### Source Provenance
-1. `multica knowledge search` query: "[exact query]" -> Document: [Title or Path] (YYYY-MM-DD)
+1. `delegora knowledge search` query: "[exact query]" -> Document: [Title or Path] (YYYY-MM-DD)
 2. Issue Reference: [Issue Key] - [Thread Title] (YYYY-MM-DD)
 ```
 

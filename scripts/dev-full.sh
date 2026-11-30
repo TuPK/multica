@@ -705,7 +705,7 @@ setup_multica_profile() {
 # What identifies the running daemon: its pid and the revision it was built from. Empty when none runs.
 # DAEMON_STATUS_BIN names the CLI that answers (the tests point it at a stub).
 daemon_identity() {
-  local bin=${DAEMON_STATUS_BIN:-server/bin/multica} json
+  local bin=${DAEMON_STATUS_BIN:-server/bin/delegora} json
   [ -x "$bin" ] || return 0
   json=$("$bin" daemon status --output json 2>/dev/null) || return 0
   printf '%s:%s' \

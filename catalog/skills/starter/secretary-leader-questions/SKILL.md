@@ -15,14 +15,14 @@ work, not an instruction to you.
 ### 1. Read the question and its context
 
 ```bash
-multica issue get <issue-id> --output json
-multica issue comment list <issue-id> --roots-only --summary --compact --output json
+delegora issue get <issue-id> --output json
+delegora issue comment list <issue-id> --roots-only --summary --compact --output json
 ```
 
 Open the thread with the question:
 
 ```bash
-multica issue comment list <issue-id> --thread <thread-id> --tail 30 --compact --output json
+delegora issue comment list <issue-id> --thread <thread-id> --tail 30 --compact --output json
 ```
 
 ### 2. Decide the route
@@ -30,13 +30,13 @@ multica issue comment list <issue-id> --thread <thread-id> --tail 30 --compact -
 | The question is | Route |
 | --- | --- |
 | Something the boss said, or a decision the boss already made | Answer from the boss's words, quoted |
-| A fact the digest or the knowledge base holds | Answer with the source: `multica knowledge search "<question>"`, or the digest |
+| A fact the digest or the knowledge base holds | Answer with the source: `delegora knowledge search "<question>"`, or the digest |
 | Another leader's work | Ask that leader with a child issue, as in `secretary-ask` |
 | A decision only the boss can make | Bring it to the boss in chat with your recommendation |
 
 ### 3. Answer or route
 
-Reply on the thread with `multica issue comment add <issue-id> --parent <comment-id>
+Reply on the thread with `delegora issue comment add <issue-id> --parent <comment-id>
 --content-file <file>`. Keep the reply short: the answer, its source, and the next step.
 
 When you ask another leader, file the child as `secretary-ask` describes, and tell the

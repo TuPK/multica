@@ -169,7 +169,7 @@ Delegora はそれらを呼び出して動かしますが、CLI 自体は同梱�
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server
-multica setup self-host
+delegora setup self-host
 ```
 
 Windows では、`$env:MULTICA_MODE="with-server"` を設定してから、PowerShell インストーラーを実行してください。

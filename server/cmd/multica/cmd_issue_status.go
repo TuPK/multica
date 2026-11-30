@@ -11,17 +11,17 @@ import (
 	"github.com/multica-ai/multica/server/internal/cli"
 )
 
-// multica issue-status {list|get|create|update|archive} — the workspace status
+// delegora issue-status {list|get|create|update|archive} — the workspace status
 // catalog. A status is workspace-shared workflow configuration: every workflow
 // picks from the same catalog, and archiving one is refused while any workflow
-// still uses it. `multica workflow` DECLARES statuses through its steps file;
+// still uses it. `delegora workflow` DECLARES statuses through its steps file;
 // these commands edit the catalog itself, including statuses a workspace
 // synced before the declaration carried all of their fields.
 //
-// The command is top-level rather than `multica workflow status` because the
+// The command is top-level rather than `delegora workflow status` because the
 // resource is not owned by a workflow: the API routes it at /api/issue-statuses
 // and a subcommand would take no workflow argument. The one cost is the hyphen
-// against `multica issue status <id> <status>`, which changes an issue's
+// against `delegora issue status <id> <status>`, which changes an issue's
 // CURRENT status; the Long help names that other command.
 //
 // Statuses are addressed by key, name, or id; the CLI resolves name/key to the
@@ -50,7 +50,7 @@ var issueStatusCatalogCmd = &cobra.Command{
 	Long: `Manage the workspace status catalog: the statuses every workflow picks from.
 
 This edits the catalog. To change an issue's CURRENT status, use
-'multica issue status <issue-id> <status>'. Mutations require workspace
+'delegora issue status <issue-id> <status>'. Mutations require workspace
 owner/admin; reading is open to every member.
 
 References accept a key, ID, or name. Names prefer active statuses;
@@ -79,7 +79,7 @@ var issueStatusCatalogCreateCmd = &cobra.Command{
 	Short: "Create a status (workspace owner/admin only)",
 	Long: `Create a custom status in the workspace catalog.
 
-  multica issue-status create --name "Spec review" --category started \
+  delegora issue-status create --name "Spec review" --category started \
       --color "#3b82f6" --icon three_quarters
 
 The key is derived from the name; pass --key to pin it. Icon is optional and
@@ -93,8 +93,8 @@ var issueStatusCatalogUpdateCmd = &cobra.Command{
 	Short: "Update a status's name, description, color, icon, or position (owner/admin only)",
 	Long: `Update a custom status's presentation. Category and key are immutable.
 
-  multica issue-status update spec_review --icon three_quarters
-  multica issue-status update spec_review --icon ""   # back to the category default
+  delegora issue-status update spec_review --icon three_quarters
+  delegora issue-status update spec_review --icon ""   # back to the category default
 
 Built-in statuses cannot be modified.`,
 	Args: exactArgs(1),

@@ -38,9 +38,9 @@ import { LocalDirModeDemo } from "@/components/demos/local-dir-mode-demo";
 
 资源中的 `ref` 可以指定后续 checkout 默认使用的分支、tag 或 commit。`default_branch_hint` 只向智能体提供默认分支提示，不会强制切换分支。
 
-对于托管仓库，智能体从任务工作目录启动。`multica repo checkout` 通常会为仓库创建子目录并输出其路径。需要仓库根目录的命令应在该路径下运行。如果智能体进程本身必须从根目录启动，且你能管理运行时所在的计算机，请将已有的 checkout 添加为本地目录。`in_place` 和 `worktree` 模式都从仓库根目录启动智能体；git 仓库建议使用 `worktree`，让各次运行相互隔离并可并行。详见[运行如何共享这个目录](#运行如何共享这个目录)。
+对于托管仓库，智能体从任务工作目录启动。`delegora repo checkout` 通常会为仓库创建子目录并输出其路径。需要仓库根目录的命令应在该路径下运行。如果智能体进程本身必须从根目录启动，且你能管理运行时所在的计算机，请将已有的 checkout 添加为本地目录。`in_place` 和 `worktree` 模式都从仓库根目录启动智能体；git 仓库建议使用 `worktree`，让各次运行相互隔离并可并行。详见[运行如何共享这个目录](#运行如何共享这个目录)。
 
-如果目标子目录中已有其他仓库或残留文件，导致检出时报告路径冲突，请在同一任务工作目录内换一个目录运行 `multica repo checkout`。确认原目录中是否有需要保留的工作成果之前，请保留原目录。
+如果目标子目录中已有其他仓库或残留文件，导致检出时报告路径冲突，请在同一任务工作目录内换一个目录运行 `delegora repo checkout`。确认原目录中是否有需要保留的工作成果之前，请保留原目录。
 
 ## 添加本地目录
 
@@ -212,36 +212,36 @@ Delegora 清理执行环境时不会删除关联的本地目录。智能体对�
 
 ```bash
 # 创建项目时关联仓库
-multica project create \
+delegora project create \
  --title "Agent UX" \
  --repo https://github.com/multica-ai/multica
 
 # 查看和添加资源
-multica project resource list <project-id>
-multica project resource add <project-id> \
+delegora project resource list <project-id>
+delegora project resource add <project-id> \
  --type github_repo \
  --url https://github.com/multica-ai/multica \
  --ref main
 
 # 关联指定守护进程上的本地目录
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
  --type local_directory \
  --local-path /absolute/path/to/repo \
  --daemon-id <daemon-id>
 
 # 关联一个本地 git 仓库，并让每次运行在各自的 worktree 中并发执行
-multica project resource add <project-id> \
+delegora project resource add <project-id> \
  --type local_directory \
  --local-path /absolute/path/to/repo \
  --daemon-id <daemon-id> \
  --execution-mode worktree
 
 # 为已有的本地目录切换模式
-multica project resource update <project-id> <resource-id> --execution-mode worktree
-multica project resource update <project-id> <resource-id> --execution-mode in_place
+delegora project resource update <project-id> <resource-id> --execution-mode worktree
+delegora project resource update <project-id> <resource-id> --execution-mode in_place
 
 # 移除资源
-multica project resource remove <project-id> <resource-id>
+delegora project resource remove <project-id> <resource-id>
 ```
 
 资源变更会影响之后创建的运行，不会改写已经结束的执行记录。

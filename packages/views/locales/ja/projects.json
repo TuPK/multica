@@ -206,7 +206,7 @@
     "toast_ref_updated": "ブランチを更新しました",
     "toast_ref_cleared": "デフォルトブランチに戻しました",
     "toast_ref_update_failed": "ブランチを更新できませんでした",
-    "ref_error_commit": "これはコミットで、ブランチではありません。特定のリビジョンが必要なら multica repo checkout --ref を使ってください。",
+    "ref_error_commit": "これはコミットで、ブランチではありません。特定のリビジョンが必要なら delegora repo checkout --ref を使ってください。",
     "ref_default_label": "デフォルトブランチ",
     "repos_input_placeholder": "検索、または GitHub の URL を貼り付け...",
     "repos_add_url": "{{repo}} を追加",

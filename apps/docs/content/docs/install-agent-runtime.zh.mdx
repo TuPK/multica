@@ -210,13 +210,13 @@ Get-Command <command>
 启动守护进程：
 
 ```bash
-multica daemon start
+delegora daemon start
 ```
 
 守护进程已经在运行时，安装新工具后重新启动：
 
 ```bash
-multica daemon restart
+delegora daemon restart
 ```
 
 </Tab>
@@ -242,7 +242,7 @@ multica daemon restart
 
 1. 在终端运行工具本身，确认安装和登录都已完成。
 2. 用 `command -v` 或 `Get-Command` 检查实际命令名和路径。
-3. 运行 `multica daemon logs -f`，查看版本、路径或认证错误。
+3. 运行 `delegora daemon logs -f`，查看版本、路径或认证错误。
 4. 重启守护进程，让它重新读取当前环境。
 5. 回到**运行时**页面，确认电脑和工具都已上线。
 

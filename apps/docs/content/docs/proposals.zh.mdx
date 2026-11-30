@@ -28,7 +28,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 小队用 CLI 提交；CLI 不覆盖的类型则通过 API 提交。默认是决定类提案：
 
 ```bash
-multica proposal create --squad "Market Research" --title "Pilot usage pricing" \
+delegora proposal create --squad "Market Research" --title "Pilot usage pricing" \
   --summary "..." --evidence https://example.com/study --recommendation "..." \
   --option "Keep flat pricing" --option "Usage pricing for pilots" \
   --cost-risk "..." --ask "Approve a two-week pilot" --handoff-squad "Build"
@@ -40,9 +40,9 @@ multica proposal create --squad "Market Research" --title "Pilot usage pricing" 
 
 | 命令 | 作用 |
 | --- | --- |
-| `multica proposal list --state pending --squad "Build"` | 按时间倒序列出提案。状态包括 `pending`、`approved`、`rejected`、`revising` 和 `expired`。 |
-| `multica proposal revise <proposal-id> ...` | 重新提交你退回修改的提案。所有部分需再次填写。 |
-| `multica proposal decide <proposal-id> --decision approve` | 批准或驳回。批准时 `--note` 可选。运营阶段的关卡需要 `--outcome continue`、`scale` 或 `sunset` 才能批准。 |
+| `delegora proposal list --state pending --squad "Build"` | 按时间倒序列出提案。状态包括 `pending`、`approved`、`rejected`、`revising` 和 `expired`。 |
+| `delegora proposal revise <proposal-id> ...` | 重新提交你退回修改的提案。所有部分需再次填写。 |
+| `delegora proposal decide <proposal-id> --decision approve` | 批准或驳回。批准时 `--note` 可选。运营阶段的关卡需要 `--outcome continue`、`scale` 或 `sunset` 才能批准。 |
 
 智能体不能做决定。服务器会拒绝智能体的决定请求，包括秘书。
 

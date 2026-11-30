@@ -268,8 +268,8 @@ describe("secretary template", () => {
 
   it("keeps the procedures out of the instructions: they live in the skills", () => {
     expect(secretary.length).toBeLessThan(2500);
-    expect(secretary).not.toContain("multica brief digest");
-    expect(secretary).not.toContain("multica company map");
+    expect(secretary).not.toContain("delegora brief digest");
+    expect(secretary).not.toContain("delegora company map");
     expect(secretary).not.toContain("Blockers and risks");
   });
 
@@ -307,7 +307,7 @@ describe("market research templates", () => {
   it("makes the research lead file only evidenced proposals through the CLI", () => {
     const lead = instructionsOf("research_lead");
 
-    expect(lead).toContain("multica proposal create");
+    expect(lead).toContain("delegora proposal create");
     expect(lead).toContain("Propose nothing you cannot support with evidence");
     expect(lead).toContain("A proposal is a request for the boss's decision");
   });

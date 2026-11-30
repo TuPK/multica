@@ -88,7 +88,7 @@ func TestRetroIssueBodyNamesTheTemplateAndTheDeliverable(t *testing.T) {
 		Evidence: []string{"3 failed runs of category \"agent_error\" in the last 7 days."},
 	})
 	for _, want := range []string{"## What happened", "## Evidence", "## Root cause", "## What to change",
-		"multica knowledge search", "--kind postmortem", "at most three", "3 failed runs"} {
+		"delegora knowledge search", "--kind postmortem", "at most three", "3 failed runs"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("retrospective body is missing %q", want)
 		}

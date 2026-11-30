@@ -48,7 +48,7 @@ func FloorBriefDescription(floorID pgtype.UUID, floorName string) string {
 	id := util.UUIDToString(floorID)
 	return fmt.Sprintf(`Daily floor brief for %s, the floor you chair. The routine starts this run every morning; the boss can also start it by hand.
 
-Scope: this floor only. Start with `+"`multica brief digest --floor %s --since 24h --json`"+`, and open only the issues the digest flags. Write the brief to a file in the order of your instructions, then publish it with `+"`multica brief publish --kind daily --scope floor --floor %s --title \"Floor brief\" --file <path>`"+`. If nothing on the floor needs the boss, publish a short brief that says so.
+Scope: this floor only. Start with `+"`delegora brief digest --floor %s --since 24h --json`"+`, and open only the issues the digest flags. Write the brief to a file in the order of your instructions, then publish it with `+"`delegora brief publish --kind daily --scope floor --floor %s --title \"Floor brief\" --file <path>`"+`. If nothing on the floor needs the boss, publish a short brief that says so.
 
 Language: write in the language of the boss's last message to you. With no message from the boss, write in English.
 

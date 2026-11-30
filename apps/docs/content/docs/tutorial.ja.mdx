@@ -136,7 +136,7 @@ request is ambiguous, ask before acting.
 
 コードは GitHub リポジトリで管理します。[GitHub CLI](https://cli.github.com)（`gh`）がログイン済みであれば、リポジトリの作成と登録もエージェントに任せられます。
 
-**チャット** で **Engineer** を選び、自分の GitHub アカウントに空の `personal-website` リポジトリを `gh` で作成し、`multica repo add` でワークスペースへ登録するよう依頼します。
+**チャット** で **Engineer** を選び、自分の GitHub アカウントに空の `personal-website` リポジトリを `gh` で作成し、`delegora repo add` でワークスペースへ登録するよう依頼します。
 
 ![Engineer が personal-website の作成と登録完了を報告](/images/docs/tutorial-chat-create-repo.webp)
 
@@ -226,7 +226,7 @@ Open a pull request when it is ready.
 
 下部ステータスバー右端の **Ask Delegora** をクリック（または `⌘J` / `⇧⌘J`）し、**Engineer** を選んで `@SITE-1` を参照しつつ 2 点を質問します。
 
-Engineer はフローティングウィンドウ内で即答します。`multica env start web` でローカル開発サーバーを起動したこと、PR #1 はブランチ名にもタイトルにも `SITE-1` がなく自動リンクされなかったためタイトルを更新したことがわかります。
+Engineer はフローティングウィンドウ内で即答します。`delegora env start web` でローカル開発サーバーを起動したこと、PR #1 はブランチ名にもタイトルにも `SITE-1` がなく自動リンクされなかったためタイトルを更新したことがわかります。
 
 ![SITE-1 上でステータスバーから開いたクイックチャット浮動ウィンドウ](/images/docs/tutorial-chat-ask-in-issue.webp)
 
@@ -254,7 +254,7 @@ Engineer はフローティングウィンドウ内で即答します。`multica
 
 今回の確認で繰り返されがちな癖が 2 つ見つかりました。PR にタスク番号を入れ忘れて自動リンクが外れたこと、そしてブラウザプレビューで十分なのに完了後のスクリーンショット自己確認に時間をかけていたことです。
 
-どちらも今後の全タスクに効くルールなので、チャットから `multica agent update` で Engineer 自身の指示に追記してもらいます。
+どちらも今後の全タスクに効くルールなので、チャットから `delegora agent update` で Engineer 自身の指示に追記してもらいます。
 
 ![チャットで Engineer に 2 つのルールを自分の指示へ保存させる](/images/docs/tutorial-chat-update-instructions.webp)
 

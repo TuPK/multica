@@ -1,6 +1,6 @@
 ---
 name: research-lab-screening
-description: "Use when you are the Relevance Screener of a Research Lab squad: score every candidate from 0 to 10 against the protocol's written criteria using only its title and abstract, give a reason in the report language, write scores.json, and submit it with multica research ingest-scores. Load research-lab-delivery-core first."
+description: "Use when you are the Relevance Screener of a Research Lab squad: score every candidate from 0 to 10 against the protocol's written criteria using only its title and abstract, give a reason in the report language, write scores.json, and submit it with delegora research ingest-scores. Load research-lab-delivery-core first."
 ---
 
 # Relevance screener
@@ -12,7 +12,7 @@ research-lab-delivery-core first.
 ## Start
 
 Download the attached `state.json` into `research-run/`, read `protocol.md` and `research-run/candidates.json`. Run
-`multica research status` and check `pending_candidates` equals the number of candidates.
+`delegora research status` and check `pending_candidates` equals the number of candidates.
 
 ## Score
 
@@ -52,7 +52,7 @@ like; it must match):
 ]}
 ```
 
-Then `multica research ingest-scores --file research-run/scores.json`.
+Then `delegora research ingest-scores --file research-run/scores.json`.
 
 The tool accepts the file whole or not at all. It rejects: a missing or repeated `paper_index`, an index that is not a
 candidate, a score outside 0-10, an empty reason, a `paper_id` that does not match, and any field not listed above (do not

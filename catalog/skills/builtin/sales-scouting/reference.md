@@ -4,13 +4,13 @@
 
 | Adapter | Runs in | Input | Notes |
 | --- | --- | --- | --- |
-| `rss` | `multica sales collect` | feed URL (RSS 2.0 or Atom); optional keyword filter | Items are `item` or `entry` elements |
-| `json_api` | `multica sales collect` | URL; `parse.items` as a dot path to the array (empty for a top-level array); fields as dot paths | Public APIs without a key only |
-| `html_jsonld` | `multica sales collect` | HTML page; `parse.items` is a schema.org `@type` such as `JobPosting` | Finds every object of that type, at any depth |
-| `html_list` | `multica sales collect` | HTML page; `parse.items` is a selector for each item; fields are selectors relative to the item | Selector subset below |
-| `csv_drop` | `multica sales collect --recipe-file <file> --csv <path>` | a CSV the person dropped; the path is passed on the command line, never read from a recipe | Header names map to fields |
+| `rss` | `delegora sales collect` | feed URL (RSS 2.0 or Atom); optional keyword filter | Items are `item` or `entry` elements |
+| `json_api` | `delegora sales collect` | URL; `parse.items` as a dot path to the array (empty for a top-level array); fields as dot paths | Public APIs without a key only |
+| `html_jsonld` | `delegora sales collect` | HTML page; `parse.items` is a schema.org `@type` such as `JobPosting` | Finds every object of that type, at any depth |
+| `html_list` | `delegora sales collect` | HTML page; `parse.items` is a selector for each item; fields are selectors relative to the item | Selector subset below |
+| `csv_drop` | `delegora sales collect --recipe-file <file> --csv <path>` | a CSV the person dropped; the path is passed on the command line, never read from a recipe | Header names map to fields |
 | `web_search` | the agent, with the runtime's search tool | a query template | Only when the runtime has the tool |
-| `kb_internal` | the agent, through `multica knowledge search --kb <base>` | a kind and a keyword | Other squads' documents |
+| `kb_internal` | the agent, through `delegora knowledge search --kb <base>` | a kind and a keyword | Other squads' documents |
 | `social_connector` | the agent, with an enabled Composio toolkit | toolkit action names | Rung 1 only |
 | `provider` | the agent, with a paid provider | actor name and input | Rung 6, budget capped |
 | `human_share` | the agent, from `sales_share` | the shared content | Route F |
@@ -55,7 +55,7 @@ Round the score to a whole number. Write the five terms next to the score in `##
 
 ## Probe output
 
-`multica sales probe <input>` prints JSON:
+`delegora sales probe <input>` prints JSON:
 
 ```json
 {

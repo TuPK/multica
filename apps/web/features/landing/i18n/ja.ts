@@ -137,7 +137,7 @@ export function createJaDict(): LandingDict {
             "受信トレイで Issue のエージェントを起動しても Issue は開いたままで、バーとサイドバーにエージェントの状態がリアルタイムで表示されます。",
             "受信トレイページで J と K で通知を移動し、U で未読にできます。",
             "作業パネルの通知を右クリックして、未読にする、アーカイブ、削除を選べます。",
-            "CLI の新機能：multica quick-action でクイックアクションを管理し、Issue に対して実行できます。",
+            "CLI の新機能：delegora quick-action でクイックアクションを管理し、Issue に対して実行できます。",
           ],
           improvements: [
             "ダイアログ、折りたたみ、タブ、ドラッグ＆ドロップ、デスクトップのタブを閉じる操作、⌘K の階層移動のアニメーションがなめらかになりました。",
@@ -181,7 +181,7 @@ export function createJaDict(): LandingDict {
             "作業パネルではピン留めが受信トレイの上に並び、プロジェクトとビューの件数は既定で非表示になりました。",
             "ショートカットの表示と製品の用語がアプリ間でそろい、デスクトップのウィンドウタイトルやモバイルのエラーも対象です。",
             "セルフホストの Compose と Helm で機能フラグを設定でき、ドキュメントにあるバックエンド変数もすべて渡せます。",
-            "multica daemon status がスキップされたエージェントを表示し、ディスク使用量でインプレース実行を区別します。",
+            "delegora daemon status がスキップされたエージェントを表示し、ディスク使用量でインプレース実行を区別します。",
           ],
           fixes: [
             "応答が失われたコメントを再送しても二重に投稿されず、同じリアクションを重ねても 1 件だけ保存されます。",
@@ -378,7 +378,7 @@ export function createJaDict(): LandingDict {
             "Delegora のウェブサイトをリニューアルし、言語ごとに専用のアドレス（/zh、/ja、/ko）を用意しました。",
             "「設定 → 外観」で 5 つの組み込みテーマから選び、フォント、文字サイズ、表示密度、コントラストを調整できます。",
             "すべてのワークスペースでプライベートプロジェクトを使えます。その Issue はプロジェクトメンバーとワークスペースのオーナー・管理者だけが見られます。",
-            "Issue のサイドバーの「環境」に、その実行が起動したサービスが表示されます。macOS と Linux では、エージェントが multica env start でサービスを動かし続けられます。",
+            "Issue のサイドバーの「環境」に、その実行が起動したサービスが表示されます。macOS と Linux では、エージェントが delegora env start でサービスを動かし続けられます。",
             "Connected Apps を作り直しました（有効なワークスペースのみ）。チームまたは個人のアカウントを接続し、エージェントごとに使うアプリを選べます。",
             "テキストを選択してコメントを付け、その場で返信できます。",
             "成果物の最新版を常に開くリンクをコピーできます。",
@@ -411,7 +411,7 @@ export function createJaDict(): LandingDict {
             "Hermes が Windows の制限付き Job Object の中でも動きます。",
             "Issue 一覧の読み込みに失敗したら再試行でき、Issue のメンションと保留中の招待はウィンドウに戻ったときに更新されます。",
             "フィルターのサブメニューの検索ボックスに再び入力できます。",
-            "multica daemon start はデーモンが正常に動いてから成功を返します。",
+            "delegora daemon start はデーモンが正常に動いてから成功を返します。",
             "Lark や Slack などのチャンネル連携ページが、ワークスペースの URL とぶつからなくなりました。",
             "サイドバー、スクワッドのピッカー、オートパイロットの実行履歴、CLI の細かな不具合を修正しました。",
           ],
@@ -1601,7 +1601,7 @@ export function createJaDict(): LandingDict {
             "セルフホストで、タスクの一時ファイルを大きなディスクに置けます。",
           ],
           improvements: [
-            "`multica daemon logs` がログファイルの場所を教えてくれます。",
+            "`delegora daemon logs` がログファイルの場所を教えてくれます。",
             "Hermes のタスクが、読み込んだ HERMES_HOME を示します。",
           ],
           fixes: [
@@ -1640,7 +1640,7 @@ export function createJaDict(): LandingDict {
             "中国語、日本語、韓国語の句読点に接した太字が、また正しく表示されます。",
             "Android で送信や停止のあとも、キーボードが閉じません。",
             "セルフホストの Hermes のチャットが、一つおきに失敗しません。",
-            "残ったポート設定で `multica login` が失敗しません。",
+            "残ったポート設定で `delegora login` が失敗しません。",
             "Cursor のタスクが、設定した MCP サーバーに届きます。",
             "Slack から作った Issue のタイトルのリンクが、書き換わりません。",
             "PR が別のワークスペースの同じ番号の Issue を閉じません。",
@@ -2547,7 +2547,7 @@ export function createJaDict(): LandingDict {
             "Slack チャンネルの過去のやり取りを Delegora にバックフィルでき、エージェントが加わった時点で会話の流れをそのまま把握できます。",
             "Slack でエージェントが返信を準備している間、ユーザーのメッセージに 👀 のリアクションが付き、終了時に確実に外れます。",
             "スキル パッケージをローカルの .skill / .zip アーカイブから取り込めるようになりました。",
-            "multica issue 系のコマンドは短い UUID プレフィックスを受け付けなくなりました。タスク Key（MUL-123）または完全な UUID を指定してください。",
+            "delegora issue 系のコマンドは短い UUID プレフィックスを受け付けなくなりました。タスク Key（MUL-123）または完全な UUID を指定してください。",
             "Agents ページがモバイルに最適化されました。",
           ],
           improvements: [
@@ -3277,7 +3277,7 @@ export function createJaDict(): LandingDict {
           title: "デーモンのディスク使用量 CLI とタイムラインの改善",
           changes: [],
           features: [
-            "`multica daemon disk-usage` が、作業ごと・ワークスペースごとのディスク使用量を表示します。",
+            "`delegora daemon disk-usage` が、作業ごと・ワークスペースごとのディスク使用量を表示します。",
             "エージェント設定のスキル picker に検索ボックスが加わり、デーモンの GC 範囲がチャット、オートパイロット、quick-create の作業まで広がりました。",
             "タスク詳細のパンくずに、すばやく参照できる識別子が表示されます。",
           ],
@@ -3326,15 +3326,15 @@ export function createJaDict(): LandingDict {
           title: "Repo checkout --ref と Hermes の再生修正",
           changes: [],
           features: [
-            "`multica repo checkout --ref` が、ブランチ、タグ、特定のコミットを対象にリポジトリを取得できます。",
-            "`multica agent avatar` が、CLI からエージェントのアバターを直接アップロードします。",
+            "`delegora repo checkout --ref` が、ブランチ、タグ、特定のコミットを対象にリポジトリを取得できます。",
+            "`delegora agent avatar` が、CLI からエージェントのアバターを直接アップロードします。",
             "インボックスの Done 作業にアーカイブボタンが加わり、重複していた mark-as-done の hover ボタンは削除されました。",
           ],
           improvements: [
             "長いタイムラインのタスクを開く処理、multi-replica のモデル picker、デーモンの empty-claim cache TTL が改善されました。",
           ],
           fixes: [
-            "新しいエージェントの即時表示、Hermes の以前の回答の再生、Codex の GPT-5.5 モデル表示、`multica login --token`、CLI 更新の状態、session resume、Kanban 設定、オートパイロットのレスポンシブ対応などを修正しました。",
+            "新しいエージェントの即時表示、Hermes の以前の回答の再生、Codex の GPT-5.5 モデル表示、`delegora login --token`、CLI 更新の状態、session resume、Kanban 設定、オートパイロットのレスポンシブ対応などを修正しました。",
           ],
         },
         {
@@ -3410,7 +3410,7 @@ export function createJaDict(): LandingDict {
           title: "カスタムエージェント環境変数と、より分かりやすい失敗メッセージ",
           changes: [],
           features: [
-            "`multica agent create/update --custom-env KEY=VALUE` が、エージェントの実行にカスタム環境変数を注入します。",
+            "`delegora agent create/update --custom-env KEY=VALUE` が、エージェントの実行にカスタム環境変数を注入します。",
             "エージェントの失敗メッセージにランタイム CLI の stderr の末尾が含まれ、デバッグが容易になりました。",
             "CLI 更新ダウンロードの timeout を設定できます。",
           ],

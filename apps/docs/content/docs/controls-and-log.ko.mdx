@@ -22,9 +22,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 회사 헤더의 **Pause**(일시 정지)가 회사를 일시 정지합니다. **stop running work**(실행 중인 작업 중지)를 함께 선택하면, 진행 중인 루틴과 위임 실행도 취소됩니다.
 
 ```bash
-multica company status
-multica company pause --stop-running
-multica company resume
+delegora company status
+delegora company pause --stop-running
+delegora company resume
 ```
 
 오너와 관리자는 일시 정지와 재개를 할 수 있습니다. 멤버는 상태를 볼 수 있습니다.
@@ -34,8 +34,8 @@ multica company resume
 조용한 시간은 워크스페이스 시간대 기준으로 매일 정해진 시간대이며, 그 동안 루틴 실행이 미뤄집니다. 기본값은 22:00부터 07:00까지입니다. 미뤄진 실행은 시간대가 끝날 때 시작됩니다. 아무것도 버려지지 않습니다.
 
 ```bash
-multica company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
-multica company quiet --disable
+delegora company quiet --enable --start 22:00 --end 07:00 --timezone Europe/Paris
+delegora company quiet --disable
 ```
 
 시간은 시간대 기준 `HH:MM` 형식입니다. 조용한 시간은 **Controls**(제어) 탭에서도 설정할 수 있습니다.

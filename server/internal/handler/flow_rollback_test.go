@@ -65,7 +65,7 @@ func TestRollback_LeadTextFallsBackWhenNotManaged(t *testing.T) {
 	seedTestCatalog(t)
 	plain := dbfx.Issue(t, "plain issue "+workflowTestSuffix())
 
-	// The lead's first command, `multica issue flow show`, gets a 404 with this code on an issue no
+	// The lead's first command, `delegora issue flow show`, gets a 404 with this code on an issue no
 	// flow runs, and the lead then follows its old procedure.
 	body := flowGet(t, plain).Want(http.StatusNotFound).Map()
 	if body["code"] != "flow_not_managed" {

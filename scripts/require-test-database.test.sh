@@ -92,7 +92,7 @@ expect_rejected "other scheme" "mysql://u:p@localhost:3306/app_test" "postgres"
 
 expect_accepted "plain test name" "postgres://u:p@localhost:5432/app_test" "app_test"
 expect_accepted "postgresql scheme with query" "postgresql://u:p@localhost:5432/app_test?sslmode=disable" "app_test"
-expect_accepted "multica prefix test name" "postgres://u:p@localhost:5432/multica_test" "multica_test"
+expect_accepted "delegora prefix test name" "postgres://u:p@localhost:5432/multica_test" "multica_test"
 
 if [ -e "$marker" ]; then
   fail "the guard called an external database tool: $(cat "$marker")"

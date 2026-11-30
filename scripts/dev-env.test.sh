@@ -481,7 +481,7 @@ assert_api_source_fingerprint() (
   [ -n "$clean" ] || fail "fingerprint of a clean tree is empty"
   [ "$(api_source_fingerprint)" = "$clean" ] || fail "fingerprint is not stable"
 
-  printf 'built\n' > "$repo/server/bin/multica"
+  printf 'built\n' > "$repo/server/bin/delegora"
   printf 'edited\n' >> "$repo/README.md"
   fingerprint_is "ignored file and edit outside server/" same >/dev/null
 
@@ -733,7 +733,7 @@ daemon_fake="$tmp_dir/daemon-fake"
 mkdir -p "$daemon_fake/server/bin" "$daemon_fake/go-bin"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$daemon_fake/go-bin/go"
 chmod +x "$daemon_fake/go-bin/go"
-cat > "$daemon_fake/server/bin/multica" <<'EOF'
+cat > "$daemon_fake/server/bin/delegora" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FAKE_DAEMON/calls"
 case "$1 $2" in
@@ -744,7 +744,7 @@ case "$1 $2" in
       "$(cat "$FAKE_DAEMON/start_commit")" > "$FAKE_DAEMON/status" ;;
 esac
 EOF
-chmod +x "$daemon_fake/server/bin/multica"
+chmod +x "$daemon_fake/server/bin/delegora"
 
 # Args: case, commit the running daemon reports, recorded "<pid> <hash>" (or
 # "-" for none), commit a fresh start reports, expected exit, expected output,
@@ -761,7 +761,7 @@ assert_start_daemon() (
   source "$root_dir/scripts/dev-env.sh"
   PATH="$daemon_fake/go-bin:$PATH"
   DIR="$root_dir" PROFILE=dev-test STATE_DIR="$FAKE_DAEMON" PROFILE_DIR="$FAKE_DAEMON"
-  WORKSPACES_ROOT="$FAKE_DAEMON/ws" MULTICA_BIN="$daemon_fake/server/bin/multica"
+  WORKSPACES_ROOT="$FAKE_DAEMON/ws" MULTICA_BIN="$daemon_fake/server/bin/delegora"
   bin_hash="$(file_sha256 "$MULTICA_BIN")"
   [ -n "$bin_hash" ] || fail "file_sha256 printed nothing"
   case "$recorded" in
@@ -797,7 +797,7 @@ assert_daemon_state() (
   # shellcheck disable=SC1090
   source "$root_dir/scripts/dev-env.sh"
   DIR="$root_dir" PROFILE=dev-test STATE_DIR="$FAKE_DAEMON" PROFILE_DIR="$FAKE_DAEMON"
-  WORKSPACES_ROOT="$FAKE_DAEMON/ws" MULTICA_BIN="$daemon_fake/server/bin/multica"
+  WORKSPACES_ROOT="$FAKE_DAEMON/ws" MULTICA_BIN="$daemon_fake/server/bin/delegora"
   [ "$recorded" = - ] || printf '5001 %s\n' "$(file_sha256 "$MULTICA_BIN")" > "$(daemon_build_file)"
   row="$(component_state daemon)"
   [ "${row%%|*}" = "$expected_state" ] || fail "$case_name: daemon state row '$row', want $expected_state"
@@ -886,7 +886,7 @@ stop_mode="$tmp_dir/daemon-stop-mode"
 mkdir -p "$fake_checkout/server/bin"
 # The fake CLI stops the daemon only in "kill" mode. "lies" exits 0 with the
 # daemon still alive, like a plain `daemon stop` that is still finishing a run.
-cat > "$fake_checkout/server/bin/multica" <<EOF
+cat > "$fake_checkout/server/bin/delegora" <<EOF
 #!/usr/bin/env bash
 [ "\$*" = "daemon stop --force --profile desktop-localhost-18080" ] || exit 0
 case "\$(cat "$stop_mode")" in
@@ -898,14 +898,14 @@ case "\$(cat "$stop_mode")" in
   *) exit 1 ;;
 esac
 EOF
-chmod +x "$fake_checkout/server/bin/multica"
+chmod +x "$fake_checkout/server/bin/delegora"
 
 printf 'lies' > "$stop_mode"
 status=0
 (
   # shellcheck disable=SC1090
   source "$root_dir/scripts/dev-env.sh"
-  OFFSET=0 BACKEND_PORT=18080 MULTICA_BIN="$fake_checkout/server/bin/multica" DIR="$fake_checkout"
+  OFFSET=0 BACKEND_PORT=18080 MULTICA_BIN="$fake_checkout/server/bin/delegora" DIR="$fake_checkout"
   stop_desktop_daemon
 ) > "$out" 2>&1 || status=$?
 [ "$status" -ne 0 ] || fail "stop_desktop_daemon trusted a stop that left the daemon running"
@@ -929,9 +929,9 @@ dev_env destroy desktop-profile-906 --yes > "$out" 2>&1 \
 
 # ---------------------------------------------------------------------------
 # A slot is one backend port and one database name derived from its offset.
-# `make` exports PORT=8080, POSTGRES_DB=multica and their DATABASE_URL before
+# `make` exports PORT=8080, POSTGRES_DB=delegora and their DATABASE_URL before
 # this script runs, so an env file that lacks those keys used to register the
-# shared backend and database, and destroy then dropped `multica`.
+# shared backend and database, and destroy then dropped `delegora`.
 # ---------------------------------------------------------------------------
 assert_slot_identity() (
   local expected=$1
@@ -952,7 +952,7 @@ assert_slot_identity ok 0 18080 multica_env_0 "$(slot_url multica_env_0)"
 assert_slot_identity "outside the slot range" -10000 8080 multica "$(slot_url multica)"
 assert_slot_identity "outside the slot range" 1920 20000 multica_x_1920 "$(slot_url multica_x_1920)"
 assert_slot_identity "not slot 283's port 18363" 283 8080 multica_multica_283 "$(slot_url multica_multica_283)"
-assert_slot_identity "database multica is not slot 283's" 283 18363 multica "$(slot_url multica)"
+assert_slot_identity "database delegora is not slot 283's" 283 18363 multica "$(slot_url multica)"
 assert_slot_identity "is not slot 5's" 5 18085 multica_foo_15 "$(slot_url multica_foo_15)"
 assert_slot_identity "DATABASE_URL points at database multica" 283 18363 multica_multica_283 "$(slot_url multica)"
 
@@ -1134,7 +1134,7 @@ grep -Fq "Migrations failed" "$out" || { sed 's/^/  /' "$out" >&2; fail "worktre
 )
 
 # A manifest that names the shared backend and database is never acted on:
-# destroy keeps `multica`, Desktop's 8080 profile and its daemon, and the
+# destroy keeps `delegora`, Desktop's 8080 profile and its daemon, and the
 # manifest so the leftover stays visible.
 write_manifest "poisoned-907" "$fake_checkout" 907
 printf 'BACKEND_PORT=8080\nDB_NAME=multica\nDATABASE_URL=%s\n' "$(slot_url multica)" \
@@ -1250,7 +1250,7 @@ require_contains "$out" "psql not found and the shared PostgreSQL container is n
 : > "$docker_log"
 DOCKER_LOG="$docker_log" no_psql_dev_env destroy no-psql-908 --yes > "$out" 2>&1 \
   || { sed 's/^/  /' "$out" >&2; fail "destroy without psql did not drop the database through the container"; }
-grep -Fq "exec -T postgres psql -U multica -d postgres -v ON_ERROR_STOP=1 -c DROP DATABASE IF EXISTS \"multica_dev_env_test_908\" WITH (FORCE)" "$docker_log" \
+grep -Fq "exec -T postgres psql -U delegora -d postgres -v ON_ERROR_STOP=1 -c DROP DATABASE IF EXISTS \"multica_dev_env_test_908\" WITH (FORCE)" "$docker_log" \
   || fail "destroy without psql did not drop the slot database in the container: $(cat "$docker_log")"
 [ ! -d "$MULTICA_DEV_HOME/envs/no-psql-908" ] || fail "destroy without psql kept the manifest after dropping the database"
 

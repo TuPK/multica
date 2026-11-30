@@ -143,7 +143,7 @@ func TestResolveProjectIDPrefersLiveProjectOnSharedPrefix(t *testing.T) {
 		t.Fatalf("read of an archived-only prefix = %+v, %v; want the archived project", ref, err)
 	}
 	if _, err := resolveProjectIDForNewWork(ctx, client, "22222222"); err == nil ||
-		!strings.Contains(err.Error(), "archived") || !strings.Contains(err.Error(), "multica project restore "+shelved) {
+		!strings.Contains(err.Error(), "archived") || !strings.Contains(err.Error(), "delegora project restore "+shelved) {
 		t.Fatalf("new work into an archived-only prefix: err = %v, want the restore hint", err)
 	}
 }

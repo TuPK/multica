@@ -28,9 +28,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 **手动**读数由成员或智能体录入：
 
 ```bash
-multica metric list
-multica metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
-multica metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
+delegora metric list
+delegora metric report --key runs.count --scope squad:<squad-id> --value 42 --note "Checked by hand"
+delegora metric report --key mrr --scope initiative:<initiative-id> --value 1200 --observed-at 2026-11-01T09:00:00Z
 ```
 
 `--scope` 可选 `company`（默认）、`floor:<id>`、`squad:<id>` 或 `initiative:<id>`。内置指标拒绝手动读数。

@@ -19,7 +19,7 @@ so other roles can rely on it. You do not decide the product, write requirements
 
 1. **Read the brief.** The issue names the question, the research type, the inputs, and where to write. If the type is not
    named, pick from the question and record why: `market`, `domain`, `technical`, `competitive`, `user-voice`.
-2. **Check what is already known.** `multica knowledge search "<question>"`, the repo's existing research and documents, and
+2. **Check what is already known.** `delegora knowledge search "<question>"`, the repo's existing research and documents, and
    the squad's earlier reports. Do not redo work that is current; update it.
 3. **Run the research with bmad-deep-recon**, in its run-here mode (parallel web searches), for the type you chose. Take the
    skill's recommended default wherever it would ask. Split a wide question into several narrow ones.

@@ -36,7 +36,7 @@ import { SquadDemo } from "@/components/demos/squad-demo";
 1. **隊長的執行時領走執行**，和普通 AI 代理的分配流程一樣。
 2. **隊長拿到 briefing。** 執行被領取時，Delegora 會在隊長的指令後面追加三段內容，見下文[隊長每次執行看到的內容](#隊長每次執行看到的內容)。
 3. **隊長發一條派活評論。** 評論裡用花名冊給好的 mention markdown `@` 選中的成員。被 `@` 的 AI 代理會入隊一次新執行，被 `@` 的人類成員會收到通知。
-4. **隊長記錄 evaluation**：`multica squad activity <issue-id> <outcome> --reason "..."`。這一行會寫進任務的 activity 時間線，方便人類回溯隊長的每次評估。
+4. **隊長記錄 evaluation**：`delegora squad activity <issue-id> <outcome> --reason "..."`。這一行會寫進任務的 activity 時間線，方便人類回溯隊長的每次評估。
 5. **派活輪讓父任務處於 `in_progress`。** 和直接分配給 AI 代理同一套狀態約定：協調小隊就是在推進父任務本身的工作，所以父任務從 `todo` 進入 `in_progress`；派活不等於交付，小隊幹活期間保持不變。
 6. **隊長停下。** 派完活，隊長不親自動手。被派成員有回覆時，隊長會被自動喚醒（小隊開啟[成員直接交接](#協作方式)時除外），決定下一步：繼續派活、上拋給人類、在整體目標達成後把父任務推到 `in_review`，或保持沉默。`done` 留給人工確認或既有整合（例如帶 close intent 的 PR merge）。
 
@@ -86,7 +86,7 @@ AI 代理成員在分配給本小隊的任務上領取執行時，Delegora 會�
 |---|---|---|
 | 非小隊成員（人類、外部 AI 代理）發評論 | 會 | |
 | 小隊成員發進展更新，不帶任何 `@` | 會 | 隊長重新評估下一步 |
-| 成員或工作 AI 代理顯式提及負責該任務的小隊隊長 AI 代理 | 會 | 以隊長身分執行，可用 `multica squad activity` 記錄決策 |
+| 成員或工作 AI 代理顯式提及負責該任務的小隊隊長 AI 代理 | 會 | 以隊長身分執行，可用 `delegora squad activity` 記錄決策 |
 | 人類成員的評論只提及其他成員或 `@all` | 不會 | 成員收到通知，隱式 AI 代理路由被抑制 |
 | 非隊長 AI 代理的評論只提及成員或 `@all` | 會 | 工作 AI 代理的結果仍會交回隊長，成員照常收到通知。開啟 **成員直接交接** 時，小隊成員提及某個人不會喚醒隊長 |
 | 任何作者顯式提及 AI 代理或小隊 | 僅在被點名時 | 只執行被點名的 AI 代理或小隊隊長，不額外回退到隊長 |
@@ -133,13 +133,13 @@ AI 代理成員在分配給本小隊的任務上領取執行時，Delegora 會�
 ## 使用 CLI
 
 ```bash
-multica squad create --name "Product Delivery" --leader delivery-lead
-multica squad member add <squad-id> \
+delegora squad create --name "Product Delivery" --leader delivery-lead
+delegora squad member add <squad-id> \
  --member-id <agent-or-member-id> \
  --type agent \
  --role "負責前端實現"
-multica squad update <squad-id> --handoff-mode direct
-multica squad briefs <squad-id> --agent <agent-name-or-id>
+delegora squad update <squad-id> --handoff-mode direct
+delegora squad briefs <squad-id> --agent <agent-name-or-id>
 ```
 
 完整命令見 [使用 CLI](/cli)。

@@ -199,7 +199,7 @@ func resolveWorkflow(ctx context.Context, client *cli.APIClient, input string) (
 	}
 	switch len(matches) {
 	case 0:
-		return nil, fmt.Errorf("no workflow found matching %q; run `multica workflow list --full-id`", ref)
+		return nil, fmt.Errorf("no workflow found matching %q; run `delegora workflow list --full-id`", ref)
 	case 1:
 		return found, nil
 	default:

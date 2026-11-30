@@ -43,11 +43,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 담당 스쿼드가 단계를 확인(attest)해서 진행시킵니다. 산출물이 갖춰지면 이니셔티브가 앞으로 나아갑니다.
 
 ```bash
-multica initiative list
-multica initiative show <id>
-multica initiative attest <id>   # 담당 스쿼드가 실행: 산출물이 갖춰지면 진행
-multica initiative advance <id>  # 현재 단계의 종료 조건이 허용하면 다음 단계로
-multica initiative shelve <id>   # 이니셔티브 일시 정지. 오너와 관리자만
+delegora initiative list
+delegora initiative show <id>
+delegora initiative attest <id>   # 담당 스쿼드가 실행: 산출물이 갖춰지면 진행
+delegora initiative advance <id>  # 현재 단계의 종료 조건이 허용하면 다음 단계로
+delegora initiative shelve <id>   # 이니셔티브 일시 정지. 오너와 관리자만
 ```
 
 그 밖의 이동은 API나 앱에서 합니다. 이니셔티브를 이전 단계로 되돌리거나, 종료하거나, 일시 정지된 이니셔티브를 재개할 수 있습니다. 일시 정지와 종료는 거버넌스 로그에 기록됩니다.

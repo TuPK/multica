@@ -41,7 +41,7 @@ var loginCmd = &cobra.Command{
 
 // tokenPromptSentinel is the value pflag assigns to `--token` when the flag
 // is supplied without an explicit value. runAuthLoginToken treats it as
-// "prompt me interactively", preserving the legacy `multica login --token`
+// "prompt me interactively", preserving the legacy `delegora login --token`
 // no-value form alongside the documented `--token mul_...` / `--token mcn_...`
 // value form.
 //
@@ -75,11 +75,11 @@ func runLogin(cmd *cobra.Command, args []string) error {
 	// Auto-discover and watch all workspaces.
 	if err := autoWatchWorkspaces(cmd); err != nil {
 		fmt.Fprintf(os.Stderr, "\nCould not auto-configure workspaces: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Run 'multica workspace list' and 'multica workspace watch <id>' to set up manually.\n")
+		fmt.Fprintf(os.Stderr, "Run 'delegora workspace list' and 'delegora workspace watch <id>' to set up manually.\n")
 		return nil
 	}
 
-	fmt.Fprintf(os.Stderr, "\n→ Run 'multica daemon start' to start your local agent runtime.\n")
+	fmt.Fprintf(os.Stderr, "\n→ Run 'delegora daemon start' to start your local agent runtime.\n")
 	return nil
 }
 
@@ -142,7 +142,7 @@ func autoWatchWorkspaces(cmd *cobra.Command) error {
 		fmt.Fprintf(os.Stderr, "%s%s (%s)\n", marker, ws.Name, ws.ID)
 	}
 	if len(workspaces) > 1 {
-		fmt.Fprintln(os.Stderr, "\nUse 'multica workspace switch <id|slug>' to change the default workspace.")
+		fmt.Fprintln(os.Stderr, "\nUse 'delegora workspace switch <id|slug>' to change the default workspace.")
 	}
 
 	return nil
@@ -159,7 +159,7 @@ func waitForWorkspaceCreation(cmd *cobra.Command, client *cli.APIClient) ([]stru
 		// No app URL available (e.g. token login without prior setup).
 		// Can't open the browser — tell the user to create a workspace manually.
 		fmt.Fprintln(os.Stderr, "\nNo workspaces found.")
-		fmt.Fprintln(os.Stderr, "Create a workspace in the web dashboard, then run 'multica login' again.")
+		fmt.Fprintln(os.Stderr, "Create a workspace in the web dashboard, then run 'delegora login' again.")
 		return nil, nil
 	}
 

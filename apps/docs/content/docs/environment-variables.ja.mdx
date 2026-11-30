@@ -31,7 +31,7 @@ MULTICA_PUBLIC_URL=https://api.multica.example.com
 
 | 変数 | デフォルト | 説明 |
 |---|---|---|
-| `DATABASE_URL` | ローカルの `multica` データベース | PostgreSQL 接続文字列 |
+| `DATABASE_URL` | ローカルの `delegora` データベース | PostgreSQL 接続文字列 |
 | `DATABASE_MAX_CONNS` | `25` | API プロセスあたりの最大データベース接続数 |
 | `DATABASE_MIN_CONNS` | `5` | API プロセスが保持する最小接続数 |
 | `DATABASE_SEARCH_WORK_MEM_MB` | `64` | 検索プランの各ノードに対する PostgreSQL `work_mem` 上限（MB）。`1`～`64` で引き下げ、`0` でデータベース／セッションの既定値を使用 |
@@ -61,7 +61,7 @@ primary とレプリカの接続上限は独立しています。全 API プロ�
 | `FRONTEND_ORIGIN` | 空 | ユーザーがアクセスするフロントエンドの origin。CORS、cookie、招待リンクに使われます |
 | `MULTICA_APP_URL` | `FRONTEND_ORIGIN` にフォールバック | ユーザーが到達できる Web アドレス。CLI ログインとアカウント連携リンクが使います |
 | `MULTICA_PUBLIC_URL` | 空 | 公開 API アドレス。webhook URL とランタイム接続案内に使われます |
-| `MULTICA_DAEMON_SERVER_URL` | `MULTICA_PUBLIC_URL`、次に `MULTICA_APP_URL` / `FRONTEND_ORIGIN` にフォールバック | API プロセスが `multica setup self-host` コマンドに埋め込むサーバー URL。デーモンから到達する API URL が公開 webhook URL と異なる場合に設定します |
+| `MULTICA_DAEMON_SERVER_URL` | `MULTICA_PUBLIC_URL`、次に `MULTICA_APP_URL` / `FRONTEND_ORIGIN` にフォールバック | API プロセスが `delegora setup self-host` コマンドに埋め込むサーバー URL。デーモンから到達する API URL が公開 webhook URL と異なる場合に設定します |
 | `CORS_ALLOWED_ORIGINS` | 空 | 追加で許可する HTTP origin。カンマ区切り |
 | `ALLOWED_ORIGINS` | CORS / フロントエンド設定にフォールバック | WebSocket origin の許可リスト。カンマ区切り |
 | `COOKIE_DOMAIN` | 空 | フロントエンドと API の host が異なり、ブラウザが API ドメインへ直接アクセスする場合は必須。単一ドメイン構成では空のまま |
@@ -257,7 +257,7 @@ API key と base URL の両方が空の場合、このレイヤーは無効に�
 | `MULTICA_CODEX_TURN_INTERRUPT_TIMEOUT` | `2s` | キャンセル後に Codex app-server が `turn/interrupt` を確認し `turn/completed` を送信するまでの猶予時間。プロセスを強制終了する前に最終トークン使用量を保持します。特に遅いホストでは daemon ログに記録された割り込み遅延を基に調整できます |
 | `MULTICA_DAEMON_AUTO_UPDATE` | Cloud は `true`、セルフホストは `false` | CLI の更新を自動でチェックして適用するか |
 | `MULTICA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | 更新チェックの間隔 |
-| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | 帯域外で置き換えられた `multica` バイナリ（`brew upgrade`、再ダウンロード、ローカルビルド）へ再起動して追従するかどうか。`MULTICA_DAEMON_AUTO_UPDATE` とは独立 |
+| `MULTICA_DAEMON_AUTO_RELOAD` | `true` | 帯域外で置き換えられた `delegora` バイナリ（`brew upgrade`、再ダウンロード、ローカルビルド）へ再起動して追従するかどうか。`MULTICA_DAEMON_AUTO_UPDATE` とは独立 |
 | `MULTICA_WORKSPACES_ROOT` | `~/multica_workspaces` | 実行用作業ディレクトリのルート |
 | `MULTICA_AGENT_TEMP_BASE` | `/tmp`（Linux/macOS） | Linux/macOS 専用。作業ごとのプライベート一時ディレクトリの親ディレクトリ。既存かつ書き込み可能な絶対パスである必要があり、無効な値の場合は `/tmp` にフォールバックせず作業の開始に失敗します。短いパスを選んでください。子ツールがその配下に AF_UNIX ソケットを作成する場合があり、`sun_path` の上限は Linux で 108 バイト、macOS で 104 バイトです |
 
@@ -287,7 +287,7 @@ API key と base URL の両方が空の場合、このレイヤーは無効に�
 
 ### デーモンのログ [#daemon-logs]
 
-デーモンの既定のログレベルは `debug` です。変更するには `LOG_LEVEL`（`debug`、`info`、`warn`、`error`）を設定するか、`multica config set log_level info` でプロファイルの既定値を保存します。環境変数がプロファイルより優先されます。
+デーモンの既定のログレベルは `debug` です。変更するには `LOG_LEVEL`（`debug`、`info`、`warn`、`error`）を設定するか、`delegora config set log_level info` でプロファイルの既定値を保存します。環境変数がプロファイルより優先されます。
 
 デーモンがバックグラウンドで（ターミナルにつながずに）動いているとき、ログは `~/.multica/daemon.log`（名前付きプロファイルでは `~/.multica/profiles/<name>/daemon.log`）に書かれ、サイズでローテーションされます。ローテーション後のファイルは gzip で圧縮されます。
 
@@ -297,7 +297,7 @@ API key と base URL の両方が空の場合、このレイヤーは無効に�
 | `MULTICA_DAEMON_LOG_MAX_BACKUPS` | `daemon_log_max_backups` | `5` | 残すローテーション済みファイルの最大数 |
 | `MULTICA_DAEMON_LOG_MAX_AGE_DAYS` | `daemon_log_max_age_days` | `30` | ローテーション済みファイルを残す日数 |
 
-3 つとも正の整数を取ります。`multica --profile dev config set <key> <value>` で保存し、`config show` で保存値を確認します。`""` を渡すと設定を解除できます。変更は次回のデーモン起動または再起動時に反映されます。有効な環境変数はプロファイルより優先されます。未設定、空白、ゼロ、負数、不正な形式、オーバーフローの場合は有効なプロファイル値、それもなければ表のデフォルト値を使います。サイズと日数はバイト数や時間への変換でもオーバーフローしてはならず、`config set` は不正な値を拒否します。ゼロで保持制限を無効にはできません。ローテーション済みファイルは、個数と日数のどちらかの上限に先に達した時点で削除されます。クラッシュ時の出力は同じディレクトリの `daemon.err.log` に書かれ、起動時に 5 MB を超えていれば `daemon.err.log.1` に名前が変わります。
+3 つとも正の整数を取ります。`delegora --profile dev config set <key> <value>` で保存し、`config show` で保存値を確認します。`""` を渡すと設定を解除できます。変更は次回のデーモン起動または再起動時に反映されます。有効な環境変数はプロファイルより優先されます。未設定、空白、ゼロ、負数、不正な形式、オーバーフローの場合は有効なプロファイル値、それもなければ表のデフォルト値を使います。サイズと日数はバイト数や時間への変換でもオーバーフローしてはならず、`config set` は不正な値を拒否します。ゼロで保持制限を無効にはできません。ローテーション済みファイルは、個数と日数のどちらかの上限に先に達した時点で削除されます。クラッシュ時の出力は同じディレクトリの `daemon.err.log` に書かれ、起動時に 5 MB を超えていれば `daemon.err.log.1` に名前が変わります。
 
 ### ツールごとのパス、モデル、引数
 
@@ -354,7 +354,7 @@ MULTICA_CLAUDE_ARGS=--max-turns 40
 
 ### DeepSeek Harness のプロファイルのインストール
 
-`MULTICA_DSH_PROFILE_BUNDLE` は、`multica` プロファイルが存在しない場合にインストールするバンドルを指定します。カンマ区切りで複数の候補を順に試し、各項目は npm のパッケージ名、ディレクトリ、またはパック済み tarball です。既定では未設定です。Delegora が利用する `--stdio` プロトコルはこのプロファイルが提供するため、未設定の場合は DSH のインストールには手を加えず、デーモンは使用できないランタイムを登録せずにプロファイルの欠落を報告します。
+`MULTICA_DSH_PROFILE_BUNDLE` は、`delegora` プロファイルが存在しない場合にインストールするバンドルを指定します。カンマ区切りで複数の候補を順に試し、各項目は npm のパッケージ名、ディレクトリ、またはパック済み tarball です。既定では未設定です。Delegora が利用する `--stdio` プロトコルはこのプロファイルが提供するため、未設定の場合は DSH のインストールには手を加えず、デーモンは使用できないランタイムを登録せずにプロファイルの欠落を報告します。
 
 Delegora 自身のブリッジはまだ公開 npm レジストリにないため、値の選び方は[エージェントランタイムのインストール](/install-agent-runtime)を参照してください。ここに設定した値は追加の確認なしに各デーモンホストの DSH ホームへインストールされるので、サプライチェーンの判断として扱ってください。
 
@@ -373,8 +373,8 @@ Cursor の検証済みバックグラウンドクリーンアップには、Linu
 デーモン側のよく使う設定は、シェルの環境変数に頼らず `~/.multica/config.json` に書き込むこともできます。名前付きプロファイルの設定ファイルは `~/.multica/profiles/<name>/config.json` にあります:
 
 ```bash
-multica config set poll_interval 10s
-multica config show
+delegora config set poll_interval 10s
+delegora config show
 ```
 
 サポートされるキー:
@@ -407,7 +407,7 @@ multica config show
 値のルール:
 
 - duration 系のキーは正の Go duration（`10s`、`2h` など）を受け付け、負の値は常に拒否されます。`0s` も受け付けるのは `agent_timeout`、`agent_idle_watchdog`、`agent_tool_watchdog` だけです。`agent_timeout` の `0s` は実行時間上限を明示的に無効化します。watchdog の 2 キーで `0s` が何を無効にするかは表を参照してください。
-- 空文字列を渡すと永続化された値がクリアされ、環境変数または組み込みデフォルトに戻ります。例: `multica config set poll_interval ""`。
+- 空文字列を渡すと永続化された値がクリアされ、環境変数または組み込みデフォルトに戻ります。例: `delegora config set poll_interval ""`。
 - `max_concurrent_tasks` には非負の整数が必要です。
 - 相対パスの `workspaces_root` は保存時に絶対パスへ変換されます。
 

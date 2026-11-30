@@ -128,7 +128,7 @@ func resolveIssueView(ctx context.Context, client *cli.APIClient, input string) 
 	}
 	prefix, err := normalizeUUIDPrefix(ref)
 	if err != nil {
-		return nil, fmt.Errorf("no view named %q; run `multica view list`", ref)
+		return nil, fmt.Errorf("no view named %q; run `delegora view list`", ref)
 	}
 	var matches []idCandidate
 	var found map[string]any
@@ -140,7 +140,7 @@ func resolveIssueView(ctx context.Context, client *cli.APIClient, input string) 
 	}
 	switch len(matches) {
 	case 0:
-		return nil, fmt.Errorf("no view found matching %q; run `multica view list --full-id`", ref)
+		return nil, fmt.Errorf("no view found matching %q; run `delegora view list --full-id`", ref)
 	case 1:
 		return found, nil
 	default:

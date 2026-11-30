@@ -24,7 +24,7 @@ func TestRuntimeBriefPinsTaskCLI(t *testing.T) {
 			for _, want := range []string{
 				"The daemon sets `MULTICA_CLI_PATH` to its own CLI executable",
 				"invoke `" + tc.command + " ...` instead",
-				"do not resolve `multica` through PATH",
+				"do not resolve `delegora` through PATH",
 			} {
 				if !strings.Contains(brief, want) {
 					t.Errorf("%s/%s brief missing %q", tc.goos, kind, want)

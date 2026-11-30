@@ -172,7 +172,7 @@ func TestPrintDaemonStatusExplainsDeferredRestart(t *testing.T) {
 		t.Errorf("status output = %q, want no restart row when nothing is pending", idle.String())
 	}
 
-	base["reload_pending_reason"] = "multica binary on disk reports 0.3.8, running 0.3.7"
+	base["reload_pending_reason"] = "delegora binary on disk reports 0.3.8, running 0.3.7"
 	var pending bytes.Buffer
 	printDaemonStatusReport(&pending, "Daemon", base)
 	if !strings.Contains(pending.String(), "0.3.8") {
@@ -217,22 +217,22 @@ func TestPrintDaemonStatusOmitsVersionWhenMissing(t *testing.T) {
 }
 
 // TestRequireDaemonAuth pins the fail-fast contract for `daemon start`: a
-// user who never ran `multica login` must get an immediate, actionable error
+// user who never ran `delegora login` must get an immediate, actionable error
 // from the parent process instead of a 45s health poll against a child that
 // already died with "not authenticated".
 func TestRequireDaemonAuth(t *testing.T) {
 	t.Run("not logged in", func(t *testing.T) {
 		redirectTestHome(t, t.TempDir())
 		err := requireDaemonAuth("")
-		if err == nil || !strings.Contains(err.Error(), "multica login") {
-			t.Fatalf("requireDaemonAuth() = %v, want error mentioning 'multica login'", err)
+		if err == nil || !strings.Contains(err.Error(), "delegora login") {
+			t.Fatalf("requireDaemonAuth() = %v, want error mentioning 'delegora login'", err)
 		}
 	})
 
 	t.Run("not logged in with profile", func(t *testing.T) {
 		redirectTestHome(t, t.TempDir())
 		err := requireDaemonAuth("staging")
-		if err == nil || !strings.Contains(err.Error(), "multica login --profile staging") {
+		if err == nil || !strings.Contains(err.Error(), "delegora login --profile staging") {
 			t.Fatalf("requireDaemonAuth(staging) = %v, want error mentioning profile login hint", err)
 		}
 	})
@@ -280,7 +280,7 @@ func TestDaemonStartBackgroundUnauthenticatedFailsFast(t *testing.T) {
 	err := runDaemonStart(cmd, nil)
 	elapsed := time.Since(start)
 
-	if err == nil || !strings.Contains(err.Error(), "multica login --profile authtest-fail-fast") {
+	if err == nil || !strings.Contains(err.Error(), "delegora login --profile authtest-fail-fast") {
 		t.Fatalf("runDaemonStart() = %v, want not-logged-in error with login hint", err)
 	}
 	if elapsed > 10*time.Second {
@@ -355,12 +355,12 @@ func TestDaemonStartupFailureError(t *testing.T) {
 	t.Run("token rejected", func(t *testing.T) {
 		t.Parallel()
 		logPath := writeLog(t, "daemon.log", `18:29:58.416 INF authenticated component=daemon
-18:29:58.425 WRN auth token rejected by server — run 'multica login' to re-authenticate component=daemon error="POST /api/tokens/current/renew returned 401: {\"error\":\"invalid token\"}"
+18:29:58.425 WRN auth token rejected by server — run 'delegora login' to re-authenticate component=daemon error="POST /api/tokens/current/renew returned 401: {\"error\":\"invalid token\"}"
 list workspaces: GET /api/workspaces returned 401: {"error":"invalid token"}
 `)
 		err := daemonStartupFailureError(daemonStartupLogs{logPath: logPath}, nil, "", "http://localhost:8080")
 		msg := err.Error()
-		if !strings.Contains(msg, "rejected your login token") || !strings.Contains(msg, "multica login") {
+		if !strings.Contains(msg, "rejected your login token") || !strings.Contains(msg, "delegora login") {
 			t.Fatalf("error = %q, want token-rejected reason with login hint", msg)
 		}
 		if strings.Contains(msg, "component=daemon") {
@@ -372,7 +372,7 @@ list workspaces: GET /api/workspaces returned 401: {"error":"invalid token"}
 		t.Parallel()
 		logPath := writeLog(t, "daemon.log", "WRN auth token rejected by server error=\"returned 401\"\n")
 		err := daemonStartupFailureError(daemonStartupLogs{logPath: logPath}, nil, "staging", "http://localhost:8080")
-		if !strings.Contains(err.Error(), "multica login --profile staging") {
+		if !strings.Contains(err.Error(), "delegora login --profile staging") {
 			t.Fatalf("error = %q, want profile-scoped login hint", err)
 		}
 	})
@@ -503,7 +503,7 @@ func TestDaemonRestartUnauthenticatedFailsBeforeStopping(t *testing.T) {
 	stopped := fakeRunningDaemon(t, profile)
 
 	err := runDaemonRestart(newRestartTestCmd(t, profile), nil)
-	if err == nil || !strings.Contains(err.Error(), "multica login --profile restart-authtest") {
+	if err == nil || !strings.Contains(err.Error(), "delegora login --profile restart-authtest") {
 		t.Fatalf("runDaemonRestart() = %v, want not-logged-in error with login hint", err)
 	}
 	select {
@@ -577,7 +577,7 @@ func TestDaemonRestartRejectedTokenFailsBeforeStopping(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "rejected your login token") {
 		t.Fatalf("runDaemonRestart() = %v, want token-rejected error", err)
 	}
-	if !strings.Contains(err.Error(), "multica login --profile restart-401test") {
+	if !strings.Contains(err.Error(), "delegora login --profile restart-401test") {
 		t.Fatalf("runDaemonRestart() = %v, want profile login hint", err)
 	}
 	select {
@@ -681,16 +681,16 @@ func TestPrintDiskUsageOtherRootsHintSuggestsProfilesWithTasks(t *testing.T) {
 	if !strings.Contains(got, "Other workspace roots contain run directories:") {
 		t.Fatalf("hint output = %q, want profile suggestion header", got)
 	}
-	if !strings.Contains(got, "multica --profile two-tasks daemon disk-usage") {
+	if !strings.Contains(got, "delegora --profile two-tasks daemon disk-usage") {
 		t.Fatalf("hint output = %q, want two-tasks profile command", got)
 	}
-	if !strings.Contains(got, "multica --profile one-task daemon disk-usage") {
+	if !strings.Contains(got, "delegora --profile one-task daemon disk-usage") {
 		t.Fatalf("hint output = %q, want one-task profile command", got)
 	}
-	if !strings.Contains(got, "multica --profile 'space profile' daemon disk-usage") {
+	if !strings.Contains(got, "delegora --profile 'space profile' daemon disk-usage") {
 		t.Fatalf("hint output = %q, want shell-quoted profile command", got)
 	}
-	if !strings.Contains(got, "multica daemon disk-usage --all-profiles") {
+	if !strings.Contains(got, "delegora daemon disk-usage --all-profiles") {
 		t.Fatalf("hint output = %q, want --all-profiles tip", got)
 	}
 	if strings.Contains(got, "(0 run") {
@@ -720,7 +720,7 @@ func TestPrintDiskUsageOtherRootsHintFiresWhenCurrentRootNonEmpty(t *testing.T) 
 	}, "", "", false)
 
 	got := out.String()
-	if !strings.Contains(got, "multica --profile desktop-host daemon disk-usage") {
+	if !strings.Contains(got, "delegora --profile desktop-host daemon disk-usage") {
 		t.Fatalf("hint output = %q, want desktop-host suggestion even with a non-empty current root", got)
 	}
 }
@@ -738,7 +738,7 @@ func TestPrintDiskUsageOtherRootsHintSuggestsDefaultFromNamedProfile(t *testing.
 	}, "named", "", false)
 
 	got := out.String()
-	if !strings.Contains(got, "multica daemon disk-usage  #") {
+	if !strings.Contains(got, "delegora daemon disk-usage  #") {
 		t.Fatalf("hint output = %q, want default profile command", got)
 	}
 }
@@ -901,7 +901,7 @@ func writeDiskUsageFile(t *testing.T, path string) {
 // The daemon's auto-reload check runs `<binary> --version` and parses the result
 // back into a version string it compares against its own compile-time version
 // (MUL-3269). That only works while cobra's version template keeps rendering
-// "multica <version> ..." as its first line — a reasonable-looking edit here
+// "delegora <version> ..." as its first line — a reasonable-looking edit here
 // would leave the daemon reading a version that never matches, restarting on
 // every check, and nothing else in the suite would notice.
 func TestVersionTemplateMatchesDaemonProbe(t *testing.T) {

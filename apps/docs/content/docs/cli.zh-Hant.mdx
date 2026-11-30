@@ -38,7 +38,7 @@ irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps
 確認安裝成功：
 
 ```bash
-multica version
+delegora version
 ```
 
 ## 第一次連線
@@ -49,14 +49,14 @@ multica version
 <Tab value="Delegora Cloud">
 
 ```bash
-multica setup
+delegora setup
 ```
 
 </Tab>
 <Tab value="自託管例項">
 
 ```bash
-multica setup self-host \
+delegora setup self-host \
   --server-url https://api.example.com \
   --app-url https://app.example.com
 ```
@@ -67,14 +67,14 @@ multica setup self-host \
 `setup` 會儲存服務地址、開啟瀏覽器完成登入，並啟動守護程序。完成後檢查：
 
 ```bash
-multica auth status
-multica daemon status
+delegora auth status
+delegora daemon status
 ```
 
-如果只需要重新登入，不想覆蓋其他配置，執行 `multica login`。沒有瀏覽器的環境可以先在 Web 設定中建立個人訪問令牌，再輸入：
+如果只需要重新登入，不想覆蓋其他配置，執行 `delegora login`。沒有瀏覽器的環境可以先在 Web 設定中建立個人訪問令牌，再輸入：
 
 ```bash
-multica login --token
+delegora login --token
 ```
 
 命令會在終端中提示貼上令牌，避免把完整值留在 shell history 中。
@@ -84,8 +84,8 @@ multica login --token
 列出並切換預設工作區：
 
 ```bash
-multica workspace list
-multica workspace switch <slug>
+delegora workspace list
+delegora workspace switch <slug>
 ```
 
 之後的命令會使用這個工作區。單次命令可以透過 `--workspace-id` 臨時覆蓋，也可以設定 `MULTICA_WORKSPACE_ID`。
@@ -93,57 +93,57 @@ multica workspace switch <slug>
 邀請成員：
 
 ```bash
-multica workspace member invite teammate@example.com
-multica workspace member invite admin@example.com --role admin
+delegora workspace member invite teammate@example.com
+delegora workspace member invite admin@example.com --role admin
 ```
 
 ## 常用任務操作
 
 ```bash
 # 檢視和搜尋
-multica issue list
-multica issue get MUL-123
-multica issue search "登入失敗"
+delegora issue list
+delegora issue get MUL-123
+delegora issue search "登入失敗"
 
 # 建立和修改
-multica issue create --title "修復登入失敗"
-multica issue status MUL-123 in_progress
-multica issue assign MUL-123 --to "Backend Agent"
+delegora issue create --title "修復登入失敗"
+delegora issue status MUL-123 in_progress
+delegora issue assign MUL-123 --to "Backend Agent"
 
 # 評論和執行記錄
-multica issue comment list MUL-123
-multica issue comment add MUL-123 --content "請先檢查迴歸測試"
-multica issue comment update <comment-id> --expected-revision 2 --content "請檢查迴歸測試和釋出說明"
-multica issue runs MUL-123
+delegora issue comment list MUL-123
+delegora issue comment add MUL-123 --content "請先檢查迴歸測試"
+delegora issue comment update <comment-id> --expected-revision 2 --content "請檢查迴歸測試和釋出說明"
+delegora issue runs MUL-123
 ```
 
 長描述或評論從 stdin 讀取，避免處理換行和引號：
 
 ```bash
-multica issue create --title "升級說明" --description-stdin < notes.md
-multica issue comment add MUL-123 --content-stdin < review.md
-multica issue comment update <comment-id> --expected-revision 2 --content-file revised-review.md
+delegora issue create --title "升級說明" --description-stdin < notes.md
+delegora issue comment add MUL-123 --content-stdin < review.md
+delegora issue comment update <comment-id> --expected-revision 2 --content-file revised-review.md
 ```
 
 檢視某次執行的訊息、停止執行或重試：
 
 ```bash
-multica issue run-messages <task-id> --issue MUL-123
-multica issue cancel-task <task-id> --issue MUL-123
-multica issue rerun-task <run-id> --issue MUL-123
-multica issue rerun-task <run-id> --issue MUL-123 --fresh
+delegora issue run-messages <task-id> --issue MUL-123
+delegora issue cancel-task <task-id> --issue MUL-123
+delegora issue rerun-task <run-id> --issue MUL-123
+delegora issue rerun-task <run-id> --issue MUL-123 --fresh
 ```
 
 把評論插話到仍在進行中的執行，而不是排隊一個後續執行（僅限支援插話的執行；你的評論能啟動哪個 AI 代理，就能向它插話）：
 
 ```bash
-multica issue comment add MUL-123 --content-file note.md --steer <task-id>
-multica issue comment add MUL-123 --content-file note.md --steer-active
+delegora issue comment add MUL-123 --content-file note.md --steer <task-id>
+delegora issue comment add MUL-123 --content-file note.md --steer-active
 ```
 
 如果 `issue comment add` 逾時或連線中斷，留言可能已經儲存。在智慧體執行中，直接重新執行同一條指令是安全的：CLI 會根據執行、任務、父留言、內容和附件產生冪等鍵，伺服器會回傳已儲存的留言，不會再發一則。在其他情境下，每次嘗試都傳同一個 `--idempotency-key <key>` 即可獲得同樣的保護。舊版伺服器會忽略這個鍵。
 
-同一專案、同一父任務下已有標題相同（不區分大小寫，忽略多餘空格）且未關閉的任務時，`issue create` 會拒絕建立並給出那個任務。確實要再建一個，加 `--allow-duplicate`；要把一個任務標為另一個的重複，用 `multica issue status MUL-124 cancelled --duplicate-of MUL-123`。
+同一專案、同一父任務下已有標題相同（不區分大小寫，忽略多餘空格）且未關閉的任務時，`issue create` 會拒絕建立並給出那個任務。確實要再建一個，加 `--allow-duplicate`；要把一個任務標為另一個的重複，用 `delegora issue status MUL-124 cancelled --duplicate-of MUL-123`。
 
 一個任務要依次提交多個 PR 時，用 `issue create --title "..." --pr-auto-complete off` 或 `issue update <id> --pr-auto-complete off`，讓這個任務在 PR 合併後保持原狀態。用 `--pr-auto-complete on` 恢復工作區規則，從下一次 PR 事件起生效。`issue pull-requests <id>` 會顯示任務開關、工作區開關、目標狀態和判斷結果，沒有關聯 PR 時也會顯示。支援該欄位的伺服器會在建立交易內儲存開關；舊伺服器會補呼叫一次 PUT，失敗時 CLI 會提供已建立的任務 ID 和重試用的 update 命令，請勿重複建立。
 
@@ -152,9 +152,9 @@ multica issue comment add MUL-123 --content-file note.md --steer-active
 把相同修改套用到多條任務，也可用 `--ids-stdin` 從標準輸入逐行讀取任務編號或 UUID：
 
 ```bash
-multica issue batch update MUL-123 MUL-124 --priority high --add-label QA --dry-run
-multica issue batch update MUL-123 MUL-124 --priority high --add-label QA
-multica issue batch update MUL-123 MUL-124 --property "Severity=High" --unset-property Reviewer
+delegora issue batch update MUL-123 MUL-124 --priority high --add-label QA --dry-run
+delegora issue batch update MUL-123 MUL-124 --priority high --add-label QA
+delegora issue batch update MUL-123 MUL-124 --property "Severity=High" --unset-property Reviewer
 ```
 
 `--add-label` 和 `--remove-label` 不影響其他標籤；`--clear-labels` 會先清空標籤，再執行新增。`--property` 設定屬性，`--unset-property` 清空屬性；多值屬性會整體取代。也支援狀態、負責人、專案、日期、父任務和階段。加上 `--no-start` 可套用修改而不啟動 AI 代理執行。
@@ -166,8 +166,8 @@ multica issue batch update MUL-123 MUL-124 --property "Severity=High" --unset-pr
 刪除一條任務，或傳入多個任務編號、完整 UUID 批次刪除：
 
 ```bash
-multica issue delete MUL-123
-multica issue delete MUL-123 MUL-124 --yes --output json
+delegora issue delete MUL-123
+delegora issue delete MUL-123 MUL-124 --yes --output json
 ```
 
 刪除無法復原：評論和附件會被移除，進行中的執行會被取消，關聯的自動化執行會被標記為失敗，指向這些任務的重複標記會被清除；子任務會解除關聯，但不會被刪除。確認前會先解析所有 ID；遇到不存在或無權存取的任務時，命令會中止，不執行刪除。
@@ -177,7 +177,7 @@ multica issue delete MUL-123 MUL-124 --yes --output json
 `--dry-run` 會檢查擬刪除的任務和刪除權限，不寫入資料，也不要求確認：
 
 ```bash
-multica issue delete MUL-123 MUL-124 --dry-run --output json
+delegora issue delete MUL-123 MUL-124 --dry-run --output json
 ```
 
 ### 時間線
@@ -185,9 +185,9 @@ multica issue delete MUL-123 MUL-124 --dry-run --output json
 `issue get` 給出任務現在的狀態；`issue timeline` 按時間順序列出狀態、優先順序、負責人、標題、日期的改動和執行結果，並混排評論，用來回答"什麼時候進入 in_review""卡在當前狀態多久了"：
 
 ```bash
-multica issue timeline MUL-123 --action status_changed
-multica issue timeline MUL-123 --activity-only --output json
-multica issue timeline MUL-123 --since 2026-08-19T00:00:00Z
+delegora issue timeline MUL-123 --action status_changed
+delegora issue timeline MUL-123 --activity-only --output json
+delegora issue timeline MUL-123 --since 2026-08-19T00:00:00Z
 ```
 
 `--activity-only` 去掉評論，保留全部活動記錄；`--action` 只返回指定的動作，可重複，並隱含 `--activity-only`。伺服器讀取的歷史有上限，被截斷時 stderr 會列印警告，這時不要據此推算停留時長。
@@ -197,8 +197,8 @@ multica issue timeline MUL-123 --since 2026-08-19T00:00:00Z
 評論多的任務，AI 代理逐條讀取很費 token。先掃一遍執行緒，再展開需要的那一個：
 
 ```bash
-multica issue comment list MUL-123 --roots-only --summary --output json --compact
-multica issue comment list MUL-123 --thread <comment-id> --tail 5 --output json --compact
+delegora issue comment list MUL-123 --roots-only --summary --output json --compact
+delegora issue comment list MUL-123 --thread <comment-id> --tail 5 --output json --compact
 ```
 
 - `--roots-only` 只返回頂層評論，每條附帶回複數和最近活動時間。
@@ -207,22 +207,22 @@ multica issue comment list MUL-123 --thread <comment-id> --tail 5 --output json 
 - `--recent N` 返回最近活躍的 N 個執行緒，每個執行緒帶上全部回覆，回覆多時輸出可能很長。
 - 已解決的執行緒預設摺疊成首條評論和結論，需要原文時加 `--full`。
 
-列表也可以只取需要的欄位：`multica issue list --output json --fields id,identifier,title,status`。篩選在 CLI 本地完成，減少的是輸出和上下文，不是請求量。
+列表也可以只取需要的欄位：`delegora issue list --output json --fields id,identifier,title,status`。篩選在 CLI 本地完成，減少的是輸出和上下文，不是請求量。
 
 ### 喚醒
 
 喚醒讓 AI 代理在某個事件發生、某個條件成立或到點時開始一次普通執行。完整規則見[任務喚醒](/issue-wakeups)。
 
 ```bash
-multica issue wakeup events
-multica issue wakeup create MUL-123 --agent-id <agent-id> \
+delegora issue wakeup events
+delegora issue wakeup create MUL-123 --agent-id <agent-id> \
   --event comment.created --filter-actor-type member --filter-actor-id <user-id> \
   --instruction "對方回覆後，按回復內容更新報價單"
-multica issue wakeup create MUL-123 --agent-id <agent-id> \
+delegora issue wakeup create MUL-123 --agent-id <agent-id> \
   --kind every --every 1h --expires-in 72h \
   --instruction "檢查供應商是否回信"
-multica issue wakeup list MUL-123
-multica issue wakeup runs MUL-123 <wakeup-id>
+delegora issue wakeup list MUL-123
+delegora issue wakeup runs MUL-123 <wakeup-id>
 ```
 
 在終端裡以成員身份建立時需要 `--agent-id`；AI 代理在自己的執行中建立時預設喚醒它自己。
@@ -232,12 +232,12 @@ multica issue wakeup runs MUL-123 <wakeup-id>
 `chat wakeup` 僅供聊天執行中的 AI 代理使用，目標就是目前對話。不接受工作階段 ID，也不能從一般成員終端或任務執行中使用。使用者入口見[稍後跟進](/chat#follow-up-later)。
 
 ```bash
-multica chat wakeup create --title "Review ready" \
+delegora chat wakeup create --title "Review ready" \
   --until-issue MUL-123 --state in_review --expires-in 48h \
   --instruction "Summarize the result in this conversation"
-multica chat wakeup create --title "Check back in two hours" \
+delegora chat wakeup create --title "Check back in two hours" \
   --after 2h --instruction "Remind the user to review the result"
-multica chat wakeup list
+delegora chat wakeup list
 ```
 
 從單個 `--until-*` 條件、`--at` / `--after`、`--every` 中選一種。建立和更新都需要 `--title` 與 `--instruction`（或 `--instruction-file`）。`update` 會取代設定，並從更新時重新計算相對截止時間，但不能在條件、提醒和定期檢查之間切換。條件等待和檢查預設 24 小時，可用 `--expires-in` 或 `--expires-at` 設定，最長 7 天；單次提醒最遠 30 天，不接受到期參數。檢查間隔至少 10 分鐘，截止時間內最多容納 100 次檢查：`--every 10m` 搭配預設 24 小時會達到 144 次而被拒絕，需要加大間隔或提前截止時間，例如 `--expires-in 16h`。
@@ -249,23 +249,23 @@ multica chat wakeup list
 ## AI 代理和 skill
 
 ```bash
-multica agent list
-multica agent get <agent-id>
-multica agent create --help
-multica agent update <agent-id> --help
+delegora agent list
+delegora agent get <agent-id>
+delegora agent create --help
+delegora agent update <agent-id> --help
 
-multica skill list
-multica skill get <skill-id>
-multica skill import --url <skill-url>
-multica agent skills add <agent-id> --skill-ids <skill-id>
+delegora skill list
+delegora skill get <skill-id>
+delegora skill import --url <skill-url>
+delegora agent skills add <agent-id> --skill-ids <skill-id>
 ```
 
 匯入時遇到同名 skill，預設會停止且不修改現有內容。按意圖選擇：
 
 ```bash
-multica skill import --url <skill-url> --on-conflict overwrite
-multica skill import --url <skill-url> --on-conflict rename
-multica skill import --url <skill-url> --on-conflict skip
+delegora skill import --url <skill-url> --on-conflict overwrite
+delegora skill import --url <skill-url> --on-conflict rename
+delegora skill import --url <skill-url> --on-conflict skip
 ```
 
 `overwrite` 只允許 skill 的建立者使用，並保留原來的 ID 與 AI 代理繫結關係。
@@ -273,13 +273,13 @@ multica skill import --url <skill-url> --on-conflict skip
 環境變數和 MCP 配置常帶有 token。命令列裡直接寫值會留在 shell 歷史和 `ps` 輸出中，用 `-file` 或 `-stdin` 形式傳入：
 
 ```bash
-multica agent create --name "運營助手" --runtime-id <runtime-id> \
+delegora agent create --name "運營助手" --runtime-id <runtime-id> \
   --custom-env-file ./agent-env.json \
   --mcp-config-file ./mcp.json \
   --custom-args '["--max-turns", "40"]'
 
-multica agent env set <agent-id> --custom-env-stdin < agent-env.json
-multica agent update <agent-id> --mcp-config-file ./mcp.json
+delegora agent env set <agent-id> --custom-env-stdin < agent-env.json
+delegora agent update <agent-id> --mcp-config-file ./mcp.json
 ```
 
 - `--custom-env` 系列只在 `agent create` 中可用。之後修改用 `agent env set`，它整體替換原有變數，值寫成 `****` 的鍵保留原值。`agent env get` 和 `agent env set` 輸出的值都顯示為 `****`，要看原值（例如複製到另一個 AI 代理）請加 `--show-values`。
@@ -289,64 +289,64 @@ multica agent update <agent-id> --mcp-config-file ./mcp.json
 
 ### AI 代理執行記錄
 
-`multica agent tasks <agent-id> --limit 200` 返回最新一頁執行記錄。預設與最大分頁大小都是 200。還有更多執行記錄時，stderr 會印出一個 cursor；原樣帶入 `--before '<cursor>'` 即可讀取下一頁。`--output json` 維持陣列輸出，且只包含該頁的用量。
+`delegora agent tasks <agent-id> --limit 200` 返回最新一頁執行記錄。預設與最大分頁大小都是 200。還有更多執行記錄時，stderr 會印出一個 cursor；原樣帶入 `--before '<cursor>'` 即可讀取下一頁。`--output json` 維持陣列輸出，且只包含該頁的用量。
 
 對應的 `GET /api/agents/{id}/tasks` 端點接受 `limit` 和 `before`，返回的仍是 JSON 陣列。響應頭 `X-Agent-Tasks-Next-Cursor` 提供下一個 cursor；沒有這個響應頭就表示已是最後一頁。cursor 保留 `(created_at, id)` 的順序，包含時間戳精度。無效的 limit 或 cursor 返回 HTTP 400；超過 200 的 limit 會被截到 200。不跟著 cursor 翻頁的客戶端只會拿到最新的 200 筆執行記錄。
 
 ## 守護程序和執行時
 
 ```bash
-multica daemon start
-multica daemon stop
-multica daemon restart
-multica daemon status --output json
-multica daemon logs --follow
+delegora daemon start
+delegora daemon stop
+delegora daemon restart
+delegora daemon status --output json
+delegora daemon logs --follow
 
-multica runtime list
-multica runtime rename <runtime-id> "Office Mac"
-multica runtime usage <runtime-id>
-multica runtime activity <runtime-id>
+delegora runtime list
+delegora runtime rename <runtime-id> "Office Mac"
+delegora runtime usage <runtime-id>
+delegora runtime activity <runtime-id>
 ```
 
 ```bash
-multica daemon autostart enable
-multica runtime usage <runtime-id> --days 30
-multica runtime update <runtime-id> --target-version <version> --wait
-multica runtime profile create --display-name "內部 Claude 封裝" \
+delegora daemon autostart enable
+delegora runtime usage <runtime-id> --days 30
+delegora runtime update <runtime-id> --target-version <version> --wait
+delegora runtime profile create --display-name "內部 Claude 封裝" \
   --command-name ccms --runtime-type claude
 ```
 
-`daemon autostart` 為當前 profile 登記開機自啟，平臺差異見[開機自啟](/daemon-runtimes#autostart)。`runtime usage` 預設統計 90 天，`--days` 最多 365。`runtime update` 讓那臺電腦上的守護程序把 CLI 更新到指定版本。與在**執行時**頁面點選**更新**（忙碌時會[排隊等待閒置](/daemon-runtimes#updating-cli)）不同，這項請求不會排隊：如果機器正在執行任務，這次更新會直接失敗，而不會等待。`--wait` 等待更新結束；更新失敗、更新逾時或等待本身逾時時，命令會以非零狀態退出。`runtime profile create` 用 `--runtime-type` 指定相容的工具（舊的 `--protocol-family` 仍可用）；固定引數目前只能在網頁端填寫。 `runtime profile create` 預設綁定目前機器；使用 `--daemon-id <id>` 可以選擇另一臺已登記的本機。 舊配置可以透過 `multica runtime profile update <profile-id> --daemon-id <id>` 綁定機器。
+`daemon autostart` 為當前 profile 登記開機自啟，平臺差異見[開機自啟](/daemon-runtimes#autostart)。`runtime usage` 預設統計 90 天，`--days` 最多 365。`runtime update` 讓那臺電腦上的守護程序把 CLI 更新到指定版本。與在**執行時**頁面點選**更新**（忙碌時會[排隊等待閒置](/daemon-runtimes#updating-cli)）不同，這項請求不會排隊：如果機器正在執行任務，這次更新會直接失敗，而不會等待。`--wait` 等待更新結束；更新失敗、更新逾時或等待本身逾時時，命令會以非零狀態退出。`runtime profile create` 用 `--runtime-type` 指定相容的工具（舊的 `--protocol-family` 仍可用）；固定引數目前只能在網頁端填寫。 `runtime profile create` 預設綁定目前機器；使用 `--daemon-id <id>` 可以選擇另一臺已登記的本機。 舊配置可以透過 `delegora runtime profile update <profile-id> --daemon-id <id>` 綁定機器。
 
-刪除仍繫結活躍 AI 代理的執行時時，命令預設拒絕。`multica runtime delete <id> --cascade` 會解綁這些 AI 代理、保留其配置與歷史記錄，並取消它們的活動執行。
+刪除仍繫結活躍 AI 代理的執行時時，命令預設拒絕。`delegora runtime delete <id> --cascade` 會解綁這些 AI 代理、保留其配置與歷史記錄，並取消它們的活動執行。
 
 執行機制和自定義 profile 見[守護程序與執行時](/daemon-runtimes)。
 
 ## 環境 [#environments]
 
 ```bash
-multica env start web
-multica env start web --wait=false
-multica env list
-multica env stop web
+delegora env start web
+delegora env start web --wait=false
+delegora env list
+delegora env stop web
 ```
 
-`multica env`（完整寫法 `multica environment`）啟動倉庫在 `.multica/environments.toml` 裡宣告的環境。環境由守護程序託管，執行結束後繼續執行，顯示在任務側欄裡，TTL 到期時停止。`start` 會等環境能回應後印出它的 URL。這些命令使用目前執行的憑據，所以只能在 AI 代理的執行中使用；在你自己的電腦上請用任務側欄。檔案格式和範例見[環境](/environments)。
+`delegora env`（完整寫法 `delegora environment`）啟動倉庫在 `.multica/environments.toml` 裡宣告的環境。環境由守護程序託管，執行結束後繼續執行，顯示在任務側欄裡，TTL 到期時停止。`start` 會等環境能回應後印出它的 URL。這些命令使用目前執行的憑據，所以只能在 AI 代理的執行中使用；在你自己的電腦上請用任務側欄。檔案格式和範例見[環境](/environments)。
 
 ## 專案、工作區和自動化
 
 ```bash
-multica project create --title "618 活動" --lead "李雷" \
+delegora project create --title "618 活動" --lead "李雷" \
   --repo https://github.com/acme/campaign-site
-multica project resource add <project-id> --type github_repo \
+delegora project resource add <project-id> --type github_repo \
   --url https://github.com/acme/brand-assets --default-branch-hint main
 
-multica workspace create --name "運營部" --slug ops --issue-prefix OPS
-multica workspace update --context-stdin < team-context.md
+delegora workspace create --name "運營部" --slug ops --issue-prefix OPS
+delegora workspace update --context-stdin < team-context.md
 
-multica autopilot create --title "每週銷售週報" --agent "運營助手" \
+delegora autopilot create --title "每週銷售週報" --agent "運營助手" \
   --mode create_issue --issue-title-template "銷售週報 {{date}}"
-multica autopilot trigger-add <autopilot-id> --cron "0 9 * * 1" --timezone Asia/Shanghai
+delegora autopilot trigger-add <autopilot-id> --cron "0 9 * * 1" --timezone Asia/Shanghai
 ```
 
 - `--lead` 接受成員或 AI 代理的名稱。`--default-branch-hint` 只告訴 AI 代理倉庫的預設分支，不會切換分支。
@@ -381,10 +381,10 @@ multica autopilot trigger-add <autopilot-id> --cron "0 9 * * 1" --timezone Asia/
 這個範例接收 PR 評審提交和所有 push 事件。省略 `actions` 或使用空的 actions 陣列，表示接收該事件的所有 action。
 
 ```bash
-multica autopilot trigger-add <autopilot-id> --kind webhook --event-filters-file filters.json
-multica autopilot trigger-list <autopilot-id> --full-id
-multica autopilot trigger-update <autopilot-id> <trigger-id> --event-filters-file filters.json
-multica autopilot get <autopilot-id> --output json
+delegora autopilot trigger-add <autopilot-id> --kind webhook --event-filters-file filters.json
+delegora autopilot trigger-list <autopilot-id> --full-id
+delegora autopilot trigger-update <autopilot-id> <trigger-id> --event-filters-file filters.json
+delegora autopilot get <autopilot-id> --output json
 ```
 
 更新時，檔案內容會替換整組過濾條件。不傳這兩個過濾引數就保留原值，修改標籤或啟停觸發器時也一樣。`autopilot get` 在頂層 `triggers` 陣列中返回過濾條件。
@@ -392,7 +392,7 @@ multica autopilot get <autopilot-id> --output json
 要刪除全部過濾條件、恢復接收所有事件，使用僅限更新的引數：
 
 ```bash
-multica autopilot trigger-update <autopilot-id> <trigger-id> --clear-event-filters
+delegora autopilot trigger-update <autopilot-id> <trigger-id> --clear-event-filters
 ```
 
 `--clear-event-filters` 與 `--event-filters-file` 不能同時使用。頂層為 `null` 或空陣列、包含未知欄位、無效 JSON 或空白事件/action 名稱的檔案會被拒絕。這些引數只適用於 Webhook 觸發器；建立時不傳過濾檔案則接收所有事件。事件匹配方式見[自動化](/autopilots#事件過濾)。
@@ -421,7 +421,7 @@ multica autopilot trigger-update <autopilot-id> <trigger-id> --clear-event-filte
 | `config` | 檢視或修改當前 CLI profile 的本地配置 |
 | `update`、`version` | 更新 CLI 或檢視版本 |
 
-`multica chat` 讀取的是**AI 代理當前正在處理的外部聊天會話**，主要供聊天整合中的 AI 代理使用，不能用來瀏覽任意工作區對話。
+`delegora chat` 讀取的是**AI 代理當前正在處理的外部聊天會話**，主要供聊天整合中的 AI 代理使用，不能用來瀏覽任意工作區對話。
 
 ## ID 和輸出格式
 
@@ -432,29 +432,29 @@ multica autopilot trigger-update <autopilot-id> <trigger-id> --clear-event-filte
 許多命令支援結構化輸出：
 
 ```bash
-multica issue list --output json
-multica agent list --output json
+delegora issue list --output json
+delegora agent list --output json
 ```
 
-指令碼使用 JSON 輸出，不解析面向終端的表格。各命令支援的輸出格式和分頁引數以 `multica <command> --help` 為準。
+指令碼使用 JSON 輸出，不解析面向終端的表格。各命令支援的輸出格式和分頁引數以 `delegora <command> --help` 為準。
 
 ## Profile 與配置
 
 預設配置儲存在 `~/.multica/config.json`。使用 `--profile <name>` 可以隔離另一套服務地址、令牌、預設工作區和守護程序狀態：
 
 ```bash
-multica setup self-host --profile staging \
+delegora setup self-host --profile staging \
   --server-url https://api.staging.example.com \
   --app-url https://app.staging.example.com
 
-multica issue list --profile staging
+delegora issue list --profile staging
 ```
 
 命名 profile 儲存在 `~/.multica/profiles/<name>/config.json`。檢視當前值：
 
 ```bash
-multica config show
-multica config show --profile staging
+delegora config show
+delegora config show --profile staging
 ```
 
 <Callout type="warning">
@@ -463,7 +463,7 @@ CLI 配置檔案包含可代表你訪問 Delegora 的令牌。不要提交到倉
 
 ## 命令參考
 
-下表覆蓋當前全部頂層命令，按 CLI 自身的分組排列。所有命令都接受全域性 flag `--server-url`、`--workspace-id`、`--profile` 和 `--debug`。`--output` 是逐命令註冊的 flag，預設格式因命令而異：`list` 類預設表格，`get`、`create` 類多預設 JSON。完整引數以 `multica <command> --help` 為準。
+下表覆蓋當前全部頂層命令，按 CLI 自身的分組排列。所有命令都接受全域性 flag `--server-url`、`--workspace-id`、`--profile` 和 `--debug`。`--output` 是逐命令註冊的 flag，預設格式因命令而異：`list` 類預設表格，`get`、`create` 類多預設 JSON。完整引數以 `delegora <command> --help` 為準。
 
 ### 任務附件
 
@@ -531,7 +531,7 @@ CLI 配置檔案包含可代表你訪問 Delegora 的令牌。不要提交到倉
 | | `runs <id>` | 檢視執行歷史 | |
 | | `trigger-add/trigger-update/trigger-delete/trigger-rotate-url` | 管理定時和 webhook 觸發器 | `trigger-add`：`--kind`（`schedule` 或 `webhook`）、`--cron`、`--timezone`（預設 UTC）、`--label` |
 | `workspace` | `list/get/create/update/switch` | 管理工作區；`switch` 設定當前 profile 的預設工作區；AI 代理執行時 `list` 只回傳所在工作區 | `create`：`--name`、`--slug`（均必填）、`--issue-prefix`、`--description`、`--context` / `--context-stdin`；`update` 可改除 slug 外的同類欄位 |
-| | `mcp list/add/update/remove` | 管理工作區的 MCP 服務庫 | 寫操作需要 owner/admin。這裡新增的服務不會分配給任何 agent——用 `multica agent mcp add` 分配給某個 agent。`list` 只列出名稱與 transport；儲存的條目是只寫的，任何角色都讀不回。`--server-config-file` / `--server-config-stdin` 避免 token 進入 shell 歷史 |
+| | `mcp list/add/update/remove` | 管理工作區的 MCP 服務庫 | 寫操作需要 owner/admin。這裡新增的服務不會分配給任何 agent——用 `delegora agent mcp add` 分配給某個 agent。`list` 只列出名稱與 transport；儲存的條目是只寫的，任何角色都讀不回。`--server-config-file` / `--server-config-stdin` 避免 token 進入 shell 歷史 |
 | | `member list/invite <email>` | 檢視成員、發出邀請 | `invite`：`--role`（member 或 admin，預設 member） |
 | `repo` | `list/add/remove/checkout` | 管理工作區倉庫並檢出到本機 | `--url`（可重複）；`checkout`：`--ref` |
 | `skill` | `list/get/create/update/delete` | 管理 skill | `get`：`--with-content`（預設只回傳後設資料和 `revision`）；`update`：`--base-revision`（取自 `skill get`，內容已變更時回傳 HTTP 409 拒絕覆寫） |

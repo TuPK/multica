@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes every text copy of the brand geometry from packages/ui/lib/multica-brand.ts:
 // favicons, the PWA icon source, the README wordmark SVGs, the mobile wordmark and
-// the inline SVG on the `multica login` callback page.
+// the inline SVG on the `delegora login` callback page.
 //
 //   node scripts/brand/sync.mjs           rewrite the copies
 //   node scripts/brand/sync.mjs --check   exit 1 if any copy drifted (CI)
