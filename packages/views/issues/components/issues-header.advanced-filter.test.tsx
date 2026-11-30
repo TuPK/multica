@@ -88,6 +88,8 @@ describe("IssueFilterMenu search", () => {
     fireEvent.click(trigger);
     const search = await screen.findByPlaceholderText("Filter...");
     await screen.findByRole("menuitemcheckbox", { name: other });
+    // The menu moves focus as it finishes opening; a click puts it in the search box before typing.
+    await user.click(search);
 
     await user.type(search, query);
     expect(search).toHaveValue(query);
