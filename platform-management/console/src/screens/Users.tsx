@@ -18,6 +18,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";
 import { EmptyState } from "../components/EmptyState";
+import { CreateUserDialog } from "./CreateUserDialog";
 import { useMe, useUsers } from "../api/hooks";
 import type { User } from "../api/schemas";
 import { t } from "../i18n";
@@ -28,9 +29,11 @@ interface UsersProps {
 
 export function Users({ onSelectUser }: UsersProps) {
   const [search, setSearch] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
   const { data: me } = useMe();
   const canControlAccount = me?.role === "system_admin" || me?.role === "support";
   const canDeleteAccount = me?.role === "system_admin";
+  const canCreateUser = me?.role === "system_admin" || me?.role === "admin";
   const {
     data,
     isLoading,
@@ -50,7 +53,23 @@ export function Users({ onSelectUser }: UsersProps) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("Users")} />
+      <PageHeader
+        title={t("Users")}
+        actions={
+          canCreateUser ? (
+            <Button label={t("Create user")} variant="primary" size="sm" onClick={() => setCreateOpen(true)} />
+          ) : undefined
+        }
+      />
+
+      {canCreateUser && (
+        <CreateUserDialog
+          isOpen={createOpen}
+          onOpenChange={setCreateOpen}
+          isSystemAdmin={me?.role === "system_admin"}
+          ownTenantId={me?.tenant_id ?? null}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full max-w-sm">

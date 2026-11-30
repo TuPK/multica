@@ -346,6 +346,7 @@ func TestRouteRoles(t *testing.T) {
 		"GET /api/platform/tenants/{id}/policy": {sa, ta, support},
 		"POST /api/platform/tenants":            systemOnly,
 		"POST /api/platform/tenants/{id}/users": systemOnly,
+		"POST /api/platform/users":              {sa, ta},
 	}
 	seen := map[string]bool{}
 	for _, rt := range routeTable() {

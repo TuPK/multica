@@ -740,6 +740,28 @@ export function useResetUserMfa() {
   });
 }
 
+/**
+ * Variables: `{ email, name?, role?, tenant_id? }`. An empty role makes an account
+ * with no staff role. Rejects with `user_exists` when the email has an account.
+ */
+export function useCreateUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: {
+      email: string;
+      name?: string;
+      role?: SettableStaffRole | "";
+      tenant_id?: string;
+    }): Promise<void> => {
+      const body: Record<string, unknown> = { email: vars.email, name: vars.name ?? "" };
+      if (vars.role) body.role = vars.role;
+      if (vars.role === "admin" && vars.tenant_id) body.tenant_id = vars.tenant_id;
+      await platformFetch("/users", { method: "POST", body });
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.userLists(), platformKeys.staff(), platformKeys.audits()]),
+  });
+}
+
 // Staff
 
 /** The active staff, as a flat array. Admin only; any other role gets a 404 error. */

@@ -444,6 +444,9 @@ type Tx interface {
 	UserIDByEmail(ctx context.Context, email string) (id string, found bool, err error)
 	// UserEmail returns found == false for an unknown account.
 	UserEmail(ctx context.Context, id string) (email string, found bool, err error)
+	// CreateUser inserts an approved account for a lower-cased email and returns
+	// its id. created is false when the email already has an account.
+	CreateUser(ctx context.Context, name, email string) (id string, created bool, err error)
 	// Account reads the account row and locks it.
 	Account(ctx context.Context, userID string) (a Account, found bool, err error)
 	// SetAccountStatus upserts the account row. It leaves sessions_valid_after

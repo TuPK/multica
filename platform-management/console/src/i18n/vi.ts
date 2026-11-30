@@ -1162,4 +1162,10 @@ export const vi: Record<string, string> = {
   "Your own account cannot be changed here": "Không thể đổi tài khoản của chính bạn tại đây",
   "{0} leaves this tenant. It is not deleted.": "{0} rời tenant này. Workspace không bị xóa.",
   "{0} updated, {1} skipped.": "Đã cập nhật {0}, bỏ qua {1}.",
+  "Create user": "Tạo người dùng",
+  "No staff role": "Không có vai trò nhân viên",
+  "Name (optional)": "Tên (không bắt buộc)",
+  "Creates an admin of your tenant.": "Tạo một quản trị viên của tenant của bạn.",
+  "A staff role gives console access. Without one, the account has no console access.": "Vai trò nhân viên cấp quyền truy cập console. Không chọn vai trò thì tài khoản không có quyền truy cập console.",
+  "Failed to create user": "Không tạo được người dùng",
 };

@@ -507,7 +507,11 @@ type fakeStore struct {
 	// tenantNames names each tenant.
 	links       map[string]string
 	tenantNames map[string]string
+	// createdUsers holds the accounts CreateUser made, in order.
+	createdUsers []fakeCreatedUser
 }
+
+type fakeCreatedUser struct{ id, email, name string }
 
 type fakeExport struct {
 	ws string
@@ -649,6 +653,18 @@ func (t *fakeTx) UserIDByEmail(_ context.Context, email string) (string, bool, e
 		}
 	}
 	return "", false, nil
+}
+
+func (t *fakeTx) CreateUser(_ context.Context, name, email string) (string, bool, error) {
+	for _, e := range t.s.users {
+		if e == email {
+			return "", false, nil
+		}
+	}
+	id := fmt.Sprintf("dddddddd-0000-4000-8000-%012d", len(t.s.users)+1)
+	t.s.users[id] = email
+	t.s.createdUsers = append(t.s.createdUsers, fakeCreatedUser{id: id, email: email, name: name})
+	return id, true, nil
 }
 
 func (t *fakeTx) UserEmail(_ context.Context, id string) (string, bool, error) {

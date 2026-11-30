@@ -52,6 +52,7 @@ export const AUDIT_ACTIONS = [
   "staff.removed",
   "staff.role_changed",
   "staff.tenant_assigned",
+  "user.created",
   "member.staff_add_requested",
   "member.staff_added",
   "member.staff_add_failed",
