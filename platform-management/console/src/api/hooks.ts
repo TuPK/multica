@@ -2266,6 +2266,58 @@ export function useCreateTenant() {
   });
 }
 
+/**
+ * Put a workspace under a tenant (system_admin). Without `confirmMove` the API
+ * answers 409 `workspace_in_other_tenant` when the workspace belongs to another
+ * tenant; retry with `confirmMove: true` only after the user agrees to move it.
+ * Route: POST /api/platform/tenants/{id}/workspaces (tenant-members session).
+ */
+export function useAssignWorkspaceToTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; workspaceId: string; confirmMove: boolean }): Promise<void> => {
+      await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/workspaces`, {
+        method: "POST",
+        body: { workspace_id: vars.workspaceId, confirm_move: vars.confirmMove },
+      });
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenants(),
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.workspaces(),
+        platformKeys.workspace(vars.workspaceId),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
+/**
+ * Put a user under a tenant (system_admin). Same 409 contract as
+ * `useAssignWorkspaceToTenant`, with `user_in_other_tenant`.
+ * Route: POST /api/platform/tenants/{id}/users (tenant-members session).
+ */
+export function useAssignUserToTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; userId: string; confirmMove: boolean }): Promise<void> => {
+      await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/users`, {
+        method: "POST",
+        body: { user_id: vars.userId, confirm_move: vars.confirmMove },
+      });
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenants(),
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.tenantUsersAll(vars.tenantId),
+        platformKeys.users(),
+        platformKeys.user(vars.userId),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
 /** List quota increase requests (all for system_admin/billing; own tenant for admin). */
 export function useQuotaRequests(filters: QuotaRequestFilters = {}, enabled = true) {
   const f = clean(filters);

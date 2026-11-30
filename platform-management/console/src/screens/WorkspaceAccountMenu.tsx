@@ -8,6 +8,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ArrowUpCircle, Ban, CalendarClock, CheckCircle2, Download, Lock, RotateCcw, Trash2, UserPlus } from "@delegora/ui/icons";
 import { ConfirmReasonDialog } from "../components/ConfirmReasonDialog";
+import { QuickAssignWorkspaceTenantDialog } from "./QuickAssignDialogs";
 import { RowActions, type RowAction } from "../components/RowActions";
 import { TypeToConfirmDialog } from "../components/TypeToConfirmDialog";
 import { getApiErrorMessage } from "../api/client";
@@ -41,6 +42,8 @@ interface WorkspaceAccountMenuProps {
   workspaceSlug: string;
   workspaceStatus: string;
   role: StaffRole | undefined;
+  // Set only by the workspaces list: quick-assign the workspace to a tenant.
+  quickAssign?: { tenantId: string; tenantName: string };
 }
 
 // The workspace actions that used to sit in the workspace detail header. They
@@ -52,6 +55,7 @@ export function WorkspaceAccountMenu({
   workspaceSlug,
   workspaceStatus,
   role,
+  quickAssign,
 }: WorkspaceAccountMenuProps) {
   const canChangeStatus = role === "system_admin" || role === "admin" || role === "support";
   const canEditSubscription = role === "billing" || role === "system_admin";
@@ -90,6 +94,8 @@ export function WorkspaceAccountMenu({
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const [quickTenantOpen, setQuickTenantOpen] = useState(false);
 
   const availableStatuses = [
     { value: "active", label: t("Active") },
@@ -248,6 +254,9 @@ export function WorkspaceAccountMenu({
   if (canRequestQuota) {
     actions.push({ label: t("Request quota increase"), icon: ArrowUpCircle, onSelect: () => handleOpenQuotaDialog() });
   }
+  if (quickAssign) {
+    actions.push({ label: t("Quick assign to tenant"), onSelect: () => setQuickTenantOpen(true) });
+  }
   if (canDeleteWorkspace) {
     actions.push({ label: t("Delete workspace"), icon: Trash2, destructive: true, onSelect: handleOpenDeleteDialog });
   }
@@ -255,6 +264,15 @@ export function WorkspaceAccountMenu({
   return (
     <>
       <RowActions label={t("workspace {0}", workspaceName)} actions={actions} />
+      {quickTenantOpen && quickAssign && (
+        <QuickAssignWorkspaceTenantDialog
+          workspaceId={workspaceId}
+          workspaceName={workspaceName}
+          currentTenantId={quickAssign.tenantId}
+          currentTenantName={quickAssign.tenantName}
+          onClose={() => setQuickTenantOpen(false)}
+        />
+      )}
       {exportError && <Banner status="error" role="alert" title={exportError} />}
 
       {subDialogOpen && subscriptionQuery.data && (

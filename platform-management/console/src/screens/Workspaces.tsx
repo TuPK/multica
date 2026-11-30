@@ -287,6 +287,11 @@ export function Workspaces({ onSelectWorkspace, userRole }: WorkspacesProps) {
                                   workspaceSlug={ws.slug || ws.id}
                                   workspaceStatus={ws.status}
                                   role={effectiveRole}
+                                  quickAssign={
+                                    effectiveRole === "system_admin"
+                                      ? { tenantId: ws.tenant_id, tenantName: ws.tenant_name || ws.tenant_id }
+                                      : undefined
+                                  }
                                 />
                               </TableCell>
                             </TableRow>
