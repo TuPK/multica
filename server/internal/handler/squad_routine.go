@@ -220,7 +220,7 @@ func (h *Handler) CreateSquadRoutine(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !canManageSquad(actor, squad) {
+	if !h.canManageSquad(r, actor, squad) {
 		writeError(w, http.StatusForbidden, "only the squad's creator or a workspace admin can change its routines")
 		return
 	}
@@ -431,7 +431,7 @@ func (h *Handler) DeleteSquadRoutine(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !canManageSquad(member, squad) {
+	if !h.canManageSquad(r, member, squad) {
 		writeError(w, http.StatusForbidden, "only the squad's creator or a workspace admin can change its routines")
 		return
 	}

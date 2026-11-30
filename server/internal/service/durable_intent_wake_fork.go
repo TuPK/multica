@@ -34,7 +34,10 @@ func (s *TaskService) EnqueueIntentDecisionRun(ctx context.Context, issueID, age
 	if err := guardIssueNotInTriage(ctx, s.Queries, issue.ID, OriginDerived); err != nil {
 		return err
 	}
-	overlay := s.buildRuntimeMCPOverlay(ctx, actorID, agent)
+	overlay, err := s.buildRuntimeMCPOverlay(ctx, actorID, agent)
+	if err != nil {
+		return err
+	}
 	_, err = s.Queries.CreateWakeupTask(ctx, db.CreateWakeupTaskParams{
 		ID:                   dbid.NewV7(),
 		AgentID:              agent.ID,

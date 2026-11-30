@@ -275,7 +275,7 @@ func (h *Handler) promoteQueuedIssue(ctx context.Context, prev db.Issue) bool {
 	}
 
 	writeCtx := withWakeupHandedTo(ctx, h.handedToAgent(ctx, prev, params, handoff != nil))
-	issue, err := h.updateIssueWithStatusGuard(writeCtx, prev.WorkspaceID, target, params)
+	issue, _, err := h.updateIssueWithStatusGuard(writeCtx, prev.WorkspaceID, target, params, nil, handoff != nil)
 	if err != nil {
 		if !errors.Is(err, pgx.ErrNoRows) {
 			slog.Warn("queue promote: write failed", "error", err, "issue_id", uuidToString(prev.ID))

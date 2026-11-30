@@ -412,7 +412,7 @@ func (q *Queries) GetWorkspaceKnowledge(ctx context.Context, workspaceID pgtype.
 }
 
 const getWorkspaceMcpServerByName = `-- name: GetWorkspaceMcpServerByName :one
-SELECT id, workspace_id, name, config, created_by, created_at, updated_at FROM workspace_mcp_server WHERE workspace_id = $1 AND name = $2
+SELECT id, workspace_id, name, config, created_by, created_at, updated_at, config_sealed FROM workspace_mcp_server WHERE workspace_id = $1 AND name = $2
 `
 
 type GetWorkspaceMcpServerByNameParams struct {
@@ -431,6 +431,7 @@ func (q *Queries) GetWorkspaceMcpServerByName(ctx context.Context, arg GetWorksp
 		&i.CreatedBy,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.ConfigSealed,
 	)
 	return i, err
 }

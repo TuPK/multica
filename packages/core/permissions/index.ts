@@ -18,6 +18,7 @@ export {
   canAssignAgentToIssue,
   canEditAgent,
   canManageKnowledge,
+  canPurgeRunLog,
   type PermissionGrant,
   type PermissionKey,
 } from "./rules";

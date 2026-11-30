@@ -22,6 +22,7 @@ type ModalType =
   | "issue-run-confirm"
   | "issue-workflow-handoff"
   | "issue-save-to-knowledge"
+  | "keyboard-shortcuts"
   | null;
 
 // Each reason is a Cloud-enforced limit whose recovery dialog offers billing

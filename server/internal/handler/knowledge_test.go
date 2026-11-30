@@ -32,7 +32,7 @@ func useKnowledge(t *testing.T) *knowledge.Fake {
 	fake := knowledge.NewFake()
 	previous := testHandler.Knowledge
 	testHandler.Knowledge = &service.KnowledgeService{
-		Queries: testHandler.Queries, DB: testPool, Client: fake, Box: box,
+		Queries: testHandler.Queries, DB: testPool, Client: fake, Box: box, McpLibrary: testHandler,
 		Embedding: knowledge.EmbeddingModelSpec{Name: "bge-m3", Provider: "ollama", BaseURL: "http://ollama.test", Dimension: 1024},
 		UIURL:     "http://ui.test",
 	}

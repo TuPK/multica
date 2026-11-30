@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -278,7 +279,7 @@ func (p *packRehearsal) drive(request db.Issue, doc map[string]any, verdict func
 			}
 		case issueworkflow.StepKindManual:
 			edge := asMaps(step["edges"])[0]["id"].(string)
-			if _, err := testHandler.ExitFlow(ctx, loadIssueRow(p.t, uuidToString(request.ID)), edge, memberActor(p.t, testUserID)); err != nil {
+			if _, err := testHandler.ExitFlow(httptest.NewRequest(http.MethodPost, "/", nil).WithContext(ctx), loadIssueRow(p.t, uuidToString(request.ID)), edge, memberActor(p.t, testUserID)); err != nil {
 				p.t.Fatalf("take the exit %q of %q: %v", edge, state.Step, err)
 			}
 		default:

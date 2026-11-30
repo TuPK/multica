@@ -78,7 +78,7 @@ func (h *Handler) InitiateRuntimeQuickstart(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	if !canEditRuntime(member, rt) {
+	if !h.canEditRuntime(r, member, rt) {
 		writeError(w, http.StatusForbidden, "only runtime owners and workspace admins can run quickstart")
 		return
 	}
@@ -132,7 +132,7 @@ func (h *Handler) GetRuntimeQuickstart(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "quickstart not found")
 		return
 	}
-	if !canEditRuntime(member, rt) && row.InitiatorUserID != member.UserID {
+	if !h.canEditRuntime(r, member, rt) && row.InitiatorUserID != member.UserID {
 		writeError(w, http.StatusForbidden, "only runtime owners, workspace admins, and the quickstart initiator can view this quickstart")
 		return
 	}

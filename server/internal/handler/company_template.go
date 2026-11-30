@@ -83,7 +83,7 @@ func (h *Handler) ApplyCompanyTemplate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load the runtime")
 		return
 	}
-	if !canUseRuntimeForAgent(member, runtime) {
+	if !h.canUseRuntimeForAgent(r, member, runtime) {
 		writeError(w, http.StatusForbidden, "you cannot use this runtime for an agent")
 		return
 	}

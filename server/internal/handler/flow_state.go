@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -416,12 +417,13 @@ func flowClosedBy(task db.Issue, last db.ListFlowManualActionsRow) *IssueFlowClo
 
 // fillFlowViewer says what the reader of the state may do: whether they manage the
 // squad that runs the request, and which open tasks they may close.
-func (h *Handler) fillFlowViewer(ctx context.Context, request db.Issue, state *IssueFlowStateResponse, actor flowActor) {
+func (h *Handler) fillFlowViewer(r *http.Request, request db.Issue, state *IssueFlowStateResponse, actor flowActor) {
+	ctx := r.Context()
 	run, err := h.loadFlowRun(ctx, h.Queries, request)
 	if err != nil {
 		return
 	}
-	manages := actor.Member != nil && h.canManageFlowRequest(ctx, *actor.Member, run)
+	manages := actor.Member != nil && h.canManageFlowRequest(r, *actor.Member, run)
 	state.Viewer.CanManage = manages
 	for _, t := range state.Tasks {
 		if t.ClosedAt != nil {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"sort"
@@ -312,7 +313,7 @@ func memberActor(t *testing.T, userID string) flowActor {
 // exit takes a manual exit as the actor.
 func (r *graphRig) exit(request db.Issue, edge string, actor flowActor) (IssueFlowStateResponse, error) {
 	r.t.Helper()
-	return testHandler.ExitFlow(context.Background(), loadIssueRow(r.t, uuidToString(request.ID)), edge, actor)
+	return testHandler.ExitFlow(httptest.NewRequest(http.MethodPost, "/", nil), loadIssueRow(r.t, uuidToString(request.ID)), edge, actor)
 }
 
 func (r *graphRig) mustExit(request db.Issue, edge string, actor flowActor) IssueFlowStateResponse {

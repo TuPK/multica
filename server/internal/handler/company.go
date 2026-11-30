@@ -543,7 +543,7 @@ func (h *Handler) PutCompanySeats(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "squad not found or archived: "+uuidToString(t.squadID))
 			return
 		}
-		if !canManageSquad(member, squad) {
+		if !h.canManageSquad(r, member, squad) {
 			writeError(w, http.StatusForbidden, "insufficient permissions")
 			return
 		}

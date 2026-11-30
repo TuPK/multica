@@ -188,7 +188,7 @@ func (h *Handler) chooseCreateFlow(w http.ResponseWriter, r *http.Request, req C
 			return nil, false, false
 		}
 		if req.FlowTrial {
-			if !h.canRehearseSquad(r.Context(), creatorID, workspaceID, assigneeType, assigneeID) {
+			if !h.canRehearseSquad(r, creatorID, workspaceID, assigneeType, assigneeID) {
 				writeErrorCode(w, http.StatusForbidden, "flow_forbidden", "only the members who manage the squad can rehearse a workflow")
 				return nil, false, false
 			}
@@ -305,7 +305,7 @@ func (h *Handler) checkBatchFlow(w http.ResponseWriter, r *http.Request, req Bat
 					return "", flowActor{}, false
 				}
 			}
-			if err := h.checkFlowWrite(r.Context(), prevIssue, check, batchOutcome, batchActor); err != nil {
+			if err := h.checkFlowWrite(r, prevIssue, check, batchOutcome, batchActor); err != nil {
 				if writeFlowRejection(w, err) {
 					return "", flowActor{}, false
 				}

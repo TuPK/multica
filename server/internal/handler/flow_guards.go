@@ -207,12 +207,13 @@ func (h *Handler) flowActorFor(r *http.Request, userID, workspaceID string) flow
 // params carries the status and the assignee the write sets; outcome is what the
 // caller reported with it, empty when none. A write to a request that does not
 // change its status passes; a write to a task is checked for who makes it.
-func (h *Handler) checkFlowWrite(ctx context.Context, prev db.Issue, params db.UpdateIssueParams, outcome string, actor flowActor) error {
+func (h *Handler) checkFlowWrite(r *http.Request, prev db.Issue, params db.UpdateIssueParams, outcome string, actor flowActor) error {
+	ctx := r.Context()
 	if prev.FlowTask.Valid {
 		if !h.flowEngineEnabled(ctx) {
 			return nil
 		}
-		return h.checkFlowTaskWrite(ctx, prev, params, outcome, actor)
+		return h.checkFlowTaskWrite(r, prev, params, outcome, actor)
 	}
 	if !params.Status.Valid || params.Status.String == prev.Status {
 		return nil
@@ -221,7 +222,7 @@ func (h *Handler) checkFlowWrite(ctx context.Context, prev db.Issue, params db.U
 		if !h.flowEngineEnabled(ctx) {
 			return nil
 		}
-		return h.checkFlowRequestMove(ctx, prev, params.Status.String, actor)
+		return h.checkFlowRequestMove(r, prev, params.Status.String, actor)
 	}
 	return nil
 }
@@ -230,7 +231,8 @@ func (h *Handler) checkFlowWrite(ctx context.Context, prev db.Issue, params db.U
 // flow runs: an agent never moves it, and nobody leaves or enters a human-only
 // step but a member who manages the squad. A member who manages the squad may
 // move it by hand; the engine follows the move.
-func (h *Handler) checkFlowRequestMove(ctx context.Context, request db.Issue, to string, actor flowActor) error {
+func (h *Handler) checkFlowRequestMove(r *http.Request, request db.Issue, to string, actor flowActor) error {
+	ctx := r.Context()
 	run, err := h.loadFlowRun(ctx, h.Queries, request)
 	if err != nil || run.state.ClosedAt != "" {
 		// A request whose flow is gone or has ended is an ordinary issue.
@@ -257,7 +259,7 @@ func (h *Handler) checkFlowRequestMove(ctx context.Context, request db.Issue, to
 			Fields:  map[string]any{"step": run.state.Step, "hint": "multica issue flow advance"},
 		}
 	}
-	if actor.Member == nil || !h.canManageFlowRequest(ctx, *actor.Member, run) {
+	if actor.Member == nil || !h.canManageFlowRequest(r, *actor.Member, run) {
 		return &flowRejection{
 			Status: http.StatusForbidden, Code: "flow_forbidden",
 			Message: "only a member who manages the squad can move a request that a workflow runs",
@@ -268,7 +270,7 @@ func (h *Handler) checkFlowRequestMove(ctx context.Context, request db.Issue, to
 
 // canManageFlowRequest reports whether the member manages the squad that owns
 // the request's workflow, or else the squad the request is given to.
-func (h *Handler) canManageFlowRequest(ctx context.Context, member db.Member, run *flowRun) bool {
+func (h *Handler) canManageFlowRequest(r *http.Request, member db.Member, run *flowRun) bool {
 	if roleAllowed(member.Role, "owner", "admin") {
 		return true
 	}
@@ -279,8 +281,8 @@ func (h *Handler) canManageFlowRequest(ctx context.Context, member db.Member, ru
 	if !squadID.Valid {
 		return false
 	}
-	squad, err := h.Queries.GetSquadInWorkspace(ctx, db.GetSquadInWorkspaceParams{ID: squadID, WorkspaceID: run.issue.WorkspaceID})
-	return err == nil && canManageSquad(member, squad)
+	squad, err := h.Queries.GetSquadInWorkspace(r.Context(), db.GetSquadInWorkspaceParams{ID: squadID, WorkspaceID: run.issue.WorkspaceID})
+	return err == nil && h.canManageSquad(r, member, squad)
 }
 
 // checkFlowChildCreate enforces R5: an agent does not open sub-issues under a
@@ -333,7 +335,8 @@ func (h *Handler) flowTaskClosed(ctx context.Context, task db.Issue, status stri
 // hand a task to someone else, does not cancel it, and does not change a task
 // that is closed; a member who manages the squad reopens it. What the task needs
 // to close is checkFlowTaskStatus.
-func (h *Handler) checkFlowTaskWrite(ctx context.Context, prev db.Issue, params db.UpdateIssueParams, outcome string, actor flowActor) error {
+func (h *Handler) checkFlowTaskWrite(r *http.Request, prev db.Issue, params db.UpdateIssueParams, outcome string, actor flowActor) error {
+	ctx := r.Context()
 	run, spec, ok := h.flowTaskRun(ctx, prev)
 	if !ok {
 		return nil
@@ -361,7 +364,7 @@ func (h *Handler) checkFlowTaskWrite(ctx context.Context, prev db.Issue, params 
 	if !statusChange && !changesVerdict {
 		return nil
 	}
-	manages := actor.Member != nil && h.canManageFlowRequest(ctx, *actor.Member, run)
+	manages := actor.Member != nil && h.canManageFlowRequest(r, *actor.Member, run)
 	if !flowTaskAssignedTo(prev, actor) && !manages {
 		return &flowRejection{
 			Status: http.StatusForbidden, Code: "flow_task_not_assignee",
@@ -387,13 +390,14 @@ func (h *Handler) checkFlowTaskWrite(ctx context.Context, prev db.Issue, params 
 			Fields:  taskFields,
 		}
 	}
-	return h.checkFlowTaskStatus(ctx, run, prev, spec, to, outcome, actor)
+	return h.checkFlowTaskStatus(r, run, prev, spec, to, outcome, actor)
 }
 
 // checkFlowTaskStatus enforces R1, R2, E5, E6 and E22: a task closes (moves to a
 // done status) only with a verdict of its set, the files its slots require and the
 // variables it must set, and a task that cannot go on says so with the outcome blocked.
-func (h *Handler) checkFlowTaskStatus(ctx context.Context, run *flowRun, task db.Issue, spec issueworkflow.DocTask, to, outcome string, actor flowActor) error {
+func (h *Handler) checkFlowTaskStatus(r *http.Request, run *flowRun, task db.Issue, spec issueworkflow.DocTask, to, outcome string, actor flowActor) error {
+	ctx := r.Context()
 	taskFields := func(extra map[string]any) map[string]any {
 		fields := map[string]any{"task": spec.Key}
 		for k, v := range extra {

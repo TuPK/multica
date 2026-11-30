@@ -279,8 +279,6 @@ func ensureSecretary(ctx context.Context, q *db.Queries, in CompanySetupInput, w
 		PermissionMode:       "private",
 		MaxConcurrentTasks:   1,
 		OwnerID:              in.Actor.UserID,
-		CustomEnv:            []byte("{}"),
-		CustomArgs:           []byte("[]"),
 		ConversationStarters: []byte("[]"),
 	})
 	if err != nil {

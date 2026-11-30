@@ -32,33 +32,33 @@ func TestSquadRuntimeRebindBlock(t *testing.T) {
 	}
 
 	t.Run("the agent owner can move their agent", func(t *testing.T) {
-		if reason, _ := squadRuntimeRebindBlock(agentOf(""), ownerMember, publicRuntime, "codex", acpEffortPresent); reason != "" {
+		if reason, _ := squadRuntimeRebindBlock(agentOf(""), nil, ownerMember, publicRuntime, "codex", acpEffortPresent); reason != "" {
 			t.Fatalf("owner blocked: %s", reason)
 		}
 	})
 
 	t.Run("an admin can move any agent", func(t *testing.T) {
-		if reason, _ := squadRuntimeRebindBlock(agentOf(""), adminMember, publicRuntime, "codex", acpEffortPresent); reason != "" {
+		if reason, _ := squadRuntimeRebindBlock(agentOf(""), nil, adminMember, publicRuntime, "codex", acpEffortPresent); reason != "" {
 			t.Fatalf("admin blocked: %s", reason)
 		}
 	})
 
 	t.Run("a member who does not own the agent is skipped", func(t *testing.T) {
-		reason, _ := squadRuntimeRebindBlock(agentOf(""), plainMember, publicRuntime, "codex", acpEffortPresent)
+		reason, _ := squadRuntimeRebindBlock(agentOf(""), nil, plainMember, publicRuntime, "codex", acpEffortPresent)
 		if reason != "only the agent owner can manage this agent" {
 			t.Fatalf("unexpected reason %q", reason)
 		}
 	})
 
 	t.Run("a private runtime the agent owner cannot use is skipped", func(t *testing.T) {
-		reason, _ := squadRuntimeRebindBlock(agentOf(""), ownerMember, privateRuntime, "codex", acpEffortPresent)
+		reason, _ := squadRuntimeRebindBlock(agentOf(""), nil, ownerMember, privateRuntime, "codex", acpEffortPresent)
 		if reason != "the agent owner has no access to this runtime" {
 			t.Fatalf("unexpected reason %q", reason)
 		}
 	})
 
 	t.Run("a model from another provider family is flagged for clearing", func(t *testing.T) {
-		_, clearModel := squadRuntimeRebindBlock(agentOf("claude-opus-5-5"), ownerMember, publicRuntime, "codex", acpEffortPresent)
+		_, clearModel := squadRuntimeRebindBlock(agentOf("claude-opus-5-5"), nil, ownerMember, publicRuntime, "codex", acpEffortPresent)
 		if !clearModel {
 			t.Fatal("claude model on a codex runtime must be cleared")
 		}
@@ -68,7 +68,7 @@ func TestSquadRuntimeRebindBlock(t *testing.T) {
 		a := agentOf("")
 		a.ThinkingLevel = pgtype.Text{String: "high", Valid: true}
 		// A provider with no thinking enum cannot take any level.
-		if reason, _ := squadRuntimeRebindBlock(a, ownerMember, publicRuntime, "no-thinking-provider", acpEffortPresent); reason == "" {
+		if reason, _ := squadRuntimeRebindBlock(a, nil, ownerMember, publicRuntime, "no-thinking-provider", acpEffortPresent); reason == "" {
 			t.Fatal("expected a thinking_level rejection")
 		}
 	})

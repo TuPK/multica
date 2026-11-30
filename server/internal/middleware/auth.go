@@ -20,18 +20,39 @@ import (
 
 func uuidToString(u pgtype.UUID) string { return util.UUIDToString(u) }
 
-func rejectTemporarilyDisabledUser(w http.ResponseWriter, r *http.Request, userID, email, authPath string) bool {
-	if !auth.IsTemporarilyDisabledUser(userID, email) {
-		return false
+// rejectDeniedUser writes the response and returns true when the
+// authenticated user is temporarily disabled or outside
+// ACCESS_ALLOWED_EMAILS. email is the credential's own email claim when it
+// carries one; otherwise the allowlist resolves it from userID.
+func rejectDeniedUser(w http.ResponseWriter, r *http.Request, userID, email, authPath string) bool {
+	if auth.IsTemporarilyDisabledUser(userID, email) {
+		slog.Warn(
+			"auth: temporarily disabled user rejected",
+			"path", r.URL.Path,
+			"user_id", userID,
+			"auth_path", authPath,
+		)
+		writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
+		return true
 	}
-	slog.Warn(
-		"auth: temporarily disabled user rejected",
-		"path", r.URL.Path,
-		"user_id", userID,
-		"auth_path", authPath,
-	)
-	writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
-	return true
+	if err := auth.CheckUserAccess(r.Context(), userID, email); err != nil {
+		if errors.Is(err, auth.ErrAccessNotAllowed) {
+			slog.Warn(
+				"auth: user outside access allowlist rejected",
+				"path", r.URL.Path,
+				"user_id", userID,
+				"auth_path", authPath,
+			)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			w.Write([]byte(auth.AccessNotAllowedBody))
+			return true
+		}
+		slog.Error("auth: access allowlist check failed", "path", r.URL.Path, "user_id", userID, "error", err)
+		writeError(w, http.StatusServiceUnavailable, "failed to verify account access")
+		return true
+	}
+	return false
 }
 
 // Stable error codes for the account guard. Clients branch on these, so they
@@ -200,7 +221,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 					return
 				}
 				userID := uuidToString(tt.UserID)
-				if rejectTemporarilyDisabledUser(w, r, userID, "", "task_token") {
+				if rejectDeniedUser(w, r, userID, "", "task_token") {
 					return
 				}
 				if _, ok := guardAccount(w, r, guard, userID, "task_token"); !ok {
@@ -228,7 +249,8 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				// this header is allowed to carry — strip anything else a
 				// client tried to send.
 				r.Header.Set("X-Actor-Source", "task_token")
-				next.ServeHTTP(w, r)
+				run := NewTaskRun(tt.UserID, tt.AgentOwnerID, tt.OriginatorUserID, tt.AccountableUserID)
+				next.ServeHTTP(w, r.WithContext(WithTaskRun(r.Context(), run)))
 				return
 			}
 
@@ -272,7 +294,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 					http.Error(w, `{"error":"cloud pat verifier unavailable"}`, http.StatusServiceUnavailable)
 					return
 				}
-				if rejectTemporarilyDisabledUser(w, r, identity.OwnerID, "", "cloud_pat") {
+				if rejectDeniedUser(w, r, identity.OwnerID, "", "cloud_pat") {
 					return
 				}
 				if _, ok := guardAccount(w, r, guard, identity.OwnerID, "cloud_pat"); !ok {
@@ -291,7 +313,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				// treated as the owner having approved an account-
 				// level action.
 				r.Header.Set("X-Actor-Source", "cloud_pat")
-				next.ServeHTTP(w, r)
+				next.ServeHTTP(w, r.WithContext(withCloudNode(r.Context(), identity.OwnerID)))
 				return
 			}
 
@@ -304,7 +326,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				// entry since. Skip the DB SELECT and the last_used_at
 				// UPDATE — last_used_at is bumped once per TTL window.
 				if entry, ok := patCache.GetEntry(r.Context(), hash); ok {
-					if rejectTemporarilyDisabledUser(w, r, entry.UserID, "", "pat_cache") {
+					if rejectDeniedUser(w, r, entry.UserID, "", "pat_cache") {
 						return
 					}
 					if _, ok := guardAccount(w, r, guard, entry.UserID, "pat_cache"); !ok {
@@ -331,7 +353,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				}
 
 				entry := patEntryFromRow(pat)
-				if rejectTemporarilyDisabledUser(w, r, entry.UserID, "", "pat") {
+				if rejectDeniedUser(w, r, entry.UserID, "", "pat") {
 					return
 				}
 				if _, ok := guardAccount(w, r, guard, entry.UserID, "pat"); !ok {
@@ -397,7 +419,7 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				return
 			}
 			email, _ := claims["email"].(string)
-			if rejectTemporarilyDisabledUser(w, r, sub, email, "jwt") {
+			if rejectDeniedUser(w, r, sub, email, "jwt") {
 				return
 			}
 			rec, ok := guardAccount(w, r, guard, sub, "jwt")

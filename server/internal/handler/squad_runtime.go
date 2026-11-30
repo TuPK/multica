@@ -42,18 +42,14 @@ type SetSquadRuntimeResponse struct {
 // rejects. decision is the target runtime's ACP thinking evidence, computed once
 // per batch by the caller. clearModel is true when the agent's model belongs to a
 // different provider family; UpdateAgent clears it the same way.
-func squadRuntimeRebindBlock(a db.Agent, member db.Member, rt db.AgentRuntime, provider string, decision acpEffortEvidence) (reason string, clearModel bool) {
+func squadRuntimeRebindBlock(a db.Agent, customArgs []string, member db.Member, rt db.AgentRuntime, provider string, decision acpEffortEvidence) (reason string, clearModel bool) {
 	if !roleAllowed(member.Role, "owner", "admin") && uuidToString(a.OwnerID) != uuidToString(member.UserID) {
 		return "only the agent owner can manage this agent", false
 	}
 	if rt.Visibility == "private" && !service.RuntimeAllowsUser(rt, a.OwnerID) {
 		return "the agent owner has no access to this runtime", false
 	}
-	if len(a.CustomArgs) > 0 {
-		var customArgs []string
-		if err := json.Unmarshal(a.CustomArgs, &customArgs); err != nil {
-			return "existing custom_args could not be read", false
-		}
+	if len(customArgs) > 0 {
 		if err := agent.ValidateCustomArgs(provider, customArgs); err != nil {
 			return err.Error(), false
 		}
@@ -89,7 +85,7 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !canManageSquad(member, squad) {
+	if !h.canManageSquad(r, member, squad) {
 		writeError(w, http.StatusForbidden, "insufficient permissions")
 		return
 	}
@@ -115,7 +111,7 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid runtime_id")
 		return
 	}
-	if !canUseRuntimeForAgent(member, runtime) {
+	if !h.canUseRuntimeForAgent(r, member, runtime) {
 		writeError(w, http.StatusForbidden, "this runtime is private; ask its owner to grant you access before moving agents onto it")
 		return
 	}
@@ -162,7 +158,13 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 			resp.Unchanged = append(resp.Unchanged, result)
 			continue
 		}
-		reason, clearModel := squadRuntimeRebindBlock(a, member, runtime, runtime.Provider, decision)
+		customArgs, argsErr := h.agentCustomArgs(a)
+		reason, clearModel := "", false
+		if argsErr != nil {
+			reason = "existing custom_args could not be read"
+		} else {
+			reason, clearModel = squadRuntimeRebindBlock(a, customArgs, member, runtime, runtime.Provider, decision)
+		}
 		if reason != "" {
 			result.Reason = reason
 			resp.Skipped = append(resp.Skipped, result)

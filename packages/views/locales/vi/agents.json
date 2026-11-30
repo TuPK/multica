@@ -126,6 +126,7 @@
     "cancel_dialog_confirm": "Hủy tất cả lần chạy",
     "archive_dialog_title": "Lưu trữ \"{{name}}\"?",
     "archive_dialog_description": "Tác nhân sẽ không thể được giao việc hoặc được nhắc đến, và mọi lần chạy đang hoạt động sẽ bị hủy. Toàn bộ lịch sử được giữ lại và bạn có thể khôi phục sau.",
+    "archive_dialog_mika_note": "Lời nhắc \"Bắt đầu với Mika\" sẽ không hiện lại cho đến khi Mika được khôi phục.",
     "archive_dialog_cancel": "Hủy",
     "archive_dialog_confirm": "Lưu trữ",
     "set_access_applies_to_other": "Áp dụng cho {{count}} tác nhân."
@@ -1033,7 +1034,10 @@
     "owner_only_readonly": "Chỉ chủ sở hữu tác nhân mới có thể thay đổi ai được chạy tác nhân này.",
     "members_empty": "Không có thành viên không gian làm việc nào để chọn",
     "composio_switch_hint": "Lưu ý — tác nhân này đã bật các ứng dụng đã kết nối. Chia sẻ nó sẽ cho phép bất kỳ ai có quyền truy cập dùng các ứng dụng đó thông qua tác nhân này.",
-    "trigger_members_count_other": "{{count}} người"
+    "trigger_members_count_other": "{{count}} người",
+    "run_logs_title": "Nhật ký chạy",
+    "restrict_tool_details_label": "Hạn chế chi tiết công cụ",
+    "restrict_tool_details_desc": "Chỉ chủ sở hữu agent và quản trị viên workspace xem được đầu vào và đầu ra của công cụ trong các lần chạy. Những người khác chỉ thấy công cụ nào đã chạy và mất bao lâu."
   },
   "profile_card": {
     "unavailable": "Tác nhân không khả dụng",
@@ -1121,6 +1125,14 @@
     "search_placeholder": "Tìm trong lần chạy này...",
     "no_matches": "Không có bước nào khớp với tìm kiếm này.",
     "more_actions": "Thêm",
+    "purge_log": "Xóa nhật ký chạy",
+    "purge_confirm_title": "Xóa nhật ký của lần chạy này?",
+    "purge_confirm_body": "Mọi bước, đầu vào và đầu ra của công cụ, cùng kết quả cuối của agent sẽ bị xóa với tất cả mọi người. Trạng thái, thời gian và mức sử dụng của lần chạy vẫn được giữ. Không thể hoàn tác.",
+    "purge_confirm_action": "Xóa nhật ký",
+    "purge_cancel": "Hủy",
+    "purge_done": "Đã xóa nhật ký chạy",
+    "purge_failed": "Không thể xóa nhật ký chạy",
+    "purged_by": "Nhật ký chạy đã được xóa bởi {{name}} · {{time}}",
     "kind_text": "Tác nhân",
     "kind_tool": "Công cụ",
     "kind_thinking": "Suy nghĩ",
@@ -1179,7 +1191,12 @@
     "context_receipt_package": "Gói",
     "context_receipt_instruction_file_bytes": "Tệp hướng dẫn: {{size}}",
     "context_receipt_skill_package_bytes": "Gói kỹ năng: {{size}}",
-    "context_receipt_other_file_bytes": "Tệp khác: {{size}}"
+    "context_receipt_other_file_bytes": "Tệp khác: {{size}}",
+    "tool_details_hidden_value": "Đã ẩn",
+    "tool_details_hidden_title": "Đầu vào và đầu ra của công cụ đã bị ẩn",
+    "tool_details_hidden_body": "Chỉ chủ sở hữu agent này và quản trị viên workspace mới xem được.",
+    "tool_details_hidden_toolbar": "Chi tiết công cụ đã ẩn",
+    "tool_details_restricted_toolbar": "Chi tiết công cụ chỉ hiện với chủ sở hữu và quản trị viên"
   },
   "task_failure": {
     "cancelled_by_system": "Hệ thống đã hủy",
@@ -1191,6 +1208,8 @@
       "runtime_recovery": "Daemon đã khởi động lại",
       "runtime_access_revoked": "Quyền truy cập môi trường chạy đã bị thu hồi",
       "timeout": "Lần chạy hết thời gian",
+      "cleanup_unconfirmed": "Không xác nhận được tiến trình agent đã dừng",
+      "cleanup_blocked": "Lần chạy trước có thể vẫn đang hoạt động; hãy chạy lại thủ công",
       "iteration_limit": "Đã đạt giới hạn số vòng lặp",
       "agent_blocked": "Đang chờ người thật nhập liệu",
       "api_invalid_request": "Bị API mô hình từ chối",
@@ -1313,5 +1332,9 @@
     "new_app": "Ứng dụng mới cho tác nhân này",
     "adds_app_note": "Chấp nhận sẽ thêm {{app}} vào {{agent}} cho các lần chạy sau.",
     "add_to_agent": "Thêm {{app}} vào {{agent}}"
+  },
+  "lifecycle": {
+    "danger_zone": "Vùng nguy hiểm",
+    "restore_label": "Khôi phục agent"
   }
 }

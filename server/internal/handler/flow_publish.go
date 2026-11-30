@@ -230,7 +230,7 @@ func (h *Handler) PublishFlowDraft(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			agent, err := qtx.GetAgentInWorkspace(ctx, db.GetAgentInWorkspaceParams{ID: agentID, WorkspaceID: a.wsUUID})
-			if err != nil || !h.memberCanWireAgent(ctx, a.member, agent, a.workspaceID) {
+			if err != nil || !h.memberCanWireAgent(r, a.member, agent, a.workspaceID) {
 				flowRejectJSON(w, http.StatusForbidden, "flow_agent_forbidden", "you cannot wire this agent to a squad", map[string]any{"agent_id": agentRef})
 				return
 			}

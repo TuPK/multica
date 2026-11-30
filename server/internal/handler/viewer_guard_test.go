@@ -36,6 +36,12 @@ func (s *membershipRedisSpy) Set(_ context.Context, _ string, _ interface{}, _ t
 	return redis.NewStatusResult("OK", nil)
 }
 
+// SetNX is how the membership cache fills an absent entry.
+func (s *membershipRedisSpy) SetNX(_ context.Context, _ string, _ interface{}, _ time.Duration) *redis.BoolCmd {
+	s.sets++
+	return redis.NewBoolResult(true, nil)
+}
+
 // A viewer's request through the daemon routes is refused and writes nothing
 // to the membership cache; a member's request passes and caches. The member
 // case is the control that shows the refusal is the role and not the setup.

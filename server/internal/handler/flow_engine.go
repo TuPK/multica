@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"time"
 
@@ -1210,14 +1211,15 @@ func (h *Handler) stallFlow(ctx context.Context, current *flowRun, code, reason,
 
 // canRehearseSquad reports whether the user is a member who manages the squad the
 // issue is given to, the people who may start a rehearsal of one of its versions.
-func (h *Handler) canRehearseSquad(ctx context.Context, userID, workspaceID string, assigneeType pgtype.Text, assigneeID pgtype.UUID) bool {
+func (h *Handler) canRehearseSquad(r *http.Request, userID, workspaceID string, assigneeType pgtype.Text, assigneeID pgtype.UUID) bool {
 	if assigneeType.String != "squad" || !assigneeID.Valid {
 		return false
 	}
+	ctx := r.Context()
 	member, err := h.getWorkspaceMember(ctx, userID, workspaceID)
 	if err != nil {
 		return false
 	}
 	squad, err := h.Queries.GetSquadInWorkspace(ctx, db.GetSquadInWorkspaceParams{ID: assigneeID, WorkspaceID: member.WorkspaceID})
-	return err == nil && canManageSquad(member, squad)
+	return err == nil && h.canManageSquad(r, member, squad)
 }

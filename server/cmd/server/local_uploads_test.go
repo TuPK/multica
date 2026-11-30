@@ -79,7 +79,10 @@ func TestLocalAttachmentAPIStillRequiresMembership(t *testing.T) {
 		"filename": "private.png", "url": "/uploads/" + key,
 		"content_type": "image/png", "size_bytes": len(body),
 	})
-	foreignToken, err := generateTestJWT(uuid.NewString(), "outsider@example.test", "Outsider")
+	// A registered account that is not a member of the attachment's workspace.
+	outsiderEmail := uuid.NewString() + "@example.test"
+	outsiderID := fixture.User(t, "Attachment outsider", outsiderEmail)
+	foreignToken, err := generateTestJWT(outsiderID, outsiderEmail, "Outsider")
 	if err != nil {
 		t.Fatal(err)
 	}

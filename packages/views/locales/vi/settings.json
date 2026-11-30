@@ -210,6 +210,9 @@
     "record_aria": "Đổi phím tắt cho {{action}}",
     "recording": "Nhấn các phím",
     "record_hint": "Esc để hủy · Delete để xóa",
+    "record_sequence_hint": "Nhấn một phím, hoặc hai phím liên tiếp như G rồi I · Esc để hủy",
+    "record_then_hint": "Nhấn phím thứ hai · ↵ giữ một phím · Backspace để bắt đầu lại",
+    "then": "rồi",
     "unassigned": "Chưa gán",
     "no_results": "Không có thao tác phím tắt nào khớp.",
     "conflict_error": "Đã được dùng bởi {{action}}.",
@@ -220,8 +223,10 @@
     "send_enter_hint": "Shift+Enter chèn một đoạn, tiếp tục danh sách, hoặc thêm dòng mới trong khối mã.",
     "categories": {
       "general": "Chung",
+      "issue": "Issue",
       "navigation": "Điều hướng"
     },
+    "issue_scope": "Thao tác với issue trước mặt: issue đang xem nhanh, các issue được chọn trong danh sách, hoặc issue đang mở.",
     "actions": {
       "openSearch": {
         "label": "Mở tìm kiếm",
@@ -278,6 +283,42 @@
       "undoInboxAction": {
         "label": "Hoàn tác thao tác hộp thư đến",
         "description": "Hoàn tác thao tác lưu trữ, tạm ẩn hoặc bỏ theo dõi gần nhất khi thông báo còn hiển thị; sau đó, đưa lại thông báo đang mở khi đã được lưu trữ, hoặc những gì Hộp thư đến đã dọn dẹp."
+      },
+      "setIssueStatus": {
+        "label": "Đổi trạng thái",
+        "description": "Mở bộ chọn trạng thái."
+      },
+      "assignIssue": {
+        "label": "Giao việc",
+        "description": "Mở bộ chọn người được giao."
+      },
+      "setIssuePriority": {
+        "label": "Đặt độ ưu tiên",
+        "description": "Mở bộ chọn độ ưu tiên."
+      },
+      "setIssueLabels": {
+        "label": "Sửa nhãn",
+        "description": "Mở bộ chọn nhãn."
+      },
+      "setIssueDueDate": {
+        "label": "Đặt hạn chót",
+        "description": "Mở bộ chọn hạn chót."
+      },
+      "moveIssueToProject": {
+        "label": "Chuyển sang dự án",
+        "description": "Mở bộ chọn dự án."
+      },
+      "runIssueQuickAction": {
+        "label": "Chạy hành động nhanh",
+        "description": "Chỉ dùng với một issue khi hành động nhanh đang bật."
+      },
+      "replyToIssue": {
+        "label": "Trả lời",
+        "description": "Đưa con trỏ vào ô bình luận của issue đang mở."
+      },
+      "showShortcuts": {
+        "label": "Hiện phím tắt",
+        "description": "Mở danh sách phím tắt, ưu tiên các phím của trang hiện tại."
       },
       "send": {
         "label": "Gửi",
@@ -355,6 +396,32 @@
       "zoom_out": "Thu nhỏ",
       "reset_zoom": "Đặt lại thu phóng",
       "close_dialog": "Đóng hộp thoại hoặc menu"
+    },
+    "cheatsheet": {
+      "title": "Phím tắt",
+      "current_page": "trang hiện tại",
+      "footer_prefix": "Phím tắt được lưu trên thiết bị này. Đổi tại ",
+      "footer_link": "Cài đặt › Phím tắt",
+      "footer_suffix": ".",
+      "groups": {
+        "inbox": "Hộp thư",
+        "issue": "Issue",
+        "navigation": "Điều hướng",
+        "general": "Chung",
+        "list": "Danh sách và bảng",
+        "editor": "Trình soạn thảo"
+      },
+      "rows": {
+        "list_move": "Di chuyển xuống / lên",
+        "list_columns": "Chuyển qua các cột của bảng",
+        "list_open": "Mở",
+        "list_peek": "Xem nhanh",
+        "list_select": "Chọn",
+        "list_extend": "Mở rộng vùng chọn",
+        "list_select_all": "Chọn tất cả",
+        "list_clear": "Bỏ chọn",
+        "editor_leave": "Rời khỏi ô nhập"
+      }
     }
   },
   "chat": {

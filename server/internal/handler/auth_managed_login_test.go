@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"github.com/multica-ai/multica/server/internal/auth"
 	"net/http"
 	"testing"
 	"time"
@@ -78,7 +79,7 @@ func TestVerifyCodeRefusesUnregisteredEmailWithoutCreatingAccount(t *testing.T) 
 	const code = "424242"
 	if _, err := h.Queries.CreateVerificationCode(context.Background(), db.CreateVerificationCodeParams{
 		Email:     email,
-		Code:      code,
+		CodeHash:  auth.HashVerificationCode(email, code),
 		ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(10 * time.Minute), Valid: true},
 	}); err != nil {
 		t.Fatal(err)

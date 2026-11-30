@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -311,6 +314,16 @@ func buildMiddleware(queries *db.Queries, resolve workspaceResolver, roles []str
 				writeError(w, http.StatusNotFound, "workspace not found")
 				return
 			}
+			ownRole := member.Role
+			member, err = CapMachineRole(r.Context(), queries, member)
+			if errors.Is(err, ErrTaskRunPersonNotMember) {
+				writeError(w, http.StatusForbidden, err.Error())
+				return
+			}
+			if err != nil {
+				writeError(w, http.StatusInternalServerError, "failed to resolve workspace role")
+				return
+			}
 			if member.Role == "guest" && !GuestMayRequest(r) {
 				RefuseGuest(w, r)
 				return
@@ -332,6 +345,10 @@ func buildMiddleware(queries *db.Queries, resolve workspaceResolver, roles []str
 					}
 				}
 				if !allowed {
+					if slices.Contains(roles, ownRole) {
+						writeError(w, http.StatusForbidden, cappedRoleMessage(member.Role, roles))
+						return
+					}
 					writeError(w, http.StatusForbidden, "insufficient permissions")
 					return
 				}
@@ -547,4 +564,11 @@ func leafRoutePattern(r *http.Request) string {
 		path = r.URL.Path
 	}
 	return rctx.Routes.Find(chi.NewRouteContext(), r.Method, path)
+}
+
+// cappedRoleMessage explains a refusal caused by the machine-credential cap
+// rather than the account's own role, so an agent can tell its user who has to
+// act instead of retrying.
+func cappedRoleMessage(cappedRole string, required []string) string {
+	return fmt.Sprintf("this agent run is limited to the %s role: a run takes the lowest workspace role among the people behind it (the runtime owner, the agent owner and whoever triggered it), and a run no person triggered is limited to member. This action needs %s; ask someone with that role to do it directly in Delegora", cappedRole, strings.Join(required, " or "))
 }

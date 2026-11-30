@@ -478,6 +478,58 @@ func (q *Queries) ListNamedIssueWorkflowSteps(ctx context.Context, workspaceID p
 	return items, nil
 }
 
+const listProjectsUsingDefaultIssueWorkflow = `-- name: ListProjectsUsingDefaultIssueWorkflow :many
+SELECT id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, access, outcomes_disabled, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id, squad_ids FROM project
+WHERE workspace_id = $1::uuid
+  AND workflow_id IS NULL
+ORDER BY created_at, id
+`
+
+func (q *Queries) ListProjectsUsingDefaultIssueWorkflow(ctx context.Context, workspaceID pgtype.UUID) ([]Project, error) {
+	rows, err := q.db.Query(ctx, listProjectsUsingDefaultIssueWorkflow, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Project{}
+	for rows.Next() {
+		var i Project
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Title,
+			&i.Description,
+			&i.Icon,
+			&i.Status,
+			&i.LeadType,
+			&i.LeadID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.Priority,
+			&i.Access,
+			&i.OutcomesDisabled,
+			&i.StartDate,
+			&i.DueDate,
+			&i.WorkflowID,
+			&i.CreatorType,
+			&i.CreatorID,
+			&i.Visibility,
+			&i.ArchivedAt,
+			&i.ArchivedByType,
+			&i.ArchivedByID,
+			&i.FolderID,
+			&i.SquadIds,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSquadIssueWorkflows = `-- name: ListSquadIssueWorkflows :many
 SELECT id, workspace_id, name, description, initial_status_key, steps, created_at, updated_at, is_default, owner_id, squad_id, flow_config, template_ref, flow_auto, lineage_id, version, published_at, published_by FROM issue_workflow
 WHERE workspace_id = $1::uuid
@@ -707,6 +759,38 @@ func (q *Queries) SetIssueWorkflowSquad(ctx context.Context, arg SetIssueWorkflo
 		&i.PublishedBy,
 	)
 	return i, err
+}
+
+const transferSquadWorkflowStepsToLeader = `-- name: TransferSquadWorkflowStepsToLeader :execrows
+UPDATE issue_workflow SET
+    steps = (
+        SELECT jsonb_agg(
+            CASE WHEN step->'handler' @> jsonb_build_object('type', 'squad', 'id', $1::text)
+                THEN jsonb_set(step, '{handler}', jsonb_build_object('type', 'agent', 'id', $2::text))
+                ELSE step
+            END ORDER BY ord)
+        FROM jsonb_array_elements(steps) WITH ORDINALITY AS s(step, ord)
+    ),
+    updated_at = now()
+WHERE workspace_id = $3::uuid
+  AND steps @> jsonb_build_array(jsonb_build_object('handler', jsonb_build_object('type', 'squad', 'id', $1::text)))
+`
+
+type TransferSquadWorkflowStepsToLeaderParams struct {
+	SquadID     string      `json:"squad_id"`
+	LeaderID    string      `json:"leader_id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+// Mirrors TransferSquadAssignees for workflow steps: an archived squad cannot
+// be assigned, so a step still handing off to it would refuse every issue
+// that enters it. The leader agent takes the step over.
+func (q *Queries) TransferSquadWorkflowStepsToLeader(ctx context.Context, arg TransferSquadWorkflowStepsToLeaderParams) (int64, error) {
+	result, err := q.db.Exec(ctx, transferSquadWorkflowStepsToLeader, arg.SquadID, arg.LeaderID, arg.WorkspaceID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const updateIssueWorkflow = `-- name: UpdateIssueWorkflow :one

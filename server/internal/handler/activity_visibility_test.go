@@ -8,8 +8,8 @@ import (
 	"github.com/multica-ai/multica/server/internal/testutil"
 )
 
-// GetAssigneeFrequency counts only issues of projects the caller sees
-// (spec 7.1 rule 5), for both the activity and the created-issue source.
+// GetAssigneeFrequency answers an empty list for every caller (MUL-9724), so
+// neither the hidden project's issues nor the visible ones feed it.
 
 func TestAssigneeFrequencyOmitsHiddenIssues(t *testing.T) {
 	if testHandler == nil {
@@ -34,22 +34,12 @@ func TestAssigneeFrequencyOmitsHiddenIssues(t *testing.T) {
 		}
 	}
 
-	frequency := func(userID string) int64 {
+	for _, userID := range []string{f.outsiderID, f.granteeID} {
 		var out []AssigneeFrequencyEntry
 		testutil.Call(t, testHandler.GetAssigneeFrequency, requestAs(userID, "GET", "/api/assignee-frequency", nil)).
 			Want(http.StatusOK).JSON(&out)
-		for _, e := range out {
-			if e.AssigneeType == "member" && e.AssigneeID == target {
-				return e.Frequency
-			}
+		if len(out) != 0 {
+			t.Fatalf("frequency for %s = %+v, want an empty list", userID, out)
 		}
-		return 0
-	}
-	// Each actor made two created issues and two assignments, one pair per project.
-	if got := frequency(f.outsiderID); got != 2 {
-		t.Fatalf("outsider frequency = %d, want 2 (restricted project hidden)", got)
-	}
-	if got := frequency(f.granteeID); got != 4 {
-		t.Fatalf("grantee frequency = %d, want 4", got)
 	}
 }

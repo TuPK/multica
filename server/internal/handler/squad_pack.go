@@ -896,7 +896,7 @@ func (h *Handler) planPackInstall(r *http.Request, ws pgtype.UUID, member db.Mem
 		if err != nil {
 			return db.AgentRuntime{}, nil, err
 		}
-		if !canUseRuntimeForAgent(member, runtime) {
+		if !h.canUseRuntimeForAgent(r, member, runtime) {
 			return db.AgentRuntime{}, refusal(http.StatusForbidden, "forbidden", "this runtime is private; ask its owner to grant you access before creating agents", nil), nil
 		}
 		if status, msg := h.checkAgentRuntimeSettings(ctx, runtime, CreateAgentRequest{SkillIDs: make([]string, skills)}); status != 0 {
@@ -1048,7 +1048,7 @@ func (h *Handler) packExistingAgent(r *http.Request, ws pgtype.UUID, member db.M
 	if err != nil {
 		return db.Agent{}, nil, err
 	}
-	if !h.memberCanWireAgent(r.Context(), member, agent, uuidToString(ws)) {
+	if !h.memberCanWireAgent(r, member, agent, uuidToString(ws)) {
 		return db.Agent{}, refusal(http.StatusForbidden, "forbidden", "you can only use an agent you have access to", nil), nil
 	}
 	return agent, nil, nil
@@ -1195,7 +1195,7 @@ func (h *Handler) installPack(w http.ResponseWriter, r *http.Request, in install
 			writeError(w, status, msg)
 			return
 		}
-		created, runtime, failure := insertAgentTx(r, qtx, insert)
+		created, runtime, failure := h.insertAgentTx(r, qtx, insert)
 		if failure != nil {
 			writeError(w, failure.Status, failure.Message)
 			return

@@ -89,7 +89,7 @@ func (h *Handler) CreateSquadWorkflow(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !canManageSquad(member, squad) {
+	if !h.canManageSquad(r, member, squad) {
 		writeError(w, http.StatusForbidden, "insufficient permissions")
 		return
 	}
@@ -195,7 +195,7 @@ func (h *Handler) SetSquadActiveWorkflow(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	if !canManageSquad(member, squad) {
+	if !h.canManageSquad(r, member, squad) {
 		writeError(w, http.StatusForbidden, "insufficient permissions")
 		return
 	}

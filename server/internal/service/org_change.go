@@ -1159,8 +1159,6 @@ func hireAgent(ctx context.Context, q *db.Queries, ws pgtype.UUID, actor Governa
 		PermissionMode:       "private",
 		MaxConcurrentTasks:   1,
 		OwnerID:              owner.UserID,
-		CustomEnv:            []byte("{}"),
-		CustomArgs:           []byte("[]"),
 		ConversationStarters: []byte("[]"),
 	})
 	if err != nil {

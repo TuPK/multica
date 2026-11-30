@@ -255,5 +255,9 @@
     "turn_into": "Chuyển thành",
     "duplicate": "Nhân bản",
     "delete": "Xóa"
+  },
+  "plain_text": {
+    "notice": "Quá dài để định dạng, hiển thị dưới dạng văn bản thuần.",
+    "download": "Tải xuống dạng .txt"
   }
 }

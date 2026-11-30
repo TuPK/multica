@@ -513,8 +513,6 @@ func (r *companyRun) ensureAgent(ctx context.Context, role companyRole) (string,
 			PermissionMode:       "private",
 			MaxConcurrentTasks:   1,
 			OwnerID:              r.in.ActorUserID,
-			CustomEnv:            []byte("{}"),
-			CustomArgs:           []byte("[]"),
 			ConversationStarters: []byte("[]"),
 			Model:                pgtype.Text{String: r.in.Model, Valid: r.in.Model != ""},
 		})

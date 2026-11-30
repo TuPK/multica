@@ -91,7 +91,9 @@ func TestPATCacheEntry_LegacySetIsNotVisibleToEntryReads(t *testing.T) {
 	}
 }
 
-func TestPATCacheEntry_InvalidateRemovesBothKeys(t *testing.T) {
+// Invalidate leaves the revoked marker in the entry key, so a fill that read the
+// token before the revoke cannot re-cache it, and it deletes the legacy key.
+func TestPATCacheEntry_InvalidateMarksRevokedAndDeletesLegacy(t *testing.T) {
 	fake := authtest.NewFakeRedis()
 	c := auth.NewPATCache(fake)
 	ctx := context.Background()
@@ -99,8 +101,18 @@ func TestPATCacheEntry_InvalidateRemovesBothKeys(t *testing.T) {
 	c.Set(ctx, "h", "u", auth.AuthCacheTTL)
 	c.Invalidate(ctx, "h")
 	for _, k := range fake.StoredKeys() {
-		if strings.HasSuffix(k, ":h") {
-			t.Fatalf("key %q survived Invalidate", k)
+		if strings.HasPrefix(k, "mul:auth:pat:") && strings.HasSuffix(k, ":h") && !strings.HasPrefix(k, "mul:auth:pat:v2:") {
+			t.Fatalf("legacy key %q survived Invalidate", k)
 		}
+	}
+	if _, ok := c.GetEntry(ctx, "h"); ok {
+		t.Fatal("GetEntry must miss after Invalidate")
+	}
+	c.SetEntry(ctx, "h", auth.PATEntry{UserID: "u"}, auth.AuthCacheTTL)
+	if _, ok := c.GetEntry(ctx, "h"); ok {
+		t.Fatal("a fill after Invalidate must not re-cache the token")
+	}
+	if _, ok := c.Get(ctx, "h"); ok {
+		t.Fatal("legacy Get must miss after Invalidate")
 	}
 }

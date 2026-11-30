@@ -103,7 +103,7 @@ func (h *Handler) setRequestFlowVar(w http.ResponseWriter, r *http.Request, issu
 			who.Kinds = append(who.Kinds, issueworkflow.RoleKindLead)
 		}
 	case actor.Member != nil:
-		who.Manager = h.canManageFlowRequest(r.Context(), *actor.Member, run)
+		who.Manager = h.canManageFlowRequest(r, *actor.Member, run)
 		if !run.compat() && run.issue.CreatorType == "member" && uuidToString(run.issue.CreatorID) == actor.ID {
 			who.Kinds = append(who.Kinds, issueworkflow.RoleKindRequester)
 		}
@@ -140,7 +140,7 @@ func (h *Handler) setTaskFlowVar(w http.ResponseWriter, r *http.Request, request
 		return
 	}
 	defer tx.Rollback(r.Context())
-	manages := actor.Member != nil && h.canManageFlowRequest(r.Context(), *actor.Member, run)
+	manages := actor.Member != nil && h.canManageFlowRequest(r, *actor.Member, run)
 	if !flowTaskAssignedTo(task, actor) && !manages {
 		forbidden("only the assignee of the task, or a member who manages the squad, sets a variable from it")
 		return
@@ -213,7 +213,7 @@ func (h *Handler) ExitIssueFlow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	actor := h.flowActorFor(r, userID, uuidToString(request.WorkspaceID))
-	state, err := h.ExitFlow(withFlowActorContext(r, actor), request, chi.URLParam(r, "edgeId"), actor)
+	state, err := h.ExitFlow(r.WithContext(withFlowActorContext(r, actor)), request, chi.URLParam(r, "edgeId"), actor)
 	if err != nil {
 		writeFlowError(w, r, err)
 		return
@@ -223,11 +223,11 @@ func (h *Handler) ExitIssueFlow(w http.ResponseWriter, r *http.Request) {
 
 // canTakeExit says whether the actor may choose an exit of the step: a member who
 // manages the squad, or a member of the exit role of the step.
-func (h *Handler) canTakeExit(ctx context.Context, run *flowRun, step issueworkflow.DocStep, actor flowActor) bool {
+func (h *Handler) canTakeExit(r *http.Request, run *flowRun, step issueworkflow.DocStep, actor flowActor) bool {
 	if actor.Member == nil {
 		return false
 	}
-	if h.canManageFlowRequest(ctx, *actor.Member, run) {
+	if h.canManageFlowRequest(r, *actor.Member, run) {
 		return true
 	}
 	roleKey := step.ExitRole
@@ -247,7 +247,8 @@ func (h *Handler) canTakeExit(ctx context.Context, run *flowRun, step issueworkf
 
 // ExitFlow takes the manual edge a person chose: it records the checkpoint, clears
 // unreviewed and moves the request on as an automatic edge would.
-func (h *Handler) ExitFlow(ctx context.Context, request db.Issue, edgeID string, actor flowActor) (IssueFlowStateResponse, error) {
+func (h *Handler) ExitFlow(r *http.Request, request db.Issue, edgeID string, actor flowActor) (IssueFlowStateResponse, error) {
+	ctx := r.Context()
 	ctx = withFlowActorValue(ctx, actor)
 	tx, qtx, run, err := h.lockFlowRun(ctx, request)
 	if err != nil {
@@ -259,7 +260,7 @@ func (h *Handler) ExitFlow(ctx context.Context, request db.Issue, edgeID string,
 	if run.state.ClosedAt != "" || run.state.Stop != nil || !isStep || step.Kind != issueworkflow.StepKindManual {
 		return IssueFlowStateResponse{}, wrongStep(run.state.Step, fmt.Sprintf("the request is at %q: it waits for no exit", run.state.Step))
 	}
-	if !h.canTakeExit(ctx, run, step, actor) {
+	if !h.canTakeExit(r, run, step, actor) {
 		return IssueFlowStateResponse{}, &flowRejection{
 			Status: http.StatusForbidden, Code: "flow_exit_forbidden",
 			Message: "only a member of the role of this step, or a member who manages the squad, chooses how it goes on",
@@ -336,7 +337,7 @@ func (h *Handler) CloseIssueFlowTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	actor := h.flowActorFor(r, userID, uuidToString(issue.WorkspaceID))
-	if actor.Member == nil || !h.canManageFlowRequest(r.Context(), *actor.Member, run) {
+	if actor.Member == nil || !h.canManageFlowRequest(r, *actor.Member, run) {
 		writeFlowRejection(w, &flowRejection{
 			Status: http.StatusForbidden, Code: "flow_forbidden",
 			Message: "only a member who manages the squad closes a task for its assignee",
@@ -369,7 +370,7 @@ func (h *Handler) CloseIssueFlowTask(w http.ResponseWriter, r *http.Request) {
 		writeFlowError(w, r, err)
 		return
 	}
-	h.fillFlowViewer(r.Context(), issue, &state, actor)
+	h.fillFlowViewer(r, issue, &state, actor)
 	var closed IssueFlowTaskResponse
 	for _, t := range state.Tasks {
 		if t.IssueID == uuidToString(task.ID) {

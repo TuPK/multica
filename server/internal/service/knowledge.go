@@ -78,6 +78,8 @@ type KnowledgeService struct {
 	UIURL string
 	// PingTimeout bounds the reachability check Status makes. Default 2s.
 	PingTimeout time.Duration
+	// McpLibrary stores the read endpoints in the workspace MCP library.
+	McpLibrary McpLibraryWriter
 	// Governance records automatic publishes. Nil means the governance log
 	// (NewAutoPublishGovernance).
 	Governance GovernanceRecorder
@@ -510,9 +512,10 @@ func (s *KnowledgeService) ensureReadEndpoint(ctx context.Context, workspaceID, 
 	if err != nil {
 		return pgtype.UUID{}, fmt.Errorf("encode mcp library entry: %w", err)
 	}
-	created, err := s.Queries.CreateWorkspaceMcpServer(ctx, db.CreateWorkspaceMcpServerParams{
-		WorkspaceID: workspaceID, Name: name, Config: cfg, CreatedBy: actorID,
-	})
+	if s.McpLibrary == nil {
+		return pgtype.UUID{}, errors.New("mcp library entry writer is not configured")
+	}
+	created, err := s.McpLibrary.CreateMcpLibraryEntry(ctx, workspaceID, actorID, name, cfg)
 	if isUniqueViolation(err) {
 		// Someone created the library entry by hand meanwhile; keep theirs.
 		existing, getErr := s.Queries.GetWorkspaceMcpServerByName(ctx, db.GetWorkspaceMcpServerByNameParams{WorkspaceID: workspaceID, Name: name})
@@ -524,7 +527,14 @@ func (s *KnowledgeService) ensureReadEndpoint(ctx context.Context, workspaceID, 
 	if err != nil {
 		return pgtype.UUID{}, fmt.Errorf("create mcp library entry: %w", err)
 	}
-	return created.ID, nil
+	return created, nil
+}
+
+// McpLibraryWriter stores a workspace MCP library entry. The handler implements
+// it so every library config is sealed by the same codec as the rest of the
+// workspace MCP configs; the service never writes the column itself.
+type McpLibraryWriter interface {
+	CreateMcpLibraryEntry(ctx context.Context, workspaceID, actorID pgtype.UUID, name string, config []byte) (pgtype.UUID, error)
 }
 
 // assignToLiveAgents binds the library entry to every live agent. It follows

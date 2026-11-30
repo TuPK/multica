@@ -1,4 +1,5 @@
 export {
+  ACCESS_NOT_ALLOWED_CODE,
   ApiClient,
   ApiError,
   BatchOpsUnsupportedError,
@@ -13,6 +14,7 @@ export {
   getPlanLimitReached,
   subscribePlanLimitReached,
   clearPlanLimitReached,
+  isAccessNotAllowedError,
   PreviewTooLargeError,
   PreviewUnsupportedError,
 } from "./client";
@@ -20,6 +22,7 @@ export type {
   ApiClientOptions,
   PlanLimitGate,
   PlanLimitReachedRecord,
+  SessionEndReason,
   ClientRuntimeSnapshot,
   ClientUsageRequest,
   LoginAttempt,

@@ -267,7 +267,7 @@ func knowledgeFor(t *testing.T, ws, userID string) *service.KnowledgeService {
 		t.Fatal(err)
 	}
 	svc := &service.KnowledgeService{
-		Queries: testHandler.Queries, DB: testPool, Client: knowledge.NewFake(), Box: box,
+		Queries: testHandler.Queries, DB: testPool, Client: knowledge.NewFake(), Box: box, McpLibrary: testHandler,
 		Embedding:   knowledge.EmbeddingModelSpec{Name: "bge-m3", Provider: "ollama", BaseURL: "http://ollama.test", Dimension: 1024},
 		UIURL:       "http://ui.test",
 		Initiatives: testHandler.initiativeService(),

@@ -17,7 +17,8 @@ import (
 func routerWithTestRoutes(t *testing.T, flag string) *httptest.Server {
 	t.Helper()
 	t.Setenv("MULTICA_TEST_ROUTES", flag)
-	t.Setenv("APP_ENV", "")
+	// Test routes need a development environment: any other APP_ENV, unset included, is production.
+	t.Setenv("APP_ENV", "development")
 	srv := httptest.NewServer(NewRouter(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil))
 	t.Cleanup(srv.Close)
 	return srv

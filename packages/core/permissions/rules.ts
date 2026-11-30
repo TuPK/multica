@@ -365,6 +365,20 @@ export function canManageKnowledge(ctx: GuestPermissionContext): Decision {
   );
 }
 
+/**
+ * Clear a finished run's log. Mirrors `PurgeTaskTranscript`
+ * (`server/internal/handler/task_transcript_purge.go`): owners and admins only.
+ */
+export function canPurgeRunLog(ctx: GuestPermissionContext): Decision {
+  if (isViewerRole(ctx.role)) return viewerDenial();
+  if (isGuest(ctx)) return guestDenial();
+  if (isAdminLike(ctx.role)) return ALLOW;
+  return deny(
+    "not_admin_role",
+    "Only workspace owners and admins can clear a run's log.",
+  );
+}
+
 export function canManageMembers(ctx: GuestPermissionContext): Decision {
   if (isViewerRole(ctx.role)) return viewerDenial();
   if (isGuest(ctx)) return guestDenial();

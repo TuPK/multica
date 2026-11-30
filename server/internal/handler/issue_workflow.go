@@ -37,11 +37,11 @@ func isWorkspaceAdmin(member db.Member) bool {
 
 // canEditIssueWorkflow reports whether member may edit or delete workflow:
 // workspace owners and admins, and the member who owns it.
-func canEditIssueWorkflow(member db.Member, workflow db.IssueWorkflow) bool {
+func (h *Handler) canEditIssueWorkflow(r *http.Request, member db.Member, workflow db.IssueWorkflow) bool {
 	if isWorkspaceAdmin(member) {
 		return true
 	}
-	return workflow.OwnerID.Valid && workflow.OwnerID == member.UserID
+	return workflow.OwnerID == member.UserID && h.requestIsUser(r, workflow.OwnerID)
 }
 
 // canManageProjectWorkflow reports whether member may change a project's own
@@ -1046,7 +1046,7 @@ func (h *Handler) UpdateIssueWorkflow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "workflow not found")
 		return
 	}
-	if !canEditIssueWorkflow(member, current) {
+	if !h.canEditIssueWorkflow(r, member, current) {
 		writeError(w, http.StatusForbidden, "only the workflow owner and workspace admins can change this workflow")
 		return
 	}
@@ -1272,7 +1272,7 @@ func (h *Handler) DeleteIssueWorkflow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "workflow not found")
 		return
 	}
-	if !canEditIssueWorkflow(member, row) {
+	if !h.canEditIssueWorkflow(r, member, row) {
 		writeError(w, http.StatusForbidden, "only the workflow owner and workspace admins can change this workflow")
 		return
 	}
@@ -1404,7 +1404,7 @@ func (h *Handler) SetIssueWorkflowHandoff(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusNotFound, "workflow not found")
 		return
 	}
-	if !canEditIssueWorkflow(member, current) {
+	if !h.canEditIssueWorkflow(r, member, current) {
 		writeError(w, http.StatusForbidden, "only the workflow owner and workspace admins can change this workflow")
 		return
 	}

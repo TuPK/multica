@@ -152,7 +152,7 @@ func (h *Handler) authorFlowManager(w http.ResponseWriter, r *http.Request, code
 	if !ok {
 		return flowAuthoring{}, false
 	}
-	if !canManageSquad(a.member, a.squad) {
+	if !h.canManageSquad(r, a.member, a.squad) {
 		writeErrorCode(w, http.StatusForbidden, code, "only a member who manages the squad can do this")
 		return flowAuthoring{}, false
 	}
@@ -930,7 +930,7 @@ func (h *Handler) GetIssueWorkflowFlowManifest(w http.ResponseWriter, r *http.Re
 		writeErrorCode(w, http.StatusNotFound, "workflow_not_found", "flow workflow not found")
 		return
 	}
-	if !h.workflowManagedBy(r.Context(), member, wsUUID, row) {
+	if !h.workflowManagedBy(r, member, wsUUID, row) {
 		writeErrorCode(w, http.StatusForbidden, "flow_forbidden", "only a member who manages the squad of the workflow can export it")
 		return
 	}

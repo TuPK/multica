@@ -546,6 +546,9 @@ func (l *LocalPathLocker) Acquire(ctx context.Context, realPath, lane, taskID st
 	if taskID == "" {
 		return nil, errors.New("local_directory: taskID required for lock")
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	l.mu.Lock()
 	st := l.stateLocked(realPath)

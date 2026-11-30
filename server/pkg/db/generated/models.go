@@ -71,6 +71,13 @@ type Agent struct {
 	ServiceTier           pgtype.Text `json:"service_tier"`
 	ConversationStarters  []byte      `json:"conversation_starters"`
 	HomeSquadID           pgtype.UUID `json:"home_squad_id"`
+	// AES-256-GCM sealed custom_env JSON (agentsecret v1). Authoritative when non-NULL; custom_env then holds '{}'.
+	CustomEnvSealed []byte `json:"custom_env_sealed"`
+	// AES-256-GCM sealed custom_args JSON (agentsecret v1). Authoritative when non-NULL; custom_args then holds '[]'.
+	CustomArgsSealed []byte `json:"custom_args_sealed"`
+	// AES-256-GCM sealed mcp_config JSON (agentsecret v1). Authoritative when non-NULL; mcp_config then holds NULL.
+	McpConfigSealed       []byte `json:"mcp_config_sealed"`
+	ToolDetailsVisibility string `json:"tool_details_visibility"`
 }
 
 type AgentApp struct {
@@ -226,13 +233,15 @@ type AgentTaskQueue struct {
 	BranchMergeStatus         pgtype.Text `json:"branch_merge_status"`
 	BranchMergeError          pgtype.Text `json:"branch_merge_error"`
 	// Squad UUID for usage attribution and unified execution avatar grouping. Separate from squad_id (which carries leader/worker routing authority). NULL for standalone non-squad runs.
-	UsageSquadID          pgtype.UUID `json:"usage_squad_id"`
-	DocID                 pgtype.UUID `json:"doc_id"`
-	DocThreadID           pgtype.UUID `json:"doc_thread_id"`
-	DocCommentID          pgtype.UUID `json:"doc_comment_id"`
-	BudgetAccountedMicros int64       `json:"budget_accounted_micros"`
-	ReplyChatSessionID    pgtype.UUID `json:"reply_chat_session_id"`
-	ChatRoute             pgtype.Text `json:"chat_route"`
+	UsageSquadID          pgtype.UUID        `json:"usage_squad_id"`
+	DocID                 pgtype.UUID        `json:"doc_id"`
+	DocThreadID           pgtype.UUID        `json:"doc_thread_id"`
+	DocCommentID          pgtype.UUID        `json:"doc_comment_id"`
+	TranscriptPurgedAt    pgtype.Timestamptz `json:"transcript_purged_at"`
+	TranscriptPurgedBy    pgtype.UUID        `json:"transcript_purged_by"`
+	BudgetAccountedMicros int64              `json:"budget_accounted_micros"`
+	ReplyChatSessionID    pgtype.UUID        `json:"reply_chat_session_id"`
+	ChatRoute             pgtype.Text        `json:"chat_route"`
 }
 
 type AgentToLabel struct {
@@ -1101,6 +1110,13 @@ type DashboardRangeView struct {
 	LastViewedAt           pgtype.Timestamptz `json:"last_viewed_at"`
 	CreatedAt              pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt              pgtype.Timestamptz `json:"updated_at"`
+}
+
+// KMS-wrapped data keys shared by encrypted columns. Written by the key service only; the newest id seals new values.
+type DataEncryptionKey struct {
+	ID         int32              `json:"id"`
+	WrappedKey []byte             `json:"wrapped_key"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 }
 
 type DecisionPrediction struct {
@@ -3927,6 +3943,14 @@ type VerificationCode struct {
 	Used      bool               `json:"used"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 	Attempts  int32              `json:"attempts"`
+	CodeHash  string             `json:"code_hash"`
+}
+
+type VerificationCodeLockout struct {
+	Email               string             `json:"email"`
+	ConsecutiveFailures int32              `json:"consecutive_failures"`
+	LockedUntil         pgtype.Timestamptz `json:"locked_until"`
+	UpdatedAt           pgtype.Timestamptz `json:"updated_at"`
 }
 
 type WebhookDelivery struct {
@@ -4127,6 +4151,8 @@ type WorkspaceMcpServer struct {
 	CreatedBy   pgtype.UUID        `json:"created_by"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	// AES-256-GCM sealed config JSON (agentsecret v1). Authoritative when non-NULL; config then holds NULL.
+	ConfigSealed []byte `json:"config_sealed"`
 }
 
 type WorkspacePolicy struct {

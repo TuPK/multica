@@ -95,7 +95,7 @@ func (h *Handler) authorizeFlowOperator(w http.ResponseWriter, r *http.Request, 
 			return actor, true
 		}
 	case actor.Member != nil:
-		if haveSquad && canManageSquad(*actor.Member, squad) {
+		if haveSquad && h.canManageSquad(r, *actor.Member, squad) {
 			return actor, true
 		}
 		if !haveSquad && isWorkspaceAdmin(*actor.Member) {
@@ -150,7 +150,7 @@ func (h *Handler) GetIssueFlow(w http.ResponseWriter, r *http.Request) {
 		writeFlowError(w, r, err)
 		return
 	}
-	h.fillFlowViewer(r.Context(), started, &state, h.flowActorFor(r, requestUserID(r), uuidToString(started.WorkspaceID)))
+	h.fillFlowViewer(r, started, &state, h.flowActorFor(r, requestUserID(r), uuidToString(started.WorkspaceID)))
 	writeJSON(w, http.StatusOK, state)
 }
 

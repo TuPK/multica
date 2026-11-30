@@ -77,13 +77,13 @@ func companySetupReadinessToResponse(r service.CompanySetupReadiness) CompanySet
 
 // secretaryRuntime returns the first online Hermes runtime in the workspace that
 // the member may use to create an agent.
-func (h *Handler) secretaryRuntime(ctx context.Context, member db.Member, workspaceID pgtype.UUID) (db.AgentRuntime, bool, error) {
-	runtimes, err := h.Queries.ListAgentRuntimes(ctx, workspaceID)
+func (h *Handler) secretaryRuntime(r *http.Request, member db.Member, workspaceID pgtype.UUID) (db.AgentRuntime, bool, error) {
+	runtimes, err := h.Queries.ListAgentRuntimes(r.Context(), workspaceID)
 	if err != nil {
 		return db.AgentRuntime{}, false, err
 	}
 	for _, rt := range runtimes {
-		if rt.Provider == companySetupRuntimeProvider && rt.Status == "online" && canUseRuntimeForAgent(member, rt) {
+		if rt.Provider == companySetupRuntimeProvider && rt.Status == "online" && h.canUseRuntimeForAgent(r, member, rt) {
 			return rt, true, nil
 		}
 	}
@@ -101,7 +101,7 @@ func (h *Handler) GetCompanySetup(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	_, online, err := h.secretaryRuntime(r.Context(), member, wsUUID)
+	_, online, err := h.secretaryRuntime(r, member, wsUUID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to load runtimes")
 		return
@@ -154,7 +154,7 @@ func (h *Handler) SetupCompany(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	runtime, online, err := h.secretaryRuntime(r.Context(), member, wsUUID)
+	runtime, online, err := h.secretaryRuntime(r, member, wsUUID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to load runtimes")
 		return

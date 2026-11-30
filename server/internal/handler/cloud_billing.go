@@ -117,7 +117,7 @@ type cloudSubscriptionSeatPurchaseRequest struct {
 // 7b.2); empty means any member.
 func (h *Handler) requireCloudSubscriptionWorkspace(w http.ResponseWriter, r *http.Request, permission string) (string, string, bool) {
 	if isMachineCredentialActor(r) {
-		writeError(w, http.StatusForbidden, "this endpoint is only available to human actors")
+		writeError(w, http.StatusForbidden, humanActorOnlyMessage)
 		return "", "", false
 	}
 	if !featureflags.BillingWorkspaceSubscriptionsEnabled(r.Context(), h.FeatureFlags) {

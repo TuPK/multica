@@ -52,6 +52,7 @@ const cases: Case[] = [
   ["canManageMembers", "admin", (role) => rules.canManageMembers({ userId: ME, role }).allowed],
   ["canManageKnowledge", "admin", (role) => rules.canManageKnowledge({ userId: ME, role }).allowed],
   ["can (a granted permission, write)", "member", (role) => rules.can("billing.view", { role, permissions: ["billing.view"] }, { write: true }).allowed],
+  ["canPurgeRunLog", "admin", (role) => rules.canPurgeRunLog({ userId: ME, role }).allowed],
   ["canChangeMemberRole", "admin", (role) => rules.canChangeMemberRole({ role: "member" }, 1, { userId: ME, role }).allowed],
 ];
 

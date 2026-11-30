@@ -60,9 +60,10 @@ func newKnowledgeEnv(t *testing.T) *knowledgeEnv {
 	}
 	env.svc = &KnowledgeService{
 		Queries: env.q, DB: pool, Client: fake, Box: box,
-		Embedding: knowledge.EmbeddingModelSpec{Name: "bge-m3", Provider: "ollama", BaseURL: "http://ollama.test", Dimension: 1024},
-		UIURL:     "http://ui.test",
-		Issues:    NewIssueService(env.q, pool, nil, nil, nil),
+		Embedding:  knowledge.EmbeddingModelSpec{Name: "bge-m3", Provider: "ollama", BaseURL: "http://ollama.test", Dimension: 1024},
+		UIURL:      "http://ui.test",
+		Issues:     NewIssueService(env.q, pool, nil, nil, nil),
+		McpLibrary: plainMcpLibrary{q: env.q},
 	}
 	// These tables have no foreign keys, so nothing removes them with the
 	// workspace. Registered last, this runs before the fixture teardown.
@@ -436,4 +437,16 @@ func TestKnowledgeNewAgentsReceiveTheServerOnlyWhenReady(t *testing.T) {
 	if e.bound(late) {
 		t.Fatal("assigned while provisioning is not ready")
 	}
+}
+
+// plainMcpLibrary stands in for the handler, which seals library configs
+// before writing them. These tests check which entry a call creates, not how
+// its config is stored.
+type plainMcpLibrary struct{ q *db.Queries }
+
+func (w plainMcpLibrary) CreateMcpLibraryEntry(ctx context.Context, workspaceID, actorID pgtype.UUID, name string, config []byte) (pgtype.UUID, error) {
+	row, err := w.q.CreateWorkspaceMcpServer(ctx, db.CreateWorkspaceMcpServerParams{
+		WorkspaceID: workspaceID, Name: name, Config: config, CreatedBy: actorID,
+	})
+	return row.ID, err
 }

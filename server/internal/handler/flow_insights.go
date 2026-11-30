@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"context"
 	"net/http"
 	"strconv"
 
@@ -19,12 +18,12 @@ const flowInsightsMaxRequests = 500
 
 // workflowManagedBy reports whether the member manages the workflow: the admin of a workflow no
 // squad owns, otherwise the member who manages its squad.
-func (h *Handler) workflowManagedBy(ctx context.Context, member db.Member, wsUUID pgtype.UUID, row db.IssueWorkflow) bool {
+func (h *Handler) workflowManagedBy(r *http.Request, member db.Member, wsUUID pgtype.UUID, row db.IssueWorkflow) bool {
 	if !row.SquadID.Valid {
 		return isWorkspaceAdmin(member)
 	}
-	squad, err := h.Queries.GetSquadInWorkspace(ctx, db.GetSquadInWorkspaceParams{ID: row.SquadID, WorkspaceID: wsUUID})
-	return err == nil && canManageSquad(member, squad)
+	squad, err := h.Queries.GetSquadInWorkspace(r.Context(), db.GetSquadInWorkspaceParams{ID: row.SquadID, WorkspaceID: wsUUID})
+	return err == nil && h.canManageSquad(r, member, squad)
 }
 
 // GetFlowInsights answers with the operating numbers of one version of a flow: where its
@@ -66,7 +65,7 @@ func (h *Handler) GetFlowInsights(w http.ResponseWriter, r *http.Request) {
 		writeErrorCode(w, http.StatusNotFound, "workflow_not_found", "flow workflow not found")
 		return
 	}
-	if !h.workflowManagedBy(ctx, member, wsUUID, row) {
+	if !h.workflowManagedBy(r, member, wsUUID, row) {
 		writeErrorCode(w, http.StatusForbidden, "flow_forbidden", "only the members who manage the squad can read the insights of a workflow")
 		return
 	}

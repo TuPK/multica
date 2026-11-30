@@ -11,7 +11,7 @@ import (
 )
 
 // FakeRedis is an in-memory redis.UniversalClient that implements only the
-// commands the auth caches use (GET, SET, DEL). Any other command panics on
+// commands the auth caches use (GET, SET, SETNX, DEL). Any other command panics on
 // the nil embedded client, which flags a cache that grew a new dependency.
 // TTLs are recorded but never expire an entry.
 type FakeRedis struct {
@@ -42,6 +42,23 @@ func (f *FakeRedis) Get(_ context.Context, key string) *redis.StringCmd {
 func (f *FakeRedis) Set(_ context.Context, key string, value any, ttl time.Duration) *redis.StatusCmd {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.store(key, value, ttl)
+	return redis.NewStatusResult("OK", nil)
+}
+
+// SetNX implements redis.UniversalClient: it stores value only when key is absent.
+func (f *FakeRedis) SetNX(_ context.Context, key string, value any, ttl time.Duration) *redis.BoolCmd {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if _, ok := f.data[key]; ok {
+		return redis.NewBoolResult(false, nil)
+	}
+	f.store(key, value, ttl)
+	return redis.NewBoolResult(true, nil)
+}
+
+// store writes value under key; the caller holds f.mu.
+func (f *FakeRedis) store(key string, value any, ttl time.Duration) {
 	switch v := value.(type) {
 	case string:
 		f.data[key] = v
@@ -51,7 +68,6 @@ func (f *FakeRedis) Set(_ context.Context, key string, value any, ttl time.Durat
 		panic("authtest.FakeRedis: unsupported value type")
 	}
 	f.ttl[key] = ttl
-	return redis.NewStatusResult("OK", nil)
 }
 
 // Del implements redis.UniversalClient.

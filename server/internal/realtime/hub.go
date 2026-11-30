@@ -752,7 +752,10 @@ func authenticateToken(tokenStr string, pr PATResolver, ctx context.Context, wor
 		}
 		uid := entry.UserID
 		if auth.IsTemporarilyDisabledUserID(uid) {
-			return "", nil, `{"error":"account disabled"}`
+			return "", nil, wsAccountDisabledMessage
+		}
+		if msg := accessDeniedMessage(ctx, uid, ""); msg != "" {
+			return "", nil, msg
 		}
 		if code := workspaceguard.CheckWorkspaceAccess(workspacepolicy.Default(), workspaceguard.Session{
 			Machine:          true,
@@ -786,9 +789,48 @@ func authenticateToken(tokenStr string, pr PATResolver, ctx context.Context, wor
 	}
 	email, _ := claims["email"].(string)
 	if auth.IsTemporarilyDisabledUser(uid, email) {
-		return "", nil, `{"error":"account disabled"}`
+		return "", nil, wsAccountDisabledMessage
+	}
+	if msg := accessDeniedMessage(ctx, uid, email); msg != "" {
+		return "", nil, msg
 	}
 	return uid, claims, ""
+}
+
+const (
+	wsAccountDisabledMessage   = `{"error":"account disabled"}`
+	wsAccessCheckFailedMessage = `{"error":"failed to verify account access"}`
+)
+
+// accessDeniedMessage applies ACCESS_ALLOWED_EMAILS to a WebSocket caller.
+func accessDeniedMessage(ctx context.Context, userID, email string) string {
+	err := auth.CheckUserAccess(ctx, userID, email)
+	switch {
+	case err == nil:
+		return ""
+	case errors.Is(err, auth.ErrAccessNotAllowed):
+		return auth.AccessNotAllowedBody
+	default:
+		slog.Error("realtime: access allowlist check failed", "user_id", userID, "error", err)
+		return wsAccessCheckFailedMessage
+	}
+}
+
+// handshakeAuthStatus maps an authenticateToken error to the HTTP status of
+// a cookie-authenticated handshake: a valid credential the instance refuses
+// is 403, a failed access check is retryable 503, anything else is 401.
+func handshakeAuthStatus(errMsg string) int {
+	switch errMsg {
+	case wsAccountDisabledMessage, auth.AccessNotAllowedBody:
+		return http.StatusForbidden
+	case wsAccessCheckFailedMessage:
+		return http.StatusServiceUnavailable
+	}
+	// A credential bound to another workspace is refused, not unauthenticated.
+	if strings.Contains(errMsg, `"code":"`+workspaceguard.CodeTokenWorkspaceMismatch+`"`) {
+		return http.StatusForbidden
+	}
+	return http.StatusUnauthorized
 }
 
 // firstMessageAuth reads the first WebSocket message expecting an auth payload.
@@ -905,11 +947,7 @@ func HandleWebSocket(hub *Hub, mc MembershipChecker, pr PATResolver, resolveSlug
 	if cookie, err := r.Cookie(auth.AuthCookieName); err == nil && cookie.Value != "" {
 		uid, claims, errMsg := authenticateToken(cookie.Value, pr, r.Context(), workspaceID)
 		if errMsg != "" {
-			status := http.StatusUnauthorized
-			if errMsg == `{"error":"account disabled"}` || strings.Contains(errMsg, `"code":"`+workspaceguard.CodeTokenWorkspaceMismatch+`"`) {
-				status = http.StatusForbidden
-			}
-			http.Error(w, errMsg, status)
+			http.Error(w, errMsg, handshakeAuthStatus(errMsg))
 			return
 		}
 		if status, body := accountRefusal(r.Context(), guard, uid, claims); status != 0 {

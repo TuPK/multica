@@ -1187,8 +1187,7 @@ func createImportedAgent(ctx context.Context, q *db.Queries, workspaceID pgtype.
 		WorkspaceID: workspaceID, Name: a.Name, Description: a.Description,
 		RuntimeMode: rt.RuntimeMode, RuntimeConfig: []byte("{}"), RuntimeID: opts.RuntimeID,
 		Visibility: "workspace", MaxConcurrentTasks: 1, OwnerID: opts.ActorID,
-		Instructions: instructions, CustomEnv: []byte("{}"), CustomArgs: []byte("[]"),
-		McpConfig: []byte("{}"), ConversationStarters: []byte("[]"),
+		Instructions: instructions, ConversationStarters: []byte("[]"),
 	})
 	if err != nil {
 		return db.Agent{}, fmt.Errorf("import: create agent %q: %w", a.Name, err)

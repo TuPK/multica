@@ -81,6 +81,7 @@
     "resolved": "Đã giải quyết {{count}}",
     "close": "Đóng bình luận",
     "quote_missing": "Đoạn văn được bình luận đã bị thay đổi",
+    "quote_changed": "Nội dung đã thay đổi",
     "reply_placeholder": "Trả lời, hoặc @ ai đó...",
     "new_placeholder": "Thêm bình luận, hoặc @ ai đó...",
     "submit": "Bình luận",
