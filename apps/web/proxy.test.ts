@@ -165,7 +165,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("en");
+      ).toBe("vi");
     });
   });
 
@@ -186,7 +186,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("en");
+      ).toBe("vi");
     });
   });
 
@@ -275,7 +275,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("en");
+      ).toBe("vi");
     } finally {
       restoreEnv("REMOTE_API_URL", previous);
     }
@@ -305,6 +305,27 @@ describe("proxy root and locale handling", () => {
     expect(
       res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
     ).toBe("zh-Hans");
+  });
+
+  it("defaults locale to vi on unauthenticated requests without a cookie", () => {
+    const req = new NextRequest("https://app.multica.test/login", {
+      headers: { "accept-language": "en-US,en;q=0.9" },
+    });
+    const res = proxy(req);
+
+    expect(res.status).toBe(200);
+    expect(
+      res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+    ).toBe("vi");
+  });
+
+  it("preserves English cookie selection over Vietnamese default", () => {
+    const res = proxy(makeRequest("/login", { "multica-locale": "en" }));
+
+    expect(res.status).toBe(200);
+    expect(
+      res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
+    ).toBe("en");
   });
 });
 

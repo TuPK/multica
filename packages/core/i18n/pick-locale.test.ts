@@ -13,10 +13,11 @@ function makeAdapter(overrides: Partial<LocaleAdapter> = {}): LocaleAdapter {
 
 describe("matchLocale", () => {
   it("returns DEFAULT_LOCALE when given an empty list", () => {
-    expect(matchLocale([])).toBe("en");
+    expect(matchLocale([])).toBe("vi");
   });
 
   it("matches a clean supported tag", () => {
+    expect(matchLocale(["vi"])).toBe("vi");
     expect(matchLocale(["zh-Hans"])).toBe("zh-Hans");
     expect(matchLocale(["ko"])).toBe("ko");
     expect(matchLocale(["ja"])).toBe("ja");
@@ -27,6 +28,7 @@ describe("matchLocale", () => {
   });
 
   it("collapses region-tagged BCP-47 to the supported base", () => {
+    expect(matchLocale(["vi-VN"])).toBe("vi");
     expect(matchLocale(["en-US"])).toBe("en");
     expect(matchLocale(["zh-Hans-CN"])).toBe("zh-Hans");
     expect(matchLocale(["ko-KR"])).toBe("ko");
@@ -40,7 +42,7 @@ describe("matchLocale", () => {
   });
 
   it("falls back to DEFAULT_LOCALE when no candidate matches", () => {
-    expect(matchLocale(["pt", "de"])).toBe("en");
+    expect(matchLocale(["pt", "de"])).toBe("vi");
   });
 
   it("Traditional-script and TW/HK tags resolve to zh-Hant, mainland tags to zh-Hans", () => {
@@ -57,25 +59,25 @@ describe("matchLocale", () => {
   });
 
   it("returns DEFAULT_LOCALE for malformed BCP-47 tags rather than throwing", () => {
-    expect(matchLocale(["----"])).toBe("en");
-    expect(matchLocale(["x-private-only"])).toBe("en");
+    expect(matchLocale(["----"])).toBe("vi");
+    expect(matchLocale(["x-private-only"])).toBe("vi");
   });
 });
 
 describe("pickLocale", () => {
-  it("prefers explicit user choice over system signal", () => {
+  it("prefers explicit user choice over system signal and default", () => {
     const adapter = makeAdapter({
-      getUserChoice: () => "zh-Hans",
-      getSystemPreferences: () => ["en-US"],
+      getUserChoice: () => "en",
+      getSystemPreferences: () => ["vi-VN"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("en");
   });
 
-  it("falls back to system preferences when no user choice", () => {
+  it("defaults to vi when no user choice is stored even if system prefers another language", () => {
     const adapter = makeAdapter({
-      getSystemPreferences: () => ["zh-Hans-CN", "en-US"],
+      getSystemPreferences: () => ["en-US", "zh-Hans-CN"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("vi");
   });
 
   it("returns DEFAULT_LOCALE when neither choice nor preference yields a match", () => {
@@ -83,14 +85,14 @@ describe("pickLocale", () => {
       getUserChoice: () => null,
       getSystemPreferences: () => ["pt", "de"],
     });
-    expect(pickLocale(adapter)).toBe("en");
+    expect(pickLocale(adapter)).toBe("vi");
   });
 
-  it("ignores empty-string user choice and falls through to system", () => {
+  it("ignores empty-string user choice and returns DEFAULT_LOCALE", () => {
     const adapter = makeAdapter({
       getUserChoice: () => "",
       getSystemPreferences: () => ["zh-Hans"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("vi");
   });
 });

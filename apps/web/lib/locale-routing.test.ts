@@ -32,27 +32,22 @@ describe("locale routing", () => {
     ).toBe("en");
   });
 
-  it("falls back to Accept-Language when no cookie is set", () => {
+  it("defaults to Vietnamese when no cookie is set regardless of Accept-Language", () => {
+    expect(
+      resolveLocaleFromSignals({
+        acceptLanguage: "en-US,en;q=0.9",
+      }),
+    ).toBe("vi");
     expect(
       resolveLocaleFromSignals({
         acceptLanguage: "zh-CN,zh;q=0.9,en;q=0.8",
       }),
-    ).toBe("zh-Hans");
+    ).toBe("vi");
   });
 
-  it("matches Korean browser language signals", () => {
-    expect(
-      resolveLocaleFromSignals({
-        acceptLanguage: "ko-KR,ko;q=0.9,en;q=0.8",
-      }),
-    ).toBe("ko");
-  });
-
-  it("matches Japanese browser language signals", () => {
-    expect(
-      resolveLocaleFromSignals({
-        acceptLanguage: "ja-JP,ja;q=0.9,en;q=0.8",
-      }),
-    ).toBe("ja");
+  it("preserves explicit user locale cookie choices", () => {
+    expect(resolveLocaleFromSignals({ cookieLocale: "en" })).toBe("en");
+    expect(resolveLocaleFromSignals({ cookieLocale: "ko" })).toBe("ko");
+    expect(resolveLocaleFromSignals({ cookieLocale: "ja" })).toBe("ja");
   });
 });

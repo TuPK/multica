@@ -20,7 +20,7 @@ export const SUPPORTED_LOCALES: SupportedLocale[] = [
   "ru",
   "vi",
 ];
-export const DEFAULT_LOCALE: SupportedLocale = "en";
+export const DEFAULT_LOCALE: SupportedLocale = "vi";
 
 export type LocaleResources = Record<string, Record<string, unknown>>;
 

@@ -84,7 +84,7 @@ function routeLandingLocale(
     return NextResponse.redirect(url);
   }
   const resolved = resolveLocale(req);
-  return nextWithLocale(req, landingPathLocale(resolved) === "en" ? resolved : "en");
+  return nextWithLocale(req, cookie && landingPathLocale(resolved) === "en" ? resolved : "en");
 }
 
 /** Root files AI crawlers read; they pass through untouched and are only observed. */

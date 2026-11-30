@@ -4,7 +4,7 @@ import { vi } from "./vi";
 export type Language = "en" | "vi";
 
 export const LANGUAGES: readonly Language[] = ["en", "vi"];
-export const DEFAULT_LANGUAGE: Language = "en";
+export const DEFAULT_LANGUAGE: Language = "vi";
 
 const STORAGE_KEY = "platform-console.language";
 
@@ -26,6 +26,9 @@ function readStoredLanguage(): Language {
 }
 
 let currentLanguage: Language = readStoredLanguage();
+if (typeof document !== "undefined") {
+  document.documentElement.lang = currentLanguage;
+}
 const listeners = new Set<() => void>();
 
 export function getLanguage(): Language {
@@ -35,6 +38,9 @@ export function getLanguage(): Language {
 export function setLanguage(language: Language): void {
   if (language === currentLanguage) return;
   currentLanguage = language;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = language;
+  }
   try {
     globalThis.localStorage?.setItem(STORAGE_KEY, language);
   } catch {

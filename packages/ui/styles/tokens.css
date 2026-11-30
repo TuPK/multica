@@ -160,15 +160,15 @@
     /* Surface system: the app shell is the quiet outer frame; the page canvas
        is where lists, boards, and conversations live; surfaces are reserved
        for bounded content groups; raised surfaces are ephemeral overlays. */
-    --app-shell: oklch(0.964435 0.001327 286.375);
-    --page-canvas: oklch(0.988087 0 0);
+    --app-shell: oklch(0.968 0.006 252);
+    --page-canvas: oklch(1 0 0);
     --surface: oklch(1 0 0);
     --surface-foreground: oklch(0.141 0.005 285.823);
     --surface-raised: oklch(1 0 0);
-    --surface-hover: oklch(0.967 0.001 286.375);
-    --surface-selected: oklch(0.95 0.002 286.375);
-    --surface-selected-foreground: oklch(0.141 0.005 285.823);
-    --surface-border: oklch(0.92 0.004 286.32);
+    --surface-hover: oklch(0.966 0.005 258.3);
+    --surface-selected: oklch(0.960 0.021 241.3);
+    --surface-selected-foreground: oklch(0.150 0.002 286.1);
+    --surface-border: oklch(0.922 0.006 250);
     --surface-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
     --floating-shadow: 0 16px 40px rgb(15 23 42 / 0.14), 0 3px 10px rgb(15 23 42 / 0.08);
 
@@ -199,11 +199,11 @@
     --card-foreground: oklch(0.141 0.005 285.823);
     --popover: var(--surface-raised);
     --popover-foreground: oklch(0.141 0.005 285.823);
-    --primary: oklch(0.21 0.006 285.885);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.967 0.001 286.375);
+    --primary: oklch(0.530 0.190 257.2);
+    --primary-foreground: oklch(1 0 0);
+    --secondary: oklch(0.966 0.005 258.3);
+    --secondary-foreground: oklch(0.178 0.000 89.9);
+    --muted: oklch(0.966 0.005 258.3);
     /* Lightness is pinned by WCAG AA, not by taste: muted text sits on every
        light surface we have, and the darkest of them — --sidebar-accent, the
        nav hover state — is the binding constraint. At the old 0.552 that pair
@@ -224,12 +224,12 @@
        for a third readable step (AA caps a lighter text tone at L 0.523 here,
        0.018 away from muted — a difference no one can see). */
     --faint-foreground: oklch(0.606 0.016 285.938);
-    --accent: oklch(0.967 0.001 286.375);
-    --accent-foreground: oklch(0.21 0.006 285.885);
+    --accent: oklch(0.966 0.005 258.3);
+    --accent-foreground: oklch(0.178 0.000 89.9);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.945 0.003 286.32);
-    --input: oklch(0.92 0.004 286.32);
-    --ring: oklch(0.705 0.015 286.067);
+    --border: oklch(0.935 0.006 250);
+    --input: oklch(0.895 0.008 250);
+    --ring: oklch(0.530 0.190 257.2);
     /* Brand-derived blue gradient (h=255 = brand hue). chart-1 equals brand
        so the most important series visually anchors to the product colour;
        chart-2..5 step lighter + less saturated so a stacked bar reads
@@ -242,16 +242,16 @@
     --chart-5: oklch(0.92 0.03 255);
     --radius: 0.5rem;
     --issue-row-height: 36px;
-    --sidebar: oklch(0.964435 0.001327 286.375);
+    --sidebar: oklch(0.968 0.006 252);
     --sidebar-foreground: oklch(0.141 0.005 285.823);
-    --sidebar-primary: oklch(0.21 0.006 285.885);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.935 0.003 286.375);
-    --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-    --sidebar-border: oklch(0.92 0.004 286.32);
-    --sidebar-ring: oklch(0.705 0.015 286.067);
-    --brand: oklch(0.56079497 0.19449888 256.41258418);
-    --brand-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.530 0.190 257.2);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: oklch(0.945 0.010 250);
+    --sidebar-accent-foreground: oklch(0.178 0.000 89.9);
+    --sidebar-border: oklch(0.922 0.006 250);
+    --sidebar-ring: oklch(0.530 0.190 257.2);
+    --brand: oklch(0.530 0.190 257.2);
+    --brand-foreground: oklch(1 0 0);
     /* The logo's only two colours (brand guidelines v3.1). Pure black and
        white in both themes: the logo never takes a grey, a tint, or the UI
        accent, so there is no dark-mode override for these. */

@@ -691,3 +691,44 @@ html[data-resizing] [data-right-sidebar-panel] {
 ::highlight(doc-comment-active) {
   background-color: color-mix(in oklch, var(--warning) 42%, transparent);
 }
+
+/* Token-driven blue-white architectural grid and soft glow backdrop for
+   authentication pages; adapts automatically under `.dark` while preserving
+   card contrast and avoiding horizontal overflow on mobile. */
+.auth-backdrop {
+  position: relative;
+  overflow-x: hidden;
+  background-color: var(--page-canvas);
+  background-image:
+    radial-gradient(
+      900px circle at 14% 10%,
+      color-mix(in oklch, var(--brand) 12%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      760px circle at 86% 90%,
+      color-mix(in oklch, var(--primary) 9%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      540px circle at 50% 0%,
+      color-mix(in oklch, var(--surface-selected) 88%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--brand) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--brand) 5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    auto,
+    auto,
+    auto,
+    36px 36px,
+    36px 36px;
+}
