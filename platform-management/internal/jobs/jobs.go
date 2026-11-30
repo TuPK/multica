@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -135,11 +136,16 @@ func (r *Runner) runOnce(ctx context.Context, j job) {
 	slog.Debug("job finished", "job", j.name, "took", time.Since(start))
 }
 
-type poolLocker struct{ pool *pgxpool.Pool }
+type poolLocker struct{ cfg *pgx.ConnConfig }
 
-// NewPoolLocker returns a Locker backed by session-level advisory locks. Each
-// held lock keeps one pool connection until it is released.
-func NewPoolLocker(pool *pgxpool.Pool) Locker { return poolLocker{pool: pool} }
+// NewPoolLocker returns a Locker backed by session-level advisory locks. Each held
+// lock keeps one dedicated connection, opened with the pool's settings, until it is
+// released. The connection is not taken from the pool: a job that holds a lock
+// would otherwise keep a pool connection for its whole run, and the pool's few
+// connections would then be all held, so every query (sign-in included) waited.
+func NewPoolLocker(pool *pgxpool.Pool) Locker {
+	return poolLocker{cfg: pool.Config().ConnConfig.Copy()}
+}
 
 const (
 	tryLockSQL = `SELECT pg_try_advisory_lock(hashtextextended($1, 0))`
@@ -147,7 +153,7 @@ const (
 )
 
 func (l poolLocker) TryLock(ctx context.Context, name string) (func(), bool, error) {
-	conn, err := l.pool.Acquire(ctx)
+	conn, err := pgx.ConnectConfig(ctx, l.cfg)
 	if err != nil {
 		return nil, false, err
 	}
@@ -159,24 +165,22 @@ func (l poolLocker) TryLock(ctx context.Context, name string) (func(), bool, err
 		return nil, false, err
 	}
 	if !got {
-		conn.Release()
+		closeConn(conn)
 		return nil, false, nil
 	}
 	return func() {
-		// ctx may already be cancelled, so the unlock gets its own deadline.
+		// ctx may already be cancelled, so the unlock gets its own deadline. Closing
+		// the session releases the lock even when the unlock fails.
 		uctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		var unlocked bool
-		if err := conn.QueryRow(uctx, unlockSQL, key).Scan(&unlocked); err != nil || !unlocked {
-			closeConn(conn)
-			return
-		}
-		conn.Release()
+		_ = conn.QueryRow(uctx, unlockSQL, key).Scan(&unlocked)
+		closeConn(conn)
 	}, true, nil
 }
 
-func closeConn(c *pgxpool.Conn) {
+func closeConn(c *pgx.Conn) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_ = c.Hijack().Close(ctx)
+	_ = c.Close(ctx)
 }
