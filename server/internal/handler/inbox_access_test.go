@@ -287,7 +287,9 @@ func TestListInboxDelegatedOriginatorAndProjectVisibility(t *testing.T) {
 	// Delegation normally has a runtime selected when claimed.
 	dbfx.Exec(t, `UPDATE agent_task_queue SET runtime_id=$2 WHERE id=$1`, taskID, testRuntimeID)
 	token := inboxTaskCredential(t, taskID, worker, testWorkspaceID, testUserID)
-	// Allocate delegation issue numbers before introducing the fixture's random high numbers.
+	// Read the counter before the fixture: its issues carry random high numbers that advance issue_counter.
+	var counterAfter int64
+	dbfx.QueryRow(t, `SELECT issue_counter FROM workspace WHERE id=$1`, testWorkspaceID).Scan(&counterAfter)
 	f := newPrivateProjectFixture(t)
 	secret := insertSecretInboxItem(t, f, testUserID)
 	list := func() map[string]bool {
@@ -313,8 +315,6 @@ func TestListInboxDelegatedOriginatorAndProjectVisibility(t *testing.T) {
 	dbfx.Exec(t, `UPDATE agent_task_queue SET originator_user_id=NULL,accountable_user_id=$2 WHERE id=$1`, taskID, testUserID)
 	testutil.Call(t, inboxAccessHandler(), inboxCredentialRequest(token, testWorkspaceID)).Want(http.StatusForbidden)
 
-	var counterAfter int64
-	dbfx.QueryRow(t, `SELECT issue_counter FROM workspace WHERE id=$1`, testWorkspaceID).Scan(&counterAfter)
 	if counterAfter != counterBefore+2 {
 		t.Fatalf("issue counter advanced from %d to %d; want %d for the two delegation issues without entering the private fixture's random range",
 			counterBefore, counterAfter, counterBefore+2)
