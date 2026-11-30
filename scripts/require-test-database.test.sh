@@ -74,8 +74,8 @@ expect_accepted() {
 
 expect_rejected "unset variable" "__unset__" "DATABASE_URL"
 expect_rejected "empty variable" "" "DATABASE_URL"
-expect_rejected "default database name" "postgres://u:p@localhost:5432/delegora" "multica"
-expect_rejected "default name with query" "postgres://u:p@localhost:5432/delegora?sslmode=disable" "multica"
+expect_rejected "default database name" "postgres://u:p@localhost:5432/delegora" "delegora"
+expect_rejected "default name with query" "postgres://u:p@localhost:5432/delegora?sslmode=disable" "delegora"
 expect_rejected "default name upper case" "postgres://u:p@localhost:5432/MULTICA" "multica"
 expect_rejected "name not ending in _test" "postgres://u:p@localhost:5432/multica_test_old" "_test"
 expect_rejected "name with no prefix before _test" "postgres://u:p@localhost:5432/_test" "_test"
@@ -92,7 +92,7 @@ expect_rejected "other scheme" "mysql://u:p@localhost:3306/app_test" "postgres"
 
 expect_accepted "plain test name" "postgres://u:p@localhost:5432/app_test" "app_test"
 expect_accepted "postgresql scheme with query" "postgresql://u:p@localhost:5432/app_test?sslmode=disable" "app_test"
-expect_accepted "multica prefix test name" "postgres://u:p@localhost:5432/multica_test" "multica_test"
+expect_accepted "delegora prefix test name" "postgres://u:p@localhost:5432/multica_test" "multica_test"
 
 if [ -e "$marker" ]; then
   fail "the guard called an external database tool: $(cat "$marker")"
