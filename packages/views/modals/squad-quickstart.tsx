@@ -55,7 +55,15 @@ const TEMPLATE_GROUPS = SQUAD_TEMPLATE_CATEGORIES.map((category) => ({
   templates: SQUAD_TEMPLATES.filter((tpl) => squadTemplateCategory(tpl) === category),
 })).filter((group) => group.templates.length > 0);
 
-export function SquadQuickstartModal({ onClose }: { onClose: () => void }) {
+export function SquadQuickstartModal({
+  open = true,
+  onClose,
+  onOpenChangeComplete,
+}: {
+  open?: boolean;
+  onClose: () => void;
+  onOpenChangeComplete?: (open: boolean) => void;
+}) {
   const { t } = useT("modals");
   const locale = useLocale();
   const router = useNavigation();
@@ -151,7 +159,11 @@ export function SquadQuickstartModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog open onOpenChange={(v) => { if (!v && !running) onClose(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => { if (!v && !running) onClose(); }}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent className="p-0 gap-0 flex flex-col overflow-hidden !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !w-full !max-w-2xl !max-h-[85%]">
         <DialogHeader className="border-b px-5 py-3 space-y-0">
           <DialogTitle className="text-title-sm font-semibold">

@@ -136,12 +136,22 @@ export function ModalRegistry() {
         break;
       case "squad-quickstart":
         activeModal = (
-          <SquadQuickstartModal key={sessionKey} onClose={close} />
+          <SquadQuickstartModal
+            key={sessionKey}
+            open={isOpen}
+            onClose={close}
+            onOpenChangeComplete={handleOpenChangeComplete}
+          />
         );
         break;
       case "agent-pack-install":
         activeModal = (
-          <AgentPackInstallModal key={sessionKey} onClose={close} />
+          <AgentPackInstallModal
+            key={sessionKey}
+            open={isOpen}
+            onClose={close}
+            onOpenChangeComplete={handleOpenChangeComplete}
+          />
         );
         break;
       case "feedback":

@@ -393,4 +393,21 @@ describe("SquadQuickstartModal", () => {
 
     expect(screen.getByRole("checkbox", { name: "I will arrange that review." })).not.toBeChecked();
   });
+
+  // The registry closes the modal by setting `open` to false. A dialog that
+  // ignores it stays on screen with no way to dismiss it.
+  it("closes when the registry sets open to false", async () => {
+    const onClose = vi.fn();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nProvider locale="en" resources={TEST_RESOURCES}>
+        {children}
+      </I18nProvider>
+    );
+    const { rerender } = render(<SquadQuickstartModal open onClose={onClose} />, { wrapper });
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+
+    rerender(<SquadQuickstartModal open={false} onClose={onClose} />);
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument());
+  });
 });
