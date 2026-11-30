@@ -2,15 +2,16 @@ import { defineConfig } from "astro/config";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
-function assertProductionAppUrl() {
-  const raw = process.env.PUBLIC_APP_URL?.trim() ?? "";
+// Each landing link base URL must point at production for `astro build`. A
+// missing or local value would ship localhost links, so the build fails unless
+// LANDING_ALLOW_LOCALHOST_APP_URL=1 explicitly accepts a local build.
+function assertProductionUrl(name) {
+  const raw = process.env[name]?.trim() ?? "";
   let parsed = null;
   if (raw) {
     try {
       const url = new URL(raw);
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        parsed = url;
-      }
+      if (url.protocol === "http:" || url.protocol === "https:") parsed = url;
     } catch {
       parsed = null;
     }
@@ -21,20 +22,18 @@ function assertProductionAppUrl() {
   if (!isLocalOrMissing) return;
 
   const reason = !raw
-    ? "PUBLIC_APP_URL is not set"
+    ? `${name} is not set`
     : !parsed
-      ? `PUBLIC_APP_URL (${raw}) is invalid and falls back to localhost`
-      : `PUBLIC_APP_URL (${parsed.origin}) points to a local host`;
+      ? `${name} (${raw}) is invalid`
+      : `${name} (${parsed.origin}) points to a local host`;
 
   if (process.env.LANDING_ALLOW_LOCALHOST_APP_URL === "1") {
-    console.warn(
-      `[landing] Warning: ${reason}; allowing local build because LANDING_ALLOW_LOCALHOST_APP_URL=1 is set.`,
-    );
+    console.warn(`[landing] Warning: ${reason}; allowing local build because LANDING_ALLOW_LOCALHOST_APP_URL=1 is set.`);
     return;
   }
 
   throw new Error(
-    `${reason}. Set PUBLIC_APP_URL (for example https://app.delegora.io.vn) before running \`astro build\`, or set LANDING_ALLOW_LOCALHOST_APP_URL=1 for a local build.`,
+    `${reason}. Set ${name} to its production URL before running \`astro build\`, or set LANDING_ALLOW_LOCALHOST_APP_URL=1 for a local build.`,
   );
 }
 
@@ -50,10 +49,12 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     {
-      name: "landing-app-url-guard",
+      name: "landing-production-url-guard",
       hooks: {
         "astro:config:setup": ({ command }) => {
-          if (command === "build") assertProductionAppUrl();
+          if (command !== "build") return;
+          assertProductionUrl("PUBLIC_APP_URL");
+          assertProductionUrl("PUBLIC_PLATFORM_URL");
         },
       },
     },

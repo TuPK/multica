@@ -13,8 +13,8 @@ services:
       context: .
       dockerfile: Dockerfile.landing
       args:
-        PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:30000}
-        PUBLIC_PLATFORM_URL: ${PUBLIC_PLATFORM_URL:-http://localhost:30001}
+        PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://app.delegora.io.vn}
+        PUBLIC_PLATFORM_URL: ${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}
     ports:
       - "0.0.0.0:${LANDING_PORT:-30002}:80"
     restart: unless-stopped

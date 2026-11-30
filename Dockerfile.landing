@@ -20,7 +20,7 @@ COPY apps/landing/ apps/landing/
 RUN pnpm install --frozen-lockfile --filter @delegora/landing...
 
 ARG PUBLIC_APP_URL=https://app.delegora.io.vn
-ARG PUBLIC_PLATFORM_URL=http://localhost:30001
+ARG PUBLIC_PLATFORM_URL=https://platform.delegora.io.vn
 ENV PUBLIC_APP_URL=${PUBLIC_APP_URL}
 ENV PUBLIC_PLATFORM_URL=${PUBLIC_PLATFORM_URL}
 

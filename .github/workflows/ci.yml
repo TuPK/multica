@@ -154,6 +154,11 @@ jobs:
         # ~50s of expo-lint + tsc to every web/desktop PR. Keep this
         # filter in sync with the root package.json scripts, which also
         # exclude @delegora/mobile.
+        # The landing build fails on localhost app URLs (apps/landing/astro.config.mjs),
+        # so CI builds it with the production URLs it would ship with.
+        env:
+          PUBLIC_APP_URL: https://app.delegora.io.vn
+          PUBLIC_PLATFORM_URL: https://platform.delegora.io.vn
         run: pnpm exec turbo build typecheck lint --filter='!@delegora/docs' --filter='!@delegora/mobile'
 
       - name: Check frontend quality

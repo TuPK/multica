@@ -62,5 +62,5 @@ build web Dockerfile.web --build-arg NEXT_PUBLIC_APP_VERSION="$TAG"
 build collab Dockerfile.collab
 build landing Dockerfile.landing \
   --build-arg PUBLIC_APP_URL="${PUBLIC_APP_URL:-https://app.delegora.io.vn}" \
-  --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-http://localhost:30001}"
+  --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}"
 build platform platform-management/Dockerfile
