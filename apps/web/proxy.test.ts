@@ -127,6 +127,24 @@ describe("proxy legacy workspace route redirects", () => {
     },
   );
 
+  it("sends logged-out app-host visits to the root and marketing pages to sign-in", () => {
+    expect(redirectLocation("/")).toBe("https://app.multica.test/login");
+    expect(redirectLocation("/download")).toBe("https://app.multica.test/login");
+    expect(redirectLocation("/zh/download")).toBe("https://app.multica.test/login");
+  });
+
+  it("sends a logged-in app-host root visit without a last workspace to sign-in", () => {
+    expect(redirectLocation("/", { multica_logged_in: "1" })).toBe(
+      "https://app.multica.test/login",
+    );
+  });
+
+  it("keeps a workspace whose slug looks like a language prefix on its own URLs", () => {
+    expect(
+      redirectLocation("/zh", { multica_logged_in: "1", last_workspace_slug: "zh" }),
+    ).toBeNull();
+  });
+
   it("still redirects explicit legacy app routes on the public marketing host", () => {
     expect(redirectLocation("/issues/ABC-123", sessionCookies, "delegora.io.vn")).toBe(
       "https://delegora.io.vn/acme/issues/ABC-123",
@@ -301,10 +319,10 @@ describe("proxy marketing-site language URLs", () => {
     ["/ko/usecases/auto-data-analysis", "/usecases/auto-data-analysis", "ko"],
     ["/ja/about?ref=x", "/about?ref=x", "ja"],
   ])("serves %s as %s in its language", (path, page, locale) => {
-    const res = proxy(makeRequest(path, { "multica-locale": "en" }));
+    const res = proxy(makeRequest(path, { "multica-locale": "en" }, "delegora.io.vn"));
 
     expect(res.headers.get("location")).toBeNull();
-    expect(res.headers.get("x-middleware-rewrite")).toBe(`https://app.multica.test${page}`);
+    expect(res.headers.get("x-middleware-rewrite")).toBe(`https://delegora.io.vn${page}`);
     expect(localeOf(res)).toBe(locale);
   });
 
@@ -317,7 +335,7 @@ describe("proxy marketing-site language URLs", () => {
   });
 
   it("keeps locales without a translated site on the English URL", () => {
-    const res = proxy(makeRequest("/about", { "multica-locale": "fr" }));
+    const res = proxy(makeRequest("/about", { "multica-locale": "fr" }, "delegora.io.vn"));
 
     expect(res.headers.get("location")).toBeNull();
     expect(localeOf(res)).toBe("fr");

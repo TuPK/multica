@@ -179,20 +179,22 @@ function routeRequest(req: NextRequest): NextResponse {
     return NextResponse.redirect(url, 308);
   }
 
-  // --- Root path: redirect logged-in users to their last workspace's company page ---
-  // The official cloud host also serves the public marketing site. Visiting
-  // https://delegora.io.vn/ must remain a public-site navigation even when a local
-  // desktop/runtime session has fresh auth cookies; explicit app routes such
-  // as /acme/issues and legacy /issues still route to the workspace app.
-  if (
-    pathname === "/" &&
-    hasSession &&
-    lastSlug &&
-    !isOfficialMarketingHost(req.nextUrl.hostname)
-  ) {
-    const url = req.nextUrl.clone();
-    url.pathname = `/${lastSlug}/company`;
-    return NextResponse.redirect(url);
+  // --- Marketing pages only on the official marketing host ---
+  // The public site (root, /download, /zh/...) is served only on
+  // https://delegora.io.vn. Any other host sends these URLs to the app: a
+  // logged-in visitor to their last workspace's company page, anyone else to
+  // sign-in. The official host keeps its public-site navigation even with a local
+  // desktop/runtime session; explicit app routes such as /acme/issues and legacy
+  // /issues still route to the workspace app.
+  if (!isOfficialMarketingHost(req.nextUrl.hostname)) {
+    const prefixed = splitLandingLocale(pathname);
+    // A workspace whose slug looks like a language prefix keeps its own URLs.
+    const isPrefixedWorkspace = hasSession && lastSlug === firstSegment;
+    if (isLandingPath(pathname) || (prefixed !== null && !isPrefixedWorkspace)) {
+      const url = req.nextUrl.clone();
+      url.pathname = hasSession && lastSlug ? `/${lastSlug}/company` : "/login";
+      return NextResponse.redirect(url);
+    }
   }
 
   const landing = routeLandingLocale(req, hasSession, lastSlug);
