@@ -1,12 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "../../lib/utils";
-import {
-  ICON_TILE_RADIUS,
-  STAR_ARM_ANGLES,
-  iconStar,
-  iconStarTransform,
-  starArmPath,
-} from "../../lib/multica-brand";
+import { ICON_TILE_RADIUS } from "../../lib/multica-brand";
 
 export type MulticaIconMode =
   /** The mark at rest. */
@@ -35,15 +29,11 @@ interface MulticaIconProps extends Omit<React.ComponentProps<"svg">, "mode"> {
 }
 
 const INTRO_AT_S = 0.15;
-const ARM_STAGGER_MS = 55;
-/** Think: one lap of the eight arms. */
-const THINK_LAP_MS = 800;
-/** Think: the open centre, in the star's grid. */
-const THINK_HOLE = 15;
 
 /**
- * The Delegora icon: the star from the wordmark's i on a rounded tile. Black
- * tile with a white star in light mode, inverted in dark mode.
+ * The Delegora icon: the logo's ring-and-line symbol on a rounded tile. Black
+ * tile with white lines in light mode, inverted in dark mode; the centre dot
+ * keeps the brand orange.
  */
 export function MulticaIcon({
   mode = "static",
@@ -54,34 +44,25 @@ export function MulticaIcon({
   style,
   ...props
 }: MulticaIconProps) {
-  const { scale, stroke } = iconStar(size, shape);
   const intro = mode === "intro";
   const tileClass = "fill-multica-ink dark:fill-multica-paper";
-  const starClass = "fill-multica-paper dark:fill-multica-ink";
+  const lineClass = "stroke-multica-paper dark:stroke-multica-ink";
   const delay = (ms: number | string): CSSProperties => ({
     animationDelay: typeof ms === "number" ? `${ms}ms` : ms,
   });
-
-  const arms = (variant: "static" | "grow" | "think") =>
-    STAR_ARM_ANGLES.map((angle, k) => (
-      <g key={angle} transform={`rotate(${angle} 50 50)`}>
-        <path
-          d={starArmPath(stroke, variant === "think" ? THINK_HOLE : 0)}
-          className={cn(
-            starClass,
-            variant === "grow" && "multica-arm-grow",
-            variant === "think" && "multica-arm-fade",
-          )}
-          style={
-            variant === "grow"
-              ? delay(INTRO_AT_S * 1000 + k * ARM_STAGGER_MS)
-              : variant === "think"
-                ? delay(k * (THINK_LAP_MS / STAR_ARM_ANGLES.length) - THINK_LAP_MS)
-                : undefined
-          }
-        />
-      </g>
-    ));
+  const symbol = (
+    <g transform="translate(5.5 1)">
+      <circle cx={32} cy={48} r={20} fill="none" className={lineClass} strokeWidth={9} />
+      <line x1={57} y1={10} x2={57} y2={68} className={lineClass} strokeWidth={9} strokeLinecap="round" />
+      <circle
+        cx={32}
+        cy={48}
+        r={7}
+        fill="#CC6B00"
+        className={mode === "think" ? "multica-arm-fade" : undefined}
+      />
+    </g>
+  );
 
   return (
     <svg
@@ -98,14 +79,8 @@ export function MulticaIcon({
       ) : (
         <rect width={100} height={100} rx={ICON_TILE_RADIUS} className={tileClass} />
       )}
-      <g transform={iconStarTransform(scale)}>
-        {mode === "static" ? arms("static") : null}
-        {mode === "think" ? arms("think") : null}
-        {mode === "intro" ? (
-          <g className="multica-settle" style={delay(INTRO_AT_S * 1000)}>
-            {arms("grow")}
-          </g>
-        ) : null}
+      <g transform="translate(50 50) scale(0.7) translate(-40 -40)">
+        {intro ? <g className="multica-settle" style={delay(INTRO_AT_S * 1000)}>{symbol}</g> : symbol}
       </g>
     </svg>
   );

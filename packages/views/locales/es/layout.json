@@ -235,7 +235,8 @@
     "language": "Idioma",
     "shortcuts": "Atajos de teclado",
     "mode": "Modo",
-    "appearance_settings": "Ajustes de apariencia"
+    "appearance_settings": "Ajustes de apariencia",
+    "platform_console": "Consola de plataforma"
   },
   "collection": {
     "filter": "Filtrar",

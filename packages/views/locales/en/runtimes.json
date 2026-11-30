@@ -30,7 +30,7 @@
       "other_machine_hint": "Run two commands on that machine",
       "cloud_services": "Cloud services",
       "qoder_manage_hint": "Connected · manage connection",
-      "cloud_runtime_hint": "Provision a Multica-hosted cloud node"
+      "cloud_runtime_hint": "Provision a Delegora-hosted cloud node"
     },
     "columns": {
       "name": "Name",

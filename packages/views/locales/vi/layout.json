@@ -229,7 +229,8 @@
     "language": "Ngôn ngữ",
     "shortcuts": "Phím tắt",
     "mode": "Chế độ",
-    "appearance_settings": "Cài đặt giao diện"
+    "appearance_settings": "Cài đặt giao diện",
+    "platform_console": "Quản trị nền tảng"
   },
   "collection": {
     "filter": "Lọc",

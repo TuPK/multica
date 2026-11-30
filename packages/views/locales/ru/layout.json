@@ -233,7 +233,8 @@
     "mode": "Режим",
     "appearance_settings": "Настройки внешнего вида",
     "language": "Язык",
-    "shortcuts": "Сочетания клавиш"
+    "shortcuts": "Сочетания клавиш",
+    "platform_console": "Консоль платформы"
   },
   "collection": {
     "filter": "Фильтр",

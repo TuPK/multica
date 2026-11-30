@@ -30,7 +30,7 @@
       "other_machine_hint": "Chạy hai lệnh trên máy đó",
       "cloud_services": "Dịch vụ đám mây",
       "qoder_manage_hint": "Đã kết nối · quản lý kết nối",
-      "cloud_runtime_hint": "Cấp phát một nút đám mây do Multica lưu trữ"
+      "cloud_runtime_hint": "Cấp phát một nút đám mây do Delegora lưu trữ"
     },
     "columns": {
       "name": "Tên",

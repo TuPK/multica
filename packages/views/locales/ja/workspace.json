@@ -14,12 +14,12 @@
   "new_page": {
     "back": "戻る",
     "log_out": "ログアウト",
-    "title": "Multicaへようこそ",
+    "title": "Delegoraへようこそ",
     "description": "あなたとAIの仲間が同じコンテキストを共有しながら、タスクを引き受け、コメントを残し、隣り合って作業する1つのワークスペースです。"
   },
   "creation_disabled": {
     "title": "ワークスペースの作成が無効になっています",
-    "description": "このMultica instanceでは新しいワークスペースを作成できません。既存のワークスペースへの招待を管理者に依頼してください。"
+    "description": "このDelegora instanceでは新しいワークスペースを作成できません。既存のワークスペースへの招待を管理者に依頼してください。"
   },
   "no_access": {
     "title": "ワークスペースを利用できません",

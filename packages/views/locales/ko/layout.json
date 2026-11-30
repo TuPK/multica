@@ -229,7 +229,8 @@
     "language": "언어",
     "shortcuts": "키보드 단축키",
     "mode": "모드",
-    "appearance_settings": "모양 설정"
+    "appearance_settings": "모양 설정",
+    "platform_console": "플랫폼 콘솔"
   },
   "collection": {
     "filter": "필터",
@@ -267,9 +268,9 @@
   },
   "star_prompt": {
     "title_other": "{{agent}}이(가) 태스크 {{count}}개를 완료했습니다",
-    "body": "Multica가 도움이 되었다면 GitHub에서 Star를 눌러 주세요. 다른 팀이 Multica를 찾는 데 도움이 됩니다.",
+    "body": "Delegora가 도움이 되었다면 GitHub에서 Star를 눌러 주세요. 다른 팀이 Delegora를 찾는 데 도움이 됩니다.",
     "star": "Star",
-    "star_label": "GitHub에서 Multica에 Star 하기",
+    "star_label": "GitHub에서 Delegora에 Star 하기",
     "later": "나중에",
     "close": "닫기"
   },

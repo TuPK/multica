@@ -80,7 +80,6 @@ export function StepWelcome({
         <div className="flex flex-1 flex-col justify-center px-6 pb-12 sm:px-10 md:px-20 lg:px-20 xl:px-24">
           <div className="flex w-full max-w-[540px] flex-col gap-8">
             <MulticaWordmark
-              writeDelayMs={200}
               title={t(($) => $.welcome.wordmark)}
               className="h-[35px] self-start text-foreground"
             />

@@ -229,7 +229,8 @@
     "language": "言語",
     "shortcuts": "キーボードショートカット",
     "mode": "モード",
-    "appearance_settings": "外観の設定"
+    "appearance_settings": "外観の設定",
+    "platform_console": "プラットフォーム管理"
   },
   "collection": {
     "filter": "フィルター",

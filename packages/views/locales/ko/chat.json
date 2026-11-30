@@ -8,9 +8,9 @@
     "agent_link_no_access": "이 에이전트와 채팅할 권한이 없습니다."
   },
   "fab": {
-    "running": "Multica가 작업 중입니다...",
+    "running": "Delegora가 작업 중입니다...",
     "unread_other": "읽지 않은 채팅 {{count}}개",
-    "default": "Multica에 묻기"
+    "default": "Delegora에 묻기"
   },
   "bar": {
     "history": "채팅 기록",

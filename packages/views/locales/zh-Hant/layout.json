@@ -229,7 +229,8 @@
     "language": "語言",
     "shortcuts": "快捷鍵",
     "mode": "模式",
-    "appearance_settings": "外觀設定"
+    "appearance_settings": "外觀設定",
+    "platform_console": "平台控制台"
   },
   "collection": {
     "filter": "篩選",
