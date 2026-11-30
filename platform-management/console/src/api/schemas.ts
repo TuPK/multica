@@ -43,6 +43,10 @@ export const AUDIT_ACTIONS = [
   "workspace.status_changed",
   "account.status_changed",
   "tenant.status_changed",
+  "tenant.workspace_added",
+  "tenant.workspace_removed",
+  "tenant.workspace_moved",
+  "tenant.bulk_status_changed",
   "account.sessions_revoked",
   "staff.added",
   "staff.removed",
@@ -1881,6 +1885,28 @@ export type TenantStatusResponse = z.output<typeof TenantStatusResponseSchema>;
 export function parseTenantStatusResponse(data: unknown): TenantStatusResponse | null {
   return parseWithFallback<TenantStatusResponse | null>(data, TenantStatusResponseSchema, null, {
     endpoint: "POST /api/platform/tenants/{id}/status",
+  });
+}
+
+// One item of a bulk tenant status change. code is set when the item was not applied.
+export const TenantBulkResultSchema = z.object({
+  id: z.string(),
+  ok: z.boolean().default(false),
+  changed: z.boolean().default(false),
+  code: nullableText,
+});
+export type TenantBulkResult = z.output<typeof TenantBulkResultSchema>;
+
+export const TenantBulkStatusResponseSchema = z.object({
+  target: text,
+  status: text,
+  results: nullableArray(TenantBulkResultSchema),
+});
+export type TenantBulkStatusResponse = z.output<typeof TenantBulkStatusResponseSchema>;
+
+export function parseTenantBulkStatusResponse(data: unknown): TenantBulkStatusResponse | null {
+  return parseWithFallback<TenantBulkStatusResponse | null>(data, TenantBulkStatusResponseSchema, null, {
+    endpoint: "POST /api/platform/tenants/{id}/bulk-status",
   });
 }
 

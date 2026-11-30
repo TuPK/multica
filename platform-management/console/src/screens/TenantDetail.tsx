@@ -50,6 +50,13 @@ import { formatBytes, maxWorkspacesLabel, statusSummaryText } from "./Tenants";
 import { TenantPolicy } from "./TenantPolicy";
 import { WorkspaceAccountMenu } from "./WorkspaceAccountMenu";
 import { TenantUsers } from "./TenantUsers";
+import {
+  AddUserDialog,
+  AddWorkspaceDialog,
+  BulkStatusDialog,
+  BulkUserStatusDialog,
+  MoveWorkspaceDialog,
+  RemoveWorkspaceDialog } from "./TenantMembershipDialogs";
 import { t } from "../i18n";
 
 interface TenantDetailProps {
@@ -114,6 +121,16 @@ export function TenantDetail({
   const [overrideReason, setOverrideReason] = useState("");
   const [overrideError, setOverrideError] = useState<string | null>(null);
   const [overrideNotice, setOverrideNotice] = useState<string | null>(null);
+  // Linking, moving and bulk status are system_admin only; a tenant admin keeps its read-only view.
+  const canManageMembership = effectiveRole === "system_admin";
+  const [addWorkspaceOpen, setAddWorkspaceOpen] = useState(false);
+  const [bulkWorkspaceOpen, setBulkWorkspaceOpen] = useState(false);
+  const [workspaceAction, setWorkspaceAction] = useState<{
+    kind: "move" | "remove";
+    workspace: TenantWorkspace;
+  } | null>(null);
+  const [addUserOpen, setAddUserOpen] = useState(false);
+  const [bulkUserOpen, setBulkUserOpen] = useState(false);
   const back = { label: t("Back to tenants"), onClick: onBack };
 
   if (isLoading) {
@@ -265,7 +282,27 @@ export function TenantDetail({
         {activeTab === "workspaces" && (
 <>
           <Section variant="transparent" padding={0} className="space-y-4">
-            <Heading level={3}>{t("Workspaces")}</Heading>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Heading level={3}>{t("Workspaces")}</Heading>
+              {canManageMembership && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    label={t("Change workspace status")}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setBulkWorkspaceOpen(true)}
+                  />
+                  <Button
+                    type="button"
+                    label={t("Add workspace")}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setAddWorkspaceOpen(true)}
+                  />
+                </div>
+              )}
+            </div>
             {tenant.workspaces.length === 0 ? (
               <EmptyState
                 icon={<Building2 className="size-5" aria-hidden="true" />}
@@ -321,13 +358,33 @@ export function TenantDetail({
                           </span>
                         </TableCell>
                         <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
-                          <WorkspaceAccountMenu
-                            workspaceId={workspace.id}
-                            workspaceName={workspace.name}
-                            workspaceSlug={workspace.slug}
-                            workspaceStatus={workspace.status}
-                            role={effectiveRole}
-                          />
+                          <div className="flex items-center justify-end gap-1">
+                            {canManageMembership && (
+                              <>
+                                <Button
+                                  type="button"
+                                  label={t("Move")}
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setWorkspaceAction({ kind: "move", workspace })}
+                                />
+                                <Button
+                                  type="button"
+                                  label={t("Remove")}
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setWorkspaceAction({ kind: "remove", workspace })}
+                                />
+                              </>
+                            )}
+                            <WorkspaceAccountMenu
+                              workspaceId={workspace.id}
+                              workspaceName={workspace.name}
+                              workspaceSlug={workspace.slug}
+                              workspaceStatus={workspace.status}
+                              role={effectiveRole}
+                            />
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -341,6 +398,24 @@ export function TenantDetail({
 
         {activeTab === "users" && (
 <>
+          {canManageMembership && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                label={t("Change user status")}
+                variant="secondary"
+                size="sm"
+                onClick={() => setBulkUserOpen(true)}
+              />
+              <Button
+                type="button"
+                label={t("Add user")}
+                variant="secondary"
+                size="sm"
+                onClick={() => setAddUserOpen(true)}
+              />
+            </div>
+          )}
           {activeTab === "users" && (
             <TenantUsers
               tenantId={tenantId}
@@ -541,6 +616,50 @@ export function TenantDetail({
           <TenantPolicy tenantId={tenantId} userRole={effectiveRole} embedded />
         )}
       </div>
+
+      {canManageMembership && (
+        <>
+          {/* Each dialog mounts only while open, so its queries run on demand. */}
+          {addWorkspaceOpen && (
+            <AddWorkspaceDialog tenantId={tenantId} open onOpenChange={setAddWorkspaceOpen} />
+          )}
+          {bulkWorkspaceOpen && (
+            <BulkStatusDialog
+              tenantId={tenantId}
+              target="workspaces"
+              open
+              onOpenChange={setBulkWorkspaceOpen}
+              items={tenant.workspaces.map((ws) => ({ id: ws.id, label: ws.name || ws.slug || ws.id }))}
+            />
+          )}
+          {workspaceAction?.kind === "move" && (
+            <MoveWorkspaceDialog
+              tenantId={tenantId}
+              workspaceId={workspaceAction.workspace.id}
+              workspaceName={workspaceAction.workspace.name}
+              open
+              onOpenChange={(open) => {
+                if (!open) setWorkspaceAction(null);
+              }}
+            />
+          )}
+          {workspaceAction?.kind === "remove" && (
+            <RemoveWorkspaceDialog
+              tenantId={tenantId}
+              workspaceId={workspaceAction.workspace.id}
+              workspaceName={workspaceAction.workspace.name}
+              open
+              onOpenChange={(open) => {
+                if (!open) setWorkspaceAction(null);
+              }}
+            />
+          )}
+          {addUserOpen && <AddUserDialog tenantId={tenantId} open onOpenChange={setAddUserOpen} />}
+          {bulkUserOpen && (
+            <BulkUserStatusDialog tenantId={tenantId} open onOpenChange={setBulkUserOpen} />
+          )}
+        </>
+      )}
 
       {canSetLimitOverride && (
         <Dialog

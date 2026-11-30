@@ -68,6 +68,7 @@ import {
   parseSetRuntimeStatusResponse,
   parseRuntimeUnregisterResponse,
   parseTenantPolicyResponse,
+  parseTenantBulkStatusResponse,
   parseTenantStatusResponse,
   parseQuotaRequestPage,
   parseApprovalList,
@@ -146,6 +147,7 @@ import {
   type TenantPolicyValues,
   type PolicySource,
   type TenantPolicyResponse,
+  type TenantBulkStatusResponse,
   type TenantStatusResponse,
   type QuotaRequestPage,
   type ApprovalList,
@@ -2250,6 +2252,124 @@ export function useSetTenantStatus() {
         platformKeys.tenant(vars.tenantId),
         platformKeys.tenants(),
         platformKeys.workspaces(),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
+/** Invalidation shared by the tenant membership writes. */
+function invalidateTenantMembership(queryClient: QueryClient, tenantId: string) {
+  return invalidateAll(queryClient, [
+    platformKeys.tenant(tenantId),
+    platformKeys.tenants(),
+    platformKeys.tenantUsersAll(tenantId),
+    platformKeys.workspaces(),
+    platformKeys.audits(),
+  ]);
+}
+
+/**
+ * Link a workspace to a tenant (system_admin). With confirmMove false a workspace
+ * that belongs to another tenant is refused with a 409 that names that tenant.
+ */
+export function useAddTenantWorkspace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; workspaceId: string; confirmMove: boolean }) => {
+      await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/workspaces`, {
+        method: "POST",
+        body: { workspace_id: vars.workspaceId, confirm_move: vars.confirmMove },
+      });
+    },
+    onSuccess: (_data, vars) => invalidateTenantMembership(queryClient, vars.tenantId),
+  });
+}
+
+/** Unlink a workspace from its tenant (system_admin). */
+export function useRemoveTenantWorkspace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; workspaceId: string }) => {
+      await platformFetch(
+        `/tenants/${pathSegment(vars.tenantId)}/workspaces/${pathSegment(vars.workspaceId)}/remove`,
+        { method: "POST" },
+      );
+    },
+    onSuccess: (_data, vars) => invalidateTenantMembership(queryClient, vars.tenantId),
+  });
+}
+
+/** Move a workspace from this tenant to another tenant in one transaction (system_admin). */
+export function useMoveTenantWorkspace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; workspaceId: string; targetTenantId: string }) => {
+      await platformFetch(
+        `/tenants/${pathSegment(vars.tenantId)}/workspaces/${pathSegment(vars.workspaceId)}/move`,
+        { method: "POST", body: { target_tenant_id: vars.targetTenantId } },
+      );
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.tenant(vars.targetTenantId),
+        platformKeys.tenants(),
+        platformKeys.workspaces(),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
+/**
+ * Add a user to a tenant by queuing its add to the tenant's first workspace
+ * (system_admin). With confirmMove false a user in another tenant is refused with
+ * a 409 that names that tenant.
+ */
+export function useAddTenantUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { tenantId: string; userId: string; confirmMove: boolean }) => {
+      await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/users`, {
+        method: "POST",
+        body: { user_id: vars.userId, confirm_move: vars.confirmMove },
+      });
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenantUsersAll(vars.tenantId),
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
+/**
+ * Lock or unlock several workspaces, or several users, of a tenant (system_admin).
+ * The answer has one result per id; items that were not applied carry a code.
+ */
+export function useBulkTenantStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: {
+      tenantId: string;
+      target: "workspaces" | "users";
+      ids: string[];
+      status: string;
+      reason: string;
+    }): Promise<TenantBulkStatusResponse> => {
+      const res = await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/bulk-status`, {
+        method: "POST",
+        body: { target: vars.target, ids: vars.ids, status: vars.status, reason: vars.reason },
+      });
+      return orMalformed(parseTenantBulkStatusResponse(res));
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.tenants(),
+        platformKeys.tenantUsersAll(vars.tenantId),
+        platformKeys.workspaces(),
+        platformKeys.users(),
         platformKeys.audits(),
       ]),
   });
