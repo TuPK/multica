@@ -11,7 +11,7 @@
 #   DEPLOY_DIR   directory on the server holding docker-compose.selfhost.yml,
 #                deploy/nginx and .env (default: delegora, relative to the SSH user's home)
 #   DEPLOY_USER  SSH user (default: the ssh config or the local user)
-#   DEPLOY_TAG   image tag (default: git describe, e.g. 32fd0e4 or 32fd0e4-dirty)
+#   DEPLOY_TAG   image tag (default: 1.0.0-<ddmmyy>-<hhmmss>, the build time)
 #
 # The server's .env must exist before the first deploy. It holds the server's own
 # secrets and URLs, so this script never copies the local .env. It is checked
@@ -26,7 +26,7 @@ cd "$ROOT"
 NS="${DEPLOY_NS:-tupk}"
 REMOTE_DIR="${DEPLOY_DIR:-delegora}"
 TARGET="${DEPLOY_USER:+$DEPLOY_USER@}$HOST"
-TAG="${DEPLOY_TAG:-$(git describe --always --dirty --abbrev=7)}"
+TAG="${DEPLOY_TAG:-1.0.0-$(date +%d%m%y-%H%M%S)}"
 
 echo "==> Checking SSH access and server architecture: $TARGET"
 ARCH="$(ssh "$TARGET" uname -m)" || { echo "Cannot reach $TARGET over SSH." >&2; exit 1; }
@@ -43,7 +43,7 @@ fi
 echo "==> Checking the production config in $TARGET:$REMOTE_DIR/.env"
 ssh "$TARGET" "cat $REMOTE_DIR/.env" | bash scripts/deploy-preflight.sh -
 
-echo "==> Building and pushing $NS/multica-*:$TAG for $PLATFORM"
+echo "==> Building and pushing $NS/delegora-*:$TAG for $PLATFORM"
 TAG="$TAG" bash scripts/build-images.sh push "$NS" "$PLATFORM"
 
 echo "==> Copying docker-compose.selfhost.yml and deploy/nginx to $TARGET:$REMOTE_DIR"
@@ -57,11 +57,11 @@ ssh "$TARGET" bash -s <<EOF
 set -euo pipefail
 cd "$REMOTE_DIR"
 export MULTICA_IMAGE_TAG="$TAG"
-export MULTICA_BACKEND_IMAGE="$NS/multica-backend"
-export MULTICA_WEB_IMAGE="$NS/multica-web"
-export MULTICA_COLLAB_IMAGE="$NS/multica-collab"
-export MULTICA_LANDING_IMAGE="$NS/multica-landing"
-export MULTICA_PLATFORM_IMAGE="$NS/multica-platform"
+export MULTICA_BACKEND_IMAGE="$NS/delegora-backend"
+export MULTICA_WEB_IMAGE="$NS/delegora-web"
+export MULTICA_COLLAB_IMAGE="$NS/delegora-collab"
+export MULTICA_LANDING_IMAGE="$NS/delegora-landing"
+export MULTICA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull
 \$COMPOSE up -d

@@ -56,7 +56,7 @@ services:
       retries: 5
 
   backend:
-    image: ${MULTICA_BACKEND_IMAGE:-ghcr.io/multica-ai/multica-backend}:${MULTICA_IMAGE_TAG:-latest}
+    image: ${MULTICA_BACKEND_IMAGE:-delegora-backend}:${MULTICA_IMAGE_TAG:-latest}
     depends_on:
       postgres:
         condition: service_healthy
@@ -316,7 +316,7 @@ services:
   # /collab WebSocket, so it publishes no port. Every open doc lives in this
   # process's memory: run exactly one.
   collab:
-    image: ${MULTICA_COLLAB_IMAGE:-ghcr.io/multica-ai/multica-collab}:${MULTICA_IMAGE_TAG:-latest}
+    image: ${MULTICA_COLLAB_IMAGE:-delegora-collab}:${MULTICA_IMAGE_TAG:-latest}
     profiles: ["collab"]
     depends_on:
       - backend
@@ -374,7 +374,7 @@ services:
       retries: 10
 
   frontend:
-    image: ${MULTICA_WEB_IMAGE:-ghcr.io/multica-ai/multica-web}:${MULTICA_IMAGE_TAG:-latest}
+    image: ${MULTICA_WEB_IMAGE:-delegora-web}:${MULTICA_IMAGE_TAG:-latest}
     depends_on:
       - backend
     ports:
@@ -392,7 +392,7 @@ services:
   # Built from this checkout by Dockerfile.landing when no image is present;
   # `make deploy` pushes it to Docker Hub under MULTICA_LANDING_IMAGE.
   landing:
-    image: ${MULTICA_LANDING_IMAGE:-multica-landing}:${MULTICA_IMAGE_TAG:-latest}
+    image: ${MULTICA_LANDING_IMAGE:-delegora-landing}:${MULTICA_IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile.landing
@@ -410,7 +410,7 @@ services:
   # so with the variable unset the second ports entry repeats the console
   # mapping and Compose merges the two into one.
   platform:
-    image: ${MULTICA_PLATFORM_IMAGE:-multica-platform}:${MULTICA_IMAGE_TAG:-latest}
+    image: ${MULTICA_PLATFORM_IMAGE:-delegora-platform}:${MULTICA_IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: platform-management/Dockerfile

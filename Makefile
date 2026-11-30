@@ -197,17 +197,17 @@ stack-start: ## Start the self-hosted stack from the images make build-all built
 		echo "No .env yet. Run 'make selfhost' once to create it with generated secrets, then run make stack-start again."; \
 		exit 1; \
 	fi
-	@echo "==> Starting Delegora from local images (multica-*:local)..."
+	@echo "==> Starting Delegora from local images (delegora-*:local)..."
 	MULTICA_IMAGE_TAG=local \
-	MULTICA_BACKEND_IMAGE=multica-backend \
-	MULTICA_WEB_IMAGE=multica-web \
-	MULTICA_COLLAB_IMAGE=multica-collab \
-	MULTICA_LANDING_IMAGE=multica-landing \
-	MULTICA_PLATFORM_IMAGE=multica-platform \
+	MULTICA_BACKEND_IMAGE=delegora-backend \
+	MULTICA_WEB_IMAGE=delegora-web \
+	MULTICA_COLLAB_IMAGE=delegora-collab \
+	MULTICA_LANDING_IMAGE=delegora-landing \
+	MULTICA_PLATFORM_IMAGE=delegora-platform \
 	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
 	@bash scripts/selfhost-wait.sh official
 
-build-all: ## Build the self-hosted stack's custom images for this machine, tagged multica-<name>:local
+build-all: ## Build the self-hosted stack's custom images for this machine, tagged delegora-<name>:local
 	@bash scripts/build-images.sh local
 
 deploy: ## Build and push the production images to Docker Hub, then pull and start the stack on the server ENV=<ip>

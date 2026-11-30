@@ -5,12 +5,12 @@
 #
 # Usage:
 #   scripts/build-images.sh local
-#       Build for this machine and tag them multica-<name>:local.
+#       Build for this machine and tag them delegora-<name>:local.
 #   scripts/build-images.sh push <namespace> <platform>
-#       Build for <platform> and push them as <namespace>/multica-<name>:<TAG>.
+#       Build for <platform> and push them as <namespace>/delegora-<name>:<TAG>.
 #
 # Environment:
-#   TAG  tag for push mode (default: git describe, e.g. 32fd0e4 or 32fd0e4-dirty)
+#   TAG  tag for push mode (default: 1.0.0-<ddmmyy>-<hhmmss>, the build time)
 set -euo pipefail
 
 MODE="${1:?usage: scripts/build-images.sh local | push <namespace> <platform>}"
@@ -22,15 +22,15 @@ BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 case "$MODE" in
   local)
-    PREFIX="multica-"
+    PREFIX="delegora-"
     TAG="local"
     OUTPUT=(--load)
     ;;
   push)
     NS="${2:?usage: scripts/build-images.sh push <namespace> <platform>}"
     PLATFORM="${3:?usage: scripts/build-images.sh push <namespace> <platform>}"
-    PREFIX="$NS/multica-"
-    TAG="${TAG:-$(git describe --always --dirty --abbrev=7)}"
+    PREFIX="$NS/delegora-"
+    TAG="${TAG:-1.0.0-$(date +%d%m%y-%H%M%S)}"
     OUTPUT=(--platform "$PLATFORM" --push)
     ;;
   *)
