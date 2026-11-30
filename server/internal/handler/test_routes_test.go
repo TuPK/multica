@@ -10,7 +10,8 @@ func TestTestRoutesNeedTheFlagAndNeverRunInProduction(t *testing.T) {
 	}{
 		{"flag unset", "", "", false},
 		{"flag 0", "0", "", false},
-		{"flag on", "1", "", true},
+		// An unset APP_ENV is production (fail closed), so the flag alone does not enable the routes.
+		{"flag on, APP_ENV unset", "1", "", false},
 		{"flag on in development", "1", "development", true},
 		{"flag on in production", "1", "production", false},
 		{"flag on in production, any case", "1", " Production ", false},

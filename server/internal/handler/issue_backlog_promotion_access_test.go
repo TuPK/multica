@@ -226,13 +226,15 @@ func TestBacklogPromotionEnforcesInvokePermission(t *testing.T) {
 					if batch {
 						updateAs(t, otherMember, issue.ID, map[string]any{"description": "edited before batch promote"})
 						resp := batchPromoteAs(t, otherMember, issue.ID)
-						wantInvocationDenied(t, resultFor(t, resp, issue.ID).RunOutcome, target.assigneeType, target.assigneeID, issue.ID)
+						typ, id := issueAssigneeAfterWrite(t, issue.ID)
+						wantInvocationDenied(t, resultFor(t, resp, issue.ID).RunOutcome, typ, id, issue.ID)
 					} else {
 						resp := updateAs(t, otherMember, issue.ID, map[string]any{
 							"description": "edited during promote",
 							"status":      "todo",
 						})
-						wantInvocationDenied(t, resp.RunOutcome, target.assigneeType, target.assigneeID, issue.ID)
+						typ, id := issueAssigneeAfterWrite(t, issue.ID)
+						wantInvocationDenied(t, resp.RunOutcome, typ, id, issue.ID)
 					}
 
 					if got := taskCountFor(t, issue.ID, ownerPrivateAgent); got != 0 {
@@ -335,6 +337,17 @@ func TestBacklogPromotionEnforcesInvokePermission(t *testing.T) {
 
 // wantInvocationDenied checks that a declined promotion tells the caller why
 // and leaves exactly one system notice on the issue.
+// issueAssigneeAfterWrite returns the assignee the promoting write left on the
+// issue. The fork's workflow can hand a promoted issue to its step's squad, so
+// the run is judged against that assignee, not the one the fixture set up.
+func issueAssigneeAfterWrite(t *testing.T, issueID string) (string, string) {
+	t.Helper()
+	var assigneeType, assigneeID string
+	dbfx.QueryRow(t, `SELECT COALESCE(assignee_type, ''), COALESCE(assignee_id::text, '') FROM issue WHERE id = $1`, issueID).
+		Scan(&assigneeType, &assigneeID)
+	return assigneeType, assigneeID
+}
+
 func wantInvocationDenied(t *testing.T, got *IssueRunOutcome, targetType, targetID, issueID string) {
 	t.Helper()
 	wantRunOutcome(t, got, targetType, targetID, DispatchBlocked, ReasonInvocationNotAllowed)

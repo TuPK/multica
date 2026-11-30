@@ -1254,25 +1254,27 @@ VALUES ($1, 'member', $3, $4), ($1, 'member', $4, $4), ($2, 'member', $3, $4)
 func TestDeleteMember_PrunesSquadMemberships(t *testing.T) {
 	fx := setupRevocationFixture(t, "handler-tests-revoke-squad-member", "daemon-revoke-squad-member")
 
-	insertSquad := func(workspaceID string) string {
+	insertSquad := func(workspaceID, leaderID string) string {
 		id := dbfx.Insert(t, "squad", testutil.Cols{
 			"workspace_id": workspaceID,
 			"name":         fmt.Sprintf("Revocation squad %d", time.Now().UnixNano()),
-			"leader_id":    fx.AgentID,
+			"leader_id":    leaderID,
 			"creator_id":   testUserID,
 		})
 		dbfx.Cleanup(t, `DELETE FROM squad_member WHERE squad_id = $1`, id)
 		dbfx.Cleanup(t, `DELETE FROM squad WHERE id = $1`, id)
 		return id
 	}
-	squadID := insertSquad(fx.WorkspaceID)
+	squadID := insertSquad(fx.WorkspaceID, fx.AgentID)
 	otherWorkspaceID := dbfx.Insert(t, "workspace", testutil.Cols{
 		"name":         "Revocation squad other workspace",
 		"slug":         fmt.Sprintf("handler-tests-revoke-squad-member-other-%d", time.Now().UnixNano()),
 		"description":  "tenant-scope regression fixture",
 		"issue_prefix": "RSO",
 	})
-	otherSquadID := insertSquad(otherWorkspaceID)
+	// A live squad takes one leader agent, and an agent belongs to one workspace, so the other workspace gets its own leader.
+	otherLeaderID := testutil.New(testPool, otherWorkspaceID, testUserID).Agent(t, "Other squad leader", fx.RuntimeID)
+	otherSquadID := insertSquad(otherWorkspaceID, otherLeaderID)
 	dbfx.Exec(t, `
 INSERT INTO squad_member (squad_id, member_type, member_id)
 VALUES ($1, 'member', $3), ($1, 'member', $4), ($1, 'agent', $5), ($2, 'member', $3)

@@ -197,6 +197,8 @@ Kind values: `field` (struct field, column, JSON key or TS property that holds a
 | `platform-management/console/src/screens/PaymentNotices.tsx` | `currency` | `formatCurrency` | formatter | formatted amount | ruled | Formats through formatMinorAmount (console/src/money.ts) with the currency read from the data; no toLocaleString plus upper-case code. |
 | `platform-management/console/src/screens/Plans.tsx` | `currency` | `Plans` | field | code | ruled | Form starts with an empty code and the list uses formatMinorAmount; the placeholder is the neutral "ISO 4217 code". |
 | `platform-management/console/src/screens/PriceSchedule.tsx` | `currency` | `formatSeatValue`, `formatPriceSnapshot`, `PriceSchedule` | formatter | formatted amount | ruled | Formats through formatMinorAmount (console/src/money.ts) with the currency read from the data; no toLocaleString plus upper-case code. |
+| `packages/core/durable/seat-offers/mutations.ts` | `usd` | comment on `amount_micros` | text | budget | todo | Proposed seat-offer budget in USD micros (amount_micros = USD × 1,000,000). Not decided yet whether this is platform billing or agent spend; needs a rule-set entry or an exempt reason. P44 step not assigned. |
+| `packages/views/hub/seat-offer-form.ts` | `usd` | `parseBudgetInput` | text | budget | todo | Parses the proposed seat-offer budget typed in USD and converts it to micros. Same open question as the mutation type: platform billing or agent spend. P44 step not assigned. |
 
 ### JSON
 
@@ -222,19 +224,28 @@ Kind values: `field` (struct field, column, JSON key or TS property that holds a
 | `packages/views/durable/seats/shadow-trial-dialog.tsx` | `usd` | `Intl.NumberFormat` options | text | comment | exempt | Display of the provider-reported AI cost in USD for the shadow trial dialog; agent cost, not platform billing. |
 | `platform-management/internal/plan/catalogue.json` | `currency` | `currency` | literal | code | ruled | Seed validates each catalogue plan with plan.ValidateCurrency before any insert; a currency outside the enabled set returns an error and writes no row (TestSeedRefusesCurrencyOutsideEnabledSet). |
 | `platform-management/internal/plan/catalogue.json` | `vnd` | `currency` | literal | code | ruled | Seed validates each catalogue plan with plan.ValidateCurrency before any insert; a currency outside the enabled set returns an error and writes no row (TestSeedRefusesCurrencyOutsideEnabledSet). The value "vnd" is unchanged. |
+| `packages/views/locales/en/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/es/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/fr/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/ja/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/ko/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/ru/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/vi/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/zh-Hans/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/zh-Hant/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 
 ## Count
 
-- Scanned units: 157. Rows: 157.
-- Rows by Kind: field 72, literal 15, formatter 24, text 46.
-- Rows by Status: todo 0, ruled 99, exempt 58.
+- Scanned units: 168. Rows: 168.
+- Rows by Kind: field 72, literal 15, formatter 24, text 57.
+- Rows by Status: todo 2, ruled 99, exempt 67.
 
 ## Not yet in the currency rule set
 
 The rule set (`platform-management/internal/money`) exists. No row of Kind `literal` or `formatter` is `todo`: the
 catalogue.json rows are validated against the enabled set at Seed.
 
-No row is `todo`. The `field` rows validate the code in the rule set, in the schema or on the platform: the platform
+Two rows are `todo`: the seat-offer budget in USD micros (`packages/core/durable/seat-offers/mutations.ts`, `packages/views/hub/seat-offer-form.ts`). It is not yet decided whether that money is platform billing or agent spend, so it has no rule-set entry and no exempt reason. The `field` rows validate the code in the rule set, in the schema or on the platform: the platform
 refuses a seat purchase whose currency differs from the subscription's, and the TypeScript schemas accept only a
 three-letter lower-case code. Rows of Kind `text` need no change; the comments that stated "VND" or "$" were reworded.
 
