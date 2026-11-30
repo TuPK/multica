@@ -67,6 +67,7 @@ const (
 	ActionLegalHoldManage       = "legal_holds.manage"       // M50
 	ActionApprovalsDecide       = "approvals.decide"         // M49
 	ActionTenantStatus          = "tenants.status"           // M52
+	ActionTenantsCreate         = "tenants.create"           // system_admin creates an empty tenant
 )
 
 // roleOrder is the order of RolesWith and of the columns of matrix.
@@ -106,6 +107,7 @@ var matrix = map[string][4]Access{
 	ActionPriceChangeRead:       {All, None, None, All},
 	ActionAccountRequests:       {All, None, None, None},
 	ActionTenantsList:           {All, Own, All, All},
+	ActionTenantsCreate:         {All, None, None, None},
 	ActionTenantsRead:           {All, Own, All, All},
 	ActionWorkspacesRead:        {All, Own, All, All},
 	ActionNotesWrite:            {All, Own, All, All},

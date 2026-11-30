@@ -468,6 +468,8 @@ type Tx interface {
 	LockOrder(ctx context.Context, id string) (o billing.Order, found bool, err error)
 	// CancelOrder moves a pending order to canceled.
 	CancelOrder(ctx context.Context, id string) (billing.Order, error)
+	// InsertTenant adds an empty tenant with no workspace and returns its id.
+	InsertTenant(ctx context.Context, name, createdBy string) (string, error)
 
 	audit.Writer
 }

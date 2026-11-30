@@ -10,14 +10,17 @@ import {
 } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
+import { Banner } from "@astryxdesign/core/Banner";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Building2, Search } from "@delegora/ui/icons";
 import { PageHeader } from "../components/PageHeader";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";
 import { EmptyState } from "../components/EmptyState";
 import { TenantAccountMenu } from "./TenantAccountMenu";
-import { useMe, useTenants } from "../api/hooks";
+import { getApiErrorMessage } from "../api/client";
+import { useCreateTenant, useMe, useTenants } from "../api/hooks";
 import type { Tenant } from "../api/schemas";
 import { t } from "../i18n";
 
@@ -56,6 +59,11 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
   const { data: me } = useMe();
   const canManageTenantStatus = me?.role === "system_admin";
   const canDeleteTenant = me?.role === "system_admin";
+  const canCreateTenant = me?.role === "system_admin";
+  const createTenant = useCreateTenant();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [createError, setCreateError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const {
     data,
@@ -74,9 +82,81 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
     ? data
     : (data as unknown as { tenants?: Tenant[] })?.tenants || [];
 
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!name || createTenant.isPending) return;
+    setCreateError(null);
+    try {
+      await createTenant.mutateAsync({ name });
+      setCreateOpen(false);
+      setNewName("");
+    } catch (err: unknown) {
+      setCreateError(getApiErrorMessage(err, t("Failed to create tenant")));
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <PageHeader title={t("Tenants")} />
+      <PageHeader
+        title={t("Tenants")}
+        actions={
+          canCreateTenant ? (
+            <Button
+              label={t("Create tenant")}
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setCreateError(null);
+                setCreateOpen(true);
+              }}
+            />
+          ) : undefined
+        }
+      />
+
+      <Dialog
+        isOpen={createOpen}
+        onOpenChange={(open) => !createTenant.isPending && setCreateOpen(open)}
+        purpose="form"
+      >
+        <form onSubmit={handleCreateSubmit} className="space-y-4">
+          <DialogHeader
+            title={t("New tenant")}
+            subtitle={t("Creates an empty tenant. Add workspaces to it afterwards.")}
+          />
+
+          <TextInput
+            id="tenant-name-input"
+            label={t("Tenant name")}
+            value={newName}
+            onChange={(value) => setNewName(value)}
+            isRequired
+            isDisabled={createTenant.isPending}
+            width="100%"
+          />
+
+          {createError && <Banner status="error" role="alert" title={createError} />}
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              isDisabled={createTenant.isPending}
+              label={t("Cancel")}
+              variant="secondary"
+              onClick={() => setCreateOpen(false)}
+            />
+            <Button
+              type="submit"
+              label={t("Create")}
+              variant="primary"
+              isLoading={createTenant.isPending}
+              aria-busy={createTenant.isPending}
+              isDisabled={!newName.trim() || createTenant.isPending}
+            />
+          </div>
+        </form>
+      </Dialog>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full max-w-sm">

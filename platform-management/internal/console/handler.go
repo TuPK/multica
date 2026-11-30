@@ -147,7 +147,10 @@ func (rt routeSpec) rolesFor(method string) []staff.Role {
 func routeTable() []routeSpec {
 	const base = "/api/platform"
 	return []routeSpec{
-		{base + "/tenants", staff.ActionTenantsList, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listTenants}},
+		{base + "/tenants", staff.ActionTenantsList, map[string]string{http.MethodPost: staff.ActionTenantsCreate}, map[string]handlerFunc{
+			http.MethodGet:  (*Handler).listTenants,
+			http.MethodPost: (*Handler).createTenant,
+		}},
 		{base + "/tenants/{id}", staff.ActionTenantsRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getTenant}},
 		{base + "/workspaces/{id}", staff.ActionWorkspacesRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getWorkspace}},
 		{base + "/workspaces/{id}/status", staff.ActionWorkspacesLock, nil, map[string]handlerFunc{http.MethodPost: (*Handler).setWorkspaceStatus}},

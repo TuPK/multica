@@ -70,6 +70,26 @@ func (q *Queries) GetTenant(ctx context.Context, arg GetTenantParams) (GetTenant
 	return i, err
 }
 
+const insertTenant = `-- name: InsertTenant :one
+INSERT INTO tenant (id, name, created_by)
+VALUES (gen_random_uuid(), $1::text, $2::uuid)
+RETURNING id::text
+`
+
+type InsertTenantParams struct {
+	Name      string      `json:"name"`
+	CreatedBy pgtype.UUID `json:"created_by"`
+}
+
+// An empty tenant named by staff: no workspace is linked yet. created_by is the
+// staff member who made it.
+func (q *Queries) InsertTenant(ctx context.Context, arg InsertTenantParams) (string, error) {
+	row := q.db.QueryRow(ctx, insertTenant, arg.Name, arg.CreatedBy)
+	var id string
+	err := row.Scan(&id)
+	return id, err
+}
+
 const listTenantWorkspaceIDs = `-- name: ListTenantWorkspaceIDs :many
 SELECT sib.workspace_id
 FROM tenant_workspace own

@@ -7,12 +7,14 @@ const mockUseTenants = vi.fn();
 const mockUseMe = vi.fn();
 const mockSetTenantStatusMutateAsync = vi.fn();
 const mockDeleteTenantNowMutateAsync = vi.fn();
+const mockCreateTenantMutateAsync = vi.fn();
 
 vi.mock("../api/hooks", () => ({
   useTenants: (filters: { q?: string }) => mockUseTenants(filters),
   useMe: () => mockUseMe(),
   useSetTenantStatus: () => ({ mutateAsync: mockSetTenantStatusMutateAsync, isPending: false }),
   useDeleteTenantNow: () => ({ mutateAsync: mockDeleteTenantNowMutateAsync, isPending: false }),
+  useCreateTenant: () => ({ mutateAsync: mockCreateTenantMutateAsync, isPending: false }),
 }));
 
 function asRole(role: string) {
@@ -56,6 +58,13 @@ function listOf(tenants: unknown[]) {
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
+  });
+}
+
+function emptyTenantsQuery() {
+  mockUseTenants.mockReturnValue({
+    data: [], isLoading: false, isError: false, refetch: vi.fn(),
+    hasNextPage: false, fetchNextPage: vi.fn(), isFetchingNextPage: false,
   });
 }
 
@@ -233,5 +242,27 @@ describe("Tenants screen", () => {
     expect(screen.getByText("Beta Alpha")).toBeInTheDocument();
     expect(screen.queryByText("Gamma Delta")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
+  });
+
+  it("lets system_admin create a tenant by name", async () => {
+    asRole("system_admin");
+    emptyTenantsQuery();
+    mockCreateTenantMutateAsync.mockResolvedValue(undefined);
+    render(<Tenants onSelectTenant={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create tenant" }));
+    const input = await screen.findByLabelText("Tenant name");
+    fireEvent.change(input, { target: { value: "  Acme Corp " } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(mockCreateTenantMutateAsync).toHaveBeenCalledWith({ name: "Acme Corp" }));
+  });
+
+  it("hides the create-tenant action from an admin", () => {
+    asRole("admin");
+    emptyTenantsQuery();
+    render(<Tenants onSelectTenant={() => {}} />);
+
+    expect(screen.queryByRole("button", { name: "Create tenant" })).not.toBeInTheDocument();
   });
 });

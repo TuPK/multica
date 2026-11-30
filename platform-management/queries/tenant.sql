@@ -139,3 +139,10 @@ ORDER BY workspace_id;
 
 -- name: TenantExistsForLimits :one
 SELECT EXISTS (SELECT 1 FROM tenant WHERE id = $1);
+
+-- name: InsertTenant :one
+-- An empty tenant named by staff: no workspace is linked yet. created_by is the
+-- staff member who made it.
+INSERT INTO tenant (id, name, created_by)
+VALUES (gen_random_uuid(), @name::text, @created_by::uuid)
+RETURNING id::text;

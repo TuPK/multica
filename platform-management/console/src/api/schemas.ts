@@ -65,6 +65,7 @@ export const AUDIT_ACTIONS = [
   "runtime.unregister_requested",
   "subscription.limit_override_changed",
   "tenant.policy_changed",
+  "tenant.created",
   "deletion.request_failed",
   "deletion.request_canceled",
   "deletion.request_retried",

@@ -59,6 +59,7 @@ func TestAuditCatalogHasDeletionActions(t *testing.T) {
 		"account.immediate_deletion_requested":   ActionAccountImmediateDeletionRequested,
 		"runtime.unregister_requested":           ActionRuntimeUnregisterRequested,
 		"tenant.policy_changed":                  ActionTenantPolicyChanged,
+		"tenant.created":                         ActionTenantCreated,
 		"quota.request_created":                  ActionQuotaRequestCreated,
 		"audit.exported":                         ActionAuditExported,
 		"tenant.status_changed":                  ActionTenantStatusChanged,

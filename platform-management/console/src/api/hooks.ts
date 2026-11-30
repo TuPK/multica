@@ -2255,6 +2255,17 @@ export function useSetTenantStatus() {
   });
 }
 
+/** Create an empty tenant with no workspace yet (system_admin only). */
+export function useCreateTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { name: string }): Promise<void> => {
+      await platformFetch("/tenants", { method: "POST", body: { name: vars.name } });
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.tenants(), platformKeys.audits()]),
+  });
+}
+
 /** List quota increase requests (all for system_admin/billing; own tenant for admin). */
 export function useQuotaRequests(filters: QuotaRequestFilters = {}, enabled = true) {
   const f = clean(filters);

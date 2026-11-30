@@ -897,6 +897,15 @@ func (t *pgxTx) SetSessionsValidAfter(ctx context.Context, userID, changedBy str
 	})
 }
 
+// InsertTenant adds an empty tenant created by the staff member createdBy.
+func (t *pgxTx) InsertTenant(ctx context.Context, name, createdBy string) (string, error) {
+	by, err := parseUUID(createdBy)
+	if err != nil {
+		return "", err
+	}
+	return t.q.InsertTenant(ctx, db.InsertTenantParams{Name: name, CreatedBy: by})
+}
+
 func (t *pgxTx) TenantExists(ctx context.Context, id string) (bool, error) {
 	uid, err := parseUUID(id)
 	if err != nil {

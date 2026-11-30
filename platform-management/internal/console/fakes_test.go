@@ -276,6 +276,12 @@ func (t *fakeTx) SaveTenantPolicy(_ context.Context, id string, v tenantpolicy.S
 	return nil
 }
 
+// InsertTenant records the fake tenant and returns its id.
+func (t *fakeTx) InsertTenant(_ context.Context, name, _ string) (string, error) {
+	t.s.createdTenants = append(t.s.createdTenants, name)
+	return "00000000-0000-4000-8000-00000000c0de", nil
+}
+
 // ListQuotaRequests returns the fake quota requests within the scope.
 func (r *fakeReader) ListQuotaRequests(_ context.Context, q QuotaSearch) ([]quota.Request, error) {
 	var out []quota.Request
@@ -495,6 +501,8 @@ type fakeStore struct {
 	runtimeDisabled map[string]bool
 	// tenantPolicy is the stored floor of each tenant id.
 	tenantPolicy map[string]tenantpolicy.Stored
+	// createdTenants holds the names of the tenants InsertTenant made, in order.
+	createdTenants []string
 }
 
 type fakeExport struct {

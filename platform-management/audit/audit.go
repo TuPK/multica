@@ -77,6 +77,7 @@ const (
 	ActionAccountImmediateDeletionRequested   = "account.immediate_deletion_requested"
 	ActionRuntimeUnregisterRequested          = "runtime.unregister_requested"
 	ActionTenantPolicyChanged                 = "tenant.policy_changed"
+	ActionTenantCreated                       = "tenant.created"
 	ActionQuotaRequestApproved                = "quota.request_approved"
 	ActionQuotaRequestDenied                  = "quota.request_denied"
 	ActionQuotaRequestCreated                 = "quota.request_created"
@@ -214,6 +215,7 @@ var Catalog = []string{
 	ActionAccountImmediateDeletionRequested,
 	ActionRuntimeUnregisterRequested,
 	ActionTenantPolicyChanged,
+	ActionTenantCreated,
 	ActionQuotaRequestCreated,
 	ActionSignupApproved,
 	ActionSignupRejected,
