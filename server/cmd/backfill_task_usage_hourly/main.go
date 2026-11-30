@@ -73,7 +73,7 @@ func run() error {
 
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://multica:multica@localhost:5432/multica?sslmode=disable"
+		dbURL = "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable"
 	}
 
 	// SIGINT/SIGTERM cancels ctx so an in-flight slice stops cleanly —

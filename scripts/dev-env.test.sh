@@ -62,7 +62,7 @@ OFFSET=$offset
 BACKEND_PORT=$((18080 + offset))
 FRONTEND_PORT=$((13000 + offset))
 DB_NAME=multica_dev_env_test_$offset
-DATABASE_URL=postgres://multica:multica@localhost:5432/multica_dev_env_test_$offset?sslmode=disable
+DATABASE_URL=postgres://delegora:multica@localhost:5432/multica_dev_env_test_$offset?sslmode=disable
 PROFILE=$profile
 WORKSPACES_ROOT=$(printf '%q' "$DELEGORA_DEV_WORKSPACES_PARENT/delegora_workspaces_$profile")
 DESKTOP_RENDERER_PORT=$((5174 + offset))
@@ -929,7 +929,7 @@ dev_env destroy desktop-profile-906 --yes > "$out" 2>&1 \
 
 # ---------------------------------------------------------------------------
 # A slot is one backend port and one database name derived from its offset.
-# `make` exports PORT=8080, POSTGRES_DB=multica and their DATABASE_URL before
+# `make` exports PORT=8080, POSTGRES_DB=delegora and their DATABASE_URL before
 # this script runs, so an env file that lacks those keys used to register the
 # shared backend and database, and destroy then dropped `delegora`.
 # ---------------------------------------------------------------------------
@@ -945,7 +945,7 @@ assert_slot_identity() (
     *) case "$problem" in *"$expected"*) ;; *) fail "slot_identity_problem $* = '$problem', want '$expected'" ;; esac ;;
   esac
 )
-slot_url() { printf 'postgres://multica:multica@localhost:5432/%s?sslmode=disable' "$1"; }
+slot_url() { printf 'postgres://delegora:multica@localhost:5432/%s?sslmode=disable' "$1"; }
 assert_slot_identity ok 283 18363 delegora_delegora_283 "$(slot_url delegora_delegora_283)"
 assert_slot_identity ok 790 18870 delegora_mul_8357_team_790 "$(slot_url delegora_mul_8357_team_790)"
 assert_slot_identity ok 0 18080 delegora_env_0 "$(slot_url delegora_env_0)"
@@ -986,7 +986,7 @@ oneline_up() (
   fi
   export DELEGORA_DEV_HOME="$tmp_dir/dev-$(basename "$checkout")" DELEGORA_DEV_TMPDIR="$tmp_dir/dev-tmp"
   export PATH="$oneline_bin:$PATH"
-  export PORT=8080 FRONTEND_PORT=3000 FRONTEND_ORIGIN=http://localhost:3000 POSTGRES_DB=multica
+  export PORT=8080 FRONTEND_PORT=3000 FRONTEND_ORIGIN=http://localhost:3000 POSTGRES_DB=delegora
   export DELEGORA_PUBLIC_URL=http://localhost:8080 LOCAL_UPLOAD_BASE_URL=http://localhost:8080 GOOGLE_REDIRECT_URI=http://localhost:3000/auth/callback
   export DATABASE_URL="$(slot_url multica)"
   for assignment in "$@"; do export "${assignment?}"; done
@@ -1250,7 +1250,7 @@ require_contains "$out" "psql not found and the shared PostgreSQL container is n
 : > "$docker_log"
 DOCKER_LOG="$docker_log" no_psql_dev_env destroy no-psql-908 --yes > "$out" 2>&1 \
   || { sed 's/^/  /' "$out" >&2; fail "destroy without psql did not drop the database through the container"; }
-grep -Fq "exec -T postgres psql -U multica -d postgres -v ON_ERROR_STOP=1 -c DROP DATABASE IF EXISTS \"multica_dev_env_test_908\" WITH (FORCE)" "$docker_log" \
+grep -Fq "exec -T postgres psql -U delegora -d postgres -v ON_ERROR_STOP=1 -c DROP DATABASE IF EXISTS \"multica_dev_env_test_908\" WITH (FORCE)" "$docker_log" \
   || fail "destroy without psql did not drop the slot database in the container: $(cat "$docker_log")"
 [ ! -d "$DELEGORA_DEV_HOME/envs/no-psql-908" ] || fail "destroy without psql kept the manifest after dropping the database"
 

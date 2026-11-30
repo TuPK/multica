@@ -8,7 +8,7 @@ import type { TestApiClient } from "./fixtures";
 
 const DATABASE_URL =
   process.env.DATABASE_URL ??
-  "postgres://multica:multica@localhost:5432/multica?sslmode=disable";
+  "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable";
 
 test("renders assistant quick actions and sends the hidden prompt", async ({
   page,

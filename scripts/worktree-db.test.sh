@@ -35,8 +35,8 @@ chmod +x "$stub_dir/docker"
 local_env="$tmp_dir/local.env"
 cat >"$local_env" <<'EOF'
 POSTGRES_DB=multica_feature_123
-POSTGRES_USER=multica
-DATABASE_URL=postgres://multica:multica@localhost:5432/multica_feature_123?sslmode=disable
+POSTGRES_USER=delegora
+DATABASE_URL=postgres://delegora:multica@localhost:5432/multica_feature_123?sslmode=disable
 EOF
 
 output="$tmp_dir/output"
@@ -86,7 +86,7 @@ fi
 system_env="$tmp_dir/system.env"
 cat >"$system_env" <<'EOF'
 POSTGRES_DB=postgres
-DATABASE_URL=postgres://multica:multica@localhost:5432/postgres
+DATABASE_URL=postgres://delegora:multica@localhost:5432/postgres
 EOF
 if printf 'y\n' | PATH="$stub_dir:$PATH" DOCKER_LOG="$docker_log" \
   bash "$root_dir/scripts/drop-database.sh" "$system_env" >"$output" 2>&1; then
@@ -96,8 +96,8 @@ require_contains "$output" "Refusing to drop protected PostgreSQL database"
 
 main_env="$tmp_dir/main.env"
 cat >"$main_env" <<'EOF'
-POSTGRES_DB=multica
-DATABASE_URL=postgres://multica:multica@localhost:5432/multica
+POSTGRES_DB=delegora
+DATABASE_URL=postgres://delegora:multica@localhost:5432/delegora
 EOF
 if printf 'y\n' | PATH="$stub_dir:$PATH" DOCKER_LOG="$docker_log" \
   bash "$root_dir/scripts/drop-database.sh" "$main_env" >"$output" 2>&1; then
@@ -131,8 +131,8 @@ git -C "$repo" commit -qm "test: initialize fixture"
 git -C "$repo" worktree add -q -b feature "$worktree"
 cat >"$worktree/.env.worktree" <<'EOF'
 POSTGRES_DB=multica_worktree_456
-POSTGRES_USER=multica
-DATABASE_URL=postgres://multica:multica@localhost:5432/multica_worktree_456?sslmode=disable
+POSTGRES_USER=delegora
+DATABASE_URL=postgres://delegora:multica@localhost:5432/multica_worktree_456?sslmode=disable
 EOF
 
 : >"$docker_log"

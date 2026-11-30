@@ -36,8 +36,8 @@ services:
       - -c
       - log_min_duration_statement=500
     environment:
-      POSTGRES_DB: multica
-      POSTGRES_USER: ${POSTGRES_USER:-multica}
+      POSTGRES_DB: delegora
+      POSTGRES_USER: ${POSTGRES_USER:-delegora}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-multica}
     ports:
       - "127.0.0.1:5432:5432"

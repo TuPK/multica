@@ -7,6 +7,8 @@ repository or already holds data.
 
 ## Renamed to Delegora
 
+- The PostgreSQL database and role: `delegora` (`POSTGRES_DB`, `POSTGRES_USER`, `DATABASE_URL`, CI). The local dev database was renamed from `multica` to `delegora`.
+
 - UI copy, i18n bundles, emails, notifications, and error or CLI messages a user sees
 - The CLI and daemon binary and its commands (`delegora login`, `delegora daemon start`)
 - Go module path owner `github.com/TuPK/multica/server` is kept; the packages inside it are `delegora`-named where they are ours (`server/cmd/delegora`)
@@ -17,7 +19,7 @@ repository or already holds data.
 
 ## Kept as `multica`
 
-- Database name, user, and password in `POSTGRES_*`, `DATABASE_URL`, and CI. The shared dev database is not renamed. Test databases named `multica_*_test` keep their names.
+- The database password value in `POSTGRES_PASSWORD` and `DATABASE_URL`. Test databases named `multica_*_test`, the `multica_pgdata` volume name in existing installs, and the local dev database `multica` before its rename are unchanged.
 - The GitHub repository `TuPK/multica` and its URLs, the upstream org `multica-ai`, the brew tap `multica-ai/tap/multica`, and upstream release downloads
 - The Go module path owner `TuPK/multica` (the repository has not been renamed)
 - `LICENSE`, `NOTICE`, copyright and licence wording, and upstream attribution

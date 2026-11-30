@@ -74,8 +74,8 @@ expect_accepted() {
 
 expect_rejected "unset variable" "__unset__" "DATABASE_URL"
 expect_rejected "empty variable" "" "DATABASE_URL"
-expect_rejected "default database name" "postgres://u:p@localhost:5432/multica" "multica"
-expect_rejected "default name with query" "postgres://u:p@localhost:5432/multica?sslmode=disable" "multica"
+expect_rejected "default database name" "postgres://u:p@localhost:5432/delegora" "multica"
+expect_rejected "default name with query" "postgres://u:p@localhost:5432/delegora?sslmode=disable" "multica"
 expect_rejected "default name upper case" "postgres://u:p@localhost:5432/MULTICA" "multica"
 expect_rejected "name not ending in _test" "postgres://u:p@localhost:5432/multica_test_old" "_test"
 expect_rejected "name with no prefix before _test" "postgres://u:p@localhost:5432/_test" "_test"

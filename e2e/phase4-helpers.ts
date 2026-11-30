@@ -9,7 +9,7 @@ import { TestApiClient } from "./fixtures";
 // used. Setup and teardown still go through TestApiClient.
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || `http://localhost:${process.env.PORT || "8080"}`;
-const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://multica:multica@localhost:5432/multica?sslmode=disable";
+const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable";
 
 export interface Session {
   token: string;

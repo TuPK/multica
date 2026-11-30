@@ -18,7 +18,7 @@ func TestGuard(t *testing.T) {
 		{"unset database url", ok, "", "DATABASE_URL"},
 		{"database url differs", ok, "postgres://u:p@localhost:5432/other_test", "DATABASE_URL"},
 		{"name without _test", "postgres://u:p@localhost/platform", "postgres://u:p@localhost/platform", "_test"},
-		{"multica database", "postgres://u:p@localhost/multica", "postgres://u:p@localhost/multica", "_test"},
+		{"multica database", "postgres://u:p@localhost/delegora", "postgres://u:p@localhost/delegora", "_test"},
 		{"multica_test is a test database", "postgres://u:p@localhost/multica_test", "postgres://u:p@localhost/multica_test", ""},
 		{"unparsable", "://nope", "://nope", "PLATFORM_TEST_DATABASE_URL"},
 	}

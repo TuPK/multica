@@ -6,8 +6,8 @@ import (
 )
 
 const (
-	testDB   = "postgres://multica:pw@localhost:5432/multica_platform_test?sslmode=disable"
-	sharedDB = "postgres://multica:pw@localhost:5432/multica?sslmode=disable"
+	testDB   = "postgres://delegora:pw@localhost:5432/multica_platform_test?sslmode=disable"
+	sharedDB = "postgres://delegora:pw@localhost:5432/delegora?sslmode=disable"
 )
 
 func TestGuard(t *testing.T) {
@@ -19,8 +19,8 @@ func TestGuard(t *testing.T) {
 	}{
 		{"test database", testDB, false, false},
 		{"shared development database refused", sharedDB, false, true},
-		{"production name refused", "postgres://multica:pw@localhost:5432/platform?sslmode=disable", false, true},
-		{"production name allowed with the flag", "postgres://multica:pw@localhost:5432/platform?sslmode=disable", true, false},
+		{"production name refused", "postgres://delegora:pw@localhost:5432/platform?sslmode=disable", false, true},
+		{"production name allowed with the flag", "postgres://delegora:pw@localhost:5432/platform?sslmode=disable", true, false},
 		{"shared database allowed with the flag", sharedDB, true, false},
 		{"empty refused", "", false, true},
 		{"empty refused even with the flag", "", true, true},
@@ -37,7 +37,7 @@ func TestGuard(t *testing.T) {
 }
 
 func TestGuardErrorDoesNotLeakPassword(t *testing.T) {
-	err := guard("postgres://multica:hunter2@localhost:5432/platform", false)
+	err := guard("postgres://delegora:hunter2@localhost:5432/platform", false)
 	if err == nil || strings.Contains(err.Error(), "hunter2") {
 		t.Fatalf("error = %v; want a refusal without the password", err)
 	}
@@ -45,7 +45,7 @@ func TestGuardErrorDoesNotLeakPassword(t *testing.T) {
 
 func TestRunRefusesProductionNameWithoutFlag(t *testing.T) {
 	getenv := func(string) string { return "" }
-	err := run([]string{"--database-url", "postgres://multica:pw@localhost:1/platform"}, getenv)
+	err := run([]string{"--database-url", "postgres://delegora:pw@localhost:1/platform"}, getenv)
 	if err == nil || !strings.Contains(err.Error(), "--allow-production") {
 		t.Fatalf("run error = %v; want a refusal that names --allow-production", err)
 	}
@@ -97,7 +97,7 @@ func TestPlatformBackfillTenantsSubcommandParsesArguments(t *testing.T) {
 
 // The tenants command goes through the same guard as the subscription backfill.
 func TestRunTenantsRefusesProductionNameWithoutFlag(t *testing.T) {
-	err := run([]string{"tenants", "--database-url", "postgres://multica:pw@localhost:1/platform"}, func(string) string { return "" })
+	err := run([]string{"tenants", "--database-url", "postgres://delegora:pw@localhost:1/platform"}, func(string) string { return "" })
 	if err == nil || !strings.Contains(err.Error(), "--allow-production") {
 		t.Fatalf("run error = %v; want a refusal that names --allow-production", err)
 	}

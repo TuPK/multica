@@ -21,7 +21,7 @@ set -a
 set +a
 
 POSTGRES_DB="${POSTGRES_DB:-}"
-POSTGRES_USER="${POSTGRES_USER:-multica}"
+POSTGRES_USER="${POSTGRES_USER:-delegora}"
 DATABASE_URL="${DATABASE_URL:-}"
 
 if [ -z "$POSTGRES_DB" ]; then

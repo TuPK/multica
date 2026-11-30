@@ -48,7 +48,7 @@ trap 'rm -f "$tmp_env"; rm -rf "$tmp_dir"' EXIT
 sed 's/^FRONTEND_PORT=.*/FRONTEND_PORT=3100/' .env.example >"$tmp_env"
 printf '\nBACKEND_PORT=9100\nSMTP_FROM_EMAIL=delegora@example.com\n' >>"$tmp_env"
 printf 'DELEGORA_LLM_API_KEY=llm-key-from-env\nDELEGORA_LLM_BASE_URL=http://gateway.example/v1\nDELEGORA_LLM_DEFAULT_MODEL=model-from-env\nDELEGORA_LLM_MAX_RETRIES=3\n' >>"$tmp_env"
-printf 'DATABASE_REPLICA_URL=postgres://reader:secret@replica.example.com:5432/multica?sslmode=require\nDATABASE_REPLICA_MAX_CONNS=12\nDATABASE_REPLICA_MIN_CONNS=1\nDATABASE_MAX_CONNS=50\n' >>"$tmp_env"
+printf 'DATABASE_REPLICA_URL=postgres://reader:secret@replica.example.com:5432/delegora?sslmode=require\nDATABASE_REPLICA_MAX_CONNS=12\nDATABASE_REPLICA_MIN_CONNS=1\nDATABASE_MAX_CONNS=50\n' >>"$tmp_env"
 
 config="$(
   docker compose \
@@ -79,7 +79,7 @@ if grep -Eq '(published|target):.*6061' <<<"$maintenance_config"; then
   echo "Maintenance loopback port must not be published"
   exit 1
 fi
-require_config "$config" 'DATABASE_REPLICA_URL: postgres://reader:secret@replica.example.com:5432/multica?sslmode=require'
+require_config "$config" 'DATABASE_REPLICA_URL: postgres://reader:secret@replica.example.com:5432/delegora?sslmode=require'
 require_config "$config" 'DATABASE_REPLICA_MAX_CONNS: "12"'
 require_config "$config" 'DATABASE_REPLICA_MIN_CONNS: "1"'
 

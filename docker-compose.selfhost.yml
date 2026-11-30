@@ -39,8 +39,8 @@ services:
   postgres:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-multica}
-      POSTGRES_USER: ${POSTGRES_USER:-multica}
+      POSTGRES_DB: ${POSTGRES_DB:-delegora}
+      POSTGRES_USER: ${POSTGRES_USER:-delegora}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-multica}
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -49,7 +49,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-multica} -d ${POSTGRES_DB:-multica}",
+          "pg_isready -U ${POSTGRES_USER:-delegora} -d ${POSTGRES_DB:-delegora}",
         ]
       interval: 5s
       timeout: 5s
@@ -69,7 +69,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-delegora}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-delegora}?sslmode=disable
       DATABASE_MAX_CONNS: ${DATABASE_MAX_CONNS:-}
       DATABASE_MIN_CONNS: ${DATABASE_MIN_CONNS:-}
       DATABASE_SEARCH_WORK_MEM_MB: ${DATABASE_SEARCH_WORK_MEM_MB:-64}
@@ -435,7 +435,7 @@ services:
       - "127.0.0.1:${PLATFORM_CONSOLE_PORT:-30001}:30001"
       - "127.0.0.1:${PLATFORM_WEBHOOK_PORT:-${PLATFORM_CONSOLE_PORT:-30001}}:${PLATFORM_WEBHOOK_PORT:-30001}"
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-delegora}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-delegora}?sslmode=disable
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS:?PLATFORM_ADMIN_EMAILS must list the staff who may sign in to the console, comma-separated}
       PLATFORM_SESSION_SECRET: ${PLATFORM_SESSION_SECRET:?PLATFORM_SESSION_SECRET must be set — generate one with 'openssl rand -hex 32'}

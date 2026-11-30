@@ -38,7 +38,7 @@ import (
 func TestHook_DirectV034Upgrade(t *testing.T) {
 	adminURL := os.Getenv("DATABASE_URL")
 	if adminURL == "" {
-		adminURL = "postgres://multica:multica@localhost:5432/multica?sslmode=disable"
+		adminURL = "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable"
 	}
 
 	ctx := context.Background()
@@ -158,7 +158,7 @@ func TestHook_DirectV034Upgrade(t *testing.T) {
 func TestHook_FreshDatabaseStampsWatermarkOnly(t *testing.T) {
 	adminURL := os.Getenv("DATABASE_URL")
 	if adminURL == "" {
-		adminURL = "postgres://multica:multica@localhost:5432/multica?sslmode=disable"
+		adminURL = "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable"
 	}
 	ctx := context.Background()
 	if !databaseReachable(ctx, adminURL) {

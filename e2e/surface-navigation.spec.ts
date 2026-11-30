@@ -7,7 +7,7 @@ const APP_URL =
   process.env.PLAYWRIGHT_BASE_URL ?? process.env.FRONTEND_ORIGIN ?? "http://localhost:30000";
 const PLATFORM_URL = process.env.PLATFORM_URL ?? "http://localhost:30001";
 const DATABASE_URL =
-  process.env.DATABASE_URL ?? "postgres://multica:multica@localhost:5432/multica?sslmode=disable";
+  process.env.DATABASE_URL ?? "postgres://delegora:multica@localhost:5432/delegora?sslmode=disable";
 
 const APP_ORIGIN = new URL(APP_URL).origin;
 const PLATFORM_ORIGIN = new URL(PLATFORM_URL).origin;

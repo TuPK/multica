@@ -463,11 +463,11 @@ set_env_value() {
 }
 
 # A key the file lacks is appended, not skipped: `make` has already exported
-# its own defaults for all of these (PORT=8080, POSTGRES_DB=multica, ...), and
+# its own defaults for all of these (PORT=8080, POSTGRES_DB=delegora, ...), and
 # sourcing a file without the key leaves those in force.
 rewrite_env_ports() {
   local file="$REPO_ROOT/$1" offset=$2 backend=$3 frontend=$4 db=$5 database_url base_url
-  base_url="${DATABASE_URL:-postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@localhost:${POSTGRES_PORT:-5432}/postgres?sslmode=disable}"
+  base_url="${DATABASE_URL:-postgres://${POSTGRES_USER:-delegora}:${POSTGRES_PASSWORD:-multica}@localhost:${POSTGRES_PORT:-5432}/postgres?sslmode=disable}"
   database_url="$(database_url_with_name "$base_url" "$db")" \
     || die "DATABASE_URL is not a valid PostgreSQL URL: $base_url"
   set_env_value "$file" PORT "$backend"
