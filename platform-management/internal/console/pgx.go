@@ -844,6 +844,28 @@ func (t *pgxTx) CreateUser(ctx context.Context, name, email string) (string, boo
 	return uuidText(id), true, nil
 }
 
+// ExtendUserTrials runs the extension query: accounts without a trial are not
+// changed, and the ones it moved come back with their new end.
+func (t *pgxTx) ExtendUserTrials(ctx context.Context, userIDs []string, days int) ([]TrialExtended, error) {
+	ids := make([]pgtype.UUID, 0, len(userIDs))
+	for _, s := range userIDs {
+		id, err := parseUUID(s)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	rows, err := t.q.ExtendUserTrials(ctx, db.ExtendUserTrialsParams{Days: int32(days), UserIds: ids})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]TrialExtended, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, TrialExtended{ID: uuidText(r.ID), TrialEndsAt: r.TrialEndsAt.Time})
+	}
+	return out, nil
+}
+
 func (t *pgxTx) UserIDByEmail(ctx context.Context, email string) (string, bool, error) {
 	id, err := t.q.GetUserIDByEmail(ctx, email)
 	if errors.Is(err, pgx.ErrNoRows) {

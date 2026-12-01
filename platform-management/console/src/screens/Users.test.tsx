@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { Users } from "./Users";
+import { setLanguage } from "../i18n";
 
 const mockUseUsers = vi.fn();
+const mockExtendTrials = vi.hoisted(() => vi.fn());
+const mockMe = vi.hoisted(() => ({ role: "system_admin" as string }));
 
 vi.mock("../api/hooks", () => ({
   useUsers: (filters: { q?: string }) => mockUseUsers(filters),
-  useMe: () => ({ data: { user_id: "u-admin", email: "admin@example.com", role: "system_admin" } }),
+  useMe: () => ({ data: { user_id: "u-admin", email: "admin@example.com", role: mockMe.role } }),
+  useExtendUserTrials: () => ({ mutateAsync: mockExtendTrials, isPending: false }),
+  useCreateUser: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useTenants: () => ({ data: [] }),
   useChangeUserStatus: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRevokeUserSessions: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResetUserMfa: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -36,6 +42,8 @@ const mockUsersList = [
 
 describe("Users screen", () => {
   beforeEach(() => {
+    // The console opens in Vietnamese by default; these assertions read the English text.
+    setLanguage("en");
     vi.clearAllMocks();
   });
 
@@ -162,5 +170,100 @@ describe("Users screen", () => {
     const emailEl = screen.getByText("alice@example.com");
     expect(emailEl).toHaveClass("truncate");
     expect(emailEl).toHaveAttribute("title", "alice@example.com");
+  });
+});
+
+// Astryx controls mark a disabled button with aria-disabled, not the disabled attribute.
+const isDisabledControl = (el: HTMLElement) =>
+  el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
+
+describe("Users screen trial extension", () => {
+  beforeEach(() => {
+    setLanguage("en");
+    vi.clearAllMocks();
+    mockMe.role = "system_admin";
+    mockUseUsers.mockReturnValue({
+      data: { users: mockUsersList, next_cursor: null },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+  });
+
+  it("extends the trial of a selected account from the toolbar and reports the result", async () => {
+    mockExtendTrials.mockResolvedValue({
+      updated: [{ user_id: "u-1", trial_ends_at: "2030-05-13T07:08:09Z" }],
+      skipped: [],
+    });
+    render(<Users onSelectUser={vi.fn()} />);
+
+    const toolbarButton = screen.getByRole("button", { name: "Extend trial" });
+    expect(isDisabledControl(toolbarButton)).toBe(true);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select alice@example.com" }));
+    expect(isDisabledControl(toolbarButton)).toBe(false);
+    fireEvent.click(toolbarButton);
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Extend trial" })).toBeInTheDocument();
+    expect(within(dialog).getByText("alice@example.com")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Extend trial" }));
+
+    await waitFor(() =>
+      expect(mockExtendTrials).toHaveBeenCalledWith({ userIds: ["u-1"], days: 7 }),
+    );
+    expect(await screen.findByText("Trial extended for alice@example.com.")).toBeInTheDocument();
+  });
+
+  it("names the accounts that have no trial to extend", async () => {
+    mockExtendTrials.mockResolvedValue({ updated: [], skipped: ["u-2"] });
+    render(<Users onSelectUser={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select bob@example.com" }));
+    fireEvent.click(screen.getByRole("button", { name: "Extend trial" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Extend trial" }));
+
+    expect(await screen.findByText("No trial to extend for bob@example.com.")).toBeInTheDocument();
+  });
+
+  it("clamps a day count outside 1 to 365 when the field is committed", async () => {
+    render(<Users onSelectUser={vi.fn()} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select alice@example.com" }));
+    fireEvent.click(screen.getByRole("button", { name: "Extend trial" }));
+    const dialog = await screen.findByRole("dialog");
+    const days = within(dialog).getByRole("spinbutton") as HTMLInputElement;
+
+    // The field clamps at commit (blur or Enter), so a typed 0 becomes 1 and 400 becomes 365.
+    fireEvent.change(days, { target: { value: "0" } });
+    fireEvent.blur(days);
+    expect(days.value).toBe("1");
+    fireEvent.change(days, { target: { value: "400" } });
+    fireEvent.blur(days);
+    expect(days.value).toBe("365");
+    expect(mockExtendTrials).not.toHaveBeenCalled();
+  });
+
+  it("gives an admin who is not a system admin no selection column and no trial control", () => {
+    mockMe.role = "admin";
+    render(<Users onSelectUser={vi.fn()} />);
+
+    expect(screen.queryByRole("button", { name: "Extend trial" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Select alice@example.com" })).toBeNull();
+  });
+
+  it("shows the trial control and its result in Vietnamese when the console is in Vietnamese", async () => {
+    setLanguage("vi");
+    mockExtendTrials.mockResolvedValue({ updated: [{ user_id: "u-1", trial_ends_at: "2030-05-13T07:08:09Z" }], skipped: [] });
+    render(<Users onSelectUser={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn alice@example.com" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gia hạn dùng thử" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Gia hạn dùng thử" }));
+
+    expect(await screen.findByText("Đã gia hạn dùng thử cho alice@example.com.")).toBeInTheDocument();
+    setLanguage("en");
   });
 });

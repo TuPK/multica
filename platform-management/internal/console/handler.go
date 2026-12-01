@@ -165,6 +165,7 @@ func routeTable() []routeSpec {
 			http.MethodGet:  (*Handler).listUsers,
 			http.MethodPost: (*Handler).createUser,
 		}},
+		{base + "/users/trial-extensions", staff.ActionUsersTrialExtend, nil, map[string]handlerFunc{http.MethodPost: (*Handler).extendUserTrials}},
 		{base + "/users/{id}", staff.ActionUsersRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getUser}},
 		{base + "/users/{id}/status", staff.ActionAccountsControl, nil, map[string]handlerFunc{http.MethodPost: (*Handler).setUserStatus}},
 		{base + "/users/{id}/revoke-sessions", staff.ActionAccountsControl, nil, map[string]handlerFunc{http.MethodPost: (*Handler).revokeSessions}},

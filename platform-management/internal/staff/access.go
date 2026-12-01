@@ -74,6 +74,7 @@ const (
 	ActionTenantUsersAdd         = "tenant_users.add"         // TM4 system_admin adds a user to a tenant
 	ActionTenantBulkStatus       = "tenants.bulk_status"      // TM5 system_admin locks or unlocks several workspaces or users of a tenant
 	ActionUsersCreate            = "users.create"             // create an account; admin only in its own tenant
+	ActionUsersTrialExtend       = "users.trial_extend"       // add days to the trial of accounts; system_admin only
 )
 
 // roleOrder is the order of RolesWith and of the columns of matrix.
@@ -115,6 +116,7 @@ var matrix = map[string][4]Access{
 	ActionTenantsList:            {All, Own, All, All},
 	ActionTenantsCreate:          {All, None, None, None},
 	ActionUsersCreate:            {All, Own, None, None},
+	ActionUsersTrialExtend:       {All, None, None, None},
 	ActionTenantWorkspacesAdd:    {All, None, None, None},
 	ActionTenantWorkspacesRemove: {All, None, None, None},
 	ActionTenantWorkspacesMove:   {All, None, None, None},

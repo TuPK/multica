@@ -447,6 +447,9 @@ type Tx interface {
 	// CreateUser inserts an approved account for a lower-cased email and returns
 	// its id. created is false when the email already has an account.
 	CreateUser(ctx context.Context, name, email string) (id string, created bool, err error)
+	// ExtendUserTrials adds days to the trial of each listed account that has one, and
+	// returns the accounts it moved with their new trial end.
+	ExtendUserTrials(ctx context.Context, userIDs []string, days int) ([]TrialExtended, error)
 	// Account reads the account row and locks it.
 	Account(ctx context.Context, userID string) (a Account, found bool, err error)
 	// SetAccountStatus upserts the account row. It leaves sessions_valid_after
@@ -500,4 +503,10 @@ type Tx interface {
 // back otherwise.
 type Runner interface {
 	InTx(ctx context.Context, fn func(Tx) error) error
+}
+
+// TrialExtended is an account whose trial an extension moved, with its new end.
+type TrialExtended struct {
+	ID          string
+	TrialEndsAt time.Time
 }

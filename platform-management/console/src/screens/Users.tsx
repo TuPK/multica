@@ -11,6 +11,8 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { Banner } from "@astryxdesign/core/Banner";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Search, Users as UsersIcon } from "@delegora/ui/icons";
 import { UserAccountMenu } from "./UserAccountMenu";
 import { PageHeader } from "../components/PageHeader";
@@ -19,6 +21,7 @@ import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";
 import { EmptyState } from "../components/EmptyState";
 import { CreateUserDialog } from "./CreateUserDialog";
+import { ExtendTrialDialog } from "./ExtendTrialDialog";
 import { useMe, useUsers } from "../api/hooks";
 import type { User } from "../api/schemas";
 import { t } from "../i18n";
@@ -30,7 +33,12 @@ interface UsersProps {
 export function Users({ onSelectUser }: UsersProps) {
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [trialOpen, setTrialOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const { data: me } = useMe();
+  // Extending trials is a system_admin decision; other roles see no selection column.
+  const canExtendTrial = me?.role === "system_admin";
   const canControlAccount = me?.role === "system_admin" || me?.role === "support";
   const canDeleteAccount = me?.role === "system_admin";
   const canCreateUser = me?.role === "system_admin" || me?.role === "admin";
@@ -50,6 +58,11 @@ export function Users({ onSelectUser }: UsersProps) {
   const users: User[] = Array.isArray(data)
     ? data
     : (data as unknown as { users?: User[] })?.users || [];
+  const selectedAccounts = users
+    .filter((user) => selectedIds.includes(user.id))
+    .map((user) => ({ id: user.id, email: user.email }));
+  const toggleSelected = (id: string, on: boolean) =>
+    setSelectedIds((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
 
   return (
     <div className="space-y-6">
@@ -71,7 +84,29 @@ export function Users({ onSelectUser }: UsersProps) {
         />
       )}
 
+      {notice && <Banner status="success" title={notice} />}
+
       <div className="flex flex-wrap items-center gap-2">
+        {canExtendTrial && (
+          <ExtendTrialDialog
+            isOpen={trialOpen}
+            onOpenChange={setTrialOpen}
+            accounts={selectedAccounts}
+            onDone={(message) => {
+              setNotice(message);
+              setSelectedIds([]);
+            }}
+          />
+        )}
+        {canExtendTrial && (
+          <Button
+            label={t("Extend trial")}
+            variant="secondary"
+            size="sm"
+            isDisabled={selectedIds.length === 0}
+            onClick={() => setTrialOpen(true)}
+          />
+        )}
         <div className="w-full max-w-sm">
         <TextInput
           type="search"
@@ -120,6 +155,7 @@ export function Users({ onSelectUser }: UsersProps) {
             <Table density="balanced" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
+                  {canExtendTrial && <TableHeaderCell>{t("Select")}</TableHeaderCell>}
                   <TableHeaderCell>{t("Email")}</TableHeaderCell>
                   <TableHeaderCell>{t("Name")}</TableHeaderCell>
                   <TableHeaderCell>{t("Status")}</TableHeaderCell>
@@ -131,6 +167,17 @@ export function Users({ onSelectUser }: UsersProps) {
               <TableBody>
                 {users.map((user: User) => (
                   <TableRow key={user.id} onClick={() => onSelectUser(user.id)}>
+                    {canExtendTrial && (
+                      <TableCell onClick={(event) => event.stopPropagation()}>
+                        <CheckboxInput
+                          id={`select-user-${user.id}`}
+                          label={t("Select {0}", user.email)}
+                          isLabelHidden
+                          value={selectedIds.includes(user.id)}
+                          onChange={(checked) => toggleSelected(user.id, checked)}
+                        />
+                      </TableCell>
+                    )}
                     <TableCell>
                       <div className="max-w-60 truncate font-medium text-foreground" title={user.email}>
                         {user.email}

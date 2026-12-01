@@ -55,6 +55,7 @@ const (
 	ActionPlanChanged                      = "plan.changed"
 	ActionUserMFAReset                     = "user.mfa_reset"
 	ActionUserCreated                      = "user.created"
+	ActionUserTrialExtended                = "user.trial_extended"
 )
 
 // Staff add-member actions (spec R6 section 4.5). member.staff_added has
@@ -213,6 +214,7 @@ var Catalog = []string{
 	ActionStaffRoleChanged,
 	ActionStaffTenantAssigned,
 	ActionUserCreated,
+	ActionUserTrialExtended,
 	ActionMemberStaffAddRequested,
 	ActionMemberStaffAdded,
 	ActionMemberStaffAddFailed,

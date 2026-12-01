@@ -1181,4 +1181,12 @@ export const vi: Record<string, string> = {
   "This workspace already belongs to {0}. Move it to {1}?": "Không gian làm việc này đã thuộc {0}. Chuyển sang {1}?",
   "This workspace already belongs to {0}.": "Không gian làm việc này đã thuộc {0}.",
   "Failed to assign workspace to tenant": "Không thể gán không gian làm việc vào tenant",
+  "Extend trial": "Gia hạn dùng thử",
+  "Adds days to the trial of the selected accounts. An expired trial starts again from today.": "Cộng thêm số ngày vào thời gian dùng thử của các tài khoản đã chọn. Tài khoản đã hết hạn sẽ được tính lại từ hôm nay.",
+  "Days": "Số ngày",
+  "Select": "Chọn",
+  "Select {0}": "Chọn {0}",
+  "Trial extended for {0}.": "Đã gia hạn dùng thử cho {0}.",
+  "No trial to extend for {0}.": "Không có dùng thử để gia hạn cho {0}.",
+  "Failed to extend the trial": "Không thể gia hạn dùng thử",
 };

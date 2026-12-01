@@ -191,6 +191,7 @@ func TestConsoleCatalogActionsAreDefined(t *testing.T) {
 		"account.sessions_revoked":            ActionAccountSessionsRevoked,
 		"staff.added":                         ActionStaffAdded,
 		"user.created":                        ActionUserCreated,
+		"user.trial_extended":                 ActionUserTrialExtended,
 		"staff.removed":                       ActionStaffRemoved,
 		"note.added":                          ActionNoteAdded,
 		"subscription.changed":                ActionSubscriptionChanged,

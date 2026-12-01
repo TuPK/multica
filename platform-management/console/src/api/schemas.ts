@@ -92,6 +92,7 @@ export const AUDIT_ACTIONS = [
   "user.mfa_reset",
   "user.signup_approved",
   "user.signup_rejected",
+  "user.trial_extended",
   "billing.order_created",
   "billing.order_paid",
   "billing.order_expired",
@@ -1999,4 +2000,18 @@ export function parseSignupApprovalList(data: unknown): SignupApprovalUser[] {
     { users: [] },
     { endpoint: "GET /api/platform/signup-approvals" },
   ).users;
+}
+
+// POST /users/trial-extensions: the accounts whose trial moved, with their new end,
+// and the requested accounts that have no trial to extend.
+export const TrialExtensionResultSchema = z.object({
+  updated: z.array(z.object({ user_id: z.string(), trial_ends_at: z.string() })).default([]),
+  skipped: z.array(z.string()).default([]),
+});
+export type TrialExtensionResult = z.output<typeof TrialExtensionResultSchema>;
+
+export function parseTrialExtensionResult(data: unknown): TrialExtensionResult | null {
+  return parseWithFallback<TrialExtensionResult | null>(data, TrialExtensionResultSchema, null, {
+    endpoint: "POST /api/platform/users/trial-extensions",
+  });
 }

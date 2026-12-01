@@ -35,6 +35,7 @@ import {
   parseDeletePlanResponse,
   parseVerifyCodeResponse,
   parseResetMfaResponse,
+  parseTrialExtensionResult,
   parsePutSubscriptionResponse,
   parseBillingProfile,
   parseBillingProfileVerifyResponse,
@@ -726,6 +727,32 @@ export function useRevokeUserSessions() {
  * Resolves `{ reset: false }` when the user had none. A staff member's own is
  * refused with code `self_reset_refused`.
  */
+/**
+ * Variables: `{ userIds, days }`. Adds days to the trial of each account that has
+ * one; the answer lists the accounts that moved and the ones with no trial.
+ */
+export function useExtendUserTrials() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { userIds: string[]; days: number }) => {
+      const res = parseTrialExtensionResult(
+        await platformFetch("/users/trial-extensions", {
+          method: "POST",
+          body: { user_ids: vars.userIds, days: vars.days },
+        }),
+      );
+      if (res === null) throw new Error("Unexpected answer from the server");
+      return res;
+    },
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.userLists(),
+        platformKeys.audits(),
+        ...vars.userIds.map((id) => platformKeys.user(id)),
+      ]),
+  });
+}
+
 export function useResetUserMfa() {
   const queryClient = useQueryClient();
   return useMutation({

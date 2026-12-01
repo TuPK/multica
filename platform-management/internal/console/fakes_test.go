@@ -509,6 +509,9 @@ type fakeStore struct {
 	tenantNames map[string]string
 	// createdUsers holds the accounts CreateUser made, in order.
 	createdUsers []fakeCreatedUser
+
+	// trialEnds holds the trial end of each account that has a trial.
+	trialEnds map[string]time.Time
 }
 
 type fakeCreatedUser struct{ id, email, name string }
@@ -653,6 +656,26 @@ func (t *fakeTx) UserIDByEmail(_ context.Context, email string) (string, bool, e
 		}
 	}
 	return "", false, nil
+}
+
+// ExtendUserTrials mirrors the query: an account with a trial moves to the later of
+// its end and now, plus the days; an account without a trial is not changed.
+func (t *fakeTx) ExtendUserTrials(_ context.Context, userIDs []string, days int) ([]TrialExtended, error) {
+	var out []TrialExtended
+	for _, id := range userIDs {
+		end, ok := t.s.trialEnds[id]
+		if !ok {
+			continue
+		}
+		base := end
+		if base.Before(t0) {
+			base = t0
+		}
+		end = base.Add(time.Duration(days) * 24 * time.Hour)
+		t.s.trialEnds[id] = end
+		out = append(out, TrialExtended{ID: id, TrialEndsAt: end})
+	}
+	return out, nil
 }
 
 func (t *fakeTx) CreateUser(_ context.Context, name, email string) (string, bool, error) {
