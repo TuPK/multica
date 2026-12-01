@@ -2061,14 +2061,23 @@ func discoverReasonixModels(ctx context.Context, runtimeCmd Command) ([]Model, e
 }
 
 // discoverKiroModels spins up a throwaway `kiro-cli acp` process and parses
-// the models block Kiro returns from session/new.
+// the model catalog Kiro returns from session/new.
 func discoverKiroModels(ctx context.Context, runtimeCmd Command) ([]Model, error) {
-	return discoverACPModels(ctx, runtimeCmd, acpDiscoveryProvider{
+	return discoverACPModels(ctx, runtimeCmd, kiroDiscoveryProvider())
+}
+
+// kiroDiscoveryProvider launches discovery with the runtime's trust flag. Without
+// it kiro-cli rejects the per-model effort request (`_kiro.dev/commands/options`),
+// so effort metadata is lost.
+func kiroDiscoveryProvider() acpDiscoveryProvider {
+	return acpDiscoveryProvider{
 		defaultBin:   "kiro-cli",
 		clientName:   "delegora-model-discovery",
 		tmpdirPrefix: "delegora-kiro-discovery-",
+		acpArgs:      []string{"acp", "--trust-all-tools"},
+		annotate:     annotateKiroConfigOptionThinking,
 		enrich:       enrichKiroModelThinking,
-	})
+	}
 }
 
 // discoverCopilotModels spins up `copilot --acp` and reads the

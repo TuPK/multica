@@ -57,6 +57,160 @@ func TestParseKiroModelThinking(t *testing.T) {
 	}
 }
 
+// kiroConfigOptionsSession is the session/new result Kiro 3.8 returns to the
+// daemon's client identity: no models block, the catalog in configOptions, and
+// effort in each model option's _meta.kiro.
+const kiroConfigOptionsSession = `{
+  "sessionId": "ses_cfg",
+  "configOptions": [
+    {"type": "select", "id": "mode", "name": "Mode", "category": "mode", "currentValue": "vibe",
+     "options": [{"value": "vibe", "name": "Default"}]},
+    {"type": "select", "id": "model", "name": "Model", "category": "model", "currentValue": "auto",
+     "options": [
+       {"value": "auto", "name": "auto", "_meta": {"kiro": {"hasEffort": false}}},
+       {"value": "claude-haiku-5.5", "name": "claude-haiku-5.5", "_meta": {"kiro": {
+         "hasEffort": true, "effortLevels": ["default", "low", "medium", "high", "xhigh", "max"], "defaultEffortLevel": "medium"}}},
+       {"value": "claude-haiku-4.5", "name": "claude-haiku-4.5", "_meta": {"kiro": {"hasEffort": false}}},
+       {"value": "legacy-model", "name": "legacy-model"}
+     ]}
+  ]
+}`
+
+func TestParseKiroConfigOptionThinkingReadsModelOptionMeta(t *testing.T) {
+	t.Parallel()
+	got, err := parseKiroConfigOptionThinking(json.RawMessage(kiroConfigOptionsSession))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 {
+		t.Fatalf("models with effort = %v, want only claude-haiku-5.5", got)
+	}
+	haiku := got["claude-haiku-5.5"]
+	if levels := thinkingValues(haiku); !reflect.DeepEqual(levels, []string{"low", "medium", "high", "xhigh", "max"}) {
+		t.Errorf("haiku effort = %v, want low..max", levels)
+	}
+	if haiku.DefaultLevel != "medium" {
+		t.Errorf("haiku default = %q, want medium", haiku.DefaultLevel)
+	}
+	for _, level := range haiku.SupportedLevels {
+		if !IsKnownThinkingValue("kiro", level.Value) {
+			t.Errorf("advertised Kiro effort %q cannot be saved", level.Value)
+		}
+	}
+	if _, err := parseKiroConfigOptionThinking(json.RawMessage(`{"configOptions":"invalid"}`)); err == nil {
+		t.Error("malformed configOptions must not produce a catalog")
+	}
+}
+
+func TestKiroConfigOptionsCatalogWithoutReasoningMetadata(t *testing.T) {
+	t.Parallel()
+	raw := json.RawMessage(kiroConfigOptionsSession)
+	models := parseACPSessionNewModels(raw)
+	var ids []string
+	for _, m := range models {
+		ids = append(ids, m.ID)
+	}
+	if want := []string{"auto", "claude-haiku-5.5", "claude-haiku-4.5", "legacy-model"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("model IDs = %v, want %v", ids, want)
+	}
+	annotateKiroConfigOptionThinking(models, raw)
+	for _, m := range models {
+		if (m.Thinking != nil) != (m.ID == "claude-haiku-5.5") {
+			t.Errorf("%s thinking = %+v, want thinking only for claude-haiku-5.5", m.ID, m.Thinking)
+		}
+	}
+}
+
+func TestKiroModelsBlockPreferredAndEffortSurvivesEnrichment(t *testing.T) {
+	t.Parallel()
+	raw := json.RawMessage(`{
+  "sessionId": "ses_models",
+  "models": {"currentModelId": "auto", "availableModels": [{"modelId": "auto"}, {"modelId": "claude-haiku-5.5"}]},
+  "configOptions": [
+    {"id": "model", "category": "model", "currentValue": "auto", "options": [
+      {"value": "auto", "name": "auto"},
+      {"value": "claude-haiku-5.5", "name": "claude-haiku-5.5", "_meta": {"kiro": {"effortLevels": ["low", "medium", "high", "xhigh", "max"], "defaultEffortLevel": "medium"}}},
+      {"value": "extra-model", "name": "extra-model"}
+    ]}
+  ]
+}`)
+	models := parseACPSessionNewModels(raw)
+	if len(models) != 2 || models[0].ID != "auto" || models[1].ID != "claude-haiku-5.5" {
+		t.Fatalf("models = %+v, want the models block list", models)
+	}
+	annotateKiroConfigOptionThinking(models, raw)
+	// Enrichment answers only for auto. It must not erase haiku's effort from configOptions.
+	enrich := func(_ context.Context, method string, _ any) (json.RawMessage, error) {
+		if method != "_kiro.dev/commands/options" {
+			t.Fatalf("unexpected request %q", method)
+		}
+		return json.RawMessage(`{"options":[{"value":"auto","reasoning":{"effortLevels":["low","high"],"defaultEffort":"high"}}]}`), nil
+	}
+	enrichKiroModelThinking(context.Background(), enrich, models, raw)
+	if levels := thinkingValues(models[0].Thinking); !reflect.DeepEqual(levels, []string{"low", "high"}) {
+		t.Errorf("auto effort = %v, want low, high from enrichment", levels)
+	}
+	if levels := thinkingValues(models[1].Thinking); !reflect.DeepEqual(levels, []string{"low", "medium", "high", "xhigh", "max"}) {
+		t.Errorf("haiku effort = %v, want low..max kept from configOptions", levels)
+	}
+}
+
+func TestKiroDiscoveryLaunchArgs(t *testing.T) {
+	t.Parallel()
+	cmd := Command{Path: "/opt/kiro/bin/kiro-cli"}.exec(context.Background(), kiroDiscoveryProvider().acpArgs...)
+	want := []string{"/opt/kiro/bin/kiro-cli", "acp", "--trust-all-tools"}
+	if !reflect.DeepEqual(cmd.Args, want) {
+		t.Errorf("discovery argv = %q, want %q", cmd.Args, want)
+	}
+}
+
+func TestListModelsKiroConfigOptionsEffort(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake CLI is a shell script")
+	}
+	t.Parallel()
+	dir := t.TempDir()
+	sessionFile := filepath.Join(dir, "session-new.json")
+	if err := os.WriteFile(sessionFile, []byte(kiroConfigOptionsSession), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// The options call fails here, as it does for a Kiro build without trust.
+	// Effort must still come from configOptions.
+	script := `#!/bin/sh
+while IFS= read -r line; do
+  id=$(printf '%s' "$line" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+  case "$line" in
+    *'"method":"initialize"'*)
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":1}}\n' "$id" ;;
+    *'"method":"session/new"'*)
+      printf '{"jsonrpc":"2.0","id":%s,"result":' "$id"; tr -d '\n' < '` + sessionFile + `'; printf '}\n' ;;
+    *'"method":"_kiro.dev/commands/options"'*)
+      printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"Internal error"}}\n' "$id" ;;
+  esac
+done
+`
+	fake := filepath.Join(dir, "kiro-cli")
+	writeTestExecutable(t, fake, []byte(script))
+	catalog, err := ListModels(context.Background(), "kiro", Command{Path: fake})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !catalog.Verified() || len(catalog.Models) != 4 {
+		t.Fatalf("catalog = %+v, want four verified models", catalog)
+	}
+	for _, m := range catalog.Models {
+		if m.ID != "claude-haiku-5.5" {
+			if m.Thinking != nil {
+				t.Errorf("%s thinking = %+v, want none", m.ID, m.Thinking)
+			}
+			continue
+		}
+		if levels := thinkingValues(m.Thinking); !reflect.DeepEqual(levels, []string{"low", "medium", "high", "xhigh", "max"}) {
+			t.Errorf("haiku effort = %v, want low..max", levels)
+		}
+	}
+}
+
 func TestDiscoverKiroModelsIncludesPerModelEffort(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fake CLI is a shell script")
