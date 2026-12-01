@@ -132,7 +132,8 @@ func (p Policy) decide(ctx context.Context, requested int64, count CountFunc) er
 	return nil
 }
 
-// AgentCounter, RuntimeCounter and AttachmentCounter are the count queries.
+// AgentCounter, RuntimeCounter, AttachmentCounter, FloorCounter and RoomCounter
+// are the count queries.
 type (
 	AgentCounter interface {
 		CountPlanLimitAgents(ctx context.Context, workspaceID pgtype.UUID) (int64, error)
@@ -143,7 +144,23 @@ type (
 	AttachmentCounter interface {
 		SumPlanLimitAttachmentBytes(ctx context.Context, workspaceID pgtype.UUID) (int64, error)
 	}
+	FloorCounter interface {
+		CountCompanyFloors(ctx context.Context, workspaceID pgtype.UUID) (int64, error)
+	}
+	RoomCounter interface {
+		CountPlanLimitRooms(ctx context.Context, workspaceID pgtype.UUID) (int64, error)
+	}
 )
+
+// CountFloors counts the company floors of the workspace.
+func CountFloors(q FloorCounter, workspaceID pgtype.UUID) CountFunc {
+	return func(ctx context.Context) (int64, error) { return q.CountCompanyFloors(ctx, workspaceID) }
+}
+
+// CountRooms counts the squads seated in a company room of the workspace.
+func CountRooms(q RoomCounter, workspaceID pgtype.UUID) CountFunc {
+	return func(ctx context.Context) (int64, error) { return q.CountPlanLimitRooms(ctx, workspaceID) }
+}
 
 // CountAgents counts the workspace's agents that are not archived and are user
 // agents. System agents (the agent builder's carriers) are not the customer's.

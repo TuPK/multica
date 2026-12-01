@@ -69,6 +69,7 @@ export const AUDIT_ACTIONS = [
   "runtime.enabled",
   "runtime.unregister_requested",
   "subscription.limit_override_changed",
+  "tenant.limit_cap_changed",
   "tenant.policy_changed",
   "tenant.created",
   "deletion.request_failed",
@@ -1593,8 +1594,14 @@ export const LIMIT_GATES = [
   "audit_retention_days",
   "member_groups",
   "max_workspaces",
+  "floors",
+  "rooms",
 ] as const;
 export type LimitGate = (typeof LIMIT_GATES)[number];
+
+/** The gates the platform grants a tenant, and a tenant admin may set up to the grant (AC130). */
+export const TENANT_GRANT_GATES = ["floors", "rooms"] as const;
+export type TenantGrantGate = (typeof TENANT_GRANT_GATES)[number];
 
 export const TenantLimitOverrideResponseSchema = z.object({
   gate: z.string(),
@@ -1610,6 +1617,44 @@ export function parseTenantLimitOverrideResponse(
     TenantLimitOverrideResponseSchema,
     null,
     { endpoint: "POST /api/platform/tenants/{id}/limit-overrides" },
+  );
+}
+
+/** The grants of a tenant: the most a tenant admin may set each gate to, per gate with a grant. */
+export const TenantLimitCapsSchema = z.record(z.string(), z.number()).nullish().transform((v) => v ?? {});
+
+export const TenantLimitCapsResponseSchema = z.object({
+  tenant_id: z.string().nullish(),
+  limit_caps: TenantLimitCapsSchema,
+});
+export type TenantLimitCapsResponse = z.output<typeof TenantLimitCapsResponseSchema>;
+
+export function parseTenantLimitCapsResponse(
+  data: unknown,
+): TenantLimitCapsResponse | null {
+  return parseWithFallback<TenantLimitCapsResponse | null>(
+    data,
+    TenantLimitCapsResponseSchema,
+    null,
+    { endpoint: "GET /api/platform/tenants/{id}/limit-caps" },
+  );
+}
+
+export const TenantLimitCapWriteResponseSchema = z.object({
+  tenant_id: z.string().nullish(),
+  gate: z.string(),
+  limit_caps: TenantLimitCapsSchema,
+});
+export type TenantLimitCapWriteResponse = z.output<typeof TenantLimitCapWriteResponseSchema>;
+
+export function parseTenantLimitCapWriteResponse(
+  data: unknown,
+): TenantLimitCapWriteResponse | null {
+  return parseWithFallback<TenantLimitCapWriteResponse | null>(
+    data,
+    TenantLimitCapWriteResponseSchema,
+    null,
+    { endpoint: "PUT /api/platform/tenants/{id}/limit-caps" },
   );
 }
 

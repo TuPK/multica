@@ -196,6 +196,7 @@ func TestConsoleCatalogActionsAreDefined(t *testing.T) {
 		"note.added":                          ActionNoteAdded,
 		"subscription.changed":                ActionSubscriptionChanged,
 		"subscription.limit_override_changed": ActionSubscriptionLimitOverrideChanged,
+		"tenant.limit_cap_changed":            ActionTenantLimitCapChanged,
 		"plan.changed":                        ActionPlanChanged,
 	}
 	for want, got := range cases {

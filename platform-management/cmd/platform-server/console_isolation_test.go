@@ -37,6 +37,9 @@ func TestConsoleRoutesDoNotReadWorkspaceContent(t *testing.T) {
 		// Tenant users (spec R6 section 3b.3) show membership and account status,
 		// not workspace content; limit overrides (section 3b.4) write a subscription field.
 		"users": true, "limit-overrides": true,
+		// Tenant grants (spec R6 section 3b.4, AC130) hold the floors and rooms a
+		// tenant admin may set; they read and write limit values, no content.
+		"limit-caps": true,
 		// The tenant policy floor (spec R6 section 3c.4) is a settings row, not content.
 		"policy": true,
 		// Tenant resources (spec R6 section 3b.4, M38) count workspace totals, not content.

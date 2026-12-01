@@ -62,6 +62,8 @@ import {
   parseMemberChangeResponse,
   parseQuotaRequest,
   parseTenantLimitOverrideResponse,
+  parseTenantLimitCapsResponse,
+  parseTenantLimitCapWriteResponse,
   parseTenantResources,
   parseSystemResources,
   parseRuntimePage,
@@ -130,6 +132,9 @@ import {
   type QuotaRequest,
   type LimitGate,
   type TenantLimitOverrideResponse,
+  type TenantLimitCapsResponse,
+  type TenantLimitCapWriteResponse,
+  type TenantGrantGate,
   type ResourceState,
   type ResourceUsageItem,
   type TenantWorkspaceResource,
@@ -349,6 +354,7 @@ export const platformKeys = {
   tenantUser: (tenantId: string, userId: string) =>
     ["platform", "tenants", "users", tenantId, "detail", userId] as const,
   tenantResources: (id: string) => ["platform", "tenants", "resources", id] as const,
+  tenantLimitCaps: (id: string) => ["platform", "tenants", "limit-caps", id] as const,
   resources: () => ["platform", "resources"] as const,
   resourceList: (filters: SystemResourceFilters) =>
     ["platform", "resources", "list", clean(filters)] as const,
@@ -2047,6 +2053,53 @@ export function useTenantResources(tenantId: string | undefined, enabled = true)
           await platformFetch(`/tenants/${pathSegment(tenantId ?? "")}/resources`, { signal }),
         ),
       ),
+  });
+}
+
+/**
+ * The platform grants of a tenant: the floors and rooms a tenant admin may set, up to the grant.
+ * Live backend endpoint (`GET /tenants/{id}/limit-caps`, every role that reads the tenant).
+ */
+export function useTenantLimitCaps(tenantId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.tenantLimitCaps(tenantId ?? ""),
+    enabled: Boolean(tenantId) && enabled,
+    queryFn: async ({ signal }): Promise<TenantLimitCapsResponse> =>
+      orMalformed(
+        parseTenantLimitCapsResponse(
+          await platformFetch(`/tenants/${pathSegment(tenantId ?? "")}/limit-caps`, { signal }),
+        ),
+      ),
+  });
+}
+
+/**
+ * Grant (or release, with `value: null`) the most a tenant admin may set one gate to. system_admin only.
+ * Live backend endpoint (`PUT /tenants/{id}/limit-caps`).
+ */
+export function useSetTenantLimitCap() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: {
+      tenantId: string;
+      gate: TenantGrantGate;
+      value: number | null;
+      reason: string;
+    }): Promise<TenantLimitCapWriteResponse> =>
+      orMalformed(
+        parseTenantLimitCapWriteResponse(
+          await platformFetch(`/tenants/${pathSegment(vars.tenantId)}/limit-caps`, {
+            method: "PUT",
+            body: { gate: vars.gate, value: vars.value, reason: vars.reason },
+          }),
+        ),
+      ),
+    onSuccess: (_data, vars) =>
+      invalidateAll(queryClient, [
+        platformKeys.tenantLimitCaps(vars.tenantId),
+        platformKeys.tenant(vars.tenantId),
+        platformKeys.tenants(),
+      ]),
   });
 }
 

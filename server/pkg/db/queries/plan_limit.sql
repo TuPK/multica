@@ -16,6 +16,12 @@ SELECT count(*)::bigint FROM agent_runtime WHERE workspace_id = $1;
 -- name: SumPlanLimitAttachmentBytes :one
 SELECT COALESCE(sum(size_bytes), 0)::bigint FROM attachment WHERE workspace_id = $1;
 
+-- name: CountPlanLimitRooms :one
+-- Squads seated in a company room: a live squad with a floor and a slot. A squad
+-- holds at most one seat, so this counts rooms.
+SELECT count(*)::bigint FROM squad
+WHERE workspace_id = $1 AND floor_id IS NOT NULL AND company_slot IS NOT NULL AND archived_at IS NULL;
+
 -- name: ListOwnedWorkspacePlanKeys :many
 -- One row per workspace the user owns: the plan key of its subscription, or ''
 -- when it has no subscription row (the free plan).

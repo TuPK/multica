@@ -84,6 +84,10 @@ malformed gate, including one without its period, is `off` with reason
 `gate_missing` or `gate_invalid` for that gate alone. See
 [Monthly app call limit](#monthly-app-call-limit).
 
+`gates.floors` and `gates.rooms` are optional like `members`: a missing or
+malformed gate is `off` with reason `gate_missing` or `gate_invalid` for that
+gate alone. See [Company floor and room limits](#company-floor-and-room-limits).
+
 Responses tolerate unknown JSON fields and gates for additive compatibility.
 Unknown schema/action, malformed fields, a missing `autopilot_runs` gate, HTTP
 failures, and timeouts fail open.
@@ -331,6 +335,24 @@ Clients read `GET /api/workspaces/{id}/features`, which returns only
 `available` (off or observe) or `locked` (enforce) per feature, and render
 read-only and upgrade states from it. The server enforces on every write
 regardless.
+
+## Company floor and room limits
+
+`floors` caps the company floors of a workspace. `rooms` caps the squads seated
+in a company room: a squad holds at most one seat, so the count is seated squads.
+Both carry a `limit` and no period. The enforcement points are the ones that
+create a floor or give a squad a seat, under the company layout lock
+(`LockCompanyLayout`), and they count inside the transaction that writes:
+
+| Path | Checked as | When refused |
+| --- | --- | --- |
+| `POST /api/company/floors` | one floor | `402 plan_limit_reached`, gate `floors` |
+| `PUT /api/company/seats` | the squads that take a seat and held none | `402 plan_limit_reached`, gate `rooms` |
+| Squad create (`POST /api/squads`, pack install) | one room, when the squad is auto-seated | the squad is created unseated; no floor is made for it |
+| Secretary setup, starter company apply, company import | one floor, or one room, per floor or seat written | the step or the whole write is refused, and rolls back |
+
+Moving a squad that already holds a seat takes no room. `enforce` refuses; `off`,
+`observe` and an absent gate admit.
 
 ## Dashboard history limit
 

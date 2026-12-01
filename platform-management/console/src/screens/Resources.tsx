@@ -64,6 +64,8 @@ export const RESOURCE_TYPE_LABELS: Record<string, string> = {
   autopilot_runs: "Autopilot runs",
   member_groups: "Member groups",
   max_workspaces: "Max workspaces",
+  floors: "Floors",
+  rooms: "Rooms",
   api_rate_per_minute: "API rate (/min)",
   audit_retention_days: "Audit retention (days)" };
 

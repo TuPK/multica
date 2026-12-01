@@ -34,8 +34,9 @@ const (
 )
 
 type fakeDirectory struct {
-	roles  map[string]staff.Role
-	emails map[string]string
+	roles   map[string]staff.Role
+	tenants map[string]string
+	emails  map[string]string
 }
 
 func (d *fakeDirectory) UserIDByEmail(context.Context, string) (string, bool, error) {
@@ -44,7 +45,31 @@ func (d *fakeDirectory) UserIDByEmail(context.Context, string) (string, bool, er
 
 func (d *fakeDirectory) ActiveStaff(_ context.Context, id string) (staff.Role, string, bool, error) {
 	r, ok := d.roles[id]
-	return r, "", ok, nil
+	return r, d.tenants[id], ok, nil
+}
+
+// fakeTenants is the tenant reader of the console: each tenant's workspaces and
+// its grant row, which is the store's tenantCaps.
+type fakeTenants struct {
+	members map[string][]string
+	grants  map[string]plan.Limits
+}
+
+func (f *fakeTenants) TenantExists(_ context.Context, id string) (bool, error) {
+	_, ok := f.members[id]
+	return ok, nil
+}
+
+func (f *fakeTenants) WorkspaceIDs(_ context.Context, id string) ([]string, error) {
+	return f.members[id], nil
+}
+
+func (f *fakeTenants) Grants(_ context.Context, id string) (plan.Limits, error) {
+	out := plan.Limits{}
+	for k, v := range f.grants[id] {
+		out[k] = v
+	}
+	return out, nil
 }
 
 func (d *fakeDirectory) EmailByUserID(_ context.Context, id string) (string, error) {
@@ -136,13 +161,14 @@ func (t *fakePlanTx) InsertAuditEvent(_ context.Context, e audit.Entry) error {
 
 // consoleEnv is the console routes behind the real staff middleware, on fakes.
 type consoleEnv struct {
-	t      *testing.T
-	h      http.Handler
-	plans  *fakePlanStore
-	subs   *fakeStore
-	profs  *fakeProfiles
-	cache  *recordingCache
-	policy *recordingCache // the cache the plan routes clear
+	t       *testing.T
+	h       http.Handler
+	plans   *fakePlanStore
+	subs    *fakeStore
+	tenants *fakeTenants
+	profs   *fakeProfiles
+	cache   *recordingCache
+	policy  *recordingCache // the cache the plan routes clear
 }
 
 func newConsoleEnv(t *testing.T) *consoleEnv {
@@ -158,6 +184,10 @@ func newConsoleEnvWithCurrencies(t *testing.T, currencies []string) *consoleEnv 
 		planStore.rows[k] = v
 	}
 	e := &consoleEnv{t: t, plans: planStore, subs: subStore, profs: newFakeProfiles(t), cache: &recordingCache{}, policy: &recordingCache{}}
+	e.tenants = &fakeTenants{
+		members: map[string][]string{limTenant: {wsID}, otherTenant: {limWSTwo}},
+		grants:  subStore.tenantCaps,
+	}
 
 	e.h = buildConsole(t, e, planStore, planStore, currencies)
 	return e
@@ -168,8 +198,12 @@ func newConsoleEnvWithCurrencies(t *testing.T, currencies []string) *consoleEnv 
 func buildConsole(t *testing.T, e *consoleEnv, plans plan.Reader, runner plan.Runner, currencies []string) http.Handler {
 	t.Helper()
 	dir := &fakeDirectory{
-		roles:  map[string]staff.Role{adminUser: staff.RoleSystemAdmin, suppUser: staff.RoleSupport, billUser: staff.RoleBilling},
-		emails: map[string]string{adminUser: adminMail, suppUser: "support@example.com", billUser: staffEm},
+		roles: map[string]staff.Role{
+			adminUser: staff.RoleSystemAdmin, suppUser: staff.RoleSupport, billUser: staff.RoleBilling,
+			tenantAdminUser: staff.RoleAdmin,
+		},
+		tenants: map[string]string{tenantAdminUser: limTenant},
+		emails:  map[string]string{adminUser: adminMail, suppUser: "support@example.com", billUser: staffEm, tenantAdminUser: "tadmin@example.test"},
 	}
 	auth := platformauth.New(platformauth.Deps{
 		Config:    platformauth.Config{SessionSecret: secret, ConsoleOrigin: origin},
@@ -185,6 +219,7 @@ func buildConsole(t *testing.T, e *consoleEnv, plans plan.Reader, runner plan.Ru
 		PlanHistory:       planHistorySource(plans),
 		PlanRunner:        runner,
 		Subscriptions:     NewService(e.subs, e.cache),
+		Tenants:           e.tenants,
 		Profiles:          NewProfileService(e.profs),
 		Emails:            dir,
 		Cache:             e.policy,
@@ -301,7 +336,7 @@ func TestOtherMethodsOnTheseRoutesAre404(t *testing.T) {
 func TestPatternsListTheRoutesTheServerMounts(t *testing.T) {
 	want := map[string]bool{
 		"/api/platform/plans": true, "/api/platform/plans/{key}": true, "/api/platform/workspaces/{id}/subscription": true,
-		"/api/platform/plans/{key}/activate": true, "/api/platform/plans/{key}/deactivate": true, "/api/platform/plans/{key}/history": true, "/api/platform/tenants/{id}/limit-overrides": true,
+		"/api/platform/plans/{key}/activate": true, "/api/platform/plans/{key}/deactivate": true, "/api/platform/plans/{key}/history": true, "/api/platform/tenants/{id}/limit-overrides": true, "/api/platform/tenants/{id}/limit-caps": true,
 		"/api/platform/workspaces/{id}/billing-profile":          true,
 		"/api/platform/workspaces/{id}/billing-profile/verify":   true,
 		"/api/platform/workspaces/{id}/billing-profile/unverify": true,
@@ -1190,7 +1225,9 @@ func TestRouteRolesFollowTheMatrix(t *testing.T) {
 		{"POST", "/api/platform/plans/{key}/activate"}:                     {sa},
 		{"POST", "/api/platform/plans/{key}/deactivate"}:                   {sa},
 		{"GET", "/api/platform/plans/{key}/history"}:                       {sa, billing},
-		{"POST", "/api/platform/tenants/{id}/limit-overrides"}:             {sa, billing},
+		{"POST", "/api/platform/tenants/{id}/limit-overrides"}:             {sa, admin, billing},
+		{"GET", "/api/platform/tenants/{id}/limit-caps"}:                   {sa, admin, support, billing},
+		{"PUT", "/api/platform/tenants/{id}/limit-caps"}:                   {sa},
 		{"POST", "/api/platform/plans"}:                                    {sa},
 		{"PUT", "/api/platform/plans/{key}"}:                               {sa},
 		{"DELETE", "/api/platform/plans/{key}"}:                            {sa},

@@ -44,6 +44,8 @@ type fakeStore struct {
 	plans      map[string]plan.Plan
 	subs       map[string]Subscription
 	audits     []audit.Entry
+	// tenantCaps is the platform grant row of each tenant.
+	tenantCaps map[string]plan.Limits
 
 	failAudit error
 	// raceOnInsert makes Insert lose to another transaction.
@@ -58,7 +60,7 @@ func newFakeStore(t *testing.T) *fakeStore {
 	at := t0.Add(-time.Hour)
 	archived.ArchivedAt = &at
 	plans["legacy"] = archived
-	return &fakeStore{workspaces: map[string]string{wsID: wsName}, plans: plans, subs: map[string]Subscription{}}
+	return &fakeStore{workspaces: map[string]string{wsID: wsName}, plans: plans, subs: map[string]Subscription{}, tenantCaps: map[string]plan.Limits{}}
 }
 
 func (s *fakeStore) InTx(_ context.Context, fn func(Tx) error) error {
@@ -68,10 +70,27 @@ func (s *fakeStore) InTx(_ context.Context, fn func(Tx) error) error {
 		subs[k] = v
 	}
 	audits := append([]audit.Entry(nil), s.audits...)
+	caps := map[string]plan.Limits{}
+	for k, v := range s.tenantCaps {
+		caps[k] = v
+	}
 	if err := fn(&fakeTx{s: s}); err != nil {
-		s.subs, s.audits = subs, audits
+		s.subs, s.audits, s.tenantCaps = subs, audits, caps
 		return err
 	}
+	return nil
+}
+
+func (t *fakeTx) LockTenantCaps(_ context.Context, tenantID string) (plan.Limits, error) {
+	out := plan.Limits{}
+	for k, v := range t.s.tenantCaps[tenantID] {
+		out[k] = v
+	}
+	return out, nil
+}
+
+func (t *fakeTx) SetTenantCaps(_ context.Context, tenantID string, caps plan.Limits) error {
+	t.s.tenantCaps[tenantID] = caps
 	return nil
 }
 

@@ -65,6 +65,8 @@ const LIMIT_FIELDS: ReadonlyArray<{ key: string; label: string }> = [
   { key: "audit_retention_days", label: "Audit retention (days)" },
   { key: "member_groups", label: "Member groups limit" },
   { key: "max_workspaces", label: "Max workspaces" },
+  { key: "floors", label: "Floors limit" },
+  { key: "rooms", label: "Rooms limit" },
 ];
 
 interface LoweredLimitChange {

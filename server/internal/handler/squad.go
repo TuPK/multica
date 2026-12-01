@@ -15,9 +15,11 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/analytics"
 	"github.com/TuPK/multica/server/internal/dispatch"
+	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/issuestatus"
 	"github.com/TuPK/multica/server/internal/logger"
 	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
+	"github.com/TuPK/multica/server/internal/planlimit"
 	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -293,6 +295,11 @@ func (h *Handler) ListSquads(w http.ResponseWriter, r *http.Request) {
 
 // newSquad is what createSquadTx writes: a squad whose leader is an agent of the workspace the caller may wire.
 type newSquad struct {
+	// Floors and Rooms are the plan's company gates, read before the transaction.
+	// A zero Policy is off.
+	Floors planlimit.Policy
+	Rooms  planlimit.Policy
+
 	WorkspaceID pgtype.UUID
 	CreatorID   pgtype.UUID
 	Name        string
@@ -350,7 +357,7 @@ func createSquadTx(ctx context.Context, qtx *db.Queries, in newSquad) (db.Squad,
 		changedAgents = append(changedAgents, *homed)
 	}
 
-	seat, err := pickCompanyAutoSeat(ctx, qtx, in.WorkspaceID, in.FloorName)
+	seat, err := pickCompanyAutoSeat(ctx, qtx, in.WorkspaceID, in.FloorName, in.Floors, in.Rooms)
 	if err != nil {
 		return db.Squad{}, nil, nil, err
 	}
@@ -517,6 +524,11 @@ func (h *Handler) CreateSquad(w http.ResponseWriter, r *http.Request) {
 		avatarURL = pgtype.Text{String: accepted, Valid: true}
 	}
 
+	// The plan's company gates are read before the transaction; the squad takes a
+	// seat only while the plan admits one.
+	floorQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateFloors)
+	roomQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateRooms)
+
 	// Create, seat and wire the leader in one transaction: the squad takes the
 	// lowest free company seat (a new floor when every floor is full), and the
 	// leader's first squad becomes its home squad.
@@ -530,6 +542,7 @@ func (h *Handler) CreateSquad(w http.ResponseWriter, r *http.Request) {
 	squad, seat, changedAgents, err := createSquadTx(r.Context(), qtx, newSquad{
 		WorkspaceID: wsUUID, CreatorID: member.UserID, Name: req.Name, Description: req.Description,
 		LeaderID: leaderUUID, AvatarURL: avatarURL, TemplateKey: req.TemplateKey, FloorName: floorName,
+		Floors: floorQuota, Rooms: roomQuota,
 	})
 	if errors.Is(err, errAgentLeadsLiveSquad) {
 		writeError(w, http.StatusConflict, "this agent already leads another squad; an agent can lead only one squad")

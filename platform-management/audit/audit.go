@@ -52,6 +52,7 @@ const (
 	ActionNoteAdded                        = "note.added"
 	ActionSubscriptionChanged              = "subscription.changed"
 	ActionSubscriptionLimitOverrideChanged = "subscription.limit_override_changed"
+	ActionTenantLimitCapChanged            = "tenant.limit_cap_changed"
 	ActionPlanChanged                      = "plan.changed"
 	ActionUserMFAReset                     = "user.mfa_reset"
 	ActionUserCreated                      = "user.created"
@@ -256,6 +257,7 @@ var Catalog = []string{
 	ActionNoteAdded,
 	ActionSubscriptionChanged,
 	ActionSubscriptionLimitOverrideChanged,
+	ActionTenantLimitCapChanged,
 	ActionPlanChanged,
 	ActionUserMFAReset,
 	ActionBillingOrderCreated,

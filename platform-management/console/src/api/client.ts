@@ -154,6 +154,10 @@ const LIMIT_OVERRIDE_ERROR_MESSAGES: Record<string, string> = {
   reason_required: "A reason of 1 to 500 characters is required.",
   workspace_not_in_tenant: "Every selected workspace must belong to this tenant.",
   concurrent_change: "The subscription changed concurrently. Refresh and try again.",
+  grant_gate_invalid: "Select floors or rooms.",
+  limit_gate_not_delegated: "A tenant admin can set only floors and rooms.",
+  tenant_grant_missing: "The platform has not granted this tenant a limit for this gate.",
+  limit_over_grant: "The value is above the limit the platform granted this tenant.",
 };
 
 /** Maps tenant limit-override API error codes to clear guidance, falling back to the server message. */

@@ -1113,6 +1113,8 @@ func (h *Handler) installPack(w http.ResponseWriter, r *http.Request, in install
 		}
 	}
 	agentQuota := h.resolvePlanGate(ctx, in.ws, entitlement.GateAgents)
+	floorQuota := h.resolvePlanGate(ctx, in.ws, entitlement.GateFloors)
+	roomQuota := h.resolvePlanGate(ctx, in.ws, entitlement.GateRooms)
 
 	tx, err := h.TxStarter.Begin(ctx)
 	if err != nil {
@@ -1233,7 +1235,7 @@ func (h *Handler) installPack(w http.ResponseWriter, r *http.Request, in install
 		}
 		squad, seat, changedAgents, err = createSquadTx(ctx, qtx, newSquad{
 			WorkspaceID: in.ws, CreatorID: in.member.UserID, Name: plan.squadName, Description: p.Name,
-			LeaderID: leaderID, FloorName: "",
+			LeaderID: leaderID, FloorName: "", Floors: floorQuota, Rooms: roomQuota,
 		})
 		if errors.Is(err, errAgentLeadsLiveSquad) {
 			writeError(w, http.StatusConflict, "this agent already leads another squad; choose another leader")

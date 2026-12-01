@@ -290,13 +290,14 @@ func TestPolicyWireFieldNames(t *testing.T) {
 
 // wantGateNames is every gate the policy carries: the two counted by the core
 // since the first release, the three resource gates of spec 5.7, the two plan
-// values, the four feature flags, and the member_groups count of spec 7b.2.
+// values, the four feature flags, the member_groups count of spec 7b.2, and the
+// floors and rooms counts of the company layout.
 var wantGateNames = []string{
 	"issue_count", "autopilot_runs",
 	"agents", "runtimes", "storage_bytes",
 	"api_rate_per_minute", "audit_retention_days",
 	"sso", "workspace_policies", "viewer_role", "audit_export",
-	"member_groups", "max_workspaces",
+	"member_groups", "max_workspaces", "floors", "rooms",
 }
 
 // A limit gate takes the plan's value, as an enforce gate; a plan value of

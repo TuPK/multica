@@ -377,6 +377,39 @@ describe("Plans screen", () => {
     });
   });
 
+  it("the plan editor sends the floors and rooms limits a system admin sets", async () => {
+    mockPutPlanMutateAsync.mockResolvedValueOnce({
+      changed: true,
+      plan: { ...mockPlanList[0], limits: { issue_count: 200, floors: 3, rooms: 6 } },
+    });
+
+    render(<Plans userRole="system_admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit plan Pro Plan" }));
+
+    const floorsInput = screen.getByLabelText(/Floors limit/i);
+    fireEvent.change(floorsInput, { target: { value: "3" } });
+    fireEvent.blur(floorsInput);
+    const roomsInput = screen.getByLabelText(/Rooms limit/i);
+    fireEvent.change(roomsInput, { target: { value: "6" } });
+    fireEvent.blur(roomsInput);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    // A limit that was unset is a new restriction, so the form asks first.
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Confirm limit reduction/i }));
+
+    await waitFor(() => {
+      expect(mockPutPlanMutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          key: "pro",
+          limits: expect.objectContaining({ floors: 3, rooms: 6 }),
+        }),
+      );
+    });
+  });
+
   it("lowering a limit asks for confirmation", async () => {
     mockPutPlanMutateAsync.mockResolvedValueOnce({
       changed: true,

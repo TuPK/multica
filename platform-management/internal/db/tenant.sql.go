@@ -70,6 +70,19 @@ func (q *Queries) GetTenant(ctx context.Context, arg GetTenantParams) (GetTenant
 	return i, err
 }
 
+const getTenantLimitCaps = `-- name: GetTenantLimitCaps :one
+SELECT limit_caps::jsonb AS limit_caps FROM tenant WHERE id = $1
+`
+
+// The limits the platform grants the tenant (floors and rooms). No rows for an
+// unknown tenant.
+func (q *Queries) GetTenantLimitCaps(ctx context.Context, id pgtype.UUID) ([]byte, error) {
+	row := q.db.QueryRow(ctx, getTenantLimitCaps, id)
+	var limit_caps []byte
+	err := row.Scan(&limit_caps)
+	return limit_caps, err
+}
+
 const insertTenant = `-- name: InsertTenant :one
 INSERT INTO tenant (id, name, created_by)
 VALUES (gen_random_uuid(), $1::text, $2::uuid)
@@ -233,6 +246,20 @@ func (q *Queries) ListWorkspacesOfTenant(ctx context.Context, tenantID pgtype.UU
 	return items, nil
 }
 
+const lockTenantLimitCaps = `-- name: LockTenantLimitCaps :one
+SELECT limit_caps::jsonb AS limit_caps FROM tenant WHERE id = $1 FOR UPDATE
+`
+
+// The tenant's granted limits, locking the tenant row for the rest of the
+// transaction. A grant change and an override by a tenant admin both take this
+// lock, so the override is checked against the grant it commits under.
+func (q *Queries) LockTenantLimitCaps(ctx context.Context, id pgtype.UUID) ([]byte, error) {
+	row := q.db.QueryRow(ctx, lockTenantLimitCaps, id)
+	var limit_caps []byte
+	err := row.Scan(&limit_caps)
+	return limit_caps, err
+}
+
 const searchTenants = `-- name: SearchTenants :many
 SELECT
     t.id,
@@ -333,6 +360,23 @@ func (q *Queries) SearchTenants(ctx context.Context, arg SearchTenantsParams) ([
 		return nil, err
 	}
 	return items, nil
+}
+
+const setTenantLimitCaps = `-- name: SetTenantLimitCaps :execrows
+UPDATE tenant SET limit_caps = $2::jsonb, updated_at = now() WHERE id = $1
+`
+
+type SetTenantLimitCapsParams struct {
+	ID      pgtype.UUID `json:"id"`
+	Column2 []byte      `json:"column_2"`
+}
+
+func (q *Queries) SetTenantLimitCaps(ctx context.Context, arg SetTenantLimitCapsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setTenantLimitCaps, arg.ID, arg.Column2)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const tenantExists = `-- name: TenantExists :one

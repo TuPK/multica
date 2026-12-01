@@ -83,9 +83,20 @@ func (rt routeSpec) actionFor(method string) string {
 	return rt.action
 }
 
+// scopedRoutes are the routes whose handler checks the staff member's tenant
+// itself (tenantAccess), so a role with Own access may reach them.
+var scopedRoutes = map[string]bool{
+	"/api/platform/tenants/{id}/limit-overrides": true,
+	"/api/platform/tenants/{id}/limit-caps":      true,
+}
+
 // rolesFor returns the staff roles that may call the route with method: the
-// roles the matrix gives access to every object.
+// roles the matrix gives access to every object, and for a scoped route the
+// roles it gives access to their own tenant.
 func (rt routeSpec) rolesFor(method string) []staff.Role {
+	if scopedRoutes[rt.pattern] {
+		return staff.RolesScoped(rt.actionFor(method))
+	}
 	return staff.RolesWith(rt.actionFor(method))
 }
 
@@ -109,6 +120,10 @@ func routeTable() []routeSpec {
 		}},
 		{base + "/tenants/{id}/limit-overrides", staff.ActionTenantLimitOverride, nil, map[string]handlerFunc{
 			http.MethodPost: (*Console).postTenantLimitOverride,
+		}},
+		{base + "/tenants/{id}/limit-caps", staff.ActionTenantLimitCap, map[string]string{http.MethodGet: staff.ActionTenantsRead}, map[string]handlerFunc{
+			http.MethodGet: (*Console).getTenantLimitCaps,
+			http.MethodPut: (*Console).putTenantLimitCap,
 		}},
 		{base + "/plans/{key}/history", staff.ActionPlanHistoryRead, nil, map[string]handlerFunc{
 			http.MethodGet: (*Console).planHistory,

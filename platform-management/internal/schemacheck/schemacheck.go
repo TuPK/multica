@@ -47,6 +47,8 @@ var Required = []string{
 	"1037_quota_request_live_uidx",              // quota_request: one pending per workspace and gate
 	"1038_legal_hold",                           // legal_hold: table (R6 3c.7)
 	"1039_legal_hold_live_uidx",                 // legal_hold: one live hold per scope
+	"1149_plan_floor_room_limits",               // plan: floors and rooms keys in limits
+	"1150_tenant_limit_caps",                    // tenant: limit_caps column
 	"651_platform_account",                      // platform_account: table
 	"652_platform_account_user_idx",             // platform_account: unique index on user_id
 	"653_platform_account_status_idx",           // platform_account: partial index on status

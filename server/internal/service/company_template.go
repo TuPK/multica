@@ -405,6 +405,8 @@ func (r *companyRun) ensureFloor(ctx context.Context, key string) (string, strin
 	name := r.data.FloorNames[key]
 	var created *db.CompanyFloor
 	status, msg := CompanyStepReused, "the floor exists"
+	// The plan's floors limit is read before the transaction; the count runs inside it.
+	floorQuota := planlimit.Resolve(ctx, r.svc.Entitlements, r.in.WorkspaceID, entitlement.GateFloors)
 	err := r.inTx(ctx, func(q *db.Queries) error {
 		if err := q.LockCompanyLayout(ctx, r.in.WorkspaceID); err != nil {
 			return err
@@ -420,6 +422,9 @@ func (r *companyRun) ensureFloor(ctx context.Context, key string) (string, strin
 		}
 		if len(floors) >= CompanyMaxFloors {
 			return companyErr("a workspace can have at most %d floors", CompanyMaxFloors)
+		}
+		if err := floorQuota.Admit(ctx, q, r.in.WorkspaceID, 1, planlimit.CountFloors(q, r.in.WorkspaceID)); err != nil {
+			return planLimitStepError(err)
 		}
 		floor, err := q.CreateCompanyFloor(ctx, db.CreateCompanyFloorParams{WorkspaceID: r.in.WorkspaceID, Name: name})
 		if err != nil {
@@ -558,6 +563,8 @@ func (r *companyRun) squadNamed(ctx context.Context, q *db.Queries, name string)
 func (r *companyRun) ensureSquad(ctx context.Context, card companySquad) (string, string, error) {
 	var squad db.Squad
 	created := false
+	// The plan's rooms limit is read before the transaction; the seat counts inside it.
+	roomQuota := planlimit.Resolve(ctx, r.svc.Entitlements, r.in.WorkspaceID, entitlement.GateRooms)
 	err := r.inTx(ctx, func(q *db.Queries) error {
 		if err := q.LockCompanyLayout(ctx, r.in.WorkspaceID); err != nil {
 			return err
@@ -645,6 +652,9 @@ func (r *companyRun) ensureSquad(ctx context.Context, card companySquad) (string
 			}
 			if err != nil {
 				return err
+			}
+			if err := roomQuota.Admit(ctx, q, r.in.WorkspaceID, 1, planlimit.CountRooms(q, r.in.WorkspaceID)); err != nil {
+				return planLimitStepError(err)
 			}
 			squad, err = q.SetSquadSeat(ctx, db.SetSquadSeatParams{
 				ID:          squad.ID,

@@ -146,3 +146,17 @@ SELECT EXISTS (SELECT 1 FROM tenant WHERE id = $1);
 INSERT INTO tenant (id, name, created_by)
 VALUES (gen_random_uuid(), @name::text, @created_by::uuid)
 RETURNING id::text;
+
+-- name: GetTenantLimitCaps :one
+-- The limits the platform grants the tenant (floors and rooms). No rows for an
+-- unknown tenant.
+SELECT limit_caps::jsonb AS limit_caps FROM tenant WHERE id = $1;
+
+-- name: LockTenantLimitCaps :one
+-- The tenant's granted limits, locking the tenant row for the rest of the
+-- transaction. A grant change and an override by a tenant admin both take this
+-- lock, so the override is checked against the grant it commits under.
+SELECT limit_caps::jsonb AS limit_caps FROM tenant WHERE id = $1 FOR UPDATE;
+
+-- name: SetTenantLimitCaps :execrows
+UPDATE tenant SET limit_caps = $2::jsonb, updated_at = now() WHERE id = $1;

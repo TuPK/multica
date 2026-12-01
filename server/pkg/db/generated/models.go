@@ -3780,6 +3780,7 @@ type Tenant struct {
 	StatusChangedBy pgtype.UUID        `json:"status_changed_by"`
 	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+	LimitCaps       []byte             `json:"limit_caps"`
 }
 
 type TenantPolicy struct {

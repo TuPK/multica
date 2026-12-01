@@ -13,6 +13,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/planlimit"
 	"github.com/TuPK/multica/server/internal/service"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/protocol"
@@ -86,6 +88,21 @@ func defaultCompanyFloorName(floors []db.CompanyFloor) string {
 	}
 }
 
+// admitsOneMore reports whether the plan admits one more resource of the gate.
+// A refusal is an answer, not an error, so the caller can leave the squad
+// unseated. The caller must hold the transaction the count runs in.
+func admitsOneMore(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, policy planlimit.Policy, count planlimit.CountFunc) (bool, error) {
+	err := policy.Admit(ctx, q, workspaceID, 1, count)
+	if err == nil {
+		return true, nil
+	}
+	var reached *planlimit.ReachedError
+	if errors.As(err, &reached) {
+		return false, nil
+	}
+	return false, err
+}
+
 // companyAutoSeat is where a new squad lands.
 type companyAutoSeat struct {
 	Floor db.CompanyFloor
@@ -96,11 +113,18 @@ type companyAutoSeat struct {
 
 // pickCompanyAutoSeat returns the lowest free slot on the lowest floor,
 // creating a floor when every existing one is full. It returns nil, nil when
-// the workspace is at the floor cap with every seat taken: the squad is then
-// created unseated. The caller must hold LockCompanyLayout. floorName names the
-// floor only when one has to be created.
-func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, floorName string) (*companyAutoSeat, error) {
-	floors, err := q.ListCompanyFloors(ctx, workspaceID)
+// the workspace is at the floor cap with every seat taken, or when the plan has
+// no room left for the squad or a floor for it: the squad is then created
+// unseated. The caller must hold LockCompanyLayout. floorName names the floor
+// only when one has to be created. floors and rooms are the plan's gates, read
+// before the transaction; a zero Policy is off.
+func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, floorName string, floors, rooms planlimit.Policy) (*companyAutoSeat, error) {
+	// The squad takes a room whichever floor it lands on. A refusal leaves it unseated.
+	roomOK, err := admitsOneMore(ctx, q, workspaceID, rooms, planlimit.CountRooms(q, workspaceID))
+	if err != nil || !roomOK {
+		return nil, err
+	}
+	floorList, err := q.ListCompanyFloors(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +132,7 @@ func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.
 	if err != nil {
 		return nil, err
 	}
-	occupied := make(map[string]map[int16]struct{}, len(floors))
+	occupied := make(map[string]map[int16]struct{}, len(floorList))
 	for _, s := range seats {
 		key := uuidToString(s.FloorID)
 		if occupied[key] == nil {
@@ -116,7 +140,7 @@ func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.
 		}
 		occupied[key][s.CompanySlot.Int16] = struct{}{}
 	}
-	for _, f := range floors {
+	for _, f := range floorList {
 		taken := occupied[uuidToString(f.ID)]
 		for slot := int16(0); slot < companySlotsPerFloor; slot++ {
 			if _, used := taken[slot]; !used {
@@ -124,11 +148,16 @@ func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.
 			}
 		}
 	}
-	if len(floors) >= companyMaxFloors {
+	if len(floorList) >= companyMaxFloors {
 		return nil, nil
 	}
+	// The new floor counts against the floors limit before it is made.
+	floorOK, err := admitsOneMore(ctx, q, workspaceID, floors, planlimit.CountFloors(q, workspaceID))
+	if err != nil || !floorOK {
+		return nil, err
+	}
 	if floorName == "" {
-		floorName = defaultCompanyFloorName(floors)
+		floorName = defaultCompanyFloorName(floorList)
 	}
 	floor, err := q.CreateCompanyFloor(ctx, db.CreateCompanyFloorParams{WorkspaceID: workspaceID, Name: floorName})
 	if err != nil {
@@ -216,6 +245,8 @@ func (h *Handler) CreateCompanyFloor(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Sprintf("name must be 1 to %d characters", companyFloorNameMax))
 		return
 	}
+	// The plan's floors limit is read before the transaction and counted inside it.
+	floorQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateFloors)
 
 	tx, err := h.TxStarter.Begin(r.Context())
 	if err != nil {
@@ -235,6 +266,12 @@ func (h *Handler) CreateCompanyFloor(w http.ResponseWriter, r *http.Request) {
 	}
 	if count >= companyMaxFloors {
 		writeErrorCode(w, http.StatusConflict, "floor_limit", fmt.Sprintf("a workspace can have at most %d floors", companyMaxFloors))
+		return
+	}
+	if err := floorQuota.Admit(r.Context(), qtx, wsUUID, 1, planlimit.CountFloors(qtx, wsUUID)); err != nil {
+		if !writePlanLimitReached(w, err) {
+			writeError(w, http.StatusInternalServerError, "failed to create floor")
+		}
 		return
 	}
 	floor, err := qtx.CreateCompanyFloor(r.Context(), db.CreateCompanyFloorParams{WorkspaceID: wsUUID, Name: name})
@@ -521,6 +558,9 @@ func (h *Handler) PutCompanySeats(w http.ResponseWriter, r *http.Request) {
 		targets[i].slot = int16(*item.Slot)
 	}
 
+	// The plan's rooms limit is read before the transaction and counted inside it.
+	roomQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateRooms)
+
 	tx, err := h.TxStarter.Begin(r.Context())
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to update seats")
@@ -560,6 +600,23 @@ func (h *Handler) PutCompanySeats(w http.ResponseWriter, r *http.Request) {
 		}
 		if seatDiffers(squad, t) {
 			changed = append(changed, i)
+		}
+	}
+
+	// A squad that takes a seat now and held none takes a room. Moving a squad
+	// that already holds one takes none, so the plan is asked only for new rooms.
+	var newRooms int64
+	for _, i := range changed {
+		if targets[i].floorID.Valid && !squads[i].FloorID.Valid {
+			newRooms++
+		}
+	}
+	if newRooms > 0 {
+		if err := roomQuota.Admit(r.Context(), qtx, wsUUID, newRooms, planlimit.CountRooms(qtx, wsUUID)); err != nil {
+			if !writePlanLimitReached(w, err) {
+				writeError(w, http.StatusInternalServerError, "failed to update seats")
+			}
+			return
 		}
 	}
 

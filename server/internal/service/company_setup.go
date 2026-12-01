@@ -147,6 +147,8 @@ func (s *CompanySetupService) Setup(ctx context.Context, in CompanySetupInput) (
 	var out CompanySetupCreated
 	// The policy is read before the transaction; the count runs inside it.
 	agentQuota := planlimit.Resolve(ctx, s.Entitlements, in.WorkspaceID, entitlement.GateAgents)
+	floorQuota := planlimit.Resolve(ctx, s.Entitlements, in.WorkspaceID, entitlement.GateFloors)
+	roomQuota := planlimit.Resolve(ctx, s.Entitlements, in.WorkspaceID, entitlement.GateRooms)
 	tx, err := s.tx.Begin(ctx)
 	if err != nil {
 		return out, err
@@ -170,13 +172,13 @@ func (s *CompanySetupService) Setup(ctx context.Context, in CompanySetupInput) (
 	}
 	out.Secretary = createdSecretary
 
-	floor, createdFloor, err := ensureExecutiveFloor(ctx, q, in.WorkspaceID)
+	floor, createdFloor, err := ensureExecutiveFloor(ctx, q, in.WorkspaceID, floorQuota)
 	if err != nil {
 		return out, err
 	}
 	out.Floor = createdFloor
 
-	_, createdSquad, err := ensureExecutiveSquad(ctx, q, in, secretary, floor)
+	_, createdSquad, err := ensureExecutiveSquad(ctx, q, in, secretary, floor, roomQuota)
 	if err != nil {
 		return out, err
 	}
@@ -330,8 +332,9 @@ func ensureSecretary(ctx context.Context, q *db.Queries, in CompanySetupInput, w
 	return agent, &agent, nil
 }
 
-// ensureExecutiveFloor reuses a floor named Executive or makes one.
-func ensureExecutiveFloor(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID) (db.CompanyFloor, *db.CompanyFloor, error) {
+// ensureExecutiveFloor reuses a floor named Executive or makes one under the
+// plan's floors limit.
+func ensureExecutiveFloor(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, floorQuota planlimit.Policy) (db.CompanyFloor, *db.CompanyFloor, error) {
 	floors, err := q.ListCompanyFloors(ctx, workspaceID)
 	if err != nil {
 		return db.CompanyFloor{}, nil, err
@@ -344,6 +347,9 @@ func ensureExecutiveFloor(ctx context.Context, q *db.Queries, workspaceID pgtype
 	if len(floors) >= CompanyMaxFloors {
 		return db.CompanyFloor{}, nil, ErrCompanyFloorLimit
 	}
+	if err := floorQuota.Admit(ctx, q, workspaceID, 1, planlimit.CountFloors(q, workspaceID)); err != nil {
+		return db.CompanyFloor{}, nil, err
+	}
 	floor, err := q.CreateCompanyFloor(ctx, db.CreateCompanyFloorParams{WorkspaceID: workspaceID, Name: ExecutiveFloorName})
 	if err != nil {
 		return db.CompanyFloor{}, nil, err
@@ -354,7 +360,7 @@ func ensureExecutiveFloor(ctx context.Context, q *db.Queries, workspaceID pgtype
 // ensureExecutiveSquad reuses the live Executive Company squad as it is, or
 // makes it: the Secretary leads, the boss is a member, the Secretary's home is
 // the squad, and the squad takes the first free seat on the Executive floor.
-func ensureExecutiveSquad(ctx context.Context, q *db.Queries, in CompanySetupInput, secretary db.Agent, floor db.CompanyFloor) (db.Squad, *db.Squad, error) {
+func ensureExecutiveSquad(ctx context.Context, q *db.Queries, in CompanySetupInput, secretary db.Agent, floor db.CompanyFloor, roomQuota planlimit.Policy) (db.Squad, *db.Squad, error) {
 	squads, err := q.ListSquads(ctx, in.WorkspaceID)
 	if err != nil {
 		return db.Squad{}, nil, err
@@ -368,6 +374,10 @@ func ensureExecutiveSquad(ctx context.Context, q *db.Queries, in CompanySetupInp
 	// Find the seat before writing anything, so a full floor leaves no squad behind.
 	slot, err := freeCompanySeat(ctx, q, in.WorkspaceID, floor.ID)
 	if err != nil {
+		return db.Squad{}, nil, err
+	}
+	// The Executive squad takes a room, so the plan's rooms limit applies.
+	if err := roomQuota.Admit(ctx, q, in.WorkspaceID, 1, planlimit.CountRooms(q, in.WorkspaceID)); err != nil {
 		return db.Squad{}, nil, err
 	}
 	squad, err := q.CreateSquad(ctx, db.CreateSquadParams{

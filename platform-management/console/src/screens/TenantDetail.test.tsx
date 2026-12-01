@@ -12,6 +12,8 @@ const mockSetTenantLimitOverrideMutateAsync = vi.fn();
 const mockDeleteTenantNowMutateAsync = vi.fn();
 const mockSetTenantStatusMutateAsync = vi.fn();
 const mockUseLegalHolds = vi.fn();
+const mockUseTenantLimitCaps = vi.fn();
+const mockSetTenantLimitCapMutateAsync = vi.fn();
 
 vi.mock("../api/hooks", () => ({
   useExportWorkspace: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -32,6 +34,11 @@ vi.mock("../api/hooks", () => ({
     mockUseTenantResources(tenantId, enabled),
   useSetTenantLimitOverride: () => ({
     mutateAsync: mockSetTenantLimitOverrideMutateAsync,
+    isPending: false,
+  }),
+  useTenantLimitCaps: () => mockUseTenantLimitCaps(),
+  useSetTenantLimitCap: () => ({
+    mutateAsync: mockSetTenantLimitCapMutateAsync,
     isPending: false,
   }),
   useDeleteTenantNow: () => ({
@@ -120,6 +127,12 @@ describe("TenantDetail screen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseLegalHolds.mockReturnValue({ data: [], isLoading: false, isError: false });
+    mockUseTenantLimitCaps.mockReturnValue({
+      data: { tenant_id: "t-1", limit_caps: { floors: 4, rooms: 8 } },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
     mockUseMe.mockReturnValue({ data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null } });
     mockUseTenantUsers.mockReturnValue({
       data: [],
@@ -328,7 +341,7 @@ describe("TenantDetail screen", () => {
     expect(issuesRow).toHaveTextContent("50 / Unlimited");
   });
 
-  it("limit override form hidden for admin", async () => {
+  it("limit override form for a tenant admin offers only floors and rooms, within the grant", async () => {
     const user = userEvent.setup();
     loaded(tenant);
 
@@ -342,7 +355,14 @@ describe("TenantDetail screen", () => {
     );
 
     await user.click(screen.getByRole("tab", { name: /Resources/i }));
-    expect(screen.queryByRole("button", { name: /Set extra limit/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Set extra limit/i }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Platform grant for this gate: 4")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("combobox", { name: /Limit gate/i }));
+    expect(await screen.findByRole("option", { name: /Floors \(floors\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Rooms \(rooms\)/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Agents/ })).not.toBeInTheDocument();
     unmount();
 
     mockUseMe.mockReturnValue({
@@ -359,6 +379,109 @@ describe("TenantDetail screen", () => {
     await user.click(screen.getByRole("tab", { name: /Resources/i }));
     expect(screen.queryByRole("button", { name: /Set extra limit/i })).not.toBeInTheDocument();
     unmountSupp();
+  });
+
+  it("a tenant admin cannot save a value above the grant, and the request is not sent", async () => {
+    const user = userEvent.setup();
+    loaded(tenant);
+    render(
+      <TenantDetail
+        tenantId="t-1"
+        onBack={vi.fn()}
+        onSelectWorkspace={vi.fn()}
+        userRole="admin"
+      />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: /Resources/i }));
+    await user.click(screen.getByRole("button", { name: /Set extra limit/i }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/Extra limit value/i), { target: { value: "5" } });
+    fireEvent.blur(within(dialog).getByLabelText(/Extra limit value/i));
+    fireEvent.change(within(dialog).getByLabelText(/Reason/i), { target: { value: "Growth" } });
+    await user.click(within(dialog).getByRole("button", { name: /Save limit/i }));
+
+    expect(mockSetTenantLimitOverrideMutateAsync).not.toHaveBeenCalled();
+    expect(
+      within(dialog).getByText("The value is above the limit the platform granted this tenant."),
+    ).toBeInTheDocument();
+  });
+
+  it("a tenant admin is told when the platform granted no limit for the chosen gate", async () => {
+    const user = userEvent.setup();
+    loaded(tenant);
+    mockUseTenantLimitCaps.mockReturnValue({
+      data: { tenant_id: "t-1", limit_caps: { floors: 4 } },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    render(
+      <TenantDetail
+        tenantId="t-1"
+        onBack={vi.fn()}
+        onSelectWorkspace={vi.fn()}
+        userRole="admin"
+      />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: /Resources/i }));
+    await user.click(screen.getByRole("button", { name: /Set extra limit/i }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("combobox", { name: /Limit gate/i }));
+    await user.click(await screen.findByRole("option", { name: /Rooms \(rooms\)/ }));
+    fireEvent.change(within(dialog).getByLabelText(/Extra limit value/i), { target: { value: "2" } });
+    fireEvent.blur(within(dialog).getByLabelText(/Extra limit value/i));
+    fireEvent.change(within(dialog).getByLabelText(/Reason/i), { target: { value: "Growth" } });
+    await user.click(within(dialog).getByRole("button", { name: /Save limit/i }));
+
+    expect(mockSetTenantLimitOverrideMutateAsync).not.toHaveBeenCalled();
+    expect(
+      within(dialog).getByText("The platform has not granted this tenant a limit for this gate."),
+    ).toBeInTheDocument();
+  });
+
+  it("only system_admin sees the platform grant control, and it saves the grant", async () => {
+    const user = userEvent.setup();
+    loaded(tenant);
+    mockSetTenantLimitCapMutateAsync.mockResolvedValue({ tenant_id: "t-1", gate: "floors", limit_caps: { floors: 24 } });
+    const { unmount } = render(
+      <TenantDetail
+        tenantId="t-1"
+        onBack={vi.fn()}
+        onSelectWorkspace={vi.fn()}
+        userRole="billing"
+      />,
+    );
+    await user.click(screen.getByRole("tab", { name: /Resources/i }));
+    expect(screen.queryByRole("button", { name: /Set platform grant/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Platform grant: floors 4, rooms 8")).toBeInTheDocument();
+    unmount();
+
+    render(
+      <TenantDetail
+        tenantId="t-1"
+        onBack={vi.fn()}
+        onSelectWorkspace={vi.fn()}
+        userRole="system_admin"
+      />,
+    );
+    await user.click(screen.getByRole("tab", { name: /Resources/i }));
+    await user.click(screen.getByRole("button", { name: /Set platform grant/i }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/Granted value/i), { target: { value: "24" } });
+    fireEvent.blur(within(dialog).getByLabelText(/Granted value/i));
+    fireEvent.change(within(dialog).getByLabelText(/Reason/i), { target: { value: "Business account" } });
+    await user.click(within(dialog).getByRole("button", { name: /Save grant/i }));
+
+    await waitFor(() => {
+      expect(mockSetTenantLimitCapMutateAsync).toHaveBeenCalledWith({
+        tenantId: "t-1",
+        gate: "floors",
+        value: 24,
+        reason: "Business account",
+      });
+    });
   });
 
   it("allows system_admin and billing to set and release limit overrides", async () => {

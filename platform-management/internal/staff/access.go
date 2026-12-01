@@ -51,6 +51,7 @@ const (
 	ActionMembersRemove          = "members.remove"           // M36
 	ActionMembersChangeRole      = "members.change_role"      // M37
 	ActionTenantLimitOverride    = "tenants.limit_override"   // M40
+	ActionTenantLimitCap         = "tenants.limit_cap"        // platform grant of floors and rooms to a tenant
 	ActionRuntimesRead           = "runtimes.read"            // M41
 	ActionRuntimeStatus          = "runtimes.status"          // M42
 	ActionRuntimeUnregister      = "runtimes.unregister"      // M43
@@ -93,7 +94,8 @@ var matrix = map[string][4]Access{
 	ActionTenantUsersRead:        {All, Own, All, All},
 	ActionMembersRemove:          {All, Own, None, None},
 	ActionMembersChangeRole:      {All, Own, None, None},
-	ActionTenantLimitOverride:    {All, None, None, All},
+	ActionTenantLimitOverride:    {All, Own, None, All},
+	ActionTenantLimitCap:         {All, None, None, None},
 	ActionRuntimesRead:           {All, Own, All, None},
 	ActionRuntimeStatus:          {All, Own, None, None},
 	ActionRuntimeUnregister:      {All, Own, None, None},

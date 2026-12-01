@@ -78,8 +78,11 @@ type ImportOptions struct {
 	// Entitlements supplies the `agents` quota gate. Nil is off.
 	Entitlements entitlement.Provider
 
-	// agentQuota is the gate read before the transaction opens.
+	// agentQuota, floorQuota and roomQuota are the gates read before the
+	// transaction opens. A zero Policy is off.
 	agentQuota planlimit.Policy
+	floorQuota planlimit.Policy
+	roomQuota  planlimit.Policy
 }
 
 // importPlaceholderID stands in for an entity a dry run would create. It has the
@@ -120,6 +123,12 @@ func ImportCompany(ctx context.Context, q *db.Queries, txStarter interface {
 	}
 	if len(doc.Agents) > 0 {
 		opts.agentQuota = planlimit.Resolve(ctx, opts.Entitlements, workspaceID, entitlement.GateAgents)
+	}
+	if len(doc.Floors) > 0 {
+		opts.floorQuota = planlimit.Resolve(ctx, opts.Entitlements, workspaceID, entitlement.GateFloors)
+	}
+	if len(doc.Squads) > 0 {
+		opts.roomQuota = planlimit.Resolve(ctx, opts.Entitlements, workspaceID, entitlement.GateRooms)
 	}
 	tx, err := txStarter.Begin(ctx)
 	if err != nil {
@@ -167,6 +176,9 @@ func importPlan(ctx context.Context, q *db.Queries, tx pgx.Tx, workspaceID pgtyp
 			floorByName[f.Name] = pgtype.UUID{}
 			report.add("floor", f.Name, ImportCreate, "")
 			continue
+		}
+		if err := opts.floorQuota.Admit(ctx, q, workspaceID, 1, planlimit.CountFloors(q, workspaceID)); err != nil {
+			return fmt.Errorf("import: create floor %q: %w", f.Name, err)
 		}
 		created, err := q.CreateCompanyFloor(ctx, db.CreateCompanyFloorParams{WorkspaceID: workspaceID, Name: f.Name})
 		if err != nil {
@@ -369,6 +381,9 @@ func importSquad(ctx context.Context, q *db.Queries, ws pgtype.UUID, opts Import
 	if sq.Floor != "" && sq.CompanySlot != nil {
 		if floorID, ok := floorByName[sq.Floor]; ok {
 			if _, err := q.GetLiveSquadAtSeat(ctx, db.GetLiveSquadAtSeatParams{WorkspaceID: ws, FloorID: floorID, CompanySlot: pgtype.Int2{Int16: int16(*sq.CompanySlot), Valid: true}}); errors.Is(err, pgx.ErrNoRows) {
+				if err := opts.roomQuota.Admit(ctx, q, ws, 1, planlimit.CountRooms(q, ws)); err != nil {
+					return db.Squad{}, fmt.Errorf("import: seat %q: %w", sq.Name, err)
+				}
 				if _, err := q.SetSquadSeat(ctx, db.SetSquadSeatParams{
 					ID: created.ID, WorkspaceID: ws,
 					FloorID: floorID, CompanySlot: pgtype.Int2{Int16: int16(*sq.CompanySlot), Valid: true},

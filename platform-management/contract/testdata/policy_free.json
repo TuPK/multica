@@ -31,6 +31,10 @@
         "on_rejection": "first_rejection_per_period"
       }
     },
+    "floors": {
+      "action": "enforce",
+      "limit": 1
+    },
     "issue_count": {
       "action": "enforce",
       "limit": 200
@@ -41,6 +45,10 @@
     "member_groups": {
       "action": "enforce",
       "limit": 0
+    },
+    "rooms": {
+      "action": "enforce",
+      "limit": 2
     },
     "runtimes": {
       "action": "enforce",

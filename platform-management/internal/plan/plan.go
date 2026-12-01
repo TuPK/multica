@@ -34,6 +34,14 @@ const (
 // GateMemberGroups caps the member groups of a workspace (spec 7b.2, 7b.7).
 const GateMemberGroups = "member_groups"
 
+// GateFloors caps the company floors of a workspace. GateRooms caps the squads
+// seated in a company room, which is one seat of one floor: a squad holds at
+// most one seat, so the limit counts seated squads, not squads.
+const (
+	GateFloors = "floors"
+	GateRooms  = "rooms"
+)
+
 // GateMaxWorkspaces caps the workspaces of a tenant (spec R6 section 5.6): a
 // whole number of at least 1, or empty for no limit. The policy gives a tenant
 // the largest effective value among its workspaces.
@@ -66,7 +74,7 @@ const UnlimitedKey = "unlimited"
 // the audit retention are plan values, not counted limits.
 var CountedGates = []string{
 	GateIssueCount, GateAutopilotRuns, GateAgents, GateRuntimes,
-	GateStorageBytes, GateMemberGroups, GateMaxWorkspaces,
+	GateStorageBytes, GateMemberGroups, GateMaxWorkspaces, GateFloors, GateRooms,
 }
 
 // IsUnlimited reports whether p sets no counted limit.
@@ -86,8 +94,13 @@ const FreeKey = "free"
 var LimitGates = []string{
 	GateIssueCount, GateAutopilotRuns, GateAgents, GateRuntimes,
 	GateStorageBytes, GateAPIRatePerMinute, GateAuditRetentionDay,
-	GateMemberGroups, GateMaxWorkspaces,
+	GateMemberGroups, GateMaxWorkspaces, GateFloors, GateRooms,
 }
+
+// TenantGrantGates are the limits a platform grant to a tenant bounds. A tenant
+// admin may set these gates on the tenant's workspaces, up to the granted
+// value; no other gate is delegated.
+var TenantGrantGates = []string{GateFloors, GateRooms}
 
 // FeatureKeys lists every key a plan's features may use.
 var FeatureKeys = []string{"audit_export", "sso", "workspace_policies", "viewer_role"}

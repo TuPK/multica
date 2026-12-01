@@ -567,10 +567,12 @@ Phụ lục A là hợp đồng của giao diện thanh toán (`/api/cloud-subsc
 | `storage_bytes` | 1 GB | 20 GB | 200 GB | theo hợp đồng |
 | `api_rate_per_minute` | 300 | 1.200 | 3.000 | theo hợp đồng |
 | `audit_retention_days` | 30 | 180 | 365 | theo hợp đồng |
+| `floors` | 1 | 2 | 4 | 24 |
+| `rooms` | 2 | 4 | 8 | 144 |
 | `audit_export` | không | có | có | có |
 | `sso`, `workspace_policies`, `viewer_role` | không | không | có | có |
 
-Một người làm owner tối đa **2** workspace trên gói miễn phí. Gói Enterprise là gói Business cộng `limit_overrides` do staff đặt cho từng workspace.
+Một người làm owner tối đa **2** workspace trên gói miễn phí. Gói Enterprise là gói Business cộng `limit_overrides` do staff đặt cho từng workspace, trừ `floors` và `rooms`: Enterprise có 24 tầng và 144 phòng, bằng sức chứa tối đa của một công ty (24 tầng, 6 phòng mỗi tầng).
 
 ### 5.6 Ghế
 

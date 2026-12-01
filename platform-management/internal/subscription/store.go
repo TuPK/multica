@@ -21,6 +21,13 @@ type Tx interface {
 	Update(ctx context.Context, s Subscription) (Subscription, error)
 	// Plan reads a plan.
 	Plan(ctx context.Context, key string) (p plan.Plan, found bool, err error)
+	// LockTenantCaps reads the tenant's platform grants and locks the tenant row
+	// until the transaction ends. A grant change and a tenant admin's override
+	// both take this lock, so the override is checked against the grant it
+	// commits under.
+	LockTenantCaps(ctx context.Context, tenantID string) (plan.Limits, error)
+	// SetTenantCaps replaces the tenant's platform grants.
+	SetTenantCaps(ctx context.Context, tenantID string, caps plan.Limits) error
 
 	audit.Writer
 }

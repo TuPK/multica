@@ -347,6 +347,8 @@ vi.mock("./api/hooks", () => ({
     refetch: vi.fn(),
   }),
   useSetTenantLimitOverride: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useTenantLimitCaps: () => ({ data: undefined, isLoading: false, isError: false, refetch: vi.fn() }),
+  useSetTenantLimitCap: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSystemResources: () => ({
     data: {
       by_type: [],

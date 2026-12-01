@@ -27,6 +27,10 @@
       "period_end": "2026-09-01T00:00:00Z",
       "reset_at": "2026-09-01T00:00:00Z"
     },
+    "floors": {
+      "action": "enforce",
+      "limit": 2
+    },
     "issue_count": {
       "action": "off"
     },
@@ -36,6 +40,10 @@
     "member_groups": {
       "action": "enforce",
       "limit": 0
+    },
+    "rooms": {
+      "action": "enforce",
+      "limit": 4
     },
     "runtimes": {
       "action": "enforce",

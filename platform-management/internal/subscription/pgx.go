@@ -145,6 +145,39 @@ func (t *pgxTx) WorkspaceName(ctx context.Context, id string) (string, bool, err
 	return name, err == nil, err
 }
 
+// LockTenantCaps implements Tx.
+func (t *pgxTx) LockTenantCaps(ctx context.Context, tenantID string) (plan.Limits, error) {
+	uid, err := parseUUID(tenantID)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := t.q.LockTenantLimitCaps(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	return decodeGrants(raw)
+}
+
+// SetTenantCaps implements Tx.
+func (t *pgxTx) SetTenantCaps(ctx context.Context, tenantID string, caps plan.Limits) error {
+	uid, err := parseUUID(tenantID)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(grantsOnly(caps))
+	if err != nil {
+		return err
+	}
+	n, err := t.q.SetTenantLimitCaps(ctx, db.SetTenantLimitCapsParams{ID: uid, Column2: raw})
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return NotFound()
+	}
+	return nil
+}
+
 func (t *pgxTx) Get(ctx context.Context, workspaceID string) (Subscription, bool, error) {
 	uid, err := parseUUID(workspaceID)
 	if err != nil {

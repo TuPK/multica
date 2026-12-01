@@ -160,6 +160,8 @@ func planFromSpec(t *testing.T, header []string, rows map[string][]string, col i
 		"storage_bytes":        "`storage_bytes`",
 		"api_rate_per_minute":  "`api_rate_per_minute`",
 		"audit_retention_days": "`audit_retention_days`",
+		"floors":               "`floors`",
+		"rooms":                "`rooms`",
 	} {
 		limit, _ := limitCell(t, cell(label))
 		p.Limits[gate] = limit
@@ -197,6 +199,7 @@ func TestEmbeddedCatalogueMatchesTheSpecTable(t *testing.T) {
 			"issue_count": "`issue_count`", "autopilot_runs": "`autopilot_runs` mỗi tháng",
 			"agents": "`agents`", "runtimes": "`runtimes`", "storage_bytes": "`storage_bytes`",
 			"api_rate_per_minute": "`api_rate_per_minute`", "audit_retention_days": "`audit_retention_days`",
+			"floors": "`floors`", "rooms": "`rooms`",
 		} {
 			if _, fromBusiness := limitCell(t, rows[label][col]); fromBusiness {
 				want.Limits[gate] = planFromSpec(t, header, rows, business).Limits[gate]
@@ -321,13 +324,15 @@ func TestEnterpriseIsPrivateAndTakesBusinessLimits(t *testing.T) {
 	// member_groups is the one limit that differs: Business caps it, Enterprise does not.
 	entLimits, bizLimits := Limits{}, Limits{}
 	// max_workspaces differs too: Business allows 10, Enterprise has no limit.
+	// floors and rooms differ on purpose: Enterprise raises them to the company's
+	// full capacity (spec 5.5).
 	for g, v := range ent.Limits {
-		if g != GateMemberGroups && g != GateMaxWorkspaces {
+		if g != GateMemberGroups && g != GateMaxWorkspaces && g != GateFloors && g != GateRooms {
 			entLimits[g] = v
 		}
 	}
 	for g, v := range biz.Limits {
-		if g != GateMemberGroups && g != GateMaxWorkspaces {
+		if g != GateMemberGroups && g != GateMaxWorkspaces && g != GateFloors && g != GateRooms {
 			bizLimits[g] = v
 		}
 	}
@@ -393,6 +398,7 @@ func TestCatalogueUnlimitedPlanMatchesSpec7b3(t *testing.T) {
 		Limits: Limits{
 			GateIssueCount: nil, GateAutopilotRuns: nil, GateAgents: nil, GateRuntimes: nil,
 			GateStorageBytes: nil, GateMemberGroups: nil, GateMaxWorkspaces: nil,
+			GateFloors: nil, GateRooms: nil,
 			GateAPIRatePerMinute: nil, GateAuditRetentionDay: n(180), // the rate cap is off (contract 2)
 		},
 		Features:       map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false},
@@ -453,6 +459,7 @@ func TestCataloguePaygPlanMatchesSpec7b3(t *testing.T) {
 	wantLimits := Limits{
 		GateIssueCount: nil, GateAutopilotRuns: nil, GateAgents: nil, GateRuntimes: nil,
 		GateStorageBytes: nil, GateMemberGroups: nil, GateMaxWorkspaces: n(5),
+		GateFloors: nil, GateRooms: nil,
 		GateAPIRatePerMinute: n(1200), GateAuditRetentionDay: n(180),
 	}
 	if !reflect.DeepEqual(p.Limits, wantLimits) {

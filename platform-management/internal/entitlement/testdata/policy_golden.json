@@ -31,6 +31,10 @@
           "on_rejection": "first_rejection_per_period"
         }
       },
+      "floors": {
+        "action": "enforce",
+        "limit": 4
+      },
       "issue_count": {
         "action": "off"
       },
@@ -40,6 +44,10 @@
       "member_groups": {
         "action": "enforce",
         "limit": 50
+      },
+      "rooms": {
+        "action": "enforce",
+        "limit": 8
       },
       "runtimes": {
         "action": "enforce",
@@ -92,6 +100,10 @@
           "on_rejection": "first_rejection_per_period"
         }
       },
+      "floors": {
+        "action": "enforce",
+        "limit": 24
+      },
       "issue_count": {
         "action": "off"
       },
@@ -100,6 +112,10 @@
       },
       "member_groups": {
         "action": "off"
+      },
+      "rooms": {
+        "action": "enforce",
+        "limit": 144
       },
       "runtimes": {
         "action": "enforce",
@@ -153,6 +169,10 @@
           "on_rejection": "first_rejection_per_period"
         }
       },
+      "floors": {
+        "action": "enforce",
+        "limit": 1
+      },
       "issue_count": {
         "action": "enforce",
         "limit": 200
@@ -163,6 +183,10 @@
       "member_groups": {
         "action": "enforce",
         "limit": 0
+      },
+      "rooms": {
+        "action": "enforce",
+        "limit": 2
       },
       "runtimes": {
         "action": "enforce",
@@ -218,6 +242,10 @@
           "on_rejection": "first_rejection_per_period"
         }
       },
+      "floors": {
+        "action": "enforce",
+        "limit": 2
+      },
       "issue_count": {
         "action": "off"
       },
@@ -227,6 +255,10 @@
       "member_groups": {
         "action": "enforce",
         "limit": 0
+      },
+      "rooms": {
+        "action": "enforce",
+        "limit": 4
       },
       "runtimes": {
         "action": "enforce",

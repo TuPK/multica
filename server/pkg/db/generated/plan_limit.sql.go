@@ -24,6 +24,20 @@ func (q *Queries) CountPlanLimitAgents(ctx context.Context, workspaceID pgtype.U
 	return column_1, err
 }
 
+const countPlanLimitRooms = `-- name: CountPlanLimitRooms :one
+SELECT count(*)::bigint FROM squad
+WHERE workspace_id = $1 AND floor_id IS NOT NULL AND company_slot IS NOT NULL AND archived_at IS NULL
+`
+
+// Squads seated in a company room: a live squad with a floor and a slot. A squad
+// holds at most one seat, so this counts rooms.
+func (q *Queries) CountPlanLimitRooms(ctx context.Context, workspaceID pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countPlanLimitRooms, workspaceID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const countPlanLimitRuntimes = `-- name: CountPlanLimitRuntimes :one
 SELECT count(*)::bigint FROM agent_runtime WHERE workspace_id = $1
 `

@@ -34,10 +34,17 @@ import { getLimitOverrideErrorMessage } from "../api/client";
 import {
   useLegalHolds,
   useMe,
+  useSetTenantLimitCap,
   useSetTenantLimitOverride,
   useTenant,
+  useTenantLimitCaps,
   useTenantResources } from "../api/hooks";
-import { LIMIT_GATES, type ResourceUsageItem, type TenantWorkspace } from "../api/schemas";
+import {
+  LIMIT_GATES,
+  TENANT_GRANT_GATES,
+  type ResourceUsageItem,
+  type TenantGrantGate,
+  type TenantWorkspace } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import {
   computeResourcePercent,
@@ -85,6 +92,11 @@ const LIMIT_GATE_OPTIONS: Array<{ value: string; label: string }> = LIMIT_GATES.
   value: gate,
   label: `${resourceTypeLabel(gate)} (${gate})` }));
 
+/** The gates the platform grants a tenant, which a tenant admin may set up to the grant (AC130). */
+const GRANT_GATE_OPTIONS: Array<{ value: string; label: string }> = TENANT_GRANT_GATES.map((gate) => ({
+  value: gate,
+  label: `${resourceTypeLabel(gate)} (${gate})` }));
+
 export function TenantDetail({
   tenantId,
   onBack,
@@ -98,8 +110,13 @@ export function TenantDetail({
     effectiveRole === "system_admin" ||
     effectiveRole === "admin" ||
     effectiveRole === "support";
+  // A tenant admin sets floors and rooms on its tenant's workspaces, up to the
+  // platform grant (AC130). System_admin and billing are not bound by a grant.
+  const tenantAdmin = effectiveRole === "admin";
   const canSetLimitOverride =
-    effectiveRole === "system_admin" || effectiveRole === "billing";
+    effectiveRole === "system_admin" || effectiveRole === "billing" || tenantAdmin;
+  // Only system_admin grants a tenant its floors and rooms.
+  const canManageGrants = effectiveRole === "system_admin";
 
   const [activeTab, setActiveTab] = useState<"workspaces" | "users" | "resources" | "policy">("workspaces");
 
@@ -112,6 +129,20 @@ export function TenantDetail({
     refetch: refetchResources } = useTenantResources(tenantId, activeTab === "resources");
   const legalHoldsQuery = useLegalHolds(effectiveRole === "system_admin");
   const setLimitOverride = useSetTenantLimitOverride();
+  const grantsQuery = useTenantLimitCaps(tenantId);
+  const grants: Record<string, number> = grantsQuery.data?.limit_caps ?? {};
+  const setTenantLimitCap = useSetTenantLimitCap();
+  const grantText = (gate: string): string => {
+    const granted = grants[gate];
+    return granted === undefined ? t("none") : granted.toLocaleString();
+  };
+  const [grantDialogOpen, setGrantDialogOpen] = useState(false);
+  const [grantGate, setGrantGate] = useState<TenantGrantGate>("floors");
+  const [grantMode, setGrantMode] = useState<"set" | "release">("set");
+  const [grantValue, setGrantValue] = useState("");
+  const [grantReason, setGrantReason] = useState("");
+  const [grantError, setGrantError] = useState<string | null>(null);
+  const [grantNotice, setGrantNotice] = useState<string | null>(null);
 
   const [overrideDialogOpen, setOverrideDialogOpen] = useState(false);
   const [overrideGate, setOverrideGate] = useState<string>("agents");
@@ -163,7 +194,7 @@ export function TenantDetail({
       ));
 
   const handleOpenOverrideDialog = () => {
-    setOverrideGate("agents");
+    setOverrideGate(tenantAdmin ? TENANT_GRANT_GATES[0] : "agents");
     setOverrideMode("set");
     setOverrideValue("");
     setOverrideWorkspaceId("all");
@@ -195,6 +226,19 @@ export function TenantDetail({
       nextValue = parsed;
     }
 
+    if (tenantAdmin) {
+      // The server enforces the grant too; this stops a request it would refuse.
+      const granted = grants[overrideGate];
+      if (granted === undefined) {
+        setOverrideError(t("The platform has not granted this tenant a limit for this gate."));
+        return;
+      }
+      if (nextValue !== null && nextValue > granted) {
+        setOverrideError(t("The value is above the limit the platform granted this tenant."));
+        return;
+      }
+    }
+
     setOverrideError(null);
     try {
       const res = await setLimitOverride.mutateAsync({
@@ -211,6 +255,52 @@ export function TenantDetail({
       );
     } catch (err) {
       setOverrideError(getLimitOverrideErrorMessage(err, t("Failed to set limit override")));
+    }
+  };
+
+  const handleOpenGrantDialog = () => {
+    setGrantGate("floors");
+    setGrantMode("set");
+    setGrantValue("");
+    setGrantReason("");
+    setGrantError(null);
+    setGrantDialogOpen(true);
+  };
+
+  const handleSubmitGrant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (setTenantLimitCap.isPending) return;
+    const trimmedReason = grantReason.trim();
+    if (!trimmedReason) {
+      setGrantError(t("A reason is required."));
+      return;
+    }
+
+    let nextValue: number | null = null;
+    if (grantMode === "set") {
+      const parsed = Number(grantValue);
+      if (grantValue.trim() === "" || !Number.isInteger(parsed) || parsed < 0) {
+        setGrantError(t("Value must be a non-negative integer."));
+        return;
+      }
+      nextValue = parsed;
+    }
+
+    setGrantError(null);
+    try {
+      const res = await setTenantLimitCap.mutateAsync({
+        tenantId,
+        gate: grantGate,
+        value: nextValue,
+        reason: trimmedReason });
+      setGrantDialogOpen(false);
+      setGrantNotice(
+        nextValue === null
+          ? t("Released the {0} grant.", res.gate)
+          : t("Granted up to {0} {1}.", nextValue.toLocaleString(), res.gate),
+      );
+    } catch (err) {
+      setGrantError(getLimitOverrideErrorMessage(err, t("Failed to save the grant")));
     }
   };
 
@@ -433,23 +523,48 @@ export function TenantDetail({
             <Section variant="transparent" padding={0} className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Heading level={3}>{t("Resources")}</Heading>
-                {canSetLimitOverride && (
-                  <Button
-                    type="button"
-                    label={t("Set extra limit")}
-                    variant="secondary"
-                    size="sm"
-                    icon={<SlidersHorizontal className="size-3.5" aria-hidden="true" />}
-                    onClick={handleOpenOverrideDialog}
-                  />
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {canManageGrants && (
+                    <Button
+                      type="button"
+                      label={t("Set platform grant")}
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleOpenGrantDialog}
+                    />
+                  )}
+                  {canSetLimitOverride && (
+                    <Button
+                      type="button"
+                      label={t("Set extra limit")}
+                      variant="secondary"
+                      size="sm"
+                      icon={<SlidersHorizontal className="size-3.5" aria-hidden="true" />}
+                      onClick={handleOpenOverrideDialog}
+                    />
+                  )}
+                </div>
               </div>
+
+              {grantsQuery.data && (
+                <Text type="supporting" hasTabularNumbers as="p">
+                  {t("Platform grant: floors {0}, rooms {1}", grantText("floors"), grantText("rooms"))}
+                </Text>
+              )}
 
               {overrideNotice && (
                 <Banner
                   status="info"
                   role="status"
                   title={overrideNotice}
+                />
+              )}
+
+              {grantNotice && (
+                <Banner
+                  status="info"
+                  role="status"
+                  title={grantNotice}
                 />
               )}
 
@@ -688,12 +803,18 @@ export function TenantDetail({
                 label={t("Limit gate")}
                 isRequired
                 width="100%"
-                options={LIMIT_GATE_OPTIONS.map((opt) => ({ value: opt.value, label: t(opt.label) }))}
+                options={(tenantAdmin ? GRANT_GATE_OPTIONS : LIMIT_GATE_OPTIONS).map((opt) => ({ value: opt.value, label: t(opt.label) }))}
                 value={overrideGate}
                 onChange={(val) => {
                     if (val) setOverrideGate(val);
                   }}
               />
+
+              {tenantAdmin && (
+                <Text type="supporting" hasTabularNumbers as="p">
+                  {t("Platform grant for this gate: {0}", grantText(overrideGate))}
+                </Text>
+              )}
 
               <RadioList
                 label={t("Override action")}
@@ -766,6 +887,105 @@ export function TenantDetail({
               </div>
             </form>
 
+        </Dialog>
+      )}
+
+      {canManageGrants && (
+        <Dialog
+          isOpen={grantDialogOpen}
+          onOpenChange={(open) => {
+            if (!setTenantLimitCap.isPending) {
+              setGrantDialogOpen(open);
+              if (!open) setGrantError(null);
+            }
+          }}
+          purpose="form"
+        >
+          <form onSubmit={handleSubmitGrant} className="flex flex-col gap-4">
+            <DialogHeader
+              title={t("Set platform grant")}
+              subtitle={t("The most a tenant admin may set this gate to on this tenant's workspaces.")}
+            />
+
+            {grantError && (
+              <Banner
+                status="error"
+                role="alert"
+                title={grantError}
+              />
+            )}
+
+            <Selector
+              label={t("Grant gate")}
+              isRequired
+              width="100%"
+              options={GRANT_GATE_OPTIONS.map((opt) => ({ value: opt.value, label: t(opt.label) }))}
+              value={grantGate}
+              onChange={(val) => {
+                  if (val) setGrantGate(val as TenantGrantGate);
+                }}
+            />
+
+            <RadioList
+              label={t("Grant action")}
+              value={grantMode}
+              onChange={(val) => setGrantMode(val as "set" | "release")}
+              isDisabled={setTenantLimitCap.isPending}
+            >
+              <RadioListItem value="set" label={t("Set grant")} />
+              <RadioListItem value="release" label={t("Release grant")} />
+            </RadioList>
+
+            {grantMode === "set" && (
+              <NumberInput
+                label={t("Granted value")}
+                id={"grant-value-input"}
+                isRequired
+                min={0}
+                step={1}
+                value={grantValue.trim() === "" ? null : Number(grantValue)}
+                onChange={(value) => setGrantValue(value === null ? "" : String(value))}
+                placeholder={t("e.g. 24")}
+                isDisabled={setTenantLimitCap.isPending}
+                width="100%"
+              />
+            )}
+
+            <TextArea
+              label={t("Reason")}
+              id={"grant-reason-input"}
+              isRequired
+              value={grantReason}
+              onChange={(value) => setGrantReason(value)}
+              placeholder={t("Explain why this grant is being changed...")}
+              rows={3}
+              isDisabled={setTenantLimitCap.isPending}
+              width="100%"
+            />
+
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                isDisabled={setTenantLimitCap.isPending}
+                label={t("Cancel")}
+                onClick={() => {
+                  if (!setTenantLimitCap.isPending) {
+                    setGrantDialogOpen(false);
+                    setGrantError(null);
+                  }
+                }}
+              />
+              <Button
+                type="submit"
+                label={t("Save grant")}
+                variant="primary"
+                isLoading={setTenantLimitCap.isPending}
+                aria-busy={setTenantLimitCap.isPending || undefined}
+                isDisabled={setTenantLimitCap.isPending}
+              />
+            </div>
+          </form>
         </Dialog>
       )}
 

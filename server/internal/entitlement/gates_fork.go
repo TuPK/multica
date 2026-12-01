@@ -32,6 +32,12 @@ const (
 	// The platform serves the tenant's limit in the policy of every workspace of
 	// the tenant; CreateWorkspace counts it when a workspace joins a tenant.
 	GateMaxWorkspaces GateName = "max_workspaces"
+
+	// GateFloors caps the company floors of a workspace. GateRooms caps the squads
+	// seated in a company room. Both are counted by the enforcement point that
+	// creates the floor or seats the squad.
+	GateFloors GateName = "floors"
+	GateRooms  GateName = "rooms"
 )
 
 // requiredGates must be present in every policy. An absent one makes the
@@ -45,7 +51,7 @@ var optionalGates = []GateName{
 	GateIssueCount, GateAgents, GateRuntimes,
 	GateAPIRatePerMinute, GateAuditRetentionDays,
 	GateSSO, GateWorkspacePolicies, GateViewerRole, GateAuditExport,
-	GateMemberGroups, GateMaxWorkspaces,
+	GateMemberGroups, GateMaxWorkspaces, GateFloors, GateRooms,
 }
 
 func forkGateValid(n GateName) bool {
