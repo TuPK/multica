@@ -329,7 +329,31 @@ var Catalog = []string{
 	ActionEinvoiceFailed,
 	ActionEinvoiceReplaced,
 	ActionEinvoiceRetried,
+	ActionManagedAgentCreated,
+	ActionManagedAgentUpdated,
+	ActionManagedAgentFreeTaskCap,
+	ActionManagedAgentPaused,
+	ActionManagedAgentResumed,
+	ActionManagedAgentMeteringScheduled,
+	ActionManagedAgentPeriodClosed,
 }
+
+// Managed agent actions. The
+// detail names the changed fields and the old and new cap or status. It never
+// holds the model, the custom args, an env value or the operator token.
+const (
+	ActionManagedAgentCreated     = "managed_agent.create"
+	ActionManagedAgentUpdated     = "managed_agent.update"
+	ActionManagedAgentFreeTaskCap = "managed_agent.free_task_cap"
+	ActionManagedAgentPaused      = "managed_agent.pause"
+	ActionManagedAgentResumed     = "managed_agent.resume"
+	// ActionManagedAgentMeteringScheduled records the switch to metering. The detail
+	// holds the instant metering starts, and no price.
+	ActionManagedAgentMeteringScheduled = "managed_agent.metering_scheduled"
+	// ActionManagedAgentPeriodClosed records the snapshot of one agent for a closed
+	// period. The detail holds the period label and no amount.
+	ActionManagedAgentPeriodClosed = "managed_agent.period_closed"
+)
 
 // E-invoice actions (spec 7.3, audit): written in the transaction of the status
 // change they record. The system writes requested, issued, needs_info and

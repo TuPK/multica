@@ -148,6 +148,9 @@ type Config struct {
 	// routes /plugin-surfaces/* back to this server. It must not be the app/API
 	// origin: the route serves stored third-party JavaScript as HTML.
 	PluginSurfaceOrigin string
+	// ManagedAgentOperatorUserID is the account that operates managed agents
+	// (MANAGED_AGENT_OPERATOR_USER_ID). Unset, no request is the operator.
+	ManagedAgentOperatorUserID string
 	// LLM* configure the basic LLM API layer (MUL-4238). They back the
 	// server-internal LLM helpers in pkg/llm (e.g. chat title generation).
 	// The generic OpenAI-compatible passthrough endpoints were removed in

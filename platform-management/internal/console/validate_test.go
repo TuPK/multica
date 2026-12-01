@@ -345,6 +345,17 @@ func TestRouteRoles(t *testing.T) {
 		"/api/platform/accounts/{id}/resend-welcome":                  systemOnly,
 		"/api/platform/tenants/{id}/resources":                        scopedAll,
 		"/api/platform/resources":                                     systemOnly,
+		// Managed agents (platform API Phase 1): the read roles; writes are checked in the handler.
+		"/api/platform/managed-agents":                   {sa, support},
+		"/api/platform/managed-agents/{agent_id}":        {sa, support},
+		"/api/platform/managed-agents/{agent_id}/pause":  {sa, support},
+		"/api/platform/managed-agents/{agent_id}/resume": {sa, support},
+		// Managed agent billing (platform API Phase 2): the same read roles; writes are checked in the handler.
+		"/api/platform/managed-agents/pricing":                          {sa, support},
+		"/api/platform/managed-agents/{agent_id}/metering":              {sa, support},
+		"/api/platform/managed-agents/margin":                           {sa, support},
+		"/api/platform/managed-agents/margin/{period}/close":            {sa, support},
+		"/api/platform/managed-agents/margin/{period}/{agent_id}/infra": {sa, support},
 	}
 	methodRoles := map[string][]staff.Role{
 		"GET /api/platform/tenants/{id}/policy": {sa, ta, support},

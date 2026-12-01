@@ -161,9 +161,27 @@ type Einvoice struct {
 	MaxAttempts int
 }
 
+// ManagedAgent holds the settings the platform writes managed agents through
+//. Both are optional. Without either,
+// a create or a name or model change answers 503 managed_agent_api_unconfigured;
+// the cap, pause and resume need no server call and still work.
+type ManagedAgent struct {
+	// APIBaseURL is DELEGORA_API_BASE_URL: the Delegora server's address, with no
+	// trailing slash.
+	APIBaseURL string
+	// OperatorToken is MANAGED_AGENT_OPERATOR_TOKEN: a personal access token of the
+	// operator account, starting mul_. It is sent only as a bearer header and is
+	// never logged.
+	OperatorToken string
+}
+
+// Configured reports whether the server API can be called: both settings are set.
+func (m ManagedAgent) Configured() bool { return m.APIBaseURL != "" && m.OperatorToken != "" }
+
 type Config struct {
 	Billing       Billing
 	Einvoice      Einvoice
+	ManagedAgent  ManagedAgent
 	Payments      Payments
 	Price         Price
 	DatabaseURL   string
@@ -349,6 +367,7 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	cfg.Einvoice = loadEinvoice(get, fail)
+	cfg.ManagedAgent = loadManagedAgent(get, fail)
 
 	cfg.ApprovalActions = approvalActions(get("PLATFORM_APPROVAL_ACTIONS"), fail)
 
@@ -475,6 +494,29 @@ func loadEinvoice(get func(string) string, fail func(variable, reason string)) E
 	}
 	e.StartAt = at.UTC()
 	return e
+}
+
+// loadManagedAgent reads the operator API settings of the managed agents. A
+// value that is set must be well formed. A reason never contains the value.
+func loadManagedAgent(get func(string) string, fail func(variable, reason string)) ManagedAgent {
+	var m ManagedAgent
+	if raw := get("DELEGORA_API_BASE_URL"); raw != "" {
+		u, err := url.Parse(raw)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+			u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.HasSuffix(raw, "/") {
+			fail("DELEGORA_API_BASE_URL", "must be an absolute http or https URL with no trailing slash")
+		} else {
+			m.APIBaseURL = raw
+		}
+	}
+	if raw := get("MANAGED_AGENT_OPERATOR_TOKEN"); raw != "" {
+		if !strings.HasPrefix(raw, "mul_") || len(raw) == len("mul_") {
+			fail("MANAGED_AGENT_OPERATOR_TOKEN", "must be a personal access token that starts with mul_")
+		} else {
+			m.OperatorToken = raw
+		}
+	}
+	return m
 }
 
 const (

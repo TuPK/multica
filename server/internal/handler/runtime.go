@@ -18,6 +18,7 @@ import (
 	"github.com/TuPK/multica/platform-management/audit"
 	"github.com/TuPK/multica/server/internal/agentconfig"
 	"github.com/TuPK/multica/server/internal/entitlement"
+	"github.com/TuPK/multica/server/internal/managedagent"
 	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
 	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/util"
@@ -132,6 +133,18 @@ func (h *Handler) GetRuntimeUsage(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to list usage")
 		return
+	}
+	hidden, err := h.managedRuntimeUsageHidden(r, rt)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list usage")
+		return
+	}
+	if hidden {
+		resp = managedagent.MaskModels(resp,
+			func(RuntimeUsageResponse) bool { return true },
+			func(row *RuntimeUsageResponse) { row.Model = "" },
+			func(row RuntimeUsageResponse) usageDayKey { return usageDayKey{row.Date, row.Provider, row.Model} },
+			mergeRuntimeUsageDay)
 	}
 
 	writeJSON(w, http.StatusOK, resp)
@@ -270,6 +283,19 @@ func (h *Handler) GetRuntimeUsageByAgent(w http.ResponseWriter, r *http.Request)
 		}
 	}
 
+	hidden, err := h.hiddenManagedAgentIDs(r, rt.WorkspaceID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list usage by agent")
+		return
+	}
+	resp = maskManagedAgentUsageModels(resp, hidden,
+		func(row RuntimeUsageByAgentResponse) string { return row.AgentID },
+		func(row *RuntimeUsageByAgentResponse) { row.Model = "" },
+		func(row RuntimeUsageByAgentResponse) usageAgentKey {
+			return usageAgentKey{row.AgentID, row.Provider, row.Model}
+		},
+		mergeRuntimeUsageByAgent)
+
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -340,7 +366,130 @@ func (h *Handler) GetRuntimeUsageByHour(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
+	hidden, err := h.managedRuntimeUsageHidden(r, rt)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to get usage by hour")
+		return
+	}
+	if hidden {
+		resp = managedagent.MaskModels(resp,
+			func(RuntimeUsageByHourResponse) bool { return true },
+			func(row *RuntimeUsageByHourResponse) { row.Model = "" },
+			func(row RuntimeUsageByHourResponse) usageHourKey { return usageHourKey{row.Hour, row.Model} },
+			mergeRuntimeUsageByHour)
+	}
+
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// managedAgentIDs returns the managed agents of workspaceID. It is empty while
+// the managed_agents flag is off.
+func (h *Handler) managedAgentIDs(ctx context.Context, workspaceID pgtype.UUID) (map[string]bool, error) {
+	ids := map[string]bool{}
+	if !h.managedAgentsOn(ctx) {
+		return ids, nil
+	}
+	refs, err := h.Queries.ListManagedAgentRefsByWorkspace(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	for _, ref := range refs {
+		ids[uuidToString(ref.AgentID)] = true
+	}
+	return ids, nil
+}
+
+// hiddenManagedAgentIDs returns the managed agents of workspaceID whose usage
+// model the viewer must not see. It returns nil for the operator and while the
+// flag is off, so callers can skip the masking.
+func (h *Handler) hiddenManagedAgentIDs(r *http.Request, workspaceID pgtype.UUID) (map[string]bool, error) {
+	managed, err := h.managedAgentIDs(r.Context(), workspaceID)
+	if err != nil || len(managed) == 0 || h.isManagedOperator(r) {
+		return nil, err
+	}
+	return managed, nil
+}
+
+// managedRuntimeUsageHidden reports whether the usage models of rt must be hidden
+// from the viewer: rt backs a managed agent and the viewer is not the operator.
+// Runtime usage rows carry no agent, so every row of such a runtime is masked,
+// including rows of unmanaged agents that also run on it.
+func (h *Handler) managedRuntimeUsageHidden(r *http.Request, rt db.AgentRuntime) (bool, error) {
+	managed, err := h.managedRuntimeIDs(r.Context(), rt.WorkspaceID)
+	if err != nil {
+		return false, err
+	}
+	return managed[uuidToString(rt.ID)] && !h.isManagedOperator(r), nil
+}
+
+// maskManagedAgentUsageModels blanks the model of each row whose agent is in
+// hidden, then folds the rows that became identical. With nothing hidden the rows
+// are returned as they are.
+func maskManagedAgentUsageModels[T any, K comparable](
+	rows []T,
+	hidden map[string]bool,
+	agentIDOf func(T) string,
+	blank func(*T),
+	key func(T) K,
+	merge func(dst *T, src T),
+) []T {
+	if len(hidden) == 0 {
+		return rows
+	}
+	return managedagent.MaskModels(rows,
+		func(row T) bool { return hidden[agentIDOf(row)] },
+		blank, key, merge)
+}
+
+// Keys identify a usage row once its model is blanked. Each is the row's full
+// identity, so rows fold only when the hidden model was their last difference.
+type usageDayKey struct{ date, provider, model string }
+
+type usageAgentKey struct{ agentID, provider, model string }
+
+type usageHourKey struct {
+	hour  int
+	model string
+}
+
+// The merge functions add every counter of src onto dst.
+
+func mergeRuntimeUsageDay(dst *RuntimeUsageResponse, src RuntimeUsageResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+}
+
+func mergeRuntimeUsageByAgent(dst *RuntimeUsageByAgentResponse, src RuntimeUsageByAgentResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+	dst.TaskCount += src.TaskCount
+}
+
+func mergeRuntimeUsageByHour(dst *RuntimeUsageByHourResponse, src RuntimeUsageByHourResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+	dst.TaskCount += src.TaskCount
 }
 
 // sinceFromDays is the pure, now-injectable core of parseSinceParamInTZ.
@@ -1366,6 +1515,18 @@ func (h *Handler) ListAgentRuntimes(w http.ResponseWriter, r *http.Request) {
 	resp := make([]AgentRuntimeResponse, len(runtimes))
 	for i, rt := range runtimes {
 		resp[i] = runtimeToResponse(rt)
+	}
+	// The runtime of a managed agent is the operator's: its provider, device,
+	// owner and metadata are hidden from everyone else.
+	if managedRuntimes, err := h.managedRuntimeIDs(r.Context(), parseUUID(workspaceID)); err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list runtimes")
+		return
+	} else if len(managedRuntimes) > 0 && !h.isManagedOperator(r) {
+		for i := range resp {
+			if managedRuntimes[resp[i].ID] {
+				hideManagedRuntimeFields(&resp[i])
+			}
+		}
 	}
 
 	writeJSON(w, http.StatusOK, resp)

@@ -95,6 +95,17 @@ import {
   usePlaceLegalHold,
   useReleaseLegalHold,
   useExportAudit,
+  useManagedAgents,
+  useCreateManagedAgent,
+  useUpdateManagedAgent,
+  usePauseManagedAgent,
+  useResumeManagedAgent,
+  useManagedAgentPricing,
+  useCreateManagedAgentPricing,
+  useScheduleManagedAgentMetering,
+  useManagedAgentMargin,
+  useSetManagedAgentInfra,
+  useCloseManagedAgentPeriod,
 } from "./hooks";
 
 type Handler = Response | ((url: URL, init: RequestInit | undefined) => Response);
@@ -2433,6 +2444,241 @@ describe("quick-assign mutations", () => {
       await expect(
         result.current.mutateAsync({ tenantId: "t1", userId: "u1", confirmMove: false }),
       ).rejects.toMatchObject({ status: 409, code: "user_in_other_tenant" });
+    });
+  });
+});
+
+describe("managed agents hooks (Phase 1)", () => {
+  // Test values only; no real workspace, runtime or price.
+  const agentId = "00000000-0000-4000-8000-0000000000a1";
+  const row = {
+    agent_id: agentId,
+    workspace_id: "00000000-0000-4000-8000-000000000001",
+    workspace_name: "Test workspace 1",
+    runtime_id: "00000000-0000-4000-8000-000000000002",
+    billing_mode: "free",
+    status: "active",
+    free_task_cap: 1,
+    metered_from: null,
+    created_at: "2026-01-01T00:00:00Z",
+  };
+
+  it("calls the managed-agent routes with their bodies and refetches the list after each write", async () => {
+    const calls = stubFetch({
+      "GET /api/platform/managed-agents": json(200, { managed_agents: [row] }),
+      "POST /api/platform/managed-agents": json(201, { managed_agent: row }),
+      [`PATCH /api/platform/managed-agents/${agentId}`]: json(200, { managed_agent: { ...row, free_task_cap: 2 } }),
+      [`POST /api/platform/managed-agents/${agentId}/pause`]: json(200, { managed_agent: { ...row, status: "paused" } }),
+      [`POST /api/platform/managed-agents/${agentId}/resume`]: json(200, { managed_agent: row }),
+    });
+
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const listHook = renderHook(() => useManagedAgents(), { wrapper });
+    await waitFor(() => expect(listHook.result.current.isSuccess).toBe(true));
+    expect(listHook.result.current.data).toEqual([row]);
+
+    const createHook = renderHook(() => useCreateManagedAgent(), { wrapper });
+    await act(async () => {
+      const res = await createHook.result.current.mutateAsync({
+        workspace_id: row.workspace_id,
+        runtime_id: row.runtime_id,
+        name: "test-agent-1",
+        model: "test-model-1",
+        free_task_cap: 1,
+      });
+      expect(res).toEqual(row);
+    });
+    expect(calls.find((c) => c.method === "POST" && c.path === "/api/platform/managed-agents")).toMatchObject({
+      body: { workspace_id: row.workspace_id, runtime_id: row.runtime_id, name: "test-agent-1", model: "test-model-1", free_task_cap: 1 },
+    });
+
+    const updateHook = renderHook(() => useUpdateManagedAgent(), { wrapper });
+    await act(async () => {
+      await updateHook.result.current.mutateAsync({ agentId, free_task_cap: 2 });
+    });
+    expect(calls.find((c) => c.method === "PATCH")).toMatchObject({
+      path: `/api/platform/managed-agents/${agentId}`,
+      body: { free_task_cap: 2 },
+    });
+
+    const pauseHook = renderHook(() => usePauseManagedAgent(), { wrapper });
+    await act(async () => {
+      const res = await pauseHook.result.current.mutateAsync({ agentId });
+      expect(res.status).toBe("paused");
+    });
+    const resumeHook = renderHook(() => useResumeManagedAgent(), { wrapper });
+    await act(async () => {
+      await resumeHook.result.current.mutateAsync({ agentId });
+    });
+    expect(calls.filter((c) => c.method === "POST" && c.path.endsWith("/pause"))).toHaveLength(1);
+    expect(calls.filter((c) => c.method === "POST" && c.path.endsWith("/resume"))).toHaveLength(1);
+
+    const invalidatedKeys = invalidateSpy.mock.calls.map(([arg]) => (arg as { queryKey: QueryKey }).queryKey);
+    expect(invalidatedKeys).toContainEqual(platformKeys.managedAgents());
+  });
+});
+
+describe("managed agents hooks (Phase 2)", () => {
+  // Test values only; no real workspace, runtime, rate or amount.
+  const agentId = "00000000-0000-4000-8000-0000000000a1";
+  const pricingRow = {
+    id: "test-pricing-1",
+    effective_from: "2026-01-01T00:00:00Z",
+    fx_vnd_per_usd: 1,
+    k: null,
+    floor_vnd: null,
+    monthly_fee_vnd: null,
+    notice_days: null,
+    state: "active",
+    created_at: "2025-12-01T00:00:00Z",
+  };
+  const marginRow = {
+    agent_id: agentId,
+    workspace_id: "00000000-0000-4000-8000-000000000001",
+    workspace_name: "Test workspace 1",
+    status: "open",
+    revenue_vnd: 2,
+    model_cost_vnd: 1,
+    infra_cost_vnd: null,
+    profit_vnd: null,
+    margin: null,
+  };
+
+  it("reads the pricing list and sends null for each empty value when a row is added", async () => {
+    const calls = stubFetch({
+      "GET /api/platform/managed-agents/pricing": json(200, { pricing: [pricingRow] }),
+      "POST /api/platform/managed-agents/pricing": json(201, { pricing: pricingRow }),
+    });
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const listHook = renderHook(() => useManagedAgentPricing(), { wrapper });
+    await waitFor(() => expect(listHook.result.current.isSuccess).toBe(true));
+    expect(listHook.result.current.data).toEqual([pricingRow]);
+
+    const createHook = renderHook(() => useCreateManagedAgentPricing(), { wrapper });
+    await act(async () => {
+      const res = await createHook.result.current.mutateAsync({
+        effective_from: "2026-01-01T00:00:00Z",
+        fx_vnd_per_usd: 1,
+        k: null,
+        floor_vnd: null,
+        monthly_fee_vnd: null,
+        notice_days: null,
+      });
+      expect(res).toEqual(pricingRow);
+    });
+    expect(calls.find((c) => c.method === "POST")).toMatchObject({
+      path: "/api/platform/managed-agents/pricing",
+      body: {
+        effective_from: "2026-01-01T00:00:00Z",
+        fx_vnd_per_usd: 1,
+        k: null,
+        floor_vnd: null,
+        monthly_fee_vnd: null,
+        notice_days: null,
+      },
+    });
+
+    const invalidatedKeys = invalidateSpy.mock.calls.map(([arg]) => (arg as { queryKey: QueryKey }).queryKey);
+    expect(invalidatedKeys).toContainEqual(platformKeys.managedAgentPricing());
+  });
+
+  it("switches an agent to metering and refetches the managed-agent list", async () => {
+    const managedAgent = {
+      agent_id: agentId,
+      workspace_id: "00000000-0000-4000-8000-000000000001",
+      workspace_name: "Test workspace 1",
+      runtime_id: "00000000-0000-4000-8000-000000000002",
+      billing_mode: "metered",
+      status: "active",
+      free_task_cap: 1,
+      metered_from: "2026-02-01T00:00:00Z",
+      created_at: "2026-01-01T00:00:00Z",
+    };
+    const calls = stubFetch({
+      [`POST /api/platform/managed-agents/${agentId}/metering`]: json(200, { managed_agent: managedAgent }),
+    });
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const hook = renderHook(() => useScheduleManagedAgentMetering(), { wrapper });
+    await act(async () => {
+      const res = await hook.result.current.mutateAsync({ agentId });
+      expect(res.metered_from).toBe("2026-02-01T00:00:00Z");
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: "POST", path: `/api/platform/managed-agents/${agentId}/metering` });
+
+    const invalidatedKeys = invalidateSpy.mock.calls.map(([arg]) => (arg as { queryKey: QueryKey }).queryKey);
+    expect(invalidatedKeys).toContainEqual(platformKeys.managedAgents());
+  });
+
+  it("reads a period's report only once a period is set", async () => {
+    const calls = stubFetch({
+      "GET /api/platform/managed-agents/margin": json(200, { period: "2026-01", agents: [marginRow] }),
+    });
+    const { wrapper } = setup();
+
+    const idle = renderHook(() => useManagedAgentMargin(null), { wrapper });
+    expect(idle.result.current.fetchStatus).toBe("idle");
+    expect(calls).toHaveLength(0);
+
+    const hook = renderHook(() => useManagedAgentMargin("2026-01"), { wrapper });
+    await waitFor(() => expect(hook.result.current.isSuccess).toBe(true));
+    expect(hook.result.current.data).toEqual([marginRow]);
+    expect(calls[0]).toMatchObject({ path: "/api/platform/managed-agents/margin", search: "?period=2026-01" });
+  });
+
+  it("sets the infra cost of one agent and refreshes that period's report", async () => {
+    const calls = stubFetch({
+      [`PUT /api/platform/managed-agents/margin/2026-01/${agentId}/infra`]: json(200, {
+        margin: { ...marginRow, infra_cost_vnd: 1 },
+      }),
+    });
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const hook = renderHook(() => useSetManagedAgentInfra(), { wrapper });
+    await act(async () => {
+      const res = await hook.result.current.mutateAsync({ period: "2026-01", agentId, infra_cost_vnd: 1 });
+      expect(res.infra_cost_vnd).toBe(1);
+    });
+    expect(calls[0]).toMatchObject({ method: "PUT", body: { infra_cost_vnd: 1 } });
+
+    const invalidatedKeys = invalidateSpy.mock.calls.map(([arg]) => (arg as { queryKey: QueryKey }).queryKey);
+    expect(invalidatedKeys).toContainEqual(platformKeys.managedAgentMargin("2026-01"));
+  });
+
+  it("closes a period and returns the count the server answered with", async () => {
+    const calls = stubFetch({
+      "POST /api/platform/managed-agents/margin/2026-01/close": json(200, { closed: 2 }),
+    });
+    const { queryClient, wrapper } = setup();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    const hook = renderHook(() => useCloseManagedAgentPeriod(), { wrapper });
+    await act(async () => {
+      const res = await hook.result.current.mutateAsync({ period: "2026-01" });
+      expect(res).toEqual({ closed: 2 });
+    });
+    expect(calls[0]).toMatchObject({ method: "POST", path: "/api/platform/managed-agents/margin/2026-01/close" });
+
+    const invalidatedKeys = invalidateSpy.mock.calls.map(([arg]) => (arg as { queryKey: QueryKey }).queryKey);
+    expect(invalidatedKeys).toContainEqual(platformKeys.managedAgentMargin("2026-01"));
+  });
+
+  it("rejects a close answer whose count is not a number", async () => {
+    stubFetch({
+      "POST /api/platform/managed-agents/margin/2026-01/close": json(200, { closed: "two" }),
+    });
+    const { wrapper } = setup();
+
+    const hook = renderHook(() => useCloseManagedAgentPeriod(), { wrapper });
+    await act(async () => {
+      await expect(hook.result.current.mutateAsync({ period: "2026-01" })).rejects.toThrow();
     });
   });
 });

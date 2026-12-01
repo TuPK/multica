@@ -945,6 +945,7 @@ SELECT
     DATE(bucket_hour AT TIME ZONE $2::text) AS date,
     LOWER(provider) AS provider,
     model,
+    agent_id,
     SUM(input_tokens)::bigint        AS input_tokens,
     SUM(output_tokens)::bigint       AS output_tokens,
     SUM(cache_read_tokens)::bigint   AS cache_read_tokens,
@@ -966,7 +967,7 @@ WHERE h.workspace_id = $1
       OR ($6::text = 'standalone' AND h.squad_id IS NULL)
       OR ($6::text = 'squad' AND h.squad_id = $7::uuid)
   )
-GROUP BY DATE(bucket_hour AT TIME ZONE $2::text), LOWER(provider), model
+GROUP BY DATE(bucket_hour AT TIME ZONE $2::text), LOWER(provider), model, agent_id
 ORDER BY DATE(bucket_hour AT TIME ZONE $2::text) DESC, LOWER(provider), model
 `
 
@@ -984,6 +985,7 @@ type ListDashboardUsageDailyRow struct {
 	Date                     pgtype.Date `json:"date"`
 	Provider                 string      `json:"provider"`
 	Model                    string      `json:"model"`
+	AgentID                  pgtype.UUID `json:"agent_id"`
 	InputTokens              int64       `json:"input_tokens"`
 	OutputTokens             int64       `json:"output_tokens"`
 	CacheReadTokens          int64       `json:"cache_read_tokens"`
@@ -1034,6 +1036,7 @@ func (q *Queries) ListDashboardUsageDaily(ctx context.Context, arg ListDashboard
 			&i.Date,
 			&i.Provider,
 			&i.Model,
+			&i.AgentID,
 			&i.InputTokens,
 			&i.OutputTokens,
 			&i.CacheReadTokens,

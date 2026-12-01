@@ -159,6 +159,13 @@ export const AUDIT_ACTIONS = [
   "einvoice.failed",
   "einvoice.replaced",
   "einvoice.retried",
+  "managed_agent.create",
+  "managed_agent.update",
+  "managed_agent.free_task_cap",
+  "managed_agent.pause",
+  "managed_agent.resume",
+  "managed_agent.metering_scheduled",
+  "managed_agent.period_closed",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -2061,4 +2068,152 @@ export function parseTrialExtensionResult(data: unknown): TrialExtensionResult |
   return parseWithFallback<TrialExtensionResult | null>(data, TrialExtensionResultSchema, null, {
     endpoint: "POST /api/platform/users/trial-extensions",
   });
+}
+
+// Managed agents (Phase 1): one row per agent the operator runs in a customer
+// workspace. The list never carries the model, custom args, env or MCP config.
+
+export const MANAGED_AGENT_BILLING_MODES = ["free", "metered"] as const;
+export const MANAGED_AGENT_STATUSES = ["active", "paused"] as const;
+export type ManagedAgentBillingMode = (typeof MANAGED_AGENT_BILLING_MODES)[number] | "unknown";
+export type ManagedAgentStatus = (typeof MANAGED_AGENT_STATUSES)[number] | "unknown";
+
+export const ManagedAgentSchema = z.object({
+  agent_id: z.string(),
+  workspace_id: text,
+  workspace_name: text,
+  runtime_id: text,
+  billing_mode: enumOf(MANAGED_AGENT_BILLING_MODES),
+  status: enumOf(MANAGED_AGENT_STATUSES),
+  free_task_cap: count,
+  metered_from: nullableText,
+  created_at: text,
+});
+export type ManagedAgent = z.output<typeof ManagedAgentSchema>;
+
+export const ManagedAgentListSchema = z.object({
+  managed_agents: z.array(ManagedAgentSchema).default([]),
+});
+export type ManagedAgentList = z.output<typeof ManagedAgentListSchema>;
+
+// Create, update, pause and resume all answer with the row they changed.
+export const ManagedAgentResponseSchema = z.object({
+  managed_agent: ManagedAgentSchema,
+});
+export type ManagedAgentResponse = z.output<typeof ManagedAgentResponseSchema>;
+
+export function parseManagedAgentList(data: unknown): ManagedAgentList {
+  return parseWithFallback<ManagedAgentList>(data, ManagedAgentListSchema, { managed_agents: [] }, {
+    endpoint: "GET /api/platform/managed-agents",
+  });
+}
+
+export function parseManagedAgentResponse(data: unknown, endpoint: string): ManagedAgent | null {
+  const parsed = parseWithFallback<ManagedAgentResponse | null>(data, ManagedAgentResponseSchema, null, {
+    endpoint,
+  });
+  return parsed?.managed_agent ?? null;
+}
+
+// Managed agents (Phase 2): price rules, profit report and period close. A null
+// money or rate field means the operator has not set it; the console shows that
+// as "not set", never as zero.
+
+export const MANAGED_AGENT_PRICING_STATES = ["scheduled", "active", "superseded"] as const;
+export const MANAGED_AGENT_MARGIN_STATUSES = ["open", "closed"] as const;
+export type ManagedAgentPricingState = (typeof MANAGED_AGENT_PRICING_STATES)[number] | "unknown";
+export type ManagedAgentMarginStatus = (typeof MANAGED_AGENT_MARGIN_STATUSES)[number] | "unknown";
+
+const nullableNumber = z.number().nullable().default(null);
+
+export const ManagedAgentPricingSchema = z.object({
+  id: text,
+  effective_from: text,
+  fx_vnd_per_usd: nullableNumber,
+  k: nullableNumber,
+  floor_vnd: nullableNumber,
+  monthly_fee_vnd: nullableNumber,
+  notice_days: nullableNumber,
+  state: enumOf(MANAGED_AGENT_PRICING_STATES),
+  created_at: text,
+});
+export type ManagedAgentPricing = z.output<typeof ManagedAgentPricingSchema>;
+
+export const ManagedAgentPricingListSchema = z.object({
+  pricing: z.array(ManagedAgentPricingSchema).default([]),
+});
+export type ManagedAgentPricingList = z.output<typeof ManagedAgentPricingListSchema>;
+
+// Create answers with the row it added; existing rows are never changed.
+export const ManagedAgentPricingResponseSchema = z.object({
+  pricing: ManagedAgentPricingSchema,
+});
+
+export const ManagedAgentMarginRowSchema = z.object({
+  agent_id: text,
+  workspace_id: text,
+  workspace_name: text,
+  status: enumOf(MANAGED_AGENT_MARGIN_STATUSES),
+  revenue_vnd: count,
+  model_cost_vnd: count,
+  infra_cost_vnd: nullableNumber,
+  profit_vnd: nullableNumber,
+  // profit / revenue as a fraction, not a percentage.
+  margin: nullableNumber,
+});
+export type ManagedAgentMarginRow = z.output<typeof ManagedAgentMarginRowSchema>;
+
+export const ManagedAgentMarginListSchema = z.object({
+  period: text,
+  agents: z.array(ManagedAgentMarginRowSchema).default([]),
+});
+export type ManagedAgentMarginList = z.output<typeof ManagedAgentMarginListSchema>;
+
+// Setting the infra cost answers with the refreshed row of that agent.
+export const ManagedAgentMarginRowResponseSchema = z.object({
+  margin: ManagedAgentMarginRowSchema,
+});
+
+export const ManagedAgentPeriodCloseSchema = z.object({
+  closed: count,
+});
+export type ManagedAgentPeriodClose = z.output<typeof ManagedAgentPeriodCloseSchema>;
+
+export function parseManagedAgentPricingList(data: unknown): ManagedAgentPricingList {
+  return parseWithFallback<ManagedAgentPricingList>(data, ManagedAgentPricingListSchema, { pricing: [] }, {
+    endpoint: "GET /api/platform/managed-agents/pricing",
+  });
+}
+
+export function parseManagedAgentPricingResponse(data: unknown, endpoint: string): ManagedAgentPricing | null {
+  const parsed = parseWithFallback<z.output<typeof ManagedAgentPricingResponseSchema> | null>(
+    data,
+    ManagedAgentPricingResponseSchema,
+    null,
+    { endpoint },
+  );
+  return parsed?.pricing ?? null;
+}
+
+export function parseManagedAgentMarginList(data: unknown): ManagedAgentMarginList {
+  return parseWithFallback<ManagedAgentMarginList>(data, ManagedAgentMarginListSchema, { period: "", agents: [] }, {
+    endpoint: "GET /api/platform/managed-agents/margin",
+  });
+}
+
+export function parseManagedAgentMarginRowResponse(
+  data: unknown,
+  endpoint: string,
+): ManagedAgentMarginRow | null {
+  const parsed = parseWithFallback<z.output<typeof ManagedAgentMarginRowResponseSchema> | null>(
+    data,
+    ManagedAgentMarginRowResponseSchema,
+    null,
+    { endpoint },
+  );
+  return parsed?.margin ?? null;
+}
+
+export function parseManagedAgentPeriodClose(data: unknown, endpoint: string): ManagedAgentPeriodClose | null {
+  return parseWithFallback<ManagedAgentPeriodClose | null>(data, ManagedAgentPeriodCloseSchema, null, { endpoint });
 }

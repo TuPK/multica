@@ -481,6 +481,12 @@ var concurrentIndexCleanups = map[string]string{
 	"537_issue_duplicate_of_index":                              "idx_issue_duplicate_of",
 	"1146_cli_device_login_device_code_uidx":                    "cli_device_login_device_code_uidx",
 	"1147_cli_device_login_user_code_idx":                       "cli_device_login_user_code_idx",
+	"1152_managed_agent_agent_uidx":                             "managed_agent_agent_uidx",
+	"1153_managed_agent_workspace_idx":                          "managed_agent_workspace_idx",
+	"1155_managed_agent_task_charge_task_uidx":                  "managed_agent_task_charge_task_uidx",
+	"1156_managed_agent_task_charge_period_idx":                 "managed_agent_task_charge_period_idx",
+	"1158_managed_agent_pricing_effective_uidx":                 "managed_agent_pricing_effective_uidx",
+	"1160_managed_agent_period_uidx":                            "managed_agent_period_uidx",
 }
 
 // concurrentDownIndexCleanups covers every migration whose down direction

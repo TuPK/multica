@@ -36,6 +36,13 @@ import {
   parseVerifyCodeResponse,
   parseResetMfaResponse,
   parseTrialExtensionResult,
+  parseManagedAgentList,
+  parseManagedAgentResponse,
+  parseManagedAgentPricingList,
+  parseManagedAgentPricingResponse,
+  parseManagedAgentMarginList,
+  parseManagedAgentMarginRowResponse,
+  parseManagedAgentPeriodClose,
   parsePutSubscriptionResponse,
   parseBillingProfile,
   parseBillingProfileVerifyResponse,
@@ -160,6 +167,10 @@ import {
   type LegalHoldScopeKind,
   type LegalHold,
   type LegalHoldList,
+  type ManagedAgent,
+  type ManagedAgentPricing,
+  type ManagedAgentMarginRow,
+  type ManagedAgentPeriodClose,
 } from "./schemas";
 
 export type {
@@ -368,6 +379,9 @@ export const platformKeys = {
   quotaRequest: (id: string) => ["platform", "quota-requests", "detail", id] as const,
   approvals: () => ["platform", "approvals"] as const,
   signupApprovals: () => ["platform", "signup-approvals"] as const,
+  managedAgents: () => ["platform", "managed-agents"] as const,
+  managedAgentPricing: () => ["platform", "managed-agents", "pricing"] as const,
+  managedAgentMargin: (period: string) => ["platform", "managed-agents", "margin", period] as const,
   legalHolds: () => ["platform", "legal-holds"] as const,
   workspace: (id: string) => ["platform", "workspaces", "detail", id] as const,
   workspaceUsage: (id: string) => ["platform", "workspaces", "usage", id] as const,
@@ -2784,5 +2798,204 @@ export function useDecideSignupApproval() {
     },
     onSuccess: () =>
       invalidateAll(queryClient, [platformKeys.signupApprovals(), platformKeys.audits()]),
+  });
+}
+
+// Managed agents (Phase 1)
+
+/** Body of `POST /managed-agents`. `description` is sent only when the operator wrote one. */
+export interface CreateManagedAgentInput {
+  workspace_id: string;
+  runtime_id: string;
+  name: string;
+  model: string;
+  free_task_cap: number;
+  description?: string;
+}
+
+/** Variables of `PATCH /managed-agents/{agent_id}`; only the fields given are sent. */
+export interface UpdateManagedAgentInput {
+  agentId: string;
+  free_task_cap?: number;
+  name?: string;
+  model?: string;
+}
+
+/** Every managed-agent write refetches the list, which is the only screen that shows these rows. */
+function invalidateManagedAgents(queryClient: QueryClient) {
+  return invalidateAll(queryClient, [platformKeys.managedAgents(), platformKeys.audits()]);
+}
+
+/** Managed agents across all customer workspaces. */
+export function useManagedAgents(enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.managedAgents(),
+    enabled,
+    queryFn: async ({ signal }): Promise<ManagedAgent[]> =>
+      parseManagedAgentList(await platformFetch("/managed-agents", { signal })).managed_agents,
+  });
+}
+
+/** Create a managed agent in a customer workspace on one of that workspace's runtimes. */
+export function useCreateManagedAgent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: CreateManagedAgentInput): Promise<ManagedAgent> => {
+      const res = await platformFetch("/managed-agents", { method: "POST", body: vars });
+      return orMalformed(parseManagedAgentResponse(res, "POST /api/platform/managed-agents"));
+    },
+    onSuccess: () => invalidateManagedAgents(queryClient),
+  });
+}
+
+/** Change the free task cap, name, or model of a managed agent. */
+export function useUpdateManagedAgent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ agentId, ...patch }: UpdateManagedAgentInput): Promise<ManagedAgent> => {
+      const res = await platformFetch(`/managed-agents/${pathSegment(agentId)}`, {
+        method: "PATCH",
+        body: patch,
+      });
+      return orMalformed(
+        parseManagedAgentResponse(res, "PATCH /api/platform/managed-agents/{agent_id}"),
+      );
+    },
+    onSuccess: () => invalidateManagedAgents(queryClient),
+  });
+}
+
+function useManagedAgentLifecycle(action: "pause" | "resume") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { agentId: string }): Promise<ManagedAgent> => {
+      const res = await platformFetch(`/managed-agents/${pathSegment(vars.agentId)}/${action}`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parseManagedAgentResponse(res, `POST /api/platform/managed-agents/{agent_id}/${action}`),
+      );
+    },
+    onSuccess: () => invalidateManagedAgents(queryClient),
+  });
+}
+
+/** Pause a managed agent. */
+export function usePauseManagedAgent() {
+  return useManagedAgentLifecycle("pause");
+}
+
+/** Resume a paused managed agent. */
+export function useResumeManagedAgent() {
+  return useManagedAgentLifecycle("resume");
+}
+
+// Managed agents (Phase 2)
+
+/** Body of `POST /managed-agents/pricing`. A value that is not set is sent as null. */
+export interface CreateManagedAgentPricingInput {
+  effective_from: string;
+  fx_vnd_per_usd: number | null;
+  k: number | null;
+  floor_vnd: number | null;
+  monthly_fee_vnd: number | null;
+  notice_days: number | null;
+}
+
+/** A write adds a price row, so the pricing list and the audit log are the views to refresh. */
+function invalidateManagedAgentPricing(queryClient: QueryClient) {
+  return invalidateAll(queryClient, [platformKeys.managedAgentPricing(), platformKeys.audits()]);
+}
+
+/** Infra and close change one period's profit report, so only that period's query refetches. */
+function invalidateManagedAgentMargin(queryClient: QueryClient, period: string) {
+  return invalidateAll(queryClient, [platformKeys.managedAgentMargin(period), platformKeys.audits()]);
+}
+
+/** Price rules, newest first. */
+export function useManagedAgentPricing() {
+  return useQuery({
+    queryKey: platformKeys.managedAgentPricing(),
+    queryFn: async ({ signal }): Promise<ManagedAgentPricing[]> =>
+      parseManagedAgentPricingList(await platformFetch("/managed-agents/pricing", { signal })).pricing,
+  });
+}
+
+/** Add a price rule. Existing rows are never changed. */
+export function useCreateManagedAgentPricing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: CreateManagedAgentPricingInput): Promise<ManagedAgentPricing> => {
+      const res = await platformFetch("/managed-agents/pricing", { method: "POST", body: vars });
+      return orMalformed(parseManagedAgentPricingResponse(res, "POST /api/platform/managed-agents/pricing"));
+    },
+    onSuccess: () => invalidateManagedAgentPricing(queryClient),
+  });
+}
+
+/** Switch a free agent to metering. The switch takes effect after the notice period. */
+export function useScheduleManagedAgentMetering() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { agentId: string }): Promise<ManagedAgent> => {
+      const res = await platformFetch(`/managed-agents/${pathSegment(vars.agentId)}/metering`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parseManagedAgentResponse(res, "POST /api/platform/managed-agents/{agent_id}/metering"),
+      );
+    },
+    onSuccess: () => invalidateManagedAgents(queryClient),
+  });
+}
+
+/** The profit report of one UTC month (`YYYY-MM`). The query waits until a period is set. */
+export function useManagedAgentMargin(period: string | null) {
+  return useQuery({
+    queryKey: platformKeys.managedAgentMargin(period ?? ""),
+    enabled: Boolean(period),
+    queryFn: async ({ signal }): Promise<ManagedAgentMarginRow[]> =>
+      parseManagedAgentMarginList(
+        await platformFetch(`/managed-agents/margin${queryString({ period: period ?? undefined })}`, { signal }),
+      ).agents,
+  });
+}
+
+export interface SetManagedAgentInfraInput {
+  period: string;
+  agentId: string;
+  infra_cost_vnd: number;
+}
+
+/** Enter the infra cost of one agent for an open period. */
+export function useSetManagedAgentInfra() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: SetManagedAgentInfraInput): Promise<ManagedAgentMarginRow> => {
+      const res = await platformFetch(
+        `/managed-agents/margin/${pathSegment(vars.period)}/${pathSegment(vars.agentId)}/infra`,
+        { method: "PUT", body: { infra_cost_vnd: vars.infra_cost_vnd } },
+      );
+      return orMalformed(
+        parseManagedAgentMarginRowResponse(res, "PUT /api/platform/managed-agents/margin/{period}/{agent_id}/infra"),
+      );
+    },
+    onSuccess: (_row, vars) => invalidateManagedAgentMargin(queryClient, vars.period),
+  });
+}
+
+/** Close a period. Its revenue and model cost freeze and the revenue joins the usage invoices. */
+export function useCloseManagedAgentPeriod() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { period: string }): Promise<ManagedAgentPeriodClose> => {
+      const res = await platformFetch(`/managed-agents/margin/${pathSegment(vars.period)}/close`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parseManagedAgentPeriodClose(res, "POST /api/platform/managed-agents/margin/{period}/close"),
+      );
+    },
+    onSuccess: (_result, vars) => invalidateManagedAgentMargin(queryClient, vars.period),
   });
 }

@@ -106,6 +106,10 @@ type AgentResponse struct {
 	HasCustomEnv      bool `json:"has_custom_env"`
 	CustomEnvKeyCount int  `json:"custom_env_key_count"`
 	McpConfigRedacted bool `json:"mcp_config_redacted"`
+	// Managed is true for an agent the operator manages in this workspace
+	//. It is set only while the managed_agents flag is
+	// on and is omitted otherwise.
+	Managed bool `json:"managed,omitempty"`
 	// CustomArgsRedacted reports that credential values in custom_args were
 	// replaced by "****" for this caller (same gate as mcp_config).
 	CustomArgsRedacted bool   `json:"custom_args_redacted,omitempty"`
@@ -211,7 +215,7 @@ func (h *Handler) agentToResponse(a db.Agent) AgentResponse {
 	// owner-only gate below can decide.
 	composioAllowlist := a.ComposioToolkitAllowlist
 
-	return AgentResponse{
+	resp := AgentResponse{
 		ID:                       uuidToString(a.ID),
 		WorkspaceID:              uuidToString(a.WorkspaceID),
 		RuntimeID:                uuidToString(a.RuntimeID),
@@ -248,6 +252,8 @@ func (h *Handler) agentToResponse(a db.Agent) AgentResponse {
 		ArchivedAt:               timestampToPtr(a.ArchivedAt),
 		ArchivedBy:               uuidToPtr(a.ArchivedBy),
 	}
+	resp.Managed = h.agentIsManaged(a.ID)
+	return resp
 }
 
 // maskGatewayToken replaces runtime_config.gateway.token with the public
@@ -1391,6 +1397,7 @@ func (h *Handler) ListAgents(w http.ResponseWriter, r *http.Request) {
 		} else if actsAsAgent(r, actorType) || uuidToString(a.OwnerID) != userID {
 			redactComposioToolkitAllowlist(&resp)
 		}
+		h.redactManagedAgentForViewer(r, &resp)
 		visible = append(visible, resp)
 	}
 
@@ -1454,6 +1461,7 @@ func (h *Handler) GetAgent(w http.ResponseWriter, r *http.Request) {
 // mcp_config and composio_toolkit_allowlist to resp.
 func (h *Handler) redactAgentSecretsForViewer(r *http.Request, agent db.Agent, actorType, userID string, resp *AgentResponse) error {
 	ctx := r.Context()
+	h.redactManagedAgentForViewer(r, resp)
 	ws, err := h.Queries.GetWorkspace(ctx, agent.WorkspaceID)
 	if err != nil {
 		return err
@@ -2095,6 +2103,11 @@ func (h *Handler) CreateAgent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, failure.Status, failure.Message)
 		return
 	}
+	if err := h.insertManagedAgentRow(r, qtx, created, runtime); err != nil {
+		slog.Warn("create agent: managed row failed", append(logger.RequestAttrs(r), "error", err, "workspace_id", workspaceID)...)
+		writeError(w, http.StatusInternalServerError, "failed to create managed agent")
+		return
+	}
 	if err := h.recordAgentCreated(r, qtx, created, "api"); err != nil {
 		slog.Warn("create agent: audit failed", append(logger.RequestAttrs(r), "error", err, "workspace_id", workspaceID)...)
 		writeError(w, http.StatusInternalServerError, "failed to create agent")
@@ -2231,6 +2244,11 @@ func broadcastAgentResponse(resp AgentResponse) AgentResponse {
 	out := resp
 	redactMcpConfig(&out)
 	redactComposioToolkitAllowlist(&out)
+	// A managed agent's fields are hidden from every subscriber, the operator
+	// included: the broadcast is shared, and a member's client must not get them.
+	if out.Managed {
+		hideManagedAgentFields(&out)
+	}
 	// Belt-and-suspenders: agentToResponse already masks gateway.token on
 	// every read, so by the time a response reaches this broadcast helper
 	// the field is already "***". Re-mask anyway so a future refactor that
@@ -2370,6 +2388,10 @@ func (h *Handler) canManageAgent(w http.ResponseWriter, r *http.Request, agent d
 	isAgentOwner := h.requestIsUser(r, agent.OwnerID)
 	if !isAdmin && !isAgentOwner {
 		writeError(w, http.StatusForbidden, "only the agent owner can manage this agent")
+		return false
+	}
+	if !h.managedWriteAllowed(r, agent) {
+		writeError(w, http.StatusForbidden, "only the managed agent operator can change this agent")
 		return false
 	}
 	return true

@@ -37,6 +37,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/jobs"
 	"github.com/TuPK/multica/platform-management/internal/lifecycle"
 	"github.com/TuPK/multica/platform-management/internal/mailer"
+	"github.com/TuPK/multica/platform-management/internal/managedagent"
 	"github.com/TuPK/multica/platform-management/internal/memberrequest"
 	"github.com/TuPK/multica/platform-management/internal/mfa"
 	"github.com/TuPK/multica/platform-management/internal/money"
@@ -152,6 +153,7 @@ func run() error {
 	var welcomeMail accountrequest.WelcomeMailer
 	var deletionMail deletionrequest.DeletionMailer
 	var signupApprovalMail signupapproval.Mailer
+	var meteringMail managedagent.MeteringMailer
 	if cfg.Email.Provider != "" {
 		m, err := mailer.New(cfg.Email, &http.Client{Timeout: mailHTTPTimeout}, smtpDialer, slog.Default())
 		if err != nil {
@@ -162,6 +164,7 @@ func run() error {
 		welcomeMail = m
 		deletionMail = m
 		signupApprovalMail = m
+		meteringMail = m
 	}
 	accountCache := accountcache.NewCache(rdb)
 	guard := accountguard.New(store, accountCache)
@@ -281,6 +284,19 @@ func run() error {
 		}
 		noticeSender = sender
 	}
+	// Managed agents (platform API Phase 1). The Delegora server API is called only
+	// when both of its settings are set; without them a create or a name or model
+	// change answers 503, and the cap, pause and resume still work.
+	var managedServer managedagent.Server
+	if cfg.ManagedAgent.Configured() {
+		managedServer = managedagent.NewClient(cfg.ManagedAgent.APIBaseURL, cfg.ManagedAgent.OperatorToken)
+	}
+	// Phase 2: the billing store, and the notice of metering to the owners and admins
+	// of a workspace. With no email provider the switch to metering is refused.
+	managedAgents := managedagent.New(managedagent.Deps{
+		Store: managedagent.NewPgxStore(pool), Server: managedServer, Log: slog.Default(),
+		Billing: managedagent.NewPgxBilling(pool), Mail: meteringMail, Contacts: lifecycle.NewPgxStore(pool),
+	})
 	consoleAPI := console.New(console.Deps{
 		RequireStaff:  auth.RequirePlatformStaff,
 		QuotaMail:     noticeSender,
@@ -305,6 +321,7 @@ func run() error {
 		}),
 		TenantStatuses: tenantstatus.New(pool, guard),
 		LegalHolds:      legalhold.New(pool),
+		ManagedAgents:   managedAgents,
 		Accounts: accountrequest.New(accountrequest.Deps{
 			Runner: accountrequest.NewPgxRunner(pool), Reader: accountrequest.NewPgxReader(pool),
 			Plans: plan.NewPgxReader(pool), Limiter: platformauth.NewRedisLimiter(rdb),

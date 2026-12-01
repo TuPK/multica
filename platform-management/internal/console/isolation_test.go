@@ -25,6 +25,13 @@ var contentPrefixes = []string{
 
 var wordPattern = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)
 
+// managedAgentNames are the managed_agent table, its routes and its key, which
+// the console reads and writes. The
+// table holds the operator's cap and status, not workspace content. Its names
+// start with "managed" or are agent_id, so the prefix rule would match them.
+// Nothing else is exempt: agent_task_queue and every other content name still hit.
+var managedAgentNames = regexp.MustCompile(`managed[-_]agents?\b|\bagent_id\b`)
+
 var (
 	sqlLineComment  = regexp.MustCompile(`--[^\n]*`)
 	sqlBlockComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
@@ -46,6 +53,7 @@ func isContentName(word string) bool {
 
 // contentWords returns the words of text that name a content table.
 func contentWords(text string) []string {
+	text = managedAgentNames.ReplaceAllString(text, " ")
 	var out []string
 	for _, w := range wordPattern.FindAllString(text, -1) {
 		if isContentName(w) {
@@ -125,6 +133,10 @@ func TestScannerFindsContentTables(t *testing.T) {
 		{"allowed tables", `SELECT w.id, u.email, m.role, e.user_agent FROM workspace w JOIN member m ON m.workspace_id = w.id JOIN "user" u ON u.id = m.user_id JOIN audit_event e ON e.workspace_id = w.id JOIN platform_note n ON n.workspace_id = w.id`, 0},
 		{"line comment is skipped", "SELECT 1 -- never reads the issue table\nFROM workspace", 0},
 		{"block comment is skipped", `SELECT 1 /* comment on tasks */ FROM workspace`, 0},
+		{"managed_agent table is allowed", `SELECT m.agent_id FROM managed_agent m JOIN workspace w ON w.id = m.workspace_id`, 0},
+		{"managed agent route is allowed", "/api/platform/managed-agents/{agent_id}/pause", 0},
+		{"agent_identity is not the allowed key", `SELECT agent_identity FROM workspace`, 1},
+		{"agent_task_queue beside a managed row", `SELECT 1 FROM managed_agent JOIN agent_task_queue q ON q.agent_id = managed_agent.agent_id`, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := scanSQL(tc.sql); len(got) != tc.want {

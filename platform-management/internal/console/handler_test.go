@@ -107,6 +107,8 @@ func matrix() []matrixRoute {
 		{"POST", "/api/platform/deletion-requests/" + delReqID + "/cancel", "", systemTenant, 200},
 		{"POST", "/api/platform/deletion-requests/" + delReqID + "/retry", "", systemTenant, 200},
 		{"GET", "/api/platform/overview", "", all, 200},
+		// Managed agents: support and system_admin read them. A write by support is a 403, not a row here.
+		{"GET", "/api/platform/managed-agents", "", supportAdmin, 200},
 	}
 }
 
@@ -180,6 +182,11 @@ func TestWrongMethodIsNotFound(t *testing.T) {
 		{"POST", "/api/platform/audit-events"},
 		{"POST", "/api/platform/overview"},
 		{"HEAD", "/api/platform/overview"},
+		{"PUT", "/api/platform/managed-agents"},
+		{"DELETE", "/api/platform/managed-agents/" + wsID},
+		{"GET", "/api/platform/managed-agents/" + wsID},
+		{"GET", "/api/platform/managed-agents/" + wsID + "/pause"},
+		{"PATCH", "/api/platform/managed-agents"},
 	} {
 		wantUnknownRoute(t, e.do(adminID, c.method, c.path, ""))
 	}

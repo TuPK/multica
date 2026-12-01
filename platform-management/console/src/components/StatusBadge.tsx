@@ -35,12 +35,16 @@ const STATUS_CONFIG: Record<string, StatusPresentation> = {
   resolved: { kind: "quiet", label: "Resolved", dotVariant: "success", textColor: "primary" },
   verified: { kind: "quiet", label: "Verified", dotVariant: "success", textColor: "primary" },
   approved: { kind: "quiet", label: "Approved", dotVariant: "success", textColor: "primary" },
+  open: { kind: "quiet", label: "Open", dotVariant: "accent", textColor: "primary" },
 
   // Inactive / neutral operational states — quiet dot + secondary text
   read_only: { kind: "quiet", label: "Read-only", dotVariant: "neutral", textColor: "secondary" },
   deleted: { kind: "quiet", label: "Deleted", dotVariant: "neutral", textColor: "secondary" },
   archived: { kind: "quiet", label: "Archived", dotVariant: "neutral", textColor: "secondary" },
   inactive: { kind: "quiet", label: "Inactive", dotVariant: "neutral", textColor: "secondary" },
+  paused: { kind: "quiet", label: "Paused", dotVariant: "neutral", textColor: "secondary" },
+  superseded: { kind: "quiet", label: "Superseded", dotVariant: "neutral", textColor: "secondary" },
+  closed: { kind: "quiet", label: "Closed", dotVariant: "neutral", textColor: "secondary" },
   expired: { kind: "quiet", label: "Expired", dotVariant: "neutral", textColor: "secondary" },
   canceled: { kind: "quiet", label: "Canceled", dotVariant: "neutral", textColor: "secondary" },
   cancelled: { kind: "quiet", label: "Cancelled", dotVariant: "neutral", textColor: "secondary" },

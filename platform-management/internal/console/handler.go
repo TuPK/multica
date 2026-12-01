@@ -93,6 +93,8 @@ type Deps struct {
 	TenantStatuses TenantStatuses
 	// LegalHolds places and releases legal holds (spec R6 section 3c.7).
 	LegalHolds LegalHolds
+	// ManagedAgents serves the managed agent routes. *managedagent.Service is one.
+	ManagedAgents ManagedAgentOps
 	// Einvoices serves the retry route. *invoice.Service is one.
 	Einvoices EinvoiceOps
 	Logins    LoginLookup
@@ -250,6 +252,35 @@ func routeTable() []routeSpec {
 		{base + "/deletion-requests/{id}", staff.ActionDeletionRequestsRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getDeletionRequest}},
 		{base + "/deletion-requests/{id}/cancel", staff.ActionDeletionRequestsAct, nil, map[string]handlerFunc{http.MethodPost: (*Handler).cancelDeletionRequest}},
 		{base + "/deletion-requests/{id}/retry", staff.ActionDeletionRequestsAct, nil, map[string]handlerFunc{http.MethodPost: (*Handler).retryDeletionRequest}},
+		// The managed agent write routes admit the roles that may read them: a write by
+		// support reaches its handler and gets 403 forbidden, not the flat 404.
+		{base + "/managed-agents", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodGet:  (*Handler).listManagedAgents,
+			http.MethodPost: (*Handler).createManagedAgent,
+		}},
+		{base + "/managed-agents/{agent_id}", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodPatch: (*Handler).updateManagedAgent,
+		}},
+		{base + "/managed-agents/{agent_id}/pause", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{http.MethodPost: (*Handler).pauseManagedAgent}},
+		{base + "/managed-agents/{agent_id}/resume", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{http.MethodPost: (*Handler).resumeManagedAgent}},
+		// Phase 2 billing routes. As in Phase 1, the write routes admit the roles that may
+		// read them, and the handler answers a write by support with 403 forbidden.
+		{base + "/managed-agents/pricing", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodGet:  (*Handler).listManagedPricing,
+			http.MethodPost: (*Handler).createManagedPricing,
+		}},
+		{base + "/managed-agents/{agent_id}/metering", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodPost: (*Handler).switchManagedMetering,
+		}},
+		{base + "/managed-agents/margin", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodGet: (*Handler).getManagedMargin,
+		}},
+		{base + "/managed-agents/margin/{period}/close", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodPost: (*Handler).closeManagedPeriod,
+		}},
+		{base + "/managed-agents/margin/{period}/{agent_id}/infra", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
+			http.MethodPut: (*Handler).setManagedInfra,
+		}},
 		{base + "/overview", staff.ActionOverviewRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).overview}},
 	}
 }

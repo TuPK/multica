@@ -394,6 +394,35 @@ vi.mock("./api/hooks", () => ({
     fetchNextPage: vi.fn(),
     isFetchingNextPage: false,
   }),
+  useManagedAgents: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  useCreateManagedAgent: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateManagedAgent: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePauseManagedAgent: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useResumeManagedAgent: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useScheduleManagedAgentMetering: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useManagedAgentPricing: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  useCreateManagedAgentPricing: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useManagedAgentMargin: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  useSetManagedAgentInfra: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCloseManagedAgentPeriod: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRuntime: (id: string) => ({
     data: {
       id,
@@ -567,6 +596,7 @@ describe("App", () => {
       { buttonName: /^Users$/i, expectedPath: "/users", headingName: "Users" },
       { buttonName: /^Resources$/i, expectedPath: "/resources", headingName: "Resources" },
       { buttonName: /^Runtimes$/i, expectedPath: "/runtimes", headingName: "Runtimes" },
+      { buttonName: /^Managed agents$/i, expectedPath: "/managed-agents", headingName: "Managed agents" },
       { buttonName: /^Deletion requests$/i, expectedPath: "/deletion-requests", headingName: "Deletion requests" },
       { buttonName: /^Orders$/i, expectedPath: "/orders", headingName: "Orders" },
       { buttonName: /^Payment notices$/i, expectedPath: "/payment-notices", headingName: "Payment notices" },
@@ -798,6 +828,93 @@ describe("App", () => {
     }
   });
 
+  it("opens Managed agents from the sidebar for a system admin and hides it from other roles", () => {
+    mockUseMe.mockReturnValue({
+      data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+
+    const { unmount } = render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Main Navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /^Managed agents$/i }));
+
+    expect(window.location.pathname).toBe("/managed-agents");
+    expect(screen.getByRole("heading", { name: "Managed agents" })).toBeInTheDocument();
+    expect(screen.getByText("No managed agents")).toBeInTheDocument();
+    unmount();
+
+    for (const role of ["admin", "support", "billing"] as const) {
+      mockUseMe.mockReturnValue({
+        data: { user_id: `u-${role}`, email: `${role}@example.com`, role, tenant_id: role === "admin" ? "t-1" : null },
+        isLoading: false,
+        refetch: vi.fn(),
+      });
+      const again = render(<App />);
+      const otherNav = screen.getByRole("navigation", { name: "Main Navigation" });
+      expect(within(otherNav).queryByRole("button", { name: /^Managed agents$/i })).not.toBeInTheDocument();
+      again.unmount();
+    }
+  });
+
+  it("opens Managed agent pricing from the sidebar and shows its empty state", () => {
+    mockUseMe.mockReturnValue({
+      data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+
+    const { unmount } = render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Main Navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /^Managed agent pricing$/i }));
+
+    expect(window.location.pathname).toBe("/managed-agents/pricing");
+    expect(screen.getByRole("heading", { name: "Managed agent pricing" })).toBeInTheDocument();
+    expect(screen.getByText("No pricing rows")).toBeInTheDocument();
+    unmount();
+
+    for (const role of ["admin", "support", "billing"] as const) {
+      mockUseMe.mockReturnValue({
+        data: { user_id: `u-${role}`, email: `${role}@example.com`, role, tenant_id: role === "admin" ? "t-1" : null },
+        isLoading: false,
+        refetch: vi.fn(),
+      });
+      const again = render(<App />);
+      const otherNav = screen.getByRole("navigation", { name: "Main Navigation" });
+      expect(within(otherNav).queryByRole("button", { name: /^Managed agent pricing$/i })).not.toBeInTheDocument();
+      again.unmount();
+    }
+  });
+
+  it("opens Managed agent profit from the sidebar and shows its period picker", () => {
+    mockUseMe.mockReturnValue({
+      data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+
+    const { unmount } = render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Main Navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /^Managed agent profit$/i }));
+
+    expect(window.location.pathname).toBe("/managed-agents/margin");
+    expect(screen.getByRole("heading", { name: "Managed agent profit" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /Period \(UTC, YYYY-MM\)/i })).toBeInTheDocument();
+    unmount();
+
+    for (const role of ["admin", "support", "billing"] as const) {
+      mockUseMe.mockReturnValue({
+        data: { user_id: `u-${role}`, email: `${role}@example.com`, role, tenant_id: role === "admin" ? "t-1" : null },
+        isLoading: false,
+        refetch: vi.fn(),
+      });
+      const again = render(<App />);
+      const otherNav = screen.getByRole("navigation", { name: "Main Navigation" });
+      expect(within(otherNav).queryByRole("button", { name: /^Managed agent profit$/i })).not.toBeInTheDocument();
+      again.unmount();
+    }
+  });
+
   it("navigation items follow the role matrix for system_admin, admin, support and billing", () => {
     const cases: Array<{
       role: "system_admin" | "admin" | "support" | "billing";
@@ -813,6 +930,9 @@ describe("App", () => {
           "Users",
           "Resources",
           "Runtimes",
+          "Managed agents",
+          "Managed agent pricing",
+          "Managed agent profit",
           "Deletion requests",
           "Orders",
           "Payment notices",
@@ -843,6 +963,9 @@ describe("App", () => {
           "Audit Log",
         ],
         hidden: [
+          "Managed agents",
+          "Managed agent pricing",
+          "Managed agent profit",
           "Overview",
           "Resources",
           "Payment notices",
@@ -857,6 +980,9 @@ describe("App", () => {
         role: "support",
         visible: ["Overview", "Tenants", "Workspaces", "Users", "Runtimes", "Policy", "Audit Log"],
         hidden: [
+          "Managed agents",
+          "Managed agent pricing",
+          "Managed agent profit",
           "Resources",
           "Deletion requests",
           "Orders",
@@ -884,6 +1010,9 @@ describe("App", () => {
           "Audit Log",
         ],
         hidden: [
+          "Managed agents",
+          "Managed agent pricing",
+          "Managed agent profit",
           "Resources",
           "Runtimes",
           "Deletion requests",

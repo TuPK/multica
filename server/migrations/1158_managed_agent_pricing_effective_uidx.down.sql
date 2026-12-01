@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY IF EXISTS managed_agent_pricing_effective_uidx;

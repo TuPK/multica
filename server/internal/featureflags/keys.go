@@ -80,6 +80,15 @@ const (
 	// as off, so a newer client never offers 365 days to a server that would
 	// read days=371 as the default 30.
 	DashboardHistory365d = "dashboard_history_365d"
+	// ManagedAgents gates the managed agent surface: the operator route that creates
+	// an agent in a customer workspace, and the member-facing redaction of managed
+	// agents. Default off. While it is off the route answers 404 and no managed row
+	// is written.
+	ManagedAgents = "managed_agents"
+	// ManagedAgentsMetering gates the per-task charge and the monthly fee of
+	// metered managed agents. Default off, so a free phase runs without writing
+	// charges. The platform reads it from FF_MANAGED_AGENTS_METERING.
+	ManagedAgentsMetering = "managed_agents_metering"
 	// agentBuilderCompat is no longer a release flag. Keep publishing the key
 	// as enabled so installed desktop clients that still gate the AI creation
 	// entry on this config decision receive the permanently enabled behavior.
@@ -157,6 +166,14 @@ func IssueDescriptionLiveEnabled(ctx context.Context, flags *featureflag.Service
 
 func DashboardHistory365dEnabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, DashboardHistory365d, true)
+}
+
+func ManagedAgentsEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return flags.IsEnabled(ctx, ManagedAgents, false)
+}
+
+func ManagedAgentsMeteringEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return flags.IsEnabled(ctx, ManagedAgentsMetering, false)
 }
 
 func EvaluateFrontendPublicFlags(ctx context.Context, flags *featureflag.Service) map[string]bool {

@@ -68,6 +68,13 @@ import {
   parseApprovalList,
   parseLegalHold,
   parseLegalHoldList,
+  parseManagedAgentList,
+  parseManagedAgentResponse,
+  parseManagedAgentPricingList,
+  parseManagedAgentPricingResponse,
+  parseManagedAgentMarginList,
+  parseManagedAgentMarginRowResponse,
+  parseManagedAgentPeriodClose,
 } from "./schemas";
 
 const workspace = {
@@ -2093,5 +2100,126 @@ describe("R6 S25 resources, limit overrides and runtimes schemas", () => {
       ],
     });
     expect(deletions.requests.map((r) => r.state)).toEqual(["legal_hold", "export_timeout"]);
+  });
+});
+
+describe("managed agents schemas (Phase 1)", () => {
+  // Test values only. The row carries the fields the list response is allowed to send.
+  const row = {
+    agent_id: "00000000-0000-4000-8000-0000000000a1",
+    workspace_id: "00000000-0000-4000-8000-000000000001",
+    workspace_name: "Test workspace 1",
+    runtime_id: "00000000-0000-4000-8000-000000000002",
+    billing_mode: "free",
+    status: "active",
+    free_task_cap: 1,
+    metered_from: null,
+    created_at: "2026-01-01T00:00:00Z",
+  };
+
+  it("keeps the list fields and drops any model, args, env or MCP config a row carries", () => {
+    const list = parseManagedAgentList({
+      managed_agents: [{ ...row, model: "test-model-1", custom_args: ["--test"], env: { A: "1" }, mcp_config: {} }],
+    });
+    expect(list.managed_agents).toEqual([row]);
+    expect(list.managed_agents[0]).not.toHaveProperty("model");
+    expect(list.managed_agents[0]).not.toHaveProperty("env");
+  });
+
+  it("maps an unknown billing mode or status to unknown, and a malformed list to an empty list", () => {
+    const list = parseManagedAgentList({
+      managed_agents: [{ ...row, billing_mode: "test-future-mode", status: "test-future-status" }],
+    });
+    expect(list.managed_agents[0]?.billing_mode).toBe("unknown");
+    expect(list.managed_agents[0]?.status).toBe("unknown");
+    expect(parseManagedAgentList(null)).toEqual({ managed_agents: [] });
+    expect(parseManagedAgentList({ managed_agents: "not a list" })).toEqual({ managed_agents: [] });
+  });
+
+  it("returns the row of a create, update, pause or resume answer and null for a malformed one", () => {
+    expect(
+      parseManagedAgentResponse({ managed_agent: { ...row, metered_from: "2026-02-01T00:00:00Z" } }, "POST"),
+    ).toMatchObject({ agent_id: row.agent_id, metered_from: "2026-02-01T00:00:00Z" });
+    expect(parseManagedAgentResponse({ managed_agent: { workspace_id: "x" } }, "PATCH")).toBeNull();
+    expect(parseManagedAgentResponse(null, "POST")).toBeNull();
+  });
+});
+
+describe("managed agents pricing, profit and period schemas (Phase 2)", () => {
+  // Test values only. A null value means the operator has not set it, and it must stay null, never 0.
+  const pricing = {
+    id: "test-pricing-1",
+    effective_from: "2026-01-01T00:00:00Z",
+    fx_vnd_per_usd: 1,
+    k: 2,
+    floor_vnd: null,
+    monthly_fee_vnd: null,
+    notice_days: null,
+    state: "active",
+    created_at: "2025-12-01T00:00:00Z",
+  };
+  const marginRow = {
+    agent_id: "test-agent-1",
+    workspace_id: "test-workspace-1",
+    workspace_name: "Test workspace 1",
+    status: "open",
+    revenue_vnd: 2,
+    model_cost_vnd: 1,
+    infra_cost_vnd: null,
+    profit_vnd: null,
+    margin: null,
+  };
+
+  it("keeps unset pricing values as null, not zero", () => {
+    const list = parseManagedAgentPricingList({ pricing: [pricing] });
+    expect(list.pricing[0]).toMatchObject({
+      fx_vnd_per_usd: 1,
+      k: 2,
+      floor_vnd: null,
+      monthly_fee_vnd: null,
+      notice_days: null,
+    });
+  });
+
+  it("maps an unknown pricing state to unknown and a malformed list to no rows", () => {
+    expect(
+      parseManagedAgentPricingList({ pricing: [{ ...pricing, state: "test-future-state" }] }).pricing[0]?.state,
+    ).toBe("unknown");
+    expect(parseManagedAgentPricingList(null)).toEqual({ pricing: [] });
+  });
+
+  it("returns the row a create answered with, and null for a malformed answer", () => {
+    expect(parseManagedAgentPricingResponse({ pricing }, "POST")).toMatchObject({ id: "test-pricing-1" });
+    expect(parseManagedAgentPricingResponse({ pricing: "not a row" }, "POST")).toBeNull();
+    expect(parseManagedAgentPricingResponse(null, "POST")).toBeNull();
+  });
+
+  it("keeps a null profit, margin and infra cost as null", () => {
+    const report = parseManagedAgentMarginList({ period: "2026-01", agents: [marginRow] });
+    expect(report.agents[0]).toMatchObject({ infra_cost_vnd: null, profit_vnd: null, margin: null });
+    expect(report.agents[0]?.revenue_vnd).toBe(2);
+  });
+
+  it("maps an unknown margin status to unknown and a malformed report to no rows", () => {
+    expect(
+      parseManagedAgentMarginList({ period: "2026-01", agents: [{ ...marginRow, status: "test-future-status" }] })
+        .agents[0]?.status,
+    ).toBe("unknown");
+    expect(parseManagedAgentMarginList({ period: "2026-01", agents: "not a list" })).toEqual({
+      period: "",
+      agents: [],
+    });
+  });
+
+  it("returns the refreshed row of an infra answer, and null for a malformed one", () => {
+    expect(parseManagedAgentMarginRowResponse({ margin: marginRow }, "PUT")).toMatchObject({
+      agent_id: "test-agent-1",
+    });
+    expect(parseManagedAgentMarginRowResponse({ margin: "not a row" }, "PUT")).toBeNull();
+  });
+
+  it("reads the closed count, and returns null when the count is not a number", () => {
+    expect(parseManagedAgentPeriodClose({ closed: 2 }, "POST")).toEqual({ closed: 2 });
+    expect(parseManagedAgentPeriodClose({ closed: "two" }, "POST")).toBeNull();
   });
 });

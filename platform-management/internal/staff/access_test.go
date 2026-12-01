@@ -78,13 +78,16 @@ func specMatrix() []matrixRow {
 		{"TM3", ActionTenantWorkspacesMove, All, None, None, None},
 		{"TM4", ActionTenantUsersAdd, All, None, None, None},
 		{"TM5", ActionTenantBulkStatus, All, None, None, None},
+		// The managed agent routes of the platform API contract (Phase 1), not a row of spec R6.
+		{"MA1", ActionManagedAgentsRead, All, None, All, None},
+		{"MA2", ActionManagedAgentsWrite, All, None, None, None},
 	}
 }
 
 func TestPermissionMatrixMatchesSpec(t *testing.T) {
 	rows := specMatrix()
-	if len(rows) != 62 {
-		t.Fatalf("the hand-written matrix has %d rows, want 62", len(rows))
+	if len(rows) != 64 {
+		t.Fatalf("the hand-written matrix has %d rows, want 64", len(rows))
 	}
 	for _, r := range rows {
 		for role, want := range map[Role]Access{
@@ -145,6 +148,7 @@ func TestSupportAndBillingAccessUnchangedFromSpec52(t *testing.T) {
 		ActionWorkspacesLock, ActionOverviewRead, ActionUsersRead, ActionAccountsControl, ActionAuditRead,
 		ActionConsoleSignIn, ActionWorkspacesList, ActionTenantUsersRead, ActionRuntimesRead, ActionTenantPolicyRead, ActionTenantStatus,
 		ActionTenantResourcesRead, // M38: support sees every tenant (spec row M38)
+		ActionManagedAgentsRead,   // MA1: support lists managed agents and cannot write them
 	}
 	billingAll := []string{
 		ActionPriceChangeRead, ActionTenantsList, ActionTenantsRead, ActionWorkspacesRead, ActionNotesWrite,
@@ -162,6 +166,37 @@ func TestSupportAndBillingAccessUnchangedFromSpec52(t *testing.T) {
 				t.Errorf("%s on %s = %d, want %d", role, a, got, want)
 			}
 		}
+	}
+}
+
+// MA1 and MA2: support lists managed agents; only system_admin writes them. The
+// route admits support for writes too, and the handler answers 403 for support, so
+// the 403 of the contract needs this read-level row for support.
+func TestManagedAgentsAccess(t *testing.T) {
+	cases := []struct {
+		role   Role
+		action string
+		want   Access
+	}{
+		{RoleSystemAdmin, ActionManagedAgentsRead, All},
+		{RoleSupport, ActionManagedAgentsRead, All},
+		{RoleAdmin, ActionManagedAgentsRead, None},
+		{RoleBilling, ActionManagedAgentsRead, None},
+		{RoleSystemAdmin, ActionManagedAgentsWrite, All},
+		{RoleSupport, ActionManagedAgentsWrite, None},
+		{RoleAdmin, ActionManagedAgentsWrite, None},
+		{RoleBilling, ActionManagedAgentsWrite, None},
+	}
+	for _, tc := range cases {
+		if got := Allowed(tc.role, tc.action); got != tc.want {
+			t.Errorf("Allowed(%s, %s) = %d, want %d", tc.role, tc.action, got, tc.want)
+		}
+	}
+	if got := RolesScoped(ActionManagedAgentsRead); !slices.Equal(got, []Role{RoleSystemAdmin, RoleSupport}) {
+		t.Errorf("RolesScoped(managed agents read) = %v", got)
+	}
+	if got := RolesWith(ActionManagedAgentsWrite); !slices.Equal(got, []Role{RoleSystemAdmin}) {
+		t.Errorf("RolesWith(managed agents write) = %v", got)
 	}
 }
 

@@ -25,6 +25,9 @@ import { Plans } from "./screens/Plans";
 import { PlanHistory } from "./screens/PlanHistory";
 import { Resources } from "./screens/Resources";
 import { Runtimes } from "./screens/Runtimes";
+import { ManagedAgents } from "./screens/ManagedAgents";
+import { ManagedAgentPricing } from "./screens/ManagedAgentPricing";
+import { ManagedAgentMargin } from "./screens/ManagedAgentMargin";
 import { RuntimeDetail } from "./screens/RuntimeDetail";
 import { TenantPolicy } from "./screens/TenantPolicy";
 import { QuotaRequests } from "./screens/QuotaRequests";
@@ -45,6 +48,9 @@ type Screen =
   | "resources"
   | "runtimes"
   | "runtime-detail"
+  | "managed-agents"
+  | "managed-agent-pricing"
+  | "managed-agent-margin"
   | "quota-requests"
   | "approvals"
   | "signup-approvals"
@@ -83,6 +89,9 @@ const SCREEN_PATHS: Record<
   users: "/users",
   resources: "/resources",
   runtimes: "/runtimes",
+  "managed-agents": "/managed-agents",
+  "managed-agent-pricing": "/managed-agents/pricing",
+  "managed-agent-margin": "/managed-agents/margin",
   "quota-requests": "/quota-requests",
   approvals: "/approvals",
   "signup-approvals": "/signup-approvals",
@@ -204,6 +213,9 @@ function canAccessScreen(screen: string, role: StaffRole): boolean {
   }
   if (
     screen === "staff" ||
+    screen === "managed-agents" ||
+    screen === "managed-agent-pricing" ||
+    screen === "managed-agent-margin" ||
     screen === "accounts" ||
     screen === "resources" ||
     screen === "approvals" ||
@@ -438,6 +450,12 @@ export function App() {
             userRole={me.role}
           />
         );
+      case "managed-agents":
+        return <ManagedAgents />;
+      case "managed-agent-pricing":
+        return <ManagedAgentPricing />;
+      case "managed-agent-margin":
+        return <ManagedAgentMargin />;
       case "orders":
         return <Orders userRole={me.role} />;
       case "plans":

@@ -9,8 +9,10 @@ import {
 import {
   Activity,
   ArrowUpCircle,
+  Bot,
   BarChart3,
   Building2,
+  Coins,
   CreditCard,
   FileText,
   Gauge,
@@ -25,6 +27,7 @@ import {
   Shield,
   ShieldCheck,
   SlidersHorizontal,
+  Tag,
   Trash2,
   UserPlus,
   Users,
@@ -113,6 +116,13 @@ export function Layout({
         { id: "users", label: t("Users"), icon: Users },
         ...(canSeeResources ? [{ id: "resources", label: t("Resources"), icon: Gauge }] : []),
         ...(canSeeRuntimes ? [{ id: "runtimes", label: t("Runtimes"), icon: Server }] : []),
+        ...(isSystemAdmin ? [{ id: "managed-agents", label: t("Managed agents"), icon: Bot }] : []),
+        ...(isSystemAdmin
+          ? [
+              { id: "managed-agent-pricing", label: t("Managed agent pricing"), icon: Tag },
+              { id: "managed-agent-margin", label: t("Managed agent profit"), icon: Coins },
+            ]
+          : []),
       ],
     },
     ...(commercialItems.length > 0

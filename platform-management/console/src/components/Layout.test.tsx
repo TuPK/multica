@@ -242,6 +242,8 @@ describe("Layout navigation", () => {
       "Users",
       "Resources",
       "Runtimes",
+      "Managed agent pricing",
+      "Managed agent profit",
       "Orders",
       "Payment notices",
       "E-invoices",

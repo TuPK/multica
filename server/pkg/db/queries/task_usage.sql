@@ -143,6 +143,7 @@ SELECT
     DATE(bucket_hour AT TIME ZONE sqlc.arg('tz')::text) AS date,
     LOWER(provider) AS provider,
     model,
+    agent_id,
     SUM(input_tokens)::bigint        AS input_tokens,
     SUM(output_tokens)::bigint       AS output_tokens,
     SUM(cache_read_tokens)::bigint   AS cache_read_tokens,
@@ -164,7 +165,7 @@ WHERE h.workspace_id = $1
       OR (sqlc.arg('squad_scope')::text = 'standalone' AND h.squad_id IS NULL)
       OR (sqlc.arg('squad_scope')::text = 'squad' AND h.squad_id = sqlc.narg('squad_id')::uuid)
   )
-GROUP BY DATE(bucket_hour AT TIME ZONE sqlc.arg('tz')::text), LOWER(provider), model
+GROUP BY DATE(bucket_hour AT TIME ZONE sqlc.arg('tz')::text), LOWER(provider), model, agent_id
 ORDER BY DATE(bucket_hour AT TIME ZONE sqlc.arg('tz')::text) DESC, LOWER(provider), model;
 
 -- name: ListDashboardUsageByAgent :many

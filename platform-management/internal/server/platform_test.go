@@ -32,7 +32,7 @@ func TestPlatformHandlerRoutesConsolePathsToTheConsole(t *testing.T) {
 		t.Fatal("the console has no routes")
 	}
 	for _, p := range patterns {
-		path := strings.NewReplacer("{id}", id, "{user_id}", id).Replace(p)
+		path := strings.NewReplacer("{id}", id, "{user_id}", id, "{agent_id}", id).Replace(p)
 		for _, method := range []string{"GET", "POST", "PUT", "DELETE"} {
 			rec := httptest.NewRecorder()
 			h.ServeHTTP(rec, httptest.NewRequest(method, path, nil))

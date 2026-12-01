@@ -513,6 +513,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		CloudURL:                       strings.TrimSpace(os.Getenv("DELEGORA_CLOUD_URL")),
 		CloudTimeout:                   35 * time.Second,
 		AttachmentDownloadMode:         os.Getenv("ATTACHMENT_DOWNLOAD_MODE"),
+		ManagedAgentOperatorUserID:     strings.TrimSpace(os.Getenv("MANAGED_AGENT_OPERATOR_USER_ID")),
 		AttachmentDownloadURLTTL:       envDuration("ATTACHMENT_DOWNLOAD_URL_TTL", 30*time.Minute),
 		MaxPreviewSizeBytes:            attachmentpreview.ConfiguredMaxSizeBytes(os.Getenv("DELEGORA_MAX_PREVIEW_SIZE")),
 		AttachmentFrameAncestors:       origins,

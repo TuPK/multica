@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/managedagent"
 	"github.com/TuPK/multica/server/internal/projectaccess"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -211,6 +212,10 @@ type DashboardUsageDailyResponse struct {
 	UncostedCacheReadTokens  int64 `json:"uncosted_cache_read_tokens"`
 	UncostedCacheWriteTokens int64 `json:"uncosted_cache_write_tokens"`
 	TaskCount                int32 `json:"task_count"`
+
+	// agentID is server-side only: it lets the handler blank the model of a
+	// managed agent's rows before they are folded per (date, provider, model).
+	agentID string
 }
 
 // GetDashboardUsageDaily returns per-(date, model) token rows for the
@@ -243,7 +248,35 @@ func (h *Handler) GetDashboardUsageDaily(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusInternalServerError, "failed to list usage")
 		return
 	}
+	// The rows are per agent, so a managed agent's model is blanked before
+	// the rows fold per (date, provider, model). Folding runs even when
+	// nothing is hidden, because the rows above are not yet one per key.
+	hidden, err := h.hiddenManagedAgentIDs(r, parseUUID(workspaceID))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list usage")
+		return
+	}
+	resp = managedagent.MaskModels(resp,
+		func(row DashboardUsageDailyResponse) bool { return hidden[row.agentID] },
+		func(row *DashboardUsageDailyResponse) { row.Model = "" },
+		func(row DashboardUsageDailyResponse) usageDayKey {
+			return usageDayKey{row.Date, row.Provider, row.Model}
+		},
+		mergeDashboardUsageDaily)
 	writeJSON(w, http.StatusOK, resp)
+}
+
+func mergeDashboardUsageDaily(dst *DashboardUsageDailyResponse, src DashboardUsageDailyResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+	dst.TaskCount += src.TaskCount
 }
 
 func (h *Handler) listDashboardUsageDaily(
@@ -274,6 +307,7 @@ func (h *Handler) listDashboardUsageDaily(
 			Date:                     row.Date.Time.Format("2006-01-02"),
 			Provider:                 row.Provider,
 			Model:                    row.Model,
+			agentID:                  uuidToString(row.AgentID),
 			InputTokens:              row.InputTokens,
 			OutputTokens:             row.OutputTokens,
 			CacheReadTokens:          row.CacheReadTokens,
@@ -356,6 +390,21 @@ func (h *Handler) GetDashboardUsageByAgent(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusInternalServerError, "failed to list usage by agent")
 		return
 	}
+	// Managed agents' models are masked before the restricted fold, which
+	// rewrites agent IDs onto a sentinel and would hide which rows to mask.
+	hidden, err := h.hiddenManagedAgentIDs(r, parseUUID(workspaceID))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list usage by agent")
+		return
+	}
+	resp = maskManagedAgentUsageModels(resp, hidden,
+		func(row DashboardUsageByAgentResponse) string { return row.AgentID },
+		func(row *DashboardUsageByAgentResponse) { row.Model = "" },
+		func(row DashboardUsageByAgentResponse) usageAgentKey {
+			return usageAgentKey{row.AgentID, row.Provider, row.Model}
+		},
+		mergeDashboardUsageByAgent)
+
 	// The one dashboard read recorded per page load or range change: this
 	// endpoint is fetched once per (range, project) and receives the range
 	// the viewer picked, where the date series receive it rounded to weeks.
@@ -517,7 +566,50 @@ func (h *Handler) GetDashboardUsageBySquad(w http.ResponseWriter, r *http.Reques
 			TaskCount:                row.TaskCount,
 		}
 	}
+	hidden, err := h.hiddenManagedAgentIDs(r, parseUUID(workspaceID))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list usage by squad")
+		return
+	}
+	resp = maskManagedAgentUsageModels(resp, hidden,
+		func(row DashboardUsageBySquadResponse) string { return row.AgentID },
+		func(row *DashboardUsageBySquadResponse) { row.Model = "" },
+		func(row DashboardUsageBySquadResponse) usageSquadAgentKey {
+			return usageSquadAgentKey{row.SquadID, row.AgentID, row.Provider, row.Model}
+		},
+		mergeDashboardUsageBySquad)
 	writeJSON(w, http.StatusOK, foldRestrictedUsageBySquad(resp, restricted))
+}
+
+// usageSquadAgentKey is the identity of a by-squad usage row once its model is blanked.
+type usageSquadAgentKey struct{ squadID, agentID, provider, model string }
+
+// The merge functions add every counter of src onto dst.
+
+func mergeDashboardUsageByAgent(dst *DashboardUsageByAgentResponse, src DashboardUsageByAgentResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+	dst.TaskCount += src.TaskCount
+}
+
+func mergeDashboardUsageBySquad(dst *DashboardUsageBySquadResponse, src DashboardUsageBySquadResponse) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUSDTicks += src.CostUSDTicks
+	dst.UncostedInputTokens += src.UncostedInputTokens
+	dst.UncostedOutputTokens += src.UncostedOutputTokens
+	dst.UncostedCacheReadTokens += src.UncostedCacheReadTokens
+	dst.UncostedCacheWriteTokens += src.UncostedCacheWriteTokens
+	dst.TaskCount += src.TaskCount
 }
 
 type squadProviderModelKey struct{ squadID, provider, model string }

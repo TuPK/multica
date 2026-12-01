@@ -953,6 +953,7 @@ type env struct {
 	quota     *fakeQuota
 	tstat     *fakeTenantStatus
 	holds     *fakeLegalHolds
+	managed   *fakeManagedAgents
 }
 
 func newEnv(t *testing.T) *env { return newEnvMail(t, true) }
@@ -990,6 +991,7 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		quotaMail: &fakeQuotaMail{},
 		tstat:     &fakeTenantStatus{},
 		holds:     &fakeLegalHolds{},
+		managed:   &fakeManagedAgents{},
 	}
 	e.reader.store = e.store
 	e.store.links = e.reader.wsTenant
@@ -1032,6 +1034,7 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		Quota:          e.quota,
 		TenantStatuses: e.tstat,
 		LegalHolds:     e.holds,
+		ManagedAgents:  e.managed,
 		QuotaMail:      e.quotaMail,
 		Log:            log,
 		Now:            func() time.Time { return t0 },

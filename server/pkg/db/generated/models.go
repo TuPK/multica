@@ -2453,6 +2453,61 @@ type MaintenanceJob struct {
 	CompletedAt    pgtype.Timestamptz `json:"completed_at"`
 }
 
+type ManagedAgent struct {
+	ID                  pgtype.UUID        `json:"id"`
+	WorkspaceID         pgtype.UUID        `json:"workspace_id"`
+	AgentID             pgtype.UUID        `json:"agent_id"`
+	RuntimeID           pgtype.UUID        `json:"runtime_id"`
+	BillingMode         string             `json:"billing_mode"`
+	Status              string             `json:"status"`
+	FreeTaskCap         int32              `json:"free_task_cap"`
+	MeteredFrom         pgtype.Timestamptz `json:"metered_from"`
+	MeteredNoticeSentAt pgtype.Timestamptz `json:"metered_notice_sent_at"`
+	CreatedBy           pgtype.UUID        `json:"created_by"`
+	CreatedAt           pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt           pgtype.Timestamptz `json:"updated_at"`
+}
+
+type ManagedAgentPeriod struct {
+	ID           pgtype.UUID        `json:"id"`
+	AgentID      pgtype.UUID        `json:"agent_id"`
+	WorkspaceID  pgtype.UUID        `json:"workspace_id"`
+	Period       string             `json:"period"`
+	RevenueVnd   int64              `json:"revenue_vnd"`
+	ModelCostVnd int64              `json:"model_cost_vnd"`
+	InfraCostVnd pgtype.Int8        `json:"infra_cost_vnd"`
+	ProfitVnd    pgtype.Int8        `json:"profit_vnd"`
+	Status       string             `json:"status"`
+	ClosedAt     pgtype.Timestamptz `json:"closed_at"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+type ManagedAgentPricing struct {
+	ID            pgtype.UUID        `json:"id"`
+	EffectiveFrom pgtype.Timestamptz `json:"effective_from"`
+	FxVndPerUsd   pgtype.Numeric     `json:"fx_vnd_per_usd"`
+	K             pgtype.Numeric     `json:"k"`
+	FloorVnd      pgtype.Int8        `json:"floor_vnd"`
+	MonthlyFeeVnd pgtype.Int8        `json:"monthly_fee_vnd"`
+	NoticeDays    pgtype.Int4        `json:"notice_days"`
+	State         string             `json:"state"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
+type ManagedAgentTaskCharge struct {
+	ID          pgtype.UUID        `json:"id"`
+	TaskID      pgtype.UUID        `json:"task_id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	AgentID     pgtype.UUID        `json:"agent_id"`
+	Period      string             `json:"period"`
+	CUsdTicks   int64              `json:"c_usd_ticks"`
+	CVnd        int64              `json:"c_vnd"`
+	RatedVnd    int64              `json:"rated_vnd"`
+	Outcome     string             `json:"outcome"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type Member struct {
 	ID          pgtype.UUID        `json:"id"`
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`

@@ -22,6 +22,10 @@ import (
 // do not conflict with them (docs/specs/upstream-sync/spec.md section 3.9).
 // TestRouteTableMatchesGolden pins what is registered.
 func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Queries) {
+	// Managed agents: the operator creates an
+	// agent in a customer workspace. Answers 404 while the managed_agents flag is off.
+	r.Post("/api/managed-agents", h.CreateManagedAgent)
+
 	// Company knowledge base. Status and one-time provisioning are for
 	// human owners and admins. Reading, searching and writing drafts
 	// are open to members and agents. Publish, discard and delete are
