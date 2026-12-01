@@ -129,6 +129,17 @@ SET runtime_id = @runtime_id,
 WHERE id = @id AND kind = 'system' AND system_key LIKE 'agent_builder:%'
 RETURNING *;
 
+-- name: BindAgentRuntime :one
+-- Gives an unbound agent its first runtime. Setup uses it for the Secretary;
+-- the caller has checked that the runtime is online and usable by the actor.
+-- Bound agents are left alone, so a runtime change still goes through UpdateAgent.
+UPDATE agent
+SET runtime_id = @runtime_id,
+    runtime_mode = @runtime_mode,
+    updated_at = now()
+WHERE id = @id AND workspace_id = @workspace_id AND runtime_id IS NULL
+RETURNING *;
+
 -- name: UpdateAgent :one
 -- composio_toolkit_allowlist is set wholesale: the API layer is responsible
 -- for normalising the request payload to either (a) the new slug list — sent

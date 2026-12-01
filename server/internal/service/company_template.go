@@ -954,6 +954,12 @@ func (r *companyRun) ensureBrief(ctx context.Context, title string, wanted bool)
 		if !found || !ws.SecretaryAgentID.Valid || secretary.ArchivedAt.Valid {
 			return companyErr("the Secretary is not set up; run the company setup first")
 		}
+		// A Secretary without a runtime cannot run the daily brief yet. The brief
+		// waits paused for a runtime, so a start option does not activate it.
+		waitsForRuntime := title == DailyBriefTitle && !secretary.RuntimeID.Valid
+		if waitsForRuntime {
+			wanted = false
+		}
 		ap, found, err := findAutopilotTitled(ctx, q, r.in.WorkspaceID, "agent", secretary.ID, title)
 		if err != nil {
 			return err
@@ -970,9 +976,13 @@ func (r *companyRun) ensureBrief(ctx context.Context, title string, wanted bool)
 		tz := companyTimezone(ctx, q, r.in.ActorUserID)
 		switch title {
 		case DailyBriefTitle:
-			created, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, DailyBriefTitle, DailyBriefDescription, "active", DailyBriefCron, tz)
+			status, reason := "active", ""
+			if waitsForRuntime {
+				status, reason = "paused", SecretaryRuntimeRequiredPauseReason
+			}
+			created, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, DailyBriefTitle, DailyBriefDescription, status, reason, DailyBriefCron, tz)
 		default:
-			created, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, WeeklyReviewTitle, WeeklyReviewDescription, "paused", WeeklyReviewCron, tz)
+			created, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, WeeklyReviewTitle, WeeklyReviewDescription, "paused", "", WeeklyReviewCron, tz)
 		}
 		if err != nil {
 			return err

@@ -59,11 +59,11 @@ FOR UPDATE;
 INSERT INTO autopilot (
     workspace_id, title, description, assignee_type, assignee_id,
     status, execution_mode, issue_title_template, project_id,
-    created_by_type, created_by_id
+    created_by_type, created_by_id, pause_reason
 ) VALUES (
     $1, $2, sqlc.narg('description'), $3, $4,
     $5, $6, sqlc.narg('issue_title_template'), sqlc.narg('project_id'),
-    $7, $8
+    $7, $8, sqlc.narg('pause_reason')
 ) RETURNING *;
 
 -- name: UpdateAutopilot :one
@@ -152,6 +152,20 @@ WHERE workspace_id = @workspace_id
   AND created_by_type = 'member'
   AND created_by_id = @user_id
   AND status = 'active'
+RETURNING *;
+
+-- name: ResumeAutopilotsPausedForSecretaryRuntime :many
+-- The Secretary's daily brief is created paused while the Secretary has no
+-- runtime. Binding a runtime resumes only those briefs; other pauses stay.
+UPDATE autopilot
+SET status = 'active',
+    pause_reason = NULL,
+    updated_at = now()
+WHERE workspace_id = @workspace_id
+  AND assignee_type = 'agent'
+  AND assignee_id = @agent_id
+  AND status = 'paused'
+  AND pause_reason = 'secretary_runtime_required'
 RETURNING *;
 
 -- name: UpdateAutopilotLastRunAt :exec

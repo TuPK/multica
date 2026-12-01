@@ -8,10 +8,12 @@ import { z } from "zod";
  */
 
 export interface CompanySetupReadiness {
-  /** An online Hermes runtime the caller may use is in the workspace. */
+  /** An online runtime the caller may use is in the workspace. */
   runtime_online: boolean;
   /** The workspace's live Secretary agent, or null when none is named. */
   secretary_id: string | null;
+  /** The Secretary has a runtime. Setup can create it before any runtime is online. */
+  secretary_runtime_bound: boolean;
   /** The "Secretary desk" project the Secretary files its requests in, or null until setup makes it. */
   secretary_desk_project_id: string | null;
   /** A floor named Executive exists. */
@@ -35,7 +37,7 @@ export interface CompanySetupRequest {
   update_secretary_instructions?: boolean;
 }
 
-/** The 409 body when setup needs an online Hermes runtime first. */
+/** A 409 body from setup: the code names the conflict, such as a taken name or a full floor. */
 export interface CompanySetupRefusal {
   code: string;
   hint: string;
@@ -43,8 +45,16 @@ export interface CompanySetupRefusal {
   docs_path: string;
 }
 
-/** The install guide's path on the docs site, used when a refusal omits its own. */
+/** The install guide's path on the docs site. */
 export const DEFAULT_COMPANY_SETUP_DOCS_PATH = "/install-agent-runtime";
+
+const CompanySetupRefusalSchema = z
+  .object({
+    code: z.string(),
+    hint: z.string().default(""),
+    docs_path: z.string().default(DEFAULT_COMPANY_SETUP_DOCS_PATH),
+  })
+  .loose();
 
 export const CompanySetupReadinessSchema = z
   .object({
@@ -59,6 +69,7 @@ export const CompanySetupReadinessSchema = z
       .nullable()
       .default(null)
       .transform((v) => (v ? v : null)),
+    secretary_runtime_bound: z.boolean().default(false),
     executive_floor: z.boolean().default(false),
     autopilot_daily: z.boolean().default(false),
     autopilot_weekly_paused: z.boolean().default(false),
@@ -72,20 +83,13 @@ export const FALLBACK_COMPANY_SETUP_READINESS: CompanySetupReadiness = {
   runtime_online: false,
   secretary_id: null,
   secretary_desk_project_id: null,
+  secretary_runtime_bound: false,
   executive_floor: false,
   autopilot_daily: false,
   autopilot_weekly_paused: false,
   secretary_instructions_current: true,
   ready: false,
 };
-
-const CompanySetupRefusalSchema = z
-  .object({
-    code: z.string(),
-    hint: z.string().default(""),
-    docs_path: z.string().default(DEFAULT_COMPANY_SETUP_DOCS_PATH),
-  })
-  .loose();
 
 /**
  * Whether the Secretary is set up and can run, from the individual checks. The
@@ -96,6 +100,7 @@ export function isCompanySetupReady(readiness: CompanySetupReadiness): boolean {
   return (
     readiness.runtime_online &&
     readiness.secretary_id !== null &&
+    readiness.secretary_runtime_bound &&
     readiness.executive_floor &&
     readiness.autopilot_daily &&
     readiness.autopilot_weekly_paused

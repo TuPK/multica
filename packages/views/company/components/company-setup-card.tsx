@@ -12,8 +12,8 @@ import {
   companySetupOptions,
   parseCompanySetupRefusal,
   useSetupCompany,
-  type CompanySetupRefusal,
 } from "@delegora/core/company";
+import { useWorkspacePaths } from "@delegora/core/paths";
 import { SQUAD_TEMPLATES, useSquadQuickstart, type QuickstartOutcome } from "@delegora/core/squads";
 import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
 import { Button } from "@delegora/ui/components/ui/button";
@@ -24,6 +24,7 @@ import { docsLocalePrefix } from "../../common/docs-locale";
 import { useT } from "../../i18n";
 import { DOCS_URL } from "../../layout/help-links";
 import { useCompanyAdmin } from "../lib/use-company-admin";
+import { AppLink } from "../../navigation";
 import { CompanyStarterWizard } from "./company-starter-wizard";
 
 const MARKET_RESEARCH = SQUAD_TEMPLATES.find((template) => template.id === "market_research")!;
@@ -44,7 +45,7 @@ export function CompanySetupCard() {
   const { data: squads = [] } = useQuery(squadListOptions(wsId));
   const setup = useSetupCompany(wsId);
   const quickstart = useSquadQuickstart(wsId);
-  const [refusal, setRefusal] = useState<CompanySetupRefusal | null>(null);
+  const paths = useWorkspacePaths();
   const [open, setOpen] = useState(false);
   const [companyOpen, setCompanyOpen] = useState(false);
 
@@ -59,14 +60,16 @@ export function CompanySetupCard() {
   const visible = !ready || (canManage && (!marketResearchExists || instructionsOutdated));
   if (!visible) return null;
 
-  const runtimeMissing = !readiness.runtime_online || refusal?.code === "runtime_required";
-  const docsPath = refusal?.docs_path || DEFAULT_COMPANY_SETUP_DOCS_PATH;
-  const installUrl = `${DOCS_URL}${docsLocalePrefix(i18n.language)}${docsPath}`;
+  // No online runtime anywhere: the boss installs one. The Secretary can wait for a runtime instead.
+  const runtimeMissing = !readiness.runtime_online;
+  const installUrl = `${DOCS_URL}${docsLocalePrefix(i18n.language)}${DEFAULT_COMPANY_SETUP_DOCS_PATH}`;
   const secretaryRuntimeId = agents.find((agent) => agent.id === readiness.secretary_id)?.runtime_id ?? "";
+  const needsRuntimeChoice = readiness.secretary_id !== null && !readiness.secretary_runtime_bound;
 
   const checks: { done: boolean; label: string }[] = [
     { done: readiness.runtime_online, label: t(($) => $.company.setup_check_runtime) },
     { done: readiness.secretary_id !== null, label: t(($) => $.company.setup_check_secretary) },
+    { done: readiness.secretary_runtime_bound, label: t(($) => $.company.setup_check_secretary_runtime) },
     { done: readiness.executive_floor, label: t(($) => $.company.setup_check_floor) },
     { done: readiness.autopilot_daily, label: t(($) => $.company.setup_check_daily) },
     { done: readiness.autopilot_weekly_paused, label: t(($) => $.company.setup_check_weekly) },
@@ -89,15 +92,10 @@ export function CompanySetupCard() {
   const runSetup = (updateInstructions = false) =>
     setup.mutate(buildCompanySetupRequest(undefined, { updateInstructions }), {
       onSuccess: () => {
-        setRefusal(null);
         toast.success(t(($) => (updateInstructions ? $.company.setup_instructions_done : $.company.setup_done)));
       },
       onError: (err) => {
         const parsed = err instanceof ApiError ? parseCompanySetupRefusal(err.body) : null;
-        if (parsed?.code === "runtime_required") {
-          setRefusal(parsed);
-          return;
-        }
         toast.error(parsed ? refusalMessage(parsed.code) : t(($) => $.company.setup_failed));
       },
     });
@@ -191,6 +189,18 @@ export function CompanySetupCard() {
               </div>
             ) : null}
 
+            {needsRuntimeChoice && !runtimeMissing && canManage ? (
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-caption text-muted-foreground">{t(($) => $.company.setup_runtime_choose)}</p>
+                <AppLink
+                  href={paths.agentDetail(readiness.secretary_id ?? "")}
+                  className="inline-flex items-center gap-1 text-caption font-medium text-brand hover:underline"
+                >
+                  {t(($) => $.company.setup_runtime_choose_action)}
+                </AppLink>
+              </div>
+            ) : null}
+
             {!ready && !runtimeMissing && !canManage ? (
               <p className="text-caption text-muted-foreground">{t(($) => $.company.setup_read_only)}</p>
             ) : null}
@@ -204,7 +214,7 @@ export function CompanySetupCard() {
               </div>
             ) : null}
 
-            {!ready && !runtimeMissing && canManage ? (
+            {!ready && !runtimeMissing && canManage && !needsRuntimeChoice ? (
               <div>
                 <Button type="button" disabled={setup.isPending} aria-busy={setup.isPending} onClick={() => runSetup()}>
                   {setup.isPending ? <Loader2 className="size-4 animate-spin" /> : null}

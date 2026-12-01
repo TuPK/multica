@@ -108,11 +108,11 @@ const createAutopilot = `-- name: CreateAutopilot :one
 INSERT INTO autopilot (
     workspace_id, title, description, assignee_type, assignee_id,
     status, execution_mode, issue_title_template, project_id,
-    created_by_type, created_by_id
+    created_by_type, created_by_id, pause_reason
 ) VALUES (
     $1, $2, $9, $3, $4,
     $5, $6, $10, $11,
-    $7, $8
+    $7, $8, $12
 ) RETURNING id, workspace_id, title, description, assignee_id, status, execution_mode, issue_title_template, created_by_type, created_by_id, last_run_at, created_at, updated_at, assignee_type, project_id, pause_reason
 `
 
@@ -128,6 +128,7 @@ type CreateAutopilotParams struct {
 	Description        pgtype.Text `json:"description"`
 	IssueTitleTemplate pgtype.Text `json:"issue_title_template"`
 	ProjectID          pgtype.UUID `json:"project_id"`
+	PauseReason        pgtype.Text `json:"pause_reason"`
 }
 
 func (q *Queries) CreateAutopilot(ctx context.Context, arg CreateAutopilotParams) (Autopilot, error) {
@@ -143,6 +144,7 @@ func (q *Queries) CreateAutopilot(ctx context.Context, arg CreateAutopilotParams
 		arg.Description,
 		arg.IssueTitleTemplate,
 		arg.ProjectID,
+		arg.PauseReason,
 	)
 	var i Autopilot
 	err := row.Scan(
@@ -2087,6 +2089,63 @@ func (q *Queries) RecoverPartialAutopilotRun(ctx context.Context, id pgtype.UUID
 	var column_1 int64
 	err := row.Scan(&column_1)
 	return column_1, err
+}
+
+const resumeAutopilotsPausedForSecretaryRuntime = `-- name: ResumeAutopilotsPausedForSecretaryRuntime :many
+UPDATE autopilot
+SET status = 'active',
+    pause_reason = NULL,
+    updated_at = now()
+WHERE workspace_id = $1
+  AND assignee_type = 'agent'
+  AND assignee_id = $2
+  AND status = 'paused'
+  AND pause_reason = 'secretary_runtime_required'
+RETURNING id, workspace_id, title, description, assignee_id, status, execution_mode, issue_title_template, created_by_type, created_by_id, last_run_at, created_at, updated_at, assignee_type, project_id, pause_reason
+`
+
+type ResumeAutopilotsPausedForSecretaryRuntimeParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	AgentID     pgtype.UUID `json:"agent_id"`
+}
+
+// The Secretary's daily brief is created paused while the Secretary has no
+// runtime. Binding a runtime resumes only those briefs; other pauses stay.
+func (q *Queries) ResumeAutopilotsPausedForSecretaryRuntime(ctx context.Context, arg ResumeAutopilotsPausedForSecretaryRuntimeParams) ([]Autopilot, error) {
+	rows, err := q.db.Query(ctx, resumeAutopilotsPausedForSecretaryRuntime, arg.WorkspaceID, arg.AgentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Autopilot{}
+	for rows.Next() {
+		var i Autopilot
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Title,
+			&i.Description,
+			&i.AssigneeID,
+			&i.Status,
+			&i.ExecutionMode,
+			&i.IssueTitleTemplate,
+			&i.CreatedByType,
+			&i.CreatedByID,
+			&i.LastRunAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.AssigneeType,
+			&i.ProjectID,
+			&i.PauseReason,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const resumeFailedWebhookIssueDelivery = `-- name: ResumeFailedWebhookIssueDelivery :one

@@ -1962,8 +1962,8 @@ export abstract class ForkApiMethods {
       endpoint: "GET /api/company/setup",
     });
   }
-  // Idempotent: a second call changes nothing. Without an online Hermes runtime
-  // it rejects with an ApiError whose body parseCompanySetupRefusal reads.
+  // Idempotent: a second call changes nothing. With no online runtime the
+  // Secretary is created unbound and the readiness reports it so.
   async setupCompany(data: CompanySetupRequest): Promise<CompanySetupReadiness> {
     const raw = await this.fetch<unknown>("/api/company/setup", {
       method: "POST",

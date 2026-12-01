@@ -39,8 +39,8 @@ async function pinSecretaryOnce(
 
 /**
  * Runs `POST /api/company/setup` and, once the Secretary exists, pins it in the
- * viewer's chat. Awaits the server: a refusal (409, see parseCompanySetupRefusal)
- * is the caller's to show, and nothing is patched optimistically.
+ * viewer's chat. Awaits the server, and nothing is patched optimistically. A
+ * failed request is the caller's to show.
  */
 export function useSetupCompany(wsId: string) {
   const qc = useQueryClient();

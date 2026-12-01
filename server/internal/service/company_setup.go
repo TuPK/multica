@@ -34,6 +34,9 @@ const (
 	WeeklyReviewTitle         = "Weekly review"
 	DailyBriefCron            = "0 8 * * *"
 	WeeklyReviewCron          = "0 17 * * 5"
+	// SecretaryRuntimeRequiredPauseReason marks the daily brief that waits for the
+	// Secretary to get a runtime. Binding one resumes only briefs with this reason.
+	SecretaryRuntimeRequiredPauseReason = "secretary_runtime_required"
 
 	// CompanySetupInstructionsMax bounds the Secretary's instructions, which the
 	// client sends from the secretary template.
@@ -87,7 +90,8 @@ func NewCompanySetupService(q *db.Queries, tx TxStarter) *CompanySetupService {
 }
 
 // CompanySetupInput is what the handler has checked: the actor is an owner or
-// admin, and Runtime is an online Hermes runtime the actor may use.
+// admin. Runtime is an online runtime the actor may use, or the zero value when
+// none is online; the Secretary is then created unbound.
 type CompanySetupInput struct {
 	WorkspaceID           pgtype.UUID
 	Actor                 db.Member
@@ -122,6 +126,9 @@ type CompanySetupCreated struct {
 type CompanySetupReadiness struct {
 	RuntimeOnline bool
 	SecretaryID   string // empty when the workspace names no live Secretary
+	// SecretaryRuntimeBound is true when the Secretary has a runtime. Setup can
+	// create the Secretary before any runtime is online; it is ready once bound.
+	SecretaryRuntimeBound bool
 	// SecretaryDeskProjectID is empty until the workspace has the Secretary desk.
 	// The Secretary files its request issues there.
 	SecretaryDeskProjectID string
@@ -214,11 +221,18 @@ func (s *CompanySetupService) Setup(ctx context.Context, in CompanySetupInput) (
 	if err != nil {
 		return out, err
 	}
-	out.DailyAutopilot, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, DailyBriefTitle, DailyBriefDescription, "active", DailyBriefCron, timezone)
+	// A Secretary without a runtime cannot run the daily brief, so the brief waits
+	// paused with a reason that binding a runtime clears. The weekly review is
+	// paused by choice and stays that way.
+	dailyStatus, dailyPauseReason := "active", ""
+	if !secretary.RuntimeID.Valid {
+		dailyStatus, dailyPauseReason = "paused", SecretaryRuntimeRequiredPauseReason
+	}
+	out.DailyAutopilot, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, DailyBriefTitle, DailyBriefDescription, dailyStatus, dailyPauseReason, DailyBriefCron, timezone)
 	if err != nil {
 		return out, err
 	}
-	out.WeeklyAutopilot, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, WeeklyReviewTitle, WeeklyReviewDescription, "paused", WeeklyReviewCron, timezone)
+	out.WeeklyAutopilot, err = ensureBriefAutopilot(ctx, q, in, secretary.ID, WeeklyReviewTitle, WeeklyReviewDescription, "paused", "", WeeklyReviewCron, timezone)
 	if err != nil {
 		return out, err
 	}
@@ -236,6 +250,26 @@ func ensureSecretary(ctx context.Context, q *db.Queries, in CompanySetupInput, w
 	if ws.SecretaryAgentID.Valid {
 		agent, err := q.GetAgentInWorkspace(ctx, db.GetAgentInWorkspaceParams{ID: ws.SecretaryAgentID, WorkspaceID: in.WorkspaceID})
 		if err == nil && !agent.ArchivedAt.Valid {
+			// A Secretary created before any runtime was online gets one now. Its
+			// daily brief, paused for that reason, resumes with it.
+			if !agent.RuntimeID.Valid && in.Runtime.ID.Valid {
+				bound, bindErr := q.BindAgentRuntime(ctx, db.BindAgentRuntimeParams{
+					ID:          agent.ID,
+					WorkspaceID: in.WorkspaceID,
+					RuntimeID:   in.Runtime.ID,
+					RuntimeMode: in.Runtime.RuntimeMode,
+				})
+				if bindErr != nil {
+					return db.Agent{}, nil, bindErr
+				}
+				if _, resumeErr := q.ResumeAutopilotsPausedForSecretaryRuntime(ctx, db.ResumeAutopilotsPausedForSecretaryRuntimeParams{
+					WorkspaceID: in.WorkspaceID,
+					AgentID:     bound.ID,
+				}); resumeErr != nil {
+					return db.Agent{}, nil, resumeErr
+				}
+				agent = bound
+			}
 			if !in.UpdateSecretaryInstructions {
 				return agent, nil, nil
 			}
@@ -272,7 +306,7 @@ func ensureSecretary(ctx context.Context, q *db.Queries, in CompanySetupInput, w
 		Name:                 SecretaryAgentName,
 		Description:          SecretaryAgentDescription,
 		Instructions:         in.SecretaryInstructions,
-		RuntimeMode:          in.Runtime.RuntimeMode,
+		RuntimeMode:          runtimeModeOrDefault(in.Runtime),
 		RuntimeConfig:        []byte("{}"),
 		RuntimeID:            in.Runtime.ID,
 		Visibility:           "private",
@@ -416,7 +450,7 @@ func resolveBriefTimezone(ctx context.Context, q *db.Queries, in CompanySetupInp
 // squad: the Secretary reads and writes, so the squad's dispatch-and-stop
 // protocol does not fit.
 // It returns the autopilot only when this call created it, nil when it reused one.
-func ensureBriefAutopilot(ctx context.Context, q *db.Queries, in CompanySetupInput, secretaryID pgtype.UUID, title, description, status, cron, timezone string) (*db.Autopilot, error) {
+func ensureBriefAutopilot(ctx context.Context, q *db.Queries, in CompanySetupInput, secretaryID pgtype.UUID, title, description, status, pauseReason, cron, timezone string) (*db.Autopilot, error) {
 	rows, err := q.ListAutopilots(ctx, db.ListAutopilotsParams{WorkspaceID: in.WorkspaceID})
 	if err != nil {
 		return nil, err
@@ -439,6 +473,7 @@ func ensureBriefAutopilot(ctx context.Context, q *db.Queries, in CompanySetupInp
 		CreatedByType: "member",
 		CreatedByID:   actor,
 		Description:   pgtype.Text{String: description, Valid: true},
+		PauseReason:   pgtype.Text{String: pauseReason, Valid: pauseReason != ""},
 	})
 	if err != nil {
 		return nil, err
@@ -469,7 +504,7 @@ func ensureBriefAutopilot(ctx context.Context, q *db.Queries, in CompanySetupInp
 }
 
 // Readiness reports the checklist without changing anything. runtimeOnline is
-// whether the actor can see an online Hermes runtime, which the handler checks.
+// whether the actor can see an online runtime, which the handler checks.
 func (s *CompanySetupService) Readiness(ctx context.Context, workspaceID pgtype.UUID, runtimeOnline bool) (CompanySetupReadiness, error) {
 	out := CompanySetupReadiness{RuntimeOnline: runtimeOnline}
 	ws, err := s.q.GetWorkspace(ctx, workspaceID)
@@ -484,6 +519,7 @@ func (s *CompanySetupService) Readiness(ctx context.Context, workspaceID pgtype.
 		case err == nil && !agent.ArchivedAt.Valid:
 			secretaryID = agent.ID
 			out.SecretaryID = util.UUIDToString(agent.ID)
+			out.SecretaryRuntimeBound = agent.RuntimeID.Valid
 			template, err := SecretaryTemplateInstructions()
 			if err != nil {
 				return out, err
@@ -532,7 +568,16 @@ func (s *CompanySetupService) Readiness(ctx context.Context, workspaceID pgtype.
 		}
 	}
 
-	out.Ready = out.RuntimeOnline && out.SecretaryID != "" && out.ExecutiveFloor &&
+	out.Ready = out.RuntimeOnline && out.SecretaryID != "" && out.SecretaryRuntimeBound && out.ExecutiveFloor &&
 		out.AutopilotDaily && out.AutopilotWeeklyPaused
 	return out, nil
+}
+
+// runtimeModeOrDefault is the runtime mode the Secretary row carries. A Secretary
+// created without a runtime still needs a valid mode; binding a runtime replaces it.
+func runtimeModeOrDefault(rt db.AgentRuntime) string {
+	if rt.ID.Valid {
+		return rt.RuntimeMode
+	}
+	return "local"
 }

@@ -4,7 +4,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@delegora/core/api";
 import { chatKeys } from "@delegora/core/chat/queries";
 import { companySetupKeys, type CompanySetupReadiness } from "@delegora/core/company";
 import { workspaceKeys } from "@delegora/core/workspace/queries";
@@ -28,6 +27,16 @@ vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 
 vi.mock("../lib/use-company-admin", () => ({ useCompanyAdmin: () => admin.value }));
 
+vi.mock("@delegora/core/paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/paths")>()),
+  useWorkspacePaths: () => ({ agentDetail: (id: string) => `/acme/agents/${id}` }),
+}));
+
+vi.mock("../../navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../navigation")>()),
+  AppLink: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
+}));
+
 vi.mock("@delegora/core/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api,
@@ -37,6 +46,7 @@ const NOT_SET_UP: CompanySetupReadiness = {
   runtime_online: true,
   secretary_id: null,
   secretary_desk_project_id: null,
+  secretary_runtime_bound: false,
   executive_floor: false,
   autopilot_daily: false,
   autopilot_weekly_paused: false,
@@ -48,6 +58,7 @@ const READY: CompanySetupReadiness = {
   runtime_online: true,
   secretary_id: "sec-1",
   secretary_desk_project_id: "desk-1",
+  secretary_runtime_bound: true,
   executive_floor: true,
   autopilot_daily: true,
   autopilot_weekly_paused: true,
@@ -96,13 +107,13 @@ describe("CompanySetupCard", () => {
 
   it("keeps the checklist out of the page until the trigger opens it", () => {
     setup(NOT_SET_UP, { open: false });
-    expect(screen.queryByText("Hermes runtime online")).toBeNull();
-    expect(screen.getByRole("button", { name: /Company setup/ }).textContent).toContain("1/5");
+    expect(screen.queryByText("Agent runtime online")).toBeNull();
+    expect(screen.getByRole("button", { name: /Company setup/ }).textContent).toContain("1/6");
   });
 
-  it("shows the install guide and a retry when the Hermes runtime is missing", () => {
+  it("shows the install guide and a retry when the agent runtime is missing", () => {
     setup({ ...NOT_SET_UP, runtime_online: false });
-    expect(screen.getByText("Install Hermes on the machine that runs the Delegora daemon, then retry.")).toBeTruthy();
+    expect(screen.getByText("Install an agent runtime on the machine that runs the Delegora daemon, then retry.")).toBeTruthy();
     const guide = screen.getByRole("link", { name: /Install guide/ });
     expect(guide.getAttribute("href")).toMatch(/\/install-agent-runtime$/);
     expect(guide.getAttribute("target")).toBe("_blank");
@@ -112,7 +123,7 @@ describe("CompanySetupCard", () => {
 
   it("lists the readiness checklist with the missing pieces marked", () => {
     setup(NOT_SET_UP);
-    expect(screen.getByText("Hermes runtime online")).toBeTruthy();
+    expect(screen.getByText("Agent runtime online")).toBeTruthy();
     expect(screen.getByText("Executive floor").className).toContain("text-muted-foreground");
     expect(screen.getByRole("button", { name: "Set up" })).toBeTruthy();
   });
@@ -166,18 +177,24 @@ describe("CompanySetupCard", () => {
     expect(screen.queryByRole("button", { name: "Update instructions" })).toBeNull();
   });
 
-  it("switches to the install guide when setup is refused for a missing runtime", async () => {
-    api.setupCompany.mockRejectedValue(
-      new ApiError("runtime required", 409, "Conflict", {
-        code: "runtime_required",
-        hint: "Install Hermes",
-        docs_path: "/install-agent-runtime",
-      }),
-    );
-    setup(NOT_SET_UP);
-    fireEvent.click(screen.getByRole("button", { name: "Set up" }));
-    expect(await screen.findByRole("link", { name: /Install guide/ })).toBeTruthy();
+  it("shows the runtime step, not the install guide, when the Secretary waits for a runtime", () => {
+    setup({ ...NOT_SET_UP, secretary_id: "sec-1", secretary_runtime_bound: false });
+    expect(screen.getByText("Choose a runtime for the Secretary")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Open Secretary settings" });
+    expect(link.getAttribute("href")).toBe("/acme/agents/sec-1");
+    expect(screen.queryByRole("link", { name: /Install guide/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Set up" })).toBeNull();
-    expect(api.pinChatAgent).not.toHaveBeenCalled();
+  });
+
+  it("drops the runtime step once the Secretary has a runtime", () => {
+    setup(READY);
+    expect(screen.queryByText("Choose a runtime for the Secretary")).toBeNull();
+    expect(screen.getByText("Secretary runtime")).toBeTruthy();
+  });
+
+  it("shows the install guide, not the runtime step, when no runtime is online anywhere", () => {
+    setup({ ...NOT_SET_UP, runtime_online: false, secretary_id: "sec-1", secretary_runtime_bound: false });
+    expect(screen.getByRole("link", { name: /Install guide/ })).toBeTruthy();
+    expect(screen.queryByText("Choose a runtime for the Secretary")).toBeNull();
   });
 });

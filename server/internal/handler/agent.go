@@ -3055,6 +3055,19 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Binding a runtime to an unbound agent resumes the Secretary's daily brief if
+	// it waits for one. Other pauses are left as they are.
+	if !existing.RuntimeID.Valid && updated.RuntimeID.Valid {
+		if _, err := updateQueries.ResumeAutopilotsPausedForSecretaryRuntime(r.Context(), db.ResumeAutopilotsPausedForSecretaryRuntimeParams{
+			WorkspaceID: updated.WorkspaceID,
+			AgentID:     updated.ID,
+		}); err != nil {
+			slog.Warn("update agent: resume secretary brief failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
+			writeError(w, http.StatusInternalServerError, "failed to resume the Secretary's brief")
+			return
+		}
+	}
+
 	if replacePermissionTargets {
 		if err := replaceInvocationTargetsWithQueries(r.Context(), updateQueries, updated.ID, parseUUID(requestUserID(r)), resolvedPerm.targets); err != nil {
 			slog.Warn("update agent: persist invocation targets failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/logger"
 	"github.com/TuPK/multica/server/internal/service"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/protocol"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // The Secretary setup for the digital company. Owners and admins only.
@@ -22,18 +22,22 @@ import (
 //	GET  /api/company/setup   readiness checklist, no changes
 //	POST /api/company/setup   idempotent setup; returns the checklist after it runs
 
-// companySetupRuntimeProvider is the runtime the Secretary runs on. Hermes keeps
-// the Secretary's memory per runtime, which is why it is bound to one machine.
+// companySetupRuntimeProvider is the runtime setup prefers for the Secretary when
+// several are online. Setup falls back to any other online runtime the member
+// may use, so a daemon without Hermes can still host the Secretary.
 const companySetupRuntimeProvider = "hermes"
 
 // CompanySetupReadinessResponse is the checklist the first-run card reads.
 // SecretaryID is null until the workspace names a live Secretary.
 type CompanySetupReadinessResponse struct {
-	RuntimeOnline         bool    `json:"runtime_online"`
-	SecretaryID           *string `json:"secretary_id"`
-	ExecutiveFloor        bool    `json:"executive_floor"`
-	AutopilotDaily        bool    `json:"autopilot_daily"`
-	AutopilotWeeklyPaused bool    `json:"autopilot_weekly_paused"`
+	RuntimeOnline bool    `json:"runtime_online"`
+	SecretaryID   *string `json:"secretary_id"`
+	// SecretaryRuntimeBound is true when the Secretary has a runtime. Setup creates
+	// the Secretary unbound when no runtime is online; the boss binds one later.
+	SecretaryRuntimeBound bool `json:"secretary_runtime_bound"`
+	ExecutiveFloor        bool `json:"executive_floor"`
+	AutopilotDaily        bool `json:"autopilot_daily"`
+	AutopilotWeeklyPaused bool `json:"autopilot_weekly_paused"`
 	// SecretaryDeskProjectID is the project the Secretary files its requests in;
 	// null until setup has made it.
 	SecretaryDeskProjectID *string `json:"secretary_desk_project_id"`
@@ -58,6 +62,7 @@ type companySetupRequest struct {
 func companySetupReadinessToResponse(r service.CompanySetupReadiness) CompanySetupReadinessResponse {
 	resp := CompanySetupReadinessResponse{
 		RuntimeOnline:                r.RuntimeOnline,
+		SecretaryRuntimeBound:        r.SecretaryRuntimeBound,
 		ExecutiveFloor:               r.ExecutiveFloor,
 		AutopilotDaily:               r.AutopilotDaily,
 		AutopilotWeeklyPaused:        r.AutopilotWeeklyPaused,
@@ -75,19 +80,28 @@ func companySetupReadinessToResponse(r service.CompanySetupReadiness) CompanySet
 	return resp
 }
 
-// secretaryRuntime returns the first online Hermes runtime in the workspace that
-// the member may use to create an agent.
+// secretaryRuntime returns the runtime the Secretary is created on: the first
+// online Hermes runtime the member may use, or else the first other online
+// runtime the member may use. ok is false when neither exists.
 func (h *Handler) secretaryRuntime(r *http.Request, member db.Member, workspaceID pgtype.UUID) (db.AgentRuntime, bool, error) {
 	runtimes, err := h.Queries.ListAgentRuntimes(r.Context(), workspaceID)
 	if err != nil {
 		return db.AgentRuntime{}, false, err
 	}
+	var fallback db.AgentRuntime
+	hasFallback := false
 	for _, rt := range runtimes {
-		if rt.Provider == companySetupRuntimeProvider && rt.Status == "online" && h.canUseRuntimeForAgent(r, member, rt) {
+		if rt.Status != "online" || !h.canUseRuntimeForAgent(r, member, rt) {
+			continue
+		}
+		if rt.Provider == companySetupRuntimeProvider {
 			return rt, true, nil
 		}
+		if !hasFallback {
+			fallback, hasFallback = rt, true
+		}
 	}
-	return db.AgentRuntime{}, false, nil
+	return fallback, hasFallback, nil
 }
 
 // GetCompanySetup reports the readiness checklist. It changes nothing.
@@ -119,8 +133,8 @@ func (h *Handler) GetCompanySetup(w http.ResponseWriter, r *http.Request) {
 // that names the Secretary, and the daily and weekly brief autopilots. Anything
 // that exists already is reused, so a second call changes nothing.
 //
-// Without an online Hermes runtime the call is refused with 409
-// runtime_required and the install path, before anything is written.
+// Without an online runtime the Secretary is created unbound and its daily brief
+// waits, paused, until the boss binds a runtime.
 func (h *Handler) SetupCompany(w http.ResponseWriter, r *http.Request) {
 	workspaceID := h.resolveWorkspaceID(r)
 	member, ok := h.requireWorkspaceRole(w, r, workspaceID, "workspace not found", "owner", "admin")
@@ -159,17 +173,6 @@ func (h *Handler) SetupCompany(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load runtimes")
 		return
 	}
-	if !online {
-		writeJSON(w, http.StatusConflict, map[string]any{
-			"error": "an online Hermes runtime is required before the Secretary can be set up",
-			"code":  "runtime_required",
-			"hint":  "Install Hermes on the machine that runs the Delegora daemon, start the daemon, then try again.",
-			// Relative to the docs site, which serves the install guide here.
-			"docs_path": "/install-agent-runtime",
-		})
-		return
-	}
-
 	svc := service.NewCompanySetupService(h.Queries, h.TxStarter)
 	svc.Entitlements = h.Entitlements
 	created, err := svc.Setup(r.Context(), service.CompanySetupInput{
@@ -186,7 +189,7 @@ func (h *Handler) SetupCompany(w http.ResponseWriter, r *http.Request) {
 	}
 	h.publishCompanySetup(r.Context(), workspaceID, uuidToString(member.UserID), created)
 
-	readiness, err := svc.Readiness(r.Context(), wsUUID, true)
+	readiness, err := svc.Readiness(r.Context(), wsUUID, online)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to read the company setup")
 		return

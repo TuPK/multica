@@ -57,6 +57,7 @@ function renderDesk({
     runtime_online: true,
     secretary_id: "sec-1",
     secretary_desk_project_id: "desk-1",
+    secretary_runtime_bound: true,
     executive_floor: true,
     autopilot_daily: true,
     autopilot_weekly_paused: true,

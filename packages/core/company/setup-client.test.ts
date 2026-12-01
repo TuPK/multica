@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AGENT_INSTRUCTION_TEMPLATES } from "../agents/instruction-templates";
-import { ApiClient, ApiError } from "../api/client";
+import { ApiClient } from "../api/client";
 import { buildCompanySetupRequest } from "./setup-query";
 import {
   FALLBACK_COMPANY_SETUP_READINESS,
-  parseCompanySetupRefusal,
   type CompanySetupReadiness,
 } from "./setup-schema";
 
@@ -27,6 +26,7 @@ const complete: CompanySetupReadiness = {
   runtime_online: true,
   secretary_id: "agent-1",
   secretary_desk_project_id: "desk-1",
+  secretary_runtime_bound: true,
   executive_floor: true,
   autopilot_daily: true,
   autopilot_weekly_paused: true,
@@ -45,7 +45,7 @@ describe("ApiClient Secretary setup", () => {
   });
 
   it("GET falls back to nothing set up for a malformed checklist", async () => {
-    for (const body of [null, [], { runtime_online: "yes" }, { secretary_id: 5 }]) {
+    for (const body of [null, [], { runtime_online: "yes" }, { secretary_id: 5 }, { secretary_runtime_bound: "yes" }]) {
       respond(body);
       expect(await new ApiClient("https://api.test").getCompanySetup(), JSON.stringify(body)).toEqual(
         FALLBACK_COMPANY_SETUP_READINESS,
@@ -73,26 +73,15 @@ describe("ApiClient Secretary setup", () => {
     expect(out).toEqual(FALLBACK_COMPANY_SETUP_READINESS);
   });
 
-  it("POST rejects with the runtime_required refusal the card can read", async () => {
-    respond(
-      {
-        error: "an online Hermes runtime is required before the Secretary can be set up",
-        code: "runtime_required",
-        hint: "Install Hermes on the machine that runs the Delegora daemon.",
-        docs_path: "/install-agent-runtime",
-      },
-      409,
-    );
+  it("POST reads a Secretary without a runtime as not set up, and tolerates an older server that omits the field", async () => {
+    respond({ ...complete, secretary_runtime_bound: false, ready: false });
+    const unbound = await new ApiClient("https://api.test").setupCompany({ secretary_instructions: "x" });
+    expect(unbound.secretary_runtime_bound).toBe(false);
+    expect(unbound.ready).toBe(false);
 
-    const err = await new ApiClient("https://api.test")
-      .setupCompany({ secretary_instructions: "x" })
-      .catch((e: unknown) => e);
-
-    expect(err).toBeInstanceOf(ApiError);
-    expect(parseCompanySetupRefusal((err as ApiError).body)).toMatchObject({
-      code: "runtime_required",
-      docs_path: "/install-agent-runtime",
-    });
+    respond({ runtime_online: true, secretary_id: "agent-1" });
+    const older = await new ApiClient("https://api.test").setupCompany({ secretary_instructions: "x" });
+    expect(older.secretary_runtime_bound).toBe(false);
   });
 });
 

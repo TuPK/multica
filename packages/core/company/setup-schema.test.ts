@@ -11,6 +11,7 @@ const complete: CompanySetupReadiness = {
   runtime_online: true,
   secretary_id: "agent-1",
   secretary_desk_project_id: "project-1",
+  secretary_runtime_bound: true,
   executive_floor: true,
   autopilot_daily: true,
   autopilot_weekly_paused: true,
@@ -28,12 +29,19 @@ describe("CompanySetupReadinessSchema", () => {
       runtime_online: true,
       secretary_id: null,
       secretary_desk_project_id: null,
+      secretary_runtime_bound: false,
       executive_floor: false,
       autopilot_daily: false,
       autopilot_weekly_paused: false,
       secretary_instructions_current: true,
       ready: false,
     });
+  });
+
+  it("reads whether the Secretary has a runtime, and defaults to not bound from an older server", () => {
+    expect(CompanySetupReadinessSchema.parse(complete).secretary_runtime_bound).toBe(true);
+    expect(CompanySetupReadinessSchema.parse({ secretary_id: "a" }).secretary_runtime_bound).toBe(false);
+    expect(CompanySetupReadinessSchema.safeParse({ secretary_runtime_bound: "yes" }).success).toBe(false);
   });
 
   it("reads the Secretary desk id, and an empty one as not set up", () => {
@@ -64,6 +72,7 @@ describe("CompanySetupReadinessSchema", () => {
     expect(CompanySetupReadinessSchema.safeParse({ runtime_online: "yes" }).success).toBe(false);
     expect(CompanySetupReadinessSchema.safeParse({ executive_floor: 1 }).success).toBe(false);
     expect(CompanySetupReadinessSchema.safeParse({ secretary_id: 42 }).success).toBe(false);
+    expect(CompanySetupReadinessSchema.safeParse({ secretary_runtime_bound: 1 }).success).toBe(false);
     expect(CompanySetupReadinessSchema.safeParse(null).success).toBe(false);
     expect(CompanySetupReadinessSchema.safeParse([]).success).toBe(false);
   });
@@ -73,6 +82,7 @@ describe("CompanySetupReadinessSchema", () => {
       runtime_online: false,
       secretary_id: null,
       secretary_desk_project_id: null,
+      secretary_runtime_bound: false,
       executive_floor: false,
       autopilot_daily: false,
       autopilot_weekly_paused: false,
@@ -90,6 +100,7 @@ describe("isCompanySetupReady", () => {
   it("does not trust the server's ready flag over a missing check", () => {
     for (const key of [
       "runtime_online",
+      "secretary_runtime_bound",
       "executive_floor",
       "autopilot_daily",
       "autopilot_weekly_paused",
@@ -101,24 +112,15 @@ describe("isCompanySetupReady", () => {
 });
 
 describe("parseCompanySetupRefusal", () => {
-  it("reads the runtime_required refusal and its install path", () => {
+  it("reads the conflict code and the install path", () => {
     expect(
-      parseCompanySetupRefusal({
-        error: "an online Hermes runtime is required",
-        code: "runtime_required",
-        hint: "Install Hermes.",
-        docs_path: "/install-agent-runtime",
-      }),
-    ).toMatchObject({
-      code: "runtime_required",
-      hint: "Install Hermes.",
-      docs_path: "/install-agent-runtime",
-    });
+      parseCompanySetupRefusal({ code: "floor_full", hint: "Free a seat.", docs_path: "/install-agent-runtime" }),
+    ).toMatchObject({ code: "floor_full", hint: "Free a seat.", docs_path: "/install-agent-runtime" });
   });
 
-  it("supplies the install path when an older server omits it", () => {
-    expect(parseCompanySetupRefusal({ code: "runtime_required" })).toEqual({
-      code: "runtime_required",
+  it("supplies the install path when a body omits it", () => {
+    expect(parseCompanySetupRefusal({ code: "secretary_name_taken" })).toEqual({
+      code: "secretary_name_taken",
       hint: "",
       docs_path: "/install-agent-runtime",
     });
@@ -127,7 +129,6 @@ describe("parseCompanySetupRefusal", () => {
   it("returns null for other bodies", () => {
     expect(parseCompanySetupRefusal({ error: "forbidden" })).toBeNull();
     expect(parseCompanySetupRefusal({ code: 7 })).toBeNull();
-    expect(parseCompanySetupRefusal("runtime_required")).toBeNull();
     expect(parseCompanySetupRefusal(undefined)).toBeNull();
   });
 });

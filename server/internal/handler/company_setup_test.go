@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/google/uuid"
 )
 
 // setupEnv is a workspace of its own, owned by the test user, with one online
@@ -71,6 +71,26 @@ func (e setupEnv) secretaryID(t *testing.T) string {
 	var id string
 	dbfx.QueryRow(t, `SELECT COALESCE(secretary_agent_id::text, '') FROM workspace WHERE id = $1`, e.WorkspaceID).Scan(&id)
 	return id
+}
+
+// secretaryRuntimeID reads the runtime the workspace's Secretary is bound to, or
+// "" when it has none.
+func (e setupEnv) secretaryRuntimeID(t *testing.T) string {
+	t.Helper()
+	var id string
+	dbfx.QueryRow(t, `
+		SELECT COALESCE(a.runtime_id::text, '') FROM workspace w JOIN agent a ON a.id = w.secretary_agent_id
+		WHERE w.id = $1`, e.WorkspaceID).Scan(&id)
+	return id
+}
+
+// pausedReason reads an autopilot's status and pause reason by title.
+func (e setupEnv) pausedReason(t *testing.T, title string) (status, reason string) {
+	t.Helper()
+	dbfx.QueryRow(t, `
+		SELECT status, COALESCE(pause_reason, '') FROM autopilot
+		WHERE workspace_id = $1 AND title = $2`, e.WorkspaceID, title).Scan(&status, &reason)
+	return status, reason
 }
 
 func (e setupEnv) count(t *testing.T, sql string, args ...any) int {
@@ -267,35 +287,142 @@ func TestCompanySetup_TimezoneFallsBackToUTC(t *testing.T) {
 	}
 }
 
-func TestCompanySetup_RefusedWithoutOnlineHermesRuntime(t *testing.T) {
+func TestCompanySetup_CreatesUnboundSecretaryWithoutRuntime(t *testing.T) {
 	e := newSetupEnv(t)
 	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'offline' WHERE id = $1`, e.RuntimeID)
 
-	resp := e.post(t, "", setupBody()).Want(http.StatusConflict)
-	body := resp.Map()
-	if body["code"] != "runtime_required" {
-		t.Fatalf("code = %v, want runtime_required; body %v", body["code"], body)
+	var out CompanySetupReadinessResponse
+	e.post(t, "", setupBody()).Want(http.StatusOK).JSON(&out)
+	if out.SecretaryID == nil || out.SecretaryRuntimeBound || out.Ready || out.RuntimeOnline {
+		t.Fatalf("readiness = %+v, want a Secretary that is not bound, with no runtime online and not ready", out)
 	}
-	if body["docs_path"] != "/install-agent-runtime" || body["hint"] == nil {
-		t.Fatalf("refusal lacks the install hint: %v", body)
+	if e.secretaryID(t) == "" {
+		t.Fatalf("workspace has no Secretary after setup without a runtime")
+	}
+	if got := e.secretaryRuntimeID(t); got != "" {
+		t.Fatalf("secretary runtime = %s, want none", got)
 	}
 
-	// Nothing was written.
-	if n := e.count(t, `SELECT count(*) FROM agent WHERE workspace_id = $1`); n != 0 {
-		t.Fatalf("agents after refused setup = %d, want 0", n)
+	// The daily brief waits for a runtime; the weekly review is paused by choice.
+	if status, reason := e.pausedReason(t, service.DailyBriefTitle); status != "paused" || reason != service.SecretaryRuntimeRequiredPauseReason {
+		t.Fatalf("daily brief = (%s, %q), want (paused, %q)", status, reason, service.SecretaryRuntimeRequiredPauseReason)
 	}
-	if e.secretaryID(t) != "" {
-		t.Fatalf("secretary set after refused setup")
+	if status, reason := e.pausedReason(t, service.WeeklyReviewTitle); status != "paused" || reason != "" {
+		t.Fatalf("weekly review = (%s, %q), want (paused, no reason)", status, reason)
 	}
 }
 
-func TestCompanySetup_RefusedWhenOnlyOtherRuntimesAreOnline(t *testing.T) {
+func TestCompanySetup_BindingRuntimeResumesOnlySecretaryBrief(t *testing.T) {
+	e := newSetupEnv(t)
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'offline' WHERE id = $1`, e.RuntimeID)
+	e.post(t, "", setupBody()).Want(http.StatusOK)
+	secretary := e.secretaryID(t)
+
+	// A brief paused for another reason on the same Secretary must stay paused.
+	dbfx.Exec(t, `UPDATE autopilot SET pause_reason = 'member_removed' WHERE workspace_id = $1 AND title = $2`,
+		e.WorkspaceID, service.WeeklyReviewTitle)
+	dbfx.Exec(t, `UPDATE autopilot SET status = 'paused', pause_reason = 'project_archived' WHERE workspace_id = $1 AND title = $2`,
+		e.WorkspaceID, service.DailyBriefTitle)
+
+	// Bring the runtime online and bind it through the agent update path.
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'online' WHERE id = $1`, e.RuntimeID)
+	req := newRequest("PUT", "/api/agents/"+secretary, map[string]any{"runtime_id": e.RuntimeID})
+	req.Header.Set("X-Workspace-ID", e.WorkspaceID)
+	req = asUser(req, testUserID)
+	testutil.Call(t, testHandler.UpdateAgent, withURLParam(req, "id", secretary)).Want(http.StatusOK)
+
+	if got := e.secretaryRuntimeID(t); got != e.RuntimeID {
+		t.Fatalf("secretary runtime = %q, want %q", got, e.RuntimeID)
+	}
+	// The daily brief was paused for another reason, so binding leaves it paused.
+	if status, reason := e.pausedReason(t, service.DailyBriefTitle); status != "paused" || reason != "project_archived" {
+		t.Fatalf("daily brief after bind = (%s, %q), want it still paused for project_archived", status, reason)
+	}
+	if status, reason := e.pausedReason(t, service.WeeklyReviewTitle); status != "paused" || reason != "member_removed" {
+		t.Fatalf("weekly review after bind = (%s, %q), want it still paused for member_removed", status, reason)
+	}
+}
+
+func TestCompanySetup_BindingRuntimeResumesSecretaryBrief(t *testing.T) {
+	e := newSetupEnv(t)
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'offline' WHERE id = $1`, e.RuntimeID)
+	e.post(t, "", setupBody()).Want(http.StatusOK)
+	secretary := e.secretaryID(t)
+	if status, _ := e.pausedReason(t, service.DailyBriefTitle); status != "paused" {
+		t.Fatalf("daily brief before bind = %s, want paused", status)
+	}
+
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'online' WHERE id = $1`, e.RuntimeID)
+	req := newRequest("PUT", "/api/agents/"+secretary, map[string]any{"runtime_id": e.RuntimeID})
+	req.Header.Set("X-Workspace-ID", e.WorkspaceID)
+	req = asUser(req, testUserID)
+	testutil.Call(t, testHandler.UpdateAgent, withURLParam(req, "id", secretary)).Want(http.StatusOK)
+
+	if status, reason := e.pausedReason(t, service.DailyBriefTitle); status != "active" || reason != "" {
+		t.Fatalf("daily brief after bind = (%s, %q), want (active, no reason)", status, reason)
+	}
+	// The weekly review is paused by the boss's choice, so binding must not start it.
+	if status, reason := e.pausedReason(t, service.WeeklyReviewTitle); status != "paused" || reason != "" {
+		t.Fatalf("weekly review after bind = (%s, %q), want (paused, no reason)", status, reason)
+	}
+	var out CompanySetupReadinessResponse
+	e.post(t, "", setupBody()).Want(http.StatusOK).JSON(&out)
+	if !out.SecretaryRuntimeBound || !out.Ready {
+		t.Fatalf("readiness after bind = %+v, want bound and ready", out)
+	}
+}
+
+func TestCompanySetup_SetupBindsUnboundSecretaryOnceRuntimeIsOnline(t *testing.T) {
+	e := newSetupEnv(t)
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'offline' WHERE id = $1`, e.RuntimeID)
+	e.post(t, "", setupBody()).Want(http.StatusOK)
+	if got := e.secretaryRuntimeID(t); got != "" {
+		t.Fatalf("secretary runtime before any runtime is online = %q, want none", got)
+	}
+
+	// Running setup again with a runtime online binds the existing Secretary.
+	dbfx.Exec(t, `UPDATE agent_runtime SET status = 'online' WHERE id = $1`, e.RuntimeID)
+	var out CompanySetupReadinessResponse
+	e.post(t, "", setupBody()).Want(http.StatusOK).JSON(&out)
+	if got := e.secretaryRuntimeID(t); got != e.RuntimeID {
+		t.Fatalf("secretary runtime = %q, want the online runtime %q", got, e.RuntimeID)
+	}
+	if !out.SecretaryRuntimeBound || !out.Ready {
+		t.Fatalf("readiness = %+v, want bound and ready", out)
+	}
+	if status, reason := e.pausedReason(t, service.DailyBriefTitle); status != "active" || reason != "" {
+		t.Fatalf("daily brief = (%s, %q), want it resumed with no reason", status, reason)
+	}
+}
+
+func TestCompanySetup_UsesAnotherRuntimeWhenHermesIsNotOnline(t *testing.T) {
 	e := newSetupEnv(t)
 	dbfx.Exec(t, `UPDATE agent_runtime SET provider = 'claude' WHERE id = $1`, e.RuntimeID)
 
-	resp := e.post(t, "", setupBody()).Want(http.StatusConflict)
-	if resp.Map()["code"] != "runtime_required" {
-		t.Fatalf("code = %v, want runtime_required", resp.Map()["code"])
+	var out CompanySetupReadinessResponse
+	e.post(t, "", setupBody()).Want(http.StatusOK).JSON(&out)
+	if !out.RuntimeOnline || !out.Ready || out.SecretaryID == nil {
+		t.Fatalf("readiness = %+v, want the Secretary set up on the online runtime", out)
+	}
+	if got := e.secretaryRuntimeID(t); got != e.RuntimeID {
+		t.Fatalf("secretary runtime = %s, want the online runtime %s", got, e.RuntimeID)
+	}
+}
+
+func TestCompanySetup_PrefersHermesWhenAnotherRuntimeIsOnline(t *testing.T) {
+	e := newSetupEnv(t)
+	claude := dbfx.Runtime(t, "Claude "+uuid.NewString(), testutil.Cols{
+		"workspace_id": e.WorkspaceID,
+		"provider":     "claude",
+		"status":       "online",
+	})
+	// The runtime list is in creation order. Backdating Claude puts it first, so
+	// a plain first-online pick would choose it and this test would catch that.
+	dbfx.Exec(t, `UPDATE agent_runtime SET created_at = created_at - interval '1 day' WHERE id = $1`, claude)
+
+	e.post(t, "", setupBody()).Want(http.StatusOK)
+	if got := e.secretaryRuntimeID(t); got != e.RuntimeID {
+		t.Fatalf("secretary runtime = %s, want the Hermes runtime %s", got, e.RuntimeID)
 	}
 }
 
