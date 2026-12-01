@@ -8,7 +8,8 @@
         { "kind": "exists", "path": "server/internal/handler/cloud_billing.go" },
         { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "/api/webhooks/stripe" },
         { "kind": "nonEmptyDir", "path": "server/internal/planlimit" },
-        { "kind": "nonEmptyDir", "path": "server/internal/seatcapacity" }
+        { "kind": "nonEmptyDir", "path": "server/internal/seatcapacity" },
+        { "kind": "exists", "path": "server/internal/handler/billing_orders.go" }
       ]
     },
     {
@@ -17,7 +18,8 @@
       "checks": [
         { "kind": "matches", "path": "server/internal/entitlement/gates_fork.go", "pattern": "func normalizeForkGates" },
         { "kind": "matches", "path": "server/internal/entitlement/client.go", "pattern": "normalizeForkGates\\(" },
-        { "kind": "matches", "path": "server/internal/entitlement/types.go", "pattern": "forkGateValid\\(" }
+        { "kind": "matches", "path": "server/internal/entitlement/types.go", "pattern": "forkGateValid\\(" },
+        { "kind": "matches", "path": "server/internal/entitlement/gates_fork.go", "pattern": "func normalizeForkGates\\(" }
       ]
     },
     {
@@ -27,7 +29,8 @@
         { "kind": "exists", "path": "server/internal/daemon/execenv/local_worktree_merge.go" },
         { "kind": "matches", "path": "server/internal/daemon/daemon.go", "pattern": "branchMergeStatus" },
         { "kind": "matches", "path": "packages/views/projects/components/project-resources-section.tsx", "pattern": "pending\\.autoMerge" },
-        { "kind": "matches", "path": "packages/views/projects/components/project-resources-section.tsx", "pattern": "saveAutoMerge" }
+        { "kind": "matches", "path": "packages/views/projects/components/project-resources-section.tsx", "pattern": "saveAutoMerge" },
+        { "kind": "matches", "path": "server/cmd/delegora/cmd_project.go", "pattern": "Flags\\(\\)\\.Bool\\(\"auto-merge\"" }
       ]
     },
     {
@@ -47,13 +50,14 @@
         { "kind": "matches", "path": "packages/views/settings/components/billing-tab.tsx", "pattern": "hasReturnParams" },
         { "kind": "nonEmptyDir", "path": "packages/views/billing" },
         { "kind": "exists", "path": "packages/core/types/billing.ts" },
-        { "kind": "exists", "path": "packages/views/modals/limit-recovery-dialog.tsx" }
+        { "kind": "exists", "path": "packages/views/modals/limit-recovery-dialog.tsx" },
+        { "kind": "exists", "path": "packages/core/billing/workspace-orders-queries.ts" }
       ]
     },
     {
       "id": "entitlement",
       "why": "Entitlement is the union of upstream's and the fork's rules.",
-      "checks": [{ "kind": "nonEmptyDir", "path": "server/internal/entitlement" }]
+      "checks": [{ "kind": "nonEmptyDir", "path": "server/internal/entitlement" }, { "kind": "exists", "path": "server/internal/entitlement/gates_fork.go" }]
     },
     {
       "id": "platform-management",
@@ -73,7 +77,8 @@
         { "kind": "exists", "path": "server/internal/handler/issue_workflow_entry.go" },
         { "kind": "lacks", "path": "server/internal/handler/issue_workflow.go", "pattern": "SetProjectWorkflow" },
         { "kind": "matches", "path": "server/internal/issueworkflow/issueworkflow.go", "pattern": "NextStatusKey" },
-        { "kind": "nonEmptyDir", "path": "packages/core/issue-workflows" }
+        { "kind": "nonEmptyDir", "path": "packages/core/issue-workflows" },
+        { "kind": "exists", "path": "server/internal/handler/room_workflow.go" }
       ]
     },
     {
@@ -81,7 +86,9 @@
       "why": "The company floor plan and board dialog are fork features.",
       "checks": [
         { "kind": "exists", "path": "packages/views/company/components/company-board-dialog.tsx" },
-        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "company" }
+        { "kind": "nonEmptyDir", "path": "packages/views/company" },
+        { "kind": "nonEmptyDir", "path": "packages/core/company" },
+        { "kind": "matches", "path": "server/cmd/server/router_fork.go", "pattern": "/api/company/setup" }
       ]
     },
     {
@@ -121,7 +128,7 @@
       "checks": [
         { "kind": "matches", "path": "packages/core/appearance/built-in-themes.ts", "pattern": "id: \"blue-white\"" },
         { "kind": "matches", "path": "packages/core/appearance/index.ts", "pattern": "theme: \"blue-white\"" },
-        { "kind": "matches", "path": "packages/core/appearance/index.ts", "pattern": "version: 1" }
+        { "kind": "matches", "path": "packages/core/appearance/index.ts", "pattern": "version: 1,\\n\\s+migrate: \\(persisted\\)" }
       ]
     },
     {
@@ -130,12 +137,12 @@
       "checks": [
         { "kind": "exists", "path": "packages/views/locales/vi.ts" },
         { "kind": "nonEmptyDir", "path": "packages/views/locales/vi" },
-        { "kind": "matches", "path": "packages/views/locales/index.ts", "pattern": "\\bvi\\b" }
+        { "kind": "matches", "path": "packages/views/locales/index.ts", "pattern": "\\n\\s*vi,\\n" }
       ]
     },
     {
       "id": "delegora-display-name",
-      "why": "Display text is Delegora; identifiers keep multica (docs/fork-branding.md).",
+      "why": "Display text, the CLI binary, env vars and the npm scope are Delegora. The repository, the Go module owner and stored values keep multica (docs/fork-branding.md).",
       "checks": [
         { "kind": "exists", "path": "docs/fork-branding.md" },
         { "kind": "jsonEquals", "path": "apps/desktop/package.json", "key": "productName", "value": "Delegora" },
@@ -266,6 +273,1168 @@
         { "kind": "matches", "path": "server/pkg/protocol/events_fork.go", "pattern": "EventTrackRecordChanged = \"track_record:changed\"" },
         { "kind": "exists", "path": "packages/core/durable/realtime.ts" },
         { "kind": "matches", "path": "packages/core/realtime/use-realtime-sync.ts", "pattern": "\\.\\.\\.durableRefreshers\\(qc, getCurrentWsId\\)" }
+      ]
+    },
+    {
+      "id": "trial-signup-period",
+      "why": "A public signup gets a 7-day trial counted from registration.",
+      "checks": [{ "kind": "matches", "path": "server/internal/trial/trial.go", "pattern": "const SignupDays = 7\\b" }]
+    },
+    {
+      "id": "trial-expired-gate",
+      "why": "An account whose trial ended, with no paid workspace, keeps only its profile, billing and workspace list. The API answers with the trial-expired code, and the web shows the upgrade screen for user.trial_expired on /api/me.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/middleware/trial.go" },
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "r\\.Use\\(middleware\\.RequireTrialActive\\(queries, time\\.Now\\)\\)" },
+        { "kind": "matches", "path": "server/internal/middleware/trial.go", "pattern": "trial\\.CodeExpired" },
+        { "kind": "nonEmptyDir", "path": "packages/views/trial" }
+      ]
+    },
+    {
+      "id": "trial-extension",
+      "why": "Tenant and system admins extend trials through a human-only endpoint in the workspace API and through the platform console.",
+      "checks": [
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "Post\\(\"/api/trial-extensions\", h\\.ExtendUserTrials\\)" },
+        { "kind": "matches", "path": "server/internal/handler/trial_fork.go", "pattern": "func \\(h \\*Handler\\) ExtendUserTrials\\(" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/users/trial-extensions\"" }
+      ]
+    },
+    {
+      "id": "signup-approval",
+      "why": "A public signup waits for operator approval. The approval gate guards user routes, the dashboard shows a waiting screen, the platform console holds the queue, and an activation email goes out on approval.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/middleware/signup_approval.go" },
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "middleware\\.RequireApprovedUser\\(queries\\)" },
+        { "kind": "matches", "path": "packages/views/layout/dashboard-guard.tsx", "pattern": "<SignupApprovalScreen status=" },
+        { "kind": "exists", "path": "packages/views/signup/signup-approval-screen.tsx" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/signup-approvals/\\{id\\}/approve\"" },
+        { "kind": "matches", "path": "platform-management/internal/mailer/signup_approved.go", "pattern": "func \\(m \\*Mailer\\) SendSignupApproved\\(" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/signupapproval" }
+      ]
+    },
+    {
+      "id": "company-setup",
+      "why": "Company setup creates the Secretary even when no runtime is online. Binding a runtime later resumes the Secretary's paused brief.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/company_setup.go" },
+        { "kind": "matches", "path": "server/cmd/server/router_fork.go", "pattern": "/api/company/setup" },
+        { "kind": "matches", "path": "server/internal/handler/company_setup.go", "pattern": "secretary_runtime_bound" },
+        { "kind": "matches", "path": "server/internal/handler/agent.go", "pattern": "ResumeAutopilotsPausedForSecretaryRuntime" }
+      ]
+    },
+    {
+      "id": "cli-device-login",
+      "why": "delegora login uses a device code. The CLI polls for a token, and the token is issued only after a person approves the login in the browser.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/cli_device_login.go" },
+        { "kind": "exists", "path": "server/cmd/delegora/cmd_auth_device.go" },
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "Post\\(\"/auth/cli/device/token\", h\\.PollCLIDeviceLogin\\)" },
+        { "kind": "matches", "path": "server/cmd/server/router.go", "pattern": "Post\\(\"/api/auth/cli/device/approve\", h\\.ApproveCLIDeviceLogin\\)" }
+      ]
+    },
+    {
+      "id": "local-path-folder-entry",
+      "why": "Web entry that attaches a local directory by typing an absolute path (commit f07fd5b3b9). The form is unwired since sync #1 (e4f7bf2adb), and sync #7 (e85359b035) did not restore it. The desktop folder picker is separate. This check fails until project-resources-section.tsx renders LocalPathForm again.",
+      "checks": [
+        { "kind": "exists", "path": "packages/views/projects/components/local-path-form.tsx" },
+        { "kind": "matches", "path": "packages/views/projects/components/project-resources-section.tsx", "pattern": "LocalPathForm" }
+      ]
+    },
+    {
+      "id": "platform-staff-console",
+      "why": "The staff console is a fork-only product: its SPA, its staff access rules and its route table.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/console/src" },
+        { "kind": "exists", "path": "platform-management/internal/staff/access.go" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/staff\"" }
+      ]
+    },
+    {
+      "id": "platform-tenants-users-workspaces",
+      "why": "Operators deactivate users, remove workspace members and reset MFA from the console.",
+      "checks": [
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/tenants/\\{id\\}/users/\\{user_id\\}/deactivate\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/workspaces/\\{id\\}/members/\\{user_id\\}/remove\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/users/\\{id\\}/mfa-reset\"" }
+      ]
+    },
+    {
+      "id": "platform-billing-orders",
+      "why": "Orders, e-invoices and payment notices are fork-only platform billing. The console confirms orders and retries e-invoices.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/billing" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/einvoice" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/orders/\\{id\\}/confirm\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/einvoices/\\{orderId\\}/retry\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/payment-notices/\\{id\\}/resolve\"" }
+      ]
+    },
+    {
+      "id": "platform-plans-pricing",
+      "why": "Plans, the pricing table and price changes are managed on the platform.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/plan" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/pricechange" },
+        { "kind": "nonEmptyDir", "path": "platform-management/pricing" }
+      ]
+    },
+    {
+      "id": "platform-accounts-approvals",
+      "why": "Accounts, member requests and quota requests have approval and cancel paths in the console.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/accountrequest" },
+        { "kind": "nonEmptyDir", "path": "platform-management/accountdeletion" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/accounts/\\{id\\}/cancel\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/approvals/\\{id\\}/approve\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/quota-requests/\\{id\\}/approve\"" }
+      ]
+    },
+    {
+      "id": "platform-deletion-legal-hold",
+      "why": "Deletion requests can be retried, and a legal hold can stop them until it is released.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/deletionrequest" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/legalhold" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/deletion-requests/\\{id\\}/retry\"" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/legal-holds/\\{id\\}/release\"" },
+        { "kind": "nonEmptyDir", "path": "server/internal/staffdeletion" }
+      ]
+    },
+    {
+      "id": "platform-audit-export",
+      "why": "Platform audit events can be exported from the console.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/audit" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/audit-events/export\"" }
+      ]
+    },
+    {
+      "id": "platform-usage-ai-cost",
+      "why": "The console shows AI cost and usage per workspace and tracks quota.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/aicost" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/usage" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/quota" },
+        { "kind": "matches", "path": "platform-management/internal/console/handler.go", "pattern": "\\{base \\+ \"/workspaces/\\{id\\}/ai-cost\"" }
+      ]
+    },
+    {
+      "id": "platform-auth-mfa",
+      "why": "Platform staff authentication, sessions and MFA are fork-only packages.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/platformauth" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/mfa" },
+        { "kind": "nonEmptyDir", "path": "platform-management/internal/session" }
+      ]
+    },
+    {
+      "id": "durable-state",
+      "why": "Durable state (outcomes, intents, attention, track record) has its own core and view packages and server services. The realtime notices are registered in durable-realtime-notices.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "packages/core/durable" },
+        { "kind": "nonEmptyDir", "path": "packages/views/durable" },
+        { "kind": "exists", "path": "server/internal/handler/durable_outcome_fork.go" },
+        { "kind": "exists", "path": "server/internal/service/durable_outcome_store_fork.go" },
+        { "kind": "exists", "path": "server/internal/service/durable_shadow_fork.go" },
+        { "kind": "exists", "path": "server/internal/service/durable_jury_fork.go" },
+        { "kind": "exists", "path": "server/internal/service/durable_ocf_fork.go" },
+        { "kind": "exists", "path": "server/internal/handler/durable_jury_panels_fork.go" }
+      ]
+    },
+    {
+      "id": "durable-ocf-adapter",
+      "why": "The reference adapter of the OCF worker protocol. The daemon runs it as a custom runtime, it starts the worker named by --worker, and it writes the worker output as events.",
+      "checks": [{ "kind": "nonEmptyDir", "path": "server/cmd/delegora-ocf-adapter" }]
+    },
+    {
+      "id": "governance-and-budget",
+      "why": "Governance pages, the budget handler and the budget gate are fork code. The governance actor types are registered in autonomy-envelope-hooks.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "packages/core/governance" },
+        { "kind": "nonEmptyDir", "path": "packages/views/governance" },
+        { "kind": "exists", "path": "server/internal/handler/governance_actors_fork.go" },
+        { "kind": "exists", "path": "server/internal/handler/budget.go" },
+        { "kind": "exists", "path": "server/internal/service/budget_gate.go" }
+      ]
+    },
+    {
+      "id": "squad-handoff-fork",
+      "why": "Squad handoff rules are fork code in *_fork.go files. Squads themselves are upstream, so only the fork files are named here.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/squad_handoff_fork.go" },
+        { "kind": "exists", "path": "server/internal/service/squad_handoff_fork.go" }
+      ]
+    },
+    {
+      "id": "flow-engine",
+      "why": "Flows run through the fork flow engine handler and the flow_start service, with a desktop draft editor and the flow-authoring skill.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/flow_engine.go" },
+        { "kind": "exists", "path": "server/internal/service/flow_start.go" },
+        { "kind": "nonEmptyDir", "path": "packages/core/flow-drafts" },
+        { "kind": "exists", "path": "apps/desktop/src/renderer/src/pages/flow-draft-editor-page.tsx" },
+        { "kind": "exists", "path": "catalog/skills/builtin/flow-authoring/SKILL.md" }
+      ]
+    },
+    {
+      "id": "secretary-router",
+      "why": "Each Secretary chat turn gets a route (the kind of question the boss asked), and the router skill follows it.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/service/secretary_router.go" },
+        { "kind": "exists", "path": "server/internal/service/secretary_request_reply.go" },
+        { "kind": "exists", "path": "server/internal/handler/secretary_ask.go" }
+      ]
+    },
+    {
+      "id": "goals",
+      "why": "Goals and goal proposals are fork features (goal math, digest and planning services).",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/goals.go" },
+        { "kind": "exists", "path": "server/internal/service/goals.go" },
+        { "kind": "exists", "path": "server/internal/service/proposal_kinds/goal.go" }
+      ]
+    },
+    {
+      "id": "knowledge-weknora",
+      "why": "The knowledge base (WeKnora-backed) has its own server package, handlers and web and core packages.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/knowledge" },
+        { "kind": "nonEmptyDir", "path": "packages/core/knowledge" },
+        { "kind": "nonEmptyDir", "path": "packages/views/knowledge" },
+        { "kind": "exists", "path": "server/internal/handler/knowledge.go" },
+        { "kind": "exists", "path": "server/internal/service/knowledge.go" },
+        { "kind": "nonEmptyDir", "path": "docker/knowledge/weknora" }
+      ]
+    },
+    {
+      "id": "research-litscout-salescollect",
+      "why": "The research package and the litscout and salescollect services are fork-only.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/litscout" },
+        { "kind": "nonEmptyDir", "path": "server/internal/salescollect" },
+        { "kind": "nonEmptyDir", "path": "packages/core/research" }
+      ]
+    },
+    {
+      "id": "agent-packs",
+      "why": "The pack service (detection and attestations) and the core packs package are fork code.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/pack" },
+        { "kind": "nonEmptyDir", "path": "packages/core/packs" }
+      ]
+    },
+    {
+      "id": "workspace-lifecycle",
+      "why": "Workspace export, deletion, guard, provisioning and policy are fork server packages.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/workspaceexport" },
+        { "kind": "nonEmptyDir", "path": "server/internal/workspacedeletion" },
+        { "kind": "nonEmptyDir", "path": "server/internal/workspaceguard" },
+        { "kind": "nonEmptyDir", "path": "server/internal/workspaceprovision" },
+        { "kind": "nonEmptyDir", "path": "server/internal/workspacepolicy" }
+      ]
+    },
+    {
+      "id": "identity-sso-mfa-tenancy",
+      "why": "SSO, MFA, tenant and member-group packages are fork server code.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/sso" },
+        { "kind": "nonEmptyDir", "path": "server/internal/mfa" },
+        { "kind": "nonEmptyDir", "path": "server/internal/tenant" },
+        { "kind": "nonEmptyDir", "path": "server/internal/membergroup" }
+      ]
+    },
+    {
+      "id": "audit-store",
+      "why": "Audit storage, actions and the audit package are fork code.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/auditstore" },
+        { "kind": "nonEmptyDir", "path": "server/internal/auditaction" },
+        { "kind": "nonEmptyDir", "path": "packages/core/audit" }
+      ]
+    },
+    {
+      "id": "usage-snapshot",
+      "why": "Usage snapshots are a fork server package.",
+      "checks": [{ "kind": "nonEmptyDir", "path": "server/internal/usagesnapshot" }]
+    },
+    {
+      "id": "publish-channels",
+      "why": "The publish package (for example the Ayrshare client) and the core publish-channels types are fork code.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "server/internal/publish" },
+        { "kind": "nonEmptyDir", "path": "packages/core/publish-channels" }
+      ]
+    },
+    {
+      "id": "office-renderer-integrations",
+      "why": "The pixtuoid integrations (Raycast extension) and the pixtuoid site are fork-only.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "pixtuoid/integrations" },
+        { "kind": "nonEmptyDir", "path": "pixtuoid/site" },
+        { "kind": "exists", "path": "packages/views/company/lib/pixtuoid/office.worker.ts" }
+      ]
+    },
+    {
+      "id": "landing-deploy",
+      "why": "The landing deployment (nginx config, compose file and Dockerfile) is fork-only.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "deploy/nginx" },
+        { "kind": "exists", "path": "docker-compose.landing.yml" },
+        { "kind": "exists", "path": "Dockerfile.landing" }
+      ]
+    },
+    {
+      "id": "catalog-kitviet-packs",
+      "why": "The Kit Viet source set, the domain and skillset catalogs, and the pack catalog are fork content built into generated code (scripts/catalog).",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "catalog/_sources/kitviet" },
+        { "kind": "nonEmptyDir", "path": "catalog/domains" },
+        { "kind": "nonEmptyDir", "path": "catalog/skillsets" },
+        { "kind": "nonEmptyDir", "path": "catalog/packs" },
+        { "kind": "nonEmptyDir", "path": "scripts/catalog" }
+      ]
+    },
+    {
+      "id": "marketing-workspace",
+      "why": "The marketing workspace (content plan and assets) is fork-only.",
+      "checks": [{ "kind": "nonEmptyDir", "path": "marketing" }]
+    },
+    {
+      "id": "eval-and-e2e-suites",
+      "why": "The eval tasks and the fork's platform, durable and secretary end-to-end suites are fork test code.",
+      "checks": [
+        { "kind": "nonEmptyDir", "path": "scripts/eval" },
+        { "kind": "nonEmptyDir", "path": "scripts/sdlc-review-eval" },
+        { "kind": "nonEmptyDir", "path": "e2e/platform" },
+        { "kind": "nonEmptyDir", "path": "e2e/durable" },
+        { "kind": "nonEmptyDir", "path": "e2e/secretary-eval" }
+      ]
+    },
+    {
+      "id": "telemetry-removal",
+      "why": "The fork sends no deployment snapshots to upstream's owner. The shim keeps upstream calls compiling, and docs/fork-license-telemetry.md records what was removed.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/service/telemetry_fork.go" },
+        { "kind": "exists", "path": "docs/fork-license-telemetry.md" }
+      ]
+    },
+    {
+      "id": "squad-kitviet-content",
+      "why": "Kit Viet squad content and the squad quickstart are fork code. Squad packs and templates are generated from the Kit Viet source set (scripts/generate-kitviet-pack.mjs).",
+      "checks": [
+        { "kind": "exists", "path": "packages/core/squads/kitviet-packs.ts" },
+        { "kind": "exists", "path": "packages/core/squads/templates.ts" },
+        { "kind": "exists", "path": "packages/core/squads/quickstart.ts" },
+        { "kind": "exists", "path": "scripts/generate-kitviet-pack.mjs" },
+        { "kind": "exists", "path": "packages/views/modals/squad-quickstart.tsx" }
+      ]
+    },
+    {
+      "id": "proposals-digest-initiatives",
+      "why": "Proposals, the digest and initiative builds are fork server services.",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/proposal.go" },
+        { "kind": "exists", "path": "server/internal/service/proposal.go" },
+        { "kind": "exists", "path": "server/internal/service/digest.go" },
+        { "kind": "exists", "path": "server/internal/service/initiative_build.go" }
+      ]
+    },
+    {
+      "id": "agent-instruction-templates",
+      "why": "Agent instruction templates are fork code in packages/core/agents.",
+      "checks": [{ "kind": "exists", "path": "packages/core/agents/instruction-templates.ts" }]
+    },
+    {
+      "id": "file:scripts/sync/register.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/sync/register.mjs"
+        }
+      ]
+    },
+    {
+      "id": "platform-subscriptions-seats",
+      "why": "Platform subscription, entitlement and seat operation packages of the console.",
+      "checks": [
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/internal/subscription"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/internal/seat"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/internal/entitlement"
+        }
+      ]
+    },
+    {
+      "id": "platform-accounts-workspace-state",
+      "why": "Platform workspace state, account guard, account export and consent packages.",
+      "checks": [
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/workspacestate"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/accountguard"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/consent"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/accountexport"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "platform-management/internal/workspacestatus"
+        }
+      ]
+    },
+    {
+      "id": "company-office-floors",
+      "why": "Office floors, squad seats and the floor chief service (migrations 600 to 604 create the tables).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/floor_chief.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/600_agent_office_room.up.sql"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/601_office_floor.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "secretary-guardrails",
+      "why": "Secretary directive authority, request caps and read scope, enforced on the server.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "server/internal/service/directive_authority.go",
+          "pattern": "func AuthorizeDirective\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/service/secretary_request_caps.go",
+          "pattern": "func CheckSecretaryRequestCaps\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/secretary_read_scope.go",
+          "pattern": "func \\(h \\*Handler\\) refuseOutsideSecretaryTree\\("
+        }
+      ]
+    },
+    {
+      "id": "briefs-and-digest",
+      "why": "Brief feedback and inquiry handlers, brief push listeners and the /brief CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/brief_feedback.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/brief_inquiry.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/server/brief_push_listeners.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_brief.go"
+        }
+      ]
+    },
+    {
+      "id": "squad-charter-and-routines",
+      "why": "Squad charter and routine handlers, squad attention job and the squad leader self-wake dispatch.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/squad_charter.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/squad_routine.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/dispatch/squad_leader_self_wake.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_squad_attention.go"
+        }
+      ]
+    },
+    {
+      "id": "issue-run-queue",
+      "why": "Issue run queue handler, its scheduler job, the run queue control and the queue order migration.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_queue.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_issue_queue.go"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/issues/components/run-queue-control.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/595_issue_queue_order.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "issue-lifecycle-guards",
+      "why": "Sub-issue close guard, unmoved-run detection and issue limit handlers.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_subissue_close.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_unmoved_run.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_limit.go"
+        }
+      ]
+    },
+    {
+      "id": "issue-run-transcript-and-wakeup",
+      "why": "Agent run transcript button, wakeup instruction text and the issue comment steer CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/issues/components/agent-run-transcript-button.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/issues/components/wakeup-instruction-text.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_issue_comment_steer.go"
+        }
+      ]
+    },
+    {
+      "id": "project-assignee-access",
+      "why": "Project assignee access handler and the project access, guest flag and project member migrations.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/project_assignee_access.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/1002_project_access.up.sql"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/1003_guest_flag.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "project-docs-context",
+      "why": "Project docs ingestion in the daemon and the knowledge project docs handler and service.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/project_docs.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/knowledge_project_docs.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/knowledge_project_docs.go"
+        }
+      ]
+    },
+    {
+      "id": "agent-instruction-revisions",
+      "why": "Agent instruction revision handler, core revision module and the revision history view.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/instruction_revision.go"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/core/agents/instruction-revisions.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/agents/components/agent-instruction-revisions.tsx"
+        }
+      ]
+    },
+    {
+      "id": "approval-policies",
+      "why": "Approval policy handler and service, and the policy review scheduler job.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/approval_policy.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/approval_policy.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_policy_review.go"
+        }
+      ]
+    },
+    {
+      "id": "org-change-and-probation",
+      "why": "Org change handler and service, the probation service and the org change scheduler job.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/org_change.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/org_change.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/probation.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_org_change.go"
+        }
+      ]
+    },
+    {
+      "id": "initiative-lifecycle",
+      "why": "Initiative handler, the initiative gate service, the initiative sweep job and the initiative CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/initiative.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/initiative_gate.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_initiative_sweep.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_initiative.go"
+        }
+      ]
+    },
+    {
+      "id": "durable-effect-policy",
+      "why": "Durable effect policy handler and service, and the effect policy override migration.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_effect_policy_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/effect_policy_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/1070_effect_policy_override.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "durable-shadow-evaluation",
+      "why": "Durable shadow handler, service and the shadow scheduler job.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_shadow_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_shadow_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_durable_shadow_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "durable-jury-panels",
+      "why": "Durable jury panel handler, jury service and the jury scheduler job; migration 1090 creates the jury_panel table.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_jury_panels_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_jury_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_durable_jury_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/1090_jury_panel.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "durable-principal-model",
+      "why": "Durable principal handler, the principal learning scheduler job and the /principal CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_principal_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_principal_learning_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_principal_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "durable-seats-and-reach",
+      "why": "Durable seat and reach handlers and their scheduler jobs.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_seat_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_reach_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_durable_seat_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "durable-necessity-test",
+      "why": "Durable necessity test routes, service and scheduler job.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_necessity_routes_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_necessity_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_durable_necessity_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "durable-attestation",
+      "why": "Durable attestation handler and services, and the attestation CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_attestation_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_attestation_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_attestation_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "fork-feature-flags",
+      "why": "Durable feature-flag keys, the frontend flag list the web and desktop clients read, and their tests.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "server/internal/featureflags/keys_fork.go",
+          "pattern": "durableFrontendFlags = \\[\\]string\\{DurableOutcomes"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/featureflags/keys_fork_test.go"
+        }
+      ]
+    },
+    {
+      "id": "account-privacy-self-service",
+      "why": "Self-service consent and deletion handlers for the signed-in account, the account module, and the consent and deletion gates.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/me_consent.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/me_deletion.go"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/core/account/deletion.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/legal/consent-gate.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/account/deletion-gate.tsx"
+        }
+      ]
+    },
+    {
+      "id": "workspace-access-guards",
+      "why": "Personal access token restrictions, workspace rate limit and the account guard.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/middleware/pat_restriction.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/middleware/workspace_rate_limit.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/auth/account_guard.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/698_personal_access_token_restrictions.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "workspace-legal-hold",
+      "why": "Server-side legal hold package and its handler.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/legalhold/legalhold.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/legal_hold.go"
+        }
+      ]
+    },
+    {
+      "id": "member-and-account-provisioning",
+      "why": "Member and account provisioning jobs, which run as their own packages.",
+      "checks": [
+        {
+          "kind": "nonEmptyDir",
+          "path": "server/internal/memberprovision"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "server/internal/accountprovision"
+        }
+      ]
+    },
+    {
+      "id": "runtime-quickstart",
+      "why": "Runtime quickstart handler, the quickstart bundle and install package, the quickstart section and the /quickstart CLI command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/runtime_quickstart.go"
+        },
+        {
+          "kind": "nonEmptyDir",
+          "path": "server/internal/quickstart"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/runtimes/components/quickstart-section.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_quickstart.go"
+        }
+      ]
+    },
+    {
+      "id": "web-engine-runtime",
+      "why": "Daemon web engine, runtime web engine handler and the squad web engine card.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/web_engine.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/runtime_web_engine.go"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/squads/components/web-engine-card.tsx"
+        }
+      ]
+    },
+    {
+      "id": "runtime-guard",
+      "why": "Runtime guard package that checks a runtime before it runs work.",
+      "checks": [
+        {
+          "kind": "nonEmptyDir",
+          "path": "server/internal/runtimeguard"
+        }
+      ]
+    },
+    {
+      "id": "issue-realtime-and-status",
+      "why": "Issue status transition table and its indexes (migrations 1041 to 1043).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/migrations/1041_issue_status_transition.up.sql"
+        },
+        {
+          "kind": "exists",
+          "path": "server/migrations/1043_issue_status_transition_to_status_idx.up.sql"
+        }
+      ]
+    },
+    {
+      "id": "log-redaction",
+      "why": "Structured log redaction helper in server/pkg/redact.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/pkg/redact/structured.go"
+        }
+      ]
+    },
+    {
+      "id": "inbox-audience",
+      "why": "Inbox audience filter in server/internal/inbox.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/inbox/audience.go"
+        }
+      ]
+    },
+    {
+      "id": "squad-leader-wake",
+      "why": "Squad leader self-wake dispatch.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/dispatch/squad_leader_self_wake.go"
+        }
+      ]
+    },
+    {
+      "id": "web-dashboard-routes",
+      "why": "Web dashboard routes for company, hub, knowledge and the post-sign-in redirect.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/company/page.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/hub/page.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/knowledge/page.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/web/features/auth/post-auth-redirect.ts"
+        }
+      ]
+    },
+    {
+      "id": "editor-attachments",
+      "why": "Attachable textarea, local editor uploads and the diff view.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/editor/attachable-textarea.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/editor/use-local-editor-uploads.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/common/diff-view.tsx"
+        }
+      ]
+    },
+    {
+      "id": "mobile-sso-and-mfa",
+      "why": "Mobile SSO completion and MFA screens and the SSO handoff helper.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/mobile/app/(auth)/sso-complete.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/app/(auth)/mfa.tsx"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/lib/sso-handoff.ts"
+        }
+      ]
+    },
+    {
+      "id": "mobile-trial-and-workspace-access",
+      "why": "Mobile trial helper, workspace access hook and write-access notice.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/mobile/lib/trial.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/lib/use-workspace-access.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/components/workspace/write-access-notice.tsx"
+        }
+      ]
+    },
+    {
+      "id": "mobile-error-handling",
+      "why": "Mobile API error helper and query retry helper.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/mobile/lib/api-error.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/lib/query-retry.ts"
+        }
+      ]
+    },
+    {
+      "id": "cli-company-and-secretary",
+      "why": "delegora company, company map and secretary subcommands.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_company.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_company_map.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_secretary.go"
+        }
+      ]
+    },
+    {
+      "id": "cli-knowledge-and-sales",
+      "why": "delegora knowledge, research and sales subcommands.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_knowledge.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_research.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_sales.go"
+        }
+      ]
+    },
+    {
+      "id": "cli-squad",
+      "why": "delegora squad, squad directory and squad handoff subcommands.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_squad.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_squad_directory.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_squad_handoff.go"
+        }
+      ]
+    },
+    {
+      "id": "ops-scripts",
+      "why": "Deploy and deploy-preflight scripts, the stack stop script and the test-database guard.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/deploy.sh"
+        },
+        {
+          "kind": "exists",
+          "path": "scripts/deploy-preflight.sh"
+        },
+        {
+          "kind": "exists",
+          "path": "scripts/stop-stack.sh"
+        },
+        {
+          "kind": "exists",
+          "path": "scripts/require-test-database.sh"
+        }
       ]
     }
   ]

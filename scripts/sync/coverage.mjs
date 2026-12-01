@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { brandOnly, parseDiff } from "./surface.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SKIP = [/\/locales\//, /\/generated\//, /^apps\/docs\/content\//, /pnpm-lock\.yaml$/, /\/testdata\//, /\.test\.[a-z]+$/, /_test\.go$/, /\.md$/, /\.mdx$/, /\.json$/, /\.sql$/];
+export const SKIP = [/\/locales\//, /\/generated\//, /^apps\/docs\/content\//, /pnpm-lock\.yaml$/, /\/testdata\//, /\.test\.[a-z]+$/, /_test\.go$/, /\.md$/, /\.mdx$/, /\.json$/, /\.sql$/];
 
 /** Files named by any contract check. */
 export function coveredPaths(contract) {

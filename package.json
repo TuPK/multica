@@ -49,6 +49,7 @@
     "sync:surface": "node scripts/sync/surface.mjs",
     "sync:upstream": "node scripts/sync/upstream.mjs",
     "sync:contract": "node scripts/sync/contract.mjs",
+    "sync:register": "node scripts/sync/register.mjs",
     "sync:vi": "node scripts/sync/vi-worklist.mjs",
     "brand:check": "node scripts/sync/brand-check.mjs",
     "catalog:check": "node scripts/catalog/cli.mjs check",
