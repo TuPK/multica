@@ -65,13 +65,18 @@ func TestTaskSupplementMigrationsUpDownUpInIsolatedSchema(t *testing.T) {
 				t.Fatalf("receipt primary key missing: %v", err)
 			}
 			var triggerExists bool
+			// Scoped to this test's schema: other schemas in the shared test database
+			// can hold the same trigger name.
 			if err := pool.QueryRow(ctx, `
 				SELECT EXISTS (
-					SELECT 1 FROM pg_trigger
-					WHERE tgname = 'trg_settle_terminal_task_supplements'
-					  AND NOT tgisinternal
+					SELECT 1 FROM pg_trigger t
+					JOIN pg_class c ON c.oid = t.tgrelid
+					JOIN pg_namespace n ON n.oid = c.relnamespace
+					WHERE n.nspname = $1
+					  AND t.tgname = 'trg_settle_terminal_task_supplements'
+					  AND NOT t.tgisinternal
 				)
-			`).Scan(&triggerExists); err != nil || triggerExists {
+			`, schema).Scan(&triggerExists); err != nil || triggerExists {
 				t.Fatalf("terminal supplement trigger exists=%v: %v", triggerExists, err)
 			}
 

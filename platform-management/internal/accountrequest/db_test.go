@@ -5,6 +5,8 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"io"
+	"log/slog"
 	"sync"
 	"testing"
 
@@ -32,6 +34,12 @@ type dbEnv struct {
 func newDBEnv(t *testing.T) *dbEnv {
 	t.Helper()
 	pool := testdb.Open(t)
+	// Requests name catalogue plans, so the catalogue is loaded first (the same
+	// seed the server runs at start). A fresh test database has no plans.
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	if _, err := plan.Seed(context.Background(), plan.NewPgxRunner(pool), quiet); err != nil {
+		t.Fatalf("seed plan catalogue: %v", err)
+	}
 	b := make([]byte, 6)
 	if _, err := rand.Read(b); err != nil {
 		t.Fatal(err)
