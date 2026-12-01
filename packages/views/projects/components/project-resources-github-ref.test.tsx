@@ -81,7 +81,18 @@ vi.mock("@delegora/core/config", () => ({
 vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes"], queryFn: vi.fn() }),
   runtimeAdvertisesLocalWorktree: () => true,
+  useValidateRuntimeLocalDirectory: () => ({ mutateAsync: vi.fn() }),
 }));
+// The section reads the signed-in user to pick the machines a web folder can
+// use. These tests do not exercise that, so no user is signed in.
+vi.mock("@delegora/core/auth", () => {
+  const getState = () => ({ user: null });
+  return {
+    useAuthStore: Object.assign((selector: (s: ReturnType<typeof getState>) => unknown) => selector(getState()), {
+      getState,
+    }),
+  };
+});
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
 vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({
@@ -514,11 +525,11 @@ describe("ProjectResourcesSection — github_repo checkout ref", () => {
 
   // Picking a folder needs this machine's daemon, so web keeps the entry and
   // says where it works instead.
-  it("tells web that folders are added from the desktop app", async () => {
+  it("says web needs an online machine before it can add a folder", async () => {
     renderWithI18n(<ProjectResourcesSection projectId="p1" />);
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     const item = await screen.findByRole("menuitem", { name: /^Local folder/ });
     expect(item.getAttribute("aria-disabled")).toBe("true");
-    expect(item.textContent).toContain("Only in the desktop app");
+    expect(item.textContent).toContain("No machine is online");
   });
 });

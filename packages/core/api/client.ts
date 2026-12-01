@@ -144,6 +144,7 @@ import type {
   DashboardFailureBySquad,
   RuntimeUpdate,
   RuntimeModelListRequest,
+  RuntimeLocalDirectoryValidation,
   RuntimeLocalSkillListRequest,
   CreateRuntimeLocalSkillImportRequest,
   RuntimeLocalSkillImportRequest,
@@ -759,6 +760,8 @@ import {
   EMPTY_RESOURCE_LABELS_RESPONSE,
   RuntimeModelListRequestSchema,
   MALFORMED_RUNTIME_MODEL_LIST_REQUEST,
+  RuntimeLocalDirectoryValidationSchema,
+  MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
   SkillSchema,
   SkillFileSchema,
   EMPTY_SKILL,
@@ -3795,6 +3798,30 @@ export class ApiClient extends ForkApiMethods {
         runtime_id: runtimeId,
       },
       { endpoint: "GET /api/runtimes/{id}/models/{requestId}" },
+    );
+  }
+
+  // Asks the machine behind a runtime whether `path` is a folder it can read and
+  // write. The server waits for the daemon's answer, so this is one call. A
+  // malformed body is reported as a failed check, not as a usable folder.
+  async validateRuntimeLocalDirectory(
+    runtimeId: string,
+    path: string,
+    workspaceSlug?: string,
+  ): Promise<RuntimeLocalDirectoryValidation> {
+    const raw = await this.fetch<unknown>(
+      `/api/runtimes/${runtimeId}/validate-local-directory`,
+      {
+        method: "POST",
+        headers: workspaceHeader(workspaceSlug),
+        body: JSON.stringify({ path }),
+      },
+    );
+    return parseWithFallback<RuntimeLocalDirectoryValidation>(
+      raw,
+      RuntimeLocalDirectoryValidationSchema,
+      MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
+      { endpoint: "POST /api/runtimes/{id}/validate-local-directory" },
     );
   }
 

@@ -267,7 +267,10 @@ type Handler struct {
 	EmailService          *service.EmailService
 	UpdateStore           UpdateStore
 	ModelListStore        ModelListStore
-	LocalSkillListStore   LocalSkillListStore
+	// LocalDirectoryValidationStore queues folder checks for a daemon. Nil is not
+	// valid for a running server: the heartbeat probes it on every tick.
+	LocalDirectoryValidationStore LocalDirectoryValidationStore
+	LocalSkillListStore           LocalSkillListStore
 	LocalSkillImportStore LocalSkillImportStore
 	FeatureFlags          *featureflag.Service
 	durable               durableHandlers
@@ -603,6 +606,7 @@ func New(queries *db.Queries, txStarter txStarter, hub *realtime.Hub, bus *event
 		EmailService:                 emailService,
 		UpdateStore:                  NewInMemoryUpdateStore(),
 		ModelListStore:               NewInMemoryModelListStore(),
+		LocalDirectoryValidationStore: NewInMemoryLocalDirectoryValidationStore(),
 		ModelCatalogCache:            NewInMemoryModelCatalogCache(),
 		LocalSkillListStore:          NewInMemoryLocalSkillListStore(),
 		LocalSkillImportStore:        NewInMemoryLocalSkillImportStore(),

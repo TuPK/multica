@@ -4772,13 +4772,14 @@ func (d *Daemon) handleHeartbeatActions(ctx context.Context, runtimeID string, r
 	if resp == nil {
 		return
 	}
-	if resp.PendingUpdate != nil || resp.PendingModelList != nil || resp.PendingLocalSkills != nil || resp.PendingLocalSkillImport != nil {
+	if resp.PendingUpdate != nil || resp.PendingModelList != nil || resp.PendingLocalSkills != nil || resp.PendingLocalSkillImport != nil || resp.PendingLocalDirectoryValidation != nil {
 		d.logger.Debug("heartbeat: pending actions",
 			"runtime_id", runtimeID,
 			"update", resp.PendingUpdate != nil,
 			"model_list", resp.PendingModelList != nil,
 			"local_skills", resp.PendingLocalSkills != nil,
 			"local_skill_import", resp.PendingLocalSkillImport != nil,
+			"local_directory_validation", resp.PendingLocalDirectoryValidation != nil,
 			"quickstart", resp.PendingQuickstart != nil,
 		)
 	}
@@ -4798,6 +4799,11 @@ func (d *Daemon) handleHeartbeatActions(ctx context.Context, runtimeID string, r
 	if resp.PendingLocalSkills != nil {
 		if rt := d.findRuntime(runtimeID); rt != nil {
 			go d.handleLocalSkillList(ctx, *rt, resp.PendingLocalSkills.ID)
+		}
+	}
+	if resp.PendingLocalDirectoryValidation != nil {
+		if rt := d.findRuntime(runtimeID); rt != nil {
+			go d.handleLocalDirectoryValidation(ctx, *rt, *resp.PendingLocalDirectoryValidation)
 		}
 	}
 	// Prefer the batch field (new backend); fall back to singular (old backend).
@@ -5165,6 +5171,22 @@ func (d *Daemon) reportLocalSkillListResult(ctx context.Context, rt Runtime, req
 func (d *Daemon) reportLocalSkillImportResult(ctx context.Context, rt Runtime, requestID string, payload map[string]any) {
 	d.reportRuntimeResultWithRetry(ctx, "local_skill_import", rt.ID, requestID, func(ctx context.Context) error {
 		return d.client.ReportLocalSkillImportResult(ctx, rt.ID, requestID, payload)
+	})
+}
+
+// handleLocalDirectoryValidation checks a folder path that the web app asked
+// about. The check has to run here because only this machine can see the
+// folder. The path is not logged.
+func (d *Daemon) handleLocalDirectoryValidation(ctx context.Context, rt Runtime, req protocol.DaemonHeartbeatPendingLocalDirectoryValidation) {
+	d.logger.Debug("local directory validation requested", "runtime_id", rt.ID, "request_id", req.ID)
+	result := ValidateLocalDirectory(req.Path, d.localDirectoryGuard())
+	payload := map[string]any{
+		"status": "completed",
+		"ok":     result.OK,
+		"reason": result.Reason,
+	}
+	d.reportRuntimeResultWithRetry(ctx, "local_directory_validation", rt.ID, req.ID, func(ctx context.Context) error {
+		return d.client.ReportLocalDirectoryValidationResult(ctx, rt.ID, req.ID, payload)
 	})
 }
 

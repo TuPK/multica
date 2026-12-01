@@ -57,6 +57,8 @@ import {
   IssueTriggerPreviewSchema,
   ListIssuesResponseSchema,
   ListPropertiesResponseSchema,
+  MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
+  RuntimeLocalDirectoryValidationSchema,
   MALFORMED_RUNTIME_MODEL_LIST_REQUEST,
   MALFORMED_RUNTIME_QUICKSTART_REQUEST,
   RuntimeModelListRequestSchema,
@@ -3398,4 +3400,36 @@ describe("AppConfigSchema platform_console_url", () => {
       expect(parsed.allow_signup).toBe(false);
     },
   );
+});
+
+describe("RuntimeLocalDirectoryValidationSchema", () => {
+  it("keeps the reason on a failed check", () => {
+    const parsed = parseWithFallback(
+      { ok: false, reason: "not_writable" },
+      RuntimeLocalDirectoryValidationSchema,
+      MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
+      { endpoint: "test" },
+    );
+    expect(parsed).toEqual({ ok: false, reason: "not_writable" });
+  });
+
+  it("falls back to a failed check when ok is not a boolean", () => {
+    const parsed = parseWithFallback(
+      { ok: "yes" },
+      RuntimeLocalDirectoryValidationSchema,
+      MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
+      { endpoint: "test" },
+    );
+    expect(parsed).toEqual({ ok: false, reason: "error" });
+  });
+
+  it("falls back to a failed check for a non-object body", () => {
+    const parsed = parseWithFallback(
+      "<html>gateway</html>",
+      RuntimeLocalDirectoryValidationSchema,
+      MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION,
+      { endpoint: "test" },
+    );
+    expect(parsed.ok).toBe(false);
+  });
 });

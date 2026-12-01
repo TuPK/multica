@@ -28,17 +28,25 @@ export function isAbsoluteLocalPath(value: string): boolean {
  * Web-side entry for a local_directory: the browser cannot see the filesystem of
  * the machine that will run the agent, so the user names the machine (one of the
  * workspace's online daemons) and types the absolute path on it.
+ *
+ * `onSubmit` may return a promise. The form stays busy until it settles, and the
+ * caller shows why a path was refused through `error`. The form does not clear
+ * the path itself: the caller closes the form once the path is saved.
  */
 export function LocalPathForm({
   machines,
+  error,
   onSubmit,
 }: {
   machines: LocalPathMachine[];
-  onSubmit: (path: string, daemonId: string) => void;
+  /** Message for the last rejected submit, shown under the path field. */
+  error?: string | null;
+  onSubmit: (path: string, daemonId: string) => void | Promise<void>;
 }) {
   const { t } = useT("projects");
   const [path, setPath] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Fall back to the first machine when the chosen one dropped offline or the
   // list has not loaded yet.
@@ -49,11 +57,15 @@ export function LocalPathForm({
   const trimmed = path.trim();
   const showInvalid = trimmed !== "" && !isAbsoluteLocalPath(trimmed);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trimmed || !selected || !isAbsoluteLocalPath(trimmed)) return;
-    onSubmit(trimmed, selected);
-    setPath("");
+    if (submitting || !trimmed || !selected || !isAbsoluteLocalPath(trimmed)) return;
+    setSubmitting(true);
+    try {
+      await onSubmit(trimmed, selected);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -94,6 +106,7 @@ export function LocalPathForm({
               onChange={(e) => setPath(e.target.value)}
               aria-label={t(($) => $.resources.local_path_heading)}
               placeholder={t(($) => $.resources.local_path_placeholder)}
+              disabled={submitting}
               className="flex-1 min-w-0 bg-transparent text-caption px-2 py-1 outline-none placeholder:text-muted-foreground"
             />
             <Button
@@ -101,7 +114,8 @@ export function LocalPathForm({
               size="sm"
               variant="ghost"
               className="h-6 px-2 text-caption"
-              disabled={!trimmed || !selected}
+              disabled={!trimmed || !selected || submitting}
+              aria-busy={submitting}
             >
               {t(($) => $.resources.url_submit)}
             </Button>
@@ -110,6 +124,9 @@ export function LocalPathForm({
             <p className="px-2 text-micro text-destructive">
               {t(($) => $.resources.local_validate_not_absolute)}
             </p>
+          )}
+          {!showInvalid && error && (
+            <p className="px-2 text-micro text-destructive">{error}</p>
           )}
         </>
       )}

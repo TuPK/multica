@@ -1453,6 +1453,18 @@ export type RuntimeModelListStatus =
   | "failed"
   | "timeout";
 
+/**
+ * Result of checking a typed folder path on a machine (POST
+ * /api/runtimes/{id}/validate-local-directory). `reason` is set when ok is
+ * false. It is one of the desktop's reasons, "error" for a check that failed
+ * for another reason, or "restricted" for a folder the daemon or server never
+ * uses as a project (OS folders, the home directory, the daemon's own folders).
+ */
+export interface RuntimeLocalDirectoryValidation {
+  ok: boolean;
+  reason?: string;
+}
+
 export interface RuntimeModelListRequest {
   id: string;
   runtime_id: string;

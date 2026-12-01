@@ -127,6 +127,7 @@ import type {
   PluginSurfaceLaunch,
   ResourceLabelsResponse,
   RuntimeModelListRequest,
+  RuntimeLocalDirectoryValidation,
   SearchIssuesResponse,
   SearchProjectsResponse,
   ShareLink,
@@ -4604,6 +4605,18 @@ export const MALFORMED_RUNTIME_MODEL_LIST_REQUEST: RuntimeModelListRequest = {
   error: "invalid model discovery response",
   created_at: "",
   updated_at: "",
+};
+
+// Result of a folder check. A check that cannot be read counts as a failed
+// check, so the form shows a message instead of treating the folder as usable.
+export const RuntimeLocalDirectoryValidationSchema = z.object({
+  ok: z.boolean(),
+  reason: z.string().optional(),
+}).loose();
+
+export const MALFORMED_RUNTIME_LOCAL_DIRECTORY_VALIDATION: RuntimeLocalDirectoryValidation = {
+  ok: false,
+  reason: "error",
 };
 
 export const DingTalkInstallationSchema = z.object({

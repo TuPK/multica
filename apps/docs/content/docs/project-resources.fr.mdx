@@ -44,7 +44,7 @@ Si le sous-dossier prévu contient déjà un autre dépôt ou des fichiers rési
 
 ## Ajouter un répertoire local
 
-L'interface d'ajout d'un répertoire local n'existe que dans l'application de bureau, car les navigateurs ne peuvent pas sélectionner de dossiers sur votre ordinateur.
+Vous pouvez ajouter un répertoire local depuis l'application de bureau ou depuis l'application web. L'application de bureau choisit le dossier avec la boîte de dialogue système de cet ordinateur. L'application web reçoit le chemin absolu et la machine qui le contient ; cette machine vérifie le chemin avant que le dossier soit enregistré.
 
 <Callout type="warning">
 **Réservez cette option aux cas particuliers ; ne la choisissez pas par commodité.** `local_directory` existe pour les personnes qui n'ont pas d'autre choix, typiquement un projet de jeu dont le checkout pèse des dizaines de gigaoctets et qu'il est impossible de recloner à chaque exécution.
@@ -55,7 +55,7 @@ Si votre répertoire est un dépôt git ordinaire que vous pouvez cloner, utilis
 <Steps>
 <Step>
 
-Assurez-vous que le daemon local de l'application de bureau est en ligne.
+Assurez-vous que le daemon local de la machine est en ligne. Dans l'application web, choisissez une de vos machines en ligne.
 
 </Step>
 <Step>
@@ -65,12 +65,12 @@ Pour un projet existant, suivez les étapes ci-dessous depuis **Ressources** sur
 </Step>
 <Step>
 
-Cliquez sur **Ajouter**, choisissez **Dossier local...**, puis sélectionnez le dossier à utiliser. La boîte de dialogue qui s'ouvre affiche le chemin ; cliquez sur **Changer...** pour en choisir un autre. Cette option est indisponible dans un navigateur, quand le daemon local est hors ligne ou quand cet ordinateur a déjà un dossier pour le projet.
+Cliquez sur **Ajouter**, choisissez **Dossier local...**. Dans l'application de bureau, sélectionnez le dossier à utiliser ; la boîte de dialogue affiche son chemin, et **Changer...** permet d'en choisir un autre. Dans l'application web, saisissez le chemin absolu, par exemple `/home/moi/client-jeu`, et choisissez la machine qui le contient. L'option est indisponible tant qu'aucune de vos machines n'est en ligne, et, dans l'application de bureau, tant que cet ordinateur a déjà un dossier pour le projet.
 
 </Step>
 <Step>
 
-Choisissez **Modifier directement** ou **Exécuter en parallèle**, décrits dans [Comment les exécutions partagent le répertoire](#comment-les-exécutions-partagent-le-répertoire), puis cliquez sur **Ajouter le dossier**. L'application de bureau présélectionne **Exécuter en parallèle** si le dossier est un dépôt git que le runtime de cette machine peut isoler, et **Modifier directement** sinon. Pour changer ce choix ensuite, cliquez sur l'étiquette du mode du dossier dans **Ressources** : le nouveau mode est enregistré dès sa sélection.
+Dans l'application de bureau, choisissez **Modifier directement** ou **Exécuter en parallèle**, décrits dans [Comment les exécutions partagent le répertoire](#comment-les-exécutions-partagent-le-répertoire), puis cliquez sur **Ajouter le dossier**. L'application de bureau présélectionne **Exécuter en parallèle** si le dossier est un dépôt git que le runtime de cette machine peut isoler, et **Modifier directement** sinon. Pour changer ce choix ensuite, cliquez sur l'étiquette du mode du dossier dans **Ressources** : le nouveau mode est enregistré dès sa sélection. L'application web enregistre le dossier en mode **Modifier directement**.
 
 </Step>
 </Steps>

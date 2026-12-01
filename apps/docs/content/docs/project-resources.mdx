@@ -44,7 +44,7 @@ If the repository's target subdirectory already contains another repository or l
 
 ## Add a local directory
 
-The UI for adding a local directory is Desktop-only, because browsers cannot pick folders on your computer.
+You can add a local directory in Desktop or in the web app. Desktop picks the folder with the system dialog on that computer. The web app takes the absolute path and the machine it is on, and that machine checks the path before the folder is saved.
 
 <Callout type="warning">
 **This is for special cases; do not pick it just because it is convenient.** `local_directory` exists for people who have no other option — the canonical case is a game project whose checkout is tens of gigabytes, where re-cloning per run is simply not viable.
@@ -55,7 +55,7 @@ If your directory is an ordinary git repo you can clone, use `github_repo` inste
 <Steps>
 <Step>
 
-Make sure Desktop's local daemon is online.
+Make sure the local daemon on the machine is online. In the web app, choose one of your machines that is online.
 
 </Step>
 <Step>
@@ -65,12 +65,12 @@ For an existing project, follow the steps below from **Resources** on the projec
 </Step>
 <Step>
 
-Click **Add**, choose **Local folder...**, then pick the folder to use. The dialog that opens shows the path; click **Change...** to pick another. The option is unavailable in a browser, while the local daemon is offline, or when this computer already has a folder for the project.
+Click **Add**, choose **Local folder...**. In Desktop, pick the folder to use; the dialog that opens shows its path, and **Change...** picks another. In the web app, type the absolute path, for example `/home/me/game-client`, and choose the machine it is on. The option is unavailable while none of your machines is online, and in Desktop also while this computer already has a folder for the project.
 
 </Step>
 <Step>
 
-Pick **Edit directly** or **Run in parallel**, described under [How runs share the directory](#how-runs-share-the-directory), then click **Add folder**. Desktop preselects **Run in parallel** when the folder is a git repository the runtime on that machine can isolate, and **Edit directly** otherwise. To change it later, click the folder's mode label in **Resources** and choose another mode; the selection saves immediately.
+In Desktop, pick **Edit directly** or **Run in parallel**, described under [How runs share the directory](#how-runs-share-the-directory), then click **Add folder**. Desktop preselects **Run in parallel** when the folder is a git repository the runtime on that machine can isolate, and **Edit directly** otherwise. To change it later, click the folder's mode label in **Resources** and choose another mode; the selection saves immediately. The web app saves the folder in **Edit directly** mode.
 
 </Step>
 </Steps>

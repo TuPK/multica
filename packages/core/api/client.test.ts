@@ -3891,3 +3891,45 @@ describe("workspace guest lists", () => {
     expect(init.headers["X-Client-Capabilities"]).toBe(WORKSPACE_GUESTS_CAPABILITY);
   });
 });
+
+describe("ApiClient local directory validation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts the typed path to the runtime and parses the answer", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: false, reason: "not_found" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await new ApiClient("https://api.example.test")
+      .validateRuntimeLocalDirectory("rt-1", "/work/repo");
+
+    expect(result).toEqual({ ok: false, reason: "not_found" });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toContain("/api/runtimes/rt-1/validate-local-directory");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ path: "/work/repo" });
+  });
+
+  it("reports a malformed answer as a failed check, not a usable folder", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ ok: "yes" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+
+    const result = await new ApiClient("https://api.example.test")
+      .validateRuntimeLocalDirectory("rt-1", "/work/repo");
+
+    expect(result).toEqual({ ok: false, reason: "error" });
+  });
+});

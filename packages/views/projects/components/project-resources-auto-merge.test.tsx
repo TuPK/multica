@@ -47,7 +47,18 @@ vi.mock("@delegora/core/config", () => ({
 vi.mock("@delegora/core/runtimes", () => ({
   runtimeListOptions: () => ({ queryKey: ["runtimes"], queryFn: vi.fn() }),
   runtimeAdvertisesLocalWorktree: () => true,
+  useValidateRuntimeLocalDirectory: () => ({ mutateAsync: vi.fn() }),
 }));
+// The section reads the signed-in user to pick the machines a web folder can
+// use. These tests do not exercise that, so no user is signed in.
+vi.mock("@delegora/core/auth", () => {
+  const getState = () => ({ user: null });
+  return {
+    useAuthStore: Object.assign((selector: (s: ReturnType<typeof getState>) => unknown) => selector(getState()), {
+      getState,
+    }),
+  };
+});
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
 vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "workspace-1", slug: "ws", repos: [] }),

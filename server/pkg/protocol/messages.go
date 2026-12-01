@@ -214,6 +214,9 @@ const (
 	// its queued environment commands instead of heartbeating. Older daemons
 	// heartbeat as for any kind, which claims nothing.
 	PendingWorkKindEnvironmentCommand = "environment_command"
+	// PendingWorkKindLocalDirectoryValidation asks the daemon on a machine to
+	// check a folder path the user typed in the web app.
+	PendingWorkKindLocalDirectoryValidation = "local_directory_validation"
 )
 
 // PendingWorkPayload is sent from server to daemon as a wakeup hint when a
@@ -547,6 +550,10 @@ type DaemonHeartbeatAckPayload struct {
 	PendingLocalSkills      *DaemonHeartbeatPendingLocalSkills      `json:"pending_local_skills,omitempty"`
 	PendingQuickstart       *DaemonHeartbeatPendingQuickstart       `json:"pending_quickstart,omitempty"`
 	PendingLocalSkillImport *DaemonHeartbeatPendingLocalSkillImport `json:"pending_local_skill_import,omitempty"`
+	// PendingLocalDirectoryValidation asks the daemon to check whether a path
+	// is an existing, readable and writable directory on its machine. Older
+	// daemons never claim it, so the request times out on the server.
+	PendingLocalDirectoryValidation *DaemonHeartbeatPendingLocalDirectoryValidation `json:"pending_local_directory_validation,omitempty"`
 	// PendingLocalSkillImports carries multiple import requests in a single
 	// heartbeat so the daemon can process them concurrently. Old daemons
 	// that don't know this field silently ignore it (standard JSON behavior)
@@ -583,6 +590,14 @@ type DaemonHeartbeatPendingModelList struct {
 type DaemonHeartbeatPendingQuickstart struct {
 	ID     string           `json:"id"`
 	Bundle QuickstartBundle `json:"bundle"`
+}
+
+// DaemonHeartbeatPendingLocalDirectoryValidation describes a request to check
+// one folder path on the daemon's machine. Path is the absolute path the user
+// typed; the daemon reports the result for ID.
+type DaemonHeartbeatPendingLocalDirectoryValidation struct {
+	ID   string `json:"id"`
+	Path string `json:"path"`
 }
 
 // DaemonHeartbeatPendingLocalSkills describes a request for the runtime's

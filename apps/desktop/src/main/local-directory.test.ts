@@ -42,6 +42,18 @@ describe("local directory picker IPC", () => {
     });
   });
 
+  // The web flow never calls the picker. This pins what the desktop picker
+  // opens with when no starting folder is given.
+  it("opens one folder picker with no starting path when none is given", async () => {
+    mocks.showOpenDialog.mockResolvedValue({ canceled: false, filePaths: ["/projects/demo"] });
+    await expect(invoke("local-directory:pick")).resolves.toEqual({
+      ok: true, path: "/projects/demo", basename: "demo",
+    });
+    expect(mocks.showOpenDialog).toHaveBeenCalledWith({}, {
+      properties: ["openDirectory", "createDirectory"],
+    });
+  });
+
   it.each([
     { canceled: true, filePaths: ["/projects/demo"] },
     { canceled: false, filePaths: [] },

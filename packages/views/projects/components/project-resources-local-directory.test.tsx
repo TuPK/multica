@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   daemon: { daemonId: "daemon-1" as string | null, deviceName: "MacBook" as string | null, running: true },
   createMock: vi.fn(),
   updateMock: vi.fn(),
+  validateMock: vi.fn(),
+  userId: "u1" as string | null,
   pickDirectory: vi.fn(),
   validateLocalDirectory: vi.fn(),
   copyText: vi.fn(),
@@ -85,7 +87,17 @@ vi.mock("@delegora/core/runtimes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/runtimes")>()),
   runtimeListOptions: () => ({ queryKey: ["runtimes"], queryFn: vi.fn() }),
   runtimeAdvertisesLocalWorktree: () => true,
+  useValidateRuntimeLocalDirectory: () => ({ mutateAsync: state.validateMock }),
 }));
+vi.mock("@delegora/core/auth", () => {
+  const getState = () => ({ user: state.userId ? { id: state.userId } : null });
+  return {
+    useAuthStore: Object.assign(
+      (selector: (s: ReturnType<typeof getState>) => unknown) => selector(getState()),
+      { getState },
+    ),
+  };
+});
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "workspace-1" }));
 vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => ({ id: "workspace-1", slug: "ws", repos: [] }),
@@ -135,6 +147,8 @@ beforeEach(() => {
   state.daemon = { daemonId: "daemon-1", deviceName: "MacBook", running: true };
   state.createMock.mockReset().mockResolvedValue({});
   state.updateMock.mockReset().mockResolvedValue({});
+  state.validateMock.mockReset().mockResolvedValue({ ok: true });
+  state.userId = "u1";
   state.pickDirectory.mockReset();
   state.validateLocalDirectory.mockReset();
   state.copyText.mockReset().mockResolvedValue(true);
@@ -224,9 +238,8 @@ describe("ProjectResourcesSection — local folders", () => {
     expect(screen.getByText(strings.local_unknown_computer)).toBeInTheDocument();
   });
 
-  // Picking needs this machine's daemon, so web cannot add a folder; editing
-  // one only rewrites the resource, so that stays available.
-  it("lets web edit existing folders but not add one", async () => {
+  // Editing an existing folder only rewrites the resource, so web keeps it.
+  it("lets web edit existing folders from any device", () => {
     state.desktop = false;
     state.daemon = { daemonId: null, deviceName: null, running: false };
     state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
@@ -237,9 +250,200 @@ describe("ProjectResourcesSection — local folders", () => {
     expect(screen.queryByText(strings.local_offline)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: strings.mode_badge_worktree })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Actions for server-checkout" })).toBeInTheDocument();
+  });
+
+  // Web can check a path only on a machine that is online, so the entry is
+  // enabled by an online machine and says why when there is none.
+  it("enables the web folder entry when one of the user's machines is online", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    const item = await openAddMenu();
+    expect(item).not.toHaveAttribute("aria-disabled", "true");
+    expect(item).toHaveTextContent(strings.add_local_web_hint);
+  });
+
+  it("says no machine is online when none of the user's machines is", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "offline")];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
     const item = await openAddMenu();
     expect(item).toHaveAttribute("aria-disabled", "true");
-    expect(item).toHaveTextContent(strings.add_local_desktop_only);
+    expect(item).toHaveTextContent(strings.local_path_no_machines);
+  });
+
+  it("does not offer a web folder on another member's machine", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [{ ...runtime("daemon-2", "studio-pc.local", "online"), owner_id: "u2" }];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    const item = await openAddMenu();
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item).toHaveTextContent(strings.local_path_no_machines);
+  });
+
+  // The menu item starts the flow: it opens the dialog with the path field,
+  // which only the web flow shows.
+  it("opens the path dialog from the Add menu on web", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByPlaceholderText(strings.local_path_placeholder)).toBeInTheDocument();
+    expect(within(dialog).getByText(strings.local_path_heading)).toBeInTheDocument();
+    expect(state.pickDirectory).not.toHaveBeenCalled();
+  });
+
+  it("checks the typed path on the chosen machine, then saves it with that machine's daemon", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/srv/checkouts/game-client" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+
+    await waitFor(() =>
+      expect(state.createMock).toHaveBeenCalledWith({
+        resource_type: "local_directory",
+        resource_ref: {
+          local_path: "/srv/checkouts/game-client",
+          daemon_id: "daemon-2",
+          label: "game-client",
+          execution_mode: "in_place",
+        },
+      }),
+    );
+    expect(state.validateMock).toHaveBeenCalledWith({
+      runtimeId: "rt-daemon-2",
+      path: "/srv/checkouts/game-client",
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("lists only the user's online machines in the machine picker", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [
+      runtime("daemon-1", "macbook.local", "online"),
+      runtime("daemon-2", "studio-pc.local", "offline"),
+      { ...runtime("daemon-3", "other-pc.local", "online"), owner_id: "u2" },
+    ];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    const picker = within(dialog).getByRole("combobox", { name: strings.local_path_machine_label });
+    expect(picker).toHaveTextContent("macbook.local");
+    fireEvent.click(picker);
+
+    const options = await screen.findAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["macbook.local"]);
+  });
+
+  it("shows why the path was refused and keeps the dialog open", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    state.validateMock.mockResolvedValueOnce({ ok: false, reason: "not_found" });
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/srv/missing" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+
+    expect(await within(dialog).findByText(strings.local_validate_not_found)).toBeInTheDocument();
+    expect(state.createMock).not.toHaveBeenCalled();
+    expect(within(dialog).getByPlaceholderText(strings.local_path_placeholder)).toHaveValue("/srv/missing");
+  });
+
+  // "unsupported" is the desktop's fallback reason. It must never show the
+  // desktop-only message on web.
+  it("never shows the desktop-only message on web, whatever the reason", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    state.validateMock.mockResolvedValueOnce({ ok: false, reason: "unsupported" });
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/srv/repo" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+
+    expect(await within(dialog).findByText(strings.local_validate_check_failed)).toBeInTheDocument();
+    expect(within(dialog).queryByText(strings.local_validate_unsupported)).not.toBeInTheDocument();
+  });
+
+  it("says a protected folder cannot be attached and keeps the dialog open", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    state.validateMock.mockResolvedValueOnce({ ok: false, reason: "restricted" });
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/etc" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+
+    expect(await within(dialog).findByText(strings.local_validate_restricted)).toBeInTheDocument();
+    expect(state.createMock).not.toHaveBeenCalled();
+  });
+
+  it("says the check failed when the machine does not answer", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    state.validateMock.mockRejectedValueOnce(new Error("the machine did not check the folder in time"));
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/srv/repo" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+
+    expect(await within(dialog).findByText(strings.local_validate_check_failed)).toBeInTheDocument();
+    expect(state.createMock).not.toHaveBeenCalled();
+  });
+
+  // Desktop keeps the native folder picker; the web path form never appears.
+  it("keeps the native picker on desktop and never opens the path form", async () => {
+    state.desktop = true;
+    state.pickDirectory.mockResolvedValueOnce({ ok: true, path: "/Users/dev/work/notes", basename: "notes" });
+    state.validateLocalDirectory.mockResolvedValueOnce({ ok: true, is_git_repo: false });
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+
+    await waitFor(() => expect(state.pickDirectory).toHaveBeenCalledTimes(1));
+    expect(state.validateLocalDirectory).toHaveBeenCalledWith("/Users/dev/work/notes");
+    expect(state.validateMock).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByPlaceholderText(strings.local_path_placeholder)).not.toBeInTheDocument();
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(2);
   });
 
   it("lists folders read-only, with nothing to add or change", () => {

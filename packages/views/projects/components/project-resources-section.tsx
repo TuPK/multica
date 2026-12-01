@@ -33,11 +33,14 @@ import type {
   LocalDirectoryExecutionMode,
   LocalDirectoryResourceRef,
   ProjectResource,
+  RuntimeLocalDirectoryValidation,
 } from "@delegora/core/types";
 import {
   runtimeAdvertisesLocalWorktree,
   runtimeListOptions,
+  useValidateRuntimeLocalDirectory,
 } from "@delegora/core/runtimes";
+import { useAuthStore } from "@delegora/core/auth";
 import { useConfigStore } from "@delegora/core/config";
 import { Switch } from "@delegora/ui/components/ui/switch";
 import { Button } from "@delegora/ui/components/ui/button";
@@ -85,6 +88,7 @@ import {
 } from "./local-directory-mode-options";
 import { GithubRefField, githubRefHasError } from "./github-ref-field";
 import { localDirectoryLabel } from "./local-directory-label";
+import { LocalPathForm } from "./local-path-form";
 import {
   buildRuntimeMachines,
   type RuntimeMachine,
@@ -184,11 +188,13 @@ export function ProjectResourcesSection({
   const others = resources.filter(
     (r) => !isGithubRef(r) && !isLocalDirectoryRef(r),
   );
-  // Picking a folder needs the desktop's daemon_id, so web cannot add one. It
-  // still lists existing folders, and changing their mode or removing them
-  // only rewrites the resource, which works from anywhere.
+  // Desktop picks a folder with the native dialog on this computer. Web types a
+  // path and names one of the user's machines, and that machine checks the path
+  // before it is saved. Changing a folder's mode or removing it only rewrites
+  // the resource, so that works from anywhere.
   const desktopMode = isDesktopShell();
-  const canAddFolder = desktopMode && !readOnly;
+  const canAddFolder = !readOnly;
+  const userId = useAuthStore((s) => s.user?.id ?? null);
 
   const daemonStatus = useLocalDaemonStatus();
   const localDaemonId = daemonStatus.daemonId;
@@ -215,6 +221,21 @@ export function ProjectResourcesSection({
       }),
     [runtimes, localDaemonId, daemonStatus.deviceName],
   );
+  // Web offers only machines the user owns: the check reads that machine's
+  // filesystem, so it must not run against another member's computer. Each
+  // machine is checked through one of its online runtimes.
+  const webFolderMachines = useMemo<WebFolderMachine[]>(() => {
+    if (desktopMode || userId === null) return [];
+    return buildRuntimeMachines(
+      runtimes.filter((runtime) => runtime.owner_id === userId),
+      { now: Date.now() },
+    ).flatMap((machine) => {
+      const runtime = machine.runtimes.find((r) => r.status === "online");
+      return machine.daemonId && runtime
+        ? [{ daemonId: machine.daemonId, label: machine.title, runtimeId: runtime.id }]
+        : [];
+    });
+  }, [desktopMode, userId, runtimes]);
   const currentMachineTitle =
     (localDaemonId ? machines.find((m) => m.daemonId === localDaemonId)?.title : undefined) ??
     daemonStatus.deviceName ??
@@ -238,7 +259,8 @@ export function ProjectResourcesSection({
             projectId={projectId}
             attachedUrls={new Set(repos.map((r) => r.resource_ref.url))}
             workspaceRepos={workspace?.repos ?? []}
-            canAddFolder={canAddFolder}
+            desktopMode={desktopMode}
+            webFolderMachines={webFolderMachines}
             hasCurrentFolder={hasCurrentFolder}
             daemonStatus={daemonStatus}
             runtimes={runtimes}
@@ -292,6 +314,19 @@ export function ProjectResourcesSection({
 // ---------------------------------------------------------------------------
 // Adding
 
+/** A machine the web flow can check a folder on: one of the user's online machines. */
+type WebFolderMachine = {
+  daemonId: string;
+  label: string;
+  /** The online runtime the check is sent through. */
+  runtimeId: string;
+};
+
+/** The last path segment, for a folder's default name. */
+function folderName(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+}
+
 type PendingFolder = {
   path: string;
   label: string;
@@ -314,7 +349,8 @@ function AddResourceMenu({
   projectId,
   attachedUrls,
   workspaceRepos,
-  canAddFolder,
+  desktopMode,
+  webFolderMachines,
   hasCurrentFolder,
   daemonStatus,
   runtimes,
@@ -324,7 +360,8 @@ function AddResourceMenu({
   projectId: string;
   attachedUrls: Set<string>;
   workspaceRepos: { url: string; description?: string | null }[];
-  canAddFolder: boolean;
+  desktopMode: boolean;
+  webFolderMachines: WebFolderMachine[];
   hasCurrentFolder: boolean;
   daemonStatus: LocalDaemonStatus;
   runtimes: AgentRuntime[];
@@ -343,16 +380,22 @@ function AddResourceMenu({
   const [error, setError] = useState<string | null>(null);
   const daemonId = daemonStatus.daemonId;
   const daemonReady = daemonStatus.running && daemonId !== null;
+  const validateFolder = useValidateRuntimeLocalDirectory();
+  const [webFolderOpen, setWebFolderOpen] = useState(false);
+  const [webError, setWebError] = useState<string | null>(null);
 
   // The server allows one folder per computer, so the entry explains why it
-  // is unavailable rather than disappearing.
-  const folderBlocker = !canAddFolder
-    ? t(($) => $.resources.add_local_desktop_only)
-    : !daemonReady
+  // is unavailable rather than disappearing. Web needs an online machine to
+  // check the path on.
+  const folderBlocker = desktopMode
+    ? !daemonReady
       ? t(($) => $.resources.local_daemon_offline_hint)
       : hasCurrentFolder
         ? t(($) => $.resources.add_local_exists)
-        : null;
+        : null
+    : webFolderMachines.length === 0
+      ? t(($) => $.resources.local_path_no_machines)
+      : null;
 
   const attachRepo = async (url: string, ref?: string) => {
     try {
@@ -366,6 +409,68 @@ function AddResourceMenu({
       setRepoOpen(false);
     } catch (err) {
       toast.error(errorMessage(err, t(($) => $.resources.toast_attach_failed)));
+    }
+  };
+
+  // The web flow has no native picker: the dialog below asks for the path.
+  const openWebFolder = () => {
+    // Same as the repository popover: the menu must not hand focus back to its
+    // trigger as it closes, or it pulls focus out of the dialog.
+    openingRepo.current = true;
+    setWebError(null);
+    setWebFolderOpen(true);
+  };
+
+  // Checks the path on the chosen machine, then saves it. The dialog stays open
+  // with the reason when the check fails, so the path can be corrected.
+  const submitWebFolder = async (path: string, daemonId: string) => {
+    const machine = webFolderMachines.find((m) => m.daemonId === daemonId);
+    if (!machine) return;
+    setWebError(null);
+    let check: RuntimeLocalDirectoryValidation;
+    try {
+      check = await validateFolder.mutateAsync({ runtimeId: machine.runtimeId, path });
+    } catch {
+      setWebError(t(($) => $.resources.local_validate_check_failed));
+      return;
+    }
+    if (!check.ok) {
+      setWebError(webCheckMessage(check.reason));
+      return;
+    }
+    try {
+      await createResource.mutateAsync({
+        resource_type: "local_directory",
+        resource_ref: {
+          local_path: path,
+          daemon_id: daemonId,
+          label: folderName(path),
+          execution_mode: "in_place",
+        },
+      });
+      toast.success(t(($) => $.resources.toast_local_attached));
+      setWebFolderOpen(false);
+    } catch (err) {
+      setWebError(errorMessage(err, t(($) => $.resources.toast_attach_failed)));
+    }
+  };
+
+  const webCheckMessage = (reason: string | undefined): string => {
+    switch (reason) {
+      case "not_absolute":
+        return t(($) => $.resources.local_validate_not_absolute);
+      case "not_found":
+        return t(($) => $.resources.local_validate_not_found);
+      case "not_a_directory":
+        return t(($) => $.resources.local_validate_not_a_directory);
+      case "not_readable":
+        return t(($) => $.resources.local_validate_not_readable);
+      case "not_writable":
+        return t(($) => $.resources.local_validate_not_writable);
+      case "restricted":
+        return t(($) => $.resources.local_validate_restricted);
+      default:
+        return t(($) => $.resources.local_validate_check_failed);
     }
   };
 
@@ -475,9 +580,14 @@ function AddResourceMenu({
           <AddMenuItem
             icon={<FolderOpen />}
             title={t(($) => $.resources.add_local)}
-            hint={folderBlocker ?? t(($) => $.resources.add_local_hint)}
+            hint={
+              folderBlocker ??
+              (desktopMode
+                ? t(($) => $.resources.add_local_hint)
+                : t(($) => $.resources.add_local_web_hint))
+            }
             disabled={folderBlocker !== null}
-            onClick={() => void pickFolder()}
+            onClick={() => (desktopMode ? void pickFolder() : openWebFolder())}
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -491,6 +601,28 @@ function AddResourceMenu({
           />
         </PopoverContent>
       </Popover>
+      {!desktopMode && (
+        <Dialog
+          open={webFolderOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              setWebFolderOpen(false);
+              setWebError(null);
+            }
+          }}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t(($) => $.resources.local_dialog_title)}</DialogTitle>
+            </DialogHeader>
+            <LocalPathForm
+              machines={webFolderMachines.map(({ daemonId, label }) => ({ daemonId, label }))}
+              error={webError}
+              onSubmit={submitWebFolder}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
       <Dialog
         open={pending !== null}
         onOpenChange={(open) => {

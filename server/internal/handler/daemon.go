@@ -1742,6 +1742,9 @@ func (h *Handler) DaemonHeartbeat(w http.ResponseWriter, r *http.Request) {
 	if ack.PendingLocalSkills != nil {
 		resp["pending_local_skills"] = ack.PendingLocalSkills
 	}
+	if ack.PendingLocalDirectoryValidation != nil {
+		resp["pending_local_directory_validation"] = ack.PendingLocalDirectoryValidation
+	}
 	if ack.PendingLocalSkillImport != nil {
 		resp["pending_local_skill_import"] = ack.PendingLocalSkillImport
 	}
@@ -2052,6 +2055,26 @@ func (h *Handler) processHeartbeat(ctx context.Context, runtimeID string, req pr
 		} else {
 			slog.Warn("model list HasPending failed", "error", probeModelErr, "runtime_id", runtimeID)
 		}
+	}
+
+	// Probe then claim folder checks queued by the web app. Same shape as the
+	// model list probe above.
+	probeValidationCtx, cancelProbeValidation := context.WithTimeout(ctx, heartbeatHasPendingTimeout)
+	hasValidation, probeValidationErr := h.LocalDirectoryValidationStore.HasPending(probeValidationCtx, runtimeID)
+	cancelProbeValidation()
+	switch {
+	case probeValidationErr == nil && hasValidation:
+		pendingValidation, popErr := h.LocalDirectoryValidationStore.PopPending(ctx, runtimeID)
+		if popErr != nil {
+			slog.Warn("local directory validation PopPending failed", "error", popErr, "runtime_id", runtimeID)
+		} else if pendingValidation != nil {
+			ack.PendingLocalDirectoryValidation = &protocol.DaemonHeartbeatPendingLocalDirectoryValidation{
+				ID:   pendingValidation.ID,
+				Path: pendingValidation.Path,
+			}
+		}
+	case probeValidationErr != nil:
+		slog.Warn("local directory validation HasPending failed", "error", probeValidationErr, "runtime_id", runtimeID)
 	}
 
 	// Probe then claim the local-skill list queue. The probe is bounded so a

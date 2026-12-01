@@ -150,6 +150,7 @@ export type {
   RuntimeUnavailableModel,
   RuntimeModelThinkingLevel,
   RuntimeModelListRequest,
+  RuntimeLocalDirectoryValidation,
   RuntimeModelListStatus,
   RuntimeModelsResult,
   RuntimeLocalSkillStatus,
