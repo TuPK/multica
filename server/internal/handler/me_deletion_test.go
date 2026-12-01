@@ -449,32 +449,28 @@ func TestAccountDeletionFreesTheEmailForANewAccount(t *testing.T) {
 
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, f.email)
 	createVerificationCodeForTest(t, f.email, "123456")
-	var out struct {
-		Token string `json:"token"`
-		User  struct {
-			ID    string `json:"id"`
-			Email string `json:"email"`
-		} `json:"user"`
+	// Public signup creates the new account pending approval, so the verify
+	// refuses to sign it in. The new row is what proves the address is free.
+	resp := testutil.Call(t, testHandler.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code",
+		map[string]string{"intent": "signup", "email": f.email, "code": "123456"})).Want(http.StatusForbidden).Map()
+	if resp["code"] != accountPendingApprovalCode {
+		t.Fatalf("verify code = %v, want %q", resp["code"], accountPendingApprovalCode)
 	}
-	testutil.Call(t, testHandler.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code",
-		map[string]string{"email": f.email, "code": "123456"})).Want(http.StatusOK).JSON(&out)
-	newID := out.User.ID
-	if newID != "" {
-		dbfx.Cleanup(t, `DELETE FROM member WHERE user_id = $1::uuid`, newID)
-		dbfx.Cleanup(t, `DELETE FROM platform_account WHERE user_id = $1::uuid`, newID)
-		dbfx.Cleanup(t, `DELETE FROM "user" WHERE id = $1::uuid`, newID)
+	if _, ok := resp["token"]; ok {
+		t.Fatal("a new pending signup received a token")
 	}
-	if out.Token == "" || newID == "" {
-		t.Fatalf("sign-up returned token %q, user %q; want a token for a new user", out.Token, newID)
+	var newID string
+	if err := testPool.QueryRow(ctx, `SELECT id::text FROM "user" WHERE email = $1`, f.email).Scan(&newID); err != nil {
+		t.Fatalf("the new account was not created: %v", err)
 	}
+	dbfx.Cleanup(t, `DELETE FROM member WHERE user_id = $1::uuid`, newID)
+	dbfx.Cleanup(t, `DELETE FROM platform_account WHERE user_id = $1::uuid`, newID)
+	dbfx.Cleanup(t, `DELETE FROM "user" WHERE id = $1::uuid`, newID)
 	if newID == f.userID {
 		t.Fatalf("sign-up returned the deleted user's id %s", newID)
 	}
-	if out.User.Email != f.email {
-		t.Errorf("new user email = %q, want %q", out.User.Email, f.email)
-	}
-	if n := dbfx.Count(t, `SELECT count(*) FROM "user" WHERE id = $1::uuid AND email = $2`, newID, f.email); n != 1 {
-		t.Errorf("new row with the original email: %d, want 1", n)
+	if n := dbfx.Count(t, `SELECT count(*) FROM "user" WHERE id = $1::uuid AND email = $2 AND approval_status = 'pending'`, newID, f.email); n != 1 {
+		t.Errorf("new pending row with the original email: %d, want 1", n)
 	}
 	var oldEmail string
 	if err := testPool.QueryRow(ctx, `SELECT email FROM "user" WHERE id = $1::uuid`, f.userID).Scan(&oldEmail); err != nil {

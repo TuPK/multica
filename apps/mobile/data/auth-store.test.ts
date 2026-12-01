@@ -59,7 +59,7 @@ describe("useAuthStore", () => {
       expires_in: 300,
     });
 
-    const result = await useAuthStore.getState().verifyCode("alex@example.com", "123456");
+    const result = await useAuthStore.getState().verifyCode("alex@example.com", "123456", "login");
 
     expect(result).toEqual({ mfaRequired: true });
     expect(storageMock.setToken).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe("useAuthStore", () => {
       mfa_token: "mfa-secret-token",
       expires_in: 300,
     });
-    await useAuthStore.getState().verifyCode("alex@example.com", "123456");
+    await useAuthStore.getState().verifyCode("alex@example.com", "123456", "login");
     expect(useAuthStore.getState().hasMfaChallenge).toBe(true);
 
     const ssoUser = {
@@ -110,7 +110,7 @@ describe("useAuthStore", () => {
       user: SAMPLE_USER,
     });
 
-    await useAuthStore.getState().verifyCode("alex@example.com", "123456");
+    await useAuthStore.getState().verifyCode("alex@example.com", "123456", "login");
     const user = await useAuthStore.getState().verifyMFA("654321");
 
     expect(apiMock.verifyMFA).toHaveBeenCalledExactlyOnceWith("mfa-secret-token", "654321");
@@ -132,7 +132,7 @@ describe("useAuthStore", () => {
       new ApiError("expired", 401, { code: "mfa_token_invalid" }),
     );
 
-    await useAuthStore.getState().verifyCode("alex@example.com", "123456");
+    await useAuthStore.getState().verifyCode("alex@example.com", "123456", "login");
     await expect(useAuthStore.getState().verifyMFA("000000")).rejects.toBeInstanceOf(ApiError);
     expect(useAuthStore.getState().hasMfaChallenge).toBe(false);
     expect(useAuthStore.getState().mfaFailureReason).toBe("mfa_token_invalid");
@@ -148,7 +148,7 @@ describe("useAuthStore", () => {
       new ApiError("bad code", 400, { code: "invalid_code" }),
     );
 
-    await useAuthStore.getState().verifyCode("alex@example.com", "123456");
+    await useAuthStore.getState().verifyCode("alex@example.com", "123456", "login");
     await expect(useAuthStore.getState().verifyMFA("000000")).rejects.toBeInstanceOf(ApiError);
     expect(useAuthStore.getState().hasMfaChallenge).toBe(true);
     expect(useAuthStore.getState().mfaFailureReason).toBeNull();

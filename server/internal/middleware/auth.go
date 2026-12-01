@@ -439,7 +439,11 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 			// cookie, instead of being logged out on the anniversary of its
 			// login. No-op until the session drops below half its TTL
 			// (MUL-7436).
-			r = renewCookieSession(w, r, claims, fromCookie, cfSigner)
+			var approvals approvalStatusLookup
+			if queries != nil {
+				approvals = queries
+			}
+			r = renewCookieSession(w, r, claims, fromCookie, cfSigner, approvals)
 
 			// The workspace middleware reads these for the session policies.
 			authTime, authTimeKnown := auth.SessionAuthTime(claims)

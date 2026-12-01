@@ -843,6 +843,26 @@ export interface ApiClientIdentity {
  */
 export const ACCESS_NOT_ALLOWED_CODE = "access_not_allowed";
 
+/**
+ * `code` the email code endpoints send with a 403 when a login targets an
+ * address that has no account. The sign-in screen links to sign-up for it.
+ */
+export const ACCOUNT_NOT_REGISTERED_CODE = "account_not_registered";
+
+/**
+ * `code` the server sends with a 403 when an account waits for operator
+ * approval. The server issues no session for it on any sign-in path.
+ */
+export const ACCOUNT_PENDING_APPROVAL_CODE = "account_pending_approval";
+
+/**
+ * What an email code request is for. "login" only signs in an existing
+ * account. "signup" opens one for an unregistered address when the instance's
+ * signup rules allow it. A request without an intent is treated as a login by
+ * the server.
+ */
+export type AuthIntent = "login" | "signup";
+
 /** Why the server ended a session, when it is more than a dead credential. */
 export type SessionEndReason = typeof ACCESS_NOT_ALLOWED_CODE;
 
@@ -1126,6 +1146,16 @@ function isAccessNotAllowedBody(body: unknown): boolean {
 /** The server refused this account under the instance's access allowlist. */
 export function isAccessNotAllowedError(err: unknown): boolean {
   return err instanceof ApiError && err.status === 403 && errorCode(err) === ACCESS_NOT_ALLOWED_CODE;
+}
+
+/** The server refused a login because no account exists for the address. */
+export function isAccountNotRegisteredError(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 403 && errorCode(err) === ACCOUNT_NOT_REGISTERED_CODE;
+}
+
+/** The server refused a sign-in because the account waits for operator approval. */
+export function isAccountPendingApprovalError(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 403 && errorCode(err) === ACCOUNT_PENDING_APPROVAL_CODE;
 }
 
 export function errorCode(err: unknown): string | undefined {
@@ -1775,17 +1805,17 @@ export class ApiClient extends ForkApiMethods {
   }
 
   // Auth
-  async sendCode(email: string): Promise<void> {
+  async sendCode(email: string, intent: AuthIntent): Promise<void> {
     await this.fetch("/auth/send-code", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, intent }),
     });
   }
 
-  async verifyCode(email: string, code: string): Promise<LoginResponse> {
+  async verifyCode(email: string, code: string, intent: AuthIntent): Promise<LoginResponse> {
     return this.fetch("/auth/verify-code", {
       method: "POST",
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify({ email, code, intent }),
     });
   }
 

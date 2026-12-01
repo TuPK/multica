@@ -19,7 +19,13 @@ import {
   InputOTPSlot,
 } from "@delegora/ui/components/ui/input-otp";
 import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
-import { api, errorCode } from "@delegora/core/api";
+import {
+  api,
+  errorCode,
+  isAccountNotRegisteredError,
+  isAccountPendingApprovalError,
+  type AuthIntent,
+} from "@delegora/core/api";
 import { useAuthStore } from "@delegora/core/auth";
 import type { User } from "@delegora/core/types";
 import { workspaceKeys } from "@delegora/core/workspace/queries";
@@ -126,6 +132,48 @@ export function AuthGoogleButton({
   );
 }
 
+/**
+ * A link to another auth page. Desktop passes onClick to switch screens
+ * inline; web uses client-side navigation for href.
+ */
+function AuthTextLink({
+  href,
+  onClick,
+  children,
+}: {
+  href: string;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  const nav = useOptionalNavigation();
+  const linkClass =
+    "font-medium text-primary underline-offset-4 hover:underline";
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={linkClass}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (!nav) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        e.preventDefault();
+        nav.push(href);
+      }}
+      className={linkClass}
+    >
+      {children}
+    </a>
+  );
+}
+
 /** Account-switch prompt (e.g. Sign up / Sign in) below the primary action. */
 export function AuthSwitchLink({
   prompt,
@@ -138,33 +186,34 @@ export function AuthSwitchLink({
   href: string;
   onClick?: () => void;
 }) {
-  const nav = useOptionalNavigation();
-  const linkClass =
-    "font-medium text-primary underline-offset-4 hover:underline";
-
   return (
     <p className="w-full pt-1 text-center text-body text-muted-foreground">
       {prompt}{" "}
-      {onClick ? (
-        <button type="button" onClick={onClick} className={linkClass}>
-          {linkText}
-        </button>
-      ) : (
-        <a
-          href={href}
-          onClick={(e) => {
-            if (!nav) return;
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-              return;
-            }
-            e.preventDefault();
-            nav.push(href);
-          }}
-          className={linkClass}
-        >
-          {linkText}
-        </a>
-      )}
+      <AuthTextLink href={href} onClick={onClick}>
+        {linkText}
+      </AuthTextLink>
+    </p>
+  );
+}
+
+/** An error message with a link that leads the user to the page that fixes it. */
+export function AuthErrorWithLink({
+  message,
+  linkText,
+  href,
+  onClick,
+}: {
+  message: string;
+  linkText: string;
+  href: string;
+  onClick?: () => void;
+}) {
+  return (
+    <p className="text-body text-destructive">
+      {message}{" "}
+      <AuthTextLink href={href} onClick={onClick}>
+        {linkText}
+      </AuthTextLink>
     </p>
   );
 }
@@ -184,17 +233,55 @@ function readErrorCode(err: unknown): string | undefined {
   return undefined;
 }
 
+/**
+ * The account waits for operator approval, so the user is shown a message and
+ * no session is started. `back` returns to the email step when the page offers it.
+ */
+export function AuthWaitingCard({
+  logo,
+  title,
+  description,
+  onBack,
+}: {
+  logo: ReactNode;
+  title: string;
+  description: string;
+  onBack?: () => void;
+}) {
+  const { t } = useT("auth");
+
+  return (
+    <AuthScreenShell>
+      <CardHeader className="text-center">
+        {logo && <div className="mx-auto mb-4">{logo}</div>}
+        <CardTitle className="text-display-sm">{title}</CardTitle>
+        <CardDescription>
+          <span role="status">{description}</span>
+        </CardDescription>
+      </CardHeader>
+      {onBack && (
+        <CardFooter>
+          <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
+            {t(($) => $.common.back)}
+          </Button>
+        </CardFooter>
+      )}
+    </AuthScreenShell>
+  );
+}
+
 export function useEmailOtpFlow({
+  intent,
   onSuccess,
   onTokenObtained,
-  onPendingApproval,
   cliCallback,
   ssoEnabled = false,
   onCliToken,
 }: {
+  /** "login" for the sign-in screen, "signup" for the sign-up screen. */
+  intent: AuthIntent;
   onSuccess: () => void;
   onTokenObtained?: () => void;
-  onPendingApproval?: (user: User) => void;
   cliCallback?: CliCallbackConfig;
   ssoEnabled?: boolean;
   onCliToken?: (token: string, user: User) => void;
@@ -212,6 +299,12 @@ export function useEmailOtpFlow({
   } | null>(null);
   const [ssoStartUrl, setSsoStartUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // The login was refused because no account exists for the address. The
+  // email step shows the message with a link to sign-up instead of a code.
+  const [accountNotRegistered, setAccountNotRegistered] = useState(false);
+  // The account waits for operator approval. The page shows the waiting
+  // message in place of the code step.
+  const [pendingApproval, setPendingApproval] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -231,6 +324,8 @@ export function useEmailOtpFlow({
     setMfaChallenge(null);
     setSsoStartUrl(null);
     setError(nextError);
+    setAccountNotRegistered(false);
+    setPendingApproval(false);
     setLoading(false);
   }, []);
 
@@ -251,23 +346,10 @@ export function useEmailOtpFlow({
     onSuccess();
   }, [onSuccess, onTokenObtained, qc]);
 
-  const completeSession = useCallback(
-    async (sessionUser?: User | null) => {
-      if (onPendingApproval && sessionUser?.approval_status === "pending") {
-        onTokenObtained?.();
-        setLoading(false);
-        onPendingApproval(sessionUser);
-        return;
-      }
-      await finishNormalLogin();
-    },
-    [finishNormalLogin, onPendingApproval, onTokenObtained],
-  );
-
   const sendEmailCode = useCallback(async () => {
     setSendingCode(true);
     try {
-      await useAuthStore.getState().sendCode(email);
+      await useAuthStore.getState().sendCode(email, intent);
       setSsoStartUrl(null);
       setMfaChallenge(null);
       setMfaCode("");
@@ -275,16 +357,23 @@ export function useEmailOtpFlow({
       setCode("");
       setCooldown(60);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : `${t(($) => $.errors.send_failed)} ${t(($) => $.errors.server_unreachable)}`,
-      );
+      if (isAccountNotRegisteredError(err)) {
+        setAccountNotRegistered(true);
+        setError(t(($) => $.errors.account_not_registered));
+      } else if (isAccountPendingApprovalError(err)) {
+        setPendingApproval(true);
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : `${t(($) => $.errors.send_failed)} ${t(($) => $.errors.server_unreachable)}`,
+        );
+      }
     } finally {
       setSendingCode(false);
       setLoading(false);
     }
-  }, [email, t]);
+  }, [email, intent, t]);
 
   const handleSendCode = useCallback(
     async (e?: React.FormEvent) => {
@@ -299,6 +388,8 @@ export function useEmailOtpFlow({
       }
       setLoading(true);
       setError("");
+      setAccountNotRegistered(false);
+      setPendingApproval(false);
       if (ssoEnabled) {
         const discovery = await api
           .discoverSSO(email)
@@ -321,6 +412,8 @@ export function useEmailOtpFlow({
     }
     setLoading(true);
     setError("");
+    setAccountNotRegistered(false);
+    setPendingApproval(false);
     await sendEmailCode();
   }, [email, sendEmailCode, t]);
 
@@ -333,7 +426,7 @@ export function useEmailOtpFlow({
         if (cliCallback && onCliToken) {
           // CLI path: verify credentials, then require an explicit confirmation
           // step showing the target callback host before redirecting the token.
-          const attempt = await api.attemptLoginCode(email, value);
+          const attempt = await api.attemptLoginCode(email, value, intent);
           if (attempt.kind === "mfa") {
             enterMfaStep(attempt.mfaToken, attempt.expiresIn);
             return;
@@ -342,13 +435,23 @@ export function useEmailOtpFlow({
           return;
         }
 
-        const result = await useAuthStore.getState().verifyCode(email, value);
+        const result = await useAuthStore.getState().verifyCode(email, value, intent);
         if (result.kind === "mfa") {
           enterMfaStep(result.mfaToken, result.expiresIn);
           return;
         }
-        await completeSession(result.user);
+        await finishNormalLogin();
       } catch (err) {
+        if (isAccountNotRegisteredError(err)) {
+          returnToEmailStep(t(($) => $.errors.account_not_registered));
+          setAccountNotRegistered(true);
+          return;
+        }
+        if (isAccountPendingApprovalError(err)) {
+          returnToEmailStep();
+          setPendingApproval(true);
+          return;
+        }
         setError(
           err instanceof Error
             ? err.message
@@ -358,7 +461,7 @@ export function useEmailOtpFlow({
         setLoading(false);
       }
     },
-    [email, cliCallback, onCliToken, enterMfaStep, completeSession, t],
+    [email, intent, cliCallback, onCliToken, enterMfaStep, finishNormalLogin, returnToEmailStep, t],
   );
 
   const handleVerifyMfa = useCallback(
@@ -377,10 +480,10 @@ export function useEmailOtpFlow({
           onCliToken(token, user);
           return;
         }
-        const verifiedUser = await useAuthStore
+        await useAuthStore
           .getState()
           .verifyMFA(mfaChallenge.token, trimmed);
-        await completeSession(verifiedUser);
+        await finishNormalLogin();
       } catch (err) {
         const errCode = readErrorCode(err);
         if (errCode === "mfa_token_invalid") {
@@ -409,7 +512,7 @@ export function useEmailOtpFlow({
       mfaChallenge,
       cliCallback,
       onCliToken,
-      completeSession,
+      finishNormalLogin,
       returnToEmailStep,
       t,
     ],
@@ -419,14 +522,24 @@ export function useEmailOtpFlow({
     if (cooldown > 0) return;
     setError("");
     try {
-      await useAuthStore.getState().sendCode(email);
+      await useAuthStore.getState().sendCode(email, intent);
       setCooldown(60);
     } catch (err) {
+      if (isAccountNotRegisteredError(err)) {
+        returnToEmailStep(t(($) => $.errors.account_not_registered));
+        setAccountNotRegistered(true);
+        return;
+      }
+      if (isAccountPendingApprovalError(err)) {
+        returnToEmailStep();
+        setPendingApproval(true);
+        return;
+      }
       setError(
         err instanceof Error ? err.message : t(($) => $.errors.resend_failed),
       );
     }
-  }, [cooldown, email, t]);
+  }, [cooldown, email, intent, returnToEmailStep, t]);
 
   return {
     t,
@@ -443,6 +556,8 @@ export function useEmailOtpFlow({
     setSsoStartUrl,
     error,
     setError,
+    accountNotRegistered,
+    pendingApproval,
     loading,
     setLoading,
     sendingCode,

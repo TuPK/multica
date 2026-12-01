@@ -60,6 +60,7 @@ import type {
   Workspace,
   WorkspaceSubscriptionSummary,
 } from "@delegora/core/types";
+import type { AuthIntent } from "@delegora/core/api";
 import {
   AppConfigSchema,
   EMPTY_APP_CONFIG,
@@ -430,17 +431,18 @@ class ApiClient {
   }
 
   // --- Auth ---
-  async sendCode(email: string): Promise<void> {
+  /** `intent` is "login" for the sign-in screens; the server refuses an unregistered address for a login. */
+  async sendCode(email: string, intent: AuthIntent): Promise<void> {
     await this.fetch<void>("/auth/send-code", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, intent }),
     });
   }
 
-  async verifyCode(email: string, code: string): Promise<VerifyCodeResponse> {
+  async verifyCode(email: string, code: string, intent: AuthIntent): Promise<VerifyCodeResponse> {
     return this.fetch<VerifyCodeResponse>("/auth/verify-code", {
       method: "POST",
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify({ email, code, intent }),
     });
   }
 

@@ -2,6 +2,7 @@ import { afterAll, describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ApiError } from "@delegora/core/api";
 import { configStore } from "@delegora/core/config";
 import { I18nProvider } from "@delegora/core/i18n/react";
 import { WebNavigationProvider } from "@/platform/navigation";
@@ -101,7 +102,8 @@ vi.mock("@/features/auth/auth-cookie", () => ({
   setLoggedInCookie: vi.fn(),
 }));
 
-vi.mock("@delegora/core/api", () => ({
+vi.mock("@delegora/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/api")>()),
   api: {
     listWorkspaces: mockListWorkspaces,
     listMyInvitations: mockListMyInvitations,
@@ -181,17 +183,13 @@ describe("Web SignupPage (/signup)", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("shows the pending-approval confirmation message after OTP signup when approval_status is pending", async () => {
+  it("shows the pending-approval confirmation message after OTP signup when the account waits for approval", async () => {
     mockSendCode.mockResolvedValueOnce(undefined);
-    mockVerifyCode.mockResolvedValueOnce({
-      kind: "session",
-      user: {
-        id: "u-pending",
-        email: "pending@example.com",
-        onboarded_at: null,
-        approval_status: "pending",
-      },
-    });
+    mockVerifyCode.mockRejectedValueOnce(
+      new ApiError("this account is waiting for approval", 403, "Forbidden", {
+        code: "account_pending_approval",
+      }),
+    );
 
     render(<SignupWebPage />, { wrapper: createWrapper("vi") });
 

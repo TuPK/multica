@@ -8,7 +8,27 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/util"
 )
+
+// renewalAllowed reports whether the session of sub may be renewed. A pending
+// account keeps its cookie until the cookie expires, but gets no renewal. A
+// failed lookup also refuses renewal, so the session just runs out. A nil
+// lookup allows renewal, which only test wiring without a database hits.
+func renewalAllowed(ctx context.Context, approvals approvalStatusLookup, sub string) bool {
+	if approvals == nil {
+		return true
+	}
+	userID, err := util.ParseUUID(sub)
+	if err != nil {
+		return false
+	}
+	status, err := approvals.GetUserApprovalStatus(ctx, userID)
+	if err != nil {
+		return false
+	}
+	return status != ApprovalStatusPending
+}
 
 type sessionRenewedCtxKey struct{}
 
@@ -43,11 +63,15 @@ func SessionRenewed(r *http.Request) bool {
 // Every failure below is non-fatal and silent to the caller: the session that
 // authenticated this request is still valid for at least another TTL/2, so a
 // failed renewal costs one more chance at it, not the session.
-func renewCookieSession(w http.ResponseWriter, r *http.Request, claims jwt.MapClaims, fromCookie bool, cfSigner *auth.CloudFrontSigner) *http.Request {
+func renewCookieSession(w http.ResponseWriter, r *http.Request, claims jwt.MapClaims, fromCookie bool, cfSigner *auth.CloudFrontSigner, approvals approvalStatusLookup) *http.Request {
 	if !fromCookie || !auth.IsSafeMethod(r.Method) {
 		return r
 	}
 	if !auth.ShouldRenewSession(time.Now(), auth.SessionExpiry(claims)) {
+		return r
+	}
+	sub, _ := claims["sub"].(string)
+	if !renewalAllowed(r.Context(), approvals, sub) {
 		return r
 	}
 

@@ -11,6 +11,7 @@
  */
 import { create } from "zustand";
 import type { User } from "@delegora/core/types";
+import type { AuthIntent } from "@delegora/core/api";
 import { api, ApiError, type LoginResponse, type VerifyCodeResponse } from "./api";
 import { clearToken, getToken, setToken } from "./secure-storage";
 import { invalidateSessionEpoch } from "./session-epoch";
@@ -66,8 +67,8 @@ interface AuthState {
   signOutReason: SignOutReason | null;
   mfaFailureReason: MfaFailureReason | null;
   initialize: () => Promise<void>;
-  sendCode: (email: string) => Promise<void>;
-  verifyCode: (email: string, code: string) => Promise<VerifyCodeResult>;
+  sendCode: (email: string, intent: AuthIntent) => Promise<void>;
+  verifyCode: (email: string, code: string, intent: AuthIntent) => Promise<VerifyCodeResult>;
   verifyMFA: (code: string) => Promise<User>;
   /** Completes a sign-in whose session came from the SSO code exchange. */
   finishSSOLogin: (res: LoginResponse) => Promise<void>;
@@ -129,14 +130,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  sendCode: async (email) => {
+  sendCode: async (email, intent) => {
     pendingMfaToken = null;
     set({ hasMfaChallenge: false, signOutReason: null, mfaFailureReason: null });
-    await api.sendCode(email);
+    await api.sendCode(email, intent);
   },
 
-  verifyCode: async (email, code) => {
-    const res = await api.verifyCode(email, code);
+  verifyCode: async (email, code, intent) => {
+    const res = await api.verifyCode(email, code, intent);
     if (isMfaChallenge(res)) {
       pendingMfaToken = res.mfa_token;
       set({ hasMfaChallenge: true, signOutReason: null, mfaFailureReason: null });

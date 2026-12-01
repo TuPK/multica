@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   CardHeader,
   CardTitle,
@@ -16,6 +16,7 @@ import {
   AuthGoogleButton,
   AuthScreenShell,
   AuthSwitchLink,
+  AuthWaitingCard,
   DefaultAuthLogo,
   MfaStepCard,
   VerifyCodeStepCard,
@@ -53,7 +54,6 @@ export function SignupPage({
   loginHref = paths.login(),
   pendingEmail,
 }: SignupPageProps) {
-  const [pendingUserEmail, setPendingUserEmail] = useState<string | null>(null);
   const {
     t,
     step,
@@ -67,35 +67,30 @@ export function SignupPage({
     loading,
     sendingCode,
     cooldown,
+    pendingApproval,
     returnToEmailStep,
     handleSendCode,
     handleVerify,
     handleVerifyMfa,
     handleResend,
   } = useEmailOtpFlow({
+    intent: "signup",
     onSuccess,
     onTokenObtained,
-    onPendingApproval: (user) => setPendingUserEmail(user.email || email),
   });
 
-  const resolvedPendingEmail = pendingUserEmail ?? pendingEmail;
-  if (resolvedPendingEmail) {
+  // A new signup, or an account that already waits, gets the waiting screen.
+  // pendingEmail covers a signed-in session of a pending account.
+  const waitingEmail = pendingApproval ? email : pendingEmail;
+  if (waitingEmail) {
     return (
-      <AuthScreenShell>
-        <CardHeader className="text-center">
-          {logo && <div className="mx-auto mb-4">{logo}</div>}
-          <CardTitle className="text-display-sm">
-            {t(($) => $.signup.pending_title)}
-          </CardTitle>
-          <CardDescription>
-            <span role="status">
-              {t(($) => $.signup.pending_description, {
-                email: resolvedPendingEmail,
-              })}
-            </span>
-          </CardDescription>
-        </CardHeader>
-      </AuthScreenShell>
+      <AuthWaitingCard
+        logo={logo}
+        title={t(($) => $.signup.pending_title)}
+        description={t(($) => $.signup.pending_description, {
+          email: waitingEmail,
+        })}
+      />
     );
   }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Linking, Platform, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -10,7 +10,11 @@ import { DelegoraLogo } from "@/components/brand/delegora-logo";
 import { api } from "@/data/api";
 import { useAuthStore } from "@/data/auth-store";
 import { i18n, useT } from "@/lib/i18n";
-import { mapAuthError } from "@/lib/auth-error";
+import {
+  isAccountNotRegisteredError,
+  mapAuthError,
+  signupWebUrl,
+} from "@/lib/auth-error";
 import { ssoErrorKey } from "@/lib/sso-error";
 import { beginSsoHandoff, buildSsoStartUrl, clearSsoVerifier } from "@/lib/sso-handoff";
 
@@ -25,6 +29,10 @@ export default function Login() {
   // undefined = untouched, so a failure passed in by the sso-complete route
   // shows until the next attempt sets or clears the error.
   const [error, setError] = useState<string | null | undefined>(undefined);
+  // A login for an address with no account. The message comes with a link to
+  // the web sign-up page, where the address can open an account.
+  const [notRegistered, setNotRegistered] = useState(false);
+  const signUpUrl = signupWebUrl(process.env.EXPO_PUBLIC_WEB_URL);
   const shownError =
     error === undefined ? (ssoError ? String(i18n.t(`auth:${ssoErrorKey(ssoError)}`)) : null) : error;
 
@@ -45,11 +53,13 @@ export default function Login() {
     void Haptics.selectionAsync();
     setSubmitting(true);
     setError(null);
+    setNotRegistered(false);
     try {
-      await sendCode(trimmed);
+      await sendCode(trimmed, "login");
       router.push({ pathname: "/verify", params: { email: trimmed } });
     } catch (err) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setNotRegistered(isAccountNotRegisteredError(err));
       setError(mapAuthError(err, t("login.send_failed"), (key) => i18n.t(`auth:${key}`)));
     } finally {
       setSubmitting(false);
@@ -121,6 +131,14 @@ export default function Login() {
             />
             {shownError ? (
               <Text className="text-sm text-destructive">{shownError}</Text>
+            ) : null}
+            {notRegistered && signUpUrl ? (
+              <Pressable
+                onPress={() => void Linking.openURL(signUpUrl)}
+                className="py-2 items-center"
+              >
+                <Text className="text-sm text-primary">{t("login.sign_up")}</Text>
+              </Pressable>
             ) : null}
           </View>
 

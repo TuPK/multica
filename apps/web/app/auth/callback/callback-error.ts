@@ -9,6 +9,7 @@ export type CallbackError =
         | "access_denied"
         | "login_failed"
         | "account_disabled"
+        | "account_pending_approval"
         | "signup_prohibited"
         | "email_not_allowed"
         | "google_account_no_email"
@@ -26,6 +27,8 @@ export function callbackErrorFrom(err: unknown): CallbackError {
   switch (errorCode(err)) {
     case "account_disabled":
       return { kind: "account_disabled" };
+    case "account_pending_approval":
+      return { kind: "account_pending_approval" };
     case "signup_prohibited":
       return { kind: "signup_prohibited" };
     case "email_not_allowed":

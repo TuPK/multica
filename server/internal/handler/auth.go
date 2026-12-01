@@ -40,6 +40,7 @@ import (
 var (
 	ErrAccountNotRegistered = errors.New("this account is not registered to use the service")
 	ErrAccountNotActive     = errors.New("this account is not active")
+	ErrAccountPendingApproval = errors.New("this account is waiting for approval")
 	ErrEmailNotAllowed      = errors.New("email address or domain not allowed on this instance")
 )
 
@@ -49,7 +50,19 @@ const (
 	googleLoginCodeAccountNotActive     = "account_not_active"
 	googleLoginCodeAccountWithoutEmail  = "google_account_no_email"
 	googleLoginCodeInvalidOAuthCode     = "oauth_code_invalid"
+
+	// Returned by the email code endpoints when a login targets an address
+	// with no account. Clients match on this code, not on the English text.
+	accountNotRegisteredCode = "account_not_registered"
+
+	// Returned when an account waits for operator approval. No session is
+	// issued for it, on any sign-in path.
+	accountPendingApprovalCode = "account_pending_approval"
 )
+
+// approvalStatusPending is the approval_status of a public signup that an
+// operator has not yet approved or rejected.
+const approvalStatusPending = "pending"
 
 const (
 	devVerificationCodeEnv = "DELEGORA_DEV_VERIFICATION_CODE"
@@ -160,11 +173,40 @@ type LoginResponse struct {
 
 type SendCodeRequest struct {
 	Email string `json:"email"`
+	// Intent is "login" or "signup". See parseAuthIntent.
+	Intent string `json:"intent"`
 }
 
 type VerifyCodeRequest struct {
 	Email string `json:"email"`
 	Code  string `json:"code"`
+	// Intent is "login" or "signup". See parseAuthIntent.
+	Intent string `json:"intent"`
+}
+
+// authIntent says what an email code request is for. A login signs in an
+// existing account and never creates one. A signup opens an account for an
+// unregistered address, when the signup gate (signupOpenFor) allows it.
+type authIntent string
+
+const (
+	authIntentLogin  authIntent = "login"
+	authIntentSignup authIntent = "signup"
+)
+
+// parseAuthIntent reads the intent of a code request. A missing intent is a
+// login, so the strict behavior is the default. A desktop build from before
+// intent was added sends none, and its sign-up screen therefore gets the login
+// refusal for an unregistered address until that build is updated. An unknown
+// value is rejected instead of guessed.
+func parseAuthIntent(raw string) (authIntent, bool) {
+	switch raw {
+	case "", string(authIntentLogin):
+		return authIntentLogin, true
+	case string(authIntentSignup):
+		return authIntentSignup, true
+	}
+	return "", false
 }
 
 func generateCode() (string, error) {
@@ -234,6 +276,11 @@ func (h *Handler) issueJWT(user db.User, amr []string) (string, error) {
 	if auth.IsTemporarilyDisabledUser(uuidToString(user.ID), user.Email) {
 		return "", auth.ErrTemporarilyDisabledUser
 	}
+	// Every sign-in path ends here, so a pending account cannot obtain a
+	// token through any of them.
+	if user.ApprovalStatus == approvalStatusPending {
+		return "", ErrAccountPendingApproval
+	}
 	// `sid` identifies this login for as long as it lasts: sliding renewal
 	// copies it forward, so it stays put while `exp` moves. The CSRF token is
 	// bound to it rather than to the token string, which is what lets the
@@ -295,16 +342,28 @@ func (h *Handler) findManagedUser(ctx context.Context, email string) (db.User, e
 	}
 
 	state, err := h.Queries.AccountState(ctx, user.ID)
-	if isNotFound(err) {
-		return user, nil
-	}
-	if err != nil {
+	if err != nil && !isNotFound(err) {
 		return db.User{}, err
 	}
-	if state.Status != string(accountguard.Active) {
+	if err == nil && state.Status != string(accountguard.Active) {
 		return db.User{}, ErrAccountNotActive
 	}
+	// Refused here, before a code is sent or a login continues. The account
+	// exists, so the user is told to wait rather than to sign up.
+	if user.ApprovalStatus == approvalStatusPending {
+		return db.User{}, ErrAccountPendingApproval
+	}
 	return user, nil
+}
+
+// accountPendingApproval reports whether a user is still waiting for operator
+// approval, for paths that renew a session the user already holds.
+func (h *Handler) accountPendingApproval(ctx context.Context, userID pgtype.UUID) (bool, error) {
+	user, err := h.Queries.GetUser(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	return user.ApprovalStatus == approvalStatusPending, nil
 }
 
 // signupOpenFor reports whether an unregistered email may open a new account
@@ -382,12 +441,22 @@ func (h *Handler) SendCode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "email is required")
 		return
 	}
-	// Only a registered, active account gets a code. Refusing here means no
-	// email is sent to an address that cannot sign in.
-	if _, err := h.findManagedUser(r.Context(), email); err != nil && !(errors.Is(err, ErrAccountNotRegistered) && h.signupOpenFor(email)) {
+	intent, ok := parseAuthIntent(req.Intent)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "invalid intent")
+		return
+	}
+	// A login gets a code only for a registered, active account, so the refusal
+	// comes before any code is stored or emailed. A signup may open an
+	// unregistered address when the signup gate allows it.
+	if _, err := h.findManagedUser(r.Context(), email); err != nil && !(intent == authIntentSignup && errors.Is(err, ErrAccountNotRegistered) && h.signupOpenFor(email)) {
 		switch {
 		case errors.Is(err, auth.ErrTemporarilyDisabledUser):
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
+		case errors.Is(err, ErrAccountPendingApproval):
+			writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, err.Error())
+		case errors.Is(err, ErrAccountNotRegistered) && intent == authIntentLogin:
+			writeErrorCode(w, http.StatusForbidden, accountNotRegisteredCode, err.Error())
 		case errors.Is(err, ErrAccountNotRegistered), errors.Is(err, ErrAccountNotActive), errors.Is(err, ErrEmailNotAllowed):
 			writeError(w, http.StatusForbidden, err.Error())
 		default:
@@ -452,6 +521,11 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 
 	if email == "" || code == "" {
 		writeError(w, http.StatusBadRequest, "email and code are required")
+		return
+	}
+	intent, ok := parseAuthIntent(req.Intent)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "invalid intent")
 		return
 	}
 	if auth.IsTemporarilyDisabledUserEmail(email) {
@@ -527,13 +601,22 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, err := h.findManagedUser(r.Context(), email)
-	if errors.Is(err, ErrAccountNotRegistered) && h.signupOpenFor(email) {
+	if errors.Is(err, ErrAccountNotRegistered) && intent == authIntentSignup && h.signupOpenFor(email) {
 		user, err = h.createPendingSignupUser(r.Context(), email)
+	}
+	// A new public signup is created pending. The account exists, but it gets
+	// no session until an operator approves it.
+	if err == nil && user.ApprovalStatus == approvalStatusPending {
+		err = ErrAccountPendingApproval
 	}
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrTemporarilyDisabledUser):
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
+		case errors.Is(err, ErrAccountPendingApproval):
+			writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, err.Error())
+		case errors.Is(err, ErrAccountNotRegistered) && intent == authIntentLogin:
+			writeErrorCode(w, http.StatusForbidden, accountNotRegisteredCode, err.Error())
 		case errors.Is(err, ErrAccountNotRegistered), errors.Is(err, ErrAccountNotActive), errors.Is(err, ErrEmailNotAllowed):
 			writeError(w, http.StatusForbidden, err.Error())
 		default:
@@ -551,6 +634,10 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, auth.ErrTemporarilyDisabledUser) {
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
+			return
+		}
+		if errors.Is(err, ErrAccountPendingApproval) {
+			writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, err.Error())
 			return
 		}
 		slog.Warn("login failed", append(logger.RequestAttrs(r), "error", err, "email", req.Email)...)
@@ -651,6 +738,8 @@ func writeGoogleLoginActionableError(w http.ResponseWriter, err error) bool {
 		writeErrorCode(w, http.StatusForbidden, googleLoginCodeAccountNotRegistered, ErrAccountNotRegistered.Error())
 	case errors.Is(err, ErrAccountNotActive):
 		writeErrorCode(w, http.StatusForbidden, googleLoginCodeAccountNotActive, ErrAccountNotActive.Error())
+	case errors.Is(err, ErrAccountPendingApproval):
+		writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, ErrAccountPendingApproval.Error())
 	default:
 		return false
 	}
@@ -894,6 +983,10 @@ func (h *Handler) IssueCliToken(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, auth.ErrTemporarilyDisabledUser) {
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
+			return
+		}
+		if errors.Is(err, ErrAccountPendingApproval) {
+			writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, err.Error())
 			return
 		}
 		slog.Warn("cli-token: failed to issue JWT", append(logger.RequestAttrs(r), "error", err, "user_id", userID)...)

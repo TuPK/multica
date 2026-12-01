@@ -232,7 +232,7 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText(/email/i), "test@example.com");
     await user.click(screen.getByRole("button", { name: /continue/i }));
 
-    expect(mockSendCode).toHaveBeenCalledWith("test@example.com");
+    expect(mockSendCode).toHaveBeenCalledWith("test@example.com", "login");
   });
 
   it("shows 'Sending code...' while submitting", async () => {
@@ -309,6 +309,137 @@ describe("LoginPage", () => {
   });
 
   // -------------------------------------------------------------------------
+  // Unregistered address
+  // -------------------------------------------------------------------------
+
+  describe("unregistered address", () => {
+    const notRegistered = () =>
+      new ApiError(
+        "this account is not registered to use the service",
+        403,
+        "Forbidden",
+        {
+          error: "this account is not registered to use the service",
+          code: "account_not_registered",
+        },
+      );
+
+    it("shows the message with sign-up links and no code screen", async () => {
+      mockSendCode.mockRejectedValueOnce(notRegistered());
+      renderWithI18n(<LoginPage onSuccess={onSuccess} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText(/email/i), "stranger@example.com");
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+
+      expect(
+        await screen.findByText(/this account is not registered/i),
+      ).toBeInTheDocument();
+      const signUpLinks = screen.getAllByRole("link", { name: /sign up/i });
+      expect(signUpLinks.length).toBeGreaterThan(0);
+      for (const link of signUpLinks) {
+        expect(link).toHaveAttribute("href", "/signup");
+      }
+      expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument();
+      // The server's English sentence is not shown; the translated message is.
+      expect(screen.queryByText(/to use the service/i)).not.toBeInTheDocument();
+    });
+
+    it("opens sign-up inline when the desktop switch handler is provided", async () => {
+      mockSendCode.mockRejectedValueOnce(notRegistered());
+      const onSignupClick = vi.fn();
+      renderWithI18n(
+        <LoginPage onSuccess={onSuccess} onSignupClick={onSignupClick} />,
+      );
+
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText(/email/i), "stranger@example.com");
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+
+      await screen.findByText(/this account is not registered/i);
+      // The notice comes before the footer, so its link is the first match.
+      const [noticeLink] = screen.getAllByRole("button", { name: /sign up/i });
+      await user.click(noticeLink!);
+      expect(onSignupClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("returns to the email step when the code is refused at verify", async () => {
+      mockSendCode.mockResolvedValueOnce(undefined);
+      mockVerifyCode.mockRejectedValueOnce(notRegistered());
+      renderWithI18n(<LoginPage onSuccess={onSuccess} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText(/email/i), "stranger@example.com");
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+      await waitFor(() => {
+        expect(screen.getByText(/check your email/i)).toBeInTheDocument();
+      });
+
+      await user.type(getOTPInput(), "123456");
+
+      expect(
+        await screen.findByText(/this account is not registered/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/email/i)).toHaveValue("stranger@example.com");
+      expect(
+        screen.getAllByRole("link", { name: /sign up/i })[0],
+      ).toHaveAttribute("href", "/signup");
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Pending approval
+  // -------------------------------------------------------------------------
+
+  describe("pending approval", () => {
+    const pendingAccount = () =>
+      new ApiError("this account is waiting for approval", 403, "Forbidden", {
+        error: "this account is waiting for approval",
+        code: "account_pending_approval",
+      });
+
+    it("shows the waiting message in place of the code screen when send is refused", async () => {
+      mockSendCode.mockRejectedValueOnce(pendingAccount());
+      renderWithI18n(<LoginPage onSuccess={onSuccess} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText(/email/i), "waiting@example.com");
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+
+      expect(await screen.findByText("Waiting for approval")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Your account for waiting@example.com is waiting for approval. We will email you when it is approved.",
+      );
+      expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument();
+      expect(mockVerifyCode).not.toHaveBeenCalled();
+      expect(onSuccess).not.toHaveBeenCalled();
+    });
+
+    it("shows the waiting message when verify is refused, and Back returns to the email step", async () => {
+      mockSendCode.mockResolvedValueOnce(undefined);
+      mockVerifyCode.mockRejectedValueOnce(pendingAccount());
+      renderWithI18n(<LoginPage onSuccess={onSuccess} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText(/email/i), "waiting@example.com");
+      await user.click(screen.getByRole("button", { name: /continue/i }));
+      await waitFor(() => {
+        expect(screen.getByText(/check your email/i)).toBeInTheDocument();
+      });
+
+      await user.type(getOTPInput(), "123456");
+      expect(await screen.findByText("Waiting for approval")).toBeInTheDocument();
+      expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument();
+      expect(onSuccess).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: /back/i }));
+      expect(screen.getByLabelText(/email/i)).toHaveValue("waiting@example.com");
+      expect(screen.queryByText("Waiting for approval")).not.toBeInTheDocument();
+    });
+  });
+
+  // -------------------------------------------------------------------------
   // Code verification
   // -------------------------------------------------------------------------
 
@@ -341,6 +472,7 @@ describe("LoginPage", () => {
       expect(mockVerifyCode).toHaveBeenCalledWith(
         "test@example.com",
         "123456",
+        "login",
       );
       expect(mockApiListWorkspaces).toHaveBeenCalled();
       // The workspace list is seeded into React Query so onSuccess can read
@@ -730,6 +862,7 @@ describe("LoginPage", () => {
       expect(mockApiAttemptLoginCode).toHaveBeenCalledWith(
         "cli@example.com",
         "654321",
+        "login",
       );
       expect(screen.getByText(/authorize cli/i)).toBeInTheDocument();
     });
@@ -1066,6 +1199,7 @@ describe("LoginPage", () => {
         expect(mockApiAttemptLoginCode).toHaveBeenCalledWith(
           "cli@example.com",
           "654321",
+          "login",
         );
         expect(screen.getByText(/two-step sign-in/i)).toBeInTheDocument();
       });
@@ -1162,7 +1296,7 @@ describe("LoginPage", () => {
       );
 
       await waitFor(() => {
-        expect(mockSendCode).toHaveBeenCalledWith("alice@acme.com");
+        expect(mockSendCode).toHaveBeenCalledWith("alice@acme.com", "login");
         expect(screen.getByText(/check your email/i)).toBeInTheDocument();
       });
     });
@@ -1182,7 +1316,7 @@ describe("LoginPage", () => {
 
       await waitFor(() => {
         expect(mockApiDiscoverSSO).toHaveBeenCalledWith("bob@example.com");
-        expect(mockSendCode).toHaveBeenCalledWith("bob@example.com");
+        expect(mockSendCode).toHaveBeenCalledWith("bob@example.com", "login");
         expect(screen.getByText(/check your email/i)).toBeInTheDocument();
       });
     });
@@ -1197,7 +1331,7 @@ describe("LoginPage", () => {
       await user.click(screen.getByRole("button", { name: /continue/i }));
 
       await waitFor(() => {
-        expect(mockSendCode).toHaveBeenCalledWith("bob@example.com");
+        expect(mockSendCode).toHaveBeenCalledWith("bob@example.com", "login");
         expect(screen.getByText(/check your email/i)).toBeInTheDocument();
       });
       expect(mockApiDiscoverSSO).not.toHaveBeenCalled();

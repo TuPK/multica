@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
+import { ApiError } from "@delegora/core/api";
 import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enAuth from "../locales/en/auth.json";
@@ -103,14 +104,14 @@ describe("SignupPage", () => {
     await user.click(screen.getByRole("button", { name: "Sign up" }));
 
     await waitFor(() => {
-      expect(mockSendCode).toHaveBeenCalledWith("new@example.com");
+      expect(mockSendCode).toHaveBeenCalledWith("new@example.com", "signup");
       expect(screen.getByText("Check your email")).toBeInTheDocument();
     });
 
     await user.type(screen.getByRole("textbox"), "123456");
 
     await waitFor(() => {
-      expect(mockVerifyCode).toHaveBeenCalledWith("new@example.com", "123456");
+      expect(mockVerifyCode).toHaveBeenCalledWith("new@example.com", "123456", "signup");
       expect(mockApiListWorkspaces).toHaveBeenCalledTimes(1);
       expect(onTokenObtained).toHaveBeenCalledTimes(1);
       expect(onSuccess).toHaveBeenCalledTimes(1);
@@ -130,17 +131,13 @@ describe("SignupPage", () => {
     expect(onGoogleLogin).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the pending-approval message after OTP signup in Vietnamese without calling onSuccess", async () => {
+  it("shows the pending-approval message after OTP signup in Vietnamese without a session", async () => {
     mockSendCode.mockResolvedValueOnce(undefined);
-    mockVerifyCode.mockResolvedValueOnce({
-      kind: "session",
-      user: {
-        id: "u-pending",
-        email: "pending@example.com",
-        name: "Pending User",
-        approval_status: "pending",
-      },
-    });
+    mockVerifyCode.mockRejectedValueOnce(
+      new ApiError("this account is waiting for approval", 403, "Forbidden", {
+        code: "account_pending_approval",
+      }),
+    );
     const onTokenObtained = vi.fn();
 
     renderWithI18n(
@@ -164,7 +161,7 @@ describe("SignupPage", () => {
         "Tài khoản pending@example.com đã được gửi yêu cầu đăng ký thành công, vui lòng chờ duyệt.",
       );
     });
-    expect(onTokenObtained).toHaveBeenCalledTimes(1);
+    expect(onTokenObtained).not.toHaveBeenCalled();
     expect(mockApiListWorkspaces).not.toHaveBeenCalled();
     expect(onSuccess).not.toHaveBeenCalled();
   });
@@ -179,5 +176,52 @@ describe("SignupPage", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Your registration request for pending@example.com has been received. Please wait for approval.",
     );
+  });
+
+  it("shows the waiting screen when a new signup is created pending, and issues no session", async () => {
+    mockSendCode.mockResolvedValueOnce(undefined);
+    mockVerifyCode.mockRejectedValueOnce(
+      new ApiError("this account is waiting for approval", 403, "Forbidden", {
+        code: "account_pending_approval",
+      }),
+    );
+    const onTokenObtained = vi.fn();
+    renderWithI18n(
+      <SignupPage onSuccess={onSuccess} onTokenObtained={onTokenObtained} />,
+      "en",
+    );
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/email/i), "new@example.com");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await waitFor(() => {
+      expect(screen.getByText("Check your email")).toBeInTheDocument();
+    });
+    await user.type(screen.getByRole("textbox"), "123456");
+
+    expect(await screen.findByText("Registration request sent")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Your registration request for new@example.com has been received. Please wait for approval.",
+    );
+    expect(onTokenObtained).not.toHaveBeenCalled();
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(mockApiListWorkspaces).not.toHaveBeenCalled();
+  });
+
+  it("shows the waiting screen when send is refused for an account that already waits", async () => {
+    mockSendCode.mockRejectedValueOnce(
+      new ApiError("this account is waiting for approval", 403, "Forbidden", {
+        code: "account_pending_approval",
+      }),
+    );
+    renderWithI18n(<SignupPage onSuccess={onSuccess} />, "en");
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/email/i), "waiting@example.com");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    expect(await screen.findByText("Registration request sent")).toBeInTheDocument();
+    expect(screen.queryByText("Check your email")).not.toBeInTheDocument();
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 });

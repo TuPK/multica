@@ -121,6 +121,10 @@ func (h *Handler) VerifyMFA(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusForbidden, auth.TemporarilyDisabledUserError)
 			return
 		}
+		if errors.Is(err, ErrAccountPendingApproval) {
+			writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, err.Error())
+			return
+		}
 		slog.Warn("mfa login failed", append(logger.RequestAttrs(r), "error", err)...)
 		writeError(w, http.StatusInternalServerError, "failed to generate token")
 		return

@@ -522,6 +522,8 @@ func (s *SSOHandler) Callback(w http.ResponseWriter, r *http.Request) {
 			fail("account_unavailable")
 		case errors.Is(err, ErrAccountNotRegistered):
 			fail("signup_not_allowed")
+		case errors.Is(err, ErrAccountPendingApproval):
+			fail(accountPendingApprovalCode)
 		default:
 			slog.Warn("sso user lookup failed", append(logger.RequestAttrs(r), "error", err)...)
 			fail("sso_login_failed")

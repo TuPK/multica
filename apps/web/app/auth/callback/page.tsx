@@ -242,6 +242,8 @@ function CallbackContent() {
         return t(($) => $.web.callback.login_failed);
       case "account_disabled":
         return t(($) => $.web.callback.account_disabled);
+      case "account_pending_approval":
+        return t(($) => $.web.callback.account_pending_approval);
       case "signup_prohibited":
         return t(($) => $.web.callback.signup_prohibited);
       case "email_not_allowed":

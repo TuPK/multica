@@ -7,6 +7,33 @@ import { ApiError, extractErrorCode } from "./api-error";
  */
 type Translate = (key: string) => string;
 
+/** The server refused a login because no account exists for the address. */
+export function isAccountNotRegisteredError(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status === 403 &&
+    err.code === "account_not_registered"
+  );
+}
+
+/** The server refused a sign-in because the account waits for operator approval. */
+export function isAccountPendingApprovalError(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status === 403 &&
+    err.code === "account_pending_approval"
+  );
+}
+
+/**
+ * The web sign-up page. Mobile has no sign-up screen, so the unregistered
+ * address's link opens it in the browser. Null when EXPO_PUBLIC_WEB_URL is unset.
+ */
+export function signupWebUrl(webUrl: string | undefined): string | null {
+  if (!webUrl) return null;
+  return `${webUrl.replace(/\/+$/, "")}/signup`;
+}
+
 export function mapAuthError(err: unknown, fallback: string, t?: Translate): string {
   const translate = (key: string, enDefault: string) => (t ? t(key) : enDefault);
 
@@ -34,6 +61,16 @@ export function mapAuthError(err: unknown, fallback: string, t?: Translate): str
         return translate(
           "reasons.account_suspended",
           "Your account is suspended.",
+        );
+      case "account_not_registered":
+        return translate(
+          "login.account_not_registered",
+          "This account is not registered.",
+        );
+      case "account_pending_approval":
+        return translate(
+          "login.account_pending_approval",
+          "Your account is waiting for approval. We will email you when it is approved.",
         );
       default:
         break;

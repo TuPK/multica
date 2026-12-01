@@ -93,10 +93,10 @@ func TestAdminCreatedAccountSignsInByEmailCodeWithSignupOff(t *testing.T) {
 
 	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code",
 		map[string]string{"email": acc.email})).Want(http.StatusOK)
-	sent, err := h.Queries.GetLatestVerificationCode(context.Background(), acc.email)
-	if err != nil {
-		t.Fatalf("read the code that was sent: %v", err)
-	}
+	// Codes are stored as hashes, so the test stores a code it knows and
+	// verifies with it. The newest stored code is the one redeemed.
+	const knownCode = "424242"
+	storeLoginCode(t, h, acc.email, knownCode)
 
 	var login struct {
 		Token string `json:"token"`
@@ -106,7 +106,7 @@ func TestAdminCreatedAccountSignsInByEmailCodeWithSignupOff(t *testing.T) {
 		} `json:"user"`
 	}
 	testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code",
-		map[string]string{"email": acc.email, "code": sent.Code})).Want(http.StatusOK).JSON(&login)
+		map[string]string{"email": acc.email, "code": knownCode})).Want(http.StatusOK).JSON(&login)
 	if login.Token == "" || login.User.ID != acc.userID {
 		t.Fatalf("login = token %q, user %q; want a token for the provisioned user %q", login.Token, login.User.ID, acc.userID)
 	}

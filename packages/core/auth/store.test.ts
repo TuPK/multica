@@ -267,7 +267,7 @@ describe("authStore", () => {
       const store = createAuthStore({ api, storage, onLogin });
       store.setState({ user: null, status: "unauthenticated", isLoading: false });
 
-      await expect(store.getState().verifyCode("a@x.test", "123456")).resolves.toEqual({
+      await expect(store.getState().verifyCode("a@x.test", "123456", "login")).resolves.toEqual({
         kind: "mfa",
         mfaToken: "m",
         expiresIn: 300,
@@ -287,7 +287,7 @@ describe("authStore", () => {
       const onLogin = vi.fn();
       const store = createAuthStore({ api, storage, onLogin });
 
-      await expect(store.getState().verifyCode("a@x.test", "123456")).resolves.toEqual({
+      await expect(store.getState().verifyCode("a@x.test", "123456", "login")).resolves.toEqual({
         kind: "session",
         user: fakeUser,
       });
@@ -304,7 +304,7 @@ describe("authStore", () => {
         attemptLoginCode: vi.fn().mockResolvedValue({ kind: "session", token: "tok", user: fakeUser }),
       });
       const store = createAuthStore({ api, storage, cookieAuth: true });
-      await store.getState().verifyCode("a@x.test", "123456");
+      await store.getState().verifyCode("a@x.test", "123456", "login");
       expect(storage.snapshot().delegora_token).toBeUndefined();
       expect(api.setToken).not.toHaveBeenCalled();
       expect(store.getState().status).toBe("authenticated");

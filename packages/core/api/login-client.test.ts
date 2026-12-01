@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiClient, ApiError } from "./client";
+import { ACCOUNT_NOT_REGISTERED_CODE, ACCOUNT_PENDING_APPROVAL_CODE, ApiClient, ApiError, isAccountNotRegisteredError, isAccountPendingApprovalError } from "./client";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -26,17 +26,17 @@ const user = { id: "u1", name: "Alice", email: "a@x.test", avatar_url: null };
 describe("attemptLoginCode", () => {
   it("returns a session", async () => {
     const f = respondWith(200, { token: "t", user });
-    const r = await client().attemptLoginCode("a@x.test", "123456");
+    const r = await client().attemptLoginCode("a@x.test", "123456", "login");
     expect(r).toMatchObject({ kind: "session", token: "t", user: { id: "u1" } });
     expect(call(f)).toMatchObject({
       url: "https://api.example.test/auth/verify-code",
       method: "POST",
-      body: { email: "a@x.test", code: "123456" },
+      body: { email: "a@x.test", code: "123456", intent: "login" },
     });
   });
   it("returns an mfa challenge", async () => {
     respondWith(200, { mfa_required: true, mfa_token: "m", expires_in: 300 });
-    await expect(client().attemptLoginCode("a@x.test", "123456")).resolves.toEqual({
+    await expect(client().attemptLoginCode("a@x.test", "123456", "login")).resolves.toEqual({
       kind: "mfa",
       mfaToken: "m",
       expiresIn: 300,
@@ -44,13 +44,57 @@ describe("attemptLoginCode", () => {
   });
   it("throws on a malformed answer", async () => {
     respondWith(200, { user });
-    await expect(client().attemptLoginCode("a@x.test", "1")).rejects.toThrow(/Malformed/);
+    await expect(client().attemptLoginCode("a@x.test", "1", "login")).rejects.toThrow(/Malformed/);
     respondWith(200, { mfa_required: true, expires_in: 300 });
-    await expect(client().attemptLoginCode("a@x.test", "1")).rejects.toThrow(/Malformed/);
+    await expect(client().attemptLoginCode("a@x.test", "1", "login")).rejects.toThrow(/Malformed/);
   });
   it("keeps the error code", async () => {
     respondWith(400, { error: "x", code: "invalid_code" });
-    expect(codeOf(await client().attemptLoginCode("a@x.test", "1").catch((e) => e))).toBe("invalid_code");
+    expect(codeOf(await client().attemptLoginCode("a@x.test", "1", "login").catch((e) => e))).toBe("invalid_code");
+  });
+});
+
+describe("email code intent", () => {
+  it("sendCode posts the intent with the email", async () => {
+    const f = respondWith(200, { message: "Verification code sent" });
+    await client().sendCode("a@x.test", "signup");
+    expect(call(f)).toMatchObject({
+      url: "https://api.example.test/auth/send-code",
+      method: "POST",
+      body: { email: "a@x.test", intent: "signup" },
+    });
+  });
+  it("verifyCode posts the intent with the code", async () => {
+    const f = respondWith(200, { token: "t", user });
+    await client().verifyCode("a@x.test", "123456", "login");
+    expect(call(f)).toMatchObject({
+      url: "https://api.example.test/auth/verify-code",
+      method: "POST",
+      body: { email: "a@x.test", code: "123456", intent: "login" },
+    });
+  });
+  it("recognises the account_pending_approval refusal only", async () => {
+    respondWith(403, { error: "this account is waiting for approval", code: ACCOUNT_PENDING_APPROVAL_CODE });
+    const refused = await client().sendCode("a@x.test", "login").catch((e) => e);
+    expect(isAccountPendingApprovalError(refused)).toBe(true);
+    expect(isAccountNotRegisteredError(refused)).toBe(false);
+
+    respondWith(400, { error: "invalid", code: ACCOUNT_PENDING_APPROVAL_CODE });
+    const wrongStatus = await client().verifyCode("a@x.test", "123456", "login").catch((e) => e);
+    expect(isAccountPendingApprovalError(wrongStatus)).toBe(false);
+  });
+  it("recognises the account_not_registered refusal only", async () => {
+    respondWith(403, { error: "this account is not registered to use the service", code: ACCOUNT_NOT_REGISTERED_CODE });
+    const refused = await client().sendCode("a@x.test", "login").catch((e) => e);
+    expect(isAccountNotRegisteredError(refused)).toBe(true);
+
+    respondWith(403, { error: "this account is not active", code: "account_not_active" });
+    const other = await client().sendCode("a@x.test", "login").catch((e) => e);
+    expect(isAccountNotRegisteredError(other)).toBe(false);
+
+    respondWith(400, { error: "invalid", code: ACCOUNT_NOT_REGISTERED_CODE });
+    const wrongStatus = await client().sendCode("a@x.test", "login").catch((e) => e);
+    expect(isAccountNotRegisteredError(wrongStatus)).toBe(false);
   });
 });
 

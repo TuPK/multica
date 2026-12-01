@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -9,7 +9,12 @@ import { Button } from "@/components/ui/button";
 import { DelegoraLogo } from "@/components/brand/delegora-logo";
 import { useAuthStore } from "@/data/auth-store";
 import { i18n, useT } from "@/lib/i18n";
-import { mapAuthError } from "@/lib/auth-error";
+import {
+  isAccountNotRegisteredError,
+  isAccountPendingApprovalError,
+  mapAuthError,
+  signupWebUrl,
+} from "@/lib/auth-error";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -23,6 +28,11 @@ export default function Verify() {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
   const [resending, setResending] = useState(false);
+  const [notRegistered, setNotRegistered] = useState(false);
+  // The account waits for operator approval. Code entry is replaced by the
+  // waiting message, and no session is started.
+  const [pendingApproval, setPendingApproval] = useState(false);
+  const signUpUrl = signupWebUrl(process.env.EXPO_PUBLIC_WEB_URL);
   const otpRef = useRef<OtpInputRef>(null);
   const { t } = useT("auth");
 
@@ -39,8 +49,9 @@ export default function Verify() {
     void Haptics.selectionAsync();
     setSubmitting(true);
     setError(null);
+    setNotRegistered(false);
     try {
-      const result = await verifyCode(email, value);
+      const result = await verifyCode(email, value, "login");
       if (result.mfaRequired) {
         setSubmitting(false);
         router.replace("/mfa");
@@ -50,6 +61,8 @@ export default function Verify() {
       router.replace("/");
     } catch (err) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setNotRegistered(isAccountNotRegisteredError(err));
+      setPendingApproval(isAccountPendingApprovalError(err));
       setError(mapAuthError(err, t("verify.verify_failed"), (key) => i18n.t(`auth:${key}`)));
       setSubmitting(false);
       otpRef.current?.clear();
@@ -63,7 +76,7 @@ export default function Verify() {
     setResending(true);
     setError(null);
     try {
-      await sendCode(email);
+      await sendCode(email, "login");
       setCooldown(RESEND_COOLDOWN_SECONDS);
       otpRef.current?.clear();
       setCode("");
@@ -95,48 +108,62 @@ export default function Verify() {
           </View>
 
           <View className="gap-3 items-center">
-            <OtpInput
-              ref={otpRef}
-              numberOfDigits={CODE_LENGTH}
-              value={code}
-              onChange={setCode}
-              onComplete={submit}
-              autoFocus
-              editable={!submitting}
-            />
+            {pendingApproval ? null : (
+              <OtpInput
+                ref={otpRef}
+                numberOfDigits={CODE_LENGTH}
+                value={code}
+                onChange={setCode}
+                onComplete={submit}
+                autoFocus
+                editable={!submitting}
+              />
+            )}
             {error ? (
               <Text className="text-sm text-destructive">{error}</Text>
+            ) : null}
+            {notRegistered && signUpUrl ? (
+              <Pressable
+                onPress={() => void Linking.openURL(signUpUrl)}
+                className="py-2 items-center"
+              >
+                <Text className="text-sm text-primary">{t("login.sign_up")}</Text>
+              </Pressable>
             ) : null}
           </View>
 
           <View className="gap-3">
-            <Button
-              size="lg"
-              disabled={submitting || code.length < CODE_LENGTH}
-              onPress={() => submit(code)}
-            >
-              <Text>{submitting ? t("verify.verifying") : t("verify.verify")}</Text>
-            </Button>
-
-            <Pressable
-              onPress={onResend}
-              disabled={cooldown > 0 || resending}
-              className="py-2 items-center"
-            >
-              <Text
-                className={
-                  cooldown > 0 || resending
-                    ? "text-sm text-muted-foreground"
-                    : "text-sm text-primary"
-                }
+            {pendingApproval ? null : (
+              <Button
+                size="lg"
+                disabled={submitting || code.length < CODE_LENGTH}
+                onPress={() => submit(code)}
               >
-                {resending
-                  ? t("login.sending")
-                  : cooldown > 0
-                    ? t("verify.resend_in", { count: cooldown })
-                    : t("verify.resend")}
-              </Text>
-            </Pressable>
+                <Text>{submitting ? t("verify.verifying") : t("verify.verify")}</Text>
+              </Button>
+            )}
+
+            {pendingApproval ? null : (
+              <Pressable
+                onPress={onResend}
+                disabled={cooldown > 0 || resending}
+                className="py-2 items-center"
+              >
+                <Text
+                  className={
+                    cooldown > 0 || resending
+                      ? "text-sm text-muted-foreground"
+                      : "text-sm text-primary"
+                  }
+                >
+                  {resending
+                    ? t("login.sending")
+                    : cooldown > 0
+                      ? t("verify.resend_in", { count: cooldown })
+                      : t("verify.resend")}
+                </Text>
+              </Pressable>
+            )}
 
             <Button
               variant="ghost"

@@ -219,7 +219,7 @@ describe("ApiClient error codes and refusal hooks", () => {
       .mockResolvedValueOnce(Response.json({ token: "session-jwt", user }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const challenge = await api.verifyCode("alex@example.com", "123456");
+    const challenge = await api.verifyCode("alex@example.com", "123456", "login");
     expect(challenge).toEqual({
       mfa_required: true,
       mfa_token: "mfa-tok-123",
@@ -265,6 +265,60 @@ describe("ApiClient error codes and refusal hooks", () => {
   });
 });
 
+
+describe("api email code intent", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends the intent with send-code and verify-code", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ message: "Verification code sent" }))
+      .mockResolvedValueOnce(Response.json({ token: "session-jwt", user: { id: "u1" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await api.sendCode("alex@example.com", "login");
+    await api.verifyCode("alex@example.com", "123456", "login");
+
+    const sent = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+    const verified = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
+    expect(sent).toEqual({ email: "alex@example.com", intent: "login" });
+    expect(verified).toEqual({ email: "alex@example.com", code: "123456", intent: "login" });
+  });
+
+  it("surfaces the account_pending_approval refusal as an ApiError with its code", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        Response.json(
+          { error: "this account is waiting for approval", code: "account_pending_approval" },
+          { status: 403 },
+        ),
+      ),
+    );
+
+    const err = await api.verifyCode("waiting@example.com", "123456", "login").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(403);
+    expect((err as ApiError).code).toBe("account_pending_approval");
+  });
+
+  it("surfaces the account_not_registered refusal as an ApiError with its code", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        Response.json(
+          { error: "this account is not registered to use the service", code: "account_not_registered" },
+          { status: 403 },
+        ),
+      ),
+    );
+
+    const err = await api.sendCode("stranger@example.com", "login").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(403);
+    expect((err as ApiError).code).toBe("account_not_registered");
+  });
+});
 
 describe("api.listIssues requester compatibility", () => {
   afterEach(() => vi.unstubAllGlobals());

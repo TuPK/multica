@@ -61,6 +61,9 @@ func TestSendCodeRefusesUnregisteredEmail(t *testing.T) {
 	if resp["error"] != ErrAccountNotRegistered.Error() {
 		t.Fatalf("error = %v, want %q", resp["error"], ErrAccountNotRegistered.Error())
 	}
+	if resp["code"] != accountNotRegisteredCode {
+		t.Fatalf("code = %v, want %q", resp["code"], accountNotRegisteredCode)
+	}
 	if n := dbfx.Count(t, `SELECT count(*) FROM verification_code WHERE email = $1`, email); n != 0 {
 		t.Fatalf("a code was stored for an unregistered email: %d rows", n)
 	}
@@ -85,9 +88,12 @@ func TestVerifyCodeRefusesUnregisteredEmailWithoutCreatingAccount(t *testing.T) 
 		t.Fatal(err)
 	}
 
-	resp := testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", map[string]string{"email": email, "code": code})).Want(http.StatusForbidden).Map()
+	resp := testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", map[string]string{"email": email, "code": code, "intent": "login"})).Want(http.StatusForbidden).Map()
 	if resp["error"] != ErrAccountNotRegistered.Error() {
 		t.Fatalf("error = %v, want %q", resp["error"], ErrAccountNotRegistered.Error())
+	}
+	if resp["code"] != accountNotRegisteredCode {
+		t.Fatalf("code = %v, want %q", resp["code"], accountNotRegisteredCode)
 	}
 	if n := dbfx.Count(t, `SELECT count(*) FROM "user" WHERE email = $1`, email); n != 0 {
 		t.Fatalf("verify-code created a user: %d rows", n)

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { User, StorageAdapter } from "../types";
 import { identify as identifyAnalytics, resetAnalytics } from "../analytics";
-import type { ApiClient, SessionEndReason } from "../api/client";
+import type { ApiClient, AuthIntent, SessionEndReason } from "../api/client";
 import { setCurrentWorkspace } from "../platform/workspace-storage";
 
 export interface AuthStoreOptions {
@@ -51,8 +51,8 @@ export interface AuthState {
   accessNotAllowed: boolean;
 
   retryAuthentication: () => void;
-  sendCode: (email: string) => Promise<void>;
-  verifyCode: (email: string, code: string) => Promise<LoginStep>;
+  sendCode: (email: string, intent: AuthIntent) => Promise<void>;
+  verifyCode: (email: string, code: string, intent: AuthIntent) => Promise<LoginStep>;
   verifyMFA: (mfaToken: string, code: string) => Promise<User>;
   loginWithGoogle: (code: string, redirectUri: string) => Promise<User>;
   loginWithToken: (token: string) => Promise<User>;
@@ -106,12 +106,12 @@ export function createAuthStore(options: AuthStoreOptions) {
       }));
     },
 
-    sendCode: async (email: string) => {
-      await api.sendCode(email);
+    sendCode: async (email: string, intent: AuthIntent) => {
+      await api.sendCode(email, intent);
     },
 
-    verifyCode: async (email: string, code: string): Promise<LoginStep> => {
-      const attempt = await api.attemptLoginCode(email, code);
+    verifyCode: async (email: string, code: string, intent: AuthIntent): Promise<LoginStep> => {
+      const attempt = await api.attemptLoginCode(email, code, intent);
       if (attempt.kind === "mfa") {
         return { kind: "mfa", mfaToken: attempt.mfaToken, expiresIn: attempt.expiresIn };
       }

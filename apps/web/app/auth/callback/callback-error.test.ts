@@ -7,6 +7,7 @@ import { callbackErrorFrom } from "./callback-error";
 describe("callbackErrorFrom", () => {
   it.each([
     "account_disabled",
+    "account_pending_approval",
     "signup_prohibited",
     "email_not_allowed",
     "google_account_no_email",

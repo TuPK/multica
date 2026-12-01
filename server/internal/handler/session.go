@@ -91,6 +91,18 @@ func (h *Handler) RefreshSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The token stays valid until it expires, but a pending account gets no
+	// renewal, so its session ends with that token.
+	pending, err := h.accountPendingApproval(r.Context(), parseUUID(userID))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load user")
+		return
+	}
+	if pending {
+		writeErrorCode(w, http.StatusForbidden, accountPendingApprovalCode, ErrAccountPendingApproval.Error())
+		return
+	}
+
 	newToken, newExpiresAt, err := auth.RenewSessionToken(claims)
 	if err != nil {
 		if errors.Is(err, auth.ErrTemporarilyDisabledUser) {

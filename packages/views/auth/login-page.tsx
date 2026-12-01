@@ -24,7 +24,9 @@ import {
 } from "./cli-callback";
 import { CliAuthorizeCard } from "./cli-authorize-card";
 import {
+  AuthErrorWithLink,
   AuthGoogleButton,
+  AuthWaitingCard,
   AuthScreenShell,
   AuthSwitchLink,
   DefaultAuthLogo,
@@ -98,6 +100,7 @@ export function LoginPage({
   );
 
   const flow = useEmailOtpFlow({
+    intent: "login",
     onSuccess,
     onTokenObtained,
     cliCallback,
@@ -124,6 +127,8 @@ export function LoginPage({
     setSsoStartUrl,
     error,
     setError,
+    accountNotRegistered,
+    pendingApproval,
     loading,
     sendingCode,
     cooldown,
@@ -243,6 +248,17 @@ export function LoginPage({
     );
   }
 
+  if (pendingApproval) {
+    return (
+      <AuthWaitingCard
+        logo={logo}
+        title={t(($) => $.pending.title)}
+        description={t(($) => $.pending.description, { email })}
+        onBack={() => returnToEmailStep()}
+      />
+    );
+  }
+
   if (step === "code") {
     return (
       <VerifyCodeStepCard
@@ -311,7 +327,16 @@ export function LoginPage({
               required
             />
           </div>
-          {error && <p className="text-body text-destructive">{error}</p>}
+          {accountNotRegistered ? (
+            <AuthErrorWithLink
+              message={error}
+              linkText={t(($) => $.signin.sign_up)}
+              href={signupHref}
+              onClick={onSignupClick}
+            />
+          ) : (
+            error && <p className="text-body text-destructive">{error}</p>
+          )}
         </form>
       </CardContent>
       <CardFooter className="flex flex-col gap-3">

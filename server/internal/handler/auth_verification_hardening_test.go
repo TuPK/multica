@@ -24,6 +24,14 @@ func cleanupVerificationTestEmail(t *testing.T, email string) {
 	})
 }
 
+// approvedVerificationAccount makes email an approved account. These tests
+// check code handling, and a valid code must reach the sign-in step. A pending
+// account stops at that step with account_pending_approval instead.
+func approvedVerificationAccount(t *testing.T, email string) {
+	t.Helper()
+	dbfx.Exec(t, `INSERT INTO "user" (name, email) SELECT $1, $2 WHERE NOT EXISTS (SELECT 1 FROM "user" WHERE email = $2)`, "Verification Test", email)
+}
+
 func postAuthJSON(h http.HandlerFunc, path string, payload map[string]string) *httptest.ResponseRecorder {
 	var buf bytes.Buffer
 	_ = json.NewEncoder(&buf).Encode(payload)
@@ -38,10 +46,11 @@ func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	const email = "lifecycle-no-plaintext@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
+	approvedVerificationAccount(t, email)
 	ctx := context.Background()
 
 	// 1. Send code
-	w := postAuthJSON(testHandler.SendCode, "/auth/send-code", map[string]string{"email": email})
+	w := postAuthJSON(testHandler.SendCode, "/auth/send-code", map[string]string{"intent": "signup", "email": email})
 	if w.Code != http.StatusOK {
 		t.Fatalf("SendCode: expected 200, got %d: %s", w.Code, w.Body.String())
 	}
@@ -66,13 +75,13 @@ func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 	}
 
 	// 2. Verify succeeds once
-	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": sentCode})
+	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": sentCode})
 	if w.Code != http.StatusOK {
 		t.Fatalf("VerifyCode (valid): expected 200, got %d: %s", w.Code, w.Body.String())
 	}
 
 	// 3. Replaying the same code fails
-	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": sentCode})
+	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": sentCode})
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("VerifyCode (replay): expected 400, got %d: %s", w.Code, w.Body.String())
 	}
@@ -87,7 +96,7 @@ func TestVerificationCodeLifecycleNoPlaintextInDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("insert expired code: %v", err)
 	}
-	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"email": expiredEmail, "code": "654321"})
+	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": expiredEmail, "code": "654321"})
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("VerifyCode (expired): expected 400, got %d: %s", w.Code, w.Body.String())
 	}
@@ -97,6 +106,7 @@ func TestVerificationCodeRollingDeployLegacyRowFallback(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	const email = "rolling-deploy-legacy@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
+	approvedVerificationAccount(t, email)
 	ctx := context.Background()
 
 	// Simulate an in-flight row inserted by a pre-upgrade replica during rolling deploy.
@@ -109,13 +119,13 @@ func TestVerificationCodeRollingDeployLegacyRowFallback(t *testing.T) {
 	}
 
 	// Wrong code is rejected.
-	w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "000000"})
+	w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "000000"})
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("legacy row wrong code: expected 400, got %d: %s", w.Code, w.Body.String())
 	}
 
 	// Correct legacy code succeeds during transition window.
-	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "246810"})
+	w = postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "246810"})
 	if w.Code != http.StatusOK {
 		t.Fatalf("legacy row valid code: expected 200, got %d: %s", w.Code, w.Body.String())
 	}
@@ -140,8 +150,9 @@ func TestVerifyCodeConcurrent50WrongAttemptsCapped(t *testing.T) {
 			defer wg.Done()
 			<-start
 			w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{
-				"email": email,
-				"code":  "000000",
+				"intent": "signup",
+				"email":  email,
+				"code":   "000000",
 			})
 			if w.Code == http.StatusOK {
 				okCount.Add(1)
@@ -168,8 +179,9 @@ func TestVerifyCodeConcurrent50WrongAttemptsCapped(t *testing.T) {
 
 	// Even with the correct code, the exhausted row must not verify.
 	w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{
-		"email": email,
-		"code":  "918273",
+		"intent": "signup",
+		"email":  email,
+		"code":   "918273",
 	})
 	if w.Code == http.StatusOK {
 		t.Fatalf("expected exhausted code to be rejected, got 200")
@@ -180,6 +192,7 @@ func TestVerifyCodeConcurrent50CorrectAttemptsSingleRedemption(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	const email = "concurrent-50-correct@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
+	approvedVerificationAccount(t, email)
 
 	createVerificationCodeForTest(t, email, "554433")
 
@@ -196,8 +209,9 @@ func TestVerifyCodeConcurrent50CorrectAttemptsSingleRedemption(t *testing.T) {
 			defer wg.Done()
 			<-start
 			w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{
-				"email": email,
-				"code":  "554433",
+				"intent": "signup",
+				"email":  email,
+				"code":   "554433",
 			})
 			switch w.Code {
 			case http.StatusOK:
@@ -225,6 +239,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	const email = "email-lockout-test@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
+	approvedVerificationAccount(t, email)
 	ctx := context.Background()
 
 	h := *testHandler
@@ -234,7 +249,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 	// First code: 5 wrong attempts.
 	createVerificationCodeForTest(t, email, "111111")
 	for i := 0; i < 5; i++ {
-		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "000000"})
+		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "000000"})
 		if w.Code != http.StatusBadRequest {
 			t.Fatalf("code #1 attempt %d: expected 400, got %d: %s", i+1, w.Code, w.Body.String())
 		}
@@ -243,7 +258,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 	// Second code (attacker re-requests a fresh code): 5 more wrong attempts → hits threshold 10.
 	createVerificationCodeForTest(t, email, "222222")
 	for i := 0; i < 5; i++ {
-		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "000000"})
+		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "000000"})
 		if w.Code != http.StatusBadRequest {
 			t.Fatalf("code #2 attempt %d: expected 400, got %d: %s", i+1, w.Code, w.Body.String())
 		}
@@ -251,7 +266,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 
 	// Issue a brand-new valid code while the email is locked out.
 	createVerificationCodeForTest(t, email, "333333")
-	w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "333333"})
+	w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "333333"})
 	if w.Code != http.StatusTooManyRequests {
 		t.Fatalf("new valid code during email lockout: expected 429, got %d: %s", w.Code, w.Body.String())
 	}
@@ -278,7 +293,7 @@ func TestVerifyCodePerEmailLockoutBlocksNewCode(t *testing.T) {
 	); err != nil {
 		t.Fatalf("expire lockout: %v", err)
 	}
-	w = postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "333333"})
+	w = postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "333333"})
 	if w.Code != http.StatusOK {
 		t.Fatalf("valid code after lockout expiry: expected 200, got %d: %s", w.Code, w.Body.String())
 	}
@@ -299,6 +314,7 @@ func TestVerifyCodeWithoutLiveCodeDoesNotLockEmail(t *testing.T) {
 	t.Setenv(devVerificationCodeEnv, "")
 	const email = "no-live-code-lockout@delegora.io.vn"
 	cleanupVerificationTestEmail(t, email)
+	approvedVerificationAccount(t, email)
 	ctx := context.Background()
 
 	h := *testHandler
@@ -306,7 +322,7 @@ func TestVerifyCodeWithoutLiveCodeDoesNotLockEmail(t *testing.T) {
 	h.VerificationLockoutDuration = 10 * time.Minute
 
 	for i := 0; i < 5; i++ {
-		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "000000"})
+		w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "000000"})
 		if w.Code != http.StatusBadRequest {
 			t.Fatalf("guess %d without a live code: expected 400, got %d: %s", i+1, w.Code, w.Body.String())
 		}
@@ -324,7 +340,7 @@ func TestVerifyCodeWithoutLiveCodeDoesNotLockEmail(t *testing.T) {
 	}
 
 	createVerificationCodeForTest(t, email, "424242")
-	w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"email": email, "code": "424242"})
+	w := postAuthJSON(h.VerifyCode, "/auth/verify-code", map[string]string{"intent": "signup", "email": email, "code": "424242"})
 	if w.Code != http.StatusOK {
 		t.Fatalf("owner's real code after stray guesses: expected 200, got %d: %s", w.Code, w.Body.String())
 	}
@@ -352,11 +368,13 @@ func TestVerifyCodeDevCodeAllowlistEnforced(t *testing.T) {
 			t.Setenv("APP_ENV", tt.appEnv)
 			email := "dev-allowlist-" + tt.appEnv + "@delegora.io.vn"
 			cleanupVerificationTestEmail(t, email)
+			approvedVerificationAccount(t, email)
 			createVerificationCodeForTest(t, email, "123456")
 
 			w := postAuthJSON(testHandler.VerifyCode, "/auth/verify-code", map[string]string{
-				"email": email,
-				"code":  "888888",
+				"intent": "signup",
+				"email":  email,
+				"code":   "888888",
 			})
 			if w.Code != tt.wantCode {
 				t.Fatalf("APP_ENV=%q: expected %d, got %d: %s", tt.appEnv, tt.wantCode, w.Code, w.Body.String())

@@ -1,5 +1,7 @@
 export {
   ACCESS_NOT_ALLOWED_CODE,
+  ACCOUNT_NOT_REGISTERED_CODE,
+  ACCOUNT_PENDING_APPROVAL_CODE,
   ApiClient,
   ApiError,
   BatchOpsUnsupportedError,
@@ -15,6 +17,8 @@ export {
   subscribePlanLimitReached,
   clearPlanLimitReached,
   isAccessNotAllowedError,
+  isAccountNotRegisteredError,
+  isAccountPendingApprovalError,
   PreviewTooLargeError,
   PreviewUnsupportedError,
 } from "./client";
@@ -26,6 +30,7 @@ export type {
   ClientRuntimeSnapshot,
   ClientUsageRequest,
   LoginAttempt,
+  AuthIntent,
 } from "./client";
 export { parseWithFallback, setSchemaLogger } from "./schema";
 export type { ParseOptions } from "./schema";

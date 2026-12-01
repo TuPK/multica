@@ -42,27 +42,37 @@ func approvalStatusOf(t *testing.T, email string) string {
 	return status
 }
 
-// With signup open, a first sign-in creates the account pending operator
-// approval. The response carries the status so the app shows the waiting screen.
-func TestPublicSignupCreatesPendingUserAndSignsIn(t *testing.T) {
+// With signup open, the first verify creates the account pending operator
+// approval and issues no session. The response says the account waits for
+// approval, so the signup screen shows the waiting message, not a sign-in.
+func TestPublicSignupCreatesPendingUserWithoutSession(t *testing.T) {
 	email := testutil.UniqueEmail("signup-pending")
 	dbfx.Cleanup(t, `DELETE FROM "user" WHERE email = $1`, email)
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, email)
 	h := signupHandler(t, true)
 
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusOK)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(email, "signup"))).Want(http.StatusOK)
 	storeLoginCode(t, h, email, "424242")
-	resp := testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", map[string]string{"email": email, "code": "424242"})).Want(http.StatusOK).Map()
+	req, reqID := auditRequest(t, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", verifyBody(email, "424242", "signup")), "signup-pending-")
+	rec := testutil.Call(t, h.VerifyCode, req).Want(http.StatusForbidden)
+	resp := rec.Map()
 
 	if got := approvalStatusOf(t, email); got != "pending" {
 		t.Fatalf("approval_status = %q, want pending", got)
 	}
-	user, _ := resp["user"].(map[string]any)
-	if user["approval_status"] != "pending" {
-		t.Fatalf("response approval_status = %v, want pending", user["approval_status"])
+	if resp["code"] != accountPendingApprovalCode {
+		t.Fatalf("code = %v, want %q", resp["code"], accountPendingApprovalCode)
 	}
-	if token, _ := resp["token"].(string); token == "" {
-		t.Fatal("a pending user must still receive a session token for the waiting screen")
+	if _, ok := resp["token"]; ok {
+		t.Fatal("a new pending signup received a token")
+	}
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == auth.AuthCookieName && c.Value != "" {
+			t.Fatal("a new pending signup received an auth cookie")
+		}
+	}
+	if n := len(auditEvents(t, reqID, "auth.login")); n != 0 {
+		t.Fatalf("a new pending signup wrote %d login audit rows", n)
 	}
 }
 
@@ -72,7 +82,7 @@ func TestSignupClosedRefusesNewEmail(t *testing.T) {
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, email)
 	h := signupHandler(t, false)
 
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusForbidden)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(email, "signup"))).Want(http.StatusForbidden)
 	if n := dbfx.Count(t, `SELECT count(*) FROM verification_code WHERE email = $1`, email); n != 0 {
 		t.Fatalf("a code was stored with signup closed: %d", n)
 	}
@@ -86,9 +96,9 @@ func TestSignupBlockedDomainIsRefused(t *testing.T) {
 	dbfx.Cleanup(t, `DELETE FROM verification_code WHERE email = $1`, email)
 	h := signupHandler(t, true)
 
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusForbidden)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(email, "signup"))).Want(http.StatusForbidden)
 	storeLoginCode(t, h, email, "424242")
-	testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", map[string]string{"email": email, "code": "424242"})).Want(http.StatusForbidden)
+	testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", verifyBody(email, "424242", "signup"))).Want(http.StatusForbidden)
 	if n := dbfx.Count(t, `SELECT count(*) FROM "user" WHERE email = $1`, email); n != 0 {
 		t.Fatalf("a blocked-domain signup created %d users", n)
 	}
@@ -134,8 +144,8 @@ func TestSignupAllowlistLimitsNewAccounts(t *testing.T) {
 	h := signupHandler(t, true)
 	h.cfg.AllowedEmailDomains = []string{"allowlist-domain.example"}
 
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(other))).Want(http.StatusForbidden)
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(allowed))).Want(http.StatusOK)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(other, "signup"))).Want(http.StatusForbidden)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(allowed, "signup"))).Want(http.StatusOK)
 }
 
 func TestSignupAllowlistAddressIsAnExceptionWhenSignupIsClosed(t *testing.T) {
@@ -144,5 +154,5 @@ func TestSignupAllowlistAddressIsAnExceptionWhenSignupIsClosed(t *testing.T) {
 	h := signupHandler(t, false)
 	h.cfg.AllowedEmails = []string{email}
 
-	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", sendCodeBody(email))).Want(http.StatusOK)
+	testutil.Call(t, h.SendCode, testutil.JSONRequest(http.MethodPost, "/auth/send-code", codeBody(email, "signup"))).Want(http.StatusOK)
 }
