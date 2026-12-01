@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CardHeader,
   CardTitle,
@@ -39,6 +39,8 @@ interface SignupPageProps {
   onLoginClick?: () => void;
   /** Route for the sign-in link when using standard link navigation. */
   loginHref?: string;
+  /** Email of an already-signed-in user waiting for signup approval. */
+  pendingEmail?: string;
 }
 
 export function SignupPage({
@@ -49,7 +51,9 @@ export function SignupPage({
   onGoogleLogin,
   onLoginClick,
   loginHref = paths.login(),
+  pendingEmail,
 }: SignupPageProps) {
+  const [pendingUserEmail, setPendingUserEmail] = useState<string | null>(null);
   const {
     t,
     step,
@@ -71,7 +75,29 @@ export function SignupPage({
   } = useEmailOtpFlow({
     onSuccess,
     onTokenObtained,
+    onPendingApproval: (user) => setPendingUserEmail(user.email || email),
   });
+
+  const resolvedPendingEmail = pendingUserEmail ?? pendingEmail;
+  if (resolvedPendingEmail) {
+    return (
+      <AuthScreenShell>
+        <CardHeader className="text-center">
+          {logo && <div className="mx-auto mb-4">{logo}</div>}
+          <CardTitle className="text-display-sm">
+            {t(($) => $.signup.pending_title)}
+          </CardTitle>
+          <CardDescription>
+            <span role="status">
+              {t(($) => $.signup.pending_description, {
+                email: resolvedPendingEmail,
+              })}
+            </span>
+          </CardDescription>
+        </CardHeader>
+      </AuthScreenShell>
+    );
+  }
 
   const handleGoogleLogin = () => {
     if (onGoogleLogin) {

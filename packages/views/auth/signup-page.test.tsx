@@ -129,4 +129,55 @@ describe("SignupPage", () => {
     );
     expect(onGoogleLogin).toHaveBeenCalledTimes(1);
   });
+
+  it("shows the pending-approval message after OTP signup in Vietnamese without calling onSuccess", async () => {
+    mockSendCode.mockResolvedValueOnce(undefined);
+    mockVerifyCode.mockResolvedValueOnce({
+      kind: "session",
+      user: {
+        id: "u-pending",
+        email: "pending@example.com",
+        name: "Pending User",
+        approval_status: "pending",
+      },
+    });
+    const onTokenObtained = vi.fn();
+
+    renderWithI18n(
+      <SignupPage onSuccess={onSuccess} onTokenObtained={onTokenObtained} />,
+      "vi",
+    );
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/email/i), "pending@example.com");
+    await user.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Kiểm tra email của bạn")).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByRole("textbox"), "123456");
+
+    await waitFor(() => {
+      expect(screen.getByText("Đã gửi yêu cầu đăng ký")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Tài khoản pending@example.com đã được gửi yêu cầu đăng ký thành công, vui lòng chờ duyệt.",
+      );
+    });
+    expect(onTokenObtained).toHaveBeenCalledTimes(1);
+    expect(mockApiListWorkspaces).not.toHaveBeenCalled();
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("renders the English pending-approval message when pendingEmail is provided", () => {
+    renderWithI18n(
+      <SignupPage onSuccess={onSuccess} pendingEmail="pending@example.com" />,
+      "en",
+    );
+
+    expect(screen.getByText("Registration request sent")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Your registration request for pending@example.com has been received. Please wait for approval.",
+    );
+  });
 });

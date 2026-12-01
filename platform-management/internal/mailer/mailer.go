@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"mime"
+	"mime/quotedprintable"
 	"net/http"
 	"net/mail"
 	"net/smtp"
@@ -188,16 +190,32 @@ func (m *Mailer) sendSMTP(ctx context.Context, to, subj, htmlBody string) (err e
 	if err != nil {
 		return fmt.Errorf("smtp DATA: %w", err)
 	}
-	// The message is ASCII, so no transfer encoding is needed.
+	headerSubject := mime.QEncoding.Encode("utf-8", subj)
+	encoding := "7bit"
+	bodyPayload := strings.ReplaceAll(htmlBody, "\n", "\r\n")
+	if !isASCII(bodyPayload) {
+		var buf bytes.Buffer
+		qw := quotedprintable.NewWriter(&buf)
+		if _, err := io.WriteString(qw, bodyPayload); err != nil {
+			_ = w.Close()
+			return fmt.Errorf("smtp encode body: %w", err)
+		}
+		if err := qw.Close(); err != nil {
+			_ = w.Close()
+			return fmt.Errorf("smtp close encoder: %w", err)
+		}
+		encoding = "quoted-printable"
+		bodyPayload = buf.String()
+	}
 	msg := "From: " + m.cfg.From + "\r\n" +
 		"To: " + to + "\r\n" +
-		"Subject: " + subj + "\r\n" +
+		"Subject: " + headerSubject + "\r\n" +
 		"Date: " + time.Now().UTC().Format(time.RFC1123Z) + "\r\n" +
 		"Message-ID: <" + fmt.Sprint(time.Now().UnixNano()) + "@" + m.cfg.SMTPHost + ">\r\n" +
 		"MIME-Version: 1.0\r\n" +
 		"Content-Type: text/html; charset=UTF-8\r\n" +
-		"Content-Transfer-Encoding: 7bit\r\n" +
-		"\r\n" + strings.ReplaceAll(htmlBody, "\n", "\r\n") + "\r\n"
+		"Content-Transfer-Encoding: " + encoding + "\r\n" +
+		"\r\n" + bodyPayload + "\r\n"
 	if _, err := io.WriteString(w, msg); err != nil {
 		return fmt.Errorf("smtp write body: %w", err)
 	}
@@ -205,6 +223,15 @@ func (m *Mailer) sendSMTP(ctx context.Context, to, subj, htmlBody string) (err e
 		return fmt.Errorf("smtp end data: %w", err)
 	}
 	return s.Quit()
+}
+
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] > 127 {
+			return false
+		}
+	}
+	return true
 }
 
 // authWithFallback tries PLAIN. It reports useLogin when the server rejected

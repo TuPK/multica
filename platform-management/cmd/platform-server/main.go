@@ -151,6 +151,7 @@ func run() error {
 	var consoleMail console.Mailer
 	var welcomeMail accountrequest.WelcomeMailer
 	var deletionMail deletionrequest.DeletionMailer
+	var signupApprovalMail signupapproval.Mailer
 	if cfg.Email.Provider != "" {
 		m, err := mailer.New(cfg.Email, &http.Client{Timeout: mailHTTPTimeout}, smtpDialer, slog.Default())
 		if err != nil {
@@ -160,6 +161,7 @@ func run() error {
 		consoleMail = m
 		welcomeMail = m
 		deletionMail = m
+		signupApprovalMail = m
 	}
 	accountCache := accountcache.NewCache(rdb)
 	guard := accountguard.New(store, accountCache)
@@ -297,9 +299,11 @@ func run() error {
 			Seats: memberSeats{seat.NewService(seat.NewPgxRunner(pool), time.Now)}, Log: slog.Default(),
 		}),
 		Deletions:       deletions,
-		Quota:           quota.New(quota.Deps{Pool: pool, Cache: policy}),
-		SignupApprovals: signupapproval.New(signupapproval.Deps{Pool: pool}),
-		TenantStatuses:  tenantstatus.New(pool, guard),
+		Quota: quota.New(quota.Deps{Pool: pool, Cache: policy}),
+		SignupApprovals: signupapproval.New(signupapproval.Deps{
+			Pool: pool, Mailer: signupApprovalMail, AppURL: cfg.AppURL, Log: slog.Default(),
+		}),
+		TenantStatuses: tenantstatus.New(pool, guard),
 		LegalHolds:      legalhold.New(pool),
 		Accounts: accountrequest.New(accountrequest.Deps{
 			Runner: accountrequest.NewPgxRunner(pool), Reader: accountrequest.NewPgxReader(pool),

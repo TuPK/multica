@@ -55,7 +55,12 @@ const {
     state: {
       sendCode: vi.fn(),
       verifyCode: vi.fn(),
-      user: null as null | { id: string; email: string; onboarded_at?: string | null },
+      user: null as null | {
+        id: string;
+        email: string;
+        onboarded_at?: string | null;
+        approval_status?: "pending" | "approved" | "rejected";
+      },
       isLoading: false,
     },
   },
@@ -174,5 +179,58 @@ describe("Web SignupPage (/signup)", () => {
 
     await act(async () => {});
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("shows the pending-approval confirmation message after OTP signup when approval_status is pending", async () => {
+    mockSendCode.mockResolvedValueOnce(undefined);
+    mockVerifyCode.mockResolvedValueOnce({
+      kind: "session",
+      user: {
+        id: "u-pending",
+        email: "pending@example.com",
+        onboarded_at: null,
+        approval_status: "pending",
+      },
+    });
+
+    render(<SignupWebPage />, { wrapper: createWrapper("vi") });
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Email"), "pending@example.com");
+    await user.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Kiểm tra email của bạn")).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByRole("textbox"), "123456");
+
+    await waitFor(() => {
+      expect(screen.getByText("Đã gửi yêu cầu đăng ký")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Tài khoản pending@example.com đã được gửi yêu cầu đăng ký thành công, vui lòng chờ duyệt.",
+      );
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("keeps already-pending users on the confirmation message instead of redirecting", async () => {
+    authStateRef.state.user = {
+      id: "u-pending",
+      email: "waiting@example.com",
+      onboarded_at: null,
+      approval_status: "pending",
+    };
+
+    render(<SignupWebPage />, { wrapper: createWrapper("vi") });
+
+    await act(async () => {});
+    expect(screen.getByText("Đã gửi yêu cầu đăng ký")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Tài khoản waiting@example.com đã được gửi yêu cầu đăng ký thành công, vui lòng chờ duyệt.",
+    );
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

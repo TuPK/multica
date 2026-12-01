@@ -52,6 +52,55 @@ func (q *Queries) DecideSignupApprovalUser(ctx context.Context, arg DecideSignup
 	return i, err
 }
 
+const getSignupApprovalNoticeInfo = `-- name: GetSignupApprovalNoticeInfo :one
+SELECT
+    COALESCE(u.language, '')::text AS language,
+    u.trial_ends_at,
+    COALESCE(ws_info.plan_key, 'free')::text AS plan_key,
+    COALESCE(
+        NULLIF(ws_info.plan_name, ''),
+        (SELECT p.name FROM plan p WHERE p.key = COALESCE(ws_info.plan_key, 'free') LIMIT 1),
+        ''
+    )::text AS plan_name,
+    COALESCE(ws_info.account_kind, 'individual')::text AS account_kind
+FROM "user" u
+LEFT JOIN LATERAL (
+    SELECT
+        COALESCE(ws.plan_key, 'free')::text AS plan_key,
+        COALESCE(p.name, '')::text AS plan_name,
+        COALESCE(bp.account_kind, 'individual')::text AS account_kind
+    FROM member m
+    LEFT JOIN workspace_subscription ws ON ws.workspace_id = m.workspace_id
+    LEFT JOIN plan p ON p.key = COALESCE(ws.plan_key, 'free')
+    LEFT JOIN billing_profile bp ON bp.workspace_id = m.workspace_id
+    WHERE m.user_id = u.id
+    ORDER BY COALESCE(p.sort, 0) DESC, CASE WHEN bp.account_kind = 'business' THEN 1 ELSE 0 END DESC, m.created_at, m.id
+    LIMIT 1
+) ws_info ON true
+WHERE u.id = $1
+`
+
+type GetSignupApprovalNoticeInfoRow struct {
+	Language    string             `json:"language"`
+	TrialEndsAt pgtype.Timestamptz `json:"trial_ends_at"`
+	PlanKey     string             `json:"plan_key"`
+	PlanName    string             `json:"plan_name"`
+	AccountKind string             `json:"account_kind"`
+}
+
+func (q *Queries) GetSignupApprovalNoticeInfo(ctx context.Context, id pgtype.UUID) (GetSignupApprovalNoticeInfoRow, error) {
+	row := q.db.QueryRow(ctx, getSignupApprovalNoticeInfo, id)
+	var i GetSignupApprovalNoticeInfoRow
+	err := row.Scan(
+		&i.Language,
+		&i.TrialEndsAt,
+		&i.PlanKey,
+		&i.PlanName,
+		&i.AccountKind,
+	)
+	return i, err
+}
+
 const listSignupApprovalQueue = `-- name: ListSignupApprovalQueue :many
 
 SELECT id, email, name, approval_status, created_at, approval_decided_at, approval_decided_by

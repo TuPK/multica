@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { sanitizeNextUrl } from "@delegora/core/auth";
+import { sanitizeNextUrl, useAuthStore } from "@delegora/core/auth";
 import { useConfigStore } from "@delegora/core/config";
 import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import { SignupPage } from "@delegora/views/auth";
@@ -16,10 +16,12 @@ import {
 function SignupPageContent() {
   const { t } = useT("auth");
   const googleClientId = useConfigStore((state) => state.googleClientId);
+  const user = useAuthStore((state) => state.user);
+  const isPendingSignup = user?.approval_status === "pending";
   const searchParams = useSearchParams();
   const nextUrl = sanitizeNextUrl(searchParams.get("next"));
 
-  useArrivalAuthRedirect({ nextUrl });
+  useArrivalAuthRedirect({ nextUrl, skipRedirect: isPendingSignup });
   const handleSuccess = usePostAuthSuccess(nextUrl);
 
   return (
@@ -28,6 +30,7 @@ function SignupPageContent() {
         <DelegoraIcon mode="intro" size={48} title={t(($) => $.common.brand)} />
       }
       onSuccess={handleSuccess}
+      pendingEmail={isPendingSignup ? user.email : undefined}
       google={
         googleClientId
           ? {

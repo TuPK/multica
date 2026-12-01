@@ -187,12 +187,14 @@ function readErrorCode(err: unknown): string | undefined {
 export function useEmailOtpFlow({
   onSuccess,
   onTokenObtained,
+  onPendingApproval,
   cliCallback,
   ssoEnabled = false,
   onCliToken,
 }: {
   onSuccess: () => void;
   onTokenObtained?: () => void;
+  onPendingApproval?: (user: User) => void;
   cliCallback?: CliCallbackConfig;
   ssoEnabled?: boolean;
   onCliToken?: (token: string, user: User) => void;
@@ -248,6 +250,19 @@ export function useEmailOtpFlow({
     onTokenObtained?.();
     onSuccess();
   }, [onSuccess, onTokenObtained, qc]);
+
+  const completeSession = useCallback(
+    async (sessionUser?: User | null) => {
+      if (onPendingApproval && sessionUser?.approval_status === "pending") {
+        onTokenObtained?.();
+        setLoading(false);
+        onPendingApproval(sessionUser);
+        return;
+      }
+      await finishNormalLogin();
+    },
+    [finishNormalLogin, onPendingApproval, onTokenObtained],
+  );
 
   const sendEmailCode = useCallback(async () => {
     setSendingCode(true);
@@ -332,7 +347,7 @@ export function useEmailOtpFlow({
           enterMfaStep(result.mfaToken, result.expiresIn);
           return;
         }
-        await finishNormalLogin();
+        await completeSession(result.user);
       } catch (err) {
         setError(
           err instanceof Error
@@ -343,7 +358,7 @@ export function useEmailOtpFlow({
         setLoading(false);
       }
     },
-    [email, cliCallback, onCliToken, enterMfaStep, finishNormalLogin, t],
+    [email, cliCallback, onCliToken, enterMfaStep, completeSession, t],
   );
 
   const handleVerifyMfa = useCallback(
@@ -362,8 +377,10 @@ export function useEmailOtpFlow({
           onCliToken(token, user);
           return;
         }
-        await useAuthStore.getState().verifyMFA(mfaChallenge.token, trimmed);
-        await finishNormalLogin();
+        const verifiedUser = await useAuthStore
+          .getState()
+          .verifyMFA(mfaChallenge.token, trimmed);
+        await completeSession(verifiedUser);
       } catch (err) {
         const errCode = readErrorCode(err);
         if (errCode === "mfa_token_invalid") {
@@ -392,7 +409,7 @@ export function useEmailOtpFlow({
       mfaChallenge,
       cliCallback,
       onCliToken,
-      finishNormalLogin,
+      completeSession,
       returnToEmailStep,
       t,
     ],
