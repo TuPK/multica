@@ -8,6 +8,8 @@ export { SignupPage } from "./signup-page";
 export { AUTH_BACKDROP_CLASS } from "./email-auth-parts";
 export type { ValidateCliCallbackOptions } from "./cli-callback";
 export { CliAuthorizeCard } from "./cli-authorize-card";
+export { DeviceApprovePage } from "./device-approve-page";
+export type { DeviceApprovePageProps } from "./device-approve-page";
 export type { CliAuthorizeCardProps } from "./cli-authorize-card";
 export {
   createGoogleOAuthState,

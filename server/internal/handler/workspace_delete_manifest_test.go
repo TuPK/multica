@@ -26,6 +26,7 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"track_record":                       workspaceDelete,
 	"attention_ledger":                   workspaceDelete,
 	"durable_outcome_applied":            workspaceDelete,
+	"cli_device_login":                   workspaceDeleteKeep, // user-level sign-in rows; no workspace data
 	"durable_outcome_cursor":             workspaceDeleteKeep, // one global cursor the transition reader owns; not workspace data
 	"effect_intent":                      workspaceDelete,
 	"effect_policy_override":             workspaceDelete,

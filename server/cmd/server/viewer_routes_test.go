@@ -82,10 +82,13 @@ var viewerWriteExceptions = map[string]string{
 	"POST /api/me/star-prompt/starred": "the caller's own star prompt, no workspace data",
 	"POST /api/site/star/turns":        "public marketing footer star",
 	"POST /auth/sso/mobile/exchange":   "SSO sign-in exchange, no workspace data",
+	"POST /auth/cli/device":            "CLI device sign-in start, no workspace data",
+	"POST /auth/cli/device/token":      "CLI device sign-in poll, no workspace data",
 	"POST /api/apps/mcp":               "apps gateway outside the workspace routes; verifies its own task token",
 	"POST /api/apps/mcp/{app}":         "apps gateway outside the workspace routes; verifies its own task token",
 	// User-scoped: the caller's own account, tokens, or sign-in. No workspace data.
 	"POST /api/auth/refresh":                             "user session refresh",
+	"POST /api/auth/cli/device/approve":                  "approves the caller's own CLI sign-in; no workspace data",
 	"POST /api/cli-token":                                "issues the caller's CLI token",
 	"POST /api/client-usage":                             "records the caller's client usage",
 	"POST /api/contact-sales":                            "public sales contact form",

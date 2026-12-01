@@ -138,7 +138,12 @@ func runAuthLogin(cmd *cobra.Command, args []string) error {
 		}
 		return runAuthLoginToken(cmd, tokenFlag)
 	}
-	return runAuthLoginBrowser(cmd)
+	// The browser flow needs a callback to this machine, so it runs only when
+	// asked for. Everything else signs in with a device code.
+	if browser, _ := cmd.Flags().GetBool("browser"); browser || cmd.Flags().Changed(callbackHostFlag) {
+		return runAuthLoginBrowser(cmd)
+	}
+	return runAuthLoginDevice(cmd)
 }
 
 // resolveCallbackBinding picks the host that goes into the `cli_callback`

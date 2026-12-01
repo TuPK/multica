@@ -1904,6 +1904,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	r.With(authRL).Post("/auth/google", h.GoogleLogin)
 	r.With(authVerifyRL).Post("/auth/mfa/verify", h.VerifyMFA)
 	ssoHandler := handler.NewSSOHandler(h, sso.Client{})
+	r.With(authRL).Post("/auth/cli/device", h.CreateCLIDeviceLogin)
+	r.With(authVerifyRL).Post("/auth/cli/device/token", h.PollCLIDeviceLogin)
 	r.With(authRL).Post("/auth/sso/discover", ssoHandler.Discover)
 	r.With(authVerifyRL).Get("/auth/sso/start", ssoHandler.Start)
 	r.With(authVerifyRL).Get("/auth/sso/callback", ssoHandler.Callback)
@@ -2121,6 +2123,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		// without this guard a prompt-injected agent could trade its scoped,
 		// short-lived credential for a 30-day session JWT.
 		r.With(handler.RequireHumanActor).Post("/api/cli-token", h.IssueCliToken)
+		// Approves the user code a CLI shows during `delegora login` (device flow).
+		r.With(handler.RequireHumanActor).Post("/api/auth/cli/device/approve", h.ApproveCLIDeviceLogin)
 		// Sliding session renewal for clients that hold the session as a
 		// string (Desktop, mobile). Browsers get theirs re-issued inline by
 		// middleware.Auth and never call this (MUL-7436).

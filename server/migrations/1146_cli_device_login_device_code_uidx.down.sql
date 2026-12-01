@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY IF EXISTS cli_device_login_device_code_uidx;

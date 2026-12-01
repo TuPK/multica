@@ -1803,6 +1803,14 @@ export class ApiClient extends ForkApiMethods {
     return this.fetch("/api/cli-token", { method: "POST" });
   }
 
+  /** Approves the user code `delegora login` shows in the terminal. */
+  async approveCliDeviceLogin(userCode: string): Promise<void> {
+    await this.fetch("/api/auth/cli/device/approve", {
+      method: "POST",
+      body: JSON.stringify({ user_code: userCode }),
+    });
+  }
+
   /**
    * Ask the server to extend this session if it has entered its renewal
    * window. The server owns that decision — no client reads `exp` or

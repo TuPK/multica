@@ -968,6 +968,17 @@ type ChatWakeup struct {
 	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
 }
 
+type CliDeviceLogin struct {
+	ID             pgtype.UUID        `json:"id"`
+	DeviceCodeHash string             `json:"device_code_hash"`
+	UserCode       string             `json:"user_code"`
+	Status         string             `json:"status"`
+	UserID         pgtype.UUID        `json:"user_id"`
+	ClientName     string             `json:"client_name"`
+	ExpiresAt      pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
 type ClientUsageDaily struct {
 	UserID          pgtype.UUID        `json:"user_id"`
 	ClientType      string             `json:"client_type"`

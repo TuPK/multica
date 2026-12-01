@@ -103,9 +103,11 @@ Run:
 delegora login
 ```
 
-**Important:** This command opens a browser window for OAuth authentication. Tell the user:
+**Important:** This command prints a short code and a page address, and waits. Tell the user:
 
-> "A browser window will open for Delegora login. Please complete the authentication in your browser, then come back here."
+> "Open the page shown in the terminal on any device, sign in to Delegora, and enter the code shown in the terminal. Then come back here."
+
+On a machine with a browser on the same computer, the command also opens the page with the code filled in. Use `delegora login --browser` only if you need the older browser callback flow.
 
 Wait for the command to complete. It will automatically discover and watch all workspaces the user belongs to.
 

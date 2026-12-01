@@ -53,6 +53,7 @@ var Columns = []Column{
 	{"chat_pinned_agent", "user_id", ActionDelete, "job removes the rows"},
 	{"chat_session", "creator_id", ActionKeep, "chats in a workspace that continues stay; removing them needs a chat teardown path this slice does not add (known gap)"},
 	{"chat_submission_receipt", "initiator_user_id", ActionKeep, refReason},
+	{"cli_device_login", "user_id", ActionDelete, "job removes the rows; a pending CLI sign-in is short-lived"},
 	{"client_usage_daily", "user_id", ActionDelete, "job removes the rows"},
 	{"cloud_agent_connection", "owner_id", ActionKeep, "a workspace-level connection that stays in a workspace that continues"},
 	{"daemon_token", "owner_id", ActionDelete, "job removes the rows"},

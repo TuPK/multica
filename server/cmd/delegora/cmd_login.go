@@ -61,6 +61,7 @@ func init() {
 	// consume the value normally.
 	loginCmd.Flags().Lookup("token").NoOptDefVal = tokenPromptSentinel
 	loginCmd.Flags().String(callbackHostFlag, "", callbackHostFlagHelp)
+	loginCmd.Flags().Bool("browser", false, "Sign in through a browser on this machine, with a local callback. By default login shows a code to enter on the web instead.")
 }
 
 func runLogin(cmd *cobra.Command, args []string) error {
