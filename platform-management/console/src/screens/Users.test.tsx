@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { Users, TrialCell } from "./Users";
+import { Users } from "./Users";
 import { setLanguage } from "../i18n";
 
 const mockUseUsers = vi.fn();
@@ -167,9 +167,10 @@ describe("Users screen", () => {
     expect(tableCard).not.toBeNull();
     expect(tableCard).toHaveClass("overflow-x-auto");
 
+    // Text wraps inside its column instead of being clipped with an ellipsis.
     const emailEl = screen.getByText("alice@example.com");
-    expect(emailEl).toHaveClass("truncate");
-    expect(emailEl).toHaveAttribute("title", "alice@example.com");
+    expect(emailEl).toHaveClass("break-all");
+    expect(emailEl).not.toHaveClass("truncate");
   });
 });
 
@@ -216,8 +217,29 @@ describe("Users screen trial extension", () => {
     expect(await screen.findByText("Trial extended for alice@example.com.")).toBeInTheDocument();
   });
 
-  it("names the accounts that have no trial to extend", async () => {
-    mockExtendTrials.mockResolvedValue({ updated: [], skipped: ["u-2"] });
+  it("reports the account that started a new trial separately from an extended one", async () => {
+    mockExtendTrials.mockResolvedValue({
+      updated: [
+        { user_id: "u-1", trial_ends_at: "2030-05-13T07:08:09Z", new_trial: false },
+        { user_id: "u-2", trial_ends_at: "2030-05-13T07:08:09Z", new_trial: true },
+      ],
+      skipped: [],
+    });
+    render(<Users onSelectUser={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select alice@example.com" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select bob@example.com" }));
+    fireEvent.click(screen.getByRole("button", { name: "Extend trial" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Extend trial" }));
+
+    expect(
+      await screen.findByText("Trial started for bob@example.com. Trial extended for alice@example.com."),
+    ).toBeInTheDocument();
+  });
+
+  it("says when a selected id matches no account", async () => {
+    mockExtendTrials.mockResolvedValue({ updated: [], skipped: ["u-9"] });
     render(<Users onSelectUser={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Select bob@example.com" }));
@@ -225,7 +247,7 @@ describe("Users screen trial extension", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Extend trial" }));
 
-    expect(await screen.findByText("No trial to extend for bob@example.com.")).toBeInTheDocument();
+    expect(await screen.findByText("No account found for u-9.")).toBeInTheDocument();
   });
 
   it("clamps a day count outside 1 to 365 when the field is committed", async () => {
@@ -265,24 +287,5 @@ describe("Users screen trial extension", () => {
 
     expect(await screen.findByText("Đã gia hạn dùng thử cho alice@example.com.")).toBeInTheDocument();
     setLanguage("en");
-  });
-});
-
-describe("Users screen trial column", () => {
-  const now = Date.parse("2026-12-01T00:00:00Z");
-
-  it("shows the days left until the trial ends", () => {
-    render(<TrialCell endsAt="2026-12-04T00:00:00Z" now={now} />);
-    expect(screen.getByText("3 days left")).toBeInTheDocument();
-  });
-
-  it("shows Expired once the trial has passed", () => {
-    render(<TrialCell endsAt="2026-11-28T00:00:00Z" now={now} />);
-    expect(screen.getByText("Expired")).toBeInTheDocument();
-  });
-
-  it("shows a dash for an account with no trial", () => {
-    render(<TrialCell endsAt={null} now={now} />);
-    expect(screen.getByText("-")).toBeInTheDocument();
   });
 });

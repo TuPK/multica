@@ -140,26 +140,37 @@ func TestExtendUserTrialsSystemAdminExtendsAnyAccount(t *testing.T) {
 	ended := trialTestUser(t, "Trial Ended Target", "now() - interval '2 days'")
 	noTrial := dbfx.User(t, "No Trial Target", testutil.UniqueEmail("trial-no-trial"))
 	dbfx.Cleanup(t, `DELETE FROM "user" WHERE id = $1::uuid`, noTrial)
+	missing := uuid.NewString()
 
 	before := time.Now()
 	resp := extendTrialsCall(t, admin, map[string]any{
-		"user_ids":     []string{ended, noTrial},
+		"user_ids":     []string{ended, noTrial, missing},
 		"days":         30,
 		"workspace_id": nil,
 	}).Want(http.StatusOK)
 
 	var got extendTrialsResponse
 	resp.JSON(&got)
-	if len(got.Updated) != 1 || got.Updated[0].UserID != ended {
-		t.Fatalf("updated = %+v, want only the account with a trial", got.Updated)
+	if len(got.Updated) != 2 {
+		t.Fatalf("updated = %+v, want the account with a trial and the account without one", got.Updated)
 	}
-	if len(got.Skipped) != 1 || got.Skipped[0] != noTrial {
-		t.Fatalf("skipped = %v, want the account with no trial", got.Skipped)
+	newTrial := map[string]bool{}
+	for _, u := range got.Updated {
+		newTrial[u.UserID] = u.NewTrial
 	}
-	// An ended trial restarts from the extension, so it ends about 30 days from now.
-	end := trialEndOf(t, ended)
-	if end.Before(before.Add(29*24*time.Hour)) || end.After(before.Add(31*24*time.Hour)) {
-		t.Fatalf("trial_ends_at = %s, want about 30 days from now", end)
+	if newTrial[ended] || !newTrial[noTrial] {
+		t.Fatalf("new_trial = %v, want false for the ended trial and true for the account without one", newTrial)
+	}
+	if len(got.Skipped) != 1 || got.Skipped[0] != missing {
+		t.Fatalf("skipped = %v, want only the id with no account", got.Skipped)
+	}
+	// An ended trial restarts from the extension, and an account with no trial starts
+	// one; both end about 30 days from now.
+	for _, id := range []string{ended, noTrial} {
+		end := trialEndOf(t, id)
+		if end.Before(before.Add(29*24*time.Hour)) || end.After(before.Add(31*24*time.Hour)) {
+			t.Fatalf("trial_ends_at of %s = %s, want about 30 days from now", id, end)
+		}
 	}
 }
 
@@ -184,6 +195,30 @@ func TestExtendUserTrialsTenantAdminOfVerifiedBusiness(t *testing.T) {
 			"days":         7,
 			"workspace_id": ws,
 		}).Want(http.StatusOK)
+	})
+
+	t.Run("owner starts a trial for a member who has none", func(t *testing.T) {
+		noTrial := dbfx.User(t, "Member Without Trial", testutil.UniqueEmail("trial-tenant-notrial"))
+		dbfx.Cleanup(t, `DELETE FROM "user" WHERE id = $1::uuid`, noTrial)
+		dbfx.Member(t, ws, noTrial, "member")
+
+		before := time.Now()
+		var got extendTrialsResponse
+		extendTrialsCall(t, owner, map[string]any{
+			"user_ids":     []string{noTrial},
+			"days":         7,
+			"workspace_id": ws,
+		}).Want(http.StatusOK).JSON(&got)
+		if len(got.Updated) != 1 || got.Updated[0].UserID != noTrial || !got.Updated[0].NewTrial {
+			t.Fatalf("updated = %+v, want the member with new_trial true", got.Updated)
+		}
+		if len(got.Skipped) != 0 {
+			t.Fatalf("skipped = %v, want none", got.Skipped)
+		}
+		end := trialEndOf(t, noTrial)
+		if end.Before(before.Add(6*24*time.Hour)) || end.After(before.Add(8*24*time.Hour)) {
+			t.Fatalf("trial_ends_at = %s, want about 7 days from now", end)
+		}
 	})
 
 	t.Run("an account outside the workspace is refused", func(t *testing.T) {

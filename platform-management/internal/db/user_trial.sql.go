@@ -12,11 +12,16 @@ import (
 )
 
 const extendUserTrials = `-- name: ExtendUserTrials :many
-UPDATE "user" SET
-    trial_ends_at = GREATEST(trial_ends_at, now()) + make_interval(days => $1::int),
+UPDATE "user" u SET
+    trial_ends_at = GREATEST(u.trial_ends_at, now()) + make_interval(days => $1::int),
     updated_at = now()
-WHERE id = ANY($2::uuid[]) AND trial_ends_at IS NOT NULL
-RETURNING id, trial_ends_at
+FROM (
+    SELECT id, trial_ends_at AS previous_end
+    FROM "user"
+    WHERE id = ANY($2::uuid[])
+) AS previous
+WHERE u.id = previous.id
+RETURNING u.id, u.trial_ends_at, (previous.previous_end IS NULL)::boolean AS new_trial
 `
 
 type ExtendUserTrialsParams struct {
@@ -27,11 +32,15 @@ type ExtendUserTrialsParams struct {
 type ExtendUserTrialsRow struct {
 	ID          pgtype.UUID        `json:"id"`
 	TrialEndsAt pgtype.Timestamptz `json:"trial_ends_at"`
+	NewTrial    bool               `json:"new_trial"`
 }
 
-// Adds days to the trial of each account that has one, counting from now when
-// the trial already ended (the same rule as the server's extension endpoint).
-// Accounts without a trial are not changed. Returns the accounts it moved.
+// Sets each listed account's trial end to days from now when it has no trial,
+// and adds days to the current trial otherwise. The base is the later of the
+// current end and now, so an expired trial starts again from the extension.
+// GREATEST skips NULL, so an account with no trial starts from now().
+// Returns the accounts it changed; new_trial is true for an account that had no
+// trial before. Ids with no account are not returned.
 func (q *Queries) ExtendUserTrials(ctx context.Context, arg ExtendUserTrialsParams) ([]ExtendUserTrialsRow, error) {
 	rows, err := q.db.Query(ctx, extendUserTrials, arg.Days, arg.UserIds)
 	if err != nil {
@@ -41,7 +50,7 @@ func (q *Queries) ExtendUserTrials(ctx context.Context, arg ExtendUserTrialsPara
 	items := []ExtendUserTrialsRow{}
 	for rows.Next() {
 		var i ExtendUserTrialsRow
-		if err := rows.Scan(&i.ID, &i.TrialEndsAt); err != nil {
+		if err := rows.Scan(&i.ID, &i.TrialEndsAt, &i.NewTrial); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

@@ -14,6 +14,7 @@ import {
   parseWorkspaceDetail,
   parseTenantDetail,
   parseTenantPage,
+  parseTrialExtensionResult,
   parseUserDetail,
   parseUserPage,
   parseOrderList,
@@ -152,6 +153,8 @@ const tenant = {
   max_workspaces: 3,
   best_plan_key: "pro",
   status_summary: { active: 1, suspended: 1 },
+  trial_ends_at: null,
+  trialing_workspace_count: 0,
   created_at: "2026-01-01T00:00:00Z",
   last_activity_at: "2026-02-01T00:00:00Z",
 };
@@ -180,6 +183,8 @@ describe("tenants", () => {
       max_workspaces: null,
       best_plan_key: "",
       status_summary: {},
+      trial_ends_at: null,
+      trialing_workspace_count: 0,
       created_at: "",
       last_activity_at: "",
     });
@@ -2221,5 +2226,26 @@ describe("managed agents pricing, profit and period schemas (Phase 2)", () => {
   it("reads the closed count, and returns null when the count is not a number", () => {
     expect(parseManagedAgentPeriodClose({ closed: 2 }, "POST")).toEqual({ closed: 2 });
     expect(parseManagedAgentPeriodClose({ closed: "two" }, "POST")).toBeNull();
+  });
+});
+
+describe("trial fields", () => {
+  it("keeps a workspace trial end and defaults it to null", () => {
+    const trialing = parseWorkspacePage({ workspaces: [{ id: "w1", trial_ends_at: "2026-12-04T00:00:00Z" }] });
+    expect(trialing.workspaces[0]?.trial_ends_at).toBe("2026-12-04T00:00:00Z");
+    const plain = parseWorkspacePage({ workspaces: [{ id: "w2" }] });
+    expect(plain.workspaces[0]?.trial_ends_at).toBeNull();
+  });
+
+  it("reads new_trial on each updated account and defaults it to false", () => {
+    const result = parseTrialExtensionResult({
+      updated: [
+        { user_id: "u1", trial_ends_at: "2026-12-08T00:00:00Z", new_trial: true },
+        { user_id: "u2", trial_ends_at: "2026-12-08T00:00:00Z" },
+      ],
+      skipped: ["u3"],
+    });
+    expect(result?.updated.map((u) => u.new_trial)).toEqual([true, false]);
+    expect(result?.skipped).toEqual(["u3"]);
   });
 });

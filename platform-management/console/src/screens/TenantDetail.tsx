@@ -45,6 +45,7 @@ import {
   type ResourceUsageItem,
   type TenantGrantGate,
   type TenantWorkspace } from "../api/schemas";
+import { TrialCell } from "../components/TrialCell";
 import type { StaffRole } from "../components/types";
 import {
   computeResourcePercent,
@@ -65,6 +66,7 @@ import {
   MoveWorkspaceDialog,
   RemoveWorkspaceDialog } from "./TenantMembershipDialogs";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface TenantDetailProps {
   tenantId: string;
@@ -372,7 +374,7 @@ export function TenantDetail({
         {activeTab === "workspaces" && (
 <>
           <Section variant="transparent" padding={0} className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <Heading level={3}>{t("Workspaces")}</Heading>
               {canManageMembership && (
                 <div className="flex flex-wrap gap-2">
@@ -399,29 +401,26 @@ export function TenantDetail({
                 title={t("This tenant has no workspaces")}
               />
             ) : (
-              <Card padding={0} className="overflow-x-auto">
+              <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                 <Table density="balanced" dividers="rows" hasHover>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Plan")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                      <TableHeaderCell className="text-right">{t("Members")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Owner")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Usage")}</TableHeaderCell>
-                      <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                      <TableHeaderCell className="w-52">{t("Workspace")}</TableHeaderCell>
+                      <TableHeaderCell className="w-20">{t("Plan")}</TableHeaderCell>
+                      <TableHeaderCell className="w-36">{t("Status")}</TableHeaderCell>
+                      <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
+                      <TableHeaderCell className="w-20 text-right">{t("Members")}</TableHeaderCell>
+                      <TableHeaderCell className="w-40">{t("Owner")}</TableHeaderCell>
+                      <TableHeaderCell className="w-48">{t("Usage")}</TableHeaderCell>
+                      <TableHeaderCell className="w-56 text-right">{t("Action")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {tenant.workspaces.map((workspace) => (
                       <TableRow key={workspace.id} onClick={() => onSelectWorkspace(workspace.id)}>
                         <TableCell>
-                          <div className="max-w-56 truncate font-medium text-foreground" title={workspace.name}>
-                            {workspace.name}
-                          </div>
-                          <div className="max-w-44 truncate font-mono text-caption text-muted-foreground" title={workspace.slug}>
-                            {workspace.slug}
-                          </div>
+                          <div className="min-w-44 break-words font-medium text-foreground">{workspace.name}</div>
+                          <div className="break-all font-mono text-caption text-muted-foreground">{workspace.slug}</div>
                         </TableCell>
                         <TableCell>
                           <Text type="supporting">{workspace.plan_key || "-"}</Text>
@@ -429,13 +428,16 @@ export function TenantDetail({
                         <TableCell>
                           <StatusBadge status={workspace.status} />
                         </TableCell>
+                        <TableCell>
+                          <TrialCell endsAt={workspace.trial_ends_at} />
+                        </TableCell>
                         <TableCell className="text-right">
                           <Text type="body" hasTabularNumbers>
                             {workspace.member_count}
                           </Text>
                         </TableCell>
                         <TableCell>
-                          <Text type="supporting">{workspace.owner?.email ?? "-"}</Text>
+                          <Text type="supporting" className="block min-w-40 break-all">{workspace.owner?.email ?? "-"}</Text>
                         </TableCell>
                         <TableCell>
                           <span
@@ -448,7 +450,7 @@ export function TenantDetail({
                           </span>
                         </TableCell>
                         <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-1 whitespace-nowrap">
                             {canManageMembership && (
                               <>
                                 <Button

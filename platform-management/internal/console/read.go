@@ -103,8 +103,12 @@ type tenantJSON struct {
 	MaxWorkspaces  *int64           `json:"max_workspaces"`
 	BestPlanKey    string           `json:"best_plan_key"`
 	StatusSummary  map[string]int64 `json:"status_summary"`
-	CreatedAt      string           `json:"created_at"`
-	LastActivityAt string           `json:"last_activity_at"`
+	// TrialEndsAt is the earliest trial end among the trialing workspaces, or null.
+	TrialEndsAt *string `json:"trial_ends_at"`
+	// TrialingWorkspaceCount counts the workspaces whose subscription is trialing.
+	TrialingWorkspaceCount int64  `json:"trialing_workspace_count"`
+	CreatedAt              string `json:"created_at"`
+	LastActivityAt         string `json:"last_activity_at"`
 }
 
 func toTenantJSON(t TenantRow) tenantJSON {
@@ -114,7 +118,8 @@ func toTenantJSON(t TenantRow) tenantJSON {
 	}
 	return tenantJSON{
 		ID: t.ID, Name: t.Name, Status: t.Status, WorkspaceCount: t.WorkspaceCount, MaxWorkspaces: t.MaxWorkspaces,
-		BestPlanKey: t.BestPlanKey, StatusSummary: summary, CreatedAt: ts(t.CreatedAt), LastActivityAt: ts(t.LastActivityAt),
+		BestPlanKey: t.BestPlanKey, StatusSummary: summary, TrialEndsAt: tsPtr(t.TrialEndsAt),
+		TrialingWorkspaceCount: t.TrialingWorkspaces, CreatedAt: ts(t.CreatedAt), LastActivityAt: ts(t.LastActivityAt),
 	}
 }
 
@@ -129,6 +134,8 @@ type tenantWorkspaceJSON struct {
 	MemberCount int64      `json:"member_count"`
 	Owner       *ownerJSON `json:"owner"`
 	CreatedAt   string     `json:"created_at"`
+	// TrialEndsAt is the workspace's trial end while it is trialing, or null.
+	TrialEndsAt *string `json:"trial_ends_at"`
 	usage.Snapshot
 }
 
@@ -190,7 +197,7 @@ func (h *Handler) getTenant(w http.ResponseWriter, r *http.Request) {
 	for i, ws := range d.Workspaces {
 		out.Workspaces[i] = tenantWorkspaceJSON{
 			ID: ws.ID, Name: ws.Name, Slug: ws.Slug, Status: ws.Status, PlanKey: ws.PlanKey, MemberCount: ws.MemberCount,
-			CreatedAt: ts(ws.CreatedAt), Snapshot: ws.Usage,
+			CreatedAt: ts(ws.CreatedAt), TrialEndsAt: tsPtr(ws.TrialEndsAt), Snapshot: ws.Usage,
 		}
 		if ws.OwnerID != "" {
 			out.Workspaces[i].Owner = &ownerJSON{ID: ws.OwnerID, Email: ws.OwnerEmail}

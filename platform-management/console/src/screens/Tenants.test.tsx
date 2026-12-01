@@ -98,6 +98,31 @@ describe("Tenants screen workspace columns", () => {
   });
 });
 
+describe("Tenants screen trial column", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    asRole("system_admin");
+  });
+
+  it("shows the earliest trial end of the trialing workspaces and how many are trialing", () => {
+    const inThreeDays = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    listOf([{ ...mockTenantsList[0], trial_ends_at: inThreeDays, trialing_workspace_count: 2 }, mockTenantsList[1]]);
+    render(<Tenants onSelectTenant={vi.fn()} />);
+
+    const beta = rowOf("Beta Alpha");
+    expect(within(beta).getByText("3 days left")).toBeInTheDocument();
+    expect(within(beta).getByText("2 in trial")).toBeInTheDocument();
+  });
+
+  it("shows no trial count for a tenant with no trialing workspace", () => {
+    listOf(mockTenantsList);
+    render(<Tenants onSelectTenant={vi.fn()} />);
+
+    const gamma = rowOf("Gamma Delta");
+    expect(within(gamma).queryByText(/in trial/)).not.toBeInTheDocument();
+  });
+});
+
 describe("Tenants screen", () => {
   beforeEach(() => {
     vi.clearAllMocks();

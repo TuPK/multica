@@ -146,6 +146,9 @@ type tenantSummary struct {
 	bestPlan   string
 	status     map[string]int64
 	workspaces []TenantWorkspace
+	// trialEndsAt is the earliest trial end among the trialing workspaces; trialing counts them.
+	trialEndsAt *time.Time
+	trialing    int64
 }
 
 // summarize reduces the workspaces of one tenant: the effective max_workspaces
@@ -169,9 +172,16 @@ func summarize(rows []db.ListTenantWorkspaceSummariesRow) (tenantSummary, error)
 			bestSort, out.bestPlan = rank, row.PlanKey
 		}
 		out.status[row.Status]++
+		if row.SubscriptionStatus == subscription.StatusTrialing {
+			out.trialing++
+			if row.TrialEnd.Valid && (out.trialEndsAt == nil || row.TrialEnd.Time.Before(*out.trialEndsAt)) {
+				end := row.TrialEnd.Time
+				out.trialEndsAt = &end
+			}
+		}
 		out.workspaces = append(out.workspaces, TenantWorkspace{
 			ID: uuidText(row.WorkspaceID), Name: row.Name, Slug: row.Slug, Status: row.Status, PlanKey: row.PlanKey,
-			MemberCount: row.MemberCount, OwnerID: uuidText(row.OwnerID), OwnerEmail: row.OwnerEmail.String,
+			MemberCount: row.MemberCount, OwnerID: uuidText(row.OwnerID), OwnerEmail: row.OwnerEmail.String, TrialEndsAt: workspaceTrialEnd(row),
 			CreatedAt: row.CreatedAt.Time,
 		})
 	}
@@ -179,6 +189,15 @@ func summarize(rows []db.ListTenantWorkspaceSummariesRow) (tenantSummary, error)
 		out.max = entitlement.TenantMaxWorkspaces(siblings)
 	}
 	return out, nil
+}
+
+// workspaceTrialEnd is the trial end of a trialing workspace, or nil otherwise.
+func workspaceTrialEnd(row db.ListTenantWorkspaceSummariesRow) *time.Time {
+	if row.SubscriptionStatus != subscription.StatusTrialing || !row.TrialEnd.Valid {
+		return nil
+	}
+	end := row.TrialEnd.Time
+	return &end
 }
 
 // summaries reads the workspaces of the tenants and groups them by tenant.
@@ -212,7 +231,8 @@ func tenantRow(id pgtype.UUID, name, status string, createdAt, lastActivity pgty
 	}
 	return TenantRow{
 		ID: uuidText(id), Name: name, Status: status, WorkspaceCount: count, MaxWorkspaces: sum.max,
-		BestPlanKey: sum.bestPlan, StatusSummary: sum.status, CreatedAt: createdAt.Time, LastActivityAt: lastActivity.Time,
+		BestPlanKey: sum.bestPlan, StatusSummary: sum.status, TrialEndsAt: sum.trialEndsAt,
+		TrialingWorkspaces: sum.trialing, CreatedAt: createdAt.Time, LastActivityAt: lastActivity.Time,
 	}
 }
 
@@ -848,8 +868,8 @@ func (t *pgxTx) CreateUser(ctx context.Context, name, email string) (string, boo
 	return uuidText(id), true, nil
 }
 
-// ExtendUserTrials runs the extension query: accounts without a trial are not
-// changed, and the ones it moved come back with their new end.
+// ExtendUserTrials runs the extension query. Every account it changed comes back
+// with its new end; an id with no account does not come back.
 func (t *pgxTx) ExtendUserTrials(ctx context.Context, userIDs []string, days int) ([]TrialExtended, error) {
 	ids := make([]pgtype.UUID, 0, len(userIDs))
 	for _, s := range userIDs {
@@ -865,7 +885,7 @@ func (t *pgxTx) ExtendUserTrials(ctx context.Context, userIDs []string, days int
 	}
 	out := make([]TrialExtended, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, TrialExtended{ID: uuidText(r.ID), TrialEndsAt: r.TrialEndsAt.Time})
+		out = append(out, TrialExtended{ID: uuidText(r.ID), TrialEndsAt: r.TrialEndsAt.Time, NewTrial: r.NewTrial})
 	}
 	return out, nil
 }
@@ -1143,6 +1163,10 @@ func (r *PgxReader) SearchWorkspaces(ctx context.Context, q WorkspaceSearch) ([]
 			ID: uuidText(row.ID), Name: row.Name, Slug: row.Slug, Status: row.Status, PlanKey: row.PlanKey,
 			TenantID: uuidText(row.TenantID), TenantName: row.TenantName, OwnerEmail: row.OwnerEmail,
 			MemberCount: row.MemberCount, CreatedAt: row.CreatedAt.Time,
+		}
+		if row.TrialEndsAt.Valid {
+			end := row.TrialEndsAt.Time
+			out[i].TrialEndsAt = &end
 		}
 	}
 	return out, nil

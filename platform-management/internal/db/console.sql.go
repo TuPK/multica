@@ -760,6 +760,7 @@ SELECT
     w.created_at,
     COALESCE(pw.status, 'active')::text AS status,
     COALESCE(ws.plan_key, 'free')::text AS plan_key,
+    (CASE WHEN ws.status = 'trialing' THEN ws.trial_end END)::timestamptz AS trial_ends_at,
     tw.tenant_id,
     COALESCE(tn.name, '')::text AS tenant_name,
     (SELECT count(*) FROM member m WHERE m.workspace_id = w.id)::bigint AS member_count,
@@ -815,6 +816,7 @@ type SearchWorkspacesRow struct {
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	Status      string             `json:"status"`
 	PlanKey     string             `json:"plan_key"`
+	TrialEndsAt pgtype.Timestamptz `json:"trial_ends_at"`
 	TenantID    pgtype.UUID        `json:"tenant_id"`
 	TenantName  string             `json:"tenant_name"`
 	MemberCount int64              `json:"member_count"`
@@ -823,7 +825,8 @@ type SearchWorkspacesRow struct {
 
 // The workspaces of the staff list, newest first (spec R6 section 3b.2). The
 // pattern matches name, slug, owner email and tenant name. A workspace without
-// a subscription is on the free plan, as the billing path reads it.
+// a subscription is on the free plan, as the billing path reads it. trial_ends_at
+// is the trial end of a trialing subscription, and null for any other.
 func (q *Queries) SearchWorkspaces(ctx context.Context, arg SearchWorkspacesParams) ([]SearchWorkspacesRow, error) {
 	rows, err := q.db.Query(ctx, searchWorkspaces,
 		arg.Pattern,
@@ -850,6 +853,7 @@ func (q *Queries) SearchWorkspaces(ctx context.Context, arg SearchWorkspacesPara
 			&i.CreatedAt,
 			&i.Status,
 			&i.PlanKey,
+			&i.TrialEndsAt,
 			&i.TenantID,
 			&i.TenantName,
 			&i.MemberCount,

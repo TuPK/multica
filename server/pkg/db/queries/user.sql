@@ -131,12 +131,19 @@ RETURNING *;
 SELECT trial_ends_at FROM "user" WHERE id = $1;
 
 -- name: ExtendUserTrials :many
--- Adds days to each trial. The new end counts from now when the trial already
--- ended, so an expired trial starts again from the extension. Accounts without
--- a trial (trial_ends_at IS NULL) are not changed: an extension never starts a
--- trial for an account that did not have one.
-UPDATE "user" SET
-    trial_ends_at = GREATEST(trial_ends_at, now()) + make_interval(days => sqlc.arg(days)::int),
+-- Sets each listed account's trial end to days from now when it has no trial,
+-- and adds days to the current trial otherwise. The base is the later of the
+-- current end and now, so an expired trial starts again from the extension.
+-- GREATEST skips NULL, so an account with no trial starts from now().
+-- Returns the accounts it changed; new_trial is true for an account that had no
+-- trial before. Ids with no account are not returned.
+UPDATE "user" u SET
+    trial_ends_at = GREATEST(u.trial_ends_at, now()) + make_interval(days => sqlc.arg(days)::int),
     updated_at = now()
-WHERE id = ANY(sqlc.arg(user_ids)::uuid[]) AND trial_ends_at IS NOT NULL
-RETURNING id, trial_ends_at;
+FROM (
+    SELECT id, trial_ends_at AS previous_end
+    FROM "user"
+    WHERE id = ANY(sqlc.arg(user_ids)::uuid[])
+) AS previous
+WHERE u.id = previous.id
+RETURNING u.id, u.trial_ends_at, (previous.previous_end IS NULL)::boolean AS new_trial;

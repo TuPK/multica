@@ -18,11 +18,13 @@ import { PageHeader } from "../components/PageHeader";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";
 import { EmptyState } from "../components/EmptyState";
+import { TrialCell } from "../components/TrialCell";
 import { TenantAccountMenu } from "./TenantAccountMenu";
 import { getApiErrorMessage } from "../api/client";
 import { useCreateTenant, useMe, useTenants } from "../api/hooks";
 import type { Tenant } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
 
@@ -203,32 +205,26 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
 
       {!isLoading && !isError && tenants.length > 0 && (
         <div className="space-y-4">
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="balanced" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("Name")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Workspaces")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Max workspaces")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Best plan")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Workspace status")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Last Activity")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                  <TableHeaderCell className="w-56">{t("Name")}</TableHeaderCell>
+                  <TableHeaderCell className="w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="w-28 text-right">{t("Max workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="w-24">{t("Best plan")}</TableHeaderCell>
+                  <TableHeaderCell className="w-48">{t("Workspace status")}</TableHeaderCell>
+                  <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
+                  <TableHeaderCell className="w-44">{t("Last Activity")}</TableHeaderCell>
+                  <TableHeaderCell className="w-20 text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {tenants.map((tenant: Tenant) => (
                   <TableRow key={tenant.id} onClick={() => onSelectTenant(tenant.id)}>
                     <TableCell>
-                      <div className="max-w-60 truncate font-medium text-foreground" title={tenant.name}>
-                        {tenant.name}
-                      </div>
-                      <div
-                        className="max-w-44 truncate font-mono text-caption text-muted-foreground"
-                        title={tenant.id}
-                      >
-                        {tenant.id}
-                      </div>
+                      <div className="min-w-44 break-words font-medium text-foreground">{tenant.name}</div>
+                      <div className="min-w-44 break-all font-mono text-caption text-muted-foreground">{tenant.id}</div>
                     </TableCell>
                     <TableCell className="text-right">
                       <div data-testid="tenant-workspace-count">
@@ -249,6 +245,14 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
                     </TableCell>
                     <TableCell>
                       <Text type="supporting">{statusSummaryText(tenant.status_summary)}</Text>
+                    </TableCell>
+                    <TableCell>
+                      <TrialCell endsAt={tenant.trial_ends_at} />
+                      {tenant.trialing_workspace_count > 0 && (
+                        <Text type="supporting" hasTabularNumbers>
+                          {t("{0} in trial", tenant.trialing_workspace_count)}
+                        </Text>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Text type="supporting" hasTabularNumbers>

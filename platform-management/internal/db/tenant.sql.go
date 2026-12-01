@@ -142,6 +142,8 @@ SELECT
     w.created_at,
     COALESCE(pw.status, 'active')::text AS status,
     COALESCE(s.plan_key, 'free')::text AS plan_key,
+    COALESCE(s.status, '')::text AS subscription_status,
+    s.trial_end,
     COALESCE(s.limit_overrides, '{}'::jsonb) AS limit_overrides,
     p.limits AS plan_limits,
     COALESCE(p.sort, 0)::int AS plan_sort,
@@ -166,23 +168,26 @@ ORDER BY tw.tenant_id, w.created_at, w.id
 `
 
 type ListTenantWorkspaceSummariesRow struct {
-	TenantID       pgtype.UUID        `json:"tenant_id"`
-	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
-	Name           string             `json:"name"`
-	Slug           string             `json:"slug"`
-	CreatedAt      pgtype.Timestamptz `json:"created_at"`
-	Status         string             `json:"status"`
-	PlanKey        string             `json:"plan_key"`
-	LimitOverrides []byte             `json:"limit_overrides"`
-	PlanLimits     []byte             `json:"plan_limits"`
-	PlanSort       int32              `json:"plan_sort"`
-	MemberCount    int64              `json:"member_count"`
-	OwnerID        pgtype.UUID        `json:"owner_id"`
-	OwnerEmail     pgtype.Text        `json:"owner_email"`
+	TenantID           pgtype.UUID        `json:"tenant_id"`
+	WorkspaceID        pgtype.UUID        `json:"workspace_id"`
+	Name               string             `json:"name"`
+	Slug               string             `json:"slug"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	Status             string             `json:"status"`
+	PlanKey            string             `json:"plan_key"`
+	SubscriptionStatus string             `json:"subscription_status"`
+	TrialEnd           pgtype.Timestamptz `json:"trial_end"`
+	LimitOverrides     []byte             `json:"limit_overrides"`
+	PlanLimits         []byte             `json:"plan_limits"`
+	PlanSort           int32              `json:"plan_sort"`
+	MemberCount        int64              `json:"member_count"`
+	OwnerID            pgtype.UUID        `json:"owner_id"`
+	OwnerEmail         pgtype.Text        `json:"owner_email"`
 }
 
 // One row per workspace of the given tenants, with the plan it is on, its limit
-// overrides, the limits of its plan and its owner. A workspace with no
+// overrides, the limits of its plan, its owner, and its subscription status and
+// trial end (the trial summary of the tenant). A workspace with no
 // subscription row is on the free plan. The plan limits are null when the plan
 // row is missing.
 func (q *Queries) ListTenantWorkspaceSummaries(ctx context.Context, tenantIds []pgtype.UUID) ([]ListTenantWorkspaceSummariesRow, error) {
@@ -202,6 +207,8 @@ func (q *Queries) ListTenantWorkspaceSummaries(ctx context.Context, tenantIds []
 			&i.CreatedAt,
 			&i.Status,
 			&i.PlanKey,
+			&i.SubscriptionStatus,
+			&i.TrialEnd,
 			&i.LimitOverrides,
 			&i.PlanLimits,
 			&i.PlanSort,

@@ -522,6 +522,8 @@ export const WorkspaceListItemSchema = z.object({
   owner_email: text,
   created_at: text,
   last_activity_at: text,
+  // Trial end of a trialing subscription (RFC 3339), or null for any other workspace.
+  trial_ends_at: z.string().nullish().transform((v) => v ?? null),
 });
 export type WorkspaceListItem = z.output<typeof WorkspaceListItemSchema>;
 
@@ -631,6 +633,9 @@ export const TenantSchema = z.object({
   max_workspaces: z.number().nullable().default(null),
   best_plan_key: text,
   status_summary: z.record(z.string(), z.number()).default({}),
+  // The earliest trial end among the tenant's trialing workspaces, or null when none is trialing.
+  trial_ends_at: z.string().nullish().transform((v) => v ?? null),
+  trialing_workspace_count: count,
   created_at: text,
   last_activity_at: text,
 });
@@ -646,6 +651,8 @@ export const TenantWorkspaceSchema = z.object({
   member_count: count,
   owner: z.object({ id: z.string(), email: text }).nullable().default(null),
   created_at: text,
+  // The workspace's trial end while it is trialing, or null.
+  trial_ends_at: z.string().nullish().transform((v) => v ?? null),
   ...usageFields,
 });
 export type TenantWorkspace = z.output<typeof TenantWorkspaceSchema>;
@@ -2056,10 +2063,14 @@ export function parseSignupApprovalList(data: unknown): SignupApprovalUser[] {
   ).users;
 }
 
-// POST /users/trial-extensions: the accounts whose trial moved, with their new end,
-// and the requested accounts that have no trial to extend.
+// POST /users/trial-extensions: the accounts whose trial was extended or started,
+// with their new end, and the requested ids that match no account.
 export const TrialExtensionResultSchema = z.object({
-  updated: z.array(z.object({ user_id: z.string(), trial_ends_at: z.string() })).default([]),
+  // new_trial is true when the account had no trial and the request started one.
+  updated: z
+    .array(z.object({ user_id: z.string(), trial_ends_at: z.string(), new_trial: z.boolean().default(false) }))
+    .default([]),
+  // Ids that match no account.
   skipped: z.array(z.string()).default([]),
 });
 export type TrialExtensionResult = z.output<typeof TrialExtensionResultSchema>;

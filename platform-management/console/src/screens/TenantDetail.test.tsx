@@ -100,6 +100,7 @@ const tenant = {
       member_count: 4,
       owner: { id: "u-1", email: "owner@example.com" },
       created_at: "2026-10-01T00:00:00Z",
+      trial_ends_at: "2999-01-10T00:00:00Z",
       usage_day: "2026-11-14",
       usage_members: 3,
       usage_agents: 2,
@@ -198,6 +199,17 @@ describe("TenantDetail screen", () => {
     const side = screen.getAllByText("Side workspace")[0]!.closest("tr") as HTMLElement;
     expect(within(side).getByTestId("workspace-usage").textContent).toBe("-");
     expect(within(screen.getAllByText("Main workspace")[0]!.closest("tr") as HTMLElement).getByTestId("workspace-usage")).toHaveTextContent("2.0 KB");
+  });
+
+  it("shows each workspace's trial end and days left, and a dash when it is not trialing", () => {
+    loaded(tenant);
+    render(<TenantDetail tenantId="t-1" onBack={vi.fn()} onSelectWorkspace={vi.fn()} />);
+    expect(screen.getByRole("columnheader", { name: "Trial" })).toBeInTheDocument();
+    const main = screen.getAllByText("Main workspace")[0]!.closest("tr") as HTMLElement;
+    expect(main).toHaveTextContent("days left");
+    const side = screen.getAllByText("Side workspace")[0]!.closest("tr") as HTMLElement;
+    expect(side).not.toHaveTextContent("days left");
+    expect(side).not.toHaveTextContent("Expired");
   });
 
   it("goes back to the tenant list", () => {

@@ -234,7 +234,8 @@ WHERE action = 'auth.login' AND actor_id = ANY(sqlc.arg('user_ids')::text[]);
 -- name: SearchWorkspaces :many
 -- The workspaces of the staff list, newest first (spec R6 section 3b.2). The
 -- pattern matches name, slug, owner email and tenant name. A workspace without
--- a subscription is on the free plan, as the billing path reads it.
+-- a subscription is on the free plan, as the billing path reads it. trial_ends_at
+-- is the trial end of a trialing subscription, and null for any other.
 SELECT
     w.id,
     w.name,
@@ -242,6 +243,7 @@ SELECT
     w.created_at,
     COALESCE(pw.status, 'active')::text AS status,
     COALESCE(ws.plan_key, 'free')::text AS plan_key,
+    (CASE WHEN ws.status = 'trialing' THEN ws.trial_end END)::timestamptz AS trial_ends_at,
     tw.tenant_id,
     COALESCE(tn.name, '')::text AS tenant_name,
     (SELECT count(*) FROM member m WHERE m.workspace_id = w.id)::bigint AS member_count,

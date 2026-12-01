@@ -25,17 +25,20 @@ type extendTrialsRequest struct {
 type trialExtension struct {
 	UserID      string `json:"user_id"`
 	TrialEndsAt string `json:"trial_ends_at"`
+	// NewTrial is true when the account had no trial and this request started one.
+	NewTrial bool `json:"new_trial"`
 }
 
 type extendTrialsResponse struct {
 	// Updated lists the accounts whose trial was extended, with the new end.
 	Updated []trialExtension `json:"updated"`
-	// Skipped lists the requested accounts that have no trial to extend.
+	// Skipped lists the requested ids that match no account.
 	Skipped []string `json:"skipped"`
 }
 
 // ExtendUserTrials handles POST /api/trial-extensions. It adds days to the trial
-// of each listed account. Package trial decides who may do it.
+// of each listed account, and starts a trial of that length for an account that
+// has none. Package trial decides who may do it.
 func (h *Handler) ExtendUserTrials(w http.ResponseWriter, r *http.Request) {
 	actor, err := util.ParseUUID(requestUserID(r))
 	if err != nil {
@@ -95,7 +98,7 @@ func (h *Handler) ExtendUserTrials(w http.ResponseWriter, r *http.Request) {
 	for _, row := range rows {
 		id := uuidToString(row.ID)
 		extended[id] = true
-		resp.Updated = append(resp.Updated, trialExtension{UserID: id, TrialEndsAt: timestampToString(row.TrialEndsAt)})
+		resp.Updated = append(resp.Updated, trialExtension{UserID: id, TrialEndsAt: timestampToString(row.TrialEndsAt), NewTrial: row.NewTrial})
 	}
 	// Compare the canonical ids, so an upper-case id in the request still matches its row.
 	for _, id := range userIDs {

@@ -10,9 +10,10 @@ import (
 
 // Trial extension (matrix action users.trial_extend). Only system_admin extends
 // trials from the console; the server's POST /api/trial-extensions is the same
-// rule for the app. A request names accounts and days; an account without a
-// trial is reported as skipped and not changed. Each account that moved gets one
-// audit row, written in the same transaction as the change.
+// rule for the app. A request names accounts and days. An account with a trial
+// is extended; an account with none starts a trial that ends days from now. An
+// id that matches no account is reported as skipped. Each account that changed
+// gets one audit row, written in the same transaction as the change.
 
 const (
 	maxTrialExtendUsers = 100
@@ -83,7 +84,11 @@ func (h *Handler) extendUserTrials(w http.ResponseWriter, r *http.Request) {
 				Action:     audit.ActionUserTrialExtended,
 				TargetType: targetUser,
 				TargetID:   t.ID,
-				Detail:     map[string]any{"days": body.Days, "trial_ends_at": t.TrialEndsAt.UTC().Format(time.RFC3339)},
+				Detail: map[string]any{
+					"days":          body.Days,
+					"trial_ends_at": t.TrialEndsAt.UTC().Format(time.RFC3339),
+					"new_trial":     t.NewTrial,
+				},
 			})); err != nil {
 				return err
 			}
@@ -99,7 +104,11 @@ func (h *Handler) extendUserTrials(w http.ResponseWriter, r *http.Request) {
 	extended := make(map[string]bool, len(moved))
 	for _, t := range moved {
 		extended[t.ID] = true
-		updated = append(updated, map[string]any{"user_id": t.ID, "trial_ends_at": t.TrialEndsAt.UTC().Format(time.RFC3339)})
+		updated = append(updated, map[string]any{
+			"user_id":       t.ID,
+			"trial_ends_at": t.TrialEndsAt.UTC().Format(time.RFC3339),
+			"new_trial":     t.NewTrial,
+		})
 	}
 	skipped := make([]string, 0)
 	for _, id := range ids {

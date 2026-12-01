@@ -659,21 +659,22 @@ func (t *fakeTx) UserIDByEmail(_ context.Context, email string) (string, bool, e
 }
 
 // ExtendUserTrials mirrors the query: an account with a trial moves to the later of
-// its end and now, plus the days; an account without a trial is not changed.
+// its end and now, plus the days; an account with no trial gets one that ends the
+// days from now. An id with no account is not changed.
 func (t *fakeTx) ExtendUserTrials(_ context.Context, userIDs []string, days int) ([]TrialExtended, error) {
 	var out []TrialExtended
 	for _, id := range userIDs {
-		end, ok := t.s.trialEnds[id]
-		if !ok {
+		if _, ok := t.s.users[id]; !ok {
 			continue
 		}
-		base := end
-		if base.Before(t0) {
-			base = t0
+		base := t0
+		prev, had := t.s.trialEnds[id]
+		if had && prev.After(base) {
+			base = prev
 		}
-		end = base.Add(time.Duration(days) * 24 * time.Hour)
+		end := base.Add(time.Duration(days) * 24 * time.Hour)
 		t.s.trialEnds[id] = end
-		out = append(out, TrialExtended{ID: id, TrialEndsAt: end})
+		out = append(out, TrialExtended{ID: id, TrialEndsAt: end, NewTrial: !had})
 	}
 	return out, nil
 }

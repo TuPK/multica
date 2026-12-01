@@ -20,11 +20,13 @@ import { StatusBadge } from "../components/StatusBadge";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorState } from "../components/ErrorState";
 import { EmptyState } from "../components/EmptyState";
+import { TrialCell } from "../components/TrialCell";
 import { CreateUserDialog } from "./CreateUserDialog";
 import { ExtendTrialDialog } from "./ExtendTrialDialog";
 import { useMe, useUsers } from "../api/hooks";
 import type { User } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface UsersProps {
   onSelectUser: (id: string) => void;
@@ -151,18 +153,18 @@ export function Users({ onSelectUser }: UsersProps) {
 
       {!isLoading && !isError && users.length > 0 && (
         <div className="space-y-4">
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="balanced" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  {canExtendTrial && <TableHeaderCell>{t("Select")}</TableHeaderCell>}
-                  <TableHeaderCell>{t("Email")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Name")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Workspaces")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Created")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Trial")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                  {canExtendTrial && <TableHeaderCell className="w-12">{t("Select")}</TableHeaderCell>}
+                  <TableHeaderCell className="w-64">{t("Email")}</TableHeaderCell>
+                  <TableHeaderCell className="w-40">{t("Name")}</TableHeaderCell>
+                  <TableHeaderCell className="w-32">{t("Status")}</TableHeaderCell>
+                  <TableHeaderCell className="w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="w-40">{t("Created")}</TableHeaderCell>
+                  <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
+                  <TableHeaderCell className="w-20 text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -180,15 +182,8 @@ export function Users({ onSelectUser }: UsersProps) {
                       </TableCell>
                     )}
                     <TableCell>
-                      <div className="max-w-60 truncate font-medium text-foreground" title={user.email}>
-                        {user.email}
-                      </div>
-                      <div
-                        className="max-w-44 truncate font-mono text-caption text-muted-foreground"
-                        title={user.id}
-                      >
-                        {user.id}
-                      </div>
+                      <div className="min-w-56 break-all font-medium text-foreground">{user.email}</div>
+                      <div className="break-all font-mono text-caption text-muted-foreground">{user.id}</div>
                     </TableCell>
                     <TableCell>
                       <Text type="body">{user.name || "-"}</Text>
@@ -239,30 +234,6 @@ export function Users({ onSelectUser }: UsersProps) {
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** The trial end date, with the days left, or "Expired" once it has passed. */
-export function TrialCell({ endsAt, now = Date.now() }: { endsAt: string | null; now?: number }) {
-  if (!endsAt) {
-    return <Text type="supporting">-</Text>;
-  }
-  const end = new Date(endsAt).getTime();
-  if (Number.isNaN(end)) {
-    return <Text type="supporting">-</Text>;
-  }
-  const daysLeft = Math.ceil((end - now) / DAY_MS);
-  return (
-    <div>
-      <Text type="body" hasTabularNumbers>
-        {new Date(endsAt).toLocaleDateString()}
-      </Text>
-      <Text type="supporting" className={daysLeft <= 0 ? "text-destructive" : "text-muted-foreground"}>
-        {daysLeft <= 0 ? t("Expired") : t("{0} days left", daysLeft)}
-      </Text>
     </div>
   );
 }

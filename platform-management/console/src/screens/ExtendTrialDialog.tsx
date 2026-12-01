@@ -26,15 +26,23 @@ interface ExtendTrialDialogProps {
   onDone: (message: string) => void;
 }
 
-/** The result line the users screen shows: the accounts extended and the ones with no trial. */
+/**
+ * The result line the users screen shows: the accounts that started a trial, the
+ * accounts whose trial was extended, and the ids that match no account.
+ */
 export function trialResultMessage(result: TrialExtensionResult, accounts: TrialAccount[]): string {
   const emailOf = (id: string) => accounts.find((a) => a.id === id)?.email ?? id;
+  const started = result.updated.filter((u) => u.new_trial).map((u) => emailOf(u.user_id));
+  const extended = result.updated.filter((u) => !u.new_trial).map((u) => emailOf(u.user_id));
   const parts: string[] = [];
-  if (result.updated.length > 0) {
-    parts.push(t("Trial extended for {0}.", result.updated.map((u) => emailOf(u.user_id)).join(", ")));
+  if (started.length > 0) {
+    parts.push(t("Trial started for {0}.", started.join(", ")));
+  }
+  if (extended.length > 0) {
+    parts.push(t("Trial extended for {0}.", extended.join(", ")));
   }
   if (result.skipped.length > 0) {
-    parts.push(t("No trial to extend for {0}.", result.skipped.map(emailOf).join(", ")));
+    parts.push(t("No account found for {0}.", result.skipped.map(emailOf).join(", ")));
   }
   return parts.join(" ");
 }
@@ -79,7 +87,9 @@ export function ExtendTrialDialog({ isOpen, onOpenChange, accounts, onDone }: Ex
       <form onSubmit={submit} className="space-y-4">
         <DialogHeader
           title={t("Extend trial")}
-          subtitle={t("Adds days to the trial of the selected accounts. An expired trial starts again from today.")}
+          subtitle={t(
+            "Adds days to the trial of the selected accounts. An account with no trial gets one that lasts this many days. An expired trial starts again from today.",
+          )}
         />
 
         <ul className="space-y-1 text-sm">

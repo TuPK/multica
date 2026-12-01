@@ -25,6 +25,9 @@ type WorkspaceRow struct {
 	// Usage is the workspace's newest daily usage row. The zero value means it
 	// has none.
 	Usage usage.Snapshot
+	// TrialEndsAt is the trial end of the workspace's subscription while it is
+	// trialing; nil otherwise.
+	TrialEndsAt *time.Time
 }
 
 // WorkspaceDetail is a workspace with its state record, notes count and owner.
@@ -69,9 +72,14 @@ type TenantRow struct {
 	// BestPlanKey is the plan of the workspace on the highest-ranked plan.
 	BestPlanKey string
 	// StatusSummary counts the tenant's workspaces by platform status.
-	StatusSummary  map[string]int64
-	CreatedAt      time.Time
-	LastActivityAt time.Time
+	StatusSummary map[string]int64
+	// TrialEndsAt is the earliest trial end among the tenant's trialing workspaces;
+	// nil when none is trialing.
+	TrialEndsAt *time.Time
+	// TrialingWorkspaces counts the tenant's workspaces whose subscription is trialing.
+	TrialingWorkspaces int64
+	CreatedAt          time.Time
+	LastActivityAt     time.Time
 }
 
 // TenantWorkspace is the summary of one workspace of a tenant.
@@ -85,6 +93,8 @@ type TenantWorkspace struct {
 	OwnerID     string
 	OwnerEmail  string
 	CreatedAt   time.Time
+	// TrialEndsAt is the trial end of a trialing workspace, or nil.
+	TrialEndsAt *time.Time
 	// Usage is the workspace's newest daily usage row; the zero value means it
 	// has none.
 	Usage usage.Snapshot
@@ -317,6 +327,8 @@ type WorkspaceListRow struct {
 	OwnerEmail  string
 	MemberCount int64
 	CreatedAt   time.Time
+	// TrialEndsAt is the trial end of a trialing subscription; nil otherwise.
+	TrialEndsAt *time.Time
 }
 
 // WorkspaceSearch is one page of the workspace list. Status, PlanKey and
@@ -449,8 +461,9 @@ type Tx interface {
 	// CreateUser inserts an approved account for a lower-cased email and returns
 	// its id. created is false when the email already has an account.
 	CreateUser(ctx context.Context, name, email string) (id string, created bool, err error)
-	// ExtendUserTrials adds days to the trial of each listed account that has one, and
-	// returns the accounts it moved with their new trial end.
+	// ExtendUserTrials starts a trial of days for each listed account that has none,
+	// and adds days to the trial of each other listed account. It returns the accounts
+	// it changed with their new trial end; an id with no account is not returned.
 	ExtendUserTrials(ctx context.Context, userIDs []string, days int) ([]TrialExtended, error)
 	// Account reads the account row and locks it.
 	Account(ctx context.Context, userID string) (a Account, found bool, err error)
@@ -507,8 +520,10 @@ type Runner interface {
 	InTx(ctx context.Context, fn func(Tx) error) error
 }
 
-// TrialExtended is an account whose trial an extension moved, with its new end.
+// TrialExtended is an account whose trial an extension set or moved, with its new end.
+// NewTrial is true when the account had no trial before the extension.
 type TrialExtended struct {
 	ID          string
 	TrialEndsAt time.Time
+	NewTrial    bool
 }

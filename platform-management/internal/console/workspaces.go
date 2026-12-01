@@ -56,6 +56,7 @@ func (h *Handler) listWorkspaces(w http.ResponseWriter, r *http.Request) {
 		out[i] = map[string]any{
 			"id": x.ID, "name": x.Name, "slug": x.Slug, "tenant_id": x.TenantID, "tenant_name": x.TenantName,
 			"status": x.Status, "plan_key": x.PlanKey, "member_count": x.MemberCount, "created_at": ts(x.CreatedAt),
+			"trial_ends_at": tsPtr(x.TrialEndsAt),
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"workspaces": out, "next_cursor": next})

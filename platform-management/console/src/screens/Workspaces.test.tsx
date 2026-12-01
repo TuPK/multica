@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Workspaces } from "./Workspaces";
 
@@ -156,6 +156,28 @@ describe("Workspaces screen", () => {
     // Open workspace detail
     fireEvent.click(screen.getByText("Acme Core").closest("tr")!);
     expect(onSelectWorkspace).toHaveBeenCalledWith("ws-1");
+  });
+
+  it("shows the days left of a trialing workspace in the Trial column", () => {
+    const inThreeDays = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    mockUseWorkspaces.mockReturnValue({
+      data: [{ ...sampleWorkspaces[0], trial_ends_at: inThreeDays }, sampleWorkspaces[1]],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: mockFetchNextPage,
+      isFetchingNextPage: false,
+    });
+
+    render(<Workspaces onSelectWorkspace={vi.fn()} userRole="system_admin" />);
+
+    expect(screen.getByRole("columnheader", { name: "Trial" })).toBeInTheDocument();
+    const trialing = screen.getByText("Acme Core").closest("tr");
+    expect(trialing).not.toBeNull();
+    expect(within(trialing as HTMLElement).getByText("3 days left")).toBeInTheDocument();
+    const other = screen.getByText("Beta Sandbox").closest("tr");
+    expect(within(other as HTMLElement).queryByText(/days left|Expired/)).not.toBeInTheDocument();
   });
 
   it("admin sees only the rows the API returns", () => {

@@ -152,7 +152,7 @@ function setup() {
 }
 
 const workspace = { id: "t1", name: "Acme", slug: "acme", status: "active", member_count: 2, created_at: "", last_activity_at: "" };
-const tenant = { id: "t1", name: "Acme", status: "active", workspace_count: 2, max_workspaces: 3, best_plan_key: "pro", status_summary: { active: 2 }, created_at: "", last_activity_at: "" };
+const tenant = { id: "t1", name: "Acme", status: "active", workspace_count: 2, max_workspaces: 3, best_plan_key: "pro", status_summary: { active: 2 }, trial_ends_at: null, trialing_workspace_count: 0, created_at: "", last_activity_at: "" };
 const user = { id: "u1", email: "a@example.com", name: "A", status: "active", memberships_count: 1, created_at: "" };
 const event = (id: string) => ({ id, workspace_id: "t1", actor_type: "staff", action: "note.added", created_at: "" });
 

@@ -119,7 +119,7 @@ func TestTenantDetailListsWorkspacesWithTheirSummary(t *testing.T) {
 	// Only these fields leave the console for a workspace (isolation rule I6).
 	wantKeys := map[string]bool{
 		"id": true, "name": true, "slug": true, "status": true, "plan_key": true, "member_count": true, "owner": true, "created_at": true,
-		"usage_day": true, "usage_members": true, "usage_agents": true, "usage_runtimes": true, "usage_issues_total": true,
+		"trial_ends_at": true, "usage_day": true, "usage_members": true, "usage_agents": true, "usage_runtimes": true, "usage_issues_total": true,
 		"usage_issues_created": true, "usage_tasks_run": true, "usage_storage_bytes": true,
 	}
 	for key := range first {
@@ -266,4 +266,32 @@ func TestAddAndUpdateStaffRequireAnExistingTenant(t *testing.T) {
 		t.Fatal("a refused request changed staff")
 	}
 	wantStatus(t, e.do(adminID, "PUT", "/api/platform/staff/"+suppID, `{"role":"admin","tenant_id":"`+tenantID+`"}`), 200)
+}
+
+// The tenant list carries the earliest trial end among its trialing workspaces and
+// how many of them are trialing; a tenant with none lists null and 0.
+func TestTenantListCarriesTheTrialSummary(t *testing.T) {
+	e := newEnv(t)
+	end := t0.Add(48 * time.Hour)
+	e.reader.tenantRows = []TenantRow{
+		{ID: "bbbbbbbb-0000-0000-0000-000000000001", Name: "A", Status: "active", WorkspaceCount: 2, BestPlanKey: "free",
+			StatusSummary: map[string]int64{"active": 2}, TrialEndsAt: &end, TrialingWorkspaces: 2, CreatedAt: t0, LastActivityAt: t0},
+		{ID: "bbbbbbbb-0000-0000-0000-000000000002", Name: "B", Status: "active", WorkspaceCount: 1, BestPlanKey: "pro",
+			StatusSummary: map[string]int64{"active": 1}, CreatedAt: t0.Add(-time.Hour), LastActivityAt: t0},
+	}
+	rows, _ := decode(t, e.do(suppID, "GET", "/api/platform/tenants", ""))["tenants"].([]any)
+	if len(rows) != 2 {
+		t.Fatalf("rows = %v", rows)
+	}
+	withTrial, _ := rows[0].(map[string]any)
+	noTrial, _ := rows[1].(map[string]any)
+	if withTrial["trial_ends_at"] != ts(end) || withTrial["trialing_workspace_count"] != float64(2) {
+		t.Fatalf("row with trialing workspaces = %v, want trial_ends_at %s and trialing_workspace_count 2", withTrial, ts(end))
+	}
+	if v, present := noTrial["trial_ends_at"]; !present || v != nil {
+		t.Fatalf("tenant without trialing workspaces: trial_ends_at = %v (present %v), want null", v, present)
+	}
+	if noTrial["trialing_workspace_count"] != float64(0) {
+		t.Fatalf("trialing_workspace_count = %v, want 0", noTrial["trialing_workspace_count"])
+	}
 }

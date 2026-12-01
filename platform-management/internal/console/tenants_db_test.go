@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/TuPK/multica/platform-management/internal/staff"
 )
@@ -221,5 +222,87 @@ func TestOverviewCountsWorkspacesWithoutTenant(t *testing.T) {
 	f.workspace(owner, member) // with its tenant
 	if got := count(); got != before+1 {
 		t.Errorf("workspaces_without_tenant = %v, want %v: a workspace with a tenant is not counted", got, before+1)
+	}
+}
+
+// The trial summary comes from the subscriptions: a tenant lists the earliest end of
+// its trialing workspaces and how many are trialing; a workspace lists its own trial
+// end only while it is trialing. Ends are set in SQL so the test does not depend on
+// the clock.
+func TestTrialSummaryOfTenantAndWorkspaceComesFromTrialingSubscriptions(t *testing.T) {
+	f := newDBFixture(t)
+	adminID, _ := f.staffUser(staff.RoleSystemAdmin)
+	token := "trial" + randomHex(t)[:10]
+	tenant := f.namedTenant("Trial summary " + token)
+	owner, _ := f.user("owner")
+	member, _ := f.user("member")
+	plan := f.plan("2", 10)
+	later := f.workspaceIn(tenant, owner, member)
+	sooner := f.workspaceIn(tenant, owner, member)
+	paid := f.workspaceIn(tenant, owner, member)
+	f.exec(`INSERT INTO workspace_subscription (workspace_id, plan_key, status, version, trial_end)
+		VALUES ($1, $2, 'trialing', 1, now() + interval '10 days')`, later, plan)
+	f.exec(`INSERT INTO workspace_subscription (workspace_id, plan_key, status, version, trial_end)
+		VALUES ($1, $2, 'trialing', 1, now() + interval '3 days')`, sooner, plan)
+	f.subscribe(paid, plan, `{}`)
+
+	var soonerEnd, laterEnd time.Time
+	if err := f.pool.QueryRow(context.Background(),
+		`SELECT trial_end FROM workspace_subscription WHERE workspace_id = $1`, sooner).Scan(&soonerEnd); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.pool.QueryRow(context.Background(),
+		`SELECT trial_end FROM workspace_subscription WHERE workspace_id = $1`, later).Scan(&laterEnd); err != nil {
+		t.Fatal(err)
+	}
+	parse := func(v any) time.Time {
+		t.Helper()
+		s, ok := v.(string)
+		if !ok {
+			t.Fatalf("trial_ends_at = %v, want a timestamp", v)
+		}
+		got, err := time.Parse(time.RFC3339Nano, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+
+	row := tenantIDsOf(f.getJSON(adminID, "/api/platform/tenants?limit=100&q="+token))[tenant]
+	if row == nil {
+		t.Fatalf("tenant %s not in the list", tenant)
+	}
+	if got := parse(row["trial_ends_at"]); !got.Equal(soonerEnd) {
+		t.Errorf("tenant trial_ends_at = %s, want the earliest trial end %s", got, soonerEnd)
+	}
+	if row["trialing_workspace_count"] != float64(2) {
+		t.Errorf("trialing_workspace_count = %v, want 2 (the paid workspace is not trialing)", row["trialing_workspace_count"])
+	}
+
+	list := f.getJSON(adminID, "/api/platform/workspaces?limit=100&tenant_id="+tenant)
+	byID := map[string]map[string]any{}
+	for _, r := range list["workspaces"].([]any) {
+		m := r.(map[string]any)
+		byID[m["id"].(string)] = m
+	}
+	if got := parse(byID[later]["trial_ends_at"]); !got.Equal(laterEnd) {
+		t.Errorf("workspace trial_ends_at = %s, want its own trial end %s", got, laterEnd)
+	}
+	if byID[paid]["trial_ends_at"] != nil {
+		t.Errorf("paid workspace trial_ends_at = %v, want null", byID[paid]["trial_ends_at"])
+	}
+
+	// The tenant detail carries the same per-workspace trial end, for the Trial column.
+	detail := f.getJSON(adminID, "/api/platform/tenants/"+tenant)
+	detailByID := map[string]map[string]any{}
+	for _, r := range detail["workspaces"].([]any) {
+		m := r.(map[string]any)
+		detailByID[m["id"].(string)] = m
+	}
+	if got := parse(detailByID[later]["trial_ends_at"]); !got.Equal(laterEnd) {
+		t.Errorf("tenant detail workspace trial_ends_at = %s, want %s", got, laterEnd)
+	}
+	if detailByID[paid]["trial_ends_at"] != nil {
+		t.Errorf("tenant detail paid workspace trial_ends_at = %v, want null", detailByID[paid]["trial_ends_at"])
 	}
 }

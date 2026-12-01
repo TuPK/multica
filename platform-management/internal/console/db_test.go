@@ -678,8 +678,11 @@ func TestDBOverviewCountsWorkspacesByPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := after.ByPlan["free"] - before.ByPlan["free"]; got != 1 {
-		t.Errorf("free grew by %d, want 1 (the workspace with no row)", got)
+	// The overview counts every workspace of the shared test database, so other
+	// writers can add free workspaces in the same window. The unique plan key below
+	// is this test's own; for free, the workspace with no row must be counted at least once.
+	if got := after.ByPlan["free"] - before.ByPlan["free"]; got < 1 {
+		t.Errorf("free grew by %d, want at least 1 (the workspace with no row)", got)
 	}
 	if after.ByPlan[key] != 1 {
 		t.Errorf("by_plan[%s] = %d, want 1", key, after.ByPlan[key])

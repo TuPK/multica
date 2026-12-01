@@ -3,6 +3,7 @@ package console
 import (
 	"net/http"
 	"testing"
+	"time"
 )
 
 // Spec R6 section 3b.2 (QT2): GET /workspaces lists every workspace for the
@@ -75,5 +76,27 @@ func TestWorkspaceExportIsQueuedOnceAndRefusedWhenRunningOrDeleting(t *testing.T
 	wantCode(t, e.do(tadminID, "POST", path, "{}"), 409, "workspace_state_conflict")
 	if len(e.store.exports) != 1 {
 		t.Fatalf("a refused export wrote a row")
+	}
+}
+
+// A workspace on a trialing subscription lists its trial end; any other workspace lists null.
+func TestWorkspaceListCarriesTheTrialEnd(t *testing.T) {
+	e := newEnv(t)
+	end := t0.Add(72 * time.Hour)
+	e.reader.workspaceList = []WorkspaceListRow{
+		{ID: wsID, Name: "Acme", Slug: "acme", TenantID: tenantID, Status: "active", PlanKey: "free", CreatedAt: t0, TrialEndsAt: &end},
+		{ID: foreignWSID, Name: "Far", Slug: "far", TenantID: otherTenantID, Status: "active", PlanKey: "pro", CreatedAt: t0},
+	}
+	rows, _ := decode(t, e.do(adminID, "GET", "/api/platform/workspaces", ""))["workspaces"].([]any)
+	if len(rows) != 2 {
+		t.Fatalf("rows = %v", rows)
+	}
+	trialing, _ := rows[0].(map[string]any)
+	paid, _ := rows[1].(map[string]any)
+	if trialing["trial_ends_at"] != ts(end) {
+		t.Fatalf("trial_ends_at = %v, want %s", trialing["trial_ends_at"], ts(end))
+	}
+	if v, present := paid["trial_ends_at"]; !present || v != nil {
+		t.Fatalf("workspace without a trial: trial_ends_at = %v (present %v), want null", v, present)
 	}
 }

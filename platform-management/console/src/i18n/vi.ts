@@ -227,6 +227,7 @@ export const vi: Record<string, string> = {
   "Create plan": "Tạo gói",
   "Created": "Đã tạo",
   "{0} days left": "Còn {0} ngày",
+  "{0} in trial": "{0} đang dùng thử",
   "Created At": "Thời điểm tạo",
   "Created By": "Người tạo",
   "CSV (.csv)": "CSV (.csv)",
@@ -1205,12 +1206,13 @@ export const vi: Record<string, string> = {
   "This workspace already belongs to {0}.": "Không gian làm việc này đã thuộc {0}.",
   "Failed to assign workspace to tenant": "Không thể gán không gian làm việc vào tenant",
   "Extend trial": "Gia hạn dùng thử",
-  "Adds days to the trial of the selected accounts. An expired trial starts again from today.": "Cộng thêm số ngày vào thời gian dùng thử của các tài khoản đã chọn. Tài khoản đã hết hạn sẽ được tính lại từ hôm nay.",
+  "Adds days to the trial of the selected accounts. An account with no trial gets one that lasts this many days. An expired trial starts again from today.": "Cộng thêm số ngày vào thời gian dùng thử của các tài khoản đã chọn. Tài khoản chưa có dùng thử sẽ được cấp dùng thử đủ số ngày này. Tài khoản đã hết hạn sẽ được tính lại từ hôm nay.",
   "Days": "Số ngày",
   "Select": "Chọn",
   "Select {0}": "Chọn {0}",
+  "Trial started for {0}.": "Đã cấp dùng thử cho {0}.",
   "Trial extended for {0}.": "Đã gia hạn dùng thử cho {0}.",
-  "No trial to extend for {0}.": "Không có dùng thử để gia hạn cho {0}.",
+  "No account found for {0}.": "Không tìm thấy tài khoản {0}.",
   "Failed to extend the trial": "Không thể gia hạn dùng thử",
 
   // Managed agents (Phase 1)

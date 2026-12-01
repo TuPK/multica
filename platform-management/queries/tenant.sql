@@ -72,7 +72,8 @@ WHERE t.id = sqlc.arg('id')
 
 -- name: ListTenantWorkspaceSummaries :many
 -- One row per workspace of the given tenants, with the plan it is on, its limit
--- overrides, the limits of its plan and its owner. A workspace with no
+-- overrides, the limits of its plan, its owner, and its subscription status and
+-- trial end (the trial summary of the tenant). A workspace with no
 -- subscription row is on the free plan. The plan limits are null when the plan
 -- row is missing.
 SELECT
@@ -83,6 +84,8 @@ SELECT
     w.created_at,
     COALESCE(pw.status, 'active')::text AS status,
     COALESCE(s.plan_key, 'free')::text AS plan_key,
+    COALESCE(s.status, '')::text AS subscription_status,
+    s.trial_end,
     COALESCE(s.limit_overrides, '{}'::jsonb) AS limit_overrides,
     p.limits AS plan_limits,
     COALESCE(p.sort, 0)::int AS plan_sort,
