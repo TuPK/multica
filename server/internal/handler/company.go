@@ -88,21 +88,6 @@ func defaultCompanyFloorName(floors []db.CompanyFloor) string {
 	}
 }
 
-// admitsOneMore reports whether the plan admits one more resource of the gate.
-// A refusal is an answer, not an error, so the caller can leave the squad
-// unseated. The caller must hold the transaction the count runs in.
-func admitsOneMore(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, policy planlimit.Policy, count planlimit.CountFunc) (bool, error) {
-	err := policy.Admit(ctx, q, workspaceID, 1, count)
-	if err == nil {
-		return true, nil
-	}
-	var reached *planlimit.ReachedError
-	if errors.As(err, &reached) {
-		return false, nil
-	}
-	return false, err
-}
-
 // companyAutoSeat is where a new squad lands.
 type companyAutoSeat struct {
 	Floor db.CompanyFloor
@@ -113,15 +98,15 @@ type companyAutoSeat struct {
 
 // pickCompanyAutoSeat returns the lowest free slot on the lowest floor,
 // creating a floor when every existing one is full. It returns nil, nil when
-// the workspace is at the floor cap with every seat taken, or when the plan has
-// no room left for the squad or a floor for it: the squad is then created
-// unseated. The caller must hold LockCompanyLayout. floorName names the floor
-// only when one has to be created. floors and rooms are the plan's gates, read
-// before the transaction; a zero Policy is off.
+// the workspace is at the floor cap with every seat taken: the squad is then
+// created unseated. A plan refusal of a room, or of the new floor that the seat
+// needs, is a *planlimit.ReachedError, so the creation is refused. The caller
+// must hold LockCompanyLayout. floorName names the floor only when one has to
+// be created. floors and rooms are the plan's gates, read before the
+// transaction; a zero Policy is off.
 func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, floorName string, floors, rooms planlimit.Policy) (*companyAutoSeat, error) {
-	// The squad takes a room whichever floor it lands on. A refusal leaves it unseated.
-	roomOK, err := admitsOneMore(ctx, q, workspaceID, rooms, planlimit.CountRooms(q, workspaceID))
-	if err != nil || !roomOK {
+	// The squad takes a room whichever floor it lands on.
+	if err := rooms.Admit(ctx, q, workspaceID, 1, planlimit.CountRooms(q, workspaceID)); err != nil {
 		return nil, err
 	}
 	floorList, err := q.ListCompanyFloors(ctx, workspaceID)
@@ -152,8 +137,7 @@ func pickCompanyAutoSeat(ctx context.Context, q *db.Queries, workspaceID pgtype.
 		return nil, nil
 	}
 	// The new floor counts against the floors limit before it is made.
-	floorOK, err := admitsOneMore(ctx, q, workspaceID, floors, planlimit.CountFloors(q, workspaceID))
-	if err != nil || !floorOK {
+	if err := floors.Admit(ctx, q, workspaceID, 1, planlimit.CountFloors(q, workspaceID)); err != nil {
 		return nil, err
 	}
 	if floorName == "" {

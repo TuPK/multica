@@ -548,6 +548,9 @@ func (h *Handler) CreateSquad(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "this agent already leads another squad; an agent can lead only one squad")
 		return
 	}
+	if writePlanLimitReached(w, err) {
+		return
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to create squad")
 		return

@@ -105,9 +105,9 @@ func TestPlanLimitRoomsSeatAndMove(t *testing.T) {
 	}
 }
 
-// Creating a squad past the rooms limit does not refuse the squad: it stays
-// unseated, and no floor is made for it.
-func TestPlanLimitRoomsAutoSeatLeavesTheSquadUnseated(t *testing.T) {
+// Creating a squad past the rooms limit is a 402 and writes no squad: a squad
+// holds one room, so the squad count is the room count.
+func TestPlanLimitRoomsAutoSeatRefusesTheSquad(t *testing.T) {
 	requireCompanyDB(t)
 	ws := planLimitWorkspace(t)
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateRooms: 1, entitlement.GateFloors: 5})
@@ -116,18 +116,20 @@ func TestPlanLimitRoomsAutoSeatLeavesTheSquadUnseated(t *testing.T) {
 	if first.FloorID == nil || first.CompanySlot == nil {
 		t.Fatalf("the first squad takes the one room, got %v/%v", first.FloorID, first.CompanySlot)
 	}
-	second := createSquadIn(t, ws, "Auto second")
-	if second.FloorID != nil || second.CompanySlot != nil {
-		t.Fatalf("the second squad is past the rooms limit, got seat %v/%v", second.FloorID, second.CompanySlot)
+	leader := dbfx.Agent(t, "Auto second-leader", dbfx.Runtime(t, "Auto second-runtime", testutil.Cols{"workspace_id": ws}), testutil.Cols{"workspace_id": ws})
+	wantPlanLimit(t, testutil.Call(t, testHandler.CreateSquad, floorReq("", ws, http.MethodPost, "/api/squads",
+		map[string]any{"name": "Auto second", "leader_id": leader}, nil)), "rooms", 1, 1)
+	if n := dbfx.Count(t, `SELECT count(*) FROM squad WHERE workspace_id = $1 AND archived_at IS NULL`, ws); n != 1 {
+		t.Fatalf("squads = %d, want 1: a refused squad must not be written", n)
 	}
 	if n := companyWorkspaceFloors(t, ws); n != 1 {
-		t.Fatalf("floors = %d, want 1: a squad past the rooms limit makes no floor", n)
+		t.Fatalf("floors = %d, want 1: a refused squad makes no floor", n)
 	}
 }
 
-// A new floor for an auto-seated squad needs a floor under the floors limit:
-// past it the squad stays unseated.
-func TestPlanLimitFloorsAutoSeatStopsAtTheFloorLimit(t *testing.T) {
+// A squad that needs a new floor past the floors limit is refused with the
+// floors gate; the squad count stays at what the floors hold.
+func TestPlanLimitFloorsAutoSeatRefusesAtTheFloorLimit(t *testing.T) {
 	requireCompanyDB(t)
 	ws := planLimitWorkspace(t)
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateFloors: 1, entitlement.GateRooms: 20})
@@ -135,9 +137,11 @@ func TestPlanLimitFloorsAutoSeatStopsAtTheFloorLimit(t *testing.T) {
 	for i := 0; i < companySlotsPerFloor; i++ {
 		createSquadIn(t, ws, "Fill "+string(rune('a'+i)))
 	}
-	seventh := createSquadIn(t, ws, "Overflow")
-	if seventh.FloorID != nil || seventh.CompanySlot != nil {
-		t.Fatalf("the seventh squad needs a second floor, which the limit refuses; got seat %v/%v", seventh.FloorID, seventh.CompanySlot)
+	leader := dbfx.Agent(t, "Overflow-leader", dbfx.Runtime(t, "Overflow-runtime", testutil.Cols{"workspace_id": ws}), testutil.Cols{"workspace_id": ws})
+	wantPlanLimit(t, testutil.Call(t, testHandler.CreateSquad, floorReq("", ws, http.MethodPost, "/api/squads",
+		map[string]any{"name": "Overflow", "leader_id": leader}, nil)), "floors", 1, 1)
+	if n := dbfx.Count(t, `SELECT count(*) FROM squad WHERE workspace_id = $1 AND archived_at IS NULL`, ws); n != companySlotsPerFloor {
+		t.Fatalf("squads = %d, want %d: a refused squad must not be written", n, companySlotsPerFloor)
 	}
 	if n := companyWorkspaceFloors(t, ws); n != 1 {
 		t.Fatalf("floors = %d, want 1", n)
