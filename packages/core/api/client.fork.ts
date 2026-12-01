@@ -24,6 +24,7 @@ import type { FlowDraft, FlowValidationResponse, CompleteIssueFlowStepRequest } 
 import type { PackPreview } from "../types/pack";
 import type { CreateQuotaRequestInput, QuotaRequest, QuotaRequestListResponse } from "../types/quota-request";
 import { createSafeId } from "../utils";
+import { EMPTY_TRIAL_EXTENSION_RESULT, TrialExtensionResultSchema, type ExtendUserTrialsInput, type TrialExtensionResult } from "./schemas.fork";
 import { parseWithFallback } from "./schema";
 import { attentionOpenedHeaders } from "./attention-opened";
 import { LoginAttemptSchema, LoginResponseSchema, type LoginAttempt } from "./login-schemas";
@@ -423,6 +424,24 @@ export abstract class ForkApiMethods {
       QuotaRequestSchema,
       EMPTY_QUOTA_REQUEST,
       { endpoint: "POST /api/workspaces/{id}/quota-requests" },
+    );
+  }
+  // Trial extension (tenant admins and system admins). A refused request throws the
+  // ApiError; errorCode() reads its stable code.
+  async extendUserTrials(input: ExtendUserTrialsInput): Promise<TrialExtensionResult> {
+    const raw = await this.fetch<unknown>("/api/trial-extensions", {
+      method: "POST",
+      body: JSON.stringify({
+        user_ids: input.userIds,
+        days: input.days,
+        workspace_id: input.workspaceId,
+      }),
+    });
+    return parseWithFallback<TrialExtensionResult>(
+      raw,
+      TrialExtensionResultSchema,
+      EMPTY_TRIAL_EXTENSION_RESULT,
+      { endpoint: "POST /api/trial-extensions" },
     );
   }
   // Single sign-on (platform spec 6.3). A body that does not match the contract

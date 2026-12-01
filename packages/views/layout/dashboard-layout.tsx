@@ -12,6 +12,7 @@ import { CompactNavSheet } from "./compact-nav-sheet";
 import { DashboardGuard } from "./dashboard-guard";
 import { ConsentGate } from "../legal/consent-gate";
 import { DeletionGate } from "../account/deletion-gate";
+import { TrialExpiredGate } from "../trial/trial-expired-gate";
 import { NavigationProgress } from "./navigation-progress";
 import { ShellRouteDataPrefetch } from "./route-data-prefetch";
 import { SpacePanel } from "./space-panel";
@@ -58,6 +59,7 @@ export function DashboardLayout({
       >
         <ConsentGate />
         <DeletionGate />
+        <TrialExpiredGate />
         {/* Fills the screen with its content inside the safe area, so the
             strips match what borders them: the card below `md`, where it is
             the whole window, the app shell from `md` up. `data-app-shell`

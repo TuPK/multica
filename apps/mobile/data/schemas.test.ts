@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseWithFallback } from "@/lib/parse-response";
 import {
+  UserSchema,
   MemberListSchema,
   MemberWithUserSchema,
   ProjectSchema,
@@ -107,5 +108,32 @@ describe("MemberWithUserSchema role", () => {
   });
   it("falls back to viewer for an unknown role (fail-closed)", () => {
     expect(MemberWithUserSchema.parse({ ...member, role: "superuser" }).role).toBe("viewer");
+  });
+});
+
+describe("UserSchema trial fields", () => {
+  const base = { id: "user-1", name: "Ana", email: "ana@example.test" };
+
+  it("reads an older server without trial keys as not expired", () => {
+    const user = UserSchema.parse(base);
+    expect(user.trial_expired).toBe(false);
+    expect(user.trial_ends_at).toBeUndefined();
+  });
+
+  it("passes the server's trial state through", () => {
+    const user = UserSchema.parse({
+      ...base,
+      trial_ends_at: "2026-03-17T00:00:00Z",
+      trial_expired: true,
+    });
+    expect(user.trial_expired).toBe(true);
+    expect(user.trial_ends_at).toBe("2026-03-17T00:00:00Z");
+  });
+
+  it("reads a malformed flag as not expired instead of dropping the user", () => {
+    const user = UserSchema.parse({ ...base, trial_expired: "yes", trial_ends_at: 12 });
+    expect(user.id).toBe("user-1");
+    expect(user.trial_expired).toBe(false);
+    expect(user.trial_ends_at).toBeUndefined();
   });
 });

@@ -20,5 +20,20 @@
     "breadcrumb_fallback": "Membre",
     "not_found_title": "Membre introuvable",
     "not_found_description": "Ce membre a peut-être quitté l'espace de travail."
+  },
+  "trial_extension": {
+    "button": "Prolonger l'essai",
+    "title": "Prolonger l'essai",
+    "description": "Ajoute des jours à l'essai des comptes sélectionnés. Un essai expiré repart à partir d'aujourd'hui.",
+    "days_label": "Jours",
+    "accounts_label": "Comptes",
+    "submit": "Prolonger",
+    "success": "Essai prolongé pour {{names}}.",
+    "skipped": "Aucun essai à prolonger pour {{names}}. Seuls les comptes en essai peuvent être prolongés.",
+    "error_forbidden": "Seul un administrateur système, ou un propriétaire ou administrateur d'un espace de travail professionnel, peut prolonger un essai.",
+    "error_needs_business": "Les essais ne peuvent être prolongés que dans un espace de travail professionnel vérifié.",
+    "error_not_in_workspace": "Tous les comptes sélectionnés doivent être membres de cet espace de travail.",
+    "error_generic": "L'essai n'a pas pu être prolongé. Réessayez.",
+    "days_invalid": "Saisissez un nombre entier de jours entre 1 et 365."
   }
 }

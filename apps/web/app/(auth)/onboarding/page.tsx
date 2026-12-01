@@ -10,6 +10,7 @@ import {
 } from "@delegora/core/paths";
 import { useWorkspaceList } from "@delegora/core/workspace";
 import { CliInstallInstructions, OnboardingFlow } from "@delegora/views/onboarding";
+import { TrialExpiredGate } from "@delegora/views/trial/trial-expired-gate";
 
 /**
  * Web shell for the onboarding flow. The route is the platform chrome on
@@ -69,6 +70,7 @@ export default function OnboardingPage() {
   // wide two-column hero, all other steps wrap themselves at max-w-xl.
   return (
     <div className="h-full overflow-y-auto bg-background">
+      <TrialExpiredGate />
       <OnboardingFlow
         onComplete={(ws, destination) => {
           completingRef.current = true;

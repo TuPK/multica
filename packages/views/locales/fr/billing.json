@@ -559,5 +559,12 @@
     "refresh": "Actualiser",
     "paging": "page {{page}} / {{totalPages}} · {{total}} au total",
     "date_dash": "—"
+  },
+  "trial_expired": {
+    "title": "Votre essai gratuit est terminé",
+    "description": "Choisissez une offre pour continuer à utiliser Delegora. L'accès est rétabli dès qu'une offre payante est active.",
+    "sign_out": "Se déconnecter",
+    "create_title": "Créez un espace de travail pour choisir une offre",
+    "create_description": "Les offres s'achètent pour un espace de travail. Créez-en un, puis choisissez une offre."
   }
 }

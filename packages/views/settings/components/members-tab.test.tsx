@@ -39,7 +39,10 @@ const data = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   memberLimit: null as Record<string, unknown> | null,
   invitationsLoaded: true,
+  billingProfile: null as Record<string, unknown> | null,
 }));
+// The signed-in user. A test sets system-admin or other flags on it.
+const authUser = vi.hoisted(() => ({ value: { id: "user-1" } as Record<string, unknown> }));
 const mockInvalidateQueries = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 const mockUseQuery = vi.hoisted(() =>
@@ -57,6 +60,7 @@ const mockUseQuery = vi.hoisted(() =>
     if (key.includes("share-links")) return { data: data.shareLinks };
     if (key.includes("members")) return { data: data.members, isSuccess: true };
     if (key.includes("projects")) return { data: [] };
+    if (key.includes('"profile"')) return { data: data.billingProfile };
     return { data: data.summary };
   }),
 );
@@ -77,6 +81,9 @@ vi.mock("@delegora/core/billing", async (importOriginal) => ({
   workspaceSubscriptionSummaryOptions: (wsId: string) => ({
     queryKey: ["billing", wsId, "summary"],
   }),
+  workspaceBillingProfileOptions: (wsId: string) => ({
+    queryKey: ["billing", wsId, "profile"],
+  }),
 }));
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("@delegora/core/paths", () => ({
@@ -87,7 +94,11 @@ vi.mock("@delegora/core/api", async (importOriginal) => ({
   api: { createMember: mockCreateMember, updateMember: mockUpdateMember, revokeInvitation: mockRevokeInvitation },
 }));
 vi.mock("@delegora/core/auth", () => {
-  const state = { user: { id: "user-1" } };
+  const state = {
+    get user() {
+      return authUser.value;
+    },
+  };
   const useAuthStore = Object.assign(
     (selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state),
     { getState: () => state },
@@ -172,6 +183,8 @@ beforeEach(() => {
   data.summary = null;
   data.memberLimit = null;
   data.invitationsLoaded = true;
+  data.billingProfile = null;
+  authUser.value = { id: "user-1" };
   localStorage.clear();
   configStore.getState().setFeatureFlags({});
 });
@@ -613,4 +626,54 @@ describe("MembersTab guest members and guest invitations", () => {
     expect(screen.queryByRole("button", { name: "Invite member" })).toBeNull();
   });
 
+});
+
+describe("MembersTab trial extension", () => {
+  beforeEach(() => {
+    data.members = [
+      member("user-1", "Ada Lovelace", "owner"),
+      member("user-2", "Grace Hopper", "member"),
+    ];
+    configStore.getState().setFeatureFlags({ [BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG]: true });
+  });
+
+  it("opens the trial dialog from the members header for an owner of a business workspace", async () => {
+    data.billingProfile = { accountKind: "business" };
+    renderWithI18n(<MembersTab />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Extend trial" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Extend trial" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("checkbox", { name: /Grace Hopper/ })).toBeInTheDocument();
+  });
+
+  it("gives an owner of an individual workspace no trial control", () => {
+    data.billingProfile = { accountKind: "individual" };
+    renderWithI18n(<MembersTab />);
+
+    expect(screen.queryByRole("button", { name: "Extend trial" })).toBeNull();
+  });
+
+  it("gives a system admin the trial control in any workspace", async () => {
+    authUser.value = { id: "user-1", is_platform_system_admin: true };
+    data.billingProfile = { accountKind: "individual" };
+    renderWithI18n(<MembersTab />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Extend trial" }));
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("gives a plain member no trial control even in a business workspace", () => {
+    data.myPermissions = { role: "member", permissions: [] };
+    data.members = [
+      member("user-1", "Ada Lovelace", "member"),
+      member("user-2", "Grace Hopper", "owner"),
+    ];
+    data.billingProfile = { accountKind: "business" };
+    renderWithI18n(<MembersTab />);
+
+    expect(screen.queryByRole("button", { name: "Extend trial" })).toBeNull();
+  });
 });

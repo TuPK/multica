@@ -19,5 +19,20 @@
     "breadcrumb_fallback": "成員",
     "not_found_title": "未找到該成員",
     "not_found_description": "該成員可能已經離開工作區。"
+  },
+  "trial_extension": {
+    "button": "延長試用",
+    "title": "延長試用",
+    "description": "為所選帳號的試用期增加天數。已到期的試用將從今天重新計算。",
+    "days_label": "天數",
+    "accounts_label": "帳號",
+    "submit": "延長",
+    "success": "已為 {{names}} 延長試用。",
+    "skipped": "{{names}} 沒有可延長的試用。只能延長試用中的帳號。",
+    "error_forbidden": "只有系統管理員，或企業工作區的擁有者和管理員，可以延長試用。",
+    "error_needs_business": "只能在已驗證的企業工作區中延長試用。",
+    "error_not_in_workspace": "所選帳號都必須是此工作區的成員。",
+    "error_generic": "無法延長試用，請重試。",
+    "days_invalid": "請輸入 1 到 365 之間的整數天數。"
   }
 }

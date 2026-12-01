@@ -546,5 +546,12 @@
     "refresh": "새로고침",
     "paging": "{{page}} / {{totalPages}} 페이지 · 총 {{total}}개",
     "date_dash": "—"
+  },
+  "trial_expired": {
+    "title": "무료 체험이 종료되었습니다",
+    "description": "Delegora를 계속 사용하려면 요금제를 선택하세요. 유료 요금제가 활성화되면 다시 이용할 수 있습니다.",
+    "sign_out": "로그아웃",
+    "create_title": "요금제를 선택하려면 워크스페이스를 만드세요",
+    "create_description": "요금제는 워크스페이스 단위로 구매합니다. 워크스페이스를 만든 뒤 요금제를 선택하세요."
   }
 }

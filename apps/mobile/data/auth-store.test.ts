@@ -84,6 +84,8 @@ describe("useAuthStore", () => {
       language: null,
       profile_description: "",
       timezone: null,
+      approval_status: "approved" as const,
+      is_platform_staff: false,
     };
     await useAuthStore.getState().finishSSOLogin({ token: "sso-jwt", user: ssoUser });
 

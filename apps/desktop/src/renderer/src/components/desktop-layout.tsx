@@ -45,6 +45,8 @@ import { useRenderedRouteStore } from "@/stores/rendered-route-store";
 import { TabBar } from "./tab-bar";
 import { TabContent } from "./tab-content";
 import { WindowOverlay } from "./window-overlay";
+import { useWindowOverlayStore } from "@/stores/window-overlay-store";
+import { TrialExpiredGate } from "@delegora/views/trial/trial-expired-gate";
 import { WindowToolbar, WINDOW_TOOLBAR_CLEARANCE } from "./window-toolbar";
 
 const TOP_BAR_HEIGHT_CLASS = "h-10";
@@ -274,6 +276,7 @@ export function DesktopShell() {
       ? currentSlug
       : null;
   const renderedPathname = useRenderedRouteStore((s) => s.pathname);
+  const overlayOpen = useWindowOverlayStore((s) => s.overlay !== null);
 
   return (
     <DesktopNavigationProvider>
@@ -342,6 +345,9 @@ export function DesktopShell() {
           </SidebarProvider>
         </div>
         {slug && <ModalRegistry />}
+        {/* Trial popup: with a workspace open it offers the plans; with none it offers
+         *  the create step, unless the window overlay already creates a workspace. */}
+        <TrialExpiredGate overlayOpen={overlayOpen} />
         {slug && <SearchCommand />}
         <WindowOverlay />
       </WorkspaceSlugProvider>

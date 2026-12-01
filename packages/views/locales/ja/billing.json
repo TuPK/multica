@@ -546,5 +546,12 @@
     "refresh": "更新",
     "paging": "{{page}} / {{totalPages}} ページ · 合計 {{total}}件",
     "date_dash": "—"
+  },
+  "trial_expired": {
+    "title": "無料トライアルが終了しました",
+    "description": "Delegora を引き続き使うにはプランを選んでください。有料プランが有効になると利用を再開できます。",
+    "sign_out": "サインアウト",
+    "create_title": "プランを選ぶためにワークスペースを作成してください",
+    "create_description": "プランはワークスペースごとに購入します。ワークスペースを作成してから、そのプランを選んでください。"
   }
 }

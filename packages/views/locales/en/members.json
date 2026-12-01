@@ -20,5 +20,20 @@
     "breadcrumb_fallback": "Member",
     "not_found_title": "Member not found",
     "not_found_description": "This member may have left the workspace."
+  },
+  "trial_extension": {
+    "button": "Extend trial",
+    "title": "Extend trial",
+    "description": "Adds days to the trial of the selected accounts. An expired trial starts again from today.",
+    "days_label": "Days",
+    "accounts_label": "Accounts",
+    "submit": "Extend",
+    "success": "Trial extended for {{names}}.",
+    "skipped": "No trial to extend for {{names}}. Only accounts on a trial can be extended.",
+    "error_forbidden": "Only a system administrator, or an owner or admin of a business workspace, can extend trials.",
+    "error_needs_business": "Trials can be extended only in a verified business workspace.",
+    "error_not_in_workspace": "Every selected account must be a member of this workspace.",
+    "error_generic": "The trial could not be extended. Try again.",
+    "days_invalid": "Enter a whole number of days from 1 to 365."
   }
 }

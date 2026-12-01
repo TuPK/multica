@@ -32,6 +32,7 @@
     "./projects/components": "./projects/components/index.ts",
     "./autopilots/components": "./autopilots/components/index.ts",
     "./modals/registry": "./modals/registry.tsx",
+    "./trial/trial-expired-gate": "./trial/trial-expired-gate.tsx",
     "./modals/create-issue": "./modals/create-issue.tsx",
     "./my-issues": "./my-issues/index.ts",
     "./company": "./company/index.ts",

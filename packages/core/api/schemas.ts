@@ -3572,6 +3572,12 @@ export const UserSchema = z.object({
       return isApprovalStatus(value) ? value : "pending";
     }),
   is_platform_staff: BooleanWithDefaultSchema(false),
+  // Trial of a public-signup account (server: user.trial_ends_at, own profile only).
+  // A key the server omits means no trial. trial_expired is decided by the server:
+  // the trial ended and no workspace of the account is on a paid plan.
+  trial_ends_at: z.string().nullable().optional().catch(undefined),
+  trial_expired: BooleanWithDefaultSchema(false),
+  is_platform_system_admin: BooleanWithDefaultSchema(false),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -3589,6 +3595,8 @@ export const EMPTY_USER: User = {
   // approval screen.
   approval_status: "pending",
   is_platform_staff: false,
+  trial_expired: false,
+  is_platform_system_admin: false,
   created_at: "",
   updated_at: "",
 };

@@ -19,5 +19,20 @@
     "breadcrumb_fallback": "成员",
     "not_found_title": "未找到该成员",
     "not_found_description": "该成员可能已经离开工作区。"
+  },
+  "trial_extension": {
+    "button": "延长试用",
+    "title": "延长试用",
+    "description": "为所选账户的试用期增加天数。已过期的试用将从今天重新计算。",
+    "days_label": "天数",
+    "accounts_label": "账户",
+    "submit": "延长",
+    "success": "已为 {{names}} 延长试用。",
+    "skipped": "{{names}} 没有可延长的试用。只能延长处于试用中的账户。",
+    "error_forbidden": "只有系统管理员，或企业工作区的所有者和管理员，可以延长试用。",
+    "error_needs_business": "只能在已验证的企业工作区中延长试用。",
+    "error_not_in_workspace": "所选账户都必须是此工作区的成员。",
+    "error_generic": "无法延长试用，请重试。",
+    "days_invalid": "请输入 1 到 365 之间的整数天数。"
   }
 }

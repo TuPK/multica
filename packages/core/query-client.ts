@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { inboxQueryRetry, inboxQueryRetryDelay } from "./inbox/retry";
 import { setWorkspaceSlugLookup } from "./paths/workspace-slugs";
 import { workspaceKeys } from "./workspace/queries";
+import { isTrialExpiredError } from "./trial/errors";
 import type { Workspace } from "./types";
 
 export function createQueryClient(): QueryClient {
@@ -12,7 +13,9 @@ export function createQueryClient(): QueryClient {
         gcTime: 10 * 60 * 1000, // 10 minutes
         refetchOnWindowFocus: false,
         refetchOnReconnect: true,
-        retry: 1,
+        // One retry for a failed read, except a trial refusal: the account stays
+        // refused until a plan is paid, so a retry only repeats the same answer.
+        retry: (failureCount, error) => failureCount < 1 && !isTrialExpiredError(error),
       },
       mutations: {
         retry: false,

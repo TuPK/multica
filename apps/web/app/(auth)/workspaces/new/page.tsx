@@ -7,6 +7,7 @@ import { useAuthStore } from "@delegora/core/auth";
 import { paths } from "@delegora/core/paths";
 import { workspaceListOptions } from "@delegora/core/workspace/queries";
 import { CliInstallInstructions, OnboardingFlow } from "@delegora/views/onboarding";
+import { TrialExpiredGate } from "@delegora/views/trial/trial-expired-gate";
 
 /**
  * Creating a workspace runs the onboarding flow, entered at the workspace
@@ -42,6 +43,7 @@ export default function Page() {
 
   return (
     <div className="h-full overflow-y-auto bg-background">
+      <TrialExpiredGate />
       <OnboardingFlow
         mode="new_workspace"
         onCancel={onCancel}

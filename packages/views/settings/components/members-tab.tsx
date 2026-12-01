@@ -98,6 +98,7 @@ import {
   refreshFeaturesOnLockedError,
   usePaidFeatureAccess,
   usePurchaseWorkspaceSeats,
+  workspaceBillingProfileOptions,
   workspaceSubscriptionSummaryOptions,
 } from "@delegora/core/billing";
 import { useWorkspaceId } from "@delegora/core/hooks";
@@ -124,6 +125,7 @@ import {
 } from "./settings-layout";
 import { resolveSettingsLocation, settingsHref } from "./settings-navigation";
 import { formatStripeMinorAmount } from "./billing-format";
+import { TrialExtensionDialog } from "./trial-extension-dialog";
 import { PaidFeatureNotice, usePaidFeatureErrorMessage } from "../../billing";
 import { GuestProjectsDialog, GuestProjectsField, useShareableProjects } from "./guest-projects";
 import {
@@ -505,6 +507,7 @@ function ShareLinkRow({
 export function MembersTab() {
   const { t } = useT("settings");
   const { t: billingT } = useT("billing");
+  const { t: tTrial } = useT("members");
   const locale = useLocale();
   const roleConfig = useRoleLabels();
   const user = useAuthStore((s) => s.user);
@@ -528,6 +531,7 @@ export function MembersTab() {
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [shareLinkOpen, setShareLinkOpen] = useState(false);
+  const [trialDialogOpen, setTrialDialogOpen] = useState(false);
   const requestedView = resolveSettingsLocation(
     navigation?.searchParams ?? new URLSearchParams(),
   ).section;
@@ -627,6 +631,15 @@ export function MembersTab() {
   // members (the server would 403) once the current member's role is known.
   const { data: shareLinks = [] } = useQuery(shareLinkListOptions(wsId, canManageWorkspace));
   const billingEnabled = useFeatureEnabled(BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG, false);
+  // Trials are extended by a system admin, or by an owner or admin of a business
+  // workspace. The profile tells the business kind; the server still decides.
+  const billingProfile = useQuery({
+    ...workspaceBillingProfileOptions(wsId),
+    enabled: billingEnabled && canManageWorkspace,
+  }).data;
+  const canExtendTrials =
+    user?.is_platform_system_admin === true ||
+    (canManageWorkspace && billingProfile?.accountKind === "business");
   const subscriptionSummary = useQuery({
     ...workspaceSubscriptionSummaryOptions(wsId),
     enabled: billingEnabled && canManageWorkspace,
@@ -1270,11 +1283,20 @@ export function MembersTab() {
       title={t(($) => $.page.tabs.members)}
       scope="workspace"
       actions={
-        canInvite ? (
-          <Button onClick={() => setInviteOpen(true)}>
-            <Plus />
-            {t(($) => $.members.invite_title)}
-          </Button>
+        canInvite || canExtendTrials ? (
+          <>
+            {canExtendTrials ? (
+              <Button variant="outline" onClick={() => setTrialDialogOpen(true)}>
+                {tTrial(($) => $.trial_extension.button)}
+              </Button>
+            ) : null}
+            {canInvite ? (
+              <Button onClick={() => setInviteOpen(true)}>
+                <Plus />
+                {t(($) => $.members.invite_title)}
+              </Button>
+            ) : null}
+          </>
         ) : undefined
       }
     >
@@ -1829,6 +1851,16 @@ export function MembersTab() {
           wsId={wsId}
           member={groupsMember}
           onClose={() => setGroupsMember(null)}
+        />
+      ) : null}
+
+      {canExtendTrials ? (
+        <TrialExtensionDialog
+          open={trialDialogOpen}
+          onOpenChange={setTrialDialogOpen}
+          members={members}
+          workspaceId={wsId}
+          systemAdmin={user?.is_platform_system_admin === true}
         />
       ) : null}
     </SettingsTab>

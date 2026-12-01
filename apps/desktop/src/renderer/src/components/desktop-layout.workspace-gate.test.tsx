@@ -92,6 +92,9 @@ vi.mock("@delegora/views/layout", () => ({
   ResourceLeadingVisual: () => null,
 }));
 
+// The trial popup reads the registered auth store, which these shell tests do not
+// set up; it is covered by its own view test.
+vi.mock("@delegora/views/trial/trial-expired-gate", () => ({ TrialExpiredGate: () => null }));
 vi.mock("@delegora/views/modals/registry", () => ({
   ModalRegistry: () => <div data-testid="modal-registry" />,
 }));

@@ -19,5 +19,20 @@
     "breadcrumb_fallback": "멤버",
     "not_found_title": "멤버를 찾을 수 없습니다",
     "not_found_description": "이 멤버가 워크스페이스를 떠났을 수 있습니다."
+  },
+  "trial_extension": {
+    "button": "체험 기간 연장",
+    "title": "체험 기간 연장",
+    "description": "선택한 계정의 체험 기간에 일수를 더합니다. 만료된 체험은 오늘부터 다시 시작됩니다.",
+    "days_label": "일수",
+    "accounts_label": "계정",
+    "submit": "연장",
+    "success": "{{names}}의 체험 기간을 연장했습니다.",
+    "skipped": "{{names}}에는 연장할 체험 기간이 없습니다. 체험 중인 계정만 연장할 수 있습니다.",
+    "error_forbidden": "시스템 관리자 또는 비즈니스 워크스페이스의 소유자나 관리자만 체험 기간을 연장할 수 있습니다.",
+    "error_needs_business": "확인된 비즈니스 워크스페이스에서만 체험 기간을 연장할 수 있습니다.",
+    "error_not_in_workspace": "선택한 모든 계정은 이 워크스페이스의 멤버여야 합니다.",
+    "error_generic": "체험 기간을 연장하지 못했습니다. 다시 시도하세요.",
+    "days_invalid": "1에서 365 사이의 정수 일수를 입력하세요."
   }
 }

@@ -559,5 +559,12 @@
     "refresh": "Actualizar",
     "paging": "página {{page}} / {{totalPages}} · {{total}} en total",
     "date_dash": "-"
+  },
+  "trial_expired": {
+    "title": "Tu prueba gratuita ha terminado",
+    "description": "Elige un plan para seguir usando Delegora. El acceso se restablece cuando un plan de pago esté activo.",
+    "sign_out": "Cerrar sesión",
+    "create_title": "Crea un espacio de trabajo para elegir un plan",
+    "create_description": "Los planes se compran para un espacio de trabajo. Crea uno y elige un plan para él."
   }
 }

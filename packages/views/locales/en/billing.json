@@ -559,5 +559,12 @@
     "refresh": "Refresh",
     "paging": "page {{page}} / {{totalPages}} · {{total}} total",
     "date_dash": "—"
+  },
+  "trial_expired": {
+    "title": "Your free trial has ended",
+    "description": "Choose a plan to keep using Delegora. Access returns when a paid plan is active.",
+    "sign_out": "Sign out",
+    "create_title": "Create a workspace to choose a plan",
+    "create_description": "A plan is bought for a workspace. Create one, then choose a plan for it."
   }
 }

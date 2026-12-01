@@ -119,6 +119,15 @@ export interface User {
   approval_status: "pending" | "approved" | "rejected";
   /** True when the user holds an active platform_staff grant. */
   is_platform_staff: boolean;
+  /**
+   * End of the trial of a public-signup account (RFC 3339). Absent when the
+   * account has no trial, and on responses other than the account's own profile.
+   */
+  trial_ends_at?: string | null;
+  /** True when the trial ended and no workspace of the account is on a paid plan. */
+  trial_expired?: boolean;
+  /** True when the user is an active system administrator of the platform. */
+  is_platform_system_admin?: boolean;
   created_at: string;
   updated_at: string;
 }

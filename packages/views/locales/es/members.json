@@ -20,5 +20,20 @@
     "email": "Correo electrónico",
     "joined": "Se unió",
     "relation": "Relación"
+  },
+  "trial_extension": {
+    "button": "Ampliar prueba",
+    "title": "Ampliar prueba",
+    "description": "Suma días a la prueba de las cuentas seleccionadas. Una prueba vencida vuelve a empezar desde hoy.",
+    "days_label": "Días",
+    "accounts_label": "Cuentas",
+    "submit": "Ampliar",
+    "success": "Prueba ampliada para {{names}}.",
+    "skipped": "No hay prueba que ampliar para {{names}}. Solo se pueden ampliar las cuentas en prueba.",
+    "error_forbidden": "Solo un administrador del sistema, o un propietario o administrador de un espacio de trabajo empresarial, puede ampliar pruebas.",
+    "error_needs_business": "Las pruebas solo se pueden ampliar en un espacio de trabajo empresarial verificado.",
+    "error_not_in_workspace": "Todas las cuentas seleccionadas deben ser miembros de este espacio de trabajo.",
+    "error_generic": "No se pudo ampliar la prueba. Inténtalo de nuevo.",
+    "days_invalid": "Introduce un número entero de días entre 1 y 365."
   }
 }

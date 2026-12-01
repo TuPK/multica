@@ -19,5 +19,20 @@
     "breadcrumb_fallback": "Thành viên",
     "not_found_title": "Không tìm thấy thành viên",
     "not_found_description": "Thành viên này có thể đã rời không gian làm việc."
+  },
+  "trial_extension": {
+    "button": "Gia hạn dùng thử",
+    "title": "Gia hạn dùng thử",
+    "description": "Cộng thêm số ngày vào thời gian dùng thử của các tài khoản đã chọn. Tài khoản đã hết hạn sẽ được tính lại từ hôm nay.",
+    "days_label": "Số ngày",
+    "accounts_label": "Tài khoản",
+    "submit": "Gia hạn",
+    "success": "Đã gia hạn dùng thử cho {{names}}.",
+    "skipped": "Không có dùng thử để gia hạn cho {{names}}. Chỉ gia hạn được tài khoản đang dùng thử.",
+    "error_forbidden": "Chỉ quản trị viên hệ thống, hoặc chủ sở hữu và quản trị viên của workspace doanh nghiệp, mới được gia hạn dùng thử.",
+    "error_needs_business": "Chỉ gia hạn được dùng thử trong workspace doanh nghiệp đã xác minh.",
+    "error_not_in_workspace": "Mọi tài khoản đã chọn phải là thành viên của workspace này.",
+    "error_generic": "Không gia hạn được dùng thử. Vui lòng thử lại.",
+    "days_invalid": "Nhập số ngày là số nguyên từ 1 đến 365."
   }
 }

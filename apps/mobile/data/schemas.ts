@@ -506,6 +506,17 @@ export const UserSchema: z.ZodType<User> = z.object({
   language: z.string().nullable().default(null),
   profile_description: z.string().default(""),
   timezone: z.string().nullable().default(null),
+  // Trial of a public-signup account (server: /api/me). A missing or malformed
+  // flag reads as not expired, so an older server never shows the popup.
+  trial_ends_at: z.string().nullable().optional().catch(undefined),
+  trial_expired: z.boolean().default(false).catch(false),
+  // Operator approval of public signup, same contract as the web client: a missing
+  // key is approved (older server), an unknown value is pending.
+  approval_status: z.unknown().transform((value): "pending" | "approved" | "rejected" => {
+    if (value === undefined) return "approved";
+    return value === "approved" || value === "rejected" ? value : "pending";
+  }),
+  is_platform_staff: z.boolean().default(false).catch(false),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -523,6 +534,9 @@ export const EMPTY_USER: User = {
   language: null,
   profile_description: "",
   timezone: null,
+  approval_status: "pending",
+  trial_expired: false,
+  is_platform_staff: false,
   created_at: "",
   updated_at: "",
 };

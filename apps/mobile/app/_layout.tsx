@@ -17,6 +17,7 @@ import { useWorkspaceAccessStore } from "@/data/stores/workspace-access-store";
 import { getCurrentSlug, useWorkspaceStore } from "@/data/workspace-store";
 import { workspaceBlockFromCode } from "@/lib/workspace-access";
 import { SessionActivityBoundary } from "@/components/auth/session-activity-boundary";
+import { TrialExpiredPopup } from "@/components/trial/trial-expired-popup";
 import { LightboxProvider, prewarmHighlighter } from "@/lib/markdown";
 import { NAV_THEME } from "@/lib/theme";
 import { useColorScheme } from "@/lib/use-color-scheme";
@@ -110,6 +111,7 @@ export default function RootLayout() {
                         <Stack.Screen name="(app)" />
                       </Stack>
                       <PortalHost />
+                      <TrialExpiredPopup />
                     </LightboxProvider>
                   </SessionActivityBoundary>
                 </AuthInitializer>

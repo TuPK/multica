@@ -162,6 +162,26 @@ describe("ApiClient error codes and refusal hooks", () => {
     expect(onWorkspaceRefused).not.toHaveBeenCalled();
   });
 
+  it("leaves the session alone on 403 trial_expired, so the popup can ask for a plan", async () => {
+    const onUnauthorized = vi.fn();
+    const onAccountSuspended = vi.fn();
+    const onWorkspaceRefused = vi.fn();
+    api.setOptions({ onUnauthorized, onAccountSuspended, onWorkspaceRefused });
+    const fetchMock = vi.fn(async () =>
+      Response.json({ error: "trial ended", code: "trial_expired" }, { status: 403 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await api.getMe().catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe("trial_expired");
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(onAccountSuspended).not.toHaveBeenCalled();
+    expect(onWorkspaceRefused).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     "workspace_read_only",
     "workspace_suspended",

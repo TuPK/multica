@@ -1852,3 +1852,32 @@ export {
   QueuedAttentionAskSchema,
   QueuedAttentionListSchema,
 } from "../governance/attention";
+
+// Trial extension (server: POST /api/trial-extensions). `updated` lists the accounts
+// whose trial moved and `skipped` the requested accounts with no trial to extend. A
+// malformed list reads as empty, so no extension is reported for it.
+export interface ExtendUserTrialsInput {
+  userIds: string[];
+  days: number;
+  /** The business workspace a tenant admin extends from. Null for a system admin. */
+  workspaceId: string | null;
+}
+
+export interface TrialExtensionResult {
+  updated: { user_id: string; trial_ends_at: string }[];
+  skipped: string[];
+}
+
+export const EMPTY_TRIAL_EXTENSION_RESULT: TrialExtensionResult = {
+  updated: [],
+  skipped: [],
+};
+
+export const TrialExtensionResultSchema = z
+  .object({
+    updated: z
+      .array(z.object({ user_id: z.string(), trial_ends_at: z.string() }).loose())
+      .catch([]),
+    skipped: z.array(z.string()).catch([]),
+  })
+  .loose();

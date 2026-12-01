@@ -24,4 +24,9 @@ describe("shouldRetryQuery", () => {
     expect(shouldRetryQuery(0, err)).toBe(false);
     expect(shouldRetryQuery(1, err)).toBe(false);
   });
+
+  it("never retries a 403 trial_expired refusal", () => {
+    const err = new ApiError("trial ended", 403, { code: "trial_expired" }, "trial_expired");
+    expect(shouldRetryQuery(0, err)).toBe(false);
+  });
 });

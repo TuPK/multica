@@ -546,5 +546,12 @@
     "refresh": "刷新",
     "paging": "第 {{page}} / {{totalPages}} 页 · 共 {{total}} 条",
     "date_dash": "—"
+  },
+  "trial_expired": {
+    "title": "免费试用已结束",
+    "description": "请选择套餐以继续使用 Delegora。付费套餐生效后即可恢复访问。",
+    "sign_out": "退出登录",
+    "create_title": "创建工作区以选择套餐",
+    "create_description": "套餐按工作区购买。请先创建一个工作区，再为其选择套餐。"
   }
 }
