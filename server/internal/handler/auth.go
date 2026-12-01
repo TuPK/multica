@@ -29,6 +29,7 @@ import (
 	"github.com/TuPK/multica/server/internal/auth"
 	"github.com/TuPK/multica/server/internal/logger"
 	"github.com/TuPK/multica/server/internal/planlimit"
+	"github.com/TuPK/multica/server/internal/trial"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
@@ -107,6 +108,15 @@ type UserResponse struct {
 	ApprovalStatus string `json:"approval_status"`
 	// IsPlatformStaff reports whether the user has an active platform_staff row.
 	IsPlatformStaff bool `json:"is_platform_staff"`
+	// IsPlatformSystemAdmin reports whether the user is an active system_admin
+	// of the platform. Set on the account's own profile responses only.
+	IsPlatformSystemAdmin bool `json:"is_platform_system_admin"`
+	// TrialEndsAt is the end of the account's trial (RFC 3339, UTC). Set on the
+	// account's own profile responses only, and omitted for an account with no trial.
+	TrialEndsAt *string `json:"trial_ends_at,omitempty"`
+	// TrialExpired is true when the trial has ended and no workspace of the account
+	// is on a paid plan. The app shows the upgrade screen while it is true.
+	TrialExpired bool `json:"trial_expired"`
 }
 
 // MaxProfileDescriptionLen caps the user-supplied profile_description body.
@@ -336,7 +346,11 @@ func (h *Handler) createPendingSignupUser(ctx context.Context, email string) (db
 	if at := strings.IndexByte(email, '@'); at > 0 {
 		name = email[:at]
 	}
-	user, err := h.Queries.CreateSignupUser(ctx, db.CreateSignupUserParams{Name: name, Email: email})
+	user, err := h.Queries.CreateSignupUser(ctx, db.CreateSignupUserParams{
+		Name:        name,
+		Email:       email,
+		TrialEndsAt: pgtype.Timestamptz{Time: time.Now().Add(trial.SignupDays * 24 * time.Hour), Valid: true},
+	})
 	if err == nil {
 		return user, nil
 	}

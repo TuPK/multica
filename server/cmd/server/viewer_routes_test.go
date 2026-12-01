@@ -98,6 +98,7 @@ var viewerWriteExceptions = map[string]string{
 	"POST /api/tokens/current/renew":                     "the caller's current token",
 	"DELETE /api/tokens/{id}":                            "the caller's personal access tokens",
 	"PATCH /api/me":                                      "the caller's profile",
+	"POST /api/trial-extensions":                         "trial extension of accounts: the handler admits a system admin or an owner or admin of a verified business workspace, so a viewer is refused there",
 	"PATCH /api/me/onboarding":                           "the caller's onboarding state",
 	"POST /api/me/onboarding/cloud-waitlist":             "the caller's waitlist entry",
 	"POST /api/me/onboarding/complete":                   "the caller's onboarding state",

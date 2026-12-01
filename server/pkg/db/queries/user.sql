@@ -119,7 +119,24 @@ SELECT approval_status FROM "user" WHERE id = $1;
 -- name: CreateSignupUser :one
 -- A user created by public signup waits for operator approval before it can
 -- enter a workspace. Admin and invitation paths keep CreateUser, which defaults
--- to 'approved'.
-INSERT INTO "user" (name, email, approval_status)
-VALUES ($1, $2, 'pending')
+-- to 'approved'. The trial end is set by the caller (registration time plus the
+-- trial length).
+INSERT INTO "user" (name, email, approval_status, trial_ends_at)
+VALUES ($1, $2, 'pending', sqlc.arg(trial_ends_at)::timestamptz)
 RETURNING *;
+
+-- name: GetUserTrialEndsAt :one
+-- The trial gate reads the trial end on every user-scoped request. NULL means
+-- the account has no trial.
+SELECT trial_ends_at FROM "user" WHERE id = $1;
+
+-- name: ExtendUserTrials :many
+-- Adds days to each trial. The new end counts from now when the trial already
+-- ended, so an expired trial starts again from the extension. Accounts without
+-- a trial (trial_ends_at IS NULL) are not changed: an extension never starts a
+-- trial for an account that did not have one.
+UPDATE "user" SET
+    trial_ends_at = GREATEST(trial_ends_at, now()) + make_interval(days => sqlc.arg(days)::int),
+    updated_at = now()
+WHERE id = ANY(sqlc.arg(user_ids)::uuid[]) AND trial_ends_at IS NOT NULL
+RETURNING id, trial_ends_at;

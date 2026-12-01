@@ -2076,6 +2076,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		// Signup approval: a pending or rejected user gets only /api/me and the
 		// workspace list. See middleware.RequireApprovedUser.
 		r.Use(middleware.RequireApprovedUser(queries))
+		// Trial: an account whose trial ended, with no paid workspace, gets only
+		// its profile, billing and the workspace list. See middleware.RequireTrialActive.
+		r.Use(middleware.RequireTrialActive(queries, time.Now))
 		r.Use(middleware.RefreshCloudFrontCookies(cfSigner))
 		// Writes from the delegora CLI are logged as effects (durable spec 4.5). The
 		// group is authenticated, so the requesting member is known.
@@ -2094,6 +2097,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		r.Get("/api/theme-store/themes/{themeId}/package", h.GetStoreThemePackage)
 		r.Get("/api/theme-store/themes/{themeId}/screenshots/{mode}", h.GetStoreThemeScreenshot)
 		r.Get("/api/me", h.GetMe)
+		// Trial extension (tenant admins and system admins). Human only: an agent
+		// credential must not extend trials for its owner.
+		r.With(handler.RequireHumanActor).Post("/api/trial-extensions", h.ExtendUserTrials)
 		// A task token authenticates as its runtime owner whoever triggered
 		// the run. The profile is who the person is, so changing it needs that
 		// owner behind the run (RequireSelf) or a human credential; the other

@@ -3859,6 +3859,7 @@ type User struct {
 	ApprovalStatus        string             `json:"approval_status"`
 	ApprovalDecidedAt     pgtype.Timestamptz `json:"approval_decided_at"`
 	ApprovalDecidedBy     pgtype.UUID        `json:"approval_decided_by"`
+	TrialEndsAt           pgtype.Timestamptz `json:"trial_ends_at"`
 	WhatsNewSeenVersion   pgtype.Text        `json:"whats_new_seen_version"`
 	StarPromptShownCount  int32              `json:"star_prompt_shown_count"`
 	StarPromptLastShownAt pgtype.Timestamptz `json:"star_prompt_last_shown_at"`

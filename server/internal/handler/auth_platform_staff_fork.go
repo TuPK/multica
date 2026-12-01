@@ -18,5 +18,11 @@ func (h *Handler) userResponseForRequest(ctx context.Context, u db.User) UserRes
 		return resp
 	}
 	resp.IsPlatformStaff = isStaff
+	if isAdmin, err := h.Queries.IsPlatformSystemAdmin(ctx, u.ID); err != nil {
+		slog.Warn("failed to check system admin status", "user_id", uuidToString(u.ID), "error", err)
+	} else {
+		resp.IsPlatformSystemAdmin = isAdmin
+	}
+	h.applyTrialState(ctx, &resp, u)
 	return resp
 }

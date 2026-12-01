@@ -20,7 +20,7 @@ WHERE id = $2
     whats_new_seen_version IS NULL
     OR string_to_array(whats_new_seen_version, '.')::int[] < string_to_array($1::text, '.')::int[]
   )
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type AdvanceWhatsNewSeenVersionParams struct {
@@ -54,6 +54,7 @@ func (q *Queries) AdvanceWhatsNewSeenVersion(ctx context.Context, arg AdvanceWha
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -71,7 +72,7 @@ WHERE id = $1
   AND star_prompt_shown_count < $2::int
   AND created_at <= $3::timestamptz
   AND (star_prompt_last_shown_at IS NULL OR star_prompt_last_shown_at <= $4::timestamptz)
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type ClaimStarPromptShowingParams struct {
@@ -111,6 +112,7 @@ func (q *Queries) ClaimStarPromptShowing(ctx context.Context, arg ClaimStarPromp
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -120,21 +122,23 @@ func (q *Queries) ClaimStarPromptShowing(ctx context.Context, arg ClaimStarPromp
 }
 
 const createSignupUser = `-- name: CreateSignupUser :one
-INSERT INTO "user" (name, email, approval_status)
-VALUES ($1, $2, 'pending')
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+INSERT INTO "user" (name, email, approval_status, trial_ends_at)
+VALUES ($1, $2, 'pending', $3::timestamptz)
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type CreateSignupUserParams struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	Name        string             `json:"name"`
+	Email       string             `json:"email"`
+	TrialEndsAt pgtype.Timestamptz `json:"trial_ends_at"`
 }
 
 // A user created by public signup waits for operator approval before it can
 // enter a workspace. Admin and invitation paths keep CreateUser, which defaults
-// to 'approved'.
+// to 'approved'. The trial end is set by the caller (registration time plus the
+// trial length).
 func (q *Queries) CreateSignupUser(ctx context.Context, arg CreateSignupUserParams) (User, error) {
-	row := q.db.QueryRow(ctx, createSignupUser, arg.Name, arg.Email)
+	row := q.db.QueryRow(ctx, createSignupUser, arg.Name, arg.Email, arg.TrialEndsAt)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -154,6 +158,7 @@ func (q *Queries) CreateSignupUser(ctx context.Context, arg CreateSignupUserPara
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -165,7 +170,7 @@ func (q *Queries) CreateSignupUser(ctx context.Context, arg CreateSignupUserPara
 const createUser = `-- name: CreateUser :one
 INSERT INTO "user" (name, email, avatar_url)
 VALUES ($1, $2, $3)
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type CreateUserParams struct {
@@ -195,6 +200,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -203,8 +209,50 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const extendUserTrials = `-- name: ExtendUserTrials :many
+UPDATE "user" SET
+    trial_ends_at = GREATEST(trial_ends_at, now()) + make_interval(days => $1::int),
+    updated_at = now()
+WHERE id = ANY($2::uuid[]) AND trial_ends_at IS NOT NULL
+RETURNING id, trial_ends_at
+`
+
+type ExtendUserTrialsParams struct {
+	Days    int32         `json:"days"`
+	UserIds []pgtype.UUID `json:"user_ids"`
+}
+
+type ExtendUserTrialsRow struct {
+	ID          pgtype.UUID        `json:"id"`
+	TrialEndsAt pgtype.Timestamptz `json:"trial_ends_at"`
+}
+
+// Adds days to each trial. The new end counts from now when the trial already
+// ended, so an expired trial starts again from the extension. Accounts without
+// a trial (trial_ends_at IS NULL) are not changed: an extension never starts a
+// trial for an account that did not have one.
+func (q *Queries) ExtendUserTrials(ctx context.Context, arg ExtendUserTrialsParams) ([]ExtendUserTrialsRow, error) {
+	rows, err := q.db.Query(ctx, extendUserTrials, arg.Days, arg.UserIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ExtendUserTrialsRow{}
+	for rows.Next() {
+		var i ExtendUserTrialsRow
+		if err := rows.Scan(&i.ID, &i.TrialEndsAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getUser = `-- name: GetUser :one
-SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at FROM "user"
+SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at FROM "user"
 WHERE id = $1
 `
 
@@ -229,6 +277,7 @@ func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (User, error) {
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -250,7 +299,7 @@ func (q *Queries) GetUserApprovalStatus(ctx context.Context, id pgtype.UUID) (st
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at FROM "user"
+SELECT id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at FROM "user"
 WHERE email = $1
 `
 
@@ -275,12 +324,26 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
 		&i.StarPromptStarredAt,
 	)
 	return i, err
+}
+
+const getUserTrialEndsAt = `-- name: GetUserTrialEndsAt :one
+SELECT trial_ends_at FROM "user" WHERE id = $1
+`
+
+// The trial gate reads the trial end on every user-scoped request. NULL means
+// the account has no trial.
+func (q *Queries) GetUserTrialEndsAt(ctx context.Context, id pgtype.UUID) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, getUserTrialEndsAt, id)
+	var trial_ends_at pgtype.Timestamptz
+	err := row.Scan(&trial_ends_at)
+	return trial_ends_at, err
 }
 
 const getUsersByIDs = `-- name: GetUsersByIDs :many
@@ -329,7 +392,7 @@ UPDATE "user" SET
     cloud_waitlist_reason = $3,
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type JoinCloudWaitlistParams struct {
@@ -362,6 +425,7 @@ func (q *Queries) JoinCloudWaitlist(ctx context.Context, arg JoinCloudWaitlistPa
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -374,7 +438,7 @@ const markStarPromptStarred = `-- name: MarkStarPromptStarred :one
 UPDATE "user" SET
     star_prompt_starred_at = COALESCE(star_prompt_starred_at, now())
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 // Keeps the first click time; repeating the call is a no-op.
@@ -399,6 +463,7 @@ func (q *Queries) MarkStarPromptStarred(ctx context.Context, id pgtype.UUID) (Us
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -412,7 +477,7 @@ UPDATE "user" SET
     onboarded_at = COALESCE(onboarded_at, now()),
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 func (q *Queries) MarkUserOnboarded(ctx context.Context, id pgtype.UUID) (User, error) {
@@ -436,6 +501,7 @@ func (q *Queries) MarkUserOnboarded(ctx context.Context, id pgtype.UUID) (User, 
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -449,7 +515,7 @@ UPDATE "user" SET
     onboarding_questionnaire = COALESCE($1, onboarding_questionnaire),
     updated_at = now()
 WHERE id = $2
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type PatchUserOnboardingParams struct {
@@ -482,6 +548,7 @@ func (q *Queries) PatchUserOnboarding(ctx context.Context, arg PatchUserOnboardi
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,
@@ -503,7 +570,7 @@ UPDATE "user" SET
     END,
     updated_at = now()
 WHERE id = $1
-RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
+RETURNING id, name, email, avatar_url, created_at, updated_at, onboarded_at, onboarding_questionnaire, cloud_waitlist_email, cloud_waitlist_reason, starter_content_state, language, profile_description, timezone, approval_status, approval_decided_at, approval_decided_by, trial_ends_at, whats_new_seen_version, star_prompt_shown_count, star_prompt_last_shown_at, star_prompt_starred_at
 `
 
 type UpdateUserParams struct {
@@ -555,6 +622,7 @@ func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, e
 		&i.ApprovalStatus,
 		&i.ApprovalDecidedAt,
 		&i.ApprovalDecidedBy,
+		&i.TrialEndsAt,
 		&i.WhatsNewSeenVersion,
 		&i.StarPromptShownCount,
 		&i.StarPromptLastShownAt,

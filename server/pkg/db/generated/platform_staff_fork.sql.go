@@ -25,3 +25,18 @@ func (q *Queries) IsPlatformStaff(ctx context.Context, userID pgtype.UUID) (bool
 	err := row.Scan(&column_1)
 	return column_1, err
 }
+
+const isPlatformSystemAdmin = `-- name: IsPlatformSystemAdmin :one
+SELECT EXISTS (
+    SELECT 1
+    FROM platform_staff
+    WHERE user_id = $1 AND role = 'system_admin' AND revoked_at IS NULL
+)::boolean
+`
+
+func (q *Queries) IsPlatformSystemAdmin(ctx context.Context, userID pgtype.UUID) (bool, error) {
+	row := q.db.QueryRow(ctx, isPlatformSystemAdmin, userID)
+	var column_1 bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
