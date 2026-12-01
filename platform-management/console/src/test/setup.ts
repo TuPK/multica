@@ -20,6 +20,11 @@ vi.mock("../components/sidebar-state", () => ({
 
 configure({ asyncUtilTimeout: 5_000 });
 
+// The console opens in Vietnamese by default (DEFAULT_LANGUAGE). The screen tests
+// assert the English text, so they start in English. A test that needs Vietnamese
+// sets it with setLanguage("vi").
+globalThis.localStorage?.setItem("platform-console.language", "en");
+
 // Astryx controls mark a disabled button with aria-disabled and keep it focusable,
 // so jest-dom's toBeDisabled (native disabled only) does not see them.
 expect.extend({

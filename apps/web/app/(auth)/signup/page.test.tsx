@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterAll, describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -12,6 +12,13 @@ import viCommon from "@delegora/views/locales/vi/common.json";
 import viAuth from "@delegora/views/locales/vi/auth.json";
 import viSettings from "@delegora/views/locales/vi/settings.json";
 import type { ReactNode } from "react";
+
+// input-otp schedules short state updates (10 ms and 50 ms) that it does not clear on
+// unmount. Without this wait they fire after jsdom is torn down and report
+// "window is not defined" as an unhandled error. The views test setup does the same.
+afterAll(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 60));
+});
 
 const TEST_RESOURCES = {
   en: { common: enCommon, auth: enAuth, settings: enSettings },

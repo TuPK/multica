@@ -240,7 +240,9 @@ func TestCompanyDay(t *testing.T) {
 
 		// Spend past the limit on a finished run.
 		rt := handlerTestRuntimeID(t)
-		spent := dbfx.Task(t, d.Leader, testutil.Cols{"status": "completed", "completed_at": testutil.Raw("now()"), "runtime_id": rt})
+		// The task belongs to the scenario's day: budget accounting puts a task's cost in
+		// the budget period of its created_at, and the digest reads the period of the fake clock.
+		spent := dbfx.Task(t, d.Leader, testutil.Cols{"status": "completed", "completed_at": d.Clock.Now(), "created_at": d.Clock.Now(), "runtime_id": rt})
 		dbfx.Insert(t, "task_usage", testutil.Cols{
 			"task_id": spent, "provider": "anthropic", "model": "claude-sonnet-4.6",
 			"cost_usd_ticks": int64(10_000_000_000), "updated_at": testutil.Raw("now()"),

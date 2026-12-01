@@ -110,7 +110,7 @@ Kind values: `field` (struct field, column, JSON key or TS property that holds a
 | `platform-management/internal/usage/invoicing.go` | `currency` | `invoice`, `invoiceDraft` | field | code | ruled | Usage invoice draft takes the plan currency from GetUsageTerms (P44.3). The "vnd" literal row is removed with its last literal. |
 | `platform-management/internal/usage/notice.go` | `currency` | `noticeEighty`, `noticeText` | field | amount with code in message text | ruled | noticeText prints the plan currency (from GetUsageTerms) beside both amounts; no literal. |
 | `platform-management/internal/usage/view.go` | `currency` | `UsageInput.Currency`, `BuildUsage`, `Usage` | field | code | ruled | Usage block takes Currency from the plan (p.Currency); no literal. |
-| `server/cmd/multica/cmd_company_usage.go` | `usd` | `file-level comment`, `runCompanyUsage` | text | UI label | exempt | CLI heading 'COST (USD TICKS)' for provider-reported AI cost; not platform billing. |
+| `server/cmd/delegora/cmd_company_usage.go` | `usd` | `file-level comment`, `runCompanyUsage` | text | UI label | exempt | CLI heading 'COST (USD TICKS)' for provider-reported AI cost; not platform billing. |
 | `server/internal/cli/update.go` | `vnd` | `fetchReleaseByTag`, `FetchLatestRelease` | text | media type | exempt | HTTP Accept media type application/vnd.github+json; not a currency. |
 | `server/internal/daemon/types.go` | `usd` | `file-level comment` | text | comment | exempt | Comment on the provider's AI cost in 1e-10 USD; agent cost, not platform billing. |
 | `server/internal/handler/agent.go` | `usd` | `attributionsOf` | text | comment | exempt | Comment on the provider's AI cost in 1e-10 USD; agent cost, not platform billing. |

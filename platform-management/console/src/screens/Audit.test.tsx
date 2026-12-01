@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Audit } from "./Audit";
@@ -39,9 +39,17 @@ const mockAuditList = [
 describe("Audit screen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // The calendars open on today's month; pin the clock so the day labels the tests
+    // click (November and October 2026) are on screen on any day. Timers stay real.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 10, 12));
     mockUseMe.mockReturnValue({
       data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("renders audit log and displays action catalog code", () => {

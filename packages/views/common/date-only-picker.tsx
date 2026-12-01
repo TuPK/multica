@@ -179,6 +179,8 @@ function DateOnlyPickerImpl({
         <LazyCalendar
           mode="single"
           selected={date}
+          // Open on the selected day's month, not on the current month.
+          defaultMonth={date}
           onSelect={(d: Date | undefined) => {
             onChange(d ? toDateOnly(d) : null);
             setOpen(false);

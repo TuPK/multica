@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { beforeEach, describe, it, expect, vi, afterEach } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Layout } from "./Layout";
 import { getLanguage, setLanguage } from "../i18n";
-import { initTheme, setTheme } from "../theme";
+import { setTheme } from "../theme";
 import { PageHeader } from "./PageHeader";
 
 function renderLayout() {
@@ -20,17 +20,37 @@ function renderLayout() {
 }
 
 describe("header language and theme switches", () => {
-  afterEach(() => {
+  beforeEach(() => {
+    // These tests start from the product default; the suite opens in English.
     setLanguage("vi");
+  });
+
+  afterEach(() => {
+    // The test setup opens the console in English; restore that for the other tests.
+    setLanguage("en");
     setTheme("blue-white");
     window.localStorage.clear();
   });
 
-  it("starts in Vietnamese on the blue-white palette", () => {
-    initTheme();
-    renderLayout();
+  it("starts in Vietnamese on the blue-white palette", async () => {
+    // With no stored choice the product default applies. The language is read when
+    // the i18n module loads, so load a fresh module graph after clearing storage.
+    window.localStorage.clear();
+    vi.resetModules();
+    const [layout, pageHeader, i18n, theme] = await Promise.all([
+      import("./Layout"),
+      import("./PageHeader"),
+      import("../i18n"),
+      import("../theme"),
+    ]);
+    theme.initTheme();
+    render(
+      <layout.Layout currentScreen="overview" onNavigate={vi.fn()} user={{ user_id: "u-admin", email: "admin@example.com", role: "system_admin" }} onLogout={vi.fn()}>
+        <pageHeader.PageHeader title="Content" />
+      </layout.Layout>,
+    );
 
-    expect(getLanguage()).toBe("vi");
+    expect(i18n.getLanguage()).toBe("vi");
     expect(document.documentElement.dataset.theme).toBe("blue-white");
     expect(screen.getByRole("radio", { name: "VI" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("button", { name: "Đăng xuất" })).toBeInTheDocument();

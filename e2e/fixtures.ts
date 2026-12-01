@@ -208,6 +208,7 @@ export class TestApiClient {
   private workspaceSlug: string | null = null;
   private workspaceId: string | null = null;
   private email: string | null = null;
+  private userId: string | null = null;
   private createdIssueIds: string[] = [];
   private createdProjectIds: string[] = [];
   private createdSquadIds: string[] = [];
@@ -279,6 +280,7 @@ export class TestApiClient {
 
       this.token = data.token;
       this.email = email;
+      this.userId = data.user?.id ?? null;
 
       // Update user name if needed
       if (name && data.user?.name !== name) {
@@ -339,6 +341,46 @@ export class TestApiClient {
     }
 
     throw new Error(`Failed to ensure workspace ${slug}: ${res.status} ${res.statusText}`);
+  }
+
+  /**
+   * Sets the account's trial end (ISO time), or removes the trial with null.
+   * The trial gate reads the row on every request, so this applies to the next request.
+   */
+  async setTrialEndsAt(value: string | null) {
+    if (!this.userId) {
+      throw new Error("Cannot set a trial before login");
+    }
+    const client = new pg.Client(DATABASE_URL);
+    await client.connect();
+    try {
+      await client.query(`UPDATE "user" SET trial_ends_at = $2::timestamptz WHERE id = $1::uuid`, [this.userId, value]);
+    } finally {
+      await client.end();
+    }
+  }
+
+  /**
+   * Removes the test account, its workspaces (the account's memberships cascade),
+   * and its verification rows. Only for accounts this client logged in.
+   */
+  async deleteAccount() {
+    if (!this.userId || !this.email) return;
+    const client = new pg.Client(DATABASE_URL);
+    await client.connect();
+    try {
+      await client.query(
+        `DELETE FROM workspace WHERE id IN (SELECT workspace_id FROM member WHERE user_id = $1::uuid)`,
+        [this.userId],
+      );
+      await client.query(`DELETE FROM verification_code WHERE email = $1`, [this.email]);
+      await client.query(`DELETE FROM verification_code_lockout WHERE email = $1`, [this.email]);
+      await client.query(`DELETE FROM "user" WHERE id = $1::uuid`, [this.userId]);
+    } finally {
+      await client.end();
+    }
+    this.userId = null;
+    this.token = null;
   }
 
   async markUserOnboarded() {

@@ -251,7 +251,7 @@ describe("Tenants screen", () => {
     render(<Tenants onSelectTenant={() => {}} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Create tenant" }));
-    const input = await screen.findByLabelText("Tenant name");
+    const input = await screen.findByLabelText(/Tenant name/i);
     fireEvent.change(input, { target: { value: "  Acme Corp " } });
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 

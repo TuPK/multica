@@ -6,8 +6,14 @@ import {
   type ColumnSizingState,
 } from "@tanstack/react-table";
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { DataTable } from "@delegora/ui/components/ui/data-table";
+
+// The virtualized table's resize timers outlive the test. Without this wait they fire
+// after jsdom is torn down and report "window is not defined" as an unhandled error.
+afterAll(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 60));
+});
 
 type Row = { status: string; owner: string };
 
