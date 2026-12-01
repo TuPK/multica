@@ -18,7 +18,7 @@ func devicePollServer(t *testing.T, pendingCalls int32, finalStatus int, finalBo
 	t.Helper()
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/auth/cli/device/token" {
+		if r.URL.Path != "/auth/cli/device/token" {
 			http.NotFound(w, r)
 			return
 		}

@@ -38,7 +38,7 @@ func runAuthLoginDevice(cmd *cobra.Command) error {
 		ExpiresIn  int    `json:"expires_in"`
 		Interval   int    `json:"interval"`
 	}
-	if err := client.PostJSON(ctx, "/api/auth/cli/device", map[string]string{"client_name": hostname}, &start); err != nil {
+	if err := client.PostJSON(ctx, "/auth/cli/device", map[string]string{"client_name": hostname}, &start); err != nil {
 		return cli.WithUserMessageUnlessNetwork("Could not start sign-in with the server. Check the server with `delegora config`, then run `delegora login` again.", err)
 	}
 
@@ -94,7 +94,7 @@ func pollCLIDeviceToken(ctx context.Context, client *cli.APIClient, deviceCode s
 		var out struct {
 			Token string `json:"token"`
 		}
-		err := client.PostJSON(ctx, "/api/auth/cli/device/token", map[string]string{"device_code": deviceCode}, &out)
+		err := client.PostJSON(ctx, "/auth/cli/device/token", map[string]string{"device_code": deviceCode}, &out)
 		if err == nil {
 			if out.Token == "" {
 				return "", errors.New("sign-in returned no token; run `delegora login` again")
