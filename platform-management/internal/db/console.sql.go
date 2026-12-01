@@ -672,7 +672,8 @@ SELECT
     u.name,
     COALESCE(pa.status, 'active')::text AS status,
     (SELECT count(*) FROM member m WHERE m.user_id = u.id)::bigint AS memberships_count,
-    u.created_at
+    u.created_at,
+    u.trial_ends_at
 FROM "user" u
 LEFT JOIN platform_account pa ON pa.user_id = u.id
 WHERE (
@@ -713,6 +714,7 @@ type SearchUsersRow struct {
 	Status           string             `json:"status"`
 	MembershipsCount int64              `json:"memberships_count"`
 	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	TrialEndsAt      pgtype.Timestamptz `json:"trial_ends_at"`
 }
 
 func (q *Queries) SearchUsers(ctx context.Context, arg SearchUsersParams) ([]SearchUsersRow, error) {
@@ -738,6 +740,7 @@ func (q *Queries) SearchUsers(ctx context.Context, arg SearchUsersParams) ([]Sea
 			&i.Status,
 			&i.MembershipsCount,
 			&i.CreatedAt,
+			&i.TrialEndsAt,
 		); err != nil {
 			return nil, err
 		}

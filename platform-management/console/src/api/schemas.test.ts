@@ -333,7 +333,15 @@ describe("workspace usage", () => {
 
 describe("users", () => {
   it("parses a page", () => {
-    expect(parseUserPage({ users: [user], next_cursor: null })).toEqual({ users: [user], next_cursor: null });
+    expect(parseUserPage({ users: [user], next_cursor: null })).toEqual({
+      users: [{ ...user, trial_ends_at: null }],
+      next_cursor: null,
+    });
+  });
+
+  it("keeps the trial end of an account that has one", () => {
+    const withTrial = { ...user, trial_ends_at: "2026-01-08T00:00:00Z" };
+    expect(parseUserPage({ users: [withTrial], next_cursor: null }).users[0]?.trial_ends_at).toBe("2026-01-08T00:00:00Z");
   });
 
   it("falls back to an empty page for a malformed body", () => {

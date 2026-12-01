@@ -161,6 +161,7 @@ export function Users({ onSelectUser }: UsersProps) {
                   <TableHeaderCell>{t("Status")}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t("Workspaces")}</TableHeaderCell>
                   <TableHeaderCell>{t("Created")}</TableHeaderCell>
+                  <TableHeaderCell>{t("Trial")}</TableHeaderCell>
                   <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
@@ -205,6 +206,9 @@ export function Users({ onSelectUser }: UsersProps) {
                         {user.created_at ? new Date(user.created_at).toLocaleString() : "-"}
                       </Text>
                     </TableCell>
+                    <TableCell>
+                      <TrialCell endsAt={user.trial_ends_at} />
+                    </TableCell>
                     <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
                       <UserAccountMenu
                         userId={user.id}
@@ -235,6 +239,30 @@ export function Users({ onSelectUser }: UsersProps) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The trial end date, with the days left, or "Expired" once it has passed. */
+export function TrialCell({ endsAt, now = Date.now() }: { endsAt: string | null; now?: number }) {
+  if (!endsAt) {
+    return <Text type="supporting">-</Text>;
+  }
+  const end = new Date(endsAt).getTime();
+  if (Number.isNaN(end)) {
+    return <Text type="supporting">-</Text>;
+  }
+  const daysLeft = Math.ceil((end - now) / DAY_MS);
+  return (
+    <div>
+      <Text type="body" hasTabularNumbers>
+        {new Date(endsAt).toLocaleDateString()}
+      </Text>
+      <Text type="supporting" className={daysLeft <= 0 ? "text-destructive" : "text-muted-foreground"}>
+        {daysLeft <= 0 ? t("Expired") : t("{0} days left", daysLeft)}
+      </Text>
     </div>
   );
 }

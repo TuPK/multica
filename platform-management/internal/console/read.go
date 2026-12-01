@@ -329,12 +329,15 @@ type userJSON struct {
 	Status           string `json:"status"`
 	MembershipsCount int64  `json:"memberships_count"`
 	CreatedAt        string `json:"created_at"`
+	// TrialEndsAt is the end of the account's trial (RFC 3339, UTC), or null when it has none.
+	TrialEndsAt *string `json:"trial_ends_at"`
 }
 
 func toUserJSON(u UserRow) userJSON {
 	return userJSON{
 		ID: u.ID, Email: u.Email, Name: u.Name, Status: u.Status,
 		MembershipsCount: u.MembershipsCount, CreatedAt: ts(u.CreatedAt),
+		TrialEndsAt: tsPtr(u.TrialEndsAt),
 	}
 }
 

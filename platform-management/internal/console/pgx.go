@@ -369,6 +369,10 @@ func (r *PgxReader) SearchUsers(ctx context.Context, q UserSearch) ([]UserRow, e
 			ID: uuidText(row.ID), Email: row.Email, Name: row.Name, Status: row.Status,
 			MembershipsCount: row.MembershipsCount, CreatedAt: row.CreatedAt.Time,
 		}
+		if row.TrialEndsAt.Valid {
+			t := row.TrialEndsAt.Time
+			out[i].TrialEndsAt = &t
+		}
 	}
 	return out, nil
 }

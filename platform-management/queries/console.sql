@@ -50,7 +50,8 @@ SELECT
     u.name,
     COALESCE(pa.status, 'active')::text AS status,
     (SELECT count(*) FROM member m WHERE m.user_id = u.id)::bigint AS memberships_count,
-    u.created_at
+    u.created_at,
+    u.trial_ends_at
 FROM "user" u
 LEFT JOIN platform_account pa ON pa.user_id = u.id
 WHERE (

@@ -226,6 +226,7 @@ export const vi: Record<string, string> = {
   "Create an account request to provision a user and workspace.": "Tạo yêu cầu tài khoản để cấp người dùng và không gian làm việc.",
   "Create plan": "Tạo gói",
   "Created": "Đã tạo",
+  "{0} days left": "Còn {0} ngày",
   "Created At": "Thời điểm tạo",
   "Created By": "Người tạo",
   "CSV (.csv)": "CSV (.csv)",

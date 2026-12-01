@@ -105,6 +105,8 @@ type UserRow struct {
 	Status           string
 	MembershipsCount int64
 	CreatedAt        time.Time
+	// TrialEndsAt is nil when the account has no trial.
+	TrialEndsAt *time.Time
 }
 
 // Membership is one workspace a user belongs to.

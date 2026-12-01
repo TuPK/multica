@@ -667,6 +667,8 @@ export const UserSchema = z.object({
   status: enumOf(ACCOUNT_STATUSES),
   memberships_count: count,
   created_at: text,
+  // End of the account's trial (RFC 3339), or null when the account has no trial.
+  trial_ends_at: z.string().nullish().transform((v) => v ?? null),
 });
 export type User = z.output<typeof UserSchema>;
 

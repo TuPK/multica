@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { Users } from "./Users";
+import { Users, TrialCell } from "./Users";
 import { setLanguage } from "../i18n";
 
 const mockUseUsers = vi.fn();
@@ -265,5 +265,24 @@ describe("Users screen trial extension", () => {
 
     expect(await screen.findByText("Đã gia hạn dùng thử cho alice@example.com.")).toBeInTheDocument();
     setLanguage("en");
+  });
+});
+
+describe("Users screen trial column", () => {
+  const now = Date.parse("2026-12-01T00:00:00Z");
+
+  it("shows the days left until the trial ends", () => {
+    render(<TrialCell endsAt="2026-12-04T00:00:00Z" now={now} />);
+    expect(screen.getByText("3 days left")).toBeInTheDocument();
+  });
+
+  it("shows Expired once the trial has passed", () => {
+    render(<TrialCell endsAt="2026-11-28T00:00:00Z" now={now} />);
+    expect(screen.getByText("Expired")).toBeInTheDocument();
+  });
+
+  it("shows a dash for an account with no trial", () => {
+    render(<TrialCell endsAt={null} now={now} />);
+    expect(screen.getByText("-")).toBeInTheDocument();
   });
 });

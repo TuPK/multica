@@ -645,6 +645,25 @@ func TestUsersListAndDetail(t *testing.T) {
 	wantCode(t, e.do(adminID, "GET", "/api/platform/users/"+noOneID, ""), 404, "not_found")
 }
 
+// The list carries each account's trial end as RFC 3339, or null when it has no trial.
+func TestUsersListCarriesTheTrialEnd(t *testing.T) {
+	e := newEnv(t)
+	end := t0.Add(72 * time.Hour)
+	e.reader.users = []UserRow{
+		{ID: custID, Email: custMail, Name: "Cu", Status: "active", CreatedAt: t0, TrialEndsAt: &end},
+		{ID: suppID, Email: suppMail, Name: "Su", Status: "active", CreatedAt: t0},
+	}
+	rows, _ := decode(t, e.do(adminID, "GET", "/api/platform/users", ""))["users"].([]any)
+	withTrial, _ := rows[0].(map[string]any)
+	noTrial, _ := rows[1].(map[string]any)
+	if withTrial["trial_ends_at"] != ts(end) {
+		t.Fatalf("trial_ends_at = %v, want %s", withTrial["trial_ends_at"], ts(end))
+	}
+	if v, present := noTrial["trial_ends_at"]; !present || v != nil {
+		t.Fatalf("account without a trial: trial_ends_at = %v (present %v), want null", v, present)
+	}
+}
+
 func TestListNotes(t *testing.T) {
 	e := newEnv(t)
 	e.reader.notes = []Note{{ID: "eeeeeeee-0000-0000-0000-000000000001", WorkspaceID: wsID, AuthorID: suppID, AuthorEmail: suppMail, Body: "hi", CreatedAt: t0}}

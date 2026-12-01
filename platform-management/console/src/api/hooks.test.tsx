@@ -400,7 +400,7 @@ describe("reads", () => {
     const one = renderHook(() => useUser("u1"), { wrapper });
     await waitFor(() => expect(list.result.current.isSuccess).toBe(true));
     await waitFor(() => expect(one.result.current.isSuccess).toBe(true));
-    expect(list.result.current.data).toEqual([user]);
+    expect(list.result.current.data).toEqual([{ ...user, trial_ends_at: null }]);
     expect(calls.find((c) => c.path === "/api/platform/users")?.search).toBe("?q=a%40");
     expect(queryClient.getQueryState(platformKeys.userList({ q: "a@" }))?.status).toBe("success");
     expect(queryClient.getQueryState(platformKeys.user("u1"))?.status).toBe("success");
