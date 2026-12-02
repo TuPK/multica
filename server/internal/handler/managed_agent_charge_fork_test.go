@@ -178,6 +178,32 @@ func TestManagedChargeSkipsFreeAgentAndUnpricedUsage(t *testing.T) {
 	}
 }
 
+// TestManagedChargeBacklogDoesNotStarvePricedTasks: an older task whose usage has
+// no provider cost must not use up the batch and keep a newer priced task out of
+// the pass. With a batch of one, the priced task is still charged.
+func TestManagedChargeBacklogDoesNotStarvePricedTasks(t *testing.T) {
+	if testHandler == nil {
+		t.Skip("database not available")
+	}
+	setMeteringFlagForTest(t, true)
+	insertPricingForTest(t, 48*time.Hour, ptrInt(testChargeFX))
+	agentID := meteredAgentForTest(t, "managed-charge-backlog")
+	unpricedTask := terminalTaskForTest(t, agentID, "completed", nil)
+	cost := testChargeOneUSD
+	pricedTask := terminalTaskForTest(t, agentID, "completed", &cost)
+
+	res, err := testHandler.TaskService.RecordManagedTaskCharges(context.Background(), 1)
+	if err != nil {
+		t.Fatalf("pass: %v", err)
+	}
+	if count, _, _, _ := chargeForTest(t, pricedTask); count != 1 {
+		t.Fatalf("priced task charged %d times in a batch of one, want 1 (res %+v)", count, res)
+	}
+	if count, _, _, _ := chargeForTest(t, unpricedTask); count != 0 {
+		t.Fatalf("task with unpriced usage was charged")
+	}
+}
+
 // TestManagedChargeOffWhenFlagIsOff: with managed_agents_metering off, no charge
 // row is written.
 func TestManagedChargeOffWhenFlagIsOff(t *testing.T) {

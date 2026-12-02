@@ -25,9 +25,11 @@ ORDER BY effective_from DESC
 LIMIT 1;
 
 -- name: ListManagedTasksAwaitingCharge :many
--- Terminal tasks of metered managed agents that have no charge row yet, oldest
--- first. A task counts only from the metering start. unpriced_rows counts usage
--- rows with no provider cost; the caller does not charge a task that has any.
+-- Terminal tasks of metered managed agents that have no charge row yet. A task
+-- counts only from the metering start. unpriced_rows counts usage rows with no
+-- provider cost; the caller does not charge a task that has any. Tasks that can be
+-- charged come first, oldest first, so a backlog of tasks that wait for a price
+-- or for pricing cannot use up the LIMIT and starve the rest.
 SELECT atq.id AS task_id,
        atq.agent_id,
        ma.workspace_id,
@@ -45,7 +47,10 @@ WHERE atq.status IN ('completed', 'failed')
   AND ma.metered_from IS NOT NULL
   AND atq.created_at >= ma.metered_from
   AND NOT EXISTS (SELECT 1 FROM managed_agent_task_charge c WHERE c.task_id = atq.id)
-ORDER BY atq.completed_at, atq.id
+ORDER BY
+       (SELECT COUNT(*) FROM task_usage tu WHERE tu.task_id = atq.id AND tu.cost_usd_ticks IS NULL) > 0,
+       NOT EXISTS (SELECT 1 FROM managed_agent_pricing p WHERE p.effective_from <= atq.completed_at),
+       atq.completed_at, atq.id
 LIMIT @max_rows;
 
 -- name: InsertManagedAgentTaskCharge :execrows
