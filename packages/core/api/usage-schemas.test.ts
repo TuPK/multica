@@ -162,7 +162,7 @@ describe("usage orders", () => {
     status: "pending",
     provider: "manual",
     transfer_code: "MUL-USAGE-1",
-    bank_details: {},
+    payment_instructions: {},
     buyer: {},
     period_start: "2026-08-01T00:00:00Z",
     period_end: "2026-09-01T00:00:00Z",

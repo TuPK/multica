@@ -41,10 +41,13 @@ const order = {
   status: "pending",
   provider: "manual",
   transfer_code: "MULABCDEFGH",
-  bank_details: {
-    bank_name: "Vietcombank",
-    account_name: "CONG TY TNHH MULTICA",
-    account_number: "0123456789",
+  payment_instructions: {
+    bank_name: "Fake Bank",
+    bank_short_name: "FKB",
+    account_name: "FAKE ACCOUNT HOLDER",
+    account_number: "0000000000",
+    amount: 327800,
+    transfer_code: "MULABCDEFGH",
   },
   buyer: {
     name: "ACME",
@@ -57,6 +60,15 @@ const order = {
   expires_at: "2026-08-22T10:30:45Z",
   paid_at: null,
   created_at: "2026-08-15T10:30:45Z",
+};
+
+const EMPTY_INSTRUCTIONS = {
+  bankName: "",
+  bankShortName: "",
+  accountName: "",
+  accountNumber: "",
+  amount: 0,
+  transferCode: "",
 };
 
 const plan = {
@@ -227,7 +239,7 @@ describe("workspace plans", () => {
 });
 
 describe("workspace orders", () => {
-  it("reads an order, VAT and bank details included", async () => {
+  it("reads an order, VAT and payment instructions included", async () => {
     stubFetchJson({ orders: [order] });
     const orders = await client().listWorkspaceOrders("ws-1");
     expect(orders).toHaveLength(1);
@@ -243,10 +255,13 @@ describe("workspace orders", () => {
       currency: "vnd",
       status: "pending",
       transferCode: "MULABCDEFGH",
-      bankDetails: {
-        bankName: "Vietcombank",
-        accountName: "CONG TY TNHH MULTICA",
-        accountNumber: "0123456789",
+      paymentInstructions: {
+        bankName: "Fake Bank",
+        bankShortName: "FKB",
+        accountName: "FAKE ACCOUNT HOLDER",
+        accountNumber: "0000000000",
+        amount: 327800,
+        transferCode: "MULABCDEFGH",
       },
       buyer: {
         name: "ACME",
@@ -262,8 +277,8 @@ describe("workspace orders", () => {
     );
   });
 
-  it("defaults the buyer, the bank and the total when they are missing", async () => {
-    const { buyer: _buyer, bank_details: _bank, total_amount: _total, ...bare } = order;
+  it("defaults the buyer, the payment instructions and the total when they are missing", async () => {
+    const { buyer: _buyer, payment_instructions: _instructions, total_amount: _total, ...bare } = order;
     stubFetchJson({ orders: [bare] });
     const orders = await client().listWorkspaceOrders("ws-1");
     expect(orders?.[0]?.buyer).toEqual({
@@ -272,12 +287,44 @@ describe("workspace orders", () => {
       address: "",
       invoiceEmail: "",
     });
-    expect(orders?.[0]?.bankDetails).toEqual({
-      bankName: "",
-      accountName: "",
-      accountNumber: "",
-    });
+    expect(orders?.[0]?.paymentInstructions).toEqual(EMPTY_INSTRUCTIONS);
     expect(orders?.[0]?.totalAmount).toBe(327800);
+  });
+
+  it("fills the optional payment instruction fields and ignores unknown ones", async () => {
+    stubFetchJson({
+      orders: [
+        {
+          ...order,
+          payment_instructions: {
+            bank_name: "Fake Bank",
+            account_number: "0000000000",
+            qr_payload: "future-field",
+          },
+        },
+      ],
+    });
+    const orders = await client().listWorkspaceOrders("ws-1");
+    expect(orders?.[0]?.paymentInstructions).toEqual({
+      ...EMPTY_INSTRUCTIONS,
+      bankName: "Fake Bank",
+      accountNumber: "0000000000",
+    });
+  });
+
+  it.each([
+    ["a string", "0000000000"],
+    ["null", null],
+    ["a list", []],
+    ["a wrong typed field", { account_number: 7 }],
+    ["a fractional amount", { amount: 1.5 }],
+  ])("reads payment instructions that are %s as empty, not a broken order", async (_name, bad) => {
+    stubFetchJson({ orders: [{ ...order, payment_instructions: bad }] });
+    const orders = await client().listWorkspaceOrders("ws-1");
+    expect(orders).toHaveLength(1);
+    expect(orders?.[0]?.id).toBe(order.id);
+    expect(orders?.[0]?.transferCode).toBe("MULABCDEFGH");
+    expect(orders?.[0]?.paymentInstructions).toEqual(EMPTY_INSTRUCTIONS);
   });
 
   it("keeps an unknown status and kind as they came", async () => {

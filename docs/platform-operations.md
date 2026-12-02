@@ -180,7 +180,7 @@ Spec 5.1. The platform checks its own settings at start and exits with a message
 
 **Bank details (decision D49).** `BILLING_BANK_ACCOUNT_NAME`, `BILLING_BANK_ACCOUNT_NUMBER` and `BILLING_BANK_NAME` may be empty. The platform then starts and logs `billing: bank details are empty` (`main.go:61`). Before the first real payment:
 
-1. Set all three. The order page reads them from the **Delegora server** environment (`server/internal/handler/billing_orders.go:88`). The platform only uses them for the warning. `docker-compose.selfhost.yml` does not pass them to the server (see section 12).
+1. Set all three in the **platform** environment. The platform returns them to the Delegora server as `payment_instructions` (`GET /api/v1/subscriptions/{ws}/payment-instructions`, pending orders only), and the server forwards them to the order page. The Delegora server does not read `BILLING_BANK_*`.
 2. Open an order page as a customer and check that all three fields show.
 
 Until both are done, do not accept real orders. D49 is open (section 12).
@@ -385,7 +385,7 @@ Deviation from the contract: the audit detail is `{"plan": "free", "source": "cu
 
 - No order export and no `einvoice_ref` write (section 10).
 - The console's **Edit subscription** dialog clears dates on a subscription (section 8.1).
-- `docker-compose.selfhost.yml` has no `platform` service, and does not pass `BILLING_BANK_*` to the Delegora server (sections 6 and 11).
+- `docker-compose.selfhost.yml` has no `platform` service, so a self-hosted server has no payment instructions on the order page (sections 6 and 11).
 - Rules for underpayment, overpayment and refunds are not in the spec (section 7.1).
 
 ## 13. Bảng kiểm trước khi bật R5

@@ -47,11 +47,18 @@ export interface WorkspaceOrderBuyer {
   invoiceEmail: string;
 }
 
-/** Where the customer sends the bank transfer. */
-export interface WorkspaceOrderBank {
+/**
+ * How to pay an order, as the platform returned it. Every field is empty when
+ * the platform gave none, which is also the case for an order that is not pending.
+ */
+export interface WorkspaceOrderPaymentInstructions {
   bankName: string;
+  bankShortName: string;
   accountName: string;
   accountNumber: string;
+  /** Whole VND, VAT included. */
+  amount: number;
+  transferCode: string;
 }
 
 export const WORKSPACE_ORDER_EINVOICE_STATES = [
@@ -94,7 +101,7 @@ export interface WorkspaceOrder {
   provider: string;
   /** To be written in the transfer note, so staff can match the payment to the order. */
   transferCode: string;
-  bankDetails: WorkspaceOrderBank;
+  paymentInstructions: WorkspaceOrderPaymentInstructions;
   buyer: WorkspaceOrderBuyer;
   periodStart: string | null;
   periodEnd: string | null;

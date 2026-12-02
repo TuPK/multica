@@ -5,7 +5,7 @@ import {
 } from "../api/schemas";
 import type {
   WorkspaceOrder,
-  WorkspaceOrderBank,
+  WorkspaceOrderPaymentInstructions,
   WorkspaceOrderBuyer,
   WorkspaceOrderUsage,
   WorkspaceOrderUsageLine,
@@ -100,23 +100,38 @@ const BuyerSchema = z
     }),
   );
 
-const BankSchema = z
+const PaymentInstructionsSchema = z
   .object({
     bank_name: z.string().default(""),
+    bank_short_name: z.string().default(""),
     account_name: z.string().default(""),
     account_number: z.string().default(""),
+    amount: nonNegativeInt.default(0),
+    transfer_code: z.string().default(""),
   })
   .loose()
   .transform(
-    (value): WorkspaceOrderBank => ({
+    (value): WorkspaceOrderPaymentInstructions => ({
       bankName: value.bank_name,
+      bankShortName: value.bank_short_name,
       accountName: value.account_name,
       accountNumber: value.account_number,
+      amount: value.amount,
+      transferCode: value.transfer_code,
     }),
   );
 
 const EMPTY_BUYER = { name: "", tax_code: "", address: "", invoice_email: "" };
-const EMPTY_BANK = { bank_name: "", account_name: "", account_number: "" };
+// Instructions that are not an object of the expected shape read as empty: the
+// order page still renders, and the transfer code and amount stay on the order.
+const EMPTY_PAYMENT_INSTRUCTIONS: WorkspaceOrderPaymentInstructions = {
+  bankName: "",
+  bankShortName: "",
+  accountName: "",
+  accountNumber: "",
+  amount: 0,
+  transferCode: "",
+};
 
 export const WorkspaceOrderSchema = z
   .object({
@@ -135,7 +150,9 @@ export const WorkspaceOrderSchema = z
     status: z.string(),
     provider: z.string().default(""),
     transfer_code: z.string(),
-    bank_details: BankSchema.prefault(EMPTY_BANK),
+    payment_instructions: PaymentInstructionsSchema.prefault({}).catch(
+      EMPTY_PAYMENT_INSTRUCTIONS,
+    ),
     buyer: BuyerSchema.prefault(EMPTY_BUYER),
     period_start: z.string().nullable().optional(),
     period_end: z.string().nullable().optional(),
@@ -161,7 +178,7 @@ export const WorkspaceOrderSchema = z
       status: value.status,
       provider: value.provider,
       transferCode: value.transfer_code,
-      bankDetails: value.bank_details,
+      paymentInstructions: value.payment_instructions,
       buyer: value.buyer,
       periodStart: value.period_start ?? null,
       periodEnd: value.period_end ?? null,

@@ -353,6 +353,8 @@ func run() error {
 		Activator:          orders,
 		Workspaces:         billingapi.NewPgxWorkspaces(pool),
 		UsageDebts:         subscription.NewPgxPendingOrders(pool),
+		PendingOrders:      billingapi.NewPgxPendingOrderReader(pool),
+		Providers:          cfg.Payments.Registry,
 		VATRate:            cfg.Billing.VATRate,
 		AppURL:             cfg.AppURL,
 		Log:                slog.Default(),

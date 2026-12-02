@@ -44,7 +44,7 @@ export interface BuyerInfo {
   invoiceEmail: string;
 }
 
-export interface BankTransferDetails {
+export interface PaymentInstructions {
   bankName: string;
   accountName: string;
   accountNumber: string;
@@ -65,10 +65,7 @@ export interface BillingOrder {
   transferCode: string;
   expiresAt: string | null;
   createdAt?: string;
-  bankDetails?: BankTransferDetails;
-  bankName?: string;
-  accountName?: string;
-  accountNumber?: string;
+  paymentInstructions?: PaymentInstructions;
   buyer?: Partial<BuyerInfo>;
   einvoice?: OrderEinvoice | null;
 }
@@ -96,24 +93,18 @@ export function normalizeOrder(raw: any): BillingOrder {
     transferCode: raw.transfer_code ?? raw.transferCode ?? "",
     expiresAt: raw.expires_at ?? raw.expiresAt ?? "",
     createdAt: raw.created_at ?? raw.createdAt ?? "",
-    bankDetails: {
+    paymentInstructions: {
       bankName:
-        raw.bank_details?.bank_name ??
-        raw.bank_details?.bankName ??
-        raw.bank_name ??
-        raw.bankName ??
+        raw.payment_instructions?.bank_name ??
+        raw.paymentInstructions?.bankName ??
         "",
       accountName:
-        raw.bank_details?.account_name ??
-        raw.bank_details?.accountName ??
-        raw.account_name ??
-        raw.accountName ??
+        raw.payment_instructions?.account_name ??
+        raw.paymentInstructions?.accountName ??
         "",
       accountNumber:
-        raw.bank_details?.account_number ??
-        raw.bank_details?.accountNumber ??
-        raw.account_number ??
-        raw.accountNumber ??
+        raw.payment_instructions?.account_number ??
+        raw.paymentInstructions?.accountNumber ??
         "",
     },
     buyer: {
@@ -341,10 +332,10 @@ export function BillingOrderPage({
 
   const isPending = order.status === "pending";
   const canEditBuyer = isPending || canEditEinvoiceBuyer(order.einvoice);
-  const bank = order.bankDetails ?? {
-    bankName: order.bankName ?? "",
-    accountName: order.accountName ?? "",
-    accountNumber: order.accountNumber ?? "",
+  const bank = order.paymentInstructions ?? {
+    bankName: "",
+    accountName: "",
+    accountNumber: "",
   };
 
   const statusVariant =

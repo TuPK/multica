@@ -105,8 +105,8 @@ func TestOrderJSONWithoutEinvoiceStillValid(t *testing.T) {
 	// The keys of an order before the einvoice field existed.
 	want := []string{
 		"amount", "bank_details", "buyer", "created_at", "currency", "expires_at", "id", "interval", "kind",
-		"paid_at", "period_end", "period_start", "plan_key", "provider", "seats", "status", "total_amount",
-		"transfer_code", "vat_amount", "workspace_id",
+		"paid_at", "payment_instructions", "period_end", "period_start", "plan_key", "provider", "seats", "status",
+		"total_amount", "transfer_code", "vat_amount", "workspace_id",
 	}
 	if strings.Join(keys, ",") != strings.Join(want, ",") {
 		t.Errorf("keys = %v, want %v", keys, want)

@@ -7,6 +7,7 @@ import { renderWithI18n } from "../test/i18n";
 import {
   BillingOrder,
   BillingOrderPage,
+  normalizeOrder,
   validateTaxCode,
 } from "./order-page";
 
@@ -39,10 +40,10 @@ const mockOrder: BillingOrder = {
   transferCode: "MUL-789-XYZ",
   expiresAt: "2030-05-15T12:00:00Z",
   createdAt: "2030-05-08T12:00:00Z",
-  bankDetails: {
-    bankName: "Vietcombank",
-    accountName: "CONG TY TNHH MULTICA",
-    accountNumber: "9876543210",
+  paymentInstructions: {
+    bankName: "Fake Bank",
+    accountName: "FAKE ACCOUNT HOLDER",
+    accountNumber: "0000000000",
   },
   buyer: {
     name: "Acme Corp",
@@ -113,6 +114,38 @@ describe("validateTaxCode", () => {
   });
 });
 
+describe("normalizeOrder payment instructions", () => {
+  const fake = {
+    bankName: "Fake Bank",
+    accountName: "FAKE ACCOUNT HOLDER",
+    accountNumber: "0000000000",
+  };
+
+  it("reads them from the wire shape and from the parsed shape", () => {
+    expect(
+      normalizeOrder({
+        payment_instructions: {
+          bank_name: "Fake Bank",
+          account_name: "FAKE ACCOUNT HOLDER",
+          account_number: "0000000000",
+          extra: "ignored",
+        },
+      }).paymentInstructions,
+    ).toEqual(fake);
+    expect(
+      normalizeOrder({ paymentInstructions: fake }).paymentInstructions,
+    ).toEqual(fake);
+  });
+
+  it("reads missing instructions as empty", () => {
+    expect(normalizeOrder({}).paymentInstructions).toEqual({
+      bankName: "",
+      accountName: "",
+      accountNumber: "",
+    });
+  });
+});
+
 describe("BillingOrderPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -124,9 +157,9 @@ describe("BillingOrderPage", () => {
     renderWithProviders(<BillingOrderPage initialOrder={mockOrder} />);
 
     // Bank details
-    expect(screen.getByText("Vietcombank")).toBeInTheDocument();
-    expect(screen.getByText("CONG TY TNHH MULTICA")).toBeInTheDocument();
-    expect(screen.getByText("9876543210")).toBeInTheDocument();
+    expect(screen.getByText("Fake Bank")).toBeInTheDocument();
+    expect(screen.getByText("FAKE ACCOUNT HOLDER")).toBeInTheDocument();
+    expect(screen.getByText("0000000000")).toBeInTheDocument();
 
     // Transfer code
     expect(screen.getByText("MUL-789-XYZ")).toBeInTheDocument();

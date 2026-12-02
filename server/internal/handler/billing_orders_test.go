@@ -204,15 +204,20 @@ func TestWorkspacePlansListsPublicPlansForOwnerAndAdminOnly(t *testing.T) {
 
 func TestWorkspaceOrdersAreScopedToTheWorkspaceNewestFirst(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
-	t.Setenv("BILLING_BANK_NAME", "Vietcombank")
-	t.Setenv("BILLING_BANK_ACCOUNT_NAME", "CONG TY TNHH MULTICA")
-	t.Setenv("BILLING_BANK_ACCOUNT_NUMBER", "0123456789")
 
 	other := dbfx.Workspace(t, "Orders Other", "orders-other-"+uuid.NewString()[:8])
 	now := time.Now().UTC()
 	older := billingOrder(t, testWorkspaceID, "paid", now.Add(-48*time.Hour))
 	newer := billingOrder(t, testWorkspaceID, "pending", now.Add(-time.Hour))
 	foreign := billingOrder(t, other, "pending", now)
+	// The platform answers for the paid and the foreign order too; the server
+	// must show neither.
+	proxy := instructionsProxy(map[string]paymentInstructionsJSON{
+		newer:   fakeInstructions(327800),
+		older:   fakeInstructions(1),
+		foreign: fakeInstructions(2),
+	})
+	useCloudRuntimeProxy(t, proxy)
 
 	w := httptest.NewRecorder()
 	testHandler.ListWorkspaceOrders(w, billingRequest(http.MethodGet, "/api/workspaces/x/orders", nil, "admin", ""))
@@ -244,12 +249,82 @@ func TestWorkspaceOrdersAreScopedToTheWorkspaceNewestFirst(t *testing.T) {
 		if o.TotalAmount != 327800 || o.Amount != 298000 || o.VATAmount != 29800 || o.Status != "pending" || o.Seats != 2 {
 			t.Errorf("order = %+v", o)
 		}
-		if o.BankDetails.BankName != "Vietcombank" || o.BankDetails.AccountName != "CONG TY TNHH MULTICA" || o.BankDetails.AccountNumber != "0123456789" {
-			t.Errorf("bank = %+v", o.BankDetails)
+		if o.PaymentInstructions != fakeInstructions(327800) {
+			t.Errorf("payment instructions = %+v", o.PaymentInstructions)
+		}
+		if o.BankDetails.BankName != "Fake Bank" || o.BankDetails.AccountNumber != "0000000000" {
+			t.Errorf("bank mirror = %+v", o.BankDetails)
 		}
 		if !strings.HasPrefix(o.TransferCode, "MUL") || o.ExpiresAt == "" {
 			t.Errorf("transfer code %q, expires_at %q", o.TransferCode, o.ExpiresAt)
 		}
+	}
+}
+
+func fakeInstructions(amount int64) paymentInstructionsJSON {
+	return paymentInstructionsJSON{
+		BankName: "Fake Bank", AccountName: "FAKE ACCOUNT HOLDER", AccountNumber: "0000000000",
+		Amount: amount, TransferCode: "MULFAKE234",
+	}
+}
+
+func instructionsProxy(orders map[string]paymentInstructionsJSON) *fakeCloudRuntimeProxy {
+	body, err := json.Marshal(map[string]any{"orders": orders})
+	if err != nil {
+		panic(err)
+	}
+	return &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: body}}
+}
+
+func TestWorkspaceOrderPaymentInstructionsComeFromThePlatformOnly(t *testing.T) {
+	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
+	// The retired variables must not matter.
+	t.Setenv("BILLING_BANK_NAME", "Variable Bank")
+	t.Setenv("BILLING_BANK_ACCOUNT_NUMBER", "9999999999")
+	pending := billingOrder(t, testWorkspaceID, "pending", time.Now().UTC())
+	paid := billingOrder(t, testWorkspaceID, "paid", time.Now().UTC().Add(-time.Hour))
+
+	get := func(id string) workspaceOrderJSON {
+		t.Helper()
+		w := httptest.NewRecorder()
+		testHandler.GetWorkspaceOrder(w, billingRequest(http.MethodGet, "/api/workspaces/x/orders/y", nil, "owner", id))
+		if w.Code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", w.Code, w.Body.String())
+		}
+		var out workspaceOrderJSON
+		if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+
+	// No platform: empty instructions, never a default account.
+	useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: false})
+	if got := get(pending); got.PaymentInstructions != (paymentInstructionsJSON{}) || got.BankDetails != (orderBankJSON{}) {
+		t.Errorf("no platform: instructions = %+v, bank = %+v", got.PaymentInstructions, got.BankDetails)
+	}
+
+	// A failing platform: the order still renders, with empty instructions.
+	useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusBadGateway, Body: []byte(`{}`)}})
+	if got := get(pending); got.ID != pending || got.PaymentInstructions != (paymentInstructionsJSON{}) {
+		t.Errorf("platform error: %+v", got)
+	}
+
+	// A pending order shows what the platform returned, asked for this workspace and user.
+	proxy := instructionsProxy(map[string]paymentInstructionsJSON{pending: fakeInstructions(327800), paid: fakeInstructions(1)})
+	useCloudRuntimeProxy(t, proxy)
+	if got := get(pending); got.PaymentInstructions != fakeInstructions(327800) {
+		t.Errorf("pending: %+v", got.PaymentInstructions)
+	}
+	if proxy.req.Method != http.MethodGet || proxy.req.Path != "/api/v1/subscriptions/"+testWorkspaceID+"/payment-instructions" || proxy.req.UserID == "" {
+		t.Errorf("platform request = %+v", proxy.req)
+	}
+
+	// A paid order is still returned, without instructions, and needs no platform call.
+	proxy = instructionsProxy(map[string]paymentInstructionsJSON{paid: fakeInstructions(1)})
+	useCloudRuntimeProxy(t, proxy)
+	if got := get(paid); got.ID != paid || got.Status != "paid" || got.PaymentInstructions != (paymentInstructionsJSON{}) || proxy.called {
+		t.Errorf("paid: %+v, platform called = %v", got, proxy.called)
 	}
 }
 
@@ -299,10 +374,15 @@ func TestWorkspaceOrderOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	other := dbfx.Workspace(t, "Order Foreign", "order-foreign-"+uuid.NewString()[:8])
 	foreign := billingOrder(t, other, "pending", time.Now().UTC())
 
+	proxy := instructionsProxy(map[string]paymentInstructionsJSON{foreign: fakeInstructions(1)})
+	useCloudRuntimeProxy(t, proxy)
 	w := httptest.NewRecorder()
 	testHandler.GetWorkspaceOrder(w, billingRequest(http.MethodGet, "/api/workspaces/x/orders/y", nil, "owner", foreign))
 	if w.Code != http.StatusNotFound {
 		t.Errorf("get: status = %d, want 404", w.Code)
+	}
+	if proxy.called || strings.Contains(w.Body.String(), "0000000000") {
+		t.Errorf("the foreign order's instructions were fetched or shown: called = %v, body = %s", proxy.called, w.Body.String())
 	}
 }
 

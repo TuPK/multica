@@ -124,46 +124,41 @@ type orderBuyerJSON struct {
 	InvoiceEmail string `json:"invoice_email"`
 }
 
-// orderBankJSON is where the customer sends the transfer. The deployment's
-// BILLING_BANK_* variables name it; an order does not store it.
+// orderBankJSON is the bank part of the payment instructions, kept under
+// bank_details for installed clients that predate payment_instructions.
 type orderBankJSON struct {
 	BankName      string `json:"bank_name"`
 	AccountName   string `json:"account_name"`
 	AccountNumber string `json:"account_number"`
 }
 
-func billingBankDetails() orderBankJSON {
-	return orderBankJSON{
-		BankName:      strings.TrimSpace(os.Getenv("BILLING_BANK_NAME")),
-		AccountName:   strings.TrimSpace(os.Getenv("BILLING_BANK_ACCOUNT_NAME")),
-		AccountNumber: strings.TrimSpace(os.Getenv("BILLING_BANK_ACCOUNT_NUMBER")),
-	}
-}
-
 // workspaceOrderJSON is an order as the order page reads it. Amounts are whole
 // minor units of the plan currency; total_amount is what the customer
 // transfers, VAT included.
 type workspaceOrderJSON struct {
-	ID           string         `json:"id"`
-	WorkspaceID  string         `json:"workspace_id"`
-	Kind         string         `json:"kind"`
-	PlanKey      string         `json:"plan_key"`
-	Interval     string         `json:"interval"`
-	Seats        int32          `json:"seats"`
-	Amount       int64          `json:"amount"`
-	VATAmount    int64          `json:"vat_amount"`
-	TotalAmount  int64          `json:"total_amount"`
-	Currency     string         `json:"currency"`
-	Status       string         `json:"status"`
-	Provider     string         `json:"provider"`
-	TransferCode string         `json:"transfer_code"`
-	BankDetails  orderBankJSON  `json:"bank_details"`
-	Buyer        orderBuyerJSON `json:"buyer"`
-	PeriodStart  *string        `json:"period_start"`
-	PeriodEnd    *string        `json:"period_end"`
-	ExpiresAt    string         `json:"expires_at"`
-	PaidAt       *string        `json:"paid_at"`
-	CreatedAt    string         `json:"created_at"`
+	ID           string        `json:"id"`
+	WorkspaceID  string        `json:"workspace_id"`
+	Kind         string        `json:"kind"`
+	PlanKey      string        `json:"plan_key"`
+	Interval     string        `json:"interval"`
+	Seats        int32         `json:"seats"`
+	Amount       int64         `json:"amount"`
+	VATAmount    int64         `json:"vat_amount"`
+	TotalAmount  int64         `json:"total_amount"`
+	Currency     string        `json:"currency"`
+	Status       string        `json:"status"`
+	Provider     string        `json:"provider"`
+	TransferCode string        `json:"transfer_code"`
+	BankDetails  orderBankJSON `json:"bank_details"`
+	// PaymentInstructions is how to pay the order, as the platform returned it.
+	// Every field is empty when the platform gave none.
+	PaymentInstructions paymentInstructionsJSON `json:"payment_instructions"`
+	Buyer               orderBuyerJSON          `json:"buyer"`
+	PeriodStart         *string                 `json:"period_start"`
+	PeriodEnd           *string                 `json:"period_end"`
+	ExpiresAt           string                  `json:"expires_at"`
+	PaidAt              *string                 `json:"paid_at"`
+	CreatedAt           string                  `json:"created_at"`
 	// Einvoice is the order's e-invoice, when a record exists. Only the single
 	// order routes fill it; the key is absent otherwise.
 	Einvoice *orderEinvoiceJSON `json:"einvoice,omitempty"`
@@ -182,7 +177,7 @@ type workspaceOrdersResponse struct {
 	Orders []workspaceOrderJSON `json:"orders"`
 }
 
-func toWorkspaceOrderJSON(o db.BillingOrder, bank orderBankJSON) workspaceOrderJSON {
+func toWorkspaceOrderJSON(o db.BillingOrder, pi paymentInstructionsJSON) workspaceOrderJSON {
 	var buyer orderBuyerJSON
 	// A buyer that is not an object of strings reads as empty; the platform
 	// writes {} and the buyer route writes the four fields.
@@ -193,7 +188,8 @@ func toWorkspaceOrderJSON(o db.BillingOrder, bank orderBankJSON) workspaceOrderJ
 		ID: uuidToString(o.ID), WorkspaceID: uuidToString(o.WorkspaceID), Kind: o.Kind, PlanKey: o.PlanKey,
 		Interval: o.Interval, Seats: o.Seats, Amount: o.Amount, VATAmount: o.VatAmount,
 		TotalAmount: o.Amount + o.VatAmount, Currency: o.Currency, Status: o.Status, Provider: o.Provider,
-		TransferCode: o.TransferCode, BankDetails: bank, Buyer: buyer,
+		TransferCode: o.TransferCode, Buyer: buyer, PaymentInstructions: pi,
+		BankDetails: orderBankJSON{BankName: pi.BankName, AccountName: pi.AccountName, AccountNumber: pi.AccountNumber},
 		PeriodStart: timestampToPtr(o.PeriodStart), PeriodEnd: timestampToPtr(o.PeriodEnd),
 		ExpiresAt: timestampToString(o.ExpiresAt), PaidAt: timestampToPtr(o.PaidAt), CreatedAt: timestampToString(o.CreatedAt),
 	}
@@ -354,10 +350,10 @@ func (h *Handler) ListWorkspaceOrders(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to list orders")
 		return
 	}
-	bank := billingBankDetails()
+	instructions := h.paymentInstructionsFor(r, workspaceUUID, rows...)
 	orders := make([]workspaceOrderJSON, len(rows))
 	for i, o := range rows {
-		orders[i] = toWorkspaceOrderJSON(o, bank)
+		orders[i] = toWorkspaceOrderJSON(o, instructions[uuidToString(o.ID)])
 	}
 	writeJSON(w, http.StatusOK, workspaceOrdersResponse{Orders: orders})
 }
@@ -385,7 +381,7 @@ func (h *Handler) GetWorkspaceOrder(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to get order")
 		return
 	}
-	out := toWorkspaceOrderJSON(order, billingBankDetails())
+	out := toWorkspaceOrderJSON(order, h.paymentInstructionsFor(r, workspaceUUID, order)[uuidToString(order.ID)])
 	inv, err := h.Queries.GetLatestEinvoiceForOrder(r.Context(), db.GetLatestEinvoiceForOrderParams{
 		WorkspaceID: workspaceUUID, OrderID: order.ID,
 	})
@@ -519,7 +515,7 @@ func (h *Handler) UpdateWorkspaceOrderBuyer(w http.ResponseWriter, r *http.Reque
 		WorkspaceID: workspaceUUID, ID: orderUUID, Buyer: raw,
 	})
 	if err == nil {
-		writeJSON(w, http.StatusOK, toWorkspaceOrderJSON(order, billingBankDetails()))
+		writeJSON(w, http.StatusOK, toWorkspaceOrderJSON(order, h.paymentInstructionsFor(r, workspaceUUID, order)[uuidToString(order.ID)]))
 		return
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
@@ -678,7 +674,7 @@ func (h *Handler) UpdateWorkspaceOrderInvoiceBuyer(w http.ResponseWriter, r *htt
 		return
 	}
 
-	out := toWorkspaceOrderJSON(order, billingBankDetails())
+	out := toWorkspaceOrderJSON(order, h.paymentInstructionsFor(r, workspaceUUID, order)[uuidToString(order.ID)])
 	out.Einvoice = &orderEinvoiceJSON{State: "pending", MissingFields: []string{}}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -37,7 +37,7 @@ const (
 )
 
 // Patterns lists the patterns Handler.Handler serves.
-var Patterns = append([]string{CheckoutPattern, PreviewPattern, PurchasePattern, ReconcilePattern, PortalPattern}, PlanChangePatterns...)
+var Patterns = append([]string{CheckoutPattern, PreviewPattern, PurchasePattern, ReconcilePattern, PortalPattern, PaymentInstructionsPattern}, PlanChangePatterns...)
 
 const (
 	maxBody           = 64 << 10
@@ -114,6 +114,10 @@ type Deps struct {
 	// no workspace owes.
 	UsageDebts UsageDebts
 	VATRate    billing.Rate
+	// PendingOrders and Providers serve the payment instructions route. Either
+	// nil means the route lists no orders.
+	PendingOrders PendingOrderReader
+	Providers     ProviderLookup
 	// Changes and ChangeOrders serve the self-service routes (spec 7b.1).
 	Changes      PlanChanger
 	ChangeOrders ChangeOrderCreator
@@ -157,6 +161,7 @@ func (h *Handler) Handler(requireUser func(http.Handler) http.Handler) http.Hand
 	mux.Handle(PurchasePattern, requireUser(http.HandlerFunc(h.purchase)))
 	mux.Handle(ReconcilePattern, requireUser(http.HandlerFunc(h.reconcile)))
 	mux.Handle(PortalPattern, requireUser(http.HandlerFunc(h.portal)))
+	mux.Handle(PaymentInstructionsPattern, requireUser(http.HandlerFunc(h.paymentInstructions)))
 	h.registerPlanChangeRoutes(mux, requireUser)
 	return mux
 }
