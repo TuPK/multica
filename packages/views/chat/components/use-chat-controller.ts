@@ -542,7 +542,11 @@ export function useChatController(opts?: { isActive?: boolean }) {
               ? t(($) => $.input.runtime_required_toast)
               : reason === "runtime_access_denied"
                 ? t(($) => $.input.runtime_access_denied_toast)
-                : t(($) => $.input.send_failed_toast),
+                : reason === "managed_agent_paused"
+                  ? t(($) => $.input.managed_agent_paused_toast)
+                  : reason === "managed_agent_free_task_cap_reached"
+                    ? t(($) => $.input.managed_agent_free_cap_toast)
+                    : t(($) => $.input.send_failed_toast),
         );
         return false;
       }
@@ -576,7 +580,11 @@ export function useChatController(opts?: { isActive?: boolean }) {
               ? t(($) => $.input.runtime_required_toast)
               : reason === "runtime_access_denied"
                 ? t(($) => $.input.runtime_access_denied_toast)
-                : t(($) => $.input.send_failed_toast),
+                : reason === "managed_agent_paused"
+                  ? t(($) => $.input.managed_agent_paused_toast)
+                  : reason === "managed_agent_free_task_cap_reached"
+                    ? t(($) => $.input.managed_agent_free_cap_toast)
+                    : t(($) => $.input.send_failed_toast),
         );
         return false;
       }

@@ -40,6 +40,8 @@
     "send_failed_toast": "Failed to send message",
     "send_blocked_toast": "Message not sent — you no longer have permission to use this agent",
     "runtime_required_toast": "Message not sent — bind a runtime to this agent first",
+    "managed_agent_paused_toast": "Message not sent — this agent is paused",
+    "managed_agent_free_cap_toast": "Message not sent — this agent has used its free tasks for the month",
     "runtime_access_denied_toast": "This agent's private runtime isn't accessible. Make the runtime public, or bind the agent to an accessible runtime.",
     "attachment_bind_failed_toast": "Message sent, but files were not attached. Please try again in a moment.",
     "add_tooltip": "Add",

@@ -2,6 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithI18n } from "../../test/i18n";
 import en from "../../locales/en/projects.json";
 
@@ -391,6 +392,47 @@ describe("ProjectResourcesSection — local folders", () => {
 
     expect(await within(dialog).findByText(strings.local_validate_check_failed)).toBeInTheDocument();
     expect(within(dialog).queryByText(strings.local_validate_unsupported)).not.toBeInTheDocument();
+  });
+
+  // The web form has no mode picker, so the dialog says how the saved folder runs.
+  it("states the run mode the web folder is saved with", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(strings.local_dialog_mode_label)).toBeInTheDocument();
+    expect(within(dialog).getByText(strings.mode_in_place_title)).toBeInTheDocument();
+    expect(within(dialog).getByText(strings.mode_in_place_description)).toBeInTheDocument();
+  });
+
+  // Closing the dialog while the check or the save is in flight would hide the
+  // outcome of a request that cannot be cancelled.
+  it("keeps the web dialog open while the path is being checked and saved", async () => {
+    state.desktop = false;
+    state.daemon = { daemonId: null, deviceName: null, running: false };
+    state.runtimes = [runtime("daemon-2", "studio-pc.local", "online")];
+    let finishCheck: (value: { ok: boolean }) => void = () => {};
+    state.validateMock.mockReturnValueOnce(new Promise((resolve) => (finishCheck = resolve)));
+    const user = userEvent.setup();
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(await openAddMenu());
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByPlaceholderText(strings.local_path_placeholder), {
+      target: { value: "/srv/checkouts/game-client" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: strings.url_submit }));
+    await waitFor(() => expect(state.validateMock).toHaveBeenCalled());
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    finishCheck({ ok: true });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(state.createMock).toHaveBeenCalledTimes(1);
   });
 
   it("says a protected folder cannot be attached and keeps the dialog open", async () => {

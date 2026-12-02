@@ -26,6 +26,10 @@ export function blockedReasonLabel(reasonCode: string, t: IssuesT): string {
       return t(($) => $.comment.trigger_blocked_agent_runtime_required);
     case "runtime_access_denied":
       return t(($) => $.comment.trigger_blocked_runtime_access_denied);
+    case "managed_agent_paused":
+      return t(($) => $.comment.trigger_blocked_managed_agent_paused);
+    case "managed_agent_free_task_cap_reached":
+      return t(($) => $.comment.trigger_blocked_managed_agent_free_cap_reached);
     default:
       return t(($) => $.comment.trigger_blocked_generic);
   }
@@ -49,6 +53,10 @@ export function blockedShortReasonLabel(reasonCode: string, t: IssuesT): string 
       return t(($) => $.comment.trigger_blocked_short_agent_runtime_required);
     case "runtime_access_denied":
       return t(($) => $.comment.trigger_blocked_short_runtime_access_denied);
+    case "managed_agent_paused":
+      return t(($) => $.comment.trigger_blocked_short_managed_agent_paused);
+    case "managed_agent_free_task_cap_reached":
+      return t(($) => $.comment.trigger_blocked_short_managed_agent_free_cap_reached);
     default:
       return t(($) => $.comment.trigger_blocked_short_generic);
   }

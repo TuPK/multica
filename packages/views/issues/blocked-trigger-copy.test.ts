@@ -94,4 +94,19 @@ describe("blocked trigger copy", () => {
       en.comment.trigger_blocked_short_generic,
     );
   });
+
+  // A managed agent that the operator paused, or that used its free tasks, has
+  // its own label: the generic "won't be triggered" does not say why.
+  it("names a paused managed agent and an exhausted free allowance", () => {
+    expect(blockedReasonLabel("managed_agent_paused", t)).toBe(en.comment.trigger_blocked_managed_agent_paused);
+    expect(blockedReasonLabel("managed_agent_free_task_cap_reached", t)).toBe(
+      en.comment.trigger_blocked_managed_agent_free_cap_reached,
+    );
+    expect(blockedShortReasonLabel("managed_agent_paused", t)).toBe(
+      en.comment.trigger_blocked_short_managed_agent_paused,
+    );
+    expect(blockedShortReasonLabel("managed_agent_free_task_cap_reached", t)).toBe(
+      en.comment.trigger_blocked_short_managed_agent_free_cap_reached,
+    );
+  });
 });

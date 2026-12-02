@@ -38,6 +38,8 @@
     "send_failed_toast": "Không thể gửi tin nhắn",
     "send_blocked_toast": "Chưa gửi tin nhắn — bạn không còn quyền dùng tác nhân này",
     "runtime_required_toast": "Chưa gửi tin nhắn — hãy gắn một môi trường chạy cho tác nhân này trước",
+    "managed_agent_paused_toast": "Chưa gửi tin nhắn — tác nhân này đang tạm dừng",
+    "managed_agent_free_cap_toast": "Chưa gửi tin nhắn — tác nhân này đã dùng hết số tác vụ miễn phí trong tháng",
     "runtime_access_denied_toast": "Không thể truy cập môi trường chạy riêng của tác nhân này. Hãy chuyển môi trường chạy sang công khai, hoặc gắn tác nhân với một môi trường chạy có thể truy cập.",
     "attachment_bind_failed_toast": "Đã gửi tin nhắn nhưng tệp chưa được đính kèm. Vui lòng thử lại sau ít phút.",
     "add_tooltip": "Thêm",

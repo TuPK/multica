@@ -82,6 +82,9 @@ export default function Verify() {
       setCode("");
     } catch (err) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      // A resend can be refused for the same reason as the code itself: the
+      // account waits for approval, so the waiting message replaces code entry.
+      setPendingApproval(isAccountPendingApprovalError(err));
       setError(mapAuthError(err, t("verify.resend_failed"), (key) => i18n.t(`auth:${key}`)));
     } finally {
       setResending(false);

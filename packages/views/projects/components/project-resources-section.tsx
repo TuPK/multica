@@ -383,6 +383,7 @@ function AddResourceMenu({
   const validateFolder = useValidateRuntimeLocalDirectory();
   const [webFolderOpen, setWebFolderOpen] = useState(false);
   const [webError, setWebError] = useState<string | null>(null);
+  const [webSubmitting, setWebSubmitting] = useState(false);
 
   // The server allows one folder per computer, so the entry explains why it
   // is unavailable rather than disappearing. Web needs an online machine to
@@ -427,31 +428,36 @@ function AddResourceMenu({
     const machine = webFolderMachines.find((m) => m.daemonId === daemonId);
     if (!machine) return;
     setWebError(null);
-    let check: RuntimeLocalDirectoryValidation;
+    setWebSubmitting(true);
     try {
-      check = await validateFolder.mutateAsync({ runtimeId: machine.runtimeId, path });
-    } catch {
-      setWebError(t(($) => $.resources.local_validate_check_failed));
-      return;
-    }
-    if (!check.ok) {
-      setWebError(webCheckMessage(check.reason));
-      return;
-    }
-    try {
-      await createResource.mutateAsync({
-        resource_type: "local_directory",
-        resource_ref: {
-          local_path: path,
-          daemon_id: daemonId,
-          label: folderName(path),
-          execution_mode: "in_place",
-        },
-      });
-      toast.success(t(($) => $.resources.toast_local_attached));
-      setWebFolderOpen(false);
-    } catch (err) {
-      setWebError(errorMessage(err, t(($) => $.resources.toast_attach_failed)));
+      let check: RuntimeLocalDirectoryValidation;
+      try {
+        check = await validateFolder.mutateAsync({ runtimeId: machine.runtimeId, path });
+      } catch {
+        setWebError(t(($) => $.resources.local_validate_check_failed));
+        return;
+      }
+      if (!check.ok) {
+        setWebError(webCheckMessage(check.reason));
+        return;
+      }
+      try {
+        await createResource.mutateAsync({
+          resource_type: "local_directory",
+          resource_ref: {
+            local_path: path,
+            daemon_id: daemonId,
+            label: folderName(path),
+            execution_mode: "in_place",
+          },
+        });
+        toast.success(t(($) => $.resources.toast_local_attached));
+        setWebFolderOpen(false);
+      } catch (err) {
+        setWebError(errorMessage(err, t(($) => $.resources.toast_attach_failed)));
+      }
+    } finally {
+      setWebSubmitting(false);
     }
   };
 
@@ -605,7 +611,9 @@ function AddResourceMenu({
         <Dialog
           open={webFolderOpen}
           onOpenChange={(open) => {
-            if (!open) {
+            // The check and the save cannot be cancelled; closing now would hide
+            // their outcome.
+            if (!open && !webSubmitting) {
               setWebFolderOpen(false);
               setWebError(null);
             }
@@ -615,6 +623,14 @@ function AddResourceMenu({
             <DialogHeader>
               <DialogTitle>{t(($) => $.resources.local_dialog_title)}</DialogTitle>
             </DialogHeader>
+            {/* The web form has no mode picker; a folder saved here runs directly. */}
+            <div className="space-y-0.5 text-micro text-muted-foreground">
+              <div>
+                <span className="font-medium">{t(($) => $.resources.local_dialog_mode_label)}</span>{" "}
+                <span>{t(($) => $.resources.mode_in_place_title)}</span>
+              </div>
+              <p>{t(($) => $.resources.mode_in_place_description)}</p>
+            </div>
             <LocalPathForm
               machines={webFolderMachines.map(({ daemonId, label }) => ({ daemonId, label }))}
               error={webError}

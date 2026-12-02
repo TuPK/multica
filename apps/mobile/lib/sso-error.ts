@@ -4,6 +4,7 @@ const KEYS: Record<string, string> = {
   signup_not_allowed: "sso.signup_not_allowed",
   account_unavailable: "sso.account_unavailable",
   seat_capacity_unavailable: "sso.seat_capacity_unavailable",
+  account_pending_approval: "sso.account_pending_approval",
   sso_unavailable: "sso.unavailable",
   sso_provider_unavailable: "sso.unavailable",
 };
