@@ -1646,6 +1646,66 @@
           "path": "platform-management/internal/platformauth/client_addr.go"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/cmd/payment-reconcile/main.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/cmd/payment-reconcile/main.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/console/src/screens/NoticeRefundDialog.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/console/src/screens/NoticeRefundDialog.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/console/src/screens/OrderRefundsDialog.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/console/src/screens/OrderRefundsDialog.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/console/src/screens/RefundForms.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/console/src/screens/RefundForms.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/statement/match.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/statement/match.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/statement/parse.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/statement/parse.go"
+        }
+      ]
     }
   ]
 }

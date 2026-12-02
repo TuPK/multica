@@ -2944,6 +2944,28 @@
          "pattern": "\\bTestTransferConfirmer\\b"
        }
      ]
+   },
+   {
+     "id": "inline:platform-management/console/src/screens/PaymentNotices.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/screens/PaymentNotices.tsx",
+         "pattern": "\\bUNMATCHABLE_REASON_NOTES\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/console/src/money.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/money.ts",
+         "pattern": "\\bparseMinorAmount\\b"
+       }
+     ]
    }
  ]
 }
