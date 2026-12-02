@@ -268,15 +268,15 @@ Who: system administrators only. `billing` holds `payments.manage` and has no ac
 
 **Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name. `payment_account.verification_created` and `.verification_confirmed` hold the id, the version, the test amount and the expiry, and for a manual confirmation the bank reference and the assumption label when it applies. `payment_account.verified` (the typed-again check) holds only the id, the version and `match`.
 
-**QR code.** The order page shows a VietQR code made from the linked account, the order total (VAT included) and the transfer code. The platform makes it in the process; no outside image service is called. When the account cannot make a valid code, the order page shows the text instructions without a QR code. Open item: no one has scanned a code with a real bank app yet; do it with the test account before the first real payment (section 6).
+**QR code.** The order page shows a VietQR code made from the linked account, the order total (VAT included) and the transfer code. The platform makes it in the process; no outside image service is called. When the account cannot make a valid code, the order page shows the text instructions without a QR code. Open item: no one has scanned a code with a real bank app yet. Before the first real payment, scan the code of an order made against the test account with at least three different banking apps and check that each shows the right account, amount and transfer code (section 6).
 
 ## 7. Bank transfer reconciliation
 
-Who: staff with the `billing` or `admin` role. Other roles do not get the Orders screen.
+Who: confirming and canceling orders, and every action on payment notices, belong to `system_admin` and `billing` (`orders.decide`, `payments.manage`). `admin` can read the orders of its own tenant and cannot confirm, cancel or touch notices. `support` does not get the Orders screen.
 
 The customer pays by bank transfer. The order page shows the bank, the account, the amount and a **transfer code**, and a QR code that carries the same amount and code for a banking app. The customer writes the code in the transfer note. The code is `MUL` followed by eight characters from `A-Z` and `2-9` without `I` and `O` (`platform-management/internal/billing/transfer.go:10`). Each code belongs to one order.
 
-With the SePay webhook on (`multi-currency-payments`), a transfer that matches a pending order exactly (code, currency, and an amount equal to the total) is applied by the system and the order becomes `paid`. With the default `manual` provider, nothing is applied until staff confirm, as below. In both cases a transfer that does not match exactly is never applied by the system: it goes to the queue of section 7.1.
+With the SePay webhook on (`multi-currency-payments`), a transfer that matches a pending order exactly (code, currency, and an amount equal to the total) is applied by the system and the order becomes `paid`. With the default `manual` provider, nothing is applied until staff confirm, as below. In both cases a transfer that does not match exactly is never applied by the system: it goes to the queue of section 7.1, with one reason. The reconciler judges the order's state first (`internal/billing/reconcile_match.go`): a paid order gives `duplicate_payment`, an expired one `late_payment`; then a pending order gives `underpaid` when the amount is below the total and `overpaid` when it is above. Notices also carry `unknown_code`, `order_not_pending`, `currency_mismatch`, `apply_failed`, `ambiguous_code` and `unparsable`. In the notice panel **Match payment** is off, with the server's reason shown, for `late_payment`, `duplicate_payment` and `order_not_pending`.
 
 1. Take the bank statement for the period.
 2. In the console, open **Orders** and stay on the **Pending** tab. The list shows the oldest pending order first, at most 200 (`internal/console/orders.go:16`). There is no search box; compare the code by eye, and use the copy button next to the code.
@@ -286,13 +286,13 @@ With the SePay webhook on (`multi-currency-payments`), a transfer that matches a
 
 The system does not store the reason or the bank reference of a confirmation (`internal/console/orders.go:176`; the audit row carries the order, amounts and transfer code). Keep the bank reference with the bank statement.
 
-A pending order expires 7 days after it was created (`OrderLifetime`, `internal/billing/status.go:21`); an hourly job closes it. Confirming it after that fails with `order_expired` (409). Other refusals: `order_not_pending` (the order is canceled or expired), `order_not_applicable`, `order_conflict` (the subscription changed meanwhile; try again). The verification code of a payment account is a separate thing and lasts 72 hours (section 6.4).
+A pending order expires 7 days after it was created (`OrderLifetime`, `internal/billing/status.go:21`); the `billing_order_expiry` job runs every hour (`lifecycle.OrderExpiryInterval`) and sets `expired` on the orders past `expires_at`. Between the deadline and the next run the order is still `pending` in the list, but the reconciler already treats a transfer for it as `late_payment`. Confirming it after that fails with `order_expired` (409). Other refusals: `order_not_pending` (the order is canceled or expired), `order_not_applicable`, `order_conflict` (the subscription changed meanwhile; try again). The verification code of a payment account is a separate thing and lasts 72 hours (section 6.4).
 
 ### 7.1 Payment exceptions
 
 A transfer that does not pay a pending order exactly does not change any order. The reconciler stores it as a notice in the **Payment notices** queue (`needs_review`) with a reason. The system never adds transfers together, never applies a partial or excess amount, and never activates a subscription for a notice that needs review. A person decides each one.
 
-Who: staff with the `billing` or `admin` role. Rules for every case:
+Who: `system_admin` and `billing` (`payments.manage`). `admin` and `support` do not get the queue. Rules for every case:
 
 1. Check the bank statement first. A notice is the provider's report; confirm that the money is in the account, and the amount and the sender.
 2. Decide with one of two actions, each with a required reason that is written to the audit log (`payment.notice_resolved`, `payment.notice_dismissed`):
@@ -303,11 +303,11 @@ Who: staff with the `billing` or `admin` role. Rules for every case:
 
 | Reason | What happened | What staff do |
 | --- | --- | --- |
-| `underpaid` | The order is pending and the transfer is less than its total. The order stays pending. | Contact the buyer at the invoice email shown in the list. If the buyer sends the rest with the same transfer code, the second transfer is another notice (the system does not add them). When the statement shows that the transfers add up to at least the total, **Match payment** on one notice and write both references and the sum in the reason, then **Dismiss** the other notice with a reason naming the order. If the buyer prefers to start again, return the money, **Dismiss** the notice with the reference of the return, and cancel the order (**Cancel**, with a reason; it cannot be undone) so the buyer creates a new one. An order that expires before the rest arrives becomes `late_payment`. |
-| `overpaid` | The order is pending and the transfer is more than its total. The order stays pending. | Confirm that the sender is the buyer, then **Match payment**: the order is paid in full. Return the excess outside the system and write the excess, the bank reference of the return and the order in the reason. |
-| `duplicate_payment` | The order is already paid and another transfer arrived with its code. A repeat of the same provider event is dropped before this point, so this is a second transfer of money. | Nothing changes on the order. Return the whole transfer through the bank and record it with **Refund notice**, then **Dismiss** the notice. **Match payment** is off here. |
-| `late_payment` | The order expired (status `expired`, or past `expires_at`) before the transfer arrived. | **Match payment** is off. Contact the buyer. Return the money through the bank and record it with **Refund notice**, then **Dismiss** the notice; the buyer creates a new order and pays it. |
-| `unknown_code` | No order has the code in the note, or the note has none, or it is mistyped. | Do not guess. The notice screen lists pending orders with the same amount as suggestions; they are leads, not proof. Contact the sender. If the sender and the workspace confirm which order the money is for, **Match payment** to that order with the confirmation in the reason. Otherwise return the money after the sender confirms their identity, record it with **Refund notice** and **Dismiss** the notice. |
+| `underpaid` | The order is pending and the transfer is less than its total. The order stays pending. | Contact the buyer at the invoice email shown in the list. If the buyer sends the rest with the same transfer code, the second transfer is another notice (the system does not add them). When the statement shows that the transfers add up to at least the total, **Match payment** on one notice and write both references and the sum in the reason, then **Dismiss** the other notice with a reason naming the order. If the buyer prefers to start again, return the money, **Dismiss** the notice with the reference of the return, and cancel the order (**Cancel**, with a reason; it cannot be undone) so the buyer creates a new one. Transfers are never added up by the system. **Refund notice** is not offered for `underpaid`: return the money by hand and write the reference in the **Dismiss** reason. An order that expires before the rest arrives becomes `late_payment`. |
+| `overpaid` | The order is pending and the transfer is more than its total. The order stays pending. | Confirm that the sender is the buyer, then **Match payment**: the order is paid in full. Return the excess by hand outside the system (**Refund notice** is not offered for `overpaid`) and write the excess, the bank reference of the return and the order in the reason. |
+| `duplicate_payment` | The order is already paid and another transfer arrived with its code. A repeat of the same provider event is dropped before this point, so this is a second transfer of money. | Nothing changes on the order. Return the whole transfer through the bank. In the notice panel press **Refund notice** (`POST /api/platform/payment-notices/{id}/refunds`) and complete the record with the bank reference, then **Dismiss** the notice. **Match payment** is off here. Never reactivate or re-pay the order. |
+| `late_payment` | The order expired (status `expired`, or past `expires_at`) before the transfer arrived. | **Match payment** is off, and an expired order is never reactivated. Contact the buyer. Return the money through the bank, record it with **Refund notice** (`POST /api/platform/payment-notices/{id}/refunds`), then **Dismiss** the notice; the buyer creates a new order and pays it. |
+| `unknown_code` | No order has the code in the note, or the note has none, or it is mistyped. | Do not guess. The notice screen lists pending orders with the same amount as suggestions; they are leads, not proof. Contact the sender. If the sender and the workspace confirm which order the money is for, **Match payment** to that order with the confirmation in the reason. Otherwise return the money after the sender confirms their identity, record it with **Refund notice** (`POST /api/platform/payment-notices/{id}/refunds`) and **Dismiss** the notice. |
 
 Other reasons (`ambiguous_code`: the note has two different codes; `currency_mismatch`; `order_not_pending`: the order was canceled or refunded; `apply_failed`; `unparsable`) follow the same rules: nothing was applied, and staff decide by hand with a reason. A notice stored before the split into `underpaid` and `overpaid` carries `amount_mismatch`; compare the amount with the order's total to tell which it is.
 
@@ -315,7 +315,12 @@ Leave nothing in the queue without a decision: an unmatched transfer is the buye
 
 ### 7.2 Manual refunds of paid orders
 
-The system never moves money. A refund is a record: staff send the money back through the bank, then mark the record completed with the bank reference. Who: staff with the `system_admin` or `billing` role (`payment_refund.manage`; `admin` cannot read refunds).
+The system never moves money. A refund is a record: staff send the money back through the bank, then mark the record completed with the bank reference. There are two kinds:
+
+- `order_refund`: money returned for a paid order, in full or in part.
+- `notice_refund`: money returned for a transfer that no paid order owns, recorded from a notice in `needs_review` with the reason `late_payment`, `duplicate_payment` or `unknown_code`. It never changes an order, a notice or a subscription.
+
+Who: staff with the `system_admin` or `billing` role (`payment_refund.manage`; `admin` and `support` get the 404 of an unknown route).
 
 In the console, **Orders** has a **Refunds** action on paid and refunded orders for these roles. It lists the refunds of the order, records one (the amount may not pass what is left, a reason is required), completes one with the bank reference, and cancels one that is still recorded. The routes behind it:
 
@@ -331,17 +336,44 @@ Steps:
 
 1. Record the refund on the paid order, with the reason.
 2. Send the transfer from the bank, outside the system. Check the account number with the buyer first.
-3. Mark the refund completed with the bank reference. When the completed refunds add up to the order's total, the order becomes `refunded` (the answer says `order_refunded: true`). Until then it stays `paid`. For that last refund the console asks whether to revoke the plan: on by default, the workspace goes back to the free plan at once if the order is the one of the current period (`entitlement_revoked: true`). Turning it off needs a reason and leaves the plan as it is. A partial refund never changes the plan.
-4. A refund that will not be sent is canceled while it is recorded. A completed or canceled refund does not change again (409 `refund_not_recorded`).
+3. Mark the refund completed with the bank reference. A partial refund is only recorded: the order stays `paid` until the completed refunds add up to the order's total, and then it becomes `refunded` (the answer says `order_refunded: true`).
+4. For the refund that makes the order `refunded`, the completion carries `revoke_entitlement`. It is on by default. With it on, the workspace goes back to the free plan at once (`entitlement_revoked: true`), but only when the order is the one of the current period, that is, its period end equals the subscription's `current_period_end`. For an older order, a workspace with no subscription, or a subscription that changed during the call, nothing changes and the audit row `payment_refund.revocation_skipped` names the reason (`revoke_requires_current_period`, `no_subscription`, `subscription_changed`). Turning the option off needs a reason (`revoke_reason`, 400 `revoke_reason_required`) and leaves the plan as it is; the audit row says `revoke_disabled_by_staff`. A partial refund never changes the plan.
+5. A refund that will not be sent is canceled while it is recorded. A completed or canceled refund does not change again (409 `refund_not_recorded`).
 
 Each step writes `payment_refund.recorded`, `.completed` or `.canceled` to the audit log with the order (or the notice), the amount and the reference, never the reason. A refund that makes the order `refunded` also writes `billing.order_refunded`, and a revocation that was asked for and not carried out writes `payment_refund.revocation_skipped` with a reason code.
 
 Limits of this release:
 
-- **Only a full refund of the current period revokes the plan.** A refund of an older period, or one with the revoke option off, leaves the subscription as it is; change it separately if needed (section 8.1).
+- **Only a full refund of the current period revokes the plan.** A refund of an older period, or one with the revoke option off, leaves the subscription as it is; change it separately if needed (section 8.1). A revocation that happens writes `subscription.changed` with `cause: refund`.
 - **A partial refund is a record only.** The order stays `paid` and the plan, seats and period do not shrink.
 - **No adjustment invoice.** The e-invoice issued for the order is not changed, and the console has no route to replace or cancel one (section 14). The accountant issues the adjustment outside the system.
 - Money received for a notice that matches no paid order is not a refund: see section 7.1.
+
+### 7.3 Reverse reconciliation from a bank statement
+
+`payment-reconcile` compares a bank statement CSV with the orders and the payment notices. It catches what the webhook never reported (a lost webhook, a transfer that reached no notice). It only reads: every query runs in a `READ ONLY` transaction, it calls no bank and no SePay, and it changes no order or notice. Source: `platform-management/cmd/payment-reconcile/main.go` and `internal/statement/`.
+
+```
+DATABASE_URL=... go run ./cmd/payment-reconcile --statement file.csv --from 2025-03-01 --to 2025-03-31 [--currency vnd]
+    [--col-date date] [--col-amount amount] [--col-description description]
+    [--col-reference reference] [--delimiter ,]
+```
+
+Run it from `platform-management/`. `DATABASE_URL` is the only database setting; there is no default and it is never printed. `--statement`, `--from` and `--to` (`YYYY-MM-DD`, both days included, read in Asia/Ho_Chi_Minh) are required. The `--col-*` flags give the header names of the date, amount, description and reference columns when the bank's file uses other names (defaults `date`, `amount`, `description`, `reference`). Only incoming transfers count; outgoing lines are skipped and counted in the first line of the report.
+
+The report has three lists:
+
+| List | Meaning | What to do |
+| --- | --- | --- |
+| A | Statement rows with an order code and neither a paid order nor a payment notice with that code. | The money is in the bank and the system never saw it. Find the order, then treat it as a transfer by hand: **Confirm** if it is pending and exact, otherwise the rules of section 7.1 and a refund by hand. |
+| B | Orders still `pending` whose code and amount appear in the statement. | The transfer arrived and the order was not paid. Check the notice queue first; if there is none, **Confirm** the order (section 7). |
+| C | Days where the statement total, the notice total and the paid-order total are not all equal. | Start from the day, then use A and B. A difference can be a transfer without a code, a refund, or a day boundary. |
+
+A note at the end lists rows that hold two different order codes; they are not matched, so decide them by hand.
+
+**Privacy.** The report prints no description and no payer name. Every run of six or more digits in a reference is masked except its last four. The report shows only line number, day, amount, code and masked reference. The statement file holds the full data: keep it on the operator's machine, never in the repository, and delete it after the check.
+
+**Not scheduled, and no API.** Nothing runs it by itself and the console has no screen for it. Who runs it and how often is still an open question (K8). Until the owner decides: an operator with `system_admin` or `billing` duties and read access to the production database runs it every day for the previous day (assumption, labelled: a daily run bounds a lost webhook to one day). Read the output the same day and act on lists A and B.
 
 ## 8. Overdue subscriptions
 
@@ -364,9 +396,10 @@ The owners and admins get an email at each change of state, and a reminder 14, 7
 
 | Goal | How | Role |
 | --- | --- | --- |
-| Open or close the workspace | Tenants, the tenant, **Change status**, choose `active`, `read_only` or `suspended`, with a reason | `support`, `admin` |
-| Move a boundary | `PUT /api/platform/tenants/{id}/subscription` with a later `grace_until` (delays `read_only`, and the `free` step with it, because it is counted from `grace_until`) or a later `current_period_end` | `billing`, `admin` |
-| End the overdue state | Confirm the order | `billing`, `admin` |
+| Open or close the workspace | Tenants, the tenant, **Change status**, choose `active`, `read_only` or `suspended`, with a reason | `system_admin`, `support`, `admin` (own tenant) |
+| Move a boundary | `PUT /api/platform/workspaces/{id}/subscription` with a later `grace_until` (delays `read_only`, and the `free` step with it, because it is counted from `grace_until`) or a later `current_period_end` | `system_admin`, `billing` |
+| End the overdue state | Confirm the order | `system_admin`, `billing` |
+| Take a plan away after a refund | Complete the refund of the whole order with `revoke_entitlement` on (section 7.2). The workspace goes back to the free plan at once, if the order is the one of the current period | `system_admin`, `billing` |
 
 Rules to know:
 
@@ -374,6 +407,7 @@ Rules to know:
 - Setting a workspace `active` by hand during an overdue period holds only until the next boundary. When grace ends, the job closes an `active` workspace again. To hold longer, move the date.
 - Staff cannot set the subscription's own state (`past_due`, `read_only`, `free`). A step cannot be undone except by a payment.
 - The `PUT` replaces every field of the subscription. A field left out of the body is cleared, including the period dates, `grace_until`, the cancel flag and the limit overrides (`internal/subscription/console.go:216`). A subscription with no `grace_until` is not moved by the job. The console's **Edit subscription** dialog sends only plan, seats, interval, trial end and reason (`console/src/api/hooks.ts:541`), so saving it on an overdue subscription clears its dates. Do not use the dialog on an overdue subscription. Open item in section 12.
+- A refund that revokes the plan is not an override of a step: it writes `subscription.changed` with `cause: refund` and clears the period and the grace date, the same state as a canceled period that ended.
 - Each change writes `subscription.changed` or `workspace.status_changed` to the audit log.
 
 ## 9. Locking a tenant
@@ -402,7 +436,7 @@ The console has an order list and no export file.
 - **Orders** has one tab per status: pending, paid, expired, canceled, refunded. The default is pending. One status shows at a time, at most 200 rows. Pending is oldest first; the other tabs are newest first (`internal/console/orders.go:112`). There is no date filter and no paging.
 - For the accountant, use the **Paid** tab.
 - The table shows: workspace name and id, transfer code, plan, interval and seats, total with net and VAT, buyer invoice email and tax code, status, expiry.
-- The same list as JSON (`GET /api/platform/orders?status=paid`, `billing` and `admin` roles) also carries: order id, kind, currency, `created_at`, `paid_at`, buyer name and buyer address. Amounts are whole units of the currency; `amount` is before VAT and the total is `amount` + `vat_amount`.
+- The same list as JSON (`GET /api/platform/orders?status=paid`, roles `system_admin` and `billing`; `admin` sees its own tenant) also carries: order id, kind, currency, `created_at`, `paid_at`, buyer name and buyer address. Amounts are whole units of the currency; `amount` is before VAT and the total is `amount` + `vat_amount`.
 
 Spec 5.8 says staff export the paid orders for e-invoicing and record the invoice number in `einvoice_ref`. Neither exists in this checkout: there is no export route or button, and no code writes `einvoice_ref`. The column is read into the order record (`platform-management/internal/billing/order.go:56`), but the console does not show it. Until they exist, the accountant works from the Paid tab or the JSON, and keeps the invoice numbers outside the system. Open item in section 12.
 
@@ -414,7 +448,7 @@ Spec 5.8 says staff export the paid orders for e-invoicing and record the invoic
 4. Deploy the platform. At start it compares `schema_migrations` with its required list (the last entry is `690_platform_usage_daily_uidx`) and **refuses to start when a version is missing**, naming the versions. Run it with `restart: unless-stopped` so that it starts by itself once the migration is done. Publish only the console port 30001; the API port 8095 stays on the internal network (spec 11, 12).
 5. Point `DELEGORA_CLOUD_URL` at `http://platform:8095` only after the rehearsal in section 12 and after every existing workspace has a transitional subscription set by staff (spec 12).
 
-`docker-compose.selfhost.yml` has no `platform` service in this checkout (section 12).
+`docker-compose.selfhost.yml` has a `platform` service. There is no published image, so `docker compose build platform` builds it from `platform-management/Dockerfile`; it needs `PLATFORM_ADMIN_EMAILS`, `PLATFORM_SESSION_SECRET`, `DELEGORA_MFA_SECRET_KEY` and `PLATFORM_APP_URL`, and the console port is published on `127.0.0.1:30001` only. It does not run migrations. The compose file does not set `DELEGORA_CLOUD_URL` for the backend; point it at `http://platform:8095` by hand at step 5.
 
 ## 12. Open gates
 
@@ -473,7 +507,7 @@ G-R2 is closed: the policy check passes for all four fixtures, and `/healthz` re
 
 Open items:
 
-- `docker-compose.selfhost.yml` has no `platform` service (section 11).
+- Compose runs the platform, but the backend's `DELEGORA_CLOUD_URL` is not set by it (section 11); the cutover to the platform is a manual step.
 - Paid workspaces need a plan set by hand; the backfill never assigns one.
 - The production run is the owner's: `platform-backfill --allow-production`, with the production `DATABASE_URL`.
 
@@ -483,13 +517,14 @@ Deviation from the contract: the audit detail is `{"plan": "free", "source": "cu
 
 **Known limits of the payment flow.**
 
-- **Key.** `PLATFORM_PAYMENT_CONFIG_KEY` is an environment variable: there is no KMS, and rotation is not supported (section 6.3).
+- **Key.** `PLATFORM_PAYMENT_CONFIG_KEY` is an environment variable: there is no KMS, and key rotation is not supported (section 6.3).
 - **Order lifetime.** A pending order expires after 7 days (section 7). A transfer after that goes to the queue as `late_payment` and is returned by hand (section 7.1).
 - **Exceptions are manual.** `underpaid`, `overpaid`, `duplicate_payment`, `late_payment` and `unknown_code` are decided one by one by staff. There is no tolerance for small differences, no collection of a missing amount by the system, and no automatic return of money (section 7.1).
-- **Reverse reconciliation.** A transfer is seen only when the provider's webhook reports it, or when staff read the statement. No job compares the statement with the orders every day, so a lost webhook is found only by the staff check of section 7.
-- **Refunds.** They are records of a transfer made outside the system. Only a full refund of the current period sends the workspace back to the free plan, a partial refund does not reduce the plan, and no adjustment invoice is made (section 7.2).
+- **Reverse reconciliation.** `payment-reconcile` compares a statement CSV with the orders and notices (section 7.3). It has no API and no screen, no job runs it, and who runs it and how often (K8) is not decided.
+- **Refunds.** They are records of a transfer made outside the system. Only a full refund of the current period sends the workspace back to the free plan. A partial refund does not reduce the plan, seats or period, and no adjustment invoice is made (K4; section 7.2).
 - **Verification of an account** needs a real 1,000 VND transfer. The check by hand depends on a second system administrator; with one administrator it is accepted with the label `giả định: một quản trị viên` (section 6.4).
-- **QR code.** The format follows the VietQR transfer-to-account template, with unit tests on the payload. It is not checked with a real bank app.
+- **QR code.** The format follows the VietQR transfer-to-account template, with unit tests on the payload. It is not checked with a real bank app: scan it with at least three banking apps before the first real payment (section 6.4).
+- **SePay.** The webhook path has been tested only with fixtures; no real SePay account has sent a webhook to it.
 
 **Other items before launch** (plan P30): G-LIC (commercial license, spec 0), the items of spec 16, database backup, monitoring. Their state is not recorded in the sources I read.
 
@@ -497,7 +532,7 @@ Deviation from the contract: the audit detail is `{"plan": "free", "source": "cu
 
 - No order export and no `einvoice_ref` write (section 10).
 - The console's **Edit subscription** dialog clears dates on a subscription (section 8.1).
-- `docker-compose.selfhost.yml` has no `platform` service, so a self-hosted server has no payment instructions on the order page (sections 6 and 11).
+- The compose file runs the platform, but a self-hosted backend shows payment instructions only after `DELEGORA_CLOUD_URL` points to it and an active payment account exists (sections 6 and 11).
 - Rules for underpayment, overpayment, late payment and refunds are in sections 7.1 and 7.2. The spec lists the reasons (5.8, step 7 of the webhook) but not what staff do.
 
 ## 13. Bảng kiểm trước khi bật R5
