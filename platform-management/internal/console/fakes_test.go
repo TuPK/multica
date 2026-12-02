@@ -955,6 +955,8 @@ type env struct {
 	tstat     *fakeTenantStatus
 	holds     *fakeLegalHolds
 	managed   *fakeManagedAgents
+	payacc    *fakePaymentAccounts
+	paymail   *fakePaymentMail
 }
 
 func newEnv(t *testing.T) *env { return newEnvMail(t, true) }
@@ -993,6 +995,8 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		tstat:     &fakeTenantStatus{},
 		holds:     &fakeLegalHolds{},
 		managed:   &fakeManagedAgents{},
+		payacc:    newFakePaymentAccounts(),
+		paymail:   &fakePaymentMail{},
 	}
 	e.reader.store = e.store
 	e.store.links = e.reader.wsTenant
@@ -1015,8 +1019,10 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		Now:       func() time.Time { return t0 },
 	})
 	var mail Mailer
+	var payMail PaymentAccountMailer
 	if withMail {
 		mail = e.mail
+		payMail = e.paymail
 	}
 	e.h = New(Deps{
 		Mailer:         mail,
@@ -1037,8 +1043,11 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		LegalHolds:     e.holds,
 		ManagedAgents:  e.managed,
 		QuotaMail:      e.quotaMail,
-		Log:            log,
-		Now:            func() time.Time { return t0 },
+
+		PaymentAccounts:    e.payacc,
+		PaymentAccountMail: payMail,
+		Log:                log,
+		Now:                func() time.Time { return t0 },
 	})
 	return e
 }

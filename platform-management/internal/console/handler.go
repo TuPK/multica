@@ -108,6 +108,13 @@ type Deps struct {
 	// 3c.5 rule 3). Nil sends none.
 	QuotaMail lifecycle.Sender
 
+	// PaymentAccounts serves the routes of the accounts that receive transfers.
+	// *paymentaccount.Service is one.
+	PaymentAccounts PaymentAccounts
+	// PaymentAccountMail may be nil when no email provider is configured; a change
+	// then sends no notice and logs that.
+	PaymentAccountMail PaymentAccountMailer
+
 	Log *slog.Logger
 	Now func() time.Time
 }
@@ -283,6 +290,14 @@ func routeTable() []routeSpec {
 		{base + "/managed-agents/margin/{period}/{agent_id}/infra", staff.ActionManagedAgentsRead, nil, map[string]handlerFunc{
 			http.MethodPut: (*Handler).setManagedInfra,
 		}},
+		// The accounts that receive transfers. There is no PUT and no route that shows the number.
+		{base + "/payment-accounts", staff.ActionPaymentAccountRead, map[string]string{http.MethodPost: staff.ActionPaymentAccountManage}, map[string]handlerFunc{
+			http.MethodGet:  (*Handler).listPaymentAccounts,
+			http.MethodPost: (*Handler).createPaymentAccount,
+		}},
+		{base + "/payment-accounts/{id}/approve", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).approvePaymentAccount}},
+		{base + "/payment-accounts/{id}/activate", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).activatePaymentAccount}},
+		{base + "/payment-accounts/{id}/retire", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).retirePaymentAccount}},
 		{base + "/overview", staff.ActionOverviewRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).overview}},
 		{base + "/notifications", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listNotifications}},
 		{base + "/notifications/unread-count", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).unreadNotificationCount}},

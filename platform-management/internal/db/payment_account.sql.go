@@ -32,6 +32,27 @@ func (q *Queries) ActivatePaymentAccount(ctx context.Context, arg ActivatePaymen
 	return result.RowsAffected(), nil
 }
 
+const approvePaymentAccount = `-- name: ApprovePaymentAccount :execrows
+UPDATE platform_payment_account
+SET approved_by = $1, approved_at = now(), single_admin_assumed = $2
+WHERE id = $3 AND state = 'pending_activation' AND approved_at IS NULL
+`
+
+type ApprovePaymentAccountParams struct {
+	ApprovedBy         pgtype.UUID `json:"approved_by"`
+	SingleAdminAssumed bool        `json:"single_admin_assumed"`
+	ID                 pgtype.UUID `json:"id"`
+}
+
+// Matches nothing unless the row still waits for activation and has no approval.
+func (q *Queries) ApprovePaymentAccount(ctx context.Context, arg ApprovePaymentAccountParams) (int64, error) {
+	result, err := q.db.Exec(ctx, approvePaymentAccount, arg.ApprovedBy, arg.SingleAdminAssumed, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const countPaymentAccounts = `-- name: CountPaymentAccounts :one
 
 SELECT count(*) FROM platform_payment_account
@@ -47,8 +68,22 @@ func (q *Queries) CountPaymentAccounts(ctx context.Context) (int64, error) {
 	return count, err
 }
 
+const countPendingOrdersOnPaymentAccount = `-- name: CountPendingOrdersOnPaymentAccount :one
+SELECT count(*) FROM billing_order o
+JOIN billing_order_payment_account l ON l.order_id = o.id
+WHERE l.payment_account_id = $1 AND o.status = 'pending'
+`
+
+// Pending orders whose transfer instructions came from this account.
+func (q *Queries) CountPendingOrdersOnPaymentAccount(ctx context.Context, paymentAccountID pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countPendingOrdersOnPaymentAccount, paymentAccountID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const getActivePaymentAccount = `-- name: GetActivePaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
 WHERE currency = $1 AND state = 'active'
 `
 
@@ -73,12 +108,15 @@ func (q *Queries) GetActivePaymentAccount(ctx context.Context, currency string) 
 		&i.ActivatedAt,
 		&i.RetiredAt,
 		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
 	)
 	return i, err
 }
 
 const getPaymentAccount = `-- name: GetPaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
 WHERE id = $1
 `
 
@@ -103,6 +141,43 @@ func (q *Queries) GetPaymentAccount(ctx context.Context, id pgtype.UUID) (Platfo
 		&i.ActivatedAt,
 		&i.RetiredAt,
 		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
+	)
+	return i, err
+}
+
+const getPaymentAccountForUpdate = `-- name: GetPaymentAccountForUpdate :one
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) GetPaymentAccountForUpdate(ctx context.Context, id pgtype.UUID) (PlatformPaymentAccount, error) {
+	row := q.db.QueryRow(ctx, getPaymentAccountForUpdate, id)
+	var i PlatformPaymentAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Version,
+		&i.State,
+		&i.Currency,
+		&i.BankBin,
+		&i.BankShortName,
+		&i.AccountNumberSealed,
+		&i.AccountNameSealed,
+		&i.KeyID,
+		&i.AccountLast4,
+		&i.Fingerprint,
+		&i.CreatedBy,
+		&i.ActivatedBy,
+		&i.CreatedAt,
+		&i.ActivatedAt,
+		&i.RetiredAt,
+		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
 	)
 	return i, err
 }
@@ -117,7 +192,7 @@ INSERT INTO platform_payment_account (
     $6, $7, $8, $9, $10,
     $11, $12
 )
-RETURNING id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason
+RETURNING id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed
 `
 
 type InsertPaymentAccountParams struct {
@@ -170,12 +245,52 @@ func (q *Queries) InsertPaymentAccount(ctx context.Context, arg InsertPaymentAcc
 		&i.ActivatedAt,
 		&i.RetiredAt,
 		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
 	)
 	return i, err
 }
 
+const listActiveSystemAdmins = `-- name: ListActiveSystemAdmins :many
+SELECT s.user_id, u.email FROM platform_staff s
+JOIN "user" u ON u.id = s.user_id
+LEFT JOIN platform_account pa ON pa.user_id = s.user_id
+WHERE s.revoked_at IS NULL
+  AND s.role = 'system_admin'
+  AND COALESCE(pa.status, 'active') = 'active'
+ORDER BY u.email, s.user_id
+`
+
+type ListActiveSystemAdminsRow struct {
+	UserID pgtype.UUID `json:"user_id"`
+	Email  string      `json:"email"`
+}
+
+// The staff who receive notices of a payment account change and who can approve one:
+// active system administrators whose account is not suspended.
+func (q *Queries) ListActiveSystemAdmins(ctx context.Context) ([]ListActiveSystemAdminsRow, error) {
+	rows, err := q.db.Query(ctx, listActiveSystemAdmins)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListActiveSystemAdminsRow{}
+	for rows.Next() {
+		var i ListActiveSystemAdminsRow
+		if err := rows.Scan(&i.UserID, &i.Email); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPaymentAccounts = `-- name: ListPaymentAccounts :many
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
 ORDER BY created_at DESC, id DESC
 `
 
@@ -206,6 +321,9 @@ func (q *Queries) ListPaymentAccounts(ctx context.Context) ([]PlatformPaymentAcc
 			&i.ActivatedAt,
 			&i.RetiredAt,
 			&i.ChangeReason,
+			&i.ApprovedBy,
+			&i.ApprovedAt,
+			&i.SingleAdminAssumed,
 		); err != nil {
 			return nil, err
 		}
@@ -215,6 +333,30 @@ func (q *Queries) ListPaymentAccounts(ctx context.Context) ([]PlatformPaymentAcc
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockPaymentAccountCurrency = `-- name: LockPaymentAccountCurrency :exec
+SELECT pg_advisory_xact_lock(hashtextextended('platform_payment_account/' || $1::text, 0))
+`
+
+// Serializes the writers of one currency until the transaction ends: the next version
+// number, activation and retirement. Taken before any row lock, so no two writers wait
+// on each other in opposite orders.
+func (q *Queries) LockPaymentAccountCurrency(ctx context.Context, currency string) error {
+	_, err := q.db.Exec(ctx, lockPaymentAccountCurrency, currency)
+	return err
+}
+
+const nextPaymentAccountVersion = `-- name: NextPaymentAccountVersion :one
+SELECT (COALESCE(max(version), 0) + 1)::int FROM platform_payment_account
+WHERE currency = $1
+`
+
+func (q *Queries) NextPaymentAccountVersion(ctx context.Context, currency string) (int32, error) {
+	row := q.db.QueryRow(ctx, nextPaymentAccountVersion, currency)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
 }
 
 const retirePaymentAccount = `-- name: RetirePaymentAccount :execrows
@@ -232,8 +374,24 @@ func (q *Queries) RetirePaymentAccount(ctx context.Context, id pgtype.UUID) (int
 	return result.RowsAffected(), nil
 }
 
+const retirePendingPaymentAccount = `-- name: RetirePendingPaymentAccount :execrows
+UPDATE platform_payment_account
+SET state = 'retired', retired_at = now()
+WHERE id = $1 AND state = 'pending_activation'
+`
+
+// Withdraws a version that was never activated. Matches nothing unless the row still
+// waits for activation.
+func (q *Queries) RetirePendingPaymentAccount(ctx context.Context, id pgtype.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, retirePendingPaymentAccount, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const samplePaymentAccount = `-- name: SamplePaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
 ORDER BY created_at DESC, id DESC
 LIMIT 1
 `
@@ -260,6 +418,9 @@ func (q *Queries) SamplePaymentAccount(ctx context.Context) (PlatformPaymentAcco
 		&i.ActivatedAt,
 		&i.RetiredAt,
 		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
 	)
 	return i, err
 }

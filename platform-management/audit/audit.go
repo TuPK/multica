@@ -336,6 +336,10 @@ var Catalog = []string{
 	ActionManagedAgentResumed,
 	ActionManagedAgentMeteringScheduled,
 	ActionManagedAgentPeriodClosed,
+	ActionPaymentAccountCreated,
+	ActionPaymentAccountApproved,
+	ActionPaymentAccountActivated,
+	ActionPaymentAccountRetired,
 }
 
 // Managed agent actions. The
@@ -377,6 +381,18 @@ const (
 	ActionSubscriptionChangeCanceled  = "subscription.change_canceled"
 	ActionSubscriptionCancelRequested = "subscription.cancel_requested"
 	ActionSubscriptionCancelWithdrawn = "subscription.cancel_withdrawn"
+)
+
+// Payment account actions: written by the platform in the transaction of the change,
+// with the staff actor. The target is the account version. The detail holds the id,
+// version, state, currency, bank_bin, the last four characters of the number and the
+// fingerprints of the previous and the new number. It never holds the number or the
+// account name, and "fingerprint" is an HMAC that cannot be turned back into the number.
+const (
+	ActionPaymentAccountCreated   = "payment_account.created"
+	ActionPaymentAccountApproved  = "payment_account.approved"
+	ActionPaymentAccountActivated = "payment_account.activated"
+	ActionPaymentAccountRetired   = "payment_account.retired"
 )
 
 // Cutover action (gate G-R2): written by the platform-backfill command in the

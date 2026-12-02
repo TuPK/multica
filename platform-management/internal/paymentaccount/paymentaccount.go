@@ -11,8 +11,9 @@
 // values. KeyID names that key so a later rotation can tell old rows from new.
 //
 // Nothing here returns the full account number except Cipher.Open, which the
-// reveal and instruction code will call. Every other value that carries the
-// account prints masked.
+// check at activation and the code that builds transfer instructions call. No
+// route shows the number. Every other value that carries the account prints
+// masked.
 package paymentaccount
 
 import (

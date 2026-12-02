@@ -118,6 +118,28 @@ func TestAuditCatalogHasDeletionActions(t *testing.T) {
 	}
 }
 
+// The payment account actions. Their names are stored in audit_event.action, so a
+// rename is a data change.
+func TestAuditCatalogHasPaymentAccountActions(t *testing.T) {
+	for want, got := range map[string]string{
+		"payment_account.created":   ActionPaymentAccountCreated,
+		"payment_account.approved":  ActionPaymentAccountApproved,
+		"payment_account.activated": ActionPaymentAccountActivated,
+		"payment_account.retired":   ActionPaymentAccountRetired,
+	} {
+		if got != want {
+			t.Errorf("constant = %q, want %q", got, want)
+		}
+		listed := false
+		for _, a := range Catalog {
+			listed = listed || a == want
+		}
+		if !listed {
+			t.Errorf("Catalog does not list %s", want)
+		}
+	}
+}
+
 // Every platform writer of audit_event passes the entry's tenant to the query,
 // so a row about a tenant keeps its tenant_id (spec R6 section 3.5, D84). A
 // writer that builds InsertAuditEventParams without TenantID would drop it.

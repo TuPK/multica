@@ -2888,6 +2888,9 @@ type PlatformPaymentAccount struct {
 	ActivatedAt         pgtype.Timestamptz `json:"activated_at"`
 	RetiredAt           pgtype.Timestamptz `json:"retired_at"`
 	ChangeReason        string             `json:"change_reason"`
+	ApprovedBy          pgtype.UUID        `json:"approved_by"`
+	ApprovedAt          pgtype.Timestamptz `json:"approved_at"`
+	SingleAdminAssumed  bool               `json:"single_admin_assumed"`
 }
 
 type PlatformRuntime struct {

@@ -48,3 +48,48 @@ WHERE id = sqlc.arg('id') AND state = 'pending_activation';
 UPDATE platform_payment_account
 SET state = 'retired', retired_at = now()
 WHERE id = $1 AND state = 'active';
+
+-- name: LockPaymentAccountCurrency :exec
+-- Serializes the writers of one currency until the transaction ends: the next version
+-- number, activation and retirement. Taken before any row lock, so no two writers wait
+-- on each other in opposite orders.
+SELECT pg_advisory_xact_lock(hashtextextended('platform_payment_account/' || sqlc.arg('currency')::text, 0));
+
+-- name: NextPaymentAccountVersion :one
+SELECT (COALESCE(max(version), 0) + 1)::int FROM platform_payment_account
+WHERE currency = $1;
+
+-- name: GetPaymentAccountForUpdate :one
+SELECT * FROM platform_payment_account
+WHERE id = $1
+FOR UPDATE;
+
+-- name: ApprovePaymentAccount :execrows
+-- Matches nothing unless the row still waits for activation and has no approval.
+UPDATE platform_payment_account
+SET approved_by = sqlc.arg('approved_by'), approved_at = now(), single_admin_assumed = sqlc.arg('single_admin_assumed')
+WHERE id = sqlc.arg('id') AND state = 'pending_activation' AND approved_at IS NULL;
+
+-- name: RetirePendingPaymentAccount :execrows
+-- Withdraws a version that was never activated. Matches nothing unless the row still
+-- waits for activation.
+UPDATE platform_payment_account
+SET state = 'retired', retired_at = now()
+WHERE id = $1 AND state = 'pending_activation';
+
+-- name: CountPendingOrdersOnPaymentAccount :one
+-- Pending orders whose transfer instructions came from this account.
+SELECT count(*) FROM billing_order o
+JOIN billing_order_payment_account l ON l.order_id = o.id
+WHERE l.payment_account_id = $1 AND o.status = 'pending';
+
+-- name: ListActiveSystemAdmins :many
+-- The staff who receive notices of a payment account change and who can approve one:
+-- active system administrators whose account is not suspended.
+SELECT s.user_id, u.email FROM platform_staff s
+JOIN "user" u ON u.id = s.user_id
+LEFT JOIN platform_account pa ON pa.user_id = s.user_id
+WHERE s.revoked_at IS NULL
+  AND s.role = 'system_admin'
+  AND COALESCE(pa.status, 'active') = 'active'
+ORDER BY u.email, s.user_id;

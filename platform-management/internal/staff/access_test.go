@@ -81,13 +81,16 @@ func specMatrix() []matrixRow {
 		// The managed agent routes of the platform API contract (Phase 1), not a row of spec R6.
 		{"MA1", ActionManagedAgentsRead, All, None, All, None},
 		{"MA2", ActionManagedAgentsWrite, All, None, None, None},
+		// The accounts that receive transfers: billing handles payment notices and may not move the money.
+		{"PA1", ActionPaymentAccountRead, All, None, None, None},
+		{"PA2", ActionPaymentAccountManage, All, None, None, None},
 	}
 }
 
 func TestPermissionMatrixMatchesSpec(t *testing.T) {
 	rows := specMatrix()
-	if len(rows) != 64 {
-		t.Fatalf("the hand-written matrix has %d rows, want 64", len(rows))
+	if len(rows) != 66 {
+		t.Fatalf("the hand-written matrix has %d rows, want 66", len(rows))
 	}
 	for _, r := range rows {
 		for role, want := range map[Role]Access{
@@ -197,6 +200,24 @@ func TestManagedAgentsAccess(t *testing.T) {
 	}
 	if got := RolesWith(ActionManagedAgentsWrite); !slices.Equal(got, []Role{RoleSystemAdmin}) {
 		t.Errorf("RolesWith(managed agents write) = %v", got)
+	}
+}
+
+// billing holds payments.manage and still has no access to the payment accounts: a
+// change of where customers send money is for system_admin alone.
+func TestBillingCannotUsePaymentAccounts(t *testing.T) {
+	if Allowed(RoleBilling, ActionPaymentsManage) != All {
+		t.Fatal("billing must keep payments.manage")
+	}
+	for _, action := range []string{ActionPaymentAccountRead, ActionPaymentAccountManage} {
+		for _, role := range []Role{RoleAdmin, RoleSupport, RoleBilling} {
+			if got := Allowed(role, action); got != None {
+				t.Errorf("Allowed(%s, %s) = %d, want None", role, action, got)
+			}
+		}
+		if got := RolesScoped(action); !slices.Equal(got, []Role{RoleSystemAdmin}) {
+			t.Errorf("RolesScoped(%s) = %v, want system_admin only", action, got)
+		}
 	}
 }
 

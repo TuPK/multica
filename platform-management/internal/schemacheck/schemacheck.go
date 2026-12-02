@@ -67,6 +67,7 @@ var Required = []string{
 	"1167_billing_order_payment_account",        // billing_order_payment_account: table
 	"1168_platform_payment_account_id_uidx",     // platform_payment_account: unique index on id
 	"1169_platform_payment_account_active_uidx", // platform_payment_account: partial unique index on currency, active rows
+	"1170_platform_payment_account_approval",    // platform_payment_account: approved_by, approved_at, single_admin_assumed
 	"651_platform_account",                      // platform_account: table
 	"652_platform_account_user_idx",             // platform_account: unique index on user_id
 	"653_platform_account_status_idx",           // platform_account: partial index on status

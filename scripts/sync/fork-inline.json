@@ -2712,6 +2712,92 @@
          "pattern": "\\bcompleteOnboardingAfterTrialExpiry\\b"
        }
      ]
+   },
+   {
+     "id": "inline:platform-management/internal/db/models.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/db/models.go",
+         "pattern": "\\bAcceptanceCriterion\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/db/models.go",
+         "pattern": "\\bAttentionLedger\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/db/models.go",
+         "pattern": "\\bBillingOrderPaymentAccount\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/internal/billingapi/billingapi.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/billingapi/billingapi.go",
+         "pattern": "\\bPatterns\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/billingapi/billingapi.go",
+         "pattern": "\\bcheckAudience\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/core/billing/workspace-orders-schemas.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/core/billing/workspace-orders-schemas.ts",
+         "pattern": "\\bPaymentInstructionsSchema\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "packages/core/billing/workspace-orders-schemas.ts",
+         "pattern": "\\bEMPTY_PAYMENT_INSTRUCTIONS\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/cmd/platform-server/main.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/cmd/platform-server/main.go",
+         "pattern": "paymentCipher,\\s+err\\s+=\\s+paymentaccount\\.NewCipher\\(cfg\\.PaymentConfigKey,\\s+paymentaccount\\.CurrentKeyID\\)"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/audit/audit.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/audit/audit.go",
+         "pattern": "ActionPaymentAccountActivated\\s+=\\s+\"payment_account\\.activated\""
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/internal/config/config.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/config/config.go",
+         "pattern": "\"github\\.com/TuPK/multica/platform-management/internal/paymentaccount\""
+       }
+     ]
    }
  ]
 }

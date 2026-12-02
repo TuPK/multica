@@ -31,10 +31,15 @@ type PaymentAccount struct {
 	Fingerprint   string
 	CreatedBy     string
 	ActivatedBy   string
+	ApprovedBy    string
 	CreatedAt     time.Time
 	ActivatedAt   *time.Time
+	ApprovedAt    *time.Time
 	RetiredAt     *time.Time
 	ChangeReason  string
+	// SingleAdminAssumed is true when the creator approved their own version as
+	// the only active system administrator.
+	SingleAdminAssumed bool
 }
 
 // FromRow copies the non-sensitive columns of row.
@@ -52,6 +57,15 @@ func FromRow(row db.PlatformPaymentAccount) PaymentAccount {
 		CreatedBy:     row.CreatedBy.String(),
 		CreatedAt:     row.CreatedAt.Time,
 		ChangeReason:  row.ChangeReason,
+
+		SingleAdminAssumed: row.SingleAdminAssumed,
+	}
+	if row.ApprovedBy.Valid {
+		a.ApprovedBy = row.ApprovedBy.String()
+	}
+	if row.ApprovedAt.Valid {
+		t := row.ApprovedAt.Time
+		a.ApprovedAt = &t
 	}
 	if row.ActivatedBy.Valid {
 		a.ActivatedBy = row.ActivatedBy.String()

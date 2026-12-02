@@ -214,13 +214,29 @@ Until the user enrols again they cannot sign in to the console, because a staff 
 
 ### 6.3 Payment account key
 
-The table `platform_payment_account` (migrations 1166 to 1169) holds the bank account that will receive transfers. It is empty until the console can write it, and bank details still come from `BILLING_BANK_*` (see the **Bank details** note above); nothing reads the table yet.
+The table `platform_payment_account` (migrations 1166 to 1170) holds the bank account that will receive transfers. The console routes below write it. Bank details still come from `BILLING_BANK_*` (see the **Bank details** note above); nothing reads the table for transfer instructions yet.
 
 The account number and the account name are sealed with AES-256-GCM. The platform reads the key from `PLATFORM_PAYMENT_CONFIG_KEY`: 32 bytes as base64 (`openssl rand -base64 32`) or as 64 hex digits. It is a separate key from `DELEGORA_MFA_SECRET_KEY` and has no default.
 
 - With no row in the table, the platform starts with or without the key. A value that does not decode to 32 bytes stops the start either way.
 - With rows in the table, the platform exits at start if the key is unset or does not open the newest row. The message names the variable and never the key or a value.
 - Each sealed value is bound to its table, column, row id and version, so a value copied to another row does not open. Rows carry a `key_id` (1 today) so a later rotation can tell old rows from new.
+
+**Console routes (system_admin only).** `billing` holds `payments.manage` and has no access to these routes; the other roles get the 404 of an unknown route.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/platform/payment-accounts` | Lists every version, newest first: bank, `account_last4`, state, version, who created, approved and activated it, and when. No route returns the whole number or the holder's name, and there is no `PUT`. |
+| `POST /api/platform/payment-accounts` | Creates a new version in `pending_activation`. Body: `bank_bin` (6 to 8 digits), `bank_short_name`, `account_number`, `account_name`, `currency` (`vnd`), `change_reason` (required). Answers 503 `payment_key_not_configured` when the key is unset. |
+| `POST /api/platform/payment-accounts/{id}/approve` | Records the approval. The creator cannot approve their own version while two or more system administrators are active (403 `second_approver_required`). |
+| `POST /api/platform/payment-accounts/{id}/activate` | In one transaction: retires the active version of the same currency, activates this one and writes the audit rows. The answer carries `pending_orders_affected`, the pending orders that still point at the retired version; those orders keep it and are not cancelled. Refused with 409 when the version is not `pending_activation` (`not_pending_activation`), has no approval (`approval_required`), is older than the active version (`stale_version`) or does not open under the key (`account_unreadable`). |
+| `POST /api/platform/payment-accounts/{id}/retire` | Retires a version that waits for activation or is active. The row stays. |
+
+**Only one system administrator.** When the creator is the only active system administrator, the approval or activation by the creator is accepted. The audit rows and the notices then carry the label `giả định: một quản trị viên`.
+
+**Notices.** Each of created, approved, activated and retired sends an email to every active system administrator with the version, the bank and the last four characters of the account in use before and after. The email never has the number or the holder's name. With no email provider the platform logs `payment account notice not sent` and the change still succeeds; a failed send is logged the same way. The console bell is not used: it only mirrors queue items that wait for a decision.
+
+**Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name.
 
 **Limit: there is no KMS.** The key is an environment variable. Whoever can read the platform's environment and the database can open the sealed values. Keep the key out of the repository, logs and backups of the database, and back it up separately: a lost key makes the stored accounts unreadable and they must be entered again. Wrapping the key with a KMS is a later change; it needs an environment that has one.
 

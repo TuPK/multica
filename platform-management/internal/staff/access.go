@@ -78,6 +78,8 @@ const (
 	ActionUsersTrialExtend       = "users.trial_extend"       // add days to the trial of accounts; system_admin only
 	ActionManagedAgentsRead      = "managed_agents.read"      // list managed agents; system_admin and support
 	ActionManagedAgentsWrite     = "managed_agents.write"     // create, change, pause and resume; system_admin only
+	ActionPaymentAccountRead     = "payment_account.read"     // list the masked bank accounts that receive transfers; system_admin only
+	ActionPaymentAccountManage   = "payment_account.manage"   // create, approve, activate and retire one; system_admin only, not billing
 )
 
 // roleOrder is the order of RolesWith and of the columns of matrix.
@@ -123,6 +125,8 @@ var matrix = map[string][4]Access{
 	ActionUsersTrialExtend:       {All, None, None, None},
 	ActionManagedAgentsRead:      {All, None, All, None},
 	ActionManagedAgentsWrite:     {All, None, None, None},
+	ActionPaymentAccountRead:     {All, None, None, None},
+	ActionPaymentAccountManage:   {All, None, None, None},
 	ActionTenantWorkspacesAdd:    {All, None, None, None},
 	ActionTenantWorkspacesRemove: {All, None, None, None},
 	ActionTenantWorkspacesMove:   {All, None, None, None},

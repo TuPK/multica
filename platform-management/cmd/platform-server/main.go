@@ -161,6 +161,7 @@ func run() error {
 	var deletionMail deletionrequest.DeletionMailer
 	var signupApprovalMail signupapproval.Mailer
 	var meteringMail managedagent.MeteringMailer
+	var paymentAccountMail console.PaymentAccountMailer
 	if cfg.Email.Provider != "" {
 		m, err := mailer.New(cfg.Email, &http.Client{Timeout: mailHTTPTimeout}, smtpDialer, slog.Default())
 		if err != nil {
@@ -172,6 +173,7 @@ func run() error {
 		deletionMail = m
 		signupApprovalMail = m
 		meteringMail = m
+		paymentAccountMail = m
 	}
 	accountCache := accountcache.NewCache(rdb)
 	guard := accountguard.New(store, accountCache)
@@ -305,6 +307,15 @@ func run() error {
 		Billing: managedagent.NewPgxBilling(pool), Mail: meteringMail, Contacts: lifecycle.NewPgxStore(pool),
 	})
 	notifications := notification.New(pool)
+	// Without PLATFORM_PAYMENT_CONFIG_KEY the payment account routes list, approve and
+	// retire, and answer 503 where a version must be sealed or opened.
+	var paymentCipher *paymentaccount.Cipher
+	if len(cfg.PaymentConfigKey) > 0 {
+		paymentCipher, err = paymentaccount.NewCipher(cfg.PaymentConfigKey, paymentaccount.CurrentKeyID)
+		if err != nil {
+			return &config.Error{Variable: paymentaccount.EnvKey, Reason: "is not a usable key"}
+		}
+	}
 	consoleAPI := console.New(console.Deps{
 		RequireStaff:  auth.RequirePlatformStaff,
 		QuotaMail:     noticeSender,
@@ -338,6 +349,8 @@ func run() error {
 			Welcome: accountFinalizer,
 		}),
 		Einvoices: einvoices,
+		PaymentAccounts:    paymentaccount.NewService(pool, paymentCipher),
+		PaymentAccountMail: paymentAccountMail,
 		Logins:    console.NewPgxLogins(pool),
 		Emails:    store,
 		Mailer:    consoleMail,

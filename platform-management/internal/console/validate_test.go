@@ -350,6 +350,11 @@ func TestRouteRoles(t *testing.T) {
 		"/api/platform/notifications/read-all":     scopedAll,
 		"/api/platform/notifications/{id}/read":    scopedAll,
 		"/api/platform/resources":                  systemOnly,
+		// The accounts that receive transfers: system_admin only, billing included in the refusal.
+		"/api/platform/payment-accounts":               systemOnly,
+		"/api/platform/payment-accounts/{id}/approve":  systemOnly,
+		"/api/platform/payment-accounts/{id}/activate": systemOnly,
+		"/api/platform/payment-accounts/{id}/retire":   systemOnly,
 		// Managed agents (platform API Phase 1): the read roles; writes are checked in the handler.
 		"/api/platform/managed-agents":                   {sa, support},
 		"/api/platform/managed-agents/{agent_id}":        {sa, support},

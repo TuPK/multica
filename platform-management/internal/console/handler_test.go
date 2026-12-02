@@ -109,6 +109,12 @@ func matrix() []matrixRoute {
 		{"GET", "/api/platform/overview", "", all, 200},
 		// Managed agents: support and system_admin read them. A write by support is a 403, not a row here.
 		{"GET", "/api/platform/managed-agents", "", supportAdmin, 200},
+		// The payment accounts: system_admin only. billing holds payments.manage and is still refused.
+		{"GET", "/api/platform/payment-accounts", "", systemOnly, 200},
+		{"POST", "/api/platform/payment-accounts", payAccountBody, systemOnly, 201},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/approve", "", systemOnly, 200},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/activate", "", systemOnly, 200},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/retire", "", systemOnly, 200},
 	}
 }
 
