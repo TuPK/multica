@@ -161,8 +161,8 @@ type Einvoice struct {
 	MaxAttempts int
 }
 
-// ManagedAgent holds the settings the platform writes managed agents through
-//. Both are optional. Without either,
+// ManagedAgent holds the settings the platform writes managed agents through.
+// Both are optional. Without either,
 // a create or a name or model change answers 503 managed_agent_api_unconfigured;
 // the cap, pause and resume need no server call and still work.
 type ManagedAgent struct {
@@ -502,10 +502,14 @@ func loadManagedAgent(get func(string) string, fail func(variable, reason string
 	var m ManagedAgent
 	if raw := get("DELEGORA_API_BASE_URL"); raw != "" {
 		u, err := url.Parse(raw)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
-			u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.HasSuffix(raw, "/") {
+		switch {
+		case err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+			u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.HasSuffix(raw, "/"):
 			fail("DELEGORA_API_BASE_URL", "must be an absolute http or https URL with no trailing slash")
-		} else {
+		case u.Scheme == "http" && !isLoopbackHost(u.Hostname()):
+			// The operator token goes out in a header, so it must not cross a network in clear text.
+			fail("DELEGORA_API_BASE_URL", "must use https unless the host is localhost or a loopback address")
+		default:
 			m.APIBaseURL = raw
 		}
 	}
@@ -517,6 +521,15 @@ func loadManagedAgent(get func(string) string, fail func(variable, reason string
 		}
 	}
 	return m
+}
+
+// isLoopbackHost reports whether host is "localhost" or a loopback IP address.
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	addr, err := netip.ParseAddr(host)
+	return err == nil && addr.IsLoopback()
 }
 
 const (

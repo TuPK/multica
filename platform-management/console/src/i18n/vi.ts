@@ -1287,6 +1287,8 @@ export const vi: Record<string, string> = {
   "This agent already bills by metering.": "Agent này đã được tính phí theo mức dùng.",
   "The workspace billing currency or plan blocks this usage line.": "Đơn vị tiền tệ hoặc gói của không gian làm việc chặn dòng sử dụng này.",
   "This period is closed, so its figures can no longer change.": "Kỳ này đã đóng nên số liệu không thể thay đổi nữa.",
+  "This period has not ended yet, so it cannot be closed.": "Kỳ này chưa kết thúc nên chưa thể đóng.",
+  "The notice to the customer could not be sent, so metering was not switched on. Try again.": "Không gửi được thông báo tới khách hàng nên chưa bật tính phí theo mức dùng. Hãy thử lại.",
   "Loading the profit report...": "Đang tải báo cáo lợi nhuận...",
   "Failed to load the profit report": "Không tải được báo cáo lợi nhuận",
   "No managed agents in this period": "Không có agent được quản lý nào trong kỳ này",

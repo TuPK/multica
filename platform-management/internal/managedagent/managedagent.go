@@ -212,6 +212,8 @@ func (s *Service) Create(ctx context.Context, by Actor, in CreateInput) (Agent, 
 		}))
 	})
 	if err != nil {
+		// The server has created the agent; only its audit row is missing.
+		s.log.Error("managed agent: audit write failed after the server created the agent", "agent_id", agentID, "error", err)
 		return Agent{}, fmt.Errorf("audit managed agent create: %w", err)
 	}
 	return row, nil
@@ -244,6 +246,8 @@ func (s *Service) Update(ctx context.Context, by Actor, agentID string, in Updat
 			return audit.Record(ctx, tx, s.entry(by, row, audit.ActionManagedAgentUpdated, map[string]any{"fields": fields}))
 		})
 		if err != nil {
+			// The server has applied the change; only its audit row is missing.
+			s.log.Error("managed agent: audit write failed after the server updated the agent", "agent_id", agentID, "error", err)
 			return Agent{}, fmt.Errorf("audit managed agent update: %w", err)
 		}
 	}

@@ -181,6 +181,20 @@ describe("ManagedAgentMargin screen", () => {
     expect(findAlert()).toHaveTextContent("This period is closed");
   });
 
+  it("keeps the close dialog open and shows the period_not_ended message", async () => {
+    mockCloseMutateAsync.mockRejectedValueOnce(new PlatformApiError(409, "period_not_ended", "test not ended"));
+    render(<ManagedAgentMargin />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close period" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm close" }));
+
+    expect(
+      await within(dialog).findByText("This period has not ended yet, so it cannot be closed."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("confirms the close, then shows the count the server returned", async () => {
     render(<ManagedAgentMargin />);
 

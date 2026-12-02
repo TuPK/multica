@@ -55,7 +55,8 @@ const (
 )
 
 // Validate checks a new row. effective_from is required. Each value that is set
-// is non-negative, and the decimals have at most four places.
+// is non-negative, and the decimals have at most four places. The exchange rate
+// and the multiplier are above zero: a zero would price every task at nothing.
 func (in PricingInput) Validate() error {
 	if in.EffectiveFrom.IsZero() {
 		return invalid("effective_from is required")
@@ -64,6 +65,12 @@ func (in PricingInput) Validate() error {
 		return err
 	}
 	if err := checkDecimal("k", in.K, kIntegerDigits); err != nil {
+		return err
+	}
+	if err := checkPositive("fx_vnd_per_usd", in.FxVNDPerUSD); err != nil {
+		return err
+	}
+	if err := checkPositive("k", in.K); err != nil {
 		return err
 	}
 	for _, f := range []struct {
@@ -90,6 +97,15 @@ func checkDecimal(name string, v *string, integerDigits int) error {
 	whole, _, _ := strings.Cut(*v, ".")
 	if len(whole) > integerDigits {
 		return invalid(name + " is too large")
+	}
+	return nil
+}
+
+// checkPositive refuses a decimal that is zero. v has passed checkDecimal, so it
+// is digits with at most one point.
+func checkPositive(name string, v *string) error {
+	if v != nil && strings.Trim(strings.ReplaceAll(*v, ".", ""), "0") == "" {
+		return invalid(name + " must be greater than zero")
 	}
 	return nil
 }

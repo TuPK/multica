@@ -503,7 +503,9 @@ func TestMeteringRefusesAPricingRowWithAGap(t *testing.T) {
 func TestPricingRowsAreStoredAndNeverOverwritten(t *testing.T) {
 	first := time.Date(1997, 1, 1, 0, 0, 0, 0, time.UTC)
 	second := time.Date(1997, 2, 1, 0, 0, 0, 0, time.UTC)
-	e := newBillingEnv(t, time.Date(1997, 3, 1, 0, 0, 0, 0, time.UTC), first, second)
+	// A new row may not start in the past, so both rows are created at or before
+	// their date, and the clock moves on before the list is read.
+	e := newBillingEnv(t, first, first, second)
 	ctx := context.Background()
 
 	created, err := e.svc.CreatePricing(ctx, PricingInput{EffectiveFrom: first, FxVNDPerUSD: strPtr("1.50"), K: strPtr("2")})
@@ -523,6 +525,7 @@ func TestPricingRowsAreStoredAndNeverOverwritten(t *testing.T) {
 	if _, err := e.svc.CreatePricing(ctx, PricingInput{EffectiveFrom: second, K: strPtr("5")}); err != nil {
 		t.Fatal(err)
 	}
+	e.now = time.Date(1997, 3, 1, 0, 0, 0, 0, time.UTC)
 	rows, err := e.svc.ListPricing(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -538,6 +541,28 @@ func TestPricingRowsAreStoredAndNeverOverwritten(t *testing.T) {
 	}
 	if mine[0].State != StateActive {
 		t.Errorf("a row in the past is %q", mine[0].State)
+	}
+}
+
+// A new pricing row may not start in the past: the refusal is a 400 and no row is
+// stored. A row that starts now or later is accepted.
+func TestCreatePricingRefusesAPastEffectiveDate(t *testing.T) {
+	now := time.Date(1996, 6, 15, 12, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Second)
+	e := newBillingEnv(t, now, past, now)
+	ctx := context.Background()
+
+	_, err := e.svc.CreatePricing(ctx, PricingInput{EffectiveFrom: past, K: strPtr("2")})
+	var me *Error
+	if !errors.As(err, &me) || me.Status != 400 || me.Code != CodeInvalidRequest {
+		t.Fatalf("a past effective_from = %v, want 400 invalid_request", err)
+	}
+	var stored int
+	if err := e.pool.QueryRow(ctx, `SELECT count(*) FROM managed_agent_pricing WHERE effective_from = $1`, past).Scan(&stored); err != nil || stored != 0 {
+		t.Fatalf("a refused row left %d rows (%v)", stored, err)
+	}
+	if _, err := e.svc.CreatePricing(ctx, PricingInput{EffectiveFrom: now, K: strPtr("2")}); err != nil {
+		t.Fatalf("effective_from equal to now: %v", err)
 	}
 }
 

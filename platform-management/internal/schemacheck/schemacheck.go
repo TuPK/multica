@@ -49,6 +49,16 @@ var Required = []string{
 	"1039_legal_hold_live_uidx",                 // legal_hold: one live hold per scope
 	"1149_plan_floor_room_limits",               // plan: floors and rooms keys in limits
 	"1150_tenant_limit_caps",                    // tenant: limit_caps column
+	"1151_managed_agent",                        // managed_agent: table, read by the managed agent console and charge jobs
+	"1152_managed_agent_agent_uidx",             // managed_agent: unique index on agent_id
+	"1153_managed_agent_workspace_idx",          // managed_agent: index on workspace_id
+	"1154_managed_agent_task_charge",            // managed_agent_task_charge: table, one row per charged task
+	"1155_managed_agent_task_charge_task_uidx",  // managed_agent_task_charge: unique index on task_id
+	"1156_managed_agent_task_charge_period_idx", // managed_agent_task_charge: index on agent_id, period
+	"1157_managed_agent_pricing",                // managed_agent_pricing: table, one row per effective date
+	"1158_managed_agent_pricing_effective_uidx", // managed_agent_pricing: unique index on effective_from
+	"1159_managed_agent_period",                 // managed_agent_period: table, profit snapshot per agent and month
+	"1160_managed_agent_period_uidx",            // managed_agent_period: unique index on agent_id, period
 	"651_platform_account",                      // platform_account: table
 	"652_platform_account_user_idx",             // platform_account: unique index on user_id
 	"653_platform_account_status_idx",           // platform_account: partial index on status

@@ -103,6 +103,10 @@ func TestPricingValidation(t *testing.T) {
 		{"no effective_from", func(in *PricingInput) { in.EffectiveFrom = time.Time{} }},
 		{"fx with five places", func(in *PricingInput) { in.FxVNDPerUSD = ptr("1.23456") }},
 		{"k with five places", func(in *PricingInput) { in.K = ptr("1.00001") }},
+		{"zero fx", func(in *PricingInput) { in.FxVNDPerUSD = ptr("0") }},
+		{"zero fx with places", func(in *PricingInput) { in.FxVNDPerUSD = ptr("0.0000") }},
+		{"zero k", func(in *PricingInput) { in.K = ptr("0") }},
+		{"zero k with places", func(in *PricingInput) { in.K = ptr("0.00") }},
 		{"negative fx", func(in *PricingInput) { in.FxVNDPerUSD = ptr("-1") }},
 		{"negative k", func(in *PricingInput) { in.K = ptr("-0.5") }},
 		{"exponent form", func(in *PricingInput) { in.K = ptr("1e3") }},
@@ -124,7 +128,8 @@ func TestPricingValidation(t *testing.T) {
 		}
 	}
 
-	// Zero is a value, not a missing one, and exact decimals at the column limits pass.
+	// Zero is a value for the whole-number columns, not a missing one, and exact
+	// decimals at the column limits pass. The rate and the multiplier must be above zero.
 	ok := valid()
 	ok.FxVNDPerUSD = ptr("9999999999.9999")
 	ok.K = ptr("999999.9999")

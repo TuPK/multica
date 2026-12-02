@@ -348,6 +348,10 @@ describe("ManagedAgents screen", () => {
       "The pricing row is missing a value. Add a pricing row with every value set, then try again.",
     ],
     ["already_metered", "This agent already bills by metering."],
+    [
+      "notice_not_sent",
+      "The notice to the customer could not be sent, so metering was not switched on. Try again.",
+    ],
   ])("maps %s to its message and keeps the dialog open", async (code, message) => {
     mockScheduleMutateAsync.mockRejectedValueOnce(new PlatformApiError(409, code, "test refusal"));
     render(<ManagedAgents />);

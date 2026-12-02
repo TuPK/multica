@@ -151,10 +151,15 @@ func (s *Service) ListPricing(ctx context.Context) ([]Pricing, error) {
 }
 
 // CreatePricing stores a new pricing row. Existing rows are never changed. A row
-// with the same effective_from exists already: pricing_exists.
+// may start now or later, never in the past, because a price that applies to
+// work already done would change what a customer was shown. A row with the same
+// effective_from exists already: pricing_exists.
 func (s *Service) CreatePricing(ctx context.Context, in PricingInput) (Pricing, error) {
 	if err := in.Validate(); err != nil {
 		return Pricing{}, err
+	}
+	if in.EffectiveFrom.Before(s.now()) {
+		return Pricing{}, invalid("effective_from must not be in the past")
 	}
 	p := Pricing{
 		EffectiveFrom: in.EffectiveFrom.UTC(), FxVNDPerUSD: in.FxVNDPerUSD, K: in.K,

@@ -46,6 +46,10 @@ export function getManagedAgentErrorMessage(err: unknown, fallback: string): str
         return t("The workspace billing currency or plan blocks this usage line.");
       case "period_closed":
         return t("This period is closed, so its figures can no longer change.");
+      case "period_not_ended":
+        return t("This period has not ended yet, so it cannot be closed.");
+      case "notice_not_sent":
+        return t("The notice to the customer could not be sent, so metering was not switched on. Try again.");
       default:
         break;
     }
