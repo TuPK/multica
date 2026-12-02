@@ -558,3 +558,24 @@ func TestGuestCatalogActionsAreDefinedAndCataloged(t *testing.T) {
 		}
 	}
 }
+
+// The refund actions. Their names are stored in audit_event.action, so a rename is a
+// data change.
+func TestAuditCatalogHasPaymentRefundActions(t *testing.T) {
+	for want, got := range map[string]string{
+		"payment_refund.recorded":  ActionPaymentRefundRecorded,
+		"payment_refund.completed": ActionPaymentRefundCompleted,
+		"payment_refund.canceled":  ActionPaymentRefundCanceled,
+	} {
+		if got != want {
+			t.Errorf("constant = %q, want %q", got, want)
+		}
+		listed := false
+		for _, a := range Catalog {
+			listed = listed || a == want
+		}
+		if !listed {
+			t.Errorf("%s is not in the catalog", want)
+		}
+	}
+}

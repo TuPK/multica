@@ -341,6 +341,9 @@ var Catalog = []string{
 	ActionPaymentAccountActivated,
 	ActionPaymentAccountRetired,
 	ActionPaymentAccountVerified,
+	ActionPaymentRefundRecorded,
+	ActionPaymentRefundCompleted,
+	ActionPaymentRefundCanceled,
 }
 
 // Managed agent actions. The
@@ -397,6 +400,16 @@ const (
 	// ActionPaymentAccountVerified records a re-entered number compared with a version.
 	// Its detail holds only the id, the version and whether it matched.
 	ActionPaymentAccountVerified = "payment_account.verified"
+)
+
+// Refund actions: written in the transaction of the change, with the staff actor. The
+// target is the refund. The detail holds the order id, the refund id, the amount, the
+// currency, the status and the external reference. It never holds the reason, which is
+// free text, or any bank account number or holder name.
+const (
+	ActionPaymentRefundRecorded  = "payment_refund.recorded"
+	ActionPaymentRefundCompleted = "payment_refund.completed"
+	ActionPaymentRefundCanceled  = "payment_refund.canceled"
 )
 
 // Cutover action (gate G-R2): written by the platform-backfill command in the

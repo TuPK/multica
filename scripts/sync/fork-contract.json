@@ -1576,6 +1576,36 @@
           "path": "platform-management/internal/billing/vietqr.go"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/internal/console/payment_refunds.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/console/payment_refunds.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/db/payment_refund.sql.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/db/payment_refund.sql.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/refund/refund.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/refund/refund.go"
+        }
+      ]
     }
   ]
 }

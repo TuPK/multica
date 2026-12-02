@@ -84,13 +84,15 @@ func specMatrix() []matrixRow {
 		// The accounts that receive transfers: billing handles payment notices and may not move the money.
 		{"PA1", ActionPaymentAccountRead, All, None, None, None},
 		{"PA2", ActionPaymentAccountManage, All, None, None, None},
+		// Refund records of paid orders: billing already handles payment notices, so it records them too.
+		{"RF1", ActionPaymentRefundManage, All, None, None, All},
 	}
 }
 
 func TestPermissionMatrixMatchesSpec(t *testing.T) {
 	rows := specMatrix()
-	if len(rows) != 66 {
-		t.Fatalf("the hand-written matrix has %d rows, want 66", len(rows))
+	if len(rows) != 67 {
+		t.Fatalf("the hand-written matrix has %d rows, want 67", len(rows))
 	}
 	for _, r := range rows {
 		for role, want := range map[Role]Access{
@@ -158,6 +160,7 @@ func TestSupportAndBillingAccessUnchangedFromSpec52(t *testing.T) {
 		ActionSubscriptionsManage, ActionOrdersRead, ActionOrdersDecide, ActionPaymentsManage,
 		ActionOverviewRead, ActionUsersRead, ActionAuditRead, ActionConsoleSignIn, ActionPlanHistoryRead, ActionWorkspacesList, ActionTenantUsersRead, ActionTenantLimitOverride, ActionQuotaRequestsRead,
 		ActionTenantResourcesRead, // M38: billing sees every tenant (spec row M38)
+		ActionPaymentRefundManage, // RF1: billing records refunds of paid orders
 	}
 	for role, all := range map[Role][]string{RoleSupport: supportAll, RoleBilling: billingAll} {
 		for _, a := range Actions() {
@@ -253,5 +256,17 @@ func TestRolesScopedAddsTheRolesWithOwnAccess(t *testing.T) {
 	}
 	if got := RolesScoped("no.such.action"); len(got) != 0 {
 		t.Errorf("RolesScoped(unknown) = %v, want none", got)
+	}
+}
+
+// payment_refund.manage reads and writes refund records: system_admin and billing only.
+func TestPaymentRefundManageIsForSystemAdminAndBilling(t *testing.T) {
+	for role, want := range map[Role]Access{RoleSystemAdmin: All, RoleBilling: All, RoleAdmin: None, RoleSupport: None} {
+		if got := Allowed(role, ActionPaymentRefundManage); got != want {
+			t.Errorf("Allowed(%s, payment_refund.manage) = %d, want %d", role, got, want)
+		}
+	}
+	if got := RolesWith(ActionPaymentRefundManage); !slices.Equal(got, []Role{RoleSystemAdmin, RoleBilling}) {
+		t.Errorf("RolesWith = %v, want system_admin and billing", got)
 	}
 }

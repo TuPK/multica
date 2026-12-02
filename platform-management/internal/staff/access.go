@@ -80,6 +80,7 @@ const (
 	ActionManagedAgentsWrite     = "managed_agents.write"     // create, change, pause and resume; system_admin only
 	ActionPaymentAccountRead     = "payment_account.read"     // list the masked bank accounts that receive transfers; system_admin only
 	ActionPaymentAccountManage   = "payment_account.manage"   // create, approve, activate and retire one; system_admin only, not billing
+	ActionPaymentRefundManage    = "payment_refund.manage"    // read, record, complete and cancel refunds of paid orders; system_admin and billing
 )
 
 // roleOrder is the order of RolesWith and of the columns of matrix.
@@ -127,6 +128,7 @@ var matrix = map[string][4]Access{
 	ActionManagedAgentsWrite:     {All, None, None, None},
 	ActionPaymentAccountRead:     {All, None, None, None},
 	ActionPaymentAccountManage:   {All, None, None, None},
+	ActionPaymentRefundManage:    {All, None, None, All},
 	ActionTenantWorkspacesAdd:    {All, None, None, None},
 	ActionTenantWorkspacesRemove: {All, None, None, None},
 	ActionTenantWorkspacesMove:   {All, None, None, None},

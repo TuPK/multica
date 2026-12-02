@@ -114,6 +114,8 @@ type Deps struct {
 	// PaymentAccountMail may be nil when no email provider is configured; a change
 	// then sends no notice and logs that.
 	PaymentAccountMail PaymentAccountMailer
+	// Refunds serves the refund records of paid orders. *refund.Service is one.
+	Refunds PaymentRefunds
 
 	Log *slog.Logger
 	Now func() time.Time
@@ -194,6 +196,12 @@ func routeTable() []routeSpec {
 		{base + "/orders/{id}/einvoices", staff.ActionOrdersRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listOrderEinvoices}},
 		{base + "/orders/{id}/confirm", staff.ActionOrdersDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).confirmOrder}},
 		{base + "/orders/{id}/cancel", staff.ActionOrdersDecide, nil, map[string]handlerFunc{http.MethodPost: (*Handler).cancelOrder}},
+		{base + "/orders/{id}/refunds", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{
+			http.MethodGet:  (*Handler).listOrderRefunds,
+			http.MethodPost: (*Handler).recordRefund,
+		}},
+		{base + "/refunds/{id}/complete", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).completeRefund}},
+		{base + "/refunds/{id}/cancel", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).cancelRefund}},
 		{base + "/payment-notices", staff.ActionPaymentsManage, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listPaymentNotices}},
 		{base + "/payment-notices/{id}", staff.ActionPaymentsManage, nil, map[string]handlerFunc{http.MethodGet: (*Handler).getPaymentNotice}},
 		{base + "/payment-notices/{id}/resolve", staff.ActionPaymentsManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).resolvePaymentNotice}},

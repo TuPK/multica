@@ -42,6 +42,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/money"
 	"github.com/TuPK/multica/platform-management/internal/notification"
 	"github.com/TuPK/multica/platform-management/internal/paymentaccount"
+	"github.com/TuPK/multica/platform-management/internal/refund"
 	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 	"github.com/TuPK/multica/platform-management/internal/plan"
 	"github.com/TuPK/multica/platform-management/internal/platformauth"
@@ -340,6 +341,7 @@ func run() error {
 		Einvoices: einvoices,
 		PaymentAccounts:    paymentaccount.NewService(pool, paymentCipher),
 		PaymentAccountMail: paymentAccountMail,
+		Refunds:            refund.New(pool),
 		Logins:    console.NewPgxLogins(pool),
 		Emails:    store,
 		Mailer:    consoleMail,
