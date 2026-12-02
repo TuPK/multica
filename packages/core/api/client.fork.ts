@@ -24,7 +24,7 @@ import type { FlowDraft, FlowValidationResponse, CompleteIssueFlowStepRequest } 
 import type { PackPreview } from "../types/pack";
 import type { CreateQuotaRequestInput, QuotaRequest, QuotaRequestListResponse } from "../types/quota-request";
 import { createSafeId } from "../utils";
-import { EMPTY_TRIAL_EXTENSION_RESULT, TrialExtensionResultSchema, type ExtendUserTrialsInput, type TrialExtensionResult } from "./schemas.fork";
+import { AgentQuotaSchema, EMPTY_AGENT_QUOTA, EMPTY_TRIAL_EXTENSION_RESULT, TrialExtensionResultSchema, type AgentQuota, type ExtendUserTrialsInput, type TrialExtensionResult } from "./schemas.fork";
 import { parseWithFallback } from "./schema";
 import { attentionOpenedHeaders } from "./attention-opened";
 import { LoginAttemptSchema, LoginResponseSchema, type LoginAttempt } from "./login-schemas";
@@ -273,6 +273,13 @@ export abstract class ForkApiMethods {
       null,
       { endpoint: "GET /api/issues/limit-usage" },
     );
+  }
+  /** Current workspace agent count and plan limit; malformed responses fall back to unlimited/0. */
+  async getAgentQuota(): Promise<AgentQuota> {
+    const raw = await this.fetch<unknown>("/api/agent-quota");
+    return parseWithFallback<AgentQuota>(raw, AgentQuotaSchema, EMPTY_AGENT_QUOTA, {
+      endpoint: "GET /api/agent-quota",
+    });
   }
   /** An agent's instruction history, newest first (spec 4.6). */
   async listAgentInstructionRevisions(id: string): Promise<InstructionRevision[]> {

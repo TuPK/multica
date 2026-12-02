@@ -1881,3 +1881,29 @@ export const TrialExtensionResultSchema = z
     skipped: z.array(z.string()).catch([]),
   })
   .loose();
+
+// Workspace agent quota (server: GET /api/agent-quota). `limit` is null when the
+// workspace plan is unlimited or ungated; malformed responses fall back to
+// { limit: null, used: 0 } while the server remains the enforcement boundary (402).
+export interface AgentQuota {
+  limit: number | null;
+  used: number;
+}
+
+export const EMPTY_AGENT_QUOTA: AgentQuota = {
+  limit: null,
+  used: 0,
+};
+
+export const AgentQuotaSchema = z
+  .object({
+    limit: z.number().int().nonnegative().nullable(),
+    used: z.number().int().nonnegative(),
+  })
+  .loose()
+  .transform(
+    (value): AgentQuota => ({
+      limit: value.limit,
+      used: value.used,
+    }),
+  );

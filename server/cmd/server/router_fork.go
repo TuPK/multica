@@ -26,6 +26,9 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	// agent in a customer workspace. Answers 404 while the managed_agents flag is off.
 	r.Post("/api/managed-agents", h.CreateManagedAgent)
 
+	// The plan's agent limit and the agents in use, read before installing a team.
+	r.Get("/api/agent-quota", h.GetAgentQuota)
+
 	// Company knowledge base. Status and one-time provisioning are for
 	// human owners and admins. Reading, searching and writing drafts
 	// are open to members and agents. Publish, discard and delete are

@@ -95,6 +95,7 @@ DELETE /v1/storage/{scope}/{key} mw=11 github.com/TuPK/multica/server/internal/h
 GET /.well-known/delegora-attestation-keys.json mw=9 github.com/TuPK/multica/server/internal/handler.(*Handler).GetAttestationKeys-fm
 GET /api/agent-activity-30d mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetWorkspaceAgentActivity30d-fm
 GET /api/agent-builder/sessions/ mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListAgentBuilderSessions-fm
+GET /api/agent-quota mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetAgentQuota-fm
 GET /api/agent-run-counts mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetWorkspaceAgentRunCounts-fm
 GET /api/agent-task-snapshot mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListWorkspaceAgentTaskSnapshot-fm
 GET /api/agents/ mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListAgents-fm
