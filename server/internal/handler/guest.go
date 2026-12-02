@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/TuPK/multica/platform-management/audit"
 	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/logger"
@@ -398,9 +399,12 @@ const guestSeatReservation = time.Hour
 
 // demoteMemberToGuest revokes what a member holds that a guest may not (see
 // revokeAndDemoteToGuest) and releases the member's seat.
-func (h *Handler) demoteMemberToGuest(w http.ResponseWriter, r *http.Request, requester, target db.Member, projects []pgtype.UUID) (db.Member, bool) {
+// The audit entry is written in the demotion's transaction.
+func (h *Handler) demoteMemberToGuest(w http.ResponseWriter, r *http.Request, requester, target db.Member, projects []pgtype.UUID, entry audit.Entry) (db.Member, bool) {
 	ctx := r.Context()
-	result, err := h.revokeAndDemoteToGuest(ctx, target.WorkspaceID, target.UserID, target.ID, requester.UserID, projects, target.Role)
+	result, err := h.revokeAndDemoteToGuest(ctx, target.WorkspaceID, target.UserID, target.ID, requester.UserID, projects, target.Role, func(tx pgx.Tx) error {
+		return h.recordAuditTx(r, h.Queries.WithTx(tx), entry)
+	})
 	if err != nil {
 		slog.Warn("demote member to guest failed", append(logger.RequestAttrs(r), "error", err, "member_id", uuidToString(target.ID))...)
 		writeMemberUpdateError(w, err)
@@ -417,7 +421,8 @@ func (h *Handler) demoteMemberToGuest(w http.ResponseWriter, r *http.Request, re
 }
 
 // promoteGuest gives a guest a member role, taking a seat for it.
-func (h *Handler) promoteGuest(w http.ResponseWriter, r *http.Request, target db.Member, role string) (db.Member, bool) {
+// The audit entry is written in the promotion's transaction.
+func (h *Handler) promoteGuest(w http.ResponseWriter, r *http.Request, target db.Member, role string, entry audit.Entry) (db.Member, bool) {
 	ctx := r.Context()
 	workspaceID := uuid.UUID(target.WorkspaceID.Bytes)
 	// A promoted guest takes a member slot like a new invitation does, so a
@@ -488,6 +493,11 @@ func (h *Handler) promoteGuest(w http.ResponseWriter, r *http.Request, target db
 			_ = tx.Rollback(ctx)
 			return fail()
 		}
+	}
+	if err := h.recordAuditTx(r, qtx, entry); err != nil {
+		slog.Warn("audit member role changed failed", append(logger.RequestAttrs(r), "error", err, "member_id", uuidToString(target.ID))...)
+		_ = tx.Rollback(ctx)
+		return fail()
 	}
 	if err := tx.Commit(ctx); err != nil {
 		_ = tx.Rollback(ctx)

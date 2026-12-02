@@ -276,7 +276,7 @@ func (h *Handler) CreateInvitation(w http.ResponseWriter, r *http.Request) {
 			TargetType:  "invitation",
 			TargetID:    uuidToString(inv.ID),
 			TargetLabel: inv.InviteeEmail,
-			Detail:      map[string]any{"role": inv.Role},
+			Detail:      map[string]any{"role": inv.Role, "is_guest": inv.IsGuest},
 		})
 	}
 	if err == nil {

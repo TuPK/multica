@@ -3,6 +3,7 @@ package handler
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"encoding/json"
 	"go/ast"
 	"go/parser"
@@ -190,6 +191,21 @@ func TestAuditR2GitHubConnectAndDisconnect(t *testing.T) {
 	// The setup link is signed with the webhook secret; without it the subtests
 	// cannot build their state and the parent t.Fatal runs from a subtest.
 	t.Setenv("GITHUB_WEBHOOK_SECRET", "test-secret-123")
+	t.Setenv("GITHUB_APP_ID", "")
+	t.Setenv("GITHUB_APP_PRIVATE_KEY", "")
+	// A new installation binds only after GitHub confirms that the installing
+	// user controls it, so the setup callback needs a verified authorization
+	// code. GitHub is stubbed: the user controls both installations used below.
+	stubGitHubOwnership(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/user/installations" {
+			fmt.Fprint(w, `{"installations":[{"id":7700001,"account":{"id":123,"type":"User"}},{"id":7700002,"account":{"id":123,"type":"User"}}]}`)
+			return
+		}
+		if serveGitHubOwnership(t, w, r, 7700001) {
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"account": map[string]any{"login": "audit-r2", "type": "User"}})
+	})
 	t.Cleanup(func() {
 		testPool.Exec(context.Background(), `DELETE FROM github_installation WHERE workspace_id = $1`, testWorkspaceID)
 	})
@@ -199,7 +215,7 @@ func TestAuditR2GitHubConnectAndDisconnect(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		req := httptest.NewRequest(http.MethodGet, "/api/github/setup?installation_id="+installationID+"&state="+state, nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/github/setup?installation_id="+installationID+"&code=valid-code&state="+state, nil)
 		req.Header.Set("X-User-ID", testUserID)
 		return req
 	}
@@ -640,7 +656,10 @@ func TestAuditR2RuntimeProfileChanges(t *testing.T) {
 		}
 		return withURLParams(newRequest(method, path+"/"+profileID, body), "id", testWorkspaceID, "profileId", profileID)
 	}
-	create := map[string]any{"display_name": "Audit Profile", "protocol_family": "codex", "command_name": "audit-r2-codex", "fixed_args": []string{"--planted-arg-secret"}}
+	// A profile belongs to one registered local machine (MUL-9425).
+	machine := "audit-r2-machine-" + uuid.NewString()
+	dbfx.Runtime(t, "Audit profile machine", testutil.Cols{"daemon_id": machine, "runtime_mode": "local"})
+	create := map[string]any{"display_name": "Audit Profile", "protocol_family": "codex", "command_name": "audit-r2-codex", "fixed_args": []string{"--planted-arg-secret"}, "daemon_id": machine}
 	t.Cleanup(func() {
 		testPool.Exec(ctx, `DELETE FROM runtime_profile WHERE workspace_id = $1 AND command_name = 'audit-r2-codex'`, testWorkspaceID)
 	})

@@ -58,8 +58,8 @@ func (h *Handler) revokeAndRemoveMember(ctx context.Context, workspaceID, userID
 // the demotion was decided on: if the member no longer has it when the
 // transaction locks the row, nothing changes and errMemberRoleChanged is
 // returned.
-func (h *Handler) revokeAndDemoteToGuest(ctx context.Context, workspaceID, userID, memberID, archivedBy pgtype.UUID, guestProjects []pgtype.UUID, fromRole string) (revocationResult, error) {
-	return h.revokeMember(ctx, workspaceID, userID, memberID, archivedBy, guestProjects, fromRole, nil)
+func (h *Handler) revokeAndDemoteToGuest(ctx context.Context, workspaceID, userID, memberID, archivedBy pgtype.UUID, guestProjects []pgtype.UUID, fromRole string, beforeCommit func(tx pgx.Tx) error) (revocationResult, error) {
+	return h.revokeMember(ctx, workspaceID, userID, memberID, archivedBy, guestProjects, fromRole, beforeCommit)
 }
 
 func (h *Handler) revokeMember(ctx context.Context, workspaceID, userID, memberID, archivedBy pgtype.UUID, guestProjects []pgtype.UUID, fromRole string, beforeCommit func(tx pgx.Tx) error) (revocationResult, error) {

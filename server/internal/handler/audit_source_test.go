@@ -11,7 +11,9 @@ import (
 )
 
 // Source check: every R1-catalog handler must write its audit row. The
-// accepted forms are a call to audit.Record or to a handler helper that wraps it.
+// accepted forms are a call to audit.Record or to a handler helper that wraps it
+// (recordAudit, recordAuditWith, and recordAuditTx for a row written in the
+// transaction of the change).
 func TestAuditCatalogHandlersRecordAuditEvents(t *testing.T) {
 	want := map[string][]string{
 		"workspace.go":             {"CreateWorkspace", "UpdateWorkspace", "DeleteWorkspace", "UpdateMember", "DeleteMember", "LeaveWorkspace"},
@@ -42,7 +44,7 @@ func TestAuditCatalogHandlersRecordAuditEvents(t *testing.T) {
 				t.Errorf("%s: handler %s not found", file, name)
 				continue
 			}
-			if !strings.Contains(body, "audit.Record(") && !strings.Contains(body, "h.recordAudit(") && !strings.Contains(body, "h.recordAuditWith(") {
+			if !strings.Contains(body, "audit.Record(") && !strings.Contains(body, "h.recordAudit(") && !strings.Contains(body, "h.recordAuditWith(") && !strings.Contains(body, "h.recordAuditTx(") {
 				t.Errorf("%s: %s has no audit.Record call", file, name)
 			}
 		}

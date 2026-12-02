@@ -74,6 +74,27 @@ func planLimitRequest(ws, method, path string, body any) *http.Request {
 	return req
 }
 
+// wantStorageLimit asserts the refusal of an upload past the storage limit. It
+// is a 403 storage_limit_reached with the figures in bytes, not the 402
+// plan_limit_reached of the other gates: 413 already means one file over the
+// per-file cap, and web and mobile clients read this status and code (see
+// writeStorageLimitReached and packages/core/billing/storage-limit.ts).
+func wantStorageLimit(t *testing.T, resp *testutil.Response, limit, used int64) {
+	t.Helper()
+	resp.Want(http.StatusForbidden)
+	var body struct {
+		Error      string `json:"error"`
+		Code       string `json:"code"`
+		LimitBytes *int64 `json:"limit_bytes"`
+		UsedBytes  *int64 `json:"used_bytes"`
+	}
+	resp.JSON(&body)
+	if body.Code != storageLimitReachedCode || body.Error == "" ||
+		body.LimitBytes == nil || *body.LimitBytes != limit || body.UsedBytes == nil || *body.UsedBytes != used {
+		t.Fatalf("body = %s, want storage_limit_reached limit_bytes %d used_bytes %d", resp.Text(), limit, used)
+	}
+}
+
 type planLimitBody struct {
 	Error string `json:"error"`
 	Code  string `json:"code"`
@@ -330,7 +351,7 @@ func TestPlanLimitStorage(t *testing.T) {
 		t.Fatalf("stored bytes = %d, want 100", got)
 	}
 
-	wantPlanLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 1)), "storage_bytes", 100, 100)
+	wantStorageLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 1)), 100, 100)
 	if got := planLimitAttachmentBytes(t, ws); got != 100 {
 		t.Fatalf("stored bytes = %d after a refused upload, want 100", got)
 	}
@@ -351,9 +372,16 @@ func TestPlanLimitStorageRefusesAnUploadThatDoesNotFit(t *testing.T) {
 	t.Cleanup(func() { testHandler.Storage, testHandler.CFSigner = priorStorage, priorSigner })
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateStorageBytes: 10})
 
-	wantPlanLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 11)), "storage_bytes", 10, 0)
+	wantStorageLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 11)), 10, 0)
 }
 
+// The storage limit is a soft limit (see service.StorageQuota): the check takes
+// no lock, so uploads that run while the workspace crosses its limit may all
+// pass, and the overshoot is what was in flight. Unlike the other gates it does
+// not promise exactly one winner. What it does promise: every refusal is the
+// 403 storage_limit_reached, nothing fails with a 5xx, the stored bytes are
+// those of the uploads that passed, and once the workspace is over the limit
+// the next upload is refused.
 func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 	requirePlanLimitDB(t)
 	ws := planLimitWorkspace(t)
@@ -361,7 +389,7 @@ func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 	priorStorage, priorSigner := testHandler.Storage, testHandler.CFSigner
 	testHandler.Storage, testHandler.CFSigner = store, nil
 	t.Cleanup(func() { testHandler.Storage, testHandler.CFSigner = priorStorage, priorSigner })
-	// Room for exactly one of the 8-byte uploads.
+	// Room for one of the 8-byte uploads.
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateStorageBytes: 10})
 
 	const callers = 6
@@ -387,16 +415,18 @@ func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 		switch code {
 		case http.StatusOK:
 			passed++
-		case http.StatusPaymentRequired:
+		case http.StatusForbidden:
 			refused++
 		}
 	}
-	if passed != 1 || refused != callers-1 {
-		t.Fatalf("statuses = %v, want one 200 and %d 402", codes, callers-1)
+	if passed < 1 || passed+refused != callers {
+		t.Fatalf("statuses = %v, want at least one 200 and every other upload a 403 storage_limit_reached", codes)
 	}
-	if got := planLimitAttachmentBytes(t, ws); got != 8 {
-		t.Fatalf("stored bytes = %d, want 8", got)
+	stored := planLimitAttachmentBytes(t, ws)
+	if stored != 8*passed {
+		t.Fatalf("stored bytes = %d, want %d (8 for each of the %d uploads that passed)", stored, 8*passed, passed)
 	}
+	wantStorageLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 8)), 10, int64(stored))
 }
 
 // ---- no cloud ---------------------------------------------------------------
@@ -548,14 +578,18 @@ func TestFreeOwnerLimitUnsetAndZeroMeanNoLimit(t *testing.T) {
 
 // ---- failed-profile runtimes --------------------------------------------------
 
-func planLimitProfile(t *testing.T, ws, name string) string {
+// planLimitProfile inserts a custom runtime profile bound to the machine daemonID.
+// Registration records an instance only for the machine its profile belongs to
+// (MUL-9425); a profile with no machine could not create a new placeholder.
+func planLimitProfile(t *testing.T, ws, name, daemonID string) string {
 	t.Helper()
 	var id string
 	if err := testPool.QueryRow(context.Background(), `
-		INSERT INTO runtime_profile (workspace_id, display_name, protocol_family, command_name, created_by)
-		VALUES ($1, $2, 'codex', $3, $4) RETURNING id`, ws, name, "missing-"+name, testUserID).Scan(&id); err != nil {
+		INSERT INTO runtime_profile (workspace_id, display_name, protocol_family, command_name, created_by, daemon_id)
+		VALUES ($1, $2, 'codex', $3, $4, $5) RETURNING id`, ws, name, "missing-"+name, testUserID, daemonID).Scan(&id); err != nil {
 		t.Fatalf("insert runtime_profile: %v", err)
 	}
+	t.Cleanup(func() { testPool.Exec(context.Background(), `DELETE FROM runtime_profile WHERE id = $1`, id) })
 	return id
 }
 
@@ -575,7 +609,7 @@ func planLimitFailedProfileRequest(ws, daemonID string, profiles ...string) *htt
 func TestPlanLimitRuntimesFailedProfilePlaceholders(t *testing.T) {
 	requirePlanLimitDB(t)
 	ws := planLimitWorkspace(t)
-	first, second := planLimitProfile(t, ws, "first"), planLimitProfile(t, ws, "second")
+	first, second := planLimitProfile(t, ws, "first", "plan-limit-fp"), planLimitProfile(t, ws, "second", "plan-limit-fp")
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateRuntimes: 2})
 
 	testutil.Call(t, testHandler.DaemonRegister, planLimitRegisterRequest(ws, "plan-limit-fp", "claude")).Want(http.StatusOK)

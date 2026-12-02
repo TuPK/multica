@@ -53,9 +53,13 @@ func TestTaskSupplementSettlementHasNoDatabaseTrigger(t *testing.T) {
 	if err := testPool.QueryRow(t.Context(), `
 		SELECT EXISTS (
 			SELECT 1
-			FROM pg_trigger
-			WHERE tgname = 'trg_settle_terminal_task_supplements'
-			  AND NOT tgisinternal
+			FROM pg_trigger t
+			JOIN pg_class c ON c.oid = t.tgrelid
+			WHERE t.tgname = 'trg_settle_terminal_task_supplements'
+			  AND NOT t.tgisinternal
+			  -- The test database is shared: migration tests leave scratch schemas
+			  -- behind, and only this schema's tables are under test.
+			  AND c.relnamespace = to_regnamespace(current_schema())
 		)
 	`).Scan(&exists); err != nil {
 		t.Fatal(err)
