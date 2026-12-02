@@ -69,6 +69,8 @@ import {
   parseApprovalList,
   parseLegalHold,
   parseLegalHoldList,
+  parsePaymentAccountChange,
+  parsePaymentAccountList,
   parseManagedAgentList,
   parseManagedAgentResponse,
   parseManagedAgentPricingList,
@@ -2247,5 +2249,87 @@ describe("trial fields", () => {
     });
     expect(result?.updated.map((u) => u.new_trial)).toEqual([true, false]);
     expect(result?.skipped).toEqual(["u3"]);
+  });
+});
+
+describe("payment account schemas", () => {
+  const row = {
+    id: "pa-1",
+    version: 2,
+    state: "active",
+    currency: "vnd",
+    bank_bin: "970000",
+    bank_short_name: "Test Bank",
+    account_last4: "0067",
+    account_masked: "****0067",
+    change_reason: "Rotate the account",
+    created_by: "u-1",
+    approved_by: "u-2",
+    activated_by: "u-2",
+    single_admin_assumed: false,
+    created_at: "2026-12-01T10:00:00Z",
+    approved_at: "2026-12-01T11:00:00Z",
+    activated_at: "2026-12-01T12:00:00Z",
+    retired_at: null,
+  };
+
+  it("reads a list row as the API sends it", () => {
+    const list = parsePaymentAccountList({ payment_accounts: [row] });
+    expect(list.payment_accounts).toEqual([row]);
+  });
+
+  it("falls back to defaults for missing fields and to unknown for a new state", () => {
+    const list = parsePaymentAccountList({
+      payment_accounts: [{ id: "pa-2", state: "suspended", currency: "vnd" }],
+    });
+    expect(list.payment_accounts[0]).toMatchObject({
+      id: "pa-2",
+      version: 0,
+      state: "unknown",
+      account_masked: "",
+      single_admin_assumed: false,
+      approved_at: null,
+      retired_at: null,
+    });
+  });
+
+  it("drops a field the console does not name, so a leaked number never reaches a screen", () => {
+    const list = parsePaymentAccountList({
+      payment_accounts: [{ ...row, account_number: "1234500067", account_name: "Some Holder" }],
+    });
+    expect(JSON.stringify(list)).not.toContain("1234500067");
+    expect(JSON.stringify(list)).not.toContain("Some Holder");
+  });
+
+  it("returns an empty list for a malformed body", () => {
+    expect(parsePaymentAccountList(null)).toEqual({ payment_accounts: [] });
+    expect(parsePaymentAccountList({ payment_accounts: null })).toEqual({ payment_accounts: [] });
+    expect(parsePaymentAccountList({ payment_accounts: "nope" })).toEqual({ payment_accounts: [] });
+    expect(parsePaymentAccountList({ payment_accounts: [{ version: 1 }] })).toEqual({ payment_accounts: [] });
+    expect(parsePaymentAccountList("<html>")).toEqual({ payment_accounts: [] });
+  });
+
+  it("reads a change answer with and without the optional fields", () => {
+    const full = parsePaymentAccountChange(
+      {
+        payment_account: row,
+        pending_orders_affected: 3,
+        single_admin_assumed: true,
+        retired: { ...row, id: "pa-0", state: "retired" },
+      },
+      "POST activate",
+    );
+    expect(full?.pending_orders_affected).toBe(3);
+    expect(full?.single_admin_assumed).toBe(true);
+    expect(full?.retired?.state).toBe("retired");
+
+    const created = parsePaymentAccountChange({ payment_account: row }, "POST create");
+    expect(created).toMatchObject({ pending_orders_affected: 0, single_admin_assumed: false, retired: null });
+  });
+
+  it("returns null for a malformed change answer", () => {
+    expect(parsePaymentAccountChange(null, "POST")).toBeNull();
+    expect(parsePaymentAccountChange({}, "POST")).toBeNull();
+    expect(parsePaymentAccountChange({ payment_account: { version: 1 } }, "POST")).toBeNull();
   });
 });

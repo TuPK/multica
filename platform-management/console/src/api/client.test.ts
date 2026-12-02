@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "../i18n";
+import { vi as viDictionary } from "../i18n/vi";
 import {
   getApiErrorMessage,
   getApprovalErrorMessage,
   getLegalHoldErrorMessage,
   getLimitOverrideErrorMessage,
   getMemberChangeErrorMessage,
+  getPaymentAccountErrorMessage,
   getTenantPolicyErrorMessage,
   PlatformApiError,
   platformFetch,
@@ -319,5 +322,54 @@ describe("platformFetch error mapping", () => {
         "fallback",
       ),
     ).toMatch(/already covers/i);
+  });
+});
+
+describe("getPaymentAccountErrorMessage", () => {
+  const codes = [
+    "invalid_payment_account",
+    "reason_required",
+    "reason_has_account",
+    "second_approver_required",
+    "approval_required",
+    "already_approved",
+    "not_pending_activation",
+    "not_retirable",
+    "stale_version",
+    "account_unreadable",
+    "conflict",
+    "payment_key_not_configured",
+  ];
+
+  afterEach(() => setLanguage("en"));
+
+  it("gives each code its own message in English, never the raw server text", () => {
+    const messages = codes.map((code) =>
+      getPaymentAccountErrorMessage(new PlatformApiError(409, code, "raw server text"), "fallback"),
+    );
+    expect(new Set(messages).size).toBe(codes.length);
+    for (const message of messages) {
+      expect(message).not.toBe("raw server text");
+      expect(message).not.toBe("fallback");
+    }
+  });
+
+  it("gives each code a Vietnamese message that differs from the English one", () => {
+    const english = codes.map((code) =>
+      getPaymentAccountErrorMessage(new PlatformApiError(409, code, "raw"), "fallback"),
+    );
+    setLanguage("vi");
+    codes.forEach((code, i) => {
+      const message = getPaymentAccountErrorMessage(new PlatformApiError(409, code, "raw"), "fallback");
+      expect(message).not.toBe(english[i]);
+      expect(viDictionary[english[i] as string]).toBe(message);
+    });
+  });
+
+  it("falls back to the server message for an unknown code and to the fallback for a non-API error", () => {
+    expect(getPaymentAccountErrorMessage(new PlatformApiError(500, "new_code", "server says"), "fallback")).toBe(
+      "server says",
+    );
+    expect(getPaymentAccountErrorMessage("boom", "fallback")).toBe("fallback");
   });
 });

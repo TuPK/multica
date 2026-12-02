@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 const BASE_PATH = "/api/platform";
 
 /** A non-2xx answer from the platform API. */
@@ -214,5 +216,40 @@ export function getLegalHoldErrorMessage(err: unknown, fallback: string): string
   const mapped =
     err instanceof PlatformApiError && err.code ? LEGAL_HOLD_ERROR_MESSAGES[err.code] : undefined;
   if (mapped) return mapped;
+  return getApiErrorMessage(err, fallback);
+}
+
+/** Maps payment-account API error codes to a message in the current language, falling back to the server message. */
+export function getPaymentAccountErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof PlatformApiError && err.code) {
+    switch (err.code) {
+      case "invalid_payment_account":
+        return t(
+          "A field is not valid. The bank code is 6 to 8 digits, the account number 6 to 30 letters or digits, and the bank name and account name are required.",
+        );
+      case "reason_required":
+        return t("A reason of 1 to 1000 characters is required.");
+      case "reason_has_account":
+        return t("The reason must not contain the account number.");
+      case "second_approver_required":
+        return t("A system administrator other than the creator must approve this version.");
+      case "approval_required":
+        return t("A second system administrator must approve this version before it is activated.");
+      case "already_approved":
+        return t("This version is already approved.");
+      case "not_pending_activation":
+        return t("Only a version that waits for activation can be approved or activated.");
+      case "not_retirable":
+        return t("Only a version that waits for activation or is in use can be retired.");
+      case "stale_version":
+        return t("A newer version of this currency is already in use, so this version cannot be activated.");
+      case "account_unreadable":
+        return t("This version cannot be read with the configured payment key, so it was not activated.");
+      case "conflict":
+        return t("The version changed while the request ran. Refresh the list and try again.");
+      case "payment_key_not_configured":
+        return t("The payment key is not configured on the server, so accounts cannot be saved or activated.");
+    }
+  }
   return getApiErrorMessage(err, fallback);
 }

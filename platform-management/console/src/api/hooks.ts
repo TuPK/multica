@@ -87,6 +87,8 @@ import {
   parseApprovalList,
   parseLegalHold,
   parseLegalHoldList,
+  parsePaymentAccountList,
+  parsePaymentAccountChange,
   type Me,
   type Overview,
   type StaffRole,
@@ -169,6 +171,8 @@ import {
   type ApprovalList,
   type LegalHoldScopeKind,
   type LegalHold,
+  type PaymentAccount,
+  type PaymentAccountChange,
   type LegalHoldList,
   type ManagedAgent,
   type ManagedAgentPricing,
@@ -386,6 +390,7 @@ export const platformKeys = {
   managedAgentPricing: () => ["platform", "managed-agents", "pricing"] as const,
   managedAgentMargin: (period: string) => ["platform", "managed-agents", "margin", period] as const,
   legalHolds: () => ["platform", "legal-holds"] as const,
+  paymentAccounts: () => ["platform", "payment-accounts"] as const,
   workspace: (id: string) => ["platform", "workspaces", "detail", id] as const,
   workspaceUsage: (id: string) => ["platform", "workspaces", "usage", id] as const,
   workspaceAICost: (id: string, window: string) => ["platform", "workspaces", "ai-cost", id, window] as const,
@@ -818,9 +823,10 @@ export function useCreateUser() {
 // Staff
 
 /** The active staff, as a flat array. Admin only; any other role gets a 404 error. */
-export function useStaff() {
+export function useStaff(enabled = true) {
   return useQuery({
     queryKey: platformKeys.staff(),
+    enabled,
     queryFn: async ({ signal }) => parseStaffList(await platformFetch("/staff", { signal })).staff,
   });
 }
@@ -2755,6 +2761,61 @@ export function useReleaseLegalHold() {
         platformKeys.deletionRequests(),
         platformKeys.audits(),
       ]),
+  });
+}
+
+/** The masked versions of the accounts that receive transfers, newest first (system_admin). */
+export function usePaymentAccounts(enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.paymentAccounts(),
+    enabled,
+    queryFn: async ({ signal }): Promise<PaymentAccount[]> =>
+      parsePaymentAccountList(await platformFetch("/payment-accounts", { signal })).payment_accounts,
+  });
+}
+
+export interface NewPaymentAccountInput {
+  bank_bin: string;
+  bank_short_name: string;
+  account_number: string;
+  account_name: string;
+  currency: string;
+  change_reason: string;
+}
+
+/**
+ * Stores a new version that waits for activation (system_admin). The variables hold the
+ * whole account number, so the mutation is dropped from the cache as soon as nothing
+ * observes it, and the caller resets it after a success.
+ */
+export function useCreatePaymentAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (vars: NewPaymentAccountInput): Promise<PaymentAccountChange> => {
+      const res = await platformFetch("/payment-accounts", { method: "POST", body: vars });
+      return orMalformed(parsePaymentAccountChange(res, "POST /api/platform/payment-accounts"));
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.paymentAccounts(), platformKeys.audits()]),
+  });
+}
+
+export type PaymentAccountAction = "approve" | "activate" | "retire";
+
+/** Approve, activate or retire one version (system_admin). Variables: `{ id }`. */
+export function usePaymentAccountAction(action: PaymentAccountAction) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { id: string }): Promise<PaymentAccountChange> => {
+      const res = await platformFetch(`/payment-accounts/${pathSegment(vars.id)}/${action}`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parsePaymentAccountChange(res, `POST /api/platform/payment-accounts/{id}/${action}`),
+      );
+    },
+    // A refused change (a stale version, a lost race) leaves the list out of date too.
+    onSettled: () => invalidateAll(queryClient, [platformKeys.paymentAccounts(), platformKeys.audits()]),
   });
 }
 

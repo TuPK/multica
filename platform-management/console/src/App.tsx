@@ -22,6 +22,7 @@ import { EinvoiceFailures } from "./screens/EinvoiceFailures";
 import { Audit } from "./screens/Audit";
 import { Orders } from "./screens/Orders";
 import { Plans } from "./screens/Plans";
+import { PaymentAccounts } from "./screens/PaymentAccounts";
 import { PlanHistory } from "./screens/PlanHistory";
 import { Resources } from "./screens/Resources";
 import { Runtimes } from "./screens/Runtimes";
@@ -60,6 +61,7 @@ type Screen =
   | "einvoices"
   | "orders"
   | "plans"
+  | "payment-accounts"
   | "plan-history"
   | "accounts"
   | "staff"
@@ -102,6 +104,7 @@ const SCREEN_PATHS: Record<
   einvoices: "/einvoices",
   accounts: "/accounts",
   plans: "/plans",
+  "payment-accounts": "/payment-accounts",
   staff: "/staff",
   "deletion-requests": "/deletion-requests",
   audit: "/audit",
@@ -218,6 +221,7 @@ function canAccessScreen(screen: string, role: StaffRole): boolean {
     screen === "managed-agent-pricing" ||
     screen === "managed-agent-margin" ||
     screen === "accounts" ||
+    screen === "payment-accounts" ||
     screen === "resources" ||
     screen === "approvals" ||
     screen === "signup-approvals" ||
@@ -474,6 +478,8 @@ export function App() {
             userRole={me.role}
           />
         );
+      case "payment-accounts":
+        return <PaymentAccounts userRole={me.role} />;
       case "payment-notices":
         return <PaymentNotices userRole={me.role} />;
       case "einvoices":

@@ -166,6 +166,10 @@ export const AUDIT_ACTIONS = [
   "managed_agent.resume",
   "managed_agent.metering_scheduled",
   "managed_agent.period_closed",
+  "payment_account.created",
+  "payment_account.approved",
+  "payment_account.activated",
+  "payment_account.retired",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -2035,6 +2039,62 @@ export function parseLegalHoldList(data: unknown): LegalHoldList {
     { legal_holds: [] },
     { endpoint: "GET /api/platform/legal-holds" },
   );
+}
+
+// Payment accounts. The console never receives the whole number or the account name,
+// and an object schema drops every field it does not name, so a body that carried one
+// by mistake would not reach a screen. A state outside the three known ones reads as
+// unknown, so a version of a newer backend never shows an action it cannot take.
+export const PAYMENT_ACCOUNT_STATES = ["pending_activation", "active", "retired"] as const;
+export type PaymentAccountState = (typeof PAYMENT_ACCOUNT_STATES)[number] | "unknown";
+
+export const PaymentAccountSchema = z.object({
+  id: z.string(),
+  version: count,
+  state: enumOf(PAYMENT_ACCOUNT_STATES),
+  currency: text,
+  bank_bin: text,
+  bank_short_name: text,
+  account_last4: text,
+  account_masked: text,
+  change_reason: text,
+  created_by: text,
+  approved_by: text,
+  activated_by: text,
+  single_admin_assumed: z.boolean().default(false),
+  created_at: nullableText,
+  approved_at: nullableText,
+  activated_at: nullableText,
+  retired_at: nullableText,
+});
+export type PaymentAccount = z.output<typeof PaymentAccountSchema>;
+
+export const PaymentAccountListSchema = z.object({
+  payment_accounts: nullableArray(PaymentAccountSchema),
+});
+export type PaymentAccountList = z.output<typeof PaymentAccountListSchema>;
+
+// The answer of create, approve, activate and retire. Only activate and retire count
+// pending orders, and only an activation that replaced a version has `retired`.
+export const PaymentAccountChangeSchema = z.object({
+  payment_account: PaymentAccountSchema,
+  pending_orders_affected: count,
+  single_admin_assumed: z.boolean().default(false),
+  retired: PaymentAccountSchema.nullish().transform((v) => v ?? null),
+});
+export type PaymentAccountChange = z.output<typeof PaymentAccountChangeSchema>;
+
+export function parsePaymentAccountList(data: unknown): PaymentAccountList {
+  return parseWithFallback<PaymentAccountList>(
+    data,
+    PaymentAccountListSchema,
+    { payment_accounts: [] },
+    { endpoint: "GET /api/platform/payment-accounts" },
+  );
+}
+
+export function parsePaymentAccountChange(data: unknown, endpoint: string): PaymentAccountChange | null {
+  return parseWithFallback<PaymentAccountChange | null>(data, PaymentAccountChangeSchema, null, { endpoint });
 }
 
 // Operator queue of public signups. A status outside the three known states

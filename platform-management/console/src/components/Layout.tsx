@@ -104,6 +104,7 @@ export function Layout({
       : []),
     ...(isSystemAdmin ? [{ id: "accounts", label: t("Account requests"), icon: UserPlus }] : []),
     ...(canSeePlans ? [{ id: "plans", label: t("Plans"), icon: Layers }] : []),
+    ...(isSystemAdmin ? [{ id: "payment-accounts", label: t("Payment accounts"), icon: Coins }] : []),
     ...(canSeeQuotaRequests
       ? [{ id: "quota-requests", label: t("Quota requests"), icon: ArrowUpCircle }]
       : []),

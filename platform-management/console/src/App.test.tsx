@@ -163,7 +163,7 @@ vi.mock("./api/hooks", () => ({
   useRevokeUserSessions: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResetUserMfa: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useStaff: () => ({
-    data: { staff: [] },
+    data: [],
     isLoading: false,
     isError: false,
   }),
@@ -506,6 +506,16 @@ vi.mock("./api/hooks", () => ({
   }),
   usePlaceLegalHold: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useReleaseLegalHold: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePaymentAccounts: () => ({
+    data: [],
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  useCreatePaymentAccount: () => ({ mutateAsync: vi.fn(), reset: vi.fn(), isPending: false }),
+  usePaymentAccountAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useExportAudit: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
@@ -607,6 +617,7 @@ describe("App", () => {
       { buttonName: /^E-invoices$/i, expectedPath: "/einvoices", headingName: "E-invoices" },
       { buttonName: /^Account requests$/i, expectedPath: "/accounts", headingName: "Account requests" },
       { buttonName: /^Plans$/i, expectedPath: "/plans", headingName: "Plans Catalogue" },
+      { buttonName: /^Payment accounts$/i, expectedPath: "/payment-accounts", headingName: "Payment accounts" },
       { buttonName: /^Quota requests$/i, expectedPath: "/quota-requests", headingName: "Quota requests" },
       { buttonName: /^Staff$/i, expectedPath: "/staff", headingName: "Staff Management" },
       { buttonName: /^Policy$/i, expectedPath: "/policy", headingName: "Tenant policy" },
@@ -669,6 +680,31 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Platform Overview" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Staff Management" })).not.toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
+  });
+
+  it("keeps the payment accounts route from every role but system_admin", () => {
+    for (const role of ["admin", "support", "billing"] as const) {
+      window.history.replaceState(null, "", "/payment-accounts");
+      mockUseMe.mockReturnValue({
+        data: { user_id: `u-${role}`, email: `${role}@example.com`, role, tenant_id: role === "admin" ? "t-1" : null },
+        isLoading: false,
+        refetch: vi.fn(),
+      });
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole("heading", { name: "Payment accounts" })).not.toBeInTheDocument();
+      expect(window.location.pathname).toBe("/");
+      unmount();
+    }
+
+    window.history.replaceState(null, "", "/payment-accounts");
+    mockUseMe.mockReturnValue({
+      data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Payment accounts" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/payment-accounts");
   });
 
   it("navigates from SideNav into TenantDetail and UserDetail routes and back", () => {
@@ -943,6 +979,7 @@ describe("App", () => {
           "E-invoices",
           "Account requests",
           "Plans",
+          "Payment accounts",
           "Quota requests",
           "Staff",
           "Policy",
@@ -975,6 +1012,7 @@ describe("App", () => {
           "Payment notices",
           "E-invoices",
           "Account requests",
+          "Payment accounts",
           "Staff",
           "Approvals",
           "Legal holds",
@@ -993,6 +1031,7 @@ describe("App", () => {
           "Payment notices",
           "E-invoices",
           "Account requests",
+          "Payment accounts",
           "Plans",
           "Quota requests",
           "Staff",
@@ -1021,6 +1060,7 @@ describe("App", () => {
           "Runtimes",
           "Deletion requests",
           "Account requests",
+          "Payment accounts",
           "Plans",
           "Staff",
           "Policy",
