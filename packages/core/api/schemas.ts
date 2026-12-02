@@ -3579,6 +3579,7 @@ export const UserSchema = z.object({
   trial_ends_at: z.string().nullable().optional().catch(undefined),
   trial_expired: BooleanWithDefaultSchema(false),
   is_platform_system_admin: BooleanWithDefaultSchema(false),
+  ui_mode: z.enum(["simple", "full"]).catch("full"),
   created_at: z.string().default(""),
   updated_at: z.string().default(""),
 }).loose();
@@ -3598,6 +3599,7 @@ export const EMPTY_USER: User = {
   is_platform_staff: false,
   trial_expired: false,
   is_platform_system_admin: false,
+  ui_mode: "full",
   created_at: "",
   updated_at: "",
 };

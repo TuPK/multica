@@ -62,6 +62,8 @@ export interface WorkspaceMcpServer {
   updated_at: string;
 }
 
+export type UiMode = "simple" | "full";
+
 export interface Member {
   id: string;
   workspace_id: string;
@@ -128,6 +130,8 @@ export interface User {
   trial_expired?: boolean;
   /** True when the user is an active system administrator of the platform. */
   is_platform_system_admin?: boolean;
+  /** Preferred experience mode ("simple" | "full"). Absent on older servers. */
+  ui_mode?: UiMode;
   created_at: string;
   updated_at: string;
 }

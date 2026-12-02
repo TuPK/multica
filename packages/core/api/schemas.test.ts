@@ -3371,6 +3371,47 @@ describe("UserSchema is_platform_staff", () => {
   });
 });
 
+describe("UserSchema ui_mode", () => {
+  const base = {
+    id: "11111111-1111-1111-1111-111111111111",
+    name: "Ada",
+    email: "ada@example.com",
+  };
+
+  it('defaults to "full" when missing (older server)', () => {
+    expect(
+      parseWithFallback(base, UserSchema, EMPTY_USER, { endpoint: "GET /api/me" })
+        .ui_mode,
+    ).toBe("full");
+    expect(EMPTY_USER.ui_mode).toBe("full");
+  });
+
+  it.each(["simple", "full"] as const)("preserves %s", (mode) => {
+    expect(
+      parseWithFallback({ ...base, ui_mode: mode }, UserSchema, EMPTY_USER, {
+        endpoint: "GET /api/me",
+      }).ui_mode,
+    ).toBe(mode);
+  });
+
+  it.each([
+    ["an unknown string", "x"],
+    ["null", null],
+    ["a number", 42],
+    ["an object", { mode: "simple" }],
+  ])('falls back to "full" without dropping the user when %s', (_label, value) => {
+    const parsed = parseWithFallback(
+      { ...base, ui_mode: value, timezone: "Asia/Ho_Chi_Minh" },
+      UserSchema,
+      EMPTY_USER,
+      { endpoint: "GET /api/me" },
+    );
+    expect(parsed.ui_mode).toBe("full");
+    expect(parsed.timezone).toBe("Asia/Ho_Chi_Minh");
+    expect(parsed.name).toBe("Ada");
+  });
+});
+
 describe("AppConfigSchema platform_console_url", () => {
   it("defaults to undefined when omitted and preserves valid strings", () => {
     const missing = parseWithFallback({}, AppConfigSchema, EMPTY_APP_CONFIG, {

@@ -1,6 +1,6 @@
 import type { Issue, IssueMetadata, IssueStatus, IssueStatusCategory, IssuePriority, IssueAssigneeType } from "./issue";
 import type { IssuePropertyValues, PropertyFilterValue } from "./property";
-import type { MemberRole } from "./workspace";
+import type { MemberRole, UiMode } from "./workspace";
 import type { Project, ProjectStatus } from "./project";
 import type { IssueOutcome } from "./issue-workflow";
 export interface CreateIssueRequest {
@@ -722,6 +722,8 @@ export interface UpdateMeRequest {
   profile_description?: string;
   /** IANA tz to pin; "" clears back to browser-tz; undefined leaves untouched. */
   timezone?: string;
+  /** Preferred experience mode ("simple" | "full"). */
+  ui_mode?: UiMode;
 }
 
 export interface CreateMemberRequest {
