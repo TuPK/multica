@@ -21,7 +21,7 @@
     },
     "matrix": {
       "label": "Matrice",
-      "default": "Pas de matrice propre pour l'instant : établir la matrice à partir des acquis attendus et des textes officiels en vigueur, en indiquant clairement qu'il s'agit d'une hypothèse."
+      "default": "Pas encore de matrice propre : établissez-la à partir des acquis attendus et du programme en vigueur, et indiquez-la comme hypothèse. Hypothèse : format mixte QCM et rédaction ; niveaux Restituer 40 %, Comprendre 30 %, Appliquer 30 %."
     }
   }
 }

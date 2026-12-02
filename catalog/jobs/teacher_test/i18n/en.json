@@ -21,7 +21,7 @@
     },
     "matrix": {
       "label": "Matrix",
-      "default": "No matrix of our own yet: build the matrix from the required learning outcomes and the current official documents, and state clearly that it is an assumption."
+      "default": "No matrix of their own yet: build one from the learning outcomes and the current curriculum, and mark it as an assumption. Assumed: a mix of multiple-choice and essay items; levels Recall 40%, Understand 30%, Apply 30%."
     }
   }
 }

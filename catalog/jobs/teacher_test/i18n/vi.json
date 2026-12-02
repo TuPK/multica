@@ -21,7 +21,7 @@
     },
     "matrix": {
       "label": "Ma trận",
-      "default": "Chưa có ma trận riêng: lập ma trận theo yêu cầu cần đạt và văn bản hiện hành, ghi rõ là giả định."
+      "default": "Chưa có ma trận riêng: lập ma trận theo yêu cầu cần đạt và văn bản hiện hành, ghi rõ là giả định. Giả định: hình thức kết hợp trắc nghiệm và tự luận; tỉ lệ mức độ Biết 40%, Hiểu 30%, Vận dụng 30%."
     }
   }
 }

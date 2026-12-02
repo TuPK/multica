@@ -21,7 +21,7 @@
     },
     "matrix": {
       "label": "Matriz",
-      "default": "Aún no hay una matriz propia: elabora la matriz a partir de los logros requeridos y de los documentos oficiales vigentes, e indica claramente que es un supuesto."
+      "default": "Aún no hay matriz propia: elabórela a partir de los resultados de aprendizaje y del currículo vigente, y márquela como suposición. Supuesto: formato mixto de opción múltiple y ensayo; niveles Recordar 40 %, Comprender 30 %, Aplicar 30 %."
     }
   }
 }
