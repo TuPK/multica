@@ -683,6 +683,17 @@ func (q *Queries) DeleteWorkspaceLeafData(ctx context.Context, workspaceID pgtyp
 	return err
 }
 
+const deleteWorkspaceManagedAgents = `-- name: DeleteWorkspaceManagedAgents :exec
+DELETE FROM managed_agent WHERE workspace_id = $1
+`
+
+// managed_agent has no foreign key to agent or workspace. managed_agent_task_charge
+// and managed_agent_period are revenue records and stay.
+func (q *Queries) DeleteWorkspaceManagedAgents(ctx context.Context, workspaceID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteWorkspaceManagedAgents, workspaceID)
+	return err
+}
+
 const deleteWorkspacePlatformNotes = `-- name: DeleteWorkspacePlatformNotes :exec
 DELETE FROM platform_note WHERE workspace_id = $1
 `

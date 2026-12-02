@@ -2081,6 +2081,9 @@ func (h *Handler) CreateAgent(w http.ResponseWriter, r *http.Request) {
 	// network call) and counted inside it, under an advisory lock, so two
 	// creations at the last slot cannot both pass.
 	agentQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateAgents)
+	if isManagedCreate(r) {
+		agentQuota = planlimit.Policy{} // a managed agent takes no slot of the customer's plan
+	}
 	// Paid feature check after every permission and validation check, so a
 	// caller who could not create this agent anyway gets the ordinary error.
 	var invocationAdmission featureAdmission
@@ -2551,6 +2554,7 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 	// runtime to validate a thinking_level change. Resolve once and reuse.
 	targetRuntimeID := existing.RuntimeID
 	targetProvider := ""
+	moveManagedRuntime := false
 	if req.RuntimeID != nil {
 		runtimeUUID, ok := parseUUIDOrBadRequest(w, *req.RuntimeID, "runtime_id")
 		if !ok {
@@ -2564,14 +2568,19 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "invalid runtime_id")
 			return
 		}
-		// A managed agent keeps the runtime it was created on, for everyone.
+		// Only the operator gets this far with a managed agent (canManageAgent). It
+		// moves the agent onto a runtime it owns, and managed_agent.runtime_id
+		// follows in the update transaction.
 		if runtime.ID != existing.RuntimeID {
 			if _, isManaged, err := h.managedRowFor(r.Context(), existing.ID); err != nil {
 				writeError(w, http.StatusInternalServerError, "failed to check managed agent")
 				return
 			} else if isManaged {
-				writeError(w, http.StatusConflict, "a managed agent cannot be moved to another runtime")
-				return
+				if !h.runtimeOwnedByOperator(runtime) {
+					writeError(w, http.StatusForbidden, "the runtime must be owned by the managed agent operator")
+					return
+				}
+				moveManagedRuntime = true
 			}
 		}
 		// Same gate as CreateAgent — prevents UpdateAgent from being used to
@@ -3075,6 +3084,9 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 		updateQueries = h.Queries.WithTx(permissionTx)
 	}
 	updated, err := updateQueries.UpdateAgent(r.Context(), params)
+	if err == nil && moveManagedRuntime {
+		err = updateQueries.UpdateManagedAgentRuntime(r.Context(), db.UpdateManagedAgentRuntimeParams{AgentID: existing.ID, RuntimeID: params.RuntimeID})
+	}
 	if err != nil {
 		// Unique constraint on (workspace_id, name) — mirror CreateAgent and
 		// return a clear conflict instead of a 500 that leaks the raw
@@ -3566,7 +3578,7 @@ func (h *Handler) RestoreAgent(w http.ResponseWriter, r *http.Request) {
 	// A restored user agent takes a slot again, so it passes the same quota
 	// as a new one. A system agent is not counted and takes no slot.
 	var agentQuota planlimit.Policy
-	if agent.Kind == "user" {
+	if agent.Kind == "user" && !h.agentTakesNoPlanSlot(r.Context(), agent) {
 		agentQuota = h.resolvePlanGate(r.Context(), agent.WorkspaceID, entitlement.GateAgents)
 	}
 	restored, err := h.restoreAgentWithinQuota(r.Context(), agent, agentQuota)

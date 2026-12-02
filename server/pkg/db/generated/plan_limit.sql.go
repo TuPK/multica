@@ -13,10 +13,13 @@ import (
 
 const countPlanLimitAgents = `-- name: CountPlanLimitAgents :one
 SELECT count(*)::bigint FROM agent
-WHERE workspace_id = $1 AND archived_at IS NULL AND kind = 'user'
+WHERE agent.workspace_id = $1 AND agent.archived_at IS NULL AND agent.kind = 'user'
+  AND NOT EXISTS (SELECT 1 FROM managed_agent m WHERE m.agent_id = agent.id)
 `
 
-// Agents that take a slot of the `agents` gate: not archived, user agents.
+// Agents that take a slot of the `agents` gate: not archived, user agents. An
+// agent the operator manages (it has a managed_agent row) takes no slot of the
+// customer's plan.
 func (q *Queries) CountPlanLimitAgents(ctx context.Context, workspaceID pgtype.UUID) (int64, error) {
 	row := q.db.QueryRow(ctx, countPlanLimitAgents, workspaceID)
 	var column_1 int64

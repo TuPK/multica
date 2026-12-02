@@ -297,6 +297,10 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"billing_order":             workspaceDeleteSettle, // financial record kept for accounting; buyer details are an open item
 	"billing_profile":           workspaceDelete,       // buyer identity goes with the workspace (spec 7b.1); keeping it for invoices is an owner decision, same open item as billing_order
 	"einvoice_issuance":         workspaceDeleteKeep,   // issued e-invoices are tax records; the row keeps its workspace_id, see workspaceDeletionColumns
+	"managed_agent":             workspaceDelete,       // the operator's configuration of one agent of the workspace; no foreign key, so teardown deletes the rows
+	"managed_agent_period":      workspaceDeleteKeep,   // profit snapshot of one agent and month: a revenue record, kept like einvoice_issuance; see workspaceDeletionColumns
+	"managed_agent_pricing":     workspaceDeleteKeep,   // the operator's price list, platform-level: no workspace_id column
+	"managed_agent_task_charge": workspaceDeleteKeep,   // the charge of one finished task: a revenue record, kept like einvoice_issuance; see workspaceDeletionColumns
 	"payment_notice":            workspaceDeleteKeep,   // inbound bank notice, platform-level: no workspace_id column
 	"plan":                      workspaceDeleteKeep,
 	"plan_price_change":         workspaceDeleteKeep, // plan-level: plan_key, no workspace_id (spec 7b.4)
@@ -327,6 +331,8 @@ var workspaceDeletionColumns = map[string]workspaceDeleteAction{
 	"effect_event.workspace_id":          workspaceDeleteKeep, // audit row kept as written; the external effect already happened
 	"track_record.workspace_id":          workspaceDeleteKeep, // signed record kept as issued; a verifier checks it without the workspace
 	"einvoice_issuance.workspace_id":     workspaceDeleteKeep, // tax record kept as issued; open item for the owner, same as billing_order
+	"managed_agent_period.workspace_id":      workspaceDeleteKeep, // revenue and profit record kept as closed; the operator reads it after the workspace is gone
+	"managed_agent_task_charge.workspace_id": workspaceDeleteKeep, // revenue record kept as written; the monthly close sums it after the workspace is gone
 }
 
 func TestWorkspaceDeletionManifestCoversPublicSchema(t *testing.T) {
@@ -432,6 +438,13 @@ func TestWorkspaceTeardownAppliesManifestDecisions(t *testing.T) {
 	dbfx.Exec(t, `INSERT INTO workspace_subscription (workspace_id, plan_key, status) VALUES ($1::uuid, 'free', 'active')`, wsID)
 	dbfx.Exec(t, `INSERT INTO billing_profile (workspace_id) VALUES ($1::uuid)`, wsID)
 	dbfx.Exec(t, `INSERT INTO workspace_policy (workspace_id) VALUES ($1::uuid)`, wsID)
+	managedAgentID := uuid.NewString()
+	dbfx.Exec(t, `INSERT INTO managed_agent (workspace_id, agent_id, runtime_id, free_task_cap, created_by) VALUES ($1::uuid, $2::uuid, gen_random_uuid(), 5, $3::uuid)`, wsID, managedAgentID, testUserID)
+	dbfx.Exec(t, `INSERT INTO managed_agent_task_charge (task_id, workspace_id, agent_id, period, c_usd_ticks, c_vnd, rated_vnd, outcome) VALUES (gen_random_uuid(), $1::uuid, $2::uuid, '2026-11', 1, 1, 1, 'succeeded')`, wsID, managedAgentID)
+	dbfx.Exec(t, `INSERT INTO managed_agent_period (agent_id, workspace_id, period) VALUES ($1::uuid, $2::uuid, '2026-11')`, managedAgentID, wsID)
+	dbfx.Cleanup(t, `DELETE FROM managed_agent WHERE workspace_id = $1::uuid`, wsID)
+	dbfx.Cleanup(t, `DELETE FROM managed_agent_task_charge WHERE workspace_id = $1::uuid`, wsID)
+	dbfx.Cleanup(t, `DELETE FROM managed_agent_period WHERE workspace_id = $1::uuid`, wsID)
 	tenantID := uuid.NewString()
 	dbfx.Exec(t, `INSERT INTO tenant (id, name) VALUES ($1::uuid, 'manifest')`, tenantID)
 	dbfx.Exec(t, `INSERT INTO tenant_workspace (workspace_id, tenant_id) VALUES ($1::uuid, $2::uuid)`, wsID, tenantID)
@@ -471,6 +484,14 @@ func TestWorkspaceTeardownAppliesManifestDecisions(t *testing.T) {
 	}
 	if n := dbfx.Count(t, `SELECT count(*) FROM audit_event WHERE id = $1::uuid AND workspace_id IS NULL`, auditID); n != 1 {
 		t.Errorf("audit_event row %s: want it kept with a NULL workspace_id", auditID)
+	}
+	if n := dbfx.Count(t, `SELECT count(*) FROM managed_agent WHERE workspace_id = $1::uuid`, wsID); n != 0 {
+		t.Errorf("managed_agent: %d rows left for the deleted workspace; want 0", n)
+	}
+	for _, table := range []string{"managed_agent_task_charge", "managed_agent_period"} {
+		if n := dbfx.Count(t, `SELECT count(*) FROM `+table+` WHERE workspace_id = $1::uuid`, wsID); n != 1 {
+			t.Errorf("%s: %d rows for the deleted workspace; want 1 (revenue record kept)", table, n)
+		}
 	}
 	if n := dbfx.Count(t, `SELECT count(*) FROM billing_order WHERE workspace_id = $1::uuid`, wsID); n != 1 {
 		t.Errorf("billing_order: %d rows for the deleted workspace; want 1 (kept for accounting)", n)

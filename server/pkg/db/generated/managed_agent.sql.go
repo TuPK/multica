@@ -250,3 +250,19 @@ func (q *Queries) ListManagedTasksAwaitingCharge(ctx context.Context, maxRows in
 	}
 	return items, nil
 }
+
+const updateManagedAgentRuntime = `-- name: UpdateManagedAgentRuntime :exec
+UPDATE managed_agent SET runtime_id = $2, updated_at = now() WHERE agent_id = $1
+`
+
+type UpdateManagedAgentRuntimeParams struct {
+	AgentID   pgtype.UUID `json:"agent_id"`
+	RuntimeID pgtype.UUID `json:"runtime_id"`
+}
+
+// The operator moves a managed agent to another runtime. UpdateAgent calls it in
+// the transaction that moves the agent, so the two rows never disagree.
+func (q *Queries) UpdateManagedAgentRuntime(ctx context.Context, arg UpdateManagedAgentRuntimeParams) error {
+	_, err := q.db.Exec(ctx, updateManagedAgentRuntime, arg.AgentID, arg.RuntimeID)
+	return err
+}

@@ -9,6 +9,11 @@ RETURNING *;
 SELECT * FROM managed_agent
 WHERE agent_id = $1;
 
+-- name: UpdateManagedAgentRuntime :exec
+-- The operator moves a managed agent to another runtime. UpdateAgent calls it in
+-- the transaction that moves the agent, so the two rows never disagree.
+UPDATE managed_agent SET runtime_id = $2, updated_at = now() WHERE agent_id = $1;
+
 -- name: ListManagedAgentRefsByWorkspace :many
 -- The agents and runtimes of a workspace that are managed. The member view
 -- redacts exactly these.

@@ -1122,6 +1122,22 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	targetUser, err := h.Queries.GetUser(r.Context(), target.UserID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load member")
+		return
+	}
+	// The audit row is written in the transaction of the role change, so a role
+	// that could not be recorded is not changed.
+	roleChanged := audit.Entry{
+		WorkspaceID: uuidToString(target.WorkspaceID),
+		Action:      audit.ActionMemberRoleChanged,
+		TargetType:  "member",
+		TargetID:    uuidToString(target.UserID),
+		TargetLabel: targetUser.Email,
+		Detail:      map[string]any{"from": target.Role, "to": role},
+	}
+
 	wasGuest := projectaccess.IsGuestRole(target.Role)
 	toGuest := projectaccess.IsGuestRole(role)
 	var updatedMember db.Member
@@ -1135,14 +1151,16 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 		if guestProjects, ok = h.parseGuestProjectIDs(w, r, target.WorkspaceID, req.ProjectIDs); !ok {
 			return
 		}
-		updatedMember, ok = h.demoteMemberToGuest(w, r, requester, target, guestProjects)
+		updatedMember, ok = h.demoteMemberToGuest(w, r, requester, target, guestProjects, roleChanged)
 		if ok {
 			admission.admitted(r.Context())
 		}
 	case wasGuest && !toGuest:
-		updatedMember, ok = h.promoteGuest(w, r, target, role)
+		updatedMember, ok = h.promoteGuest(w, r, target, role, roleChanged)
 	default:
-		updatedMember, err = h.updateMemberRoleFrom(r.Context(), target, role)
+		updatedMember, err = h.updateMemberRoleFrom(r.Context(), target, role, func(qtx *db.Queries) error {
+			return h.recordAuditTx(r, qtx, roleChanged)
+		})
 		if err != nil {
 			writeMemberUpdateError(w, err)
 			return
@@ -1153,24 +1171,7 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 	}
 	h.MembershipCache.Invalidate(r.Context(), uuidToString(target.UserID), workspaceID)
 
-	user, err := h.Queries.GetUser(r.Context(), updatedMember.UserID)
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, "failed to load member")
-		return
-	}
-	// The role change is committed; the audit row is written after it.
-	if err := h.recordAuditWith(r, h.Queries, audit.Entry{
-		WorkspaceID: uuidToString(target.WorkspaceID),
-		Action:      audit.ActionMemberRoleChanged,
-		TargetType:  "member",
-		TargetID:    uuidToString(target.UserID),
-		TargetLabel: user.Email,
-		Detail:      map[string]any{"from": target.Role, "to": role},
-	}); err != nil {
-		slog.Warn("audit member role changed failed", append(logger.RequestAttrs(r), "error", err, "workspace_id", workspaceID)...)
-	}
-
-	resp := h.memberWithUserResponse(updatedMember, user)
+	resp := h.memberWithUserResponse(updatedMember, targetUser)
 	userID := requestUserID(r)
 	// The event reaches every member, so it carries no projects: a guest's
 	// projects are shown per viewer (ListMembersWithUser).
@@ -1188,7 +1189,8 @@ func (h *Handler) UpdateMember(w http.ResponseWriter, r *http.Request) {
 // The row is locked and must still hold target's role: a concurrent change
 // (say the member became a guest and gave up its seat) is never overwritten
 // by a request decided on the role it had before.
-func (h *Handler) updateMemberRoleFrom(ctx context.Context, target db.Member, role string) (db.Member, error) {
+// record runs in the same transaction, after the write, and a failure rolls it back.
+func (h *Handler) updateMemberRoleFrom(ctx context.Context, target db.Member, role string, record func(qtx *db.Queries) error) (db.Member, error) {
 	tx, err := h.TxStarter.Begin(ctx)
 	if err != nil {
 		return db.Member{}, err
@@ -1205,6 +1207,9 @@ func (h *Handler) updateMemberRoleFrom(ctx context.Context, target db.Member, ro
 	}
 	updated, err := qtx.UpdateMemberRole(ctx, db.UpdateMemberRoleParams{ID: target.ID, Role: role})
 	if err != nil {
+		return db.Member{}, err
+	}
+	if err := record(qtx); err != nil {
 		return db.Member{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -2325,6 +2330,9 @@ func (h *Handler) deleteWorkspaceData(ctx context.Context, tx pgx.Tx, wsID pgtyp
 					return err
 				}
 				if err := qtx.DeleteWorkspaceExports(ctx, wsID); err != nil {
+					return err
+				}
+				if err := qtx.DeleteWorkspaceManagedAgents(ctx, wsID); err != nil {
 					return err
 				}
 				return qtx.DeletePlatformWorkspace(ctx, wsID)

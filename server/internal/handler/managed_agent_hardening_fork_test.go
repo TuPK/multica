@@ -267,36 +267,76 @@ func TestManagedRuntimeWritesAreOperatorOnly(t *testing.T) {
 	}
 }
 
-// A5: the runtime of a managed agent cannot be changed through UpdateAgent, by
-// anyone. Sending the current runtime stays a no-op.
-func TestManagedAgentRuntimeCannotChange(t *testing.T) {
+// A5: the operator moves a managed agent to another runtime it owns, and
+// managed_agent.runtime_id changes in the same update. Anyone else is refused,
+// and so is a runtime the operator does not own. After the old runtime is
+// deleted the operator binds the agent again.
+func TestManagedAgentRuntimeMovesWithTheOperator(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
 	}
 	current := handlerTestRuntimeID(t)
-	other := dbfx.Runtime(t, "Other "+uuid.NewString(), testutil.Cols{
-		"workspace_id": testWorkspaceID, "provider": "codex", "visibility": "public", "owner_id": testUserID,
-	})
-	agentID := createHandlerTestAgent(t, "managed-runtime-change", nil)
+	runtimeOf := func(owner string) string {
+		return dbfx.Runtime(t, "Move "+uuid.NewString(), testutil.Cols{
+			"workspace_id": testWorkspaceID, "provider": "codex", "visibility": "public", "owner_id": owner,
+		})
+	}
+	operatorRuntime, secondRuntime := runtimeOf(testUserID), runtimeOf(testUserID)
+	customerRuntime := runtimeOf(createPermissionTestMember(t, "managed-move-customer@delegora.test"))
+	agentID := createHandlerTestAgent(t, "managed-runtime-move", nil)
 	insertManagedRowForTest(t, agentID, current, 100)
 	operator := handlerForManagedViewer(t, testUserID, true)
+	customer := handlerForManagedViewer(t, managedTestOtherUser, true)
 
-	patch := func(runtimeID string) *httptest.ResponseRecorder {
+	patch := func(h *Handler, runtimeID string) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
-		operator.UpdateAgent(rec, withURLParam(newRequest(http.MethodPatch, "/api/agents/"+agentID, map[string]any{"runtime_id": runtimeID}), "id", agentID))
+		h.UpdateAgent(rec, withURLParam(newRequest(http.MethodPatch, "/api/agents/"+agentID, map[string]any{"runtime_id": runtimeID}), "id", agentID))
 		return rec
 	}
-	if rec := patch(other); rec.Code != http.StatusConflict {
-		t.Fatalf("operator moves managed agent = %d %s, want 409", rec.Code, rec.Body.String())
+	rows := func() (agentRuntime, managedRuntime string) {
+		dbfx.QueryRow(t, `SELECT COALESCE(runtime_id::text, '') FROM agent WHERE id = $1`, agentID).Scan(&agentRuntime)
+		dbfx.QueryRow(t, `SELECT runtime_id::text FROM managed_agent WHERE agent_id = $1`, agentID).Scan(&managedRuntime)
+		return
 	}
-	var runtimeID string
-	dbfx.QueryRow(t, `SELECT runtime_id FROM agent WHERE id = $1`, agentID).Scan(&runtimeID)
-	if runtimeID != current {
-		t.Fatalf("runtime changed to %s", runtimeID)
+	want := func(step, agentRuntime, managedRuntime string) {
+		t.Helper()
+		if a, m := rows(); a != agentRuntime || m != managedRuntime {
+			t.Fatalf("%s: agent runtime %s, managed_agent runtime %s; want %s and %s", step, a, m, agentRuntime, managedRuntime)
+		}
 	}
-	if rec := patch(current); rec.Code != http.StatusOK {
+
+	if rec := patch(customer, operatorRuntime); rec.Code != http.StatusForbidden {
+		t.Fatalf("customer moves the agent = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+	want("after the customer's refused move", current, current)
+	if rec := patch(operator, customerRuntime); rec.Code != http.StatusForbidden {
+		t.Fatalf("operator moves the agent to a customer-owned runtime = %d %s, want 403", rec.Code, rec.Body.String())
+	}
+	want("after the refused move to a customer's runtime", current, current)
+
+	if rec := patch(operator, operatorRuntime); rec.Code != http.StatusOK {
+		t.Fatalf("operator moves the agent = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	want("after the operator's move", operatorRuntime, operatorRuntime)
+	if rec := patch(operator, operatorRuntime); rec.Code != http.StatusOK {
 		t.Fatalf("operator re-sends the current runtime = %d %s, want 200", rec.Code, rec.Body.String())
 	}
+
+	// The runtime is deleted with the agent on it; the agent keeps its row and
+	// no runtime, and the operator can bind it again.
+	rec := httptest.NewRecorder()
+	operator.UnbindAgentsAndDeleteRuntime(rec, withURLParam(newRequest(http.MethodPost, "/api/runtimes/"+operatorRuntime+"/unbind-agents-and-delete",
+		map[string]any{"expected_active_agent_ids": []string{agentID}}), "runtimeId", operatorRuntime))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("operator deletes the runtime = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	if a, _ := rows(); a != "" {
+		t.Fatalf("agent runtime after the runtime was deleted = %q, want none", a)
+	}
+	if rec := patch(operator, secondRuntime); rec.Code != http.StatusOK {
+		t.Fatalf("operator binds the agent again = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	want("after the operator binds the agent again", secondRuntime, secondRuntime)
 }
 
 // A6: the model of a managed agent is blank in task usage for the customer, the
@@ -608,4 +648,51 @@ func TestPackInstallRoomsLimitIs402(t *testing.T) {
 	})
 	wantPlanLimit(t, resp, "rooms", 0, 0)
 	sameCounts(t, "a refused install", before, packCounts(t, w.ID))
+}
+
+// B12: a managed agent takes no slot of the customer's agents limit. A workspace
+// at its limit still gets the operator's managed agent, and still refuses an
+// ordinary agent at that limit.
+func TestManagedAgentTakesNoAgentsSlot(t *testing.T) {
+	requirePlanLimitDB(t)
+	ws := planLimitWorkspace(t)
+	runtime := dbfx.Runtime(t, "managed-slot-runtime", testutil.Cols{
+		"workspace_id": ws, "owner_id": testUserID, "provider": "codex", "visibility": "public", "status": "online",
+	})
+	dbfx.Agent(t, "customer-agent", runtime, testutil.Cols{"workspace_id": ws})
+	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateAgents: 1})
+	operator := handlerForManagedViewer(t, testUserID, true)
+
+	createManaged := func(name string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		operator.CreateManagedAgent(rec, planLimitRequest(ws, http.MethodPost, "/api/managed-agents",
+			map[string]any{"name": name, "runtime_id": runtime, "free_task_cap": 5}))
+		return rec
+	}
+	var managedIDs []string
+	t.Cleanup(func() {
+		for _, id := range managedIDs {
+			testPool.Exec(context.Background(), `DELETE FROM managed_agent WHERE agent_id = $1`, id)
+		}
+	})
+	for _, name := range []string{"managed-one", "managed-two"} {
+		rec := createManaged(name)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("operator creates %s at the customer's limit = %d %s, want 201", name, rec.Code, rec.Body.String())
+		}
+		var created AgentResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil || created.ID == "" {
+			t.Fatalf("decode managed agent: %v", err)
+		}
+		managedIDs = append(managedIDs, created.ID)
+	}
+
+	// The ordinary agent is still held to the limit: one live ordinary agent, limit one.
+	wantPlanLimit(t, testutil.Call(t, operator.CreateAgent, planLimitRequest(ws, http.MethodPost, "/api/agents",
+		map[string]any{"name": "ordinary", "runtime_id": runtime})), "agents", 1, 1)
+
+	// Restoring an archived managed agent does not take a slot either.
+	dbfx.Exec(t, `UPDATE agent SET archived_at = now() WHERE id = $1`, managedIDs[0])
+	restore := testutil.WithURLParams(planLimitRequest(ws, http.MethodPost, "/api/agents/"+managedIDs[0]+"/restore", nil), "id", managedIDs[0])
+	testutil.Call(t, operator.RestoreAgent, restore).Want(http.StatusOK)
 }

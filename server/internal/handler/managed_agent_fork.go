@@ -219,7 +219,7 @@ func (h *Handler) CreateManagedAgent(w http.ResponseWriter, r *http.Request) {
 	}
 	// A managed agent runs on the operator's runtime. A runtime the customer or
 	// nobody owns would put the operator's configuration on the customer's machine.
-	if !runtime.OwnerID.Valid || !managedagent.IsOperator(uuidToString(runtime.OwnerID), h.cfg.ManagedAgentOperatorUserID) {
+	if !h.runtimeOwnedByOperator(runtime) {
 		writeError(w, http.StatusForbidden, "the runtime must be owned by the managed agent operator")
 		return
 	}
@@ -234,6 +234,27 @@ func (h *Handler) CreateManagedAgent(w http.ResponseWriter, r *http.Request) {
 	createReq := r.WithContext(ctx)
 	createReq.Body = io.NopCloser(bytes.NewReader(body))
 	h.CreateAgent(w, createReq)
+}
+
+// runtimeOwnedByOperator reports whether the managed agent operator owns rt. A
+// runtime nobody owns does not count.
+func (h *Handler) runtimeOwnedByOperator(rt db.AgentRuntime) bool {
+	return rt.OwnerID.Valid && managedagent.IsOperator(uuidToString(rt.OwnerID), h.cfg.ManagedAgentOperatorUserID)
+}
+
+// isManagedCreate reports whether the request is the operator's managed create,
+// which CreateManagedAgent marks in the request context.
+func isManagedCreate(r *http.Request) bool {
+	_, ok := r.Context().Value(managedCreateKey{}).(managedCreate)
+	return ok
+}
+
+// agentTakesNoPlanSlot reports whether agent is managed, so that restoring it
+// does not count against the customer's agents limit. A lookup error reports
+// false: the restore is then checked like any other agent.
+func (h *Handler) agentTakesNoPlanSlot(ctx context.Context, agent db.Agent) bool {
+	_, ok, err := h.managedRowFor(ctx, agent.ID)
+	return err == nil && ok
 }
 
 // insertManagedAgentRow writes the managed row of an agent that CreateAgent just
