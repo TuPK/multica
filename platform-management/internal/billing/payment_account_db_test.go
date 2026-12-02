@@ -80,3 +80,71 @@ func TestCreateOrderWithoutAnActivePaymentAccountCreatesNothing(t *testing.T) {
 		}
 	}
 }
+
+// pendingAccount writes a vnd version that waits for activation, with the next version
+// number, and removes it and its audit rows when the test ends. The sealed columns hold
+// a value that only looks sealed: nothing here opens the account.
+func (f *dbFixture) pendingAccount() string {
+	f.t.Helper()
+	ctx := context.Background()
+	var id string
+	if err := f.pool.QueryRow(ctx, `
+		INSERT INTO platform_payment_account (id, version, state, currency, bank_bin, bank_short_name,
+			account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, change_reason)
+		VALUES (gen_random_uuid(), (SELECT COALESCE(max(version), 0) + 1 FROM platform_payment_account WHERE currency = 'vnd'),
+			'pending_activation', 'vnd', '970400', 'Fakebank', '\x00', '\x00', 1, '0067', 'unsealed-test-fingerprint',
+			$1::uuid, 'billing-test: pending')
+		RETURNING id::text`, f.staff).Scan(&id); err != nil {
+		f.t.Fatalf("write a pending payment account: %v", err)
+	}
+	f.t.Cleanup(func() {
+		f.pool.Exec(ctx, `DELETE FROM audit_event WHERE target_type = 'payment_account' AND target_id = $1`, id)
+		f.pool.Exec(ctx, `DELETE FROM platform_payment_account WHERE id = $1`, id)
+	})
+	return id
+}
+
+// A version that waits for activation, verified or not, is never the account of a new
+// order: the order links the active version, and with none active it is refused.
+func TestCreateOrderNeverUsesAVersionThatWaitsForActivation(t *testing.T) {
+	f := newDBFixture(t)
+	ctx := context.Background()
+	pending := f.pendingAccount()
+
+	for _, verified := range []bool{false, true} {
+		if verified {
+			if _, err := f.pool.Exec(ctx, `UPDATE platform_payment_account SET verified_at = now(), verified_by = 'manual:test' WHERE id = $1`, pending); err != nil {
+				t.Fatal(err)
+			}
+		}
+		key := "pending-link-" + map[bool]string{false: "unverified", true: "verified"}[verified]
+		o, created, err := f.service(nil, nil).CreateOrder(ctx, f.draft(key))
+		if err != nil || !created {
+			t.Fatalf("verified=%v: CreateOrder = %v, %v", verified, created, err)
+		}
+		var linked, state string
+		if err := f.pool.QueryRow(ctx, `
+			SELECT l.payment_account_id::text, a.state FROM billing_order_payment_account l
+			JOIN platform_payment_account a ON a.id = l.payment_account_id WHERE l.order_id = $1`, o.ID).Scan(&linked, &state); err != nil {
+			t.Fatalf("verified=%v: no link row: %v", verified, err)
+		}
+		if linked == pending || state != "active" {
+			t.Fatalf("verified=%v: the order is linked to %s in state %s", verified, linked, state)
+		}
+	}
+
+	var foreign int
+	if err := f.pool.QueryRow(ctx, `SELECT count(*) FROM platform_payment_account WHERE currency = 'vnd' AND state = 'active' AND change_reason NOT LIKE $1`,
+		testdb.ReasonPrefix+"%").Scan(&foreign); err != nil {
+		t.Fatal(err)
+	}
+	if foreign > 0 {
+		t.Skip("the test database holds an active vnd payment account that this test did not write")
+	}
+	if _, err := f.pool.Exec(ctx, `UPDATE platform_payment_account SET state = 'retired' WHERE currency = 'vnd' AND state = 'active'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := f.service(nil, nil).CreateOrder(ctx, f.draft("pending-only")); !errors.Is(err, ErrPaymentAccountNotConfigured) {
+		t.Fatalf("CreateOrder with only a waiting version = %v, want ErrPaymentAccountNotConfigured", err)
+	}
+}

@@ -517,6 +517,8 @@ vi.mock("./api/hooks", () => ({
   useCreatePaymentAccount: () => ({ mutateAsync: vi.fn(), reset: vi.fn(), isPending: false }),
   usePaymentAccountAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useVerifyPaymentAccount: () => ({ mutateAsync: vi.fn(), reset: vi.fn(), isPending: false }),
+  useCreatePaymentAccountVerification: () => ({ mutateAsync: vi.fn(), reset: vi.fn(), isPending: false }),
+  useConfirmPaymentAccountVerification: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useExportAudit: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 

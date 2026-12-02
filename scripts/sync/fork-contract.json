@@ -1606,6 +1606,16 @@
           "path": "platform-management/internal/refund/refund.go"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/internal/paymentaccount/verification.go",
+      "why": "Test-transfer verification of a payment account version before activation; activation refuses without it.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/paymentaccount/verification.go"
+        }
+      ]
     }
   ]
 }

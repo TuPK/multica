@@ -2888,26 +2888,32 @@ type PlatformNotification struct {
 }
 
 type PlatformPaymentAccount struct {
-	ID                  pgtype.UUID        `json:"id"`
-	Version             int32              `json:"version"`
-	State               string             `json:"state"`
-	Currency            string             `json:"currency"`
-	BankBin             string             `json:"bank_bin"`
-	BankShortName       string             `json:"bank_short_name"`
-	AccountNumberSealed []byte             `json:"account_number_sealed"`
-	AccountNameSealed   []byte             `json:"account_name_sealed"`
-	KeyID               int32              `json:"key_id"`
-	AccountLast4        string             `json:"account_last4"`
-	Fingerprint         string             `json:"fingerprint"`
-	CreatedBy           pgtype.UUID        `json:"created_by"`
-	ActivatedBy         pgtype.UUID        `json:"activated_by"`
-	CreatedAt           pgtype.Timestamptz `json:"created_at"`
-	ActivatedAt         pgtype.Timestamptz `json:"activated_at"`
-	RetiredAt           pgtype.Timestamptz `json:"retired_at"`
-	ChangeReason        string             `json:"change_reason"`
-	ApprovedBy          pgtype.UUID        `json:"approved_by"`
-	ApprovedAt          pgtype.Timestamptz `json:"approved_at"`
-	SingleAdminAssumed  bool               `json:"single_admin_assumed"`
+	ID                    pgtype.UUID        `json:"id"`
+	Version               int32              `json:"version"`
+	State                 string             `json:"state"`
+	Currency              string             `json:"currency"`
+	BankBin               string             `json:"bank_bin"`
+	BankShortName         string             `json:"bank_short_name"`
+	AccountNumberSealed   []byte             `json:"account_number_sealed"`
+	AccountNameSealed     []byte             `json:"account_name_sealed"`
+	KeyID                 int32              `json:"key_id"`
+	AccountLast4          string             `json:"account_last4"`
+	Fingerprint           string             `json:"fingerprint"`
+	CreatedBy             pgtype.UUID        `json:"created_by"`
+	ActivatedBy           pgtype.UUID        `json:"activated_by"`
+	CreatedAt             pgtype.Timestamptz `json:"created_at"`
+	ActivatedAt           pgtype.Timestamptz `json:"activated_at"`
+	RetiredAt             pgtype.Timestamptz `json:"retired_at"`
+	ChangeReason          string             `json:"change_reason"`
+	ApprovedBy            pgtype.UUID        `json:"approved_by"`
+	ApprovedAt            pgtype.Timestamptz `json:"approved_at"`
+	SingleAdminAssumed    bool               `json:"single_admin_assumed"`
+	VerificationCode      pgtype.Text        `json:"verification_code"`
+	VerificationAmount    pgtype.Int8        `json:"verification_amount"`
+	VerificationExpiresAt pgtype.Timestamptz `json:"verification_expires_at"`
+	VerificationCreatedBy pgtype.UUID        `json:"verification_created_by"`
+	VerifiedAt            pgtype.Timestamptz `json:"verified_at"`
+	VerifiedBy            pgtype.Text        `json:"verified_by"`
 }
 
 type PlatformRuntime struct {

@@ -24,6 +24,8 @@ type PaymentAccounts interface {
 	Activate(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Change, error)
 	Retire(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Change, error)
 	Verify(ctx context.Context, by paymentaccount.Actor, id, number string) (bool, error)
+	CreateVerification(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Verification, error)
+	ConfirmVerification(ctx context.Context, by paymentaccount.Actor, id, reference string) (paymentaccount.ManualConfirmation, error)
 	AdminEmails(ctx context.Context) ([]string, error)
 }
 
@@ -39,23 +41,29 @@ const paymentNoticeTimeout = 30 * time.Second
 // paymentAccountJSON is a version as the console shows it: the bank, the masked
 // number and the state. It has no field that could hold the number or the name.
 type paymentAccountJSON struct {
-	ID                 string     `json:"id"`
-	Version            int32      `json:"version"`
-	State              string     `json:"state"`
-	Currency           string     `json:"currency"`
-	BankBIN            string     `json:"bank_bin"`
-	BankShortName      string     `json:"bank_short_name"`
-	AccountLast4       string     `json:"account_last4"`
-	AccountMasked      string     `json:"account_masked"`
-	ChangeReason       string     `json:"change_reason"`
-	CreatedBy          string     `json:"created_by"`
-	ApprovedBy         string     `json:"approved_by"`
-	ActivatedBy        string     `json:"activated_by"`
-	SingleAdminAssumed bool       `json:"single_admin_assumed"`
-	CreatedAt          time.Time  `json:"created_at"`
-	ApprovedAt         *time.Time `json:"approved_at"`
-	ActivatedAt        *time.Time `json:"activated_at"`
-	RetiredAt          *time.Time `json:"retired_at"`
+	ID                 string `json:"id"`
+	Version            int32  `json:"version"`
+	State              string `json:"state"`
+	Currency           string `json:"currency"`
+	BankBIN            string `json:"bank_bin"`
+	BankShortName      string `json:"bank_short_name"`
+	AccountLast4       string `json:"account_last4"`
+	AccountMasked      string `json:"account_masked"`
+	ChangeReason       string `json:"change_reason"`
+	CreatedBy          string `json:"created_by"`
+	ApprovedBy         string `json:"approved_by"`
+	ActivatedBy        string `json:"activated_by"`
+	SingleAdminAssumed bool   `json:"single_admin_assumed"`
+	VerifiedBy         string `json:"verified_by"`
+	// VerifiedAt is set once a test transfer verified the version; the version
+	// cannot be activated before. VerificationExpiresAt is set while a code waits
+	// for its transfer.
+	VerifiedAt            *time.Time `json:"verified_at"`
+	VerificationExpiresAt *time.Time `json:"verification_expires_at"`
+	CreatedAt             time.Time  `json:"created_at"`
+	ApprovedAt            *time.Time `json:"approved_at"`
+	ActivatedAt           *time.Time `json:"activated_at"`
+	RetiredAt             *time.Time `json:"retired_at"`
 }
 
 func toPaymentAccountJSON(a paymentaccount.PaymentAccount) paymentAccountJSON {
@@ -68,7 +76,8 @@ func toPaymentAccountJSON(a paymentaccount.PaymentAccount) paymentAccountJSON {
 		BankBIN: a.BankBIN, BankShortName: a.BankShortName, AccountLast4: a.Last4, AccountMasked: masked,
 		ChangeReason: a.ChangeReason, CreatedBy: a.CreatedBy, ApprovedBy: a.ApprovedBy, ActivatedBy: a.ActivatedBy,
 		SingleAdminAssumed: a.SingleAdminAssumed,
-		CreatedAt:          a.CreatedAt, ApprovedAt: a.ApprovedAt, ActivatedAt: a.ActivatedAt, RetiredAt: a.RetiredAt,
+		VerifiedBy:         a.VerifiedBy, VerifiedAt: a.VerifiedAt, VerificationExpiresAt: a.VerificationExpiresAt,
+		CreatedAt: a.CreatedAt, ApprovedAt: a.ApprovedAt, ActivatedAt: a.ActivatedAt, RetiredAt: a.RetiredAt,
 	}
 }
 
@@ -215,6 +224,81 @@ func (h *Handler) verifyPaymentAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"match": match})
+}
+
+// verificationJSON is the instruction to make the test transfer. The code appears here
+// once, in the answer that makes it. The account is the masked number; the whole number
+// is never in the answer.
+type verificationJSON struct {
+	PaymentAccountID string    `json:"payment_account_id"`
+	Code             string    `json:"code"`
+	Amount           int64     `json:"amount"`
+	Currency         string    `json:"currency"`
+	BankShortName    string    `json:"bank_short_name"`
+	AccountMasked    string    `json:"account_masked"`
+	ExpiresAt        time.Time `json:"expires_at"`
+}
+
+// createPaymentAccountVerification makes the verification code of a version and answers
+// with how to make the test transfer.
+func (h *Handler) createPaymentAccountVerification(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.scopeFor(w, r, staff.ActionPaymentAccountManage); !ok {
+		return
+	}
+	id, perr := pathID(r, "id")
+	if perr != nil {
+		writeError(w, perr)
+		return
+	}
+	a, err := h.currentActor(r)
+	if err != nil {
+		h.fail(w, r, "resolve staff actor", err)
+		return
+	}
+	v, err := h.PaymentAccounts.CreateVerification(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id)
+	if err != nil {
+		h.failPaymentAccount(w, r, "create payment account verification", err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"verification": verificationJSON{
+		PaymentAccountID: v.PaymentAccountID, Code: v.Code, Amount: v.Amount, Currency: v.Currency,
+		BankShortName: v.BankShortName, AccountMasked: v.AccountMasked, ExpiresAt: v.ExpiresAt,
+	}})
+}
+
+// confirmPaymentAccountVerification records, for a version whose provider sends no
+// webhook, that a system administrator other than the one who made the code saw the
+// test transfer arrive.
+func (h *Handler) confirmPaymentAccountVerification(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.scopeFor(w, r, staff.ActionPaymentAccountManage); !ok {
+		return
+	}
+	id, perr := pathID(r, "id")
+	if perr != nil {
+		writeError(w, perr)
+		return
+	}
+	var body struct {
+		BankReference string `json:"bank_reference"`
+	}
+	if perr := decodeBody(w, r, &body); perr != nil {
+		writeError(w, perr)
+		return
+	}
+	a, err := h.currentActor(r)
+	if err != nil {
+		h.fail(w, r, "resolve staff actor", err)
+		return
+	}
+	c, err := h.PaymentAccounts.ConfirmVerification(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id, body.BankReference)
+	if err != nil {
+		h.failPaymentAccount(w, r, "confirm payment account verification", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"payment_account":      toPaymentAccountJSON(c.Account),
+		"single_admin_assumed": c.SingleAdminAssumed,
+	})
 }
 
 // notifyPaymentAccount tells every system administrator about a change. It runs

@@ -89,9 +89,14 @@
       "writer": "작가 / 콘텐츠",
       "research": "리서처 / 애널리스트",
       "ops": "운영 / 프로젝트 관리",
+      "teacher": "교사",
+      "real_estate": "부동산 중개인",
+      "healthcare": "의료 종사자",
+      "shop_owner": "점주",
+      "accountant": "회계사",
       "student": "학생 / 개인 사용",
       "other": "기타",
-      "other_placeholder": "예: 교사, 지원팀 리드"
+      "other_placeholder": "예: 변호사, 지원팀 리드"
     },
     "use_case": {
       "question": "Delegora를 무엇에 쓰고 싶으신가요?",

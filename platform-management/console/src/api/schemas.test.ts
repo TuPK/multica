@@ -2267,10 +2267,13 @@ describe("payment account schemas", () => {
     approved_by: "u-2",
     activated_by: "u-2",
     single_admin_assumed: false,
+    verified_by: "sepay:1",
     created_at: "2026-12-01T10:00:00Z",
     approved_at: "2026-12-01T11:00:00Z",
     activated_at: "2026-12-01T12:00:00Z",
     retired_at: null,
+    verified_at: "2026-12-01T09:00:00Z",
+    verification_expires_at: null,
   };
 
   it("reads a list row as the API sends it", () => {
@@ -2290,6 +2293,8 @@ describe("payment account schemas", () => {
       single_admin_assumed: false,
       approved_at: null,
       retired_at: null,
+      verified_at: null,
+      verified_by: "",
     });
   });
 

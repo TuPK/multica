@@ -330,6 +330,7 @@
   "squad_quickstart": {
     "title": "Bắt đầu nhanh nhóm",
     "template_label": "Mẫu",
+    "recommended_group": "Gợi ý cho bạn",
     "expert_review_badge": "Chuyên gia kiểm duyệt",
     "expert_review_notice": "Một người có chuyên môn phải kiểm duyệt đầu ra của nhóm này trước khi sử dụng.",
     "expert_review_ack": "Tôi sẽ sắp xếp buổi kiểm duyệt đó.",

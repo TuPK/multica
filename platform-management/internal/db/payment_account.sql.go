@@ -83,7 +83,7 @@ func (q *Queries) CountPendingOrdersOnPaymentAccount(ctx context.Context, paymen
 }
 
 const getActivePaymentAccount = `-- name: GetActivePaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
 WHERE currency = $1 AND state = 'active'
 `
 
@@ -111,12 +111,18 @@ func (q *Queries) GetActivePaymentAccount(ctx context.Context, currency string) 
 		&i.ApprovedBy,
 		&i.ApprovedAt,
 		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
 	)
 	return i, err
 }
 
 const getPaymentAccount = `-- name: GetPaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
 WHERE id = $1
 `
 
@@ -144,12 +150,18 @@ func (q *Queries) GetPaymentAccount(ctx context.Context, id pgtype.UUID) (Platfo
 		&i.ApprovedBy,
 		&i.ApprovedAt,
 		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
 	)
 	return i, err
 }
 
 const getPaymentAccountForUpdate = `-- name: GetPaymentAccountForUpdate :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
 WHERE id = $1
 FOR UPDATE
 `
@@ -178,6 +190,53 @@ func (q *Queries) GetPaymentAccountForUpdate(ctx context.Context, id pgtype.UUID
 		&i.ApprovedBy,
 		&i.ApprovedAt,
 		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
+	)
+	return i, err
+}
+
+const getPaymentAccountVerifiedBy = `-- name: GetPaymentAccountVerifiedBy :one
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
+WHERE verified_by = $1
+LIMIT 1
+`
+
+// The version that a provider event verified, so a repeat of the event changes nothing.
+func (q *Queries) GetPaymentAccountVerifiedBy(ctx context.Context, verifiedBy pgtype.Text) (PlatformPaymentAccount, error) {
+	row := q.db.QueryRow(ctx, getPaymentAccountVerifiedBy, verifiedBy)
+	var i PlatformPaymentAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Version,
+		&i.State,
+		&i.Currency,
+		&i.BankBin,
+		&i.BankShortName,
+		&i.AccountNumberSealed,
+		&i.AccountNameSealed,
+		&i.KeyID,
+		&i.AccountLast4,
+		&i.Fingerprint,
+		&i.CreatedBy,
+		&i.ActivatedBy,
+		&i.CreatedAt,
+		&i.ActivatedAt,
+		&i.RetiredAt,
+		&i.ChangeReason,
+		&i.ApprovedBy,
+		&i.ApprovedAt,
+		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
 	)
 	return i, err
 }
@@ -210,7 +269,7 @@ INSERT INTO platform_payment_account (
     $6, $7, $8, $9, $10,
     $11, $12
 )
-RETURNING id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed
+RETURNING id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by
 `
 
 type InsertPaymentAccountParams struct {
@@ -266,6 +325,12 @@ func (q *Queries) InsertPaymentAccount(ctx context.Context, arg InsertPaymentAcc
 		&i.ApprovedBy,
 		&i.ApprovedAt,
 		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
 	)
 	return i, err
 }
@@ -308,7 +373,7 @@ func (q *Queries) ListActiveSystemAdmins(ctx context.Context) ([]ListActiveSyste
 }
 
 const listPaymentAccounts = `-- name: ListPaymentAccounts :many
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
 ORDER BY created_at DESC, id DESC
 `
 
@@ -342,6 +407,70 @@ func (q *Queries) ListPaymentAccounts(ctx context.Context) ([]PlatformPaymentAcc
 			&i.ApprovedBy,
 			&i.ApprovedAt,
 			&i.SingleAdminAssumed,
+			&i.VerificationCode,
+			&i.VerificationAmount,
+			&i.VerificationExpiresAt,
+			&i.VerificationCreatedBy,
+			&i.VerifiedAt,
+			&i.VerifiedBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPaymentAccountsAwaitingTransfer = `-- name: ListPaymentAccountsAwaitingTransfer :many
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
+WHERE state = 'pending_activation'
+  AND verified_at IS NULL
+  AND verification_code IS NOT NULL
+  AND verification_expires_at > now()
+ORDER BY created_at, id
+`
+
+// Versions whose verification code can still be matched by a transfer. The few rows
+// that wait for activation; the caller compares the code hash.
+func (q *Queries) ListPaymentAccountsAwaitingTransfer(ctx context.Context) ([]PlatformPaymentAccount, error) {
+	rows, err := q.db.Query(ctx, listPaymentAccountsAwaitingTransfer)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PlatformPaymentAccount{}
+	for rows.Next() {
+		var i PlatformPaymentAccount
+		if err := rows.Scan(
+			&i.ID,
+			&i.Version,
+			&i.State,
+			&i.Currency,
+			&i.BankBin,
+			&i.BankShortName,
+			&i.AccountNumberSealed,
+			&i.AccountNameSealed,
+			&i.KeyID,
+			&i.AccountLast4,
+			&i.Fingerprint,
+			&i.CreatedBy,
+			&i.ActivatedBy,
+			&i.CreatedAt,
+			&i.ActivatedAt,
+			&i.RetiredAt,
+			&i.ChangeReason,
+			&i.ApprovedBy,
+			&i.ApprovedAt,
+			&i.SingleAdminAssumed,
+			&i.VerificationCode,
+			&i.VerificationAmount,
+			&i.VerificationExpiresAt,
+			&i.VerificationCreatedBy,
+			&i.VerifiedAt,
+			&i.VerifiedBy,
 		); err != nil {
 			return nil, err
 		}
@@ -354,7 +483,7 @@ func (q *Queries) ListPaymentAccounts(ctx context.Context) ([]PlatformPaymentAcc
 }
 
 const listPaymentAccountsOfOrders = `-- name: ListPaymentAccountsOfOrders :many
-SELECT l.order_id, a.id, a.version, a.state, a.currency, a.bank_bin, a.bank_short_name, a.account_number_sealed, a.account_name_sealed, a.key_id, a.account_last4, a.fingerprint, a.created_by, a.activated_by, a.created_at, a.activated_at, a.retired_at, a.change_reason, a.approved_by, a.approved_at, a.single_admin_assumed
+SELECT l.order_id, a.id, a.version, a.state, a.currency, a.bank_bin, a.bank_short_name, a.account_number_sealed, a.account_name_sealed, a.key_id, a.account_last4, a.fingerprint, a.created_by, a.activated_by, a.created_at, a.activated_at, a.retired_at, a.change_reason, a.approved_by, a.approved_at, a.single_admin_assumed, a.verification_code, a.verification_amount, a.verification_expires_at, a.verification_created_by, a.verified_at, a.verified_by
 FROM billing_order_payment_account l
 JOIN platform_payment_account a ON a.id = l.payment_account_id AND a.version = l.payment_account_version
 WHERE l.order_id = ANY($1::uuid[])
@@ -399,6 +528,12 @@ func (q *Queries) ListPaymentAccountsOfOrders(ctx context.Context, orderIds []pg
 			&i.PlatformPaymentAccount.ApprovedBy,
 			&i.PlatformPaymentAccount.ApprovedAt,
 			&i.PlatformPaymentAccount.SingleAdminAssumed,
+			&i.PlatformPaymentAccount.VerificationCode,
+			&i.PlatformPaymentAccount.VerificationAmount,
+			&i.PlatformPaymentAccount.VerificationExpiresAt,
+			&i.PlatformPaymentAccount.VerificationCreatedBy,
+			&i.PlatformPaymentAccount.VerifiedAt,
+			&i.PlatformPaymentAccount.VerifiedBy,
 		); err != nil {
 			return nil, err
 		}
@@ -420,6 +555,33 @@ SELECT pg_advisory_xact_lock(hashtextextended('platform_payment_account/' || $1:
 func (q *Queries) LockPaymentAccountCurrency(ctx context.Context, currency string) error {
 	_, err := q.db.Exec(ctx, lockPaymentAccountCurrency, currency)
 	return err
+}
+
+const markPaymentAccountVerified = `-- name: MarkPaymentAccountVerified :execrows
+UPDATE platform_payment_account
+SET verified_at = now(), verified_by = $1, verification_code = NULL
+WHERE id = $2
+  AND state = 'pending_activation'
+  AND verified_at IS NULL
+  AND verification_code = $3
+  AND verification_expires_at > now()
+`
+
+type MarkPaymentAccountVerifiedParams struct {
+	VerifiedBy       pgtype.Text `json:"verified_by"`
+	ID               pgtype.UUID `json:"id"`
+	VerificationCode pgtype.Text `json:"verification_code"`
+}
+
+// Sets verified_at once and drops the code, so a code works one time. Matches nothing
+// unless the row still waits for activation, is unverified and carries an unexpired
+// code with this hash.
+func (q *Queries) MarkPaymentAccountVerified(ctx context.Context, arg MarkPaymentAccountVerifiedParams) (int64, error) {
+	result, err := q.db.Exec(ctx, markPaymentAccountVerified, arg.VerifiedBy, arg.ID, arg.VerificationCode)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const nextPaymentAccountVersion = `-- name: NextPaymentAccountVersion :one
@@ -466,7 +628,7 @@ func (q *Queries) RetirePendingPaymentAccount(ctx context.Context, id pgtype.UUI
 }
 
 const samplePaymentAccount = `-- name: SamplePaymentAccount :one
-SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed FROM platform_payment_account
+SELECT id, version, state, currency, bank_bin, bank_short_name, account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, activated_by, created_at, activated_at, retired_at, change_reason, approved_by, approved_at, single_admin_assumed, verification_code, verification_amount, verification_expires_at, verification_created_by, verified_at, verified_by FROM platform_payment_account
 ORDER BY created_at DESC, id DESC
 LIMIT 1
 `
@@ -496,6 +658,45 @@ func (q *Queries) SamplePaymentAccount(ctx context.Context) (PlatformPaymentAcco
 		&i.ApprovedBy,
 		&i.ApprovedAt,
 		&i.SingleAdminAssumed,
+		&i.VerificationCode,
+		&i.VerificationAmount,
+		&i.VerificationExpiresAt,
+		&i.VerificationCreatedBy,
+		&i.VerifiedAt,
+		&i.VerifiedBy,
 	)
 	return i, err
+}
+
+const setPaymentAccountVerification = `-- name: SetPaymentAccountVerification :execrows
+UPDATE platform_payment_account
+SET verification_code = $1,
+    verification_amount = $2,
+    verification_expires_at = now() + make_interval(secs => $3::double precision),
+    verification_created_by = $4
+WHERE id = $5 AND state = 'pending_activation' AND verified_at IS NULL
+`
+
+type SetPaymentAccountVerificationParams struct {
+	VerificationCode      pgtype.Text `json:"verification_code"`
+	VerificationAmount    pgtype.Int8 `json:"verification_amount"`
+	TtlSeconds            float64     `json:"ttl_seconds"`
+	VerificationCreatedBy pgtype.UUID `json:"verification_created_by"`
+	ID                    pgtype.UUID `json:"id"`
+}
+
+// Stores the hash of a new verification code and replaces any earlier one. Matches
+// nothing unless the row waits for activation and has not been verified.
+func (q *Queries) SetPaymentAccountVerification(ctx context.Context, arg SetPaymentAccountVerificationParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setPaymentAccountVerification,
+		arg.VerificationCode,
+		arg.VerificationAmount,
+		arg.TtlSeconds,
+		arg.VerificationCreatedBy,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

@@ -71,6 +71,31 @@ func TestDBPaymentAccountFlowShowsNoNumberAnywhere(t *testing.T) {
 	responses := []string{rec.Body.String()}
 	id := decode(t, rec)["payment_account"].(map[string]any)["id"].(string)
 
+	// A version cannot be activated before a test transfer verifies it. The code is
+	// shown once, in the answer that makes it, and a second administrator confirms the
+	// transfer by hand because this test has no provider webhook.
+	wantCode(t, f.do(approverID, "POST", base+"/"+id+"/activate", ""), http.StatusConflict, "verification_required")
+	rec = f.do(creatorID, "POST", base+"/"+id+"/verification", "")
+	wantStatus(t, rec, http.StatusCreated)
+	verification, _ := decode(t, rec)["verification"].(map[string]any)
+	code, _ := verification["code"].(string)
+	if !paymentaccount.ValidVerificationCode(code) || verification["amount"] != float64(paymentaccount.VerificationAmount) || verification["account_masked"] != "****0067" {
+		t.Fatalf("verification = %v", verification)
+	}
+	if strings.Contains(rec.Body.String(), fakeNumber) || strings.Contains(rec.Body.String(), fakeName) {
+		t.Fatalf("the instruction shows the account: %s", rec.Body)
+	}
+	confirm := base + "/" + id + "/verification/confirm"
+	wantCode(t, f.do(creatorID, "POST", confirm, `{"bank_reference":"REF-1"}`), http.StatusForbidden, "second_confirmer_required")
+	wantCode(t, f.do(approverID, "POST", confirm, `{"bank_reference":""}`), http.StatusBadRequest, "invalid_payment_account")
+	rec = f.do(approverID, "POST", confirm, `{"bank_reference":"REF-1"}`)
+	wantStatus(t, rec, http.StatusOK)
+	responses = append(responses, rec.Body.String())
+	if a, _ := decode(t, rec)["payment_account"].(map[string]any); a["verified_at"] == nil || a["verified_by"] != "manual:"+approverID {
+		t.Fatalf("confirmed version = %v", a)
+	}
+	wantCode(t, f.do(approverID, "POST", confirm, `{"bank_reference":"REF-1"}`), http.StatusConflict, "already_verified")
+
 	rec = f.do(creatorID, "POST", base+"/"+id+"/approve", "")
 	wantCode(t, rec, http.StatusForbidden, "second_approver_required")
 	responses = append(responses, rec.Body.String())
@@ -156,6 +181,12 @@ func TestDBPaymentAccountFlowShowsNoNumberAnywhere(t *testing.T) {
 		if n := f.count(`SELECT count(*) FROM audit_event WHERE target_type = 'payment_account' AND (detail::text LIKE '%' || $1 || '%' OR target_label LIKE '%' || $1 || '%' OR actor_label LIKE '%' || $1 || '%')`, leaked); n != 0 {
 			t.Errorf("%d audit rows show %q", n, leaked)
 		}
+	}
+	if strings.Contains(logs.String(), code) {
+		t.Errorf("the log shows the verification code: %s", logs)
+	}
+	if n := f.count(`SELECT count(*) FROM audit_event WHERE target_type = 'payment_account' AND detail::text LIKE '%' || $1 || '%'`, code); n != 0 {
+		t.Errorf("%d audit rows show the verification code", n)
 	}
 	for _, action := range []string{"created", "approved", "activated", "retired"} {
 		if n := f.count(`SELECT count(*) FROM audit_event WHERE action = 'payment_account.' || $1 AND target_id = $2`, action, id); n != 1 {

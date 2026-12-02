@@ -92,6 +92,7 @@ func (p *SePay) ParseNotification(body []byte, headers http.Header) (Notificatio
 	id := strconv.FormatInt(in.ID, 10)
 	return Notification{
 		TransferCode: code,
+		Content:      in.Content,
 		ProviderRef:  id,
 		Amount:       in.Amount,
 		EventID:      id,

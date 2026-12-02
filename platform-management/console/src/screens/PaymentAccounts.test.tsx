@@ -20,12 +20,17 @@ const mockActivate = vi.fn();
 const mockRetire = vi.fn();
 const mockVerify = vi.fn();
 const mockVerifyReset = vi.fn();
+const mockMakeCode = vi.fn();
+const mockMakeCodeReset = vi.fn();
+const mockConfirmTransfer = vi.fn();
 
 vi.mock("../api/hooks", () => ({
   useMe: () => mockUseMe(),
   usePaymentAccounts: (enabled = true) => mockUsePaymentAccounts(enabled),
   useStaff: (enabled = true) => mockUseStaff(enabled),
   useCreatePaymentAccount: () => ({ mutateAsync: mockCreate, reset: mockCreateReset, isPending: false }),
+  useCreatePaymentAccountVerification: () => ({ mutateAsync: mockMakeCode, reset: mockMakeCodeReset, isPending: false }),
+  useConfirmPaymentAccountVerification: () => ({ mutateAsync: mockConfirmTransfer, isPending: false }),
   useVerifyPaymentAccount: () => ({ mutateAsync: mockVerify, reset: mockVerifyReset, isPending: false }),
   usePaymentAccountAction: (action: "approve" | "activate" | "retire") => ({
     mutateAsync: action === "approve" ? mockApprove : action === "activate" ? mockActivate : mockRetire,
@@ -49,6 +54,9 @@ const base = {
   approved_at: null,
   activated_at: null,
   retired_at: null,
+  verified_by: "",
+  verified_at: null,
+  verification_expires_at: null,
 };
 
 const retired = { ...base, id: "pa-1", version: 1, state: "retired" as const, retired_at: "2026-12-02T10:00:00Z" };
@@ -152,8 +160,8 @@ describe("PaymentAccounts screen", () => {
     const names = (v: number) => within(rowOf(v)).queryAllByRole("button").map((b) => b.textContent);
     expect(names(1)).toEqual(["Check number"]);
     expect(names(2)).toEqual(["Retire", "Check number"]);
-    expect(names(3)).toEqual(["Approve", "Activate", "Retire", "Check number"]);
-    expect(names(4)).toEqual(["Activate", "Retire", "Check number"]);
+    expect(names(3)).toEqual(["Approve", "Test transfer", "Activate", "Retire", "Check number"]);
+    expect(names(4)).toEqual(["Test transfer", "Activate", "Retire", "Check number"]);
   });
 
   it("hides the screen from every role but system_admin", () => {
@@ -326,6 +334,51 @@ describe("PaymentAccounts screen", () => {
     // Opened again, the field is empty: the number did not stay in the component.
     fireEvent.click(within(rowOf(1)).getByRole("button", { name: "Check number" }));
     expect(within(screen.getByRole("dialog")).getByLabelText(/Type the account number again to compare/)).toHaveValue("");
+  });
+
+  it("offers no test transfer for a version that is verified, and says so", () => {
+    mockUsePaymentAccounts.mockReturnValue(
+      listOf([{ ...waitingApproved, verified_at: "2026-12-03T10:00:00Z", verified_by: "sepay:1" }, waiting]),
+    );
+    render(<PaymentAccounts userRole="system_admin" />);
+    expect(within(rowOf(4)).queryByRole("button", { name: "Test transfer" })).not.toBeInTheDocument();
+    expect(within(rowOf(4)).getByText("Verified by test transfer")).toBeInTheDocument();
+    expect(within(rowOf(3)).getByText("Not verified")).toBeInTheDocument();
+  });
+
+  it("shows the test transfer code once, then confirms the transfer with a bank reference", async () => {
+    mockMakeCode.mockResolvedValueOnce({
+      payment_account_id: "pa-3", code: "VRFABCDEFGH", amount: 1000, currency: "vnd",
+      bank_short_name: "Test Bank", account_masked: "****2222", expires_at: "2026-12-05T10:00:00Z",
+    });
+    mockConfirmTransfer.mockResolvedValueOnce({ payment_account: { ...waiting, verified_at: "2026-12-03T10:00:00Z" }, single_admin_assumed: false });
+    render(<PaymentAccounts userRole="system_admin" />);
+
+    fireEvent.click(within(rowOf(3)).getByRole("button", { name: "Test transfer" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Confirm transfer received" })).toBeDisabledControl();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Make a code" }));
+    expect(await within(dialog).findByText("VRFABCDEFGH")).toBeInTheDocument();
+    expect(mockMakeCode).toHaveBeenCalledWith({ id: "pa-3" });
+
+    fireEvent.change(within(dialog).getByLabelText(/Bank reference of the transfer/), { target: { value: "FT123" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm transfer received" }));
+    await waitFor(() => expect(mockConfirmTransfer).toHaveBeenCalledWith({ id: "pa-3", bank_reference: "FT123" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Version 3 is verified by the test transfer.")).toBeInTheDocument();
+
+    // The code is gone from the page with the dialog.
+    expect(document.body.innerHTML).not.toContain("VRFABCDEFGH");
+  });
+
+  it("shows the refusal of a confirmation by the person who made the code", async () => {
+    mockConfirmTransfer.mockRejectedValueOnce(new PlatformApiError(403, "second_confirmer_required", "raw"));
+    render(<PaymentAccounts userRole="system_admin" />);
+    fireEvent.click(within(rowOf(3)).getByRole("button", { name: "Test transfer" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/Bank reference of the transfer/), { target: { value: "FT123" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm transfer received" }));
+    await waitFor(() => expect(findAlert(dialog)).toHaveTextContent("other than the one who made the code"));
   });
 
   it("shows the message of a refused check", async () => {

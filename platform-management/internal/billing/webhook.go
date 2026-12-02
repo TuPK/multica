@@ -32,12 +32,22 @@ type NoticeReconciler interface {
 	Reconcile(ctx context.Context, noticeID string) (paymentnotice.Notice, error)
 }
 
+// TestTransferConfirmer matches a transfer whose note carries a payment account
+// verification code, and reports whether it verified a version. *paymentaccount.Service
+// is one.
+type TestTransferConfirmer interface {
+	ConfirmTestTransfer(ctx context.Context, provider, eventID, content string, amount int64, currency string) (confirmed bool, _ error)
+}
+
 type WebhookDeps struct {
 	Registry   *Registry
 	Notices    NoticeStore
 	Reconciler NoticeReconciler // required
-	MaxBytes   int64            // 0 means DefaultWebhookMaxBytes
-	Currencies []string         // PLATFORM_CURRENCIES; empty means just money.Default
+	// Verifier confirms the test transfer of a payment account. Without it every
+	// transfer is read as a payment of an order.
+	Verifier   TestTransferConfirmer
+	MaxBytes   int64    // 0 means DefaultWebhookMaxBytes
+	Currencies []string // PLATFORM_CURRENCIES; empty means just money.Default
 	Log        *slog.Logger
 }
 
@@ -105,6 +115,21 @@ func (h *webhook) serve(w http.ResponseWriter, r *http.Request) {
 		h.done(w, name, http.StatusBadRequest, "currency_not_enabled",
 			`{"error":"currency not enabled","code":"payment_currency_not_enabled"}`)
 		return
+	}
+
+	// A transfer that verifies a payment account is a check of the account. It leaves
+	// no notice, so no order is looked up or paid. One that does not match (an unknown,
+	// expired or used code, or another amount) goes on as an ordinary transfer.
+	if h.Verifier != nil {
+		confirmed, err := h.Verifier.ConfirmTestTransfer(r.Context(), name, n.EventID, n.Content, n.Amount, n.Currency)
+		if err != nil {
+			h.unavailable(w, name)
+			return
+		}
+		if confirmed {
+			h.done(w, name, http.StatusOK, "verification_confirmed", `{"success":true}`)
+			return
+		}
 	}
 
 	stored, inserted, err := h.Notices.Insert(r.Context(), paymentnotice.NewNotice{

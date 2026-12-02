@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nProvider } from "@delegora/core/i18n/react";
+import { catalogText } from "@delegora/core/catalog";
 import type { Agent } from "@delegora/core/types";
 import type { QuickstartOutcome, QuickstartSetOutcome, SquadTemplateId } from "@delegora/core/squads";
 import enCommon from "../locales/en/common.json";
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   navigationPush: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  onboardingQuestionnaire: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock("@tanstack/react-query", () => ({
@@ -69,8 +71,14 @@ vi.mock("@delegora/core/squads", async () => {
 });
 
 vi.mock("@delegora/core/auth", () => ({
-  useAuthStore: (selector: (s: { user: { id: string } | null }) => unknown) =>
-    selector({ user: { id: "user-me" } }),
+  useAuthStore: (
+    selector: (s: {
+      user: { id: string; onboarding_questionnaire?: Record<string, unknown> } | null;
+    }) => unknown,
+  ) =>
+    selector({
+      user: { id: "user-me", onboarding_questionnaire: mocks.onboardingQuestionnaire },
+    }),
 }));
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("@delegora/core/paths", () => ({
@@ -94,6 +102,11 @@ import { SQUAD_TEMPLATES } from "@delegora/core/squads";
 // The catalog name of a squad, as the modal shows it.
 function squadNameOf(id: string): string {
   return SQUAD_TEMPLATES.find((t) => t.id === id)!.name;
+}
+
+function squadTitleRegex(id: SquadTemplateId): RegExp {
+  const title = catalogText("squad", id, "en").title;
+  return new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 }
 
 function renderModal() {
@@ -120,6 +133,7 @@ describe("SquadQuickstartModal, squad sets", () => {
   beforeEach(() => {
     mocks.agents = [];
     mocks.isPending = false;
+    mocks.onboardingQuestionnaire = undefined;
     mocks.mutateAsync.mockReset();
   });
   afterEach(cleanup);
@@ -180,6 +194,7 @@ describe("SquadQuickstartModal", () => {
   beforeEach(() => {
     mocks.agents = [];
     mocks.isPending = false;
+    mocks.onboardingQuestionnaire = undefined;
     mocks.mutateAsync.mockReset();
   });
   afterEach(cleanup);
@@ -409,5 +424,29 @@ describe("SquadQuickstartModal", () => {
     rerender(<SquadQuickstartModal open={false} onClose={onClose} />);
 
     await waitFor(() => expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument());
+  });
+
+  it("puts recommended squads in a leading group and selects the first one for a teacher", () => {
+    mocks.onboardingQuestionnaire = { role: "teacher" };
+    renderModal();
+
+    const groups = screen.getAllByRole("radiogroup");
+    expect(groups[0]).toHaveAccessibleName("Suggested for you");
+
+    const educationRadios = screen.getAllByRole("radio", { name: squadTitleRegex("kv_education") });
+    expect(educationRadios).toHaveLength(1);
+    expect(educationRadios[0]).toHaveAttribute("aria-checked", "true");
+    expect(groups[0]).toContainElement(educationRadios[0]!);
+  });
+
+  it("keeps the default grouping and selection for an engineer", () => {
+    mocks.onboardingQuestionnaire = { role: "engineer" };
+    renderModal();
+
+    expect(screen.queryByRole("radiogroup", { name: "Suggested for you" })).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: squadTitleRegex(SQUAD_TEMPLATES[0]!.id) })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 });

@@ -330,6 +330,7 @@
   "squad_quickstart": {
     "title": "스쿼드 빠른 시작",
     "template_label": "템플릿",
+    "recommended_group": "맞춤 추천",
     "expert_review_badge": "전문가 검토",
     "expert_review_notice": "이 스쿼드의 결과물은 사용하기 전에 자격을 갖춘 사람이 검토해야 합니다.",
     "expert_review_ack": "해당 검토를 준비하겠습니다.",

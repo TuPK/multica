@@ -331,6 +331,7 @@
   "squad_quickstart": {
     "title": "Démarrage rapide d'un squad",
     "template_label": "Modèle",
+    "recommended_group": "Suggérés pour vous",
     "expert_review_badge": "Revue par un expert",
     "expert_review_notice": "Une personne qualifiée doit relire les résultats de ce squad avant de les utiliser.",
     "expert_review_ack": "Je prendrai en charge cette relecture.",

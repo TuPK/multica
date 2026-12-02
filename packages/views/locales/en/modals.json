@@ -331,6 +331,7 @@
   "squad_quickstart": {
     "title": "Squad quickstart",
     "template_label": "Template",
+    "recommended_group": "Suggested for you",
     "expert_review_badge": "Expert review",
     "expert_review_notice": "A qualified person must review this squad's output before it is used.",
     "expert_review_ack": "I will arrange that review.",

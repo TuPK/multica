@@ -117,6 +117,8 @@ func matrix() []matrixRoute {
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/activate", "", systemOnly, 200},
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/retire", "", systemOnly, 200},
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/verify", `{"account_number":"1234500067"}`, systemOnly, 200},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/verification", "", systemOnly, 201},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/verification/confirm", `{"bank_reference":"R1"}`, systemOnly, 200},
 		// Refund records: system_admin and billing (payment_refund.manage); the admin of a tenant and support get the 404.
 		{"GET", "/api/platform/orders/" + refundOrderID + "/refunds", "", sysBilling, 200},
 		{"POST", "/api/platform/orders/" + refundOrderID + "/refunds", `{"amount":1000,"reason":"r"}`, sysBilling, 201},

@@ -108,3 +108,41 @@ SELECT l.order_id, sqlc.embed(a)
 FROM billing_order_payment_account l
 JOIN platform_payment_account a ON a.id = l.payment_account_id AND a.version = l.payment_account_version
 WHERE l.order_id = ANY(sqlc.arg('order_ids')::uuid[]);
+
+-- name: SetPaymentAccountVerification :execrows
+-- Stores the hash of a new verification code and replaces any earlier one. Matches
+-- nothing unless the row waits for activation and has not been verified.
+UPDATE platform_payment_account
+SET verification_code = sqlc.arg('verification_code'),
+    verification_amount = sqlc.arg('verification_amount'),
+    verification_expires_at = now() + make_interval(secs => sqlc.arg('ttl_seconds')::double precision),
+    verification_created_by = sqlc.narg('verification_created_by')
+WHERE id = sqlc.arg('id') AND state = 'pending_activation' AND verified_at IS NULL;
+
+-- name: ListPaymentAccountsAwaitingTransfer :many
+-- Versions whose verification code can still be matched by a transfer. The few rows
+-- that wait for activation; the caller compares the code hash.
+SELECT * FROM platform_payment_account
+WHERE state = 'pending_activation'
+  AND verified_at IS NULL
+  AND verification_code IS NOT NULL
+  AND verification_expires_at > now()
+ORDER BY created_at, id;
+
+-- name: GetPaymentAccountVerifiedBy :one
+-- The version that a provider event verified, so a repeat of the event changes nothing.
+SELECT * FROM platform_payment_account
+WHERE verified_by = $1
+LIMIT 1;
+
+-- name: MarkPaymentAccountVerified :execrows
+-- Sets verified_at once and drops the code, so a code works one time. Matches nothing
+-- unless the row still waits for activation, is unverified and carries an unexpired
+-- code with this hash.
+UPDATE platform_payment_account
+SET verified_at = now(), verified_by = sqlc.arg('verified_by'), verification_code = NULL
+WHERE id = sqlc.arg('id')
+  AND state = 'pending_activation'
+  AND verified_at IS NULL
+  AND verification_code = sqlc.arg('verification_code')
+  AND verification_expires_at > now();

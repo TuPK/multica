@@ -306,6 +306,7 @@ func run() error {
 			return &config.Error{Variable: paymentaccount.EnvKey, Reason: "is not a usable key"}
 		}
 	}
+	paymentAccounts := paymentaccount.NewService(pool, paymentCipher)
 	consoleAPI := console.New(console.Deps{
 		RequireStaff:  auth.RequirePlatformStaff,
 		QuotaMail:     noticeSender,
@@ -339,7 +340,7 @@ func run() error {
 			Welcome: accountFinalizer,
 		}),
 		Einvoices: einvoices,
-		PaymentAccounts:    paymentaccount.NewService(pool, paymentCipher),
+		PaymentAccounts:    paymentAccounts,
 		PaymentAccountMail: paymentAccountMail,
 		Refunds:            refund.New(pool),
 		Logins:    console.NewPgxLogins(pool),
@@ -508,7 +509,7 @@ func run() error {
 	if webhookLn != nil {
 		listeners = append(listeners, server.Listener{Name: "webhook", Listener: webhookLn, Handler: billing.NewWebhookHandler(billing.WebhookDeps{
 			Registry: cfg.Payments.Registry, Notices: paymentnotice.NewPgxStore(pool), Reconciler: reconciler, Log: slog.Default(),
-			Currencies: cfg.Billing.Currencies,
+			Currencies: cfg.Billing.Currencies, Verifier: paymentAccounts,
 		})})
 	}
 	err = server.Serve(ctx, shutdownGrace, listeners...)

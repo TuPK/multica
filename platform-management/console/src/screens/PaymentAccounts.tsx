@@ -20,7 +20,9 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Coins, Plus, RefreshCw } from "@delegora/ui/icons";
 import { getPaymentAccountErrorMessage } from "../api/client";
 import {
+  useConfirmPaymentAccountVerification,
   useCreatePaymentAccount,
+  useCreatePaymentAccountVerification,
   useMe,
   usePaymentAccountAction,
   usePaymentAccounts,
@@ -28,7 +30,7 @@ import {
   useVerifyPaymentAccount,
   type PaymentAccountAction,
 } from "../api/hooks";
-import type { PaymentAccount, PaymentAccountChange } from "../api/schemas";
+import type { PaymentAccount, PaymentAccountChange, PaymentAccountVerification } from "../api/schemas";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
 import { LoadingState } from "../components/LoadingState";
@@ -132,6 +134,8 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
   const activateAccount = usePaymentAccountAction("activate");
   const retireAccount = usePaymentAccountAction("retire");
   const verifyAccount = useVerifyPaymentAccount();
+  const createVerification = useCreatePaymentAccountVerification();
+  const confirmVerification = useConfirmPaymentAccountVerification();
 
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
@@ -151,6 +155,13 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
   const [verifyMatch, setVerifyMatch] = useState<boolean | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
 
+  // The test transfer: the code lives here only while the dialog is open.
+  const [transferTarget, setTransferTarget] = useState<PaymentAccount | null>(null);
+  const [transferCode, setTransferCode] = useState<PaymentAccountVerification | null>(null);
+  const [transferReference, setTransferReference] = useState("");
+  const [transferError, setTransferError] = useState<string | null>(null);
+
+  const transferReferenceId = useId();
   const bankBinId = useId();
   const verifyNumberId = useId();
   const bankShortNameId = useId();
@@ -278,6 +289,54 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
     }
   };
 
+  const openTransfer = (account: PaymentAccount) => {
+    setTransferCode(null);
+    setTransferReference("");
+    setTransferError(null);
+    setTransferTarget(account);
+  };
+
+  const closeTransfer = () => {
+    // The code leaves this component with the dialog.
+    setTransferCode(null);
+    setTransferReference("");
+    setTransferError(null);
+    createVerification.reset();
+    setTransferTarget(null);
+  };
+
+  const handleMakeCode = async () => {
+    if (!transferTarget) return;
+    setTransferError(null);
+    try {
+      setTransferCode(await createVerification.mutateAsync({ id: transferTarget.id }));
+    } catch (err) {
+      setTransferError(getPaymentAccountErrorMessage(err, t("Failed to make the test transfer code")));
+    }
+  };
+
+  const handleConfirmTransfer = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!transferTarget || transferReference.trim() === "" || confirmVerification.isPending) return;
+    setTransferError(null);
+    try {
+      const answer = await confirmVerification.mutateAsync({
+        id: transferTarget.id,
+        bank_reference: transferReference.trim(),
+      });
+      closeTransfer();
+      setNotice({
+        status: answer.single_admin_assumed ? "warning" : "success",
+        title: t("Version {0} is verified by the test transfer.", answer.payment_account.version),
+        description: answer.single_admin_assumed
+          ? t("Single administrator assumed: the person who made the code confirmed it because no other system administrator is active.")
+          : undefined,
+      });
+    } catch (err) {
+      setTransferError(getPaymentAccountErrorMessage(err, t("Failed to confirm the test transfer")));
+    }
+  };
+
   const mutationFor = (action: PaymentAccountAction) =>
     action === "approve" ? approveAccount : action === "activate" ? activateAccount : retireAccount;
 
@@ -317,6 +376,9 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
     if (account.state === "pending_activation") {
       if (!account.approved_by) {
         actions.push({ label: t("Approve"), onSelect: () => openAction("approve", account) });
+      }
+      if (!account.verified_at) {
+        actions.push({ label: t("Test transfer"), onSelect: () => openTransfer(account) });
       }
       actions.push({ label: t("Activate"), primary: true, onSelect: () => openAction("activate", account) });
     }
@@ -474,6 +536,15 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
                             <TableCell>
                               <div className="space-y-1">
                                 <StatusBadge status={stateBadgeStatus(account.state)} label={stateLabel(account)} />
+                                {account.state === "pending_activation" && (
+                                  <Text type="supporting" color="secondary" as="div">
+                                    {account.verified_at
+                                      ? t("Verified by test transfer")
+                                      : account.verification_expires_at
+                                        ? t("Test transfer code waits")
+                                        : t("Not verified")}
+                                  </Text>
+                                )}
                                 {account.single_admin_assumed && (
                                   <Text type="supporting" color="secondary" as="div">
                                     {t("Single administrator assumed")}
@@ -680,6 +751,79 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
                 isLoading={verifyAccount.isPending}
                 aria-busy={verifyAccount.isPending || undefined}
                 isDisabled={verifyNumber.trim() === "" || verifyAccount.isPending}
+              />
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      <Dialog
+        isOpen={transferTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !confirmVerification.isPending && !createVerification.isPending) closeTransfer();
+        }}
+        purpose="form"
+        width={512}
+      >
+        {transferTarget && (
+          <form onSubmit={handleConfirmTransfer} className="space-y-4" autoComplete="off">
+            <DialogHeader
+              title={t("Test transfer for version {0}", transferTarget.version)}
+              subtitle={`${transferTarget.bank_short_name} ${maskedNumber(transferTarget)} · ${transferTarget.currency.toUpperCase()}`}
+            />
+            {transferError && <Banner status="error" role="alert" title={transferError} />}
+            {transferCode ? (
+              <div className="space-y-2">
+                <Text type="body" as="div">
+                  {t(
+                    "Transfer {0} {1} to this account with the code below in the transfer note. The code is shown only now and works once, until {2}.",
+                    transferCode.amount,
+                    transferCode.currency.toUpperCase(),
+                    formatTime(transferCode.expires_at),
+                  )}
+                </Text>
+                <div className="font-mono text-lg" aria-label={t("Test transfer code")}>
+                  {transferCode.code}
+                </div>
+                <Text type="supporting" color="secondary" as="div">
+                  {t("A payment webhook verifies the version when the transfer arrives. Without a webhook, a second system administrator confirms it below.")}
+                </Text>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                label={transferTarget.verification_expires_at ? t("Make a new code (replaces the old one)") : t("Make a code")}
+                variant="secondary"
+                isLoading={createVerification.isPending}
+                aria-busy={createVerification.isPending || undefined}
+                isDisabled={createVerification.isPending}
+                onClick={handleMakeCode}
+              />
+            )}
+            <TextInput
+              label={t("Bank reference of the transfer")}
+              id={transferReferenceId}
+              width="100%"
+              value={transferReference}
+              onChange={(value) => setTransferReference(value)}
+              autoComplete="off"
+              isDisabled={confirmVerification.isPending}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                label={t("Close")}
+                variant="secondary"
+                onClick={closeTransfer}
+                isDisabled={confirmVerification.isPending}
+              />
+              <Button
+                type="submit"
+                label={t("Confirm transfer received")}
+                variant="primary"
+                isLoading={confirmVerification.isPending}
+                aria-busy={confirmVerification.isPending || undefined}
+                isDisabled={transferReference.trim() === "" || confirmVerification.isPending}
               />
             </div>
           </form>

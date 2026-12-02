@@ -24,8 +24,12 @@ type Instructions struct {
 // provider sends none; the R4 adapter fills it.
 type Notification struct {
 	TransferCode string
-	ProviderRef  string
-	Amount       int64
+	// Content is the note of the transfer as the provider sent it. It is read, never
+	// stored: a note that carries a payment account verification code makes the
+	// transfer a check of the account (see TestTransferConfirmer).
+	Content     string
+	ProviderRef string
+	Amount      int64
 	// EventID is the provider's event id, as a decimal string.
 	EventID string
 	// Currency is the ISO code as the provider sent it.

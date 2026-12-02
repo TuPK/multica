@@ -37,6 +37,13 @@ type PaymentAccount struct {
 	ApprovedAt    *time.Time
 	RetiredAt     *time.Time
 	ChangeReason  string
+	// VerifiedAt is when a test transfer or a second confirmation verified the
+	// version; VerifiedBy is "<provider>:<event id>" or "manual:<staff id>".
+	VerifiedAt *time.Time
+	VerifiedBy string
+	// VerificationExpiresAt is set while a verification code is waiting for its
+	// transfer. It never holds the code.
+	VerificationExpiresAt *time.Time
 	// SingleAdminAssumed is true when the creator approved their own version as
 	// the only active system administrator.
 	SingleAdminAssumed bool
@@ -66,6 +73,15 @@ func FromRow(row db.PlatformPaymentAccount) PaymentAccount {
 	if row.ApprovedAt.Valid {
 		t := row.ApprovedAt.Time
 		a.ApprovedAt = &t
+	}
+	if row.VerifiedAt.Valid {
+		t := row.VerifiedAt.Time
+		a.VerifiedAt = &t
+		a.VerifiedBy = row.VerifiedBy.String
+	}
+	if row.VerificationCode.Valid && row.VerificationExpiresAt.Valid {
+		t := row.VerificationExpiresAt.Time
+		a.VerificationExpiresAt = &t
 	}
 	if row.ActivatedBy.Valid {
 		a.ActivatedBy = row.ActivatedBy.String()

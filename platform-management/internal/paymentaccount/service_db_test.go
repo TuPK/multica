@@ -108,10 +108,24 @@ func (f *svcFixture) create(by Actor, number string) Change {
 	return c
 }
 
-// ready creates a version and has the other administrator approve it.
+// verify makes a verification code for the version and has the other administrator
+// confirm the test transfer by hand, so the version may be activated.
+func (f *svcFixture) verify(id string) {
+	f.t.Helper()
+	ctx := context.Background()
+	if _, err := f.svc.CreateVerification(ctx, actorA, id); err != nil {
+		f.t.Fatalf("create verification: %v", err)
+	}
+	if _, err := f.svc.ConfirmVerification(ctx, actorB, id, "test reference"); err != nil {
+		f.t.Fatalf("confirm verification: %v", err)
+	}
+}
+
+// ready creates a version, verifies it and has the other administrator approve it.
 func (f *svcFixture) ready(number string) Change {
 	f.t.Helper()
 	c := f.create(actorA, number)
+	f.verify(c.Account.ID)
 	if _, err := f.svc.Approve(context.Background(), actorB, c.Account.ID); err != nil {
 		f.t.Fatalf("approve: %v", err)
 	}
@@ -267,6 +281,7 @@ func TestServiceCreatorCannotApproveWithTwoAdministrators(t *testing.T) {
 	f := newSvcFixture(t)
 	ctx := context.Background()
 	c := f.create(actorA, sampleNumber)
+	f.verify(c.Account.ID)
 
 	_, err := f.svc.Approve(ctx, actorA, c.Account.ID)
 	wantRefusal(t, err, http.StatusForbidden, CodeSecondApprover)
@@ -314,6 +329,7 @@ func TestServiceSingleAdministratorApprovesAndActivatesWithLabel(t *testing.T) {
 
 	// Activation without a prior approval is the approval, with the same label.
 	d := f.create(actorA, "9876500011")
+	f.verify(d.Account.ID)
 	act, err := f.svc.Activate(ctx, actorA, d.Account.ID)
 	if err != nil {
 		t.Fatalf("activate: %v", err)

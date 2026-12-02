@@ -122,11 +122,13 @@ func TestAuditCatalogHasDeletionActions(t *testing.T) {
 // rename is a data change.
 func TestAuditCatalogHasPaymentAccountActions(t *testing.T) {
 	for want, got := range map[string]string{
-		"payment_account.created":   ActionPaymentAccountCreated,
-		"payment_account.approved":  ActionPaymentAccountApproved,
-		"payment_account.activated": ActionPaymentAccountActivated,
-		"payment_account.retired":   ActionPaymentAccountRetired,
-		"payment_account.verified":  ActionPaymentAccountVerified,
+		"payment_account.created":                ActionPaymentAccountCreated,
+		"payment_account.approved":               ActionPaymentAccountApproved,
+		"payment_account.activated":              ActionPaymentAccountActivated,
+		"payment_account.retired":                ActionPaymentAccountRetired,
+		"payment_account.verified":               ActionPaymentAccountVerified,
+		"payment_account.verification_created":   ActionPaymentAccountVerificationCreated,
+		"payment_account.verification_confirmed": ActionPaymentAccountVerificationConfirmed,
 	} {
 		if got != want {
 			t.Errorf("constant = %q, want %q", got, want)

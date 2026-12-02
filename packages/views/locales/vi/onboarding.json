@@ -89,9 +89,14 @@
       "writer": "Người viết / nội dung",
       "research": "Nhà nghiên cứu / phân tích",
       "ops": "Vận hành / quản lý dự án",
+      "teacher": "Giáo viên",
+      "real_estate": "Môi giới bất động sản",
+      "healthcare": "Nhân viên y tế",
+      "shop_owner": "Chủ cửa hàng / quán",
+      "accountant": "Kế toán",
       "student": "Sinh viên / sử dụng cá nhân",
       "other": "Khác",
-      "other_placeholder": "ví dụ: giáo viên, trưởng nhóm hỗ trợ"
+      "other_placeholder": "ví dụ: luật sư, trưởng nhóm hỗ trợ"
     },
     "use_case": {
       "question": "Bạn muốn dùng Delegora để làm gì?",

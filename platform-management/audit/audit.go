@@ -341,6 +341,8 @@ var Catalog = []string{
 	ActionPaymentAccountActivated,
 	ActionPaymentAccountRetired,
 	ActionPaymentAccountVerified,
+	ActionPaymentAccountVerificationCreated,
+	ActionPaymentAccountVerificationConfirmed,
 	ActionPaymentRefundRecorded,
 	ActionPaymentRefundCompleted,
 	ActionPaymentRefundCanceled,
@@ -400,6 +402,14 @@ const (
 	// ActionPaymentAccountVerified records a re-entered number compared with a version.
 	// Its detail holds only the id, the version and whether it matched.
 	ActionPaymentAccountVerified = "payment_account.verified"
+	// ActionPaymentAccountVerificationCreated records a new test-transfer code for a
+	// version; the detail holds its expiry and the technical test amount, never the code.
+	ActionPaymentAccountVerificationCreated = "payment_account.verification_created"
+	// ActionPaymentAccountVerificationConfirmed records the test transfer that proved
+	// control of the account, by a provider event (a system actor) or by a second
+	// staff member. The detail holds the provider, the event id or bank reference and
+	// the amount.
+	ActionPaymentAccountVerificationConfirmed = "payment_account.verification_confirmed"
 )
 
 // Refund actions: written in the transaction of the change, with the staff actor. The

@@ -28,6 +28,8 @@ type fakePaymentAccounts struct {
 	err    error
 	emails []string
 	match  bool
+	// assumed is the SingleAdminAssumed of a manual confirmation.
+	assumed bool
 	// verified holds the account number of each Verify call.
 	verified []string
 }
@@ -79,6 +81,19 @@ func (f *fakePaymentAccounts) Verify(_ context.Context, _ paymentaccount.Actor, 
 	return f.match, f.err
 }
 
+func (f *fakePaymentAccounts) CreateVerification(_ context.Context, _ paymentaccount.Actor, id string) (paymentaccount.Verification, error) {
+	f.calls = append(f.calls, "verification "+id)
+	return paymentaccount.Verification{
+		PaymentAccountID: id, Code: "VRFABCDEFGH2", Amount: paymentaccount.VerificationAmount, Currency: "vnd",
+		BankShortName: "Fakebank", AccountMasked: "****0067", ExpiresAt: t0,
+	}, f.err
+}
+
+func (f *fakePaymentAccounts) ConfirmVerification(_ context.Context, _ paymentaccount.Actor, id, reference string) (paymentaccount.ManualConfirmation, error) {
+	f.calls = append(f.calls, "confirm "+id+" "+reference)
+	return paymentaccount.ManualConfirmation{Account: f.change.Account, SingleAdminAssumed: f.assumed}, f.err
+}
+
 func (f *fakePaymentAccounts) AdminEmails(context.Context) ([]string, error) { return f.emails, nil }
 
 type sentNotice struct {
@@ -104,7 +119,7 @@ func TestPaymentAccountRoutesRefuseEveryRoleButSystemAdmin(t *testing.T) {
 		base := "/api/platform/payment-accounts"
 		wantUnknownRoute(t, e.do(user, "GET", base, ""))
 		wantUnknownRoute(t, e.do(user, "POST", base, payAccountBody))
-		for _, verb := range []string{"approve", "activate", "retire", "verify"} {
+		for _, verb := range []string{"approve", "activate", "retire", "verify", "verification", "verification/confirm"} {
 			wantUnknownRoute(t, e.do(user, "POST", base+"/"+payAccID+"/"+verb, ""))
 		}
 		if len(e.payacc.calls) != 0 || len(e.paymail.sent) != 0 {
@@ -307,4 +322,50 @@ func TestVerifyPaymentAccountKeepsRefusalsAndRejectsOtherBodies(t *testing.T) {
 	if strings.Contains(rec.Body.String(), "internal-db") || strings.Contains(e.logs.String(), fakeNumber) {
 		t.Fatalf("a 500 shows the cause or the number: %s / %s", rec.Body, e.logs)
 	}
+}
+
+// The verification code is in the answer that makes it, once. The answer carries the
+// masked account and the technical test amount, never the whole number, and the list
+// never shows a code or its hash.
+func TestCreatePaymentAccountVerificationAnswersWithTheInstruction(t *testing.T) {
+	e := newEnv(t)
+	rec := e.do(adminID, "POST", "/api/platform/payment-accounts/"+payAccID+"/verification", "")
+	wantStatus(t, rec, http.StatusCreated)
+	v, _ := decode(t, rec)["verification"].(map[string]any)
+	if v["code"] != "VRFABCDEFGH2" || v["amount"] != float64(paymentaccount.VerificationAmount) ||
+		v["currency"] != "vnd" || v["account_masked"] != "****0067" || v["payment_account_id"] != payAccID {
+		t.Fatalf("verification = %v", v)
+	}
+	if strings.Contains(rec.Body.String(), fakeNumber) || strings.Contains(e.logs.String(), "VRFABCDEFGH2") {
+		t.Fatalf("the number is in the answer or the code is in the log: %s %s", rec.Body, e.logs)
+	}
+	if len(e.paymail.sent) != 0 {
+		t.Fatalf("making a code sent a notice")
+	}
+
+	body := e.do(adminID, "GET", "/api/platform/payment-accounts", "").Body.String()
+	if strings.Contains(body, "VRFABCDEFGH2") || strings.Contains(body, "verification_code") {
+		t.Fatalf("the list shows a code: %s", body)
+	}
+}
+
+func TestConfirmPaymentAccountVerificationKeepsRefusalsAndTheAssumption(t *testing.T) {
+	e := newEnv(t)
+	path := "/api/platform/payment-accounts/" + payAccID + "/verification/confirm"
+	wantCode(t, e.do(adminID, "POST", path, `{"bank_reference":"R1","extra":1}`), 400, "invalid_body")
+	if len(e.payacc.calls) != 0 {
+		t.Fatalf("a malformed request reached the service: %v", e.payacc.calls)
+	}
+
+	e.payacc.assumed = true
+	rec := e.do(adminID, "POST", path, `{"bank_reference":"R1"}`)
+	wantStatus(t, rec, http.StatusOK)
+	if m := decode(t, rec); m["single_admin_assumed"] != true {
+		t.Fatalf("answer = %v", m)
+	}
+
+	e.payacc.err = &paymentaccount.Error{Status: 403, Code: paymentaccount.CodeSecondConfirmer, Message: "another administrator must confirm"}
+	wantCode(t, e.do(adminID, "POST", path, `{"bank_reference":"R1"}`), 403, "second_confirmer_required")
+	e.payacc.err = &paymentaccount.Error{Status: 409, Code: paymentaccount.CodeVerificationRequired, Message: "verify first"}
+	wantCode(t, e.do(adminID, "POST", "/api/platform/payment-accounts/"+payAccID+"/activate", ""), 409, "verification_required")
 }

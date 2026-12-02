@@ -6,6 +6,7 @@ import { Loader2 } from "@delegora/ui/icons";
 import { useAuthStore } from "@delegora/core/auth";
 import { catalogText } from "@delegora/core/catalog";
 import { useWorkspaceId } from "@delegora/core/hooks";
+import { recommendedSquadTemplates } from "@delegora/core/onboarding";
 import { useWorkspacePaths } from "@delegora/core/paths";
 import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
 import {
@@ -17,6 +18,7 @@ import {
   type QuickstartOutcome,
   type QuickstartSetOutcome,
   type SquadTemplate,
+  type SquadTemplateId,
 } from "@delegora/core/squads";
 import { agentListOptions, memberListOptions } from "@delegora/core/workspace/queries";
 import { Button } from "@delegora/ui/components/ui/button";
@@ -70,6 +72,7 @@ export function SquadQuickstartModal({
   const wsPaths = useWorkspacePaths();
   const wsId = useWorkspaceId();
   const currentUserId = useAuthStore((s) => s.user?.id ?? null);
+  const userRole = useAuthStore((s) => s.user?.onboarding_questionnaire?.role);
 
   const { data: runtimes = [], isLoading: runtimesLoading } = useQuery(
     runtimeListOptions(wsId),
@@ -77,8 +80,41 @@ export function SquadQuickstartModal({
   const { data: members = [] } = useQuery(memberListOptions(wsId));
   const { data: agents = [] } = useQuery(agentListOptions(wsId));
 
+  const recommendedIds = useMemo(() => recommendedSquadTemplates(userRole), [userRole]);
+  const templateGroups = useMemo(() => {
+    const baseGroups = TEMPLATE_GROUPS.map((group) => ({
+      key: group.category as string,
+      title: catalogText("collection", group.category, locale).title,
+      templates: group.templates,
+    }));
+    if (recommendedIds.length === 0) return baseGroups;
+
+    const recommendedSet = new Set<SquadTemplateId>(recommendedIds);
+    const recommendedTemplates = recommendedIds.flatMap((id) => {
+      const tpl = SQUAD_TEMPLATES.find((t) => t.id === id);
+      return tpl ? [tpl] : [];
+    });
+    if (recommendedTemplates.length === 0) return baseGroups;
+
+    const filteredBase = baseGroups
+      .map((group) => ({
+        ...group,
+        templates: group.templates.filter((tpl) => !recommendedSet.has(tpl.id)),
+      }))
+      .filter((group) => group.templates.length > 0);
+
+    return [
+      {
+        key: "recommended",
+        title: t(($) => $.squad_quickstart.recommended_group),
+        templates: recommendedTemplates,
+      },
+      ...filteredBase,
+    ];
+  }, [recommendedIds, locale, t]);
+
   const [templateId, setTemplateId] = useState<SquadTemplate["id"]>(
-    SQUAD_TEMPLATES[0]!.id,
+    () => recommendedIds[0] ?? SQUAD_TEMPLATES[0]!.id,
   );
   const [runtimeId, setRuntimeId] = useState("");
   const [createWorkflow, setCreateWorkflow] = useState(true);
@@ -88,7 +124,7 @@ export function SquadQuickstartModal({
   const [droppedIncluded, setDroppedIncluded] = useState<ReadonlySet<SquadTemplate["id"]>>(new Set());
   const quickstart = useSquadSetQuickstart(wsId);
 
-  const template = SQUAD_TEMPLATES.find((tpl) => tpl.id === templateId)!;
+  const template = SQUAD_TEMPLATES.find((tpl) => tpl.id === templateId) ?? SQUAD_TEMPLATES[0]!;
   const includedTemplates = useMemo(
     () =>
       (template.includes ?? []).flatMap((id) => {
@@ -178,15 +214,15 @@ export function SquadQuickstartModal({
                 <Label className="text-caption text-muted-foreground">
                   {t(($) => $.squad_quickstart.template_label)}
                 </Label>
-                {TEMPLATE_GROUPS.map((group) => {
-                  const headingId = `squad-quickstart-group-${group.category}`;
+                {templateGroups.map((group) => {
+                  const headingId = `squad-quickstart-group-${group.key}`;
                   return (
-                    <div key={group.category} className="space-y-2">
+                    <div key={group.key} className="space-y-2">
                       <h3
                         id={headingId}
                         className="text-caption font-medium text-muted-foreground"
                       >
-                        {catalogText("collection", group.category, locale).title}
+                        {group.title}
                       </h3>
                       <div role="radiogroup" aria-labelledby={headingId} className="grid gap-2">
                         {group.templates.map((tpl) => {

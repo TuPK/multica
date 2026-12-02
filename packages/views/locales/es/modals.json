@@ -322,6 +322,7 @@
   "squad_quickstart": {
     "title": "Inicio rápido de squad",
     "template_label": "Plantilla",
+    "recommended_group": "Sugeridos para ti",
     "expert_review_badge": "Revisión experta",
     "expert_review_notice": "Una persona cualificada debe revisar el resultado de este squad antes de usarlo.",
     "expert_review_ack": "Me encargaré de esa revisión.",

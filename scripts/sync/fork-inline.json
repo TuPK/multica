@@ -2922,6 +2922,28 @@
          "pattern": "case\\s+o\\.Status\\s+==\\s+StatusExpired\\s+\\|\\|\\s+\\(o\\.Status\\s+==\\s+StatusPending\\s+&&\\s+!o\\.ExpiresAt\\.IsZero\\(\\)\\s+&&\\s+!now\\.Before\\(o\\.ExpiresAt\\)\\):"
        }
      ]
+   },
+   {
+     "id": "inline:platform-management/internal/schemacheck/schemacheck.go",
+     "why": "Migration 1174 (payment account verification columns) is required by the platform schema check.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/schemacheck/schemacheck.go",
+         "pattern": "\"1174_platform_payment_account_verification\","
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/internal/billing/webhook.go",
+     "why": "The webhook hands a payment account test transfer to the verifier before any notice or order is written.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/billing/webhook.go",
+         "pattern": "\\bTestTransferConfirmer\\b"
+       }
+     ]
    }
  ]
 }

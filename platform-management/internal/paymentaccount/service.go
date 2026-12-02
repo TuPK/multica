@@ -370,6 +370,9 @@ func (s *Service) Activate(ctx context.Context, by Actor, id string) (Change, er
 		if row.State != StatePendingActivation {
 			return refuse(http.StatusConflict, CodeNotPending, "only a version that waits for activation can be activated")
 		}
+		if !row.VerifiedAt.Valid {
+			return refuse(http.StatusConflict, CodeVerificationRequired, "a matching test transfer must verify this version before it is activated")
+		}
 		assumed := row.SingleAdminAssumed
 		if !row.ApprovedAt.Valid {
 			// An unapproved version activates only when the creator is the only

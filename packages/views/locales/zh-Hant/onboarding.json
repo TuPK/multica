@@ -89,9 +89,14 @@
       "writer": "寫作 / 內容",
       "research": "研究員 / 分析師",
       "ops": "運營 / 專案管理",
+      "teacher": "教師",
+      "real_estate": "房產經紀人",
+      "healthcare": "醫護人員",
+      "shop_owner": "店主",
+      "accountant": "會計",
       "student": "學生 / 個人使用",
       "other": "其他",
-      "other_placeholder": "例如：教師、支援負責人"
+      "other_placeholder": "例如：律師、支援負責人"
     },
     "use_case": {
       "question": "你打算用 Delegora 做什麼？",

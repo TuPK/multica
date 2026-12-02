@@ -89,9 +89,14 @@
       "writer": "Writer / content",
       "research": "Researcher / analyst",
       "ops": "Operations / project mgmt",
+      "teacher": "Teacher",
+      "real_estate": "Real estate agent",
+      "healthcare": "Healthcare worker",
+      "shop_owner": "Shop owner",
+      "accountant": "Accountant",
       "student": "Student / personal use",
       "other": "Other",
-      "other_placeholder": "e.g. teacher, support lead"
+      "other_placeholder": "e.g. lawyer, support lead"
     },
     "use_case": {
       "question": "What do you want to use Delegora for?",

@@ -237,6 +237,16 @@ export function getPaymentAccountErrorMessage(err: unknown, fallback: string): s
         return t("A second system administrator must approve this version before it is activated.");
       case "already_approved":
         return t("This version is already approved.");
+      case "verification_required":
+        return t("A matching test transfer must verify this version before it is activated.");
+      case "already_verified":
+        return t("This version is already verified.");
+      case "no_verification_code":
+        return t("Make a test transfer code first.");
+      case "verification_expired":
+        return t("The test transfer code has expired. Make a new one.");
+      case "second_confirmer_required":
+        return t("A system administrator other than the one who made the code must confirm the transfer.");
       case "not_pending_activation":
         return t("Only a version that waits for activation can be approved or activated.");
       case "not_retirable":

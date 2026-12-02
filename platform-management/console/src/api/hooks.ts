@@ -90,6 +90,8 @@ import {
   parsePaymentAccountList,
   parsePaymentAccountChange,
   parsePaymentAccountVerify,
+  parsePaymentAccountVerification,
+  parsePaymentAccountConfirm,
   type Me,
   type Overview,
   type StaffRole,
@@ -175,6 +177,8 @@ import {
   type PaymentAccount,
   type PaymentAccountChange,
   type PaymentAccountVerify,
+  type PaymentAccountVerification,
+  type PaymentAccountConfirm,
   type LegalHoldList,
   type ManagedAgent,
   type ManagedAgentPricing,
@@ -2839,6 +2843,37 @@ export function useVerifyPaymentAccount() {
     },
     // Every check writes an audit row.
     onSettled: () => invalidateAll(queryClient, [platformKeys.audits()]),
+  });
+}
+
+/**
+ * Makes the test-transfer code of a version (system_admin). The answer holds the code once;
+ * the mutation is dropped from the cache as soon as nothing observes it.
+ */
+export function useCreatePaymentAccountVerification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (vars: { id: string }): Promise<PaymentAccountVerification> => {
+      const res = await platformFetch(`/payment-accounts/${pathSegment(vars.id)}/verification`, { method: "POST" });
+      return orMalformed(parsePaymentAccountVerification(res));
+    },
+    onSettled: () => invalidateAll(queryClient, [platformKeys.paymentAccounts(), platformKeys.audits()]),
+  });
+}
+
+/** Confirms by hand that the test transfer arrived (system_admin). Variables: `{ id, bank_reference }`. */
+export function useConfirmPaymentAccountVerification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { id: string; bank_reference: string }): Promise<PaymentAccountConfirm> => {
+      const res = await platformFetch(`/payment-accounts/${pathSegment(vars.id)}/verification/confirm`, {
+        method: "POST",
+        body: { bank_reference: vars.bank_reference },
+      });
+      return orMalformed(parsePaymentAccountConfirm(res));
+    },
+    onSettled: () => invalidateAll(queryClient, [platformKeys.paymentAccounts(), platformKeys.audits()]),
   });
 }
 

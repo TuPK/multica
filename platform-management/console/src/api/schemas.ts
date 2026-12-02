@@ -171,6 +171,11 @@ export const AUDIT_ACTIONS = [
   "payment_account.activated",
   "payment_account.retired",
   "payment_account.verified",
+  "payment_account.verification_created",
+  "payment_account.verification_confirmed",
+  "payment_refund.recorded",
+  "payment_refund.completed",
+  "payment_refund.canceled",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -2063,10 +2068,15 @@ export const PaymentAccountSchema = z.object({
   approved_by: text,
   activated_by: text,
   single_admin_assumed: z.boolean().default(false),
+  // verified_by is "<provider>:<event id>" or "manual:<staff id>"; a version cannot be
+  // activated before verified_at is set.
+  verified_by: text,
   created_at: nullableText,
   approved_at: nullableText,
   activated_at: nullableText,
   retired_at: nullableText,
+  verified_at: nullableText,
+  verification_expires_at: nullableText,
 });
 export type PaymentAccount = z.output<typeof PaymentAccountSchema>;
 
@@ -2092,6 +2102,43 @@ export type PaymentAccountVerify = z.output<typeof PaymentAccountVerifySchema>;
 export function parsePaymentAccountVerify(data: unknown): PaymentAccountVerify | null {
   return parseWithFallback<PaymentAccountVerify | null>(data, PaymentAccountVerifySchema, null, {
     endpoint: "POST /api/platform/payment-accounts/{id}/verify",
+  });
+}
+
+// The answer that makes a test-transfer code. The code is in this answer only; the list
+// never carries it. The account is the masked number.
+export const PaymentAccountVerificationSchema = z.object({
+  verification: z.object({
+    payment_account_id: text,
+    code: text,
+    amount: count,
+    currency: text,
+    bank_short_name: text,
+    account_masked: text,
+    expires_at: nullableText,
+  }),
+});
+export type PaymentAccountVerification = z.output<typeof PaymentAccountVerificationSchema>["verification"];
+
+export function parsePaymentAccountVerification(data: unknown): PaymentAccountVerification | null {
+  return parseWithFallback<PaymentAccountVerification | null>(
+    data,
+    PaymentAccountVerificationSchema.transform((v) => v.verification),
+    null,
+    { endpoint: "POST /api/platform/payment-accounts/{id}/verification" },
+  );
+}
+
+// The answer of the manual confirmation of a test transfer.
+export const PaymentAccountConfirmSchema = z.object({
+  payment_account: PaymentAccountSchema,
+  single_admin_assumed: z.boolean().default(false),
+});
+export type PaymentAccountConfirm = z.output<typeof PaymentAccountConfirmSchema>;
+
+export function parsePaymentAccountConfirm(data: unknown): PaymentAccountConfirm | null {
+  return parseWithFallback<PaymentAccountConfirm | null>(data, PaymentAccountConfirmSchema, null, {
+    endpoint: "POST /api/platform/payment-accounts/{id}/verification/confirm",
   });
 }
 
