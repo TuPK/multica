@@ -1,0 +1,173 @@
+# Giai đoạn 2: máy do Delegora vận hành — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Người tự đăng ký dùng được thẻ việc mà không cài gì, trên một máy cách ly do Delegora cấp.
+
+**Architecture:** `platform-management` cài hợp đồng Fleet mà server đã gọi (`/api/v1/nodes`, `/api/v1/pat/verify`) và một cổng mô hình; mỗi workspace một container chạy daemon hiện có. Server thu hẹp token `mcn_` về một workspace và các route daemon.
+
+**Tech Stack:** Go (platform-management, server), PostgreSQL, sqlc, Docker Engine API, React.
+
+**Spec:** [spec-phase2.md](spec-phase2.md). Làm sau [plan-phase1.md](plan-phase1.md).
+
+## Global Constraints
+
+- Đọc [AGENTS.md](../../../AGENTS.md). Không khóa ngoại; index tạo `CONCURRENTLY`, mỗi index một file, đăng ký trong `server/cmd/migrate/main.go`.
+- Code fork nằm trong file fork; chạy `pnpm sync:register` trước khi push.
+- Cờ `managed_machine` mặc định tắt.
+- Khóa nhà cung cấp mô hình không bao giờ có trên máy khách, trong log hay phản hồi.
+- Token máy gắn một workspace; chỉ dùng trên route daemon cần.
+- Chưa cấu hình trần thì cổng mô hình từ chối mọi yêu cầu.
+- Mỗi workspace nhiều nhất một máy; không hoạt động 30 phút thì dừng; tạo hỏng thử lại tối đa 3 lần.
+- Test DB dùng CSDL test riêng; không chạy trên CSDL đang phục vụ. Không triển khai hay khởi động lại dịch vụ đang chạy.
+- Tài liệu, commit, test fixture viết theo "Public Repository Writing": không địa chỉ máy chủ thật, không số liệu giá.
+
+## Review Focus
+
+1. Token máy của workspace A gửi `workspace_id` của B trong thân yêu cầu daemon: bị 403 (Task 2).
+2. Hai việc đến cùng lúc cho workspace chưa có máy: chỉ tạo một máy (Task 4).
+3. Máy bị dừng vì rảnh đúng lúc có việc mới: việc không kẹt, máy khởi động lại (Task 4).
+4. Chạm trần giữa một lượt đang chạy: lượt kết thúc với lý do đọc được, không thử lại vô hạn (Task 5, 7).
+5. Gỡ máy khi còn lượt chạy: lượt bị hủy rõ ràng, token bị từ chối ngay sau hạn cache (Task 4).
+
+---
+
+### Task 1: Thử nghiệm daemon chạy bằng token máy
+
+**Files:**
+- Create: `docs/specs/non-tech-experience/fleet-spike.md`
+
+- [ ] **Step 1:** Trên máy phát triển, dựng server với `DELEGORA_CLOUD_URL` trỏ tới một server giả trả `/api/v1/pat/verify` hợp lệ; chạy `delegora login --token mcn_...` rồi `delegora daemon start` trong một container.
+- [ ] **Step 2:** Ghi đầy đủ danh sách route daemon đã gọi (từ log server) khi khởi động, đăng ký, chạy một việc và tắt.
+- [ ] **Step 3:** Ghi rõ lời gọi nào nằm ngoài nhóm route daemon (ví dụ `GET /api/me`). Danh sách này là danh sách cho phép của Task 2.
+- [ ] **Step 4:** Chạy một lượt agent qua một proxy chuyển tiếp đơn giản đặt ở `ANTHROPIC_BASE_URL`, xác nhận streaming và ghi dạng thông tin usage.
+- [ ] **Step 5: Cổng.** Daemon không chạy được bằng `mcn_` mà không cần route người dùng ghi dữ liệu: dừng, chỉnh spec 4.3 theo kết quả, rồi mới tiếp.
+
+### Task 2: Server — thu hẹp token máy
+
+**Files:**
+- Modify: `server/internal/auth/cloud_pat.go` (`fleetVerifyResponse`, `CloudPATIdentity` thêm `WorkspaceID`)
+- Modify: `server/internal/middleware/daemon_auth.go`, `server/internal/middleware/auth.go`
+- Create: `server/internal/middleware/cloud_pat_scope_fork.go` và test
+
+**Interfaces — Produces:** verify trả `{"valid":true,"owner_id","workspace_id","instance_id","instance_record_id"}`; thiếu `workspace_id` coi như không hợp lệ (`reason="workspace_missing"`). `func cloudPATRouteAllowed(method, pattern string) bool`.
+
+- [ ] **Step 1: Test hỏng:** token hợp lệ trên route daemon đúng workspace → qua; workspace khác trong đường dẫn hoặc thân → 403; route người dùng (ví dụ `POST /api/agents`) → 403; mỗi route trong danh sách của Task 1 → qua; verify thiếu `workspace_id` → 401.
+- [ ] **Step 2:** `(cd server && go test ./internal/auth ./internal/middleware)` → FAIL.
+- [ ] **Step 3:** Cài; ràng workspace vào context cùng khóa mà nhánh `mdt_` dùng, để `requireDaemonWorkspaceAccess` áp dụng sẵn.
+- [ ] **Step 4:** chạy lại và `go test ./internal/handler -run Daemon` → PASS.
+- [ ] **Step 5: Commit** `fix(auth): bind node tokens to one workspace and the daemon routes`
+
+### Task 3: Fleet — dữ liệu, token, API node
+
+**Files:**
+- Create: `server/migrations/<N>_platform_node.up.sql` và các file index
+- Create: `platform-management/internal/fleet/{store.go,token.go,api.go,driver.go}` và test; `platform-management/queries/fleet.sql`
+- Modify: `platform-management/cmd/platform-server/main.go` (đăng ký `server.Route`), `platform-management/internal/schemacheck/schemacheck.go`, `platform-management/internal/config/`
+
+**Interfaces — Produces:**
+
+```go
+type Node struct { ID, WorkspaceID, OwnerID, InstanceID, Name, Status string; LastActiveAt, CreatedAt time.Time }
+// Status: "pending" | "launching" | "running" | "stopping" | "stopped" | "failed" | "terminating"
+type NodeSpec struct { InstanceID, WorkspaceID, Token, APIURL, GatewayURL string }
+type Driver interface {
+  Create(ctx context.Context, spec NodeSpec) error
+  Start(ctx context.Context, instanceID string) error
+  Stop(ctx context.Context, instanceID string) error
+  Remove(ctx context.Context, instanceID string, keepData bool) error
+  Status(ctx context.Context, instanceID string) (string, error)
+}
+```
+
+HTTP: đúng đường dẫn và dạng JSON mà `packages/core/runtimes/cloud-runtime.ts` (`CloudRuntimeNode`) và `cloud_runtime.go` đang dùng; `/api/v1/pat/verify` theo Task 2. Giá trị trạng thái trùng `PENDING_NODE_STATUSES` của client.
+
+- [ ] **Step 1: Test hỏng:** tạo node thứ hai cho cùng workspace → trả node đang có; người không phải owner hoặc admin của workspace → 403; verify token đã thu hồi → `valid:false`; token chỉ lưu dạng hash; `/api/v1/pat/verify` chỉ nghe từ mạng nội bộ như các route `/api/v1/internal/`.
+- [ ] **Step 2–3:** FAIL rồi cài (driver giả trong test).
+- [ ] **Step 4:** `(cd platform-management && go test ./internal/fleet ./internal/schemacheck ./internal/server)` và `(cd server && go test ./cmd/migrate ./internal/migrations)` → PASS.
+- [ ] **Step 5: Commit** `feat(platform): add the node fleet API`
+
+### Task 4: Fleet — driver Docker, ảnh máy, vòng đời
+
+**Files:**
+- Create: `Dockerfile.node`, `docker/node-entrypoint.sh`
+- Create: `platform-management/internal/fleet/{docker.go,lifecycle.go}` và test
+- Modify: `scripts/build-images.sh`
+
+**Interfaces — Produces:** `func (s *Service) Ensure(ctx, workspaceID string) (Node, error)` (idempotent, khóa theo workspace); `func (s *Service) Sweep(ctx)` chạy định kỳ, đọc (không ghi) hàng đợi lượt chạy để khởi động máy có việc chờ và dừng máy rảnh.
+
+- [ ] **Step 1: Test hỏng** (driver giả, đồng hồ giả): hai `Ensure` đồng thời → một `Create`; rảnh 30 phút → `Stop`; việc mới khi `stopped` hoặc `stopping` → `Start` sau cùng; `Create` hỏng → 3 lần có giãn cách rồi `failed` và báo vận hành; gói hết hiệu lực → `Stop`, giữ dữ liệu; xóa workspace → `Remove(keepData=false)` và thu hồi token; vượt số máy tối đa → không tạo, báo.
+- [ ] **Step 2–3:** FAIL rồi cài. Container: không root, không privileged, không mount Docker socket, giới hạn CPU, RAM, PID; mạng riêng với liên lạc giữa container bị tắt.
+- [ ] **Step 4:** Test tích hợp (build tag `dockerintegration`): tạo máy thật, từ bên trong gọi tới máy khác, `169.254.169.254`, dải RFC1918 và `/api/v1/internal/` đều thất bại; gọi API công khai thành công.
+- [ ] **Step 5:** `go test ./internal/fleet` và `go test -tags=dockerintegration ./internal/fleet` → PASS.
+- [ ] **Step 6: Commit** `feat(platform): run workspace nodes in isolated containers`
+
+Quy tắc tường lửa của máy chủ được ghi thành script `scripts/node-host-firewall.sh` kèm test `.test.sh`.
+
+### Task 5: Cổng mô hình và trần
+
+**Files:**
+- Create: `platform-management/internal/modelgateway/{gateway.go,caps.go,usage.go}` và test; `server/migrations/<N>_platform_model_usage.up.sql`
+- Modify: `platform-management/cmd/platform-server/main.go`
+
+**Interfaces — Produces:** `ANY /gateway/anthropic/*` xác thực bằng token máy; lỗi chạm trần `402 {"error":{"type":"billing_error","message":"model_cap_reached"}}`; `Caps{WorkspaceMonthlyUSD, GlobalDailyUSD float64}`.
+
+- [ ] **Step 1: Test hỏng** (upstream giả): khóa thật được gắn ở yêu cầu ra, không có trong phản hồi hay log; token máy bị gỡ khỏi yêu cầu ra; streaming chuyển tiếp từng khúc; usage cộng đúng; chạm trần workspace hoặc toàn hệ thống → 402; trần chưa đặt → 402; nội dung yêu cầu không được lưu.
+- [ ] **Step 2–4:** FAIL, cài, PASS: `go test ./internal/modelgateway`.
+- [ ] **Step 5: Commit** `feat(platform): meter and cap model calls from managed nodes`
+
+### Task 6: Quyền theo gói, cờ, nối vào server
+
+**Files:**
+- Modify: `platform-management/internal/plan/catalogue.json` và entitlement (`managed_machine`), `server/internal/entitlement/`, `server/internal/featureflags/keys.go` (`ManagedMachine = "managed_machine"`)
+- Create: `server/internal/handler/managed_machine_fork.go` và test; Modify: `server/cmd/server/router_fork.go` và route golden
+
+**Interfaces — Produces:** `POST /api/managed-machine/ensure` → `{"status":"running"|"preparing"|"unavailable"|"failed","reason":string}` (`reason:"cap_reached"` khi đã chạm trần); gọi lại được; lượt chạy hỏng vì `model_cap_reached` được xếp lý do riêng `model_cap_reached`, không tự thử lại; runtime do máy này đăng ký có `metadata.managed_node = true`, không sửa, chia sẻ hay xóa được bởi người dùng.
+
+- [ ] **Step 1: Test hỏng:** cờ tắt → 404; gói không có quyền → `unavailable`; đủ quyền → gọi Fleet một lần; người thường không đổi được runtime được quản lý; lỗi `model_cap_reached` từ daemon được xếp đúng lý do và không tạo lượt thử lại; daemon của máy đăng ký runtime thì runtime được chia sẻ cho mọi thành viên.
+- [ ] **Step 2–4:** FAIL, cài, PASS: `go test ./internal/handler -run ManagedMachine ./internal/entitlement` và `go test ./cmd/server -run TestRouteTable`.
+- [ ] **Step 5: Commit** `feat(runtimes): request a managed machine for a workspace`
+
+### Task 7: Core và giao diện
+
+**Files:**
+- Modify: `packages/core/api/{client.fork.ts,schemas.fork.ts}`, `packages/core/simple/start-job.ts`
+- Create: `packages/core/simple/onboarding.ts` và test
+- Modify: `packages/views/simple/job-form.tsx`, `packages/views/onboarding/onboarding-flow.tsx`, `packages/views/runtimes/`, `packages/views/locales/*/simple.json`
+
+**Interfaces — Produces:**
+
+```ts
+ensureManagedMachine(): Promise<{ status: "running"|"preparing"|"unavailable"|"failed"; reason: string }>;
+// StartJobResult thêm: { kind: "preparing" } | { kind: "cap_reached" }
+export function simpleWorkspaceDraft(userName: string, attempt: number): { name: string; slug: string; issuePrefix: string };
+```
+
+- [ ] **Step 1: Test hỏng core:** không có runtime và `preparing` → `preparing`; `unavailable` → `no_machine` như giai đoạn 1; phản hồi hỏng dạng → `unavailable`; `simpleWorkspaceDraft` bỏ dấu tiếng Việt, hợp lệ với quy tắc slug, thêm hậu tố ở lần thử sau, tránh slug dành riêng.
+- [ ] **Step 2: Test hỏng views:** `preparing` hiện "Đang chuẩn bị máy làm việc", tự chạy tiếp khi runtime online, đúng một issue; quá 5 phút → báo và "Thử lại"; `cap_reached` → "Đã dùng hết mức của tháng này"; onboarding `simple` bỏ bước đặt tên workspace và kết nối máy; trang máy không có nút sửa, chia sẻ với máy được quản lý.
+- [ ] **Step 3–4:** FAIL, cài, PASS: `pnpm --filter @delegora/core exec vitest run simple && pnpm --filter @delegora/views exec vitest run simple onboarding runtimes locales && pnpm typecheck`.
+- [ ] **Step 5: Commit** `feat(app): onboard without connecting a machine`
+
+### Task 8: Console vận hành và số đo
+
+**Files:**
+- Create: `platform-management/internal/console/fleet.go` và test; `platform-management/console/src/screens/Fleet.tsx` và test
+- Modify: console routes, i18n, audit actions, metrics
+
+- [ ] **Step 1: Test hỏng:** danh sách máy; dừng và gỡ chỉ cho quản trị hệ thống; đặt trần được ghi vào nhật ký; số đo xuất hiện.
+- [ ] **Step 2–4:** FAIL, cài, PASS theo lệnh test của `platform-management` và console.
+- [ ] **Step 5: Commit** `feat(platform-console): manage nodes and model caps`
+
+### Task 9: Đầu cuối, tài liệu, nghiệm thu
+
+**Files:**
+- Create: `e2e/managed-machine.spec.ts`; `docs/specs/non-tech-experience/fleet-runbook.md`
+- Modify: `SELF_HOSTING_ADVANCED.md` (cách cấu hình Fleet, tùy chọn)
+
+- [ ] **Step 1:** E2E với driver giả đăng ký một runtime thật của môi trường phát triển: đăng ký mới → thẻ việc → "Đang chuẩn bị" → việc chạy.
+- [ ] **Step 2:** Diễn tập với Docker thật trên máy phát triển: một việc từ đầu đến kết quả qua cổng mô hình.
+- [ ] **Step 3:** Runbook: dựng máy chủ riêng, tường lửa, khóa, trần, xoay khóa, gỡ khẩn cấp. Không ghi địa chỉ hay giá trị thật.
+- [ ] **Step 4:** `make check`, test của `platform-management`, `pnpm sync:register --check` → sạch.
+- [ ] **Step 5: Commit** `test(e2e): cover the managed machine path`
+
+Bật cờ trên môi trường phục vụ khách là việc của người vận hành, sau khi đủ ba điều kiện ở spec mục 7.
