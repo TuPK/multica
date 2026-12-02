@@ -64,7 +64,7 @@ func RequireTrialActive(queries trialLookup, now func() time.Time) func(http.Han
 				next.ServeHTTP(w, r)
 				return
 			}
-			http.Error(w, `{"error":"`+trial.CodeExpired+`","code":"`+trial.CodeExpired+`"}`, http.StatusForbidden)
+			writeCodedError(w, http.StatusForbidden, trial.CodeExpired, "the trial has ended; choose a plan to continue")
 		})
 	}
 }

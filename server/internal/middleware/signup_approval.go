@@ -81,11 +81,13 @@ func RequireApprovedUser(queries approvalStatusLookup) func(http.Handler) http.H
 				next.ServeHTTP(w, r)
 				return
 			}
-			code := CodeAccountPendingApproval
+			// The error field is a sentence for a reader of the raw body; the
+			// clients switch on code and translate it.
+			code, msg := CodeAccountPendingApproval, "this account is waiting for approval"
 			if status == ApprovalStatusRejected {
-				code = CodeAccountRejected
+				code, msg = CodeAccountRejected, "this account was not approved"
 			}
-			http.Error(w, `{"error":"`+code+`","code":"`+code+`"}`, http.StatusForbidden)
+			writeCodedError(w, http.StatusForbidden, code, msg)
 		})
 	}
 }

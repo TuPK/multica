@@ -216,7 +216,7 @@ func (h *Handler) ApproveCLIDeviceLogin(w http.ResponseWriter, r *http.Request) 
 	}
 	code, ok := normalizeCLIUserCode(req.UserCode)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "invalid_code")
+		writeErrorCode(w, http.StatusBadRequest, "invalid_code", "the device code is not valid")
 		return
 	}
 

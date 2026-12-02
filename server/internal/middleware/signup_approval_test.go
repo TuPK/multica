@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -135,5 +136,27 @@ func TestRequireApprovedUser_LookupFailureFailsClosed(t *testing.T) {
 	code, _, reached := runApprovalGate(t, lookup, http.MethodGet, "/api/workspaces", true)
 	if code != http.StatusInternalServerError || reached {
 		t.Fatalf("lookup failure: status %d reached=%v", code, reached)
+	}
+}
+
+// The refusal body's error field is a sentence, and the code is in its own field.
+// The web client shows err.message, so a code in the error field reaches the user raw.
+func TestRequireApprovedUser_RefusalBodyCarriesASentenceNotTheCode(t *testing.T) {
+	for _, status := range []string{ApprovalStatusPending, ApprovalStatusRejected} {
+		lookup := &fakeApprovalLookup{status: status}
+		_, body, _ := runApprovalGate(t, lookup, http.MethodGet, "/api/workspaces/abc/issues", true)
+		var got struct {
+			Error string `json:"error"`
+			Code  string `json:"code"`
+		}
+		if err := json.Unmarshal([]byte(body), &got); err != nil {
+			t.Fatalf("%s: body %q is not JSON: %v", status, body, err)
+		}
+		if got.Error == "" || got.Error == got.Code {
+			t.Fatalf("%s: error field %q must be a sentence, not the code %q", status, got.Error, got.Code)
+		}
+		if got.Code == "" {
+			t.Fatalf("%s: code field is empty", status)
+		}
 	}
 }
