@@ -23,6 +23,7 @@ import { useDecideSignupApproval, useMe, useSignupApprovals } from "../api/hooks
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
 import { PageHeader } from "../components/PageHeader";
+import { DATA_TABLE_CLASS } from "../components/tableLayout";
 
 export interface SignupApprovalsProps {
   userRole?: StaffRole;
@@ -117,13 +118,13 @@ export function SignupApprovals({ userRole }: SignupApprovalsProps) {
               )}
 
               {!query.isLoading && !query.isError && users.length > 0 && (
-                <Table density="compact" dividers="rows" hasHover>
+                <Table density="compact" dividers="rows" hasHover className={DATA_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Email")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Name")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Signed up")}</TableHeaderCell>
-                      <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Email")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-32">{t("Name")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Signed up")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -138,7 +139,7 @@ export function SignupApprovals({ userRole }: SignupApprovalsProps) {
                             <Text type="supporting">{u.name || "—"}</Text>
                           </TableCell>
                           <TableCell>
-                            <Text type="supporting">{u.created_at || "—"}</Text>
+                            <Text type="supporting" className="whitespace-nowrap">{u.created_at || "—"}</Text>
                           </TableCell>
                           <TableCell className="text-right">
                             <RowActions

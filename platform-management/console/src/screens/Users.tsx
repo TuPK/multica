@@ -154,17 +154,17 @@ export function Users({ onSelectUser }: UsersProps) {
       {!isLoading && !isError && users.length > 0 && (
         <div className="space-y-4">
           <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
-            <Table density="balanced" dividers="rows" hasHover>
+            <Table density="balanced" dividers="rows" hasHover className="min-w-[1040px]">
               <TableHeader>
                 <TableRow isHeaderRow>
-                  {canExtendTrial && <TableHeaderCell className="w-12">{t("Select")}</TableHeaderCell>}
-                  <TableHeaderCell className="w-64">{t("Email")}</TableHeaderCell>
-                  <TableHeaderCell className="w-40">{t("Name")}</TableHeaderCell>
-                  <TableHeaderCell className="w-32">{t("Status")}</TableHeaderCell>
-                  <TableHeaderCell className="w-24 text-right">{t("Workspaces")}</TableHeaderCell>
-                  <TableHeaderCell className="w-40">{t("Created")}</TableHeaderCell>
-                  <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
-                  <TableHeaderCell className="w-20 text-right">{t("Action")}</TableHeaderCell>
+                  {canExtendTrial && <TableHeaderCell className="w-12 min-w-12">{t("Select")}</TableHeaderCell>}
+                  <TableHeaderCell className="min-w-60">{t("Email")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-40">{t("Name")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-32">{t("Status")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Created")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-36">{t("Trial")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -186,18 +186,18 @@ export function Users({ onSelectUser }: UsersProps) {
                       <div className="break-all font-mono text-caption text-muted-foreground">{user.id}</div>
                     </TableCell>
                     <TableCell>
-                      <Text type="body">{user.name || "-"}</Text>
+                      <Text type="body" className="block min-w-32 break-words">{user.name || "-"}</Text>
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={user.status} />
                     </TableCell>
                     <TableCell className="text-right">
-                      <Text type="body" hasTabularNumbers>
+                      <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                         {user.memberships_count}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {user.created_at ? new Date(user.created_at).toLocaleString() : "-"}
                       </Text>
                     </TableCell>

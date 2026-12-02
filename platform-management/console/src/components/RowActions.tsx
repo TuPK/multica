@@ -30,7 +30,7 @@ export function RowActions({ actions, label }: RowActionsProps): ReactNode {
 
   if (collapsed) {
     return (
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
         {actions.map((action) => {
           const Icon = action.icon;
           if (Icon) {
@@ -46,6 +46,7 @@ export function RowActions({ actions, label }: RowActionsProps): ReactNode {
                 isDisabled={action.disabled || action.busy}
                 isLoading={action.busy}
                 onClick={action.onSelect}
+                className="shrink-0"
               />
             );
           }
@@ -58,6 +59,7 @@ export function RowActions({ actions, label }: RowActionsProps): ReactNode {
               isDisabled={action.disabled || action.busy}
               isLoading={action.busy}
               onClick={action.onSelect}
+              className="shrink-0"
             />
           );
         })}

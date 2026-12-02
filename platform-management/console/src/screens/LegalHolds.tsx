@@ -32,6 +32,7 @@ import type { LegalHold, LegalHoldScopeKind } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
 import { PageHeader } from "../components/PageHeader";
+import { DATA_TABLE_CLASS } from "../components/tableLayout";
 
 export interface LegalHoldsProps {
   userRole?: StaffRole;
@@ -207,22 +208,22 @@ export function LegalHolds({ userRole }: LegalHoldsProps) {
               )}
 
               {!query.isLoading && !query.isError && holds.length > 0 && (
-                <Table density="compact" dividers="rows" hasHover>
+                <Table density="compact" dividers="rows" hasHover className={DATA_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Case reference")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Scope")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Reason")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Placed by")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                      <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Case reference")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Scope")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Reason")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Placed by")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {holds.map((hold) => (
                       <TableRow key={hold.id}>
                         <TableCell>
-                          <span className="font-mono text-body text-foreground">
+                          <span className="whitespace-nowrap font-mono text-body text-foreground">
                             {hold.case_ref || "—"}
                           </span>
                         </TableCell>

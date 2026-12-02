@@ -27,6 +27,7 @@ import { RowActions } from "../components/RowActions";
 import { StatusBadge } from "../components/StatusBadge";
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface DeletionRequestsProps {
   userRole?: StaffRole;
@@ -192,19 +193,19 @@ export function DeletionRequests({ userRole }: DeletionRequestsProps) {
       )}
 
       {!isLoading && !isError && requests.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table density="compact" dividers="rows" hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
-                <TableHeaderCell>{t("Target")}</TableHeaderCell>
-                <TableHeaderCell>{t("Kind")}</TableHeaderCell>
-                <TableHeaderCell>{t("Reason")}</TableHeaderCell>
-                <TableHeaderCell>{t("State")}</TableHeaderCell>
-                <TableHeaderCell>{t("Error")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Attempts")}</TableHeaderCell>
-                <TableHeaderCell>{t("Requested by")}</TableHeaderCell>
-                <TableHeaderCell>{t("Updated")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Target")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Kind")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Reason")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-32">{t("State")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Error")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-24 text-right">{t("Attempts")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Requested by")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Updated")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -229,7 +230,7 @@ export function DeletionRequests({ userRole }: DeletionRequestsProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Text type="body">{kindLabel(req.kind)}</Text>
+                      <Text type="body" className="whitespace-nowrap">{kindLabel(req.kind)}</Text>
                     </TableCell>
                     <TableCell>
                       <Text type="supporting">{req.reason || "—"}</Text>
@@ -241,7 +242,7 @@ export function DeletionRequests({ userRole }: DeletionRequestsProps) {
                       {req.error_code === "legal_hold" || req.error_code === "export_timeout" ? (
                         <StatusBadge status={req.error_code} />
                       ) : req.error_code ? (
-                        <span className="font-mono text-caption text-destructive">
+                        <span className="whitespace-nowrap font-mono text-caption text-destructive">
                           {req.error_code}
                         </span>
                       ) : (
@@ -249,7 +250,7 @@ export function DeletionRequests({ userRole }: DeletionRequestsProps) {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Text type="body" hasTabularNumbers>
+                      <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                         {req.attempts}
                       </Text>
                     </TableCell>
@@ -259,7 +260,7 @@ export function DeletionRequests({ userRole }: DeletionRequestsProps) {
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {req.updated_at ? new Date(req.updated_at).toLocaleString() : "—"}
                       </Text>
                     </TableCell>

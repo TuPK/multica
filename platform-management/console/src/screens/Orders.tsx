@@ -34,6 +34,7 @@ import {
 import type { StaffRole } from "../components/types";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface OrdersProps {
   userRole?: StaffRole;
@@ -211,20 +212,20 @@ export function Orders({ userRole }: OrdersProps) {
       )}
 
       {!isLoading && !isError && orders && orders.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table density="compact" dividers="rows" hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
-                <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                <TableHeaderCell>{t("Kind")}</TableHeaderCell>
-                <TableHeaderCell>{t("Transfer Code")}</TableHeaderCell>
-                <TableHeaderCell>{t("Plan & Seats")}</TableHeaderCell>
-                <TableHeaderCell>{t("Total (incl. VAT)")}</TableHeaderCell>
-                <TableHeaderCell>{t("Buyer Email")}</TableHeaderCell>
-                <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                <TableHeaderCell>{t("E-invoice")}</TableHeaderCell>
-                <TableHeaderCell>{t("Expiry")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Workspace")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Kind")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Transfer Code")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Plan & Seats")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-40">{t("Total (incl. VAT)")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-40">{t("Buyer Email")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("E-invoice")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Expiry")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -255,7 +256,7 @@ export function Orders({ userRole }: OrdersProps) {
                       />
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1.5 font-mono text-body font-semibold">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap font-mono text-body font-semibold">
                         <span>{order.transfer_code}</span>
                         <Button
                           label={t("Copy transfer code")}
@@ -275,18 +276,18 @@ export function Orders({ userRole }: OrdersProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Text type="body" weight="medium" as="div" className="capitalize">
+                      <Text type="body" weight="medium" as="div" className="capitalize whitespace-nowrap">
                         {order.plan_key} &bull; {order.interval}
                       </Text>
-                      <Text type="supporting" hasTabularNumbers as="div">
+                      <Text type="supporting" hasTabularNumbers as="div" className="whitespace-nowrap">
                         {order.seats} {t("seats")}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="body" weight="medium" hasTabularNumbers as="div">
+                      <Text type="body" weight="medium" hasTabularNumbers as="div" className="whitespace-nowrap">
                         {formatMinorAmount(totalAmount, order.currency)}
                       </Text>
-                      <Text type="supporting" hasTabularNumbers as="div">
+                      <Text type="supporting" hasTabularNumbers as="div" className="whitespace-nowrap">
                         {t("Net:")} {formatMinorAmount(order.amount, order.currency)} {t("+ VAT:")} {formatMinorAmount(order.vat_amount, order.currency)}
                       </Text>
                     </TableCell>
@@ -311,7 +312,7 @@ export function Orders({ userRole }: OrdersProps) {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {order.expires_at ? new Date(order.expires_at).toLocaleString() : "-"}
                       </Text>
                     </TableCell>
@@ -410,17 +411,17 @@ export function Orders({ userRole }: OrdersProps) {
           )}
 
           {!historyLoading && !historyIsError && sortedHistory.length > 0 && (
-            <Card padding={0} className="overflow-x-auto">
+            <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
               <Table density="compact" dividers="rows" hasHover>
                 <TableHeader>
                   <TableRow isHeaderRow>
-                    <TableHeaderCell>{t("Revision")}</TableHeaderCell>
-                    <TableHeaderCell>{t("State")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Invoice number")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Buyer")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Attempts")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Last error")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Updated")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-20">{t("Revision")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-28">{t("State")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-36">{t("Invoice number")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-36">{t("Buyer")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-24">{t("Attempts")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-32">{t("Last error")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-44">{t("Updated")}</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -430,7 +431,7 @@ export function Orders({ userRole }: OrdersProps) {
                     return (
                       <TableRow key={item.revision}>
                         <TableCell>
-                          <Text type="code" color="secondary">
+                          <Text type="code" color="secondary" className="whitespace-nowrap">
                             {t("rev")} {item.revision}
                           </Text>
                         </TableCell>
@@ -478,7 +479,7 @@ export function Orders({ userRole }: OrdersProps) {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Text type="supporting" hasTabularNumbers>
+                          <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                             {item.updated_at ? new Date(item.updated_at).toLocaleString() : "—"}
                           </Text>
                         </TableCell>

@@ -29,6 +29,7 @@ import {
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
 import { PageHeader } from "../components/PageHeader";
+import { DATA_TABLE_CLASS } from "../components/tableLayout";
 
 export interface ApprovalsProps {
   userRole?: StaffRole;
@@ -134,15 +135,15 @@ export function Approvals({ userRole }: ApprovalsProps) {
               )}
 
               {!query.isLoading && !query.isError && approvals.length > 0 && (
-                <Table density="compact" dividers="rows" hasHover>
+                <Table density="compact" dividers="rows" hasHover className={DATA_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Target")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Kind")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Reason")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Requested by")}</TableHeaderCell>
-                      <TableHeaderCell>{t("State")}</TableHeaderCell>
-                      <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Target")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-28">{t("Kind")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Reason")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Requested by")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-28">{t("State")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -165,7 +166,7 @@ export function Approvals({ userRole }: ApprovalsProps) {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Text type="body">{req.kind}</Text>
+                            <Text type="body" className="whitespace-nowrap">{req.kind}</Text>
                           </TableCell>
                           <TableCell>
                             <Text type="supporting">{req.reason || "—"}</Text>

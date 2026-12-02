@@ -206,6 +206,42 @@
     background-color: var(--color-accent-muted);
   }
 
+  /* Make horizontally scrollable tables visibly recognizable via a thin
+     scrollbar and subtle edge shadows when content overflows inline. */
+  [data-astryx-theme="neutral"] .astryx-table-scroll-wrapper[data-scrollable-inline="true"] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-emphasized) transparent;
+  }
+
+  [data-astryx-theme="neutral"] .astryx-table-scroll-wrapper[data-scrollable-inline="true"]:not([data-scroll-inline-end="true"]) {
+    box-shadow: inset -12px 0 12px -12px color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+  }
+
+  [data-astryx-theme="neutral"] .astryx-card:has(> .astryx-table-scroll-wrapper[data-scrollable-inline="true"]) {
+    position: relative;
+  }
+
+  [data-astryx-theme="neutral"] .astryx-card:has(> .astryx-table-scroll-wrapper[data-scrollable-inline="true"]:not([data-scroll-inline-start="true"]))::before,
+  [data-astryx-theme="neutral"] .astryx-card:has(> .astryx-table-scroll-wrapper[data-scrollable-inline="true"]:not([data-scroll-inline-end="true"]))::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  [data-astryx-theme="neutral"] .astryx-card:has(> .astryx-table-scroll-wrapper[data-scrollable-inline="true"]:not([data-scroll-inline-start="true"]))::before {
+    left: 0;
+    background: linear-gradient(to right, color-mix(in srgb, var(--color-text-primary) 8%, transparent), transparent);
+  }
+
+  [data-astryx-theme="neutral"] .astryx-card:has(> .astryx-table-scroll-wrapper[data-scrollable-inline="true"]:not([data-scroll-inline-end="true"]))::after {
+    right: 0;
+    background: linear-gradient(to left, color-mix(in srgb, var(--color-text-primary) 10%, transparent), transparent);
+  }
+
   /* Subtle geometric blue-white backdrop for the Console sign-in screen,
      derived from active Astryx tokens so blue-white, light, and dark themes
      all stay readable without hardcoded colors. */

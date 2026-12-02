@@ -24,6 +24,7 @@ import { useCreateManagedAgentPricing, useManagedAgentPricing } from "../api/hoo
 import type { ManagedAgentPricing } from "../api/schemas";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 import { errorStatus, getManagedAgentErrorMessage } from "./ManagedAgentDialogs";
 
 // FX and the multiplier are stored with at most this many decimal places.
@@ -77,7 +78,7 @@ function NotSet() {
 function ValueCell({ value, format }: { value: number | null; format: (value: number) => string }) {
   if (value === null) return <NotSet />;
   return (
-    <Text type="supporting" hasTabularNumbers>
+    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
       {format(value)}
     </Text>
   );
@@ -261,24 +262,24 @@ export function ManagedAgentPricing() {
         )}
 
         {!isLoading && !isError && rows.length > 0 && (
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="balanced" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("Effective from (UTC)")}</TableHeaderCell>
-                  <TableHeaderCell>{t("State")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("FX rate (VND per USD)")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Multiplier")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Floor")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Monthly fee")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Notice days")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Effective from (UTC)")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28">{t("State")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-32 text-right">{t("FX rate (VND per USD)")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-24 text-right">{t("Multiplier")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28 text-right">{t("Floor")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28 text-right">{t("Monthly fee")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28 text-right">{t("Notice days")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row: ManagedAgentPricing) => (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <Text type="code" hasTabularNumbers>
+                      <Text type="code" hasTabularNumbers className="whitespace-nowrap">
                         {row.effective_from}
                       </Text>
                     </TableCell>

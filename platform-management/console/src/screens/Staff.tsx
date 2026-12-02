@@ -30,6 +30,7 @@ import {
   type SettableStaffRole } from "../api/hooks";
 import type { StaffMember } from "../components/types";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 const STAFF_ROLE_ITEMS: Array<{ value: SettableStaffRole; label: string }> = [
   { value: "support", label: "Support" },
@@ -201,16 +202,16 @@ export function Staff() {
       )}
 
       {!isLoading && !isError && staffList.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table density="balanced" dividers="rows" hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
-                <TableHeaderCell>{t("Email")}</TableHeaderCell>
-                <TableHeaderCell>{t("Role")}</TableHeaderCell>
-                <TableHeaderCell>{t("Tenant")}</TableHeaderCell>
-                <TableHeaderCell>{t("Created By")}</TableHeaderCell>
-                <TableHeaderCell>{t("Created At")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-48">{t("Email")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Role")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Tenant")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Created By")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Created At")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -237,7 +238,7 @@ export function Staff() {
                       <Text type="supporting">{member.created_by || t("System")}</Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {member.created_at ? new Date(member.created_at).toLocaleString() : "-"}
                       </Text>
                     </TableCell>

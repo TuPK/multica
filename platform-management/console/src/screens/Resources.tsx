@@ -34,6 +34,7 @@ import {
 import type { StaffRole } from "../components/types";
 import { formatBytes } from "./Tenants";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface ResourcesProps {
   onSelectTenant?: (tenantId: string) => void;
@@ -274,16 +275,16 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                       isCompact
                     />
                   ) : (
-                    <Card padding={0} className="overflow-x-auto">
+                    <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                       <Table density="compact" dividers="rows" hasHover>
                         <TableHeader>
                           <TableRow isHeaderRow>
-                            <TableHeaderCell>{t("Tenant")}</TableHeaderCell>
-                            <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                            <TableHeaderCell>{t("Resource")}</TableHeaderCell>
-                            <TableHeaderCell className="text-right">{t("Used / Limit")}</TableHeaderCell>
-                            <TableHeaderCell className="w-40">{t("Usage")}</TableHeaderCell>
-                            <TableHeaderCell>{t("Status")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-36">{t("Tenant")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-36">{t("Workspace")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-28">{t("Resource")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-32 text-right">{t("Used / Limit")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-36 w-40">{t("Usage")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -333,10 +334,10 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  <Text type="body">{resourceTypeLabel(row.type)}</Text>
+                                  <Text type="body" className="whitespace-nowrap">{resourceTypeLabel(row.type)}</Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {formatResourceAmount(row.type, row.used)} /{" "}
                                     {formatResourceLimit(row.type, row.limit)}
                                     {pct !== null ? ` (${pct}%)` : ""}
@@ -383,19 +384,19 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                     />
                   ) : (
                     <div className="space-y-4">
-                      <Card padding={0} className="overflow-x-auto">
+                      <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                         <Table density="compact" dividers="rows" hasHover>
                           <TableHeader>
                             <TableRow isHeaderRow>
-                              <TableHeaderCell>{t("Tenant")}</TableHeaderCell>
-                              <TableHeaderCell>{t("Plan")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Workspaces")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Members")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Agents")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Runtimes")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Issues")}</TableHeaderCell>
-                              <TableHeaderCell className="text-right">{t("Storage")}</TableHeaderCell>
-                              <TableHeaderCell>{t("Status")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-44">{t("Tenant")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-20">{t("Plan")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-24 text-right">{t("Members")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-20 text-right">{t("Agents")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-24 text-right">{t("Runtimes")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-20 text-right">{t("Issues")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-24 text-right">{t("Storage")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -415,35 +416,35 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                                   )}
                                 </TableCell>
                                 <TableCell>
-                                  <Text type="code">{row.best_plan_key || "-"}</Text>
+                                  <Text type="code" className="whitespace-nowrap">{row.best_plan_key || "-"}</Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {row.workspace_count.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {row.members.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {row.agents.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {row.runtimes.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {row.issues_total.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {formatBytes(row.storage_bytes)}
                                   </Text>
                                 </TableCell>
@@ -477,14 +478,14 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                 {byPlan.length > 0 && (
                   <Section className="space-y-4">
                     <Heading level={3}>{t("Usage by Plan")}</Heading>
-                    <Card padding={0} className="overflow-x-auto">
+                    <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                       <Table density="compact" dividers="rows" hasHover>
                         <TableHeader>
                           <TableRow isHeaderRow>
-                            <TableHeaderCell>{t("Plan")}</TableHeaderCell>
-                            <TableHeaderCell className="text-right">{t("Tenants")}</TableHeaderCell>
-                            <TableHeaderCell className="text-right">{t("Workspaces")}</TableHeaderCell>
-                            <TableHeaderCell>{t("Totals")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-24">{t("Plan")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-24 text-right">{t("Tenants")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-56">{t("Totals")}</TableHeaderCell>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -498,17 +499,17 @@ export function Resources({ onSelectTenant, onSelectWorkspace, userRole }: Resou
                             return (
                               <TableRow key={planRow.plan_key}>
                                 <TableCell>
-                                  <Text type="code" weight="medium">
+                                  <Text type="code" weight="medium" className="whitespace-nowrap">
                                     {planRow.plan_key || "-"}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {planRow.tenant_count.toLocaleString()}
                                   </Text>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Text type="body" hasTabularNumbers>
+                                  <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                     {planRow.workspace_count.toLocaleString()}
                                   </Text>
                                 </TableCell>

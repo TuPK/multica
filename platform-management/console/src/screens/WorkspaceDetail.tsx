@@ -57,6 +57,7 @@ import {
   type WorkspaceUsageUnpaidOrder } from "../api/schemas";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 export function formatWorkspaceConflictError(err: unknown, fallback: string): string {
   if (err instanceof PlatformApiError) {
@@ -200,7 +201,7 @@ function MonthlyUsageSection({
                 {t("No rated usage rows for this month.")}
               </Text>
             ) : (
-              <Card padding={0} className="overflow-x-auto">
+              <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                 <Table
                   data={usageData.rows}
                   idKey={(row) => `${row.day}-${row.meter}`}
@@ -213,7 +214,7 @@ function MonthlyUsageSection({
                       header: t("Day"),
                       width: proportional(1, { minWidth: 110 }),
                       renderCell: (row) => (
-                        <Text type="code" hasTabularNumbers>
+                        <Text type="code" hasTabularNumbers className="whitespace-nowrap">
                           {row.day}
                         </Text>
                       ) },
@@ -221,7 +222,7 @@ function MonthlyUsageSection({
                       key: "meter",
                       header: t("Meter"),
                       width: proportional(1.2, { minWidth: 130 }),
-                      renderCell: (row) => <Text type="code">{row.meter}</Text> },
+                      renderCell: (row) => <Text type="code" className="whitespace-nowrap">{row.meter}</Text> },
                     {
                       key: "quantity",
                       header: t("Quantity"),
@@ -229,6 +230,7 @@ function MonthlyUsageSection({
                       align: "end",
                       renderCell: (row) => (
                         <span
+                          className="whitespace-nowrap"
                           title={row.meter === "storage_bytes" ? t("{0} bytes", row.quantity.toLocaleString()) : undefined}
                         >
                           <Text type="body" hasTabularNumbers>
@@ -242,7 +244,7 @@ function MonthlyUsageSection({
                       width: proportional(1, { minWidth: 120 }),
                       align: "end",
                       renderCell: (row) => (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {row.unit_price.toLocaleString()} / {row.per.toLocaleString()}
                         </Text>
                       ) },
@@ -252,7 +254,7 @@ function MonthlyUsageSection({
                       width: pixel(90),
                       align: "end",
                       renderCell: (row) => (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {row.discount_pct > 0 ? `${row.discount_pct}%` : "-"}
                         </Text>
                       ) },
@@ -262,7 +264,7 @@ function MonthlyUsageSection({
                       width: proportional(1, { minWidth: 110 }),
                       align: "end",
                       renderCell: (row) => (
-                        <Text type="body" weight="medium" hasTabularNumbers>
+                        <Text type="body" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                           {row.net_amount.toLocaleString()}
                         </Text>
                       ) },
@@ -298,7 +300,7 @@ function MonthlyUsageSection({
                 {t("No unpaid usage orders.")}
               </Text>
             ) : (
-              <Card padding={0} className="overflow-x-auto">
+              <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                 <Table
                   data={usageData.unpaid_orders}
                   idKey="id"
@@ -314,9 +316,9 @@ function MonthlyUsageSection({
                     {
                       key: "period_start",
                       header: t("Period"),
-                      width: proportional(1.8, { minWidth: 170 }),
+                      width: proportional(1.8, { minWidth: 185 }),
                       renderCell: (order) => (
-                        <Text type="code" color="secondary" hasTabularNumbers>
+                        <Text type="code" color="secondary" hasTabularNumbers className="whitespace-nowrap">
                           {order.period_start && order.period_end
                             ? `${order.period_start.slice(0, 10)} – ${order.period_end.slice(0, 10)}`
                             : "-"}
@@ -325,9 +327,9 @@ function MonthlyUsageSection({
                     {
                       key: "created_at",
                       header: t("Created"),
-                      width: proportional(1.5, { minWidth: 150 }),
+                      width: proportional(1.5, { minWidth: 165 }),
                       renderCell: (order) => (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {order.created_at ? new Date(order.created_at).toLocaleString() : "-"}
                         </Text>
                       ) },
@@ -337,7 +339,7 @@ function MonthlyUsageSection({
                       width: proportional(1, { minWidth: 100 }),
                       align: "end",
                       renderCell: (order) => (
-                        <Text type="body" weight="medium" hasTabularNumbers>
+                        <Text type="body" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                           {order.amount.toLocaleString()}
                         </Text>
                       ) },
@@ -347,7 +349,7 @@ function MonthlyUsageSection({
                       width: proportional(1, { minWidth: 90 }),
                       align: "end",
                       renderCell: (order) => (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {order.vat_amount.toLocaleString()}
                         </Text>
                       ) },
@@ -1077,7 +1079,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
               />
             )}
             {!memberRequestsLoading && !memberRequestsError && memberRequests.length > 0 && (
-              <Card padding={0} className="overflow-x-auto">
+              <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                 <Table
                   data={memberRequests}
                   idKey="id"
@@ -1121,16 +1123,16 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                       header: t("Attempts"),
                       width: pixel(90),
                       renderCell: (req: MemberRequest) => (
-                        <Text type="body" hasTabularNumbers>
+                        <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                           {req.attempts}
                         </Text>
                       ) },
                     {
                       key: "created_at",
                       header: t("Requested"),
-                      width: proportional(1.2, { minWidth: 160 }),
+                      width: proportional(1.2, { minWidth: 165 }),
                       renderCell: (req: MemberRequest) => (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {req.created_at ? new Date(req.created_at).toLocaleString() : "—"}
                         </Text>
                       ) },
@@ -1174,7 +1176,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
             isCompact
           />
         ) : (
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table
               data={workspace.recent_orders}
               idKey="id"
@@ -1185,9 +1187,9 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                 {
                   key: "created_at",
                   header: t("Time"),
-                  width: proportional(1.4, { minWidth: 160 }),
+                  width: proportional(1.4, { minWidth: 165 }),
                   renderCell: (order: Order) => (
-                    <Text type="supporting" hasTabularNumbers>
+                    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                       {order.created_at ? new Date(order.created_at).toLocaleString() : "-"}
                     </Text>
                   ) },
@@ -1196,7 +1198,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                   header: t("Transfer Code"),
                   width: proportional(1.4, { minWidth: 150 }),
                   renderCell: (order: Order) => (
-                    <Text type="code" weight="semibold">
+                    <Text type="code" weight="semibold" className="whitespace-nowrap">
                       {order.transfer_code}
                     </Text>
                   ) },
@@ -1205,7 +1207,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                   header: t("Plan & Seats"),
                   width: proportional(2, { minWidth: 180 }),
                   renderCell: (order: Order) => (
-                    <Text type="body" className="capitalize">
+                    <Text type="body" className="capitalize whitespace-nowrap">
                       {order.plan_key} &bull; {order.seats} {t("seats (")}{order.interval})
                     </Text>
                   ) },
@@ -1214,7 +1216,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                   header: t("Total (incl. VAT)"),
                   width: proportional(1.2, { minWidth: 150 }),
                   renderCell: (order: Order) => (
-                    <Text type="body" weight="medium" hasTabularNumbers>
+                    <Text type="body" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                       {formatMinorAmount(order.amount + order.vat_amount, order.currency)}
                     </Text>
                   ) },
@@ -1241,7 +1243,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
             isCompact
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className={DATA_TABLE_CARD_CLASS}>
             <Table
               data={statusHistoryRows}
               idKey="key"
@@ -1252,9 +1254,9 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                 {
                   key: "created_at",
                   header: t("When"),
-                  width: proportional(1.4, { minWidth: 160 }),
+                  width: proportional(1.4, { minWidth: 165 }),
                   renderCell: (row) => (
-                    <Text type="supporting" hasTabularNumbers>
+                    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                       {row.created_at
                         ? new Date(row.created_at).toLocaleString()
                         : "-"}
@@ -1308,7 +1310,7 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
           />
         )}
         {!auditLoading && auditEvents.length > 0 && (
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table
               data={auditEvents}
               idKey="id"
@@ -1319,9 +1321,9 @@ export function WorkspaceDetail({ workspaceId, onBack, backLabel = t("Back to te
                 {
                   key: "created_at",
                   header: t("Time"),
-                  width: proportional(1.4, { minWidth: 160 }),
+                  width: proportional(1.4, { minWidth: 165 }),
                   renderCell: (event: AuditEvent) => (
-                    <Text type="supporting" hasTabularNumbers>
+                    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                       {event.created_at ? new Date(event.created_at).toLocaleString() : "-"}
                     </Text>
                   ) },

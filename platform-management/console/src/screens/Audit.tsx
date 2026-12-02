@@ -20,6 +20,7 @@ import { useAuditEvents, useExportAudit, useMe, type AuditFilters } from "../api
 import { CATALOG_ACTIONS } from "../components/types";
 import type { AuditEvent } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 const MAX_EXPORT_RANGE_MS = 31 * 24 * 60 * 60 * 1000;
 
@@ -285,7 +286,7 @@ export function Audit() {
 
       {!isLoading && !isError && events.length > 0 && (
         <div className="space-y-4">
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table
               data={events}
               idKey="id"
@@ -296,9 +297,9 @@ export function Audit() {
                 {
                   key: "created_at",
                   header: t("Time"),
-                  width: proportional(1.2, { minWidth: 140 }),
+                  width: proportional(1.2, { minWidth: 160 }),
                   renderCell: (event) => (
-                    <Text type="supporting" hasTabularNumbers>
+                    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                       {event.created_at ? new Date(event.created_at).toLocaleString() : "-"}
                     </Text>
                   ) },

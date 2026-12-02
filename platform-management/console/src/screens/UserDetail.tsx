@@ -41,6 +41,7 @@ import {
 import { MEMBER_ROLES, type AuditEvent } from "../api/schemas";
 import type { Membership, StaffRole } from "../components/types";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface UserDetailProps {
   userId: string;
@@ -350,15 +351,15 @@ export function UserDetail({
             isCompact
           />
         ) : (
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="compact" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("Workspace Name")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Role")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Workspace ID")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Workspace Name")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28">{t("Role")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Workspace ID")}</TableHeaderCell>
                   {hasMembershipActions && (
-                    <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
                   )}
                 </TableRow>
               </TableHeader>
@@ -376,7 +377,7 @@ export function UserDetail({
                         <StatusBadge status={membership.role} />
                       </TableCell>
                       <TableCell>
-                        <Text type="code" color="secondary">
+                        <Text type="code" color="secondary" className="whitespace-nowrap">
                           {membership.workspace_id}
                         </Text>
                       </TableCell>
@@ -444,15 +445,15 @@ export function UserDetail({
           <Divider />
           <Section variant="transparent" padding={0} className="space-y-4">
             <Heading level={3}>{t("Workspace Resource Allocation")}</Heading>
-            <Card padding={0} className="overflow-x-auto">
+            <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
               <Table density="compact" dividers="rows" hasHover>
                 <TableHeader>
                   <TableRow isHeaderRow>
-                    <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Role")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Seat")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Workspace seats")}</TableHeaderCell>
-                    <TableHeaderCell>{t("Limits & usage")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-40">{t("Workspace")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-28">{t("Role")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-24">{t("Seat")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-32">{t("Workspace seats")}</TableHeaderCell>
+                    <TableHeaderCell className="min-w-48">{t("Limits & usage")}</TableHeaderCell>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -467,12 +468,12 @@ export function UserDetail({
                         <StatusBadge status={item.member_role} />
                       </TableCell>
                       <TableCell>
-                        <Text type="supporting">
+                        <Text type="supporting" className="whitespace-nowrap">
                           {item.occupies_seat ? t("Occupied") : t("Exempt")}
                         </Text>
                       </TableCell>
                       <TableCell>
-                        <Text type="body" hasTabularNumbers>
+                        <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                           {item.seats_used !== null && item.seats_purchased !== null
                             ? `${item.seats_used} / ${item.seats_purchased}`
                             : "-"}
@@ -504,26 +505,26 @@ export function UserDetail({
                 isCompact
               />
             ) : (
-              <Card padding={0} className="overflow-x-auto">
+              <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                 <Table density="compact" dividers="rows" hasHover>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Time")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Action")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Actor")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Target")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Time")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-40">{t("Action")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Actor")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Target")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {auditEvents.map((ev) => (
                       <TableRow key={ev.id}>
                         <TableCell>
-                          <Text type="supporting" hasTabularNumbers>
+                          <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                             {ev.created_at ? new Date(ev.created_at).toLocaleString() : "-"}
                           </Text>
                         </TableCell>
                         <TableCell>
-                          <Text type="code">{ev.action}</Text>
+                          <Text type="code" className="whitespace-nowrap">{ev.action}</Text>
                         </TableCell>
                         <TableCell>
                           <Text type="body">{ev.actor_label || ev.actor_id || "-"}</Text>

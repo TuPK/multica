@@ -15,7 +15,10 @@ describe("RowActions", () => {
     render(<RowActions label="plan Pro" actions={[{ label: "Edit", onSelect: onEdit }]} />);
 
     expect(screen.queryByRole("button", { name: "Actions for plan Pro" })).toBeNull();
-    screen.getByRole("button", { name: "Edit" }).click();
+    const editBtn = screen.getByRole("button", { name: "Edit" });
+    expect(editBtn.parentElement).toHaveClass("whitespace-nowrap");
+    expect(editBtn).toHaveClass("shrink-0");
+    editBtn.click();
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
 

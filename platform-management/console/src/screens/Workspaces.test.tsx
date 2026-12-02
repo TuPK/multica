@@ -211,4 +211,42 @@ describe("Workspaces screen", () => {
       unmount();
     }
   });
+
+  it("keeps date, plan, trial, and member cells nowrap inside a horizontally scrollable table", () => {
+    const inThreeDays = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    mockUseWorkspaces.mockReturnValue({
+      data: [{ ...sampleWorkspaces[0], trial_ends_at: inThreeDays }, sampleWorkspaces[1]],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+      fetchNextPage: mockFetchNextPage,
+      isFetchingNextPage: false,
+    });
+
+    render(<Workspaces onSelectWorkspace={vi.fn()} userRole="system_admin" />);
+
+    const table = screen.getByRole("table");
+    const tableCard = table.closest(".astryx-card");
+    expect(tableCard).not.toBeNull();
+    expect(tableCard).toHaveClass("overflow-x-auto");
+    expect(tableCard).toHaveClass("[&_th]:whitespace-nowrap");
+    expect(tableCard).toHaveClass("[&_td]:[word-break:normal]");
+    expect(table.closest(".astryx-table-scroll-wrapper")).not.toBeNull();
+    expect(table.className).toMatch(/\bmin-w-/);
+
+    const betaRow = screen.getByText("Beta Sandbox").closest("tr") as HTMLElement;
+    expect(within(betaRow).getByText("free")).toHaveClass("whitespace-nowrap");
+    expect(within(betaRow).getByText("2")).toHaveClass("whitespace-nowrap");
+
+    const createdText = new Date(sampleWorkspaces[1]!.created_at).toLocaleString();
+    expect(within(betaRow).getByText(createdText)).toHaveClass("whitespace-nowrap");
+
+    const acmeRow = screen.getByText("Acme Core").closest("tr") as HTMLElement;
+    expect(within(acmeRow).getByText("3 days left")).toHaveClass("whitespace-nowrap");
+
+    expect(screen.getByRole("columnheader", { name: "Created" })).toHaveClass("min-w-44");
+    expect(screen.getByRole("columnheader", { name: "Plan" })).toHaveClass("min-w-20");
+    expect(screen.getByRole("columnheader", { name: "Trial" })).toHaveClass("min-w-32");
+  });
 });

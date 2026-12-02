@@ -28,6 +28,7 @@ import {
 import type { AuditEvent } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface RuntimeDetailProps {
   runtimeId: string;
@@ -253,22 +254,22 @@ export function RuntimeDetail({
                   isCompact
                 />
               ) : (
-                <Card padding={0} className="overflow-x-auto">
+                <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                   <Table density="compact" dividers="rows" hasHover>
                     <TableHeader>
                       <TableRow isHeaderRow>
-                        <TableHeaderCell>{t("Task ID")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Error")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Created")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Completed")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("Task ID")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-32">{t("Status")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-24">{t("Error")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("Created")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("Completed")}</TableHeaderCell>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {runtime.tasks.map((task: RuntimeTask) => (
                         <TableRow key={task.id}>
                           <TableCell>
-                            <Text type="code">{task.id}</Text>
+                            <Text type="code" className="whitespace-nowrap">{task.id}</Text>
                           </TableCell>
                           <TableCell>
                             <StatusBadge status={task.status} />
@@ -281,14 +282,14 @@ export function RuntimeDetail({
                             )}
                           </TableCell>
                           <TableCell>
-                            <Text type="supporting" hasTabularNumbers>
+                            <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                               {task.created_at
                                 ? new Date(task.created_at).toLocaleString()
                                 : "-"}
                             </Text>
                           </TableCell>
                           <TableCell>
-                            <Text type="supporting" hasTabularNumbers>
+                            <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                               {task.completed_at
                                 ? new Date(task.completed_at).toLocaleString()
                                 : "-"}
@@ -311,21 +312,21 @@ export function RuntimeDetail({
                   isCompact
                 />
               ) : (
-                <Card padding={0} className="overflow-x-auto">
+                <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                   <Table density="compact" dividers="rows" hasHover>
                     <TableHeader>
                       <TableRow isHeaderRow>
-                        <TableHeaderCell>{t("When")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Actor")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Action")}</TableHeaderCell>
-                        <TableHeaderCell>{t("Reason")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("When")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-40">{t("Actor")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("Action")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-44">{t("Reason")}</TableHeaderCell>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {runtime.audit_events.map((ev: AuditEvent) => (
                         <TableRow key={ev.id}>
                           <TableCell>
-                            <Text type="supporting" hasTabularNumbers>
+                            <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                               {ev.created_at
                                 ? new Date(ev.created_at).toLocaleString()
                                 : "-"}

@@ -33,6 +33,7 @@ import type { QuotaRequest } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
 import { PageHeader } from "../components/PageHeader";
+import { DATA_TABLE_CLASS } from "../components/tableLayout";
 
 export interface QuotaRequestsProps {
   userRole?: StaffRole;
@@ -207,17 +208,17 @@ export function QuotaRequests({ userRole }: QuotaRequestsProps) {
               )}
 
               {!query.isLoading && !query.isError && requests.length > 0 && (
-                <Table density="compact" dividers="rows" hasHover>
+                <Table density="compact" dividers="rows" hasHover className={DATA_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell>{t("Gate")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Quota")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Reason")}</TableHeaderCell>
-                      <TableHeaderCell>{t("Requested by")}</TableHeaderCell>
-                      <TableHeaderCell>{t("State")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-28">{t("Gate")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-44">{t("Workspace")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Quota")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Reason")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Requested by")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-28">{t("State")}</TableHeaderCell>
                       {canDecide && (
-                        <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>
+                        <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>
                       )}
                     </TableRow>
                   </TableHeader>
@@ -225,7 +226,7 @@ export function QuotaRequests({ userRole }: QuotaRequestsProps) {
                     {requests.map((req) => (
                       <TableRow key={req.id}>
                         <TableCell>
-                          <span className="font-mono text-body text-foreground">{req.gate}</span>
+                          <span className="whitespace-nowrap font-mono text-body text-foreground">{req.gate}</span>
                         </TableCell>
                         <TableCell>
                           <div className="min-w-0">
@@ -240,7 +241,7 @@ export function QuotaRequests({ userRole }: QuotaRequestsProps) {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Text type="body" hasTabularNumbers>
+                          <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                             {req.current_value ?? "—"} {"->"} {req.requested_value ?? "—"}
                             {req.approved_value !== null ? t(" (approved {0})", req.approved_value) : ""}
                           </Text>

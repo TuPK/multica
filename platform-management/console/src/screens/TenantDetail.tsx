@@ -405,14 +405,14 @@ export function TenantDetail({
                 <Table density="balanced" dividers="rows" hasHover>
                   <TableHeader>
                     <TableRow isHeaderRow>
-                      <TableHeaderCell className="w-52">{t("Workspace")}</TableHeaderCell>
-                      <TableHeaderCell className="w-20">{t("Plan")}</TableHeaderCell>
-                      <TableHeaderCell className="w-36">{t("Status")}</TableHeaderCell>
-                      <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
-                      <TableHeaderCell className="w-20 text-right">{t("Members")}</TableHeaderCell>
-                      <TableHeaderCell className="w-40">{t("Owner")}</TableHeaderCell>
-                      <TableHeaderCell className="w-48">{t("Usage")}</TableHeaderCell>
-                      <TableHeaderCell className="w-56 text-right">{t("Action")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-48">{t("Workspace")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-20">{t("Plan")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-36">{t("Status")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-32">{t("Trial")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-24 text-right">{t("Members")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-40">{t("Owner")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-48">{t("Usage")}</TableHeaderCell>
+                      <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -423,7 +423,7 @@ export function TenantDetail({
                           <div className="break-all font-mono text-caption text-muted-foreground">{workspace.slug}</div>
                         </TableCell>
                         <TableCell>
-                          <Text type="supporting">{workspace.plan_key || "-"}</Text>
+                          <Text type="supporting" className="whitespace-nowrap">{workspace.plan_key || "-"}</Text>
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={workspace.status} />
@@ -432,7 +432,7 @@ export function TenantDetail({
                           <TrialCell endsAt={workspace.trial_ends_at} />
                         </TableCell>
                         <TableCell className="text-right">
-                          <Text type="body" hasTabularNumbers>
+                          <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                             {workspace.member_count}
                           </Text>
                         </TableCell>
@@ -659,13 +659,13 @@ export function TenantDetail({
                   {resourcesData.workspaces.length > 0 && (
                     <Section variant="transparent" padding={0} className="space-y-3">
                       <Heading level={3}>{t("By Workspace")}</Heading>
-                      <Card padding={0} className="overflow-x-auto">
+                      <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                         <Table density="compact" dividers="rows" hasHover>
                           <TableHeader>
                             <TableRow isHeaderRow>
-                              <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                              <TableHeaderCell>{t("Plan")}</TableHeaderCell>
-                              <TableHeaderCell>{t("Usage")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-40">{t("Workspace")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-20">{t("Plan")}</TableHeaderCell>
+                              <TableHeaderCell className="min-w-56">{t("Usage")}</TableHeaderCell>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -677,7 +677,7 @@ export function TenantDetail({
                                   </Text>
                                 </TableCell>
                                 <TableCell>
-                                  <Text type="code">{ws.plan_key || "-"}</Text>
+                                  <Text type="code" className="whitespace-nowrap">{ws.plan_key || "-"}</Text>
                                 </TableCell>
                                 <TableCell>
                                   {ws.resources.length === 0 ? (

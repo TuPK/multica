@@ -27,6 +27,7 @@ import { isSafeHttpsUrl, type Einvoice } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface EinvoiceFailuresProps {
   userRole?: StaffRole;
@@ -202,18 +203,18 @@ export function EinvoiceFailures({ userRole }: EinvoiceFailuresProps) {
               : "grid grid-cols-1"
           }
         >
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="compact" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("Order")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                  <TableHeaderCell>{t("State")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Provider")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Total (incl. VAT)")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Attempts")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Details")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Updated")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Order")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-40">{t("Workspace")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-36">{t("State")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28">{t("Provider")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-40 text-right">{t("Total (incl. VAT)")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-24 text-right">{t("Attempts")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-40">{t("Details")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Updated")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -262,20 +263,20 @@ export function EinvoiceFailures({ userRole }: EinvoiceFailuresProps) {
                         <Text type="body">{item.provider || "-"}</Text>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Text type="body" weight="medium" hasTabularNumbers as="div">
+                        <Text type="body" weight="medium" hasTabularNumbers as="div" className="whitespace-nowrap">
                           {formatMinorAmount(totalAmount, item.currency)}
                         </Text>
-                        <Text type="supporting" hasTabularNumbers as="div">
+                        <Text type="supporting" hasTabularNumbers as="div" className="whitespace-nowrap">
                           {t("Net:")} {formatMinorAmount(item.amount, item.currency)} {t("+ VAT:")}{" "}
                           {formatMinorAmount(item.vat_amount, item.currency)}
                         </Text>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Text type="body" hasTabularNumbers as="div">
+                        <Text type="body" hasTabularNumbers as="div" className="whitespace-nowrap">
                           {item.attempts}
                         </Text>
                         {item.state === "pending" && item.next_attempt_at ? (
-                          <Text type="supporting" hasTabularNumbers as="div">
+                          <Text type="supporting" hasTabularNumbers as="div" className="whitespace-nowrap">
                             {formatDateTime(item.next_attempt_at)}
                           </Text>
                         ) : null}
@@ -316,7 +317,7 @@ export function EinvoiceFailures({ userRole }: EinvoiceFailuresProps) {
                           : null}
                       </TableCell>
                       <TableCell>
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {formatDateTime(item.updated_at)}
                         </Text>
                       </TableCell>

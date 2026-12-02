@@ -26,6 +26,7 @@ import {
 } from "../api/hooks";
 import type { ManagedAgent, ManagedAgentBillingMode } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 import {
   CreateManagedAgentDialog,
   EditFreeTaskCapDialog,
@@ -126,18 +127,18 @@ export function ManagedAgents() {
       )}
 
       {!isLoading && !isError && agents.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table density="balanced" dividers="rows" hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
-                <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                <TableHeaderCell>{t("Agent ID")}</TableHeaderCell>
-                <TableHeaderCell>{t("Runtime ID")}</TableHeaderCell>
-                <TableHeaderCell>{t("Billing mode")}</TableHeaderCell>
-                <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Free task cap")}</TableHeaderCell>
-                <TableHeaderCell>{t("Metered from")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-48">{t("Workspace")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Agent ID")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36">{t("Runtime ID")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Billing mode")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28 text-right">{t("Free task cap")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Metered from")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -165,12 +166,12 @@ export function ManagedAgents() {
                       <StatusBadge status={agent.status} />
                     </TableCell>
                     <TableCell className="text-right">
-                      <Text type="body" hasTabularNumbers>
+                      <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                         {agent.free_task_cap.toLocaleString()}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {agent.metered_from ? new Date(agent.metered_from).toLocaleString() : "-"}
                       </Text>
                     </TableCell>

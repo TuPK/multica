@@ -19,6 +19,7 @@ import { PageHeader } from "../components/PageHeader";
 import { useMe, usePlan, usePlanHistory } from "../api/hooks";
 import type { PlanHistoryEntry, StaffRole } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface PlanHistoryProps {
   planKey: string | undefined;
@@ -124,24 +125,24 @@ export function PlanHistory({ planKey, onBack, userRole }: PlanHistoryProps) {
                 )}
 
                 {!isLoading && !isError && entries.length > 0 && (
-                  <Card padding={0} className="overflow-x-auto">
+                  <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                     <Table density="compact" dividers="rows" hasHover>
                       <TableHeader>
                         <TableRow isHeaderRow>
-                          <TableHeaderCell>{t("When")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Who")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Action")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Field")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Old")}</TableHeaderCell>
-                          <TableHeaderCell>{t("New")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Reason")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-44">{t("When")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-36">{t("Who")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-36">{t("Action")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-28">{t("Field")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-32">{t("Old")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-32">{t("New")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-40">{t("Reason")}</TableHeaderCell>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {entries.map((entry: PlanHistoryEntry, idx: number) => (
                           <TableRow key={`${entry.at}-${entry.action}-${idx}`}>
                             <TableCell>
-                              <Text type="supporting" hasTabularNumbers>
+                              <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                                 {entry.at
                                   ? new Date(entry.at).toLocaleString()
                                   : "-"}
@@ -151,7 +152,7 @@ export function PlanHistory({ planKey, onBack, userRole }: PlanHistoryProps) {
                               <Text type="body">{entry.actor || "-"}</Text>
                             </TableCell>
                             <TableCell>
-                              <span className="font-mono text-caption text-foreground">
+                              <span className="whitespace-nowrap font-mono text-caption text-foreground">
                                 {entry.action}
                               </span>
                             </TableCell>
@@ -163,7 +164,7 @@ export function PlanHistory({ planKey, onBack, userRole }: PlanHistoryProps) {
                                   {entry.changes.map((c, cIdx) => (
                                     <div
                                       key={`${c.field}-${cIdx}`}
-                                      className="font-mono text-caption text-foreground"
+                                      className="whitespace-nowrap font-mono text-caption text-foreground"
                                     >
                                       {c.field}
                                     </div>

@@ -219,18 +219,18 @@ export function Workspaces({ onSelectWorkspace, userRole }: WorkspacesProps) {
                 {!isLoading && !isError && workspaces.length > 0 && (
                   <div className="space-y-4">
                     <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
-                      <Table density="compact" dividers="rows" hasHover>
+                      <Table density="compact" dividers="rows" hasHover className="min-w-[1120px]">
                         <TableHeader>
                           <TableRow isHeaderRow>
-                            <TableHeaderCell className="w-52">{t("Workspace")}</TableHeaderCell>
-                            <TableHeaderCell className="w-28">{t("Tenant")}</TableHeaderCell>
-                            <TableHeaderCell className="w-36">{t("Status")}</TableHeaderCell>
-                            <TableHeaderCell className="w-20">{t("Plan")}</TableHeaderCell>
-                            <TableHeaderCell className="w-32">{t("Owner")}</TableHeaderCell>
-                            <TableHeaderCell className="w-20 text-right">{t("Members")}</TableHeaderCell>
-                            <TableHeaderCell className="w-32">{t("Created")}</TableHeaderCell>
-                            <TableHeaderCell className="w-32">{t("Trial")}</TableHeaderCell>
-                            <TableHeaderCell className="w-20 text-right">{t("Action")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-48">{t("Workspace")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-32">{t("Tenant")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-36">{t("Status")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-20">{t("Plan")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-44">{t("Owner")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-24 text-right">{t("Members")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-44">{t("Created")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-32">{t("Trial")}</TableHeaderCell>
+                            <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                         </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -243,13 +243,13 @@ export function Workspaces({ onSelectWorkspace, userRole }: WorkspacesProps) {
                                 </div>
                               </TableCell>
                               <TableCell>
-                                <div className="min-w-24 break-words text-body">{ws.tenant_name || ws.tenant_id || "-"}</div>
+                                <div className="min-w-28 break-words text-body">{ws.tenant_name || ws.tenant_id || "-"}</div>
                               </TableCell>
                               <TableCell>
                                 <StatusBadge status={ws.status} />
                               </TableCell>
                               <TableCell>
-                                <span className="font-mono text-caption text-foreground">
+                                <span className="whitespace-nowrap font-mono text-caption text-foreground">
                                   {ws.plan_key || "-"}
                                 </span>
                               </TableCell>
@@ -259,12 +259,12 @@ export function Workspaces({ onSelectWorkspace, userRole }: WorkspacesProps) {
                                 </Text>
                               </TableCell>
                               <TableCell className="text-right">
-                                <Text type="body" hasTabularNumbers>
+                                <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                   {ws.member_count.toLocaleString()}
                                 </Text>
                               </TableCell>
                               <TableCell>
-                                <Text type="supporting" hasTabularNumbers>
+                                <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                                   {ws.created_at
                                     ? new Date(ws.created_at).toLocaleString()
                                     : "-"}

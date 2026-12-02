@@ -163,14 +163,25 @@ describe("Users screen", () => {
       expect(screen.getByRole("columnheader", { name: col })).toBeInTheDocument();
     }
 
-    const tableCard = screen.getByRole("table").closest(".astryx-card");
+    const table = screen.getByRole("table");
+    const tableCard = table.closest(".astryx-card");
     expect(tableCard).not.toBeNull();
     expect(tableCard).toHaveClass("overflow-x-auto");
+    expect(tableCard).toHaveClass("[&_th]:whitespace-nowrap");
+    expect(tableCard).toHaveClass("[&_td]:[word-break:normal]");
+    expect(table.closest(".astryx-table-scroll-wrapper")).not.toBeNull();
+    expect(table.className).toMatch(/\bmin-w-/);
 
     // Text wraps inside its column instead of being clipped with an ellipsis.
     const emailEl = screen.getByText("alice@example.com");
     expect(emailEl).toHaveClass("break-all");
     expect(emailEl).not.toHaveClass("truncate");
+
+    const aliceRow = emailEl.closest("tr") as HTMLElement;
+    expect(within(aliceRow).getByText("Alice")).toHaveClass("min-w-32");
+    expect(within(aliceRow).getByText("3")).toHaveClass("whitespace-nowrap");
+    const createdText = new Date(mockUsersList[0]!.created_at).toLocaleString();
+    expect(within(aliceRow).getByText(createdText)).toHaveClass("whitespace-nowrap");
   });
 });
 

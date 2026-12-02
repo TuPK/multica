@@ -209,14 +209,14 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
             <Table density="balanced" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell className="w-56">{t("Name")}</TableHeaderCell>
-                  <TableHeaderCell className="w-24 text-right">{t("Workspaces")}</TableHeaderCell>
-                  <TableHeaderCell className="w-28 text-right">{t("Max workspaces")}</TableHeaderCell>
-                  <TableHeaderCell className="w-24">{t("Best plan")}</TableHeaderCell>
-                  <TableHeaderCell className="w-48">{t("Workspace status")}</TableHeaderCell>
-                  <TableHeaderCell className="w-36">{t("Trial")}</TableHeaderCell>
-                  <TableHeaderCell className="w-44">{t("Last Activity")}</TableHeaderCell>
-                  <TableHeaderCell className="w-20 text-right">{t("Action")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-52">{t("Name")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-24 text-right">{t("Workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-28 text-right">{t("Max workspaces")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-24">{t("Best plan")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Workspace status")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-36">{t("Trial")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Last Activity")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -228,20 +228,20 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
                     </TableCell>
                     <TableCell className="text-right">
                       <div data-testid="tenant-workspace-count">
-                        <Text type="body" hasTabularNumbers>
+                        <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                           {tenant.workspace_count}
                         </Text>
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
                       <div data-testid="tenant-max-workspaces">
-                        <Text type="body" hasTabularNumbers>
+                        <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                           {maxWorkspacesLabel(tenant.max_workspaces)}
                         </Text>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting">{tenant.best_plan_key || "-"}</Text>
+                      <Text type="supporting" className="whitespace-nowrap">{tenant.best_plan_key || "-"}</Text>
                     </TableCell>
                     <TableCell>
                       <Text type="supporting">{statusSummaryText(tenant.status_summary)}</Text>
@@ -249,13 +249,13 @@ export function Tenants({ onSelectTenant }: TenantsProps) {
                     <TableCell>
                       <TrialCell endsAt={tenant.trial_ends_at} />
                       {tenant.trialing_workspace_count > 0 && (
-                        <Text type="supporting" hasTabularNumbers>
+                        <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                           {t("{0} in trial", tenant.trialing_workspace_count)}
                         </Text>
                       )}
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {tenant.last_activity_at ? new Date(tenant.last_activity_at).toLocaleString() : "-"}
                       </Text>
                     </TableCell>

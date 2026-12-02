@@ -14,11 +14,11 @@ export function TrialCell({ endsAt, now = Date.now() }: { endsAt: string | null;
   }
   const daysLeft = Math.ceil((end - now) / DAY_MS);
   return (
-    <div>
-      <Text type="body" hasTabularNumbers className="block">
+    <div className="whitespace-nowrap">
+      <Text type="body" hasTabularNumbers className="block whitespace-nowrap">
         {new Date(endsAt).toLocaleDateString()}
       </Text>
-      <Text type="supporting" className={`block ${daysLeft <= 0 ? "text-destructive" : "text-muted-foreground"}`}>
+      <Text type="supporting" className={`block whitespace-nowrap ${daysLeft <= 0 ? "text-destructive" : "text-muted-foreground"}`}>
         {daysLeft <= 0 ? t("Expired") : t("{0} days left", daysLeft)}
       </Text>
     </div>

@@ -28,6 +28,7 @@ import {
 import type { ManagedAgentMarginRow } from "../api/schemas";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 import { errorStatus, getManagedAgentErrorMessage } from "./ManagedAgentDialogs";
 
 const PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -54,7 +55,7 @@ function formatMargin(ratio: number): string {
 
 function DashOr({ value, format }: { value: number | null; format: (value: number) => string }) {
   return (
-    <Text type="supporting" hasTabularNumbers>
+    <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
       {value === null ? "-" : format(value)}
     </Text>
   );
@@ -79,9 +80,9 @@ function InfraCell({ row, period, onError }: InfraCellProps) {
 
   if (row.status === "closed") {
     return row.infra_cost_vnd === null ? (
-      <Text type="supporting">{t("Not entered")}</Text>
+      <Text type="supporting" className="whitespace-nowrap">{t("Not entered")}</Text>
     ) : (
-      <Text type="supporting" hasTabularNumbers>
+      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
         {formatVnd(row.infra_cost_vnd)}
       </Text>
     );
@@ -260,17 +261,17 @@ export function ManagedAgentMargin() {
       )}
 
       {period !== null && !isLoading && !isError && rows.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table density="balanced" dividers="rows" hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
-                <TableHeaderCell>{t("Workspace")}</TableHeaderCell>
-                <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Revenue (before VAT)")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Model cost")}</TableHeaderCell>
-                <TableHeaderCell>{t("Infra cost")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Profit")}</TableHeaderCell>
-                <TableHeaderCell className="text-right">{t("Margin")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-44">{t("Workspace")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28">{t("Status")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-36 text-right">{t("Revenue (before VAT)")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28 text-right">{t("Model cost")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-52">{t("Infra cost")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-28 text-right">{t("Profit")}</TableHeaderCell>
+                <TableHeaderCell className="min-w-24 text-right">{t("Margin")}</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -285,12 +286,12 @@ export function ManagedAgentMargin() {
                     <StatusBadge status={row.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Text type="body" hasTabularNumbers>
+                    <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                       {formatVnd(row.revenue_vnd)}
                     </Text>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Text type="body" hasTabularNumbers>
+                    <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                       {formatVnd(row.model_cost_vnd)}
                     </Text>
                   </TableCell>

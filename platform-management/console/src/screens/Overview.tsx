@@ -41,6 +41,7 @@ import { useOverview } from "../api/hooks";
 import { formatMinorAmount } from "../money";
 import { formatBytes } from "./Tenants";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 const PLAN_SERIES_COLORS = [
   "var(--data-color-1, #0171e3)",
@@ -725,20 +726,20 @@ export function Overview({ onNavigate, canNavigate }: OverviewProps = {}) {
                       />
                     </Card>
                   )}
-                  <Card padding={0} className="overflow-x-auto">
+                  <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                     <Table density="compact" dividers="rows" hasHover>
                       <TableHeader>
                         <TableRow isHeaderRow>
-                          <TableHeaderCell>{t("Metric")}</TableHeaderCell>
-                          <TableHeaderCell className="w-40">{t("Scale")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Value")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-36">{t("Metric")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-32 w-40">{t("Scale")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-24 text-right">{t("Value")}</TableHeaderCell>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {usageRows.map((row) => (
                           <TableRow key={t(row.label)}>
                             <TableCell>
-                              <Text type="body" weight="medium">
+                              <Text type="body" weight="medium" className="whitespace-nowrap">
                                 {t(row.label)}
                               </Text>
                             </TableCell>
@@ -755,7 +756,7 @@ export function Overview({ onNavigate, canNavigate }: OverviewProps = {}) {
                               )}
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" weight="medium" hasTabularNumbers>
+                              <Text type="body" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                                 {row.formatted}
                               </Text>
                             </TableCell>
@@ -799,42 +800,42 @@ export function Overview({ onNavigate, canNavigate }: OverviewProps = {}) {
                       title={t("Pending orders per currency")}
                     />
                   </Card>
-                  <Card padding={0} className="overflow-x-auto">
+                  <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                     <Table density="compact" dividers="rows" hasHover>
                       <TableHeader>
                         <TableRow isHeaderRow>
-                          <TableHeaderCell>{t("Currency")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Orders")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Net")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("VAT")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Total (incl. VAT)")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-24">{t("Currency")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-20 text-right">{t("Orders")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-28 text-right">{t("Net")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-28 text-right">{t("VAT")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-32 text-right">{t("Total (incl. VAT)")}</TableHeaderCell>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {pendingCurrencyEntries.map(([currency, summary]) => (
                           <TableRow key={currency}>
                             <TableCell>
-                              <Text type="code" weight="medium" className="uppercase">
+                              <Text type="code" weight="medium" className="uppercase whitespace-nowrap">
                                 {currency}
                               </Text>
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" hasTabularNumbers>
+                              <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                 {summary.orders}
                               </Text>
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" color="secondary" hasTabularNumbers>
+                              <Text type="body" color="secondary" hasTabularNumbers className="whitespace-nowrap">
                                 {formatMinorAmount(summary.amount, currency)}
                               </Text>
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" color="secondary" hasTabularNumbers>
+                              <Text type="body" color="secondary" hasTabularNumbers className="whitespace-nowrap">
                                 {formatMinorAmount(summary.vat_amount, currency)}
                               </Text>
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" weight="medium" hasTabularNumbers>
+                              <Text type="body" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                                 {formatMinorAmount(
                                   summary.amount + summary.vat_amount,
                                   currency,

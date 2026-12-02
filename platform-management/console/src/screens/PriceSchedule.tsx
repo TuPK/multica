@@ -39,6 +39,7 @@ import type {
 } from "../api/schemas";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 const LARGE_CHANGE_CONFIRM_PCT = 50;
 
@@ -580,16 +581,16 @@ export function PriceSchedule({
         )}
 
         {!historyLoading && !historyError && history && history.length > 0 && (
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="compact" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("State")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Effective from (UTC)")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Old prices")}</TableHeaderCell>
-                  <TableHeaderCell>{t("New prices")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Reason")}</TableHeaderCell>
-                  {!readOnly && <TableHeaderCell className="text-right">{t("Actions")}</TableHeaderCell>}
+                  <TableHeaderCell className="min-w-28">{t("State")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Effective from (UTC)")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-36">{t("Old prices")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-36">{t("New prices")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-40">{t("Reason")}</TableHeaderCell>
+                  {!readOnly && <TableHeaderCell className="min-w-20 text-right">{t("Actions")}</TableHeaderCell>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -599,17 +600,17 @@ export function PriceSchedule({
                       <StatusBadge status={item.state} />
                     </TableCell>
                     <TableCell>
-                      <Text type="code" hasTabularNumbers>
+                      <Text type="code" hasTabularNumbers className="whitespace-nowrap">
                         {item.effective_from}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {formatPriceSnapshot(item.old, currency)}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" color="primary" weight="medium" hasTabularNumbers>
+                      <Text type="supporting" color="primary" weight="medium" hasTabularNumbers className="whitespace-nowrap">
                         {formatPriceSnapshot(item.new, currency)}
                       </Text>
                     </TableCell>
