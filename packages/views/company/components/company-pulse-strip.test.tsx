@@ -143,4 +143,33 @@ describe("CompanyPulseStrip", () => {
 
     await waitFor(() => expect(api.getCompanyPulse).toHaveBeenCalled());
   });
+
+  it("scrolls its chips instead of overlapping them in a narrow header", async () => {
+    api.getCompanyPulse.mockResolvedValue({
+      ...QUIET,
+      goals_at_risk: 2,
+      runtimes_offline: 3,
+    });
+    renderStrip();
+
+    const strip = await screen.findByRole("group");
+    expect(strip.className).toContain("overflow-x-auto");
+    expect(strip.className).toContain("[scrollbar-width:none]");
+  });
+
+  it("scrolls the quiet wrapper when attention spend overflows in a narrow header", async () => {
+    api.getCompanyPulse.mockResolvedValue(QUIET);
+    api.getAttentionBudget.mockResolvedValue({
+      enabled: true,
+      minutes_per_week: 60,
+      split: "equal",
+      week_start: "2026-11-23",
+      spent_minutes: 23.4,
+    });
+    renderStrip();
+
+    const quiet = await screen.findByText("Nothing needs you");
+    expect(quiet.parentElement?.className).toContain("overflow-x-auto");
+    expect(quiet.parentElement?.className).toContain("[scrollbar-width:none]");
+  });
 });

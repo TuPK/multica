@@ -41,7 +41,7 @@ export function CompanyPulseStrip() {
 
   if (chips.length === 0) {
     return (
-      <div className="flex min-w-0 items-center gap-2">
+      <div className={cn(stripWrapperClass, "gap-2")}>
         <span data-pulse="quiet" className="shrink-0 text-caption text-muted-foreground">
           {t(($) => $.pulse.quiet)}
         </span>
@@ -50,7 +50,7 @@ export function CompanyPulseStrip() {
     );
   }
   return (
-    <div role="group" aria-label={t(($) => $.pulse.label)} data-pulse="strip" className="flex min-w-0 items-center gap-1">
+    <div role="group" aria-label={t(($) => $.pulse.label)} data-pulse="strip" className={cn(stripWrapperClass, "gap-1")}>
       {chips.map((chip) =>
         chip.tab ? (
           <PulseChipLink key={chip.key} chip={chip} href={paths.governance(chip.tab)} />
@@ -79,6 +79,9 @@ type Translate = ReturnType<typeof useT<"governance">>["t"];
 function attentionText(b: AttentionBudget, t: Translate): string {
   return t(($) => $.pulse.attention, { spent: Math.round(b.spent_minutes), budget: b.minutes_per_week });
 }
+
+const stripWrapperClass =
+  "flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 const chipClass = cn(
   "inline-flex h-7 shrink-0 items-center rounded-md border px-2 text-caption text-muted-foreground",
