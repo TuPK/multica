@@ -23,6 +23,7 @@ type PaymentAccounts interface {
 	Approve(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Change, error)
 	Activate(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Change, error)
 	Retire(ctx context.Context, by paymentaccount.Actor, id string) (paymentaccount.Change, error)
+	Verify(ctx context.Context, by paymentaccount.Actor, id, number string) (bool, error)
 	AdminEmails(ctx context.Context) ([]string, error)
 }
 
@@ -182,6 +183,38 @@ func (h *Handler) changePaymentAccount(w http.ResponseWriter, r *http.Request, o
 		resp["retired"] = toPaymentAccountJSON(*change.Retired)
 	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// verifyPaymentAccount compares a number typed again with the one stored in a version
+// and answers only whether they match. The body holds the number, so nothing here
+// logs it, and the answer and the audit row never repeat it.
+func (h *Handler) verifyPaymentAccount(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.scopeFor(w, r, staff.ActionPaymentAccountManage); !ok {
+		return
+	}
+	id, perr := pathID(r, "id")
+	if perr != nil {
+		writeError(w, perr)
+		return
+	}
+	var body struct {
+		AccountNumber string `json:"account_number"`
+	}
+	if perr := decodeBody(w, r, &body); perr != nil {
+		writeError(w, perr)
+		return
+	}
+	a, err := h.currentActor(r)
+	if err != nil {
+		h.fail(w, r, "resolve staff actor", err)
+		return
+	}
+	match, err := h.PaymentAccounts.Verify(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id, body.AccountNumber)
+	if err != nil {
+		h.failPaymentAccount(w, r, "verify payment account", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"match": match})
 }
 
 // notifyPaymentAccount tells every system administrator about a change. It runs

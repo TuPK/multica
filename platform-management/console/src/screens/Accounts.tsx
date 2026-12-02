@@ -31,6 +31,7 @@ import { PlatformApiError } from "../api/client";
 import type { StaffRole } from "../components/types";
 import type { AccountRequest, AccountRequestState, Plan } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface AccountsProps {
   userRole?: StaffRole;
@@ -550,7 +551,7 @@ export function Accounts({ userRole }: AccountsProps) {
       )}
 
       {!isLoading && !isError && requestList.length > 0 && (
-        <Card padding={0} className="overflow-x-auto">
+        <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
           <Table
             data={requestList}
             idKey="id"
@@ -561,7 +562,7 @@ export function Accounts({ userRole }: AccountsProps) {
               {
                 key: "state",
                 header: t("State"),
-                width: proportional(1, { minWidth: 100 }),
+                width: proportional(1, { minWidth: 120 }),
                 renderCell: (req) => (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <AccountStateBadge req={req} />
@@ -592,13 +593,13 @@ export function Accounts({ userRole }: AccountsProps) {
               {
                 key: "plan_key",
                 header: t("Plan"),
-                width: proportional(1, { minWidth: 90 }),
+                width: proportional(1, { minWidth: 96 }),
                 renderCell: (req) => (
                   <>
-                    <Text type="body" weight="medium" as="div" className="block">
+                    <Text type="body" weight="medium" as="div" className="block whitespace-nowrap">
                       {req.plan_key}
                     </Text>
-                    <Text type="supporting" hasTabularNumbers as="div" className="block">
+                    <Text type="supporting" hasTabularNumbers as="div" className="block whitespace-nowrap">
                       {req.seats} {t("seats •")} {req.interval}
                     </Text>
                   </>
@@ -647,9 +648,9 @@ export function Accounts({ userRole }: AccountsProps) {
               {
                 key: "created_at",
                 header: t("Created"),
-                width: proportional(1.2, { minWidth: 116 }),
+                width: proportional(1.2, { minWidth: 160 }),
                 renderCell: (req) => (
-                  <Text type="supporting" hasTabularNumbers>
+                  <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                     {req.created_at ? new Date(req.created_at).toLocaleString() : "-"}
                   </Text>
                 ) },

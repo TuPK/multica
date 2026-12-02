@@ -170,6 +170,7 @@ export const AUDIT_ACTIONS = [
   "payment_account.approved",
   "payment_account.activated",
   "payment_account.retired",
+  "payment_account.verified",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -2083,6 +2084,16 @@ export const PaymentAccountChangeSchema = z.object({
   retired: PaymentAccountSchema.nullish().transform((v) => v ?? null),
 });
 export type PaymentAccountChange = z.output<typeof PaymentAccountChangeSchema>;
+
+// The answer of verify: only whether the typed number matches. The body never carries the number.
+export const PaymentAccountVerifySchema = z.object({ match: z.boolean() });
+export type PaymentAccountVerify = z.output<typeof PaymentAccountVerifySchema>;
+
+export function parsePaymentAccountVerify(data: unknown): PaymentAccountVerify | null {
+  return parseWithFallback<PaymentAccountVerify | null>(data, PaymentAccountVerifySchema, null, {
+    endpoint: "POST /api/platform/payment-accounts/{id}/verify",
+  });
+}
 
 export function parsePaymentAccountList(data: unknown): PaymentAccountList {
   return parseWithFallback<PaymentAccountList>(

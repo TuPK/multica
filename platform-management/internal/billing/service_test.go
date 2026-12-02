@@ -35,6 +35,10 @@ type memory struct {
 	collide   *int // the next n inserts report a transfer code collision; shared, so a rollback does not reset it
 	auditFail string
 	inserts   int
+	// noAccount makes LinkPaymentAccount report that the currency has no active account.
+	noAccount bool
+	// linked lists the orders that were linked to a payment account.
+	linked []string
 }
 
 func newMemory() *memory {
@@ -49,6 +53,7 @@ func (m *memory) snapshot() *memory {
 	c.orders, c.subs, c.ws, c.wsReason = maps.Clone(m.orders), maps.Clone(m.subs), maps.Clone(m.ws), maps.Clone(m.wsReason)
 	c.notices = maps.Clone(m.notices)
 	c.audits = slices.Clone(m.audits)
+	c.linked = slices.Clone(m.linked)
 	return &c
 }
 
@@ -87,6 +92,14 @@ func (t *memTx) InsertOrder(_ context.Context, n NewOrder) (Order, bool, error) 
 	}
 	t.m.orders[o.ID] = o
 	return o, true, nil
+}
+
+func (t *memTx) LinkPaymentAccount(_ context.Context, orderID, _ string) error {
+	if t.m.noAccount {
+		return ErrPaymentAccountNotConfigured
+	}
+	t.m.linked = append(t.m.linked, orderID)
+	return nil
 }
 
 func (t *memTx) OrderByIdempotencyKey(_ context.Context, ws, key string) (Order, bool, error) {
@@ -234,6 +247,28 @@ func TestCreateOrderSetsExpiryAndAudit(t *testing.T) {
 	}
 	if m.audits[0].Detail["plan"] != "pro" {
 		t.Errorf("audit detail lost the plan: %v", m.audits[0].Detail)
+	}
+}
+
+func TestCreateOrderLinksThePaymentAccountInTheSameTransaction(t *testing.T) {
+	m := newMemory()
+	s, _ := newTestService(t, m)
+	o, _, err := s.CreateOrder(context.Background(), testDraft())
+	if err != nil || !slices.Equal(m.linked, []string{o.ID}) {
+		t.Fatalf("linked = %v, err = %v; want the new order", m.linked, err)
+	}
+}
+
+func TestCreateOrderWithoutAPaymentAccountIsRefusedAndWritesNothing(t *testing.T) {
+	m := newMemory()
+	m.noAccount = true
+	s, _ := newTestService(t, m)
+	_, created, err := s.CreateOrder(context.Background(), testDraft())
+	if !errors.Is(err, ErrPaymentAccountNotConfigured) || created {
+		t.Fatalf("CreateOrder = %v, %v; want ErrPaymentAccountNotConfigured", created, err)
+	}
+	if len(m.orders) != 0 || len(m.audits) != 0 || len(m.linked) != 0 {
+		t.Fatalf("orders %d, audits %d, links %d; a refused order must leave nothing", len(m.orders), len(m.audits), len(m.linked))
 	}
 }
 

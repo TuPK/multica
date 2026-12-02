@@ -23,6 +23,7 @@ import (
 // workspace on a paid seat plan is refused with plan_change_unavailable.
 func TestDBCheckoutActivatesAUsagePlanOnACompleteProfile(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 	s := suffix(t)
 	usageKey, seatKey := "payg-"+s, "seat-"+s

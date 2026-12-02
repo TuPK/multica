@@ -27,6 +27,10 @@ var (
 	ErrPlanMismatch = errors.New("billing: the order's plan is not the subscription's plan")
 	// ErrTransferCodeTaken is returned by Tx.InsertOrder when the transfer code is already in use.
 	ErrTransferCodeTaken = errors.New("billing: transfer code already in use")
+	// ErrPaymentAccountNotConfigured is returned when a new order's currency has
+	// no active payment account: the order would have no transfer instructions, so
+	// none is created.
+	ErrPaymentAccountNotConfigured = errors.New("billing: no active payment account for the order's currency")
 	// ErrSubscriptionRaced is returned when another transaction created the
 	// workspace's first subscription row while the order was applied.
 	ErrSubscriptionRaced = errors.New("billing: the subscription was created concurrently; retry")
@@ -60,6 +64,11 @@ type Tx interface {
 	// non-empty idempotency key. It returns ErrTransferCodeTaken for a code
 	// collision.
 	InsertOrder(ctx context.Context, n NewOrder) (o Order, inserted bool, err error)
+	// LinkPaymentAccount records the active payment account of the order's
+	// currency as the source of the order's transfer instructions. It returns
+	// ErrPaymentAccountNotConfigured when there is none. Every writer of an order
+	// that a customer pays by transfer calls it in the transaction that inserts the order.
+	LinkPaymentAccount(ctx context.Context, orderID, currency string) error
 	OrderByIdempotencyKey(ctx context.Context, workspaceID, key string) (o Order, found bool, err error)
 	// LockOrder reads the order and locks its row.
 	LockOrder(ctx context.Context, id string) (o Order, found bool, err error)
@@ -264,6 +273,9 @@ func (s *Service) CreateOrder(ctx context.Context, d Draft) (o Order, created bo
 				return nil
 			}
 			created = true
+			if err := tx.LinkPaymentAccount(ctx, o.ID, o.Currency); err != nil {
+				return err
+			}
 			return audit.Record(ctx, tx, orderCreatedEntry(o))
 		})
 		if errors.Is(err, ErrTransferCodeTaken) && attempt < createAttempts {

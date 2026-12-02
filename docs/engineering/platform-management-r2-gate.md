@@ -82,7 +82,7 @@ Backfill audit rows, and the backfill itself, are on the test database and can b
 5. **Buyer details on billing orders are not cleared** and **export storage objects are not deleted** by workspace teardown. These are listed in `docs/platform-operations.md` section 12 as open, and the R2 tests do not cover them.
 6. **Leftover `multica_test_*` databases** from earlier `IsolatedDB` runs remain on the test server. This needs an owner decision to drop them. It is not part of this gate.
 7. **Pre-existing, not R2:** `server/internal/integrations/lark` tests (`TestLegacyReceiptBackfill*`) use `IsolatedDB`, which creates a database whose name does not end in `_test`. The `./internal/integrations/...` package was not run for this gate.
-8. **Decision D49:** bank details are empty by the owner's decision. Real payments cannot start until `BILLING_BANK_*` are set (`docs/platform-operations.md` section 6).
+8. **Decision D49:** at this gate bank details were empty by the owner's decision. The `BILLING_BANK_*` variables have since been removed; real payments need an active payment account (`docs/platform-operations.md` section 6).
 
 ## 5. Commits in this gate
 

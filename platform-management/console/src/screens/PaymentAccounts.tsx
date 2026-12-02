@@ -25,6 +25,7 @@ import {
   usePaymentAccountAction,
   usePaymentAccounts,
   useStaff,
+  useVerifyPaymentAccount,
   type PaymentAccountAction,
 } from "../api/hooks";
 import type { PaymentAccount, PaymentAccountChange } from "../api/schemas";
@@ -130,6 +131,7 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
   const approveAccount = usePaymentAccountAction("approve");
   const activateAccount = usePaymentAccountAction("activate");
   const retireAccount = usePaymentAccountAction("retire");
+  const verifyAccount = useVerifyPaymentAccount();
 
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
@@ -144,7 +146,13 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
   const [changeReason, setChangeReason] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
 
+  const [verifyTarget, setVerifyTarget] = useState<PaymentAccount | null>(null);
+  const [verifyNumber, setVerifyNumber] = useState("");
+  const [verifyMatch, setVerifyMatch] = useState<boolean | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
   const bankBinId = useId();
+  const verifyNumberId = useId();
   const bankShortNameId = useId();
   const accountNumberId = useId();
   const accountNameId = useId();
@@ -241,6 +249,35 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
     }
   };
 
+  const openVerify = (account: PaymentAccount) => {
+    setVerifyNumber("");
+    setVerifyMatch(null);
+    setVerifyError(null);
+    setVerifyTarget(account);
+  };
+
+  const closeVerify = () => {
+    // The typed number leaves this component with the dialog.
+    setVerifyNumber("");
+    setVerifyMatch(null);
+    setVerifyError(null);
+    verifyAccount.reset();
+    setVerifyTarget(null);
+  };
+
+  const handleVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!verifyTarget || verifyNumber.trim() === "" || verifyAccount.isPending) return;
+    setVerifyMatch(null);
+    setVerifyError(null);
+    try {
+      const answer = await verifyAccount.mutateAsync({ id: verifyTarget.id, account_number: verifyNumber.trim() });
+      setVerifyMatch(answer.match);
+    } catch (err) {
+      setVerifyError(getPaymentAccountErrorMessage(err, t("Failed to check the account number")));
+    }
+  };
+
   const mutationFor = (action: PaymentAccountAction) =>
     action === "approve" ? approveAccount : action === "activate" ? activateAccount : retireAccount;
 
@@ -286,6 +323,7 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
     if (account.state === "pending_activation" || account.state === "active") {
       actions.push({ label: t("Retire"), destructive: true, onSelect: () => openAction("retire", account) });
     }
+    actions.push({ label: t("Check number"), onSelect: () => openVerify(account) });
     return actions;
   };
 
@@ -592,6 +630,60 @@ export function PaymentAccounts({ userRole }: PaymentAccountsProps) {
             />
           </div>
         </form>
+      </Dialog>
+
+      <Dialog
+        isOpen={verifyTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !verifyAccount.isPending) closeVerify();
+        }}
+        purpose="form"
+        width={480}
+      >
+        {verifyTarget && (
+          <form onSubmit={handleVerify} className="space-y-4" autoComplete="off">
+            <DialogHeader
+              title={t("Check the account number of version {0}", verifyTarget.version)}
+              subtitle={`${verifyTarget.bank_short_name} ${maskedNumber(verifyTarget)} · ${verifyTarget.currency.toUpperCase()}`}
+            />
+            {verifyError && <Banner status="error" role="alert" title={verifyError} />}
+            {verifyMatch === true && <Banner status="success" role="status" title={t("The number matches this version.")} />}
+            {verifyMatch === false && (
+              <Banner status="warning" role="status" title={t("The number does not match this version.")} />
+            )}
+            <TextInput
+              label={t("Type the account number again to compare")}
+              id={verifyNumberId}
+              type="password"
+              isRequired
+              width="100%"
+              value={verifyNumber}
+              onChange={(value) => {
+                setVerifyNumber(value);
+                setVerifyMatch(null);
+              }}
+              autoComplete="off"
+              isDisabled={verifyAccount.isPending}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                label={t("Close")}
+                variant="secondary"
+                onClick={closeVerify}
+                isDisabled={verifyAccount.isPending}
+              />
+              <Button
+                type="submit"
+                label={t("Check")}
+                variant="primary"
+                isLoading={verifyAccount.isPending}
+                aria-busy={verifyAccount.isPending || undefined}
+                isDisabled={verifyNumber.trim() === "" || verifyAccount.isPending}
+              />
+            </div>
+          </form>
+        )}
       </Dialog>
 
       <Dialog

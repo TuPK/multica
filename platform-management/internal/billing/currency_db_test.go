@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
+	"github.com/TuPK/multica/platform-management/internal/testdb"
 )
 
 // AC60: a plan in another currency is recorded and confirmed in that currency.
@@ -13,6 +14,7 @@ import (
 // reconciler carrying the draft's currency through unchanged.
 func TestPlanInOtherCurrencyPricedAndInvoicedInThatCurrency(t *testing.T) {
 	f := newReconFixture(t)
+	testdb.EnsurePaymentAccount(t, f.pool, "usd")
 	ctx := context.Background()
 
 	d := f.draft("usd-1")

@@ -26,6 +26,7 @@ import { RuntimeAccountMenu } from "./RuntimeAccountMenu";
 import { useMe, useRuntimes, useTenants, type Runtime, type RuntimeStatus } from "../api/hooks";
 import type { StaffRole } from "../components/types";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface RuntimesProps {
   onSelectRuntime: (id: string) => void;
@@ -266,17 +267,17 @@ export function Runtimes({ onSelectRuntime, userRole }: RuntimesProps) {
 
               {!isLoading && !isError && runtimes.length > 0 && (
                 <div className="space-y-4">
-                  <Card padding={0} className="overflow-x-auto">
+                  <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
                     <Table density="compact" dividers="rows" hasHover>
                       <TableHeader>
                         <TableRow isHeaderRow>
-                          <TableHeaderCell>{t("Runtime")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                          <TableHeaderCell>{t("OS")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Versions")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Running tasks")}</TableHeaderCell>
-                          <TableHeaderCell>{t("Last seen")}</TableHeaderCell>
-                          <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-48">{t("Runtime")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-36">{t("Status")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-24">{t("OS")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-36">{t("Versions")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-28 text-right">{t("Running tasks")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-44">{t("Last seen")}</TableHeaderCell>
+                          <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -300,10 +301,10 @@ export function Runtimes({ onSelectRuntime, userRole }: RuntimesProps) {
                               <RuntimeStatusCell status={rt.status} disabled={rt.disabled} />
                             </TableCell>
                             <TableCell>
-                              <Text type="code">{rt.os || "-"}</Text>
+                              <Text type="code" className="whitespace-nowrap">{rt.os || "-"}</Text>
                             </TableCell>
                             <TableCell>
-                              <div className="space-y-0.5">
+                              <div className="space-y-0.5 whitespace-nowrap">
                                 <div className="font-mono text-caption text-foreground">
                                   {t("Daemon:")} {rt.daemon_version || "-"}
                                 </div>
@@ -313,12 +314,12 @@ export function Runtimes({ onSelectRuntime, userRole }: RuntimesProps) {
                               </div>
                             </TableCell>
                             <TableCell className="text-right">
-                              <Text type="body" hasTabularNumbers>
+                              <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                                 {rt.running_tasks.toLocaleString()}
                               </Text>
                             </TableCell>
                             <TableCell>
-                              <Text type="supporting" hasTabularNumbers>
+                              <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                                 {rt.last_seen_at
                                   ? new Date(rt.last_seen_at).toLocaleString()
                                   : "-"}

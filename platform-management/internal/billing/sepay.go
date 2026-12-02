@@ -31,7 +31,6 @@ var sepayZone = time.FixedZone("UTC+7", 7*3600)
 
 // SePay is the SePay provider: it confirms payment from a signed webhook.
 type SePay struct {
-	bank   BankDetails
 	secret []byte
 	// currency is the currency of every notice, in upper case. The SePay payload
 	// carries none, so it is the currency the registry maps to this provider.
@@ -40,14 +39,14 @@ type SePay struct {
 
 var _ PaymentProvider = (*SePay)(nil)
 
-// NewSePayProvider returns the SePay provider for the bank account and webhook secret.
-func NewSePayProvider(bank BankDetails, secret string) *SePay {
-	return &SePay{bank: bank, secret: []byte(secret), currency: strings.ToUpper(money.Default)}
+// NewSePayProvider returns the SePay provider for the webhook secret.
+func NewSePayProvider(secret string) *SePay {
+	return &SePay{secret: []byte(secret), currency: strings.ToUpper(money.Default)}
 }
 
 // CreatePaymentRequest returns the manual instructions, named for SePay.
 func (p *SePay) CreatePaymentRequest(o Order) (Instructions, error) {
-	in, err := NewManualProvider(p.bank).CreatePaymentRequest(o)
+	in, err := NewManualProvider().CreatePaymentRequest(o)
 	if err != nil {
 		return Instructions{}, err
 	}

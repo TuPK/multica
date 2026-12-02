@@ -65,7 +65,8 @@ const (
 	codeUsageInvoiceUnpaid = "usage_invoice_unpaid"
 	codeInternal           = "internal"
 
-	codePaymentProviderUnavailable = "payment_provider_unavailable"
+	codePaymentProviderUnavailable  = "payment_provider_unavailable"
+	codePaymentAccountNotConfigured = "payment_account_not_configured"
 )
 
 // UsageActivator activates a workspace on a pay as you go plan. *billing.Service
@@ -114,10 +115,11 @@ type Deps struct {
 	// no workspace owes.
 	UsageDebts UsageDebts
 	VATRate    billing.Rate
-	// PendingOrders and Providers serve the payment instructions route. Either
-	// nil means the route lists no orders.
+	// PendingOrders, Providers and Accounts serve the payment instructions route.
+	// Any nil means the route lists no orders.
 	PendingOrders PendingOrderReader
 	Providers     ProviderLookup
+	Accounts      OrderAccountReader
 	// Changes and ChangeOrders serve the self-service routes (spec 7b.1).
 	Changes      PlanChanger
 	ChangeOrders ChangeOrderCreator
@@ -185,7 +187,22 @@ func (h *Handler) orderError(w http.ResponseWriter, r *http.Request, err error) 
 		writeError(w, http.StatusServiceUnavailable, codePaymentProviderUnavailable, "payment provider unavailable for this currency")
 		return
 	}
+	if h.paymentAccountRefusal(w, err) {
+		return
+	}
 	h.internalError(w, r, "create order", err)
+}
+
+// paymentAccountRefusal answers an order that was refused because its currency has
+// no active payment account, a retryable 503 that created nothing. It reports
+// whether err was that refusal.
+func (h *Handler) paymentAccountRefusal(w http.ResponseWriter, err error) bool {
+	if !errors.Is(err, billing.ErrPaymentAccountNotConfigured) {
+		return false
+	}
+	w.Header().Set("Retry-After", "300")
+	writeError(w, http.StatusServiceUnavailable, codePaymentAccountNotConfigured, "no payment account is configured for this currency")
+	return true
 }
 
 func (h *Handler) internalError(w http.ResponseWriter, r *http.Request, op string, err error) {

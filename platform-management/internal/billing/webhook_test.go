@@ -93,7 +93,7 @@ func newWebhookTestHandler(t *testing.T, store *fakeNoticeStore, maxBytes int64,
 func newWebhookTestHandlerRec(t *testing.T, store *fakeNoticeStore, maxBytes int64, logs *bytes.Buffer) (http.Handler, *fakeReconciler) {
 	t.Helper()
 	rec := &fakeReconciler{store: store}
-	reg, err := NewRegistry("vnd=sepay", testBank(), func(string) string { return testSePaySecret })
+	reg, err := NewRegistry("vnd=sepay", func(string) string { return testSePaySecret })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -442,7 +442,7 @@ func TestWebhookEndToEndOnRealDB(t *testing.T) {
 	body := []byte(fmt.Sprintf(`{"id":%d,"content":%q,"transactionDate":"2026-11-17 09:30:15","transferType":"in","transferAmount":%d}`,
 		eventID, o.TransferCode, o.Total()))
 
-	reg, err := NewRegistry("vnd=sepay", testBank(), func(string) string { return testSePaySecret })
+	reg, err := NewRegistry("vnd=sepay", func(string) string { return testSePaySecret })
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -126,6 +126,7 @@ func TestAuditCatalogHasPaymentAccountActions(t *testing.T) {
 		"payment_account.approved":  ActionPaymentAccountApproved,
 		"payment_account.activated": ActionPaymentAccountActivated,
 		"payment_account.retired":   ActionPaymentAccountRetired,
+		"payment_account.verified":  ActionPaymentAccountVerified,
 	} {
 		if got != want {
 			t.Errorf("constant = %q, want %q", got, want)

@@ -355,6 +355,7 @@ func TestRouteRoles(t *testing.T) {
 		"/api/platform/payment-accounts/{id}/approve":  systemOnly,
 		"/api/platform/payment-accounts/{id}/activate": systemOnly,
 		"/api/platform/payment-accounts/{id}/retire":   systemOnly,
+		"/api/platform/payment-accounts/{id}/verify":   systemOnly,
 		// Managed agents (platform API Phase 1): the read roles; writes are checked in the handler.
 		"/api/platform/managed-agents":                   {sa, support},
 		"/api/platform/managed-agents/{agent_id}":        {sa, support},

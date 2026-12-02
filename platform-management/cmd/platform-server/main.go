@@ -15,7 +15,6 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
@@ -73,14 +72,6 @@ func main() {
 	if err := run(); err != nil {
 		slog.Error("platform-server stopped", "error", err)
 		os.Exit(1)
-	}
-}
-
-// warnEmptyBank logs one warning naming the BILLING_BANK_* variables that are
-// empty. The manual provider then tells customers an empty account.
-func warnEmptyBank(log *slog.Logger, b config.Billing) {
-	if empty := b.EmptyBankVariables(); len(empty) > 0 {
-		log.Warn("billing: bank details are empty; manual payment instructions will show empty fields", "empty", strings.Join(empty, ","))
 	}
 }
 
@@ -146,8 +137,6 @@ func run() error {
 	if err := seeder.SeedAll(startCtx); err != nil {
 		return err
 	}
-
-	warnEmptyBank(slog.Default(), cfg.Billing)
 
 	var smtpDialer mailer.SMTPDialer
 	if cfg.Email.Provider == config.ProviderSMTP {
@@ -373,6 +362,7 @@ func run() error {
 		Workspaces:         billingapi.NewPgxWorkspaces(pool),
 		UsageDebts:         subscription.NewPgxPendingOrders(pool),
 		PendingOrders:      billingapi.NewPgxPendingOrderReader(pool),
+		Accounts:           paymentaccount.NewReader(pool, paymentCipher),
 		Providers:          cfg.Payments.Registry,
 		VATRate:            cfg.Billing.VATRate,
 		AppURL:             cfg.AppURL,

@@ -42,6 +42,7 @@ func suffix(t *testing.T) string {
 
 func TestDBCheckoutAndPurchaseWriteScopedPendingOrders(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 	s := suffix(t)
 
@@ -147,6 +148,7 @@ func TestDBCheckoutAndPurchaseWriteScopedPendingOrders(t *testing.T) {
 // plan is refused, and no billing_order row is written (spec 7.4, rule 1).
 func TestMixedCurrencyInOneOrderRefused(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 	s := suffix(t)
 

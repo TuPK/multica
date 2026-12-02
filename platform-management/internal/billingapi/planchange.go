@@ -124,6 +124,9 @@ func (h *Handler) fail(w http.ResponseWriter, r *http.Request, op string, err er
 		writeRefusal(w, refusal)
 		return
 	}
+	if h.paymentAccountRefusal(w, err) {
+		return
+	}
 	h.internalError(w, r, op, err)
 }
 

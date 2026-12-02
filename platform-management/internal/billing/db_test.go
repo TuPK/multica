@@ -33,6 +33,7 @@ type dbFixture struct {
 func newDBFixture(t *testing.T) *dbFixture {
 	t.Helper()
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	seedCatalogue(t, pool)
 	f := &dbFixture{t: t, pool: pool, inv: &invalidations{}}
 	ctx := context.Background()

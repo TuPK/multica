@@ -89,6 +89,7 @@ import {
   parseLegalHoldList,
   parsePaymentAccountList,
   parsePaymentAccountChange,
+  parsePaymentAccountVerify,
   type Me,
   type Overview,
   type StaffRole,
@@ -173,6 +174,7 @@ import {
   type LegalHold,
   type PaymentAccount,
   type PaymentAccountChange,
+  type PaymentAccountVerify,
   type LegalHoldList,
   type ManagedAgent,
   type ManagedAgentPricing,
@@ -2816,6 +2818,27 @@ export function usePaymentAccountAction(action: PaymentAccountAction) {
     },
     // A refused change (a stale version, a lost race) leaves the list out of date too.
     onSettled: () => invalidateAll(queryClient, [platformKeys.paymentAccounts(), platformKeys.audits()]),
+  });
+}
+
+/**
+ * Compares a number typed again with the one stored in a version (system_admin). The variables
+ * hold the whole number, so the mutation is dropped from the cache as soon as nothing observes it.
+ * The answer is only whether it matches.
+ */
+export function useVerifyPaymentAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (vars: { id: string; account_number: string }): Promise<PaymentAccountVerify> => {
+      const res = await platformFetch(`/payment-accounts/${pathSegment(vars.id)}/verify`, {
+        method: "POST",
+        body: { account_number: vars.account_number },
+      });
+      return orMalformed(parsePaymentAccountVerify(res));
+    },
+    // Every check writes an audit row.
+    onSettled: () => invalidateAll(queryClient, [platformKeys.audits()]),
   });
 }
 

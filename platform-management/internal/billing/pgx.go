@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -140,6 +141,34 @@ func (t *pgxTx) InsertOrder(ctx context.Context, n NewOrder) (Order, bool, error
 		return Order{}, false, err
 	}
 	return orderFromRow(row), true, nil
+}
+
+// LinkPaymentAccount implements Tx.
+func (t *pgxTx) LinkPaymentAccount(ctx context.Context, orderID, currency string) error {
+	id, err := parseUUID(orderID)
+	if err != nil {
+		return err
+	}
+	return LinkPaymentAccount(ctx, t.q, id, currency)
+}
+
+// LinkPaymentAccount records the active payment account of the currency as the
+// source of the order's transfer instructions. q must run in the transaction
+// that inserted the order, so the order never exists without its link. It
+// returns ErrPaymentAccountNotConfigured when the currency has no active
+// account. An activation that commits meanwhile changes only which version a
+// later order reads.
+func LinkPaymentAccount(ctx context.Context, q *db.Queries, orderID pgtype.UUID, currency string) error {
+	acc, err := q.GetActivePaymentAccount(ctx, strings.ToLower(currency))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrPaymentAccountNotConfigured
+	}
+	if err != nil {
+		return fmt.Errorf("read the active payment account: %w", err)
+	}
+	return q.InsertBillingOrderPaymentAccount(ctx, db.InsertBillingOrderPaymentAccountParams{
+		OrderID: orderID, PaymentAccountID: acc.ID, PaymentAccountVersion: acc.Version,
+	})
 }
 
 func (t *pgxTx) OrderByIdempotencyKey(ctx context.Context, workspaceID, key string) (Order, bool, error) {

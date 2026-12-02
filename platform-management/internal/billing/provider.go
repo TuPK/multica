@@ -9,19 +9,10 @@ import (
 // ErrUnsupported is returned by a provider method the provider does not have.
 var ErrUnsupported = errors.New("billing: not supported by this payment provider")
 
-// BankDetails is where a customer sends a manual transfer.
-type BankDetails struct {
-	AccountName   string
-	AccountNumber string
-	BankName      string
-}
-
-// Instructions tell the customer how to pay one order.
+// Instructions tell the customer how to pay one order. The receiving bank
+// account is not part of them: it is the payment account the order is linked to.
 type Instructions struct {
-	Provider          string
-	BankAccountName   string
-	BankAccountNumber string
-	BankName          string
+	Provider string
 	// TransferCode goes in the transfer note.
 	TransferCode string
 	// Amount is the total to transfer, VAT included.
@@ -56,24 +47,21 @@ type PaymentProvider interface {
 }
 
 // Manual is the bank-transfer provider: staff match the transfer and confirm.
-type Manual struct{ bank BankDetails }
+type Manual struct{}
 
-// NewManualProvider returns the manual provider for the given bank account.
-func NewManualProvider(bank BankDetails) *Manual { return &Manual{bank: bank} }
+// NewManualProvider returns the manual provider.
+func NewManualProvider() *Manual { return &Manual{} }
 
-// CreatePaymentRequest returns the bank details and the order's transfer code.
-func (m *Manual) CreatePaymentRequest(o Order) (Instructions, error) {
+// CreatePaymentRequest returns the order's transfer code and amount.
+func (*Manual) CreatePaymentRequest(o Order) (Instructions, error) {
 	if !ValidTransferCode(o.TransferCode) {
 		return Instructions{}, errors.New("billing: the order has no valid transfer code")
 	}
 	return Instructions{
-		Provider:          ProviderManual,
-		BankAccountName:   m.bank.AccountName,
-		BankAccountNumber: m.bank.AccountNumber,
-		BankName:          m.bank.BankName,
-		TransferCode:      o.TransferCode,
-		Amount:            o.Total(),
-		Currency:          o.Currency,
+		Provider:     ProviderManual,
+		TransferCode: o.TransferCode,
+		Amount:       o.Total(),
+		Currency:     o.Currency,
 	}, nil
 }
 

@@ -125,6 +125,7 @@ func (f fixture) auditKind(ws, action string) string {
 
 func TestUsageInvoiceMonthlyTotalsVAT(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	f.cleanInvoices(ws)
@@ -212,6 +213,7 @@ func TestUsageMathVATRounding(t *testing.T) {
 
 func TestUsageInvoiceMinimumCarriesOver(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	f.cleanInvoices(ws)
@@ -246,6 +248,7 @@ func TestUsageInvoiceMinimumCarriesOver(t *testing.T) {
 
 func TestUsageInvoiceFinalWhenLeavingUsage(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	seatPlan := "seat-" + randomSuffix(t)
 	mustExec(t, pool, `INSERT INTO plan (key, name, currency) VALUES ($1, 'Seat (test)', 'vnd')`, seatPlan)
@@ -281,6 +284,7 @@ func TestUsageInvoiceFinalWhenLeavingUsage(t *testing.T) {
 
 func TestUsageInvoiceRunTwiceAndParallelCreatesOneOrder(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	f.cleanInvoices(ws)
@@ -368,6 +372,7 @@ func (f fixture) zeroSnapshot(ws, d string) {
 
 func TestUsageInvoiceCreditLimitTempInvoiceAndEightyPercentNoticeOnce(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	// A day of the snapshot (1000 tasks, 1 GiB, 10 members) is 46433 in a
 	// 30-day month: two days are 92866, between 80 and 100 percent of the
 	// limit, and three days pass it.
@@ -431,6 +436,7 @@ func TestUsageInvoiceCreditLimitTempInvoiceAndEightyPercentNoticeOnce(t *testing
 
 func TestUsageInvoiceCreditLimitHasNoMinimum(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixtureWithTerms(t, pool, Terms{CreditLimit: map[string]int64{"individual": 2000}})
 	ws := f.workspace(wsSpec{})
 	f.cleanInvoices(ws)

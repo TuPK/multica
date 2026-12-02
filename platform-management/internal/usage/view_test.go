@@ -60,6 +60,7 @@ func TestUsageViewBuildsMetersFromTheMonthsRows(t *testing.T) {
 
 func TestUsageViewReadsAccrualLimitAndUnpaidOrder(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixtureWithTerms(t, pool, Terms{
 		DiscountPct: map[string]int64{"business": 20},
 		CreditLimit: map[string]int64{"individual": 100000, "business": 500000},

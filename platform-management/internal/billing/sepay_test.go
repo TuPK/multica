@@ -45,7 +45,7 @@ func sepayHeaders(secret string, body []byte) http.Header {
 }
 
 func TestProviderFixturesParse(t *testing.T) {
-	p := NewSePayProvider(testBank(), testSePaySecret)
+	p := NewSePayProvider(testSePaySecret)
 	cases := []struct {
 		file string
 		want Notification
@@ -78,7 +78,7 @@ func TestProviderFixturesParse(t *testing.T) {
 }
 
 func TestOutgoingTransferIsNotAnIncomingNotice(t *testing.T) {
-	p := NewSePayProvider(testBank(), testSePaySecret)
+	p := NewSePayProvider(testSePaySecret)
 	body := readSePayFixture(t, "outgoing.json")
 	_, err := p.ParseNotification(body, sepayHeaders(testSePaySecret, body))
 	if !errors.Is(err, ErrNotIncoming) {
@@ -87,7 +87,7 @@ func TestOutgoingTransferIsNotAnIncomingNotice(t *testing.T) {
 }
 
 func TestBadOrMissingSignatureReturnsErrSignatureInvalid(t *testing.T) {
-	p := NewSePayProvider(testBank(), testSePaySecret)
+	p := NewSePayProvider(testSePaySecret)
 	body := readSePayFixture(t, "incoming.json")
 	good := sepayHeaders(testSePaySecret, body)
 
@@ -120,7 +120,7 @@ func TestBadOrMissingSignatureReturnsErrSignatureInvalid(t *testing.T) {
 }
 
 func TestSignatureCheckedBeforeBodyIsParsed(t *testing.T) {
-	p := NewSePayProvider(testBank(), testSePaySecret)
+	p := NewSePayProvider(testSePaySecret)
 	// Not JSON at all: with a bad signature the error must be the signature
 	// error, which shows the body was never parsed.
 	body := []byte(`not json at all`)
@@ -181,7 +181,7 @@ func TestTransferCodeTwoDifferentCodesIsAmbiguous(t *testing.T) {
 }
 
 func TestSePayCreatePaymentRequestNamesProvider(t *testing.T) {
-	var p PaymentProvider = NewSePayProvider(testBank(), testSePaySecret)
+	var p PaymentProvider = NewSePayProvider(testSePaySecret)
 	got, err := p.CreatePaymentRequest(testOrder())
 	if err != nil {
 		t.Fatal(err)

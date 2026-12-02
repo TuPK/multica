@@ -174,6 +174,7 @@ type chargeRow struct {
 
 func TestDBRatingWritesOneRowPerDayAndMeterWithTheRightAmounts(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	d := day("2026-11-14")
@@ -201,6 +202,7 @@ func TestDBRatingWritesOneRowPerDayAndMeterWithTheRightAmounts(t *testing.T) {
 
 func TestDBRunningTwiceOrInParallelWritesNoSecondRow(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	f.snapshot(ws, day("2026-11-14"))
@@ -239,6 +241,7 @@ func TestDBRunningTwiceOrInParallelWritesNoSecondRow(t *testing.T) {
 
 func TestDBADayWithoutDataIsNotChargedAndALateRowIsChargedWhenItArrives(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	r := NewRater(pool, RaterConfig{})
@@ -274,6 +277,7 @@ func TestDBADayWithoutDataIsNotChargedAndALateRowIsChargedWhenItArrives(t *testi
 
 func TestDBSuspendedAndPendingDeletionWriteZeroRowsAndReadOnlyIsCharged(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	d := day("2026-11-14")
 	suspended := f.workspace(wsSpec{status: "suspended"})
@@ -304,6 +308,7 @@ func TestDBSuspendedAndPendingDeletionWriteZeroRowsAndReadOnlyIsCharged(t *testi
 
 func TestDBThePriceSnapshotStaysWhenThePlanPriceChangesLater(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	d := day("2026-11-14")
@@ -330,6 +335,7 @@ func TestDBThePriceSnapshotStaysWhenThePlanPriceChangesLater(t *testing.T) {
 
 func TestDBBusinessDiscountFollowsVerificationWhenTheFlagIsOn(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	verified := f.workspace(wsSpec{kind: "business", verified: true})
 	unverified := f.workspace(wsSpec{kind: "business"})
@@ -361,6 +367,7 @@ func TestJobRegistersUnderItsNameAndInterval(t *testing.T) {
 // 00:00 UTC of D, also when the job rates it after a later price change.
 func TestDBRatingUsesThePriceInForceAtMidnightOfTheDayEvenWhenRunLate(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	before, from, after := day("2026-11-13"), day("2026-11-14"), day("2026-11-15")
@@ -406,6 +413,7 @@ func TestDBRatingUsesThePriceInForceAtMidnightOfTheDayEvenWhenRunLate(t *testing
 // the seat plan. Rating starts at the day its usage period starts.
 func TestDBRatingSkipsDaysBeforeTheUsagePeriodStarts(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	f := newFixture(t, pool)
 	ws := f.workspace(wsSpec{})
 	mustExec(t, pool, `UPDATE workspace_subscription SET current_period_start = '2026-11-10 14:30:00+00' WHERE workspace_id = $1`, ws)

@@ -18,12 +18,15 @@ const mockCreateReset = vi.fn();
 const mockApprove = vi.fn();
 const mockActivate = vi.fn();
 const mockRetire = vi.fn();
+const mockVerify = vi.fn();
+const mockVerifyReset = vi.fn();
 
 vi.mock("../api/hooks", () => ({
   useMe: () => mockUseMe(),
   usePaymentAccounts: (enabled = true) => mockUsePaymentAccounts(enabled),
   useStaff: (enabled = true) => mockUseStaff(enabled),
   useCreatePaymentAccount: () => ({ mutateAsync: mockCreate, reset: mockCreateReset, isPending: false }),
+  useVerifyPaymentAccount: () => ({ mutateAsync: mockVerify, reset: mockVerifyReset, isPending: false }),
   usePaymentAccountAction: (action: "approve" | "activate" | "retire") => ({
     mutateAsync: action === "approve" ? mockApprove : action === "activate" ? mockActivate : mockRetire,
     isPending: false,
@@ -147,10 +150,10 @@ describe("PaymentAccounts screen", () => {
   it("offers each state only the actions it can take", () => {
     render(<PaymentAccounts userRole="system_admin" />);
     const names = (v: number) => within(rowOf(v)).queryAllByRole("button").map((b) => b.textContent);
-    expect(names(1)).toEqual([]);
-    expect(names(2)).toEqual(["Retire"]);
-    expect(names(3)).toEqual(["Approve", "Activate", "Retire"]);
-    expect(names(4)).toEqual(["Activate", "Retire"]);
+    expect(names(1)).toEqual(["Check number"]);
+    expect(names(2)).toEqual(["Retire", "Check number"]);
+    expect(names(3)).toEqual(["Approve", "Activate", "Retire", "Check number"]);
+    expect(names(4)).toEqual(["Activate", "Retire", "Check number"]);
   });
 
   it("hides the screen from every role but system_admin", () => {
@@ -295,6 +298,44 @@ describe("PaymentAccounts screen", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByText("Version 3 was approved.")).toBeInTheDocument();
     expect(screen.getByText(/Single administrator assumed: the creator approved/)).toBeInTheDocument();
+  });
+
+  it("compares a number typed again and shows only whether it matches", async () => {
+    mockVerify.mockResolvedValueOnce({ match: false }).mockResolvedValueOnce({ match: true });
+    const { container } = render(<PaymentAccounts userRole="system_admin" />);
+    fireEvent.click(within(rowOf(1)).getByRole("button", { name: "Check number" }));
+    const dialog = screen.getByRole("dialog");
+    const input = within(dialog).getByLabelText(/Type the account number again to compare/);
+    expect(input).toHaveAttribute("type", "password");
+    expect(within(dialog).getByRole("button", { name: "Check" })).toBeDisabledControl();
+
+    fireEvent.change(input, { target: { value: "7654300012" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Check" }));
+    await waitFor(() => expect(mockVerify).toHaveBeenCalledWith({ id: "pa-1", account_number: "7654300012" }));
+    expect(await within(dialog).findByText("The number does not match this version.")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: FAKE_NUMBER } });
+    expect(within(dialog).queryByText("The number does not match this version.")).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Check" }));
+    expect(await within(dialog).findByText("The number matches this version.")).toBeInTheDocument();
+    expect(container.textContent).not.toContain(FAKE_NUMBER);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(mockVerifyReset).toHaveBeenCalled();
+    // Opened again, the field is empty: the number did not stay in the component.
+    fireEvent.click(within(rowOf(1)).getByRole("button", { name: "Check number" }));
+    expect(within(screen.getByRole("dialog")).getByLabelText(/Type the account number again to compare/)).toHaveValue("");
+  });
+
+  it("shows the message of a refused check", async () => {
+    mockVerify.mockRejectedValueOnce(new PlatformApiError(400, "invalid_payment_account", "bad"));
+    render(<PaymentAccounts userRole="system_admin" />);
+    fireEvent.click(within(rowOf(2)).getByRole("button", { name: "Check number" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/Type the account number again to compare/), { target: { value: "12" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Check" }));
+    await waitFor(() => expect(findAlert(dialog)).toHaveTextContent("A field is not valid."));
   });
 
   it("asks before activating, then reports the pending orders that keep the old account", async () => {

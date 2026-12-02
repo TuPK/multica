@@ -159,6 +159,9 @@ func (i *Invoicer) invoice(ctx context.Context, ws pgtype.UUID, now time.Time, c
 	if err != nil {
 		return false, err
 	}
+	if err := billing.LinkPaymentAccount(ctx, q, order.ID, d.Currency); err != nil {
+		return false, err
+	}
 	attached, err := q.AttachUsageCharges(ctx, db.AttachUsageChargesParams{OrderID: order.ID, WorkspaceID: ws, Days: days})
 	if err != nil {
 		return false, err

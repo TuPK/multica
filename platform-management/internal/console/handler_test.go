@@ -115,6 +115,7 @@ func matrix() []matrixRoute {
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/approve", "", systemOnly, 200},
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/activate", "", systemOnly, 200},
 		{"POST", "/api/platform/payment-accounts/" + payAccID + "/retire", "", systemOnly, 200},
+		{"POST", "/api/platform/payment-accounts/" + payAccID + "/verify", `{"account_number":"1234500067"}`, systemOnly, 200},
 	}
 }
 

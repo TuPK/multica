@@ -51,3 +51,42 @@ func Open(t testing.TB) *pgxpool.Pool {
 	}
 	return pool
 }
+
+// ReasonPrefix starts the change_reason of every payment account row that
+// EnsurePaymentAccount writes.
+const ReasonPrefix = "testdb: "
+
+// EnsurePaymentAccount makes sure the database has an active payment account for
+// currency, because the platform refuses an order without one. When one exists
+// it is left as it is. Otherwise a row is written with a made-up number that only
+// looks sealed, and it is removed, with the order links that point at it, when
+// the test ends. A test that reads the account's number writes its own account.
+func EnsurePaymentAccount(t testing.TB, pool *pgxpool.Pool, currency string) {
+	t.Helper()
+	ctx := context.Background()
+	var active int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM platform_payment_account WHERE currency = $1 AND state = 'active'`, currency).Scan(&active); err != nil {
+		t.Fatalf("read active payment accounts: %v", err)
+	}
+	if active > 0 {
+		return
+	}
+	var id string
+	err := pool.QueryRow(ctx, `
+		INSERT INTO platform_payment_account (id, version, state, currency, bank_bin, bank_short_name,
+			account_number_sealed, account_name_sealed, key_id, account_last4, fingerprint, created_by, change_reason)
+		VALUES (gen_random_uuid(), (SELECT COALESCE(max(version), 0) + 1 FROM platform_payment_account WHERE currency = $1),
+			'active', $1, '970400', 'Fakebank', '\x00', '\x00', 1, '0067', 'unsealed-test-fingerprint', gen_random_uuid(), $2)
+		RETURNING id::text`, currency, ReasonPrefix+"active "+currency).Scan(&id)
+	if err != nil {
+		t.Fatalf("write a payment account: %v", err)
+	}
+	t.Cleanup(func() {
+		if _, err := pool.Exec(context.Background(), `DELETE FROM billing_order_payment_account WHERE payment_account_id = $1`, id); err != nil {
+			t.Errorf("clean order links: %v", err)
+		}
+		if _, err := pool.Exec(context.Background(), `DELETE FROM platform_payment_account WHERE id = $1`, id); err != nil {
+			t.Errorf("clean payment account: %v", err)
+		}
+	})
+}

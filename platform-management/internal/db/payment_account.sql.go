@@ -182,6 +182,24 @@ func (q *Queries) GetPaymentAccountForUpdate(ctx context.Context, id pgtype.UUID
 	return i, err
 }
 
+const insertBillingOrderPaymentAccount = `-- name: InsertBillingOrderPaymentAccount :exec
+INSERT INTO billing_order_payment_account (order_id, payment_account_id, payment_account_version)
+VALUES ($1, $2, $3)
+`
+
+type InsertBillingOrderPaymentAccountParams struct {
+	OrderID               pgtype.UUID `json:"order_id"`
+	PaymentAccountID      pgtype.UUID `json:"payment_account_id"`
+	PaymentAccountVersion int32       `json:"payment_account_version"`
+}
+
+// Records the version an order's transfer instructions come from. Runs in the
+// transaction that inserts the order. One row per order: the primary key refuses a second.
+func (q *Queries) InsertBillingOrderPaymentAccount(ctx context.Context, arg InsertBillingOrderPaymentAccountParams) error {
+	_, err := q.db.Exec(ctx, insertBillingOrderPaymentAccount, arg.OrderID, arg.PaymentAccountID, arg.PaymentAccountVersion)
+	return err
+}
+
 const insertPaymentAccount = `-- name: InsertPaymentAccount :one
 INSERT INTO platform_payment_account (
     id, version, state, currency, bank_bin, bank_short_name,
@@ -324,6 +342,63 @@ func (q *Queries) ListPaymentAccounts(ctx context.Context) ([]PlatformPaymentAcc
 			&i.ApprovedBy,
 			&i.ApprovedAt,
 			&i.SingleAdminAssumed,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPaymentAccountsOfOrders = `-- name: ListPaymentAccountsOfOrders :many
+SELECT l.order_id, a.id, a.version, a.state, a.currency, a.bank_bin, a.bank_short_name, a.account_number_sealed, a.account_name_sealed, a.key_id, a.account_last4, a.fingerprint, a.created_by, a.activated_by, a.created_at, a.activated_at, a.retired_at, a.change_reason, a.approved_by, a.approved_at, a.single_admin_assumed
+FROM billing_order_payment_account l
+JOIN platform_payment_account a ON a.id = l.payment_account_id AND a.version = l.payment_account_version
+WHERE l.order_id = ANY($1::uuid[])
+`
+
+type ListPaymentAccountsOfOrdersRow struct {
+	OrderID                pgtype.UUID            `json:"order_id"`
+	PlatformPaymentAccount PlatformPaymentAccount `json:"platform_payment_account"`
+}
+
+// The exact version each order was linked to, whatever its state is now: an order keeps
+// the instructions of a version that was retired after the order was created. An order
+// without a link row has no entry.
+func (q *Queries) ListPaymentAccountsOfOrders(ctx context.Context, orderIds []pgtype.UUID) ([]ListPaymentAccountsOfOrdersRow, error) {
+	rows, err := q.db.Query(ctx, listPaymentAccountsOfOrders, orderIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListPaymentAccountsOfOrdersRow{}
+	for rows.Next() {
+		var i ListPaymentAccountsOfOrdersRow
+		if err := rows.Scan(
+			&i.OrderID,
+			&i.PlatformPaymentAccount.ID,
+			&i.PlatformPaymentAccount.Version,
+			&i.PlatformPaymentAccount.State,
+			&i.PlatformPaymentAccount.Currency,
+			&i.PlatformPaymentAccount.BankBin,
+			&i.PlatformPaymentAccount.BankShortName,
+			&i.PlatformPaymentAccount.AccountNumberSealed,
+			&i.PlatformPaymentAccount.AccountNameSealed,
+			&i.PlatformPaymentAccount.KeyID,
+			&i.PlatformPaymentAccount.AccountLast4,
+			&i.PlatformPaymentAccount.Fingerprint,
+			&i.PlatformPaymentAccount.CreatedBy,
+			&i.PlatformPaymentAccount.ActivatedBy,
+			&i.PlatformPaymentAccount.CreatedAt,
+			&i.PlatformPaymentAccount.ActivatedAt,
+			&i.PlatformPaymentAccount.RetiredAt,
+			&i.PlatformPaymentAccount.ChangeReason,
+			&i.PlatformPaymentAccount.ApprovedBy,
+			&i.PlatformPaymentAccount.ApprovedAt,
+			&i.PlatformPaymentAccount.SingleAdminAssumed,
 		); err != nil {
 			return nil, err
 		}

@@ -22,10 +22,6 @@ func resendEnv() map[string]string {
 		"RESEND_FROM_EMAIL":       "platform@example.com",
 
 		"PLATFORM_APP_URL": "https://app.example.com",
-
-		"BILLING_BANK_ACCOUNT_NAME":   "CONG TY TNHH MULTICA",
-		"BILLING_BANK_ACCOUNT_NUMBER": "0123456789",
-		"BILLING_BANK_NAME":           "Vietcombank",
 	}
 }
 
@@ -517,10 +513,6 @@ func TestBillingDefaults(t *testing.T) {
 	if got, _, err := billing.WithVAT(1000, cfg.Billing.VATRate); err != nil || got != 100 {
 		t.Fatalf("default VAT on 1000 = %d, %v; want 100 (10%%)", got, err)
 	}
-	want := billing.BankDetails{AccountName: "CONG TY TNHH MULTICA", AccountNumber: "0123456789", BankName: "Vietcombank"}
-	if cfg.Billing.Bank != want {
-		t.Fatalf("bank = %+v, want %+v", cfg.Billing.Bank, want)
-	}
 }
 
 func TestBillingVATRateIsRead(t *testing.T) {
@@ -592,52 +584,6 @@ func TestInvalidVATRateStopsTheStart(t *testing.T) {
 		if strings.Contains(err.Error(), bad) {
 			t.Errorf("error repeats the value %q: %v", bad, err)
 		}
-	}
-}
-
-func TestEmptyBankDetailsStartAndAreReported(t *testing.T) {
-	names := []string{"BILLING_BANK_ACCOUNT_NAME", "BILLING_BANK_ACCOUNT_NUMBER", "BILLING_BANK_NAME"}
-	for _, name := range names {
-		for _, value := range []string{"", "   "} {
-			env := resendEnv()
-			env[name] = value
-			cfg, err := load(env)
-			if err != nil {
-				t.Errorf("%s=%q: Load: %v", name, value, err)
-				continue
-			}
-			if got := cfg.Billing.EmptyBankVariables(); len(got) != 1 || got[0] != name {
-				t.Errorf("%s=%q: EmptyBankVariables = %v", name, value, got)
-			}
-		}
-	}
-	cfg, err := load(resendEnv())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := cfg.Billing.EmptyBankVariables(); len(got) != 0 {
-		t.Errorf("complete bank details reported empty: %v", got)
-	}
-}
-
-func TestEmptyBankDetailsGiveEmptyManualInstructions(t *testing.T) {
-	env := resendEnv()
-	for _, name := range []string{"BILLING_BANK_ACCOUNT_NAME", "BILLING_BANK_ACCOUNT_NUMBER", "BILLING_BANK_NAME"} {
-		delete(env, name)
-	}
-	cfg, err := load(env)
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
-	if cfg.Billing.Bank != (billing.BankDetails{}) {
-		t.Fatalf("bank = %+v, want empty", cfg.Billing.Bank)
-	}
-	got, err := billing.NewManualProvider(cfg.Billing.Bank).CreatePaymentRequest(billing.Order{TransferCode: "MULABCDEFGH", Currency: "vnd"})
-	if err != nil {
-		t.Fatalf("CreatePaymentRequest: %v", err)
-	}
-	if got.BankAccountName != "" || got.BankAccountNumber != "" || got.BankName != "" {
-		t.Fatalf("instructions = %+v", got)
 	}
 }
 

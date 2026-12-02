@@ -116,6 +116,26 @@ func TestDBPaymentAccountFlowShowsNoNumberAnywhere(t *testing.T) {
 		t.Fatalf("%d active rows after the retirement", n)
 	}
 
+	// Verify answers only whether the typed number matches, for a retired version too, and
+	// sends no notice. billing is refused like on every payment account route.
+	wantUnknownRoute(t, f.do(billingID, "POST", base+"/"+id+"/verify", `{"account_number":"`+fakeNumber+`"}`))
+	rec = f.do(approverID, "POST", base+"/"+id+"/verify", `{"account_number":"`+fakeNumber+`"}`)
+	wantStatus(t, rec, http.StatusOK)
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"match":true}` {
+		t.Fatalf("matching verify answered %s", got)
+	}
+	responses = append(responses, rec.Body.String())
+	rec = f.do(approverID, "POST", base+"/"+id+"/verify", `{"account_number":"7654300012"}`)
+	wantStatus(t, rec, http.StatusOK)
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"match":false}` {
+		t.Fatalf("different number answered %s", got)
+	}
+	responses = append(responses, rec.Body.String())
+	wantCode(t, f.do(approverID, "POST", base+"/"+id+"/verify", `{"account_number":""}`), 400, "invalid_payment_account")
+	if n := f.count(`SELECT count(*) FROM audit_event WHERE action = 'payment_account.verified' AND target_id = $1`, id); n != 2 {
+		t.Fatalf("%d verified audit rows, want 2 (the refused one writes none)", n)
+	}
+
 	// Every notice reached both administrators, and the logs and audit rows hold no value.
 	to := map[string]int{}
 	for _, s := range mail.sent {
@@ -124,7 +144,7 @@ func TestDBPaymentAccountFlowShowsNoNumberAnywhere(t *testing.T) {
 	if to[creatorMail] != 4 || to[approverMail] != 4 {
 		t.Fatalf("notices per administrator = %v, want 4 each (created, approved, activated, retired)", to)
 	}
-	for _, leaked := range []string{fakeNumber, fakeName} {
+	for _, leaked := range []string{fakeNumber, "7654300012", fakeName} {
 		for i, r := range responses {
 			if strings.Contains(r, leaked) {
 				t.Errorf("response %d shows %q: %s", i, leaked, r)

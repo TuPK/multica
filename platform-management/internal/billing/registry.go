@@ -22,7 +22,7 @@ type Registry struct {
 // separated by commas; an empty spec maps the default currency to the manual
 // provider. secret returns the
 // webhook secret of an automatic provider, which must not be empty.
-func NewRegistry(spec string, bank BankDetails, secret func(provider string) string) (*Registry, error) {
+func NewRegistry(spec string, secret func(provider string) string) (*Registry, error) {
 	if strings.TrimSpace(spec) == "" {
 		spec = money.Default + "=" + ProviderManual
 	}
@@ -40,13 +40,13 @@ func NewRegistry(spec string, bank BankDetails, secret func(provider string) str
 		if _, built := r.providers[name]; !built {
 			switch name {
 			case ProviderManual:
-				r.providers[name] = NewManualProvider(bank)
+				r.providers[name] = NewManualProvider()
 			case ProviderSePay:
 				s := secret(name)
 				if s == "" {
 					return nil, fmt.Errorf("billing: provider %q needs a webhook secret", name)
 				}
-				sepay := NewSePayProvider(bank, s)
+				sepay := NewSePayProvider(s)
 				sepay.currency = strings.ToUpper(cur)
 				r.providers[name] = sepay
 			default:

@@ -298,6 +298,7 @@ func routeTable() []routeSpec {
 		{base + "/payment-accounts/{id}/approve", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).approvePaymentAccount}},
 		{base + "/payment-accounts/{id}/activate", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).activatePaymentAccount}},
 		{base + "/payment-accounts/{id}/retire", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).retirePaymentAccount}},
+		{base + "/payment-accounts/{id}/verify", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).verifyPaymentAccount}},
 		{base + "/overview", staff.ActionOverviewRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).overview}},
 		{base + "/notifications", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listNotifications}},
 		{base + "/notifications/unread-count", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).unreadNotificationCount}},

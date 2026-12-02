@@ -340,6 +340,7 @@ var Catalog = []string{
 	ActionPaymentAccountApproved,
 	ActionPaymentAccountActivated,
 	ActionPaymentAccountRetired,
+	ActionPaymentAccountVerified,
 }
 
 // Managed agent actions. The
@@ -393,6 +394,9 @@ const (
 	ActionPaymentAccountApproved  = "payment_account.approved"
 	ActionPaymentAccountActivated = "payment_account.activated"
 	ActionPaymentAccountRetired   = "payment_account.retired"
+	// ActionPaymentAccountVerified records a re-entered number compared with a version.
+	// Its detail holds only the id, the version and whether it matched.
+	ActionPaymentAccountVerified = "payment_account.verified"
 )
 
 // Cutover action (gate G-R2): written by the platform-backfill command in the

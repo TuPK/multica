@@ -2798,6 +2798,108 @@
          "pattern": "\"github\\.com/TuPK/multica/platform-management/internal/paymentaccount\""
        }
      ]
+   },
+   {
+     "id": "inline:platform-management/console/src/api/hooks.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/hooks.ts",
+         "pattern": "\\buseStaff\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/hooks.ts",
+         "pattern": "\\busePaymentAccounts\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/hooks.ts",
+         "pattern": "\\bNewPaymentAccountInput\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/console/src/api/schemas.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/schemas.ts",
+         "pattern": "\\bPAYMENT_ACCOUNT_STATES\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/schemas.ts",
+         "pattern": "\\bPaymentAccountState\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/schemas.ts",
+         "pattern": "\\bPaymentAccountSchema\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/console/src/i18n/vi.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/i18n/vi.ts",
+         "pattern": "\"From\\s+activation,\\s+new\\s+\\{0\\}\\s+orders\\s+show\\s+this\\s+account\\.\\s+Pending\\s+orders\\s+that\\s+already\\s+show\\s+the\\s+account\\s+in\\s+use\\s+keep\\s+its\\s+payment"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/internal/testdb/testdb.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/testdb/testdb.go",
+         "pattern": "\\bReasonPrefix\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/testdb/testdb.go",
+         "pattern": "\\bEnsurePaymentAccount\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/console/src/api/client.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/api/client.ts",
+         "pattern": "\\bgetPaymentAccountErrorMessage\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/console/src/styles.css",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/console/src/styles.css",
+         "pattern": "\\[data-astryx-theme=\"neutral\"\\]\\s+\\.astryx-card:has\\(>\\s+\\.astryx-table-scroll-wrapper\\[data-scrollable-inline=\"true\"\\]:not\\(\\[data-s"
+       }
+     ]
+   },
+   {
+     "id": "inline:platform-management/internal/billing/pgx.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/billing/pgx.go",
+         "pattern": "\\bLinkPaymentAccount\\b"
+       }
+     ]
    }
  ]
 }

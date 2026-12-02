@@ -9,6 +9,7 @@ import (
 
 	"github.com/TuPK/multica/platform-management/internal/billing"
 	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/paymentaccount"
 	"github.com/TuPK/multica/platform-management/internal/trust"
 )
 
@@ -26,15 +27,27 @@ type PendingOrderReader interface {
 	PendingOrders(ctx context.Context, workspaceID string) ([]billing.Order, error)
 }
 
+// OrderAccountReader opens the payment account each order is linked to.
+// *paymentaccount.Reader is one.
+type OrderAccountReader interface {
+	ForOrders(ctx context.Context, orderIDs []string) (paymentaccount.OrderAccounts, error)
+}
+
 // ProviderLookup finds a configured payment provider by name. *billing.Registry is one.
 type ProviderLookup interface {
 	ByName(name string) (billing.PaymentProvider, bool)
 }
 
+// CodeAccountUnreadable marks an order whose payment account cannot be opened.
+const CodeAccountUnreadable = paymentaccount.CodeUnreadable
+
 // PaymentInstructions is how to pay one order. Amount is whole VND, VAT included.
-// The bank fields are empty when the platform has no bank details (decision D49).
+// The bank is the payment account version the order was linked to when it was
+// created, even if that version has been retired since. BankName and
+// BankShortName both carry the short name the platform stores.
 type PaymentInstructions struct {
 	BankName      string `json:"bank_name"`
+	BankShortName string `json:"bank_short_name"`
 	AccountName   string `json:"account_name"`
 	AccountNumber string `json:"account_number"`
 	Amount        int64  `json:"amount"`
@@ -42,8 +55,11 @@ type PaymentInstructions struct {
 }
 
 type paymentInstructionsResponse struct {
-	// Orders maps an order id to its instructions. Only pending orders are listed.
+	// Orders maps an order id to its instructions. Only pending orders are listed,
+	// and an order with no linked payment account is not.
 	Orders map[string]PaymentInstructions `json:"orders"`
+	// Errors maps an order id to the code of why its instructions are missing.
+	Errors map[string]string `json:"errors,omitempty"`
 }
 
 func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
@@ -65,7 +81,7 @@ func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := paymentInstructionsResponse{Orders: map[string]PaymentInstructions{}}
-	if h.PendingOrders == nil || h.Providers == nil {
+	if h.PendingOrders == nil || h.Providers == nil || h.Accounts == nil {
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
@@ -74,6 +90,12 @@ func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, "list pending orders", err)
 		return
 	}
+	type pending struct {
+		order billing.Order
+		in    billing.Instructions
+	}
+	var show []pending
+	ids := make([]string, 0, len(orders))
 	for _, o := range orders {
 		provider, found := h.Providers.ByName(o.Provider)
 		if !found {
@@ -84,9 +106,29 @@ func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 			// An order without a valid transfer code has nothing to show.
 			continue
 		}
-		out.Orders[o.ID] = PaymentInstructions{
-			BankName: in.BankName, AccountName: in.BankAccountName, AccountNumber: in.BankAccountNumber,
-			Amount: in.Amount, TransferCode: in.TransferCode,
+		show = append(show, pending{order: o, in: in})
+		ids = append(ids, o.ID)
+	}
+	accounts, err := h.Accounts.ForOrders(r.Context(), ids)
+	if err != nil {
+		h.internalError(w, r, "read payment accounts of orders", err)
+		return
+	}
+	for _, id := range accounts.Unreadable {
+		h.Log.Error("billing api: the payment account of an order cannot be opened", "order_id", id, "code", CodeAccountUnreadable)
+		if out.Errors == nil {
+			out.Errors = map[string]string{}
+		}
+		out.Errors[id] = CodeAccountUnreadable
+	}
+	for _, p := range show {
+		a, linked := accounts.Found[p.order.ID]
+		if !linked {
+			continue
+		}
+		out.Orders[p.order.ID] = PaymentInstructions{
+			BankName: a.BankShortName, BankShortName: a.BankShortName, AccountName: a.AccountName, AccountNumber: a.AccountNumber,
+			Amount: p.in.Amount, TransferCode: p.in.TransferCode,
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

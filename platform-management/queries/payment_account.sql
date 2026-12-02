@@ -93,3 +93,18 @@ WHERE s.revoked_at IS NULL
   AND s.role = 'system_admin'
   AND COALESCE(pa.status, 'active') = 'active'
 ORDER BY u.email, s.user_id;
+
+-- name: InsertBillingOrderPaymentAccount :exec
+-- Records the version an order's transfer instructions come from. Runs in the
+-- transaction that inserts the order. One row per order: the primary key refuses a second.
+INSERT INTO billing_order_payment_account (order_id, payment_account_id, payment_account_version)
+VALUES (sqlc.arg('order_id'), sqlc.arg('payment_account_id'), sqlc.arg('payment_account_version'));
+
+-- name: ListPaymentAccountsOfOrders :many
+-- The exact version each order was linked to, whatever its state is now: an order keeps
+-- the instructions of a version that was retired after the order was created. An order
+-- without a link row has no entry.
+SELECT l.order_id, sqlc.embed(a)
+FROM billing_order_payment_account l
+JOIN platform_payment_account a ON a.id = l.payment_account_id AND a.version = l.payment_account_version
+WHERE l.order_id = ANY(sqlc.arg('order_ids')::uuid[]);

@@ -89,8 +89,6 @@ type Billing struct {
 	// invoice, in the currency's smallest unit; 10000 when it is not set. Less
 	// carries over to the next month.
 	UsageMinInvoice int64
-	// Bank is where the manual provider tells customers to transfer.
-	Bank billing.BankDetails
 }
 
 // VATRateOf returns the VAT rate for a currency. Only the default currency has
@@ -103,21 +101,6 @@ func (b Billing) VATRateOf(currency string) billing.Rate {
 	}
 	zero, _ := billing.ParseRate("0") // constant input, cannot fail
 	return zero
-}
-
-// EmptyBankVariables names the BILLING_BANK_* variables that are empty.
-func (b Billing) EmptyBankVariables() []string {
-	var out []string
-	for _, f := range []struct{ name, value string }{
-		{"BILLING_BANK_ACCOUNT_NAME", b.Bank.AccountName},
-		{"BILLING_BANK_ACCOUNT_NUMBER", b.Bank.AccountNumber},
-		{"BILLING_BANK_NAME", b.Bank.BankName},
-	} {
-		if f.value == "" {
-			out = append(out, f.name)
-		}
-	}
-	return out
 }
 
 // Price holds the limits of a plan price change (spec 7b.4 rules 4, 5 and 7).
@@ -355,7 +338,7 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	cfg.Billing = loadBilling(get, fail)
-	cfg.Payments = loadPayments(get, getenv, fail, cfg.Billing.Bank, cfg.APIPort, cfg.ConsolePort)
+	cfg.Payments = loadPayments(get, getenv, fail, cfg.APIPort, cfg.ConsolePort)
 
 	cfg.APIRateCeiling = plan.DefaultAPIRateCeiling
 	if raw := get("PLATFORM_API_RATE_CEILING"); raw != "" {
@@ -459,11 +442,6 @@ func loadBilling(get func(string) string, fail func(variable, reason string)) Bi
 	default:
 		fail("PLATFORM_BUSINESS_DISCOUNT_REQUIRES_VERIFICATION", "must be true or false")
 	}
-	b.Bank = billing.BankDetails{
-		AccountName:   get("BILLING_BANK_ACCOUNT_NAME"),
-		AccountNumber: get("BILLING_BANK_ACCOUNT_NUMBER"),
-		BankName:      get("BILLING_BANK_NAME"),
-	}
 	return b
 }
 
@@ -554,12 +532,12 @@ const (
 // body limit. A provider that needs a webhook secret refuses the start when the
 // secret is missing, and the platform must have a provider for the default
 // currency, which amounts are billed in as minor units of the plan currency.
-func loadPayments(get func(string) string, getenv func(string) string, fail func(variable, reason string), bank billing.BankDetails, apiPort, consolePort string) Payments {
+func loadPayments(get func(string) string, getenv func(string) string, fail func(variable, reason string), apiPort, consolePort string) Payments {
 	secret := func(provider string) string {
 		return strings.TrimSpace(getenv("PAYMENT_WEBHOOK_SECRET_" + strings.ToUpper(provider)))
 	}
 	p := Payments{WebhookMaxBytes: defaultWebhookMaxBytes}
-	registry, err := billing.NewRegistry(getenv("PAYMENT_PROVIDERS"), bank, secret)
+	registry, err := billing.NewRegistry(getenv("PAYMENT_PROVIDERS"), secret)
 	if err != nil {
 		fail("PAYMENT_PROVIDERS", err.Error())
 	} else if _, _, err := registry.ForCurrency(money.Default); err != nil {

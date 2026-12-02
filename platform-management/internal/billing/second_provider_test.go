@@ -63,7 +63,7 @@ func TestSecondFakeProviderEnabledCreatesOrderInItsCurrency(t *testing.T) {
 }
 
 func TestSecondFakeProviderDisabledChangesNothing(t *testing.T) {
-	r, err := NewRegistry("vnd=manual", testBank(), noSecret)
+	r, err := NewRegistry("vnd=manual", noSecret)
 	if err != nil {
 		t.Fatal(err)
 	}

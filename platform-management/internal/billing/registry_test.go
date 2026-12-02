@@ -9,7 +9,7 @@ import (
 func noSecret(string) string { return "" }
 
 func TestRegistryDefaultsToManual(t *testing.T) {
-	r, err := NewRegistry("", testBank(), noSecret)
+	r, err := NewRegistry("", noSecret)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestRegistryDefaultsToManual(t *testing.T) {
 }
 
 func TestStartupRejectsAutoProviderWithoutSecret(t *testing.T) {
-	if _, err := NewRegistry("vnd=sepay", testBank(), noSecret); err == nil {
+	if _, err := NewRegistry("vnd=sepay", noSecret); err == nil {
 		t.Fatal("accepted an automatic provider with no webhook secret")
 	}
 	secret := func(name string) string {
@@ -35,7 +35,7 @@ func TestStartupRejectsAutoProviderWithoutSecret(t *testing.T) {
 		}
 		return ""
 	}
-	r, err := NewRegistry("vnd=sepay", testBank(), secret)
+	r, err := NewRegistry("vnd=sepay", secret)
 	if err != nil {
 		t.Fatalf("with a secret: %v", err)
 	}
@@ -45,19 +45,19 @@ func TestStartupRejectsAutoProviderWithoutSecret(t *testing.T) {
 }
 
 func TestRegistryRejectsUnknownProviderName(t *testing.T) {
-	if _, err := NewRegistry("vnd=nosuch", testBank(), noSecret); err == nil {
+	if _, err := NewRegistry("vnd=nosuch", noSecret); err == nil {
 		t.Fatal("accepted an unknown provider name")
 	}
 }
 
 func TestRegistryRejectsDuplicateCurrencyMapping(t *testing.T) {
-	if _, err := NewRegistry("vnd=manual,vnd=manual", testBank(), noSecret); err == nil {
+	if _, err := NewRegistry("vnd=manual,vnd=manual", noSecret); err == nil {
 		t.Fatal("accepted a currency mapped to two providers")
 	}
 }
 
 func TestForCurrencyWithoutProviderReturnsErrNoProvider(t *testing.T) {
-	r, err := NewRegistry("vnd=manual", testBank(), noSecret)
+	r, err := NewRegistry("vnd=manual", noSecret)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestRegistryMapsEachCurrencyToItsProvider(t *testing.T) {
 		}
 		return ""
 	}
-	r, err := NewRegistry("vnd=manual,usd=sepay", testBank(), secret)
+	r, err := NewRegistry("vnd=manual,usd=sepay", secret)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func (r *recordingOrders) CreateOrder(context.Context, Draft) (Order, bool, erro
 }
 
 func TestCurrencyGateRefusesCurrencyWithoutProviderBeforeWriting(t *testing.T) {
-	reg, err := NewRegistry("vnd=manual", testBank(), noSecret)
+	reg, err := NewRegistry("vnd=manual", noSecret)
 	if err != nil {
 		t.Fatal(err)
 	}

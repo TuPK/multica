@@ -13,6 +13,7 @@ import (
 // workspace with no period row has used none. Skips without the test database.
 func TestAutopilotRunsCountsOnlyThePeriodThatHoldsNow(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 
 	var ws string
@@ -59,6 +60,7 @@ func TestAutopilotRunsCountsOnlyThePeriodThatHoldsNow(t *testing.T) {
 // out. Skips without the test database.
 func TestFlowsReturnTheWorkspaceDaysSinceOldestFirst(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 
 	var ws, other string

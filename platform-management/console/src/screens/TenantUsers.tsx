@@ -27,6 +27,7 @@ import {
   TENANT_MEMBER_ROLES,
   type StaffRole } from "../api/schemas";
 import { t } from "../i18n";
+import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
 
 interface TenantUsersProps {
   tenantId: string;
@@ -232,16 +233,16 @@ export function TenantUsers({
 
       {!isLoading && !isError && filteredUsers.length > 0 && (
         <div className="space-y-4">
-          <Card padding={0} className="overflow-x-auto">
+          <Card padding={0} className={DATA_TABLE_CARD_CLASS}>
             <Table density="compact" dividers="rows" hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>
-                  <TableHeaderCell>{t("User")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Workspaces & Roles")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Status")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Seats")}</TableHeaderCell>
-                  <TableHeaderCell>{t("Last login")}</TableHeaderCell>
-                  <TableHeaderCell className="text-right">{t("Action")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-52">{t("User")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-56">{t("Workspaces & Roles")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-32">{t("Status")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-20 text-right">{t("Seats")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-44">{t("Last login")}</TableHeaderCell>
+                  <TableHeaderCell className="min-w-20 text-right">{t("Action")}</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -287,12 +288,12 @@ export function TenantUsers({
                       <StatusBadge status={user.account_status} />
                     </TableCell>
                     <TableCell className="text-right">
-                      <Text type="body" hasTabularNumbers>
+                      <Text type="body" hasTabularNumbers className="whitespace-nowrap">
                         {user.seats.toLocaleString()}
                       </Text>
                     </TableCell>
                     <TableCell>
-                      <Text type="supporting" hasTabularNumbers>
+                      <Text type="supporting" hasTabularNumbers className="whitespace-nowrap">
                         {user.last_login_at
                           ? new Date(user.last_login_at).toLocaleString()
                           : "-"}

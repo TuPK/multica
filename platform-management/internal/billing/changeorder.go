@@ -155,6 +155,9 @@ func (s *Service) CreateChangeOrder(ctx context.Context, c ChangeOrder) (out Ord
 			}
 			created = true
 			out = o
+			if err := tx.LinkPaymentAccount(ctx, o.ID, o.Currency); err != nil {
+				return err
+			}
 			return audit.Record(ctx, tx, orderCreatedEntry(o))
 		})
 		if errors.Is(err, ErrTransferCodeTaken) && attempt < createAttempts {

@@ -132,6 +132,7 @@ func TestEveryLatestQueryFiltersByWorkspace(t *testing.T) {
 // The day is far in the past so no other test's rows fall on it.
 func TestSumIssuesAndTasksByDaySumsEachDayOverWorkspaces(t *testing.T) {
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 	day := time.Date(1999, 6, 1, 0, 0, 0, 0, time.UTC)
 	for _, row := range []struct {

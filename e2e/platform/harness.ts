@@ -260,9 +260,6 @@ export async function startPlatform(role: StaffSeed["role"] = "admin", options: 
       : {}),
     PAYMENT_PROVIDERS: "vnd=sepay",
     PAYMENT_WEBHOOK_SECRET_SEPAY: SEPAY_SECRET,
-    BILLING_BANK_ACCOUNT_NAME: "E2E TEST ACCOUNT",
-    BILLING_BANK_ACCOUNT_NUMBER: "0000000000",
-    BILLING_BANK_NAME: "E2E TEST BANK",
   };
 
   serverLog = "";

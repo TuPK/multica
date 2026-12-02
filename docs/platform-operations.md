@@ -178,12 +178,12 @@ Spec 5.1. The platform checks its own settings at start and exits with a message
 - The email provider also carries the overdue notices. Without one, the `subscription_lifecycle` job is not registered and no subscription moves to the next overdue state (`main.go:239`). The platform logs `lifecycle notices are off: no email provider is configured`.
 - Check after start: `GET /healthz` on the console port (30001) answers 200 when the database and Redis respond.
 
-**Bank details (decision D49).** `BILLING_BANK_ACCOUNT_NAME`, `BILLING_BANK_ACCOUNT_NUMBER` and `BILLING_BANK_NAME` may be empty. The platform then starts and logs `billing: bank details are empty` (`main.go:61`). Before the first real payment:
+**Bank details (decision D49, replaced).** The platform no longer reads bank details from its environment. Transfer instructions come from the active version of the `platform_payment_account` table (section 6.3). Before the first real payment:
 
-1. Set all three in the **platform** environment. The platform returns them to the Delegora server as `payment_instructions` (`GET /api/v1/subscriptions/{ws}/payment-instructions`, pending orders only), and the server forwards them to the order page. The Delegora server does not read `BILLING_BANK_*`.
-2. Open an order page as a customer and check that all three fields show.
+1. Create, approve and activate a payment account for `vnd` in the console (**Payment accounts**), and set `PLATFORM_PAYMENT_CONFIG_KEY`.
+2. Open an order page as a customer and check that the bank, the account name and the number show.
 
-Until both are done, do not accept real orders. D49 is open (section 12).
+With no active account for the order's currency, the platform refuses to create an order and answers `503` with the code `payment_account_not_configured`. Nothing is written, so no order exists without instructions. Usage invoices are refused the same way: the job logs the error and retries, and the charges stay uninvoiced. An order that was created earlier keeps the version it was linked to, also after that version is retired.
 
 ### 6.2 Staff two-step sign-in (decision D51)
 
@@ -214,7 +214,7 @@ Until the user enrols again they cannot sign in to the console, because a staff 
 
 ### 6.3 Payment account key
 
-The table `platform_payment_account` (migrations 1166 to 1170) holds the bank account that will receive transfers. The console routes below write it. Bank details still come from `BILLING_BANK_*` (see the **Bank details** note above); nothing reads the table for transfer instructions yet.
+The table `platform_payment_account` (migrations 1166 to 1170) holds the bank account that will receive transfers. The console routes below write it. A new order is linked, in the transaction that creates it, to the active version of its currency (table `billing_order_payment_account`), and the payment instructions of that order are read from that exact version.
 
 The account number and the account name are sealed with AES-256-GCM. The platform reads the key from `PLATFORM_PAYMENT_CONFIG_KEY`: 32 bytes as base64 (`openssl rand -base64 32`) or as 64 hex digits. It is a separate key from `DELEGORA_MFA_SECRET_KEY` and has no default.
 
@@ -231,12 +231,13 @@ The account number and the account name are sealed with AES-256-GCM. The platfor
 | `POST /api/platform/payment-accounts/{id}/approve` | Records the approval. The creator cannot approve their own version while two or more system administrators are active (403 `second_approver_required`). |
 | `POST /api/platform/payment-accounts/{id}/activate` | In one transaction: retires the active version of the same currency, activates this one and writes the audit rows. The answer carries `pending_orders_affected`, the pending orders that still point at the retired version; those orders keep it and are not cancelled. Refused with 409 when the version is not `pending_activation` (`not_pending_activation`), has no approval (`approval_required`), is older than the active version (`stale_version`) or does not open under the key (`account_unreadable`). |
 | `POST /api/platform/payment-accounts/{id}/retire` | Retires a version that waits for activation or is active. The row stays. |
+| `POST /api/platform/payment-accounts/{id}/verify` | Body: `account_number`, typed again. Answers `{"match": true}` or `{"match": false}` by comparing fingerprints, for a version in any state. It never returns the number. The audit row `payment_account.verified` holds only the id, the version and the result. |
 
 **Only one system administrator.** When the creator is the only active system administrator, the approval or activation by the creator is accepted. The audit rows and the notices then carry the label `giả định: một quản trị viên`.
 
 **Notices.** Each of created, approved, activated and retired sends an email to every active system administrator with the version, the bank and the last four characters of the account in use before and after. The email never has the number or the holder's name. With no email provider the platform logs `payment account notice not sent` and the change still succeeds; a failed send is logged the same way. The console bell is not used: it only mirrors queue items that wait for a decision.
 
-**Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name.
+**Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name. `payment_account.verified` holds only the id, the version and `match`.
 
 **Limit: there is no KMS.** The key is an environment variable. Whoever can read the platform's environment and the database can open the sealed values. Keep the key out of the repository, logs and backups of the database, and back it up separately: a lost key makes the stored accounts unreadable and they must be entered again. Wrapping the key with a KMS is a later change; it needs an environment that has one.
 
@@ -405,7 +406,7 @@ Open items:
 
 Deviation from the contract: the audit detail is `{"plan": "free", "source": "cutover"}`, not `plan_key`. `audit.Record` redacts keys that contain `key`.
 
-**Decision D49 open.** Bank details are empty by decision of the project owner. Real payments cannot start until `BILLING_BANK_*` are set and the order page shows them (section 6).
+**Decision D49 replaced.** Real payments cannot start until an active payment account exists for `vnd` and the order page shows it (sections 6 and 6.3).
 
 **Other items before launch** (plan P30): G-LIC (commercial license, spec 0), the items of spec 16, database backup, monitoring. Their state is not recorded in the sources I read.
 

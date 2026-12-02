@@ -27,6 +27,7 @@ type dbFixture struct {
 func newDBFixture(t *testing.T) dbFixture {
 	t.Helper()
 	pool := testdb.Open(t)
+	testdb.EnsurePaymentAccount(t, pool, "vnd")
 	ctx := context.Background()
 	var f dbFixture
 	f.pool = pool

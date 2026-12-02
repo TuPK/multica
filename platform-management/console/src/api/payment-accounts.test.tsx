@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { platformKeys, useCreatePaymentAccount, usePaymentAccountAction, usePaymentAccounts } from "./hooks";
+import { platformKeys, useCreatePaymentAccount, usePaymentAccountAction, usePaymentAccounts, useVerifyPaymentAccount } from "./hooks";
 
 const FAKE_NUMBER = "1234500067";
 
@@ -104,6 +104,34 @@ describe("payment account hooks", () => {
     act(() => result.current.reset());
     await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
     expect(JSON.stringify(queryClient.getMutationCache().getAll())).not.toContain(FAKE_NUMBER);
+  });
+
+  it("posts the number typed again, keeps only the match and drops the number from the cache", async () => {
+    const calls = stubFetch({
+      "POST /api/platform/payment-accounts/pa-1/verify": () => json(200, { match: true, account_number: FAKE_NUMBER }),
+    });
+    const { queryClient, wrapper } = setup();
+    const { result } = renderHook(() => useVerifyPaymentAccount(), { wrapper });
+    let answer: unknown;
+    await act(async () => {
+      answer = await result.current.mutateAsync({ id: "pa-1", account_number: FAKE_NUMBER });
+    });
+    expect(calls[0]?.body).toEqual({ account_number: FAKE_NUMBER });
+    expect(answer).toEqual({ match: true });
+    act(() => result.current.reset());
+    await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
+    expect(JSON.stringify(queryClient.getMutationCache().getAll())).not.toContain(FAKE_NUMBER);
+  });
+
+  it("rejects a verify answer the console cannot read", async () => {
+    stubFetch({ "POST /api/platform/payment-accounts/pa-1/verify": () => json(200, { matched: "yes" }) });
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useVerifyPaymentAccount(), { wrapper });
+    await act(async () => {
+      await expect(result.current.mutateAsync({ id: "pa-1", account_number: FAKE_NUMBER })).rejects.toMatchObject({
+        code: "malformed_response",
+      });
+    });
   });
 
   it("rejects a create answer the console cannot read", async () => {

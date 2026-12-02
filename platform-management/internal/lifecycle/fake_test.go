@@ -344,6 +344,10 @@ func (t *billingTx) InsertOrder(context.Context, billing.NewOrder) (billing.Orde
 	return billing.Order{}, false, fmt.Errorf("not used")
 }
 
+func (t *billingTx) LinkPaymentAccount(context.Context, string, string) error {
+	return fmt.Errorf("not used")
+}
+
 // Plan serves the catalogue to the fake transaction, as the database does.
 func (t *billingTx) Plan(_ context.Context, key string) (plan.Plan, bool, error) {
 	all, err := plan.Catalogue()

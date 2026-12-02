@@ -45,6 +45,7 @@ func suffix(t *testing.T) string {
 func newDBFixture(t *testing.T, purchased, members int) *dbFixture {
 	t.Helper()
 	f := &dbFixture{t: t, pool: testdb.Open(t)}
+	testdb.EnsurePaymentAccount(t, f.pool, "vnd")
 	f.svc = NewService(NewPgxRunner(f.pool), time.Now)
 	ctx := context.Background()
 	t.Cleanup(func() {

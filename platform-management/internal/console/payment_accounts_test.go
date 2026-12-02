@@ -27,6 +27,9 @@ type fakePaymentAccounts struct {
 	change paymentaccount.Change
 	err    error
 	emails []string
+	match  bool
+	// verified holds the account number of each Verify call.
+	verified []string
 }
 
 func newFakePaymentAccounts() *fakePaymentAccounts {
@@ -70,6 +73,12 @@ func (f *fakePaymentAccounts) Retire(_ context.Context, _ paymentaccount.Actor, 
 	return f.done(paymentaccount.EventRetired, "retire "+id)
 }
 
+func (f *fakePaymentAccounts) Verify(_ context.Context, _ paymentaccount.Actor, id, number string) (bool, error) {
+	f.calls = append(f.calls, "verify "+id)
+	f.verified = append(f.verified, number)
+	return f.match, f.err
+}
+
 func (f *fakePaymentAccounts) AdminEmails(context.Context) ([]string, error) { return f.emails, nil }
 
 type sentNotice struct {
@@ -95,7 +104,7 @@ func TestPaymentAccountRoutesRefuseEveryRoleButSystemAdmin(t *testing.T) {
 		base := "/api/platform/payment-accounts"
 		wantUnknownRoute(t, e.do(user, "GET", base, ""))
 		wantUnknownRoute(t, e.do(user, "POST", base, payAccountBody))
-		for _, verb := range []string{"approve", "activate", "retire"} {
+		for _, verb := range []string{"approve", "activate", "retire", "verify"} {
 			wantUnknownRoute(t, e.do(user, "POST", base+"/"+payAccID+"/"+verb, ""))
 		}
 		if len(e.payacc.calls) != 0 || len(e.paymail.sent) != 0 {
@@ -252,5 +261,50 @@ func TestCreatePaymentAccountRefusesUnknownFieldsAndMalformedIDs(t *testing.T) {
 	wantUnknownRouteOrNotFound(t, e.do(adminID, "POST", "/api/platform/payment-accounts/not-a-uuid/activate", ""))
 	if len(e.payacc.calls) != 0 {
 		t.Fatalf("a malformed request reached the service: %v", e.payacc.calls)
+	}
+}
+
+// Q16: verify answers only whether the typed number matches. The answer, the
+// notices and the log never repeat the number.
+func TestVerifyPaymentAccountAnswersOnlyMatch(t *testing.T) {
+	for _, match := range []bool{true, false} {
+		e := newEnv(t)
+		e.payacc.match = match
+		rec := e.do(adminID, "POST", "/api/platform/payment-accounts/"+payAccID+"/verify", `{"account_number":"`+fakeNumber+`"}`)
+		wantStatus(t, rec, http.StatusOK)
+		m := decode(t, rec)
+		if len(m) != 1 || m["match"] != match {
+			t.Fatalf("match=%v: answer = %v, want only the match", match, m)
+		}
+		if strings.Contains(rec.Body.String(), fakeNumber) || strings.Contains(e.logs.String(), fakeNumber) {
+			t.Fatalf("the number is in the answer or the log: %s %s", rec.Body, e.logs)
+		}
+		if len(e.paymail.sent) != 0 {
+			t.Fatalf("a verification sent a notice")
+		}
+		if len(e.payacc.verified) != 1 || e.payacc.verified[0] != fakeNumber {
+			t.Fatalf("the service got %v", e.payacc.verified)
+		}
+	}
+}
+
+func TestVerifyPaymentAccountKeepsRefusalsAndRejectsOtherBodies(t *testing.T) {
+	e := newEnv(t)
+	path := "/api/platform/payment-accounts/" + payAccID + "/verify"
+	wantCode(t, e.do(adminID, "POST", path, `{"account_number":"1","reveal":true}`), 400, "invalid_body")
+	wantUnknownRouteOrNotFound(t, e.do(adminID, "POST", "/api/platform/payment-accounts/not-a-uuid/verify", `{"account_number":"1"}`))
+	if len(e.payacc.calls) != 0 {
+		t.Fatalf("a malformed request reached the service: %v", e.payacc.calls)
+	}
+
+	e.payacc.err = &paymentaccount.Error{Status: 400, Code: paymentaccount.CodeInvalid, Message: "account_number must be 1 to 64 characters"}
+	wantCode(t, e.do(adminID, "POST", path, `{"account_number":""}`), 400, paymentaccount.CodeInvalid)
+	e.payacc.err = paymentaccount.ErrNotFound
+	wantUnknownRouteOrNotFound(t, e.do(adminID, "POST", path, `{"account_number":"`+fakeNumber+`"}`))
+	e.payacc.err = errors.New("connection to db host internal-db failed")
+	rec := e.do(adminID, "POST", path, `{"account_number":"`+fakeNumber+`"}`)
+	wantCode(t, rec, 500, "internal")
+	if strings.Contains(rec.Body.String(), "internal-db") || strings.Contains(e.logs.String(), fakeNumber) {
+		t.Fatalf("a 500 shows the cause or the number: %s / %s", rec.Body, e.logs)
 	}
 }
