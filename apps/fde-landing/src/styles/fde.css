@@ -24,7 +24,7 @@ p{margin:0}
 /* nav */
 .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}
 .brand{font-weight:800;font-size:20px;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
-.brand i{width:12px;height:12px;background:var(--a);display:inline-block;transform:rotate(45deg)}
+.brand img{display:block;width:auto;height:30px}
 .links{display:flex;gap:28px;font-size:15px;color:var(--muted)}
 .btn-s{height:44px;padding:0 22px;font-size:15px}
 
