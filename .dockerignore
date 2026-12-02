@@ -45,6 +45,7 @@ coverage
 !/apps/web/
 !/apps/landing/
 !/apps/collab/
+!/apps/fde-landing/
 !/apps/mobile
 /apps/mobile/*
 !/apps/mobile/patches
