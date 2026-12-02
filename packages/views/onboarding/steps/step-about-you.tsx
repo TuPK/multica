@@ -1,15 +1,19 @@
 "use client";
 
 import {
+  BookOpen,
   Brain,
   Briefcase,
+  Building2,
   Code2,
   Compass,
   FileEdit,
   GraduationCap,
+  Heart,
   ListChecks,
   Megaphone,
   MoreHorizontal,
+  Package,
   Palette,
   PenLine,
   Rocket,
@@ -73,6 +77,11 @@ export function StepAboutYou({
     { slug: "writer", icon: <PenLine className="h-4 w-4" />, label: t(($) => $.questions.role.writer) },
     { slug: "research", icon: <Search className="h-4 w-4" />, label: t(($) => $.questions.role.research) },
     { slug: "ops", icon: <Settings2 className="h-4 w-4" />, label: t(($) => $.questions.role.ops) },
+    { slug: "teacher", icon: <BookOpen className="h-4 w-4" />, label: t(($) => $.questions.role.teacher) },
+    { slug: "real_estate", icon: <Building2 className="h-4 w-4" />, label: t(($) => $.questions.role.real_estate) },
+    { slug: "healthcare", icon: <Heart className="h-4 w-4" />, label: t(($) => $.questions.role.healthcare) },
+    { slug: "shop_owner", icon: <Package className="h-4 w-4" />, label: t(($) => $.questions.role.shop_owner) },
+    { slug: "accountant", icon: <ListChecks className="h-4 w-4" />, label: t(($) => $.questions.role.accountant) },
     { slug: "student", icon: <GraduationCap className="h-4 w-4" />, label: t(($) => $.questions.role.student) },
     { slug: "other", icon: <MoreHorizontal className="h-4 w-4" />, label: t(($) => $.questions.role.other), isOther: true },
   ];

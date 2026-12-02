@@ -56,6 +56,19 @@ describe("StepAboutYou", () => {
     expect(onAdvance).not.toHaveBeenCalled();
   });
 
+  it("offers non-technical professions such as teacher", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderStep();
+
+    await user.click(screen.getByRole("radio", { name: /teacher/i }));
+
+    expect(onChange).toHaveBeenCalledWith({
+      role: "teacher",
+      role_other: null,
+      role_skipped: false,
+    });
+  });
+
   it("toggling a use case patches the array and clears skip", async () => {
     const user = userEvent.setup();
     const { onChange } = renderStep();

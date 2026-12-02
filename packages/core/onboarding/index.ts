@@ -18,6 +18,7 @@ export {
   SOURCE_BACKFILL_MAX_DISMISSALS,
   SOURCE_BACKFILL_MIN_AGENT_DONE_ISSUES,
 } from "./needs-backfill";
+export { recommendedSquadTemplates } from "./professions";
 export { agentCompletedIssueCountOptions } from "./queries";
 export {
   bootstrapMika,

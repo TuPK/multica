@@ -41,6 +41,11 @@ export type Role =
   | "writer"
   | "research"
   | "ops"
+  | "teacher"
+  | "real_estate"
+  | "healthcare"
+  | "shop_owner"
+  | "accountant"
   | "student"
   | "other";
 
