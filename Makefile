@@ -214,9 +214,9 @@ stack-start: ## Start the self-hosted stack from the images make build-all built
 build-all: ## Build the self-hosted stack's custom images for this machine, tagged delegora-<name>:local
 	@bash scripts/build-images.sh local
 
-deploy: ## Build and push the production images to Docker Hub, then pull and start the stack on the server ENV=<ip>
-	@test -n "$(ENV)" || { echo "usage: make deploy ENV=<server-ip>"; exit 1; }
-	@bash scripts/deploy.sh "$(ENV)"
+deploy: ## Build and push the production images to Docker Hub, then pull and start the stack on the server ENV=<ip> [SERVICES="backend web ..."]
+	@test -n "$(ENV)" || { echo "usage: make deploy ENV=<server-ip> [SERVICES=\"backend web collab landing fde-landing platform\"]"; exit 1; }
+	@bash scripts/deploy.sh "$(ENV)" $(SERVICES)
 
 selfhost-stop: ## Stop the self-hosted Docker Compose stack
 	$(REQUIRE_COMPOSE)

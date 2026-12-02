@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Build Delegora's production images, push them to Docker Hub, then pull and
-# start the full self-hosted stack on a server over SSH.
+# start the self-hosted stack on a server over SSH.
 #
 # Usage:
-#   make deploy ENV=<server-ip>
-#   scripts/deploy.sh <server-ip>
+#   make deploy ENV=<server-ip>                    build and deploy every image
+#   make deploy ENV=<server-ip> SERVICES="backend" build and deploy only the named services
+#   scripts/deploy.sh <server-ip> [service...]
+#
+# Services are backend, web, collab, landing, fde-landing and platform. With
+# service names, only those images are built, pushed, pulled and started; the
+# other services keep running their current image.
 #
 # Environment:
 #   DEPLOY_NS    Docker Hub namespace for the images (default: tupk)
@@ -19,7 +24,29 @@
 # names and tag are passed to compose as shell variables, which override .env.
 set -euo pipefail
 
-HOST="${1:?usage: scripts/deploy.sh <server-ip>}"
+HOST="${1:?usage: scripts/deploy.sh <server-ip> [service...]}"
+shift
+SERVICES=("$@")
+
+ALL_SERVICES="backend web collab landing fde-landing platform"
+for name in "${SERVICES[@]+"${SERVICES[@]}"}"; do
+  case " $ALL_SERVICES " in
+    *" $name "*) ;;
+    *) echo "unknown service: $name (use one of: $ALL_SERVICES)" >&2; exit 2 ;;
+  esac
+done
+
+# The compose service names for the selected services. The web image runs as
+# the frontend service. Empty means every service.
+COMPOSE_SERVICES=""
+for name in "${SERVICES[@]+"${SERVICES[@]}"}"; do
+  case "$name" in
+    web) COMPOSE_SERVICES="$COMPOSE_SERVICES frontend" ;;
+    *) COMPOSE_SERVICES="$COMPOSE_SERVICES $name" ;;
+  esac
+done
+COMPOSE_SERVICES="${COMPOSE_SERVICES# }"
+
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
@@ -43,8 +70,8 @@ fi
 echo "==> Checking the production config in $TARGET:$REMOTE_DIR/.env"
 ssh "$TARGET" "cat $REMOTE_DIR/.env" | bash scripts/deploy-preflight.sh -
 
-echo "==> Building and pushing $NS/delegora-*:$TAG for $PLATFORM"
-TAG="$TAG" bash scripts/build-images.sh push "$NS" "$PLATFORM"
+echo "==> Building and pushing $NS/delegora-*:$TAG for $PLATFORM${SERVICES[*]:+ (${SERVICES[*]})}"
+TAG="$TAG" bash scripts/build-images.sh push "$NS" "$PLATFORM" "${SERVICES[@]+"${SERVICES[@]}"}"
 
 echo "==> Copying docker-compose.selfhost.yml and deploy/nginx to $TARGET:$REMOTE_DIR"
 ssh "$TARGET" "mkdir -p $REMOTE_DIR"
@@ -52,7 +79,7 @@ ssh "$TARGET" "mkdir -p $REMOTE_DIR/deploy"
 scp -q docker-compose.selfhost.yml "$TARGET:$REMOTE_DIR/"
 scp -r deploy/nginx "$TARGET:$REMOTE_DIR/deploy/"
 
-echo "==> Pulling and starting the stack on $TARGET"
+echo "==> Pulling and starting ${COMPOSE_SERVICES:-the stack} on $TARGET"
 ssh "$TARGET" bash -s <<EOF
 set -euo pipefail
 cd "$REMOTE_DIR"
@@ -64,9 +91,9 @@ export DELEGORA_LANDING_IMAGE="$NS/delegora-landing"
 export DELEGORA_FDE_LANDING_IMAGE="$NS/delegora-fde-landing"
 export DELEGORA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
-\$COMPOSE pull
-\$COMPOSE up -d
+\$COMPOSE pull $COMPOSE_SERVICES
+\$COMPOSE up -d $COMPOSE_SERVICES
 \$COMPOSE ps
 EOF
 
-echo "==> Deployed $NS/*:$TAG to $TARGET"
+echo "==> Deployed $NS/*:$TAG to $TARGET${COMPOSE_SERVICES:+ ($COMPOSE_SERVICES)}"
