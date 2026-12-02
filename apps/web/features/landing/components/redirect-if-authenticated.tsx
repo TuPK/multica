@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@delegora/core/auth";
 import { useWorkspaceList } from "@delegora/core/workspace";
 import { resolvePostAuthDestination, useHasOnboarded } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import { isOfficialMarketingHost } from "@/lib/public-host";
 
 /**
@@ -28,14 +29,15 @@ export function RedirectIfAuthenticated() {
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
 
   const { workspaces, ready } = useWorkspaceList({ enabled: !!user });
 
   useEffect(() => {
     if (isLoading || !user || !ready) return;
     if (isOfficialMarketingHost(window.location.hostname)) return;
-    router.replace(resolvePostAuthDestination(workspaces, hasOnboarded));
-  }, [isLoading, user, ready, workspaces, hasOnboarded, router]);
+    router.replace(resolvePostAuthDestination(workspaces, hasOnboarded, uiMode));
+  }, [isLoading, user, ready, workspaces, hasOnboarded, uiMode, router]);
 
   return null;
 }

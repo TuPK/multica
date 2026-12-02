@@ -45,6 +45,8 @@ describe("pageForSegment", () => {
   it("maps a known segment to its page key", () => {
     expect(pageForSegment("projects")).toBe("projects");
     expect(pageForSegment("my-issues")).toBe("myIssues");
+    expect(pageForSegment("home")).toBe("home");
+    expect(pageForSegment("tasks")).toBe("tasks");
     expect(pageForSegment("settings")).toBe("settings");
   });
 
@@ -62,6 +64,9 @@ describe("resolveRouteIconName", () => {
     expect(resolveRouteIconName("/acme/squads")).toBe("Users");
     expect(resolveRouteIconName("/acme/usage")).toBe("BarChart3");
     expect(resolveRouteIconName("/acme/my-issues")).toBe("CircleUser");
+    expect(resolveRouteIconName("/acme/home")).toBe("Home");
+    expect(resolveRouteIconName("/acme/tasks")).toBe("ListTodo");
+    expect(resolveRouteIconName("/acme/tasks/MUL-1")).toBe("ListTodo");
   });
 
   it("gives sub-routes their parent page icon (sidebar semantics)", () => {

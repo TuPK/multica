@@ -12,6 +12,8 @@ describe("parseTabSubject", () => {
     ["/acme/my-issues", { kind: "page", page: "myIssues" }],
     ["/acme/my-issues?scope=agents", { kind: "myAgents" }],
     ["/acme/my-issues?scope=created", { kind: "page", page: "myIssues" }],
+    ["/acme/home", { kind: "page", page: "home" }],
+    ["/acme/tasks", { kind: "page", page: "tasks" }],
     ["/acme/projects", { kind: "page", page: "projects" }],
     ["/acme/autopilots", { kind: "page", page: "autopilots" }],
     ["/acme/agents", { kind: "page", page: "agents" }],
@@ -27,6 +29,7 @@ describe("parseTabSubject", () => {
     ["/acme/settings", { kind: "page", page: "settings" }],
     // Resource details
     ["/acme/issues/bug-1", { kind: "issue", id: "bug-1" }],
+    ["/acme/tasks/bug-1", { kind: "issue", id: "bug-1" }],
     ["/acme/workflow/wf1", { kind: "workflow", id: "wf1" }],
     ["/acme/projects/p1", { kind: "project", id: "p1" }],
     ["/acme/autopilots/a1", { kind: "autopilot", id: "a1" }],

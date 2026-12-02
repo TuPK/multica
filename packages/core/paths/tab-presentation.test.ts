@@ -27,6 +27,14 @@ describe("resolveTabPresentation — pages", () => {
       visual: { kind: "icon", icon: "Workflow" },
       title: { kind: "nav", navKey: "workflow" },
     });
+    expect(present("/acme/home")).toEqual({
+      visual: { kind: "icon", icon: "Home" },
+      title: { kind: "nav", navKey: "home" },
+    });
+    expect(present("/acme/tasks")).toEqual({
+      visual: { kind: "icon", icon: "ListTodo" },
+      title: { kind: "nav", navKey: "tasks" },
+    });
   });
 
   it("titles My agents' work as its own page rather than My issues", () => {

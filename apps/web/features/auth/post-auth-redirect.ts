@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@delegora/core/auth";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { useFlag } from "@delegora/core/feature-flags";
 import {
   workspaceKeys,
   workspaceListOptions,
@@ -13,8 +15,9 @@ import {
   resolvePostAuthDestination,
   useHasOnboarded,
 } from "@delegora/core/paths";
+import { SIMPLE_MODE_FLAG, resolveUiMode, useUiMode } from "@delegora/core/simple";
 import { api } from "@delegora/core/api";
-import type { Workspace } from "@delegora/core/types";
+import type { UiMode, Workspace } from "@delegora/core/types";
 
 /**
  * Pick where a logged-in user with no explicit `?next=` should land.
@@ -27,6 +30,7 @@ export async function resolveLoggedInDestination(
   qc: QueryClient,
   hasOnboarded: boolean,
   workspaces: Workspace[],
+  uiMode: UiMode = "full",
 ): Promise<string> {
   if (!hasOnboarded) {
     try {
@@ -39,7 +43,7 @@ export async function resolveLoggedInDestination(
       // fall through
     }
   }
-  return resolvePostAuthDestination(workspaces, hasOnboarded);
+  return resolvePostAuthDestination(workspaces, hasOnboarded, uiMode);
 }
 
 /**
@@ -61,6 +65,7 @@ export function useArrivalAuthRedirect({
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
   const settledLoggedOutRef = useRef(false);
 
   useEffect(() => {
@@ -79,7 +84,7 @@ export function useArrivalAuthRedirect({
     void qc
       .ensureQueryData(workspaceListOptions())
       .catch(() => [] as Workspace[])
-      .then((list) => resolveLoggedInDestination(qc, hasOnboarded, list))
+      .then((list) => resolveLoggedInDestination(qc, hasOnboarded, list, uiMode))
       .then((dest) => router.replace(dest));
   }, [
     isLoading,
@@ -89,6 +94,7 @@ export function useArrivalAuthRedirect({
     skipRedirect,
     onAlreadyAuthenticated,
     hasOnboarded,
+    uiMode,
     qc,
   ]);
 }
@@ -99,16 +105,21 @@ export function usePostAuthSuccess(
 ) {
   const router = useRouter();
   const qc = useQueryClient();
+  const simpleFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
 
   return useCallback(async () => {
     if (disabled) return;
     const currentUser = useAuthStore.getState().user;
     const onboarded = currentUser?.onboarded_at != null;
+    const uiMode = resolveUiMode(simpleFlagOn, currentUser?.ui_mode);
     if (nextUrl) {
       router.push(nextUrl);
       return;
     }
     const list = qc.getQueryData<Workspace[]>(workspaceKeys.list()) ?? [];
-    router.push(await resolveLoggedInDestination(qc, onboarded, list));
-  }, [disabled, nextUrl, qc, router]);
+    router.push(await resolveLoggedInDestination(qc, onboarded, list, uiMode));
+  }, [disabled, nextUrl, qc, router, simpleFlagOn]);
 }

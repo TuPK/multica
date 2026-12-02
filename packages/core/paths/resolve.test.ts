@@ -31,10 +31,20 @@ describe("resolvePostAuthDestination", () => {
     expect(resolvePostAuthDestination([], false)).toBe(paths.onboarding());
   });
 
-  it("onboarded + workspace[0] → /<first.slug>/company", () => {
+  it("onboarded + workspace[0] → /<first.slug>/company (full or default)", () => {
     const ws = [makeWs("acme"), makeWs("beta")];
     expect(resolvePostAuthDestination(ws, true)).toBe(
       paths.workspace("acme").company(),
+    );
+    expect(resolvePostAuthDestination(ws, true, "full")).toBe(
+      paths.workspace("acme").company(),
+    );
+  });
+
+  it("onboarded + workspace[0] + simple uiMode → /<first.slug>/home", () => {
+    const ws = [makeWs("acme"), makeWs("beta")];
+    expect(resolvePostAuthDestination(ws, true, "simple")).toBe(
+      paths.workspace("acme").home(),
     );
   });
 

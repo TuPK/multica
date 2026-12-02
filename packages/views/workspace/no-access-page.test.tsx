@@ -22,6 +22,16 @@ vi.mock("../auth", () => ({
   useLogout: () => logout,
 }));
 
+vi.mock("@delegora/core/auth", () => ({
+  useAuthStore: Object.assign(
+    (selector?: (s: { user: { ui_mode?: "simple" | "full" } | null }) => unknown) => {
+      const state = { user: null };
+      return selector ? selector(state) : state;
+    },
+    { getState: () => ({ user: null }) },
+  ),
+}));
+
 vi.mock("@delegora/core/paths", async () => {
   const actual =
     await vi.importActual<typeof import("@delegora/core/paths")>(

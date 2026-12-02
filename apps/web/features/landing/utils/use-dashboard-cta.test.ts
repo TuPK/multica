@@ -45,6 +45,9 @@ describe("resolveDashboardCtaHref", () => {
     const href = resolveDashboardCtaHref(fetched([makeWs("acme")]));
     expect(href).toBe(paths.workspace("acme").company());
     expect(href).not.toBe("/");
+    expect(
+      resolveDashboardCtaHref({ ...fetched([makeWs("acme")]), uiMode: "simple" }),
+    ).toBe(paths.workspace("acme").home());
   });
 
   it("sends an un-onboarded visitor to /onboarding", () => {

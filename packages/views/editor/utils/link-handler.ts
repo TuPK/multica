@@ -34,6 +34,8 @@ const WORKSPACE_ROUTE_SEGMENTS = new Set([
   "chat",
   "inbox",
   "my-issues",
+  "home",
+  "tasks",
   "company",
   "pipeline",
   "governance",

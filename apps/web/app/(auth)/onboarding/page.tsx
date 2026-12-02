@@ -8,6 +8,7 @@ import {
   resolvePostAuthDestination,
   useHasOnboarded,
 } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import { useWorkspaceList } from "@delegora/core/workspace";
 import { CliInstallInstructions, OnboardingFlow } from "@delegora/views/onboarding";
 import { TrialExpiredGate } from "@delegora/views/trial/trial-expired-gate";
@@ -31,6 +32,7 @@ export default function OnboardingPage() {
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
   const { workspaces, ready: workspacesReady } = useWorkspaceList({
     enabled: !!user,
   });
@@ -58,9 +60,9 @@ export default function OnboardingPage() {
     // judgment in callback / login handles "where should this user go on
     // login" so OnboardingPage no longer needs to second-guess it.
     if (hasOnboarded) {
-      router.replace(resolvePostAuthDestination(workspaces, hasOnboarded));
+      router.replace(resolvePostAuthDestination(workspaces, hasOnboarded, uiMode));
     }
-  }, [isLoading, user, hasOnboarded, workspacesReady, workspaces, router]);
+  }, [isLoading, user, hasOnboarded, uiMode, workspacesReady, workspaces, router]);
 
   if (isLoading || !user || hasOnboarded) return null;
 

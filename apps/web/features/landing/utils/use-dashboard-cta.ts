@@ -7,7 +7,8 @@ import {
   resolvePostAuthDestination,
   useHasOnboarded,
 } from "@delegora/core/paths";
-import type { Workspace } from "@delegora/core/types";
+import { useUiMode } from "@delegora/core/simple";
+import type { UiMode, Workspace } from "@delegora/core/types";
 
 /**
  * While the workspace list is in flight the CTA points at `/issues`, which the
@@ -23,15 +24,17 @@ export function resolveDashboardCtaHref({
   workspaceListReady,
   workspaces,
   hasOnboarded,
+  uiMode = "full",
 }: {
   isAuthenticated: boolean;
   workspaceListReady: boolean;
   workspaces: Workspace[];
   hasOnboarded: boolean;
+  uiMode?: UiMode;
 }): string {
   if (!isAuthenticated) return paths.login();
   if (!workspaceListReady) return LOADING_FALLBACK_HREF;
-  return resolvePostAuthDestination(workspaces, hasOnboarded);
+  return resolvePostAuthDestination(workspaces, hasOnboarded, uiMode);
 }
 
 /**
@@ -52,6 +55,7 @@ export function resolveDashboardCtaHref({
 export function useDashboardCtaHref(): string {
   const user = useAuthStore((s) => s.user);
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
 
   const { workspaces, ready } = useWorkspaceList({ enabled: !!user });
 
@@ -60,5 +64,6 @@ export function useDashboardCtaHref(): string {
     workspaceListReady: ready,
     workspaces,
     hasOnboarded,
+    uiMode,
   });
 }

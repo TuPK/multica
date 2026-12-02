@@ -9,6 +9,7 @@ import {
   useCurrentWorkspace,
   useHasOnboarded,
 } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import { useWorkspaceList } from "@delegora/core/workspace";
 import { useIsGuest } from "@delegora/core/permissions";
 import { useRecentIssuesStore } from "@delegora/core/issues/stores";
@@ -50,6 +51,7 @@ export function useDashboardGuard() {
   const isLoading = useAuthStore((s) => s.isLoading);
   const workspace = useCurrentWorkspace();
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
   const { workspaces, ready: workspaceListReady } = useWorkspaceList({
     enabled: !!user,
   });
@@ -66,9 +68,9 @@ export function useDashboardGuard() {
     if (user.approval_status !== "approved") return;
     if (!workspaceListReady) return;
     if (!workspace) {
-      replace(resolvePostAuthDestination(workspaces, hasOnboarded));
+      replace(resolvePostAuthDestination(workspaces, hasOnboarded, uiMode));
     }
-  }, [user, isLoading, workspaceListReady, workspace, workspaces, hasOnboarded, replace]);
+  }, [user, isLoading, workspaceListReady, workspace, workspaces, hasOnboarded, uiMode, replace]);
 
   const guest = useIsGuest(workspace?.id);
   const section = pathname.split("/")[2] ?? "";

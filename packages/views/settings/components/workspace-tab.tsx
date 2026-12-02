@@ -42,6 +42,7 @@ import {
   useCurrentWorkspace,
   useHasOnboarded,
 } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import { setCurrentWorkspace } from "@delegora/core/platform";
 import type { Workspace } from "@delegora/core/types";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";
@@ -100,6 +101,7 @@ export function WorkspaceTab() {
   const deleteWorkspace = useDeleteWorkspace();
   const navigation = useNavigation();
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
 
   /**
    * Send the user to a safe URL, computed from the current cached workspace
@@ -140,7 +142,7 @@ export function WorkspaceTab() {
     // takes over immediately, or the new-workspace overlay takes over
     // (which has no workspace context, so null is correct).
     setCurrentWorkspace(null, null);
-    navigation.push(resolvePostAuthDestination(remaining, hasOnboarded));
+    navigation.push(resolvePostAuthDestination(remaining, hasOnboarded, uiMode));
   };
 
   const nameField = useEditedValue(workspace?.name ?? "", workspace?.id);

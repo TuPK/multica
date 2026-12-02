@@ -13,6 +13,7 @@ import {
   resolvePostAuthDestination,
   useHasOnboarded,
 } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import type { Invitation } from "@delegora/core/types";
 import { AppLink } from "../navigation";
 import { useLogout } from "../auth";
@@ -53,6 +54,7 @@ export interface InvitationsPageProps {
 export function InvitationsPage({ invitationId, onBack }: InvitationsPageProps) {
   const { t } = useT("invite");
   const hasOnboarded = useHasOnboarded();
+  const uiMode = useUiMode();
   const { accept, decline } = useInvitationActions();
   const [error, setError] = useState<string | null>(null);
 
@@ -129,7 +131,7 @@ export function InvitationsPage({ invitationId, onBack }: InvitationsPageProps) 
             )}
             <Button
               variant={hasOnboarded ? "outline" : "default"}
-              render={<AppLink href={resolvePostAuthDestination(workspaces, hasOnboarded)} />}
+              render={<AppLink href={resolvePostAuthDestination(workspaces, hasOnboarded, uiMode)} />}
               nativeButton={false}
             >
               {hasOnboarded ? t(($) => $.empty.go_to_dashboard) : t(($) => $.empty.continue)}

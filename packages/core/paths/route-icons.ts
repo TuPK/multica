@@ -35,6 +35,7 @@ export type RouteIconName =
   | "Monitor"
   | "Server"
   | "Building2"
+  | "Home"
   | "Package"
   | "Database"
   | "BookOpenText"
@@ -55,6 +56,8 @@ export type NavLabelKey =
   | "chat"
   | "my_issues"
   | "issues"
+  | "home"
+  | "tasks"
   | "company"
   | "projects"
   | "views"
@@ -79,6 +82,8 @@ export type WorkspacePageKey =
   | "chat"
   | "myIssues"
   | "issues"
+  | "home"
+  | "tasks"
   | "company"
   | "pipeline"
   | "governance"
@@ -115,6 +120,8 @@ export const WORKSPACE_PAGES: Record<WorkspacePageKey, WorkspacePage> = {
   chat: { segment: "chat", icon: "MessageSquare", navKey: "chat" },
   myIssues: { segment: "my-issues", icon: "CircleUser", navKey: "my_issues" },
   issues: { segment: "issues", icon: "ListTodo", navKey: "issues" },
+  home: { segment: "home", icon: "Home", navKey: "home" },
+  tasks: { segment: "tasks", icon: "ListTodo", navKey: "tasks" },
   company: { segment: "company", icon: "Building2", navKey: "company" },
   pipeline: { segment: "pipeline", icon: "Workflow", navKey: "pipeline" },
   governance: { segment: "governance", icon: "Shield", navKey: "governance" },

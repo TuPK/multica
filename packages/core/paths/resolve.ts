@@ -1,11 +1,11 @@
-import type { Workspace } from "../types";
+import type { UiMode, Workspace } from "../types";
 import { useAuthStore } from "../auth";
 import { paths } from "./paths";
 
 /**
  * Priority (onboarded-first):
  *   !hasOnboarded               → /onboarding
- *   hasOnboarded + workspace[0] → /<first.slug>/company
+ *   hasOnboarded + workspace[0] → /<first.slug>/home (uiMode === "simple") or /<first.slug>/company
  *   hasOnboarded + no workspace → /workspaces/new
  *
  * V3 invariant: `onboarded_at != null` is the single source of truth for
@@ -30,13 +30,15 @@ import { paths } from "./paths";
 export function resolvePostAuthDestination(
   workspaces: Workspace[],
   hasOnboarded: boolean,
+  uiMode: UiMode = "full",
 ): string {
   if (!hasOnboarded) {
     return paths.onboarding();
   }
   const first = workspaces[0];
   if (first) {
-    return paths.workspace(first.slug).company();
+    const ws = paths.workspace(first.slug);
+    return uiMode === "simple" ? ws.home() : ws.company();
   }
   return paths.newWorkspace();
 }

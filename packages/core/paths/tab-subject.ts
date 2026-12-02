@@ -92,6 +92,10 @@ export function parseTabSubject(url: string): TabSubject {
       return id ? { kind: "issue", id } : { kind: "page", page: "issues" };
     case "my-issues":
       return isMyAgentsSearch(query) ? { kind: "myAgents" } : { kind: "page", page: "myIssues" };
+    case "home":
+      return { kind: "page", page: "home" };
+    case "tasks":
+      return id ? { kind: "issue", id } : { kind: "page", page: "tasks" };
     case "company":
       return { kind: "page", page: "company" };
     case "hub": {

@@ -42,6 +42,8 @@ const PAGE_KEYWORDS: Record<WorkspacePageKey, string[]> = {
   chat: ["chat", "messages", "conversation", "聊天", "消息", "对话"],
   myIssues: ["my", "issues", "assigned", "mine", "我的", "任务"],
   issues: ["issues", "tasks", "bugs", "任务"],
+  home: ["home", "simple", "start", "trang chủ", "首页", "ホーム", "홈"],
+  tasks: ["tasks", "my tasks", "work", "việc của tôi", "我的事项"],
   company: ["company", "floor", "departments", "pixel", "board", "公司", "部门", "看板"],
   views: ["views", "saved", "filters", "视图", "筛选"],
   projects: ["projects", "kanban", "项目"],

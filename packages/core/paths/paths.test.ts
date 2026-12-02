@@ -25,6 +25,9 @@ describe("paths.workspace(slug)", () => {
       "/acme/chat?session=session%20one",
     );
     expect(ws.myIssues()).toBe("/acme/my-issues");
+    expect(ws.home()).toBe("/acme/home");
+    expect(ws.tasks()).toBe("/acme/tasks");
+    expect(ws.taskDetail("abc-123" as IssueRouteRef)).toBe("/acme/tasks/abc-123");
     expect(ws.runtimes()).toBe("/acme/runtimes");
     expect(ws.runtimeSettings("machine/runtime", "runtime one")).toBe(
       "/acme/runtimes/machine%2Fruntime/runtime/runtime%20one",
@@ -81,6 +84,8 @@ describe("paths.workspace(slug)", () => {
     const issue = { id: "2f0c9b1e-6a4d-4c1b-9e7a-1d2c3b4a5f60", identifier: "MUL-7" };
     expect(ws.issueDetail(issueRouteRef(issue))).toBe("/acme/issues/MUL-7");
     expect(ws.issueDetail(issueRouteRef({ id: issue.id, identifier: null }))).toBe(`/acme/issues/${issue.id}`);
+    expect(ws.taskDetail(issueRouteRef(issue))).toBe("/acme/tasks/MUL-7");
+    expect(ws.taskDetail(issueRouteRef({ id: issue.id, identifier: null }))).toBe(`/acme/tasks/${issue.id}`);
     // A bare string reaches the issue page as a second navigation when it is a
     // UUID, so the builders only take a ref.
     // @ts-expect-error -- `issue.id` is not an IssueRouteRef

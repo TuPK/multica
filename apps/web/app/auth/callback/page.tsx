@@ -4,9 +4,11 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { sanitizeNextUrl, useAuthStore } from "@delegora/core/auth";
-import { useConfigStore } from "@delegora/core/config";
+import { useConfigStore, useFeatureEnabled } from "@delegora/core/config";
+import { useFlag } from "@delegora/core/feature-flags";
 import { workspaceKeys } from "@delegora/core/workspace/queries";
 import { paths, resolvePostAuthDestination } from "@delegora/core/paths";
+import { SIMPLE_MODE_FLAG, resolveUiMode } from "@delegora/core/simple";
 import { api } from "@delegora/core/api";
 import { createLogger } from "@delegora/core/logger";
 import {
@@ -55,6 +57,10 @@ function CallbackContent() {
     (s) => s.allowPrivateCliCallback,
   );
   const configStatus = useConfigStore((s) => s.configStatus);
+  const simpleFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
   const [error, setError] = useState<CallbackError | null>(null);
   const [desktopHandoff, setDesktopHandoff] =
     useState<DesktopHandoffState | null>(null);
@@ -209,7 +215,13 @@ function CallbackContent() {
           //    backfill for onboarded users with no recorded source is
           //    handled by `<SourceBackfillModal />` inside the dashboard
           //    shell — not a route detour, so we route straight to dest.
-          router.push(resolvePostAuthDestination(wsList, onboarded));
+          router.push(
+            resolvePostAuthDestination(
+              wsList,
+              onboarded,
+              resolveUiMode(simpleFlagOn, loggedInUser.ui_mode),
+            ),
+          );
         })
         .catch((err) => {
           authLogger.error("Web Google OAuth callback failed", err);
@@ -223,6 +235,7 @@ function CallbackContent() {
     qc,
     allowPrivateCliCallback,
     configStatus,
+    simpleFlagOn,
   ]);
 
   const errorDescription = (() => {

@@ -27,6 +27,8 @@ describe("paths.workspace() shape", () => {
       ["squads", "squads"],
       ["inbox", "inbox"],
       ["myIssues", "my-issues"],
+      ["home", "home"],
+      ["tasks", "tasks"],
       ["runtimes", "runtimes"],
       ["skills", "skills"],
       ["knowledge", "knowledge"],

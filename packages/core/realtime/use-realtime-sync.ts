@@ -102,7 +102,10 @@ import {
   promotePendingChatTask,
   removePendingChatTask,
 } from "../chat/pending";
+import { useFeatureEnabled } from "../config";
+import { SIMPLE_MODE_FLAG, useFlag } from "../feature-flags";
 import { resolvePostAuthDestination, useHasOnboarded } from "../paths";
+import { resolveUiMode } from "../simple";
 import type {
   IssueTableFacetsRequest,
   IssueTableQuerySpec,
@@ -901,6 +904,12 @@ export function useRealtimeSync(
   const hasOnboarded = useHasOnboarded();
   const hasOnboardedRef = useRef(hasOnboarded);
   hasOnboardedRef.current = hasOnboarded;
+  const simpleFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
+  const simpleFlagOnRef = useRef(simpleFlagOn);
+  simpleFlagOnRef.current = simpleFlagOn;
 
   // Main sync: onAny -> refreshMap with debounce
   useEffect(() => {
@@ -1650,6 +1659,7 @@ export function useRealtimeSync(
       const target = resolvePostAuthDestination(
         remaining,
         hasOnboardedRef.current,
+        resolveUiMode(simpleFlagOnRef.current, authStore.getState().user?.ui_mode),
       );
       if (typeof window !== "undefined") {
         // eslint-disable-next-line no-restricted-syntax -- in-app path, not an external URL; core has no router to hand it to
