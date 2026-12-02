@@ -20,6 +20,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/accountcache"
 	"github.com/TuPK/multica/platform-management/internal/billing"
 	"github.com/TuPK/multica/platform-management/internal/db"
+	"github.com/TuPK/multica/platform-management/internal/notification"
 	"github.com/TuPK/multica/platform-management/internal/platformauth"
 	"github.com/TuPK/multica/platform-management/internal/session"
 	"github.com/TuPK/multica/platform-management/internal/staff"
@@ -112,6 +113,7 @@ func newDBFixture(t *testing.T) *dbFixture {
 		Notifier:      f.pub,
 		Payments:      payments,
 		Emails:        store,
+		Notifications: notification.New(pool),
 		Log:           quiet,
 	}
 	f.console = New(f.deps)
@@ -137,6 +139,7 @@ func (f *dbFixture) cleanup() {
 	}
 	for _, u := range f.userIDs {
 		f.pool.Exec(ctx, `DELETE FROM audit_event WHERE actor_id = $1 OR target_id = $1`, u)
+		f.pool.Exec(ctx, `DELETE FROM platform_notification WHERE recipient_user_id = $1`, u)
 		f.pool.Exec(ctx, `DELETE FROM platform_staff WHERE user_id = $1`, u)
 		f.pool.Exec(ctx, `DELETE FROM platform_account WHERE user_id = $1`, u)
 		f.pool.Exec(ctx, `DELETE FROM "user" WHERE id = $1`, u)

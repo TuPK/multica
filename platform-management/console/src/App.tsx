@@ -34,6 +34,7 @@ import { QuotaRequests } from "./screens/QuotaRequests";
 import { Approvals } from "./screens/Approvals";
 import { SignupApprovals } from "./screens/SignupApprovals";
 import { LegalHolds } from "./screens/LegalHolds";
+import { NotificationBell } from "./components/NotificationBell";
 import { t } from "./i18n";
 
 type Screen =
@@ -517,6 +518,7 @@ export function App() {
         user={me}
         onLogout={handleLogout}
         workspaceFromTenant={Boolean(effectiveRoute.tenantId)}
+        notifications={<NotificationBell onNavigate={handleNavigate} />}
       >
         {renderScreen()}
       </Layout>

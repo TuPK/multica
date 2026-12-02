@@ -2228,3 +2228,37 @@ export function parseManagedAgentMarginRowResponse(
 export function parseManagedAgentPeriodClose(data: unknown, endpoint: string): ManagedAgentPeriodClose | null {
   return parseWithFallback<ManagedAgentPeriodClose | null>(data, ManagedAgentPeriodCloseSchema, null, { endpoint });
 }
+
+// Console bell (notifications for the signed-in staff member)
+
+export const NotificationSchema = z.object({
+  id: z.string().default(""),
+  kind: z.string().default(""),
+  title: z.string().default(""),
+  destination: z.string().default(""),
+  read: z.boolean().default(false),
+  created_at: z.string().default(""),
+});
+export type Notification = z.output<typeof NotificationSchema>;
+
+export const NotificationListSchema = z.object({
+  notifications: z.array(NotificationSchema).default([]),
+});
+export type NotificationList = z.output<typeof NotificationListSchema>;
+
+export const UnreadCountSchema = z.object({
+  unread: z.number().default(0),
+});
+export type UnreadCount = z.output<typeof UnreadCountSchema>;
+
+export function parseNotificationList(data: unknown): NotificationList {
+  return parseWithFallback<NotificationList>(data, NotificationListSchema, { notifications: [] }, {
+    endpoint: "GET /api/platform/notifications",
+  });
+}
+
+export function parseUnreadCount(data: unknown): number {
+  return parseWithFallback<UnreadCount>(data, UnreadCountSchema, { unread: 0 }, {
+    endpoint: "GET /api/platform/notifications/unread-count",
+  }).unread;
+}

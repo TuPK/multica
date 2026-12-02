@@ -59,6 +59,10 @@ var Required = []string{
 	"1158_managed_agent_pricing_effective_uidx", // managed_agent_pricing: unique index on effective_from
 	"1159_managed_agent_period",                 // managed_agent_period: table, profit snapshot per agent and month
 	"1160_managed_agent_period_uidx",            // managed_agent_period: unique index on agent_id, period
+	"1162_platform_notification",                // platform_notification: table, the console bell's notices
+	"1163_platform_notification_id_uidx",        // platform_notification: unique index on id
+	"1164_platform_notification_recipient_uidx", // platform_notification: unique index on recipient, kind, source
+	"1165_platform_notification_recipient_idx",  // platform_notification: index on recipient, created_at
 	"651_platform_account",                      // platform_account: table
 	"652_platform_account_user_idx",             // platform_account: unique index on user_id
 	"653_platform_account_status_idx",           // platform_account: partial index on status

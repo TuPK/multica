@@ -48,6 +48,8 @@ interface LayoutProps {
   user: MeResponse;
   onLogout: () => void;
   workspaceFromTenant?: boolean;
+  /** The notifications bell, shown in the header before the preference controls. */
+  notifications?: ReactNode;
   children: ReactNode;
 }
 
@@ -68,6 +70,7 @@ export function Layout({
   user,
   onLogout,
   workspaceFromTenant = false,
+  notifications,
   children,
 }: LayoutProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -148,6 +151,7 @@ export function Layout({
 
   const headerControls = (
     <>
+      {notifications}
       <LanguageSwitch />
       <ThemeSwitch />
       <span className="min-w-0 truncate text-label text-muted-foreground" title={user.email}>

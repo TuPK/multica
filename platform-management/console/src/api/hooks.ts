@@ -8,6 +8,9 @@ import {
 import { PlatformApiError, platformFetch, platformFetchText, type PlatformTextResponse } from "./client";
 import {
   parseSignupApprovalList,
+  parseNotificationList,
+  parseUnreadCount,
+  type Notification,
   type SignupApprovalUser,
   parseAuditPage,
   parseMe,
@@ -414,6 +417,9 @@ export const platformKeys = {
   audits: () => ["platform", "audit"] as const,
   audit: (filters: AuditFilters) => ["platform", "audit", clean(filters)] as const,
   overview: () => ["platform", "overview"] as const,
+  notifications: () => ["platform", "notifications"] as const,
+  notificationList: () => ["platform", "notifications", "list"] as const,
+  unreadNotifications: () => ["platform", "notifications", "unread"] as const,
 };
 
 function malformedResponse(): PlatformApiError {
@@ -2997,5 +3003,52 @@ export function useCloseManagedAgentPeriod() {
       );
     },
     onSuccess: (_result, vars) => invalidateManagedAgentMargin(queryClient, vars.period),
+  });
+}
+
+// Console bell
+
+/** How often the bell re-reads the unread count while the console is open. */
+export const NOTIFICATION_POLL_MS = 60_000;
+
+/** The signed-in staff member's notices, newest first. Fetched only while `enabled`. */
+export function useNotifications(enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.notificationList(),
+    enabled,
+    queryFn: async ({ signal }): Promise<Notification[]> =>
+      parseNotificationList(await platformFetch("/notifications", { signal })).notifications,
+  });
+}
+
+/** The number of unread notices of the signed-in staff member. */
+export function useUnreadNotificationCount() {
+  return useQuery({
+    queryKey: platformKeys.unreadNotifications(),
+    queryFn: async ({ signal }): Promise<number> =>
+      parseUnreadCount(await platformFetch("/notifications/unread-count", { signal })),
+    refetchInterval: NOTIFICATION_POLL_MS,
+  });
+}
+
+/** Variables: the notice id. Marks one of the member's notices as read. */
+export function useMarkNotificationRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (noticeId: string): Promise<void> => {
+      await platformFetch(`/notifications/${pathSegment(noticeId)}/read`, { method: "POST" });
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.notifications()]),
+  });
+}
+
+/** Marks every unread notice of the signed-in staff member as read. */
+export function useMarkAllNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<void> => {
+      await platformFetch("/notifications/read-all", { method: "POST" });
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.notifications()]),
   });
 }

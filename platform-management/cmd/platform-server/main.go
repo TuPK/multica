@@ -41,6 +41,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/memberrequest"
 	"github.com/TuPK/multica/platform-management/internal/mfa"
 	"github.com/TuPK/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/notification"
 	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 	"github.com/TuPK/multica/platform-management/internal/plan"
 	"github.com/TuPK/multica/platform-management/internal/platformauth"
@@ -297,6 +298,7 @@ func run() error {
 		Store: managedagent.NewPgxStore(pool), Server: managedServer, Log: slog.Default(),
 		Billing: managedagent.NewPgxBilling(pool), Mail: meteringMail, Contacts: lifecycle.NewPgxStore(pool),
 	})
+	notifications := notification.New(pool)
 	consoleAPI := console.New(console.Deps{
 		RequireStaff:  auth.RequirePlatformStaff,
 		QuotaMail:     noticeSender,
@@ -316,6 +318,7 @@ func run() error {
 		}),
 		Deletions:       deletions,
 		Quota: quota.New(quota.Deps{Pool: pool, Cache: policy}),
+		Notifications: notifications,
 		SignupApprovals: signupapproval.New(signupapproval.Deps{
 			Pool: pool, Mailer: signupApprovalMail, AppURL: cfg.AppURL, Log: slog.Default(),
 		}),
@@ -376,6 +379,10 @@ func run() error {
 		_, err := deletions.ExpireApprovals(ctx)
 		return err
 	}); err != nil {
+		return err
+	}
+	// The bell: one notice per staff member for each queue item that waits (see internal/notification).
+	if err := runner.Register(notification.JobName, notification.Interval, notifications.Job()); err != nil {
 		return err
 	}
 	orderExpiry, err := lifecycle.NewOrderExpirer(lifecycle.NewPgxStore(pool), slog.Default())

@@ -89,6 +89,8 @@ type Deps struct {
 	Quota QuotaRequests
 	// SignupApprovals serves the operator queue of public signups.
 	SignupApprovals SignupApprovals
+	// Notifications serves the bell of the console. *notification.Service is one.
+	Notifications Notifications
 	// TenantStatuses locks and unlocks whole tenants (spec R6 section 3c.9).
 	TenantStatuses TenantStatuses
 	// LegalHolds places and releases legal holds (spec R6 section 3c.7).
@@ -282,6 +284,10 @@ func routeTable() []routeSpec {
 			http.MethodPut: (*Handler).setManagedInfra,
 		}},
 		{base + "/overview", staff.ActionOverviewRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).overview}},
+		{base + "/notifications", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listNotifications}},
+		{base + "/notifications/unread-count", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).unreadNotificationCount}},
+		{base + "/notifications/read-all", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodPost: (*Handler).markAllNotificationsRead}},
+		{base + "/notifications/{id}/read", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodPost: (*Handler).markNotificationRead}},
 	}
 }
 

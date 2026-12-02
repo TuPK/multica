@@ -2571,6 +2571,17 @@ type PlatformNote struct {
 	ID          pgtype.UUID        `json:"id"`
 }
 
+type PlatformNotification struct {
+	ID              pgtype.UUID        `json:"id"`
+	RecipientUserID pgtype.UUID        `json:"recipient_user_id"`
+	Kind            string             `json:"kind"`
+	SourceID        string             `json:"source_id"`
+	Title           string             `json:"title"`
+	Destination     string             `json:"destination"`
+	ReadAt          pgtype.Timestamptz `json:"read_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+}
+
 type PlatformRuntime struct {
 	RuntimeID pgtype.UUID        `json:"runtime_id"`
 	Status    string             `json:"status"`
