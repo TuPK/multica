@@ -588,3 +588,22 @@ func TestUnknownAgentIsNotFoundAndWritesNothing(t *testing.T) {
 		t.Errorf("an unknown agent got %d period rows", n)
 	}
 }
+
+func TestClosingAPeriodThatHasNotEndedIsRefusedAndWritesNothing(t *testing.T) {
+	e := newBillingEnv(t, time.Date(2001, 3, 15, 0, 0, 0, 0, time.UTC))
+	e.charge(testPeriod, 5, 2)
+	ctx := context.Background()
+
+	_, err := e.svc.ClosePeriod(ctx, svcActor, e.periodOf(testPeriod))
+	var me *Error
+	if !errors.As(err, &me) || me.Code != CodePeriodNotEnded || me.Status != 409 {
+		t.Fatalf("close of an open period = %v, want 409 period_not_ended", err)
+	}
+	var snapshots int
+	if err := e.pool.QueryRow(ctx, `SELECT count(*) FROM managed_agent_period WHERE period = $1`, testPeriod).Scan(&snapshots); err != nil {
+		t.Fatal(err)
+	}
+	if snapshots != 0 {
+		t.Fatalf("snapshots written for an open period = %d, want 0", snapshots)
+	}
+}

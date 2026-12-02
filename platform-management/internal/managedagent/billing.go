@@ -23,6 +23,7 @@ const (
 	CodeAlreadyMetered       = "already_metered"
 	CodeNoticeNotSent        = "notice_not_sent"
 	CodePeriodClosed         = "period_closed"
+	CodePeriodNotEnded       = "period_not_ended"
 	CodeUsageLineBlocked     = "usage_line_blocked"
 )
 
@@ -184,6 +185,11 @@ func (s *Service) CreatePricing(ctx context.Context, in PricingInput) (Pricing, 
 // The notice is claimed, sent and the switch is written in one transaction. A send
 // that fails returns notice_not_sent and rolls all three back, so the claim is
 // released and a retry sends again. A committed switch means the notice was sent.
+//
+// The send runs inside the transaction, so the agent's row lock is held for the
+// SMTP calls. A failure of the commit itself, after the send succeeded, rolls the
+// claim back and a retry sends the notice again. A duplicate notice is the cost;
+// a switch without one cannot happen.
 func (s *Service) SwitchToMetering(ctx context.Context, by Actor, agentID string) (Agent, error) {
 	now := s.now()
 	err := s.billing.InBillingTx(ctx, func(tx BillingTx) error {
@@ -210,17 +216,21 @@ func (s *Service) SwitchToMetering(ctx context.Context, by Actor, agentID string
 		if err != nil {
 			return err
 		}
-		if claimed {
-			if err := s.sendMeteringNotice(ctx, row, meteredFrom); err != nil {
-				return err
-			}
-		}
+		// Every database write comes before the send. A write that fails
+		// rolls back with the claim, so no notice goes out for a switch that
+		// did not happen. The send is the last step before the commit.
 		if err := tx.SetMetering(ctx, agentID, meteredFrom); err != nil {
 			return err
 		}
-		return audit.Record(ctx, tx, s.entry(by, row, audit.ActionManagedAgentMeteringScheduled, map[string]any{
+		if err := audit.Record(ctx, tx, s.entry(by, row, audit.ActionManagedAgentMeteringScheduled, map[string]any{
 			"metered_from": meteredFrom.UTC().Format(time.RFC3339),
-		}))
+		})); err != nil {
+			return err
+		}
+		if claimed {
+			return s.sendMeteringNotice(ctx, row, meteredFrom)
+		}
+		return nil
 	})
 	if errors.Is(err, ErrNotFound) {
 		return Agent{}, notFound()
@@ -329,6 +339,11 @@ func (s *Service) SetInfra(ctx context.Context, p Period, agentID string, infra 
 // transaction. A period that is closed already writes nothing, so a second close
 // returns 0.
 func (s *Service) ClosePeriod(ctx context.Context, by Actor, p Period) (int, error) {
+	// A period still in progress can receive charges after its snapshot is
+	// written, and those charges would then be in no invoice and no report.
+	if s.now().Before(p.End) {
+		return 0, refusal(409, CodePeriodNotEnded, "the period has not ended, so it cannot be closed")
+	}
 	var agents []Agent
 	if err := s.billing.InBillingTx(ctx, func(tx BillingTx) error {
 		var err error
