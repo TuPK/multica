@@ -11,11 +11,11 @@ import { useWorkspacePaths } from "@delegora/core/paths";
 import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
 import {
   planSquadSetAgents,
+  quickstartHasProblems,
   SQUAD_TEMPLATE_CATEGORIES,
   SQUAD_TEMPLATES,
   squadTemplateCategory,
   useSquadSetQuickstart,
-  type QuickstartOutcome,
   type QuickstartSetOutcome,
   type SquadTemplate,
   type SquadTemplateId,
@@ -36,19 +36,8 @@ import { RuntimePicker } from "../agents/components/runtime-picker";
 import { useLocale, useT } from "../i18n";
 import { useNavigation } from "../navigation";
 
-function hasProblems(outcome: QuickstartOutcome): boolean {
-  return (
-    outcome.agents.some((a) => a.status === "failed") ||
-    outcome.squad.status === "failed" ||
-    !!outcome.squad.error ||
-    outcome.workflow.status === "failed" ||
-    outcome.routines.some((r) => r.status === "failed" || r.status === "partial") ||
-    outcome.sources.status === "failed"
-  );
-}
-
 function hasSetProblems(outcome: QuickstartSetOutcome): boolean {
-  return outcome.items.some((item) => hasProblems(item.outcome));
+  return outcome.items.some((item) => quickstartHasProblems(item.outcome));
 }
 
 /** The template groups in list order, leaving out an empty group. */

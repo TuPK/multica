@@ -180,6 +180,18 @@ export function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "unknown error";
 }
 
+/** Whether a quickstart outcome has any failed or partial step. */
+export function quickstartHasProblems(outcome: QuickstartOutcome): boolean {
+  return (
+    outcome.agents.some((a) => a.status === "failed") ||
+    outcome.squad.status === "failed" ||
+    !!outcome.squad.error ||
+    outcome.workflow.status === "failed" ||
+    outcome.routines.some((r) => r.status === "failed" || r.status === "partial") ||
+    outcome.sources.status === "failed"
+  );
+}
+
 /** The browser's IANA timezone, or undefined when the runtime cannot tell. */
 function browserTimezone(): string | undefined {
   try {
