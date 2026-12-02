@@ -119,3 +119,19 @@ describe("verifyMFALogin", () => {
     await expect(client().verifyMFALogin("m", "1")).rejects.toThrow(/Malformed/);
   });
 });
+
+describe("error messages from a coded refusal", () => {
+  it("shows the sentence in message when error holds a bare code", async () => {
+    respondWith(409, { error: "query_timeout", message: "The table query took too long. Narrow the filters and retry." });
+    const err = await client().sendCode("a@x.test", "login").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).message).toBe("The table query took too long. Narrow the filters and retry.");
+    expect(((err as ApiError).body as { error: string }).error).toBe("query_timeout");
+  });
+
+  it("keeps a plain sentence in error as the message", async () => {
+    respondWith(403, { error: "this account is waiting for approval", code: ACCOUNT_PENDING_APPROVAL_CODE });
+    const err = await client().sendCode("a@x.test", "login").catch((e: unknown) => e);
+    expect((err as ApiError).message).toBe("this account is waiting for approval");
+  });
+});

@@ -1657,8 +1657,17 @@ export class ApiClient extends ForkApiMethods {
   // both pieces have to come from a single read.
   private async parseErrorBody(res: Response, fallback: string): Promise<{ message: string; body: unknown }> {
     try {
-      const data = await res.json() as { error?: string };
-      const message = typeof data.error === "string" && data.error ? data.error : fallback;
+      const data = await res.json() as { error?: string; message?: string };
+      // Some refusals carry a stable code in `error` and the sentence in
+      // `message`. The sentence is what a person should read, so it wins over
+      // the bare code. The body keeps both, for callers that branch on the code.
+      const isBareCode = typeof data.error === "string" && /^[a-z][a-z0-9_]*$/.test(data.error);
+      const message =
+        isBareCode && typeof data.message === "string" && data.message
+          ? data.message
+          : typeof data.error === "string" && data.error
+            ? data.error
+            : fallback;
       return { message, body: data };
     } catch {
       return { message: fallback, body: undefined };
