@@ -52,6 +52,12 @@ Seats are for human members. Agents never use a seat, and pending invitations re
 - Cancel works on an `active` or `trialing` subscription. It is refused when the subscription is `past_due`.
 - **Resume subscription** removes the cancellation as long as the period, or the trial, has not ended.
 
+## Refunds
+
+A refund of a whole paid order that belongs to the current period returns the workspace to the free plan at once, without waiting for the period to end. The workspace data is kept. Only the limits of the free plan apply to new items.
+
+A partial refund does not change the plan. The order becomes refunded only when the refunds add up to its whole amount. A refund of a transfer that matches no order, made outside Delegora, does not change the plan or any order.
+
 <Callout type="info">
 A workspace with an unpaid usage invoice cannot buy or change to a paid plan until the invoice is paid. See [Usage billing](/usage-billing).
 </Callout>
