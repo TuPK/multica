@@ -100,6 +100,9 @@ type UserResponse struct {
 	OnboardedAt             *string         `json:"onboarded_at"`
 	OnboardingQuestionnaire json.RawMessage `json:"onboarding_questionnaire"`
 	ProfileDescription      string          `json:"profile_description"`
+	// UIMode is "full" or "simple". Always serialized; clients read a missing
+	// or unknown value as "full".
+	UIMode string `json:"ui_mode"`
 	// Always serialized (null when unset): clients treat a missing key as
 	// "server cannot track What's new" and suppress the auto-opening card.
 	WhatsNewSeenVersion *string `json:"whats_new_seen_version"`
@@ -156,6 +159,7 @@ func (h *Handler) userToResponse(u db.User) UserResponse {
 		OnboardedAt:             timestampToPtr(u.OnboardedAt),
 		OnboardingQuestionnaire: json.RawMessage(q),
 		ProfileDescription:      u.ProfileDescription,
+		UIMode:                  u.UiMode,
 		WhatsNewSeenVersion:     textToPtr(u.WhatsNewSeenVersion),
 		StarPromptShownCount:    u.StarPromptShownCount,
 		StarPromptLastShownAt:   timestampToPtr(u.StarPromptLastShownAt),
@@ -709,6 +713,8 @@ type UpdateMeRequest struct {
 	AvatarURL          *string `json:"avatar_url"`
 	Language           *string `json:"language"`
 	ProfileDescription *string `json:"profile_description"`
+	// UIMode is "full" or "simple"; nil leaves it untouched.
+	UIMode *string `json:"ui_mode"`
 	// IANA tz to pin; "" clears back to NULL; nil leaves untouched.
 	Timezone *string `json:"timezone"`
 }
@@ -1061,6 +1067,14 @@ func (h *Handler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		params.ProfileDescription = pgtype.Text{String: desc, Valid: true}
+	}
+	if req.UIMode != nil {
+		mode := strings.TrimSpace(*req.UIMode)
+		if mode != "full" && mode != "simple" {
+			writeError(w, http.StatusBadRequest, "ui_mode must be full or simple")
+			return
+		}
+		params.UiMode = pgtype.Text{String: mode, Valid: true}
 	}
 
 	if req.Timezone != nil {

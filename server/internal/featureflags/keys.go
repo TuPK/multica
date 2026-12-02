@@ -65,6 +65,11 @@ const (
 	// for a deployment. It is a GLOBAL switch. Turning it off leaves existing
 	// doc rows untouched — they simply become unreachable until it is back on.
 	DocsV1 = "docs_v1"
+	// SimpleMode gates the simplified interface for teachers and real-estate
+	// agents (docs/specs/non-tech-experience). Off by default; FF_SIMPLE_MODE=true
+	// turns it on for a deployment. It is a GLOBAL switch. While it is off every
+	// user is shown the full interface; the stored ui_mode is left as it is.
+	SimpleMode = "simple_mode"
 	// IssueDescriptionLive lets people and agents edit an issue's description
 	// together in real time (MUL-9778), on the collaboration service Docs use.
 	// Off by default; FF_ISSUE_DESCRIPTION_LIVE=true turns it on where that
@@ -115,6 +120,7 @@ var frontendPublicFlags = append([]string{
 	ComposioMCPApps,
 	PluginsV1,
 	DocsV1,
+	SimpleMode,
 }, durableFrontendFlags...)
 
 func BillingWorkspaceSubscriptionsEnabled(ctx context.Context, flags *featureflag.Service) bool {
@@ -159,6 +165,10 @@ func FlowGraphV2Enabled(ctx context.Context, flags *featureflag.Service) bool {
 
 func DocsV1Enabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, DocsV1, false)
+}
+
+func SimpleModeEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return flags.IsEnabled(ctx, SimpleMode, false)
 }
 
 func IssueDescriptionLiveEnabled(ctx context.Context, flags *featureflag.Service) bool {
