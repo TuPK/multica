@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "帳單與套餐",
-    "description": "管理這個工作區的套餐、限額、成員席位和 Stripe 帳單。",
+    "description": "此工作區的方案、限額、席位與帳務。",
     "loading": "正在載入工作區帳單",
     "plan": {
       "free": "Free",
@@ -24,8 +24,8 @@
       "unknown": "未知狀態"
     },
     "load_failed": {
-      "title": "帳單服務暫時不可用",
-      "description": "無法載入訂閱資訊，請重試。"
+      "title": "無法載入帳務",
+      "description": "無法載入訂閱詳情。請幾分鐘後重試。"
     },
     "actions": {
       "retry": "重試",
@@ -59,7 +59,7 @@
       "cancel_description": "套餐沒有發生變化。",
       "portal_title": "帳單資訊已重新整理",
       "syncing_title": "正在啟用訂閱",
-      "syncing_description": "付款已完成，正在等待 Stripe 確認套餐變化。",
+      "syncing_description": "已收到付款。正在等待 Stripe 確認方案變更。",
       "timeout_description": "付款已收到，但訂閱仍在同步。請稍後重新整理頁面。",
       "active_title": "{{plan}} 已啟用",
       "active_description": "這個工作區現在可以使用 {{plan}}。"
@@ -87,7 +87,7 @@
       "title": "當前套餐",
       "plan": "工作區套餐",
       "members": "成員席位",
-      "members_description": "此工作區中的活躍成員數。AI 代理不計入席位。",
+      "members_description": "活躍成員。代理不佔用席位。",
       "member_count_other": "{{count}} 位成員",
       "billing_interval": "付款週期",
       "period_end": "當前週期結束時間",
@@ -107,7 +107,7 @@
       "monthly": "月付",
       "yearly": "年付",
       "price_loading": "正在載入訂閱價格",
-      "price_at_checkout": "結帳時會計算活躍的人類成員數。付款前，Stripe 會顯示最終的單席位價格與總額。",
+      "price_at_checkout": "依活躍成員計費。付款前 Stripe 會顯示總額。",
       "business_discount": "企業折扣：{{pct}}%",
       "usage_billing_note": "按月後付費結算。",
       "unit_price_month": "每個成員席位每月 {{price}}",
@@ -125,7 +125,7 @@
         "business_autopilots": "自動化每人每月 3,000 次",
         "business_reports": "按成員的用量和成本報表"
       },
-      "description": "選擇付款週期，然後在 Stripe Checkout 確認當前席位和最終金額。",
+      "description": "Stripe Checkout 會確認席位數與最終金額。",
       "unit_price": "每個成員席位 {{price}}",
       "pro_for_team_other": "為 {{count}} 個成員席位升級 Pro"
     },
@@ -150,7 +150,7 @@
       "usage_unavailable": "用量暫時不可用",
       "members": "成員",
       "members_pending": "待接受的邀請：{{pending}}",
-      "metering": "時間表、Webhook 和 AI 代理發起的執行計入額度，成員點擊\"立即執行\"不計入。",
+      "metering": "排程、webhook 與代理觸發的執行會計費。使用「立即執行」手動觸發的執行不計費。",
       "storage": "附件儲存空間",
       "storage_description": "任務、留言和聊天中的附件。",
       "storage_label": "附件儲存空間用量",
@@ -161,7 +161,7 @@
       "app_calls_no_person": "自動執行",
       "app_calls_former_member": "已離開的成員",
       "addon": "加購執行次數",
-      "addon_description": "額度用完後自動化會暫停，直到下月重置或加購。",
+      "addon_description": "用完限額後，自動化會暫停到下個月，或直到你購買更多執行次數。",
       "addon_included": "其中加購 {{runs}} 次",
       "addon_none": "本月未加購",
       "addon_purchased": "本月已加購 {{runs}} 次",
@@ -173,11 +173,11 @@
     },
     "seats": {
       "title": "席位",
-      "description": "已購席位用於當前成員和待接受邀請，AI 代理不佔席位。",
+      "description": "包括目前成員與待處理邀請。代理不佔用席位。",
       "human_members": "已用席位",
       "billed": "已購席位",
       "pending_invitations": "待接受邀請",
-      "pending_invitations_description": "有效邀請在接受或過期前會預留已購席位。",
+      "pending_invitations_description": "待處理邀請會佔用席位，直到被接受或過期。",
       "available": "可用席位",
       "available_description": "已購席位減去成員和預留邀請。",
       "pending": "待生效席位",
@@ -198,7 +198,7 @@
     },
     "seat_purchase": {
       "title": "新增席位",
-      "description": "輸入要增加的席位數，確認前會顯示最新的 Stripe 估算金額。",
+      "description": "輸入要新增的席位數。確認前 Stripe 會顯示新的報價。",
       "additional_label": "增加席位數",
       "additional_hint": "請輸入增加數量，而不是新的席位總數。",
       "preview_loading": "正在更新估算金額...",
@@ -207,7 +207,7 @@
       "capacity_out_of_sync": "Stripe 席位數與計費記錄不一致。再次購買前，請聯絡支援人員。",
       "in_progress": "另一筆席位購買正在處理中。請稍候其完成，若長時間卡住請聯絡支援團隊。",
       "plan_change_in_progress": "套餐變更還在處理中，請幾分鐘後再試。",
-      "purchase_unreadable": "無法確認購買回應。請放心重試，系統不會重複扣款。",
+      "purchase_unreadable": "無法讀取購買席位的回應。重試不會重複扣款。",
       "purchase_failed": "無法新增席位。可使用同一報價重試；報價過期時請重新整理。",
       "payment_failed": "付款未能完成。請在 Stripe 更新付款方式，然後重新獲取報價。",
       "quote_changed": "席位數或估算金額已變化，請檢視重新整理後的報價再確認。",
@@ -549,10 +549,10 @@
   },
   "trial_expired": {
     "title": "免費試用已結束",
-    "description": "請選擇方案以繼續使用 Delegora。付費方案生效後即可恢復存取。",
+    "description": "選擇方案即可繼續使用 Delegora。資料會保留。",
     "sign_out": "登出",
     "create_title": "建立工作區以選擇方案",
-    "create_description": "方案按工作區購買。請先建立一個工作區，再為其選擇方案。",
-    "create_complete_failed": "工作區已建立，但設定未能完成。請重新開啟該工作區以繼續。"
+    "create_description": "方案按工作區分別計費。",
+    "create_complete_failed": "工作區已建立，但帳務頁面未能開啟。請重新開啟該工作區。"
   }
 }

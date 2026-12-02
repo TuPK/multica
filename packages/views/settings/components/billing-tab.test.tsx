@@ -785,7 +785,7 @@ describe("BillingTab", () => {
 
       expect(
         screen.getByText(
-          /Stripe shows the final per-seat price/,
+          /Stripe shows the total before you pay/,
         ),
       ).toBeInTheDocument();
       expect(screen.queryByText(/\$0/)).not.toBeInTheDocument();
@@ -1492,7 +1492,7 @@ describe("BillingTab", () => {
     await user.click(screen.getByRole("button", { name: "Add 1 seat" }));
     expect(
       await screen.findByText(
-        "We couldn't confirm the purchase response. Retry safely — you won't be charged twice.",
+        "The seat purchase response could not be read. Retrying will not charge you twice.",
       ),
     ).toBeInTheDocument();
     const firstKey = mocks.purchaseSeats.mock.calls[0]?.[0].idempotencyKey;
@@ -1656,7 +1656,7 @@ describe("BillingTab", () => {
 
       renderWithI18n(<BillingTab />);
 
-      expect(screen.getByText("Billing is temporarily unavailable")).toBeInTheDocument();
+      expect(screen.getByText("Billing did not load")).toBeInTheDocument();
       expect(screen.queryByText("Free")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     },
@@ -1940,7 +1940,7 @@ describe("BillingTab", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText(
-        "Payment is complete. We're waiting for Stripe to confirm the plan change.",
+        "Payment received. Waiting for Stripe to confirm the plan change.",
       ),
     ).not.toBeInTheDocument();
     unmount();
@@ -1955,7 +1955,7 @@ describe("BillingTab", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Payment is complete. We're waiting for Stripe to confirm the plan change.",
+        "Payment received. Waiting for Stripe to confirm the plan change.",
       ),
     ).toBeInTheDocument();
   });

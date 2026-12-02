@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "請求とプラン",
-    "description": "このワークスペースのプラン、上限、ユーザー席、Stripe 請求を管理します。",
+    "description": "このワークスペースのプラン、上限、シート、請求。",
     "loading": "ワークスペースの請求情報を読み込み中",
     "plan": {
       "free": "Free",
@@ -24,8 +24,8 @@
       "unknown": "不明なステータス"
     },
     "load_failed": {
-      "title": "請求サービスは一時的に利用できません",
-      "description": "サブスクリプション情報を読み込めません。再試行してください。"
+      "title": "請求情報を読み込めませんでした",
+      "description": "サブスクリプションの詳細を読み込めませんでした。数分後にもう一度お試しください。"
     },
     "actions": {
       "retry": "再試行",
@@ -59,7 +59,7 @@
       "cancel_description": "プランは変更されていません。",
       "portal_title": "請求情報を更新しました",
       "syncing_title": "サブスクリプションを有効化しています",
-      "syncing_description": "支払いが完了しました。Stripe によるプラン変更の確認を待っています。",
+      "syncing_description": "お支払いを受け付けました。Stripeによるプラン変更の確認を待っています。",
       "timeout_description": "支払いは受領済みですが、サブスクリプションは同期中です。しばらくしてからページを更新してください。",
       "active_title": "{{plan}} が有効になりました",
       "active_description": "このワークスペースで {{plan}} を利用できます。"
@@ -87,7 +87,7 @@
       "title": "現在のプラン",
       "plan": "ワークスペースプラン",
       "members": "ユーザー席",
-      "members_description": "このワークスペースのアクティブなメンバー数。エージェントはシートを消費しません。",
+      "members_description": "アクティブなメンバーです。エージェントはシートを使用しません。",
       "member_count_other": "{{count}}名",
       "billing_interval": "請求期間",
       "period_end": "現在の期間終了日",
@@ -107,7 +107,7 @@
       "monthly": "月払い",
       "yearly": "年払い",
       "price_loading": "サブスクリプション価格を読み込んでいます",
-      "price_at_checkout": "チェックアウト時にアクティブなメンバー数が集計されます。お支払い前に Stripe 画面で最終的なシート単価と合計金額を確認できます。",
+      "price_at_checkout": "アクティブなメンバー数に応じて請求されます。支払い前にStripeで合計額を確認できます。",
       "business_discount": "ビジネス割引: {{pct}}%",
       "usage_billing_note": "利用分を月末締めで後払い請求します。",
       "unit_price_month": "ユーザー席 1 席あたり月 {{price}}",
@@ -125,7 +125,7 @@
         "business_autopilots": "メンバー 1 人あたり毎月 3,000 回の自動化実行",
         "business_reports": "メンバー別の使用量とコストのレポート"
       },
-      "description": "請求期間を選び、Stripe Checkout で現在の席数と最終金額を確認します。",
+      "description": "Stripe Checkoutで、シート数と最終金額を確認します。",
       "unit_price": "1席あたり {{price}}",
       "pro_for_team_other": "{{count}}席で Pro を利用"
     },
@@ -150,7 +150,7 @@
       "usage_unavailable": "使用量は一時的に利用できません",
       "members": "メンバー",
       "members_pending": "保留中の招待：{{pending}} 件",
-      "metering": "スケジュール、Webhook、エージェントによる実行はカウントされます。メンバーが「今すぐ実行」で開始した実行はカウントされません。",
+      "metering": "スケジュール、webhook、エージェントによる実行は課金対象です。「今すぐ実行」による手動実行は対象外です。",
       "storage": "添付ファイルの保存容量",
       "storage_description": "タスク、コメント、チャットの添付ファイル。",
       "storage_label": "添付ファイルの保存容量の使用量",
@@ -161,7 +161,7 @@
       "app_calls_no_person": "自動実行",
       "app_calls_former_member": "退出したメンバー",
       "addon": "追加の実行回数",
-      "addon_description": "実行枠を使い切ると、翌月のリセットまたは追加購入まで自動化は停止します。",
+      "addon_description": "上限に達すると、自動化は翌月まで、または実行回数を追加購入するまで一時停止します。",
       "addon_included": "うち追加分 {{runs}} 回",
       "addon_none": "今月の追加購入なし",
       "addon_purchased": "今月 {{runs}} 回を追加購入済み",
@@ -173,11 +173,11 @@
     },
     "seats": {
       "title": "席数",
-      "description": "購入済みの席は現在のユーザーメンバーと保留中の招待に使われます。エージェントは席を使用しません。",
+      "description": "現在のメンバーと保留中の招待を含みます。エージェントはシートを使用しません。",
       "human_members": "使用中の席",
       "billed": "購入済みの席",
       "pending_invitations": "保留中の招待",
-      "pending_invitations_description": "有効な招待は、承認または期限切れまで購入済みの席を予約します。",
+      "pending_invitations_description": "保留中の招待は、承諾されるか期限切れになるまでシートを確保します。",
       "available": "利用可能な席",
       "available_description": "購入済みシート数からメンバーと招待予約分を引いた数です。",
       "pending": "変更予定の席数",
@@ -198,7 +198,7 @@
     },
     "seat_purchase": {
       "title": "席を追加",
-      "description": "追加する席数を入力してください。確定前に最新の Stripe 見積もりを表示します。",
+      "description": "追加するシート数を入力してください。確定前にStripeが新しい見積もりを表示します。",
       "additional_label": "追加する席数",
       "additional_hint": "新しい合計ではなく、追加する数を入力してください。",
       "preview_loading": "見積もりを更新中...",
@@ -207,7 +207,7 @@
       "capacity_out_of_sync": "Stripe の席数が請求記録と一致していません。再度購入する前にサポートへお問い合わせください。",
       "in_progress": "別のシート購入を処理中です。完了までしばらくお待ちいただくか、解決しない場合はサポートにお問い合わせください。",
       "plan_change_in_progress": "プラン変更をまだ処理中です。数分後に再度お試しください。",
-      "purchase_unreadable": "購入の応答を確認できませんでした。二重課金は発生しませんので、安心して再試行してください。",
+      "purchase_unreadable": "シート購入の応答を読み取れませんでした。再試行しても二重に課金されることはありません。",
       "purchase_failed": "席を追加できませんでした。同じ見積もりで再試行するか、期限切れの場合は更新してください。",
       "payment_failed": "支払いを完了できませんでした。Stripe で支払い方法を更新してから、新しい見積もりを取得してください。",
       "quote_changed": "席数または見積もりが変更されました。更新後の見積もりを確認してください。",
@@ -549,10 +549,10 @@
   },
   "trial_expired": {
     "title": "無料トライアルが終了しました",
-    "description": "Delegora を引き続き使うにはプランを選んでください。有料プランが有効になると利用を再開できます。",
+    "description": "Delegoraを使い続けるにはプランを選択してください。データはそのまま残ります。",
     "sign_out": "サインアウト",
     "create_title": "プランを選ぶためにワークスペースを作成してください",
-    "create_description": "プランはワークスペースごとに購入します。ワークスペースを作成してから、そのプランを選んでください。",
-    "create_complete_failed": "ワークスペースは作成されましたが、設定を完了できませんでした。もう一度開いて続行してください。"
+    "create_description": "プランはワークスペースごとに別途請求されます。",
+    "create_complete_failed": "ワークスペースは作成されましたが、請求ページを開けませんでした。ワークスペースを開き直してください。"
   }
 }

@@ -69,7 +69,7 @@ function TrialExpiredPopup({ overlayOpen }: { overlayOpen: boolean }) {
     <Dialog open onOpenChange={() => {}} disablePointerDismissal>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[85%] max-w-3xl overflow-y-auto"
+        className="max-h-[85%] max-w-5xl overflow-y-auto sm:max-w-5xl"
         onKeyDown={(event) => {
           if (event.key === "Escape") event.preventDefault();
         }}

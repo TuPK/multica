@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "Billing",
-    "description": "Manage this workspace's plan, limits, human seats, and Stripe billing.",
+    "description": "Plan, limits, seats and billing for this workspace.",
     "loading": "Loading workspace billing",
     "plan": {
       "free": "Free",
@@ -24,8 +24,8 @@
       "unknown": "Unknown status"
     },
     "load_failed": {
-      "title": "Billing is temporarily unavailable",
-      "description": "Couldn't load subscription details. Try again."
+      "title": "Billing did not load",
+      "description": "Subscription details did not load. Try again in a few minutes."
     },
     "actions": {
       "retry": "Retry",
@@ -59,7 +59,7 @@
       "cancel_description": "No plan change was made.",
       "portal_title": "Billing details refreshed",
       "syncing_title": "Activating your subscription",
-      "syncing_description": "Payment is complete. We're waiting for Stripe to confirm the plan change.",
+      "syncing_description": "Payment received. Waiting for Stripe to confirm the plan change.",
       "timeout_description": "Payment was received, but the subscription is still syncing. Refresh this page in a moment.",
       "active_title": "{{plan}} is active",
       "active_description": "This workspace now has {{plan}} access."
@@ -87,7 +87,7 @@
       "title": "Current plan",
       "plan": "Workspace plan",
       "members": "Human members",
-      "members_description": "Active human members in this workspace. Agents never use a seat.",
+      "members_description": "Active members. Agents never use a seat.",
       "member_count_one": "{{count}} member",
       "member_count_other": "{{count}} members",
       "billing_interval": "Billing interval",
@@ -108,7 +108,7 @@
       "monthly": "Monthly",
       "yearly": "Yearly",
       "price_loading": "Loading subscription prices",
-      "price_at_checkout": "Active human members are counted at checkout. Stripe shows the final per-seat price and total before you pay.",
+      "price_at_checkout": "Billed per active member. Stripe shows the total before you pay.",
       "business_discount": "Business discount: {{pct}}%",
       "usage_billing_note": "Billed monthly after use.",
       "unit_price_month": "{{price}} per human seat / month",
@@ -126,7 +126,7 @@
         "business_autopilots": "3,000 autopilot runs per member each month",
         "business_reports": "Usage and cost reports by member"
       },
-      "description": "Choose a billing interval, then confirm the current seats and final amount in Stripe Checkout.",
+      "description": "Stripe Checkout confirms the seat count and the final amount.",
       "unit_price": "{{price}} per human seat",
       "pro_for_team_one": "Pro for {{count}} human seat",
       "pro_for_team_other": "Pro for {{count}} human seats"
@@ -152,7 +152,7 @@
       "usage_unavailable": "Usage is temporarily unavailable",
       "members": "Members",
       "members_pending": "Pending invitations: {{pending}}",
-      "metering": "Runs from schedules, webhooks, and agents count. Runs a member starts with Run now don't.",
+      "metering": "Scheduled, webhook and agent runs count. Manual runs started with Run now do not.",
       "storage": "Attachment storage",
       "storage_description": "Attachments in issues, comments, and chat.",
       "storage_label": "Attachment storage usage",
@@ -163,7 +163,7 @@
       "app_calls_no_person": "Automated runs",
       "app_calls_former_member": "Former member",
       "addon": "Add-on runs",
-      "addon_description": "When the allowance runs out, autopilots pause until next month or until you buy more runs.",
+      "addon_description": "When the limit runs out, automations pause until next month or until you buy more runs.",
       "addon_included": "Includes {{runs}} add-on runs",
       "addon_none": "None this month",
       "addon_purchased": "{{runs}} bought this month",
@@ -175,11 +175,11 @@
     },
     "seats": {
       "title": "Seats",
-      "description": "Purchased seats cover current human members and pending invitations. Agents never use a seat.",
+      "description": "Covers current members and pending invitations. Agents never use a seat.",
       "human_members": "Used seats",
       "billed": "Purchased seats",
       "pending_invitations": "Pending invitations",
-      "pending_invitations_description": "Live invitations reserve purchased seats until accepted or expired.",
+      "pending_invitations_description": "A pending invitation holds a seat until it is accepted or expires.",
       "available": "Available seats",
       "available_description": "Purchased seats minus members and reserved invitations.",
       "pending": "Scheduled seat quantity",
@@ -202,7 +202,7 @@
     },
     "seat_purchase": {
       "title": "Add seats",
-      "description": "Enter the number of seats to add. A fresh Stripe estimate appears before you confirm.",
+      "description": "Enter how many seats to add. Stripe shows a new estimate before you confirm.",
       "additional_label": "Additional seats",
       "additional_hint": "Enter seats to add, not the new total.",
       "preview_loading": "Updating estimate...",
@@ -211,7 +211,7 @@
       "capacity_out_of_sync": "The seat count in Stripe does not match the billing record. Contact support before retrying this purchase.",
       "in_progress": "Another seat purchase is being processed. Wait a moment for it to finish, or contact support if it stays stuck.",
       "plan_change_in_progress": "A plan change is still being processed. Try again in a few minutes.",
-      "purchase_unreadable": "We couldn't confirm the purchase response. Retry safely — you won't be charged twice.",
+      "purchase_unreadable": "The seat purchase response could not be read. Retrying will not charge you twice.",
       "purchase_failed": "Seats could not be added. Retry with the same quote, or refresh if it has expired.",
       "payment_failed": "Payment could not be completed. Update the payment method in Stripe, then request a new quote.",
       "quote_changed": "The seat count or estimate changed. Review the refreshed quote before confirming again.",
@@ -562,10 +562,10 @@
   },
   "trial_expired": {
     "title": "Your free trial has ended",
-    "description": "Choose a plan to keep using Delegora. Access returns when a paid plan is active.",
+    "description": "Choose a plan to keep using Delegora. Your data stays as it is.",
     "sign_out": "Sign out",
     "create_title": "Create a workspace to choose a plan",
-    "create_description": "A plan is bought for a workspace. Create one, then choose a plan for it.",
-    "create_complete_failed": "The workspace was created, but setup did not finish. Open it again to continue."
+    "create_description": "Plans are billed separately for each workspace.",
+    "create_complete_failed": "The workspace was created, but its billing page did not open. Open the workspace again."
   }
 }

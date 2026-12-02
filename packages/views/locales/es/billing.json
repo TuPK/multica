@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "Facturación",
-    "description": "Gestiona el plan, los límites, los puestos humanos y la facturación de Stripe de este espacio de trabajo.",
+    "description": "Plan, límites, asientos y facturación de este workspace.",
     "loading": "Cargando la facturación del espacio de trabajo",
     "plan": {
       "free": "Gratis",
@@ -24,8 +24,8 @@
       "unknown": "Estado desconocido"
     },
     "load_failed": {
-      "title": "La facturación no está disponible temporalmente",
-      "description": "No se han podido cargar los detalles de la suscripción. Inténtalo de nuevo."
+      "title": "No se pudo cargar la facturación",
+      "description": "No se cargaron los detalles de la suscripción. Inténtalo de nuevo en unos minutos."
     },
     "actions": {
       "retry": "Reintentar",
@@ -59,7 +59,7 @@
       "cancel_description": "No se realizó ningún cambio de plan.",
       "portal_title": "Detalles de facturación actualizados",
       "syncing_title": "Activando tu suscripción",
-      "syncing_description": "El pago se ha completado. Estamos esperando a que Stripe confirme el cambio de plan.",
+      "syncing_description": "Pago recibido. Esperando a que Stripe confirme el cambio de plan.",
       "timeout_description": "Se recibió el pago, pero la suscripción aún se está sincronizando. Actualiza esta página en un momento.",
       "active_title": "{{plan}} está activo",
       "active_description": "Este espacio de trabajo ya tiene acceso a {{plan}}."
@@ -87,7 +87,7 @@
       "title": "Plan actual",
       "plan": "Plan del espacio de trabajo",
       "members": "Miembros humanos",
-      "members_description": "Miembros humanos activos en este espacio de trabajo. Los agentes nunca ocupan un asiento.",
+      "members_description": "Miembros activos. Los agentes nunca usan un asiento.",
       "member_count_one": "{{count}} miembro",
       "member_count_other": "{{count}} miembros",
       "billing_interval": "Intervalo de facturación",
@@ -108,7 +108,7 @@
       "monthly": "Mensual",
       "yearly": "Anual",
       "price_loading": "Cargando precios de suscripción",
-      "price_at_checkout": "Los miembros humanos activos se cuentan al finalizar la compra. Stripe muestra el precio final por puesto y el total antes de pagar.",
+      "price_at_checkout": "Se factura por miembro activo. Stripe muestra el total antes de que pagues.",
       "business_discount": "Descuento Business: {{pct}}%",
       "usage_billing_note": "Facturado mensualmente después del uso.",
       "unit_price_month": "{{price}} por puesto humano / mes",
@@ -126,7 +126,7 @@
         "business_autopilots": "3.000 ejecuciones de automatización por miembro al mes",
         "business_reports": "Informes de uso y coste por miembro"
       },
-      "description": "Elige un intervalo de facturación y luego confirma los puestos actuales y el importe final en Stripe Checkout.",
+      "description": "Stripe Checkout confirma el número de asientos y el importe final.",
       "unit_price": "{{price}} por puesto humano",
       "pro_for_team_one": "Pro para {{count}} puesto humano",
       "pro_for_team_other": "Pro para {{count}} puestos humanos"
@@ -152,7 +152,7 @@
       "usage_unavailable": "El uso no está disponible temporalmente",
       "members": "Miembros",
       "members_pending": "Invitaciones pendientes: {{pending}}",
-      "metering": "Cuentan las ejecuciones de programaciones, webhooks y agentes. Las que un miembro inicia con Ejecutar ahora no cuentan.",
+      "metering": "Cuentan las ejecuciones programadas, por webhook y de agentes. Las ejecuciones manuales con Ejecutar ahora no.",
       "storage": "Almacenamiento de adjuntos",
       "storage_description": "Adjuntos de incidencias, comentarios y chats.",
       "storage_label": "Uso del almacenamiento de adjuntos",
@@ -163,7 +163,7 @@
       "app_calls_no_person": "Ejecuciones automáticas",
       "app_calls_former_member": "Antiguo miembro",
       "addon": "Ejecuciones adicionales",
-      "addon_description": "Cuando se agota la asignación, las automatizaciones se pausan hasta el próximo mes o hasta que compres más ejecuciones.",
+      "addon_description": "Al agotar el límite, la automatización se pausa hasta el próximo mes o hasta que compres más ejecuciones.",
       "addon_included": "Incluye {{runs}} ejecuciones adicionales",
       "addon_none": "Ninguna este mes",
       "addon_purchased": "{{runs}} compradas este mes",
@@ -175,11 +175,11 @@
     },
     "seats": {
       "title": "Puestos",
-      "description": "Los puestos comprados cubren a los miembros humanos actuales y a las invitaciones pendientes. Los agentes nunca usan un puesto.",
+      "description": "Incluye a los miembros actuales y las invitaciones pendientes. Los agentes nunca usan un asiento.",
       "human_members": "Puestos usados",
       "billed": "Puestos comprados",
       "pending_invitations": "Invitaciones pendientes",
-      "pending_invitations_description": "Las invitaciones activas reservan puestos comprados hasta que se aceptan o caducan.",
+      "pending_invitations_description": "Una invitación pendiente reserva un asiento hasta que se acepte o caduque.",
       "available": "Puestos disponibles",
       "available_description": "Puestos comprados menos miembros e invitaciones reservadas.",
       "pending": "Cantidad de puestos programada",
@@ -202,7 +202,7 @@
     },
     "seat_purchase": {
       "title": "Añadir puestos",
-      "description": "Introduce el número de puestos a añadir. Aparece un cálculo nuevo de Stripe antes de que confirmes.",
+      "description": "Introduce cuántos asientos quieres añadir. Stripe muestra una estimación nueva antes de que confirmes.",
       "additional_label": "Puestos adicionales",
       "additional_hint": "Introduce los puestos a añadir, no el total nuevo.",
       "preview_loading": "Actualizando el cálculo...",
@@ -211,7 +211,7 @@
       "capacity_out_of_sync": "El número de puestos en Stripe no coincide con el registro de facturación. Contacta con soporte antes de reintentar esta compra.",
       "in_progress": "Se está procesando otra compra de puestos. Espera un momento a que termine o contacta con soporte si se queda bloqueada.",
       "plan_change_in_progress": "Todavía se está procesando un cambio de plan. Vuelve a intentarlo en unos minutos.",
-      "purchase_unreadable": "No pudimos confirmar la respuesta de la compra. Reintenta con seguridad: no se te cobrará dos veces.",
+      "purchase_unreadable": "No se pudo leer la respuesta de la compra de asientos. Reintentar no te cobrará dos veces.",
       "purchase_failed": "No se han podido añadir los puestos. Reintenta con el mismo presupuesto, o actualiza si ha caducado.",
       "payment_failed": "No se ha podido completar el pago. Actualiza el método de pago en Stripe y solicita un presupuesto nuevo.",
       "quote_changed": "El número de puestos o el cálculo cambió. Revisa el presupuesto actualizado antes de confirmar de nuevo.",
@@ -562,10 +562,10 @@
   },
   "trial_expired": {
     "title": "Tu prueba gratuita ha terminado",
-    "description": "Elige un plan para seguir usando Delegora. El acceso se restablece cuando un plan de pago esté activo.",
+    "description": "Elige un plan para seguir usando Delegora. Tus datos se mantienen.",
     "sign_out": "Cerrar sesión",
     "create_title": "Crea un espacio de trabajo para elegir un plan",
-    "create_description": "Los planes se compran para un espacio de trabajo. Crea uno y elige un plan para él.",
-    "create_complete_failed": "El espacio de trabajo se creó, pero la configuración no terminó. Ábrelo de nuevo para continuar."
+    "create_description": "Los planes se facturan por separado en cada workspace.",
+    "create_complete_failed": "El workspace se creó, pero no se pudo abrir la página de facturación. Vuelve a abrir el workspace."
   }
 }

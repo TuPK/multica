@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "Thanh toán",
-    "description": "Quản lý gói, giới hạn, số ghế thành viên và thanh toán Stripe của không gian làm việc này.",
+    "description": "Gói, giới hạn, ghế và thanh toán của không gian làm việc này.",
     "loading": "Đang tải thông tin thanh toán của không gian làm việc",
     "plan": {
       "free": "Miễn phí",
@@ -24,8 +24,8 @@
       "unknown": "Trạng thái không xác định"
     },
     "load_failed": {
-      "title": "Thanh toán tạm thời không khả dụng",
-      "description": "Không thể tải chi tiết đăng ký. Hãy thử lại."
+      "title": "Chưa tải được thanh toán",
+      "description": "Không tải được thông tin đăng ký. Thử lại sau ít phút."
     },
     "actions": {
       "retry": "Thử lại",
@@ -59,7 +59,7 @@
       "cancel_description": "Gói không có thay đổi nào.",
       "portal_title": "Đã làm mới thông tin thanh toán",
       "syncing_title": "Đang kích hoạt đăng ký của bạn",
-      "syncing_description": "Thanh toán đã hoàn tất. Chúng tôi đang chờ Stripe xác nhận thay đổi gói.",
+      "syncing_description": "Đã thanh toán. Đang chờ Stripe xác nhận thay đổi gói.",
       "timeout_description": "Đã nhận thanh toán, nhưng đăng ký vẫn đang đồng bộ. Hãy làm mới trang này sau ít phút.",
       "active_title": "{{plan}} đã được kích hoạt",
       "active_description": "Không gian làm việc này hiện có quyền truy cập {{plan}}."
@@ -87,7 +87,7 @@
       "title": "Gói hiện tại",
       "plan": "Gói không gian làm việc",
       "members": "Thành viên là người",
-      "members_description": "Thành viên đang hoạt động trong không gian làm việc này. Tác nhân không bao giờ chiếm ghế.",
+      "members_description": "Thành viên đang hoạt động. Tác nhân không chiếm ghế.",
       "member_count_other": "{{count}} thành viên",
       "billing_interval": "Chu kỳ thanh toán",
       "period_end": "Kỳ hiện tại kết thúc",
@@ -107,7 +107,7 @@
       "monthly": "Hằng tháng",
       "yearly": "Hằng năm",
       "price_loading": "Đang tải giá đăng ký",
-      "price_at_checkout": "Thành viên là người đang hoạt động được tính khi thanh toán. Stripe sẽ hiển thị giá mỗi ghế và tổng cuối cùng trước khi bạn trả tiền.",
+      "price_at_checkout": "Tính theo thành viên đang hoạt động. Stripe hiển thị tổng tiền trước khi bạn thanh toán.",
       "business_discount": "Giảm giá Business: {{pct}}%",
       "usage_billing_note": "Thanh toán hằng tháng sau khi sử dụng.",
       "unit_price_month": "{{price}} mỗi ghế người / tháng",
@@ -125,7 +125,7 @@
         "business_autopilots": "3.000 lần chạy tự động hóa mỗi thành viên mỗi tháng",
         "business_reports": "Báo cáo sử dụng và chi phí theo từng thành viên"
       },
-      "description": "Chọn chu kỳ thanh toán, sau đó xác nhận số ghế hiện tại và số tiền cuối cùng trong Stripe Checkout.",
+      "description": "Stripe Checkout xác nhận số ghế và số tiền cuối cùng.",
       "unit_price": "{{price}} mỗi ghế người",
       "pro_for_team_other": "Pro cho {{count}} ghế người"
     },
@@ -150,7 +150,7 @@
       "usage_unavailable": "Mức sử dụng tạm thời không khả dụng",
       "members": "Thành viên",
       "members_pending": "Lời mời đang chờ: {{pending}}",
-      "metering": "Lần chạy từ lịch, webhook và tác nhân được tính. Các lần chạy thành viên khởi động bằng Chạy ngay thì không được tính.",
+      "metering": "Lần chạy theo lịch, webhook và tác nhân được tính. Lần chạy thủ công bằng Chạy ngay thì không.",
       "storage": "Bộ nhớ đính kèm",
       "storage_description": "Tệp đính kèm trong nhiệm vụ, bình luận và trò chuyện.",
       "storage_label": "Mức sử dụng bộ nhớ đính kèm",
@@ -161,7 +161,7 @@
       "app_calls_no_person": "Lượt chạy tự động",
       "app_calls_former_member": "Cựu thành viên",
       "addon": "Lần chạy mua thêm",
-      "addon_description": "Khi hết hạn mức, tự động hóa sẽ tạm dừng cho đến tháng sau hoặc đến khi bạn mua thêm lần chạy.",
+      "addon_description": "Khi hết hạn mức, tự động hóa tạm dừng đến tháng sau hoặc đến khi bạn mua thêm lần chạy.",
       "addon_included": "Bao gồm {{runs}} lần chạy mua thêm",
       "addon_none": "Không có trong tháng này",
       "addon_purchased": "Đã mua {{runs}} trong tháng này",
@@ -173,11 +173,11 @@
     },
     "seats": {
       "title": "Ghế",
-      "description": "Ghế đã mua bao gồm các thành viên là người hiện tại và lời mời đang chờ. Tác nhân không bao giờ chiếm ghế.",
+      "description": "Gồm thành viên hiện tại và lời mời đang chờ. Tác nhân không chiếm ghế.",
       "human_members": "Ghế đã dùng",
       "billed": "Ghế đã mua",
       "pending_invitations": "Lời mời đang chờ",
-      "pending_invitations_description": "Lời mời còn hiệu lực giữ ghế đã mua cho đến khi được chấp nhận hoặc hết hạn.",
+      "pending_invitations_description": "Lời mời đang chờ giữ ghế cho đến khi được chấp nhận hoặc hết hạn.",
       "available": "Ghế còn trống",
       "available_description": "Số ghế đã mua trừ đi thành viên và lời mời đã giữ chỗ.",
       "pending": "Số lượng ghế đã lên lịch",
@@ -198,7 +198,7 @@
     },
     "seat_purchase": {
       "title": "Thêm ghế",
-      "description": "Nhập số ghế muốn thêm. Một ước tính mới của Stripe sẽ hiển thị trước khi bạn xác nhận.",
+      "description": "Nhập số ghế cần thêm. Stripe sẽ báo giá mới trước khi bạn xác nhận.",
       "additional_label": "Số ghế thêm",
       "additional_hint": "Nhập số ghế muốn thêm, không phải tổng mới.",
       "preview_loading": "Đang cập nhật ước tính...",
@@ -207,7 +207,7 @@
       "capacity_out_of_sync": "Số ghế trong Stripe không khớp với bản ghi thanh toán. Hãy liên hệ bộ phận hỗ trợ trước khi thử lại lần mua này.",
       "in_progress": "Một lần mua ghế khác đang được xử lý. Hãy đợi một lát, hoặc liên hệ bộ phận hỗ trợ nếu nó bị treo.",
       "plan_change_in_progress": "Một thay đổi gói vẫn đang được xử lý. Hãy thử lại sau vài phút.",
-      "purchase_unreadable": "Chúng tôi không thể xác nhận phản hồi mua hàng. Hãy thử lại an toàn — bạn sẽ không bị tính phí hai lần.",
+      "purchase_unreadable": "Không đọc được phản hồi mua ghế. Thử lại sẽ không bị tính phí hai lần.",
       "purchase_failed": "Không thể thêm ghế. Hãy thử lại với cùng báo giá, hoặc làm mới nếu báo giá đã hết hạn.",
       "payment_failed": "Không thể hoàn tất thanh toán. Hãy cập nhật phương thức thanh toán trong Stripe, rồi yêu cầu báo giá mới.",
       "quote_changed": "Số ghế hoặc ước tính đã thay đổi. Hãy xem lại báo giá đã làm mới trước khi xác nhận lại.",
@@ -549,10 +549,10 @@
   },
   "trial_expired": {
     "title": "Thời gian dùng thử đã hết",
-    "description": "Chọn gói để tiếp tục sử dụng Delegora. Quyền truy cập sẽ được mở lại khi gói trả phí đang hoạt động.",
+    "description": "Chọn gói để tiếp tục dùng Delegora. Dữ liệu vẫn được giữ nguyên.",
     "sign_out": "Đăng xuất",
-    "create_title": "Tạo workspace để chọn gói",
-    "create_description": "Gói được mua cho từng workspace. Hãy tạo một workspace, rồi chọn gói cho workspace đó.",
-    "create_complete_failed": "Workspace đã được tạo nhưng chưa thiết lập xong. Hãy mở lại workspace để tiếp tục."
+    "create_title": "Tạo không gian làm việc để chọn gói",
+    "create_description": "Gói được tính riêng cho từng không gian làm việc.",
+    "create_complete_failed": "Không gian làm việc đã được tạo nhưng chưa mở được trang thanh toán. Hãy mở lại không gian làm việc."
   }
 }

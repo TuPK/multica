@@ -1,7 +1,7 @@
 {
   "workspace": {
     "title": "Facturation",
-    "description": "Gérez le forfait, les limites, les sièges humains et la facturation Stripe de cet espace de travail.",
+    "description": "Forfait, limites, sièges et facturation de cet espace de travail.",
     "loading": "Chargement de la facturation de l'espace de travail",
     "plan": {
       "free": "Gratuit",
@@ -24,8 +24,8 @@
       "unknown": "État inconnu"
     },
     "load_failed": {
-      "title": "La facturation est temporairement indisponible",
-      "description": "Impossible de charger les détails de l’abonnement. Réessayez."
+      "title": "La facturation n'a pas pu se charger",
+      "description": "Les détails de l'abonnement n'ont pas pu être chargés. Réessayez dans quelques minutes."
     },
     "actions": {
       "retry": "Réessayer",
@@ -59,7 +59,7 @@
       "cancel_description": "Aucun changement de forfait n'a été effectué.",
       "portal_title": "Détails de facturation actualisés",
       "syncing_title": "Activation de votre abonnement",
-      "syncing_description": "Le paiement est terminé. Nous attendons que Stripe confirme le changement de forfait.",
+      "syncing_description": "Paiement reçu. En attente de la confirmation du changement de forfait par Stripe.",
       "timeout_description": "Le paiement a été reçu, mais l'abonnement est encore en cours de synchronisation. Actualisez cette page dans un instant.",
       "active_title": "{{plan}} est actif",
       "active_description": "Cet espace de travail a désormais accès à {{plan}}."
@@ -87,7 +87,7 @@
       "title": "Forfait actuel",
       "plan": "Forfait de l'espace de travail",
       "members": "Membres humains",
-      "members_description": "Membres humains actifs dans cet espace de travail. Les agents n'utilisent jamais de siège.",
+      "members_description": "Membres actifs. Les agents n'utilisent jamais de siège.",
       "member_count_one": "{{count}} membre",
       "member_count_other": "{{count}} membres",
       "billing_interval": "Intervalle de facturation",
@@ -108,7 +108,7 @@
       "monthly": "Mensuel",
       "yearly": "Annuel",
       "price_loading": "Chargement des tarifs d'abonnement",
-      "price_at_checkout": "Les membres humains actifs sont comptés au moment du paiement. Stripe affiche le prix final par siège et le total avant que vous ne payiez.",
+      "price_at_checkout": "Facturé par membre actif. Stripe affiche le total avant votre paiement.",
       "business_discount": "Remise Business : {{pct}}%",
       "usage_billing_note": "Facturé mensuellement après consommation.",
       "unit_price_month": "{{price}} par siège humain / mois",
@@ -126,7 +126,7 @@
         "business_autopilots": "3 000 exécutions d'automatisation par membre et par mois",
         "business_reports": "Rapports d'utilisation et de coût par membre"
       },
-      "description": "Choisissez un intervalle de facturation, puis confirmez le nombre de sièges et le montant final dans Stripe Checkout.",
+      "description": "Stripe Checkout confirme le nombre de sièges et le montant final.",
       "unit_price": "{{price}} par siège humain",
       "pro_for_team_one": "Pro pour {{count}} siège humain",
       "pro_for_team_other": "Pro pour {{count}} sièges humains"
@@ -152,7 +152,7 @@
       "usage_unavailable": "La consommation est temporairement indisponible",
       "members": "Membres",
       "members_pending": "Invitations en attente : {{pending}}",
-      "metering": "Les exécutions lancées par une planification, un webhook ou un agent sont comptées. Celles qu'un membre lance avec Exécuter maintenant ne le sont pas.",
+      "metering": "Les exécutions planifiées, par webhook et par agent sont comptées. Les exécutions manuelles lancées avec Exécuter maintenant ne le sont pas.",
       "storage": "Stockage des pièces jointes",
       "storage_description": "Pièces jointes des tickets, commentaires et discussions.",
       "storage_label": "Utilisation du stockage des pièces jointes",
@@ -163,7 +163,7 @@
       "app_calls_no_person": "Exécutions automatiques",
       "app_calls_former_member": "Ancien membre",
       "addon": "Exécutions supplémentaires",
-      "addon_description": "Une fois l'allocation épuisée, les automatisations sont suspendues jusqu'au mois prochain ou jusqu'à l'achat d'exécutions supplémentaires.",
+      "addon_description": "Une fois la limite atteinte, l'automatisation se met en pause jusqu'au mois suivant ou jusqu'à l'achat d'exécutions supplémentaires.",
       "addon_included": "Dont {{runs}} exécutions supplémentaires",
       "addon_none": "Aucune ce mois-ci",
       "addon_purchased": "{{runs}} achetées ce mois-ci",
@@ -175,11 +175,11 @@
     },
     "seats": {
       "title": "Sièges",
-      "description": "Les sièges achetés couvrent les membres humains actuels et les invitations en attente. Les agents n'utilisent jamais de siège.",
+      "description": "Inclut les membres actuels et les invitations en attente. Les agents n'utilisent jamais de siège.",
       "human_members": "Sièges utilisés",
       "billed": "Sièges achetés",
       "pending_invitations": "Invitations en attente",
-      "pending_invitations_description": "Les invitations valides réservent des sièges achetés jusqu'à leur acceptation ou expiration.",
+      "pending_invitations_description": "Une invitation en attente réserve un siège jusqu'à son acceptation ou son expiration.",
       "available": "Sièges disponibles",
       "available_description": "Sièges achetés moins les membres et les invitations réservées.",
       "pending": "Nombre de sièges programmé",
@@ -202,7 +202,7 @@
     },
     "seat_purchase": {
       "title": "Ajouter des sièges",
-      "description": "Saisissez le nombre de sièges à ajouter. Une estimation Stripe actualisée apparaît avant votre confirmation.",
+      "description": "Saisissez le nombre de sièges à ajouter. Stripe affiche une nouvelle estimation avant votre confirmation.",
       "additional_label": "Sièges supplémentaires",
       "additional_hint": "Saisissez le nombre de sièges à ajouter, pas le nouveau total.",
       "preview_loading": "Mise à jour de l'estimation...",
@@ -211,7 +211,7 @@
       "capacity_out_of_sync": "Le nombre de sièges dans Stripe ne correspond pas au relevé de facturation. Contactez l'assistance avant de réessayer cet achat.",
       "in_progress": "Un autre achat de sièges est en cours de traitement. Attendez un instant qu'il se termine, ou contactez l'assistance s'il reste bloqué.",
       "plan_change_in_progress": "Un changement de forfait est encore en cours de traitement. Réessayez dans quelques minutes.",
-      "purchase_unreadable": "Nous n'avons pas pu confirmer la réponse de l'achat. Réessayez en toute sécurité — vous ne serez pas facturé deux fois.",
+      "purchase_unreadable": "La réponse à l'achat de sièges n'a pas pu être lue. Réessayer ne vous facturera pas deux fois.",
       "purchase_failed": "Impossible d'ajouter les sièges. Réessayez avec le même devis ou actualisez s'il a expiré.",
       "payment_failed": "Le paiement n'a pas pu être effectué. Mettez à jour le moyen de paiement dans Stripe, puis demandez un nouveau devis.",
       "quote_changed": "Le nombre de sièges ou l'estimation a changé. Vérifiez le devis actualisé avant de confirmer à nouveau.",
@@ -562,10 +562,10 @@
   },
   "trial_expired": {
     "title": "Votre essai gratuit est terminé",
-    "description": "Choisissez une offre pour continuer à utiliser Delegora. L'accès est rétabli dès qu'une offre payante est active.",
+    "description": "Choisissez un forfait pour continuer à utiliser Delegora. Vos données sont conservées.",
     "sign_out": "Se déconnecter",
     "create_title": "Créez un espace de travail pour choisir une offre",
-    "create_description": "Les offres s'achètent pour un espace de travail. Créez-en un, puis choisissez une offre.",
-    "create_complete_failed": "L'espace de travail a été créé, mais la configuration n'a pas abouti. Ouvrez-le à nouveau pour continuer."
+    "create_description": "Les forfaits se facturent séparément pour chaque espace de travail.",
+    "create_complete_failed": "L'espace de travail a été créé, mais la page de facturation ne s'est pas ouverte. Rouvrez-le."
   }
 }
