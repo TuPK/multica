@@ -29,6 +29,9 @@ import {
   parseOrderList,
   parseOrderActionResult,
   parseNotice,
+  parseRefund,
+  parseRefundList,
+  parseCompleteRefundResult,
   parseNoticeDetail,
   parseNoticeList,
   parsePlanList,
@@ -108,6 +111,7 @@ import {
   type OrderEinvoice,
   type OrderEinvoiceState,
   type Notice,
+  type Refund,
   type NoticeCandidate,
   type NoticeDetail,
   type NoticeState,
@@ -416,6 +420,7 @@ export const platformKeys = {
   orders: () => ["platform", "orders"] as const,
   orderList: (status: string) => ["platform", "orders", "list", status] as const,
   orderEinvoices: (id: string) => ["platform", "orders", "einvoices", id] as const,
+  orderRefunds: (id: string) => ["platform", "orders", "refunds", id] as const,
   notices: () => ["platform", "payment-notices"] as const,
   noticeList: () => ["platform", "payment-notices", "list"] as const,
   notice: (id: string) => ["platform", "payment-notices", "detail", id] as const,
@@ -961,6 +966,108 @@ export function useCancelOrder() {
         platformKeys.overview(),
         platformKeys.audits(),
       ]),
+  });
+}
+
+// Refunds. The routes need payment_refund.manage: system_admin and billing.
+
+/** Refunds of one order, oldest first. */
+export function useOrderRefunds(orderId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: platformKeys.orderRefunds(orderId ?? ""),
+    enabled: enabled && orderId !== null && orderId !== "",
+    queryFn: async ({ signal }): Promise<Refund[]> => {
+      const res = await platformFetch(`/orders/${pathSegment(orderId ?? "")}/refunds`, { signal });
+      return parseRefundList(res).refunds;
+    },
+  });
+}
+
+/** Variables: `{ orderId, amount, reason }`. The amount is in minor units. Records an order refund. */
+export function useRecordOrderRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { orderId: string; amount: number; reason: string }): Promise<Refund> => {
+      const res = await platformFetch(`/orders/${pathSegment(vars.orderId)}/refunds`, {
+        method: "POST",
+        body: { amount: vars.amount, reason: vars.reason },
+      });
+      return orMalformed(parseRefund(res, "POST /api/platform/orders/{id}/refunds"));
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.orders(), platformKeys.audits()]),
+  });
+}
+
+/**
+ * Variables: `{ noticeId, amount, reason, externalRef }`. The amount is in minor units.
+ * Records a refund of a payment notice that no paid order owns.
+ */
+export function useRecordNoticeRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: {
+      noticeId: string;
+      amount: number;
+      reason: string;
+      externalRef?: string;
+    }): Promise<Refund> => {
+      const body: Record<string, unknown> = { amount: vars.amount, reason: vars.reason };
+      if (vars.externalRef) body.external_ref = vars.externalRef;
+      const res = await platformFetch(`/payment-notices/${pathSegment(vars.noticeId)}/refunds`, {
+        method: "POST",
+        body,
+      });
+      return orMalformed(parseRefund(res, "POST /api/platform/payment-notices/{id}/refunds"));
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.audits()]),
+  });
+}
+
+/**
+ * Variables: `{ refundId, externalRef, revokeEntitlement, revokeReason }`. The reference is
+ * required. `revokeEntitlement` false needs `revokeReason`; it only matters for the refund
+ * that makes an order fully refunded, and a notice refund ignores it.
+ */
+export function useCompleteRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: {
+      refundId: string;
+      externalRef: string;
+      revokeEntitlement?: boolean;
+      revokeReason?: string;
+    }) => {
+      const body: Record<string, unknown> = { external_ref: vars.externalRef };
+      if (vars.revokeEntitlement !== undefined) body.revoke_entitlement = vars.revokeEntitlement;
+      if (vars.revokeEntitlement === false) body.revoke_reason = vars.revokeReason ?? "";
+      const res = await platformFetch(`/refunds/${pathSegment(vars.refundId)}/complete`, {
+        method: "POST",
+        body,
+      });
+      return orMalformed(parseCompleteRefundResult(res));
+    },
+    onSuccess: () =>
+      invalidateAll(queryClient, [
+        platformKeys.orders(),
+        platformKeys.workspaces(),
+        platformKeys.overview(),
+        platformKeys.audits(),
+      ]),
+  });
+}
+
+/** Variables: `{ refundId }`. Cancels a refund that is still recorded. */
+export function useCancelRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { refundId: string }): Promise<Refund> => {
+      const res = await platformFetch(`/refunds/${pathSegment(vars.refundId)}/cancel`, {
+        method: "POST",
+        body: {},
+      });
+      return orMalformed(parseRefund(res, "POST /api/platform/refunds/{id}/cancel"));
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.orders(), platformKeys.audits()]),
   });
 }
 

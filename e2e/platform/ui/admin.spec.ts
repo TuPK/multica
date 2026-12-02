@@ -60,7 +60,7 @@ test.describe("navigation", () => {
   test("navigation: an admin opens the Staff and Accounts screens", async ({ page }) => {
     await openScreen(page, "Staff");
     await expect(page.getByText("Staff Management")).toBeVisible();
-    await openScreen(page, "Accounts");
+    await openScreen(page, "Account requests");
     await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
   });
 

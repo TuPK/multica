@@ -9,6 +9,7 @@ const mockUseOrders = vi.fn();
 const mockUseOrderEinvoices = vi.fn();
 const mockConfirmOrderMutateAsync = vi.fn();
 const mockCancelOrderMutateAsync = vi.fn();
+const mockUseOrderRefunds = vi.fn();
 let mockMeRole = "billing";
 
 vi.mock("../api/hooks", () => ({
@@ -22,6 +23,10 @@ vi.mock("../api/hooks", () => ({
     mutateAsync: mockCancelOrderMutateAsync,
     isPending: false,
   }),
+  useOrderRefunds: (orderId: string | null) => mockUseOrderRefunds(orderId),
+  useRecordOrderRefund: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCompleteRefund: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelRefund: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useMe: () => ({
     data: { user_id: "u-staff", email: "staff@example.com", role: mockMeRole },
   }),
@@ -70,6 +75,13 @@ describe("Orders screen", () => {
       refetch: vi.fn(),
     });
     mockUseOrderEinvoices.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    mockUseOrderRefunds.mockReturnValue({
       data: [],
       isLoading: false,
       isError: false,
@@ -421,6 +433,49 @@ describe("Orders screen", () => {
         orderId: "ord-usage-9",
         reason: "Approved goodwill write-off",
       });
+    });
+  });
+
+  describe("refunds", () => {
+    function listOrders(order: unknown) {
+      mockUseOrders.mockReturnValue({ data: [order], isLoading: false, isError: false, refetch: vi.fn() });
+    }
+
+    it.each(["billing", "system_admin"])("lets %s open the refunds of a paid order", (role) => {
+      mockMeRole = role;
+      listOrders(mockPaidOrder);
+      render(<Orders userRole={role as "billing"} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Refunds" }));
+
+      expect(mockUseOrderRefunds).toHaveBeenCalledWith("ord-2");
+      expect(screen.getByRole("dialog")).toHaveTextContent("Refunds");
+      expect(screen.getByRole("button", { name: "Record a refund" })).toBeInTheDocument();
+    });
+
+    it("shows the refunds of a refunded order without a way to record another", () => {
+      listOrders({ ...mockPaidOrder, status: "refunded" });
+      render(<Orders userRole="billing" />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Refunds" }));
+
+      expect(screen.queryByRole("button", { name: "Record a refund" })).not.toBeInTheDocument();
+    });
+
+    it("hides Refunds from the read-only admin role", () => {
+      mockMeRole = "admin";
+      listOrders(mockPaidOrder);
+      render(<Orders userRole="admin" />);
+
+      expect(screen.getByRole("button", { name: "History" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Refunds" })).not.toBeInTheDocument();
+      expect(mockUseOrderRefunds).not.toHaveBeenCalled();
+    });
+
+    it("hides Refunds on an order that is not paid or refunded", () => {
+      render(<Orders userRole="billing" />);
+
+      expect(screen.queryByRole("button", { name: "Refunds" })).not.toBeInTheDocument();
     });
   });
 });

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import {
@@ -34,6 +35,8 @@ import type { Notice, NoticeCandidate } from "../api/schemas";
 import type { StaffRole } from "../components/types";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
+import { NoticeRefundDialog, isRefundableNotice } from "./NoticeRefundDialog";
+import { canManageRefunds } from "./OrderRefundsDialog";
 
 interface PaymentNoticesProps {
   userRole?: StaffRole;
@@ -52,6 +55,16 @@ const REVIEW_REASON_LABELS: Record<string, string> = {
   order_not_pending: "Order not pending",
   unparsable: "Unparsable",
   apply_failed: "Apply failed",
+};
+
+// Resolving applies the transfer to a pending order that has not expired.
+// billing.Reconciler.Resolve refuses every other order with 409: an expired one
+// (late_payment), a paid one (duplicate_payment), and a canceled or refunded one
+// (order_not_pending). The match button is off for these reasons and says why.
+const UNMATCHABLE_REASON_NOTES: Record<string, string> = {
+  late_payment: "The order expired before the transfer arrived, so it cannot be matched. Refund the transfer or dismiss the notice.",
+  duplicate_payment: "The order is already paid, so the transfer cannot be matched again. Refund the transfer or dismiss the notice.",
+  order_not_pending: "The order is no longer waiting for payment, so it cannot be matched. Dismiss the notice.",
 };
 
 function formatReviewReason(reason: string): string {
@@ -89,6 +102,8 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
     refetch: refetchDetail,
   } = usePaymentNotice(selectedId);
 
+  const unmatchableNoteId = useId();
+
   const resolveNotice = useResolvePaymentNotice();
   const dismissNotice = useDismissPaymentNotice();
 
@@ -96,6 +111,10 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
   const [matchDialogOpen, setMatchDialogOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<NoticeCandidate | null>(null);
   const [matchError, setMatchError] = useState<string | null>(null);
+
+  // Refund dialog state
+  const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+  const [refundDone, setRefundDone] = useState<string | null>(null);
 
   // Dismiss dialog state
   const [dismissDialogOpen, setDismissDialogOpen] = useState(false);
@@ -112,6 +131,10 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
       </div>
     );
   }
+
+  const unmatchableNoteText =
+    detail?.state === "needs_review" ? UNMATCHABLE_REASON_NOTES[detail.review_reason] : undefined;
+  const unmatchableNote = unmatchableNoteText ? t(unmatchableNoteText) : null;
 
   const handleOpenMatchDialog = (candidate: NoticeCandidate) => {
     setSelectedCandidate(candidate);
@@ -188,6 +211,16 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
           ) : undefined
         }
       />
+
+      {refundDone && (
+        <Banner
+          role="status"
+          status="success"
+          title={refundDone}
+          isDismissable
+          onDismiss={() => setRefundDone(null)}
+        />
+      )}
 
       {isLoading && <LoadingState message={t("Loading payment notices...")} />}
 
@@ -314,6 +347,14 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
                       </Text>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {canManageRefunds(effectiveRole) && isRefundableNotice(detail) && (
+                        <Button
+                          label={t("Refund notice")}
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setRefundDialogOpen(true)}
+                        />
+                      )}
                       {detail.state === "needs_review" && (
                         <Button
                           label={t("Dismiss")}
@@ -376,6 +417,12 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
                       </Text>
                     </div>
 
+                    {unmatchableNote && (
+                      <Text type="supporting" as="p" id={unmatchableNoteId}>
+                        {unmatchableNote}
+                      </Text>
+                    )}
+
                     {detail.candidates.length === 0 ? (
                       <EmptyState isCompact title={t("No matching orders")} />
                     ) : (
@@ -402,6 +449,8 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
                                   label={t("Match")}
                                   variant="primary"
                                   size="sm"
+                                  isDisabled={Boolean(unmatchableNote)}
+                                  aria-describedby={unmatchableNote ? unmatchableNoteId : undefined}
                                   onClick={() => handleOpenMatchDialog(candidate)}
                                 />
                               )}
@@ -466,6 +515,20 @@ export function PaymentNotices({ userRole }: PaymentNoticesProps) {
         error={matchError}
         onConfirm={handleConfirmMatch}
       />
+
+      {/* Refund Dialog */}
+      {refundDialogOpen && detail && (
+        <NoticeRefundDialog
+          notice={detail}
+          onClose={() => setRefundDialogOpen(false)}
+          onDone={(refund) => {
+            setRefundDialogOpen(false);
+            setRefundDone(
+              t("Refunded {0} for the transfer {1}.", formatMinorAmount(refund.amount, refund.currency), detail.transfer_code || "-"),
+            );
+          }}
+        />
+      )}
 
       {/* Dismiss Reason Dialog */}
       <ConfirmReasonDialog

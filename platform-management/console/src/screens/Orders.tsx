@@ -35,6 +35,7 @@ import type { StaffRole } from "../components/types";
 import { formatMinorAmount } from "../money";
 import { t } from "../i18n";
 import { DATA_TABLE_CARD_CLASS } from "../components/tableLayout";
+import { OrderRefundsDialog, canManageRefunds } from "./OrderRefundsDialog";
 
 interface OrdersProps {
   userRole?: StaffRole;
@@ -79,6 +80,9 @@ export function Orders({ userRole }: OrdersProps) {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [selectedOrderForCancel, setSelectedOrderForCancel] = useState<Order | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  // Refund panel state
+  const [refundOrder, setRefundOrder] = useState<Order | null>(null);
 
   // E-invoice history dialog state
   const [historyOrderId, setHistoryOrderId] = useState<string | null>(null);
@@ -330,6 +334,9 @@ export function Orders({ userRole }: OrdersProps) {
                                   : [{ label: t("Cancel"), destructive: true, onSelect: () => handleOpenCancelDialog(order) }]),
                               ]
                             : []),
+                          ...(canManageRefunds(effectiveRole) && (order.status === "paid" || order.status === "refunded")
+                            ? [{ label: t("Refunds"), onSelect: () => setRefundOrder(order) }]
+                            : []),
                           { label: t("History"), onSelect: () => setHistoryOrderId(order.id) },
                         ]}
                       />
@@ -380,6 +387,8 @@ export function Orders({ userRole }: OrdersProps) {
         error={cancelError}
         onConfirm={handleCancelOrder}
       />
+
+      <OrderRefundsDialog order={refundOrder} role={effectiveRole} onClose={() => setRefundOrder(null)} />
 
       {/* E-invoice History Dialog */}
       <Dialog

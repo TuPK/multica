@@ -124,7 +124,7 @@ test.describe("staff list", () => {
 });
 
 async function openCreateAccountDialog(page: Page): Promise<Locator> {
-  await openNav(page, "Accounts");
+  await openNav(page, "Account requests");
   await page.getByRole("button", { name: "Create account" }).click();
   const dialog = page.getByRole("dialog", { name: "Create account" });
   await expect(dialog).toBeVisible();
@@ -140,7 +140,7 @@ async function fillAccountForm(dialog: Locator, email: string): Promise<void> {
 
 test.describe("accounts", () => {
   test("flow 24: the accounts list shows its columns, or its empty state", async ({ page }) => {
-    await openNav(page, "Accounts");
+    await openNav(page, "Account requests");
     await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
     const table = page.getByRole("columnheader", { name: "Workspace Name" });
     const empty = page.getByText("No account requests");

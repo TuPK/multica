@@ -61,6 +61,7 @@ const STATUS_CONFIG: Record<string, StatusPresentation> = {
     badgeVariant: "warning",
     dotVariant: "warning",
   },
+  recorded: { kind: "badge", label: "Recorded", badgeVariant: "warning", dotVariant: "warning" },
   past_due: { kind: "badge", label: "Past due", badgeVariant: "warning", dotVariant: "warning" },
   needs_review: {
     kind: "badge",

@@ -214,7 +214,7 @@ test.describe("other screens", () => {
   });
 
   test("flow 24: the accounts screen opens and offers account creation", async ({ page }) => {
-    await openNav(page, "Accounts");
+    await openNav(page, "Account requests");
     await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
   });
 

@@ -98,6 +98,7 @@ export const AUDIT_ACTIONS = [
   "billing.order_paid",
   "billing.order_expired",
   "billing.order_canceled",
+  "billing.order_refunded",
   "billing.usage_invoiced",
   "billing.usage_credit_limit_reached",
   "billing.usage_written_off",
@@ -176,6 +177,7 @@ export const AUDIT_ACTIONS = [
   "payment_refund.recorded",
   "payment_refund.completed",
   "payment_refund.canceled",
+  "payment_refund.revocation_skipped",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -365,6 +367,56 @@ export const NoticeListSchema = z.object({
   notices: z.array(NoticeSchema).default([]),
 });
 export type NoticeList = z.output<typeof NoticeListSchema>;
+
+// Refunds. The system moves no money: staff send the transfer through the bank, record it
+// here, and complete the record with the transfer reference.
+
+export const REFUND_STATUSES = ["recorded", "completed", "canceled"] as const;
+export const REFUND_KINDS = ["order_refund", "notice_refund"] as const;
+export type RefundStatus = (typeof REFUND_STATUSES)[number] | "unknown";
+export type RefundKind = (typeof REFUND_KINDS)[number] | "unknown";
+
+/** Reason codes of a revocation the server did not carry out, from refund.Result. */
+export const REVOCATION_SKIPPED_CODES = [
+  "revoke_requires_current_period",
+  "revoke_disabled_by_staff",
+  "no_subscription",
+  "subscription_changed",
+] as const;
+
+export const RefundSchema = z.object({
+  id: z.string(),
+  kind: enumOf(REFUND_KINDS),
+  order_id: nullableText,
+  notice_id: nullableText,
+  amount: count,
+  currency: text,
+  status: enumOf(REFUND_STATUSES),
+  reason: text,
+  external_ref: text,
+  recorded_at: text,
+  completed_at: nullableText,
+  canceled_at: nullableText,
+  revoke_entitlement: z.boolean().default(false),
+  entitlement_revoked: z.boolean().default(false),
+});
+export type Refund = z.output<typeof RefundSchema>;
+
+export const RefundListSchema = z.object({
+  refunds: z.array(RefundSchema).default([]),
+});
+export type RefundList = z.output<typeof RefundListSchema>;
+
+export const RefundEnvelopeSchema = z.object({ refund: RefundSchema });
+export type RefundEnvelope = z.output<typeof RefundEnvelopeSchema>;
+
+export const CompleteRefundResultSchema = z.object({
+  refund: RefundSchema,
+  order_refunded: z.boolean().default(false),
+  entitlement_revoked: z.boolean().default(false),
+  revocation_skipped: nullableText,
+});
+export type CompleteRefundResult = z.output<typeof CompleteRefundResultSchema>;
 
 // Subscriptions & Plans
 
@@ -896,6 +948,23 @@ export function parseNoticeDetail(data: unknown): NoticeDetail | null {
 
 export function parseNotice(data: unknown, endpoint: string): Notice | null {
   return parseWithFallback<Notice | null>(data, NoticeSchema, null, { endpoint });
+}
+
+export function parseRefundList(data: unknown): RefundList {
+  return parseWithFallback<RefundList>(data, RefundListSchema, { refunds: [] }, {
+    endpoint: "GET /api/platform/orders/{id}/refunds",
+  });
+}
+
+export function parseRefund(data: unknown, endpoint: string): Refund | null {
+  const envelope = parseWithFallback<RefundEnvelope | null>(data, RefundEnvelopeSchema, null, { endpoint });
+  return envelope ? envelope.refund : null;
+}
+
+export function parseCompleteRefundResult(data: unknown): CompleteRefundResult | null {
+  return parseWithFallback<CompleteRefundResult | null>(data, CompleteRefundResultSchema, null, {
+    endpoint: "POST /api/platform/refunds/{id}/complete",
+  });
 }
 
 export function parsePutSubscriptionResponse(data: unknown): PutSubscriptionResponse | null {

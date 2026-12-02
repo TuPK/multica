@@ -6,6 +6,9 @@ import {
   parseAuditPage,
   parseMe,
   parseNotice,
+  parseRefund,
+  parseRefundList,
+  parseCompleteRefundResult,
   parseNoticeDetail,
   parseNoticeList,
   parseNotePage,
@@ -105,6 +108,76 @@ describe("audit action codes", () => {
     const goCodes = [...source.matchAll(/^\s*Action\w+\s*=\s*"([^"]+)"/gm)].map((m) => m[1]);
     expect(goCodes.length).toBeGreaterThan(0);
     expect([...AUDIT_ACTIONS].sort()).toEqual([...goCodes].sort());
+  });
+
+  it("names the refund and payment account codes the console shows", () => {
+    for (const code of [
+      "billing.order_refunded",
+      "payment_refund.recorded",
+      "payment_refund.completed",
+      "payment_refund.canceled",
+      "payment_refund.revocation_skipped",
+      "payment_account.verified",
+    ]) {
+      expect(AUDIT_ACTIONS, code).toContain(code);
+    }
+  });
+});
+
+describe("refund bodies", () => {
+  const refund = {
+    id: "ref-1",
+    kind: "order_refund",
+    order_id: "ord-1",
+    notice_id: null,
+    amount: 660000,
+    currency: "vnd",
+    status: "completed",
+    reason: "Wrong plan bought",
+    external_ref: "FT-9",
+    recorded_at: "2026-12-01T10:00:00Z",
+    completed_at: "2026-12-02T10:00:00Z",
+    canceled_at: null,
+    revoke_entitlement: true,
+    entitlement_revoked: true,
+  };
+
+  it("parses a well-formed list, a record and a completion", () => {
+    expect(parseRefundList({ refunds: [refund] }).refunds[0]).toEqual(refund);
+    expect(parseRefund({ refund }, "POST /refunds")).toEqual(refund);
+    expect(
+      parseCompleteRefundResult({ refund, order_refunded: true, entitlement_revoked: true, revocation_skipped: null }),
+    ).toEqual({ refund, order_refunded: true, entitlement_revoked: true, revocation_skipped: null });
+  });
+
+  it("gives the flags a default and reads a skipped revocation as its code", () => {
+    const { revoke_entitlement: _a, entitlement_revoked: _b, ...bare } = refund;
+    const parsed = parseCompleteRefundResult({ refund: bare, revocation_skipped: "no_subscription" });
+    expect(parsed?.refund.revoke_entitlement).toBe(false);
+    expect(parsed?.refund.entitlement_revoked).toBe(false);
+    expect(parsed?.order_refunded).toBe(false);
+    expect(parsed?.entitlement_revoked).toBe(false);
+    expect(parsed?.revocation_skipped).toBe("no_subscription");
+  });
+
+  it("maps an unknown status or kind to unknown instead of failing", () => {
+    const parsed = parseRefundList({ refunds: [{ ...refund, status: "reversed", kind: "goodwill" }] });
+    expect(parsed.refunds[0]).toMatchObject({ status: "unknown", kind: "unknown" });
+  });
+
+  it("falls back to an empty list on a malformed list body", () => {
+    for (const body of [null, undefined, "invalid", 123, { refunds: "not-an-array" }, { refunds: [{ id: 1 }] }]) {
+      expect(parseRefundList(body)).toEqual({ refunds: [] });
+    }
+  });
+
+  it("returns null for a single record that is malformed, so the hook raises an error", () => {
+    for (const body of [null, "x", {}, { refund: null }, { refund: { amount: "12" } }]) {
+      expect(parseRefund(body, "POST /refunds"), JSON.stringify(body)).toBeNull();
+    }
+    for (const body of [null, "x", {}, { order_refunded: true }, { refund: { id: 5 } }]) {
+      expect(parseCompleteRefundResult(body), JSON.stringify(body)).toBeNull();
+    }
   });
 });
 

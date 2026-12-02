@@ -219,6 +219,33 @@ export function getLegalHoldErrorMessage(err: unknown, fallback: string): string
   return getApiErrorMessage(err, fallback);
 }
 
+/** Maps refund API error codes to a message in the current language, falling back to the server message. */
+export function getRefundErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof PlatformApiError && err.code) {
+    switch (err.code) {
+      case "order_not_paid":
+        return t("Only a paid order can be refunded.");
+      case "refund_exceeds_order":
+        return t("The refunds of this order would pass what the customer paid.");
+      case "refund_exceeds_notice_amount":
+        return t("The refunds of this notice would pass the amount of its transfer.");
+      case "notice_not_refundable":
+        return t("Only a notice waiting for review for a late payment, a duplicate payment or an unknown code can be refunded.");
+      case "refund_not_recorded":
+        return t("This refund was already completed or canceled. Reload to see its current state.");
+      case "external_ref_required":
+        return t("The bank transfer reference is required.");
+      case "revoke_reason_required":
+        return t("A reason is required to keep the plan.");
+      case "reason_required":
+        return t("A reason is required.");
+      case "invalid_refund":
+        return t("The refund is not valid. The amount must be above zero, and the texts must not be too long.");
+    }
+  }
+  return getApiErrorMessage(err, fallback);
+}
+
 /** Maps payment-account API error codes to a message in the current language, falling back to the server message. */
 export function getPaymentAccountErrorMessage(err: unknown, fallback: string): string {
   if (err instanceof PlatformApiError && err.code) {

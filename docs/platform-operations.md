@@ -299,15 +299,15 @@ Who: staff with the `billing` or `admin` role. Rules for every case:
    - **Match payment** applies the whole chosen order, as **Confirm** does, and closes the notice. It is refused when the order is not pending (`order_not_pending`), also when it expired. Use it on the notice, not **Confirm** on the order, so that the notice closes.
    - **Dismiss** closes the notice without touching an order. Use it when the money goes back to the sender or another notice paid the order.
 3. Put the facts in the reason: the bank reference, the amounts and what you did. The system does not record a return of money, only the reason.
-4. Returning money for a notice is a bank transfer outside the system. It is not a refund in the sense of section 7.2, which is only for paid orders.
+4. Returning money for a notice is a bank transfer outside the system. For `late_payment`, `duplicate_payment` and `unknown_code`, **Refund notice** in the notice panel records it: amount (not above the transfer), reason and the bank reference of the return you already sent. It never changes the notice, so **Dismiss** it afterwards. **Match payment** is off, with the reason shown, for `late_payment`, `duplicate_payment` and `order_not_pending`, because the server refuses those orders.
 
 | Reason | What happened | What staff do |
 | --- | --- | --- |
 | `underpaid` | The order is pending and the transfer is less than its total. The order stays pending. | Contact the buyer at the invoice email shown in the list. If the buyer sends the rest with the same transfer code, the second transfer is another notice (the system does not add them). When the statement shows that the transfers add up to at least the total, **Match payment** on one notice and write both references and the sum in the reason, then **Dismiss** the other notice with a reason naming the order. If the buyer prefers to start again, return the money, **Dismiss** the notice with the reference of the return, and cancel the order (**Cancel**, with a reason; it cannot be undone) so the buyer creates a new one. An order that expires before the rest arrives becomes `late_payment`. |
 | `overpaid` | The order is pending and the transfer is more than its total. The order stays pending. | Confirm that the sender is the buyer, then **Match payment**: the order is paid in full. Return the excess outside the system and write the excess, the bank reference of the return and the order in the reason. |
-| `duplicate_payment` | The order is already paid and another transfer arrived with its code. A repeat of the same provider event is dropped before this point, so this is a second transfer of money. | Nothing changes on the order. Return the whole transfer outside the system, then **Dismiss** the notice with the bank reference of the return. **Match payment** is refused here. |
-| `late_payment` | The order expired (status `expired`, or past `expires_at`) before the transfer arrived. | **Match payment** is refused. Contact the buyer. Return the money outside the system and **Dismiss** the notice with the reference of the return, then the buyer creates a new order and pays it. |
-| `unknown_code` | No order has the code in the note, or the note has none, or it is mistyped. | Do not guess. The notice screen lists pending orders with the same amount as suggestions; they are leads, not proof. Contact the sender. If the sender and the workspace confirm which order the money is for, **Match payment** to that order with the confirmation in the reason. Otherwise return the money after the sender confirms their identity and **Dismiss** the notice with the reference of the return. |
+| `duplicate_payment` | The order is already paid and another transfer arrived with its code. A repeat of the same provider event is dropped before this point, so this is a second transfer of money. | Nothing changes on the order. Return the whole transfer through the bank and record it with **Refund notice**, then **Dismiss** the notice. **Match payment** is off here. |
+| `late_payment` | The order expired (status `expired`, or past `expires_at`) before the transfer arrived. | **Match payment** is off. Contact the buyer. Return the money through the bank and record it with **Refund notice**, then **Dismiss** the notice; the buyer creates a new order and pays it. |
+| `unknown_code` | No order has the code in the note, or the note has none, or it is mistyped. | Do not guess. The notice screen lists pending orders with the same amount as suggestions; they are leads, not proof. Contact the sender. If the sender and the workspace confirm which order the money is for, **Match payment** to that order with the confirmation in the reason. Otherwise return the money after the sender confirms their identity, record it with **Refund notice** and **Dismiss** the notice. |
 
 Other reasons (`ambiguous_code`: the note has two different codes; `currency_mismatch`; `order_not_pending`: the order was canceled or refunded; `apply_failed`; `unparsable`) follow the same rules: nothing was applied, and staff decide by hand with a reason. A notice stored before the split into `underpaid` and `overpaid` carries `amount_mismatch`; compare the amount with the order's total to tell which it is.
 
@@ -315,29 +315,30 @@ Leave nothing in the queue without a decision: an unmatched transfer is the buye
 
 ### 7.2 Manual refunds of paid orders
 
-The system never moves money. A refund is a record: staff send the money back through the bank, then mark the record completed with the bank reference. Who: staff with the `billing` or `admin` role (`payment_refund.manage`).
+The system never moves money. A refund is a record: staff send the money back through the bank, then mark the record completed with the bank reference. Who: staff with the `system_admin` or `billing` role (`payment_refund.manage`; `admin` cannot read refunds).
 
-There is no refund screen in the console in this checkout. Use the routes:
+In the console, **Orders** has a **Refunds** action on paid and refunded orders for these roles. It lists the refunds of the order, records one (the amount may not pass what is left, a reason is required), completes one with the bank reference, and cancels one that is still recorded. The routes behind it:
 
 | Route | What it does |
 | --- | --- |
 | `GET /api/platform/orders/{id}/refunds` | Lists the refunds of an order, oldest first. |
 | `POST /api/platform/orders/{id}/refunds` | Records a refund. Body: `amount` (whole currency units, greater than zero), `reason` (required, up to 1,000 characters), `external_ref` (optional). The order must be `paid` (409 `order_not_paid`). The amount plus the refunds already recorded or completed may not pass what the buyer paid, VAT included (409 `refund_exceeds_order`). |
-| `POST /api/platform/refunds/{id}/complete` | Body: `external_ref`, the bank reference of the transfer you sent. Required unless the record already has one (400 `external_ref_required`). |
+| `POST /api/platform/refunds/{id}/complete` | Body: `external_ref`, the bank reference of the transfer you sent. Required unless the record already has one (400 `external_ref_required`). Also `revoke_entitlement` (default true) and, when it is false, `revoke_reason` (400 `revoke_reason_required`). |
+| `POST /api/platform/payment-notices/{id}/refunds` | Records a refund of a notice for `late_payment`, `duplicate_payment` or `unknown_code` (409 `notice_not_refundable` otherwise). The amount may not pass the transfer (409 `refund_exceeds_notice_amount`). It is completed with the same route above. |
 | `POST /api/platform/refunds/{id}/cancel` | Closes a recorded refund that will not be sent. |
 
 Steps:
 
 1. Record the refund on the paid order, with the reason.
 2. Send the transfer from the bank, outside the system. Check the account number with the buyer first.
-3. Mark the refund completed with the bank reference. When the completed refunds add up to the order's total, the order becomes `refunded` (the answer says `order_refunded: true`). Until then it stays `paid`.
+3. Mark the refund completed with the bank reference. When the completed refunds add up to the order's total, the order becomes `refunded` (the answer says `order_refunded: true`). Until then it stays `paid`. For that last refund the console asks whether to revoke the plan: on by default, the workspace goes back to the free plan at once if the order is the one of the current period (`entitlement_revoked: true`). Turning it off needs a reason and leaves the plan as it is. A partial refund never changes the plan.
 4. A refund that will not be sent is canceled while it is recorded. A completed or canceled refund does not change again (409 `refund_not_recorded`).
 
-Each step writes `payment_refund.recorded`, `.completed` or `.canceled` to the audit log with the order, the amount and the reference, never the reason.
+Each step writes `payment_refund.recorded`, `.completed` or `.canceled` to the audit log with the order (or the notice), the amount and the reference, never the reason. A refund that makes the order `refunded` also writes `billing.order_refunded`, and a revocation that was asked for and not carried out writes `payment_refund.revocation_skipped` with a reason code.
 
 Limits of this release:
 
-- **The entitlement is not revoked.** Completing a refund does not end the subscription or its period. To end it, staff change the subscription separately (section 8.1) and decide the date; the system does not do it.
+- **Only a full refund of the current period revokes the plan.** A refund of an older period, or one with the revoke option off, leaves the subscription as it is; change it separately if needed (section 8.1).
 - **A partial refund is a record only.** The order stays `paid` and the plan, seats and period do not shrink.
 - **No adjustment invoice.** The e-invoice issued for the order is not changed, and the console has no route to replace or cancel one (section 14). The accountant issues the adjustment outside the system.
 - Money received for a notice that matches no paid order is not a refund: see section 7.1.
@@ -486,7 +487,7 @@ Deviation from the contract: the audit detail is `{"plan": "free", "source": "cu
 - **Order lifetime.** A pending order expires after 7 days (section 7). A transfer after that goes to the queue as `late_payment` and is returned by hand (section 7.1).
 - **Exceptions are manual.** `underpaid`, `overpaid`, `duplicate_payment`, `late_payment` and `unknown_code` are decided one by one by staff. There is no tolerance for small differences, no collection of a missing amount by the system, and no automatic return of money (section 7.1).
 - **Reverse reconciliation.** A transfer is seen only when the provider's webhook reports it, or when staff read the statement. No job compares the statement with the orders every day, so a lost webhook is found only by the staff check of section 7.
-- **Refunds.** They are records of a transfer made outside the system. They do not revoke the entitlement, a partial refund does not reduce the plan, no adjustment invoice is made, and the console has no refund screen, only routes (section 7.2).
+- **Refunds.** They are records of a transfer made outside the system. Only a full refund of the current period sends the workspace back to the free plan, a partial refund does not reduce the plan, and no adjustment invoice is made (section 7.2).
 - **Verification of an account** needs a real 1,000 VND transfer. The check by hand depends on a second system administrator; with one administrator it is accepted with the label `giả định: một quản trị viên` (section 6.4).
 - **QR code.** The format follows the VietQR transfer-to-account template, with unit tests on the payload. It is not checked with a real bank app.
 

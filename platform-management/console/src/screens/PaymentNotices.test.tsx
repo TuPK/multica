@@ -9,6 +9,9 @@ const mockUsePaymentNotices = vi.fn();
 const mockUsePaymentNotice = vi.fn();
 const mockResolveMutateAsync = vi.fn();
 const mockDismissMutateAsync = vi.fn();
+const mockRecordNoticeRefund = vi.fn();
+const mockCompleteRefund = vi.fn();
+const mockCancelRefund = vi.fn();
 let mockMeRole = "billing";
 
 vi.mock("../api/hooks", () => ({
@@ -16,6 +19,9 @@ vi.mock("../api/hooks", () => ({
   usePaymentNotice: (id: string | null) => mockUsePaymentNotice(id),
   useResolvePaymentNotice: () => ({ mutateAsync: mockResolveMutateAsync, isPending: false }),
   useDismissPaymentNotice: () => ({ mutateAsync: mockDismissMutateAsync, isPending: false }),
+  useRecordNoticeRefund: () => ({ mutateAsync: mockRecordNoticeRefund, isPending: false }),
+  useCompleteRefund: () => ({ mutateAsync: mockCompleteRefund, isPending: false }),
+  useCancelRefund: () => ({ mutateAsync: mockCancelRefund, isPending: false }),
   useMe: () => ({
     data: { user_id: "u-staff", email: "staff@example.com", role: mockMeRole },
   }),
@@ -241,5 +247,206 @@ describe("PaymentNotices screen", () => {
     expect(screen.getByRole("region", { name: "Not found" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Match" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Dismiss" })).not.toBeInTheDocument();
+  });
+});
+
+function openNotice(overrides: Record<string, unknown>, role = "billing") {
+  const detail = { ...mockDetail, ...overrides };
+  mockUsePaymentNotices.mockReturnValue({
+    data: [{ ...mockNotice, ...overrides }],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  });
+  mockUsePaymentNotice.mockImplementation((id: string | null) =>
+    id === NOTICE_ID ? detailResult(detail) : detailResult(undefined),
+  );
+  render(<PaymentNotices userRole={role as "billing"} />);
+  fireEvent.click(screen.getAllByText("MUL12345678")[0]!.closest("tr")!);
+}
+
+describe("PaymentNotices match button", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockMeRole = "billing";
+  });
+  afterEach(() => setLanguage("en"));
+
+  // Resolve refuses an expired, a paid, and a canceled or refunded order with 409.
+  it.each(["late_payment", "duplicate_payment", "order_not_pending"])(
+    "turns Match off for %s and says why in words",
+    (reason) => {
+      openNotice({ review_reason: reason });
+
+      const match = screen.getByRole("button", { name: "Match" });
+      expect(match).toBeDisabledControl();
+      const note = document.getElementById(match.getAttribute("aria-describedby") ?? "");
+      expect(note).not.toBeNull();
+      expect(note!.textContent).toMatch(/cannot be matched/);
+    },
+  );
+
+  it.each([
+    "unknown_code",
+    "ambiguous_code",
+    "underpaid",
+    "overpaid",
+    "amount_mismatch",
+    "currency_mismatch",
+    "unparsable",
+    "apply_failed",
+  ])("keeps Match on for %s", (reason) => {
+    openNotice({ review_reason: reason });
+
+    expect(screen.getByRole("button", { name: "Match" })).not.toBeDisabledControl();
+    expect(screen.queryByText(/cannot be matched/)).not.toBeInTheDocument();
+  });
+
+  it("does not open the match dialog from a disabled button", () => {
+    openNotice({ review_reason: "late_payment" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Match" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("gives the reason for the off button in Vietnamese", () => {
+    setLanguage("vi");
+    openNotice({ review_reason: "duplicate_payment" });
+
+    expect(screen.getByText(/Đơn đã được thanh toán nên không ghép thêm được/)).toBeInTheDocument();
+  });
+});
+
+describe("PaymentNotices refund of a notice", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockMeRole = "billing";
+  });
+  afterEach(() => setLanguage("en"));
+
+  it.each(["late_payment", "duplicate_payment", "unknown_code"])("offers the refund for %s", (reason) => {
+    openNotice({ review_reason: reason });
+
+    expect(screen.getByRole("button", { name: "Refund notice" })).toBeInTheDocument();
+  });
+
+  it.each([
+    "ambiguous_code",
+    "underpaid",
+    "overpaid",
+    "amount_mismatch",
+    "currency_mismatch",
+    "order_not_pending",
+    "unparsable",
+    "apply_failed",
+  ])("does not offer the refund for %s", (reason) => {
+    openNotice({ review_reason: reason });
+
+    expect(screen.queryByRole("button", { name: "Refund notice" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer the refund once the notice is no longer waiting for review", () => {
+    openNotice({ review_reason: "late_payment", state: "dismissed" });
+
+    expect(screen.queryByRole("button", { name: "Refund notice" })).not.toBeInTheDocument();
+  });
+
+  it("names the button in Vietnamese", () => {
+    setLanguage("vi");
+    openNotice({ review_reason: "late_payment" });
+
+    expect(screen.getByRole("button", { name: "Hoàn tiền thông báo" })).toBeInTheDocument();
+  });
+
+  function openRefundForm() {
+    openNotice({ review_reason: "late_payment" });
+    fireEvent.click(screen.getByRole("button", { name: "Refund notice" }));
+    return screen.getByRole("dialog");
+  }
+
+  it("blocks an amount above the transfer, an empty reason and an empty reference", () => {
+    const dialog = openRefundForm();
+    const submit = within(dialog).getByRole("button", { name: "Complete refund" });
+    const amount = within(dialog).getByLabelText(/Refund amount/);
+    const reason = within(dialog).getByLabelText(/Reason/);
+    const reference = within(dialog).getByLabelText(/Bank transfer reference/);
+
+    expect(submit).toBeDisabledControl();
+
+    fireEvent.change(amount, { target: { value: "660001" } });
+    fireEvent.change(reason, { target: { value: "Paid after the order expired" } });
+    fireEvent.change(reference, { target: { value: "FT-REFUND-1" } });
+    expect(within(dialog).getByText(/more than the .*660,000/)).toBeInTheDocument();
+    expect(submit).toBeDisabledControl();
+
+    fireEvent.change(amount, { target: { value: "660000" } });
+    expect(submit).not.toBeDisabledControl();
+
+    fireEvent.change(reference, { target: { value: "  " } });
+    expect(submit).toBeDisabledControl();
+    fireEvent.change(reference, { target: { value: "FT-REFUND-1" } });
+    fireEvent.change(reason, { target: { value: "" } });
+    expect(submit).toBeDisabledControl();
+    expect(mockRecordNoticeRefund).not.toHaveBeenCalled();
+  });
+
+  it("records the refund with its reference, then completes it, and leaves the notice alone", async () => {
+    const refund = { id: "r-1", amount: 660000, currency: "vnd", external_ref: "FT-REFUND-1" };
+    mockRecordNoticeRefund.mockResolvedValue(refund);
+    mockCompleteRefund.mockResolvedValue({ refund: { ...refund, status: "completed" } });
+    const dialog = openRefundForm();
+
+    fireEvent.change(within(dialog).getByLabelText(/Refund amount/), { target: { value: "660000" } });
+    fireEvent.change(within(dialog).getByLabelText(/Reason/), { target: { value: "Paid after the order expired" } });
+    fireEvent.change(within(dialog).getByLabelText(/Bank transfer reference/), { target: { value: "FT-REFUND-1" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Complete refund" }));
+
+    await waitFor(() =>
+      expect(mockRecordNoticeRefund).toHaveBeenCalledWith({
+        noticeId: NOTICE_ID,
+        amount: 660000,
+        reason: "Paid after the order expired",
+        externalRef: "FT-REFUND-1",
+      }),
+    );
+    await waitFor(() => expect(mockCompleteRefund).toHaveBeenCalledWith({ refundId: "r-1", externalRef: "FT-REFUND-1" }));
+    expect(await screen.findByText(/Refunded 660,000 VND for the transfer MUL12345678/)).toBeInTheDocument();
+    // Nothing here closes or resolves the notice: it stays in the queue as the server left it.
+    expect(mockResolveMutateAsync).not.toHaveBeenCalled();
+    expect(mockDismissMutateAsync).not.toHaveBeenCalled();
+    expect(screen.getAllByText("MUL12345678").length).toBeGreaterThan(0);
+  });
+
+  it("shows the server refusal by its code and records nothing more", async () => {
+    mockRecordNoticeRefund.mockRejectedValue(
+      new PlatformApiError(409, "refund_exceeds_notice_amount", "the refunds of the notice would pass the amount of its transfer"),
+    );
+    const dialog = openRefundForm();
+    fireEvent.change(within(dialog).getByLabelText(/Refund amount/), { target: { value: "1000" } });
+    fireEvent.change(within(dialog).getByLabelText(/Reason/), { target: { value: "Paid after the order expired" } });
+    fireEvent.change(within(dialog).getByLabelText(/Bank transfer reference/), { target: { value: "FT-REFUND-1" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Complete refund" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("would pass the amount of its transfer");
+    expect(mockCompleteRefund).not.toHaveBeenCalled();
+  });
+
+  it("keeps a recorded refund on screen when completing it fails, and cancels it on request", async () => {
+    mockRecordNoticeRefund.mockResolvedValue({ id: "r-2", amount: 1000, currency: "vnd", external_ref: "FT-REFUND-2" });
+    mockCompleteRefund.mockRejectedValue(new PlatformApiError(500, null, "boom"));
+    mockCancelRefund.mockResolvedValue({ id: "r-2" });
+    const dialog = openRefundForm();
+    fireEvent.change(within(dialog).getByLabelText(/Refund amount/), { target: { value: "1000" } });
+    fireEvent.change(within(dialog).getByLabelText(/Reason/), { target: { value: "Paid after the order expired" } });
+    fireEvent.change(within(dialog).getByLabelText(/Bank transfer reference/), { target: { value: "FT-REFUND-2" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Complete refund" }));
+
+    expect(await within(dialog).findByText(/is recorded but not completed/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("boom");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel record" }));
+    await waitFor(() => expect(mockCancelRefund).toHaveBeenCalledWith({ refundId: "r-2" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

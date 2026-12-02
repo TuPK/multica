@@ -25,3 +25,22 @@ export function formatMinorAmount(minor: number, code: string): string {
   });
   return normalized ? `${amount} ${normalized}` : amount;
 }
+
+/**
+ * Reads an amount typed in major units ("149000", "12.5") into minor units. Returns null for
+ * an empty text, a sign, a thousands separator, more fraction digits than the currency has,
+ * zero, or a value above Number.MAX_SAFE_INTEGER. Both "." and "," count as the decimal mark
+ * only when the currency has fraction digits.
+ */
+export function parseMinorAmount(input: string, code: string): number | null {
+  const digits = currencyExponent(code);
+  const text = input.trim();
+  const match = /^(\d+)(?:[.,](\d+))?$/.exec(text);
+  if (!match) return null;
+  const whole = match[1];
+  const fraction = match[2] ?? "";
+  if (fraction.length > digits) return null;
+  const minor = Number(whole + fraction.padEnd(digits, "0"));
+  if (!Number.isSafeInteger(minor) || minor <= 0) return null;
+  return minor;
+}

@@ -115,7 +115,7 @@ test.describe("accounts", () => {
     const pool = new pg.Pool({ connectionString: testDatabaseUrl(), max: 1 });
     try {
       await pool.query("UPDATE plan SET audience = 'business' WHERE key = 'pro'");
-      await openNav(page, "Accounts");
+      await openNav(page, "Account requests");
       await page.getByRole("button", { name: "Create account" }).click();
       const dialog = page.getByRole("dialog", { name: "Create account" });
       await expect(dialog).toBeVisible();

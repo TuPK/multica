@@ -26,8 +26,9 @@ test.describe("sign-in form", () => {
     await signInThroughForm(page, seed);
 
     const nav = page.getByRole("navigation", { name: "Main Navigation" });
-    for (const item of ["Overview", "Tenants", "Users", "Orders", "Payment notices", "Accounts", "Plans", "Staff", "Audit Log"]) {
-      await expect(nav.getByRole("button", { name: item })).toBeVisible();
+    // Exact, so that "Account requests" and "Payment accounts" each name one button.
+    for (const item of ["Overview", "Tenants", "Users", "Orders", "Payment notices", "Account requests", "Plans", "Staff", "Audit Log"]) {
+      await expect(nav.getByRole("button", { name: item, exact: true })).toBeVisible();
     }
 
     await page.reload();

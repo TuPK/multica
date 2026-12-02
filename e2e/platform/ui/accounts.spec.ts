@@ -84,7 +84,7 @@ async function seedRequest(
 
 async function openAccounts(page: Page): Promise<void> {
   await page.goto(CONSOLE_BASE);
-  await page.getByRole("navigation", { name: "Main Navigation" }).getByRole("button", { name: "Accounts" }).click();
+  await page.getByRole("navigation", { name: "Main Navigation" }).getByRole("button", { name: "Account requests", exact: true }).click();
   await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
 }
 

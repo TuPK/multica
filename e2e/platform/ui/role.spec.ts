@@ -38,7 +38,7 @@ test.describe("support member", () => {
     await page.goto(CONSOLE_BASE);
     const items = await navItems(page);
     expect(items).toEqual(expect.arrayContaining(["Overview", "Tenants", "Users", "Audit Log"]));
-    for (const hidden of ["Orders", "Payment notices", "E-invoices", "Accounts", "Plans", "Staff"]) {
+    for (const hidden of ["Orders", "Payment notices", "E-invoices", "Account requests", "Payment accounts", "Plans", "Staff"]) {
       expect(items).not.toContain(hidden);
     }
   });
@@ -82,7 +82,7 @@ test.describe("billing member", () => {
     await page.goto(CONSOLE_BASE);
     const items = await navItems(page);
     expect(items).toEqual(expect.arrayContaining(["Orders", "Payment notices", "E-invoices", "Audit Log"]));
-    for (const hidden of ["Accounts", "Plans", "Staff"]) {
+    for (const hidden of ["Account requests", "Payment accounts", "Plans", "Staff"]) {
       expect(items).not.toContain(hidden);
     }
   });
