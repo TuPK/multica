@@ -1,0 +1,20 @@
+{
+  "title": "Tính phương án vay mua nhà",
+  "description": "Phương án tham khảo từ số bạn nhập, không phải phê duyệt khoản vay. Không nhập thông tin cá nhân của người vay.",
+  "issueTitle": "Phương án vay mua nhà giá {{price}}",
+  "issueBody": "Lập phương án vay mua nhà.\n- Giá: {{price}}\n- Vốn tự có: {{own_funds}}\n- Kỳ hạn vay: {{term}}\n- Lãi suất: {{rate}}\n\nCông tắc quy trình: route=loan_plan\nYêu cầu này không có dữ liệu cá nhân của người vay hay khách hàng.",
+  "fields": {
+    "price": {
+      "label": "Giá"
+    },
+    "own_funds": {
+      "label": "Vốn tự có"
+    },
+    "term": {
+      "label": "Kỳ hạn vay"
+    },
+    "rate": {
+      "label": "Lãi suất"
+    }
+  }
+}

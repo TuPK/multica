@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "teacher_test",
+  "version": "1.0.0",
+  "order": 10,
+  "profession": "teacher",
+  "squad": "kv_education",
+  "switches": {},
+  "fields": [
+    {
+      "key": "subject",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "grade",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "duration",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "scale",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "scope",
+      "type": "textarea",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "matrix",
+      "type": "textarea",
+      "required": true,
+      "assumption": true
+    }
+  ]
+}

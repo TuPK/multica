@@ -1,0 +1,23 @@
+{
+  "title": "撰寫房源刊登文案",
+  "description": "僅為供您閱讀的草稿，不會刊登或發送任何內容。請勿填寫屋主或客戶的個人資訊。",
+  "issueTitle": "房源：{{property_type}}，{{area_name}}",
+  "issueBody": "撰寫一份房源刊登文案草稿。\n- 房產類型: {{property_type}}\n- 區域: {{area_name}}\n- 權狀面積: {{titled_area}}\n- 權狀類型: {{title_type}}\n- 價格: {{price}}\n\n流程開關： route=listing_pack\n本請求不含任何借款人或客戶的個人資料。",
+  "fields": {
+    "property_type": {
+      "label": "房產類型"
+    },
+    "area_name": {
+      "label": "區域"
+    },
+    "titled_area": {
+      "label": "權狀面積"
+    },
+    "title_type": {
+      "label": "權狀類型"
+    },
+    "price": {
+      "label": "價格"
+    }
+  }
+}

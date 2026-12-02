@@ -1,0 +1,23 @@
+{
+  "title": "부동산 매물 광고문 쓰기",
+  "description": "직접 읽어 볼 초안이며, 게시하거나 발송되는 것은 없습니다. 집주인이나 고객의 개인정보는 입력하지 마세요.",
+  "issueTitle": "매물: {{property_type}}, {{area_name}}",
+  "issueBody": "부동산 매물 광고문 초안을 작성합니다.\n- 부동산 유형: {{property_type}}\n- 지역: {{area_name}}\n- 등기 면적: {{titled_area}}\n- 서류 종류: {{title_type}}\n- 가격: {{price}}\n\n워크플로 스위치: route=listing_pack\n이 요청에는 대출자나 고객의 개인정보가 없습니다.",
+  "fields": {
+    "property_type": {
+      "label": "부동산 유형"
+    },
+    "area_name": {
+      "label": "지역"
+    },
+    "titled_area": {
+      "label": "등기 면적"
+    },
+    "title_type": {
+      "label": "서류 종류"
+    },
+    "price": {
+      "label": "가격"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "broker_loan",
+  "version": "1.0.0",
+  "order": 50,
+  "profession": "real_estate",
+  "squad": "kv_realestate",
+  "switches": {
+    "route": "loan_plan"
+  },
+  "fields": [
+    {
+      "key": "price",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "own_funds",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "term",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "rate",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    }
+  ]
+}

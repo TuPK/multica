@@ -1,0 +1,17 @@
+{
+  "title": "出典付きの授業資料を探す",
+  "description": "すべての資料に出典のレベルと閲覧日が付きます。",
+  "issueTitle": "授業資料：{{grade}} {{subject}}、{{topic}}",
+  "issueBody": "一つの授業のための資料を探し、各資料に出典と閲覧日を付けます。\n- 教科: {{subject}}\n- 学年: {{grade}}\n- テーマ: {{topic}}\n\nワークフロースイッチ： route=teaching_material\nこの依頼に生徒の個人情報は含まれません。",
+  "fields": {
+    "subject": {
+      "label": "教科"
+    },
+    "grade": {
+      "label": "学年"
+    },
+    "topic": {
+      "label": "テーマ"
+    }
+  }
+}

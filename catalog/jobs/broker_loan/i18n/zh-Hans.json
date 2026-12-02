@@ -1,0 +1,20 @@
+{
+  "title": "测算购房贷款方案",
+  "description": "根据您填写的数字得出的参考方案，不代表贷款审批。请勿填写借款人的个人信息。",
+  "issueTitle": "房价 {{price}} 的购房贷款方案",
+  "issueBody": "制定购房贷款方案。\n- 价格: {{price}}\n- 自有资金: {{own_funds}}\n- 贷款期限: {{term}}\n- 利率: {{rate}}\n\n流程开关： route=loan_plan\n本请求不含任何借款人或客户的个人数据。",
+  "fields": {
+    "price": {
+      "label": "价格"
+    },
+    "own_funds": {
+      "label": "自有资金"
+    },
+    "term": {
+      "label": "贷款期限"
+    },
+    "rate": {
+      "label": "利率"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "teacher_parent_note",
+  "version": "1.0.0",
+  "order": 30,
+  "profession": "teacher",
+  "squad": "kv_teaching",
+  "switches": {
+    "route": "class_records",
+    "student_facing": true
+  },
+  "fields": [
+    {
+      "key": "message",
+      "type": "textarea",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "when",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "action",
+      "type": "textarea",
+      "required": true,
+      "assumption": false
+    }
+  ]
+}

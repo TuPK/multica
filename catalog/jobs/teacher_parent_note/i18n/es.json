@@ -1,0 +1,17 @@
+{
+  "title": "Redactar un aviso general para las familias",
+  "description": "Un aviso para toda la clase que lees y envías tú mismo. No introduzcas nombres de alumnos ni datos personales.",
+  "issueTitle": "Aviso a las familias: {{when}}",
+  "issueBody": "Redactar un aviso general para todas las familias de la clase.\n- Qué hay que comunicar: {{message}}\n- Cuándo: {{when}}\n- Qué deben hacer las familias: {{action}}\n\nInterruptores del flujo: route=class_records, student_facing=true\nEsta solicitud no contiene datos personales de alumnos.",
+  "fields": {
+    "message": {
+      "label": "Qué hay que comunicar"
+    },
+    "when": {
+      "label": "Cuándo"
+    },
+    "action": {
+      "label": "Qué deben hacer las familias"
+    }
+  }
+}

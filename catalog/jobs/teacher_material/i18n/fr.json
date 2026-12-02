@@ -1,0 +1,17 @@
+{
+  "title": "Trouver des ressources de cours sourcées",
+  "description": "Chaque ressource indique son niveau de source et sa date de consultation.",
+  "issueTitle": "Ressources de cours : {{subject}}, classe de {{grade}}, {{topic}}",
+  "issueBody": "Trouver des ressources pour une leçon, chacune avec sa source et sa date de consultation.\n- Matière: {{subject}}\n- Classe: {{grade}}\n- Thème: {{topic}}\n\nInterrupteurs du flux : route=teaching_material\nCette demande ne contient aucune donnée personnelle d'élève.",
+  "fields": {
+    "subject": {
+      "label": "Matière"
+    },
+    "grade": {
+      "label": "Classe"
+    },
+    "topic": {
+      "label": "Thème"
+    }
+  }
+}

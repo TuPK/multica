@@ -13,6 +13,7 @@ import { buildAll } from "./lib/build.mjs";
 import { load } from "./cli.mjs";
 import { buildMap } from "./lib/map.mjs";
 import { buildPackBundle, catalogSkillDirsOf } from "./lib/build-packs.mjs";
+import { jobRecords, renderJobs } from "./lib/build-jobs.mjs";
 import { withBuildLock } from "./lib/lock.mjs";
 import { supportedLocales, validateCatalog } from "./lib/validate.mjs";
 
@@ -309,6 +310,120 @@ describe("domain validation", () => {
     write(root, "domains/demo/template.json", DOMAIN);
     write(root, "domains/demo/README.md", "# Demo\n");
     assert.match(check(root).errors.join("\n"), /must sit in collection "demo", not "main"/);
+  });
+});
+
+// A job card: a form whose fields fill the title and body of an issue handed to a squad.
+const JOB = {
+  schemaVersion: 1, kind: "job", id: "demo_job", version: "1.0.0", order: 10, profession: "teacher", squad: "demo_squad",
+  switches: { route: "demo_route", student_facing: true },
+  fields: [
+    { key: "subject", type: "text", required: true, assumption: false },
+    { key: "matrix", type: "textarea", required: true, assumption: true },
+  ],
+};
+const jobText = (locale) => ({
+  title: `Demo job ${locale}`,
+  description: `A demo job ${locale}`,
+  issueTitle: "Demo for {{subject}}",
+  issueBody: "Subject: {{subject}}\nMatrix: {{matrix}}\nSwitches: route=demo_route, student_facing=true\nNo personal data of students.",
+  fields: { subject: { label: `Subject ${locale}` }, matrix: { label: `Matrix ${locale}`, default: `Assumed matrix ${locale}` } },
+});
+
+function jobFixture(manifest = JOB, edit = (text) => text, overrides = {}) {
+  const root = squadFixture(squadManifest());
+  write(root, "jobs/demo_job/template.json", manifest);
+  for (const locale of LOCALES) write(root, `jobs/demo_job/i18n/${locale}.json`, edit(jobText(locale), locale));
+  for (const [rel, value] of Object.entries(overrides)) {
+    if (value === null) rmSync(join(root, rel), { recursive: true, force: true });
+    else write(root, rel, value);
+  }
+  return root;
+}
+
+describe("job validation", () => {
+  it("accepts a complete job card", () => {
+    assert.deepEqual(check(jobFixture()).errors, []);
+  });
+
+  it("rejects a job that names a squad that does not exist", () => {
+    assert.match(check(jobFixture({ ...JOB, squad: "nowhere" })).errors.join("\n"), /squad "nowhere" does not exist/);
+  });
+
+  it("rejects a job with a missing locale", () => {
+    const root = jobFixture(JOB, (text) => text, { "jobs/demo_job/i18n/ko.json": null });
+    assert.match(check(root).errors.join("\n"), /i18n\/ko\.json is missing/);
+  });
+
+  it("rejects a {{key}} that is not a field, in the title or the body", () => {
+    const title = check(jobFixture(JOB, (text) => ({ ...text, issueTitle: "Demo {{ghost}}" }))).errors.join("\n");
+    assert.match(title, /issueTitle uses \{\{ghost\}\}, which is not a field/);
+    const body = check(jobFixture(JOB, (text) => ({ ...text, issueBody: `${text.issueBody}\n{{other}}` }))).errors.join("\n");
+    assert.match(body, /issueBody uses \{\{other\}\}, which is not a field/);
+  });
+
+  it("rejects a required field with no label in one locale", () => {
+    const edit = (text, locale) => (locale === "fr" ? { ...text, fields: { ...text.fields, subject: { label: "" } } } : text);
+    assert.match(check(jobFixture(JOB, edit)).errors.join("\n"), /i18n\/fr\.json: field "subject" needs a label/);
+    const missing = (text, locale) => (locale === "ja" ? { ...text, fields: { matrix: text.fields.matrix } } : text);
+    assert.match(check(jobFixture(JOB, missing)).errors.join("\n"), /i18n\/ja\.json: field "subject" needs a label/);
+  });
+
+  it("requires a default for an assumption field and a placeholder for every field", () => {
+    const noDefault = (text) => ({ ...text, fields: { ...text.fields, matrix: { label: "Matrix" } } });
+    assert.match(check(jobFixture(JOB, noDefault)).errors.join("\n"), /field "matrix" is an assumption and needs a default/);
+    const unused = (text) => ({ ...text, issueBody: "Subject: {{subject}}\nroute=demo_route, student_facing=true" });
+    assert.match(check(jobFixture(JOB, unused)).errors.join("\n"), /field "matrix" is not used in issueTitle or issueBody/);
+  });
+
+  it("requires the issue body to state every switch value", () => {
+    const edit = (text) => ({ ...text, issueBody: text.issueBody.replace("student_facing=true", "") });
+    assert.match(check(jobFixture(JOB, edit)).errors.join("\n"), /issueBody must state student_facing=true/);
+  });
+
+  it("rejects a bad profession, field type and duplicate field key", () => {
+    const text = check(jobFixture({ ...JOB, profession: "pilot", fields: [...JOB.fields, { key: "subject", type: "date", required: "yes", assumption: false }] })).errors.join("\n");
+    assert.match(text, /profession must be one of teacher, real_estate/);
+    assert.match(text, /field "subject" is listed twice/);
+    assert.match(text, /fields\[2\]\.type must be text or textarea/);
+    assert.match(text, /fields\[2\]\.required must be a boolean/);
+  });
+
+  it("checks the switches against the flow of the squad", () => {
+    const flow = (switches) => ({
+      "workflows/flow_demo_squad/template.json": { schemaVersion: 1, kind: "workflow", id: "flow_demo_squad", version: "1.0.0", ui: false, flow: { squad: "demo_squad", config: { switches }, steps: [] } },
+    });
+    const declared = [{ key: "route", type: "enum", values: ["demo_route"], default: "demo_route" }, { key: "student_facing", type: "bool", default: false }];
+    const text = (root) => check(root).errors.filter((e) => e.startsWith("jobs/")).join("\n");
+    assert.equal(text(jobFixture(JOB, (t) => t, flow(declared))), "");
+    assert.match(text(jobFixture({ ...JOB, switches: { route: "other", student_facing: true } }, (t) => t, flow(declared))), /switch route=other is not one of: demo_route/);
+    assert.match(text(jobFixture({ ...JOB, switches: { route: "demo_route", ghost: true } }, (t) => t, flow(declared))), /switch "ghost" is not a switch of flow_demo_squad/);
+  });
+});
+
+describe("job build", () => {
+  it("renders the jobs of the catalog in the shape the client reads", () => {
+    const { entries } = load();
+    const jobs = jobRecords(entries, LOCALES);
+    assert.deepEqual(jobs.map((j) => j.id).sort(), ["broker_listing", "broker_loan", "teacher_material", "teacher_parent_note", "teacher_test"]);
+    const test = jobs.find((j) => j.id === "teacher_test");
+    assert.equal(test.squad, "kv_education");
+    assert.deepEqual(test.fields.filter((f) => f.assumption).map((f) => f.key), ["matrix"]);
+    assert.deepEqual(Object.keys(test.text).sort(), [...LOCALES].sort());
+    assert.match(renderJobs(entries, LOCALES), /export const CATALOG_JOBS: readonly CatalogJob\[\]/);
+  });
+
+  it("holds the five cards with the fields and switches of the spec", () => {
+    const jobs = new Map(jobRecords(load().entries, LOCALES).map((j) => [j.id, j]));
+    const keys = (id) => jobs.get(id).fields.filter((f) => f.required).map((f) => f.key);
+    assert.deepEqual(keys("teacher_test"), ["subject", "grade", "duration", "scale", "scope", "matrix"]);
+    assert.deepEqual(keys("teacher_material"), ["subject", "grade", "topic"]);
+    assert.deepEqual(keys("teacher_parent_note"), ["message", "when", "action"]);
+    assert.deepEqual(keys("broker_listing"), ["property_type", "area_name", "titled_area", "title_type", "price"]);
+    assert.deepEqual(keys("broker_loan"), ["price", "own_funds", "term", "rate"]);
+    assert.deepEqual(jobs.get("teacher_parent_note").switches, { route: "class_records", student_facing: true });
+    assert.deepEqual(jobs.get("broker_loan").switches, { route: "loan_plan" });
+    assert.deepEqual(jobs.get("teacher_test").switches, {});
   });
 });
 

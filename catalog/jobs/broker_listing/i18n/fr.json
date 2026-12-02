@@ -1,0 +1,23 @@
+{
+  "title": "Rédiger une annonce immobilière",
+  "description": "Un brouillon à relire ; rien n'est publié ni envoyé. Ne saisissez pas d'informations personnelles sur les propriétaires ou les clients.",
+  "issueTitle": "Annonce : {{property_type}}, {{area_name}}",
+  "issueBody": "Rédiger le brouillon d'une annonce immobilière.\n- Type de bien: {{property_type}}\n- Secteur: {{area_name}}\n- Surface sur le titre: {{titled_area}}\n- Type de titre: {{title_type}}\n- Prix: {{price}}\n\nInterrupteurs du flux : route=listing_pack\nCette demande ne contient aucune donnée personnelle d'emprunteur ou de client.",
+  "fields": {
+    "property_type": {
+      "label": "Type de bien"
+    },
+    "area_name": {
+      "label": "Secteur"
+    },
+    "titled_area": {
+      "label": "Surface sur le titre"
+    },
+    "title_type": {
+      "label": "Type de titre"
+    },
+    "price": {
+      "label": "Prix"
+    }
+  }
+}

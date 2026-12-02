@@ -1,0 +1,23 @@
+{
+  "title": "Viết tin đăng nhà đất",
+  "description": "Bản nháp để bạn đọc; đội không đăng hay gửi gì. Không nhập thông tin cá nhân của chủ nhà hay khách.",
+  "issueTitle": "Tin đăng: {{property_type}}, {{area_name}}",
+  "issueBody": "Viết bản nháp tin đăng nhà đất.\n- Loại tài sản: {{property_type}}\n- Khu vực: {{area_name}}\n- Diện tích trên sổ: {{titled_area}}\n- Loại giấy tờ: {{title_type}}\n- Giá: {{price}}\n\nCông tắc quy trình: route=listing_pack\nYêu cầu này không có dữ liệu cá nhân của người vay hay khách hàng.",
+  "fields": {
+    "property_type": {
+      "label": "Loại tài sản"
+    },
+    "area_name": {
+      "label": "Khu vực"
+    },
+    "titled_area": {
+      "label": "Diện tích trên sổ"
+    },
+    "title_type": {
+      "label": "Loại giấy tờ"
+    },
+    "price": {
+      "label": "Giá"
+    }
+  }
+}

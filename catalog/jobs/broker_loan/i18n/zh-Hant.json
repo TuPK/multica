@@ -1,0 +1,20 @@
+{
+  "title": "試算購屋貸款方案",
+  "description": "根據您填寫的數字得出的參考方案，不代表貸款核准。請勿填寫借款人的個人資訊。",
+  "issueTitle": "房價 {{price}} 的購屋貸款方案",
+  "issueBody": "擬定購屋貸款方案。\n- 價格: {{price}}\n- 自有資金: {{own_funds}}\n- 貸款期限: {{term}}\n- 利率: {{rate}}\n\n流程開關： route=loan_plan\n本請求不含任何借款人或客戶的個人資料。",
+  "fields": {
+    "price": {
+      "label": "價格"
+    },
+    "own_funds": {
+      "label": "自有資金"
+    },
+    "term": {
+      "label": "貸款期限"
+    },
+    "rate": {
+      "label": "利率"
+    }
+  }
+}

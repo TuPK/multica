@@ -1,0 +1,17 @@
+{
+  "title": "출처가 있는 수업 자료 찾기",
+  "description": "모든 자료에 출처 등급과 열람 날짜가 붙습니다.",
+  "issueTitle": "수업 자료: {{grade}} {{subject}}, {{topic}}",
+  "issueBody": "한 차시의 수업 자료를 찾고, 각 자료에 출처와 열람 날짜를 붙입니다.\n- 과목: {{subject}}\n- 학년: {{grade}}\n- 주제: {{topic}}\n\n워크플로 스위치: route=teaching_material\n이 요청에는 학생의 개인정보가 없습니다.",
+  "fields": {
+    "subject": {
+      "label": "과목"
+    },
+    "grade": {
+      "label": "학년"
+    },
+    "topic": {
+      "label": "주제"
+    }
+  }
+}

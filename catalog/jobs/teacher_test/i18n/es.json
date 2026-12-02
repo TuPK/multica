@@ -1,0 +1,27 @@
+{
+  "title": "Preparar un examen con su matriz y solucionario",
+  "description": "Cada respuesta se revisa antes de que recibas el borrador. No introduzcas nombres ni notas de alumnos.",
+  "issueTitle": "Examen: {{subject}}, curso {{grade}}",
+  "issueBody": "Preparar un examen con su matriz, especificación, solucionario y guía de corrección.\n- Asignatura: {{subject}}\n- Curso: {{grade}}\n- Duración del examen: {{duration}}\n- Escala de calificación: {{scale}}\n- Lecciones incluidas: {{scope}}\n- Matriz: {{matrix}}\n\nEsta solicitud no contiene datos personales de alumnos.",
+  "fields": {
+    "subject": {
+      "label": "Asignatura"
+    },
+    "grade": {
+      "label": "Curso"
+    },
+    "duration": {
+      "label": "Duración del examen"
+    },
+    "scale": {
+      "label": "Escala de calificación"
+    },
+    "scope": {
+      "label": "Lecciones incluidas"
+    },
+    "matrix": {
+      "label": "Matriz",
+      "default": "Aún no hay una matriz propia: elabora la matriz a partir de los logros requeridos y de los documentos oficiales vigentes, e indica claramente que es un supuesto."
+    }
+  }
+}

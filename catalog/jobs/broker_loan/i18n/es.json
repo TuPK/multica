@@ -1,0 +1,20 @@
+{
+  "title": "Calcular un plan de préstamo hipotecario",
+  "description": "Un plan orientativo a partir de las cifras que introduces; no es una aprobación del préstamo. No introduzcas datos personales de los prestatarios.",
+  "issueTitle": "Plan de préstamo para un inmueble de {{price}}",
+  "issueBody": "Elaborar un plan de préstamo hipotecario.\n- Precio: {{price}}\n- Fondos propios: {{own_funds}}\n- Plazo del préstamo: {{term}}\n- Tipo de interés: {{rate}}\n\nInterruptores del flujo: route=loan_plan\nEsta solicitud no contiene datos personales de prestatarios ni de clientes.",
+  "fields": {
+    "price": {
+      "label": "Precio"
+    },
+    "own_funds": {
+      "label": "Fondos propios"
+    },
+    "term": {
+      "label": "Plazo del préstamo"
+    },
+    "rate": {
+      "label": "Tipo de interés"
+    }
+  }
+}

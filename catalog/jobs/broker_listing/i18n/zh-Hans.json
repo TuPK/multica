@@ -1,0 +1,23 @@
+{
+  "title": "撰写房源发布文案",
+  "description": "仅为供您阅读的草稿，不会发布或发送任何内容。请勿填写房主或客户的个人信息。",
+  "issueTitle": "房源：{{property_type}}，{{area_name}}",
+  "issueBody": "撰写一份房源发布文案草稿。\n- 房产类型: {{property_type}}\n- 区域: {{area_name}}\n- 证载面积: {{titled_area}}\n- 证件类型: {{title_type}}\n- 价格: {{price}}\n\n流程开关： route=listing_pack\n本请求不含任何借款人或客户的个人数据。",
+  "fields": {
+    "property_type": {
+      "label": "房产类型"
+    },
+    "area_name": {
+      "label": "区域"
+    },
+    "titled_area": {
+      "label": "证载面积"
+    },
+    "title_type": {
+      "label": "证件类型"
+    },
+    "price": {
+      "label": "价格"
+    }
+  }
+}

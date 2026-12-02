@@ -366,8 +366,100 @@ function validateSquad(entry, problems, context) {
   }
 }
 
+// A job card is a form of the simple interface (spec non-tech-experience 6.5): the fields a person fills in, the
+// squad that takes the issue, the workflow switches it asks for, and the title and body of the issue. Its text
+// is by locale, so a field's label and default sit in i18n/<locale>.json next to the issue templates.
+const PROFESSIONS = ["teacher", "real_estate"];
+const FIELD_TYPES = ["text", "textarea"];
+const JOB_TEXT_KEYS = ["description", "fields", "issueBody", "issueTitle", "title"];
+const PLACEHOLDER = /\{\{([^{}]*)\}\}/g;
+
+// The switches must exist in the squad's flow with an allowed value; without a flow there is nothing to check.
+function validateJobSwitches(switches, squadId, context, err) {
+  const flow = context.entries.find((e) => e.kind === "workflow" && e.manifest?.id === `flow_${squadId}`)?.manifest?.flow;
+  for (const [key, value] of Object.entries(switches)) {
+    if (!/^[a-z][a-z0-9_]{0,31}$/.test(key)) err(`switch "${key}" must look like a workflow switch key`);
+    if (typeof value !== "string" && typeof value !== "boolean") err(`switch "${key}" must be a string or a boolean`);
+  }
+  const declared = flow?.config?.switches;
+  if (!Array.isArray(declared)) return;
+  for (const [key, value] of Object.entries(switches)) {
+    const def = declared.find((d) => d.key === key);
+    if (!def) err(`switch "${key}" is not a switch of flow_${squadId}`);
+    else if (def.type === "bool" && typeof value !== "boolean") err(`switch ${key}=${value} must be a boolean`);
+    else if (def.type === "enum" && !(def.values ?? []).includes(value)) err(`switch ${key}=${value} is not one of: ${(def.values ?? []).join(", ")}`);
+  }
+}
+
+function validateJobText(entry, locale, data, fieldKeys, switches, err) {
+  const at = `i18n/${locale}.json`;
+  const keys = isObject(data) ? Object.keys(data).sort().join(",") : "";
+  if (keys !== JOB_TEXT_KEYS.join(",")) return err(`${at} must hold exactly ${JOB_TEXT_KEYS.map((k) => `"${k}"`).join(", ")}, has: ${keys || "nothing"}`);
+  for (const key of ["title", "description", "issueTitle", "issueBody"]) if (!isNonEmptyString(data[key])) err(`${at} has an empty ${key}`);
+  if (!isObject(data.fields)) return err(`${at}: fields must be an object of field key to { label, default }`);
+  for (const key of Object.keys(data.fields)) if (!fieldKeys.has(key)) err(`${at}: "${key}" is not a field of this job`);
+  for (const field of entry.manifest.fields.filter(isObject)) {
+    const text = data.fields[field.key];
+    if (!isObject(text) || !isNonEmptyString(text.label)) err(`${at}: field "${field.key}" needs a label`);
+    else if (text.default !== undefined && !isNonEmptyString(text.default)) err(`${at}: field "${field.key}" has an empty default`);
+    else if (field.assumption === true && text.default === undefined) err(`${at}: field "${field.key}" is an assumption and needs a default`);
+  }
+  const used = new Set();
+  for (const part of ["issueTitle", "issueBody"]) {
+    if (typeof data[part] !== "string") continue;
+    for (const [, key] of data[part].matchAll(PLACEHOLDER)) {
+      used.add(key);
+      if (!fieldKeys.has(key)) err(`${at}: ${part} uses {{${key}}}, which is not a field of this job`);
+    }
+  }
+  for (const key of fieldKeys) if (!used.has(key)) err(`${at}: field "${key}" is not used in issueTitle or issueBody`);
+  // The lead reads the switch values from the issue, in any language.
+  for (const [key, value] of Object.entries(switches)) {
+    if (typeof data.issueBody === "string" && !data.issueBody.includes(`${key}=${value}`)) err(`${at}: issueBody must state ${key}=${value}`);
+  }
+}
+
+function validateJob(entry, problems, context) {
+  const { manifest, dir, path } = entry;
+  const err = (message) => problems.errors.push(`${path}: ${message}`);
+  if (!PROFESSIONS.includes(manifest.profession)) err(`profession must be one of ${PROFESSIONS.join(", ")}`);
+  const squadExists = isNonEmptyString(manifest.squad) && context.entries.some((e) => e.kind === "squad" && e.manifest?.id === manifest.squad);
+  if (!squadExists) err(`squad "${manifest.squad}" does not exist`);
+  const switches = manifest.switches ?? {};
+  if (!isObject(switches)) err("switches must be an object of switch key to a string or a boolean");
+  else validateJobSwitches(switches, manifest.squad, context, err);
+  if (!Array.isArray(manifest.fields) || manifest.fields.length === 0) return err("fields must be a non-empty array of { key, type, required, assumption }");
+  const keys = new Set();
+  manifest.fields.forEach((field, i) => {
+    if (!isObject(field)) return err(`fields[${i}] must be an object`);
+    if (!isNonEmptyString(field.key) || !/^[a-z][a-z0-9_]{0,31}$/.test(field.key)) err(`fields[${i}].key must look like a lowercase identifier`);
+    else if (keys.has(field.key)) err(`field "${field.key}" is listed twice`);
+    else keys.add(field.key);
+    if (!FIELD_TYPES.includes(field.type)) err(`fields[${i}].type must be text or textarea`);
+    for (const flag of ["required", "assumption"]) if (typeof field[flag] !== "boolean") err(`fields[${i}].${flag} must be a boolean`);
+  });
+  const i18n = join(dir, "i18n");
+  if (!existsSync(i18n)) return err(`i18n/ is missing; every locale (${context.locales.join(", ")}) is required`);
+  const present = readdirSync(i18n).filter((file) => file.endsWith(".json")).map((file) => file.replace(/\.json$/, ""));
+  for (const locale of context.locales) {
+    if (!present.includes(locale)) {
+      err(`i18n/${locale}.json is missing (no fallback to another language)`);
+      continue;
+    }
+    let data;
+    try {
+      data = JSON.parse(readFileSync(join(i18n, `${locale}.json`), "utf8"));
+    } catch (e) {
+      err(`i18n/${locale}.json is not valid JSON (${e.message})`);
+      continue;
+    }
+    validateJobText(entry, locale, data, keys, isObject(switches) ? switches : {}, err);
+  }
+  for (const locale of present) if (!context.locales.includes(locale)) err(`i18n/${locale}.json is not a supported locale`);
+}
+
 // The validators of the other kinds register themselves here as the catalog grows.
-export const kindValidators = { skill: validateSkill, skillset: validateSkillset, collection: validateCollection, squad: validateSquad, agent: validateAgent, company: validateCompany, bundle: validateBundle, workflow: validateWorkflow, pack: validatePack, domain: validateDomain };
+export const kindValidators = { skill: validateSkill, skillset: validateSkillset, collection: validateCollection, squad: validateSquad, agent: validateAgent, company: validateCompany, bundle: validateBundle, workflow: validateWorkflow, pack: validatePack, domain: validateDomain, job: validateJob };
 const MEMBER_KINDS = ["squad", "skill", "skillset", "pack"];
 
 export function validateCatalog({ entries, discoverErrors = [], config, root = catalogDir }) {

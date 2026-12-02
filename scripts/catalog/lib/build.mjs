@@ -14,6 +14,7 @@ import { renderCollections, renderI18n, renderRoleInstructions, renderSquads } f
 import { companyForGo, renderAgents, renderCompany } from "./build-company.mjs";
 import { designerTemplates, flowsById, renderFlows, renderWorkflows, workflowsById } from "./build-workflows.mjs";
 import { contractsIndex, renderContracts } from "./build-contracts.mjs";
+import { renderJobs } from "./build-jobs.mjs";
 
 // The files this build produced, so the stale ones can be removed afterwards.
 let produced = new Set();
@@ -64,6 +65,7 @@ export function buildAll({ entries, config, target, tsOutDir, goOutDir }) {
     written += write(join(tsOutDir, "workflows.ts"), renderWorkflows(entries));
     written += write(join(tsOutDir, "flows.ts"), renderFlows(entries));
     written += write(join(tsOutDir, "contracts.ts"), renderContracts(entries));
+    written += write(join(tsOutDir, "jobs.ts"), renderJobs(entries, config.locales));
     // The kitviet folder is written (and its own stale files removed) by the generator.
     execFileSync(process.execPath, [join(repoRoot, "scripts/generate-kitviet-pack.mjs"), "--out", join(tsOutDir, "kitviet")], { stdio: ["ignore", "ignore", "inherit"] });
     const packIds = [];

@@ -1,0 +1,20 @@
+{
+  "title": "주택 구입 대출 방안 계산",
+  "description": "입력한 수치로 만든 참고용 방안이며 대출 승인이 아닙니다. 대출자의 개인정보는 입력하지 마세요.",
+  "issueTitle": "가격 {{price}} 주택 구입 대출 방안",
+  "issueBody": "주택 구입 대출 방안을 작성합니다.\n- 가격: {{price}}\n- 자기 자금: {{own_funds}}\n- 대출 기간: {{term}}\n- 금리: {{rate}}\n\n워크플로 스위치: route=loan_plan\n이 요청에는 대출자나 고객의 개인정보가 없습니다.",
+  "fields": {
+    "price": {
+      "label": "가격"
+    },
+    "own_funds": {
+      "label": "자기 자금"
+    },
+    "term": {
+      "label": "대출 기간"
+    },
+    "rate": {
+      "label": "금리"
+    }
+  }
+}

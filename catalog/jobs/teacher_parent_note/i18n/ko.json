@@ -1,0 +1,17 @@
+{
+  "title": "학부모 공통 안내문 작성",
+  "description": "학급 전체에 보내는 공통 안내문이며, 직접 읽고 직접 보냅니다. 학생 이름이나 개인 정보는 입력하지 마세요.",
+  "issueTitle": "학부모 안내: {{when}}",
+  "issueBody": "학급 전체 학부모에게 보낼 공통 안내문을 작성합니다.\n- 알릴 내용: {{message}}\n- 일시: {{when}}\n- 학부모가 해야 할 일: {{action}}\n\n워크플로 스위치: route=class_records, student_facing=true\n이 요청에는 학생의 개인정보가 없습니다.",
+  "fields": {
+    "message": {
+      "label": "알릴 내용"
+    },
+    "when": {
+      "label": "일시"
+    },
+    "action": {
+      "label": "학부모가 해야 할 일"
+    }
+  }
+}

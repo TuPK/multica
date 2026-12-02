@@ -1,0 +1,27 @@
+{
+  "title": "Rédiger une évaluation avec sa matrice et son corrigé",
+  "description": "Chaque réponse est vérifiée avant que vous receviez le brouillon. Ne saisissez ni noms ni notes d'élèves.",
+  "issueTitle": "Évaluation : {{subject}}, classe de {{grade}}",
+  "issueBody": "Rédiger une évaluation avec sa matrice, sa spécification, son corrigé et son barème de notation.\n- Matière: {{subject}}\n- Classe: {{grade}}\n- Durée de l'épreuve: {{duration}}\n- Barème: {{scale}}\n- Leçons couvertes: {{scope}}\n- Matrice: {{matrix}}\n\nCette demande ne contient aucune donnée personnelle d'élève.",
+  "fields": {
+    "subject": {
+      "label": "Matière"
+    },
+    "grade": {
+      "label": "Classe"
+    },
+    "duration": {
+      "label": "Durée de l'épreuve"
+    },
+    "scale": {
+      "label": "Barème"
+    },
+    "scope": {
+      "label": "Leçons couvertes"
+    },
+    "matrix": {
+      "label": "Matrice",
+      "default": "Pas de matrice propre pour l'instant : établir la matrice à partir des acquis attendus et des textes officiels en vigueur, en indiquant clairement qu'il s'agit d'une hypothèse."
+    }
+  }
+}

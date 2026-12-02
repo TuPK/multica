@@ -1,0 +1,23 @@
+{
+  "title": "不動産の物件広告文を書く",
+  "description": "読んで確認するための下書きで、掲載も送信もされません。所有者や顧客の個人情報は入力しないでください。",
+  "issueTitle": "物件広告：{{property_type}}、{{area_name}}",
+  "issueBody": "不動産の物件広告文の下書きを作成します。\n- 物件の種類: {{property_type}}\n- エリア: {{area_name}}\n- 登記面積: {{titled_area}}\n- 権利書類の種類: {{title_type}}\n- 価格: {{price}}\n\nワークフロースイッチ： route=listing_pack\nこの依頼に借入人や顧客の個人情報は含まれません。",
+  "fields": {
+    "property_type": {
+      "label": "物件の種類"
+    },
+    "area_name": {
+      "label": "エリア"
+    },
+    "titled_area": {
+      "label": "登記面積"
+    },
+    "title_type": {
+      "label": "権利書類の種類"
+    },
+    "price": {
+      "label": "価格"
+    }
+  }
+}

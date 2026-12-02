@@ -49,7 +49,7 @@ function baseIdProblems(base, entries, config) {
   }
   const current = new Set(entries.map((e) => `${e.kind}:${e.manifest?.id}`));
   const removed = new Set(config.removed ?? []);
-  const KIND_BY_DIR = { collections: "collection", skillsets: "skillset", squads: "squad", workflows: "workflow", companies: "company", agents: "agent", packs: "pack", bundles: "bundle", domains: "domain" };
+  const KIND_BY_DIR = { collections: "collection", skillsets: "skillset", squads: "squad", workflows: "workflow", companies: "company", agents: "agent", packs: "pack", bundles: "bundle", domains: "domain", jobs: "job" };
   for (const line of listing.split("\n")) {
     const match = /^catalog\/([^/]+)\/([^/]+)\/template\.json$/.exec(line);
     if (match && KIND_BY_DIR[match[1]]) {

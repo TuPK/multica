@@ -1,0 +1,17 @@
+{
+  "title": "Buscar material de clase con fuentes",
+  "description": "Cada material indica el nivel de su fuente y la fecha de consulta.",
+  "issueTitle": "Material de clase: {{subject}}, curso {{grade}}, {{topic}}",
+  "issueBody": "Buscar material para una lección, cada uno con su fuente y fecha de consulta.\n- Asignatura: {{subject}}\n- Curso: {{grade}}\n- Tema: {{topic}}\n\nInterruptores del flujo: route=teaching_material\nEsta solicitud no contiene datos personales de alumnos.",
+  "fields": {
+    "subject": {
+      "label": "Asignatura"
+    },
+    "grade": {
+      "label": "Curso"
+    },
+    "topic": {
+      "label": "Tema"
+    }
+  }
+}

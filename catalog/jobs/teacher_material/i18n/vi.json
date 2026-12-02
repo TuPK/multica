@@ -1,0 +1,17 @@
+{
+  "title": "Tìm tư liệu bài giảng có nguồn",
+  "description": "Mỗi tư liệu có mức nguồn và ngày truy cập.",
+  "issueTitle": "Tư liệu bài giảng: {{subject}} lớp {{grade}}, {{topic}}",
+  "issueBody": "Tìm tư liệu cho một bài giảng, mỗi tư liệu kèm nguồn và ngày truy cập.\n- Môn: {{subject}}\n- Lớp: {{grade}}\n- Chủ đề: {{topic}}\n\nCông tắc quy trình: route=teaching_material\nYêu cầu này không có dữ liệu cá nhân của học sinh.",
+  "fields": {
+    "subject": {
+      "label": "Môn"
+    },
+    "grade": {
+      "label": "Lớp"
+    },
+    "topic": {
+      "label": "Chủ đề"
+    }
+  }
+}

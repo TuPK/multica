@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "broker_listing",
+  "version": "1.0.0",
+  "order": 40,
+  "profession": "real_estate",
+  "squad": "kv_realestate",
+  "switches": {
+    "route": "listing_pack"
+  },
+  "fields": [
+    {
+      "key": "property_type",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "area_name",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "titled_area",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "title_type",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "price",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    }
+  ]
+}

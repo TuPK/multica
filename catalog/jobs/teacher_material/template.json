@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "teacher_material",
+  "version": "1.0.0",
+  "order": 20,
+  "profession": "teacher",
+  "squad": "kv_teaching",
+  "switches": {
+    "route": "teaching_material"
+  },
+  "fields": [
+    {
+      "key": "subject",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "grade",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "topic",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    }
+  ]
+}

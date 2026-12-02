@@ -1,0 +1,27 @@
+{
+  "title": "Ra đề kiểm tra kèm ma trận và đáp án",
+  "description": "Từng đáp án được kiểm tra trước khi bạn nhận bản nháp. Không nhập tên hay điểm của học sinh.",
+  "issueTitle": "Đề kiểm tra {{subject}} lớp {{grade}}",
+  "issueBody": "Ra đề kiểm tra kèm ma trận, đặc tả, đáp án và hướng dẫn chấm.\n- Môn: {{subject}}\n- Lớp: {{grade}}\n- Thời gian làm bài: {{duration}}\n- Thang điểm: {{scale}}\n- Phạm vi bài: {{scope}}\n- Ma trận: {{matrix}}\n\nYêu cầu này không có dữ liệu cá nhân của học sinh.",
+  "fields": {
+    "subject": {
+      "label": "Môn"
+    },
+    "grade": {
+      "label": "Lớp"
+    },
+    "duration": {
+      "label": "Thời gian làm bài"
+    },
+    "scale": {
+      "label": "Thang điểm"
+    },
+    "scope": {
+      "label": "Phạm vi bài"
+    },
+    "matrix": {
+      "label": "Ma trận",
+      "default": "Chưa có ma trận riêng: lập ma trận theo yêu cầu cần đạt và văn bản hiện hành, ghi rõ là giả định."
+    }
+  }
+}

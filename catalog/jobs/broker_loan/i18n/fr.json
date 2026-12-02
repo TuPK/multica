@@ -1,0 +1,20 @@
+{
+  "title": "Calculer un plan de prêt immobilier",
+  "description": "Un plan indicatif établi à partir des chiffres saisis, qui ne vaut pas accord de prêt. Ne saisissez pas d'informations personnelles sur les emprunteurs.",
+  "issueTitle": "Plan de prêt pour un bien à {{price}}",
+  "issueBody": "Établir un plan de prêt immobilier.\n- Prix: {{price}}\n- Apport personnel: {{own_funds}}\n- Durée du prêt: {{term}}\n- Taux d'intérêt: {{rate}}\n\nInterrupteurs du flux : route=loan_plan\nCette demande ne contient aucune donnée personnelle d'emprunteur ou de client.",
+  "fields": {
+    "price": {
+      "label": "Prix"
+    },
+    "own_funds": {
+      "label": "Apport personnel"
+    },
+    "term": {
+      "label": "Durée du prêt"
+    },
+    "rate": {
+      "label": "Taux d'intérêt"
+    }
+  }
+}

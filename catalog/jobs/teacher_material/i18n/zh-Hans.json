@@ -1,0 +1,17 @@
+{
+  "title": "查找有出处的教学资料",
+  "description": "每份资料都标明来源等级和查阅日期。",
+  "issueTitle": "教学资料：{{grade}}{{subject}}，{{topic}}",
+  "issueBody": "为一节课查找资料，每份都附出处和查阅日期。\n- 科目: {{subject}}\n- 年级: {{grade}}\n- 主题: {{topic}}\n\n流程开关： route=teaching_material\n本请求不含任何学生个人数据。",
+  "fields": {
+    "subject": {
+      "label": "科目"
+    },
+    "grade": {
+      "label": "年级"
+    },
+    "topic": {
+      "label": "主题"
+    }
+  }
+}

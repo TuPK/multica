@@ -1,0 +1,27 @@
+{
+  "title": "出一份附命題矩陣與答案的試卷",
+  "description": "每題答案在交給您之前都經過核對。請勿填寫學生姓名或成績。",
+  "issueTitle": "試卷：{{grade}}{{subject}}",
+  "issueBody": "出一份試卷，附命題矩陣、細目表、答案與評分指南。\n- 科目: {{subject}}\n- 年級: {{grade}}\n- 考試時間: {{duration}}\n- 分制: {{scale}}\n- 考查範圍: {{scope}}\n- 命題矩陣: {{matrix}}\n\n本請求不含任何學生個人資料。",
+  "fields": {
+    "subject": {
+      "label": "科目"
+    },
+    "grade": {
+      "label": "年級"
+    },
+    "duration": {
+      "label": "考試時間"
+    },
+    "scale": {
+      "label": "分制"
+    },
+    "scope": {
+      "label": "考查範圍"
+    },
+    "matrix": {
+      "label": "命題矩陣",
+      "default": "暫無自有矩陣：請依據需達到的要求和現行文件編製矩陣，並明確註明這是假設。"
+    }
+  }
+}

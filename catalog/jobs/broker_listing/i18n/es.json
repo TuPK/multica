@@ -1,0 +1,23 @@
+{
+  "title": "Redactar un anuncio inmobiliario",
+  "description": "Un borrador para que lo leas; no se publica ni se envía nada. No introduzcas datos personales de propietarios ni de clientes.",
+  "issueTitle": "Anuncio: {{property_type}}, {{area_name}}",
+  "issueBody": "Redactar el borrador de un anuncio inmobiliario.\n- Tipo de inmueble: {{property_type}}\n- Zona: {{area_name}}\n- Superficie en la escritura: {{titled_area}}\n- Tipo de título: {{title_type}}\n- Precio: {{price}}\n\nInterruptores del flujo: route=listing_pack\nEsta solicitud no contiene datos personales de prestatarios ni de clientes.",
+  "fields": {
+    "property_type": {
+      "label": "Tipo de inmueble"
+    },
+    "area_name": {
+      "label": "Zona"
+    },
+    "titled_area": {
+      "label": "Superficie en la escritura"
+    },
+    "title_type": {
+      "label": "Tipo de título"
+    },
+    "price": {
+      "label": "Precio"
+    }
+  }
+}

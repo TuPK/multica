@@ -91,7 +91,8 @@ export function renderI18n(entries, locales) {
   const out = {};
   for (const e of entries) {
     const dir = join(e.dir, "i18n");
-    if (!existsSync(dir)) continue;
+    // A job's text has its own shape and is generated into jobs.ts.
+    if (e.kind === "job" || !existsSync(dir)) continue;
     out[`${e.kind}:${e.manifest.id}`] = Object.fromEntries(locales.map((locale) => [locale, JSON.parse(readFileSync(join(dir, `${locale}.json`), "utf8"))]));
   }
   return `${HEADER}
