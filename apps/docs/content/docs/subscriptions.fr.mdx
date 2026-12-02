@@ -7,7 +7,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 Un abonnement appartient à un [espace de travail](/workspaces). Les owner et admin le gèrent dans **Paramètres → Facturation**. L'onglet n'apparaît que si les abonnements d'espace de travail sont activés sur votre déploiement et si vous pouvez consulter la facturation.
 
-Les montants sont en VND. Chaque achat crée une commande que vous payez par virement bancaire. La page de la commande affiche les coordonnées bancaires et un code de virement à indiquer dans le libellé du virement. Le forfait, les sièges ou le changement s'appliquent une fois le paiement confirmé.
+Les montants sont en VND. Chaque achat crée une commande que vous payez par virement bancaire. La page de la commande affiche les coordonnées bancaires, le montant, la date d'expiration de la commande, un code de virement à indiquer dans le libellé du virement et un code QR à scanner avec votre application bancaire. Le forfait, les sièges ou le changement ne s'appliquent qu'une fois le paiement confirmé : automatiquement lorsque le virement correspond exactement au montant et au code de virement de la commande et que votre déploiement reçoit les notifications de paiement de la banque, sinon lorsque le staff le confirme. Un virement qui ne correspond pas exactement, par exemple un autre montant, un code manquant ou un paiement après l'expiration de la commande, n'active rien. Le staff l'examine et vous contacte.
 
 ## Comptes particulier et professionnel
 

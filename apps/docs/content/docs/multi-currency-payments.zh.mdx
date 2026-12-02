@@ -38,6 +38,16 @@ platform 服务将货币与支付渠道的选择作为配置数据管理。当�
 
 已有付费订阅的工作区不能变更为其他货币的套餐。此类请求会被拒绝并返回 HTTP `409` `plan_change_unavailable`，原因为 `currency_mismatch`。增购席位与用量账单使用当前订阅的货币。
 
+## 收款账户（`PLATFORM_PAYMENT_CONFIG_KEY`）
+
+客户付款的银行账户不从环境变量读取。系统管理员在控制台的 **收款账户** 中创建它，platform 用 `PLATFORM_PAYMENT_CONFIG_KEY` 加密保存账号和户名。
+
+- 密钥是 32 字节随机数，格式为 base64（`openssl rand -base64 32`）或 64 位十六进制。它没有默认值，并且与 `DELEGORA_MFA_SECRET_KEY` 是两个不同的密钥。请放在密钥管理中，不要写入仓库。
+- 尚未保存任何账户时，platform 无论是否设置密钥都能启动。一旦存在账户，缺少密钥或密钥无法解开账户时，platform 拒绝启动。
+- 某个币种没有生效账户时，platform 拒绝创建订单，并返回 HTTP `503` `payment_account_not_configured`，不会写入任何订单。
+- 没有 KMS，也暂不支持更换密钥。请单独备份密钥：密钥丢失后，已保存的账户将无法读取。
+- 一个版本只有在测试转账验证通过后才能生效：转账金额为 1,000 VND，转账备注写入验证码，验证码有效期 72 小时。使用下文的 SePay webhook 时，系统会自动识别该转账；否则由另一位系统管理员对照银行对账单手动确认。测试转账不会创建订单，也不会支付任何订单。
+
 ## 自动银行转账对账（SePay）
 
 默认情况下，`vnd` 使用 `manual` 渠道，由员工在控制台逐笔确认转账。如需自动匹配转账，请启用 SePay webhook 监听端口。员工手动确认仍然可用。
@@ -71,7 +81,7 @@ printf '%s' "$TIMESTAMP.$BODY" | openssl dgst -sha256 -hmac "$SECRET" -hex
 | 签名缺失或错误 | `401` `payment_signature_invalid` |
 | 其他路径、方法，或未配置的渠道 | `404` |
 
-找不到待支付订单、或金额不符的转账会进入员工的付款通知队列，不会改动任何订单。未设置 `PLATFORM_WEBHOOK_PORT` 时不运行监听端口。
+找不到待支付订单、或金额不符的转账会进入员工的付款通知队列，不会改动任何订单。队列会为每条通知标注原因：未知识别码、少付、多付、重复付款或逾期付款。员工逐条手动处理；platform 不会把多笔转账累加，也不会因金额不足或超额而激活套餐。未设置 `PLATFORM_WEBHOOK_PORT` 时不运行监听端口。
 
 ## 电子发票（SePay）
 

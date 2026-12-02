@@ -38,6 +38,16 @@ The `0%` default for non-`vnd` currencies is a technical default, not tax advice
 
 A workspace on a paid subscription cannot change to a plan in another currency. The request is refused with HTTP `409` `plan_change_unavailable` and reason `currency_mismatch`. Seat additions and usage invoices use the subscription's currency.
 
+## Receiving account (`PLATFORM_PAYMENT_CONFIG_KEY`)
+
+The bank account that customers pay into is not read from the environment. System administrators create it in the console under **Payment accounts**, and the platform seals the account number and the account name with `PLATFORM_PAYMENT_CONFIG_KEY`.
+
+- The key is 32 random bytes as base64 (`openssl rand -base64 32`) or as 64 hex digits. It has no default and is separate from `DELEGORA_MFA_SECRET_KEY`. Keep it in your secret store, not in the repository.
+- With no account saved, the platform starts with or without the key. Once an account exists, the platform refuses to start when the key is missing or does not open it.
+- With no active account for a currency, the platform refuses to create an order and answers HTTP `503` `payment_account_not_configured`. No order is written.
+- There is no KMS, and key rotation is not supported. Back the key up separately: a lost key makes the saved accounts unreadable.
+- A version is activated only after a test transfer of 1,000 VND, with the verification code in the transfer note, verifies it. The code works for 72 hours. With the SePay webhook below, the transfer is recognized automatically. Otherwise a second system administrator confirms it by hand from the bank statement. The test transfer creates no order and pays none.
+
 ## Automatic bank-transfer reconciliation (SePay)
 
 By default `vnd` uses the `manual` provider and staff confirm each transfer in the console. To match transfers automatically, enable the SePay webhook listener. Staff confirmation keeps working alongside it.
@@ -71,7 +81,7 @@ The listener answers:
 | Signature missing or wrong | `401` `payment_signature_invalid` |
 | Any other path, method, or an unconfigured provider | `404` |
 
-A transfer that matches no pending order, or whose amount differs, goes to the payment notices queue for staff and changes no order. With `PLATFORM_WEBHOOK_PORT` unset, no listener runs.
+A transfer that matches no pending order, or whose amount differs, goes to the payment notices queue for staff and changes no order. The queue labels each notice with a reason: unknown code, underpaid, overpaid, duplicate payment, or late payment. Staff decide each one by hand; the platform never adds transfers together and never activates a plan from a partial or excess amount. With `PLATFORM_WEBHOOK_PORT` unset, no listener runs.
 
 ## E-invoices (SePay)
 

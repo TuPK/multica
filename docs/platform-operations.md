@@ -172,6 +172,7 @@ Spec 5.1. The platform checks its own settings at start and exits with a message
 | `PLATFORM_ADMIN_EMAILS` | one or more plain email addresses, comma-separated | exit (`:146`) |
 | Email provider | Resend (`RESEND_API_KEY` and `RESEND_FROM_EMAIL`) or SMTP (`SMTP_HOST` and `SMTP_FROM_EMAIL`) | exit (`:319`) |
 | `PLATFORM_DEV_VERIFICATION_CODE` | not set | exit when `APP_ENV=production` (`:246`) |
+| `PLATFORM_PAYMENT_CONFIG_KEY` | 32 bytes as base64 or 64 hex digits; required once a payment account exists (section 6.3) | exit, variable named |
 | Migrations | every version in `platform-management/internal/schemacheck` present | exit, missing versions listed (`cmd/platform-server/main.go:96`) |
 
 - Each address in `PLATFORM_ADMIN_EMAILS` needs a Delegora account. An address without one is logged and skipped (`main.go`, staff seeding). If none matches, nobody can sign in to the console.
@@ -180,8 +181,9 @@ Spec 5.1. The platform checks its own settings at start and exits with a message
 
 **Bank details (decision D49, replaced).** The platform no longer reads bank details from its environment. Transfer instructions come from the active version of the `platform_payment_account` table (section 6.3). Before the first real payment:
 
-1. Create, approve and activate a payment account for `vnd` in the console (**Payment accounts**), and set `PLATFORM_PAYMENT_CONFIG_KEY`.
-2. Open an order page as a customer and check that the bank, the account name and the number show.
+1. Set `PLATFORM_PAYMENT_CONFIG_KEY` (section 6.3) and restart the platform.
+2. In the console (**Payment accounts**), create a payment account for `vnd`, verify it with a test transfer, approve it and activate it (section 6.4).
+3. Open an order page as a customer and check that the bank, the account name, the number and the QR code show, and that the bank app reads the QR code with the right amount and transfer code.
 
 With no active account for the order's currency, the platform refuses to create an order and answers `503` with the code `payment_account_not_configured`. Nothing is written, so no order exists without instructions. Usage invoices are refused the same way: the job logs the error and retries, and the charges stay uninvoiced. An order that was created earlier keeps the version it was linked to, also after that version is retired.
 
@@ -214,38 +216,67 @@ Until the user enrols again they cannot sign in to the console, because a staff 
 
 ### 6.3 Payment account key
 
-The table `platform_payment_account` (migrations 1166 to 1170) holds the bank account that will receive transfers. The console routes below write it. A new order is linked, in the transaction that creates it, to the active version of its currency (table `billing_order_payment_account`), and the payment instructions of that order are read from that exact version.
+The table `platform_payment_account` (migrations 1166 to 1174) holds the bank account that receives transfers. A new order is linked, in the transaction that creates it, to the active version of its currency (table `billing_order_payment_account`), and the payment instructions and the QR code of that order are read from that exact version.
 
-The account number and the account name are sealed with AES-256-GCM. The platform reads the key from `PLATFORM_PAYMENT_CONFIG_KEY`: 32 bytes as base64 (`openssl rand -base64 32`) or as 64 hex digits. It is a separate key from `DELEGORA_MFA_SECRET_KEY` and has no default.
+The account number and the account name are sealed with AES-256-GCM. The platform reads the key from `PLATFORM_PAYMENT_CONFIG_KEY`.
 
-- With no row in the table, the platform starts with or without the key. A value that does not decode to 32 bytes stops the start either way.
-- With rows in the table, the platform exits at start if the key is unset or does not open the newest row. The message names the variable and never the key or a value.
-- Each sealed value is bound to its table, column, row id and version, so a value copied to another row does not open. Rows carry a `key_id` (1 today) so a later rotation can tell old rows from new.
+- **Make the key:** `openssl rand -base64 32` (32 random bytes as base64) or 64 hex digits. It is separate from `DELEGORA_MFA_SECRET_KEY`. Keep it in the secret store of the deployment, never in the repository (`.env.example` has the variable empty).
+- **No default.** An unset key is not replaced by anything. A value that does not decode to 32 bytes stops the start whether or not accounts exist.
+- **With no row in the table,** the platform starts with or without the key. Without it, the console lists, approves and retires versions, and answers 503 `payment_key_not_configured` where a version must be sealed or opened (create, activate, verify).
+- **With rows in the table,** the platform exits at start if the key is unset or does not open the newest row. The message names the variable and never the key or a value.
+- Each sealed value is bound to its table, column, row id and version, so a value copied to another row does not open. Rows carry a `key_id` (1 today).
 
-**Console routes (system_admin only).** `billing` holds `payments.manage` and has no access to these routes; the other roles get the 404 of an unknown route.
+**Limit: there is no KMS.** The key is an environment variable. Whoever can read the platform's environment and the database can open the sealed values. Wrapping the key with a KMS is a later change that needs an environment that has one. Until then, keep the key out of the repository, logs and database backups, restrict who can read the platform's environment, and back the key up separately: a lost key makes the stored accounts unreadable and the platform refuses to start.
+
+**Rotation is not supported.** The platform holds one key and has no command that re-seals stored rows under another one. Changing the value while rows exist makes the platform exit at start, so do not change the key of an environment that has payment accounts. Do not edit or delete the rows by hand: orders point at them. Replacing the key needs a code change that re-seals the rows under a new `key_id`. What a leaked key exposes is the account number and the holder's name, which the order page already shows to every payer; it does not give access to the money. Treat the leak as an incident anyway: restrict the environment, and plan the code change.
+
+### 6.4 Payment accounts in the console
+
+Who: system administrators only. `billing` holds `payments.manage` and has no access to these routes; the other roles get the 404 of an unknown route.
+
+**Create, verify, approve, activate.** A version is `pending_activation` until it is activated. It cannot be activated before a test transfer verified it.
+
+1. **Create.** Console, **Payment accounts**, new version: `bank_bin` (6 to 8 digits), `bank_short_name`, the account number, the account name, the currency (`vnd`) and the reason for the change. The platform seals the number and the name and shows only the last four characters afterwards.
+2. **Check the number.** Type the number again in the verify box (`POST .../verify`). The answer is a match or no match and never the number. This catches a typing error before money moves.
+3. **Make a verification code.** The answer shows, once, a code (`VRF` and eight characters from the transfer-code alphabet), the test amount, the bank and the masked account, and the expiry. The code works for **72 hours**. The table keeps only a hash of it. A new code replaces the earlier one.
+4. **Make the test transfer.** From any bank account, transfer the test amount to the account being verified, with the code in the transfer note. The amount is **1,000 VND**. It is a technical constant of this check, not a price. The transfer creates no order and pays none.
+5. **The transfer verifies the version** in one of two ways:
+   - **Automatically** when the provider sends a webhook (SePay, see `multi-currency-payments`): the transfer carries the unexpired code, the amount is exactly the test amount and the currency matches the version's. The audit row names the provider as the actor. A transfer that does not match (unknown, expired or used code, another amount) goes on as an ordinary transfer and appears in the payment notices queue.
+   - **By hand** with the default `manual` provider: a system administrator **other than the one who made the code** reads the bank statement, finds the transfer, and confirms it with the bank reference (1 to 100 characters). If the creator of the code is the only active system administrator, the confirmation is accepted and the audit row and the notices carry the label `giả định: một quản trị viên`. An expired code is refused (`verification_expired`); make a new one.
+6. **Approve.** A system administrator other than the creator approves the version (403 `second_approver_required` otherwise, while two or more system administrators are active).
+7. **Activate.** One transaction retires the active version of the same currency, activates this one and writes the audit rows. Orders that were created earlier keep the version they were linked to. The answer carries `pending_orders_affected`: the pending orders that still show the retired account, which keep their instructions until they expire or are paid. Transfers for those orders still go to the old account, so keep that bank account open until the last of those orders is closed.
+8. Open an order page as a customer and check the instructions (section 6).
+
+**Retire** (`POST .../retire`) closes a version that waits for activation or is active. After retiring the active version, new orders for that currency are refused (`payment_account_not_configured`) until another is activated. **Replace** an account by creating, verifying, approving and activating a new version; do not retire first.
+
+**Console routes.**
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/platform/payment-accounts` | Lists every version, newest first: bank, `account_last4`, state, version, who created, approved and activated it, and when. No route returns the whole number or the holder's name, and there is no `PUT`. |
-| `POST /api/platform/payment-accounts` | Creates a new version in `pending_activation`. Body: `bank_bin` (6 to 8 digits), `bank_short_name`, `account_number`, `account_name`, `currency` (`vnd`), `change_reason` (required). Answers 503 `payment_key_not_configured` when the key is unset. |
+| `GET /api/platform/payment-accounts` | Lists every version, newest first: bank, `account_last4`, state, version, who created, approved and activated it, when, and `verified_at`, `verified_by` and `verification_expires_at`. No route returns the whole number or the holder's name, and there is no `PUT`. |
+| `POST /api/platform/payment-accounts` | Creates a new version in `pending_activation`. Body: `bank_bin`, `bank_short_name`, `account_number`, `account_name`, `currency`, `change_reason` (required). Answers 503 `payment_key_not_configured` when the key is unset. |
+| `POST /api/platform/payment-accounts/{id}/verification` | Makes a verification code for a version that waits for activation and is not verified. Answers 201 with the code (shown once), the amount, the masked account and `expires_at`. 409 `already_verified` for a verified version. |
+| `POST /api/platform/payment-accounts/{id}/verification/confirm` | Body: `bank_reference`. Confirms the test transfer by hand. 409 `no_verification_code`, `verification_expired` or `already_verified`; 403 `second_confirmer_required` when the person who made the code confirms and another system administrator is active. |
 | `POST /api/platform/payment-accounts/{id}/approve` | Records the approval. The creator cannot approve their own version while two or more system administrators are active (403 `second_approver_required`). |
-| `POST /api/platform/payment-accounts/{id}/activate` | In one transaction: retires the active version of the same currency, activates this one and writes the audit rows. The answer carries `pending_orders_affected`, the pending orders that still point at the retired version; those orders keep it and are not cancelled. Refused with 409 when the version is not `pending_activation` (`not_pending_activation`), has no approval (`approval_required`), is older than the active version (`stale_version`) or does not open under the key (`account_unreadable`). |
+| `POST /api/platform/payment-accounts/{id}/activate` | See step 7. Refused with 409 when the version is not `pending_activation` (`not_pending_activation`), is not verified (`verification_required`), has no approval (`approval_required`), is older than the active version (`stale_version`) or does not open under the key (`account_unreadable`). |
 | `POST /api/platform/payment-accounts/{id}/retire` | Retires a version that waits for activation or is active. The row stays. |
-| `POST /api/platform/payment-accounts/{id}/verify` | Body: `account_number`, typed again. Answers `{"match": true}` or `{"match": false}` by comparing fingerprints, for a version in any state. It never returns the number. The audit row `payment_account.verified` holds only the id, the version and the result. |
+| `POST /api/platform/payment-accounts/{id}/verify` | Body: `account_number`, typed again. Answers `{"match": true}` or `{"match": false}` by comparing fingerprints, for a version in any state. It never returns the number. |
 
-**Only one system administrator.** When the creator is the only active system administrator, the approval or activation by the creator is accepted. The audit rows and the notices then carry the label `giả định: một quản trị viên`.
+**Only one system administrator.** When the creator is the only active system administrator, the approval, the activation and the manual confirmation of the verification by the creator are accepted. The audit rows and the notices then carry the label `giả định: một quản trị viên`.
 
 **Notices.** Each of created, approved, activated and retired sends an email to every active system administrator with the version, the bank and the last four characters of the account in use before and after. The email never has the number or the holder's name. With no email provider the platform logs `payment account notice not sent` and the change still succeeds; a failed send is logged the same way. The console bell is not used: it only mirrors queue items that wait for a decision.
 
-**Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name. `payment_account.verified` holds only the id, the version and `match`.
+**Audit.** `payment_account.created`, `.approved`, `.activated` and `.retired` hold the id, version, state, currency, `bank_bin`, the last four characters and the old and new fingerprints. They never hold the number or the name. `payment_account.verification_created` and `.verification_confirmed` hold the id, the version, the test amount and the expiry, and for a manual confirmation the bank reference and the assumption label when it applies. `payment_account.verified` (the typed-again check) holds only the id, the version and `match`.
 
-**Limit: there is no KMS.** The key is an environment variable. Whoever can read the platform's environment and the database can open the sealed values. Keep the key out of the repository, logs and backups of the database, and back it up separately: a lost key makes the stored accounts unreadable and they must be entered again. Wrapping the key with a KMS is a later change; it needs an environment that has one.
+**QR code.** The order page shows a VietQR code made from the linked account, the order total (VAT included) and the transfer code. The platform makes it in the process; no outside image service is called. When the account cannot make a valid code, the order page shows the text instructions without a QR code. Open item: no one has scanned a code with a real bank app yet; do it with the test account before the first real payment (section 6).
 
 ## 7. Bank transfer reconciliation
 
 Who: staff with the `billing` or `admin` role. Other roles do not get the Orders screen.
 
-The customer pays by bank transfer and writes the **transfer code** of the order in the transfer note. The code is `MUL` followed by eight characters from `A-Z` and `2-9` without `I` and `O` (`platform-management/internal/billing/transfer.go:10`). Each code belongs to one order.
+The customer pays by bank transfer. The order page shows the bank, the account, the amount and a **transfer code**, and a QR code that carries the same amount and code for a banking app. The customer writes the code in the transfer note. The code is `MUL` followed by eight characters from `A-Z` and `2-9` without `I` and `O` (`platform-management/internal/billing/transfer.go:10`). Each code belongs to one order.
+
+With the SePay webhook on (`multi-currency-payments`), a transfer that matches a pending order exactly (code, currency, and an amount equal to the total) is applied by the system and the order becomes `paid`. With the default `manual` provider, nothing is applied until staff confirm, as below. In both cases a transfer that does not match exactly is never applied by the system: it goes to the queue of section 7.1.
 
 1. Take the bank statement for the period.
 2. In the console, open **Orders** and stay on the **Pending** tab. The list shows the oldest pending order first, at most 200 (`internal/console/orders.go:16`). There is no search box; compare the code by eye, and use the copy button next to the code.
@@ -255,20 +286,61 @@ The customer pays by bank transfer and writes the **transfer code** of the order
 
 The system does not store the reason or the bank reference of a confirmation (`internal/console/orders.go:176`; the audit row carries the order, amounts and transfer code). Keep the bank reference with the bank statement.
 
-A pending order expires 7 days after it was created (`internal/billing/status.go:21`); an hourly job closes it. Confirming it after that fails with `order_expired` (409). Other refusals: `order_not_pending` (the order is canceled or expired), `order_not_applicable`, `order_conflict` (the subscription changed meanwhile; try again).
+A pending order expires 7 days after it was created (`OrderLifetime`, `internal/billing/status.go:21`); an hourly job closes it. Confirming it after that fails with `order_expired` (409). Other refusals: `order_not_pending` (the order is canceled or expired), `order_not_applicable`, `order_conflict` (the subscription changed meanwhile; try again). The verification code of a payment account is a separate thing and lasts 72 hours (section 6.4).
 
-### 7.1 When the amount differs
+### 7.1 Payment exceptions
 
-Confirm has no amount field. It applies the whole order, and the system has no partial payment and no refund route. So the amount check in step 3 is the only check. Do not confirm an order whose transfer does not equal the total.
+A transfer that does not pay a pending order exactly does not change any order. The reconciler stores it as a notice in the **Payment notices** queue (`needs_review`) with a reason. The system never adds transfers together, never applies a partial or excess amount, and never activates a subscription for a notice that needs review. A person decides each one.
 
-| Case | Action |
+Who: staff with the `billing` or `admin` role. Rules for every case:
+
+1. Check the bank statement first. A notice is the provider's report; confirm that the money is in the account, and the amount and the sender.
+2. Decide with one of two actions, each with a required reason that is written to the audit log (`payment.notice_resolved`, `payment.notice_dismissed`):
+   - **Match payment** applies the whole chosen order, as **Confirm** does, and closes the notice. It is refused when the order is not pending (`order_not_pending`), also when it expired. Use it on the notice, not **Confirm** on the order, so that the notice closes.
+   - **Dismiss** closes the notice without touching an order. Use it when the money goes back to the sender or another notice paid the order.
+3. Put the facts in the reason: the bank reference, the amounts and what you did. The system does not record a return of money, only the reason.
+4. Returning money for a notice is a bank transfer outside the system. It is not a refund in the sense of section 7.2, which is only for paid orders.
+
+| Reason | What happened | What staff do |
+| --- | --- | --- |
+| `underpaid` | The order is pending and the transfer is less than its total. The order stays pending. | Contact the buyer at the invoice email shown in the list. If the buyer sends the rest with the same transfer code, the second transfer is another notice (the system does not add them). When the statement shows that the transfers add up to at least the total, **Match payment** on one notice and write both references and the sum in the reason, then **Dismiss** the other notice with a reason naming the order. If the buyer prefers to start again, return the money, **Dismiss** the notice with the reference of the return, and cancel the order (**Cancel**, with a reason; it cannot be undone) so the buyer creates a new one. An order that expires before the rest arrives becomes `late_payment`. |
+| `overpaid` | The order is pending and the transfer is more than its total. The order stays pending. | Confirm that the sender is the buyer, then **Match payment**: the order is paid in full. Return the excess outside the system and write the excess, the bank reference of the return and the order in the reason. |
+| `duplicate_payment` | The order is already paid and another transfer arrived with its code. A repeat of the same provider event is dropped before this point, so this is a second transfer of money. | Nothing changes on the order. Return the whole transfer outside the system, then **Dismiss** the notice with the bank reference of the return. **Match payment** is refused here. |
+| `late_payment` | The order expired (status `expired`, or past `expires_at`) before the transfer arrived. | **Match payment** is refused. Contact the buyer. Return the money outside the system and **Dismiss** the notice with the reference of the return, then the buyer creates a new order and pays it. |
+| `unknown_code` | No order has the code in the note, or the note has none, or it is mistyped. | Do not guess. The notice screen lists pending orders with the same amount as suggestions; they are leads, not proof. Contact the sender. If the sender and the workspace confirm which order the money is for, **Match payment** to that order with the confirmation in the reason. Otherwise return the money after the sender confirms their identity and **Dismiss** the notice with the reference of the return. |
+
+Other reasons (`ambiguous_code`: the note has two different codes; `currency_mismatch`; `order_not_pending`: the order was canceled or refunded; `apply_failed`; `unparsable`) follow the same rules: nothing was applied, and staff decide by hand with a reason. A notice stored before the split into `underpaid` and `overpaid` carries `amount_mismatch`; compare the amount with the order's total to tell which it is.
+
+Leave nothing in the queue without a decision: an unmatched transfer is the buyer's money held without an order.
+
+### 7.2 Manual refunds of paid orders
+
+The system never moves money. A refund is a record: staff send the money back through the bank, then mark the record completed with the bank reference. Who: staff with the `billing` or `admin` role (`payment_refund.manage`).
+
+There is no refund screen in the console in this checkout. Use the routes:
+
+| Route | What it does |
 | --- | --- |
-| Transfer is less than the total | Do not confirm. Leave the order pending, write a tenant note with the amounts and date, and contact the buyer at the invoice email shown in the list. When the transfers that carry this code add up to the total, confirm. If the buyer prefers to start again, cancel the order with a reason (**Cancel**, pending orders only, cannot be undone) and the buyer creates a new one. |
-| Transfer is more than the total | Confirm: the order is paid in full. Return the excess outside the system and write a tenant note. |
-| Transfer arrives after the order expired | Confirm is refused. Return the money, or ask the buyer to create a new order. Write a tenant note. |
-| No order has the code, or the code is mistyped | Do not guess a match. Leave the transfer unmatched and contact the sender. |
+| `GET /api/platform/orders/{id}/refunds` | Lists the refunds of an order, oldest first. |
+| `POST /api/platform/orders/{id}/refunds` | Records a refund. Body: `amount` (whole currency units, greater than zero), `reason` (required, up to 1,000 characters), `external_ref` (optional). The order must be `paid` (409 `order_not_paid`). The amount plus the refunds already recorded or completed may not pass what the buyer paid, VAT included (409 `refund_exceeds_order`). |
+| `POST /api/platform/refunds/{id}/complete` | Body: `external_ref`, the bank reference of the transfer you sent. Required unless the record already has one (400 `external_ref_required`). |
+| `POST /api/platform/refunds/{id}/cancel` | Closes a recorded refund that will not be sent. |
 
-How an underpayment is collected, whether any tolerance applies, and how refunds are made and recorded are not in the spec. They are open items for the project owner (section 12).
+Steps:
+
+1. Record the refund on the paid order, with the reason.
+2. Send the transfer from the bank, outside the system. Check the account number with the buyer first.
+3. Mark the refund completed with the bank reference. When the completed refunds add up to the order's total, the order becomes `refunded` (the answer says `order_refunded: true`). Until then it stays `paid`.
+4. A refund that will not be sent is canceled while it is recorded. A completed or canceled refund does not change again (409 `refund_not_recorded`).
+
+Each step writes `payment_refund.recorded`, `.completed` or `.canceled` to the audit log with the order, the amount and the reference, never the reason.
+
+Limits of this release:
+
+- **The entitlement is not revoked.** Completing a refund does not end the subscription or its period. To end it, staff change the subscription separately (section 8.1) and decide the date; the system does not do it.
+- **A partial refund is a record only.** The order stays `paid` and the plan, seats and period do not shrink.
+- **No adjustment invoice.** The e-invoice issued for the order is not changed, and the console has no route to replace or cancel one (section 14). The accountant issues the adjustment outside the system.
+- Money received for a notice that matches no paid order is not a refund: see section 7.1.
 
 ## 8. Overdue subscriptions
 
@@ -406,7 +478,17 @@ Open items:
 
 Deviation from the contract: the audit detail is `{"plan": "free", "source": "cutover"}`, not `plan_key`. `audit.Record` redacts keys that contain `key`.
 
-**Decision D49 replaced.** Real payments cannot start until an active payment account exists for `vnd` and the order page shows it (sections 6 and 6.3).
+**Decision D49 replaced.** Real payments cannot start until an active, verified payment account exists for `vnd` and the order page shows it (sections 6, 6.3 and 6.4).
+
+**Known limits of the payment flow.**
+
+- **Key.** `PLATFORM_PAYMENT_CONFIG_KEY` is an environment variable: there is no KMS, and rotation is not supported (section 6.3).
+- **Order lifetime.** A pending order expires after 7 days (section 7). A transfer after that goes to the queue as `late_payment` and is returned by hand (section 7.1).
+- **Exceptions are manual.** `underpaid`, `overpaid`, `duplicate_payment`, `late_payment` and `unknown_code` are decided one by one by staff. There is no tolerance for small differences, no collection of a missing amount by the system, and no automatic return of money (section 7.1).
+- **Reverse reconciliation.** A transfer is seen only when the provider's webhook reports it, or when staff read the statement. No job compares the statement with the orders every day, so a lost webhook is found only by the staff check of section 7.
+- **Refunds.** They are records of a transfer made outside the system. They do not revoke the entitlement, a partial refund does not reduce the plan, no adjustment invoice is made, and the console has no refund screen, only routes (section 7.2).
+- **Verification of an account** needs a real 1,000 VND transfer. The check by hand depends on a second system administrator; with one administrator it is accepted with the label `giả định: một quản trị viên` (section 6.4).
+- **QR code.** The format follows the VietQR transfer-to-account template, with unit tests on the payload. It is not checked with a real bank app.
 
 **Other items before launch** (plan P30): G-LIC (commercial license, spec 0), the items of spec 16, database backup, monitoring. Their state is not recorded in the sources I read.
 
@@ -415,7 +497,7 @@ Deviation from the contract: the audit detail is `{"plan": "free", "source": "cu
 - No order export and no `einvoice_ref` write (section 10).
 - The console's **Edit subscription** dialog clears dates on a subscription (section 8.1).
 - `docker-compose.selfhost.yml` has no `platform` service, so a self-hosted server has no payment instructions on the order page (sections 6 and 11).
-- Rules for underpayment, overpayment and refunds are not in the spec (section 7.1).
+- Rules for underpayment, overpayment, late payment and refunds are in sections 7.1 and 7.2. The spec lists the reasons (5.8, step 7 of the webhook) but not what staff do.
 
 ## 13. Bảng kiểm trước khi bật R5
 
