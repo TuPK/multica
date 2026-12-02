@@ -61,6 +61,7 @@ export DELEGORA_BACKEND_IMAGE="$NS/delegora-backend"
 export DELEGORA_WEB_IMAGE="$NS/delegora-web"
 export DELEGORA_COLLAB_IMAGE="$NS/delegora-collab"
 export DELEGORA_LANDING_IMAGE="$NS/delegora-landing"
+export DELEGORA_FDE_LANDING_IMAGE="$NS/delegora-fde-landing"
 export DELEGORA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull

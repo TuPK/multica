@@ -13,6 +13,7 @@ rest of the stack when `.env` has `COMPOSE_PROFILES=proxy`.
 | `delegora.io.vn` | `landing:80` | Marketing site, served at the root. |
 | `app.delegora.io.vn` | `frontend:3000`, plus `backend:8080` for `/api`, `/v1`, `/ws`, `/collab`, `/health`, `/auth` (not the OAuth callbacks) | The web app uses root-relative paths and `/ws` at the root. A path prefix would need a rewrite for every route and asset. |
 | `platform.delegora.io.vn` | `platform:30001` | The console is a root-mounted SPA with `/api/platform/*` on the same origin. |
+| `fde.delegora.io.vn` | `fde-landing:80` | The FDE landing page, a separate static site from the marketing landing. |
 
 Cookies stay host-only on `app.`, so `COOKIE_DOMAIN` stays empty. Splitting the
 hosts also keeps the marketing and admin surfaces out of the app's origin.
@@ -37,8 +38,8 @@ this matters.
   requires an account and token.
 
 HTTP-01 is the simplest fit. It needs port 80 reachable from the internet, and a
-certificate covers all three names (`delegora.io.vn`, `app.` and `platform.`), so one
-renewal covers them.
+certificate covers all four names (`delegora.io.vn`, `app.`, `platform.` and `fde.`), so
+one renewal covers them.
 
 - `certbot` writes certificates to the `certbot-conf` volume and the challenge files
   to the `certbot-www` volume. `nginx` mounts both (certificates read-only).
@@ -54,8 +55,8 @@ renewal covers them.
   issuance rate limits.
 
 **Ports.** The proxy publishes `80` and `443` on all interfaces. These are the only
-public ports. The loopback mappings on `frontend`, `backend`, `landing` and `platform`
-stay as they were for local use. Nothing else is published on all interfaces. Docker
+public ports. The loopback mappings on `frontend`, `backend`, `landing`, `fde-landing`
+and `platform` stay as they were for local use. Nothing else is published on all interfaces. Docker
 bypasses UFW for published ports, so the firewall must allow only what you intend.
 
 ## What the owner must do
@@ -68,9 +69,18 @@ bypasses UFW for published ports, so the firewall must allow only what you inten
    | --- | --- | --- | --- |
    | A | `app` | `157.10.52.181` | 300 |
    | A | `platform` | `157.10.52.181` | 300 |
+   | A | `fde` | `157.10.52.181` | 300 |
 
    Leave `@` and `www` as they are. Check also for existing `AAAA` records: if they
    point elsewhere, Let's Encrypt may validate over IPv6 and fail.
+
+   Add the `fde` record before the first start of the proxy. A certificate request
+   covers every name at once, so a missing `fde` record fails the whole request.
+   On a production host that already has a certificate, certbot adds `fde.` on its
+   next renewal pass (within 12 hours), or right away after
+   `docker compose restart certbot`. Until the record exists, the old certificate
+   keeps serving `delegora.io.vn`, `app.` and `platform.`, but `fde.` fails its TLS
+   handshake.
 
 2. **Host firewall and router.** Ports `80` and `443` on `157.10.52.181` must be
    reachable from the internet, through the firewall and any NAT in front of it.

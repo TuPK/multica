@@ -417,6 +417,20 @@ services:
       - "127.0.0.1:${LANDING_PORT:-30002}:80"
     restart: unless-stopped
 
+  # FDE landing page (apps/fde-landing), served on fde.TLS_DOMAIN by the nginx proxy.
+  # Built from this checkout by Dockerfile.fde-landing when no image is present;
+  # `make deploy` pushes it to Docker Hub under DELEGORA_FDE_LANDING_IMAGE.
+  fde-landing:
+    image: ${DELEGORA_FDE_LANDING_IMAGE:-delegora-fde-landing}:${DELEGORA_IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.fde-landing
+      args:
+        PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://app.delegora.io.vn}
+    ports:
+      - "127.0.0.1:${FDE_LANDING_PORT:-30004}:80"
+    restart: unless-stopped
+
   # Platform service (platform-management): console on 30001, internal API on
   # 8095. There is no published image yet, so it is built from this checkout by
   # platform-management/Dockerfile. It does not run migrations and exits until
@@ -476,8 +490,8 @@ services:
 
   # Public entry point (profile "proxy": COMPOSE_PROFILES=proxy with TLS_DOMAIN
   # and TLS_EMAIL in .env). Routes TLS_DOMAIN to the landing page,
-  # app.TLS_DOMAIN to the web app and API, and platform.TLS_DOMAIN to the platform
-  # console. It is the only service that publishes ports 80 and 443 on all
+  # app.TLS_DOMAIN to the web app and API, platform.TLS_DOMAIN to the platform
+  # console and fde.TLS_DOMAIN to the FDE landing page. It is the only service that publishes ports 80 and 443 on all
   # interfaces; the loopback mappings above stay for local use. See
   # deploy/nginx/README.md.
   nginx:

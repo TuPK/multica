@@ -4,7 +4,7 @@
 server {
   listen 80;
   listen [::]:80;
-  server_name ${TLS_DOMAIN} app.${TLS_DOMAIN} platform.${TLS_DOMAIN};
+  server_name ${TLS_DOMAIN} app.${TLS_DOMAIN} platform.${TLS_DOMAIN} fde.${TLS_DOMAIN};
 
   location ^~ /.well-known/acme-challenge/ {
     root /var/www/certbot;

@@ -92,12 +92,15 @@ makehelp: help ## Alias for `make help`
 # ---------- Landing page only (Docker Compose) ----------
 ##@ Landing page
 
-# Runs apps/landing alone, published on all interfaces (0.0.0.0) on LANDING_PORT (default 30002).
-landing: ## Build and start only the landing page, reachable from other machines
+# Runs apps/landing and apps/fde-landing alone, published on all interfaces (0.0.0.0) on LANDING_PORT (default 30002) and FDE_LANDING_PORT (default 30004).
+landing: ## Build and start only the landing pages, reachable from other machines
 	$(COMPOSE) -f docker-compose.landing.yml up -d --build
 	@echo "==> Landing page on port $(or $(LANDING_PORT),30002), all interfaces:"
 	@echo "    http://localhost:$(or $(LANDING_PORT),30002)"
 	@echo "    http://$$(hostname -I 2>/dev/null | awk '{print $$1}'):$(or $(LANDING_PORT),30002)"
+	@echo "==> FDE landing page on port $(or $(FDE_LANDING_PORT),30004), all interfaces:"
+	@echo "    http://localhost:$(or $(FDE_LANDING_PORT),30004)"
+	@echo "    http://$$(hostname -I 2>/dev/null | awk '{print $$1}'):$(or $(FDE_LANDING_PORT),30004)"
 
 landing-stop: ## Stop the landing page container (keeps the image)
 	$(COMPOSE) -f docker-compose.landing.yml down
@@ -203,6 +206,7 @@ stack-start: ## Start the self-hosted stack from the images make build-all built
 	DELEGORA_WEB_IMAGE=delegora-web \
 	DELEGORA_COLLAB_IMAGE=delegora-collab \
 	DELEGORA_LANDING_IMAGE=delegora-landing \
+	DELEGORA_FDE_LANDING_IMAGE=delegora-fde-landing \
 	DELEGORA_PLATFORM_IMAGE=delegora-platform \
 	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
 	@bash scripts/selfhost-wait.sh official
