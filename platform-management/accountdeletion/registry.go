@@ -95,6 +95,7 @@ var Columns = []Column{
 	{"platform_member_request", "target_user_id", ActionKeep, "the member a remove or change_role request names; the request row stays and its email is anonymised with the account"},
 	{"platform_member_request", "user_id", ActionKeep, "the request row stays and points at the anonymised user row; the deletion job overwrites its email"},
 	{"platform_notification", "recipient_user_id", ActionKeep, "the bell notice of a staff member; it holds only a generic title and a screen name, and the account guard refuses a deleted account, so the row grants nothing"},
+	{"platform_payment_account", "created_by", ActionKeep, "the version records which staff member created it; it stays as history of where transfers were sent"},
 	{"platform_staff", "created_by", ActionKeep, "the staff row records who added it; it stays as history"},
 	{"platform_staff", "user_id", ActionKeep, "the row stays as history; the account guard refuses a deleted account, so the row grants nothing"},
 	{"plugin_binding", "created_by", ActionKeep, refReason},

@@ -63,6 +63,10 @@ var Required = []string{
 	"1163_platform_notification_id_uidx",        // platform_notification: unique index on id
 	"1164_platform_notification_recipient_uidx", // platform_notification: unique index on recipient, kind, source
 	"1165_platform_notification_recipient_idx",  // platform_notification: index on recipient, created_at
+	"1166_platform_payment_account",             // platform_payment_account: table, sealed bank account that receives transfers
+	"1167_billing_order_payment_account",        // billing_order_payment_account: table
+	"1168_platform_payment_account_id_uidx",     // platform_payment_account: unique index on id
+	"1169_platform_payment_account_active_uidx", // platform_payment_account: partial unique index on currency, active rows
 	"651_platform_account",                      // platform_account: table
 	"652_platform_account_user_idx",             // platform_account: unique index on user_id
 	"653_platform_account_status_idx",           // platform_account: partial index on status

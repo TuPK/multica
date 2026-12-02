@@ -36,6 +36,8 @@ var forkConcurrentIndexCleanups = map[string]string{
 	"1163_platform_notification_id_uidx":              "platform_notification_id_uidx",
 	"1164_platform_notification_recipient_uidx":       "platform_notification_recipient_uidx",
 	"1165_platform_notification_recipient_idx":        "platform_notification_recipient_idx",
+	"1168_platform_payment_account_id_uidx":           "platform_payment_account_id_uidx",
+	"1169_platform_payment_account_active_uidx":       "platform_payment_account_active_uidx",
 	"666_platform_workspace_uidx":                     "platform_workspace_uidx",
 	"667_platform_workspace_status_idx":               "platform_workspace_status_idx",
 	"669_platform_note_workspace_idx":                 "platform_note_workspace_idx",

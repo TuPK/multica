@@ -550,6 +550,13 @@ type BillingOrder struct {
 	CreatedAt      pgtype.Timestamptz `json:"created_at"`
 }
 
+type BillingOrderPaymentAccount struct {
+	OrderID               pgtype.UUID        `json:"order_id"`
+	PaymentAccountID      pgtype.UUID        `json:"payment_account_id"`
+	PaymentAccountVersion int32              `json:"payment_account_version"`
+	CreatedAt             pgtype.Timestamptz `json:"created_at"`
+}
+
 type BillingProfile struct {
 	WorkspaceID  pgtype.UUID        `json:"workspace_id"`
 	AccountKind  string             `json:"account_kind"`
@@ -2851,6 +2858,37 @@ type PlatformNote struct {
 	Body        string             `json:"body"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	ID          pgtype.UUID        `json:"id"`
+}
+
+type PlatformNotification struct {
+	ID              pgtype.UUID        `json:"id"`
+	RecipientUserID pgtype.UUID        `json:"recipient_user_id"`
+	Kind            string             `json:"kind"`
+	SourceID        string             `json:"source_id"`
+	Title           string             `json:"title"`
+	Destination     string             `json:"destination"`
+	ReadAt          pgtype.Timestamptz `json:"read_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+}
+
+type PlatformPaymentAccount struct {
+	ID                  pgtype.UUID        `json:"id"`
+	Version             int32              `json:"version"`
+	State               string             `json:"state"`
+	Currency            string             `json:"currency"`
+	BankBin             string             `json:"bank_bin"`
+	BankShortName       string             `json:"bank_short_name"`
+	AccountNumberSealed []byte             `json:"account_number_sealed"`
+	AccountNameSealed   []byte             `json:"account_name_sealed"`
+	KeyID               int32              `json:"key_id"`
+	AccountLast4        string             `json:"account_last4"`
+	Fingerprint         string             `json:"fingerprint"`
+	CreatedBy           pgtype.UUID        `json:"created_by"`
+	ActivatedBy         pgtype.UUID        `json:"activated_by"`
+	CreatedAt           pgtype.Timestamptz `json:"created_at"`
+	ActivatedAt         pgtype.Timestamptz `json:"activated_at"`
+	RetiredAt           pgtype.Timestamptz `json:"retired_at"`
+	ChangeReason        string             `json:"change_reason"`
 }
 
 type PlatformRuntime struct {

@@ -212,6 +212,18 @@ WHERE user_id = (SELECT id FROM "user" WHERE email = 'admin@example.com');
 
 Until the user enrols again they cannot sign in to the console, because a staff member with no confirmed second factor is refused.
 
+### 6.3 Payment account key
+
+The table `platform_payment_account` (migrations 1166 to 1169) holds the bank account that will receive transfers. It is empty until the console can write it, and bank details still come from `BILLING_BANK_*` (see the **Bank details** note above); nothing reads the table yet.
+
+The account number and the account name are sealed with AES-256-GCM. The platform reads the key from `PLATFORM_PAYMENT_CONFIG_KEY`: 32 bytes as base64 (`openssl rand -base64 32`) or as 64 hex digits. It is a separate key from `DELEGORA_MFA_SECRET_KEY` and has no default.
+
+- With no row in the table, the platform starts with or without the key. A value that does not decode to 32 bytes stops the start either way.
+- With rows in the table, the platform exits at start if the key is unset or does not open the newest row. The message names the variable and never the key or a value.
+- Each sealed value is bound to its table, column, row id and version, so a value copied to another row does not open. Rows carry a `key_id` (1 today) so a later rotation can tell old rows from new.
+
+**Limit: there is no KMS.** The key is an environment variable. Whoever can read the platform's environment and the database can open the sealed values. Keep the key out of the repository, logs and backups of the database, and back it up separately: a lost key makes the stored accounts unreadable and they must be entered again. Wrapping the key with a KMS is a later change; it needs an environment that has one.
+
 ## 7. Bank transfer reconciliation
 
 Who: staff with the `billing` or `admin` role. Other roles do not get the Orders screen.

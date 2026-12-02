@@ -15,6 +15,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/billing"
 	"github.com/TuPK/multica/platform-management/internal/mfa"
 	"github.com/TuPK/multica/platform-management/internal/money"
+	"github.com/TuPK/multica/platform-management/internal/paymentaccount"
 	"github.com/TuPK/multica/platform-management/internal/plan"
 	"github.com/TuPK/multica/platform-management/internal/trust"
 )
@@ -191,9 +192,13 @@ type Config struct {
 	// MFASecretKey is DELEGORA_MFA_SECRET_KEY decoded: the key Delegora seals
 	// TOTP secrets with, shared so the console can check staff codes.
 	MFASecretKey []byte
-	APIPort      string
-	ConsolePort  string
-	Email        Email
+	// PaymentConfigKey is PLATFORM_PAYMENT_CONFIG_KEY decoded, or nil when unset.
+	// Unset is allowed while platform_payment_account is empty; the start check in
+	// paymentaccount.CheckKey refuses a table with rows and no key.
+	PaymentConfigKey []byte
+	APIPort          string
+	ConsolePort      string
+	Email            Email
 	// DevVerificationCode is PLATFORM_DEV_VERIFICATION_CODE: empty, or six
 	// digits that staff sign in with in development. Never set in production.
 	DevVerificationCode string
@@ -284,6 +289,14 @@ func Load(getenv func(string) string) (Config, error) {
 		fail(mfa.EnvKey, err.Error())
 	} else {
 		cfg.MFASecretKey = key
+	}
+
+	if raw := get(paymentaccount.EnvKey); raw != "" {
+		if key, err := paymentaccount.ParseKey(raw); err != nil {
+			fail(paymentaccount.EnvKey, err.Error())
+		} else {
+			cfg.PaymentConfigKey = key
+		}
 	}
 
 	cfg.APIPort = portOrDefault(get("PLATFORM_API_PORT"), defaultAPIPort)

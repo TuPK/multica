@@ -809,6 +809,53 @@ func TestMFASecretKey(t *testing.T) {
 	}
 }
 
+// PLATFORM_PAYMENT_CONFIG_KEY has no default and is optional: the start check
+// in paymentaccount.CheckKey refuses an unset key only when the table has rows.
+func TestPaymentConfigKey(t *testing.T) {
+	const (
+		validBase64 = "ERERERERERERERERERERERERERERERERERERERERERE="
+		validHex    = "1111111111111111111111111111111111111111111111111111111111111111"
+	)
+	t.Run("unset is allowed and gives no key", func(t *testing.T) {
+		cfg, err := load(resendEnv())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.PaymentConfigKey != nil {
+			t.Fatal("a key appeared with the variable unset")
+		}
+	})
+	for name, value := range map[string]string{"base64": validBase64, "hex": validHex} {
+		t.Run("loaded from "+name, func(t *testing.T) {
+			env := resendEnv()
+			env["PLATFORM_PAYMENT_CONFIG_KEY"] = value
+			cfg, err := load(env)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(cfg.PaymentConfigKey) != 32 {
+				t.Fatalf("key length = %d, want 32", len(cfg.PaymentConfigKey))
+			}
+		})
+	}
+	for name, value := range map[string]string{"not a key": "%%%not-a-key%%%", "too short": "c2hvcnQ="} {
+		t.Run(name, func(t *testing.T) {
+			env := resendEnv()
+			env["PLATFORM_PAYMENT_CONFIG_KEY"] = value
+			_, err := load(env)
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if got := variables(err); len(got) != 1 || got[0] != "PLATFORM_PAYMENT_CONFIG_KEY" {
+				t.Fatalf("variables = %v", got)
+			}
+			if strings.Contains(err.Error(), value) {
+				t.Fatalf("error repeats the value: %v", err)
+			}
+		})
+	}
+}
+
 // PLATFORM_API_RATE_CEILING is the API rate a limited plan gets when it leaves
 // the rate empty (spec 7b.3 rule 2). Default 6000; a whole number of 1 or more.
 func TestLoadAPIRateCeiling(t *testing.T) {

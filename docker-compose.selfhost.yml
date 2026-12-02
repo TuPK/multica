@@ -459,6 +459,7 @@ services:
       PLATFORM_ADMIN_EMAILS: ${PLATFORM_ADMIN_EMAILS:?PLATFORM_ADMIN_EMAILS must list the staff who may sign in to the console, comma-separated}
       PLATFORM_SESSION_SECRET: ${PLATFORM_SESSION_SECRET:?PLATFORM_SESSION_SECRET must be set — generate one with 'openssl rand -hex 32'}
       DELEGORA_MFA_SECRET_KEY: ${DELEGORA_MFA_SECRET_KEY:?DELEGORA_MFA_SECRET_KEY must be set to the same value as the backend — generate one with 'openssl rand -base64 32'}
+      PLATFORM_PAYMENT_CONFIG_KEY: ${PLATFORM_PAYMENT_CONFIG_KEY:-}
       PLATFORM_APP_URL: ${PLATFORM_APP_URL:?PLATFORM_APP_URL must be the web app origin, e.g. https://app.delegora.io.vn}
       PLATFORM_CONSOLE_ORIGIN: ${PLATFORM_CONSOLE_ORIGIN:-http://localhost:30001}
       PLATFORM_SECURE_COOKIES: ${PLATFORM_SECURE_COOKIES:-true}

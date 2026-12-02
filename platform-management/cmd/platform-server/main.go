@@ -42,6 +42,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/mfa"
 	"github.com/TuPK/multica/platform-management/internal/money"
 	"github.com/TuPK/multica/platform-management/internal/notification"
+	"github.com/TuPK/multica/platform-management/internal/paymentaccount"
 	"github.com/TuPK/multica/platform-management/internal/paymentnotice"
 	"github.com/TuPK/multica/platform-management/internal/plan"
 	"github.com/TuPK/multica/platform-management/internal/platformauth"
@@ -131,6 +132,11 @@ func run() error {
 	}
 	mfaStore := staff.NewMFAStore(queries)
 	if err := mfa.CheckKey(startCtx, mfaCrypto, mfaStore); err != nil {
+		return err
+	}
+
+	// With no payment account stored the key may be unset; with rows it must open them.
+	if err := paymentaccount.CheckKey(startCtx, cfg.PaymentConfigKey, queries); err != nil {
 		return err
 	}
 
