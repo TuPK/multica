@@ -70,7 +70,7 @@ const wsEventState = vi.hoisted(() => ({
 }));
 
 const WINDOWS_CMD =
-  "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex";
+  "irm https://delegora.io.vn/install.ps1 | iex";
 
 vi.mock("@delegora/core/realtime", () => ({
   useWSEvent: (_event: string, handler: (payload: unknown) => void) => {

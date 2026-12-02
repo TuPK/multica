@@ -15,13 +15,13 @@ import {
  * dialog, onboarding's CLI card, and the landing download page. They read the
  * commands from here instead of each hardcoding a string, which is how Windows
  * silently went missing from all of them while scripts/install.ps1 sat in the
- * repo. The scripts' own headers are the source of truth.
+ * repo. The scripts in apps/landing/public are the source of truth.
  */
 export const CLI_INSTALL_COMMANDS = {
   macosLinux:
-    "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash",
+    "curl -fsSL https://delegora.io.vn/install.sh | sh",
   windows:
-    "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex",
+    "irm https://delegora.io.vn/install.ps1 | iex",
 } as const;
 
 export type CliInstallPlatform = keyof typeof CLI_INSTALL_COMMANDS;
