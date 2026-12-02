@@ -450,6 +450,8 @@ type putPlanBody struct {
 	IsPublic        bool            `json:"is_public"`
 	Sort            int             `json:"sort"`
 	Archived        bool            `json:"archived"`
+	// Audience is "individual", "business" or "any". Empty keeps the stored value.
+	Audience string `json:"audience"`
 	// ConfirmAffectsSubscribers acknowledges that a lowered limit applies to the
 	// plan's existing subscribers (spec 3b.1 rule 3).
 	ConfirmAffectsSubscribers bool `json:"confirm_affects_subscribers"`
@@ -576,6 +578,7 @@ func (c *Console) putPlan(w http.ResponseWriter, r *http.Request) {
 			Key: key, Name: body.Name, Description: body.Description, Limits: body.Limits, Features: body.Features, Currency: body.Currency,
 			SeatPriceMonth: body.SeatPriceMonth, SeatPriceYear: body.SeatPriceYear, SeatsFixed: body.SeatsFixed,
 			MinSeats: body.MinSeats, TrialDays: body.TrialDays, IsPublic: body.IsPublic, Sort: body.Sort,
+			Audience: body.Audience,
 		}
 		// A body that omits a price or the currency keeps the stored value, so a
 		// rename does not write NULL prices (prices change only by a scheduled price
@@ -589,6 +592,11 @@ func (c *Console) putPlan(w http.ResponseWriter, r *http.Request) {
 			}
 			if next.Currency == "" {
 				next.Currency = old.Currency
+			}
+			// The body does not carry the billing model; the audience is kept when omitted.
+			next.BillingModel = old.BillingModel
+			if next.Audience == "" {
+				next.Audience = old.Audience
 			}
 		}
 		if next.Limits == nil {

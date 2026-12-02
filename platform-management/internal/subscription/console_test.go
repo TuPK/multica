@@ -948,6 +948,29 @@ func TestPutPlanWithoutCurrencyKeepsItOnAPlanInUse(t *testing.T) {
 	}
 }
 
+// The audience of a stored plan changes through PUT, and a PUT that omits it
+// keeps it, so renaming a plan does not move it to another audience.
+func TestPutPlanSetsTheAudienceAndKeepsItWhenOmitted(t *testing.T) {
+	e := newConsoleEnv(t)
+	seedTeamPlan(t, e)
+	before := e.plans.rows["team"].BillingModel
+
+	body := strings.Replace(teamBody, `"currency":"vnd",`, `"currency":"vnd","audience":"individual",`, 1)
+	rec := e.do(adminUser, "PUT", "/api/platform/plans/team", body)
+	wantStatus(t, rec, 200)
+	if got := e.plans.rows["team"]; got.Audience != "individual" || got.BillingModel != before {
+		t.Fatalf("audience %q billing model %q, want individual and %q", got.Audience, got.BillingModel, before)
+	}
+
+	rec = e.do(adminUser, "PUT", "/api/platform/plans/team", teamBody)
+	wantStatus(t, rec, 200)
+	if got := e.plans.rows["team"].Audience; got != "individual" {
+		t.Fatalf("audience after a PUT without it = %q, want individual", got)
+	}
+	wantCode(t, e.do(adminUser, "PUT", "/api/platform/plans/team",
+		strings.Replace(teamBody, `"currency":"vnd",`, `"currency":"vnd","audience":"nobody",`, 1)), 400, "invalid_plan")
+}
+
 // --- GET /workspaces/{id}/billing-profile
 
 const readProfilePath = "/api/platform/workspaces/" + wsID + "/billing-profile"

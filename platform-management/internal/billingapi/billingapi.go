@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -291,6 +292,16 @@ func validInterval(v string) bool {
 // paid plan.
 // planInactive reports whether key names an archived plan that the checkout may
 // not pick: archived, and not the workspace's own plan (spec R6 section 3b.1 rule 5).
+// checkAudience is the audience check of a purchase. A workspace that is already
+// on plan p keeps it whatever its account kind: only choosing a plan anew is
+// refused.
+func (h *Handler) checkAudience(ctx context.Context, ws string, p plan.Plan, sub *subscription.Subscription) error {
+	if sub != nil && sub.PlanKey == p.Key {
+		return nil
+	}
+	return subscription.CheckPlanForWorkspace(ctx, h.Subscriptions, ws, p)
+}
+
 func planInactive(plans []plan.Plan, key string, sub *subscription.Subscription) bool {
 	if key == "" || (sub != nil && sub.PlanKey == key) {
 		return false
@@ -423,6 +434,15 @@ func (h *Handler) checkout(w http.ResponseWriter, r *http.Request) {
 		h.internalError(w, r, "list plans", err)
 		return
 	}
+	if in.PlanKey == "" && sub == nil {
+		// The default plan is one the account may buy.
+		kind, err := subscription.AccountKind(r.Context(), h.Subscriptions, ws)
+		if err != nil {
+			h.internalError(w, r, "read the account kind", err)
+			return
+		}
+		plans = slices.DeleteFunc(slices.Clone(plans), func(c plan.Plan) bool { return subscription.CheckAudience(c, kind) != nil })
+	}
 	p, found := pickPlan(plans, sub, in.PlanKey)
 	if !found {
 		if planInactive(plans, in.PlanKey, sub) {
@@ -432,7 +452,7 @@ func (h *Handler) checkout(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, codePlanNotFound, "plan not found")
 		return
 	}
-	if err := subscription.CheckPlanForWorkspace(r.Context(), h.Subscriptions, ws, p); err != nil {
+	if err := h.checkAudience(r.Context(), ws, p, sub); err != nil {
 		var refusal *subscription.Error
 		if errors.As(err, &refusal) {
 			body := map[string]any{"error": refusal.Message, "code": refusal.Code}

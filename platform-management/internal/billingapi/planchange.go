@@ -159,15 +159,19 @@ func (h *Handler) quotePlanChange(w http.ResponseWriter, r *http.Request, ws str
 		writeError(w, http.StatusNotFound, codePlanNotFound, "plan not found")
 		return quotedChange{}, false
 	}
-	if err := subscription.CheckPlanForWorkspace(ctx, h.Subscriptions, ws, target); err != nil {
+	sub, ok := h.subscriptionOf(w, r, ws)
+	if !ok {
+		return quotedChange{}, false
+	}
+	if target.ArchivedAt != nil && (sub == nil || sub.PlanKey != key) {
+		writeError(w, http.StatusConflict, codePlanInactive, "plan is not available for new subscriptions")
+		return quotedChange{}, false
+	}
+	if err := h.checkAudience(ctx, ws, target, sub); err != nil {
 		h.fail(w, r, "check the plan audience", err)
 		return quotedChange{}, false
 	}
 	if h.refuseUnpaidUsage(w, r, ws, target) {
-		return quotedChange{}, false
-	}
-	sub, ok := h.subscriptionOf(w, r, ws)
-	if !ok {
 		return quotedChange{}, false
 	}
 	var cur subscription.Subscription

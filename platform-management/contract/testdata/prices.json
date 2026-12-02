@@ -39,17 +39,7 @@
       "seat_price_month": 349000,
       "seat_price_year": 3490000,
       "seats_fixed": null,
-      "min_seats": 5,
-      "trial_days": 14
-    },
-    {
-      "key": "unlimited",
-      "name": "Unlimited",
-      "currency": "vnd",
-      "seat_price_month": 249000,
-      "seat_price_year": 2490000,
-      "seats_fixed": null,
-      "min_seats": 1,
+      "min_seats": 3,
       "trial_days": 14
     }
   ]

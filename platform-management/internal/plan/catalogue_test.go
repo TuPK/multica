@@ -364,7 +364,7 @@ func TestCatalogueCarriesTheR5Fields(t *testing.T) {
 		groups   *int64
 	}{
 		{"free", "any", groups(0)},
-		{"pro", "any", groups(0)},
+		{"pro", "individual", groups(0)},
 		{"business", "business", groups(50)},
 		{"enterprise", "business", nil},
 	} {
@@ -404,6 +404,7 @@ func TestCatalogueUnlimitedPlanMatchesSpec7b3(t *testing.T) {
 		Features:       map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false},
 		SeatPriceMonth: n(249000), SeatPriceYear: n(2490000), MinSeats: intPtr(1),
 		TrialDays: 14, IsPublic: true, Sort: p.Sort, Audience: AudienceAny, BillingModel: BillingSeat,
+		ArchivedAt: p.ArchivedAt, // checked in TestCatalogueArchivesOnlyTheUnlimitedPlan
 	}
 	if !reflect.DeepEqual(p, want) {
 		gotJSON, _ := json.Marshal(p)
@@ -549,5 +550,29 @@ func TestCataloguePaygUsagePricesMatchSpec7b3(t *testing.T) {
 		if _, ok := rawCatalogueEntry(t, key)["usage_rates"]; ok {
 			t.Errorf("%s has usage_rates, want none", key)
 		}
+	}
+}
+
+// A fresh install does not sell the unlimited plan. The row stays, so a
+// workspace that is on it keeps renewing.
+func TestCatalogueArchivesOnlyTheUnlimitedPlan(t *testing.T) {
+	all, err := Catalogue()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range all {
+		if got, want := p.ArchivedAt != nil, p.Key == UnlimitedKey; got != want {
+			t.Errorf("%s archived = %v, want %v", p.Key, got, want)
+		}
+	}
+}
+
+// Business needs 3 seats, and Pro is sold to individual accounts only.
+func TestCatalogueBusinessMinSeatsAndProAudience(t *testing.T) {
+	if b := byKey(t, "business"); b.MinSeats == nil || *b.MinSeats != 3 {
+		t.Errorf("business min_seats = %v, want 3", b.MinSeats)
+	}
+	if p := byKey(t, "pro"); p.Audience != AudienceIndividual {
+		t.Errorf("pro audience = %q, want %q", p.Audience, AudienceIndividual)
 	}
 }

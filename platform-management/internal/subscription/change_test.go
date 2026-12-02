@@ -423,11 +423,11 @@ func TestUnknownAndArchivedPlans(t *testing.T) {
 func TestSeatsMustReachThePlansMinimum(t *testing.T) {
 	svc, _, _ := newService(t)
 	c := proChange()
-	c.PlanKey, c.Seats = "business", 4 // business needs 5
+	c.PlanKey, c.Seats = "business", 2 // business needs 3
 	_, err := svc.Apply(context.Background(), c)
 	apiErr(t, err, 400, "seats_below_minimum")
 
-	c.Seats = 5
+	c.Seats = 3
 	if _, err := svc.Apply(context.Background(), c); err != nil {
 		t.Fatalf("seats at the minimum: %v", err)
 	}

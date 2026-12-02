@@ -46,7 +46,7 @@
       },
       "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false },
       "currency": "vnd",
-      "audience": "any",
+      "audience": "individual",
       "billing_model": "seat",
       "seat_price_month": 149000,
       "seat_price_year": 1490000,
@@ -79,7 +79,7 @@
       "seat_price_month": 349000,
       "seat_price_year": 3490000,
       "seats_fixed": null,
-      "min_seats": 5,
+      "min_seats": 3,
       "trial_days": 14,
       "is_public": true,
       "sort": 30
@@ -138,6 +138,7 @@
       "min_seats": 1,
       "trial_days": 14,
       "is_public": true,
+      "archived_at": "2026-12-02T00:00:00Z",
       "sort": 50
     },
     {

@@ -149,6 +149,13 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	for i := range all {
+		// The catalogue archives unlimited; these tests use it as a generic target
+		// plan and archive plans themselves when they test that.
+		if all[i].Key == "unlimited" {
+			all[i].ArchivedAt = nil
+		}
+	}
 	e := &env{
 		members: &fakeMembers{
 			roles: map[string]string{
@@ -303,7 +310,7 @@ func TestCheckoutOfAPaidWorkspaceIsAChangePlanOrder(t *testing.T) {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
 	}
 	d := e.orders.drafts[0]
-	// Business needs at least 5 seats, and the workspace has 5.
+	// Business needs at least 3 seats, and the workspace has 5.
 	if d.Kind != billing.KindChangePlan || d.PlanKey != "business" || d.Seats != 5 {
 		t.Errorf("draft = %+v", d)
 	}
@@ -361,7 +368,7 @@ func TestCheckoutRefusesBadInput(t *testing.T) {
 		"negative seats":     {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "seats": -1},
 		"fractional seats":   {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "seats": 2.5},
 		"too many seats":     {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "seats": billing.MaxSeats + 1},
-		"below plan minimum": {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "plan_key": "business", "seats": 4},
+		"below plan minimum": {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "plan_key": "business", "seats": 2},
 	}
 	for name, body := range cases {
 		e := newEnv(t)
@@ -449,6 +456,9 @@ func TestCheckoutOfAnAnyPlanIsOpenToBothKinds(t *testing.T) {
 	for _, kind := range []string{subscription.AccountIndividual, subscription.AccountBusiness} {
 		e := newEnv(t)
 		e.setKind(kind)
+		for i := range e.plans.plans {
+			e.plans.plans[i].Audience = plan.AudienceAny
+		}
 		rec := e.checkout(ownerID, obj{"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "plan_key": "pro"})
 		if rec.Code != 200 {
 			t.Errorf("%s: status %d: %s", kind, rec.Code, rec.Body)
@@ -825,5 +835,106 @@ func TestNewRefusesAnAppURLThatIsNotAnOrigin(t *testing.T) {
 		}); err != nil {
 			t.Errorf("AppURL %q: %v", good, err)
 		}
+	}
+}
+
+// retiredPlan is a seat plan that is archived and sold to individuals only,
+// with placeholder prices.
+func (e *env) addRetiredPlan() {
+	at := periodStart
+	one, ten, seats := int64(1), int64(10), 1
+	e.plans.plans = append(e.plans.plans, plan.Plan{
+		Key: "retired", Name: "Retired", Currency: "vnd", IsPublic: true, ArchivedAt: &at,
+		Audience: plan.AudienceIndividual, BillingModel: plan.BillingSeat,
+		SeatPriceMonth: &one, SeatPriceYear: &ten, MinSeats: &seats,
+	})
+}
+
+// A business workspace that is already on a plan sold to individuals only keeps
+// renewing it, with and without naming the plan. Only choosing that plan anew is refused.
+func TestBusinessWorkspaceOnAnIndividualPlanKeepsRenewing(t *testing.T) {
+	for name, body := range map[string]obj{
+		"plan not named":  {"workspace_id": wsID, "interval": "month", "idempotency_key": "k"},
+		"same plan named": {"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "plan_key": "pro"},
+	} {
+		e := newEnv(t)
+		e.setKind(subscription.AccountBusiness)
+		for i := range e.plans.plans {
+			if e.plans.plans[i].Key == "pro" {
+				e.plans.plans[i].Audience = plan.AudienceIndividual
+			}
+		}
+		e.paid()
+		rec := e.checkout(ownerID, body)
+		if rec.Code != 200 {
+			t.Fatalf("%s: status %d: %s", name, rec.Code, rec.Body)
+		}
+		if len(e.orders.drafts) != 1 || e.orders.drafts[0].PlanKey != "pro" {
+			t.Fatalf("%s: drafts = %+v", name, e.orders.drafts)
+		}
+	}
+}
+
+// A business workspace on the free plan cannot pick a plan sold to individuals only.
+func TestNewBusinessWorkspaceCannotPickAnIndividualPlan(t *testing.T) {
+	e := newEnv(t)
+	e.setKind(subscription.AccountBusiness)
+	for i := range e.plans.plans {
+		if e.plans.plans[i].Key == "pro" {
+			e.plans.plans[i].Audience = plan.AudienceIndividual
+		}
+	}
+	rec := e.checkout(ownerID, obj{"workspace_id": wsID, "interval": "month", "idempotency_key": "k", "plan_key": "pro"})
+	wantCode(t, rec, 409, "plan_audience_mismatch")
+	if len(e.orders.drafts) != 0 {
+		t.Error("an order was created")
+	}
+}
+
+// A workspace on an archived plan renews it; another workspace is refused.
+func TestWorkspaceOnAnArchivedPlanKeepsRenewing(t *testing.T) {
+	e := newEnv(t)
+	e.addRetiredPlan()
+	s := e.paid()
+	s.PlanKey = "retired"
+	e.subs.rows[wsID] = s
+	for name, body := range map[string]obj{
+		"plan not named":  {"workspace_id": wsID, "interval": "month", "idempotency_key": "k1"},
+		"same plan named": {"workspace_id": wsID, "interval": "month", "idempotency_key": "k2", "plan_key": "retired"},
+	} {
+		if rec := e.checkout(ownerID, body); rec.Code != 200 {
+			t.Fatalf("%s: status %d: %s", name, rec.Code, rec.Body)
+		}
+	}
+	for _, d := range e.orders.drafts {
+		if d.PlanKey != "retired" {
+			t.Errorf("draft plan = %q, want retired", d.PlanKey)
+		}
+	}
+
+	e.subs.rows = map[string]subscription.Subscription{}
+	rec := e.checkout(ownerID, obj{"workspace_id": wsID, "interval": "month", "idempotency_key": "k3", "plan_key": "retired"})
+	wantCode(t, rec, 409, "plan_inactive")
+}
+
+// A plan change cannot move a workspace onto an archived plan, while a
+// workspace already on it may still change seats or interval.
+func TestPlanChangeToAnArchivedPlanIsRefusedExceptForItsOwnSubscribers(t *testing.T) {
+	e := newEnv(t)
+	e.addRetiredPlan()
+	e.paid()
+	e.changeOrder.amount = upgradeAmount
+	rec := e.do("POST", planChangePath(wsID)+"/preview", ownerID, nil, obj{"plan_key": "retired", "interval": "month"})
+	wantCode(t, rec, 409, "plan_inactive")
+	if e.changeOrder.creates != 0 {
+		t.Fatal("a refused change wrote an order")
+	}
+
+	s := e.paid()
+	s.PlanKey = "retired"
+	e.subs.rows[wsID] = s
+	rec = e.do("POST", planChangePath(wsID)+"/preview", ownerID, nil, obj{"plan_key": "retired", "interval": "year"})
+	if rec.Code != 200 {
+		t.Fatalf("subscriber of the archived plan: status %d: %s", rec.Code, rec.Body)
 	}
 }

@@ -558,7 +558,7 @@ Phụ lục A là hợp đồng của giao diện thanh toán (`/api/cloud-subsc
 | Công khai | có | có | có | không |
 | Đơn giá ghế mỗi tháng (VND) | 0 | 149.000 | 349.000 | theo hợp đồng |
 | Đơn giá ghế mỗi năm (VND) | 0 | 1.490.000 | 3.490.000 | theo hợp đồng |
-| Ghế | cố định 3 | mua, tối thiểu 1 | mua, tối thiểu 5 | theo hợp đồng |
+| Ghế | cố định 3 | mua, tối thiểu 1 | mua, tối thiểu 3 | theo hợp đồng |
 | Dùng thử | không | 14 ngày | 14 ngày | không |
 | `issue_count` | 200 | không giới hạn | không giới hạn | không giới hạn |
 | `autopilot_runs` mỗi tháng | 50 | 2.000 | 10.000 | theo hợp đồng |
