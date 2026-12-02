@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "start": "astro preview",
-    "test": "node --test src/config/urls.test.mjs"
+    "test": "node --test src/config/urls.test.mjs src/config/install.test.mjs && sh test/install-sh.test.sh"
   },
   "dependencies": {
     "astro": "catalog:"

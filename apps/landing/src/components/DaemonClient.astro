@@ -1,7 +1,10 @@
 ---
-// Download section for the daemon client (the `delegora` CLI). The archives are built by
+// Install section for the daemon client (the `delegora` CLI). Each operating system shows one
+// command. The script on this site downloads the archive from /downloads, checks its checksum,
+// installs the binary and then runs `delegora setup`. The archives are built by
 // scripts/build-daemon-clients.sh into public/downloads, and nginx serves them from /downloads.
 import { getDict, type Lang } from "../i18n";
+import { installCommands } from "../config/install";
 
 interface Props {
   lang: Lang;
@@ -12,19 +15,25 @@ const t = getDict(lang).daemonClient;
 
 const platforms = [
   {
+    id: "macos",
     ...t.macos,
+    install: installCommands.macos,
     primaryFile: "delegora-cli-darwin-arm64.tar.gz",
     secondaryFile: "delegora-cli-darwin-amd64.tar.gz",
   },
   {
-    ...t.windows,
-    primaryFile: "delegora-cli-windows-amd64.zip",
-    secondaryFile: "delegora-cli-windows-arm64.zip",
-  },
-  {
+    id: "linux",
     ...t.linux,
+    install: installCommands.linux,
     primaryFile: "delegora-cli-linux-amd64.tar.gz",
     secondaryFile: "delegora-cli-linux-arm64.tar.gz",
+  },
+  {
+    id: "windows",
+    ...t.windows,
+    install: installCommands.windows,
+    primaryFile: "delegora-cli-windows-amd64.zip",
+    secondaryFile: "delegora-cli-windows-arm64.zip",
   },
 ];
 ---
@@ -36,28 +45,81 @@ const platforms = [
       <h2 style="margin-top:18px">{t.h2}</h2>
       <p>{t.p}</p>
     </div>
-    <div class="prices">
+    <div class="client-install rv">
       {
-        platforms.map((p) => (
-          <div class="price client-card rv">
-            <div class="plan">{p.name}</div>
-            <p class="client-note">{p.note}</p>
-            <a class="btn btn-primary" href={`/downloads/${p.primaryFile}`} download>{p.primary}</a>
-            <a class="btn btn-ghost" href={`/downloads/${p.secondaryFile}`} download>{p.secondary}</a>
-          </div>
+        platforms.map((p, i) => (
+          <input
+            type="radio"
+            name="client-os"
+            id={`client-os-${p.id}`}
+            class="os-input"
+            checked={i === 0}
+          />
         ))
       }
+      <div class="os-tabs">
+        {
+          platforms.map((p) => (
+            <label class="os-tab" for={`client-os-${p.id}`}>{p.name}</label>
+          ))
+        }
+      </div>
+      <div class="os-panels">
+        {
+          platforms.map((p) => (
+            <div class="os-panel" data-os={p.id}>
+              <p class="client-note">{p.note}</p>
+              <p class="client-where">{p.where}</p>
+              <div class="cmd-box">
+                <code>{p.install.command}</code>
+                <button
+                  type="button"
+                  class="btn btn-ghost cmd-copy"
+                  data-copy={p.install.command}
+                  data-copy-label={t.copy}
+                  data-copied-label={t.copied}
+                >
+                  {t.copy}
+                </button>
+              </div>
+              <p class="client-after">{p.after}</p>
+              <div class="client-links">
+                <a href={p.install.scriptPath}>{t.viewScript}</a>
+                <span>
+                  {t.manual}: <a href={`/downloads/${p.primaryFile}`} download>{p.primary}</a>
+                  {" · "}
+                  <a href={`/downloads/${p.secondaryFile}`} download>{p.secondary}</a>
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
     </div>
-    <ol class="client-steps rv">
-      {
-        t.steps.map((s) => (
-          <li>
-            <span>{s.text}</span>
-            {s.cmd && <code>{s.cmd}</code>}
-          </li>
-        ))
-      }
-    </ol>
     <p class="client-checksum rv"><a href="/downloads/checksums.txt">{t.checksums}</a></p>
   </div>
 </section>
+
+<script>
+  // Copy buttons. Without the Clipboard API the button is hidden and the command stays selectable.
+  const copyButtons = document.querySelectorAll<HTMLButtonElement>("#tai-client [data-copy]");
+  for (const button of copyButtons) {
+    if (!navigator.clipboard) {
+      button.hidden = true;
+      continue;
+    }
+    const idleLabel = button.dataset.copyLabel ?? button.textContent ?? "";
+    const copiedLabel = button.dataset.copiedLabel ?? idleLabel;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        button.textContent = copiedLabel;
+        window.setTimeout(() => {
+          button.textContent = idleLabel;
+        }, 2000);
+      } catch {
+        // The browser refused the write. The command is still on the page to select by hand.
+      }
+    });
+  }
+</script>

@@ -290,13 +290,34 @@ body{margin:0;background:var(--bg)}
 .mc .price li{position:relative;padding-left:28px;color:var(--soft);font-size:16px}
 .mc .price li::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:5px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
 .mc .price .btn{margin-top:36px}
-.mc .client-card .btn{margin-top:12px}
-.mc .client-card .btn:first-of-type{margin-top:28px}
-.mc .client-note{margin:14px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
-.mc .client-steps{list-style:none;padding:0;margin:48px auto 0;max-width:720px;display:grid;gap:14px;counter-reset:step}
-.mc .client-steps li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;color:var(--soft);font-size:16px;counter-increment:step;padding-left:40px;position:relative}
-.mc .client-steps li::before{content:counter(step);position:absolute;left:0;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--accent)}
-.mc .client-steps code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.mc .client-note{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+/* Client install: one radio per OS, shown as a segmented control. The radios are
+   visually hidden but stay focusable, and the sibling selectors switch the panel. */
+.mc .client-install{position:relative;max-width:860px;margin:0 auto}
+.mc .os-input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.mc .os-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.mc .os-tab{height:40px;padding:0 22px;display:inline-flex;align-items:center;border-radius:10px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;transition:color .2s ease,background-color .2s ease}
+.mc .os-tab:hover{color:var(--ink)}
+.mc #client-os-macos:checked ~ .os-tabs label[for="client-os-macos"],
+.mc #client-os-linux:checked ~ .os-tabs label[for="client-os-linux"],
+.mc #client-os-windows:checked ~ .os-tabs label[for="client-os-windows"]{background:var(--accent);color:var(--on-accent)}
+.mc #client-os-macos:focus-visible ~ .os-tabs label[for="client-os-macos"],
+.mc #client-os-linux:focus-visible ~ .os-tabs label[for="client-os-linux"],
+.mc #client-os-windows:focus-visible ~ .os-tabs label[for="client-os-windows"]{outline:2px solid var(--accent);outline-offset:3px}
+.mc .os-panel{display:none;gap:14px;margin-top:28px}
+.mc #client-os-macos:checked ~ .os-panels > [data-os="macos"],
+.mc #client-os-linux:checked ~ .os-panels > [data-os="linux"],
+.mc #client-os-windows:checked ~ .os-panels > [data-os="windows"]{display:grid;animation:mc-os-panel-in 150ms cubic-bezier(0.23,1,0.32,1) both}
+@keyframes mc-os-panel-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.mc .os-panel{animation:none!important}}
+.mc .client-where{font-size:14px;font-weight:600;color:var(--soft)}
+.mc .cmd-box{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 22px;border:1px solid var(--line2);border-radius:16px;background:var(--panel)}
+.mc .cmd-box code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;color:var(--ink)}
+.mc .cmd-box .cmd-copy{width:auto;height:44px;padding:0 18px;font-size:15px;flex:none}
+.mc .cmd-box .cmd-copy[hidden]{display:none}
+.mc .client-after{font-size:15px;color:var(--muted);line-height:1.6}
+.mc .client-links{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
+.mc .client-links a{color:var(--accent)}
 .mc .client-checksum{text-align:center;margin:28px 0 0;font-size:14px}
 .mc .client-checksum a{color:var(--accent)}
 .mc .bill{display:grid;gap:10px;margin-top:22px}
