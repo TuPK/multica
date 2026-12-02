@@ -149,9 +149,10 @@ for (const role of ["engineer", "other", null, undefined, 42, "astronaut"])
 
 - Đã làm: Task 2 đến Task 6, và Task 1 trừ bước chạy e2e.
 - Chưa làm, để sau:
-  - Task 1, Step 1 và Step 3 (e2e `app-rail-labels-locales`): máy thi công không dựng được stack (API dừng khi kiểm tra danh tính). Chạy trong CI sau khi push.
-  - Task 2, Step 4 (ảnh 375px): chưa chụp vì cùng lý do.
-  - Task 5, Step 2: mục Installation của `cli*` dùng chung cho người tự triển khai, nên giữ lệnh upstream. Cần tách mục theo luồng hoặc cho bộ cài có tùy chọn bỏ qua setup.
+  - Task 1, Step 1 và Step 3 (e2e `app-rail-labels-locales`): máy thi công không dựng được stack. `make up C=api,web` thử hai lần; API khởi động rồi bị dừng trong khoảng 0,2 giây bởi kiểm tra danh tính của `scripts/dev-env.sh` (`api_identity_matches`), và cổng pprof 6060 đang bị tiến trình khác giữ. Chạy trong CI sau khi push.
+  - Task 2, Step 4 (ảnh 375px): chưa chụp vì cùng lý do. Chưa xác nhận bằng ảnh.
+  - Task 5, Step 2: mục Installation của `cli*` dùng chung với luồng self-host. Bộ cài Delegora (`install.sh` / `install.ps1`) tự chạy `delegora setup` cho cloud và không có tùy chọn bỏ qua, nên đổi sang bộ cài này sẽ đưa người self-host vào đăng nhập cloud. Giữ lệnh upstream trong `cli*`, và `brew install multica-ai/tap/multica` cũng giữ vì repo không có tap Delegora. Cần quyết định: thêm tùy chọn bỏ qua setup vào bộ cài, hoặc tách mục Installation theo luồng.
+  - Cùng vấn đề với bộ cài: `cloud-quickstart*` vẫn có dòng `delegora setup` sau lệnh cài, trong khi bộ cài đã tự chạy setup. Chờ quyết định ở trên.
 - Task 2: `packages/ui/styles/` không có class ẩn thanh cuộn, nên dùng utility Tailwind trực tiếp trong `company-pulse-strip.tsx`.
 - Task 3: `recommendedSquadTemplates` đọc bảng bằng `Map`, không bằng object, để role như `toString` không lọt vào bảng.
 - Kiểm tra: `typecheck`, `lint`, `catalog:check`, `sync:register --check` xanh. Test từng gói xanh khi chạy riêng; chạy song song trên máy tải cao gây timeout ngẫu nhiên.
