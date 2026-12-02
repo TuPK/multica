@@ -75,11 +75,11 @@ Amp는 데몬 또는 에이전트 환경에 `AMP_API_KEY`도 필요하며, 저�
 2. 같은 컴퓨터에서 [Delegora 데스크톱 앱](/desktop-app)을 열면 컴퓨터가 자동으로 연결됩니다. 또는 CLI를 설치하고 데몬을 시작합니다.
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
+   curl -fsSL https://delegora.io.vn/install.sh | sh
    delegora setup
    ```
 
-   Windows에서는 첫 줄을 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`로 바꿉니다. 자체 호스팅 인스턴스는 [자체 호스팅 빠른 시작](/self-host-quickstart)의 명령을 사용합니다.
+   Windows에서는 첫 줄을 `irm https://delegora.io.vn/install.ps1 | iex`로 바꿉니다. 자체 호스팅 인스턴스는 [자체 호스팅 빠른 시작](/self-host-quickstart)의 명령을 사용합니다.
 3. **런타임** 페이지에서 그 컴퓨터 아래에 도구가 나타나는지 확인합니다. `delegora runtime list`로도 확인할 수 있습니다. 나중에 다른 도구를 설치했다면 `delegora daemon restart`를 실행하거나 데스크톱 앱을 다시 엽니다.
 4. 그 런타임에서 [에이전트를 만들고](/agents-create) 태스크를 할당합니다.
 

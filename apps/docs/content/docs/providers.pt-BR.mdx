@@ -77,11 +77,11 @@ Todas as ferramentas da tabela se conectam da mesma forma: o daemon do Delegora 
 2. No mesmo computador, abra o [Delegora Desktop](/desktop-app), que conecta o computador automaticamente, ou instale a CLI e inicie o daemon:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
+   curl -fsSL https://delegora.io.vn/install.sh | sh
    delegora setup
    ```
 
-   No Windows, use `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex` na primeira linha. Instâncias auto-hospedadas usam os comandos em [Guia rápido de auto-hospedagem](/self-host-quickstart).
+   No Windows, use `irm https://delegora.io.vn/install.ps1 | iex` na primeira linha. Instâncias auto-hospedadas usam os comandos em [Guia rápido de auto-hospedagem](/self-host-quickstart).
 3. Verifique se a ferramenta aparece como um runtime sob aquele computador na página **Runtimes** ou com `delegora runtime list`. Após instalar outra ferramenta, execute `delegora daemon restart` ou reabra o Desktop.
 4. [Crie um agente](/agents-create) naquele runtime e atribua uma tarefa a ele.
 
