@@ -1616,6 +1616,16 @@
           "path": "platform-management/internal/paymentaccount/verification.go"
         }
       ]
+    },
+    {
+      "id": "file:packages/core/onboarding/professions.ts",
+      "why": "Non-technical onboarding: suggests squad templates for a questionnaire role (recommendedSquadTemplates).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/onboarding/professions.ts"
+        }
+      ]
     }
   ]
 }
