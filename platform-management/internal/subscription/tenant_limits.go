@@ -146,7 +146,13 @@ func (c *Console) postTenantLimitOverride(w http.ResponseWriter, r *http.Request
 		c.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	id, _ := platformauth.IdentityFrom(r.Context())
+	// The role decides whether a tenant grant binds this write, so a missing
+	// identity must refuse the write rather than read as a zero role.
+	id, ok := platformauth.IdentityFrom(r.Context())
+	if !ok {
+		c.fail(w, r, "resolve staff identity", errors.New("no staff identity on the request"))
+		return
+	}
 	err = c.Subscriptions.SetLimitOverride(r.Context(), tenantID, targets,
 		LimitOverride{Gate: body.Gate, Value: body.Value}, body.Reason, OverrideActor{ID: a.ID, Label: a.Label, Role: id.Role})
 	var serr *Error
