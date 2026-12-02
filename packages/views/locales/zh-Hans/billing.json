@@ -394,6 +394,7 @@
     "copy_code": "复制识别码",
     "copied": "已复制",
     "transfer_instructions": "请务必在转账附言或备注中填写转账识别码。",
+    "qr_label": "使用银行应用扫码支付",
     "amount": "小计",
     "vat": "增值税",
     "total": "总金额",

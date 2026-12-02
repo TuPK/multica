@@ -48,6 +48,8 @@ const order = {
     account_number: "0000000000",
     amount: 327800,
     transfer_code: "MULABCDEFGH",
+    bank_bin: "970400",
+    qr_payload: "00020101021238FAKE6304ABCD",
   },
   buyer: {
     name: "ACME",
@@ -69,6 +71,8 @@ const EMPTY_INSTRUCTIONS = {
   accountNumber: "",
   amount: 0,
   transferCode: "",
+  bankBin: "",
+  qrPayload: "",
 };
 
 const plan = {
@@ -262,6 +266,8 @@ describe("workspace orders", () => {
         accountNumber: "0000000000",
         amount: 327800,
         transferCode: "MULABCDEFGH",
+        bankBin: "970400",
+        qrPayload: "00020101021238FAKE6304ABCD",
       },
       buyer: {
         name: "ACME",
@@ -299,7 +305,7 @@ describe("workspace orders", () => {
           payment_instructions: {
             bank_name: "Fake Bank",
             account_number: "0000000000",
-            qr_payload: "future-field",
+            future_field: "ignored",
           },
         },
       ],
@@ -318,6 +324,8 @@ describe("workspace orders", () => {
     ["a list", []],
     ["a wrong typed field", { account_number: 7 }],
     ["a fractional amount", { amount: 1.5 }],
+    ["a wrong typed qr_payload", { qr_payload: 7 }],
+    ["a wrong typed bank_bin", { bank_bin: 970400 }],
   ])("reads payment instructions that are %s as empty, not a broken order", async (_name, bad) => {
     stubFetchJson({ orders: [{ ...order, payment_instructions: bad }] });
     const orders = await client().listWorkspaceOrders("ws-1");

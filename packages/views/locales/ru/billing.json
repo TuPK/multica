@@ -547,6 +547,7 @@
     "copy_code": "Copy code",
     "copied": "Copied",
     "transfer_instructions": "Include the transfer code in the transfer note.",
+    "qr_label": "Сканируйте в банковском приложении, чтобы оплатить",
     "amount": "Subtotal",
     "vat": "VAT",
     "total": "Total amount",

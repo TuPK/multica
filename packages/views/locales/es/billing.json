@@ -401,6 +401,7 @@
     "copy_code": "Copiar código",
     "copied": "Copiado",
     "transfer_instructions": "Incluya el código de transferencia en el concepto de la transferencia.",
+    "qr_label": "Escanee con su aplicación bancaria para pagar",
     "amount": "Subtotal",
     "vat": "IVA",
     "total": "Importe total",

@@ -264,7 +264,7 @@ func TestWorkspaceOrdersAreScopedToTheWorkspaceNewestFirst(t *testing.T) {
 func fakeInstructions(amount int64) paymentInstructionsJSON {
 	return paymentInstructionsJSON{
 		BankName: "Fake Bank", AccountName: "FAKE ACCOUNT HOLDER", AccountNumber: "0000000000",
-		Amount: amount, TransferCode: "MULFAKE234",
+		Amount: amount, TransferCode: "MULFAKE234", BankBIN: "970400", QRPayload: "00020101021238FAKE6304ABCD",
 	}
 }
 
@@ -310,11 +310,21 @@ func TestWorkspaceOrderPaymentInstructionsComeFromThePlatformOnly(t *testing.T) 
 		t.Errorf("platform error: %+v", got)
 	}
 
+	// A body that is not the expected JSON reads as empty instructions too.
+	for _, body := range []string{`not json`, `{"orders":"x"}`} {
+		useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(body)}})
+		if got := get(pending); got.ID != pending || got.PaymentInstructions != (paymentInstructionsJSON{}) {
+			t.Errorf("malformed body %q: %+v", body, got.PaymentInstructions)
+		}
+	}
+
 	// A pending order shows what the platform returned, asked for this workspace and user.
 	proxy := instructionsProxy(map[string]paymentInstructionsJSON{pending: fakeInstructions(327800), paid: fakeInstructions(1)})
 	useCloudRuntimeProxy(t, proxy)
 	if got := get(pending); got.PaymentInstructions != fakeInstructions(327800) {
 		t.Errorf("pending: %+v", got.PaymentInstructions)
+	} else if got.PaymentInstructions.BankBIN != "970400" || got.PaymentInstructions.QRPayload == "" {
+		t.Errorf("bank_bin and qr_payload were not forwarded: %+v", got.PaymentInstructions)
 	}
 	if proxy.req.Method != http.MethodGet || proxy.req.Path != "/api/v1/subscriptions/"+testWorkspaceID+"/payment-instructions" || proxy.req.UserID == "" {
 		t.Errorf("platform request = %+v", proxy.req)

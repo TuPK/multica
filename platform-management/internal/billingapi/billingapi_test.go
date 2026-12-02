@@ -140,6 +140,7 @@ type env struct {
 	spaces      *fakeWorkspaces
 	changes     *fakeChanger
 	changeOrder *fakeChangeOrders
+	pending     *fakePendingOrders
 	h           http.Handler
 }
 

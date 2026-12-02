@@ -9,6 +9,7 @@ import {
   Copy,
   FileText,
 } from "@delegora/ui/icons";
+import { QRCode } from "react-qr-code";
 import { api } from "@delegora/core/api";
 import { useCurrentWorkspace } from "@delegora/core/paths";
 import {
@@ -48,6 +49,7 @@ export interface PaymentInstructions {
   bankName: string;
   accountName: string;
   accountNumber: string;
+  qrPayload?: string;
 }
 
 export interface BillingOrder {
@@ -105,6 +107,10 @@ export function normalizeOrder(raw: any): BillingOrder {
       accountNumber:
         raw.payment_instructions?.account_number ??
         raw.paymentInstructions?.accountNumber ??
+        "",
+      qrPayload:
+        raw.payment_instructions?.qr_payload ??
+        raw.paymentInstructions?.qrPayload ??
         "",
     },
     buyer: {
@@ -336,7 +342,10 @@ export function BillingOrderPage({
     bankName: "",
     accountName: "",
     accountNumber: "",
+    qrPayload: "",
   };
+  // The QR code only helps while the order can still be paid.
+  const qrPayload = isPending ? (bank.qrPayload ?? "") : "";
 
   const statusVariant =
     order.status === "paid"
@@ -398,6 +407,17 @@ export function BillingOrderPage({
       >
         <SettingsCard>
           <div className="space-y-4 p-4">
+            {qrPayload ? (
+              <div className="flex justify-center">
+                <div
+                  role="img"
+                  aria-label={t(($) => $.order.qr_label)}
+                  className="rounded-lg border border-surface-border bg-white p-3"
+                >
+                  <QRCode value={qrPayload} size={192} />
+                </div>
+              </div>
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-surface-border p-3">
                 <span className="text-caption text-muted-foreground">

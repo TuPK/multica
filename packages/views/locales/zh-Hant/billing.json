@@ -394,6 +394,7 @@
     "copy_code": "複製識別碼",
     "copied": "已複製",
     "transfer_instructions": "請務必在轉帳備註中填寫轉帳識別碼。",
+    "qr_label": "使用銀行應用程式掃碼付款",
     "amount": "小計",
     "vat": "營業稅",
     "total": "總金額",

@@ -1566,6 +1566,16 @@
           "path": "platform-management/internal/paymentaccount/verify.go"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/internal/billing/vietqr.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/billing/vietqr.go"
+        }
+      ]
     }
   ]
 }

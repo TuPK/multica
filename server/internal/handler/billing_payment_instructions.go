@@ -21,6 +21,8 @@ type paymentInstructionsJSON struct {
 	AccountNumber string `json:"account_number"`
 	Amount        int64  `json:"amount"`
 	TransferCode  string `json:"transfer_code"`
+	BankBIN       string `json:"bank_bin,omitempty"`
+	QRPayload     string `json:"qr_payload,omitempty"`
 }
 
 type platformPaymentInstructions struct {

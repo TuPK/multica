@@ -52,6 +52,11 @@ type PaymentInstructions struct {
 	AccountNumber string `json:"account_number"`
 	Amount        int64  `json:"amount"`
 	TransferCode  string `json:"transfer_code"`
+	BankBIN       string `json:"bank_bin"`
+	// QRPayload is the VietQR string for Amount and TransferCode, computed from
+	// the order and the linked account version on each call. It is empty when
+	// the account cannot make a valid one.
+	QRPayload string `json:"qr_payload"`
 }
 
 type paymentInstructionsResponse struct {
@@ -97,6 +102,9 @@ func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 	var show []pending
 	ids := make([]string, 0, len(orders))
 	for _, o := range orders {
+		if o.Status != billing.StatusPending {
+			continue
+		}
 		provider, found := h.Providers.ByName(o.Provider)
 		if !found {
 			continue
@@ -126,9 +134,14 @@ func (h *Handler) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 		if !linked {
 			continue
 		}
+		qr, err := billing.VietQRPayload(a.BankBIN, a.AccountNumber, p.in.Amount, p.in.TransferCode)
+		if err != nil {
+			h.Log.Warn("billing api: no QR payload for an order", "order_id", p.order.ID, "error", err)
+			qr = ""
+		}
 		out.Orders[p.order.ID] = PaymentInstructions{
 			BankName: a.BankShortName, BankShortName: a.BankShortName, AccountName: a.AccountName, AccountNumber: a.AccountNumber,
-			Amount: p.in.Amount, TransferCode: p.in.TransferCode,
+			Amount: p.in.Amount, TransferCode: p.in.TransferCode, BankBIN: a.BankBIN, QRPayload: qr,
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

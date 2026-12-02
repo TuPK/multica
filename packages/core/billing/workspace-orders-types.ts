@@ -59,6 +59,10 @@ export interface WorkspaceOrderPaymentInstructions {
   /** Whole VND, VAT included. */
   amount: number;
   transferCode: string;
+  /** Bank identification number (six digits); empty when the platform gave none. */
+  bankBin: string;
+  /** VietQR string to draw as a QR code; empty when there is none. */
+  qrPayload: string;
 }
 
 export const WORKSPACE_ORDER_EINVOICE_STATES = [

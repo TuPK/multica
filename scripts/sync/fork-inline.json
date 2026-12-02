@@ -2900,6 +2900,17 @@
          "pattern": "\\bLinkPaymentAccount\\b"
        }
      ]
-   }
+   },
+  {
+    "id": "inline:packages/views/billing/order-page.tsx",
+    "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+    "checks": [
+      {
+        "kind": "matches",
+        "path": "packages/views/billing/order-page.tsx",
+        "pattern": "\\bPaymentInstructions\\b"
+      }
+    ]
+  }
  ]
 }

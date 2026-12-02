@@ -394,6 +394,7 @@
     "copy_code": "Sao chép mã",
     "copied": "Đã sao chép",
     "transfer_instructions": "Hãy ghi mã chuyển khoản vào nội dung giao dịch.",
+    "qr_label": "Quét bằng ứng dụng ngân hàng để thanh toán",
     "amount": "Tạm tính",
     "vat": "VAT",
     "total": "Tổng số tiền",

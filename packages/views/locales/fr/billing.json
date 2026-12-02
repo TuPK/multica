@@ -401,6 +401,7 @@
     "copy_code": "Copier le code",
     "copied": "Copié",
     "transfer_instructions": "Indiquez le code de virement dans le libellé du virement.",
+    "qr_label": "Scannez avec votre application bancaire pour payer",
     "amount": "Sous-total",
     "vat": "TVA",
     "total": "Montant total",

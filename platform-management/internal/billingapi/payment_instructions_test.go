@@ -61,12 +61,13 @@ func instructionsEnv(t *testing.T, accounts *fakeOrderAccounts, logs io.Writer) 
 	if err != nil {
 		t.Fatal(err)
 	}
+	e.pending = &fakePendingOrders{byWorkspace: map[string][]billing.Order{
+		wsID: {{ID: instructionsOrderID, WorkspaceID: wsID, Provider: billing.ProviderManual, TransferCode: code, Amount: 100000, VATAmount: 10000, Currency: "vnd", Status: billing.StatusPending}},
+	}}
 	h, err := New(Deps{
 		Subscriptions: e.subs, Plans: e.plans, Members: e.members, Orders: e.orders, Workspaces: e.spaces,
-		PendingOrders: &fakePendingOrders{byWorkspace: map[string][]billing.Order{
-			wsID: {{ID: instructionsOrderID, WorkspaceID: wsID, Provider: billing.ProviderManual, TransferCode: code, Amount: 100000, VATAmount: 10000, Currency: "vnd", Status: billing.StatusPending}},
-		}},
-		Providers: reg, Accounts: accounts, AppURL: appURL, Log: slog.New(slog.NewTextHandler(logs, nil)),
+		PendingOrders: e.pending,
+		Providers:     reg, Accounts: accounts, AppURL: appURL, Log: slog.New(slog.NewTextHandler(logs, nil)),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -90,6 +91,36 @@ func TestPaymentInstructionsOfAPendingOrder(t *testing.T) {
 	got := decode(t, rec)["orders"].(obj)[instructionsOrderID].(obj)
 	if got["bank_name"] != "Fakebank" || got["bank_short_name"] != "Fakebank" || got["account_name"] != fakeHolder || got["account_number"] != fakeNumber ||
 		got["amount"] != float64(110000) || !billing.ValidTransferCode(got["transfer_code"].(string)) {
+		t.Fatalf("instructions = %v", got)
+	}
+	want, err := billing.VietQRPayload("970400", fakeNumber, 110000, got["transfer_code"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["bank_bin"] != "970400" || got["qr_payload"] != want {
+		t.Fatalf("bank_bin = %v, qr_payload = %v, want %s", got["bank_bin"], got["qr_payload"], want)
+	}
+}
+
+// Only a pending order gets instructions, and so a QR payload.
+func TestPaymentInstructionsSkipAnOrderThatIsNotPending(t *testing.T) {
+	e := instructionsEnv(t, linkedTo(fakeNumber), io.Discard)
+	for _, status := range []billing.Status{billing.StatusPaid, billing.StatusExpired, billing.StatusCanceled} {
+		e.pending.byWorkspace[wsID][0].Status = status
+		rec := e.do(http.MethodGet, "/api/v1/subscriptions/"+wsID+"/payment-instructions", ownerID, nil, nil)
+		if orders := decode(t, rec)["orders"].(obj); len(orders) != 0 || strings.Contains(rec.Body.String(), "qr_payload") {
+			t.Fatalf("%s: orders = %v, want none", status, orders)
+		}
+	}
+}
+
+// A payload is never stored: an account whose number cannot make one still
+// gets its text instructions, with an empty qr_payload.
+func TestPaymentInstructionsLeaveTheQRPayloadEmptyWhenItCannotBeMade(t *testing.T) {
+	e := instructionsEnv(t, linkedTo("12 34"), io.Discard)
+	rec := e.do(http.MethodGet, "/api/v1/subscriptions/"+wsID+"/payment-instructions", ownerID, nil, nil)
+	got := decode(t, rec)["orders"].(obj)[instructionsOrderID].(obj)
+	if got["qr_payload"] != "" || got["account_number"] != "12 34" {
 		t.Fatalf("instructions = %v", got)
 	}
 }

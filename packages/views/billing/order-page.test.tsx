@@ -119,6 +119,7 @@ describe("normalizeOrder payment instructions", () => {
     bankName: "Fake Bank",
     accountName: "FAKE ACCOUNT HOLDER",
     accountNumber: "0000000000",
+    qrPayload: "",
   };
 
   it("reads them from the wire shape and from the parsed shape", () => {
@@ -142,7 +143,19 @@ describe("normalizeOrder payment instructions", () => {
       bankName: "",
       accountName: "",
       accountNumber: "",
+      qrPayload: "",
     });
+  });
+
+  it("reads the QR payload from the wire shape and the parsed shape", () => {
+    expect(
+      normalizeOrder({ payment_instructions: { qr_payload: "FAKEQR" } })
+        .paymentInstructions?.qrPayload,
+    ).toBe("FAKEQR");
+    expect(
+      normalizeOrder({ paymentInstructions: { qrPayload: "FAKEQR" } })
+        .paymentInstructions?.qrPayload,
+    ).toBe("FAKEQR");
   });
 });
 
@@ -183,6 +196,47 @@ describe("BillingOrderPage", () => {
       screen.queryByRole("heading", { name: "Usage breakdown" }),
     ).not.toBeInTheDocument();
     expect(mocks.getOrderUsage).not.toHaveBeenCalled();
+  });
+
+  it("draws a QR code beside the text details when the order has a payload", () => {
+    renderWithProviders(
+      <BillingOrderPage
+        initialOrder={{
+          ...mockOrder,
+          paymentInstructions: {
+            ...mockOrder.paymentInstructions!,
+            qrPayload: "00020101021238FAKE6304ABCD",
+          },
+        }}
+      />,
+    );
+
+    const qr = screen.getByRole("img", {
+      name: "Scan with your banking app to pay",
+    });
+    expect(qr.querySelector("svg")).not.toBeNull();
+    expect(screen.getByText("0000000000")).toBeInTheDocument();
+    expect(screen.getByText("MUL-789-XYZ")).toBeInTheDocument();
+  });
+
+  it("draws no QR code when the payload is empty or missing", () => {
+    const { unmount } = renderWithProviders(
+      <BillingOrderPage
+        initialOrder={{
+          ...mockOrder,
+          paymentInstructions: {
+            ...mockOrder.paymentInstructions!,
+            qrPayload: "",
+          },
+        }}
+      />,
+    );
+    expect(screen.queryByRole("img", { name: "Scan with your banking app to pay" })).toBeNull();
+    unmount();
+
+    renderWithProviders(<BillingOrderPage initialOrder={mockOrder} />);
+    expect(screen.queryByRole("img", { name: "Scan with your banking app to pay" })).toBeNull();
+    expect(screen.getByText("0000000000")).toBeInTheDocument();
   });
 
   it("copies the transfer code to the clipboard when copy button is clicked", async () => {

@@ -401,6 +401,7 @@
     "copy_code": "Copy code",
     "copied": "Copied",
     "transfer_instructions": "Include the transfer code in the transfer note.",
+    "qr_label": "Scan with your banking app to pay",
     "amount": "Subtotal",
     "vat": "VAT",
     "total": "Total amount",

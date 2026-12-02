@@ -108,6 +108,8 @@ const PaymentInstructionsSchema = z
     account_number: z.string().default(""),
     amount: nonNegativeInt.default(0),
     transfer_code: z.string().default(""),
+    bank_bin: z.string().default(""),
+    qr_payload: z.string().default(""),
   })
   .loose()
   .transform(
@@ -118,6 +120,8 @@ const PaymentInstructionsSchema = z
       accountNumber: value.account_number,
       amount: value.amount,
       transferCode: value.transfer_code,
+      bankBin: value.bank_bin,
+      qrPayload: value.qr_payload,
     }),
   );
 
@@ -131,6 +135,8 @@ const EMPTY_PAYMENT_INSTRUCTIONS: WorkspaceOrderPaymentInstructions = {
   accountNumber: "",
   amount: 0,
   transferCode: "",
+  bankBin: "",
+  qrPayload: "",
 };
 
 export const WorkspaceOrderSchema = z

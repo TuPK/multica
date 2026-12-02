@@ -394,6 +394,7 @@
     "copy_code": "코드 복사",
     "copied": "복사됨",
     "transfer_instructions": "이체 시 입금자 통장 표시에 이체 코드를 반드시 입력해 주세요.",
+    "qr_label": "은행 앱으로 스캔하여 결제하세요",
     "amount": "소계",
     "vat": "부가가치세",
     "total": "총 결제 금액",
