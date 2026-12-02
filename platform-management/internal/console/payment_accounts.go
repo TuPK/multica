@@ -135,7 +135,7 @@ func (h *Handler) createPaymentAccount(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	change, err := h.PaymentAccounts.Create(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, paymentaccount.NewAccount{
+	change, err := h.PaymentAccounts.Create(r.Context(), paymentActor(r, a), paymentaccount.NewAccount{
 		BankBIN: body.BankBIN, BankShortName: body.BankShortName, AccountNumber: body.AccountNumber,
 		AccountName: body.AccountName, Currency: body.Currency, ChangeReason: body.ChangeReason,
 	})
@@ -177,7 +177,7 @@ func (h *Handler) changePaymentAccount(w http.ResponseWriter, r *http.Request, o
 		h.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	change, err := run(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id)
+	change, err := run(r.Context(), paymentActor(r, a), id)
 	if err != nil {
 		h.failPaymentAccount(w, r, op, err)
 		return
@@ -218,7 +218,7 @@ func (h *Handler) verifyPaymentAccount(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	match, err := h.PaymentAccounts.Verify(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id, body.AccountNumber)
+	match, err := h.PaymentAccounts.Verify(r.Context(), paymentActor(r, a), id, body.AccountNumber)
 	if err != nil {
 		h.failPaymentAccount(w, r, "verify payment account", err)
 		return
@@ -255,7 +255,7 @@ func (h *Handler) createPaymentAccountVerification(w http.ResponseWriter, r *htt
 		h.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	v, err := h.PaymentAccounts.CreateVerification(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id)
+	v, err := h.PaymentAccounts.CreateVerification(r.Context(), paymentActor(r, a), id)
 	if err != nil {
 		h.failPaymentAccount(w, r, "create payment account verification", err)
 		return
@@ -290,7 +290,7 @@ func (h *Handler) confirmPaymentAccountVerification(w http.ResponseWriter, r *ht
 		h.fail(w, r, "resolve staff actor", err)
 		return
 	}
-	c, err := h.PaymentAccounts.ConfirmVerification(r.Context(), paymentaccount.Actor{ID: a.ID, Label: a.Email}, id, body.BankReference)
+	c, err := h.PaymentAccounts.ConfirmVerification(r.Context(), paymentActor(r, a), id, body.BankReference)
 	if err != nil {
 		h.failPaymentAccount(w, r, "confirm payment account verification", err)
 		return
@@ -328,4 +328,10 @@ func (h *Handler) notifyPaymentAccount(r *http.Request, by actor, c paymentaccou
 	if failed > 0 {
 		log.Warn("payment account notice not delivered to every system administrator", "failed", failed, "recipients", len(emails))
 	}
+}
+
+// paymentActor is the staff member of the request for the payment account service, with
+// the origin of the request for the audit row.
+func paymentActor(r *http.Request, a actor) paymentaccount.Actor {
+	return paymentaccount.Actor{ID: a.ID, Label: a.Email, Origin: originOf(r)}
 }

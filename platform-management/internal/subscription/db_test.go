@@ -37,6 +37,12 @@ type dbFixture struct {
 func newDBFixture(t *testing.T) *dbFixture {
 	t.Helper()
 	f := &dbFixture{t: t, pool: testdb.Open(t)}
+	// Other suites delete plan rows of the shared test database, so each fixture
+	// restores the catalogue it relies on. Seed writes only the missing rows.
+	quiet := slog.New(slog.NewTextHandler(io.Discard, nil))
+	if _, err := plan.Seed(context.Background(), plan.NewPgxRunner(f.pool), quiet); err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(f.cleanup)
 	return f
 }

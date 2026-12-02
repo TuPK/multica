@@ -3,6 +3,7 @@ package refund
 import (
 	"context"
 	"errors"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -20,14 +21,34 @@ type fixture struct {
 	t    *testing.T
 	pool *pgxpool.Pool
 	svc  *Service
+	inv  *fakeInvalidator
 	ws   string
 	by   Actor
+}
+
+// fakeInvalidator counts the cache drops, by workspace.
+type fakeInvalidator struct {
+	mu    sync.Mutex
+	calls []string
+}
+
+func (i *fakeInvalidator) Invalidate(ws string) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	i.calls = append(i.calls, ws)
+}
+
+func (i *fakeInvalidator) count() int {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return len(i.calls)
 }
 
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	pool := testdb.Open(t)
-	f := &fixture{t: t, pool: pool, svc: New(pool), by: Actor{ID: "11111111-0000-0000-0000-000000000001", Label: "billing@example.test"}}
+	inv := &fakeInvalidator{}
+	f := &fixture{t: t, pool: pool, svc: New(pool, inv), inv: inv, by: Actor{ID: "11111111-0000-0000-0000-000000000001", Label: "billing@example.test"}}
 	if err := pool.QueryRow(context.Background(), `SELECT gen_random_uuid()::text`).Scan(&f.ws); err != nil {
 		t.Fatal(err)
 	}
@@ -35,6 +56,10 @@ func newFixture(t *testing.T) *fixture {
 		ctx := context.Background()
 		pool.Exec(ctx, `DELETE FROM payment_refund WHERE order_id IN (SELECT id FROM billing_order WHERE workspace_id = $1)`, f.ws)
 		pool.Exec(ctx, `DELETE FROM billing_order WHERE workspace_id = $1`, f.ws)
+		pool.Exec(ctx, `DELETE FROM workspace_subscription WHERE workspace_id = $1`, f.ws)
+		pool.Exec(ctx, `DELETE FROM audit_event WHERE target_id IN (SELECT id::text FROM payment_refund WHERE notice_id IN (SELECT id FROM payment_notice WHERE provider = $1))`, f.provider())
+		pool.Exec(ctx, `DELETE FROM payment_refund WHERE notice_id IN (SELECT id FROM payment_notice WHERE provider = $1)`, f.provider())
+		pool.Exec(ctx, `DELETE FROM payment_notice WHERE provider = $1`, f.provider())
 		pool.Exec(ctx, `DELETE FROM audit_event WHERE workspace_id = $1`, f.ws)
 	})
 	return f
@@ -160,10 +185,10 @@ func TestStatusTransitions(t *testing.T) {
 		t.Fatalf("Record = %+v, %v", a, err)
 	}
 	// Completing needs the transfer reference, from Record or from Complete.
-	_, err = f.svc.Complete(ctx, f.by, a.ID, "")
+	_, err = f.svc.Complete(ctx, f.by, a.ID, CompleteInput{ExternalRef: ""})
 	wantErrCode(t, err, CodeExternalNeeded)
 
-	res, err := f.svc.Complete(ctx, f.by, a.ID, "BANKREF-1")
+	res, err := f.svc.Complete(ctx, f.by, a.ID, CompleteInput{ExternalRef: "BANKREF-1"})
 	if err != nil || res.Refund.Status != StatusCompleted || res.Refund.ExternalRef != "BANKREF-1" || !res.OrderRefunded {
 		t.Fatalf("Complete = %+v, %v", res, err)
 	}
@@ -171,7 +196,7 @@ func TestStatusTransitions(t *testing.T) {
 		t.Fatalf("order status = %s, want refunded after the full refund completed", got)
 	}
 	// A completed refund does not go back, nor to canceled, nor complete twice.
-	_, err = f.svc.Complete(ctx, f.by, a.ID, "BANKREF-2")
+	_, err = f.svc.Complete(ctx, f.by, a.ID, CompleteInput{ExternalRef: "BANKREF-2"})
 	wantErrCode(t, err, CodeNotRecorded)
 	_, err = f.svc.Cancel(ctx, f.by, a.ID)
 	wantErrCode(t, err, CodeNotRecorded)
@@ -186,7 +211,7 @@ func TestStatusTransitions(t *testing.T) {
 	if err != nil || c.Status != StatusCanceled || c.CanceledAt == nil {
 		t.Fatalf("Cancel = %+v, %v", c, err)
 	}
-	_, err = f.svc.Complete(ctx, f.by, b.ID, "X")
+	_, err = f.svc.Complete(ctx, f.by, b.ID, CompleteInput{ExternalRef: "X"})
 	wantErrCode(t, err, CodeNotRecorded)
 	if got := f.orderStatus(id2); got != "paid" {
 		t.Fatalf("order status = %s, want paid after a cancel", got)
@@ -194,7 +219,7 @@ func TestStatusTransitions(t *testing.T) {
 	// The reference stored at Record time is enough to complete.
 	id3 := f.order("paid")
 	d, _ := f.svc.Record(ctx, f.by, id3, NewRefund{Amount: 1100, Reason: "r", ExternalRef: "KEPT-REF"})
-	if res, err := f.svc.Complete(ctx, f.by, d.ID, ""); err != nil || res.Refund.ExternalRef != "KEPT-REF" {
+	if res, err := f.svc.Complete(ctx, f.by, d.ID, CompleteInput{ExternalRef: ""}); err != nil || res.Refund.ExternalRef != "KEPT-REF" {
 		t.Fatalf("Complete with the stored reference = %+v, %v", res, err)
 	}
 
@@ -210,12 +235,12 @@ func TestPartialRefundLeavesTheOrderPaid(t *testing.T) {
 	ctx := context.Background()
 	id := f.order("paid")
 	a, _ := f.svc.Record(ctx, f.by, id, NewRefund{Amount: 500, Reason: "r"})
-	res, err := f.svc.Complete(ctx, f.by, a.ID, "REF")
+	res, err := f.svc.Complete(ctx, f.by, a.ID, CompleteInput{ExternalRef: "REF"})
 	if err != nil || res.OrderRefunded || f.orderStatus(id) != "paid" {
 		t.Fatalf("Complete = %+v, %v; order %s; want the order still paid", res, err, f.orderStatus(id))
 	}
 	b, _ := f.svc.Record(ctx, f.by, id, NewRefund{Amount: 600, Reason: "r"})
-	res, err = f.svc.Complete(ctx, f.by, b.ID, "REF2")
+	res, err = f.svc.Complete(ctx, f.by, b.ID, CompleteInput{ExternalRef: "REF2"})
 	if err != nil || !res.OrderRefunded || f.orderStatus(id) != "refunded" {
 		t.Fatalf("Complete = %+v, %v; want the order refunded once the completed refunds reach the total", res, err)
 	}
@@ -236,7 +261,7 @@ func TestAuditHoldsNoReasonAndNoBankDetail(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.svc.Complete(ctx, f.by, a.ID, ""); err != nil {
+	if _, err := f.svc.Complete(ctx, f.by, a.ID, CompleteInput{ExternalRef: ""}); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := f.svc.Record(ctx, f.by, f.order("paid"), NewRefund{Amount: 10, Reason: secretReason})
@@ -261,6 +286,9 @@ func TestAuditHoldsNoReasonAndNoBankDetail(t *testing.T) {
 				t.Errorf("%s detail holds %q: %s", action, bad, detail)
 			}
 		}
+		if action == audit.ActionBillingOrderRefunded {
+			targetType = "payment_refund" // the order is its target
+		}
 		if actorType != audit.ActorStaff || actorID != f.by.ID || targetType != "payment_refund" {
 			t.Errorf("%s: actor %s/%s target %s", action, actorType, actorID, targetType)
 		}
@@ -272,7 +300,11 @@ func TestAuditHoldsNoReasonAndNoBankDetail(t *testing.T) {
 			}
 		}
 	}
-	want := []string{audit.ActionPaymentRefundRecorded, audit.ActionPaymentRefundCompleted, audit.ActionPaymentRefundRecorded, audit.ActionPaymentRefundCanceled}
+	want := []string{audit.ActionPaymentRefundRecorded, audit.ActionPaymentRefundCompleted, audit.ActionBillingOrderRefunded,
+		audit.ActionPaymentRefundRevocationSkipped, audit.ActionPaymentRefundRecorded, audit.ActionPaymentRefundCanceled}
+	// Rows of one transaction share a timestamp, so compare without the order.
+	sort.Strings(actions)
+	sort.Strings(want)
 	if strings.Join(actions, ",") != strings.Join(want, ",") {
 		t.Fatalf("audit actions = %v, want %v", actions, want)
 	}

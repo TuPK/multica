@@ -119,6 +119,9 @@ const (
 	ActionBillingOrderPaid     = "billing.order_paid"
 	ActionBillingOrderExpired  = "billing.order_expired"
 	ActionBillingOrderCanceled = "billing.order_canceled"
+	// ActionBillingOrderRefunded is written by staff when completed refunds add up to
+	// the order total and the order becomes refunded.
+	ActionBillingOrderRefunded = "billing.order_refunded"
 )
 
 // R4 payment notice actions (spec 7.2, audit): applied and needs_review are
@@ -264,6 +267,7 @@ var Catalog = []string{
 	ActionBillingOrderPaid,
 	ActionBillingOrderExpired,
 	ActionBillingOrderCanceled,
+	ActionBillingOrderRefunded,
 	ActionIntegrationConnected,
 	ActionIntegrationDisconnected,
 	ActionPluginInstalled,
@@ -346,6 +350,7 @@ var Catalog = []string{
 	ActionPaymentRefundRecorded,
 	ActionPaymentRefundCompleted,
 	ActionPaymentRefundCanceled,
+	ActionPaymentRefundRevocationSkipped,
 }
 
 // Managed agent actions. The
@@ -420,6 +425,9 @@ const (
 	ActionPaymentRefundRecorded  = "payment_refund.recorded"
 	ActionPaymentRefundCompleted = "payment_refund.completed"
 	ActionPaymentRefundCanceled  = "payment_refund.canceled"
+	// ActionPaymentRefundRevocationSkipped records a full refund that did not revoke the
+	// entitlement. The detail holds a reason code, never free text.
+	ActionPaymentRefundRevocationSkipped = "payment_refund.revocation_skipped"
 )
 
 // Cutover action (gate G-R2): written by the platform-backfill command in the

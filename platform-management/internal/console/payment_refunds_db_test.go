@@ -16,7 +16,7 @@ import (
 // response, audit row or staff list may carry them into the audit trail.
 func TestDBRefundRoutesRecordCompleteAndAudit(t *testing.T) {
 	f := newOrderFixture(t)
-	f.deps.Refunds = refund.New(f.pool)
+	f.deps.Refunds = refund.New(f.pool, nil)
 	f.h = New(f.deps)
 	t.Cleanup(func() {
 		f.pool.Exec(context.Background(), `DELETE FROM payment_refund WHERE order_id IN (SELECT id FROM billing_order WHERE workspace_id = $1)`, f.ws)
@@ -70,6 +70,12 @@ func TestDBRefundRoutesRecordCompleteAndAudit(t *testing.T) {
 				t.Errorf("audit detail holds %q: %s", bad, r.detail)
 			}
 		}
+	}
+	var bare int
+	f.pool.QueryRow(context.Background(), `SELECT count(*) FROM audit_event WHERE workspace_id = $1 AND action LIKE 'payment_refund.%'
+		AND (ip <> '192.0.2.1' OR length(request_id) <> 32)`, f.ws).Scan(&bare)
+	if bare != 0 {
+		t.Errorf("%d refund audit rows lack the client address or a request id", bare)
 	}
 	t.Cleanup(func() { f.pool.Exec(context.Background(), `DELETE FROM audit_event WHERE workspace_id = $1`, f.ws) })
 }

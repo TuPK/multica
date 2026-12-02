@@ -2689,20 +2689,24 @@ type PaymentNotice struct {
 }
 
 type PaymentRefund struct {
-	ID          pgtype.UUID        `json:"id"`
-	OrderID     pgtype.UUID        `json:"order_id"`
-	Amount      int64              `json:"amount"`
-	Currency    string             `json:"currency"`
-	Status      string             `json:"status"`
-	Reason      string             `json:"reason"`
-	ExternalRef string             `json:"external_ref"`
-	RecordedBy  string             `json:"recorded_by"`
-	CompletedBy string             `json:"completed_by"`
-	CanceledBy  string             `json:"canceled_by"`
-	RecordedAt  pgtype.Timestamptz `json:"recorded_at"`
-	CompletedAt pgtype.Timestamptz `json:"completed_at"`
-	CanceledAt  pgtype.Timestamptz `json:"canceled_at"`
-	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	ID                 pgtype.UUID        `json:"id"`
+	OrderID            pgtype.UUID        `json:"order_id"`
+	Amount             int64              `json:"amount"`
+	Currency           string             `json:"currency"`
+	Status             string             `json:"status"`
+	Reason             string             `json:"reason"`
+	ExternalRef        string             `json:"external_ref"`
+	RecordedBy         string             `json:"recorded_by"`
+	CompletedBy        string             `json:"completed_by"`
+	CanceledBy         string             `json:"canceled_by"`
+	RecordedAt         pgtype.Timestamptz `json:"recorded_at"`
+	CompletedAt        pgtype.Timestamptz `json:"completed_at"`
+	CanceledAt         pgtype.Timestamptz `json:"canceled_at"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	Kind               string             `json:"kind"`
+	NoticeID           pgtype.UUID        `json:"notice_id"`
+	RevokeEntitlement  bool               `json:"revoke_entitlement"`
+	EntitlementRevoked bool               `json:"entitlement_revoked"`
 }
 
 type PersonalAccessToken struct {

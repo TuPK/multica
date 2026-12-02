@@ -342,7 +342,7 @@ func run() error {
 		Einvoices: einvoices,
 		PaymentAccounts:    paymentAccounts,
 		PaymentAccountMail: paymentAccountMail,
-		Refunds:            refund.New(pool),
+		Refunds:            refund.New(pool, policy),
 		Logins:    console.NewPgxLogins(pool),
 		Emails:    store,
 		Mailer:    consoleMail,

@@ -15,7 +15,7 @@ const cancelPaymentRefund = `-- name: CancelPaymentRefund :one
 UPDATE payment_refund
 SET status = 'canceled', canceled_by = $1, canceled_at = now()
 WHERE id = $2 AND status = 'recorded'
-RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at
+RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked
 `
 
 type CancelPaymentRefundParams struct {
@@ -42,26 +42,42 @@ func (q *Queries) CancelPaymentRefund(ctx context.Context, arg CancelPaymentRefu
 		&i.CompletedAt,
 		&i.CanceledAt,
 		&i.CreatedAt,
+		&i.Kind,
+		&i.NoticeID,
+		&i.RevokeEntitlement,
+		&i.EntitlementRevoked,
 	)
 	return i, err
 }
 
 const completePaymentRefund = `-- name: CompletePaymentRefund :one
 UPDATE payment_refund
-SET status = 'completed', external_ref = $1, completed_by = $2, completed_at = now()
-WHERE id = $3 AND status = 'recorded'
-RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at
+SET status = 'completed', external_ref = $1, completed_by = $2,
+    completed_at = now(), revoke_entitlement = $3,
+    reason = CASE WHEN $4::text = '' THEN reason
+                  ELSE reason || E'\n' || $4::text END
+WHERE id = $5 AND status = 'recorded'
+RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked
 `
 
 type CompletePaymentRefundParams struct {
-	ExternalRef string      `json:"external_ref"`
-	CompletedBy string      `json:"completed_by"`
-	ID          pgtype.UUID `json:"id"`
+	ExternalRef       string      `json:"external_ref"`
+	CompletedBy       string      `json:"completed_by"`
+	RevokeEntitlement bool        `json:"revoke_entitlement"`
+	KeepReason        string      `json:"keep_reason"`
+	ID                pgtype.UUID `json:"id"`
 }
 
-// Returns no row when the refund is not recorded.
+// Returns no row when the refund is not recorded. revoke_entitlement is staff's request;
+// entitlement_revoked is set later by MarkPaymentRefundEntitlementRevoked.
 func (q *Queries) CompletePaymentRefund(ctx context.Context, arg CompletePaymentRefundParams) (PaymentRefund, error) {
-	row := q.db.QueryRow(ctx, completePaymentRefund, arg.ExternalRef, arg.CompletedBy, arg.ID)
+	row := q.db.QueryRow(ctx, completePaymentRefund,
+		arg.ExternalRef,
+		arg.CompletedBy,
+		arg.RevokeEntitlement,
+		arg.KeepReason,
+		arg.ID,
+	)
 	var i PaymentRefund
 	err := row.Scan(
 		&i.ID,
@@ -78,12 +94,43 @@ func (q *Queries) CompletePaymentRefund(ctx context.Context, arg CompletePayment
 		&i.CompletedAt,
 		&i.CanceledAt,
 		&i.CreatedAt,
+		&i.Kind,
+		&i.NoticeID,
+		&i.RevokeEntitlement,
+		&i.EntitlementRevoked,
+	)
+	return i, err
+}
+
+const getPaymentNoticeForUpdate = `-- name: GetPaymentNoticeForUpdate :one
+SELECT id, provider, provider_event_id, state, review_reason, transfer_code, amount, currency, order_id, body_sha256, received_at, decided_at, decided_by, decision_reason FROM payment_notice WHERE id = $1 FOR UPDATE
+`
+
+// Locks the notice for the rest of the transaction, so two notice refunds cannot pass its amount.
+func (q *Queries) GetPaymentNoticeForUpdate(ctx context.Context, id pgtype.UUID) (PaymentNotice, error) {
+	row := q.db.QueryRow(ctx, getPaymentNoticeForUpdate, id)
+	var i PaymentNotice
+	err := row.Scan(
+		&i.ID,
+		&i.Provider,
+		&i.ProviderEventID,
+		&i.State,
+		&i.ReviewReason,
+		&i.TransferCode,
+		&i.Amount,
+		&i.Currency,
+		&i.OrderID,
+		&i.BodySha256,
+		&i.ReceivedAt,
+		&i.DecidedAt,
+		&i.DecidedBy,
+		&i.DecisionReason,
 	)
 	return i, err
 }
 
 const getPaymentRefund = `-- name: GetPaymentRefund :one
-SELECT id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at FROM payment_refund WHERE id = $1
+SELECT id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked FROM payment_refund WHERE id = $1
 `
 
 func (q *Queries) GetPaymentRefund(ctx context.Context, id pgtype.UUID) (PaymentRefund, error) {
@@ -104,14 +151,67 @@ func (q *Queries) GetPaymentRefund(ctx context.Context, id pgtype.UUID) (Payment
 		&i.CompletedAt,
 		&i.CanceledAt,
 		&i.CreatedAt,
+		&i.Kind,
+		&i.NoticeID,
+		&i.RevokeEntitlement,
+		&i.EntitlementRevoked,
+	)
+	return i, err
+}
+
+const insertPaymentNoticeRefund = `-- name: InsertPaymentNoticeRefund :one
+INSERT INTO payment_refund (kind, notice_id, amount, currency, status, reason, external_ref, recorded_by)
+VALUES ('notice_refund', $1, $2, $3, 'recorded', $4, $5, $6)
+RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked
+`
+
+type InsertPaymentNoticeRefundParams struct {
+	NoticeID    pgtype.UUID `json:"notice_id"`
+	Amount      int64       `json:"amount"`
+	Currency    string      `json:"currency"`
+	Reason      string      `json:"reason"`
+	ExternalRef string      `json:"external_ref"`
+	RecordedBy  string      `json:"recorded_by"`
+}
+
+// A refund of a transfer no paid order owns. It has no order.
+func (q *Queries) InsertPaymentNoticeRefund(ctx context.Context, arg InsertPaymentNoticeRefundParams) (PaymentRefund, error) {
+	row := q.db.QueryRow(ctx, insertPaymentNoticeRefund,
+		arg.NoticeID,
+		arg.Amount,
+		arg.Currency,
+		arg.Reason,
+		arg.ExternalRef,
+		arg.RecordedBy,
+	)
+	var i PaymentRefund
+	err := row.Scan(
+		&i.ID,
+		&i.OrderID,
+		&i.Amount,
+		&i.Currency,
+		&i.Status,
+		&i.Reason,
+		&i.ExternalRef,
+		&i.RecordedBy,
+		&i.CompletedBy,
+		&i.CanceledBy,
+		&i.RecordedAt,
+		&i.CompletedAt,
+		&i.CanceledAt,
+		&i.CreatedAt,
+		&i.Kind,
+		&i.NoticeID,
+		&i.RevokeEntitlement,
+		&i.EntitlementRevoked,
 	)
 	return i, err
 }
 
 const insertPaymentRefund = `-- name: InsertPaymentRefund :one
-INSERT INTO payment_refund (order_id, amount, currency, status, reason, external_ref, recorded_by)
-VALUES ($1, $2, $3, 'recorded', $4, $5, $6)
-RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at
+INSERT INTO payment_refund (kind, order_id, amount, currency, status, reason, external_ref, recorded_by)
+VALUES ('order_refund', $1, $2, $3, 'recorded', $4, $5, $6)
+RETURNING id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked
 `
 
 type InsertPaymentRefundParams struct {
@@ -148,12 +248,59 @@ func (q *Queries) InsertPaymentRefund(ctx context.Context, arg InsertPaymentRefu
 		&i.CompletedAt,
 		&i.CanceledAt,
 		&i.CreatedAt,
+		&i.Kind,
+		&i.NoticeID,
+		&i.RevokeEntitlement,
+		&i.EntitlementRevoked,
 	)
 	return i, err
 }
 
+const listPaymentRefundsOfNotice = `-- name: ListPaymentRefundsOfNotice :many
+SELECT id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked FROM payment_refund WHERE kind = 'notice_refund' AND notice_id = $1 ORDER BY recorded_at ASC, id ASC
+`
+
+func (q *Queries) ListPaymentRefundsOfNotice(ctx context.Context, noticeID pgtype.UUID) ([]PaymentRefund, error) {
+	rows, err := q.db.Query(ctx, listPaymentRefundsOfNotice, noticeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PaymentRefund{}
+	for rows.Next() {
+		var i PaymentRefund
+		if err := rows.Scan(
+			&i.ID,
+			&i.OrderID,
+			&i.Amount,
+			&i.Currency,
+			&i.Status,
+			&i.Reason,
+			&i.ExternalRef,
+			&i.RecordedBy,
+			&i.CompletedBy,
+			&i.CanceledBy,
+			&i.RecordedAt,
+			&i.CompletedAt,
+			&i.CanceledAt,
+			&i.CreatedAt,
+			&i.Kind,
+			&i.NoticeID,
+			&i.RevokeEntitlement,
+			&i.EntitlementRevoked,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPaymentRefundsOfOrder = `-- name: ListPaymentRefundsOfOrder :many
-SELECT id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at FROM payment_refund WHERE order_id = $1 ORDER BY recorded_at ASC, id ASC
+SELECT id, order_id, amount, currency, status, reason, external_ref, recorded_by, completed_by, canceled_by, recorded_at, completed_at, canceled_at, created_at, kind, notice_id, revoke_entitlement, entitlement_revoked FROM payment_refund WHERE kind = 'order_refund' AND order_id = $1 ORDER BY recorded_at ASC, id ASC
 `
 
 func (q *Queries) ListPaymentRefundsOfOrder(ctx context.Context, orderID pgtype.UUID) ([]PaymentRefund, error) {
@@ -180,6 +327,10 @@ func (q *Queries) ListPaymentRefundsOfOrder(ctx context.Context, orderID pgtype.
 			&i.CompletedAt,
 			&i.CanceledAt,
 			&i.CreatedAt,
+			&i.Kind,
+			&i.NoticeID,
+			&i.RevokeEntitlement,
+			&i.EntitlementRevoked,
 		); err != nil {
 			return nil, err
 		}
@@ -204,9 +355,18 @@ func (q *Queries) MarkBillingOrderRefunded(ctx context.Context, id pgtype.UUID) 
 	return result.RowsAffected(), nil
 }
 
+const markPaymentRefundEntitlementRevoked = `-- name: MarkPaymentRefundEntitlementRevoked :exec
+UPDATE payment_refund SET entitlement_revoked = true WHERE id = $1
+`
+
+func (q *Queries) MarkPaymentRefundEntitlementRevoked(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, markPaymentRefundEntitlementRevoked, id)
+	return err
+}
+
 const sumCompletedPaymentRefundsOfOrder = `-- name: SumCompletedPaymentRefundsOfOrder :one
 SELECT COALESCE(SUM(amount), 0)::bigint FROM payment_refund
-WHERE order_id = $1 AND status = 'completed'
+WHERE kind = 'order_refund' AND order_id = $1 AND status = 'completed'
 `
 
 func (q *Queries) SumCompletedPaymentRefundsOfOrder(ctx context.Context, orderID pgtype.UUID) (int64, error) {
@@ -216,9 +376,21 @@ func (q *Queries) SumCompletedPaymentRefundsOfOrder(ctx context.Context, orderID
 	return column_1, err
 }
 
+const sumLivePaymentRefundsOfNotice = `-- name: SumLivePaymentRefundsOfNotice :one
+SELECT COALESCE(SUM(amount), 0)::bigint FROM payment_refund
+WHERE kind = 'notice_refund' AND notice_id = $1 AND status IN ('recorded', 'completed')
+`
+
+func (q *Queries) SumLivePaymentRefundsOfNotice(ctx context.Context, noticeID pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, sumLivePaymentRefundsOfNotice, noticeID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const sumLivePaymentRefundsOfOrder = `-- name: SumLivePaymentRefundsOfOrder :one
 SELECT COALESCE(SUM(amount), 0)::bigint FROM payment_refund
-WHERE order_id = $1 AND status IN ('recorded', 'completed')
+WHERE kind = 'order_refund' AND order_id = $1 AND status IN ('recorded', 'completed')
 `
 
 // Recorded and completed refunds count against the order's total; canceled ones do not.

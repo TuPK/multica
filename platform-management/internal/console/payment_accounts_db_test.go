@@ -193,4 +193,9 @@ func TestDBPaymentAccountFlowShowsNoNumberAnywhere(t *testing.T) {
 			t.Errorf("payment_account.%s audit rows = %d, want 1", action, n)
 		}
 	}
+	// Each account action records the address without its port and a request id.
+	if n := f.count(`SELECT count(*) FROM audit_event WHERE target_type = 'payment_account' AND target_id = $1
+		AND (ip <> '192.0.2.1' OR length(request_id) <> 32)`, id); n != 0 {
+		t.Errorf("%d payment account audit rows lack the client address or a request id", n)
+	}
 }

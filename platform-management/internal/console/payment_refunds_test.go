@@ -17,8 +17,11 @@ const (
 
 // fakeRefunds answers the refund routes without a database. err, when set, is every answer.
 type fakeRefunds struct {
-	err   error
-	calls []string
+	err      error
+	calls    []string
+	lastNew  refund.NewRefund
+	lastDone refund.CompleteInput
+	result   refund.Result
 }
 
 func (f *fakeRefunds) row(status string) refund.Refund {
@@ -30,14 +33,18 @@ func (f *fakeRefunds) List(_ context.Context, _ string) ([]refund.Refund, error)
 	return []refund.Refund{f.row("recorded")}, f.err
 }
 
-func (f *fakeRefunds) Record(_ context.Context, _ refund.Actor, _ string, _ refund.NewRefund) (refund.Refund, error) {
+func (f *fakeRefunds) Record(_ context.Context, _ refund.Actor, _ string, in refund.NewRefund) (refund.Refund, error) {
 	f.calls = append(f.calls, "record")
+	f.lastNew = in
 	return f.row("recorded"), f.err
 }
 
-func (f *fakeRefunds) Complete(_ context.Context, _ refund.Actor, _, _ string) (refund.Result, error) {
+func (f *fakeRefunds) Complete(_ context.Context, _ refund.Actor, _ string, in refund.CompleteInput) (refund.Result, error) {
 	f.calls = append(f.calls, "complete")
-	return refund.Result{Refund: f.row("completed")}, f.err
+	f.lastDone = in
+	res := f.result
+	res.Refund = f.row("completed")
+	return res, f.err
 }
 
 func (f *fakeRefunds) Cancel(_ context.Context, _ refund.Actor, _ string) (refund.Refund, error) {
@@ -83,4 +90,42 @@ func TestRefundRoutesMapRefusalsToTheirCodes(t *testing.T) {
 	wantCode(t, e.do(billID, "GET", "/api/platform/orders/not-a-uuid/refunds", ""), 400, "invalid_id")
 	wantCode(t, e.do(billID, "POST", "/api/platform/refunds/not-a-uuid/cancel", ""), 400, "invalid_id")
 	wantCode(t, e.do(billID, "POST", post, `{"amount":1,"reason":"r","bank_account":"123"}`), 400, "invalid_body")
+}
+
+// The notice route records a notice refund, and its refusals keep their codes.
+func TestNoticeRefundRouteRecordsTheNoticeKind(t *testing.T) {
+	e := newEnv(t)
+	path := "/api/platform/payment-notices/" + refundOrderID + "/refunds"
+	wantUnknownRoute(t, e.do(suppID, "POST", path, `{"amount":1,"reason":"r"}`))
+	wantStatus(t, e.do(billID, "POST", path, `{"amount":1000,"reason":"r"}`), 201)
+	if e.refunds.lastNew.Kind != refund.KindNotice || e.refunds.lastNew.Amount != 1000 {
+		t.Fatalf("Record input = %+v, want a notice refund of 1000", e.refunds.lastNew)
+	}
+	wantStatus(t, e.do(billID, "POST", "/api/platform/orders/"+refundOrderID+"/refunds", `{"amount":1000,"reason":"r"}`), 201)
+	if e.refunds.lastNew.Kind != refund.KindOrder {
+		t.Fatalf("the order route recorded kind %q", e.refunds.lastNew.Kind)
+	}
+	for _, code := range []string{refund.CodeNoticeNotRefundable, refund.CodeExceedsNotice} {
+		e.refunds.err = &refund.Error{Status: http.StatusConflict, Code: code, Message: "x"}
+		wantCode(t, e.do(billID, "POST", path, `{"amount":1000,"reason":"r"}`), 409, code)
+	}
+}
+
+// complete passes revoke_entitlement through and answers what the service did.
+func TestCompleteRefundPassesTheRevokeChoice(t *testing.T) {
+	e := newEnv(t)
+	path := "/api/platform/refunds/" + refundID + "/complete"
+	e.refunds.result = refund.Result{OrderRefunded: true, EntitlementRevoked: true}
+	rec := e.do(billID, "POST", path, `{"external_ref":"R"}`)
+	wantStatus(t, rec, 200)
+	if got := decodeJSON(t, rec); got["entitlement_revoked"] != true || got["order_refunded"] != true {
+		t.Fatalf("answer = %v", got)
+	}
+	if e.refunds.lastDone.RevokeEntitlement != nil {
+		t.Fatalf("an absent revoke_entitlement must reach the service as nil (default true)")
+	}
+	wantStatus(t, e.do(billID, "POST", path, `{"revoke_entitlement":false,"revoke_reason":"goodwill"}`), 200)
+	if v := e.refunds.lastDone.RevokeEntitlement; v == nil || *v || e.refunds.lastDone.KeepReason != "goodwill" {
+		t.Fatalf("service input = %+v", e.refunds.lastDone)
+	}
 }

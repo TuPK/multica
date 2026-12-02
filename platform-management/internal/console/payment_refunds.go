@@ -8,20 +8,23 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/refund"
 )
 
-// Refunds of paid orders. The system moves no money: staff send the refund through the
-// bank and these routes record it, then mark it completed with the transfer reference.
+// Refunds of paid orders and of payment notices that no paid order owns. The system moves
+// no money: staff send the refund through the bank and these routes record it, then mark
+// it completed with the transfer reference.
 
 // PaymentRefunds is the refund service of the console. *refund.Service is one.
 type PaymentRefunds interface {
 	List(ctx context.Context, orderID string) ([]refund.Refund, error)
 	Record(ctx context.Context, by refund.Actor, orderID string, in refund.NewRefund) (refund.Refund, error)
-	Complete(ctx context.Context, by refund.Actor, refundID, externalRef string) (refund.Result, error)
+	Complete(ctx context.Context, by refund.Actor, refundID string, in refund.CompleteInput) (refund.Result, error)
 	Cancel(ctx context.Context, by refund.Actor, refundID string) (refund.Refund, error)
 }
 
 type refundJSON struct {
 	ID          string  `json:"id"`
-	OrderID     string  `json:"order_id"`
+	Kind        string  `json:"kind"`
+	OrderID     *string `json:"order_id"`
+	NoticeID    *string `json:"notice_id"`
 	Amount      int64   `json:"amount"`
 	Currency    string  `json:"currency"`
 	Status      string  `json:"status"`
@@ -30,13 +33,24 @@ type refundJSON struct {
 	RecordedAt  string  `json:"recorded_at"`
 	CompletedAt *string `json:"completed_at"`
 	CanceledAt  *string `json:"canceled_at"`
+
+	RevokeEntitlement  bool `json:"revoke_entitlement"`
+	EntitlementRevoked bool `json:"entitlement_revoked"`
 }
 
 func toRefundJSON(r refund.Refund) refundJSON {
 	return refundJSON{
-		ID: r.ID, OrderID: r.OrderID, Amount: r.Amount, Currency: r.Currency, Status: r.Status, Reason: r.Reason,
+		ID: r.ID, Kind: r.Kind, OrderID: nonEmpty(r.OrderID), NoticeID: nonEmpty(r.NoticeID), Amount: r.Amount, Currency: r.Currency, Status: r.Status, Reason: r.Reason,
 		ExternalRef: r.ExternalRef, RecordedAt: ts(r.RecordedAt), CompletedAt: tsPtr(r.CompletedAt), CanceledAt: tsPtr(r.CanceledAt),
+		RevokeEntitlement: r.RevokeEntitlement, EntitlementRevoked: r.EntitlementRevoked,
 	}
+}
+
+func nonEmpty(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 type recordRefundBody struct {
@@ -45,8 +59,11 @@ type recordRefundBody struct {
 	ExternalRef string `json:"external_ref"`
 }
 
+// completeRefundBody: revoke_entitlement defaults to true; false needs revoke_reason.
 type completeRefundBody struct {
-	ExternalRef string `json:"external_ref"`
+	ExternalRef       string `json:"external_ref"`
+	RevokeEntitlement *bool  `json:"revoke_entitlement"`
+	RevokeReason      string `json:"revoke_reason"`
 }
 
 func (h *Handler) failRefund(w http.ResponseWriter, r *http.Request, op string, err error) {
@@ -75,7 +92,7 @@ func (h *Handler) refundActor(w http.ResponseWriter, r *http.Request) (refund.Ac
 		h.fail(w, r, "resolve staff actor", err)
 		return refund.Actor{}, false
 	}
-	return refund.Actor{ID: a.ID, Label: a.Email}, true
+	return refund.Actor{ID: a.ID, Label: a.Email, Origin: originOf(r)}, true
 }
 
 func (h *Handler) listOrderRefunds(w http.ResponseWriter, r *http.Request) {
@@ -96,7 +113,16 @@ func (h *Handler) listOrderRefunds(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) recordRefund(w http.ResponseWriter, r *http.Request) {
-	id, ok := h.refundIDParam(w, r, "order")
+	h.recordRefundOf(w, r, refund.KindOrder, "order")
+}
+
+// recordNoticeRefund records a refund of a payment notice that has no paid order.
+func (h *Handler) recordNoticeRefund(w http.ResponseWriter, r *http.Request) {
+	h.recordRefundOf(w, r, refund.KindNotice, "notice")
+}
+
+func (h *Handler) recordRefundOf(w http.ResponseWriter, r *http.Request, kind, what string) {
+	id, ok := h.refundIDParam(w, r, what)
 	if !ok {
 		return
 	}
@@ -109,7 +135,7 @@ func (h *Handler) recordRefund(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	row, err := h.Refunds.Record(r.Context(), by, id, refund.NewRefund{Amount: body.Amount, Reason: body.Reason, ExternalRef: body.ExternalRef})
+	row, err := h.Refunds.Record(r.Context(), by, id, refund.NewRefund{Kind: kind, Amount: body.Amount, Reason: body.Reason, ExternalRef: body.ExternalRef})
 	if err != nil {
 		h.failRefund(w, r, "record refund", err)
 		return
@@ -133,12 +159,17 @@ func (h *Handler) completeRefund(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.Refunds.Complete(r.Context(), by, id, body.ExternalRef)
+	res, err := h.Refunds.Complete(r.Context(), by, id, refund.CompleteInput{
+		ExternalRef: body.ExternalRef, RevokeEntitlement: body.RevokeEntitlement, KeepReason: body.RevokeReason,
+	})
 	if err != nil {
 		h.failRefund(w, r, "complete refund", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"refund": toRefundJSON(res.Refund), "order_refunded": res.OrderRefunded})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"refund": toRefundJSON(res.Refund), "order_refunded": res.OrderRefunded,
+		"entitlement_revoked": res.EntitlementRevoked, "revocation_skipped": nonEmpty(res.RevocationSkipped),
+	})
 }
 
 func (h *Handler) cancelRefund(w http.ResponseWriter, r *http.Request) {

@@ -41,11 +41,11 @@ func (s *Service) Verify(ctx context.Context, by Actor, id, number string) (matc
 			return fmt.Errorf("read payment account: %w", err)
 		}
 		match = s.cipher.fingerprintEqual(number, row.Fingerprint)
-		return s.record(ctx, tx, audit.Entry{
+		return s.record(ctx, tx, by.Origin.Apply(audit.Entry{
 			ActorType: audit.ActorStaff, ActorID: by.ID, ActorLabel: by.Label,
 			Action: audit.ActionPaymentAccountVerified, TargetType: "payment_account", TargetID: row.ID.String(),
 			Detail: map[string]any{"payment_account_id": row.ID.String(), "version": row.Version, "match": match},
-		})
+		}))
 	})
 	if err != nil {
 		return false, err

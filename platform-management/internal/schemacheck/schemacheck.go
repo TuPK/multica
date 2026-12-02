@@ -72,6 +72,7 @@ var Required = []string{
 	"1172_payment_refund_id_uidx",                // payment_refund: unique index on id
 	"1173_payment_refund_order_idx",              // payment_refund: index on order_id
 	"1174_platform_payment_account_verification", // platform_payment_account: test transfer columns
+	"1175_payment_refund_kind",                   // payment_refund: kind, notice_id, revoke flags; order_id nullable
 	"651_platform_account",                       // platform_account: table
 	"652_platform_account_user_idx",              // platform_account: unique index on user_id
 	"653_platform_account_status_idx",            // platform_account: partial index on status

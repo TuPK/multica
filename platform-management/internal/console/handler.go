@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"time"
 
@@ -200,6 +201,7 @@ func routeTable() []routeSpec {
 			http.MethodGet:  (*Handler).listOrderRefunds,
 			http.MethodPost: (*Handler).recordRefund,
 		}},
+		{base + "/payment-notices/{id}/refunds", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).recordNoticeRefund}},
 		{base + "/refunds/{id}/complete", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).completeRefund}},
 		{base + "/refunds/{id}/cancel", staff.ActionPaymentRefundManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).cancelRefund}},
 		{base + "/payment-notices", staff.ActionPaymentsManage, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listPaymentNotices}},
@@ -467,6 +469,19 @@ func (h *Handler) currentActor(r *http.Request) (actor, error) {
 		return actor{}, err
 	}
 	return actor{ID: id.UserID, Email: email, Role: id.Role}, nil
+}
+
+// originOf is where the request came from, for the audit row: the client address without
+// its port, the user agent cut to 200 characters and a request id (X-Request-Id when it is
+// a short token, otherwise a random one).
+func originOf(r *http.Request) audit.Origin {
+	ip := platformauth.ClientAddr(r)
+	if ip == "" {
+		if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+			ip = host
+		}
+	}
+	return audit.NewOrigin(ip, r.UserAgent(), r.Header.Get("X-Request-Id"))
 }
 
 // staffEntry fills the actor fields of an audit entry.

@@ -75,6 +75,9 @@ func invalid(msg string) *Error { return refuse(http.StatusBadRequest, CodeInval
 type Actor struct {
 	ID    string
 	Label string
+	// Origin is where the request came from; it fills the ip, user agent and request id of
+	// the audit row. It may be zero.
+	Origin audit.Origin
 }
 
 // NewAccount is the input of a new version. It holds the whole number and the
@@ -614,11 +617,11 @@ func entry(by Actor, action string, a PaymentAccount, oldFingerprint string, has
 	for k, v := range extra {
 		detail[k] = v
 	}
-	return audit.Entry{
+	return by.Origin.Apply(audit.Entry{
 		ActorType: audit.ActorStaff, ActorID: by.ID, ActorLabel: by.Label,
 		Action: action, TargetType: "payment_account", TargetID: a.ID, TargetLabel: a.String(),
 		Detail: detail,
-	}
+	})
 }
 
 func parseUUID(s string) (pgtype.UUID, error) {

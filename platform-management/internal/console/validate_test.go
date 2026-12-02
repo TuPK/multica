@@ -318,6 +318,7 @@ func TestRouteRoles(t *testing.T) {
 		"/api/platform/orders/{id}/confirm":                           billingAdmin,
 		"/api/platform/orders/{id}/cancel":                            billingAdmin,
 		"/api/platform/orders/{id}/refunds":                           billingAdmin,
+		"/api/platform/payment-notices/{id}/refunds":                  billingAdmin,
 		"/api/platform/refunds/{id}/complete":                         billingAdmin,
 		"/api/platform/refunds/{id}/cancel":                           billingAdmin,
 		"/api/platform/payment-notices":                               billingAdmin,
