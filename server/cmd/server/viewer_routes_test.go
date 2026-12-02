@@ -102,6 +102,7 @@ var viewerWriteExceptions = map[string]string{
 	"PATCH /api/me/onboarding":                           "the caller's onboarding state",
 	"POST /api/me/onboarding/cloud-waitlist":             "the caller's waitlist entry",
 	"POST /api/me/onboarding/complete":                   "the caller's onboarding state",
+	"POST /api/me/onboarding/complete-expired":           "the caller's onboarding state",
 	"POST /api/me/whats-new/seen":                        "the caller's what's-new state",
 	"POST /api/me/consents":                              "the caller's consent records",
 	"POST /api/me/deletion":                              "the caller's own account deletion",

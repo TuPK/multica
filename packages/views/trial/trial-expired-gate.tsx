@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useAuthStore } from "@delegora/core/auth";
+import { completeOnboardingAfterTrialExpiry } from "@delegora/core/onboarding";
 import { paths, useCurrentWorkspace, useWorkspaceSlug } from "@delegora/core/paths";
+import type { Workspace } from "@delegora/core/types";
 import { Button } from "@delegora/ui/components/ui/button";
 import {
   Dialog,
@@ -34,8 +37,10 @@ interface TrialExpiredGateProps {
  * Blocking popup for an account whose trial ended with no paid plan (server:
  * user.trial_expired). It cannot be dismissed. With a workspace open it shows the
  * workspace billing tab, so the plan can be bought here. With none open it shows
- * the create-workspace step, and after that workspace is created it opens the
- * billing tab for it. The popup closes on the next profile read after a paid plan
+ * the create-workspace step. After that workspace is created, the account's
+ * onboarding is marked done (its questionnaire cannot run while the account is
+ * refused, and workspace routes send an un-onboarded account to /onboarding),
+ * then the billing tab of the workspace opens. The popup closes on the next profile read after a paid plan
  * is active. The server refuses the account's other requests in the same state.
  */
 export function TrialExpiredGate({ overlayOpen = false }: TrialExpiredGateProps) {
@@ -96,24 +101,35 @@ function UpgradeBody() {
 
 /**
  * No workspace is open: the account has nothing to buy a plan for yet. The
- * create step is the existing onboarding one; its new workspace opens the
- * billing tab, where the plan is chosen.
+ * create step is the existing onboarding one. Its new workspace completes the
+ * account's onboarding and opens the billing tab, where the plan is chosen.
+ * If the completion fails after the workspace was created, the step offers that
+ * workspace to open again instead of a second create.
  */
 function CreateWorkspaceBody() {
   const { t } = useT("billing");
   const logout = useLogout();
   const navigation = useNavigation();
+  const [created, setCreated] = useState<Workspace | null>(null);
+
+  const openBilling = async (workspace: Workspace) => {
+    try {
+      await completeOnboardingAfterTrialExpiry(workspace.id);
+    } catch {
+      setCreated(workspace);
+      toast.error(t(($) => $.trial_expired.create_complete_failed));
+      return;
+    }
+    navigation.push(`${paths.workspace(workspace.slug).settings()}?tab=billing`);
+  };
+
   return (
     <>
       <DialogHeader>
         <DialogTitle>{t(($) => $.trial_expired.create_title)}</DialogTitle>
         <DialogDescription>{t(($) => $.trial_expired.create_description)}</DialogDescription>
       </DialogHeader>
-      <StepWorkspace
-        onCreated={(workspace) => {
-          navigation.push(`${paths.workspace(workspace.slug).settings()}?tab=billing`);
-        }}
-      />
+      <StepWorkspace existing={created} onCreated={openBilling} />
       <DialogFooter>
         <SignOutButton onSignOut={logout} />
       </DialogFooter>

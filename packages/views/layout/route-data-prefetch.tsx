@@ -195,10 +195,17 @@ export function RouteDataPrefetch({
   );
 }
 
-/** `RouteDataPrefetch` for the app shell, scoped to the open workspace and user. */
+/**
+ * `RouteDataPrefetch` for the app shell, scoped to the open workspace and user.
+ * An account whose trial ended sees only the upgrade popup, and the server
+ * refuses every request the billing tab does not make. The shell then reads
+ * neither the member list (guest check) nor warms any page.
+ */
 export function ShellRouteDataPrefetch({ children }: { children: ReactNode }) {
-  const wsId = useCurrentWorkspace()?.id;
+  const currentWsId = useCurrentWorkspace()?.id;
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const trialExpired = useAuthStore((s) => s.user?.trial_expired === true);
+  const wsId = trialExpired ? undefined : currentWsId;
   const guest = useIsGuest(wsId);
   return (
     <RouteDataPrefetch wsId={wsId} userId={userId} guest={guest}>

@@ -9,7 +9,7 @@ import { AuditEventPageSchema, EMPTY_AUDIT_EVENT_PAGE, type AuditEventPage } fro
 import { auditQueryString, type AuditFilters, type AuditPageParams } from "../audit/params";
 import { WorkspaceOrderSchema, WorkspaceOrderUsageSchema } from "../billing/workspace-orders-schemas";
 import type { WorkspaceOrder, WorkspaceOrderBuyer, WorkspaceOrderUsage } from "../billing/workspace-orders-types";
-import { RunQueuePreviewSchema, RunQueueWaitSchema } from "./schemas";
+import { EMPTY_USER, RunQueuePreviewSchema, RunQueueWaitSchema, UserSchema } from "./schemas";
 import type { ListIssueWorkflowTemplatesResponse } from "../types/issue-workflow";
 import type { RoomWorkflowCheck, RoomWorkflowCheckParams, RoomWorkflowPolicy } from "../types/room-workflow";
 import { RoomWorkflowCheckSchema, RoomWorkflowPolicyResponseSchema } from "./schemas";
@@ -18,7 +18,7 @@ import type { UpdateResearchSettingsInput } from "../types/research";
 import { AddMemberGroupMembersResponseSchema, MemberGroupDetailSchema, MemberGroupListSchema, MemberGroupSchema, MyPermissionsSchema, PermissionCatalogueSchema, emptyGroup, type MemberGroup, type MemberGroupDetail, type MyPermissions } from "../groups/schema";
 import { EMPTY_COMPANY_FLOOR, EMPTY_COMPANY_FLOOR_LIST, EMPTY_COMPANY_SEATS_RESPONSE, CompanyFloorListSchema, CompanyFloorSchema, CompanySeatsResponseSchema, AssignSquadProjectResponseSchema, EMPTY_ASSIGN_SQUAD_PROJECT_RESPONSE } from "../company/schemas";
 import type { CreateCompanyFloorRequest, CompanyFloor, CompanySeatAssignment, CompanySeatsResponse, UpdateCompanyFloorRequest, AssignSquadProjectRequest, AssignSquadProjectResponse } from "../company/types";
-import type { Issue, RunQueuePreview, RunQueueSetting, RunQueueWait, Workspace, SkillSummary, RuntimeQuickstartRequest, IssueWorkflow, IssueWorkflowWriteRequest, IssueWorkflowDryRunResponse, ListIssueWorkflowUsageResponse, Autopilot, AutopilotTrigger, AutopilotRun, AutopilotQuotaUsage, CreateAutopilotRequest, UpdateAutopilotRequest, CreateAutopilotTriggerRequest, UpdateAutopilotTriggerRequest, ListAutopilotsResponse, CronPreviewResponse, GetAutopilotResponse, AutopilotCollaboratorsResponse, ListAutopilotRunsResponse, ListWebhookDeliveriesResponse, WebhookDelivery, IssuePullRequestsResponse, IssueEnvironmentsResponse, IssueEnvironmentAction, IssueEnvironmentCommand, StartIssueEnvironmentRequest, IssuePullRequestSummariesResponse, ListGitHubInstallationsResponse, ListGitHubRepositoriesResponse, GitHubConnectResponse, ListVCSConnectionsResponse, ConnectVCSRequest, ConnectVCSResponse, ListLarkInstallationsResponse, BeginLarkInstallResponse, LarkInstallStatusResponse, RedeemLarkBindingTokenResponse, ComposioToolkit, ComposioConnection, ComposioConnectInitResponse, AppsOverview, AppCatalogResponse, AppRule, AppToolCall, IssueAppCall, AppRequestList, TeamAppImpact, PersonalAppImpact, AppRequest, AgentApp, AppAccountScope, AppActionClass, AppActionPolicy, AppCatalogMode, UpdateAgentAppsRequest, SlackInstallation, ListSlackInstallationsResponse, RegisterSlackBYORequest, RedeemSlackBindingTokenResponse, DingTalkInstallation, ListDingTalkInstallationsResponse, ListDingTalkGroupsResponse, ListDingTalkGroupsParams, RegisterDingTalkBYORequest, RedeemDingTalkBindingTokenResponse, WecomInstallation, ListWecomInstallationsResponse, RegisterWecomBYORequest, BeginWecomInstallResponse, WecomInstallStatusResponse, Squad, SquadHandoffMode, IssueFlowState, IssueFlowTask, SquadMember, SquadMemberStatusListResponse, SquadSkill, SquadPlugin, SetSquadRuntimeResponse, WorkspaceSubscriptionUsage, IssueLimitUsage, PurchaseWorkspaceSeatsRequest, PurchaseWorkspaceSeatsResponse } from "../types";
+import type { Issue, RunQueuePreview, RunQueueSetting, RunQueueWait, Workspace, SkillSummary, RuntimeQuickstartRequest, IssueWorkflow, IssueWorkflowWriteRequest, IssueWorkflowDryRunResponse, ListIssueWorkflowUsageResponse, Autopilot, AutopilotTrigger, AutopilotRun, AutopilotQuotaUsage, CreateAutopilotRequest, UpdateAutopilotRequest, CreateAutopilotTriggerRequest, UpdateAutopilotTriggerRequest, ListAutopilotsResponse, CronPreviewResponse, GetAutopilotResponse, AutopilotCollaboratorsResponse, ListAutopilotRunsResponse, ListWebhookDeliveriesResponse, WebhookDelivery, IssuePullRequestsResponse, IssueEnvironmentsResponse, IssueEnvironmentAction, IssueEnvironmentCommand, StartIssueEnvironmentRequest, IssuePullRequestSummariesResponse, ListGitHubInstallationsResponse, ListGitHubRepositoriesResponse, GitHubConnectResponse, ListVCSConnectionsResponse, ConnectVCSRequest, ConnectVCSResponse, ListLarkInstallationsResponse, BeginLarkInstallResponse, LarkInstallStatusResponse, RedeemLarkBindingTokenResponse, ComposioToolkit, ComposioConnection, ComposioConnectInitResponse, AppsOverview, AppCatalogResponse, AppRule, AppToolCall, IssueAppCall, AppRequestList, TeamAppImpact, PersonalAppImpact, AppRequest, AgentApp, AppAccountScope, AppActionClass, AppActionPolicy, AppCatalogMode, UpdateAgentAppsRequest, SlackInstallation, ListSlackInstallationsResponse, RegisterSlackBYORequest, RedeemSlackBindingTokenResponse, DingTalkInstallation, ListDingTalkInstallationsResponse, ListDingTalkGroupsResponse, ListDingTalkGroupsParams, RegisterDingTalkBYORequest, RedeemDingTalkBindingTokenResponse, WecomInstallation, ListWecomInstallationsResponse, RegisterWecomBYORequest, BeginWecomInstallResponse, WecomInstallStatusResponse, Squad, SquadHandoffMode, IssueFlowState, IssueFlowTask, SquadMember, SquadMemberStatusListResponse, SquadSkill, SquadPlugin, SetSquadRuntimeResponse, WorkspaceSubscriptionUsage, IssueLimitUsage, PurchaseWorkspaceSeatsRequest, PurchaseWorkspaceSeatsResponse, User } from "../types";
 import type { WorkspacePendingPlanChangeCleared, WorkspaceSubscriptionCancelState } from "../types/billing";
 import type { FlowDraft, FlowValidationResponse, CompleteIssueFlowStepRequest } from "../types/flow-draft";
 import type { PackPreview } from "../types/pack";
@@ -425,6 +425,17 @@ export abstract class ForkApiMethods {
       EMPTY_QUOTA_REQUEST,
       { endpoint: "POST /api/workspaces/{id}/quota-requests" },
     );
+  }
+  // Marks onboarding done for an account whose trial ended, after it created
+  // `workspaceId`. The server refuses any other account (403 trial_not_expired).
+  async markOnboardingCompleteAfterTrialExpiry(workspaceId: string): Promise<User> {
+    const raw = await this.fetch<unknown>("/api/me/onboarding/complete-expired", {
+      method: "POST",
+      body: JSON.stringify({ workspace_id: workspaceId }),
+    });
+    return parseWithFallback(raw, UserSchema, EMPTY_USER, {
+      endpoint: "POST /api/me/onboarding/complete-expired",
+    });
   }
   // Trial extension (tenant admins and system admins). A refused request throws the
   // ApiError; errorCode() reads its stable code.

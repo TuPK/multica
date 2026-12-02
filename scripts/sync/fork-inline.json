@@ -2690,6 +2690,28 @@
      "pattern": "\\bUniqueEmail\\b"
     }
    ]
-  }
+  },
+   {
+     "id": "inline:packages/views/trial/trial-expired-gate.tsx",
+     "why": "The create-workspace step of the expired-trial popup completes onboarding before it opens the billing tab (trial-expired-gate).",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/trial/trial-expired-gate.tsx",
+         "pattern": "navigation\\.push\\(`\\$\\{paths\\.workspace\\(workspace\\.slug\\)\\.settings\\(\\)\\}\\?tab=billing`\\);"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/core/onboarding/store.ts",
+     "why": "Client call that completes onboarding for an account whose trial ended (trial-expired-gate).",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/core/onboarding/store.ts",
+         "pattern": "\\bcompleteOnboardingAfterTrialExpiry\\b"
+       }
+     ]
+   }
  ]
 }

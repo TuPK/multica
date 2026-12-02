@@ -2111,6 +2111,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		r.With(h.RequireSelf).Patch("/api/me", h.UpdateMe)
 		r.With(h.RequireTrigger).Patch("/api/me/onboarding", h.PatchOnboarding)
 		r.With(h.RequireTrigger).Post("/api/me/onboarding/complete", h.CompleteOnboarding)
+		r.With(h.RequireTrigger).Post("/api/me/onboarding/complete-expired", h.CompleteOnboardingTrialExpired)
 		r.With(h.RequireTrigger).Post("/api/me/onboarding/cloud-waitlist", h.JoinCloudWaitlist)
 		r.With(h.RequireTrigger).Post("/api/me/whats-new/seen", h.MarkWhatsNewSeen)
 		// Human-only for the same reason as /api/cli-token: a machine

@@ -1436,6 +1436,16 @@
           "path": "scripts/require-test-database.sh"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/handler/onboarding_trial_fork.go",
+      "why": "Endpoint that marks onboarding done for an account whose trial ended, after it created a workspace; without it the account cannot leave /onboarding to buy a plan (trial-expired-gate).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/onboarding_trial_fork.go"
+        }
+      ]
     }
   ]
 }

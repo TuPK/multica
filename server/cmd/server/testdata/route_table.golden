@@ -772,6 +772,7 @@ POST /api/me/mfa/disable mw=15 github.com/TuPK/multica/server/internal/handler.(
 POST /api/me/mfa/enroll mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).EnrollMFA-fm
 POST /api/me/onboarding/cloud-waitlist mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).JoinCloudWaitlist-fm
 POST /api/me/onboarding/complete mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).CompleteOnboarding-fm
+POST /api/me/onboarding/complete-expired mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).CompleteOnboardingTrialExpired-fm
 POST /api/me/sessions/revoke-all mw=15 github.com/TuPK/multica/server/cmd/server.NewRouterWithOptions.func10.(*Handler).RevokeAllSessions.12
 POST /api/me/star-prompt/claim mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).ClaimStarPromptShowing-fm
 POST /api/me/star-prompt/starred mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).MarkStarPromptStarred-fm

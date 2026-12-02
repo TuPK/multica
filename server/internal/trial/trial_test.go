@@ -45,6 +45,11 @@ func TestExempt(t *testing.T) {
 		{http.MethodGet, "/api/workspaces", true},
 		{http.MethodPost, "/api/workspaces", true},
 		{http.MethodDelete, "/api/workspaces", false},
+		// Onboarding completion for the workspace the expired account just created.
+		{http.MethodPost, "/api/me/onboarding/complete-expired", true},
+		{http.MethodGet, "/api/me/onboarding/complete-expired", false},
+		{http.MethodPost, "/api/me/onboarding/complete", false},
+		{http.MethodPatch, "/api/me/onboarding", false},
 		// The upgrade flow, workspace side.
 		{http.MethodGet, ws + "/permissions/me", true},
 		{http.MethodGet, ws + "/plans", true},

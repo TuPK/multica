@@ -565,6 +565,7 @@
     "description": "Elige un plan para seguir usando Delegora. El acceso se restablece cuando un plan de pago esté activo.",
     "sign_out": "Cerrar sesión",
     "create_title": "Crea un espacio de trabajo para elegir un plan",
-    "create_description": "Los planes se compran para un espacio de trabajo. Crea uno y elige un plan para él."
+    "create_description": "Los planes se compran para un espacio de trabajo. Crea uno y elige un plan para él.",
+    "create_complete_failed": "El espacio de trabajo se creó, pero la configuración no terminó. Ábrelo de nuevo para continuar."
   }
 }

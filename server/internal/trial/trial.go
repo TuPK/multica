@@ -28,6 +28,8 @@ const (
 const (
 	// CodeExpired refuses a request of an account whose trial ended without a paid plan.
 	CodeExpired = "trial_expired"
+	// CodeNotExpired refuses a request only an expired account may make: the account's trial is running, has no end, or a paid plan covers it.
+	CodeNotExpired = "trial_not_expired"
 	// CodeExtensionForbidden refuses an extension by an actor with no right to extend trials.
 	CodeExtensionForbidden = "trial_extension_forbidden"
 	// CodeExtensionNeedsBusiness refuses an extension in a workspace that is not a verified business account.
@@ -49,6 +51,7 @@ var ExemptRoutes = []struct{ Method, Pattern string }{
 	{http.MethodGet, "/api/me"},
 	{http.MethodGet, "/api/workspaces"},
 	{http.MethodPost, "/api/workspaces"},
+	{http.MethodPost, "/api/me/onboarding/complete-expired"},
 	{http.MethodGet, "/api/workspaces/{id}/permissions/me"},
 	{http.MethodGet, "/api/workspaces/{id}/plans"},
 	{http.MethodGet, "/api/workspaces/{id}/orders"},
@@ -67,14 +70,18 @@ var ExemptRoutes = []struct{ Method, Pattern string }{
 // Exempt reports whether a request may pass an expired account. Only the requests
 // the upgrade flow makes are exempt: the account's profile, the workspace list
 // and creation (a user with no workspace creates one, then buys a plan in it),
-// the workspace's own permissions, and the billing reads and writes that choose
-// and pay for a plan. Usage, seats, portal, cancel, resume, and reconcile stay
+// the onboarding completion for that new workspace (its handler refuses an
+// account whose trial has not expired), the workspace's own permissions, and
+// the billing reads and writes that choose and pay for a plan. Usage, seats, portal, cancel, resume, and reconcile stay
 // refused. Each exempt route is registered in cmd/server (trial exemption test).
 func Exempt(method, path string) bool {
 	if method == http.MethodGet && path == "/api/me" {
 		return true
 	}
 	if path == "/api/workspaces" && (method == http.MethodGet || method == http.MethodPost) {
+		return true
+	}
+	if method == http.MethodPost && path == "/api/me/onboarding/complete-expired" {
 		return true
 	}
 	parts := strings.Split(strings.Trim(path, "/"), "/")

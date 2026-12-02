@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithI18n as render } from "../test/i18n";
 
 const authState = vi.hoisted(() => ({
@@ -11,6 +11,7 @@ const authState = vi.hoisted(() => ({
 const mockRefreshMe = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const mockLogout = vi.hoisted(() => vi.fn());
 const mockPush = vi.hoisted(() => vi.fn());
+const mockCompleteOnboarding = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock("@delegora/core/auth", () => ({
   useAuthStore: Object.assign(
@@ -28,6 +29,9 @@ vi.mock("@delegora/core/paths", async (importOriginal) => ({
   useCurrentWorkspace: () => authState.workspace,
   useWorkspaceSlug: () => authState.slug,
 }));
+vi.mock("@delegora/core/onboarding", () => ({
+  completeOnboardingAfterTrialExpiry: mockCompleteOnboarding,
+}));
 vi.mock("../auth/use-logout", () => ({
   useLogout: () => mockLogout,
 }));
@@ -40,8 +44,8 @@ vi.mock("../settings/components/billing-tab", () => ({
 }));
 // The existing create step; the stub reports a created workspace the way the real one does.
 vi.mock("../onboarding/steps/step-workspace", () => ({
-  StepWorkspace: ({ onCreated }: { onCreated: (ws: { slug: string }) => void }) => (
-    <button type="button" onClick={() => onCreated({ slug: "new-ws" })}>
+  StepWorkspace: ({ onCreated }: { onCreated: (ws: { id: string; slug: string }) => void }) => (
+    <button type="button" onClick={() => onCreated({ id: "ws-new", slug: "new-ws" })}>
       Create workspace step
     </button>
   ),
@@ -57,6 +61,7 @@ describe("TrialExpiredGate", () => {
     mockRefreshMe.mockClear();
     mockLogout.mockClear();
     mockPush.mockClear();
+    mockCompleteOnboarding.mockClear();
   });
 
   afterEach(() => {
@@ -106,14 +111,15 @@ describe("TrialExpiredGate", () => {
     expect(screen.queryByText("Billing plans marker")).toBeNull();
   });
 
-  it("after the workspace is created, opens its billing tab", () => {
+  it("after the workspace is created, completes onboarding for it and opens its billing tab", async () => {
     authState.user = { id: "user-1", trial_expired: true };
     authState.slug = null;
     authState.workspace = null;
     render(<TrialExpiredGate />);
 
     fireEvent.click(screen.getByRole("button", { name: "Create workspace step" }));
-    expect(mockPush).toHaveBeenCalledWith("/new-ws/settings?tab=billing");
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/new-ws/settings?tab=billing"));
+    expect(mockCompleteOnboarding).toHaveBeenCalledWith("ws-new");
   });
 
   it("stays out of the way while a shell overlay is creating the workspace", () => {

@@ -565,6 +565,7 @@
     "description": "Choose a plan to keep using Delegora. Access returns when a paid plan is active.",
     "sign_out": "Sign out",
     "create_title": "Create a workspace to choose a plan",
-    "create_description": "A plan is bought for a workspace. Create one, then choose a plan for it."
+    "create_description": "A plan is bought for a workspace. Create one, then choose a plan for it.",
+    "create_complete_failed": "The workspace was created, but setup did not finish. Open it again to continue."
   }
 }

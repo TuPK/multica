@@ -552,6 +552,7 @@
     "description": "Chọn gói để tiếp tục sử dụng Delegora. Quyền truy cập sẽ được mở lại khi gói trả phí đang hoạt động.",
     "sign_out": "Đăng xuất",
     "create_title": "Tạo workspace để chọn gói",
-    "create_description": "Gói được mua cho từng workspace. Hãy tạo một workspace, rồi chọn gói cho workspace đó."
+    "create_description": "Gói được mua cho từng workspace. Hãy tạo một workspace, rồi chọn gói cho workspace đó.",
+    "create_complete_failed": "Workspace đã được tạo nhưng chưa thiết lập xong. Hãy mở lại workspace để tiếp tục."
   }
 }

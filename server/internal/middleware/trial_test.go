@@ -70,6 +70,8 @@ func TestRequireTrialActive(t *testing.T) {
 		{"expired trial may not extend trials", &fakeTrialLookup{endsAt: past}, http.MethodPost, "/api/trial-extensions", http.StatusForbidden, false},
 		{"expired trial may choose a plan", &fakeTrialLookup{endsAt: past}, http.MethodPost, "/api/cloud-subscriptions/checkout-sessions", http.StatusOK, true},
 		{"expired trial may read its own permissions", &fakeTrialLookup{endsAt: past}, http.MethodGet, "/api/workspaces/11111111-1111-1111-1111-111111111111/permissions/me", http.StatusOK, true},
+		{"expired trial may complete onboarding for its new workspace", &fakeTrialLookup{endsAt: past}, http.MethodPost, "/api/me/onboarding/complete-expired", http.StatusOK, true},
+		{"expired trial may not use the regular onboarding completion", &fakeTrialLookup{endsAt: past}, http.MethodPost, "/api/me/onboarding/complete", http.StatusForbidden, false},
 		{"expired trial may not read cloud usage", &fakeTrialLookup{endsAt: past}, http.MethodGet, "/api/cloud-subscriptions/usage", http.StatusForbidden, false},
 		{"expired trial may not cancel a subscription", &fakeTrialLookup{endsAt: past}, http.MethodPost, "/api/cloud-subscriptions/cancel", http.StatusForbidden, false},
 		{"lookup failure fails closed", &fakeTrialLookup{endsErr: errors.New("db down")}, http.MethodGet, "/api/issues", http.StatusInternalServerError, false},

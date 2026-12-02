@@ -67,6 +67,21 @@ export async function completeOnboarding(
 }
 
 /**
+ * Finalize onboarding for an account whose trial has ended, right after it
+ * created `workspaceId`. Such an account cannot pass the questionnaire (the
+ * server refuses its other requests), so this is the only way it reaches
+ * /<slug>/* routes, which are gated on `onboarded_at`. The server refuses an
+ * account that is not expired. The auth store is refreshed before returning so
+ * the workspace layout gate sees the new `onboarded_at`.
+ */
+export async function completeOnboardingAfterTrialExpiry(
+  workspaceId: string,
+): Promise<void> {
+  await api.markOnboardingCompleteAfterTrialExpiry(workspaceId);
+  await useAuthStore.getState().refreshMe();
+}
+
+/**
  * Records interest in cloud runtimes. Pure side effect — does NOT
  * complete onboarding; the user still has to pick a real Step 3
  * path (CLI with a detected runtime) or Skip to move on.

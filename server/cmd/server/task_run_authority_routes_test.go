@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
 	"github.com/TuPK/multica/server/internal/analytics"
 	"github.com/TuPK/multica/server/internal/events"
 	"github.com/TuPK/multica/server/internal/realtime"
 	dbfx "github.com/TuPK/multica/server/internal/testutil"
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 )
 
 // A task token authenticates as its runtime owner. These tests put the
@@ -308,16 +308,17 @@ func TestEveryAccountRouteRefusesRunsTheOwnerDidNotStart(t *testing.T) {
 	db := f.db
 
 	selfRoutes := map[string]bool{
-		"PUT /api/workspaces/{id}/pin":           true,
-		"PUT /api/issue-view-preferences":        true,
-		"GET /api/issue-view-preferences":        true,
-		"POST /api/issue-views/":                 true,
-		"POST /api/workspaces/":                  true,
-		"PATCH /api/me":                          true,
-		"POST /api/me/whats-new/seen":            true,
-		"PATCH /api/me/onboarding":               true,
-		"POST /api/me/onboarding/complete":       true,
-		"POST /api/me/onboarding/cloud-waitlist": true,
+		"PUT /api/workspaces/{id}/pin":             true,
+		"PUT /api/issue-view-preferences":          true,
+		"GET /api/issue-view-preferences":          true,
+		"POST /api/issue-views/":                   true,
+		"POST /api/workspaces/":                    true,
+		"PATCH /api/me":                            true,
+		"POST /api/me/whats-new/seen":              true,
+		"PATCH /api/me/onboarding":                 true,
+		"POST /api/me/onboarding/complete":         true,
+		"POST /api/me/onboarding/complete-expired": true,
+		"POST /api/me/onboarding/cloud-waitlist":   true,
 	}
 	routes := f.walk(t, func(method, pattern string) bool {
 		for _, prefix := range []string{"/api/pins", "/api/notification-preferences", "/api/chat/pinned-agents"} {
