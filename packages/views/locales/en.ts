@@ -33,6 +33,7 @@ import enDurable from "./en/durable.json";
 import enCompany from "./en/company.json";
 import enWorkflow from "./en/workflow.json";
 import enSignup from "./en/signup.json";
+import enSimple from "./en/simple.json";
 
 const resources: LocaleResources = {
   docs: enDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: enCompany,
   workflow: enWorkflow,
   signup: enSignup,
+  simple: enSimple,
 };
 
 export default resources;

@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "首页",
+    "jobs_heading": "你想完成什么工作？",
+    "profession_teacher": "教师",
+    "profession_real_estate": "房产经纪人",
+    "no_machine_title": "尚未连接工作电脑",
+    "no_machine_action": "连接电脑",
+    "other_task_title": "需要处理其他事务？",
+    "other_task_placeholder": "输入或说出你需要的事...",
+    "other_task_action": "询问 Mika"
+  },
+  "profession_picker": {
+    "title": "你的职业是什么？",
+    "teacher": "教师",
+    "real_estate": "房产经纪人",
+    "skip": "跳过",
+    "save_failed": "无法保存你的选择"
+  },
+  "job_card": {
+    "no_personal_data": "请勿填写学生或借款人的个人资料"
+  },
+  "job_form": {
+    "assumption_hint": "已预填默认值；可修改，且将作为假设记录。",
+    "attachments_label": "附加文件或图片",
+    "attach_button": "附加文件或图片",
+    "uploading": "正在上传文件...",
+    "upload_failed": "无法上传 {{filename}}",
+    "attached_file": "附件 {{index}}",
+    "remove_attachment": "移除附件",
+    "start": "开始",
+    "starting": "正在准备...",
+    "cancel": "关闭",
+    "retry": "重试",
+    "no_machine_title": "尚未连接工作电脑",
+    "no_machine_action": "连接电脑",
+    "quota_error": "此项工作还需要 {{needed}} 位助手（当前已用 {{used}}/{{limit}}）。",
+    "install_failed_title": "助手团队尚未安装完成",
+    "install_failed_squad": "助手团队",
+    "install_failed_workflow": "工作流程",
+    "install_failed_sources": "示例资料",
+    "install_failed_generic": "助手团队的部分内容尚未就绪。",
+    "create_failed_title": "未能创建工作"
+  },
+  "recent_tasks": {
+    "heading": "最近的工作",
+    "view_all": "查看全部"
+  },
+  "state": {
+    "working": "进行中",
+    "waiting_machine": "等待电脑",
+    "needs_you": "等待你确认",
+    "done": "已完成",
+    "cancelled": "已取消"
+  }
+}

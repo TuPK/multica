@@ -33,6 +33,7 @@ import ruDurable from "./ru/durable.json";
 import ruCompany from "./ru/company.json";
 import ruWorkflow from "./ru/workflow.json";
 import ruSignup from "./ru/signup.json";
+import ruSimple from "./ru/simple.json";
 
 const resources: LocaleResources = {
   docs: ruDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: ruCompany,
   workflow: ruWorkflow,
   signup: ruSignup,
+  simple: ruSimple,
 };
 
 export default resources;

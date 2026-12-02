@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "Inicio",
+    "jobs_heading": "¿Qué trabajo quieres hacer?",
+    "profession_teacher": "Docente",
+    "profession_real_estate": "Agente inmobiliario",
+    "no_machine_title": "Aún no hay ningún equipo conectado",
+    "no_machine_action": "Conectar equipo",
+    "other_task_title": "¿Necesitas otra cosa?",
+    "other_task_placeholder": "Escribe o dicta lo que necesitas...",
+    "other_task_action": "Preguntar a Mika"
+  },
+  "profession_picker": {
+    "title": "¿A qué te dedicas?",
+    "teacher": "Docente",
+    "real_estate": "Agente inmobiliario",
+    "skip": "Omitir",
+    "save_failed": "No se pudo guardar tu elección"
+  },
+  "job_card": {
+    "no_personal_data": "No introduzcas datos personales de alumnos ni de solicitantes"
+  },
+  "job_form": {
+    "assumption_hint": "Completado con un valor predeterminado; se puede editar y queda registrado como supuesto.",
+    "attachments_label": "Archivos o imágenes adjuntos",
+    "attach_button": "Adjuntar archivo o imagen",
+    "uploading": "Subiendo archivo...",
+    "upload_failed": "No se pudo subir {{filename}}",
+    "attached_file": "Archivo adjunto {{index}}",
+    "remove_attachment": "Quitar adjunto",
+    "start": "Comenzar",
+    "starting": "Preparando...",
+    "cancel": "Cerrar",
+    "retry": "Reintentar",
+    "no_machine_title": "Aún no hay ningún equipo conectado",
+    "no_machine_action": "Conectar equipo",
+    "quota_error": "Se necesitan {{needed}} asistentes más para esta tarea (en uso {{used}}/{{limit}}).",
+    "install_failed_title": "No se pudo terminar de preparar el equipo de asistentes",
+    "install_failed_squad": "Equipo de asistentes",
+    "install_failed_workflow": "Flujo",
+    "install_failed_sources": "Material de ejemplo",
+    "install_failed_generic": "Una parte del equipo de asistentes aún no está lista.",
+    "create_failed_title": "No se pudo crear la tarea"
+  },
+  "recent_tasks": {
+    "heading": "Tareas recientes",
+    "view_all": "Ver todo"
+  },
+  "state": {
+    "working": "En curso",
+    "waiting_machine": "Esperando equipo",
+    "needs_you": "Te espera",
+    "done": "Listo",
+    "cancelled": "Cancelado"
+  }
+}

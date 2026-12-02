@@ -33,6 +33,7 @@ import koDurable from "./ko/durable.json";
 import koCompany from "./ko/company.json";
 import koWorkflow from "./ko/workflow.json";
 import koSignup from "./ko/signup.json";
+import koSimple from "./ko/simple.json";
 
 const resources: LocaleResources = {
   docs: koDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: koCompany,
   workflow: koWorkflow,
   signup: koSignup,
+  simple: koSimple,
 };
 
 export default resources;

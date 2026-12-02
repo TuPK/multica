@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "Accueil",
+    "jobs_heading": "Que souhaitez-vous faire ?",
+    "profession_teacher": "Enseignant",
+    "profession_real_estate": "Agent immobilier",
+    "no_machine_title": "Aucun ordinateur de travail connecté",
+    "no_machine_action": "Connecter un ordinateur",
+    "other_task_title": "Besoin d'autre chose ?",
+    "other_task_placeholder": "Écrivez ou dictez votre demande...",
+    "other_task_action": "Demander à Mika"
+  },
+  "profession_picker": {
+    "title": "Quel est votre métier ?",
+    "teacher": "Enseignant",
+    "real_estate": "Agent immobilier",
+    "skip": "Ignorer",
+    "save_failed": "Impossible d'enregistrer votre choix"
+  },
+  "job_card": {
+    "no_personal_data": "Ne saisissez aucune donnée personnelle d'élèves ou d'emprunteurs"
+  },
+  "job_form": {
+    "assumption_hint": "Pré-rempli par défaut ; modifiable et consigné comme hypothèse.",
+    "attachments_label": "Fichiers ou images joints",
+    "attach_button": "Joindre un fichier ou une image",
+    "uploading": "Envoi du fichier...",
+    "upload_failed": "Impossible d'envoyer {{filename}}",
+    "attached_file": "Pièce jointe {{index}}",
+    "remove_attachment": "Retirer la pièce jointe",
+    "start": "Démarrer",
+    "starting": "Préparation...",
+    "cancel": "Fermer",
+    "retry": "Réessayer",
+    "no_machine_title": "Aucun ordinateur de travail connecté",
+    "no_machine_action": "Connecter un ordinateur",
+    "quota_error": "Il faut {{needed}} assistants supplémentaires pour cette tâche (actuellement {{used}}/{{limit}} utilisés).",
+    "install_failed_title": "L'équipe d'assistants n'a pas fini d'être préparée",
+    "install_failed_squad": "Équipe d'assistants",
+    "install_failed_workflow": "Parcours",
+    "install_failed_sources": "Documents modèles",
+    "install_failed_generic": "Une partie de l'équipe d'assistants n'est pas encore prête.",
+    "create_failed_title": "Impossible de démarrer la tâche"
+  },
+  "recent_tasks": {
+    "heading": "Tâches récentes",
+    "view_all": "Tout voir"
+  },
+  "state": {
+    "working": "En cours",
+    "waiting_machine": "En attente d'ordinateur",
+    "needs_you": "À vérifier",
+    "done": "Terminé",
+    "cancelled": "Annulé"
+  }
+}

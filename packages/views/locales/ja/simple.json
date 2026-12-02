@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "ホーム",
+    "jobs_heading": "どの作業を進めますか？",
+    "profession_teacher": "教員",
+    "profession_real_estate": "不動産仲介",
+    "no_machine_title": "作業用のパソコンがまだ接続されていません",
+    "no_machine_action": "パソコンを接続",
+    "other_task_title": "別の作業が必要ですか？",
+    "other_task_placeholder": "必要な作業を入力または音声で伝えてください...",
+    "other_task_action": "Mika に相談"
+  },
+  "profession_picker": {
+    "title": "ご職業をお選びください",
+    "teacher": "教員",
+    "real_estate": "不動産仲介",
+    "skip": "スキップ",
+    "save_failed": "選択を保存できませんでした"
+  },
+  "job_card": {
+    "no_personal_data": "生徒や借入人の個人情報は入力しないでください"
+  },
+  "job_form": {
+    "assumption_hint": "既定値が入力済みです。変更でき、仮定として記録されます。",
+    "attachments_label": "添付ファイル・画像",
+    "attach_button": "ファイルまたは画像を添付",
+    "uploading": "ファイルをアップロード中...",
+    "upload_failed": "{{filename}} をアップロードできませんでした",
+    "attached_file": "添付ファイル {{index}}",
+    "remove_attachment": "添付ファイルを削除",
+    "start": "開始",
+    "starting": "準備中...",
+    "cancel": "閉じる",
+    "retry": "再試行",
+    "no_machine_title": "作業用のパソコンがまだ接続されていません",
+    "no_machine_action": "パソコンを接続",
+    "quota_error": "この作業にはさらに {{needed}} 人のアシスタントが必要です（現在 {{used}}/{{limit}} 使用中）。",
+    "install_failed_title": "アシスタントチームの準備を完了できませんでした",
+    "install_failed_squad": "アシスタントチーム",
+    "install_failed_workflow": "進行手順",
+    "install_failed_sources": "サンプル資料",
+    "install_failed_generic": "アシスタントチームの一部の準備が完了していません。",
+    "create_failed_title": "作業を開始できませんでした"
+  },
+  "recent_tasks": {
+    "heading": "最近の作業",
+    "view_all": "すべて見る"
+  },
+  "state": {
+    "working": "作業中",
+    "waiting_machine": "パソコン待ち",
+    "needs_you": "確認待ち",
+    "done": "完了",
+    "cancelled": "キャンセル"
+  }
+}

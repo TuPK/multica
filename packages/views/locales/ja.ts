@@ -33,6 +33,7 @@ import jaDurable from "./ja/durable.json";
 import jaCompany from "./ja/company.json";
 import jaWorkflow from "./ja/workflow.json";
 import jaSignup from "./ja/signup.json";
+import jaSimple from "./ja/simple.json";
 
 const resources: LocaleResources = {
   docs: jaDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: jaCompany,
   workflow: jaWorkflow,
   signup: jaSignup,
+  simple: jaSimple,
 };
 
 export default resources;

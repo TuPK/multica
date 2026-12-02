@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "Главная",
+    "jobs_heading": "Какую задачу вы хотите выполнить?",
+    "profession_teacher": "Учитель",
+    "profession_real_estate": "Риэлтор",
+    "no_machine_title": "Рабочий компьютер ещё не подключён",
+    "no_machine_action": "Подключить компьютер",
+    "other_task_title": "Нужно что-то ещё?",
+    "other_task_placeholder": "Напишите или продиктуйте, что нужно сделать...",
+    "other_task_action": "Спросить Mika"
+  },
+  "profession_picker": {
+    "title": "Чем вы занимаетесь?",
+    "teacher": "Учитель",
+    "real_estate": "Риэлтор",
+    "skip": "Пропустить",
+    "save_failed": "Не удалось сохранить выбор"
+  },
+  "job_card": {
+    "no_personal_data": "Не вводите личные данные учеников или заёмщиков"
+  },
+  "job_form": {
+    "assumption_hint": "Заполнено по умолчанию; можно изменить, и это будет отмечено как допущение.",
+    "attachments_label": "Прикреплённые файлы и изображения",
+    "attach_button": "Прикрепить файл или фото",
+    "uploading": "Загрузка файла...",
+    "upload_failed": "Не удалось загрузить {{filename}}",
+    "attached_file": "Вложение {{index}}",
+    "remove_attachment": "Удалить вложение",
+    "start": "Начать",
+    "starting": "Подготовка...",
+    "cancel": "Закрыть",
+    "retry": "Повторить",
+    "no_machine_title": "Рабочий компьютер ещё не подключён",
+    "no_machine_action": "Подключить компьютер",
+    "quota_error": "Для этой задачи требуется ещё {{needed}} помощников (занято {{used}} из {{limit}}).",
+    "install_failed_title": "Не удалось завершить настройку команды помощников",
+    "install_failed_squad": "Команда помощников",
+    "install_failed_workflow": "Порядок работы",
+    "install_failed_sources": "Примеры материалов",
+    "install_failed_generic": "Часть команды помощников ещё не готова.",
+    "create_failed_title": "Не удалось создать задачу"
+  },
+  "recent_tasks": {
+    "heading": "Недавние дела",
+    "view_all": "Показать все"
+  },
+  "state": {
+    "working": "В работе",
+    "waiting_machine": "Ожидает компьютер",
+    "needs_you": "Ждёт вас",
+    "done": "Готово",
+    "cancelled": "Отменено"
+  }
+}

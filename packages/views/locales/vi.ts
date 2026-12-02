@@ -33,6 +33,7 @@ import viDurable from "./vi/durable.json";
 import viCompany from "./vi/company.json";
 import viWorkflow from "./vi/workflow.json";
 import viSignup from "./vi/signup.json";
+import viSimple from "./vi/simple.json";
 
 const resources: LocaleResources = {
   docs: viDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: viCompany,
   workflow: viWorkflow,
   signup: viSignup,
+  simple: viSimple,
 };
 
 export default resources;

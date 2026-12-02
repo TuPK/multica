@@ -33,6 +33,7 @@ import frDurable from "./fr/durable.json";
 import frCompany from "./fr/company.json";
 import frWorkflow from "./fr/workflow.json";
 import frSignup from "./fr/signup.json";
+import frSimple from "./fr/simple.json";
 
 const resources: LocaleResources = {
   docs: frDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: frCompany,
   workflow: frWorkflow,
   signup: frSignup,
+  simple: frSimple,
 };
 
 export default resources;

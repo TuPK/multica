@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "首頁",
+    "jobs_heading": "你想完成什麼工作？",
+    "profession_teacher": "教師",
+    "profession_real_estate": "不動產經紀人",
+    "no_machine_title": "尚未連接工作電腦",
+    "no_machine_action": "連接電腦",
+    "other_task_title": "需要處理其他事務？",
+    "other_task_placeholder": "輸入或說出你需要的事...",
+    "other_task_action": "詢問 Mika"
+  },
+  "profession_picker": {
+    "title": "你的職業是什麼？",
+    "teacher": "教師",
+    "real_estate": "不動產經紀人",
+    "skip": "略過",
+    "save_failed": "無法儲存你的選擇"
+  },
+  "job_card": {
+    "no_personal_data": "請勿填寫學生或借款人的個人資料"
+  },
+  "job_form": {
+    "assumption_hint": "已預填預設值；可修改，且將作為假設記錄。",
+    "attachments_label": "附加檔案或圖片",
+    "attach_button": "附加檔案或圖片",
+    "uploading": "正在上傳檔案...",
+    "upload_failed": "無法上傳 {{filename}}",
+    "attached_file": "附件 {{index}}",
+    "remove_attachment": "移除附件",
+    "start": "開始",
+    "starting": "正在準備...",
+    "cancel": "關閉",
+    "retry": "重試",
+    "no_machine_title": "尚未連接工作電腦",
+    "no_machine_action": "連接電腦",
+    "quota_error": "此項工作還需要 {{needed}} 位助手（目前已用 {{used}}/{{limit}}）。",
+    "install_failed_title": "助手團隊尚未安裝完成",
+    "install_failed_squad": "助手團隊",
+    "install_failed_workflow": "工作流程",
+    "install_failed_sources": "範例資料",
+    "install_failed_generic": "助手團隊的部分內容尚未就緒。",
+    "create_failed_title": "未能建立工作"
+  },
+  "recent_tasks": {
+    "heading": "最近的工作",
+    "view_all": "查看全部"
+  },
+  "state": {
+    "working": "進行中",
+    "waiting_machine": "等待電腦",
+    "needs_you": "等待你確認",
+    "done": "已完成",
+    "cancelled": "已取消"
+  }
+}

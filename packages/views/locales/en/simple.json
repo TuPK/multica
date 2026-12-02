@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "Home",
+    "jobs_heading": "What would you like to get done?",
+    "profession_teacher": "Teacher",
+    "profession_real_estate": "Real estate broker",
+    "no_machine_title": "No work machine connected yet",
+    "no_machine_action": "Connect a machine",
+    "other_task_title": "Need something else?",
+    "other_task_placeholder": "Type or speak what you need...",
+    "other_task_action": "Ask Mika"
+  },
+  "profession_picker": {
+    "title": "What do you do?",
+    "teacher": "Teacher",
+    "real_estate": "Real estate broker",
+    "skip": "Skip",
+    "save_failed": "Could not save your choice"
+  },
+  "job_card": {
+    "no_personal_data": "Do not enter personal data of students or borrowers"
+  },
+  "job_form": {
+    "assumption_hint": "Pre-filled with a default; editable and recorded as an assumption.",
+    "attachments_label": "Attached files or images",
+    "attach_button": "Attach file or image",
+    "uploading": "Uploading file...",
+    "upload_failed": "Could not upload {{filename}}",
+    "attached_file": "Attached file {{index}}",
+    "remove_attachment": "Remove attachment",
+    "start": "Start",
+    "starting": "Preparing...",
+    "cancel": "Close",
+    "retry": "Retry",
+    "no_machine_title": "No work machine connected yet",
+    "no_machine_action": "Connect a machine",
+    "quota_error": "Need {{needed}} more assistants for this task (currently using {{used}}/{{limit}}).",
+    "install_failed_title": "Could not finish setting up the assistant team",
+    "install_failed_squad": "Assistant team",
+    "install_failed_workflow": "Workflow",
+    "install_failed_sources": "Starter materials",
+    "install_failed_generic": "Part of the assistant team is not ready yet.",
+    "create_failed_title": "Could not start the task"
+  },
+  "recent_tasks": {
+    "heading": "Recent tasks",
+    "view_all": "View all"
+  },
+  "state": {
+    "working": "Working",
+    "waiting_machine": "Waiting for machine",
+    "needs_you": "Needs you",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  }
+}

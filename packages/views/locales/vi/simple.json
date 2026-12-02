@@ -1,0 +1,56 @@
+{
+  "home": {
+    "title": "Trang chủ",
+    "jobs_heading": "Bạn muốn làm việc gì?",
+    "profession_teacher": "Giáo viên",
+    "profession_real_estate": "Môi giới bất động sản",
+    "no_machine_title": "Chưa có máy làm việc",
+    "no_machine_action": "Kết nối máy",
+    "other_task_title": "Bạn cần việc khác?",
+    "other_task_placeholder": "Nhập hoặc nói việc bạn cần...",
+    "other_task_action": "Hỏi Mika"
+  },
+  "profession_picker": {
+    "title": "Bạn làm nghề gì?",
+    "teacher": "Giáo viên",
+    "real_estate": "Môi giới bất động sản",
+    "skip": "Bỏ qua",
+    "save_failed": "Không thể lưu lựa chọn"
+  },
+  "job_card": {
+    "no_personal_data": "Không nhập thông tin cá nhân của học sinh hoặc người vay"
+  },
+  "job_form": {
+    "assumption_hint": "Đã điền sẵn mặc định; có thể sửa và sẽ được ghi là giả định.",
+    "attachments_label": "Tệp hoặc ảnh đính kèm",
+    "attach_button": "Đính kèm tệp hoặc ảnh",
+    "uploading": "Đang tải tệp lên...",
+    "upload_failed": "Không thể tải tệp {{filename}}",
+    "attached_file": "Tệp đính kèm {{index}}",
+    "remove_attachment": "Xóa tệp đính kèm",
+    "start": "Bắt đầu",
+    "starting": "Đang chuẩn bị...",
+    "cancel": "Đóng",
+    "retry": "Thử lại",
+    "no_machine_title": "Chưa có máy làm việc",
+    "no_machine_action": "Kết nối máy",
+    "quota_error": "Cần thêm {{needed}} trợ lý cho việc này (hiện dùng {{used}}/{{limit}}).",
+    "install_failed_title": "Chưa cài xong đội trợ lý",
+    "install_failed_squad": "Đội trợ lý",
+    "install_failed_workflow": "Quy trình",
+    "install_failed_sources": "Tài liệu mẫu",
+    "install_failed_generic": "Một phần của đội trợ lý chưa sẵn sàng.",
+    "create_failed_title": "Chưa tạo được việc"
+  },
+  "recent_tasks": {
+    "heading": "Việc gần đây",
+    "view_all": "Xem tất cả"
+  },
+  "state": {
+    "working": "Đang làm",
+    "waiting_machine": "Đang chờ máy",
+    "needs_you": "Chờ bạn",
+    "done": "Xong",
+    "cancelled": "Đã hủy"
+  }
+}

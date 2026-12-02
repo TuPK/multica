@@ -33,6 +33,7 @@ import zhHansDurable from "./zh-Hans/durable.json";
 import zhHansCompany from "./zh-Hans/company.json";
 import zhHansWorkflow from "./zh-Hans/workflow.json";
 import zhHansSignup from "./zh-Hans/signup.json";
+import zhHansSimple from "./zh-Hans/simple.json";
 
 const resources: LocaleResources = {
   docs: zhHansDocs,
@@ -69,6 +70,7 @@ const resources: LocaleResources = {
   company: zhHansCompany,
   workflow: zhHansWorkflow,
   signup: zhHansSignup,
+  simple: zhHansSimple,
 };
 
 export default resources;

@@ -35,6 +35,7 @@
     "./trial/trial-expired-gate": "./trial/trial-expired-gate.tsx",
     "./modals/create-issue": "./modals/create-issue.tsx",
     "./my-issues": "./my-issues/index.ts",
+    "./simple": "./simple/index.ts",
     "./company": "./company/index.ts",
     "./workflow": "./workflow/index.ts",
     "./pipeline": "./pipeline/index.ts",

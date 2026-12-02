@@ -36,6 +36,7 @@ import type billing from "../locales/en/billing.json";
 import type workflow from "../locales/en/workflow.json";
 import type durable from "../locales/en/durable.json";
 import type signup from "../locales/en/signup.json";
+import type simple from "../locales/en/simple.json";
 
 // Module augmentation enables i18next v26 selector API across the monorepo:
 // `t($ => $.signin.title)` resolves to the value in en/auth.json.
@@ -86,6 +87,7 @@ declare global {
     workflow: typeof workflow;
     durable: typeof durable;
     signup: typeof signup;
+    simple: typeof simple;
   }
 }
 
