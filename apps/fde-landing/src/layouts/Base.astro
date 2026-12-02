@@ -1,5 +1,6 @@
 ---
 import "../styles/fde.css";
+import "../styles/motion.css";
 
 interface Props {
   title: string;
@@ -26,9 +27,17 @@ const { title, description } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&subset=vietnamese,latin&display=swap"
       rel="stylesheet"
     />
+    <script is:inline>
+      // Marks the page for scroll reveal before first paint. Visitors who prefer
+      // reduced motion never get the `js` class, so their content is never hidden.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");
+    </script>
     <title>{title}</title>
   </head>
   <body>
     <slot />
+    <script>
+      import "../scripts/motion";
+    </script>
   </body>
 </html>
