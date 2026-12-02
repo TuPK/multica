@@ -1,0 +1,6 @@
+date,amount,description,reference
+2025-03-01,"1,234,500",CK MULABCDEFGH tu 1234500067,FT0001
+2025-03-01,500000,thanh toan mul-jkmn pqrs,FT0002
+2025-03-02,"2.000.000",chuyen khoan khong ma,FT0003
+2025-03-02,-300000,rut tien,FT0004
+2025-03-03,100000,MULCCCCCCCC,FT0005
