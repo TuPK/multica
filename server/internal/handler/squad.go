@@ -524,8 +524,9 @@ func (h *Handler) CreateSquad(w http.ResponseWriter, r *http.Request) {
 		avatarURL = pgtype.Text{String: accepted, Valid: true}
 	}
 
-	// The plan's company gates are read before the transaction; the squad takes a
-	// seat only while the plan admits one.
+	// The plan's company gates are read before the transaction. A squad that the
+	// plan has no room for, or whose seat needs a floor past the floors limit, is
+	// refused with plan_limit_reached; it is not created unseated.
 	floorQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateFloors)
 	roomQuota := h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateRooms)
 
@@ -569,7 +570,7 @@ func (h *Handler) CreateSquad(w http.ResponseWriter, r *http.Request) {
 	if seat != nil && seat.NewFloor {
 		h.publish(protocol.EventCompanyFloorCreated, workspaceID, "member", userID, map[string]any{"floor": companyFloorToResponse(seat.Floor)})
 	}
-	h.publishAgentsChanged(workspaceID, userID, changedAgents)
+	h.publishAgentsChanged(r.Context(), workspaceID, userID, changedAgents)
 	h.publish(protocol.EventSquadCreated, workspaceID, "member", userID, map[string]any{"squad": resp})
 	obsmetrics.RecordEvent(h.Analytics, h.Metrics, analytics.SquadCreated(
 		userID,
@@ -760,7 +761,7 @@ func (h *Handler) UpdateSquad(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load squad member preview")
 		return
 	}
-	h.publishAgentsChanged(workspaceID, requestUserID(r), homedAgents)
+	h.publishAgentsChanged(r.Context(), workspaceID, requestUserID(r), homedAgents)
 	h.publish(protocol.EventSquadUpdated, workspaceID, "member", requestUserID(r), map[string]any{"squad": resp})
 	for _, autopilot := range pausedAutopilots {
 		h.publish(protocol.EventAutopilotUpdated, workspaceID, "member", requestUserID(r), map[string]any{
@@ -852,7 +853,7 @@ func (h *Handler) DeleteSquad(w http.ResponseWriter, r *http.Request) {
 	}
 	h.recomputeSquadKnowledgeAccess(r, squad.WorkspaceID, squad.ID)
 
-	h.publishAgentsChanged(workspaceID, userID, rehomed)
+	h.publishAgentsChanged(r.Context(), workspaceID, userID, rehomed)
 	h.publish(protocol.EventSquadDeleted, workspaceID, "member", userID, map[string]any{
 		"squad_id":  uuidToString(squad.ID),
 		"leader_id": uuidToString(squad.LeaderID),
@@ -1211,7 +1212,7 @@ func (h *Handler) AddSquadMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if homed != nil {
-		h.publishAgentsChanged(workspaceID, requestUserID(r), []db.Agent{*homed})
+		h.publishAgentsChanged(r.Context(), workspaceID, requestUserID(r), []db.Agent{*homed})
 	}
 	if req.MemberType == "agent" {
 		h.recomputeKnowledgeAccess(r, wsUUID, memberUUID)
@@ -1340,7 +1341,7 @@ func (h *Handler) RemoveSquadMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.publishAgentsChanged(workspaceID, requestUserID(r), rehomed)
+	h.publishAgentsChanged(r.Context(), workspaceID, requestUserID(r), rehomed)
 	if req.MemberType == "agent" {
 		h.recomputeKnowledgeAccess(r, squad.WorkspaceID, memberUUID)
 	}

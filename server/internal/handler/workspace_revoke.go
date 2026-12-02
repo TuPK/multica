@@ -461,14 +461,14 @@ func (h *Handler) publishRevocation(ctx context.Context, result revocationResult
 		h.TaskService.BroadcastCancelledTasks(ctx, workspaceIDStr, cancelledTasks)
 	}
 
-	for _, agent := range slices.Concat(result.ArchivedAgents, result.Retired.ArchivedAgents) {
+	for _, agent := range h.agentToResponses(ctx, slices.Concat(result.ArchivedAgents, result.Retired.ArchivedAgents)) {
 		h.publish(protocol.EventAgentArchived, workspaceIDStr, actorType, actorIDStr, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(agent)),
+			"agent": broadcastAgentResponse(agent),
 		})
 	}
-	for _, agent := range result.Retired.TransferredAgents {
+	for _, agent := range h.agentToResponses(ctx, result.Retired.TransferredAgents) {
 		h.publish(protocol.EventAgentStatus, workspaceIDStr, actorType, actorIDStr, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(agent)),
+			"agent": broadcastAgentResponse(agent),
 		})
 	}
 	for _, ap := range result.Retired.PausedAutopilots {

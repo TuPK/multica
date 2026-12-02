@@ -1,6 +1,6 @@
 -- managed_agent_task_charge: the charge of one finished task of a metered managed
 -- agent. One row per task, enforced by the
--- unique index in migration 1153. Values are fixed when the charge is written:
+-- unique index in migration 1155. Values are fixed when the charge is written:
 -- c_vnd and rated_vnd keep the exchange rate and multiplier in force at task end.
 -- outcome is succeeded or failed; a failed task has rated_vnd = 0 but keeps its
 -- model cost. No foreign keys.

@@ -224,7 +224,7 @@ func (h *Handler) publishCompanySetup(ctx context.Context, workspaceID, userID s
 	}
 	if created.Secretary != nil {
 		h.publish(protocol.EventAgentCreated, workspaceID, "member", userID, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(*created.Secretary)),
+			"agent": broadcastAgentResponse(h.agentToResponse(ctx, *created.Secretary)),
 		})
 	}
 	if created.Squad != nil {

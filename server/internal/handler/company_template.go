@@ -133,9 +133,9 @@ func (h *Handler) publishCompanyTemplate(r *http.Request, workspaceID, userID st
 			"floor": companyFloorToResponse(f),
 		})
 	}
-	for _, a := range res.Agents {
+	for _, a := range h.agentToResponses(ctx, res.Agents) {
 		h.publish(protocol.EventAgentCreated, workspaceID, "member", userID, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(a)),
+			"agent": broadcastAgentResponse(a),
 		})
 	}
 	for _, sq := range res.Squads {

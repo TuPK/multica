@@ -1,6 +1,5 @@
--- managed_agent_period: the profit snapshot of one agent for one UTC month
---. Closing a period writes the revenue and
--- model cost once; a closed period is not recomputed. infra_cost_vnd is typed in
+-- managed_agent_period: the profit snapshot of one agent for one UTC month.
+-- Closing a period writes the revenue and model cost once; a closed period is not recomputed. infra_cost_vnd is typed in
 -- by the operator and is NULL until then; profit_vnd and the margin stay NULL
 -- until it is set. No foreign keys.
 CREATE TABLE IF NOT EXISTS managed_agent_period (

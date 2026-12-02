@@ -1133,6 +1133,9 @@ func (h *Handler) installPack(w http.ResponseWriter, r *http.Request, in install
 		}
 	}
 	fail := func(err error) {
+		if writePlanLimitReached(w, err) {
+			return
+		}
 		slog.Warn("pack install failed", append(logger.RequestAttrs(r), "error", err)...)
 		writeError(w, http.StatusInternalServerError, "failed to install the pack")
 	}
@@ -1315,7 +1318,7 @@ func (h *Handler) installPack(w http.ResponseWriter, r *http.Request, in install
 			if seat != nil && seat.NewFloor {
 				h.publish(protocol.EventCompanyFloorCreated, in.workspaceID, "member", in.userID, map[string]any{"floor": companyFloorToResponse(seat.Floor)})
 			}
-			h.publishAgentsChanged(in.workspaceID, in.userID, changedAgents)
+			h.publishAgentsChanged(r.Context(), in.workspaceID, in.userID, changedAgents)
 			h.publish(protocol.EventSquadCreated, in.workspaceID, "member", in.userID, map[string]any{"squad": resp})
 			obsmetrics.RecordEvent(h.Analytics, h.Metrics, analytics.SquadCreated(in.userID, in.workspaceID, uuidToString(squad.ID), 1))
 		}

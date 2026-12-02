@@ -206,7 +206,7 @@ func (h *Handler) checkQoderDisconnectPlan(w http.ResponseWriter, ctx context.Co
 		agents = append(agents, bound...)
 	}
 	if !activeAgentSetMatches(agents, expected) {
-		body := h.runtimeHasActiveAgentsResponse(agents)
+		body := h.runtimeHasActiveAgentsResponse(ctx, agents)
 		body["code"] = "runtime_delete_plan_changed"
 		body["error"] = "the agents on Qoder changed; please review and confirm again."
 		writeJSON(w, http.StatusConflict, body)

@@ -522,5 +522,5 @@ func getAgentResponse(t *testing.T, ctx context.Context, agentID string) AgentRe
 	if err != nil {
 		t.Fatalf("load agent %s: %v", agentID, err)
 	}
-	return testHandler.agentToResponse(agent)
+	return testHandler.agentToResponse(context.Background(), agent)
 }

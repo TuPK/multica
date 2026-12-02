@@ -315,6 +315,21 @@ func validateLocalDirectoryRef(ref json.RawMessage) (json.RawMessage, error) {
 	return out, nil
 }
 
+// errLocalDirectoryRestricted is the 400 of a local_directory resource whose path
+// is an OS root or system folder, the folders the validation route reports as
+// restricted.
+const errLocalDirectoryRestricted = "local_directory: local_path is a restricted system folder"
+
+// localDirectoryRefPath reads the local_path of a local_directory ref, or "" for
+// a ref that does not parse.
+func localDirectoryRefPath(ref json.RawMessage) string {
+	var payload localDirectoryRef
+	if err := json.Unmarshal(ref, &payload); err != nil {
+		return ""
+	}
+	return payload.LocalPath
+}
+
 // localDirectoryRefLabel reads the label carried inside a local_directory ref,
 // trimmed. Returns "" for a missing label or a ref that does not parse — the
 // callers only compare labels, so an unreadable ref behaves like an unlabeled
@@ -588,6 +603,10 @@ func (h *Handler) CreateProjectResource(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if req.ResourceType == "local_directory" && restrictedLocalDirectoryPath(localDirectoryRefPath(normalizedRef)) {
+		writeError(w, http.StatusBadRequest, errLocalDirectoryRestricted)
+		return
+	}
 
 	if conflict, err := findLocalDirectoryConflict(r.Context(), h.Queries, project.ID, req.ResourceType, normalizedRef, pgtype.UUID{}); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to check existing resources")
@@ -708,6 +727,14 @@ func (h *Handler) UpdateProjectResource(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 		nextRef = normalized
+		// A path that moves onto a restricted folder is refused like a new one. A
+		// ref that keeps its path (a label rename) passes, so an old row stays editable.
+		if existing.ResourceType == "local_directory" {
+			if next := localDirectoryRefPath(nextRef); next != localDirectoryRefPath(existing.ResourceRef) && restrictedLocalDirectoryPath(next) {
+				writeError(w, http.StatusBadRequest, errLocalDirectoryRestricted)
+				return
+			}
+		}
 	}
 
 	// Both checks read through the transaction (qtx) rather than the handler's

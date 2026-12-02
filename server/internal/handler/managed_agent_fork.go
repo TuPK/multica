@@ -22,8 +22,10 @@ import (
 // agent in a customer workspace through CreateManagedAgent, which reuses
 // CreateAgent. Every other write to a managed agent goes through the existing
 // agent routes, and canManageAgent refuses them for anyone but the operator.
-// Everything here sits behind the managed_agents flag: with the flag off no
-// managed row is read or written, and every response is what it was before.
+// What a managed agent hides and refuses follows the managed_agent row, not the
+// managed_agents flag: the enqueue trigger (migration 1161) refuses tasks from
+// the row alone, so the redaction and the write gate must see the same rows. The
+// flag only gates the operator create route.
 
 // maxManagedCreateBodyBytes bounds the operator create body. CreateAgent's own
 // limit applies to the decoded request.
@@ -67,21 +69,66 @@ func (h *Handler) managedRowFor(ctx context.Context, agentID pgtype.UUID) (db.Ma
 	return row, true, nil
 }
 
-// agentIsManaged reports whether agentID is managed. agentToResponse calls it
-// and has no request, so the lookup uses a background context. A lookup error
-// reports true: an agent that cannot be identified keeps its fields hidden.
-func (h *Handler) agentIsManaged(agentID pgtype.UUID) bool {
-	ctx := context.Background()
-	if !h.managedAgentsOn(ctx) {
-		return false
-	}
-	_, ok, err := h.managedRowFor(ctx, agentID)
-	if err != nil {
-		slog.Warn("managed agent lookup failed; hiding agent fields", "agent_id", uuidToString(agentID), "error", err)
-		return true
-	}
-	return ok
+// markManaged sets the managed state of resp from a managedRowFor result. A
+// lookup error leaves Managed false, so an ordinary agent is never reported as
+// managed, and records that the state is unknown: redaction treats an unknown
+// agent as managed, so its fields stay hidden.
+func markManaged(resp *AgentResponse, managed bool, err error) {
+	resp.Managed = managed
+	resp.managedUnknown = err != nil
 }
+
+// managedAgentSets returns the managed agent IDs of each workspace that agents
+// belong to, one query per workspace. A workspace whose query failed is absent
+// from the result and present in failed.
+func (h *Handler) managedAgentSets(ctx context.Context, agents []db.Agent) (sets map[pgtype.UUID]map[string]bool, failed map[pgtype.UUID]bool) {
+	sets = map[pgtype.UUID]map[string]bool{}
+	failed = map[pgtype.UUID]bool{}
+	for _, a := range agents {
+		if _, done := sets[a.WorkspaceID]; done || failed[a.WorkspaceID] {
+			continue
+		}
+		ids, err := h.managedAgentIDs(ctx, a.WorkspaceID)
+		if err != nil {
+			slog.Warn("managed agent lookup failed; hiding agent fields", "workspace_id", uuidToString(a.WorkspaceID), "error", err)
+			failed[a.WorkspaceID] = true
+			continue
+		}
+		sets[a.WorkspaceID] = ids
+	}
+	return sets, failed
+}
+
+// agentToResponses is agentToResponse for several agents. It reads the managed
+// rows once per workspace instead of once per agent.
+func (h *Handler) agentToResponses(ctx context.Context, agents []db.Agent) []AgentResponse {
+	sets, failed := h.managedAgentSets(ctx, agents)
+	out := make([]AgentResponse, len(agents))
+	for i, a := range agents {
+		out[i] = h.agentResponse(a)
+		if failed[a.WorkspaceID] {
+			markManaged(&out[i], false, errManagedLookupFailed)
+			continue
+		}
+		markManaged(&out[i], sets[a.WorkspaceID][uuidToString(a.ID)], nil)
+	}
+	return out
+}
+
+// agentToResponse builds the response of one agent and marks it managed from the
+// agent's managed row. A lookup error is logged and leaves the agent unmarked
+// but hidden, see markManaged.
+func (h *Handler) agentToResponse(ctx context.Context, a db.Agent) AgentResponse {
+	resp := h.agentResponse(a)
+	_, managed, err := h.managedRowFor(ctx, a.ID)
+	if err != nil {
+		slog.Warn("managed agent lookup failed; hiding agent fields", "agent_id", uuidToString(a.ID), "error", err)
+	}
+	markManaged(&resp, managed, err)
+	return resp
+}
+
+var errManagedLookupFailed = errors.New("managed agent lookup failed")
 
 // hideManagedAgentFields blanks the fields a non-operator may not read on a
 // managed agent. The JSON keys stay, so the response shape is unchanged.
@@ -102,20 +149,19 @@ func hideManagedAgentFields(resp *AgentResponse) {
 }
 
 // redactManagedAgentForViewer hides the managed fields of resp unless the request
-// is the operator's. A response that is not managed is left alone.
+// is the operator's. A response that is not managed is left alone, and one whose
+// managed state is unknown is treated as managed.
 func (h *Handler) redactManagedAgentForViewer(r *http.Request, resp *AgentResponse) {
-	if !resp.Managed || h.isManagedOperator(r) {
+	if !(resp.Managed || resp.managedUnknown) || h.isManagedOperator(r) {
 		return
 	}
 	hideManagedAgentFields(resp)
 }
 
-// managedWriteAllowed reports whether the request may change agent. A managed
-// agent changes only through the operator. A lookup error refuses the write.
+// managedWriteAllowed reports whether the request may change agent, or read the
+// configuration the operator set on it (env, MCP bindings). A managed agent
+// answers only the operator. A lookup error refuses.
 func (h *Handler) managedWriteAllowed(r *http.Request, agent db.Agent) bool {
-	if !h.managedAgentsOn(r.Context()) {
-		return true
-	}
 	_, ok, err := h.managedRowFor(r.Context(), agent.ID)
 	if err != nil {
 		slog.Warn("managed agent lookup failed; refusing write", "agent_id", uuidToString(agent.ID), "error", err)
@@ -171,6 +217,12 @@ func (h *Handler) CreateManagedAgent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid runtime_id")
 		return
 	}
+	// A managed agent runs on the operator's runtime. A runtime the customer or
+	// nobody owns would put the operator's configuration on the customer's machine.
+	if !runtime.OwnerID.Valid || !managedagent.IsOperator(uuidToString(runtime.OwnerID), h.cfg.ManagedAgentOperatorUserID) {
+		writeError(w, http.StatusForbidden, "the runtime must be owned by the managed agent operator")
+		return
+	}
 	// A managed agent runs on the operator's runtime, so the runtime must be
 	// connected before the agent exists.
 	if runtime.Status != "online" {
@@ -203,12 +255,8 @@ func (h *Handler) insertManagedAgentRow(r *http.Request, qtx *db.Queries, agent 
 }
 
 // managedRuntimeIDs returns the runtimes that back a managed agent in workspaceID.
-// It is empty while the flag is off.
 func (h *Handler) managedRuntimeIDs(ctx context.Context, workspaceID pgtype.UUID) (map[string]bool, error) {
 	ids := map[string]bool{}
-	if !h.managedAgentsOn(ctx) {
-		return ids, nil
-	}
 	refs, err := h.Queries.ListManagedAgentRefsByWorkspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
@@ -217,6 +265,18 @@ func (h *Handler) managedRuntimeIDs(ctx context.Context, workspaceID pgtype.UUID
 		ids[uuidToString(ref.RuntimeID)] = true
 	}
 	return ids, nil
+}
+
+// managedRuntimeWriteAllowed reports whether the request may change rt. A runtime
+// that backs a managed agent is the operator's: edit, delete and access changes
+// are the operator's alone. A lookup error refuses.
+func (h *Handler) managedRuntimeWriteAllowed(r *http.Request, rt db.AgentRuntime) bool {
+	managed, err := h.managedRuntimeIDs(r.Context(), rt.WorkspaceID)
+	if err != nil {
+		slog.Warn("managed runtime lookup failed; refusing write", "runtime_id", uuidToString(rt.ID), "error", err)
+		return false
+	}
+	return !managed[uuidToString(rt.ID)] || h.isManagedOperator(r)
 }
 
 // hideManagedRuntimeFields blanks the operator runtime fields a non-operator may
@@ -232,4 +292,100 @@ func hideManagedRuntimeFields(resp *AgentRuntimeResponse) {
 	resp.DeviceInfo = view.DeviceInfo
 	resp.OwnerID = view.OwnerID
 	resp.Metadata = view.Metadata
+}
+
+// maskManagedTaskUsage blanks the model of the usage rows on tasks of managed
+// agents for a viewer who is not the operator, then folds the rows of a task that
+// differ only by model. It runs after the usage is attached to resp.
+func (h *Handler) maskManagedTaskUsage(r *http.Request, workspaceID pgtype.UUID, resp []AgentTaskResponse) error {
+	hidden, err := h.hiddenManagedAgentIDs(r, workspaceID)
+	if err != nil || len(hidden) == 0 {
+		return err
+	}
+	for i := range resp {
+		if !hidden[resp[i].AgentID] {
+			continue
+		}
+		resp[i].Usage = managedagent.MaskModels(resp[i].Usage,
+			func(TaskUsageData) bool { return true },
+			func(u *TaskUsageData) { u.Model = "" },
+			func(u TaskUsageData) string { return u.Provider },
+			mergeTaskUsage)
+	}
+	return nil
+}
+
+// mergeTaskUsage adds every counter of src onto dst. A cost or credit total
+// stays absent only when neither row has one. The totals are new values, so the
+// merged row shares nothing with the rows it came from.
+func mergeTaskUsage(dst *TaskUsageData, src TaskUsageData) {
+	dst.InputTokens += src.InputTokens
+	dst.OutputTokens += src.OutputTokens
+	dst.CacheReadTokens += src.CacheReadTokens
+	dst.CacheWriteTokens += src.CacheWriteTokens
+	dst.CostUsdTicks = sumOptional(dst.CostUsdTicks, src.CostUsdTicks)
+	dst.CreditsMicros = sumOptional(dst.CreditsMicros, src.CreditsMicros)
+}
+
+func sumOptional(a, b *int64) *int64 {
+	if a == nil && b == nil {
+		return nil
+	}
+	var total int64
+	if a != nil {
+		total += *a
+	}
+	if b != nil {
+		total += *b
+	}
+	return &total
+}
+
+// Dispatch reasons for a task the managed enqueue trigger refused. They carry the
+// refusal code, so the reason a trigger reports and the code of a direct refusal
+// are the same string.
+const (
+	ReasonManagedAgentPaused             DispatchReasonCode = managedagent.CodeManagedAgentPaused
+	ReasonManagedAgentFreeTaskCapReached DispatchReasonCode = managedagent.CodeManagedAgentFreeTaskCapReached
+)
+
+// managedRefusalReason returns the dispatch reason of an enqueue refused by the
+// managed enqueue trigger, and false for any other error.
+func managedRefusalReason(err error) (DispatchReasonCode, bool) {
+	code := managedagent.RefusalCode(err)
+	return DispatchReasonCode(code), code != ""
+}
+
+// managedRefusalCode returns the refusal code of err, or "".
+func managedRefusalCode(err error) string {
+	return managedagent.RefusalCode(err)
+}
+
+// managedRefusalMessage is the English fallback shown next to a refusal code.
+func managedRefusalMessage(code DispatchReasonCode) string {
+	switch code {
+	case ReasonManagedAgentPaused:
+		return "this agent is paused"
+	case ReasonManagedAgentFreeTaskCapReached:
+		return "this agent has used its free tasks for the month"
+	default:
+		return "the run was blocked"
+	}
+}
+
+// writeManagedRefusal answers 409 with the refusal code when err is an enqueue
+// refusal of the managed trigger, and reports whether it did. The code is in
+// both "code" and "reason_code", the field clients of the other dispatch
+// refusals read.
+func writeManagedRefusal(w http.ResponseWriter, err error) bool {
+	code, ok := managedRefusalReason(err)
+	if !ok {
+		return false
+	}
+	writeJSON(w, http.StatusConflict, map[string]any{
+		"error":       managedRefusalMessage(code),
+		"code":        code,
+		"reason_code": code,
+	})
+	return true
 }

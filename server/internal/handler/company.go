@@ -177,10 +177,10 @@ func releaseHomeSquad(ctx context.Context, q *db.Queries, workspaceID, squadID, 
 
 // publishAgentsChanged tells clients that agents changed in a way that did not
 // come through UpdateAgent (home squad moves caused by squad membership).
-func (h *Handler) publishAgentsChanged(workspaceID, userID string, agents []db.Agent) {
-	for _, a := range agents {
+func (h *Handler) publishAgentsChanged(ctx context.Context, workspaceID, userID string, agents []db.Agent) {
+	for _, a := range h.agentToResponses(ctx, agents) {
 		h.publish(protocol.EventAgentStatus, workspaceID, "member", userID, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(a)),
+			"agent": broadcastAgentResponse(a),
 		})
 	}
 }

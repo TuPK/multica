@@ -382,13 +382,9 @@ func (h *Handler) GetRuntimeUsageByHour(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, resp)
 }
 
-// managedAgentIDs returns the managed agents of workspaceID. It is empty while
-// the managed_agents flag is off.
+// managedAgentIDs returns the managed agents of workspaceID.
 func (h *Handler) managedAgentIDs(ctx context.Context, workspaceID pgtype.UUID) (map[string]bool, error) {
 	ids := map[string]bool{}
-	if !h.managedAgentsOn(ctx) {
-		return ids, nil
-	}
 	refs, err := h.Queries.ListManagedAgentRefsByWorkspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
@@ -400,8 +396,8 @@ func (h *Handler) managedAgentIDs(ctx context.Context, workspaceID pgtype.UUID) 
 }
 
 // hiddenManagedAgentIDs returns the managed agents of workspaceID whose usage
-// model the viewer must not see. It returns nil for the operator and while the
-// flag is off, so callers can skip the masking.
+// model the viewer must not see. It returns nil for the operator, so callers can
+// skip the masking.
 func (h *Handler) hiddenManagedAgentIDs(r *http.Request, workspaceID pgtype.UUID) (map[string]bool, error) {
 	managed, err := h.managedAgentIDs(r.Context(), workspaceID)
 	if err != nil || len(managed) == 0 || h.isManagedOperator(r) {
@@ -868,6 +864,9 @@ func (h *Handler) updateRuntimeMaxConcurrentTasks(ctx context.Context, runtimeID
 }
 
 func (h *Handler) canEditRuntime(r *http.Request, member db.Member, rt db.AgentRuntime) bool {
+	if !h.managedRuntimeWriteAllowed(r, rt) {
+		return false
+	}
 	if roleAllowed(member.Role, "owner", "admin") {
 		return true
 	}
@@ -1315,7 +1314,7 @@ func (h *Handler) canUseRuntimeForAgent(r *http.Request, member db.Member, rt db
 // organisational actions — rename, delete — that do not hand anyone else's
 // credentials out.
 func (h *Handler) canSetRuntimeVisibility(r *http.Request, member db.Member, rt db.AgentRuntime) bool {
-	return rt.OwnerID.Valid && rt.OwnerID == member.UserID && h.requestIsUser(r, rt.OwnerID)
+	return h.managedRuntimeWriteAllowed(r, rt) && rt.OwnerID.Valid && rt.OwnerID == member.UserID && h.requestIsUser(r, rt.OwnerID)
 }
 
 type revokeRuntimeWorkspaceAccessRequest struct {
@@ -1550,12 +1549,12 @@ func (h *Handler) PublishRuntimeTeardown(ctx context.Context, res service.Runtim
 		// no longer resolvable from the task row. It is this workspace.
 		h.TaskService.BroadcastCancelledTasks(ctx, wsID, res.CancelledTasks)
 	}
-	for _, a := range res.UnboundAgents {
+	for _, a := range h.agentToResponses(ctx, res.UnboundAgents) {
 		// agent:status is the generic "this agent changed" broadcast the agent
 		// update path already uses; subscribers refresh the row and see
 		// runtime_bound=false. No agent:archived here — nothing was archived.
 		h.publish(protocol.EventAgentStatus, wsID, actorType, actorID, map[string]any{
-			"agent": broadcastAgentResponse(h.agentToResponse(a)),
+			"agent": broadcastAgentResponse(a),
 		})
 	}
 	for _, a := range res.PausedAutopilots {
@@ -1627,7 +1626,7 @@ func (h *Handler) DeleteAgentRuntime(w http.ResponseWriter, r *http.Request) {
 	// POST /runtimes/:id/unbind-agents-and-delete, which reuses the same
 	// teardown once the confirmed set is verified.
 	if len(activeAgents) > 0 {
-		writeJSON(w, http.StatusConflict, h.runtimeHasActiveAgentsResponse(activeAgents))
+		writeJSON(w, http.StatusConflict, h.runtimeHasActiveAgentsResponse(r.Context(), activeAgents))
 		return
 	}
 
@@ -1656,7 +1655,7 @@ func (h *Handler) DeleteAgentRuntime(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(activeAgents) > 0 {
-		writeJSON(w, http.StatusConflict, h.runtimeHasActiveAgentsResponse(activeAgents))
+		writeJSON(w, http.StatusConflict, h.runtimeHasActiveAgentsResponse(r.Context(), activeAgents))
 		return
 	}
 
@@ -1729,12 +1728,12 @@ func (h *Handler) DeleteAgentRuntime(w http.ResponseWriter, r *http.Request) {
 //
 // Front-end branches on `code`. The caller picks which code to send; this
 // helper just normalises the agent serialisation and the error string.
-func (h *Handler) runtimeHasActiveAgentsResponse(agents []db.Agent) map[string]any {
-	resp := make([]AgentResponse, len(agents))
-	for i, a := range agents {
+func (h *Handler) runtimeHasActiveAgentsResponse(ctx context.Context, agents []db.Agent) map[string]any {
+	resp := h.agentToResponses(ctx, agents)
+	for i := range resp {
 		// Owning a runtime does not grant access to a teammate's agent
 		// secrets; the dialog only needs the agents' identity.
-		resp[i] = broadcastAgentResponse(h.agentToResponse(a))
+		resp[i] = broadcastAgentResponse(resp[i])
 	}
 	return map[string]any{
 		"error":         "cannot delete runtime: it has active agents bound to it. Reassign them or confirm unbinding them first.",
@@ -1876,7 +1875,7 @@ func (h *Handler) UnbindAgentsAndDeleteRuntime(w http.ResponseWriter, r *http.Re
 		// shared response helper but overrides the code to a planning
 		// signal so the dialog can distinguish "you opened from a stale
 		// page" from "the plan you confirmed just changed under you".
-		body := h.runtimeHasActiveAgentsResponse(currentActive)
+		body := h.runtimeHasActiveAgentsResponse(r.Context(), currentActive)
 		body["code"] = "runtime_delete_plan_changed"
 		body["error"] = "the active agent set changed; please review and confirm again."
 		writeJSON(w, http.StatusConflict, body)

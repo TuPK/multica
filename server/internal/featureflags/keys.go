@@ -80,10 +80,11 @@ const (
 	// as off, so a newer client never offers 365 days to a server that would
 	// read days=371 as the default 30.
 	DashboardHistory365d = "dashboard_history_365d"
-	// ManagedAgents gates the managed agent surface: the operator route that creates
-	// an agent in a customer workspace, and the member-facing redaction of managed
-	// agents. Default off. While it is off the route answers 404 and no managed row
-	// is written.
+	// ManagedAgents gates the operator route that creates an agent in a customer
+	// workspace. Default off. While it is off the route answers 404 and no managed
+	// row is written. Rows that exist are enforced whatever the flag says: the
+	// member-facing redaction and the write gate follow the row, as the enqueue
+	// trigger does.
 	ManagedAgents = "managed_agents"
 	// ManagedAgentsMetering gates the per-task charge and the monthly fee of
 	// metered managed agents. Default off, so a free phase runs without writing

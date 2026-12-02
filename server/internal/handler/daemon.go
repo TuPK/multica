@@ -7028,6 +7028,10 @@ func (h *Handler) ListTasksByIssue(w http.ResponseWriter, r *http.Request) {
 		} else {
 			h.hydrateTaskUsage(r.Context(), issue.ID, resp)
 		}
+		if err := h.maskManagedTaskUsage(r, issue.WorkspaceID, resp); err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to list tasks")
+			return
+		}
 	}
 
 	if scope == "subtree" {

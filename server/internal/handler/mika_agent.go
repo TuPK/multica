@@ -268,7 +268,7 @@ func refuseArchivedMika(w http.ResponseWriter, existing db.Agent) (db.Agent, boo
 }
 
 func (h *Handler) writeMikaAgentResponse(w http.ResponseWriter, r *http.Request, agent db.Agent, workspaceID, userID, sessionTitle string, created bool) {
-	resp := h.agentToResponse(agent)
+	resp := h.agentToResponse(r.Context(), agent)
 	if err := h.enrichAgentResponseWithTargets(r.Context(), &resp, agent.ID); err != nil {
 		slog.Warn("mika agent: load invocation targets failed", append(logger.RequestAttrs(r), "error", err, "agent_id", uuidToString(agent.ID))...)
 	}

@@ -287,8 +287,7 @@ var (
 // system folder. The server refuses these before asking any daemon, so the
 // check needs no machine. Drive roots such as "D:\" are restricted too.
 func restrictedLocalDirectoryPath(p string) bool {
-	if len(p) >= 2 && p[1] == ':' && isASCIILetter(p[0]) {
-		w := strings.ToLower(strings.TrimRight(strings.ReplaceAll(p, "/", `\`), `\`))
+	if w, ok := normalizeWindowsDrivePath(p); ok {
 		if len(w) == 2 { // a drive root, e.g. "D:\"
 			return true
 		}
@@ -296,6 +295,40 @@ func restrictedLocalDirectoryPath(p string) bool {
 	}
 	clean := filepath.Clean(p)
 	return containsPathOrTree(clean, restrictedPosixExact, nil) || containsPathOrTree(clean, nil, restrictedPosixSubtrees)
+}
+
+// normalizeWindowsDrivePath returns the lower-case canonical form of a Windows
+// drive path, as the OS resolves it: either slash, repeated and trailing
+// separators, "." and ".." segments, the \\?\ prefix, and trailing dots or spaces
+// on a segment (Windows drops them) all collapse. ".." stops at the drive root.
+// The result has no trailing separator, so a drive root is just "c:". ok is false
+// when p does not start with a drive letter.
+func normalizeWindowsDrivePath(p string) (string, bool) {
+	p = strings.ReplaceAll(p, "/", `\`)
+	p = strings.TrimPrefix(strings.TrimPrefix(p, `\\?\`), `\\.\`)
+	if len(p) < 2 || p[1] != ':' || !isASCIILetter(p[0]) {
+		return "", false
+	}
+	var kept []string
+	for _, seg := range strings.Split(p[2:], `\`) {
+		switch seg {
+		case "", ".":
+			continue
+		case "..":
+			if len(kept) > 0 {
+				kept = kept[:len(kept)-1]
+			}
+			continue
+		}
+		if seg = strings.TrimRight(seg, ". "); seg != "" {
+			kept = append(kept, seg)
+		}
+	}
+	out := strings.ToLower(p[:2])
+	for _, seg := range kept {
+		out += `\` + strings.ToLower(seg)
+	}
+	return out, true
 }
 
 // containsPathOrTree reports whether p equals one of exact or is one of tree or

@@ -1032,6 +1032,9 @@ func (h *Handler) writeSourceContextError(w http.ResponseWriter, err error, limi
 	case errors.Is(err, service.ErrProjectAccessDenied):
 		status, code = http.StatusForbidden, string(ReasonProjectAccessBlocked)
 		message = dispatchBlockedFallbackMessage(ReasonProjectAccessBlocked)
+	case managedRefusalCode(err) != "":
+		status, code = http.StatusConflict, managedRefusalCode(err)
+		message = managedRefusalMessage(DispatchReasonCode(code))
 	case err == nil:
 		return
 	}

@@ -335,16 +335,28 @@ func isBlacklistedLocalPath(absPath string) (reason string, blocked bool) {
 		return fmt.Sprintf("path is a drive root %q", cleaned), true
 	}
 	for _, banned := range systemRootBlacklist() {
-		if cleaned == banned {
+		if localPathsEqual(cleaned, banned, foldLocalPathCase) {
 			return fmt.Sprintf("path is a protected system root %q", banned), true
 		}
 	}
 	if home, err := os.UserHomeDir(); err == nil {
-		if cleaned == filepath.Clean(home) {
+		if localPathsEqual(cleaned, filepath.Clean(home), foldLocalPathCase) {
 			return "path is the user's home directory", true
 		}
 	}
 	return "", false
+}
+
+// foldLocalPathCase is true where the file system ignores case, so `c:\users`
+// and `C:\Users` are one folder and the blacklist must not tell them apart.
+var foldLocalPathCase = runtime.GOOS == "windows"
+
+// localPathsEqual compares two cleaned paths, ignoring case when fold is set.
+func localPathsEqual(a, b string, fold bool) bool {
+	if fold {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }
 
 // isBlacklistedRealPath is the canonical-aware variant of
@@ -362,22 +374,22 @@ func isBlacklistedRealPath(realPath string) (reason string, blocked bool) {
 	}
 	for _, banned := range systemRootBlacklist() {
 		bannedClean := filepath.Clean(banned)
-		if realClean == bannedClean {
+		if localPathsEqual(realClean, bannedClean, foldLocalPathCase) {
 			return fmt.Sprintf("path is a protected system root %q", banned), true
 		}
 		if r, err := filepath.EvalSymlinks(banned); err == nil {
-			if filepath.Clean(r) == realClean {
+			if localPathsEqual(filepath.Clean(r), realClean, foldLocalPathCase) {
 				return fmt.Sprintf("path is a protected system root %q", banned), true
 			}
 		}
 	}
 	if home, err := os.UserHomeDir(); err == nil {
 		homeClean := filepath.Clean(home)
-		if realClean == homeClean {
+		if localPathsEqual(realClean, homeClean, foldLocalPathCase) {
 			return "path is the user's home directory", true
 		}
 		if r, err := filepath.EvalSymlinks(home); err == nil {
-			if filepath.Clean(r) == realClean {
+			if localPathsEqual(filepath.Clean(r), realClean, foldLocalPathCase) {
 				return "path is the user's home directory", true
 			}
 		}

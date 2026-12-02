@@ -175,9 +175,10 @@ func TestManagedAgentRuntimeViewerGolden(t *testing.T) {
 	}
 }
 
-// TestManagedAgentFlagOffLeavesResponsesUnchanged: with the flag off, a managed
-// row changes nothing for a member.
-func TestManagedAgentFlagOffLeavesResponsesUnchanged(t *testing.T) {
+// TestManagedAgentFlagOffStillHidesFields: the managed row decides what a member
+// sees, not the managed_agents flag, because the enqueue trigger (migration 1161)
+// acts on the row whatever the flag says.
+func TestManagedAgentFlagOffStillHidesFields(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
 	}
@@ -189,11 +190,14 @@ func TestManagedAgentFlagOffLeavesResponsesUnchanged(t *testing.T) {
 	insertManagedRowForTest(t, agentID, handlerTestRuntimeID(t), 100)
 
 	got := getManagedTestAgent(t, handlerForManagedViewer(t, managedTestOtherUser, false), agentID)
-	if got["model"] != "visible-model" {
-		t.Errorf("flag off: model = %v, want visible-model", got["model"])
+	if got["model"] != "" {
+		t.Errorf("flag off: model = %v, want blank", got["model"])
 	}
-	if _, ok := got["managed"]; ok {
-		t.Errorf("flag off: managed must be absent, got %v", got["managed"])
+	if got["managed"] != true {
+		t.Errorf("flag off: managed = %v, want true", got["managed"])
+	}
+	if op := getManagedTestAgent(t, handlerForManagedViewer(t, testUserID, false), agentID); op["model"] != "visible-model" {
+		t.Errorf("flag off, operator: model = %v, want visible-model", op["model"])
 	}
 }
 

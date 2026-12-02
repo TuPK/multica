@@ -261,19 +261,19 @@ type Handler struct {
 	Features entitlement.FeatureProvider
 	// SeatCapacity executes Cloud's pre-purchased human-seat protocol. Nil or
 	// disabled preserves self-hosted behavior.
-	SeatCapacity          seatcapacity.Executor
-	SeatCapacityLocker    seatcapacity.WorkspaceLocker
-	SeatCapacityWorker    *seatcapacity.Worker
-	EmailService          *service.EmailService
-	UpdateStore           UpdateStore
-	ModelListStore        ModelListStore
+	SeatCapacity       seatcapacity.Executor
+	SeatCapacityLocker seatcapacity.WorkspaceLocker
+	SeatCapacityWorker *seatcapacity.Worker
+	EmailService       *service.EmailService
+	UpdateStore        UpdateStore
+	ModelListStore     ModelListStore
 	// LocalDirectoryValidationStore queues folder checks for a daemon. Nil is not
 	// valid for a running server: the heartbeat probes it on every tick.
 	LocalDirectoryValidationStore LocalDirectoryValidationStore
 	LocalSkillListStore           LocalSkillListStore
-	LocalSkillImportStore LocalSkillImportStore
-	FeatureFlags          *featureflag.Service
-	durable               durableHandlers
+	LocalSkillImportStore         LocalSkillImportStore
+	FeatureFlags                  *featureflag.Service
+	durable                       durableHandlers
 	// Collab is the live co-editing service for docs. Nil turns live editing
 	// off: docs save through the REST autosave path.
 	Collab *collab.Client
@@ -588,38 +588,38 @@ func New(queries *db.Queries, txStarter txStarter, hub *realtime.Hub, bus *event
 	taskSvc.QuickActions = llmClient
 	taskSvc.SecretaryModel = llmClient
 	h := &Handler{
-		Queries:                      queries,
-		ReadSelector:                 dbreader.NewPrimaryOnly(queries),
-		DB:                           executor,
-		TxStarter:                    txStarter,
-		InboxReads:                   inboxread.New(inboxread.ConfigFromEnv()),
-		Hub:                          hub,
-		DaemonHub:                    daemonHub,
-		DaemonProfileRefresh:         daemonProfileRefresh,
-		DaemonWorkspaceRefresh:       daemonWorkspaceRefresh,
-		DaemonRuntimeGone:            daemonRuntimeGone,
-		Bus:                          bus,
-		TaskService:                  taskSvc,
-		PluginService:                service.NewPluginService(queries, txStarter),
-		IssueService:                 service.NewIssueService(queries, txStarter, bus, analyticsClient, taskSvc),
-		AutopilotService:             service.NewAutopilotService(queries, txStarter, bus, taskSvc),
-		EmailService:                 emailService,
-		UpdateStore:                  NewInMemoryUpdateStore(),
-		ModelListStore:               NewInMemoryModelListStore(),
+		Queries:                       queries,
+		ReadSelector:                  dbreader.NewPrimaryOnly(queries),
+		DB:                            executor,
+		TxStarter:                     txStarter,
+		InboxReads:                    inboxread.New(inboxread.ConfigFromEnv()),
+		Hub:                           hub,
+		DaemonHub:                     daemonHub,
+		DaemonProfileRefresh:          daemonProfileRefresh,
+		DaemonWorkspaceRefresh:        daemonWorkspaceRefresh,
+		DaemonRuntimeGone:             daemonRuntimeGone,
+		Bus:                           bus,
+		TaskService:                   taskSvc,
+		PluginService:                 service.NewPluginService(queries, txStarter),
+		IssueService:                  service.NewIssueService(queries, txStarter, bus, analyticsClient, taskSvc),
+		AutopilotService:              service.NewAutopilotService(queries, txStarter, bus, taskSvc),
+		EmailService:                  emailService,
+		UpdateStore:                   NewInMemoryUpdateStore(),
+		ModelListStore:                NewInMemoryModelListStore(),
 		LocalDirectoryValidationStore: NewInMemoryLocalDirectoryValidationStore(),
-		ModelCatalogCache:            NewInMemoryModelCatalogCache(),
-		LocalSkillListStore:          NewInMemoryLocalSkillListStore(),
-		LocalSkillImportStore:        NewInMemoryLocalSkillImportStore(),
-		LivenessStore:                NewNoopLivenessStore(),
-		HeartbeatScheduler:           NewPassthroughHeartbeatScheduler(queries),
-		Storage:                      store,
-		CFSigner:                     cfSigner,
-		Analytics:                    analyticsClient,
-		QoderRateLimiter:             NewMemoryWebhookRateLimiter(WebhookRateLimit{Limit: 6, Window: time.Minute}),
-		WebhookRateLimiter:           NewMemoryWebhookRateLimiter(DefaultWebhookRateLimit()),
-		WebhookIPRateLimiter:         NewMemoryWebhookIPRateLimiter(DefaultWebhookIPRateLimit()),
-		WebhookAbsoluteIPRateLimiter: NewMemoryWebhookAbsoluteIPRateLimiter(DefaultWebhookAbsoluteIPRateLimit()),
-		InvitationRateLimiters:       NewMemoryInvitationRateLimiters(DefaultInvitationRateLimits()),
+		ModelCatalogCache:             NewInMemoryModelCatalogCache(),
+		LocalSkillListStore:           NewInMemoryLocalSkillListStore(),
+		LocalSkillImportStore:         NewInMemoryLocalSkillImportStore(),
+		LivenessStore:                 NewNoopLivenessStore(),
+		HeartbeatScheduler:            NewPassthroughHeartbeatScheduler(queries),
+		Storage:                       store,
+		CFSigner:                      cfSigner,
+		Analytics:                     analyticsClient,
+		QoderRateLimiter:              NewMemoryWebhookRateLimiter(WebhookRateLimit{Limit: 6, Window: time.Minute}),
+		WebhookRateLimiter:            NewMemoryWebhookRateLimiter(DefaultWebhookRateLimit()),
+		WebhookIPRateLimiter:          NewMemoryWebhookIPRateLimiter(DefaultWebhookIPRateLimit()),
+		WebhookAbsoluteIPRateLimiter:  NewMemoryWebhookAbsoluteIPRateLimiter(DefaultWebhookAbsoluteIPRateLimit()),
+		InvitationRateLimiters:        NewMemoryInvitationRateLimiters(DefaultInvitationRateLimits()),
 		CloudRuntime: cloudruntime.NewClient(cloudruntime.Config{
 			BaseURL: cfg.CloudURL,
 			Timeout: cfg.CloudTimeout,

@@ -106,10 +106,12 @@ type AgentResponse struct {
 	HasCustomEnv      bool `json:"has_custom_env"`
 	CustomEnvKeyCount int  `json:"custom_env_key_count"`
 	McpConfigRedacted bool `json:"mcp_config_redacted"`
-	// Managed is true for an agent the operator manages in this workspace
-	//. It is set only while the managed_agents flag is
-	// on and is omitted otherwise.
+	// Managed is true for an agent the operator manages in this workspace. It
+	// follows the managed_agent row, whatever the managed_agents flag says.
 	Managed bool `json:"managed,omitempty"`
+	// managedUnknown records that the managed lookup failed. Managed stays false
+	// then, and redaction hides the managed fields anyway.
+	managedUnknown bool
 	// CustomArgsRedacted reports that credential values in custom_args were
 	// replaced by "****" for this caller (same gate as mcp_config).
 	CustomArgsRedacted bool   `json:"custom_args_redacted,omitempty"`
@@ -171,7 +173,10 @@ type AgentResponse struct {
 // handler restores the persisted token instead of overwriting it.
 const runtimeConfigGatewayTokenMask = "***"
 
-func (h *Handler) agentToResponse(a db.Agent) AgentResponse {
+// agentResponse maps an agent row to its response. It leaves Managed unset:
+// agentToResponse, agentToResponses and the ListAgents loop fill it from the
+// managed rows, and a response must not leave the handler without one of them.
+func (h *Handler) agentResponse(a db.Agent) AgentResponse {
 	var rc any
 	if a.RuntimeConfig != nil {
 		json.Unmarshal(a.RuntimeConfig, &rc)
@@ -252,7 +257,6 @@ func (h *Handler) agentToResponse(a db.Agent) AgentResponse {
 		ArchivedAt:               timestampToPtr(a.ArchivedAt),
 		ArchivedBy:               uuidToPtr(a.ArchivedBy),
 	}
-	resp.Managed = h.agentIsManaged(a.ID)
 	return resp
 }
 
@@ -1301,9 +1305,9 @@ func (h *Handler) ListAgents(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		names := make([]AgentResponse, 0, len(seen))
-		for _, a := range agents {
-			if seen[a.ID.Bytes] {
-				names = append(names, guestAgentView(h.agentToResponse(a)))
+		for i, resp := range h.agentToResponses(r.Context(), agents) {
+			if seen[agents[i].ID.Bytes] {
+				names = append(names, guestAgentView(resp))
 			}
 		}
 		writeJSON(w, http.StatusOK, names)
@@ -1356,6 +1360,11 @@ func (h *Handler) ListAgents(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load agent invocation targets")
 		return
 	}
+	managedIDs, err := h.managedAgentIDs(r.Context(), parseUUID(workspaceID))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list agents")
+		return
+	}
 	visible := make([]AgentResponse, 0, len(agents))
 	for _, a := range agents {
 		targets := targetsByAgent[uuidToString(a.ID)]
@@ -1364,7 +1373,8 @@ func (h *Handler) ListAgents(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 		}
-		resp := h.agentToResponse(a)
+		resp := h.agentResponse(a)
+		markManaged(&resp, managedIDs[resp.ID], nil)
 		// The map is keyed by runtime, and active + archived agents may share one.
 		// Keep the archived guard here as well as in the loader so an active sibling
 		// cannot leak its projection onto an archived response.
@@ -1421,7 +1431,7 @@ func (h *Handler) GetAgent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "you do not have access to this agent")
 		return
 	}
-	resp := h.agentToResponse(agent)
+	resp := h.agentToResponse(r.Context(), agent)
 	viewerRole := ""
 	if member, ok := ctxMember(r.Context()); ok {
 		viewerRole = member.Role
@@ -1822,7 +1832,7 @@ func (h *Handler) announceCreatedAgent(r *http.Request, created db.Agent, runtim
 		created, _ = h.Queries.GetAgent(r.Context(), created.ID)
 	}
 
-	resp := h.agentToResponse(created)
+	resp := h.agentToResponse(r.Context(), created)
 	if err := h.attachAgentSkills(r.Context(), &resp, created.ID); err != nil {
 		slog.Warn("create agent: load skills for response failed", append(logger.RequestAttrs(r), "error", err, "agent_id", uuidToString(created.ID))...)
 	}
@@ -1987,6 +1997,12 @@ func (h *Handler) CreateAgent(w http.ResponseWriter, r *http.Request) {
 		}
 		if !canManageAgentEnv(source, member) {
 			writeError(w, http.StatusForbidden, "only the source agent's owner or a workspace owner/admin can copy its secrets")
+			return
+		}
+		// Copying reads the source's env and MCP config, which belong to the
+		// operator when the source is managed.
+		if !h.managedWriteAllowed(r, source) {
+			writeError(w, http.StatusForbidden, "only the managed agent operator can copy this agent's secrets")
 			return
 		}
 		secretsSource = &source
@@ -2246,7 +2262,7 @@ func broadcastAgentResponse(resp AgentResponse) AgentResponse {
 	redactComposioToolkitAllowlist(&out)
 	// A managed agent's fields are hidden from every subscriber, the operator
 	// included: the broadcast is shared, and a member's client must not get them.
-	if out.Managed {
+	if out.Managed || out.managedUnknown {
 		hideManagedAgentFields(&out)
 	}
 	// Belt-and-suspenders: agentToResponse already masks gateway.token on
@@ -2547,6 +2563,16 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			writeError(w, http.StatusBadRequest, "invalid runtime_id")
 			return
+		}
+		// A managed agent keeps the runtime it was created on, for everyone.
+		if runtime.ID != existing.RuntimeID {
+			if _, isManaged, err := h.managedRowFor(r.Context(), existing.ID); err != nil {
+				writeError(w, http.StatusInternalServerError, "failed to check managed agent")
+				return
+			} else if isManaged {
+				writeError(w, http.StatusConflict, "a managed agent cannot be moved to another runtime")
+				return
+			}
 		}
 		// Same gate as CreateAgent — prevents UpdateAgent from being used to
 		// re-bind an agent onto someone else's private runtime, which would
@@ -3200,7 +3226,7 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 	// Invocation targets (MUL-3963) were replaced above, in the transaction of
 	// the row update, when the owner touched permission.
 
-	resp := h.agentToResponse(updated)
+	resp := h.agentToResponse(r.Context(), updated)
 	if err := h.enrichAgentResponseWithTargets(r.Context(), &resp, updated.ID); err != nil {
 		slog.Warn("update agent: load invocation targets for response failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
 		writeError(w, http.StatusInternalServerError, "failed to load agent invocation targets")
@@ -3511,7 +3537,7 @@ func (h *Handler) ArchiveAgent(w http.ResponseWriter, r *http.Request) {
 
 	wsID := uuidToString(archived.WorkspaceID)
 	slog.Info("agent archived", append(logger.RequestAttrs(r), "agent_id", id, "workspace_id", wsID)...)
-	resp := h.agentToResponse(archived)
+	resp := h.agentToResponse(r.Context(), archived)
 	if err := h.attachAgentSkills(r.Context(), &resp, archived.ID); err != nil {
 		slog.Warn("load agent skills after archive failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
 		writeError(w, http.StatusInternalServerError, "failed to load agent skills")
@@ -3555,7 +3581,7 @@ func (h *Handler) RestoreAgent(w http.ResponseWriter, r *http.Request) {
 
 	wsID := uuidToString(restored.WorkspaceID)
 	slog.Info("agent restored", append(logger.RequestAttrs(r), "agent_id", id, "workspace_id", wsID)...)
-	resp := h.agentToResponse(restored)
+	resp := h.agentToResponse(r.Context(), restored)
 	if err := h.attachAgentSkills(r.Context(), &resp, restored.ID); err != nil {
 		slog.Warn("load agent skills after restore failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
 		writeError(w, http.StatusInternalServerError, "failed to load agent skills")
@@ -3738,6 +3764,11 @@ func (h *Handler) ListAgentTasks(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			slog.Warn("list agent task usage failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
+			writeError(w, http.StatusInternalServerError, "failed to list agent task usage")
+			return
+		}
+		if err := h.maskManagedTaskUsage(r, agent.WorkspaceID, resp); err != nil {
+			slog.Warn("list agent task usage: managed agent lookup failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
 			writeError(w, http.StatusInternalServerError, "failed to list agent task usage")
 			return
 		}

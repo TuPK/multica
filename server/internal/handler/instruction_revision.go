@@ -123,7 +123,7 @@ func (h *Handler) RestoreAgentInstructionRevision(w http.ResponseWriter, r *http
 		writeError(w, http.StatusInternalServerError, "failed to commit restore")
 		return
 	}
-	resp := h.agentToResponse(agent)
+	resp := h.agentToResponse(r.Context(), agent)
 	actorType, actorID := h.resolveActor(r, requestUserID(r), uuidToString(existing.WorkspaceID))
 	h.publish(protocol.EventAgentStatus, uuidToString(agent.WorkspaceID), actorType, actorID, map[string]any{"agent": broadcastAgentResponse(resp)})
 	writeJSON(w, http.StatusOK, map[string]any{"agent": resp, "revision": instructionRevisionResponse(rev)})

@@ -142,9 +142,9 @@ func TestManagedAgentUsageByAgentFoldsModelsForMember(t *testing.T) {
 	}
 }
 
-// TestManagedAgentUsageFlagOffKeepsModels: with the managed_agents flag off, a
-// non-operator sees the managed agent's models and rows exactly as before.
-func TestManagedAgentUsageFlagOffKeepsModels(t *testing.T) {
+// TestManagedAgentUsageFlagOffStillHidesModels: the managed row decides, not the
+// managed_agents flag, so a non-operator gets the folded rows with the flag off.
+func TestManagedAgentUsageFlagOffStillHidesModels(t *testing.T) {
 	if testHandler == nil {
 		t.Skip("database not available")
 	}
@@ -158,15 +158,8 @@ func TestManagedAgentUsageFlagOffKeepsModels(t *testing.T) {
 		getRuntimeUsageByAgentForManagedTest(t, handlerForManagedViewer(t, managedTestOtherUser, false), runtimeID),
 		func(r RuntimeUsageByAgentResponse) string { return r.AgentID },
 		managedAgent)
-	if len(mem) != 2 {
-		t.Fatalf("flag off: got %d rows, want 2 unfolded rows: %+v", len(mem), mem)
-	}
-	models := map[string]int64{}
-	for _, row := range mem {
-		models[row.Model] = row.InputTokens
-	}
-	if models[managedUsageModelA] != 1000 || models[managedUsageModelB] != 500 {
-		t.Errorf("flag off: models = %v, want %s=1000 and %s=500", models, managedUsageModelA, managedUsageModelB)
+	if len(mem) != 1 || mem[0].Model != "" || mem[0].InputTokens != 1500 {
+		t.Fatalf("flag off: got %+v, want one folded row with a blank model and 1500 input tokens", mem)
 	}
 }
 

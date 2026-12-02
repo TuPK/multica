@@ -139,6 +139,11 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 		agent      db.Agent
 		clearModel bool
 	}
+	managedIDs, err := h.managedAgentIDs(r.Context(), squad.WorkspaceID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to check managed agents")
+		return
+	}
 	var plan []rebind
 	for _, sm := range squadMembers {
 		if sm.MemberType != "agent" {
@@ -154,6 +159,13 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		result := SquadRuntimeAgentResult{AgentID: uuidToString(a.ID), AgentName: a.Name}
+		// A managed agent runs on its operator's runtime. The request leaves it
+		// there, whoever sends it, and says so.
+		if managedIDs[result.AgentID] {
+			result.Reason = "a managed agent stays on its operator's runtime"
+			resp.Skipped = append(resp.Skipped, result)
+			continue
+		}
 		if a.RuntimeID == runtime.ID {
 			resp.Unchanged = append(resp.Unchanged, result)
 			continue
@@ -213,7 +225,7 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 	userID := requestUserID(r)
 	actorType, actorID := h.resolveActor(r, userID, workspaceID)
 	for _, updated := range updatedAgents {
-		agentResp := h.agentToResponse(updated)
+		agentResp := h.agentToResponse(r.Context(), updated)
 		if err := h.enrichAgentResponseWithTargets(r.Context(), &agentResp, updated.ID); err != nil {
 			slog.Warn("squad runtime: load invocation targets failed", append(logger.RequestAttrs(r), "error", err, "agent_id", uuidToString(updated.ID))...)
 			continue

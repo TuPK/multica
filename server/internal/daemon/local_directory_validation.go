@@ -54,10 +54,19 @@ func (g LocalDirectoryGuard) resolved() LocalDirectoryGuard {
 // blocks reports whether p is the install folder, the data root, or under it.
 func (g LocalDirectoryGuard) blocks(p string) bool {
 	clean := filepath.Clean(p)
-	if g.DataRoot != "" && (clean == g.DataRoot || strings.HasPrefix(clean, g.DataRoot+string(filepath.Separator))) {
+	if g.DataRoot != "" && (localPathsEqual(clean, g.DataRoot, foldLocalPathCase) || localPathHasDir(clean, g.DataRoot, foldLocalPathCase)) {
 		return true
 	}
-	return g.InstallDir != "" && clean == g.InstallDir
+	return g.InstallDir != "" && localPathsEqual(clean, g.InstallDir, foldLocalPathCase)
+}
+
+// localPathHasDir reports whether p is below dir, ignoring case when fold is set.
+func localPathHasDir(p, dir string, fold bool) bool {
+	prefix := dir + string(filepath.Separator)
+	if fold {
+		return len(p) >= len(prefix) && strings.EqualFold(p[:len(prefix)], prefix)
+	}
+	return strings.HasPrefix(p, prefix)
 }
 
 func resolveLocalPath(p string) string {

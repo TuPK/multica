@@ -396,6 +396,12 @@ func (h *Handler) ListAgentMcpServers(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// A managed agent's bindings are the operator's, like its mcp_config, which
+	// the agent response hides from everyone else.
+	if !h.managedWriteAllowed(r, agent) {
+		writeJSON(w, http.StatusOK, []WorkspaceMcpServerResponse{})
+		return
+	}
 	rows, err := h.Queries.ListAgentMcpServers(r.Context(), agent.ID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to list the agent's MCP servers")
@@ -436,6 +442,10 @@ func (h *Handler) requireAgentMcpWriter(w http.ResponseWriter, r *http.Request) 
 	}
 	if !canViewAgentSecrets(agent, requestUserID(r), member.Role) {
 		writeError(w, http.StatusForbidden, "insufficient permissions")
+		return db.Agent{}, false
+	}
+	if !h.managedWriteAllowed(r, agent) {
+		writeError(w, http.StatusForbidden, "only the managed agent operator can change this agent's MCP servers")
 		return db.Agent{}, false
 	}
 	return agent, true
