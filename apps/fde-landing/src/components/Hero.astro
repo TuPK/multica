@@ -1,0 +1,51 @@
+---
+import { APP_SIGNUP_URL } from "../config/links";
+---
+
+<section class="hero">
+  <div>
+    <div class="hero-meta">
+      <span class="mono">Kỹ sư triển khai tiền tuyến · Forward Deployed Engineer</span>
+      <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 0v24M0 12h24"/></svg>
+    </div>
+    <h1>Software engineer<br>đang chuyển dần<br>sang FDE.</h1>
+    <span class="bar">Tin tuyển FDE đã tăng hơn 4 lần trong một năm</span>
+    <p class="lead">Viết code đang được AI làm nhiều hơn. Phần khó còn lại là hiểu việc của khách hàng, đưa AI vào đúng chỗ và chịu trách nhiệm khi nó chạy thật. Delegora là nơi bạn làm phần đó.</p>
+    <div class="btns">
+      <a class="btn btn-a" href={APP_SIGNUP_URL}>Dùng thử Delegora</a>
+      <a class="btn" href="#hanh-trinh">Xem các bước</a>
+    </div>
+  </div>
+
+  <svg class="glass" viewBox="0 0 560 520" role="img" aria-label="Hai mắt xích thủy tinh móc vào nhau, cạnh hai khối kính trong suốt">
+    <defs>
+      <linearGradient id="irid" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff9ad5"/>
+        <stop offset=".22" stop-color="#8fd3ff"/>
+        <stop offset=".45" stop-color="#c8ff9e"/>
+        <stop offset=".7" stop-color="#ffe08a"/>
+        <stop offset="1" stop-color="#b9a3ff"/>
+      </linearGradient>
+      <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="290" cy="478" rx="210" ry="20" fill="#0b0d10" opacity=".1"/>
+    <g transform="rotate(-40 230 170)">
+      <rect x="90" y="95" width="280" height="150" rx="75" fill="none" stroke="url(#irid)" stroke-width="26" opacity=".8"/>
+      <rect x="90" y="95" width="280" height="150" rx="75" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
+    </g>
+    <g transform="rotate(-40 370 300)">
+      <rect x="230" y="230" width="280" height="150" rx="75" fill="#e8eaee" fill-opacity=".35" stroke="url(#irid)" stroke-width="26" opacity=".85"/>
+      <rect x="230" y="230" width="280" height="150" rx="75" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
+    </g>
+    <circle cx="170" cy="170" r="10" class="ring" style="fill: var(--a); opacity: .25"/>
+    <polygon points="150,250 210,285 150,320 90,285" fill="url(#face)" stroke="url(#irid)" stroke-width="2.5"/>
+    <polygon points="90,285 150,320 150,390 90,355" fill="#ffffff" fill-opacity=".3" stroke="url(#irid)" stroke-width="2.5"/>
+    <polygon points="150,320 210,285 210,355 150,390" fill="#ffffff" fill-opacity=".18" stroke="url(#irid)" stroke-width="2.5"/>
+    <polygon points="300,375 330,392.5 300,410 270,392.5" fill="url(#face)" stroke="url(#irid)" stroke-width="2"/>
+    <polygon points="270,392.5 300,410 300,445 270,427.5" fill="#ffffff" fill-opacity=".3" stroke="url(#irid)" stroke-width="2"/>
+    <polygon points="300,410 330,392.5 330,427.5 300,445" fill="#ffffff" fill-opacity=".18" stroke="url(#irid)" stroke-width="2"/>
+  </svg>
+</section>

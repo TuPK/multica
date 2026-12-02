@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Stats from "../components/Stats.astro";
+import Journey from "../components/Journey.astro";
+import Market from "../components/Market.astro";
+import Reasons from "../components/Reasons.astro";
+import Lifecycle from "../components/Lifecycle.astro";
+import Tools from "../components/Tools.astro";
+import Skills from "../components/Skills.astro";
+import Audience from "../components/Audience.astro";
+import Cta from "../components/Cta.astro";
+import Footer from "../components/Footer.astro";
+
+const title = "Kỹ sư triển khai tiền tuyến · Delegora";
+const description = "Software engineer đang chuyển dần sang FDE. Delegora là nơi bạn đưa AI vào việc thật của khách hàng.";
+---
+
+<Base title={title} description={description}>
+  <main class="page">
+    <Header />
+    <Hero />
+    <Stats />
+    <Journey />
+    <Market />
+    <Reasons />
+    <Lifecycle />
+    <Tools />
+    <Skills />
+    <Audience />
+    <Cta />
+    <Footer />
+  </main>
+</Base>
