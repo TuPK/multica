@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/TuPK/multica/server/internal/cli"
+	"github.com/TuPK/multica/server/internal/testutil"
 )
 
 const preparationHelperTestMode = "execenv-preparation-helper"
@@ -45,10 +46,18 @@ const preparationHelperTestMode = "execenv-preparation-helper"
 func TestMain(m *testing.M) {
 	os.Setenv("GORACE", strings.TrimSpace(os.Getenv("GORACE")+" atexit_sleep_ms=0"))
 	os.Unsetenv(cli.TaskConfigRootEnv)
+	// The Cursor login workspace tests need a project root of their own, which a
+	// git repository above the temp dir would take.
+	cleanTemp, err := testutil.IsolateTempDirFromGit("delegora-execenv-tests-tmp-")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "isolate internal/daemon/execenv temp dir: %v\n", err)
+		os.Exit(1)
+	}
 	code := m.Run()
 	if testRepoTemplate.dir != "" {
 		os.RemoveAll(testRepoTemplate.dir)
 	}
+	cleanTemp()
 	os.Exit(code)
 }
 

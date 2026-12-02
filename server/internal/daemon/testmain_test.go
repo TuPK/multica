@@ -32,6 +32,14 @@ func TestMain(m *testing.M) {
 		os.Unsetenv(key)
 	}
 
+	// First, so the scratch home below lands in a temp dir with no git repository
+	// above it: the Cursor login workspace tests need the workspace to be its own
+	// project.
+	cleanTemp, err := testutil.IsolateTempDirFromGit("delegora-daemon-tests-tmp-")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "isolate internal/daemon temp dir: %v\n", err)
+		os.Exit(1)
+	}
 	scratchHome, err := testutil.IsolateUserHome("delegora-daemon-tests-home-")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "isolate internal/daemon test home: %v\n", err)
@@ -45,6 +53,7 @@ func TestMain(m *testing.M) {
 
 	code := m.Run()
 	_ = os.RemoveAll(scratchHome)
+	cleanTemp()
 	os.Exit(code)
 }
 
