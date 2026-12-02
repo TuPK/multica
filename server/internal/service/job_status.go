@@ -38,7 +38,7 @@ var WatchedJobs = []ScheduledJob{
 	{Name: "retro_trigger", Label: "Retrospective triggers", Cadence: time.Hour},
 	{Name: "knowledge_freshness", Label: "Knowledge freshness", Cadence: 7 * 24 * time.Hour},
 	{Name: "knowledge_eval", Label: "Knowledge eval", Cadence: 7 * 24 * time.Hour},
-	{Name: "proposal_expiry", Label: "Proposal expiry", Cadence: time.Hour},
+	{Name: "proposal_expiry", Label: "Proposal expiry", Cadence: 24 * time.Hour},
 	{Name: "metric_nightly", Label: "Metric readings and goal confidence", Cadence: 24 * time.Hour},
 	{Name: "planning_cycle", Label: "Planning cycle", Cadence: 24 * time.Hour},
 }
