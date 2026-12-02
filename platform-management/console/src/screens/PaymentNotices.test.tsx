@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { PaymentNotices } from "./PaymentNotices";
 import { PlatformApiError } from "../api/client";
+import { setLanguage } from "../i18n";
 
 const mockUsePaymentNotices = vi.fn();
 const mockUsePaymentNotice = vi.fn();
@@ -78,6 +79,48 @@ describe("PaymentNotices screen", () => {
     expect(screen.getByText(/660,000/)).toBeInTheDocument();
     expect(screen.getByText("Ambiguous transfer code")).toBeInTheDocument();
     expect(screen.getByText("No notice selected")).toBeInTheDocument();
+  });
+
+  describe("review reason labels", () => {
+    const reasons = [
+      { reason: "underpaid", en: "Underpaid", vi: "Thiếu tiền" },
+      { reason: "overpaid", en: "Overpaid", vi: "Thừa tiền" },
+      { reason: "duplicate_payment", en: "Duplicate payment", vi: "Thanh toán trùng" },
+      { reason: "late_payment", en: "Late payment", vi: "Thanh toán trễ hạn" },
+      { reason: "amount_mismatch", en: "Amount mismatch", vi: "Số tiền không khớp" },
+    ];
+
+    function listReasons() {
+      mockUsePaymentNotices.mockReturnValue({
+        data: reasons.map(({ reason }, i) => ({
+          ...mockNotice,
+          id: `44444444-4444-4444-8444-44444444444${i}`,
+          review_reason: reason,
+        })),
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+      });
+    }
+
+    afterEach(() => setLanguage("en"));
+
+    it("names every reason in English", () => {
+      listReasons();
+      render(<PaymentNotices userRole="billing" />);
+      for (const { reason, en } of reasons) {
+        expect(screen.getByText(en), reason).toBeInTheDocument();
+      }
+    });
+
+    it("names every reason in Vietnamese", () => {
+      setLanguage("vi");
+      listReasons();
+      render(<PaymentNotices userRole="billing" />);
+      for (const { reason, vi: label } of reasons) {
+        expect(screen.getByText(label), reason).toBeInTheDocument();
+      }
+    });
   });
 
   it("shows the loading state while the queue loads", () => {

@@ -28,17 +28,28 @@ func TestMatchNotice(t *testing.T) {
 		want  string
 	}{
 		{"exact match, currency case differs", true, func(*Order, *paymentnotice.Notice) {}, ""},
-		{"no order", false, func(*Order, *paymentnotice.Notice) {}, ReasonUnknownCode},
-		{"paid", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusPaid }, ReasonOrderNotPending},
+		{"exact match, order never expires", true, func(o *Order, _ *paymentnotice.Notice) { o.ExpiresAt = time.Time{} }, ""},
+		{"no order for the content", false, func(*Order, *paymentnotice.Notice) {}, ReasonUnknownCode},
+		{"no code in the content", false, func(_ *Order, n *paymentnotice.Notice) { n.TransferCode = "" }, ReasonUnknownCode},
+		{"underpaid", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1099 }, ReasonUnderpaid},
+		{"underpaid, amount without VAT", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1000 }, ReasonUnderpaid},
+		{"underpaid, nothing", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 0 }, ReasonUnderpaid},
+		{"overpaid", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1101 }, ReasonOverpaid},
+		{"duplicate: paid order, same amount", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusPaid }, ReasonDuplicatePayment},
+		{"duplicate: paid order, other amount", true, func(o *Order, n *paymentnotice.Notice) { o.Status = StatusPaid; n.Amount = 5 }, ReasonDuplicatePayment},
+		{"duplicate wins over currency", true, func(o *Order, n *paymentnotice.Notice) { o.Status = StatusPaid; n.Currency = "USD" }, ReasonDuplicatePayment},
+		{"duplicate: paid order past its expiry", true, func(o *Order, _ *paymentnotice.Notice) {
+			o.Status = StatusPaid
+			o.ExpiresAt = now.Add(-time.Hour)
+		}, ReasonDuplicatePayment},
+		{"late: expired status", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusExpired }, ReasonLatePayment},
+		{"late: expires_at passed", true, func(o *Order, _ *paymentnotice.Notice) { o.ExpiresAt = now.Add(-time.Second) }, ReasonLatePayment},
+		{"late: expires_at is now", true, func(o *Order, _ *paymentnotice.Notice) { o.ExpiresAt = now }, ReasonLatePayment},
+		{"late wins over amount", true, func(o *Order, n *paymentnotice.Notice) { o.Status = StatusExpired; n.Amount = 1 }, ReasonLatePayment},
 		{"canceled", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusCanceled }, ReasonOrderNotPending},
-		{"expired status", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusExpired }, ReasonOrderNotPending},
-		{"expires_at passed", true, func(o *Order, _ *paymentnotice.Notice) { o.ExpiresAt = now.Add(-time.Second) }, ReasonOrderNotPending},
-		{"expires_at is now", true, func(o *Order, _ *paymentnotice.Notice) { o.ExpiresAt = now }, ReasonOrderNotPending},
+		{"refunded", true, func(o *Order, _ *paymentnotice.Notice) { o.Status = StatusRefunded }, ReasonOrderNotPending},
+		{"canceled wins over currency", true, func(o *Order, n *paymentnotice.Notice) { o.Status = StatusCanceled; n.Currency = "USD" }, ReasonOrderNotPending},
 		{"currency", true, func(_ *Order, n *paymentnotice.Notice) { n.Currency = "USD" }, ReasonCurrencyMismatch},
-		{"short", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1099 }, ReasonAmountMismatch},
-		{"over", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1101 }, ReasonAmountMismatch},
-		{"amount without VAT", true, func(_ *Order, n *paymentnotice.Notice) { n.Amount = 1000 }, ReasonAmountMismatch},
-		{"not pending wins over currency", true, func(o *Order, n *paymentnotice.Notice) { o.Status = StatusPaid; n.Currency = "USD" }, ReasonOrderNotPending},
 		{"currency wins over amount", true, func(_ *Order, n *paymentnotice.Notice) { n.Currency = "USD"; n.Amount = 1 }, ReasonCurrencyMismatch},
 	}
 	for _, tc := range cases {

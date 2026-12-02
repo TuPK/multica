@@ -202,3 +202,83 @@ func TestResolveThroughRouteWritesAuditWithBothAmounts(t *testing.T) {
 		t.Errorf("dismiss body = %s", rec.Body)
 	}
 }
+
+// A notice that needs review lists pending orders as suggestions, by code or by
+// total, whatever its review reason, and attaches none of them.
+func TestNoticeSuggestionsPerReviewReason(t *testing.T) {
+	f := newNoticeFixture(t)
+	billingID, _ := f.staffUser(staff.RoleBilling)
+	ctx := context.Background()
+	setCode := func(orderID, code string) {
+		t.Helper()
+		if _, err := f.pool.Exec(ctx, `UPDATE billing_order SET transfer_code = $2 WHERE id = $1`, orderID, code); err != nil {
+			t.Fatal(err)
+		}
+	}
+	suggestions := func(noticeID string) map[string]string {
+		t.Helper()
+		rec := f.do(billingID, "GET", "/api/platform/payment-notices/"+noticeID, "")
+		wantStatus(t, rec, 200)
+		var detail struct {
+			ReviewReason string `json:"review_reason"`
+			OrderID      string `json:"order_id"`
+			Candidates   []struct {
+				OrderID string `json:"order_id"`
+				Match   string `json:"match"`
+			} `json:"candidates"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &detail); err != nil {
+			t.Fatal(err)
+		}
+		if detail.OrderID != "" {
+			t.Errorf("notice %s is attached to order %s", noticeID, detail.OrderID)
+		}
+		got := map[string]string{}
+		for _, c := range detail.Candidates {
+			got[c.OrderID] = c.Match
+		}
+		return got
+	}
+	seed := func(event, code, reason string, amount int64) string {
+		t.Helper()
+		id := f.seedNotice(event, "needs_review", code, amount, time.Now().UTC())
+		if _, err := f.pool.Exec(ctx, `UPDATE payment_notice SET review_reason = $2 WHERE id = $1`, id, reason); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+
+	pending := f.seedOrder("pending", time.Hour, 24*time.Hour) // total 660000
+	setCode(pending, "MULSUGGEST01")
+	paid := f.seedOrder("paid", time.Hour, 24*time.Hour)
+	setCode(paid, "MULSUGGEST02")
+	expired := f.seedOrder("expired", 48*time.Hour, -time.Hour)
+	setCode(expired, "MULSUGGEST03")
+	bystander := f.seedOrder("pending", time.Hour, 24*time.Hour) // same total as the others
+
+	for name, tc := range map[string]struct {
+		reason, code string
+		amount       int64
+		wantCode     string // an order that is suggested by its code
+		notSuggested []string
+	}{
+		"underpaid":         {"underpaid", "MULSUGGEST01", 600000, pending, nil},
+		"overpaid":          {"overpaid", "MULSUGGEST01", 700000, pending, nil},
+		"duplicate_payment": {"duplicate_payment", "MULSUGGEST02", 660000, "", []string{paid}},
+		"late_payment":      {"late_payment", "MULSUGGEST03", 660000, "", []string{expired}},
+	} {
+		id := seed("sugg-"+name, tc.code, tc.reason, tc.amount)
+		got := suggestions(id)
+		if tc.wantCode != "" && got[tc.wantCode] != "code" {
+			t.Errorf("%s: suggestions = %v, want %s by code", name, got, tc.wantCode)
+		}
+		for _, o := range tc.notSuggested {
+			if _, ok := got[o]; ok {
+				t.Errorf("%s: suggestions = %v include the non-pending order %s", name, got, o)
+			}
+		}
+		if tc.amount == 660000 && got[bystander] != "amount" {
+			t.Errorf("%s: suggestions = %v, want the pending order %s with the same total by amount", name, got, bystander)
+		}
+	}
+}

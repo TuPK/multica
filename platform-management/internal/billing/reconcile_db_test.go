@@ -247,15 +247,33 @@ func TestExactMatchAppliesThroughApplyPayment(t *testing.T) {
 	}
 }
 
-func TestAmountMismatchNeedsReview(t *testing.T) {
+func TestUnderpaidAndOverpaidNeedReview(t *testing.T) {
 	f := newReconFixture(t)
-	for name, delta := range map[string]int64{"short": -1, "over": 1} {
+	for name, tc := range map[string]struct {
+		delta  int64
+		reason string
+	}{
+		"short": {-1, ReasonUnderpaid},
+		"over":  {1, ReasonOverpaid},
+	} {
 		o := f.order()
-		n := f.notice("evt-"+name, o.TransferCode, o.Total()+delta, "VND", time.Time{})
-		f.wantReview(n, ReasonAmountMismatch)
+		n := f.notice("evt-"+name, o.TransferCode, o.Total()+tc.delta, "VND", time.Time{})
+		f.wantReview(n, tc.reason)
 		if f.orderStatus(o.ID) != StatusPending {
 			t.Fatalf("%s: order status = %s, want pending", name, f.orderStatus(o.ID))
 		}
+	}
+}
+
+// Q12: two partial transfers are never added up; each waits for staff.
+func TestPartialTransfersAreNotAddedUp(t *testing.T) {
+	f := newReconFixture(t)
+	o := f.order()
+	half := o.Total() / 2
+	f.wantReview(f.notice("evt-half-1", o.TransferCode, half, "VND", time.Time{}), ReasonUnderpaid)
+	f.wantReview(f.notice("evt-half-2", o.TransferCode, o.Total()-half, "VND", time.Time{}), ReasonUnderpaid)
+	if f.orderStatus(o.ID) != StatusPending {
+		t.Fatalf("order status = %s, want pending", f.orderStatus(o.ID))
 	}
 }
 
@@ -301,29 +319,49 @@ func TestCurrencyMismatchNeedsReview(t *testing.T) {
 	f.wantReview(f.notice("evt-usd", o.TransferCode, o.Total(), "USD", time.Time{}), ReasonCurrencyMismatch)
 }
 
-func TestPaidOrderNoticeNeedsReview(t *testing.T) {
+func TestDuplicatePaymentNeedsReview(t *testing.T) {
 	f := newReconFixture(t)
 	o := f.order()
 	if _, err := f.svc.ApplyPayment(context.Background(), Confirmation{OrderID: o.ID, ConfirmedBy: f.staff}); err != nil {
 		t.Fatal(err)
 	}
-	f.wantReview(f.noticeFor(o, "evt-paid"), ReasonOrderNotPending)
+	f.wantReview(f.noticeFor(o, "evt-paid"), ReasonDuplicatePayment)
 	if n := f.auditCount(audit.ActionBillingOrderPaid, o.ID); n != 1 {
 		t.Fatalf("billing.order_paid rows = %d, want 1", n)
 	}
 }
 
-func TestExpiredOrderNoticeNeedsReview(t *testing.T) {
+func TestLatePaymentNeedsReview(t *testing.T) {
 	f := newReconFixture(t)
 	old := f.service(nil, func() time.Time { return time.Now().Add(-8 * 24 * time.Hour) })
 	o, _, err := old.CreateOrder(context.Background(), f.draft("old"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.wantReview(f.noticeFor(o, "evt-expired"), ReasonOrderNotPending)
+	// Past expires_at but still pending: the hourly expiry job has not run yet.
+	f.wantReview(f.noticeFor(o, "evt-expired"), ReasonLatePayment)
 	if f.orderStatus(o.ID) != StatusPending {
 		t.Fatal("the expired order changed")
 	}
+
+	// The expiry job has run: status expired, with any amount.
+	closed := f.order()
+	if _, err := f.pool.Exec(context.Background(), `UPDATE billing_order SET status = 'expired' WHERE id = $1`, closed.ID); err != nil {
+		t.Fatal(err)
+	}
+	f.wantReview(f.notice("evt-closed", closed.TransferCode, closed.Total()+1, "VND", time.Time{}), ReasonLatePayment)
+	if f.orderStatus(closed.ID) != StatusExpired {
+		t.Fatalf("order status = %s, want expired", f.orderStatus(closed.ID))
+	}
+}
+
+func TestCanceledOrderNoticeNeedsReview(t *testing.T) {
+	f := newReconFixture(t)
+	o := f.order()
+	if _, err := f.pool.Exec(context.Background(), `UPDATE billing_order SET status = 'canceled' WHERE id = $1`, o.ID); err != nil {
+		t.Fatal(err)
+	}
+	f.wantReview(f.noticeFor(o, "evt-canceled"), ReasonOrderNotPending)
 }
 
 func TestReadOnlyWorkspaceNoticeNeedsReviewApplyFailed(t *testing.T) {

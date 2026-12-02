@@ -42,6 +42,11 @@ interface PaymentNoticesProps {
 const REVIEW_REASON_LABELS: Record<string, string> = {
   unknown_code: "Unknown transfer code",
   ambiguous_code: "Ambiguous transfer code",
+  underpaid: "Underpaid",
+  overpaid: "Overpaid",
+  duplicate_payment: "Duplicate payment",
+  late_payment: "Late payment",
+  // Notices stored before underpaid and overpaid were split keep this reason.
   amount_mismatch: "Amount mismatch",
   currency_mismatch: "Currency mismatch",
   order_not_pending: "Order not pending",

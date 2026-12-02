@@ -172,14 +172,16 @@ func (r *Reconciler) Reconcile(ctx context.Context, noticeID string) (paymentnot
 	switch {
 	case errors.Is(err, ErrNoticeConflict):
 		// Another worker decided the notice first; its result stands.
-	case errors.Is(err, ErrOrderExpired), errors.Is(err, ErrInvalidTransition):
+	case errors.Is(err, ErrOrderExpired):
+		return r.review(ctx, n, ReasonLatePayment)
+	case errors.Is(err, ErrInvalidTransition):
 		return r.review(ctx, n, ReasonOrderNotPending)
 	case errors.Is(err, ErrAutomaticReactivation), errors.Is(err, ErrNoSubscription), errors.Is(err, ErrPlanMismatch):
 		return r.review(ctx, n, ReasonApplyFailed)
 	case err != nil:
 		return n, fmt.Errorf("billing: reconcile: %w", err)
 	case applied.AlreadyPaid:
-		return r.review(ctx, n, ReasonOrderNotPending)
+		return r.review(ctx, n, ReasonDuplicatePayment)
 	}
 	return r.store.Notice(ctx, noticeID)
 }

@@ -2911,6 +2911,17 @@
         "pattern": "\\bPaymentInstructions\\b"
       }
     ]
-  }
+  },
+   {
+     "id": "inline:platform-management/internal/billing/reconcile_match.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "platform-management/internal/billing/reconcile_match.go",
+         "pattern": "case\\s+o\\.Status\\s+==\\s+StatusExpired\\s+\\|\\|\\s+\\(o\\.Status\\s+==\\s+StatusPending\\s+&&\\s+!o\\.ExpiresAt\\.IsZero\\(\\)\\s+&&\\s+!now\\.Before\\(o\\.ExpiresAt\\)\\):"
+       }
+     ]
+   }
  ]
 }
