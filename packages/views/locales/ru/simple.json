@@ -40,7 +40,10 @@
     "install_failed_workflow": "Порядок работы",
     "install_failed_sources": "Примеры материалов",
     "install_failed_generic": "Часть команды помощников ещё не готова.",
-    "create_failed_title": "Не удалось создать задачу"
+    "create_failed_title": "Не удалось создать задачу",
+    "preparing_machine": "Подготовка рабочей машины",
+    "preparing_failed": "Не удалось подготовить рабочую машину.",
+    "cap_reached": "Достигнут месячный лимит использования"
   },
   "recent_tasks": {
     "heading": "Недавние дела",

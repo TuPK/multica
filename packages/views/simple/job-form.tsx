@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Loader2, Paperclip, X } from "@delegora/ui/icons";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE, matchLocale } from "@delegora/core/i18n";
 import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
 import { runtimeListOptions } from "@delegora/core/runtimes";
 import {
+  pickRuntime,
   trackSimpleJobStarted,
   useJobDraftStore,
   useStartJob,
@@ -32,6 +33,8 @@ export type CatalogJobItem = ReturnType<typeof jobsFor>[number];
 
 const EMPTY_VALUES: Record<string, string> = {};
 const EMPTY_ATTACHMENT_IDS: string[] = [];
+const PREPARING_TIMEOUT_MS = 5 * 60 * 1000;
+const PREPARING_POLL_MS = 3000;
 
 // Remember uploaded filenames across form unmount/remount within the session
 // while the core draft store persists attachment IDs.
@@ -70,9 +73,15 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
   const clearDraft = useJobDraftStore((s) => s.clearDraft);
   const startJobMutation = useStartJob(wsId);
 
+  const [failure, setFailure] = useState<Exclude<StartJobResult, { kind: "started" }> | null>(null);
+  const [preparingTimedOut, setPreparingTimedOut] = useState(false);
+  const resumingRef = useRef(false);
+  const waitingForMachine = failure?.kind === "preparing" && !preparingTimedOut;
+
   const { data: runtimes = [] } = useQuery({
     ...runtimeListOptions(wsId),
     enabled: Boolean(wsId),
+    refetchInterval: waitingForMachine ? PREPARING_POLL_MS : false,
   });
   const { data: agents = [] } = useQuery({
     ...agentListOptions(wsId),
@@ -82,8 +91,6 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
     ...squadListOptions(wsId),
     enabled: Boolean(wsId),
   });
-
-  const [failure, setFailure] = useState<Exclude<StartJobResult, { kind: "started" }> | null>(null);
 
   const onUploadError = useCallback(
     (_err: Error, file: File) => {
@@ -153,9 +160,10 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
     });
   };
 
-  const submit = async () => {
+  const submit = useCallback(async () => {
     if (submitDisabled) return;
     setFailure(null);
+    setPreparingTimedOut(false);
     trackSimpleJobStarted(job.id);
     try {
       const result = await startJobMutation.mutateAsync({
@@ -180,8 +188,42 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
         kind: "create_failed",
         message: err instanceof Error && err.message ? err.message : t(($) => $.job_form.create_failed_title),
       });
+    } finally {
+      resumingRef.current = false;
     }
-  };
+  }, [
+    agents,
+    attachmentIds,
+    clearDraft,
+    job,
+    locale,
+    onSuccess,
+    push,
+    resolvedValues,
+    runtimes,
+    squads,
+    startJobMutation,
+    submitDisabled,
+    t,
+    userId,
+    wsPaths,
+  ]);
+
+  useEffect(() => {
+    if (!waitingForMachine) return;
+    const timer = setTimeout(() => {
+      setPreparingTimedOut(true);
+    }, PREPARING_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [waitingForMachine]);
+
+  useEffect(() => {
+    if (!waitingForMachine || resumingRef.current) return;
+    const onlineRuntime = pickRuntime({ runtimes, squadRuntimeId: null, userId });
+    if (!onlineRuntime) return;
+    resumingRef.current = true;
+    void submit();
+  }, [waitingForMachine, runtimes, userId, submit]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -308,6 +350,38 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
           </ul>
         )}
       </div>
+
+      {failure?.kind === "preparing" && !preparingTimedOut && (
+        <Alert>
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <AlertTitle>{t(($) => $.job_form.preparing_machine)}</AlertTitle>
+        </Alert>
+      )}
+
+      {failure?.kind === "preparing" && preparingTimedOut && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>{t(($) => $.job_form.preparing_failed)}</AlertTitle>
+          <AlertDescription className="pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={submitting}
+              onClick={() => void submit()}
+            >
+              {t(($) => $.job_form.retry)}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {failure?.kind === "cap_reached" && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>{t(($) => $.job_form.cap_reached)}</AlertTitle>
+        </Alert>
+      )}
 
       {failure?.kind === "no_machine" && (
         <Alert variant="destructive">

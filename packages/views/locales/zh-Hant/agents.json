@@ -1189,7 +1189,8 @@
       "agent_error": "AI 代理執行出錯",
       "codex_semantic_inactivity": "Codex 已停止推進進度",
       "manual": "使用者取消",
-      "user_cancelled": "使用者取消"
+      "user_cancelled": "使用者取消",
+      "model_cap_reached": "已達到本月使用上限"
     }
   },
   "last_active": {

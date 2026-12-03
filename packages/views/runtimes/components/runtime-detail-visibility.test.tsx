@@ -595,6 +595,23 @@ describe("RuntimeDetail visibility section", () => {
       within(screen.getByRole("banner")).queryByRole("button", { name: "More actions" }),
     ).not.toBeInTheDocument();
   });
+
+  it("hides edit, share, and delete controls for a managed machine runtime", () => {
+    mockQueryData.members = [{ user_id: "user-me", role: "owner", name: "Me" }];
+    renderDetail(
+      makeRuntime({
+        owner_id: "user-me",
+        visibility: "public",
+        metadata: { managed_node: true },
+      }),
+    );
+
+    expect(
+      within(screen.getByRole("banner")).queryByRole("button", { name: "More actions" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Private" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Public" })).not.toBeInTheDocument();
+  });
 });
 
 async function openDeleteItem() {

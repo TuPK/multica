@@ -40,7 +40,10 @@
     "install_failed_workflow": "Flujo",
     "install_failed_sources": "Material de ejemplo",
     "install_failed_generic": "Una parte del equipo de asistentes aún no está lista.",
-    "create_failed_title": "No se pudo crear la tarea"
+    "create_failed_title": "No se pudo crear la tarea",
+    "preparing_machine": "Preparando tu máquina de trabajo",
+    "preparing_failed": "No se pudo preparar la máquina de trabajo.",
+    "cap_reached": "Límite de uso mensual alcanzado"
   },
   "recent_tasks": {
     "heading": "Tareas recientes",

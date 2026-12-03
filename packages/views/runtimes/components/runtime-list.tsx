@@ -58,7 +58,7 @@ import {
   computeCostInWindow,
   pctChange,
 } from "../utils";
-import { runtimeRowLabel } from "./runtime-machines";
+import { isManagedRuntime, runtimeRowLabel } from "./runtime-machines";
 import {
   customRuntimeRegistrationFailure,
   isDisabledCustomRuntime,
@@ -593,10 +593,12 @@ export function RuntimeList({
           ? memberById.get(runtime.owner_id) ?? null
           : null,
         workload: workloadIndex.get(runtime.id) ?? EMPTY_WORKLOAD,
-        canDelete: isCustomRuntime
-          ? canManageRuntimeProfiles && !!profile
-          : !isPendingCustomRuntime(runtime) &&
-            (isAdmin || (!!user && runtime.owner_id === user.id)),
+        canDelete: isManagedRuntime(runtime)
+          ? false
+          : isCustomRuntime
+            ? canManageRuntimeProfiles && !!profile
+            : !isPendingCustomRuntime(runtime) &&
+              (isAdmin || (!!user && runtime.owner_id === user.id)),
       };
     });
   }, [
@@ -622,7 +624,8 @@ export function RuntimeList({
           canEditVisibility={
             !!user &&
             row.runtime.owner_id === user.id &&
-            !isPendingCustomRuntime(row.runtime)
+            !isPendingCustomRuntime(row.runtime) &&
+            !isManagedRuntime(row.runtime)
           }
         />
       ),

@@ -40,7 +40,10 @@
     "install_failed_workflow": "작업 흐름",
     "install_failed_sources": "기본 자료",
     "install_failed_generic": "도우미 팀의 일부가 아직 준비되지 않았습니다.",
-    "create_failed_title": "작업을 시작하지 못했습니다"
+    "create_failed_title": "작업을 시작하지 못했습니다",
+    "preparing_machine": "작업 머신을 준비하고 있습니다",
+    "preparing_failed": "작업 머신을 준비할 수 없습니다.",
+    "cap_reached": "이번 달 사용 한도에 도달했습니다"
   },
   "recent_tasks": {
     "heading": "최근 작업",

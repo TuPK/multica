@@ -875,7 +875,8 @@
       "agent_error": "エージェント実行エラー",
       "codex_semantic_inactivity": "Codex の処理が進まなくなりました",
       "manual": "ユーザーがキャンセルしました",
-      "user_cancelled": "ユーザーがキャンセルしました"
+      "user_cancelled": "ユーザーがキャンセルしました",
+      "model_cap_reached": "今月の利用上限に達しました"
     }
   },
   "last_active": {

@@ -40,7 +40,10 @@
     "install_failed_workflow": "Parcours",
     "install_failed_sources": "Documents modèles",
     "install_failed_generic": "Une partie de l'équipe d'assistants n'est pas encore prête.",
-    "create_failed_title": "Impossible de démarrer la tâche"
+    "create_failed_title": "Impossible de démarrer la tâche",
+    "preparing_machine": "Préparation de votre machine de travail",
+    "preparing_failed": "Impossible de préparer la machine de travail.",
+    "cap_reached": "Limite d’utilisation mensuelle atteinte"
   },
   "recent_tasks": {
     "heading": "Tâches récentes",

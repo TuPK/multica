@@ -110,7 +110,8 @@
       "toast_saved": "Машина переименована",
       "toast_cleared": "Имя машины очищено",
       "toast_failed": "Не удалось переименовать машину"
-    }
+    },
+    "managed_title": "Машина Delegora"
   },
   "health": {
     "online": {

@@ -110,7 +110,8 @@
       "toast_saved": "Machine renamed",
       "toast_cleared": "Machine name cleared",
       "toast_failed": "Failed to rename machine"
-    }
+    },
+    "managed_title": "Delegora machine"
   },
   "health": {
     "online": {

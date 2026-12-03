@@ -110,7 +110,8 @@
       "toast_saved": "マシンの名前を変更しました",
       "toast_cleared": "マシン名をクリアしました",
       "toast_failed": "マシンの名前変更に失敗しました"
-    }
+    },
+    "managed_title": "Delegora マシン"
   },
   "health": {
     "online": {

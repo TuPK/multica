@@ -40,7 +40,10 @@
     "install_failed_workflow": "Quy trình",
     "install_failed_sources": "Tài liệu mẫu",
     "install_failed_generic": "Một phần của đội trợ lý chưa sẵn sàng.",
-    "create_failed_title": "Chưa tạo được việc"
+    "create_failed_title": "Chưa tạo được việc",
+    "preparing_machine": "Đang chuẩn bị máy làm việc",
+    "preparing_failed": "Chưa chuẩn bị được máy làm việc.",
+    "cap_reached": "Đã dùng hết mức của tháng này"
   },
   "recent_tasks": {
     "heading": "Việc gần đây",

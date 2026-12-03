@@ -455,6 +455,24 @@ describe("sharedCustomName", () => {
     ).toBeNull();
     expect(sharedCustomName([])).toBeNull();
   });
+
+  it("names managed machines Máy của Delegora and marks them isManaged", () => {
+    const machines = buildRuntimeMachines(
+      [
+        makeRuntime({
+          id: "rt-managed",
+          name: "Claude (managed-node)",
+          device_info: "managed-node · claude 1.0.0",
+          metadata: { managed_node: true },
+        }),
+      ],
+      { now: NOW },
+    );
+
+    expect(machines).toHaveLength(1);
+    expect(machines[0]?.title).toBe("Máy của Delegora");
+    expect((machines[0] as { isManaged?: boolean })?.isManaged).toBe(true);
+  });
 });
 
 describe("runtimeRowLabel", () => {

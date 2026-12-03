@@ -1276,7 +1276,8 @@
       "agent_error": "Ошибка выполнения агента",
       "codex_semantic_inactivity": "Codex перестал продвигаться вперёд",
       "manual": "Отменено пользователем",
-      "user_cancelled": "Отменено пользователем"
+      "user_cancelled": "Отменено пользователем",
+      "model_cap_reached": "Достигнут месячный лимит использования"
     }
   },
   "last_active": {

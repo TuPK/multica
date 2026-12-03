@@ -40,7 +40,10 @@
     "install_failed_workflow": "Workflow",
     "install_failed_sources": "Starter materials",
     "install_failed_generic": "Part of the assistant team is not ready yet.",
-    "create_failed_title": "Could not start the task"
+    "create_failed_title": "Could not start the task",
+    "preparing_machine": "Preparing your work machine",
+    "preparing_failed": "Could not prepare the work machine.",
+    "cap_reached": "Monthly usage limit reached"
   },
   "recent_tasks": {
     "heading": "Recent tasks",

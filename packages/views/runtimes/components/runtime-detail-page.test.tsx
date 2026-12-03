@@ -242,4 +242,14 @@ describe("RuntimeDetailPage", () => {
     renderPage({ role: "viewer", permissions: ["runtime_profiles.manage"] });
     expect(screen.queryByRole("button", { name: /Add custom runtime/ })).toBeNull();
   });
+
+  it("shows Delegora machine and hides edit controls for a managed machine", () => {
+    renderPage({
+      runtimes: [makeRuntime({ metadata: { managed_node: true } })],
+    });
+
+    expect(screen.getByRole("heading", { level: 1, name: "Delegora machine" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add custom runtime/ })).not.toBeInTheDocument();
+  });
 });

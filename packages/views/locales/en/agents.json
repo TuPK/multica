@@ -1218,7 +1218,8 @@
       "agent_error": "Agent execution error",
       "codex_semantic_inactivity": "Codex stopped making progress",
       "manual": "Cancelled by user",
-      "user_cancelled": "Cancelled by user"
+      "user_cancelled": "Cancelled by user",
+      "model_cap_reached": "Monthly usage limit reached"
     }
   },
   "last_active": {

@@ -40,7 +40,10 @@
     "install_failed_workflow": "進行手順",
     "install_failed_sources": "サンプル資料",
     "install_failed_generic": "アシスタントチームの一部の準備が完了していません。",
-    "create_failed_title": "作業を開始できませんでした"
+    "create_failed_title": "作業を開始できませんでした",
+    "preparing_machine": "作業マシンを準備しています",
+    "preparing_failed": "作業マシンを準備できませんでした。",
+    "cap_reached": "今月の利用上限に達しました"
   },
   "recent_tasks": {
     "heading": "最近の作業",

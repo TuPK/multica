@@ -222,10 +222,21 @@ ensureManagedMachine(): Promise<{ status: "running"|"preparing"|"unavailable"|"f
 export function simpleWorkspaceDraft(userName: string, attempt: number): { name: string; slug: string; issuePrefix: string };
 ```
 
-- [ ] **Step 1: Test hỏng core:** không có runtime và `preparing` → `preparing`; `unavailable` → `no_machine` như giai đoạn 1; phản hồi hỏng dạng → `unavailable`; `simpleWorkspaceDraft` bỏ dấu tiếng Việt, hợp lệ với quy tắc slug, thêm hậu tố ở lần thử sau, tránh slug dành riêng.
-- [ ] **Step 2: Test hỏng views:** `preparing` hiện "Đang chuẩn bị máy làm việc", tự chạy tiếp khi runtime online, đúng một issue; quá 5 phút → báo và "Thử lại"; `cap_reached` → "Đã dùng hết mức của tháng này"; onboarding `simple` bỏ bước đặt tên workspace và kết nối máy; trang máy không có nút sửa, chia sẻ với máy được quản lý.
-- [ ] **Step 3–4:** FAIL, cài, PASS: `pnpm --filter @delegora/core exec vitest run simple && pnpm --filter @delegora/views exec vitest run simple onboarding runtimes locales && pnpm typecheck`.
+- [x] **Step 1: Test hỏng core:** không có runtime và `preparing` → `preparing`; `unavailable` → `no_machine` như giai đoạn 1; phản hồi hỏng dạng → `unavailable`; `simpleWorkspaceDraft` bỏ dấu tiếng Việt, hợp lệ với quy tắc slug, thêm hậu tố ở lần thử sau, tránh slug dành riêng.
+- [x] **Step 2: Test hỏng views:** `preparing` hiện "Đang chuẩn bị máy làm việc", tự chạy tiếp khi runtime online, đúng một issue; quá 5 phút → báo và "Thử lại"; `cap_reached` → "Đã dùng hết mức của tháng này"; onboarding `simple` bỏ bước đặt tên workspace và kết nối máy; trang máy không có nút sửa, chia sẻ với máy được quản lý.
+- [x] **Step 3–4:** FAIL, cài, PASS: `pnpm --filter @delegora/core exec vitest run simple && pnpm --filter @delegora/views exec vitest run simple onboarding runtimes locales && pnpm typecheck`.
 - [ ] **Step 5: Commit** `feat(app): onboard without connecting a machine`
+
+**Ghi chú Task 7:**
+
+- **D1:** `ensureManagedMachine()` trong `packages/core/api/client.fork.ts`, dùng schema `ManagedMachineEnsureResponseSchema` trong `packages/core/api/schemas.fork.ts` qua `parseWithFallback`; 404 và phản hồi sai dạng đều trả về `{ status: "unavailable", reason: "" }`.
+- **D2:** `StartJobResult` thêm `{ kind: "preparing" }` và `{ kind: "cap_reached" }`. Khi chưa có runtime và `ensureManagedMachine()` trả `preparing` (hoặc `running` khi danh sách runtime chưa kịp cập nhật) → `preparing`; `unavailable` với `reason: "cap_reached"` → `cap_reached`; các trường hợp `unavailable` khác giữ nguyên `no_machine` như giai đoạn 1.
+- **D3:** `simpleWorkspaceDraft(userName, attempt)` trong `packages/core/simple/onboarding.ts` bỏ dấu tiếng Việt (kể cả `đ`/`Đ`), tạo slug hợp lệ, thêm hậu tố khi `attempt > 0`, và tránh `RESERVED_SLUGS` từ `packages/core/paths/reserved-slugs.ts` (không sửa file sinh tự động).
+- **D4:** Khi `preparing`, `JobForm` hiện "Đang chuẩn bị máy làm việc", giữ nguyên bản nháp, thăm dò `runtimeListOptions` mỗi 3s và tự gửi lại một lần khi có runtime online (tạo đúng một issue). Sau 5 phút báo chưa chuẩn bị được và hiện nút "Thử lại".
+- **D5:** `cap_reached` hiện "Đã dùng hết mức của tháng này", không lộ `reason` nội bộ.
+- **D6:** Onboarding khi `ui_mode` `simple` (hoặc nghề thí điểm khi bật `simple_mode`) bỏ qua bước đặt tên workspace và kết nối máy, tự tạo workspace qua `simpleWorkspaceDraft`, đặt `ui_mode: "simple"` và vào thẳng Trang chủ. Trang máy (`runtime-machines.ts`, `runtime-detail-page.tsx`, `runtime-detail.tsx`, `runtime-list.tsx`, `runtimes-page.tsx`) hiện "Máy của Delegora" (qua `machine.managed_title`) cho máy có `metadata.managed_node === true` và ẩn các nút sửa, đổi tên, chia sẻ, xóa.
+- **D7:** Thêm `ReasonModelCapReached` vào `allReasons` trong `server/pkg/taskfailure/failure.go`, tái sinh `packages/views/agents/components/tabs/test-fixtures/server-failure-reasons.json` bằng `UPDATE_FAILURE_REASON_FIXTURE=1 go test ./pkg/taskfailure -run TestClientFailureReasonFixture`, ánh xạ `model_cap_reached` trong `task-failure.ts` và thêm nhãn cho cả 9 ngôn ngữ web (`en`, `es`, `fr`, `ja`, `ko`, `ru`, `vi`, `zh-Hans`, `zh-Hant`) cùng với các khóa mới trong `simple.json` và `runtimes.json`. `copy-hygiene.test.ts` và `parity.test.ts` đều PASS.
+- **D8:** Không thêm tài liệu trong `apps/docs` vì tính năng nằm sau cờ mặc định tắt `managed_machine`.
 
 ### Task 8: Console vận hành và số đo
 

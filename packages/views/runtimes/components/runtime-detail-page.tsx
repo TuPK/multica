@@ -145,6 +145,7 @@ export function RuntimeDetailPage({
     () => buildWorkloadIndex(agents, tasks),
     [agents, tasks],
   );
+  const managedMachineTitle = t(($) => $.machine.managed_title);
   const baseMachines = useMemo(
     () =>
       buildRuntimeMachines(runtimes, {
@@ -154,6 +155,7 @@ export function RuntimeDetailPage({
         currentUserId,
         workloadByRuntimeId: workloadIndex,
         ensureLocalMachine: hasLocalMachine,
+        managedMachineTitle,
       }),
     [
       runtimes,
@@ -163,6 +165,7 @@ export function RuntimeDetailPage({
       currentUserId,
       workloadIndex,
       hasLocalMachine,
+      managedMachineTitle,
     ],
   );
   const baseMachine = findMachine(baseMachines, machineLocator);
@@ -202,14 +205,18 @@ export function RuntimeDetailPage({
   const canManageRuntimeProfiles = useCan(wsId, "runtime_profiles.manage", {
     write: true,
   }).allowed;
+  const isManagedMachine = !!machine?.isManaged;
   const quickstartRuntime =
-    machine && machine.mode === "local"
+    machine && machine.mode === "local" && !isManagedMachine
       ? machineUpdateRuntime(machine, currentUserId, isAdmin)
       : null;
   const canAddRuntime =
-    canManageRuntimeProfiles && machine?.mode === "local" && !!machine.daemonId;
+    !isManagedMachine &&
+    canManageRuntimeProfiles &&
+    machine?.mode === "local" &&
+    !!machine.daemonId;
   const renameTarget = useMemo(() => {
-    if (!machine || machine.runtimes.length === 0) return null;
+    if (!machine || machine.isManaged || machine.runtimes.length === 0) return null;
     const editable = isAdmin
       ? machine.runtimes[0]
       : machine.runtimes.find((runtime) => runtime.owner_id === currentUserId);

@@ -110,7 +110,8 @@
       "toast_saved": "Máquina renombrada",
       "toast_cleared": "Nombre de máquina eliminado",
       "toast_failed": "No se ha podido renombrar la máquina"
-    }
+    },
+    "managed_title": "Máquina de Delegora"
   },
   "health": {
     "online": {

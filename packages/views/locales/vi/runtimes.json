@@ -110,7 +110,8 @@
       "toast_saved": "Đã đổi tên máy",
       "toast_cleared": "Đã xóa tên máy",
       "toast_failed": "Không thể đổi tên máy"
-    }
+    },
+    "managed_title": "Máy của Delegora"
   },
   "health": {
     "online": {

@@ -2111,6 +2111,16 @@
         { "kind": "matches", "path": "server/pkg/taskfailure/classify.go", "pattern": "isModelCapReached\\(" },
         { "kind": "matches", "path": "server/pkg/taskfailure/classify.go", "pattern": "modelCapOverrides\\(" }
       ]
+    },
+    {
+      "id": "file:packages/core/simple/onboarding.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/onboarding.ts"
+        }
+      ]
     }
   ]
 }

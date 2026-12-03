@@ -110,7 +110,8 @@
       "toast_saved": "기기 이름을 변경했습니다",
       "toast_cleared": "기기 이름을 지웠습니다",
       "toast_failed": "기기 이름 변경에 실패했습니다"
-    }
+    },
+    "managed_title": "Delegora 머신"
   },
   "health": {
     "online": {

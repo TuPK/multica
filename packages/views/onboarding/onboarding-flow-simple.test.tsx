@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   completeOnboarding: vi.fn(),
   bootstrapMika: vi.fn(),
   createIssue: vi.fn(),
+  createWorkspace: vi.fn(),
   setUser: vi.fn(),
   toastError: vi.fn(),
   user: {
@@ -42,6 +43,7 @@ vi.mock("@delegora/core/api", async () => {
       getBaseUrl: () => "https://delegora.io.vn",
       updateMe: (...args: unknown[]) => mocks.updateMe(...args),
       createIssue: (...args: unknown[]) => mocks.createIssue(...args),
+      createWorkspace: (...args: unknown[]) => mocks.createWorkspace(...args),
     },
   };
 });
@@ -122,37 +124,38 @@ beforeEach(() => {
   mocks.completeOnboarding.mockResolvedValue(undefined);
   mocks.bootstrapMika.mockResolvedValue({ chatSession: { id: "chat-1" } });
   mocks.createIssue.mockResolvedValue({ id: "issue-1", identifier: "NEW-1" });
+  mocks.createWorkspace.mockResolvedValue(NEW_WORKSPACE);
   mocks.updateMe.mockResolvedValue({ ...mocks.user, ui_mode: "simple" });
 });
 
 describe("OnboardingFlow — simple_mode pilot professions", () => {
-  it("sets ui_mode: simple and finishes at home when simple_mode is on and role is teacher", async () => {
+  it("skips workspace-name and machine-connection steps, sets ui_mode: simple, and finishes at home when simple_mode is on and role is teacher", async () => {
     configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
     const { onComplete } = renderFlow();
 
     fireEvent.click(screen.getByRole("button", { name: "start welcome" }));
     fireEvent.click(screen.getByRole("radio", { name: "Teacher" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(screen.getByRole("button", { name: "create workspace" }));
-    fireEvent.click(screen.getByRole("button", { name: "connect runtime" }));
 
     await waitFor(() => {
+      expect(mocks.createWorkspace).toHaveBeenCalledTimes(1);
       expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
       expect(onComplete).toHaveBeenCalledWith(NEW_WORKSPACE, { kind: "home" });
     });
+    expect(screen.queryByRole("button", { name: "create workspace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "connect runtime" })).not.toBeInTheDocument();
   });
 
-  it("finishes at home when simple_mode is on, role is real_estate, and runtime is skipped", async () => {
+  it("skips workspace-name and machine-connection steps for real_estate when simple_mode is on", async () => {
     configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
     const { onComplete } = renderFlow();
 
     fireEvent.click(screen.getByRole("button", { name: "start welcome" }));
     fireEvent.click(screen.getByRole("radio", { name: "Real estate agent" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(screen.getByRole("button", { name: "create workspace" }));
-    fireEvent.click(screen.getByRole("button", { name: "skip runtime" }));
 
     await waitFor(() => {
+      expect(mocks.createWorkspace).toHaveBeenCalledTimes(1);
       expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
       expect(onComplete).toHaveBeenCalledWith(NEW_WORKSPACE, { kind: "home" });
     });

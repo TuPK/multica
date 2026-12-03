@@ -59,6 +59,7 @@ function machine(runtimes: AgentRuntime[]): RuntimeMachine {
     mode: "local",
     section: "remote",
     isCurrent: false,
+    isManaged: false,
     health: "online",
     runtimes,
     onlineCount: runtimes.filter((item) => item.status === "online").length,

@@ -23,6 +23,7 @@ export interface RuntimeMachine {
   mode: AgentRuntime["runtime_mode"];
   section: RuntimeMachineSection;
   isCurrent: boolean;
+  isManaged: boolean;
   health: RuntimeHealth;
   runtimes: AgentRuntime[];
   onlineCount: number;
@@ -55,6 +56,15 @@ interface RuntimeMachineOptions {
    * Desktop sets this; web omits it.
    */
   ensureLocalMachine?: boolean;
+  managedMachineTitle?: string;
+}
+
+export function isManagedRuntime(runtime: AgentRuntime): boolean {
+  return runtime.metadata?.managed_node === true;
+}
+
+export function isManagedMachine(runtimes: AgentRuntime[]): boolean {
+  return runtimes.some(isManagedRuntime);
 }
 
 interface RuntimeMachineDraft {
@@ -141,6 +151,7 @@ function placeholderLocalMachine(
     mode: "local",
     section: "local",
     isCurrent: true,
+    isManaged: false,
     health: "offline",
     runtimes: [],
     onlineCount: 0,
@@ -221,9 +232,12 @@ function finalizeRuntimeMachine(
       ownsLocalRuntime &&
       (matchesLocalName(draft.daemonId) ||
         runtimes.some((r) => matchesLocalName(runtimeDeviceName(r)))));
+  const isManaged = isManagedMachine(runtimes);
   const title = machineTitle(runtimes, {
     isCurrent,
+    isManaged,
     localMachineName: options.localMachineName,
+    managedMachineTitle: options.managedMachineTitle,
   });
   const deviceInfo = first ? formatDeviceInfo(first.device_info ?? null) : null;
   const subtitle = machineSubtitle({
@@ -268,6 +282,7 @@ function finalizeRuntimeMachine(
     mode: draft.mode,
     section: isCurrent ? "local" : draft.mode === "cloud" ? "cloud" : "remote",
     isCurrent,
+    isManaged,
     health,
     runtimes,
     onlineCount,
@@ -310,8 +325,17 @@ export function sharedCustomName(runtimes: AgentRuntime[]): string | null {
 
 function machineTitle(
   runtimes: AgentRuntime[],
-  options: { isCurrent: boolean; localMachineName?: string | null },
+  options: {
+    isCurrent: boolean;
+    isManaged: boolean;
+    localMachineName?: string | null;
+    managedMachineTitle?: string;
+  },
 ): string {
+  if (options.isManaged) {
+    return options.managedMachineTitle ?? "Máy của Delegora";
+  }
+
   // An explicit user-set machine name wins over everything, including the
   // OS-reported local machine name.
   const shared = sharedCustomName(runtimes);

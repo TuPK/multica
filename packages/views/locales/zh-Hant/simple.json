@@ -40,7 +40,10 @@
     "install_failed_workflow": "工作流程",
     "install_failed_sources": "範例資料",
     "install_failed_generic": "助手團隊的部分內容尚未就緒。",
-    "create_failed_title": "未能建立工作"
+    "create_failed_title": "未能建立工作",
+    "preparing_machine": "正在準備工作機器",
+    "preparing_failed": "無法準備工作機器。",
+    "cap_reached": "已達到本月使用上限"
   },
   "recent_tasks": {
     "heading": "最近的工作",

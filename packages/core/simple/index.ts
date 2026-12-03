@@ -37,3 +37,4 @@ export {
   trackSimpleTaskMarkedDone,
   trackSimpleTeamInstallFinished,
 } from "./analytics";
+export { simpleWorkspaceDraft } from "./onboarding";

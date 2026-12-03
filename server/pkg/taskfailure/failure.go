@@ -323,6 +323,7 @@ var allReasons = []Reason{
 	ReasonLocalDirectoryMissing,
 	ReasonInvalidTaskIdentity,
 	ReasonRuntimeAccessDenied,
+	ReasonModelCapReached,
 
 	// Agent process side: provider errors.
 	ReasonAgentProviderAuthOrAccess,

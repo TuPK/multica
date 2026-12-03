@@ -110,7 +110,8 @@
       "toast_saved": "Machine renommée",
       "toast_cleared": "Nom de la machine effacé",
       "toast_failed": "Échec du renommage de la machine"
-    }
+    },
+    "managed_title": "Machine Delegora"
   },
   "health": {
     "online": {

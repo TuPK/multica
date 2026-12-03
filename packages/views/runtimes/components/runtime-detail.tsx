@@ -58,6 +58,7 @@ import { ProviderLogo } from "./provider-logo";
 import { UsageSection } from "./usage-section";
 import { RateLimitSection } from "./rate-limit-section";
 import { DeleteRuntimeDialog } from "./delete-runtime-dialog";
+import { isManagedRuntime } from "./runtime-machines";
 import { RuntimeAccessEditor, RuntimeAccessReadout } from "./runtime-access-editor";
 import { RuntimeConcurrencyField } from "./runtime-concurrency-field";
 import { DeleteRuntimeProfileDialog } from "./delete-runtime-profile-dialog";
@@ -131,16 +132,19 @@ export function RuntimeDetail({
   const canManageRuntimeProfiles = useCan(wsId, "runtime_profiles.manage", {
     write: true,
   }).allowed;
+  const isManaged = isManagedRuntime(runtime);
   const isRuntimeOwner = user && runtime.owner_id === user.id;
-  const canEditRuntime = isAdmin || isRuntimeOwner;
+  const canEditRuntime = !isManaged && (isAdmin || isRuntimeOwner);
   const canReadRuntime = isRuntimeUsableForUser(runtime, user?.id ?? null);
   const runtimeProfile: RuntimeProfile | null = runtime.profile_id
     ? profiles.find((p) => p.id === runtime.profile_id) ?? null
     : null;
   const isCustomRuntime = !!runtime.profile_id;
-  const canDelete = isCustomRuntime
-    ? canManageRuntimeProfiles && !!runtimeProfile
-    : canEditRuntime;
+  const canDelete = isManaged
+    ? false
+    : isCustomRuntime
+      ? canManageRuntimeProfiles && !!runtimeProfile
+      : canEditRuntime;
 
   const servingAgents = agents.filter(
     (a) => a.runtime_id === runtime.id && !a.archived_at,
@@ -200,7 +204,7 @@ export function RuntimeDetail({
             ownerMember={ownerMember}
             device={device}
             cliVersion={cliVersion}
-            canEditVisibility={!!isRuntimeOwner}
+            canEditVisibility={!!isRuntimeOwner && !isManaged}
             canEditRuntime={!!canEditRuntime}
           />
         }

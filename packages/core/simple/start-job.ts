@@ -41,6 +41,8 @@ export function pickRuntime(a: {
 export type StartJobResult =
   | { kind: "started"; issue: Issue }
   | { kind: "no_machine" }
+  | { kind: "preparing" }
+  | { kind: "cap_reached" }
   | { kind: "quota"; limit: number; used: number; needed: number }
   | { kind: "install_failed"; outcome: QuickstartOutcome }
   | { kind: "create_failed"; message: string };
@@ -48,6 +50,10 @@ export type StartJobResult =
 export type StartJobClient = SquadQuickstartClient & {
   getAgentQuota(): Promise<{ limit: number | null; used: number }>;
   createIssue(data: CreateIssueRequest): Promise<Issue>;
+  ensureManagedMachine?: () => Promise<{
+    status: "running" | "preparing" | "unavailable" | "failed";
+    reason: string;
+  }>;
 };
 
 export interface StartJobArgs {
@@ -95,7 +101,24 @@ export async function startJob(
       userId: a.userId,
     });
     if (needed > 0) {
-      if (!runtimeId) return { kind: "no_machine" };
+      if (!runtimeId) {
+        if (client.ensureManagedMachine) {
+          const ensured = await client.ensureManagedMachine();
+          if (ensured.status === "preparing" || ensured.status === "running") {
+            return { kind: "preparing" };
+          }
+          if (ensured.status === "unavailable" && ensured.reason === "cap_reached") {
+            return { kind: "cap_reached" };
+          }
+          if (ensured.status === "failed") {
+            return {
+              kind: "create_failed",
+              message: ensured.reason || "Managed machine failed",
+            };
+          }
+        }
+        return { kind: "no_machine" };
+      }
       const quota = await client.getAgentQuota();
       if (quota.limit !== null && needed > quota.limit - quota.used) {
         return {

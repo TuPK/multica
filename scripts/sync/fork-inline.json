@@ -3064,6 +3064,22 @@
          "pattern": "\\bCloudPATInvalidReasonWorkspaceMissing\\b"
        }
      ]
+   },
+   {
+     "id": "inline:packages/views/runtimes/components/runtime-machines.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/runtimes/components/runtime-machines.ts",
+         "pattern": "\\bisManagedRuntime\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "packages/views/runtimes/components/runtime-machines.ts",
+         "pattern": "\\bisManagedMachine\\b"
+       }
+     ]
    }
  ]
 }

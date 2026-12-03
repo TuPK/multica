@@ -1907,3 +1907,36 @@ export const AgentQuotaSchema = z
       used: value.used,
     }),
   );
+
+// Managed machine ensure response (server: POST /api/managed-machine/ensure).
+// 404 (when the `managed_machine` flag is off) and malformed responses fall
+// back to `{ status: "unavailable", reason: "" }`.
+export const ManagedMachineStatusSchema = z.enum([
+  "running",
+  "preparing",
+  "unavailable",
+  "failed",
+]);
+
+export const ManagedMachineEnsureResponseSchema = z
+  .object({
+    status: ManagedMachineStatusSchema,
+    reason: z.string().default(""),
+  })
+  .loose()
+  .transform(
+    (value): ManagedMachineEnsureResponse => ({
+      status: value.status,
+      reason: value.reason,
+    }),
+  );
+
+export interface ManagedMachineEnsureResponse {
+  status: "running" | "preparing" | "unavailable" | "failed";
+  reason: string;
+}
+
+export const UNAVAILABLE_MANAGED_MACHINE_RESPONSE: ManagedMachineEnsureResponse = {
+  status: "unavailable",
+  reason: "",
+};

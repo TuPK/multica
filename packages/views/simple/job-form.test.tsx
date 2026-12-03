@@ -321,4 +321,92 @@ describe("JobForm", () => {
       );
     });
   });
+
+  it("shows preparing state, keeps draft, resumes once when runtime comes online, and creates one issue", async () => {
+    mocks.mutateAsync
+      .mockResolvedValueOnce({ kind: "preparing" } as StartJobResult)
+      .mockResolvedValueOnce({
+        kind: "started",
+        issue: { id: "iss-3", identifier: "MUL-103", title: "Đề kiểm tra Toán lớp 6" } as Issue,
+      } satisfies StartJobResult);
+
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    renderWithI18n(
+      <QueryClientProvider client={qc}>
+        <NavigationProvider value={navAdapter()}>
+          <JobForm job={TEACHER_TEST} />
+        </NavigationProvider>
+      </QueryClientProvider>,
+      { locale: "vi" },
+    );
+
+    fillTeacherTestRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: /Bắt đầu/i }));
+
+    expect(await screen.findByText(/Đang chuẩn bị máy làm việc/i)).toBeInTheDocument();
+    expect(useJobDraftStore.getState().drafts[TEACHER_TEST.id]).toBeDefined();
+
+    // Runtime comes online in the query cache -> JobForm resumes automatically once
+    mocks.listRuntimes.mockResolvedValueOnce([
+      {
+        id: "rt-managed-1",
+        workspace_id: "ws-1",
+        daemon_id: "d-1",
+        name: "Claude (managed)",
+        runtime_mode: "local",
+        provider: "claude",
+        launch_header: "claude",
+        status: "online",
+        device_info: "",
+        metadata: { managed_node: true },
+        owner_id: "u-1",
+        visibility: "public",
+        shared_with: [],
+        last_seen_at: null,
+        created_at: "",
+        updated_at: "",
+      },
+    ]);
+    await qc.invalidateQueries();
+
+    await waitFor(() => {
+      expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
+      expect(mocks.push).toHaveBeenCalledWith(
+        paths.workspace("acme").taskDetail("MUL-103" as never),
+      );
+    });
+  });
+
+  it("shows failure and retry button after 5 minutes of preparing", async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.mutateAsync.mockResolvedValue({ kind: "preparing" } as StartJobResult);
+
+      renderForm();
+      fillTeacherTestRequiredFields();
+      fireEvent.click(screen.getByRole("button", { name: /Bắt đầu/i }));
+
+      await vi.waitFor(() => {
+        expect(screen.getByText(/Đang chuẩn bị máy làm việc/i)).toBeInTheDocument();
+      });
+
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+
+      expect(screen.getByRole("button", { name: /Thử lại/i })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows cap_reached message without internal reason", async () => {
+    mocks.mutateAsync.mockResolvedValueOnce({ kind: "cap_reached" } as StartJobResult);
+
+    renderForm();
+    fillTeacherTestRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: /Bắt đầu/i }));
+
+    expect(await screen.findByText(/Đã dùng hết mức của tháng này/i)).toBeInTheDocument();
+  });
 });

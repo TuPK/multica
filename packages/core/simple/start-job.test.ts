@@ -63,7 +63,7 @@ const asFloor = (id: string, name: string, position = 0): CompanyFloor =>
   }) as CompanyFloor;
 
 type FakeClient = {
-  [K in keyof StartJobClient]: Mock<StartJobClient[K]>;
+  [K in keyof StartJobClient]-?: Mock<NonNullable<StartJobClient[K]>>;
 };
 
 function fakeClient(over: Partial<FakeClient> = {}): FakeClient {
@@ -194,6 +194,44 @@ describe("startJob", () => {
     expect(client.createAgent).not.toHaveBeenCalled();
     expect(client.createIssue).not.toHaveBeenCalled();
     expect(analyticsMocks.captureEvent).not.toHaveBeenCalled();
+  });
+
+  it("returns preparing when no usable runtime exists and ensureManagedMachine returns preparing", async () => {
+    const ensureManagedMachine = vi.fn(async () => ({
+      status: "preparing" as const,
+      reason: "launching",
+    }));
+    const client = fakeClient({ ensureManagedMachine } as Partial<FakeClient>);
+    const res = await startJob(client, baseArgs({ runtimes: [] }));
+
+    expect(ensureManagedMachine).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({ kind: "preparing" });
+    expect(client.createIssue).not.toHaveBeenCalled();
+  });
+
+  it("returns no_machine when no usable runtime exists and ensureManagedMachine returns unavailable", async () => {
+    const ensureManagedMachine = vi.fn(async () => ({
+      status: "unavailable" as const,
+      reason: "not_entitled",
+    }));
+    const client = fakeClient({ ensureManagedMachine } as Partial<FakeClient>);
+    const res = await startJob(client, baseArgs({ runtimes: [] }));
+
+    expect(ensureManagedMachine).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({ kind: "no_machine" });
+  });
+
+  it("returns cap_reached when no usable runtime exists and ensureManagedMachine returns cap_reached", async () => {
+    const ensureManagedMachine = vi.fn(async () => ({
+      status: "unavailable" as const,
+      reason: "cap_reached",
+    }));
+    const client = fakeClient({ ensureManagedMachine } as Partial<FakeClient>);
+    const res = await startJob(client, baseArgs({ runtimes: [] }));
+
+    expect(ensureManagedMachine).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({ kind: "cap_reached" });
+    expect(client.createIssue).not.toHaveBeenCalled();
   });
 
   it("counts only missing agents against quota: allows when needed <= limit - used, blocks with quota when exceeded", async () => {

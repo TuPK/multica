@@ -110,7 +110,8 @@
       "toast_saved": "已重新命名機器",
       "toast_cleared": "已清除機器名稱",
       "toast_failed": "重新命名機器失敗"
-    }
+    },
+    "managed_title": "Delegora 機器"
   },
   "health": {
     "online": {

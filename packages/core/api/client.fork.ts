@@ -24,7 +24,7 @@ import type { FlowDraft, FlowValidationResponse, CompleteIssueFlowStepRequest } 
 import type { PackPreview } from "../types/pack";
 import type { CreateQuotaRequestInput, QuotaRequest, QuotaRequestListResponse } from "../types/quota-request";
 import { createSafeId } from "../utils";
-import { AgentQuotaSchema, EMPTY_AGENT_QUOTA, EMPTY_TRIAL_EXTENSION_RESULT, TrialExtensionResultSchema, type AgentQuota, type ExtendUserTrialsInput, type TrialExtensionResult } from "./schemas.fork";
+import { AgentQuotaSchema, EMPTY_AGENT_QUOTA, EMPTY_TRIAL_EXTENSION_RESULT, ManagedMachineEnsureResponseSchema, TrialExtensionResultSchema, UNAVAILABLE_MANAGED_MACHINE_RESPONSE, type AgentQuota, type ExtendUserTrialsInput, type ManagedMachineEnsureResponse, type TrialExtensionResult } from "./schemas.fork";
 import { parseWithFallback } from "./schema";
 import { attentionOpenedHeaders } from "./attention-opened";
 import { LoginAttemptSchema, LoginResponseSchema, type LoginAttempt } from "./login-schemas";
@@ -2432,5 +2432,28 @@ export abstract class ForkApiMethods {
   /** Questions queued for the caller when their squad's weekly attention share is spent (durable spec 7.5). */
   async getQueuedAttention(): Promise<QueuedAttentionList> {
     return parseQueuedAttention(await this.fetch<unknown>("/api/company/attention/queued"));
+  }
+  /**
+   * Requests a managed machine for the current workspace. Returns `unavailable`
+   * when the `managed_machine` feature flag is off (404) or the response is
+   * malformed.
+   */
+  async ensureManagedMachine(): Promise<ManagedMachineEnsureResponse> {
+    try {
+      const raw = await this.fetch<unknown>("/api/managed-machine/ensure", {
+        method: "POST",
+      });
+      return parseWithFallback<ManagedMachineEnsureResponse>(
+        raw,
+        ManagedMachineEnsureResponseSchema,
+        UNAVAILABLE_MANAGED_MACHINE_RESPONSE,
+        { endpoint: "POST /api/managed-machine/ensure" },
+      );
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        return UNAVAILABLE_MANAGED_MACHINE_RESPONSE;
+      }
+      throw err;
+    }
   }
 }

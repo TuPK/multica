@@ -110,7 +110,8 @@
       "toast_saved": "已重命名机器",
       "toast_cleared": "已清除机器名称",
       "toast_failed": "重命名机器失败"
-    }
+    },
+    "managed_title": "Delegora 机器"
   },
   "health": {
     "online": {

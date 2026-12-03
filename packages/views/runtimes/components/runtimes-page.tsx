@@ -229,6 +229,7 @@ export function RuntimesPage({
     return counts;
   }, [agents]);
   const now = useNowTick();
+  const managedMachineTitle = t(($) => $.machine.managed_title);
   const machines = useMemo(
     () =>
       buildRuntimeMachines(runtimes, {
@@ -238,6 +239,7 @@ export function RuntimesPage({
         currentUserId,
         workloadByRuntimeId: workloadIndex,
         ensureLocalMachine: hasLocalMachine,
+        managedMachineTitle,
       }),
     [
       runtimes,
@@ -247,6 +249,7 @@ export function RuntimesPage({
       currentUserId,
       workloadIndex,
       hasLocalMachine,
+      managedMachineTitle,
     ],
   );
   const orphanProfileRuntimes = useMemo(() => {

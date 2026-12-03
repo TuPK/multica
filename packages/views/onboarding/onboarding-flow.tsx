@@ -12,7 +12,7 @@ import {
 import { useAuthStore } from "@delegora/core/auth";
 import { useFeatureEnabled } from "@delegora/core/config";
 import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
-import { isPilotProfession, useUiMode } from "@delegora/core/simple";
+import { isPilotProfession, simpleWorkspaceDraft, useUiMode } from "@delegora/core/simple";
 import {
   completeOnboarding,
   ONBOARDING_STEP_ORDER,
@@ -37,6 +37,7 @@ import {
   pickContentLang,
 } from "./templates";
 import { useT } from "../i18n";
+import { isWorkspaceSlugConflict } from "../workspace/slug";
 import { issueRouteRef, type IssueRouteRef } from "@delegora/core/paths";
 
 const EMPTY_QUESTIONNAIRE: QuestionnaireAnswers = {
@@ -277,6 +278,42 @@ export function OnboardingFlow({
     [advanceFrom],
   );
 
+  const finishSimpleOnboarding = useCallback(async () => {
+    if (stepBusy) return;
+    setStepBusy(true);
+    try {
+      await saveQuestionnaire(answers);
+      let ws = existingWorkspace;
+      if (!ws) {
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const draft = simpleWorkspaceDraft(user.name, attempt);
+          try {
+            ws = await api.createWorkspace({
+              name: draft.name,
+              slug: draft.slug,
+              issue_prefix: draft.issuePrefix,
+            });
+            break;
+          } catch (err) {
+            if (isWorkspaceSlugConflict(err) && attempt < 4) continue;
+            throw err;
+          }
+        }
+      }
+      if (!ws) throw new Error(t(($) => $.errors.skip_failed));
+      const updated = await api.updateMe({ ui_mode: "simple" });
+      if (updated) useAuthStore.getState().setUser(updated);
+      await completeOnboarding("runtime_skipped", ws.id);
+      onComplete(ws, { kind: "home" });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t(($) => $.errors.skip_failed),
+      );
+    } finally {
+      setStepBusy(false);
+    }
+  }, [answers, existingWorkspace, onComplete, stepBusy, t, user.name]);
+
   const handleRuntimeNext = useCallback(
     async (rt: AgentRuntime | null, model?: string) => {
       if (!workspace) return;
@@ -484,8 +521,20 @@ export function OnboardingFlow({
         <StepAboutYou
           answers={answers}
           onChange={applyAnswers}
-          onAdvance={() => advanceFrom("about_you")}
-          onSkip={() => advanceFrom("about_you")}
+          onAdvance={() => {
+            if (isSimplePilot || (!isNewWorkspace && uiMode === "simple")) {
+              void finishSimpleOnboarding();
+              return;
+            }
+            advanceFrom("about_you");
+          }}
+          onSkip={() => {
+            if (!isNewWorkspace && uiMode === "simple") {
+              void finishSimpleOnboarding();
+              return;
+            }
+            advanceFrom("about_you");
+          }}
         />
       )}
 

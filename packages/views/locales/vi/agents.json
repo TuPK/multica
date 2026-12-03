@@ -1189,7 +1189,8 @@
       "agent_error": "Lỗi thực thi của tác nhân",
       "codex_semantic_inactivity": "Codex ngừng tiến triển",
       "manual": "Người dùng đã hủy",
-      "user_cancelled": "Người dùng đã hủy"
+      "user_cancelled": "Người dùng đã hủy",
+      "model_cap_reached": "Đã dùng hết mức của tháng này"
     }
   },
   "last_active": {
