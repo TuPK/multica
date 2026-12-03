@@ -83,3 +83,30 @@ Lần đo lại sau khi sửa thẻ (`2bbff6aae8`-sau: `a27507271d`, `816a19b14c
 | v3 | Chờ bạn | 3,0 phút | `route=teaching_material`, `records_anonymised=false` |
 
 Kết luận: thẻ không còn kẹt ở bàn giao trong hai lần đo sau; nhưng vì trưởng đội vẫn chọn `teaching_material`, thẻ chưa chạy đúng đường `class_records` của đặc tả. Mục này phải được duyệt trước khi thẻ được tính là đạt.
+
+## Known pre-existing make check failures (baseline cf98a09ef5)
+
+`make check` lỗi trên commit trước giai đoạn 1 (`cf98a09ef5`) ở cùng các bước như trên main hiện tại. Giai đoạn 1 không thêm lỗi tất định nào. Các lỗi phụ thuộc tải (`pnpm test` chạy song song dưới turbo) và nhiễu do dùng chung cơ sở dữ liệu (các bài Go test chạy song song trên một cơ sở dữ liệu `_test`). Mỗi gói JS bị lỗi đều qua khi chạy riêng trên main hiện tại. Các bài Go test lỗi dưới đây chưa được chạy lại riêng trên baseline, trừ bài có ghi chú.
+
+Bước 2, `pnpm test` (13 file test lỗi trên baseline):
+
+- collab: `src/collab.test.ts` (5 test: refuses a fresh ticket issued to someone else; renews a connection's ticket before it expires; refuses an edit that would make the doc too large, leaving the live copy alone; syncs two editors typing in the same paragraph and credits both; saves what editors type to the issue as live, passing on the mentions already stored)
+- core: `inbox/mutations.test.tsx`; `search-index/host.test.ts`; `squads/kitviet-previous-texts.test.ts`; `squads/kitviet-skills.test.ts`; `squads/quickstart.test.ts`; `squads/sdlc-harness-check.test.ts`; `squads/sdlc-harness-eval.test.ts`; `squads/sdlc-harness-guard.test.ts`; `squads/sdlc-harness-metrics.test.ts`; `squads/sdlc-skills.test.ts`; `workspace/invitation-recovery.test.tsx`
+- desktop: `src/main/daemon-manager-quit.test.ts`; `src/main/voice/worker-protocol.test.ts`; `src/renderer/src/platform/diagnostic-route-reporter.test.tsx`
+- docs: `lib/unrendered-bold.test.ts` (7 test, mỗi file một test, có `**` chưa được dựng); `lib/vercel-upload-coverage.test.ts` (giữ mọi file mà một trang docs nhúng bằng `<include>`)
+- platform-console: `src/screens/LegalHolds.test.tsx`; `ManagedAgentMargin.test.tsx`; `ManagedAgentPricing.test.tsx`; `Orders.test.tsx`; `Runtimes.test.tsx`; `TenantUsers.test.tsx`; `UserDetail.test.tsx`
+- ui: lần chạy kết thúc bằng hết thời gian chờ trong gói ui; chỉ ghi tên gói
+- views: `autopilots/components/schedule-editor/cron-grammar.test.ts`
+- web: `app/brand-variant-cascade.test.ts`; `app/text-contrast.test.ts`
+
+Bước 3, Go test (baseline):
+
+- Gói lỗi: `server/cmd/migrate`; `server/internal/currencyinventory`; `server/internal/daemon`; `server/internal/handler` (hết 600 s); `server/internal/integrations/lark`; `server/internal/integrations/telegram`; `server/internal/secretrekey`; `server/internal/testutil`.
+- Test lỗi đã thấy: `TestClaimTask_AutopilotRunOnlyForeignWorkspace_CancelsTask`; `TestClaimTaskByRuntime_ChatProjectContext`; `TestClaimTask_IssueProjectInForeignWorkspace_DegradesToWorkspaceRepos`; `TestClaimTask_ProjectResourceFromForeignWorkspace_IsFilteredOut`; `TestClaimTasksByRuntime_PartialSuccessFitsClientDeadlines`; `TestCompanyDay`; `TestCreateComment_ThreadReplyDoesNotEscalateToAssignee`; `TestEveryCurrencyUseIsListed`; `TestGitHubPRAddressIndexMigrationUpDownUp`; `TestIsolatedDBCleanup`; `TestLegacyReceiptBackfillIsolatedFromSharedDatabase`; `TestOutboundBackoffSessionsDoNotExhaustWorkers`; `TestPendingQueueHeadMatchesClaimForEqualCreatedAt`; `TestPruneWorktree_LegacyCacheFallbackSerializesWithCreateWorktree`; `TestRunReportsThenReseals`; `TestTypingCleanupRepairsInterruptedIndexes`.
+- Ghi chú: `TestDaemonStopForceWaitsForExistingCleanupWhenShutdownFails` chỉ lỗi trên main hiện tại trong một lần chạy song song, và qua khi chạy riêng trên cả hai cây.
+
+Bước 4 và 5 (E2E):
+
+- Chưa chạy tới ở bất kỳ lần `make check` nào trên cả hai cây; chưa được kiểm chứng.
+
+Lần làm lại: sửa các lỗi trên là việc riêng, không thuộc giai đoạn 1.
