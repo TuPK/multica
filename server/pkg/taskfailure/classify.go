@@ -136,6 +136,9 @@ func Classify(rawError string) Reason {
 		return ReasonAgentUnknown
 	}
 	lower := strings.ToLower(trimmed)
+	if isModelCapReached(lower) { // fork hook: model_cap_fork.go
+		return ReasonModelCapReached
+	}
 	if reason := classifyTraePromptStreamFailure(lower); reason != "" {
 		return reason
 	}
@@ -737,6 +740,9 @@ var legacyTokenRateLimitReasons = map[string]bool{
 // reporting.
 func NormalizeDaemonReason(reason, rawError string) Reason {
 	rawError = WithoutCodebuddyProtocolSummary(rawError)
+	if modelCapOverrides(reason, rawError) { // fork hook: model_cap_fork.go
+		return ReasonModelCapReached
+	}
 	// Older daemons treated the billing rejection as a rate limit because
 	// they only recognized the numeric status and the structured balance code.
 	if reason == ReasonAgentProviderCapacityOrRateLimit.String() &&

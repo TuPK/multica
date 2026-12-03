@@ -2096,6 +2096,21 @@
           "path": "platform-management/internal/modelgateway/usage.go"
         }
       ]
+    },
+    {
+      "id": "managed-machine",
+      "why": "A workspace on a plan with managed_machine gets a machine run by the platform: the ensure route, the plan gate that fails closed, the model_cap_reached failure reason, and the runtime a managed node registers (marked, shared, not editable).",
+      "checks": [
+        { "kind": "exists", "path": "server/internal/handler/managed_machine_fork.go" },
+        { "kind": "exists", "path": "server/pkg/taskfailure/model_cap_fork.go" },
+        { "kind": "matches", "path": "server/internal/entitlement/gates_fork.go", "pattern": "func ManagedMachineEntitled" },
+        { "kind": "matches", "path": "server/cmd/server/router_fork.go", "pattern": "/api/managed-machine/ensure" },
+        { "kind": "matches", "path": "server/internal/handler/daemon.go", "pattern": "managedNodeMetadata\\(" },
+        { "kind": "matches", "path": "server/internal/handler/daemon.go", "pattern": "shareManagedNodeRuntime\\(" },
+        { "kind": "matches", "path": "server/internal/handler/managed_agent_fork.go", "pattern": "runtimeIsManagedNode\\(" },
+        { "kind": "matches", "path": "server/pkg/taskfailure/classify.go", "pattern": "isModelCapReached\\(" },
+        { "kind": "matches", "path": "server/pkg/taskfailure/classify.go", "pattern": "modelCapOverrides\\(" }
+      ]
     }
   ]
 }

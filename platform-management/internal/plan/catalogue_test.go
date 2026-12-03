@@ -170,6 +170,9 @@ func planFromSpec(t *testing.T, header []string, rows map[string][]string, col i
 	for _, f := range []string{"sso", "workspace_policies", "viewer_role"} {
 		p.Features[f] = yes(t, cell("`sso`, `workspace_policies`, `viewer_role`"))
 	}
+	// The spec table has no row for managed_machine: the repository ships it off
+	// in every plan (see managed_machine_test.go).
+	p.Features["managed_machine"] = false
 	return p
 }
 
@@ -401,7 +404,7 @@ func TestCatalogueUnlimitedPlanMatchesSpec7b3(t *testing.T) {
 			GateFloors: nil, GateRooms: nil,
 			GateAPIRatePerMinute: nil, GateAuditRetentionDay: n(180), // the rate cap is off (contract 2)
 		},
-		Features:       map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false},
+		Features:       map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false},
 		SeatPriceMonth: n(249000), SeatPriceYear: n(2490000), MinSeats: intPtr(1),
 		TrialDays: 14, IsPublic: true, Sort: p.Sort, Audience: AudienceAny, BillingModel: BillingSeat,
 		ArchivedAt: p.ArchivedAt, // checked in TestCatalogueArchivesOnlyTheUnlimitedPlan
@@ -468,7 +471,7 @@ func TestCataloguePaygPlanMatchesSpec7b3(t *testing.T) {
 		wantJSON, _ := json.Marshal(wantLimits)
 		t.Errorf("payg limits\n got: %s\nwant: %s", gotJSON, wantJSON)
 	}
-	wantFeatures := map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false}
+	wantFeatures := map[string]bool{"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false}
 	if !reflect.DeepEqual(p.Features, wantFeatures) {
 		t.Errorf("payg features = %v, want %v", p.Features, wantFeatures)
 	}

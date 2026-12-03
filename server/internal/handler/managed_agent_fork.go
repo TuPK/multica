@@ -290,8 +290,14 @@ func (h *Handler) managedRuntimeIDs(ctx context.Context, workspaceID pgtype.UUID
 
 // managedRuntimeWriteAllowed reports whether the request may change rt. A runtime
 // that backs a managed agent is the operator's: edit, delete and access changes
-// are the operator's alone. A lookup error refuses.
+// are the operator's alone. A lookup error refuses. A runtime a managed node
+// registered (metadata.managed_node) is refused to everyone.
 func (h *Handler) managedRuntimeWriteAllowed(r *http.Request, rt db.AgentRuntime) bool {
+	// The runtime of a managed node is the platform's: nobody changes it here,
+	// the operator included (the operator's own route is the staff delete).
+	if runtimeIsManagedNode(rt) {
+		return false
+	}
 	managed, err := h.managedRuntimeIDs(r.Context(), rt.WorkspaceID)
 	if err != nil {
 		slog.Warn("managed runtime lookup failed; refusing write", "runtime_id", uuidToString(rt.ID), "error", err)

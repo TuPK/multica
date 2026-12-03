@@ -298,6 +298,7 @@ var wantGateNames = []string{
 	"api_rate_per_minute", "audit_retention_days",
 	"sso", "workspace_policies", "viewer_role", "audit_export",
 	"member_groups", "max_workspaces", "floors", "rooms",
+	"managed_machine",
 }
 
 // A limit gate takes the plan's value, as an enforce gate; a plan value of
@@ -370,11 +371,13 @@ func TestBuildOverrideReplacesAResourceLimit(t *testing.T) {
 
 // A flag that is on is off (allowed); a flag that is off is enforce 0 (refused).
 func TestBuildFeatureFlags(t *testing.T) {
-	flags := []string{"sso", "workspace_policies", "viewer_role", "audit_export"}
+	flags := []string{"sso", "workspace_policies", "viewer_role", "audit_export", "managed_machine"}
 	cases := map[string]map[string]bool{
 		"free":     {"audit_export": false, "sso": false, "workspace_policies": false, "viewer_role": false},
 		"pro":      {"audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false},
 		"business": {"audit_export": true, "sso": true, "workspace_policies": true, "viewer_role": true},
+		// managed_machine is off in every plan the repository ships; the
+		// operator turns it on per plan.
 	}
 	for key, want := range cases {
 		p := Build(Inputs{Plan: catalogue(t)[key], WorkspaceStatus: "active"}, now)
@@ -397,7 +400,7 @@ func TestBuildFeatureFlags(t *testing.T) {
 func TestBuildFeatureFlagMissingFromThePlanIsRefused(t *testing.T) {
 	bare := plan.Plan{Key: "bare", Limits: plan.Limits{}}
 	p := Build(Inputs{Plan: bare, WorkspaceStatus: "active"}, now)
-	for _, f := range []string{"sso", "workspace_policies", "viewer_role", "audit_export"} {
+	for _, f := range []string{"sso", "workspace_policies", "viewer_role", "audit_export", "managed_machine"} {
 		if g := gateOf(t, p, f); g.Action != "enforce" || g.Limit == nil || *g.Limit != 0 {
 			t.Errorf("%s = %+v, want enforce 0", f, g)
 		}

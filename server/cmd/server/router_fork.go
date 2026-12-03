@@ -26,6 +26,10 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	// agent in a customer workspace. Answers 404 while the managed_agents flag is off.
 	r.Post("/api/managed-agents", h.CreateManagedAgent)
 
+	// Managed machine: ask the Fleet for the machine of this workspace. For a
+	// person, not an agent. Answers 404 while the managed_machine flag is off.
+	r.With(handler.RequireHumanActor).Post("/api/managed-machine/ensure", h.EnsureManagedMachine)
+
 	// The plan's agent limit and the agents in use, read before installing a team.
 	r.Get("/api/agent-quota", h.GetAgentQuota)
 

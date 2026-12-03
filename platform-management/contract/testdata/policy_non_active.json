@@ -34,6 +34,10 @@
     "issue_count": {
       "action": "off"
     },
+    "managed_machine": {
+      "action": "enforce",
+      "limit": 0
+    },
     "max_workspaces": {
       "action": "off"
     },

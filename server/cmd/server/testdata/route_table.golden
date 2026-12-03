@@ -766,6 +766,7 @@ POST /api/knowledge/repo-sync/run mw=18 github.com/TuPK/multica/server/internal/
 POST /api/labels/ mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CreateLabel-fm
 POST /api/lark/binding/redeem mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).RedeemLarkBindingToken-fm
 POST /api/managed-agents mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CreateManagedAgent-fm
+POST /api/managed-machine/ensure mw=17 github.com/TuPK/multica/server/internal/handler.(*Handler).EnsureManagedMachine-fm
 POST /api/me/consents mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).AcceptConsents-fm
 POST /api/me/deletion mw=15 github.com/TuPK/multica/server/cmd/server.NewRouterWithOptions.func10.(*Handler).RequestAccountDeletion.14
 POST /api/me/mfa/confirm mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).ConfirmMFA-fm

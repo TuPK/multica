@@ -95,6 +95,11 @@ const (
 	// metered managed agents. Default off, so a free phase runs without writing
 	// charges. The platform reads it from FF_MANAGED_AGENTS_METERING.
 	ManagedAgentsMetering = "managed_agents_metering"
+	// ManagedMachine gates POST /api/managed-machine/ensure, which asks the Fleet
+	// for the machine of a workspace. Default off: the route answers 404 and the
+	// server asks for nothing. A node that exists is not touched, and the
+	// runtime it registered stays registered.
+	ManagedMachine = "managed_machine"
 	// agentBuilderCompat is no longer a release flag. Keep publishing the key
 	// as enabled so installed desktop clients that still gate the AI creation
 	// entry on this config decision receive the permanently enabled behavior.

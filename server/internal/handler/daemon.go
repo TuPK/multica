@@ -877,12 +877,12 @@ func (h *Handler) DaemonRegister(w http.ResponseWriter, r *http.Request) {
 		// live request — the resource-save gate and the UI — decide from the
 		// same signal the claim path uses, instead of re-deriving it from a
 		// version string (MUL-5707).
-		metadata, _ := json.Marshal(map[string]any{
+		metadata, _ := json.Marshal(managedNodeMetadata(r, map[string]any{ // fork hook: managed_machine_fork.go
 			"version":      runtime.Version,
 			"cli_version":  req.CLIVersion,
 			"launched_by":  req.LaunchedBy,
 			"capabilities": requestClientCapabilities(r),
-		})
+		}))
 
 		var registered db.AgentRuntime
 		var inserted bool
@@ -1050,6 +1050,12 @@ func (h *Handler) DaemonRegister(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		registered = h.inheritMachineCustomName(r.Context(), qtx, registered, inserted)
+		registered, shareErr := shareManagedNodeRuntime(r.Context(), r, qtx, registered) // fork hook: managed_machine_fork.go
+		if shareErr != nil {
+			slog.Warn("register: sharing the managed node runtime failed", append(logger.RequestAttrs(r), "error", shareErr)...)
+			writeError(w, http.StatusInternalServerError, "failed to register runtime")
+			return
+		}
 
 		// Inserted is false for normal daemon reconnects/upserts, so
 		// runtime_ready is a first-ready-per-runtime-row signal.

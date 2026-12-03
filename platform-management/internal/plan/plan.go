@@ -103,7 +103,7 @@ var LimitGates = []string{
 var TenantGrantGates = []string{GateFloors, GateRooms}
 
 // FeatureKeys lists every key a plan's features may use.
-var FeatureKeys = []string{"audit_export", "sso", "workspace_policies", "viewer_role"}
+var FeatureKeys = []string{"audit_export", "sso", "workspace_policies", "viewer_role", "managed_machine"}
 
 // Limits maps a gate to its limit. A nil value, like an absent key, is
 // unlimited. In a workspace's overrides a nil value is meaningful: it lifts the

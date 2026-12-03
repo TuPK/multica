@@ -38,6 +38,10 @@
       "issue_count": {
         "action": "off"
       },
+      "managed_machine": {
+        "action": "enforce",
+        "limit": 0
+      },
       "max_workspaces": {
         "action": "off"
       },
@@ -106,6 +110,10 @@
       },
       "issue_count": {
         "action": "off"
+      },
+      "managed_machine": {
+        "action": "enforce",
+        "limit": 0
       },
       "max_workspaces": {
         "action": "off"
@@ -176,6 +184,10 @@
       "issue_count": {
         "action": "enforce",
         "limit": 200
+      },
+      "managed_machine": {
+        "action": "enforce",
+        "limit": 0
       },
       "max_workspaces": {
         "action": "off"
@@ -248,6 +260,10 @@
       },
       "issue_count": {
         "action": "off"
+      },
+      "managed_machine": {
+        "action": "enforce",
+        "limit": 0
       },
       "max_workspaces": {
         "action": "off"

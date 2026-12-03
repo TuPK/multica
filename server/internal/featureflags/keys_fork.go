@@ -131,3 +131,9 @@ func applyDurableFrontendDependencies(ctx context.Context, flags *featureflag.Se
 		out[key] = durableFlagEnabled(ctx, flags, key)
 	}
 }
+
+// ManagedMachineEnabled reports whether the managed_machine flag is on. It is
+// off unless an operator turns it on.
+func ManagedMachineEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return flags.IsEnabled(ctx, ManagedMachine, false)
+}

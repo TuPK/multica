@@ -16,7 +16,7 @@
         "floors": 1,
         "rooms": 2
       },
-      "features": { "audit_export": false, "sso": false, "workspace_policies": false, "viewer_role": false },
+      "features": { "audit_export": false, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false },
       "currency": "vnd",
       "audience": "any",
       "billing_model": "seat",
@@ -44,7 +44,7 @@
         "floors": 2,
         "rooms": 4
       },
-      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false },
+      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false },
       "currency": "vnd",
       "audience": "individual",
       "billing_model": "seat",
@@ -72,7 +72,7 @@
         "floors": 4,
         "rooms": 8
       },
-      "features": { "audit_export": true, "sso": true, "workspace_policies": true, "viewer_role": true },
+      "features": { "audit_export": true, "sso": true, "workspace_policies": true, "viewer_role": true, "managed_machine": false },
       "currency": "vnd",
       "audience": "business",
       "billing_model": "seat",
@@ -100,7 +100,7 @@
         "floors": 24,
         "rooms": 144
       },
-      "features": { "audit_export": true, "sso": true, "workspace_policies": true, "viewer_role": true },
+      "features": { "audit_export": true, "sso": true, "workspace_policies": true, "viewer_role": true, "managed_machine": false },
       "currency": "vnd",
       "audience": "business",
       "billing_model": "seat",
@@ -128,7 +128,7 @@
         "floors": null,
         "rooms": null
       },
-      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false },
+      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false },
       "currency": "vnd",
       "audience": "any",
       "billing_model": "seat",
@@ -157,7 +157,7 @@
         "floors": null,
         "rooms": null
       },
-      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false },
+      "features": { "audit_export": true, "sso": false, "workspace_policies": false, "viewer_role": false, "managed_machine": false },
       "currency": "vnd",
       "audience": "any",
       "billing_model": "usage",
