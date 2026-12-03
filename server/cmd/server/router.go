@@ -1491,7 +1491,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	} else {
 		logSecretboxGateDisabled("telegram integration", "DELEGORA_TELEGRAM_SECRET_KEY", err)
 	}
-	wireForkZalo(h, queries, pool) // fork: router_zalo_fork.go
+	wireForkZalo(h, queries, pool, channelRegistry, channelRouter, store, bus) // fork: router_zalo_fork.go
 
 	// Composio integration (MUL-3720). Gated by COMPOSIO_API_KEY plus the
 	// composio_mcp_apps feature flag. The env var is the project-scoped key the

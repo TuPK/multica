@@ -48,7 +48,16 @@ type installConfig struct {
 	Mode                   string `json:"mode,omitempty"`
 	BotTokenEncrypted      string `json:"bot_token_encrypted"`
 	WebhookSecretEncrypted string `json:"webhook_secret_encrypted,omitempty"`
+	// Error is why the installation stopped working, in a stable code the
+	// settings page turns into words. Empty while the bot is healthy.
+	Error string `json:"error,omitempty"`
 }
+
+// ErrorTokenRejected is installConfig.Error when Zalo refused the bot token,
+// which happens when the token is reset in Zalo Bot Manager. The installation is
+// revoked so nothing keeps calling Zalo with it; installing the bot again with
+// the new token makes it work.
+const ErrorTokenRejected = "token_rejected"
 
 // credentials is the decoded form the transports run on.
 type credentials struct {
@@ -90,6 +99,8 @@ type PublicConfig struct {
 	BotID   string
 	BotName string
 	Mode    string
+	// Error is an installConfig.Error code, or empty.
+	Error string
 }
 
 // DecodePublicConfig extracts the display-safe fields. A decode miss yields a
@@ -97,7 +108,7 @@ type PublicConfig struct {
 func DecodePublicConfig(raw json.RawMessage) PublicConfig {
 	var cfg installConfig
 	_ = json.Unmarshal(raw, &cfg)
-	return PublicConfig{BotID: cfg.AppID, BotName: cfg.BotName, Mode: cfg.Mode}
+	return PublicConfig{BotID: cfg.AppID, BotName: cfg.BotName, Mode: cfg.Mode, Error: cfg.Error}
 }
 
 // decryptToken base64-decodes stored ciphertext and runs it through decrypt.

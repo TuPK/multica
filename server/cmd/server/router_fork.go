@@ -366,6 +366,7 @@ func registerForkPublicRoutes(r chi.Router, h *handler.Handler, queries *db.Quer
 	h.SetAttestations(newAttestationServiceFromEnv(queries))
 	r.Get(service.AttestationKeysPath, h.GetAttestationKeys)
 	r.With(verifyLimit).Post("/api/attestations/verify", h.VerifyAttestation)
+	registerForkZaloPublicRoutes(r, h) // router_zalo_fork.go
 }
 
 // newAttestationServiceFromEnv reads the signing key, the retired keys, and the public host, which

@@ -76,6 +76,14 @@ type Message struct {
 	From        *User  `json:"from"`
 	Chat        Chat   `json:"chat"`
 	Text        string `json:"text"`
+	// PhotoURL and Caption belong to an image message, VoiceURL to a voice
+	// message, LinkURL and Title to a link message. Zalo documents the other
+	// per-type fields too; only these are read.
+	PhotoURL string `json:"photo_url"`
+	Caption  string `json:"caption"`
+	VoiceURL string `json:"voice_url"`
+	LinkURL  string `json:"link_url"`
+	Title    string `json:"title"`
 }
 
 // Update is one inbound event, as getUpdates returns it and as a webhook

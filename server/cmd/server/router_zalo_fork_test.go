@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/TuPK/multica/server/internal/handler"
+	"github.com/TuPK/multica/server/internal/integrations/zalo"
 )
 
 func zaloRoutes(t *testing.T, h *handler.Handler) []string {
@@ -43,5 +44,30 @@ func TestZaloRoutesExistOnlyWhenTheChannelIsConfigured(t *testing.T) {
 	}, "\n")
 	if got != want {
 		t.Fatalf("routes with a key:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// The webhook is public (Zalo is the caller) and exists only when the channel is
+// configured.
+func TestZaloWebhookRouteExistsOnlyWhenTheChannelIsConfigured(t *testing.T) {
+	routes := func(h *handler.Handler) []string {
+		r := chi.NewRouter()
+		registerForkZaloPublicRoutes(r, h)
+		var out []string
+		_ = chi.Walk(r, func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
+			out = append(out, method+" "+route)
+			return nil
+		})
+		return out
+	}
+	if got := routes(&handler.Handler{}); len(got) != 0 {
+		t.Fatalf("routes without a key: %v", got)
+	}
+	if got := routes(&handler.Handler{Zalo: &handler.ZaloChannel{}}); len(got) != 0 {
+		t.Fatalf("routes without a webhook: %v", got)
+	}
+	got := routes(&handler.Handler{Zalo: &handler.ZaloChannel{Webhook: zalo.NewWebhook(zalo.WebhookDeps{})}})
+	if len(got) != 1 || got[0] != "POST /api/zalo/webhook/{installationId}" {
+		t.Fatalf("routes = %v", got)
 	}
 }

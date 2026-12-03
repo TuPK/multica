@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/TuPK/multica/server/internal/featureflags"
+	"github.com/TuPK/multica/server/internal/integrations/channel"
 	"github.com/TuPK/multica/server/internal/integrations/zalo"
 	"github.com/TuPK/multica/server/internal/workspaceguard"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -24,6 +25,15 @@ type ZaloChannel struct {
 	// WebhookBaseURL is the public HTTPS origin Zalo can reach, or "" when the
 	// deployment has none and installations poll instead.
 	WebhookBaseURL string
+	// Webhook serves POST /api/zalo/webhook/{installationId}.
+	Webhook *zalo.Webhook
+	// Outbound sends the agent's answers back. Started and joined from main.go
+	// through startForkZalo and joinForkZalo (cmd/server/router_zalo_fork.go).
+	Outbound *zalo.Outbound
+	// Notifier sends notices the person did not ask for. Nothing registers it for
+	// the brief push: that would let people choose Zalo for briefs, which spec 6
+	// does not send over Zalo. The job-notice queue takes it from here.
+	Notifier channel.Notifier
 }
 
 // zaloOn answers 404 and reports false while the channel is off: the
@@ -51,6 +61,10 @@ type ZaloInstallationResponse struct {
 	InstalledAt     string `json:"installed_at"`
 	CreatedAt       string `json:"created_at"`
 	UpdatedAt       string `json:"updated_at"`
+
+	// Error is a code for why the bot stopped working ("token_rejected" when Zalo
+	// refused the token), or empty.
+	Error string `json:"error,omitempty"`
 }
 
 func zaloInstallationToResponse(row db.ChannelInstallation) ZaloInstallationResponse {
@@ -64,6 +78,7 @@ func zaloInstallationToResponse(row db.ChannelInstallation) ZaloInstallationResp
 		Mode:            info.Mode,
 		InstallerUserID: uuidToString(row.InstallerUserID),
 		Status:          row.Status,
+		Error:           info.Error,
 		InstalledAt:     row.InstalledAt.Time.UTC().Format(time.RFC3339),
 		CreatedAt:       row.CreatedAt.Time.UTC().Format(time.RFC3339),
 		UpdatedAt:       row.UpdatedAt.Time.UTC().Format(time.RFC3339),
