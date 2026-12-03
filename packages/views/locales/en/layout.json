@@ -238,7 +238,9 @@
     "shortcuts": "Keyboard shortcuts",
     "mode": "Mode",
     "appearance_settings": "Appearance settings",
-    "platform_console": "Platform console"
+    "platform_console": "Platform console",
+    "simple_mode": "Simple interface",
+    "simple_mode_failed": "Could not switch interface"
   },
   "collection": {
     "filter": "Filter",

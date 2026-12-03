@@ -73,7 +73,7 @@ export const PAGE_TOOLBAR = cn(
 export function CollapsedNavTrigger() {
   const sidebar = useSidebarSafe();
   const shell = useAppShell();
-  if (!sidebar || sidebar.hasExternalTrigger) return null;
+  if (!sidebar || sidebar.hasExternalTrigger || shell?.isSimple) return null;
   // In the app shell the rail is always on screen from `md` up, so the
   // trigger only has a job there while the space panel or list column is
   // collapsed. The `md:hidden` gate is CSS so the compact case is right

@@ -22,6 +22,8 @@ const PEEK_CLOSE_DELAY_MS = 200;
 
 interface AppShellContextValue {
   space: AppSpaceId | null;
+  /** Simple UI mode hides shell space panels and the mobile sheet trigger. */
+  isSimple: boolean;
   /** The current space has a shell panel (collapsible with the sidebar toggle). */
   hasPanel: boolean;
   /**
@@ -55,6 +57,7 @@ const AppShellContext = createContext<AppShellContextValue | null>(null);
 
 export function AppShellProvider({
   renderedPathname,
+  isSimple = false,
   children,
 }: {
   /**
@@ -64,6 +67,7 @@ export function AppShellProvider({
    * space's layout.
    */
   renderedPathname?: string | null;
+  isSimple?: boolean;
   children: React.ReactNode;
 }) {
   const { pathname, searchParams } = useNavigation();
@@ -76,7 +80,7 @@ export function AppShellProvider({
   // comment deep link is not replayed on every return to the space.
   const [spaceUrls, setSpaceUrls] = useState<Record<string, string>>({});
   const docsEnabled = useFeatureEnabled(DOCS_V1_FLAG, false);
-  const hasPanel = space !== null && PANEL_SPACES.has(space) && (space !== "docs" || docsEnabled);
+  const hasPanel = !isSimple && space !== null && PANEL_SPACES.has(space) && (space !== "docs" || docsEnabled);
   const [listCollapsed, setListCollapsed] = useState(false);
   const [peekSpace, setPeekSpace] = useState<AppSpaceId | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,6 +163,7 @@ export function AppShellProvider({
   const value = useMemo<AppShellContextValue>(
     () => ({
       space,
+      isSimple,
       hasPanel,
       listCollapsed,
       setListCollapsed,
@@ -173,6 +178,7 @@ export function AppShellProvider({
     }),
     [
       space,
+      isSimple,
       hasPanel,
       listCollapsed,
       toggleNav,

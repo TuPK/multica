@@ -48,7 +48,9 @@ export default function Page() {
         mode="new_workspace"
         onCancel={onCancel}
         onComplete={(ws, destination) => {
-          if (ws && destination?.kind === "chat") {
+          if (ws && destination?.kind === "home") {
+            router.push(paths.workspace(ws.slug).home());
+          } else if (ws && destination?.kind === "chat") {
             router.push(
               paths.workspace(ws.slug).chatSession(destination.sessionId),
             );

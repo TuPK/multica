@@ -232,7 +232,9 @@
     "shortcuts": "키보드 단축키",
     "mode": "모드",
     "appearance_settings": "모양 설정",
-    "platform_console": "플랫폼 콘솔"
+    "platform_console": "플랫폼 콘솔",
+    "simple_mode": "간단한 화면",
+    "simple_mode_failed": "화면을 전환할 수 없습니다"
   },
   "collection": {
     "filter": "필터",

@@ -232,7 +232,9 @@
     "shortcuts": "Phím tắt",
     "mode": "Chế độ",
     "appearance_settings": "Cài đặt giao diện",
-    "platform_console": "Quản trị nền tảng"
+    "platform_console": "Quản trị nền tảng",
+    "simple_mode": "Giao diện đơn giản",
+    "simple_mode_failed": "Không thể đổi giao diện"
   },
   "collection": {
     "filter": "Lọc",

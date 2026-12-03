@@ -232,7 +232,9 @@
     "shortcuts": "快捷鍵",
     "mode": "模式",
     "appearance_settings": "外觀設定",
-    "platform_console": "平台控制台"
+    "platform_console": "平台控制台",
+    "simple_mode": "簡潔介面",
+    "simple_mode_failed": "無法切換介面"
   },
   "collection": {
     "filter": "篩選",

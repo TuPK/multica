@@ -22,6 +22,8 @@ import {
   GlobalShortcuts,
   NavigationProgress,
   ShellRouteDataPrefetch,
+  SimpleBottomNav,
+  SimpleNav,
   SpacePanel,
 } from "@delegora/views/layout";
 import { SearchCommand } from "@delegora/views/search";
@@ -29,6 +31,7 @@ import { FloatingChat } from "@delegora/views/chat";
 import { StarPrompt } from "@delegora/views/star-prompt";
 import { WhatsNewDeck } from "@delegora/views/whats-new";
 import { WorkspaceSlugProvider, useCurrentWorkspace } from "@delegora/core/paths";
+import { useUiMode } from "@delegora/core/simple";
 import { workspaceListOptions } from "@delegora/core/workspace";
 import {
   useNavigation,
@@ -153,10 +156,12 @@ function WorkspaceLoadingCurtain({
 function MainCanvas({
   children,
   railMounted,
+  isSimple,
   showWorkspaceLoading,
 }: {
   children: React.ReactNode;
   railMounted: boolean;
+  isSimple: boolean;
   showWorkspaceLoading: boolean;
 }) {
   const { isCompact } = useSidebar();
@@ -172,11 +177,11 @@ function MainCanvas({
         "relative mr-2 flex min-h-0 flex-1 flex-row overflow-hidden rounded-page bg-page-canvas shadow-[var(--page-shadow,var(--surface-shadow))] ring-1 ring-page-border",
         railMounted && !isCompact ? "ml-0" : "ml-2",
         // In a workspace the bottom bar takes the place of the bottom margin
-        // from `md` up.
-        railMounted ? "mb-2 md:mb-0" : "mb-2",
+        // from `md` up in full mode.
+        railMounted && !isSimple ? "mb-2 md:mb-0" : "mb-2",
       )}
     >
-      {railMounted && <SpacePanel />}
+      {railMounted && !isSimple && <SpacePanel />}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {children}
       </div>
@@ -277,6 +282,7 @@ export function DesktopShell() {
       : null;
   const renderedPathname = useRenderedRouteStore((s) => s.pathname);
   const overlayOpen = useWindowOverlayStore((s) => s.overlay !== null);
+  const isSimple = useUiMode() === "simple";
 
   return (
     <DesktopNavigationProvider>
@@ -309,23 +315,33 @@ export function DesktopShell() {
             hasExternalTrigger
             className="flex-1 bg-app-shell [--sidebar-wrapper-fill:var(--app-shell)]"
           >
-            <AppShellProvider renderedPathname={renderedPathname}>
+            <AppShellProvider renderedPathname={renderedPathname} isSimple={isSimple}>
               <ShellRouteDataPrefetch>
                 {slug && <GlobalShortcuts />}
                 {slug && <WindowToolbar />}
-                {slug && (
-                  <AppRail
-                    topSlot={<RailTopSpacer />}
-                    // The card starts right under the top bar; the 7px
-                    // centres the workspace tile on its header band.
-                    className="hidden pt-[7px] md:flex"
-                  />
-                )}
-                {slug && <CompactNavSheet />}
+                {slug &&
+                  (isSimple ? (
+                    <SimpleNav
+                      topSlot={<RailTopSpacer />}
+                      className="hidden pt-[7px] md:flex"
+                    />
+                  ) : (
+                    <AppRail
+                      topSlot={<RailTopSpacer />}
+                      // The card starts right under the top bar; the 7px
+                      // centres the workspace tile on its header band.
+                      className="hidden pt-[7px] md:flex"
+                    />
+                  ))}
+                {slug && !isSimple && <CompactNavSheet />}
                 {/* Right side: header + content card */}
                 <div className="flex flex-1 min-w-0 flex-col">
                   <MainTopBar railMounted={Boolean(slug)} />
-                  <MainCanvas railMounted={Boolean(slug)} showWorkspaceLoading={!slug}>
+                  <MainCanvas
+                    railMounted={Boolean(slug)}
+                    isSimple={isSimple}
+                    showWorkspaceLoading={!slug}
+                  >
                     {/* Same indicator, same anchor as web: DashboardLayout puts
                         it at the top of the content column, and this is
                         desktop's equivalent relative/overflow-hidden box.
@@ -338,7 +354,7 @@ export function DesktopShell() {
                     {slug && <StarPrompt />}
                     {slug && <WhatsNewDeck />}
                   </MainCanvas>
-                  {slug && <AppBottomBar />}
+                  {slug && (isSimple ? <SimpleBottomNav /> : <AppBottomBar />)}
                 </div>
               </ShellRouteDataPrefetch>
             </AppShellProvider>

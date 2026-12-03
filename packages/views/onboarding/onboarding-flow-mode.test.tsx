@@ -11,7 +11,8 @@ const TEST_RESOURCES = {
 
 vi.mock("../auth", () => ({ useLogout: () => vi.fn() }));
 
-vi.mock("@delegora/core/config", () => ({
+vi.mock("@delegora/core/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useConfigStore: (
     selector: (s: { workspaceCreationDisabled: boolean; daemonAppUrl: string }) => unknown,
   ) => selector({ workspaceCreationDisabled: false, daemonAppUrl: "" }),

@@ -10,6 +10,9 @@ import {
   parseWithFallback,
 } from "@delegora/core/api";
 import { useAuthStore } from "@delegora/core/auth";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
+import { isPilotProfession, useUiMode } from "@delegora/core/simple";
 import {
   completeOnboarding,
   ONBOARDING_STEP_ORDER,
@@ -160,6 +163,13 @@ export function OnboardingFlow({
   const [answers, setAnswers] = useState<QuestionnaireAnswers>(storedQuestionnaire);
 
   const isNewWorkspace = mode === "new_workspace";
+  const simpleModeFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
+  const uiMode = useUiMode();
+  const isSimplePilot =
+    !isNewWorkspace && simpleModeFlagOn && isPilotProfession(answers.role);
   const [step, setStep] = useState<OnboardingStep>(
     isNewWorkspace ? "workspace" : "welcome",
   );
@@ -286,11 +296,20 @@ export function OnboardingFlow({
             model,
             ...getMikaOnboarding(contentLang),
           });
+          if (isSimplePilot) {
+            const updated = await api.updateMe({ ui_mode: "simple" });
+            if (updated) useAuthStore.getState().setUser(updated);
+          }
           await completeOnboarding("full", workspace.id);
-          onComplete(workspace, {
-            kind: "chat",
-            sessionId: result.chatSession.id,
-          });
+          onComplete(
+            workspace,
+            isSimplePilot || uiMode === "simple"
+              ? { kind: "home" }
+              : {
+                  kind: "chat",
+                  sessionId: result.chatSession.id,
+                },
+          );
         } catch (err) {
           toast.error(
             err instanceof Error
@@ -299,6 +318,21 @@ export function OnboardingFlow({
           );
           throw err;
         }
+        return;
+      }
+      if (isSimplePilot) {
+        try {
+          await saveQuestionnaire(answers);
+          const updated = await api.updateMe({ ui_mode: "simple" });
+          if (updated) useAuthStore.getState().setUser(updated);
+          await completeOnboarding("runtime_skipped", workspace.id);
+        } catch (err) {
+          toast.error(
+            err instanceof Error ? err.message : t(($) => $.errors.skip_failed),
+          );
+          return;
+        }
+        onComplete(workspace, { kind: "home" });
         return;
       }
       let issueRef =
@@ -349,9 +383,22 @@ export function OnboardingFlow({
         );
         return;
       }
-      onComplete(workspace, { kind: "issue", issueRef });
+      onComplete(
+        workspace,
+        uiMode === "simple" ? { kind: "home" } : { kind: "issue", issueRef },
+      );
     },
-    [answers, bootstrapMika, i18n.language, workspace, onComplete, t, user.id],
+    [
+      answers,
+      bootstrapMika,
+      i18n.language,
+      isSimplePilot,
+      onComplete,
+      t,
+      uiMode,
+      user.id,
+      workspace,
+    ],
   );
 
   const handleBack = useCallback((from: OnboardingStep) => {
@@ -480,6 +527,7 @@ export function OnboardingFlow({
 export type OnboardingMode = "first_run" | "new_workspace";
 
 export type OnboardingDestination =
+  | { kind: "home" }
   | { kind: "issue"; issueRef: IssueRouteRef }
   | {
       kind: "chat";

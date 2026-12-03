@@ -238,7 +238,9 @@
     "shortcuts": "Raccourcis clavier",
     "mode": "Mode",
     "appearance_settings": "Paramètres d’apparence",
-    "platform_console": "Console plateforme"
+    "platform_console": "Console plateforme",
+    "simple_mode": "Interface simple",
+    "simple_mode_failed": "Impossible de changer d'interface"
   },
   "collection": {
     "filter": "Filtrer",

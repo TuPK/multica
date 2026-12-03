@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@delegora/core/api";
 import { useAuthStore } from "@delegora/core/auth";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
 import { paths, useHasOnboarded } from "@delegora/core/paths";
 import type { Invitation } from "@delegora/core/types";
 import {
@@ -17,16 +19,21 @@ export function useInvitationActions() {
   const queryClient = useQueryClient();
   const { push } = useNavigation();
   const hasOnboarded = useHasOnboarded();
+  const simpleModeFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
 
   const accept = useMutation({
     mutationFn: async (invitation: Invitation) => {
+      const wasOnboarded = hasOnboarded;
       await api.acceptInvitation(invitation.id);
       // The accept transaction already sets onboarded_at; this records the
       // completion path and brings the local user out of the
       // un-onboarded state before guards look at it. Losing the completion
       // path is fine, but the local user must be onboarded before entering
       // the workspace or its layout bounces back to onboarding.
-      if (!hasOnboarded) {
+      if (!wasOnboarded) {
         const { setUser, refreshMe } = useAuthStore.getState();
         try {
           setUser(
@@ -41,13 +48,20 @@ export function useInvitationActions() {
       }
       // staleTime: 0 forces a real fetch — the joined workspace has to be in
       // the list before its slug can be resolved.
-      return queryClient.fetchQuery({ ...workspaceListOptions(), staleTime: 0 });
+      const workspaces = await queryClient.fetchQuery({
+        ...workspaceListOptions(),
+        staleTime: 0,
+      });
+      return { workspaces, wasOnboarded };
     },
     // Land inside the joined workspace; staying put and just dropping the
     // invitation reads as nothing happened (MUL-820).
-    onSuccess: (workspaces, invitation) => {
+    onSuccess: ({ workspaces, wasOnboarded }, invitation) => {
       const joined = workspaces.find((w) => w.id === invitation.workspace_id);
-      if (joined) push(paths.workspace(joined.slug).issues());
+      if (joined) {
+        const ws = paths.workspace(joined.slug);
+        push(simpleModeFlagOn && !wasOnboarded ? ws.home() : ws.issues());
+      }
     },
     // On failure the invitation was usually concluded on another surface
     // while it was on screen, or the join went through and a later step

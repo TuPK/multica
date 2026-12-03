@@ -1,12 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useUiMode } from "@delegora/core/simple";
 import { SidebarProvider } from "@delegora/ui/components/ui/sidebar";
+import { cn } from "@delegora/ui/lib/utils";
 import { AppearanceSync } from "../common/appearance-sync";
 import { ModalRegistry } from "../modals/registry";
 import { SourceBackfillModal } from "../onboarding";
 import { AppRail } from "./app-rail";
 import { AppBottomBar } from "./bottom-bar";
+import { SimpleBottomNav, SimpleNav } from "./simple-nav";
 import { AppShellProvider } from "./app-shell-context";
 import { CompactNavSheet } from "./compact-nav-sheet";
 import { DashboardGuard } from "./dashboard-guard";
@@ -34,9 +37,16 @@ interface DashboardLayoutProps {
  * window. Desktop builds the same card in its own layout, under the tab bar.
  */
 export function AppShellCard({ children }: { children: ReactNode }) {
+  const isSimple = useUiMode() === "simple";
   return (
-    <main data-mc="page" className="relative flex min-h-0 min-w-0 flex-1 flex-row overflow-hidden bg-page-canvas md:mt-2 md:mr-2 md:rounded-page md:shadow-[var(--page-shadow,var(--surface-shadow))] md:ring-1 md:ring-page-border">
-      <SpacePanel />
+    <main
+      data-mc="page"
+      className={cn(
+        "relative flex min-h-0 min-w-0 flex-1 flex-row overflow-hidden bg-page-canvas md:mt-2 md:mr-2 md:rounded-page md:shadow-[var(--page-shadow,var(--surface-shadow))] md:ring-1 md:ring-page-border",
+        isSimple && "md:mb-2",
+      )}
+    >
+      {!isSimple && <SpacePanel />}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
     </main>
   );
@@ -47,6 +57,7 @@ export function DashboardLayout({
   extra,
   loadingIndicator,
 }: DashboardLayoutProps) {
+  const isSimple = useUiMode() === "simple";
   return (
     <>
       <AppearanceSync />
@@ -69,12 +80,16 @@ export function DashboardLayout({
           data-app-shell=""
           className="h-svh bg-page-canvas pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] [--sidebar-wrapper-fill:var(--page-canvas)] md:bg-app-shell md:[--sidebar-wrapper-fill:var(--app-shell)]"
         >
-          <AppShellProvider>
+          <AppShellProvider isSimple={isSimple}>
             <ShellRouteDataPrefetch>
               <GlobalShortcuts />
               <WorkspacePresencePrefetch />
-              <AppRail className="hidden md:flex" />
-              <CompactNavSheet />
+              {isSimple ? (
+                <SimpleNav className="hidden md:flex" />
+              ) : (
+                <AppRail className="hidden md:flex" />
+              )}
+              {!isSimple && <CompactNavSheet />}
               <div className="flex min-w-0 flex-1 flex-col">
                 <AppShellCard>
                   <NavigationProgress />
@@ -83,7 +98,7 @@ export function DashboardLayout({
                   <SourceBackfillModal />
                   {extra}
                 </AppShellCard>
-                <AppBottomBar />
+                {isSimple ? <SimpleBottomNav /> : <AppBottomBar />}
               </div>
             </ShellRouteDataPrefetch>
           </AppShellProvider>

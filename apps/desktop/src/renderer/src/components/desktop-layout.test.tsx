@@ -57,6 +57,10 @@ vi.mock("@delegora/core/workspace", () => ({
   }),
 }));
 
+vi.mock("@delegora/core/simple", () => ({
+  useUiMode: () => "full",
+}));
+
 vi.mock("@delegora/views/navigation", () => ({
   useNavigation: () => ({ push: vi.fn() }),
 }));
@@ -73,6 +77,8 @@ vi.mock("@delegora/views/layout", () => ({
   GlobalShortcuts: () => null,
   NavigationProgress: () => null,
   ShellRouteDataPrefetch: ({ children }: { children: ReactNode }) => <>{children}</>,
+  SimpleBottomNav: () => <div data-testid="simple-bottom-nav" />,
+  SimpleNav: () => <div data-testid="simple-nav" />,
   SpacePanel: () => null,
   // In a panel space the shell's toggleNav is the sidebar toggle.
   useAppShell: () => ({ toggleNav: useSidebar().toggleSidebar }),

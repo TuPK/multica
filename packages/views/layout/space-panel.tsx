@@ -109,7 +109,7 @@ export function SpacePanel() {
     root.classList.toggle("is-sidebar-collapsed", !open);
     return () => root.classList.remove("is-sidebar-collapsed");
   }, [open]);
-  if (!shell) return null;
+  if (!shell || shell.isSimple) return null;
   if (isCompact) return <KeptRowsRelease />;
 
   const { space, hasPanel, peekSpace, navCollapsed } = shell;

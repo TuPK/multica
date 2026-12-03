@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
 import {
   ArrowUpRight,
   BookOpen,
@@ -13,13 +15,17 @@ import {
   Palette,
   Settings2,
   Shield,
+  Sparkles,
   Sun,
   User,
 } from "@delegora/ui/icons";
+import { api } from "@delegora/core/api";
 import { useAppearanceStore } from "@delegora/core/appearance";
 import { useAuthStore } from "@delegora/core/auth";
-import { canAccessPlatformConsole, usePlatformConsoleUrl } from "@delegora/core/config";
+import { canAccessPlatformConsole, useFeatureEnabled, usePlatformConsoleUrl } from "@delegora/core/config";
+import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
 import { useWorkspacePaths } from "@delegora/core/paths";
+import { useUiMode, type UiMode } from "@delegora/core/simple";
 import type { SupportedLocale } from "@delegora/core/i18n";
 import { resolvePublicFileUrl } from "@delegora/core/workspace/avatar-url";
 import { ActorAvatar } from "@delegora/ui/components/common/actor-avatar";
@@ -27,6 +33,7 @@ import { useTheme } from "@delegora/ui/components/common/theme-provider";
 import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -81,7 +88,13 @@ function ExternalItem({ href, icon, label }: { href: string; icon: React.ReactNo
 }
 
 /** The signed-in user's menu at the foot of the rail. */
-export function AccountMenu() {
+export function AccountMenu({
+  side = "right",
+  align = "end",
+}: {
+  side?: "right" | "top";
+  align?: "start" | "center" | "end";
+} = {}) {
   const { t, i18n } = useT("layout");
   const user = useAuthStore((s) => s.user);
   const p = useWorkspacePaths();
@@ -92,10 +105,39 @@ export function AccountMenu() {
   const { themes: colorThemes, selected: selectedTheme } = useColorThemes();
   const themeLabel = useThemeLabel();
   const language = useLanguageSwitch();
+  const simpleModeFlagOn = useFlag(
+    SIMPLE_MODE_FLAG,
+    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+  );
+  const uiMode = useUiMode();
+  const [updatingUiMode, setUpdatingUiMode] = useState(false);
   const showPlatformConsole = canAccessPlatformConsole(user);
   const platformConsoleUrl = usePlatformConsoleUrl();
   const modeValue = (mode ?? "system") as (typeof THEMES)[number]["value"];
   const name = user?.name ?? "";
+
+  const handleToggleSimpleMode = (checked: boolean) => {
+    if (updatingUiMode) return;
+    const nextMode: UiMode = checked ? "simple" : "full";
+    setUpdatingUiMode(true);
+    void api
+      .updateMe({ ui_mode: nextMode })
+      .then(
+        (updated) => {
+          if (updated) useAuthStore.getState().setUser(updated);
+        },
+        (err) => {
+          toast.error(
+            err instanceof Error && err.message
+              ? err.message
+              : t(($) => $.account.simple_mode_failed),
+          );
+        },
+      )
+      .finally(() => {
+        setUpdatingUiMode(false);
+      });
+  };
   const avatar = (size: "md" | "lg") => (
     <ActorAvatar
       name={name}
@@ -107,7 +149,7 @@ export function AccountMenu() {
 
   return (
     <DropdownMenu>
-      <TooltipHint label={t(($) => $.account.trigger)} side="right">
+      <TooltipHint label={t(($) => $.account.trigger)} side={side}>
         <DropdownMenuTrigger
           aria-label={t(($) => $.account.trigger)}
           className={cn(RAIL_ICON_BUTTON_CLASS, "rounded-full")}
@@ -115,7 +157,7 @@ export function AccountMenu() {
           {avatar("md")}
         </DropdownMenuTrigger>
       </TooltipHint>
-      <DropdownMenuContent side="right" align="end" sideOffset={8} className="w-64">
+      <DropdownMenuContent side={side} align={align} sideOffset={8} className="w-64">
         <div className="flex items-center gap-2.5 px-2 py-1.5">
           {avatar("lg")}
           <div className="min-w-0 flex-1">
@@ -204,6 +246,17 @@ export function AccountMenu() {
             <Keyboard />
             {t(($) => $.account.shortcuts)}
           </DropdownMenuItem>
+          {simpleModeFlagOn && (
+            <DropdownMenuCheckboxItem
+              checked={uiMode === "simple"}
+              disabled={updatingUiMode}
+              closeOnClick={false}
+              onCheckedChange={(checked) => handleToggleSimpleMode(checked === true)}
+            >
+              <Sparkles />
+              {t(($) => $.account.simple_mode)}
+            </DropdownMenuCheckboxItem>
+          )}
         </DropdownMenuGroup>
         {showPlatformConsole && (
           <>

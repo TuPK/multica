@@ -1,4 +1,5 @@
 export { AppRail } from "./app-rail";
+export { SimpleNav, SimpleBottomNav } from "./simple-nav";
 export { AppBottomBar } from "./bottom-bar";
 export { AppShellProvider, useAppShell } from "./app-shell-context";
 export { CompactNavSheet } from "./compact-nav-sheet";

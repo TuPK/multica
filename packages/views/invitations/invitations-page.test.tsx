@@ -78,6 +78,8 @@ vi.mock("@delegora/core/api", async (importOriginal) => ({
 }));
 
 import { ApiError } from "@delegora/core/api";
+import { configStore } from "@delegora/core/config";
+import { SIMPLE_MODE_FLAG } from "@delegora/core/feature-flags";
 import { I18nProvider } from "@delegora/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enInvite from "../locales/en/invite.json";
@@ -131,6 +133,7 @@ const row = (name: string) => screen.getByText(name).closest("li")!;
 describe("InvitationsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    configStore.getState().setFeatureFlags({});
     auth.user = { onboarded_at: null };
     refreshMe.mockImplementation(async () => {
       auth.user = ONBOARDED;
@@ -322,5 +325,30 @@ describe("InvitationsPage", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /continue to setup/i }));
     expect(navigate).toHaveBeenCalledWith("/onboarding");
+  });
+
+  it("navigates first-time invitee to home() when simple_mode flag is on", async () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    listMyInvitations.mockResolvedValue([mkInvite("inv-1", "ws-1", "Acme")]);
+    listWorkspaces.mockResolvedValue([mkWs("ws-1", "acme")]);
+    renderPage();
+    await waitFor(() => screen.getByText("Acme"));
+
+    fireEvent.click(within(row("Acme")).getByRole("button", { name: "Join" }));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/acme/home"));
+  });
+
+  it("keeps onboarded invitee going to issues() even when simple_mode flag is on", async () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    auth.user = ONBOARDED;
+    listMyInvitations.mockResolvedValue([mkInvite("inv-1", "ws-1", "Acme")]);
+    listWorkspaces.mockResolvedValue([mkWs("ws-1", "acme")]);
+    renderPage();
+    await waitFor(() => screen.getByText("Acme"));
+
+    fireEvent.click(within(row("Acme")).getByRole("button", { name: "Join" }));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/acme/issues"));
   });
 });

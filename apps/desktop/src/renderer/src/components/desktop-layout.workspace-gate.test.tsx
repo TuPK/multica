@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { configStore } from "@delegora/core/config";
+import { SIMPLE_MODE_FLAG } from "@delegora/core/feature-flags";
 import { I18nProvider } from "@delegora/core/i18n/react";
 import { RESOURCES } from "@delegora/views/locales";
 
@@ -25,6 +27,11 @@ import { RESOURCES } from "@delegora/views/locales";
 const state = vi.hoisted(() => ({
   currentSlug: "acme" as string | null,
   wsList: [] as { id: string; slug: string }[],
+  uiMode: "full" as "full" | "simple",
+}));
+
+vi.mock("@delegora/core/simple", () => ({
+  useUiMode: () => state.uiMode,
 }));
 
 vi.mock("@/hooks/use-tab-history", () => ({
@@ -86,6 +93,8 @@ vi.mock("@delegora/views/layout", () => ({
   GlobalShortcuts: () => <div data-testid="global-shortcuts" />,
   NavigationProgress: () => <div data-testid="navigation-progress" />,
   ShellRouteDataPrefetch: ({ children }: { children: ReactNode }) => <>{children}</>,
+  SimpleBottomNav: () => <div data-testid="simple-bottom-nav" />,
+  SimpleNav: () => <div data-testid="simple-nav" />,
   SpacePanel: () => <div data-testid="space-panel" />,
   useAppShell: () => ({ hasPanel: true }),
   useTabPresentation: () => ({ visual: { kind: "icon", icon: "Inbox" }, title: "" }),
@@ -160,6 +169,8 @@ beforeEach(() => {
   localStorage.clear();
   state.currentSlug = "acme";
   state.wsList = [{ id: "ws-1", slug: "acme" }];
+  state.uiMode = "full";
+  configStore.getState().setFeatureFlags({});
 });
 
 describe("DesktopShell workspace gating", () => {
@@ -241,5 +252,20 @@ describe("DesktopShell workspace gating", () => {
 
     expect(queryByTestId("app-rail")).toBeNull();
     expect(queryByTestId("search-command")).toBeNull();
+  });
+
+  it("switches to SimpleNav and SimpleBottomNav in simple mode while keeping gates", () => {
+    state.uiMode = "simple";
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+
+    const { queryByTestId } = renderShell();
+
+    expect(queryByTestId("simple-nav")).not.toBeNull();
+    expect(queryByTestId("simple-bottom-nav")).not.toBeNull();
+    expect(queryByTestId("app-rail")).toBeNull();
+    expect(queryByTestId("app-bottom-bar")).toBeNull();
+    expect(queryByTestId("space-panel")).toBeNull();
+    expect(queryByTestId("modal-registry")).not.toBeNull();
+    expect(queryByTestId("floating-chat")).not.toBeNull();
   });
 });
