@@ -37,11 +37,11 @@
 **Files:**
 - Create: `docs/specs/non-tech-experience/fleet-spike.md`
 
-- [ ] **Step 1:** Trên máy phát triển, dựng server với `DELEGORA_CLOUD_URL` trỏ tới một server giả trả `/api/v1/pat/verify` hợp lệ; chạy `delegora login --token mcn_...` rồi `delegora daemon start` trong một container.
-- [ ] **Step 2:** Ghi đầy đủ danh sách route daemon đã gọi (từ log server) khi khởi động, đăng ký, chạy một việc và tắt.
-- [ ] **Step 3:** Ghi rõ lời gọi nào nằm ngoài nhóm route daemon (ví dụ `GET /api/me`). Danh sách này là danh sách cho phép của Task 2.
-- [ ] **Step 4:** Chạy một lượt agent qua một proxy chuyển tiếp đơn giản đặt ở `ANTHROPIC_BASE_URL`, xác nhận streaming và ghi dạng thông tin usage.
-- [ ] **Step 5: Cổng.** Daemon không chạy được bằng `mcn_` mà không cần route người dùng ghi dữ liệu: dừng, chỉnh spec 4.3 theo kết quả, rồi mới tiếp.
+- [x] **Step 1:** Trên máy phát triển, dựng server với `DELEGORA_CLOUD_URL` trỏ tới một server giả trả `/api/v1/pat/verify` hợp lệ; chạy `delegora login --token mcn_...` rồi `delegora daemon start` trong một container.
+- [x] **Step 2:** Ghi đầy đủ danh sách route daemon đã gọi (từ log server) khi khởi động, đăng ký, chạy một việc và tắt.
+- [x] **Step 3:** Ghi rõ lời gọi nào nằm ngoài nhóm route daemon (ví dụ `GET /api/me`). Danh sách này là danh sách cho phép của Task 2.
+- [x] **Step 4:** Chạy một lượt agent qua một proxy chuyển tiếp đơn giản đặt ở `ANTHROPIC_BASE_URL`, xác nhận streaming và ghi dạng thông tin usage.
+- [x] **Step 5: Cổng.** Daemon không chạy được bằng `mcn_` mà không cần route người dùng ghi dữ liệu: dừng, chỉnh spec 4.3 theo kết quả, rồi mới tiếp.
 
 ### Task 2: Server — thu hẹp token máy
 
