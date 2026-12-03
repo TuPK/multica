@@ -1321,4 +1321,43 @@ require_contains "$out" "Cancelled."
   command rm -rf "$LOCK_DIR"
 )
 
+# A fresh database has no account for the dev email, so both auth calls must
+# carry the signup intent; a signup that waits for operator approval must stop
+# with a message instead of the generic verify failure. curl is a function that
+# records request bodies and never reaches a server.
+assert_credentials_signup() (
+  # shellcheck disable=SC1090
+  source "$root_dir/scripts/dev-env.sh"
+  local verify_reply=$1 want_status=$2 want_message=$3
+  PROFILE_DIR="$tmp_dir/credentials-$want_status/profile"
+  mkdir -p "$PROFILE_DIR"
+  BACKEND_PORT=18999
+  local calls="$tmp_dir/credentials-$want_status.calls"
+  : > "$calls"
+  curl() {
+    local url="" body="" prev=""
+    for arg in "$@"; do
+      case "$arg" in http*) url=$arg ;; esac
+      [ "$prev" != -d ] || body=$arg
+      prev=$arg
+    done
+    printf '%s %s\n' "${url##*/}" "$body" >> "$calls"
+    case "$url" in
+      */auth/verify-code) printf '%s' "$verify_reply" ;;
+    esac
+  }
+  local status=0
+  (ensure_credentials) > "$out" 2>&1 || status=$?
+  grep -F 'send-code {' "$calls" | grep -Fq '"intent":"signup"' \
+    || fail "send-code body lacks the signup intent: $(cat "$calls")"
+  grep -F 'verify-code {' "$calls" | grep -Fq '"intent":"signup"' \
+    || fail "verify-code body lacks the signup intent: $(cat "$calls")"
+  [ "$status" = "$want_status" ] || fail "ensure_credentials exited $status, want $want_status: $(cat "$out")"
+  [ -z "$want_message" ] || require_contains "$out" "$want_message"
+  [ "$(grep -c verify-code "$calls")" = 1 ] || fail "verify-code was retried: $(cat "$calls")"
+)
+
+assert_credentials_signup '{"error":"waiting","code":"account_pending_approval"}' 1 "needs operator approval"
+assert_credentials_signup '{"error":"nope"}' 1 "verify-code failed"
+
 echo "✓ dev-env.sh registry behaviour verified"

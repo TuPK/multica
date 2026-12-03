@@ -1047,12 +1047,14 @@ ensure_credentials() {
   fi
 
   curl -sf -X POST "$server/auth/send-code" -H 'Content-Type: application/json' \
-    -d "{\"email\":\"${DEV_EMAIL}\"}" >/dev/null \
+    -d "{\"email\":\"${DEV_EMAIL}\",\"intent\":\"signup\"}" >/dev/null \
     || die "send-code failed. Is DELEGORA_DEV_VERIFICATION_CODE set and APP_ENV non-production?"
 
   verify="$(curl -sS -X POST "$server/auth/verify-code" -H 'Content-Type: application/json' \
-    -d "{\"email\":\"${DEV_EMAIL}\",\"code\":\"${code}\"}")"
+    -d "{\"email\":\"${DEV_EMAIL}\",\"code\":\"${code}\",\"intent\":\"signup\"}")"
   jwt="$(json_field "$verify" token || true)"
+  [ "$(json_field "$verify" code || true)" != account_pending_approval ] \
+    || die "The dev account $DEV_EMAIL needs operator approval before make up can finish. Have an operator approve it, then re-run make up."
   [ -n "$jwt" ] || die "verify-code failed: $verify
 Do not retry immediately — repeated attempts lock the code. Wait ~40s and re-run."
 
