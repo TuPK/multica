@@ -40,7 +40,7 @@ func TestRouteTableMatchesGolden(t *testing.T) {
 	sort.Strings(lines)
 	got := strings.Join(lines, "\n") + "\n"
 
-	const golden = "testdata/route_table.golden"
+	golden := routeTableGolden
 	if *updateRouteTable {
 		if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
 			t.Fatal(err)
