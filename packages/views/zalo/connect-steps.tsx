@@ -78,6 +78,9 @@ export function ZaloConnectSteps({
       if (!resp.workspace_id || !resp.installation_id || !resp.zalo_user_id) {
         throw new Error(t(($) => $.zalo_connect.link_failed));
       }
+      await qc.invalidateQueries({
+        queryKey: zaloKeys.jobNoticePreference(wsId),
+      });
       setLinked(true);
       toast.success(t(($) => $.zalo_connect.link_done));
     } catch (reason) {

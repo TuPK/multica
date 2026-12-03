@@ -61,6 +61,8 @@ vi.mock("@delegora/core/api", async (original) => ({
       "listTelegramInstallations",
       "listWeixinInstallations",
       "listZaloInstallations",
+      "getJobNoticePreference",
+      "updateJobNoticePreference",
       "beginWeixinLogin",
       "pollWeixinLogin",
       "cancelWeixinLogin",
@@ -138,6 +140,11 @@ beforeEach(() => {
     vi.mocked(api[name]).mockResolvedValue(listing() as never);
   }
   vi.mocked(api.listAgents).mockResolvedValue([agent, otherAgent]);
+  vi.mocked(api.getJobNoticePreference).mockResolvedValue({
+    linked: false,
+    enabled: true,
+    include_summary: true,
+  });
   vi.mocked(api.listAgentDingTalkGroups).mockResolvedValue({
     groups: [],
     group_discovery_supported: false,

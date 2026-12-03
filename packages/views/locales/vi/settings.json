@@ -2717,6 +2717,15 @@
     "section_title": "Zalo",
     "page_description": "Nhận thông báo việc và trả lời trực tiếp trên Zalo.",
     "bot_token_label": "Mã bot",
-    "token_rejected_error": "Mã bot đã bị Zalo từ chối. Hãy kết nối lại bằng mã mới."
+    "token_rejected_error": "Mã bot đã bị Zalo từ chối. Hãy kết nối lại bằng mã mới.",
+    "job_notice_title": "Thông báo qua Zalo",
+    "job_notice_enabled_label": "Gửi thông báo khi việc cần bạn hoặc đã xong",
+    "job_notice_summary_label": "Kèm tóm tắt ngắn",
+    "job_notice_summary_description": "Tối đa 3 dòng tóm tắt, không gửi toàn bộ kết quả, không gửi tệp.",
+    "job_notice_save_failed": "Không lưu được tùy chọn thông báo.",
+    "not_linked_label": "Chưa liên kết tài khoản Zalo",
+    "connect_action": "Kết nối Zalo",
+    "delivery_error_title": "Lỗi gửi thông báo gần nhất",
+    "delivery_error_fallback": "Không gửi được thông báo gần nhất qua Zalo."
   }
 }

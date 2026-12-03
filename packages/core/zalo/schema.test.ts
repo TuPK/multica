@@ -5,9 +5,11 @@ import {
   EMPTY_LIST_ZALO_INSTALLATIONS_RESPONSE,
   EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE,
   EMPTY_ZALO_INSTALLATION,
+  EMPTY_ZALO_JOB_NOTICE_PREFERENCE,
   ListZaloInstallationsResponseSchema,
   RedeemZaloBindingTokenResponseSchema,
   ZaloInstallationSchema,
+  ZaloJobNoticePreferenceSchema,
 } from "./schema";
 
 describe("Zalo schemas", () => {
@@ -50,7 +52,27 @@ describe("Zalo schemas", () => {
       installed_at: "",
       created_at: "",
       updated_at: "",
+      delivery_state: "ok",
+      last_delivery_error: "",
     });
+  });
+
+  it("parses delivery_state and last_delivery_error and falls back safely on unknown state", () => {
+    const errored = ZaloInstallationSchema.parse({
+      id: "inst-2",
+      delivery_state: "error",
+      last_delivery_error: "Daily message quota reached",
+    });
+    expect(errored.delivery_state).toBe("error");
+    expect(errored.last_delivery_error).toBe("Daily message quota reached");
+
+    const unknownState = ZaloInstallationSchema.parse({
+      id: "inst-3",
+      delivery_state: "unexpected_state",
+      last_delivery_error: 123,
+    });
+    expect(unknownState.delivery_state).toBe("ok");
+    expect(unknownState.last_delivery_error).toBe("");
   });
 
   it("falls back safely when ZaloInstallation payload is malformed", () => {
@@ -81,5 +103,33 @@ describe("Zalo schemas", () => {
       { endpoint: "POST /api/zalo/binding/redeem" },
     );
     expect(parsed).toEqual(EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE);
+  });
+
+  it("parses ZaloJobNoticePreference and falls back safely when malformed", () => {
+    const parsed = ZaloJobNoticePreferenceSchema.parse({
+      linked: true,
+      enabled: false,
+      include_summary: true,
+    });
+    expect(parsed).toEqual({
+      linked: true,
+      enabled: false,
+      include_summary: true,
+    });
+
+    const defaults = ZaloJobNoticePreferenceSchema.parse({});
+    expect(defaults).toEqual({
+      linked: false,
+      enabled: true,
+      include_summary: true,
+    });
+
+    const malformed = parseWithFallback(
+      "corrupt",
+      ZaloJobNoticePreferenceSchema,
+      EMPTY_ZALO_JOB_NOTICE_PREFERENCE,
+      { endpoint: "GET /api/workspaces/:id/zalo/job-notice-preference" },
+    );
+    expect(malformed).toEqual(EMPTY_ZALO_JOB_NOTICE_PREFERENCE);
   });
 });

@@ -2717,6 +2717,15 @@
     "section_title": "Zalo",
     "page_description": "Zaloでタスク通知を受け取り、直接返信します。",
     "bot_token_label": "ボットトークン",
-    "token_rejected_error": "ボットトークンがZaloに拒否されました。新しいトークンで再接続してください。"
+    "token_rejected_error": "ボットトークンがZaloに拒否されました。新しいトークンで再接続してください。",
+    "job_notice_title": "Zalo通知",
+    "job_notice_enabled_label": "確認が必要または完了したときに通知する",
+    "job_notice_summary_label": "短い要約を含める",
+    "job_notice_summary_description": "最大3行の要約です。結果全体やファイルは送信されません。",
+    "job_notice_save_failed": "通知設定を保存できませんでした。",
+    "not_linked_label": "Zaloアカウントが未連携です",
+    "connect_action": "Zaloを接続",
+    "delivery_error_title": "最新の送信エラー",
+    "delivery_error_fallback": "Zalo経由で最新の通知を送信できませんでした。"
   }
 }

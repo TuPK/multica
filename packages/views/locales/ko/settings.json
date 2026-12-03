@@ -2717,6 +2717,15 @@
     "section_title": "Zalo",
     "page_description": "Zalo에서 작업 알림을 받고 바로 답장합니다.",
     "bot_token_label": "봇 토큰",
-    "token_rejected_error": "Zalo에서 봇 토큰이 거부되었습니다. 새 토큰으로 다시 연결하세요."
+    "token_rejected_error": "Zalo에서 봇 토큰이 거부되었습니다. 새 토큰으로 다시 연결하세요.",
+    "job_notice_title": "Zalo 알림",
+    "job_notice_enabled_label": "확인이 필요하거나 완료되면 알림 보내기",
+    "job_notice_summary_label": "짧은 요약 포함",
+    "job_notice_summary_description": "최대 3줄 요약이며 전체 결과나 파일은 전송되지 않습니다.",
+    "job_notice_save_failed": "알림 설정을 저장하지 못했습니다.",
+    "not_linked_label": "Zalo 계정이 연결되지 않음",
+    "connect_action": "Zalo 연결",
+    "delivery_error_title": "최근 전송 오류",
+    "delivery_error_fallback": "Zalo를 통해 최근 알림을 보내지 못했습니다."
   }
 }

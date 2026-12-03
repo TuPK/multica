@@ -21,6 +21,7 @@ import {
   useMessagingChannels,
   type ChannelConnection,
 } from "./use-messaging-channels";
+import { ZaloChannelSettings } from "./zalo-channel-settings";
 
 export function ChannelsTab() {
   const { t } = useT("settings");
@@ -41,6 +42,22 @@ export function ChannelsTab() {
         settingsHref(navigation.pathname, navigation.searchParams, "channels"),
       );
   }, [legacyDetail, navigation]);
+
+  const zaloConnectedAgents = agents.filter((agent) =>
+    connections.some(
+      (entry) =>
+        entry.channel === "zalo" &&
+        entry.installation.agent_id === agent.id,
+    ),
+  );
+  const canConnectZalo =
+    isAdmin &&
+    available("zalo") &&
+    agents.some(
+      (agent) =>
+        !agent.archived_at &&
+        !zaloConnectedAgents.some((connected) => connected.id === agent.id),
+    );
 
   return (
     <SettingsTab title={t(($) => $.page.tabs.channels)} scope="workspace">
@@ -180,6 +197,13 @@ export function ChannelsTab() {
           );
         })}
       </SettingsCard>
+      <ZaloChannelSettings
+        wsId={wsId}
+        zaloEnabled={zaloEnabled}
+        connections={connections}
+        canConnect={canConnectZalo}
+        onOpenConnect={() => setConnecting("zalo")}
+      />
       <SettingsSection title={t(($) => $.channels.permissions_title)}>
         <SettingsCard>
           <div className="flex flex-wrap justify-between gap-2 px-4 py-3 text-caption">

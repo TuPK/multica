@@ -2717,6 +2717,15 @@
     "section_title": "Zalo",
     "page_description": "在 Zalo 中接收任務通知並直接回覆。",
     "bot_token_label": "機器人權杖",
-    "token_rejected_error": "機器人權杖已被 Zalo 拒絕，請使用新權杖重新連線。"
+    "token_rejected_error": "機器人權杖已被 Zalo 拒絕，請使用新權杖重新連線。",
+    "job_notice_title": "Zalo 通知",
+    "job_notice_enabled_label": "任務需要您處理或已完成時傳送通知",
+    "job_notice_summary_label": "附帶簡短摘要",
+    "job_notice_summary_description": "最多 3 行摘要，不傳送完整結果，不傳送檔案。",
+    "job_notice_save_failed": "無法儲存通知設定。",
+    "not_linked_label": "尚未綁定 Zalo 帳號",
+    "connect_action": "連接 Zalo",
+    "delivery_error_title": "最近一次傳送失敗",
+    "delivery_error_fallback": "無法透過 Zalo 傳送最近一次通知。"
   }
 }

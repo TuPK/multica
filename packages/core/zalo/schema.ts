@@ -19,6 +19,8 @@ export const ZaloInstallationSchema = z
     created_at: z.string().default(""),
     updated_at: z.string().default(""),
     error: z.string().optional(),
+    delivery_state: z.enum(["ok", "error"]).catch("ok").default("ok"),
+    last_delivery_error: z.string().catch("").default(""),
   })
   .loose();
 
@@ -36,6 +38,8 @@ export const EMPTY_ZALO_INSTALLATION: ZaloInstallation = {
   installed_at: "",
   created_at: "",
   updated_at: "",
+  delivery_state: "ok",
+  last_delivery_error: "",
 };
 
 export const ListZaloInstallationsResponseSchema = z
@@ -78,3 +82,26 @@ export const EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE: RedeemZaloBindingTokenRes
     installation_id: "",
     zalo_user_id: "",
   };
+
+export const ZaloJobNoticePreferenceSchema = z
+  .object({
+    linked: z.boolean().default(false),
+    enabled: z.boolean().default(true),
+    include_summary: z.boolean().default(true),
+  })
+  .loose();
+
+export type ZaloJobNoticePreference = z.infer<
+  typeof ZaloJobNoticePreferenceSchema
+>;
+
+export const EMPTY_ZALO_JOB_NOTICE_PREFERENCE: ZaloJobNoticePreference = {
+  linked: false,
+  enabled: true,
+  include_summary: true,
+};
+
+export interface UpdateZaloJobNoticePreferenceRequest {
+  enabled: boolean;
+  include_summary: boolean;
+}

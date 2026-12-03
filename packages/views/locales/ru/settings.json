@@ -2786,6 +2786,15 @@
     "section_title": "Zalo",
     "page_description": "Получайте уведомления о задачах и отвечайте прямо в Zalo.",
     "bot_token_label": "Токен бота",
-    "token_rejected_error": "Токен бота отклонён Zalo. Подключите заново с новым токеном."
+    "token_rejected_error": "Токен бота отклонён Zalo. Подключите заново с новым токеном.",
+    "job_notice_title": "Уведомления в Zalo",
+    "job_notice_enabled_label": "Уведомлять, когда задача ждёт вас или завершена",
+    "job_notice_summary_label": "Прикреплять краткую сводку",
+    "job_notice_summary_description": "До 3 строк сводки. Полный результат и файлы не отправляются.",
+    "job_notice_save_failed": "Не удалось сохранить настройки уведомлений.",
+    "not_linked_label": "Аккаунт Zalo не привязан",
+    "connect_action": "Подключить Zalo",
+    "delivery_error_title": "Ошибка последней отправки",
+    "delivery_error_fallback": "Не удалось отправить последнее уведомление через Zalo."
   }
 }

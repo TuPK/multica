@@ -2740,6 +2740,15 @@
     "section_title": "Zalo",
     "page_description": "Receive task updates and reply directly in Zalo.",
     "bot_token_label": "Bot token",
-    "token_rejected_error": "Bot token was rejected by Zalo. Reconnect with a new token."
+    "token_rejected_error": "Bot token was rejected by Zalo. Reconnect with a new token.",
+    "job_notice_title": "Zalo notifications",
+    "job_notice_enabled_label": "Notify when a task needs you or is done",
+    "job_notice_summary_label": "Include a short summary",
+    "job_notice_summary_description": "Up to 3 lines of summary. Full results and files are not sent.",
+    "job_notice_save_failed": "Could not save notification preference.",
+    "not_linked_label": "Zalo account not linked",
+    "connect_action": "Connect Zalo",
+    "delivery_error_title": "Latest delivery failed",
+    "delivery_error_fallback": "Could not deliver the latest notification through Zalo."
   }
 }

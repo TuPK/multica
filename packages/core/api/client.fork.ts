@@ -7,13 +7,17 @@ import {
   EMPTY_LIST_ZALO_INSTALLATIONS_RESPONSE,
   EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE,
   EMPTY_ZALO_INSTALLATION,
+  EMPTY_ZALO_JOB_NOTICE_PREFERENCE,
   ListZaloInstallationsResponseSchema,
   RedeemZaloBindingTokenResponseSchema,
   ZaloInstallationSchema,
+  ZaloJobNoticePreferenceSchema,
   type ListZaloInstallationsResponse,
   type RedeemZaloBindingTokenResponse,
   type RegisterZaloRequest,
+  type UpdateZaloJobNoticePreferenceRequest,
   type ZaloInstallation,
+  type ZaloJobNoticePreference,
 } from "../zalo/schema";
 import { AcceptConsentsResponseSchema, EMPTY_ACCEPT_CONSENTS_RESPONSE, EMPTY_REVOKE_ALL_SESSIONS_RESPONSE, RevokeAllSessionsResponseSchema, type AcceptConsentItem, type AcceptConsentsResponse, type RevokeAllSessionsResponse } from "../account/schema";
 import { AccountDeletionCanceledSchema, AccountDeletionPreviewSchema, AccountDeletionScheduledSchema, EMPTY_ACCOUNT_DELETION_CANCELED, EMPTY_ACCOUNT_DELETION_PREVIEW, EMPTY_ACCOUNT_DELETION_SCHEDULED, type AccountDeletionCanceled, type AccountDeletionPreview, type AccountDeletionScheduled } from "../account/deletion-schema";
@@ -2029,6 +2033,37 @@ export abstract class ForkApiMethods {
       RedeemZaloBindingTokenResponseSchema,
       EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE,
       { endpoint: "POST /api/zalo/binding/redeem" },
+    );
+  }
+  async getJobNoticePreference(
+    workspaceId: string,
+  ): Promise<ZaloJobNoticePreference> {
+    const raw = await this.fetch<unknown>(
+      `/api/workspaces/${workspaceId}/zalo/job-notice-preference`,
+    );
+    return parseWithFallback(
+      raw,
+      ZaloJobNoticePreferenceSchema,
+      EMPTY_ZALO_JOB_NOTICE_PREFERENCE,
+      { endpoint: "GET /api/workspaces/:id/zalo/job-notice-preference" },
+    );
+  }
+  async updateJobNoticePreference(
+    workspaceId: string,
+    body: UpdateZaloJobNoticePreferenceRequest,
+  ): Promise<ZaloJobNoticePreference> {
+    const raw = await this.fetch<unknown>(
+      `/api/workspaces/${workspaceId}/zalo/job-notice-preference`,
+      {
+        method: "PUT",
+        body: JSON.stringify(body),
+      },
+    );
+    return parseWithFallback(
+      raw,
+      ZaloJobNoticePreferenceSchema,
+      EMPTY_ZALO_JOB_NOTICE_PREFERENCE,
+      { endpoint: "PUT /api/workspaces/:id/zalo/job-notice-preference" },
     );
   }
   // The Secretary's digest and briefs

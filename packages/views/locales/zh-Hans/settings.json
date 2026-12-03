@@ -2717,6 +2717,15 @@
     "section_title": "Zalo",
     "page_description": "在 Zalo 中接收任务通知并直接回复。",
     "bot_token_label": "机器人令牌",
-    "token_rejected_error": "机器人令牌已被 Zalo 拒绝，请使用新令牌重新连接。"
+    "token_rejected_error": "机器人令牌已被 Zalo 拒绝，请使用新令牌重新连接。",
+    "job_notice_title": "Zalo 通知",
+    "job_notice_enabled_label": "任务需要您处理或已完成时发送通知",
+    "job_notice_summary_label": "附带简短摘要",
+    "job_notice_summary_description": "最多 3 行摘要，不发送完整结果，不发送文件。",
+    "job_notice_save_failed": "无法保存通知设置。",
+    "not_linked_label": "尚未绑定 Zalo 账号",
+    "connect_action": "连接 Zalo",
+    "delivery_error_title": "最近一次发送失败",
+    "delivery_error_fallback": "无法通过 Zalo 发送最近一次通知。"
   }
 }

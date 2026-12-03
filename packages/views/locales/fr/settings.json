@@ -2740,6 +2740,15 @@
     "section_title": "Zalo",
     "page_description": "Recevez les mises à jour des tâches et répondez directement sur Zalo.",
     "bot_token_label": "Jeton du bot",
-    "token_rejected_error": "Le jeton du bot a été refusé par Zalo. Reconnectez-le avec un nouveau jeton."
+    "token_rejected_error": "Le jeton du bot a été refusé par Zalo. Reconnectez-le avec un nouveau jeton.",
+    "job_notice_title": "Notifications Zalo",
+    "job_notice_enabled_label": "Notifier lorsqu'une tâche vous attend ou est terminée",
+    "job_notice_summary_label": "Inclure un court résumé",
+    "job_notice_summary_description": "Jusqu'à 3 lignes de résumé. Les résultats complets et les fichiers ne sont pas envoyés.",
+    "job_notice_save_failed": "Impossible d'enregistrer les préférences de notification.",
+    "not_linked_label": "Compte Zalo non lié",
+    "connect_action": "Connecter Zalo",
+    "delivery_error_title": "Échec du dernier envoi",
+    "delivery_error_fallback": "Impossible d'envoyer la dernière notification via Zalo."
   }
 }
