@@ -158,8 +158,26 @@ Quy tắc tường lửa của máy chủ được ghi thành script `scripts/no
 
 **Interfaces — Produces:** `ANY /gateway/anthropic/*` xác thực bằng token máy; lỗi chạm trần `402 {"error":{"type":"billing_error","message":"model_cap_reached"}}`; `Caps{WorkspaceMonthlyUSD, GlobalDailyUSD float64}`.
 
-- [ ] **Step 1: Test hỏng** (upstream giả): khóa thật được gắn ở yêu cầu ra, không có trong phản hồi hay log; token máy bị gỡ khỏi yêu cầu ra; streaming chuyển tiếp từng khúc; usage cộng đúng; chạm trần workspace hoặc toàn hệ thống → 402; trần chưa đặt → 402; nội dung yêu cầu không được lưu.
-- [ ] **Step 2–4:** FAIL, cài, PASS: `go test ./internal/modelgateway`.
+- [x] **Step 1: Test hỏng** (upstream giả): khóa thật được gắn ở yêu cầu ra, không có trong phản hồi hay log; token máy bị gỡ khỏi yêu cầu ra; streaming chuyển tiếp từng khúc; usage cộng đúng; chạm trần workspace hoặc toàn hệ thống → 402; trần chưa đặt → 402; nội dung yêu cầu không được lưu.
+- [x] **Step 2–4:** FAIL, cài, PASS: `go test ./internal/modelgateway`.
+
+**Ghi chú Task 5 (quyết định và giả định):**
+
+- Migration: bảng `1183_platform_model_usage`, index duy nhất `1184_platform_model_usage_uidx` (workspace, ngày, máy), index `1185_platform_model_usage_day_idx` (ngày, cho trần toàn hệ thống). Số kiểm với `origin/main` sau `git fetch origin main`: cao nhất ở origin là 1182. Hai index tạo `CONCURRENTLY`, mỗi index một file, đăng ký trong `concurrentIndexCleanups`; down của chúng chỉ `DROP INDEX`, không cần mục `concurrentDownIndexCleanups`.
+- D1 (đóng khi lỗi): trần là `PLATFORM_MODEL_CAP_WORKSPACE_MONTHLY_USD` và `PLATFORM_MODEL_CAP_GLOBAL_DAILY_USD`; không đặt, bằng 0, âm hoặc không hữu hạn thì coi như chưa cấu hình và mọi yêu cầu (đã xác thực) nhận 402 `model_cap_reached`. Thiếu khóa nhà cung cấp thì 503 `gateway_unavailable`.
+- D2: cổng xác thực bằng `fleet.Store.VerifyToken` (cùng kho với route verify); token đọc từ `x-api-key` hoặc `Authorization: Bearer`. Token sai, thu hồi, hết hạn → 401. Mọi header nhận dạng khách (`Authorization`, `x-api-key`, `Cookie`, `X-Forwarded-*`, `X-User-Id`) bị bỏ ở yêu cầu ra.
+- D3: khóa là `PLATFORM_MODEL_UPSTREAM_KEY`, chỉ đặt ở yêu cầu ra. Thân và header lỗi của upstream được cắt khóa trước khi trả về; log và lỗi đi qua `redact`; `config.ModelGateway` có `String` che khóa. Có test.
+- D4: đọc từng khúc, ghi và flush sau mỗi lần đọc. Thân yêu cầu được đọc vào bộ nhớ (tối đa 32 MiB) chỉ để tìm `model`, rồi chuyển nguyên vẹn; không lưu.
+- D5: giá là `PLATFORM_MODEL_PRICE_JSON` (`{"<model>":{"input":n,"output":n,"cache_read":n,"cache_write":n}}`, USD cho mỗi triệu token; `cache_*` bỏ trống thì lấy giá `input`, không bao giờ thấp hơn). Không có giá nào trong mã hay tài liệu. Model không có giá: 403 `model_unavailable`, log `reason=price_unconfigured`, không trả như trần.
+- D6: `message_start.message.usage` cho input và cache; output là `output_tokens` của `message_delta` cuối cùng (không cộng); nếu không có `message_delta` thì dùng output của `message_start`.
+- D7: bảng `platform_model_usage` theo workspace, máy, ngày UTC; số nguyên micro-USD cùng số token; test kiểm cột không có trường nội dung.
+- D8 (giả định): kiểm trần và ghi usage không cùng một giao dịch. Hai yêu cầu cùng bay có thể vượt trần, mức vượt tối đa bằng chi phí của các yêu cầu đang bay lúc kiểm (một yêu cầu cho mỗi yêu cầu đồng thời), không phải vô hạn. Chấp nhận.
+- D9 (giả định): lượt chạm trần giữa dòng chạy hết dòng đã có; yêu cầu kế tiếp nhận 402 `model_cap_reached`. Lý do đọc được cho người dùng (`model_cap_reached` của daemon) thuộc Task 6. Client Anthropic không tự thử lại mã 402.
+- D10: cổng không thử lại: thân gửi đi không có `GetBody` nên transport không phát lại; test với upstream trả 500 và với kết nối bị ngắt đều chỉ có một lần gọi.
+- Ngoài danh sách: chỉ `POST v1/messages` (đo) và `POST v1/messages/count_tokens` (kiểm trần, không đo) được chuyển tiếp; mọi đường khác 404, nên không có đường tiêu tiền ngoài số đo. Cổng gắn vào listener API cùng route verify khi bật Fleet.
+- Bước 2: **đã quan sát** lần chạy FAIL, nhưng mã cài đặt đã được viết trước khi chạy test; để có lần FAIL thật, `ServeHTTP` được thay tạm bằng bản trả 501 rồi khôi phục. 16 test hỏng, ví dụ `outbound x-api-key = "", want the provider key`, `status 501, want 402`, `token "": status 501, want 401`, `the reason is not logged`, `rows = [], want input 7, output 9, cost 52`; sau khi khôi phục cả gói PASS.
+- Kiểm chứng DB: test PG (`usage_db_test.go`) chạy trên CSDL thử tạm có migration đầy đủ (đã xóa); bị bỏ qua khi không có `PLATFORM_TEST_DATABASE_URL`.
+- **Chưa làm:** `Service.Run` và driver thật vẫn chưa nối (Task 4/6); node chưa nhận `ANTHROPIC_BASE_URL` trỏ tới cổng (Task 6); chưa kiểm với nhà cung cấp thật.
 - [ ] **Step 5: Commit** `feat(platform): meter and cap model calls from managed nodes`
 
 ### Task 6: Quyền theo gói, cờ, nối vào server

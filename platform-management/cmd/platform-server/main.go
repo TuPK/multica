@@ -40,6 +40,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/managedagent"
 	"github.com/TuPK/multica/platform-management/internal/memberrequest"
 	"github.com/TuPK/multica/platform-management/internal/mfa"
+	"github.com/TuPK/multica/platform-management/internal/modelgateway"
 	"github.com/TuPK/multica/platform-management/internal/money"
 	"github.com/TuPK/multica/platform-management/internal/notification"
 	"github.com/TuPK/multica/platform-management/internal/paymentaccount"
@@ -399,6 +400,33 @@ func run() error {
 			routes = append(routes, server.Route{Pattern: pattern, Handler: fleetNodes})
 		}
 		routes = append(routes, server.Route{Pattern: fleet.VerifyPattern, Handler: fleetAPI.VerifyHandler()})
+
+		// The model gateway. It authenticates a node by the same token store as the
+		// verify route, and refuses every request until both caps are set.
+		prices := make(modelgateway.Prices, len(cfg.ModelGateway.Prices))
+		for model, p := range cfg.ModelGateway.Prices {
+			prices[model] = modelgateway.Price(p)
+		}
+		gateway, err := modelgateway.New(modelgateway.Deps{
+			Verifier: fleet.NewStore(pool), Store: modelgateway.NewPgStore(pool),
+			Config: modelgateway.Config{
+				UpstreamURL: cfg.ModelGateway.UpstreamURL, UpstreamKey: cfg.ModelGateway.UpstreamKey,
+				Caps: modelgateway.Caps{
+					WorkspaceMonthlyUSD: cfg.ModelGateway.WorkspaceMonthlyUSD, GlobalDailyUSD: cfg.ModelGateway.GlobalDailyUSD,
+				},
+				Prices: prices,
+			},
+			Log: slog.Default(),
+		})
+		if err != nil {
+			return err
+		}
+		routes = append(routes, server.Route{Pattern: modelgateway.Pattern, Handler: gateway})
+		if cfg.ModelGateway.UpstreamKey == "" || !(modelgateway.Caps{
+			WorkspaceMonthlyUSD: cfg.ModelGateway.WorkspaceMonthlyUSD, GlobalDailyUSD: cfg.ModelGateway.GlobalDailyUSD,
+		}).Configured() {
+			slog.Warn("the model gateway refuses every request: the provider key or a spending cap is not configured")
+		}
 	}
 
 	// The background jobs. Each takes an advisory lock by name, so several

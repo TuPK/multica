@@ -2,7 +2,9 @@
 package config
 
 import (
+	"encoding/json"
 	"errors"
+	"math"
 	"net/mail"
 	"net/netip"
 	"net/url"
@@ -190,6 +192,7 @@ type Config struct {
 	Billing       Billing
 	Einvoice      Einvoice
 	Fleet         Fleet
+	ModelGateway  ModelGateway
 	ManagedAgent  ManagedAgent
 	Payments      Payments
 	Price         Price
@@ -390,6 +393,7 @@ func Load(getenv func(string) string) (Config, error) {
 	cfg.Einvoice = loadEinvoice(get, fail)
 	cfg.ManagedAgent = loadManagedAgent(get, fail)
 	cfg.Fleet = loadFleet(get, fail)
+	cfg.ModelGateway = loadModelGateway(get, fail)
 
 	cfg.ApprovalActions = approvalActions(get("PLATFORM_APPROVAL_ACTIONS"), fail)
 
@@ -798,6 +802,107 @@ func approvalActions(raw string, fail func(variable, reason string)) []string {
 		default:
 			fail("PLATFORM_APPROVAL_ACTIONS", "unknown action "+name+"; allowed: tenant.delete_now, account.delete_now")
 		}
+	}
+	return out
+}
+
+// ModelPrice is what one model costs in US dollars per million tokens.
+// CacheRead and CacheWrite default to Input when the operator leaves them out,
+// which never undercounts.
+type ModelPrice struct {
+	Input, Output, CacheRead, CacheWrite float64
+}
+
+// ModelGateway holds the settings of the model gateway. The gateway refuses
+// every request until both caps are set, and refuses a model that has no price.
+type ModelGateway struct {
+	// UpstreamURL is PLATFORM_MODEL_UPSTREAM_URL: the model provider's address.
+	// Default https://api.anthropic.com.
+	UpstreamURL string
+	// UpstreamKey is PLATFORM_MODEL_UPSTREAM_KEY: the provider key. It goes on
+	// the outbound request only and is never logged.
+	UpstreamKey string
+	// WorkspaceMonthlyUSD is PLATFORM_MODEL_CAP_WORKSPACE_MONTHLY_USD. Zero or
+	// unset means not configured.
+	WorkspaceMonthlyUSD float64
+	// GlobalDailyUSD is PLATFORM_MODEL_CAP_GLOBAL_DAILY_USD. Zero or unset means
+	// not configured.
+	GlobalDailyUSD float64
+	// Prices is PLATFORM_MODEL_PRICE_JSON by model name.
+	Prices map[string]ModelPrice
+}
+
+// String and GoString keep the provider key out of a printed Config.
+func (ModelGateway) String() string   { return "ModelGateway{redacted}" }
+func (ModelGateway) GoString() string { return "ModelGateway{redacted}" }
+
+const defaultModelUpstreamURL = "https://api.anthropic.com"
+
+// loadModelGateway reads the gateway settings. A value that is set must be well
+// formed. A reason never contains the value.
+func loadModelGateway(get func(string) string, fail func(variable, reason string)) ModelGateway {
+	m := ModelGateway{UpstreamURL: defaultModelUpstreamURL, UpstreamKey: get("PLATFORM_MODEL_UPSTREAM_KEY")}
+	if raw := get("PLATFORM_MODEL_UPSTREAM_URL"); raw != "" {
+		u, err := url.Parse(raw)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+			u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.HasSuffix(raw, "/") {
+			fail("PLATFORM_MODEL_UPSTREAM_URL", "must be an absolute http or https URL with no trailing slash")
+		} else {
+			m.UpstreamURL = raw
+		}
+	}
+	usd := func(name string) float64 {
+		raw := get(name)
+		if raw == "" {
+			return 0
+		}
+		v, err := strconv.ParseFloat(raw, 64)
+		if err != nil || v < 0 || math.IsInf(v, 0) || math.IsNaN(v) {
+			fail(name, "must be a number of US dollars, zero or more")
+			return 0
+		}
+		return v
+	}
+	m.WorkspaceMonthlyUSD = usd("PLATFORM_MODEL_CAP_WORKSPACE_MONTHLY_USD")
+	m.GlobalDailyUSD = usd("PLATFORM_MODEL_CAP_GLOBAL_DAILY_USD")
+	if raw := get("PLATFORM_MODEL_PRICE_JSON"); raw != "" {
+		m.Prices = parseModelPrices(raw, fail)
+	}
+	return m
+}
+
+// parseModelPrices reads {"<model>": {"input": n, "output": n, "cache_read": n,
+// "cache_write": n}} with prices in US dollars per million tokens. input and
+// output are required.
+func parseModelPrices(raw string, fail func(variable, reason string)) map[string]ModelPrice {
+	const name, reason = "PLATFORM_MODEL_PRICE_JSON", "must be a JSON object of model name to {input, output[, cache_read, cache_write]} prices, each zero or more"
+	var in map[string]struct {
+		Input      *float64 `json:"input"`
+		Output     *float64 `json:"output"`
+		CacheRead  *float64 `json:"cache_read"`
+		CacheWrite *float64 `json:"cache_write"`
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&in); err != nil {
+		fail(name, reason)
+		return nil
+	}
+	ok := func(v *float64) bool { return v != nil && *v >= 0 && !math.IsInf(*v, 0) && !math.IsNaN(*v) }
+	out := make(map[string]ModelPrice, len(in))
+	for model, p := range in {
+		if model == "" || !ok(p.Input) || !ok(p.Output) || (p.CacheRead != nil && !ok(p.CacheRead)) || (p.CacheWrite != nil && !ok(p.CacheWrite)) {
+			fail(name, reason)
+			return nil
+		}
+		mp := ModelPrice{Input: *p.Input, Output: *p.Output, CacheRead: *p.Input, CacheWrite: *p.Input}
+		if p.CacheRead != nil {
+			mp.CacheRead = *p.CacheRead
+		}
+		if p.CacheWrite != nil {
+			mp.CacheWrite = *p.CacheWrite
+		}
+		out[model] = mp
 	}
 	return out
 }

@@ -79,6 +79,9 @@ var Required = []string{
 	"1180_platform_node_instance_uidx",           // platform_node: unique index on instance_id
 	"1181_platform_node_token_hash_uidx",         // platform_node_token: unique index on token_hash
 	"1182_platform_node_token_node_idx",          // platform_node_token: index on node_id
+	"1183_platform_model_usage",                  // platform_model_usage: table, what the model gateway metered per workspace, node and day
+	"1184_platform_model_usage_uidx",             // platform_model_usage: unique index on workspace, day, node
+	"1185_platform_model_usage_day_idx",          // platform_model_usage: index on usage_day
 	"651_platform_account",                       // platform_account: table
 	"652_platform_account_user_idx",              // platform_account: unique index on user_id
 	"653_platform_account_status_idx",            // platform_account: partial index on status
