@@ -38,11 +38,11 @@
 **Files:**
 - Create: `docs/specs/non-tech-experience/measurement.md` (không ghi tên workspace, người dùng hay định danh)
 
-- [ ] **Step 1:** Xin người dùng đồng ý chạy hai lượt thật (tốn hạn mức AI). Chạy trên máy chủ dev, ghi lại mọi đối tượng đã tạo.
-- [ ] **Step 2:** Xác nhận `FF_FLOW_ENGINE` bật và `FF_FLOW_RUNNER` bật trên máy chủ đó.
-- [ ] **Step 3:** Cài `kv_education`, giao "Ra đề kiểm tra Toán lớp 6, 45 phút, thang 10, chương Phân số" kèm đúng dòng ma trận mặc định ở Task 5. Cài `kv_realestate`, giao "Viết tin đăng nhà đất" với đủ năm ô của `broker_listing` (dữ liệu giả định, ghi rõ là giả định).
-- [ ] **Step 4:** Ghi cho mỗi lượt: phút đến kết quả, token, số lần dừng chờ người và lý do, nơi đội đặt tệp kết quả, cách công tắc quy trình được đặt. Thêm một lượt `teacher_parent_note` và một lượt `broker_loan` để trả lời mục 9 của spec.
-- [ ] **Step 5: Cổng.** Cả hai lượt đầu dưới 10 phút và không dừng vì thiếu đầu vào mà biểu mẫu hỏi được → làm tiếp Task 2. Ngược lại → dừng, báo người dùng, thiết kế đường "việc nhanh". Không tự bỏ cổng kiểm.
+- [x] **Step 1:** Xin người dùng đồng ý chạy hai lượt thật (tốn hạn mức AI). Chạy trên máy chủ dev, ghi lại mọi đối tượng đã tạo.
+- [x] **Step 2:** Xác nhận `FF_FLOW_ENGINE` bật và `FF_FLOW_RUNNER` bật trên máy chủ đó.
+- [x] **Step 3:** Cài `kv_education`, giao "Ra đề kiểm tra Toán lớp 6, 45 phút, thang 10, chương Phân số" kèm đúng dòng ma trận mặc định ở Task 5. Cài `kv_realestate`, giao "Viết tin đăng nhà đất" với đủ năm ô của `broker_listing` (dữ liệu giả định, ghi rõ là giả định).
+- [x] **Step 4:** Ghi cho mỗi lượt: phút đến kết quả, token, số lần dừng chờ người và lý do, nơi đội đặt tệp kết quả, cách công tắc quy trình được đặt. Thêm một lượt `teacher_parent_note` và một lượt `broker_loan` để trả lời mục 9 của spec.
+- [x] **Step 5: Cổng.** Cả hai lượt đầu dưới 10 phút và không dừng vì thiếu đầu vào mà biểu mẫu hỏi được → làm tiếp Task 2. Ngược lại → dừng, báo người dùng, thiết kế đường "việc nhanh". Không tự bỏ cổng kiểm.
 
 ### Task 2: Server — `ui_mode` và cờ `simple_mode`
 
@@ -53,11 +53,11 @@
 
 **Interfaces — Produces:** `GET /api/me` có `"ui_mode": "full"|"simple"`; `PATCH /api/me {"ui_mode": ...}`; cờ `featureflags.SimpleMode = "simple_mode"` nằm trong danh sách cờ gửi cho frontend.
 
-- [ ] **Step 1: Test hỏng** (dùng `dbfx` và `testutil.Call`): người dùng mới trả `ui_mode == "full"`; `PATCH {"ui_mode":"simple"}` → 200 và đọc lại là `simple`; `PATCH {"ui_mode":"x"}` → 400; `PATCH {"name":"A"}` không đổi `ui_mode`.
-- [ ] **Step 2:** `(cd server && go test ./internal/handler -run UIMode)` → FAIL.
-- [ ] **Step 3:** Migration `ALTER TABLE "user" ADD COLUMN IF NOT EXISTS ui_mode TEXT NOT NULL DEFAULT 'full';`, thêm `ui_mode = COALESCE(sqlc.narg('ui_mode'), ui_mode)` vào `UpdateUser`, `make sqlc`, kiểm giá trị trong handler, thêm cờ mặc định tắt theo mẫu `DocsV1`.
-- [ ] **Step 4:** `(cd server && go test ./internal/handler -run UIMode && go test ./cmd/migrate ./internal/migrations)` → PASS.
-- [ ] **Step 5: Commit** `feat(account): add the ui_mode preference and simple_mode flag`
+- [x] **Step 1: Test hỏng** (dùng `dbfx` và `testutil.Call`): người dùng mới trả `ui_mode == "full"`; `PATCH {"ui_mode":"simple"}` → 200 và đọc lại là `simple`; `PATCH {"ui_mode":"x"}` → 400; `PATCH {"name":"A"}` không đổi `ui_mode`.
+- [x] **Step 2:** `(cd server && go test ./internal/handler -run UIMode)` → FAIL.
+- [x] **Step 3:** Migration `ALTER TABLE "user" ADD COLUMN IF NOT EXISTS ui_mode TEXT NOT NULL DEFAULT 'full';`, thêm `ui_mode = COALESCE(sqlc.narg('ui_mode'), ui_mode)` vào `UpdateUser`, `make sqlc`, kiểm giá trị trong handler, thêm cờ mặc định tắt theo mẫu `DocsV1`.
+- [x] **Step 4:** `(cd server && go test ./internal/handler -run UIMode && go test ./cmd/migrate ./internal/migrations)` → PASS.
+- [x] **Step 5: Commit** `feat(account): add the ui_mode preference and simple_mode flag`
 
 ### Task 3: Hạn mức agent đọc được trước khi cài
 
@@ -73,12 +73,12 @@ getAgentQuota(): Promise<{ limit: number | null; used: number }>   // GET /api/a
 // phản hồi hỏng dạng → { limit: null, used: 0 }  (server vẫn là nơi chặn thật, mã 402)
 ```
 
-- [ ] **Step 1: Test hỏng server:** gate `enforce` 3 và 2 agent sống → `{"limit":3,"used":2}`; gate tắt hoặc vắng → `"limit":null`; agent đã lưu trữ không được đếm.
-- [ ] **Step 2:** `(cd server && go test ./internal/handler -run AgentQuota)` → FAIL.
-- [ ] **Step 3:** Handler dùng `h.resolvePlanGate(ctx, wsID, entitlement.GateAgents)` và `planlimit.CountAgents`; đăng ký route trong `registerForkWorkspaceRoutes`; cập nhật golden bằng `go test ./cmd/server -run TestRouteTable -update-route-table`.
-- [ ] **Step 4:** Test client: thân hỏng → giá trị dự phòng ở trên.
-- [ ] **Step 5:** `go test` hai package trên và `pnpm --filter @delegora/core exec vitest run schemas` → PASS.
-- [ ] **Step 6: Commit** `feat(agents): expose the agent quota of a workspace`
+- [x] **Step 1: Test hỏng server:** gate `enforce` 3 và 2 agent sống → `{"limit":3,"used":2}`; gate tắt hoặc vắng → `"limit":null`; agent đã lưu trữ không được đếm.
+- [x] **Step 2:** `(cd server && go test ./internal/handler -run AgentQuota)` → FAIL.
+- [x] **Step 3:** Handler dùng `h.resolvePlanGate(ctx, wsID, entitlement.GateAgents)` và `planlimit.CountAgents`; đăng ký route trong `registerForkWorkspaceRoutes`; cập nhật golden bằng `go test ./cmd/server -run TestRouteTable -update-route-table`.
+- [x] **Step 4:** Test client: thân hỏng → giá trị dự phòng ở trên.
+- [x] **Step 5:** `go test` hai package trên và `pnpm --filter @delegora/core exec vitest run schemas` → PASS.
+- [x] **Step 6: Commit** `feat(agents): expose the agent quota of a workspace`
 
 ### Task 4: Core — `ui_mode` trên client
 
@@ -97,9 +97,9 @@ export function resolveUiMode(flagOn: boolean, stored: unknown): UiMode; // "sim
 export function useUiMode(): UiMode;
 ```
 
-- [ ] **Step 1: Test hỏng:** `resolveUiMode(false,"simple") === "full"`; `(true,"simple") === "simple"`; `(true,undefined)`, `(true,"x")` → `full`; `UserSchema` thiếu hoặc sai `ui_mode` → `"full"` và không mất cả user.
-- [ ] **Step 2–3:** chạy FAIL, cài (`z.enum(["simple","full"]).catch("full")`), chạy PASS: `pnpm --filter @delegora/core exec vitest run ui-mode schemas`.
-- [ ] **Step 4: Commit** `feat(core): read the ui mode preference`
+- [x] **Step 1: Test hỏng:** `resolveUiMode(false,"simple") === "full"`; `(true,"simple") === "simple"`; `(true,undefined)`, `(true,"x")` → `full`; `UserSchema` thiếu hoặc sai `ui_mode` → `"full"` và không mất cả user.
+- [x] **Step 2–3:** chạy FAIL, cài (`z.enum(["simple","full"]).catch("full")`), chạy PASS: `pnpm --filter @delegora/core exec vitest run ui-mode schemas`.
+- [x] **Step 4: Commit** `feat(core): read the ui mode preference`
 
 ### Task 5: Loại catalog `job` và năm thẻ
 
@@ -127,12 +127,12 @@ export const CATALOG_JOBS: readonly CatalogJob[];
 
 `issueTitle` và `issueBody` dùng chỗ trống `{{key}}` trùng `fields[].key`.
 
-- [ ] **Step 1: Test hỏng** trong `catalog.test.mjs`: job trỏ đội không tồn tại bị từ chối; thiếu một locale bị từ chối; `{{key}}` không có trong `fields` bị từ chối; field `required` mà không có nhãn ở một locale bị từ chối.
-- [ ] **Step 2:** `node --test scripts/catalog/*.test.mjs` → FAIL.
-- [ ] **Step 3:** Cài validator và generator theo mẫu của `domain`/`squad`.
-- [ ] **Step 4:** Viết năm manifest theo bảng ở spec 6.5. Khóa ô: `teacher_test` = `subject, grade, duration, scale, scope, matrix`; `teacher_material` = `subject, grade, topic`; `teacher_parent_note` = `message, when, action`; `broker_listing` = `property_type, area_name, titled_area, title_type, price`; `broker_loan` = `price, own_funds, term, rate` (thêm `titled_area, title_type` nếu Task 1 cho thấy đội chặn). `matrix` là field `assumption: true`, mặc định `vi`: "Chưa có ma trận riêng: lập ma trận theo yêu cầu cần đạt và văn bản hiện hành, ghi rõ là giả định." `issueBody` kết thúc bằng một dòng nói không có dữ liệu cá nhân của học sinh hoặc người vay, và giá trị công tắc quy trình.
-- [ ] **Step 5:** `pnpm catalog:check && pnpm catalog:build && node --test scripts/catalog/*.test.mjs && pnpm typecheck` → PASS. Kiểm `.github/ci-paths.json` và `turbo.json` đã phủ `catalog/jobs/**`.
-- [ ] **Step 6: Commit** `feat(catalog): add job cards for teachers and brokers`
+- [x] **Step 1: Test hỏng** trong `catalog.test.mjs`: job trỏ đội không tồn tại bị từ chối; thiếu một locale bị từ chối; `{{key}}` không có trong `fields` bị từ chối; field `required` mà không có nhãn ở một locale bị từ chối.
+- [x] **Step 2:** `node --test scripts/catalog/*.test.mjs` → FAIL.
+- [x] **Step 3:** Cài validator và generator theo mẫu của `domain`/`squad`.
+- [x] **Step 4:** Viết năm manifest theo bảng ở spec 6.5. Khóa ô: `teacher_test` = `subject, grade, duration, scale, scope, matrix`; `teacher_material` = `subject, grade, topic`; `teacher_parent_note` = `message, when, action`; `broker_listing` = `property_type, area_name, titled_area, title_type, price`; `broker_loan` = `price, own_funds, term, rate` (thêm `titled_area, title_type` nếu Task 1 cho thấy đội chặn). `matrix` là field `assumption: true`, mặc định `vi`: "Chưa có ma trận riêng: lập ma trận theo yêu cầu cần đạt và văn bản hiện hành, ghi rõ là giả định." `issueBody` kết thúc bằng một dòng nói không có dữ liệu cá nhân của học sinh hoặc người vay, và giá trị công tắc quy trình.
+- [x] **Step 5:** `pnpm catalog:check && pnpm catalog:build && node --test scripts/catalog/*.test.mjs && pnpm typecheck` → PASS. Kiểm `.github/ci-paths.json` và `turbo.json` đã phủ `catalog/jobs/**`.
+- [x] **Step 6: Commit** `feat(catalog): add job cards for teachers and brokers`
 
 ### Task 6: Core — bắt đầu một việc
 
@@ -170,18 +170,18 @@ export function useStartJob(wsId: string): UseMutationResult<StartJobResult, Err
 export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, setDraft, clearDraft }, persist qua StorageAdapter, theo workspace
 ```
 
-- [ ] **Step 1: Test hỏng `task-state`:** `backlog|todo|in_progress` → `working`; cùng ba trạng thái đó và `machineOffline` → `waiting_machine`; `in_review|blocked` → `needs_you`; `category:"done"` → `done`; `category:"closed"` → `cancelled`; `{status:"gate_check"}` không có category → `working`.
-- [ ] **Step 2: Test hỏng `jobs`:** `buildJobIssue` thay đủ `{{key}}`; field `assumption` để mặc định xuất hiện dưới "Giả định"; không còn chuỗi `{{` trong kết quả.
-- [ ] **Step 3: Test hỏng `start-job`** (client giả):
+- [x] **Step 1: Test hỏng `task-state`:** `backlog|todo|in_progress` → `working`; cùng ba trạng thái đó và `machineOffline` → `waiting_machine`; `in_review|blocked` → `needs_you`; `category:"done"` → `done`; `category:"closed"` → `cancelled`; `{status:"gate_check"}` không có category → `working`.
+- [x] **Step 2: Test hỏng `jobs`:** `buildJobIssue` thay đủ `{{key}}`; field `assumption` để mặc định xuất hiện dưới "Giả định"; không còn chuỗi `{{` trong kết quả.
+- [x] **Step 3: Test hỏng `start-job`** (client giả):
   - không runtime dùng được → `no_machine`, không gọi `createAgent`/`createIssue`;
   - `limit 8, used 3`, đội 6 vai trong đó 2 agent đã có (cần 4) → được; `limit 6` → `quota` với `needed: 4`, không tạo gì;
   - đội đã có đủ → không đòi runtime để tạo, vẫn tạo issue;
   - cài có vai hỏng → `install_failed`, không tạo issue; chạy lại → dùng lại phần đã tạo;
   - thành công → `createIssue` đúng một lần với `{assignee_type:"squad", assignee_id, status:"todo", attachment_ids}`.
-- [ ] **Step 4:** `pnpm --filter @delegora/core exec vitest run simple` → FAIL.
-- [ ] **Step 5:** Cài. Thứ tự: máy → hạn mức → cài (`createWorkflow:false`) → tạo issue. `limit === null` thì bỏ kiểm hạn mức. Mutation invalidate agents, squads, issue workflows, issues.
-- [ ] **Step 6:** chạy lại và test quickstart sẵn có → PASS.
-- [ ] **Step 7: Commit** `feat(core): start a job from its card`
+- [x] **Step 4:** `pnpm --filter @delegora/core exec vitest run simple` → FAIL.
+- [x] **Step 5:** Cài. Thứ tự: máy → hạn mức → cài (`createWorkflow:false`) → tạo issue. `limit === null` thì bỏ kiểm hạn mức. Mutation invalidate agents, squads, issue workflows, issues.
+- [x] **Step 6:** chạy lại và test quickstart sẵn có → PASS.
+- [x] **Step 7: Commit** `feat(core): start a job from its card`
 
 ### Task 7: Đường dẫn và đăng ký trang
 
@@ -191,10 +191,10 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
 
 **Interfaces — Produces:** `paths.workspace(slug).home()` → `/{slug}/home`; `.tasks()` → `/{slug}/tasks`; `.taskDetail(ref)` → `/{slug}/tasks/{ref}`; `resolvePostAuthDestination(workspaces, hasOnboarded, uiMode = "full")` trả `home()` khi `simple`.
 
-- [ ] **Step 1: Test hỏng** trong `paths.test.ts` và `resolve.test.ts` cho các giá trị trên; `full` vẫn trả `company()`.
-- [ ] **Step 2–3:** chạy FAIL; cài và đăng ký theo mẫu của `my-issues`, đến khi `consistency.test.ts` và `route-icons.test.ts` xanh. Truyền `useUiMode()` ở mọi nơi gọi `resolvePostAuthDestination`.
-- [ ] **Step 4:** `pnpm --filter @delegora/core exec vitest run paths && pnpm typecheck` → PASS.
-- [ ] **Step 5: Commit** `feat(paths): add the home and tasks pages`
+- [x] **Step 1: Test hỏng** trong `paths.test.ts` và `resolve.test.ts` cho các giá trị trên; `full` vẫn trả `company()`.
+- [x] **Step 2–3:** chạy FAIL; cài và đăng ký theo mẫu của `my-issues`, đến khi `consistency.test.ts` và `route-icons.test.ts` xanh. Truyền `useUiMode()` ở mọi nơi gọi `resolvePostAuthDestination`.
+- [x] **Step 4:** `pnpm --filter @delegora/core exec vitest run paths && pnpm typecheck` → PASS.
+- [x] **Step 5: Commit** `feat(paths): add the home and tasks pages`
 
 ### Task 8: Trang chủ và biểu mẫu việc
 
@@ -206,7 +206,7 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
 - Consumes: Task 4, 6, 7; `saveQuestionnaire`, `api.updateMe`, `api.uploadFile`, hộp trò chuyện Mika hiện có.
 - Produces: `<HomePage />`.
 
-- [ ] **Step 1: Test hỏng** (mock `@delegora/core/api`):
+- [x] **Step 1: Test hỏng** (mock `@delegora/core/api`):
   - chưa có `role` và chưa bỏ qua → hiện `ProfessionPicker`; chọn "Giáo viên" lưu `role:"teacher"` và `ui_mode:"simple"`; "Bỏ qua" lưu `role_skipped` và đi `company()`;
   - nghề `teacher` → đúng ba thẻ; `real_estate` → hai thẻ;
   - biểu mẫu: thiếu ô bắt buộc thì nút "Bắt đầu" tắt; đang gửi thì tắt;
@@ -214,10 +214,10 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
   - `quota` → nêu cần thêm bao nhiêu trợ lý; `install_failed` → nút "Thử lại";
   - gỡ rồi dựng lại biểu mẫu → giá trị còn nguyên;
   - thành công → xóa bản nháp, đi `taskDetail`.
-- [ ] **Step 2:** `pnpm --filter @delegora/views exec vitest run simple` → FAIL.
-- [ ] **Step 3:** Cài. Dùng thành phần `@delegora/ui` sẵn có; một cột; "Bạn cần việc khác?" mở chat với Mika. Mỗi thẻ có dòng "Không nhập thông tin cá nhân của học sinh hoặc người vay".
-- [ ] **Step 4:** chạy lại và `vitest run locales` → PASS.
-- [ ] **Step 5: Commit** `feat(views): add the simple home page and job form`
+- [x] **Step 2:** `pnpm --filter @delegora/views exec vitest run simple` → FAIL.
+- [x] **Step 3:** Cài. Dùng thành phần `@delegora/ui` sẵn có; một cột; "Bạn cần việc khác?" mở chat với Mika. Mỗi thẻ có dòng "Không nhập thông tin cá nhân của học sinh hoặc người vay".
+- [x] **Step 4:** chạy lại và `vitest run locales` → PASS.
+- [x] **Step 5: Commit** `feat(views): add the simple home page and job form`
 
 ### Task 9: Việc của tôi và chi tiết việc
 
@@ -228,10 +228,10 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
 - Consumes: `simpleTaskState`, `listIssues({ created_by_user_id, assignee_types: ["squad"] })`, `useIssueStatuses(wsId).categoryOf`, truy vấn issue/bình luận/tệp sẵn có, `useCreateComment`, `useUpdateIssue`, `api.rerunIssue`.
 - Produces: `<TasksPage />`, `<TaskDetailPage issueRef />`.
 
-- [ ] **Step 1:** Bộ lọc `created_by_user_id` đã gồm issue do người dùng tạo hoặc yêu cầu (`requester_user_id`, `server/pkg/db/queries/issue.sql`), nên không đổi server. Xác nhận `listIssues` trong `packages/core/api/client.ts` có gửi tham số này; nếu không, thêm một dòng và test.
-- [ ] **Step 2: Test hỏng views:** bốn nhóm hiện đúng tiêu đề, "Đã hủy" thu gọn; chi tiết hiện bình luận cuối của trợ lý và tệp ở nơi Task 1 ghi nhận; gửi "Yêu cầu sửa" tạo bình luận; "Xong" đổi `status:"done"`; lượt cuối hỏng và issue `blocked` → "Chưa làm được" + "Thử lại" gọi `rerunIssue`; khi dừng thiếu đầu vào hiện nguyên danh sách "Thiếu" của bình luận dừng; có liên kết "Xem đầy đủ" tới `issueDetail`; không có chuỗi mã issue trên màn hình.
-- [ ] **Step 3–4:** FAIL, cài, PASS: `pnpm --filter @delegora/views exec vitest run simple`.
-- [ ] **Step 5: Commit** `feat(views): add the simple task list and task page`
+- [x] **Step 1:** Bộ lọc `created_by_user_id` đã gồm issue do người dùng tạo hoặc yêu cầu (`requester_user_id`, `server/pkg/db/queries/issue.sql`), nên không đổi server. Xác nhận `listIssues` trong `packages/core/api/client.ts` có gửi tham số này; nếu không, thêm một dòng và test.
+- [x] **Step 2: Test hỏng views:** bốn nhóm hiện đúng tiêu đề, "Đã hủy" thu gọn; chi tiết hiện bình luận cuối của trợ lý và tệp ở nơi Task 1 ghi nhận; gửi "Yêu cầu sửa" tạo bình luận; "Xong" đổi `status:"done"`; lượt cuối hỏng và issue `blocked` → "Chưa làm được" + "Thử lại" gọi `rerunIssue`; khi dừng thiếu đầu vào hiện nguyên danh sách "Thiếu" của bình luận dừng; có liên kết "Xem đầy đủ" tới `issueDetail`; không có chuỗi mã issue trên màn hình.
+- [x] **Step 3–4:** FAIL, cài, PASS: `pnpm --filter @delegora/views exec vitest run simple`.
+- [x] **Step 5: Commit** `feat(views): add the simple task list and task page`
 
 ### Task 10: Khung đơn giản, công tắc, đường vào
 
@@ -245,10 +245,10 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
 
 **Interfaces — Consumes:** `useUiMode`, các trang của Task 8, 9.
 
-- [ ] **Step 1: Test hỏng:** `simple` → thanh điều hướng chỉ có "Trang chủ", "Việc của tôi" và menu tài khoản; `full` → `AppRail` như cũ; công tắc trong menu tài khoản gọi `updateMe({ui_mode})` hai chiều và chỉ hiện khi cờ bật; onboarding nghề `teacher` với cờ bật kết thúc ở `home`; nhận lời mời lần đầu với cờ bật đi `home()`, cờ tắt đi như cũ.
-- [ ] **Step 2–3:** FAIL rồi cài. Dưới `md`, hai mục nằm ở thanh dưới. Khung đơn giản giữ nguyên các cổng (`DashboardGuard`, `ConsentGate`, `DeletionGate`, `TrialExpiredGate`) và `ModalRegistry`.
-- [ ] **Step 4:** `pnpm typecheck && pnpm lint && pnpm test` → PASS.
-- [ ] **Step 5: Commit** `feat(app): switch the shell for the simple experience`
+- [x] **Step 1: Test hỏng:** `simple` → thanh điều hướng chỉ có "Trang chủ", "Việc của tôi" và menu tài khoản; `full` → `AppRail` như cũ; công tắc trong menu tài khoản gọi `updateMe({ui_mode})` hai chiều và chỉ hiện khi cờ bật; onboarding nghề `teacher` với cờ bật kết thúc ở `home`; nhận lời mời lần đầu với cờ bật đi `home()`, cờ tắt đi như cũ.
+- [x] **Step 2–3:** FAIL rồi cài. Dưới `md`, hai mục nằm ở thanh dưới. Khung đơn giản giữ nguyên các cổng (`DashboardGuard`, `ConsentGate`, `DeletionGate`, `TrialExpiredGate`) và `ModalRegistry`.
+- [x] **Step 4:** `pnpm typecheck && pnpm lint && pnpm test` → PASS.
+- [x] **Step 5: Commit** `feat(app): switch the shell for the simple experience`
 
 ### Task 11: Đo, e2e, nghiệm thu kỹ thuật
 
@@ -258,8 +258,8 @@ export const useJobDraftStore; // { drafts[jobId] = {values, attachmentIds}, set
 
 **Interfaces:** sự kiện `captureEvent`: `simple_profession_selected {profession}`, `simple_job_started {job_id}`, `simple_team_install_finished {job_id, ok}`, `simple_task_marked_done`. Không gửi nội dung biểu mẫu. "Có kết quả đầu tiên" và "Chờ bạn" đo từ lịch sử trạng thái issue.
 
-- [ ] **Step 1:** Test hỏng: mỗi hành động gọi `captureEvent` đúng tên và không kèm giá trị ô nhập. Cài, PASS.
+- [x] **Step 1:** Test hỏng: mỗi hành động gọi `captureEvent` đúng tên và không kèm giá trị ô nhập. Cài, PASS.
 - [ ] **Step 2:** E2E ở viewport 375x812: chọn "Giáo viên" → điền "Ra đề kiểm tra" → runtime giả → thấy việc ở "Đang làm" → chuyển issue sang `in_review` bằng `TestApiClient` → thấy "Chờ bạn". `pnpm exec playwright test e2e/simple-mode.spec.ts` → PASS.
 - [ ] **Step 3:** Chụp bốn màn hình ở 375px, đính vào mô tả thay đổi.
 - [ ] **Step 4:** `make check` → PASS; `pnpm sync:register` rồi `pnpm sync:register --check` sạch.
-- [ ] **Step 5: Commit** `test(e2e): cover the simple experience end to end`
+- [x] **Step 5: Commit** `test(e2e): cover the simple experience end to end`
