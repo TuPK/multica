@@ -46,8 +46,12 @@ describe("buildJobIssue", () => {
 
     const defaultMatrix = teacherTest.text.vi!.fields.matrix!.default!;
     expect(built.description).toContain("Giả định");
-    const assumptionSection = built.description.split("Giả định")[1] ?? "";
-    expect(assumptionSection).toContain(defaultMatrix);
+    // The default matrix text itself contains "Giả định", so take the section
+    // from the heading line, not from the first occurrence of the word.
+    const lines = built.description.split("\n");
+    const headingAt = lines.findIndex((line) => line.trim() === "## Giả định");
+    expect(headingAt).toBeGreaterThanOrEqual(0);
+    expect(lines.slice(headingAt).join("\n")).toContain(defaultMatrix);
 
     expect(built.title).not.toContain("{{");
     expect(built.description).not.toContain("{{");
