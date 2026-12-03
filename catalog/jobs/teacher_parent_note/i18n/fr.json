@@ -2,7 +2,7 @@
   "title": "Rédiger une note générale aux parents",
   "description": "Une note pour toute la classe, que vous relisez et envoyez vous-même. Ne saisissez ni noms d'élèves ni informations personnelles.",
   "issueTitle": "Note aux parents : {{when}}",
-  "issueBody": "Rédiger une note générale destinée à tous les parents de la classe.\n- Ce qu'il faut annoncer: {{message}}\n- Quand: {{when}}\n- Ce que les parents doivent faire: {{action}}\n\nInterrupteurs du flux : route=class_records, student_facing=true, records_anonymised=true (hypothèse)\nCette demande ne contient aucune donnée personnelle d'élève.",
+  "issueBody": "Rédiger une note générale destinée à tous les parents de la classe.\n- Ce qu'il faut annoncer: {{message}}\n- Quand: {{when}}\n- Ce que les parents doivent faire: {{action}}\n\nInterrupteurs du flux : route=class_records, student_facing=true, records_anonymised=true (hypothèse)\nLa route selon la spécification est class_records ; ne la changez que si le plan en donne une raison.\nCette demande ne contient aucune donnée personnelle d'élève.",
   "fields": {
     "message": {
       "label": "Ce qu'il faut annoncer"

@@ -2,7 +2,7 @@
   "title": "Soạn thông báo chung cho phụ huynh",
   "description": "Thông báo chung cho cả lớp, bạn đọc rồi tự gửi. Không nhập tên hay thông tin riêng của học sinh.",
   "issueTitle": "Thông báo phụ huynh: {{when}}",
-  "issueBody": "Soạn một thông báo chung gửi tất cả phụ huynh của lớp.\n- Nội dung cần báo: {{message}}\n- Thời gian: {{when}}\n- Việc phụ huynh cần làm: {{action}}\n\nCông tắc quy trình: route=class_records, student_facing=true, records_anonymised=true (giả định)\nYêu cầu này không có dữ liệu cá nhân của học sinh.",
+  "issueBody": "Soạn một thông báo chung gửi tất cả phụ huynh của lớp.\n- Nội dung cần báo: {{message}}\n- Thời gian: {{when}}\n- Việc phụ huynh cần làm: {{action}}\n\nCông tắc quy trình: route=class_records, student_facing=true, records_anonymised=true (giả định)\nRoute theo đặc tả là class_records; chỉ đổi nếu kế hoạch ghi rõ lý do.\nYêu cầu này không có dữ liệu cá nhân của học sinh.",
   "fields": {
     "message": {
       "label": "Nội dung cần báo"

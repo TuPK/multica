@@ -2,7 +2,7 @@
   "title": "撰寫給家長的統一通知",
   "description": "給全班的統一通知，由您閱讀後自行發送。請勿填寫學生姓名或個人資訊。",
   "issueTitle": "家長通知：{{when}}",
-  "issueBody": "撰寫一份發給全班所有家長的統一通知。\n- 需要通知的內容: {{message}}\n- 時間: {{when}}\n- 家長需要做的事: {{action}}\n\n流程開關： route=class_records, student_facing=true, records_anonymised=true (假設)\n本請求不含任何學生個人資料。",
+  "issueBody": "撰寫一份發給全班所有家長的統一通知。\n- 需要通知的內容: {{message}}\n- 時間: {{when}}\n- 家長需要做的事: {{action}}\n\n流程開關： route=class_records, student_facing=true, records_anonymised=true (假設)\n依規格，路由為 class_records；僅當計畫寫明理由時才修改。\n本請求不含任何學生個人資料。",
   "fields": {
     "message": {
       "label": "需要通知的內容"
