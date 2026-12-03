@@ -73,6 +73,8 @@ var Columns = []Column{
 	{"issue_wakeup", "created_by", ActionKeep, refReason},
 	{"issue_workflow", "owner_id", ActionKeep, refReason},
 	{"issue_workflow_draft", "created_by", ActionKeep, refReason},
+	{"job_notice_delivery", "user_id", ActionDelete, "job removes the rows"},
+	{"job_notice_preference", "user_id", ActionDelete, "job removes the rows"},
 	{"knowledge_owner_account", "user_id", ActionDelete, "job removes the rows"},
 	{"lark_installation", "installer_user_id", ActionKeep, refReason},
 	{"lark_user_binding", "multica_user_id", ActionDelete, "job removes the rows"},

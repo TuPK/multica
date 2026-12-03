@@ -429,6 +429,7 @@ func (h *Handler) DeleteAccountForOrigin(ctx context.Context, userID string, now
 		{"composio connections", func() error { return qtx.DeleteUserComposioConnections(ctx, uid) }},
 		{"channel bindings", func() error { return qtx.DeleteUserChannelBindings(ctx, uid) }},
 		{"lark bindings", func() error { return qtx.DeleteUserLarkBindings(ctx, uid) }},
+		{"job notices", func() error { return qtx.DeleteUserJobNotices(ctx, uid) }},
 		{"knowledge owner accounts", func() error { return qtx.DeleteUserKnowledgeOwnerAccounts(ctx, uid) }},
 		{"consents", func() error { return qtx.DeleteUserConsents(ctx, uid) }},
 		{"second factor", func() error { _, err := qtx.DeleteUserMFA(ctx, uid); return err }},

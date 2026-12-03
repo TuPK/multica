@@ -137,6 +137,8 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"issue_source_context_object_intent": workspaceDeleteSettle,
 	"issue_status":                       workspaceDelete,
 	"issue_workflow":                     workspaceDelete,
+	"job_notice_delivery":                workspaceDelete,
+	"job_notice_preference":              workspaceDelete,
 	"issue_workflow_draft":               workspaceDelete,
 	"issue_subscriber":                   workspaceDelete,
 	"issue_to_label":                     workspaceDelete,

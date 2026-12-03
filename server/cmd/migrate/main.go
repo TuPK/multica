@@ -495,6 +495,11 @@ var concurrentIndexCleanups = map[string]string{
 	"1184_platform_model_usage_uidx":                            "platform_model_usage_uidx",
 	"1185_platform_model_usage_day_idx":                         "platform_model_usage_day_idx",
 	"1187_platform_model_cap_uidx":                              "platform_model_cap_uidx",
+	"1190_job_notice_delivery_id_uidx":                          "job_notice_delivery_id_uidx",
+	"1191_job_notice_delivery_milestone_uidx":                   "job_notice_delivery_milestone_uidx",
+	"1192_job_notice_delivery_ref_uidx":                         "job_notice_delivery_ref_uidx",
+	"1193_job_notice_delivery_due_idx":                          "job_notice_delivery_due_idx",
+	"1194_job_notice_preference_uidx":                           "job_notice_preference_uidx",
 }
 
 // concurrentDownIndexCleanups covers every migration whose down direction

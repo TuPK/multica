@@ -2130,6 +2130,32 @@ type IssueWorkflowDraft struct {
 	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
 }
 
+type JobNoticeDelivery struct {
+	ID             pgtype.UUID        `json:"id"`
+	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
+	IssueID        pgtype.UUID        `json:"issue_id"`
+	UserID         pgtype.UUID        `json:"user_id"`
+	InstallationID pgtype.UUID        `json:"installation_id"`
+	Milestone      string             `json:"milestone"`
+	RefNumber      int32              `json:"ref_number"`
+	State          string             `json:"state"`
+	Attempts       int32              `json:"attempts"`
+	LastError      string             `json:"last_error"`
+	NextAttemptAt  pgtype.Timestamptz `json:"next_attempt_at"`
+	ExpiresAt      pgtype.Timestamptz `json:"expires_at"`
+	DeliveredAt    pgtype.Timestamptz `json:"delivered_at"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
+type JobNoticePreference struct {
+	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
+	UserID         pgtype.UUID        `json:"user_id"`
+	Enabled        bool               `json:"enabled"`
+	IncludeSummary bool               `json:"include_summary"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}
+
 type JobStatus struct {
 	JobName       string             `json:"job_name"`
 	LastRunAt     pgtype.Timestamptz `json:"last_run_at"`

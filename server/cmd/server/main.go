@@ -1017,6 +1017,7 @@ func main() {
 		slog.Error("scheduler: register brief push dispatch", "error", err)
 	}
 	registerBriefPushListeners(bus, h.BriefPush)
+	registerForkJobNotice(schedulerMgr, bus, queries, pool, h) // job_notice_fork.go
 	if err := schedulerMgr.Register(scheduler.ChatWakeupJob(&service.ChatWakeupService{Tasks: taskSvc})); err != nil {
 		slog.Error("scheduler: register chat wakeups", "error", err)
 	}

@@ -2126,6 +2126,10 @@ func (h *Handler) deleteWorkspaceData(ctx context.Context, tx pgx.Tx, wsID pgtyp
 			run:  func() error { return qtx.DeleteWorkspaceBriefPushPreferences(ctx, wsID) },
 		},
 		{
+			name: "delete job notices",
+			run:  func() error { return qtx.DeleteWorkspaceJobNotices(ctx, wsID) },
+		},
+		{
 			// Ratings of briefs have no foreign keys either, and rate the briefs
 			// swept next, so they go first (plan 9.12).
 			name: "delete brief feedback",
