@@ -32,6 +32,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/deletionrequest"
 	"github.com/TuPK/multica/platform-management/internal/einvoice"
 	"github.com/TuPK/multica/platform-management/internal/entitlement"
+	"github.com/TuPK/multica/platform-management/internal/fleet"
 	"github.com/TuPK/multica/platform-management/internal/invoice"
 	"github.com/TuPK/multica/platform-management/internal/jobs"
 	"github.com/TuPK/multica/platform-management/internal/lifecycle"
@@ -383,6 +384,21 @@ func run() error {
 	seatAPI := seat.NewHandler(seat.NewService(seat.NewPgxRunner(pool), time.Now), slog.Default()).Mux()
 	for _, pattern := range seat.Patterns {
 		routes = append(routes, server.Route{Pattern: pattern, Handler: seatAPI})
+	}
+	// The managed machines (/api/v1/nodes and /api/v1/pat/verify). Both stay on
+	// the API listener, which is internal; the verify route takes no credential.
+	// Until a machine host driver exists, creating a machine fails with a 502.
+	if cfg.Fleet.Configured() {
+		fleetAPI := fleet.NewAPI(fleet.APIDeps{
+			Store: fleet.NewStore(pool), Driver: fleet.UnavailableDriver{},
+			APIURL: cfg.Fleet.APIURL, GatewayURL: cfg.Fleet.GatewayURL, TokenTTL: cfg.Fleet.TokenTTL,
+			Log: slog.Default(),
+		})
+		fleetNodes := fleetAPI.NodesHandler(peers.RequireUser)
+		for _, pattern := range fleet.NodePatterns {
+			routes = append(routes, server.Route{Pattern: pattern, Handler: fleetNodes})
+		}
+		routes = append(routes, server.Route{Pattern: fleet.VerifyPattern, Handler: fleetAPI.VerifyHandler()})
 	}
 
 	// The background jobs. Each takes an advisory lock by name, so several

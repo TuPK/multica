@@ -93,10 +93,27 @@ type Driver interface {
 
 HTTP: đúng đường dẫn và dạng JSON mà `packages/core/runtimes/cloud-runtime.ts` (`CloudRuntimeNode`) và `cloud_runtime.go` đang dùng; `/api/v1/pat/verify` theo Task 2. Giá trị trạng thái trùng `PENDING_NODE_STATUSES` của client.
 
-- [ ] **Step 1: Test hỏng:** tạo node thứ hai cho cùng workspace → trả node đang có; người không phải owner hoặc admin của workspace → 403; verify token đã thu hồi → `valid:false`; token chỉ lưu dạng hash; `/api/v1/pat/verify` chỉ nghe từ mạng nội bộ như các route `/api/v1/internal/`.
-- [ ] **Step 2–3:** FAIL rồi cài (driver giả trong test).
-- [ ] **Step 4:** `(cd platform-management && go test ./internal/fleet ./internal/schemacheck ./internal/server)` và `(cd server && go test ./cmd/migrate ./internal/migrations)` → PASS.
+- [x] **Step 1: Test hỏng:** tạo node thứ hai cho cùng workspace → trả node đang có; người không phải owner hoặc admin của workspace → 403; verify token đã thu hồi → `valid:false`; token chỉ lưu dạng hash; `/api/v1/pat/verify` chỉ nghe từ mạng nội bộ như các route `/api/v1/internal/`.
+- [x] **Step 2–3:** FAIL rồi cài (driver giả trong test).
+- [x] **Step 4:** `(cd platform-management && go test ./internal/fleet ./internal/schemacheck ./internal/server)` và `(cd server && go test ./cmd/migrate ./internal/migrations)` → PASS.
 - [ ] **Step 5: Commit** `feat(platform): add the node fleet API`
+
+**Ghi chú Task 3:**
+
+- Migration `1177` (cao nhất trên `origin/main` sau `git fetch origin main` là `1176_user_ui_mode`, cây cục bộ trùng): `1177_platform_node` tạo cả hai bảng; mỗi index một file `1178` (`platform_node` duy nhất theo `workspace_id`), `1179` (`id`), `1180` (`instance_id`), `1181` (`platform_node_token` duy nhất theo `token_hash`), `1182` (`node_id`), đăng ký trong `concurrentIndexCleanups`. `1177` còn kéo theo một dòng `keep` cho `platform_node.owner_id` trong `platform-management/accountdeletion/registry.go` (test registry của server đòi).
+- **D1:** chỉ cài list, create, delete, start, stop, status trên `/api/v1/nodes` và `POST /api/v1/pat/verify`. `reboot` và `exec` không được đăng ký, trả 404 (có test).
+- **D2:** số migration = cao nhất trên `origin/main` cộng một.
+- **D3:** bảng tạo bằng migration trong `server/migrations/`; dịch vụ platform đọc và ghi qua `internal/fleet` (sqlc `queries/fleet.sql`).
+- **D4:** `/api/v1/pat/verify` đi cùng cơ chế với `/api/v1/internal/`: route nằm trên listener API (nội bộ, không công bố cổng), listener console trả 404 cho mọi đường dẫn `/api/` ngoài `/api/platform/` (test mới `fleet_exposure_test.go`). Route này không tự kiểm tra IP người gọi, đúng như route `internal` hiện có; yêu cầu triển khai "listener API không ra ngoài" giữ nguyên. Các route `/api/v1/nodes` chạy sau `peers.RequireUser` (X-User-ID chỉ tin từ mạng tin cậy).
+- **D5:** verify là một câu SQL: tra theo `token_hash` (index duy nhất) nối `platform_node` theo `id` (index duy nhất). Không có cache. Token không có tiền tố `mcn_` trả `valid:false` mà không chạm CSDL.
+- Giả định: server chưa gửi `workspace_id` khi tạo node (thân yêu cầu của client không có trường này); API đòi `workspace_id` trong thân `POST /api/v1/nodes` (thiếu hoặc sai dạng → 400) và Task 6/7 phải gửi. Danh sách nhận `workspace_id` tùy chọn trong query và chỉ trả node của workspace mà người gọi là owner hoặc admin. `start`/`stop`/`status`/`delete` nhận `{"instance_id"}` như client đang gửi. Người không phải owner/admin: 403.
+- Giả định: token plaintext chỉ có ở `NodeSpec.Token` đưa cho driver lúc tạo; phản hồi API không chứa nó (`CloudRuntimeNode` không có trường token). Tạo node: 201 khi mới, 200 khi trả node có sẵn; driver `Create` hỏng thì node thành `failed`, token bị thu hồi, trả 502 không kèm nguyên nhân. Gỡ node: thu hồi token trước, rồi `Remove(keepData=true)`, rồi xóa hàng (xóa cả hàng token).
+- Chưa làm (thuộc Task 4): driver Docker thật (`main.go` dùng `UnavailableDriver`, nên khi bật `PLATFORM_FLEET_API_URL` mà chưa có driver thì tạo máy trả 502), chuyển `launching` thành `running` khi daemon online, gia hạn token. **Mục mở A2 cho Task 4:** `PLATFORM_FLEET_TOKEN_TTL` mặc định 720h và chưa có gia hạn; verify chấp nhận mọi token còn hạn của node, nên Task 4 chỉ cần cấp token mới (`Store.IssueToken`) và thu hồi cái cũ trước khi hết hạn.
+- Cấu hình mới (mặc định tắt): `PLATFORM_FLEET_API_URL` (bật Fleet khi có), `PLATFORM_FLEET_GATEWAY_URL`, `PLATFORM_FLEET_TOKEN_TTL`. Chưa ghi vào tài liệu người dùng vì tính năng nằm sau cờ tắt.
+- Đã đăng ký 5 file fork bằng `pnpm sync:register` (`scripts/sync/fork-contract.json`); `make sqlc` thêm hai model vào `server/pkg/db/generated/models.go`.
+- Bước 2: **đã quan sát** lần chạy FAIL. Khung (kiểu, driver, store và API trả "chưa cài") có trước, test chạy trên CSDL test riêng và hỏng ở 13 test của `internal/fleet` (404 hoặc "not implemented") và 1 test của `internal/server`; sau đó mới cài và cả hai gói PASS.
+- Chưa kiểm chứng: chạy `platform-server` thật với Fleet bật và server gọi qua `DELEGORA_CLOUD_URL` (chỉ có test handler và test listener); test đọc `packages/core/runtimes/cloud-runtime.ts` bằng đường dẫn tương đối nên chưa nằm trong đầu vào cache của CI.
+- Bước 5 (commit) chưa làm.
 
 ### Task 4: Fleet — driver Docker, ảnh máy, vòng đời
 

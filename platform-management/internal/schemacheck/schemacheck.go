@@ -73,6 +73,12 @@ var Required = []string{
 	"1173_payment_refund_order_idx",              // payment_refund: index on order_id
 	"1174_platform_payment_account_verification", // platform_payment_account: test transfer columns
 	"1175_payment_refund_kind",                   // payment_refund: kind, notice_id, revoke flags; order_id nullable
+	"1177_platform_node",                         // platform_node, platform_node_token: tables, the managed machine of a workspace and its tokens
+	"1178_platform_node_workspace_uidx",          // platform_node: unique index on workspace_id
+	"1179_platform_node_id_uidx",                 // platform_node: unique index on id
+	"1180_platform_node_instance_uidx",           // platform_node: unique index on instance_id
+	"1181_platform_node_token_hash_uidx",         // platform_node_token: unique index on token_hash
+	"1182_platform_node_token_node_idx",          // platform_node_token: index on node_id
 	"651_platform_account",                       // platform_account: table
 	"652_platform_account_user_idx",              // platform_account: unique index on user_id
 	"653_platform_account_status_idx",            // platform_account: partial index on status

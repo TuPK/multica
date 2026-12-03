@@ -145,6 +145,23 @@ type Einvoice struct {
 	MaxAttempts int
 }
 
+// Fleet holds the settings of the managed machines. Without APIURL the fleet
+// routes are not served and the platform offers no machines.
+type Fleet struct {
+	// APIURL is PLATFORM_FLEET_API_URL: the public address of the Delegora API,
+	// which a machine is given to call. Empty turns the fleet off.
+	APIURL string
+	// GatewayURL is PLATFORM_FLEET_GATEWAY_URL: the address of the model gateway
+	// a machine is given. Optional.
+	GatewayURL string
+	// TokenTTL is PLATFORM_FLEET_TOKEN_TTL: how long a new node token is valid.
+	// Default 720h.
+	TokenTTL time.Duration
+}
+
+// Configured reports whether the fleet is on.
+func (f Fleet) Configured() bool { return f.APIURL != "" }
+
 // ManagedAgent holds the settings the platform writes managed agents through.
 // Both are optional. Without either,
 // a create or a name or model change answers 503 managed_agent_api_unconfigured;
@@ -165,6 +182,7 @@ func (m ManagedAgent) Configured() bool { return m.APIBaseURL != "" && m.Operato
 type Config struct {
 	Billing       Billing
 	Einvoice      Einvoice
+	Fleet         Fleet
 	ManagedAgent  ManagedAgent
 	Payments      Payments
 	Price         Price
@@ -364,6 +382,7 @@ func Load(getenv func(string) string) (Config, error) {
 
 	cfg.Einvoice = loadEinvoice(get, fail)
 	cfg.ManagedAgent = loadManagedAgent(get, fail)
+	cfg.Fleet = loadFleet(get, fail)
 
 	cfg.ApprovalActions = approvalActions(get("PLATFORM_APPROVAL_ACTIONS"), fail)
 
@@ -512,6 +531,42 @@ func loadManagedAgent(get func(string) string, fail func(variable, reason string
 		}
 	}
 	return m
+}
+
+const (
+	defaultFleetTokenTTL = 720 * time.Hour
+	minFleetTokenTTL     = time.Hour
+	maxFleetTokenTTL     = 90 * 24 * time.Hour
+)
+
+// loadFleet reads the machine settings. A value that is set must be well
+// formed. A reason never contains the value.
+func loadFleet(get func(string) string, fail func(variable, reason string)) Fleet {
+	f := Fleet{TokenTTL: defaultFleetTokenTTL}
+	absolute := func(name string) string {
+		raw := get(name)
+		if raw == "" {
+			return ""
+		}
+		u, err := url.Parse(raw)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+			u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.HasSuffix(raw, "/") {
+			fail(name, "must be an absolute http or https URL with no trailing slash")
+			return ""
+		}
+		return raw
+	}
+	f.APIURL = absolute("PLATFORM_FLEET_API_URL")
+	f.GatewayURL = absolute("PLATFORM_FLEET_GATEWAY_URL")
+	if raw := get("PLATFORM_FLEET_TOKEN_TTL"); raw != "" {
+		d, err := time.ParseDuration(raw)
+		if err != nil || d < minFleetTokenTTL || d > maxFleetTokenTTL {
+			fail("PLATFORM_FLEET_TOKEN_TTL", "must be a duration between 1h and 2160h")
+		} else {
+			f.TokenTTL = d
+		}
+	}
+	return f
 }
 
 // isLoopbackHost reports whether host is "localhost" or a loopback IP address.

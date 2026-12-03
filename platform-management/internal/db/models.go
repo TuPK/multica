@@ -2872,6 +2872,27 @@ type PlatformMemberRequest struct {
 	CompletedAt      pgtype.Timestamptz `json:"completed_at"`
 }
 
+type PlatformNode struct {
+	ID           pgtype.UUID        `json:"id"`
+	WorkspaceID  pgtype.UUID        `json:"workspace_id"`
+	OwnerID      pgtype.UUID        `json:"owner_id"`
+	InstanceID   string             `json:"instance_id"`
+	Name         string             `json:"name"`
+	Status       string             `json:"status"`
+	LastActiveAt pgtype.Timestamptz `json:"last_active_at"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+type PlatformNodeToken struct {
+	ID        pgtype.UUID        `json:"id"`
+	NodeID    pgtype.UUID        `json:"node_id"`
+	TokenHash string             `json:"token_hash"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	RevokedAt pgtype.Timestamptz `json:"revoked_at"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type PlatformNote struct {
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`
 	AuthorID    pgtype.UUID        `json:"author_id"`
@@ -3983,6 +4004,7 @@ type User struct {
 	ApprovalDecidedAt     pgtype.Timestamptz `json:"approval_decided_at"`
 	ApprovalDecidedBy     pgtype.UUID        `json:"approval_decided_by"`
 	TrialEndsAt           pgtype.Timestamptz `json:"trial_ends_at"`
+	UiMode                string             `json:"ui_mode"`
 	WhatsNewSeenVersion   pgtype.Text        `json:"whats_new_seen_version"`
 	StarPromptShownCount  int32              `json:"star_prompt_shown_count"`
 	StarPromptLastShownAt pgtype.Timestamptz `json:"star_prompt_last_shown_at"`

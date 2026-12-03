@@ -10,15 +10,15 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/TuPK/multica/server/internal/attributionbackfill"
 	"github.com/TuPK/multica/server/internal/chatoriginbackfill"
 	"github.com/TuPK/multica/server/internal/dbstartup"
 	"github.com/TuPK/multica/server/internal/logger"
 	"github.com/TuPK/multica/server/internal/migrations"
 	"github.com/TuPK/multica/server/internal/taskusagebackfill"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // preMigrationHook runs work that must happen before a specific migration is
@@ -487,6 +487,11 @@ var concurrentIndexCleanups = map[string]string{
 	"1156_managed_agent_task_charge_period_idx":                 "managed_agent_task_charge_period_idx",
 	"1158_managed_agent_pricing_effective_uidx":                 "managed_agent_pricing_effective_uidx",
 	"1160_managed_agent_period_uidx":                            "managed_agent_period_uidx",
+	"1178_platform_node_workspace_uidx":                         "platform_node_workspace_uidx",
+	"1179_platform_node_id_uidx":                                "platform_node_id_uidx",
+	"1180_platform_node_instance_uidx":                          "platform_node_instance_uidx",
+	"1181_platform_node_token_hash_uidx":                        "platform_node_token_hash_uidx",
+	"1182_platform_node_token_node_idx":                         "platform_node_token_node_idx",
 }
 
 // concurrentDownIndexCleanups covers every migration whose down direction

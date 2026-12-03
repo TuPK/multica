@@ -1946,6 +1946,56 @@
           "path": "server/internal/middleware/cloud_pat_scope_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/internal/db/fleet.sql.go",
+      "why": "Fleet node API of the managed machine (platform_node, node tokens, /api/v1/nodes, /api/v1/pat/verify); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/db/fleet.sql.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/api.go",
+      "why": "Fleet node API of the managed machine (platform_node, node tokens, /api/v1/nodes, /api/v1/pat/verify); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/api.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/driver.go",
+      "why": "Fleet node API of the managed machine (platform_node, node tokens, /api/v1/nodes, /api/v1/pat/verify); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/driver.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/store.go",
+      "why": "Fleet node API of the managed machine (platform_node, node tokens, /api/v1/nodes, /api/v1/pat/verify); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/store.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/token.go",
+      "why": "Fleet node API of the managed machine (platform_node, node tokens, /api/v1/nodes, /api/v1/pat/verify); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/token.go"
+        }
+      ]
     }
   ]
 }
