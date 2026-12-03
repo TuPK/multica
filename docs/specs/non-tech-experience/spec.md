@@ -1,6 +1,6 @@
 # Trải nghiệm đơn giản cho người không làm kỹ thuật
 
-Trạng thái: đã duyệt (2026-12-02), có chỉnh năm điểm khi lập kế hoạch (0.5, 0.6, 6.4, 6.6, 6.7). Tiến độ xem checkbox trong từng plan.
+Trạng thái: đã duyệt (2026-12-02), có chỉnh năm điểm khi lập kế hoạch (0.5, 0.6, 6.4, 6.6, 6.7). Giai đoạn 1 đã triển khai (code, unit/component test, analytics và cấu hình e2e CI), nhưng chạy E2E thật, chụp bốn màn hình 375px và đo trên người dùng thật còn chờ. Tiến độ xem checkbox trong từng plan.
 Kế hoạch giai đoạn 0 và 1: [plan-phase0.md](plan-phase0.md), [plan-phase1.md](plan-phase1.md). Giai đoạn 2: [spec-phase2.md](spec-phase2.md), [plan-phase2.md](plan-phase2.md). Giai đoạn 3: [spec-phase3.md](spec-phase3.md), [plan-phase3.md](plan-phase3.md).
 Ngôn ngữ: tiếng Việt; định danh, đường dẫn, lệnh giữ tiếng Anh. Đường dẫn kèm "(mới)" chưa tồn tại.
 

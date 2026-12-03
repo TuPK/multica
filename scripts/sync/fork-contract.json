@@ -1706,6 +1706,236 @@
           "path": "platform-management/internal/statement/parse.go"
         }
       ]
+    },
+    {
+      "id": "file:packages/core/simple/analytics.ts",
+      "why": "Simple-mode analytics wrappers (phase 1 task 11).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/analytics.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:e2e/simple-mode.spec.ts",
+      "why": "Simple-mode end-to-end Playwright spec (phase 1 task 11).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/simple-mode.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:apps/web/app/[workspaceSlug]/(dashboard)/home/page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/home/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:apps/web/app/[workspaceSlug]/(dashboard)/tasks/[ref]/page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/tasks/[ref]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:apps/web/app/[workspaceSlug]/(dashboard)/tasks/page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/(dashboard)/tasks/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/draft-store.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/draft-store.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/index.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/jobs.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/jobs.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/mutations.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/mutations.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/start-job.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/start-job.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/task-state.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/task-state.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/simple/ui-mode.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/ui-mode.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/layout/simple-nav.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/layout/simple-nav.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/home-page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/home-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/index.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/job-form.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/job-form.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/profession-picker.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/profession-picker.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/recent-tasks.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/recent-tasks.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/task-detail-page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/task-detail-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/tasks-page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/tasks-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/use-simple-tasks.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/use-simple-tasks.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:scripts/catalog/lib/build-jobs.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/catalog/lib/build-jobs.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/agent_quota_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/agent_quota_fork.go"
+        }
+      ]
     }
   ]
 }

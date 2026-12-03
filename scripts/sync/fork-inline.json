@@ -2966,6 +2966,93 @@
          "pattern": "\\bparseMinorAmount\\b"
        }
      ]
+   },
+   {
+     "id": "inline:scripts/catalog/lib/validate.mjs",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "scripts/catalog/lib/validate.mjs",
+         "pattern": "\\bPROFESSIONS\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "scripts/catalog/lib/validate.mjs",
+         "pattern": "\\bFIELD_TYPES\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "scripts/catalog/lib/validate.mjs",
+         "pattern": "\\bJOB_TEXT_KEYS\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/layout/account-menu.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/layout/account-menu.tsx",
+         "pattern": "\\bAccountMenu\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/onboarding/onboarding-flow.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/onboarding/onboarding-flow.tsx",
+         "pattern": "!isNewWorkspace\\s+&&\\s+simpleModeFlagOn\\s+&&\\s+isPilotProfession\\(answers\\.role\\);"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/desktop/src/renderer/src/components/desktop-layout.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/desktop/src/renderer/src/components/desktop-layout.tsx",
+         "pattern": "<AppShellProvider\\s+renderedPathname=\\{renderedPathname\\}\\s+isSimple=\\{isSimple\\}>"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/layout/dashboard-layout.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/layout/dashboard-layout.tsx",
+         "pattern": "\"relative\\s+flex\\s+min-h-0\\s+min-w-0\\s+flex-1\\s+flex-row\\s+overflow-hidden\\s+bg-page-canvas\\s+md:mt-2\\s+md:mr-2\\s+md:rounded-page\\s+md:shadow-"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/invitations/use-invitation-actions.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/invitations/use-invitation-actions.ts",
+         "pattern": "push\\(simpleModeFlagOn\\s+&&\\s+!wasOnboarded\\s+\\?\\s+ws\\.home\\(\\)\\s+:\\s+ws\\.issues\\(\\)\\);"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/web/app/auth/callback/page.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/web/app/auth/callback/page.tsx",
+         "pattern": "resolveUiMode\\(simpleFlagOn,\\s+loggedInUser\\.ui_mode\\),"
+       }
+     ]
    }
  ]
 }
