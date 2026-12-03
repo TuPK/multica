@@ -944,3 +944,23 @@ docker compose -f docker-compose.selfhost.yml up -d
 
 Pin `DELEGORA_IMAGE_TAG` in `.env` to an exact release like `v0.2.4` if you want to stay on a specific version. Migrations run automatically on backend startup. They are idempotent — running them multiple times has no effect.
 If the selected GHCR tag has not been published yet, fall back to `docker compose -f docker-compose.selfhost.yml -f docker-compose.selfhost.build.yml up -d --build`.
+
+## Managed Machines (Optional)
+
+Delegora can run a work machine for a workspace: one container that runs the daemon, created and stopped by the platform service (`platform-management`). The feature is behind the feature flag `managed_machine`, which is off by default. A deployment that does not set the variables below has no managed machines. Most self-hosted deployments do not need this section.
+
+Set these on `platform-server`:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PLATFORM_FLEET_API_URL` | Public address of the Delegora API that a machine calls. Setting it turns the Fleet on. Absolute `http` or `https` URL, no trailing slash. | - (off) |
+| `PLATFORM_FLEET_GATEWAY_URL` | Address of the model gateway given to a machine. Optional. | - |
+| `PLATFORM_FLEET_MAX_NODES` | Maximum number of machines that may hold a running container. | `0` (none) |
+| `PLATFORM_FLEET_TOKEN_TTL` | Lifetime of a machine token, from `1h` to `2160h`. | `720h` |
+| `PLATFORM_FLEET_QUEUE_DSN` | Read-only connection string to the server database, used to see the task queue. | - |
+| `PLATFORM_MODEL_UPSTREAM_KEY` | Model provider key. It stays on `platform-server` and is never given to a machine. | - |
+| `PLATFORM_MODEL_UPSTREAM_URL` | Model provider address. | provider default |
+
+On the Delegora server, `DELEGORA_CLOUD_URL` points at the internal address of `platform-server`. Spending caps are set in the platform console, not by variable.
+
+Read the [Fleet runbook](docs/specs/non-tech-experience/fleet-runbook.md) before turning the flag on: it covers the dedicated host, the host firewall, keys, caps, token rotation, emergency removal and the preconditions.

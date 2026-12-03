@@ -246,7 +246,7 @@ export function simpleWorkspaceDraft(userName: string, attempt: number): { name:
 
 - [x] **Step 1: Test hỏng:** danh sách máy; dừng và gỡ chỉ cho quản trị hệ thống; đặt trần được ghi vào nhật ký; số đo xuất hiện. *(Phần Go. Giao diện `Fleet.tsx` và test của nó chưa làm: thuộc lượt frontend.)*
 - [x] **Step 2–4:** FAIL, cài, PASS theo lệnh test của `platform-management` và console. *(Phần Go đã xong; phần console đã chạy `pnpm --filter @delegora/platform-console exec vitest run src/screens/Fleet.test.tsx src/api/schemas.test.ts` ở bước FAIL trước khi cài, sau khi cài chạy `pnpm --filter @delegora/platform-console test` (54 file, 685 test PASS), `pnpm --filter @delegora/platform-console typecheck` (PASS), và `pnpm sync:register --check` (PASS).)*
-- [ ] **Step 5: Commit** `feat(platform-console): manage nodes and model caps`
+- [x] **Step 5: Commit** `feat(platform-console): manage nodes and model caps` (`f4bc96c107`)
 
 **Ghi chú Task 8 (phần Go):**
 
@@ -275,10 +275,17 @@ export function simpleWorkspaceDraft(userName: string, attempt: number): { name:
 - Create: `e2e/managed-machine.spec.ts`; `docs/specs/non-tech-experience/fleet-runbook.md`
 - Modify: `SELF_HOSTING_ADVANCED.md` (cách cấu hình Fleet, tùy chọn)
 
-- [ ] **Step 1:** E2E với driver giả đăng ký một runtime thật của môi trường phát triển: đăng ký mới → thẻ việc → "Đang chuẩn bị" → việc chạy.
+- [ ] **Step 1:** E2E với driver giả đăng ký một runtime thật của môi trường phát triển: đăng ký mới → thẻ việc → "Đang chuẩn bị" → việc chạy. *(Trạng thái: written, not run. Spec đã viết và biên dịch; chưa chạy được trên stack hiện tại, xem ghi chú Task 9.)*
 - [ ] **Step 2:** Diễn tập với Docker thật trên máy phát triển: một việc từ đầu đến kết quả qua cổng mô hình.
-- [ ] **Step 3:** Runbook: dựng máy chủ riêng, tường lửa, khóa, trần, xoay khóa, gỡ khẩn cấp. Không ghi địa chỉ hay giá trị thật.
-- [ ] **Step 4:** `make check`, test của `platform-management`, `pnpm sync:register --check` → sạch.
+- [x] **Step 3:** Runbook: dựng máy chủ riêng, tường lửa, khóa, trần, xoay khóa, gỡ khẩn cấp. Không ghi địa chỉ hay giá trị thật. *(`fleet-runbook.md` và mục "Managed Machines (Optional)" trong `SELF_HOSTING_ADVANCED.md`.)*
+- [ ] **Step 4:** `make check`, test của `platform-management`, `pnpm sync:register --check` → sạch. *(Phần đã chạy; `make check` không chạy, xem ghi chú.)* `make check` was not run because `scripts/check.sh` reuses services already listening on their ports and runs the Go tests against the database in `.env.worktree`, which is the live dev stack's database. Decision for the operator.
 - [ ] **Step 5: Commit** `test(e2e): cover the managed machine path`
+
+**Ghi chú Task 9 (phần backend và tài liệu):**
+
+- **Step 1 (e2e):** `e2e/managed-machine.spec.ts` đi theo đường: workspace mới chưa có runtime, điền biểu mẫu việc, thấy "Đang chuẩn bị máy làm việc", runtime của máy đăng ký (hàng `agent_runtime` có `metadata.managed_node`, tạo bằng fixture, không có máy hay khóa thật), biểu mẫu tự chạy tiếp, việc chuyển sang "Đang làm". Điều kiện do stack đáp ứng (cờ `managed_machine` bật, gói có quyền, Fleet giả mà API trỏ tới trả máy chưa chạy); spec gọi `POST /api/managed-machine/ensure` một lần và tự bỏ qua kèm lý do khi cờ tắt (404) hoặc `unavailable`. `playwright test --list` biên dịch được. **Chạy thật: chưa.** Trên stack hiện tại spec dừng ở `TestApiClient.login` (`relation "verification_code_lockout" does not exist`): CSDL `delegora_multica_51` chưa chạy các migration mới nhất và api đang chạy commit cũ (`make status`: stale). Không khởi động lại hay migrate stack theo yêu cầu của lượt này; cờ và Fleet giả cũng chưa được cấu hình ở đó.
+- **Step 2 (Docker thật): CHƯA LÀM.** `platform-management/cmd/platform-server/main.go` dòng 316 (`var fleetDriver fleet.Driver = fleet.UnavailableDriver{}`) dựng Fleet không có driver Docker, và `fleet.NewService` ở dòng 327 không được gọi `Run` hay `Sweep`; đây là các mục mở của Task 4 và Task 8. Diễn tập thật cần nối chúng trước (việc riêng). Docker có trên máy phát triển (`docker info`: 29.10.1), nhưng không tạo nút, container hay volume nào.
+- **Step 3:** runbook ở `fleet-runbook.md` (tiếng Việt, địa chỉ minh họa `192.0.2.x` và `example.invalid`); mở đầu bằng trạng thái mã và các mục mở. Mục operator của `SELF_HOSTING_ADVANCED.md` nói cờ `managed_machine` mặc định tắt. Không thêm gì vào `apps/docs/` hay `README*.md`.
+- **Step 4:** `make check` không chạy (bị cấm trong lượt này vì khởi động dịch vụ). Đã chạy test của `platform-management`, `pnpm sync:register` (đăng ký spec mới trong `scripts/sync/fork-contract.json`), `--list`, và test của `@delegora/docs`.
 
 Bật cờ trên môi trường phục vụ khách là việc của người vận hành, sau khi đủ ba điều kiện ở spec mục 7.
