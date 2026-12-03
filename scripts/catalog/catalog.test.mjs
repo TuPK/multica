@@ -421,7 +421,7 @@ describe("job build", () => {
     assert.deepEqual(keys("teacher_parent_note"), ["message", "when", "action"]);
     assert.deepEqual(keys("broker_listing"), ["property_type", "area_name", "titled_area", "title_type", "price"]);
     assert.deepEqual(keys("broker_loan"), ["price", "own_funds", "term", "rate"]);
-    assert.deepEqual(jobs.get("teacher_parent_note").switches, { route: "class_records", student_facing: true });
+    assert.deepEqual(jobs.get("teacher_parent_note").switches, { route: "class_records", student_facing: true, records_anonymised: true });
     assert.deepEqual(jobs.get("broker_loan").switches, { route: "loan_plan" });
     assert.deepEqual(jobs.get("teacher_test").switches, {});
   });

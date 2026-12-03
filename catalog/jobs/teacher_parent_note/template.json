@@ -8,7 +8,8 @@
   "squad": "kv_teaching",
   "switches": {
     "route": "class_records",
-    "student_facing": true
+    "student_facing": true,
+    "records_anonymised": true
   },
   "fields": [
     {

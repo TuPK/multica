@@ -2,7 +2,7 @@
   "title": "保護者向けの一斉連絡を作る",
   "description": "クラス全体向けの連絡で、内容を確認してご自身で送ります。生徒の氏名や個人情報は入力しないでください。",
   "issueTitle": "保護者への連絡：{{when}}",
-  "issueBody": "クラスの全保護者に宛てた一斉連絡を一通作成します。\n- 伝える内容: {{message}}\n- 日時: {{when}}\n- 保護者にお願いすること: {{action}}\n\nワークフロースイッチ： route=class_records, student_facing=true\nこの依頼に生徒の個人情報は含まれません。",
+  "issueBody": "クラスの全保護者に宛てた一斉連絡を一通作成します。\n- 伝える内容: {{message}}\n- 日時: {{when}}\n- 保護者にお願いすること: {{action}}\n\nワークフロースイッチ： route=class_records, student_facing=true, records_anonymised=true (仮定)\nこの依頼に生徒の個人情報は含まれません。",
   "fields": {
     "message": {
       "label": "伝える内容"

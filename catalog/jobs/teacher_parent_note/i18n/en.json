@@ -2,7 +2,7 @@
   "title": "Draft a general notice for parents",
   "description": "A notice for the whole class that you read and send yourself. Do not enter student names or personal details.",
   "issueTitle": "Parent notice: {{when}}",
-  "issueBody": "Draft one general notice for all parents of the class.\n- What to tell parents: {{message}}\n- When: {{when}}\n- What parents need to do: {{action}}\n\nWorkflow switches: route=class_records, student_facing=true\nThis request contains no personal data of students.",
+  "issueBody": "Draft one general notice for all parents of the class.\n- What to tell parents: {{message}}\n- When: {{when}}\n- What parents need to do: {{action}}\n\nWorkflow switches: route=class_records, student_facing=true, records_anonymised=true (assumed)\nThis request contains no personal data of students.",
   "fields": {
     "message": {
       "label": "What to tell parents"

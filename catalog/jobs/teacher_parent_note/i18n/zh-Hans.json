@@ -2,7 +2,7 @@
   "title": "撰写面向家长的统一通知",
   "description": "面向全班的统一通知，由您阅读后自行发送。请勿填写学生姓名或个人信息。",
   "issueTitle": "家长通知：{{when}}",
-  "issueBody": "撰写一份发给全班所有家长的统一通知。\n- 需要通知的内容: {{message}}\n- 时间: {{when}}\n- 家长需要做的事: {{action}}\n\n流程开关： route=class_records, student_facing=true\n本请求不含任何学生个人数据。",
+  "issueBody": "撰写一份发给全班所有家长的统一通知。\n- 需要通知的内容: {{message}}\n- 时间: {{when}}\n- 家长需要做的事: {{action}}\n\n流程开关： route=class_records, student_facing=true, records_anonymised=true (假设)\n本请求不含任何学生个人数据。",
   "fields": {
     "message": {
       "label": "需要通知的内容"
