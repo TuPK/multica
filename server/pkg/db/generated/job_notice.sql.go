@@ -268,6 +268,30 @@ func (q *Queries) GetJobNoticeSummarySource(ctx context.Context, arg GetJobNotic
 	return content, err
 }
 
+const hasActiveZaloBinding = `-- name: HasActiveZaloBinding :one
+SELECT EXISTS (
+    SELECT 1 FROM channel_user_binding b
+    JOIN channel_installation ci ON ci.id = b.installation_id
+    WHERE b.workspace_id = $1
+      AND b.multica_user_id = $2
+      AND b.channel_type = 'zalo'
+      AND ci.status = 'active'
+) AS linked
+`
+
+type HasActiveZaloBindingParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	UserID      pgtype.UUID `json:"user_id"`
+}
+
+// Whether the person has linked a chat on an active Zalo installation of the workspace.
+func (q *Queries) HasActiveZaloBinding(ctx context.Context, arg HasActiveZaloBindingParams) (bool, error) {
+	row := q.db.QueryRow(ctx, hasActiveZaloBinding, arg.WorkspaceID, arg.UserID)
+	var linked bool
+	err := row.Scan(&linked)
+	return linked, err
+}
+
 const hasOpenProposalForIssue = `-- name: HasOpenProposalForIssue :one
 SELECT EXISTS (
     SELECT 1 FROM proposal
@@ -289,6 +313,43 @@ func (q *Queries) HasOpenProposalForIssue(ctx context.Context, arg HasOpenPropos
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const listLatestJobNoticeDeliveryByInstallation = `-- name: ListLatestJobNoticeDeliveryByInstallation :many
+SELECT DISTINCT ON (d.installation_id) d.installation_id, d.state, d.last_error
+FROM job_notice_delivery d
+WHERE d.workspace_id = $1
+  AND (d.attempts > 0 OR d.state IN ('sent', 'failed'))
+ORDER BY d.installation_id, d.created_at DESC, d.id DESC
+`
+
+type ListLatestJobNoticeDeliveryByInstallationRow struct {
+	InstallationID pgtype.UUID `json:"installation_id"`
+	State          string      `json:"state"`
+	LastError      string      `json:"last_error"`
+}
+
+// For each installation of the workspace, its newest notice that was tried: the state
+// and last_error the channel page shows. Rows still waiting for a first attempt do
+// not count.
+func (q *Queries) ListLatestJobNoticeDeliveryByInstallation(ctx context.Context, workspaceID pgtype.UUID) ([]ListLatestJobNoticeDeliveryByInstallationRow, error) {
+	rows, err := q.db.Query(ctx, listLatestJobNoticeDeliveryByInstallation, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListLatestJobNoticeDeliveryByInstallationRow{}
+	for rows.Next() {
+		var i ListLatestJobNoticeDeliveryByInstallationRow
+		if err := rows.Scan(&i.InstallationID, &i.State, &i.LastError); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listWaitingJobNoticeRefs = `-- name: ListWaitingJobNoticeRefs :many
@@ -382,4 +443,42 @@ func (q *Queries) RecordJobNoticeDeliveryOutcome(ctx context.Context, arg Record
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const upsertJobNoticePreference = `-- name: UpsertJobNoticePreference :one
+INSERT INTO job_notice_preference (workspace_id, user_id, enabled, include_summary)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT (workspace_id, user_id) DO UPDATE
+SET enabled = EXCLUDED.enabled,
+    include_summary = EXCLUDED.include_summary,
+    updated_at = now()
+RETURNING workspace_id, user_id, enabled, include_summary, created_at, updated_at
+`
+
+type UpsertJobNoticePreferenceParams struct {
+	WorkspaceID    pgtype.UUID `json:"workspace_id"`
+	UserID         pgtype.UUID `json:"user_id"`
+	Enabled        bool        `json:"enabled"`
+	IncludeSummary bool        `json:"include_summary"`
+}
+
+// Writes one person's choice in one workspace; the unique index on
+// (workspace_id, user_id) makes it one row.
+func (q *Queries) UpsertJobNoticePreference(ctx context.Context, arg UpsertJobNoticePreferenceParams) (JobNoticePreference, error) {
+	row := q.db.QueryRow(ctx, upsertJobNoticePreference,
+		arg.WorkspaceID,
+		arg.UserID,
+		arg.Enabled,
+		arg.IncludeSummary,
+	)
+	var i JobNoticePreference
+	err := row.Scan(
+		&i.WorkspaceID,
+		&i.UserID,
+		&i.Enabled,
+		&i.IncludeSummary,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }

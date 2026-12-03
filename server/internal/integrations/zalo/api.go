@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -26,6 +27,11 @@ import (
 // defaultAPIBase is the production Bot API host. Tests point the base at an
 // httptest server; nothing in the test suite reaches this host.
 const defaultAPIBase = "https://bot-api.zaloplatforms.com"
+
+// apiBaseEnv overrides the Bot API host when no base is passed. It exists only so
+// the end-to-end suite can point the server at a local fake; deployments leave it
+// unset.
+const apiBaseEnv = "DELEGORA_ZALO_API_BASE_URL"
 
 // MaxMessageChars is the longest text sendMessage accepts, in characters.
 const MaxMessageChars = 2000
@@ -147,6 +153,9 @@ type apiClient struct {
 var _ botAPI = (*apiClient)(nil)
 
 func newAPIClient(base, token string, client *http.Client) *apiClient {
+	if base == "" {
+		base = strings.TrimSpace(os.Getenv(apiBaseEnv))
+	}
 	if base == "" {
 		base = defaultAPIBase
 	}

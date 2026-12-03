@@ -126,3 +126,35 @@ SELECT EXISTS (
       AND issue_id = @issue_id
       AND state IN ('pending', 'revising')
 );
+
+-- name: UpsertJobNoticePreference :one
+-- Writes one person's choice in one workspace; the unique index on
+-- (workspace_id, user_id) makes it one row.
+INSERT INTO job_notice_preference (workspace_id, user_id, enabled, include_summary)
+VALUES (@workspace_id, @user_id, @enabled, @include_summary)
+ON CONFLICT (workspace_id, user_id) DO UPDATE
+SET enabled = EXCLUDED.enabled,
+    include_summary = EXCLUDED.include_summary,
+    updated_at = now()
+RETURNING *;
+
+-- name: HasActiveZaloBinding :one
+-- Whether the person has linked a chat on an active Zalo installation of the workspace.
+SELECT EXISTS (
+    SELECT 1 FROM channel_user_binding b
+    JOIN channel_installation ci ON ci.id = b.installation_id
+    WHERE b.workspace_id = @workspace_id
+      AND b.multica_user_id = @user_id
+      AND b.channel_type = 'zalo'
+      AND ci.status = 'active'
+) AS linked;
+
+-- name: ListLatestJobNoticeDeliveryByInstallation :many
+-- For each installation of the workspace, its newest notice that was tried: the state
+-- and last_error the channel page shows. Rows still waiting for a first attempt do
+-- not count.
+SELECT DISTINCT ON (d.installation_id) d.installation_id, d.state, d.last_error
+FROM job_notice_delivery d
+WHERE d.workspace_id = @workspace_id
+  AND (d.attempts > 0 OR d.state IN ('sent', 'failed'))
+ORDER BY d.installation_id, d.created_at DESC, d.id DESC;

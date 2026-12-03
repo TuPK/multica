@@ -39,8 +39,10 @@ func TestZaloRoutesExistOnlyWhenTheChannelIsConfigured(t *testing.T) {
 	want := strings.Join([]string{
 		"DELETE /api/workspaces/{id}/zalo/installations/{installationId}",
 		"GET /api/workspaces/{id}/zalo/installations",
+		"GET /api/workspaces/{id}/zalo/job-notice-preference",
 		"POST /api/workspaces/{id}/zalo/install",
 		"POST /api/zalo/binding/redeem",
+		"PUT /api/workspaces/{id}/zalo/job-notice-preference",
 	}, "\n")
 	if got != want {
 		t.Fatalf("routes with a key:\n%s\nwant:\n%s", got, want)

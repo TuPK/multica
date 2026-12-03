@@ -4,10 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/integrations/channel"
@@ -65,6 +68,12 @@ type ZaloInstallationResponse struct {
 	// Error is a code for why the bot stopped working ("token_rejected" when Zalo
 	// refused the token), or empty.
 	Error string `json:"error,omitempty"`
+
+	// DeliveryState is "ok" or "error", from the newest job notice tried through
+	// this installation ("ok" when none was). LastDeliveryError is that notice's
+	// failure with credentials masked; empty unless the state is "error".
+	DeliveryState     string `json:"delivery_state"`
+	LastDeliveryError string `json:"last_delivery_error"`
 }
 
 func zaloInstallationToResponse(row db.ChannelInstallation) ZaloInstallationResponse {
@@ -103,9 +112,24 @@ func (h *Handler) ListZaloInstallations(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusInternalServerError, "failed to list zalo installations")
 		return
 	}
+	latest, err := h.Queries.ListLatestJobNoticeDeliveryByInstallation(r.Context(), wsUUID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list zalo installations")
+		return
+	}
+	byInstallation := make(map[pgtype.UUID]db.ListLatestJobNoticeDeliveryByInstallationRow, len(latest))
+	for _, d := range latest {
+		byInstallation[d.InstallationID] = d
+	}
 	out := make([]ZaloInstallationResponse, 0, len(rows))
 	for _, row := range rows {
-		out = append(out, zaloInstallationToResponse(row))
+		resp := zaloInstallationToResponse(row)
+		resp.DeliveryState = "ok"
+		if d, found := byInstallation[row.ID]; found && d.State != "sent" && d.LastError != "" {
+			resp.DeliveryState = "error"
+			resp.LastDeliveryError = maskBotToken(d.LastError)
+		}
+		out = append(out, resp)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"installations":     out,
@@ -292,4 +316,107 @@ func (h *Handler) RedeemZaloBindingToken(w http.ResponseWriter, r *http.Request)
 		InstallationID: uuidToString(redeemed.InstallationID),
 		ZaloUserID:     redeemed.ZaloUserID,
 	})
+}
+
+// botTokenShape matches a Zalo bot token (digits, a colon, a secret), in case one
+// reaches a stored error text despite the client's own redaction.
+var botTokenShape = regexp.MustCompile(`\d{3,}:[A-Za-z0-9_\-]{8,}`)
+
+func maskBotToken(s string) string {
+	return botTokenShape.ReplaceAllString(s, "[token]")
+}
+
+// JobNoticePreferenceResponse is a person's job-notice choice in one workspace.
+// Linked says whether they have a Zalo chat linked; without one the choice
+// cannot be changed.
+type JobNoticePreferenceResponse struct {
+	Enabled        bool `json:"enabled"`
+	IncludeSummary bool `json:"include_summary"`
+	Linked         bool `json:"linked"`
+}
+
+// JobNoticePreferenceRequest is the body of the PUT. Both fields are required, so
+// a client cannot switch one off by leaving the other out.
+type JobNoticePreferenceRequest struct {
+	Enabled        *bool `json:"enabled"`
+	IncludeSummary *bool `json:"include_summary"`
+}
+
+// GetJobNoticePreference (GET /api/workspaces/{id}/zalo/job-notice-preference)
+// returns the current person's choice; with no saved choice both are on.
+func (h *Handler) GetJobNoticePreference(w http.ResponseWriter, r *http.Request) {
+	if !h.zaloOn(w, r) {
+		return
+	}
+	userUUID, wsUUID, ok := h.jobNoticeActor(w, r)
+	if !ok {
+		return
+	}
+	linked, err := h.Queries.HasActiveZaloBinding(r.Context(), db.HasActiveZaloBindingParams{WorkspaceID: wsUUID, UserID: userUUID})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load notice preference")
+		return
+	}
+	resp := JobNoticePreferenceResponse{Enabled: true, IncludeSummary: true, Linked: linked}
+	pref, err := h.Queries.GetJobNoticePreference(r.Context(), db.GetJobNoticePreferenceParams{WorkspaceID: wsUUID, UserID: userUUID})
+	switch {
+	case err == nil:
+		resp.Enabled, resp.IncludeSummary = pref.Enabled, pref.IncludeSummary
+	case !errors.Is(err, pgx.ErrNoRows):
+		writeError(w, http.StatusInternalServerError, "failed to load notice preference")
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+// PutJobNoticePreference (PUT /api/workspaces/{id}/zalo/job-notice-preference)
+// saves the current person's choice. Only a member with a linked Zalo chat may.
+func (h *Handler) PutJobNoticePreference(w http.ResponseWriter, r *http.Request) {
+	if !h.zaloOn(w, r) {
+		return
+	}
+	userUUID, wsUUID, ok := h.jobNoticeActor(w, r)
+	if !ok {
+		return
+	}
+	var body JobNoticePreferenceRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Enabled == nil || body.IncludeSummary == nil {
+		writeErrorCode(w, http.StatusBadRequest, "invalid_job_notice_preference", "enabled and include_summary are required booleans")
+		return
+	}
+	linked, err := h.Queries.HasActiveZaloBinding(r.Context(), db.HasActiveZaloBindingParams{WorkspaceID: wsUUID, UserID: userUUID})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to save notice preference")
+		return
+	}
+	if !linked {
+		writeErrorCode(w, http.StatusForbidden, "zalo_not_linked", "link your Zalo account before changing notices")
+		return
+	}
+	pref, err := h.Queries.UpsertJobNoticePreference(r.Context(), db.UpsertJobNoticePreferenceParams{
+		WorkspaceID: wsUUID, UserID: userUUID, Enabled: *body.Enabled, IncludeSummary: *body.IncludeSummary,
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to save notice preference")
+		return
+	}
+	writeJSON(w, http.StatusOK, JobNoticePreferenceResponse{Enabled: pref.Enabled, IncludeSummary: pref.IncludeSummary, Linked: true})
+}
+
+// jobNoticeActor resolves the signed-in person and the workspace, and requires
+// membership. It writes the error response itself.
+func (h *Handler) jobNoticeActor(w http.ResponseWriter, r *http.Request) (user, ws pgtype.UUID, ok bool) {
+	userID, ok := requireUserID(w, r)
+	if !ok {
+		return user, ws, false
+	}
+	ws, ok = parseUUIDOrBadRequest(w, chi.URLParam(r, "id"), "workspace id")
+	if !ok {
+		return user, ws, false
+	}
+	if _, ok = h.requireWorkspaceMember(w, r, uuidToString(ws), "workspace not found"); !ok {
+		return user, ws, false
+	}
+	user, ok = parseUUIDOrBadRequest(w, userID, "user id")
+	return user, ws, ok
 }

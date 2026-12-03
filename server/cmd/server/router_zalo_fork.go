@@ -125,6 +125,8 @@ func registerForkZaloWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *
 		r.Use(middleware.RequireWorkspaceMemberFromURL(queries, "id"))
 		r.Use(handler.RequireHumanActor)
 		r.Get("/zalo/installations", h.ListZaloInstallations)
+		r.Get("/zalo/job-notice-preference", h.GetJobNoticePreference)
+		r.Put("/zalo/job-notice-preference", h.PutJobNoticePreference)
 	})
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.RequireWorkspaceRoleFromURL(queries, "id", "owner", "admin"))
