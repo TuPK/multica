@@ -82,3 +82,6 @@ SELECT user_id FROM member
 WHERE workspace_id = $1 AND role = 'owner'
 ORDER BY created_at, id
 LIMIT 1;
+
+-- name: GetPlatformNode :one
+SELECT * FROM platform_node WHERE id = $1;

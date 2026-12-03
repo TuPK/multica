@@ -962,13 +962,22 @@ type env struct {
 	payacc    *fakePaymentAccounts
 	paymail   *fakePaymentMail
 	refunds   *fakeRefunds
+	fleet     *fleetFixture
 }
 
 func newEnv(t *testing.T) *env { return newEnvMail(t, true) }
 
+// newEnvWithoutFleet is an environment of a platform that has no Fleet configured.
+func newEnvWithoutFleet(t *testing.T) *env {
+	t.Helper()
+	return newEnvOpts(t, true, false)
+}
+
 // newEnvMail builds the environment with a mailer, or with none when withMail
 // is false, as when no email provider is configured.
-func newEnvMail(t *testing.T, withMail bool) *env {
+func newEnvMail(t *testing.T, withMail bool) *env { return newEnvOpts(t, withMail, true) }
+
+func newEnvOpts(t *testing.T, withMail, withFleet bool) *env {
 	t.Helper()
 	e := &env{
 		t: t,
@@ -1003,6 +1012,7 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		payacc:    newFakePaymentAccounts(),
 		paymail:   &fakePaymentMail{},
 		refunds:   &fakeRefunds{},
+		fleet:     newFleetFixture(),
 	}
 	e.reader.store = e.store
 	e.store.links = e.reader.wsTenant
@@ -1030,7 +1040,12 @@ func newEnvMail(t *testing.T, withMail bool) *env {
 		mail = e.mail
 		payMail = e.paymail
 	}
+	var fleetOps FleetOps
+	if withFleet {
+		fleetOps = e.fleet.admin
+	}
 	e.h = New(Deps{
+		Fleet:          fleetOps,
 		Mailer:         mail,
 		RequireStaff:   auth.RequirePlatformStaff,
 		RequireOrigin:  auth.RequireOrigin,

@@ -33,6 +33,7 @@ import (
 	"github.com/TuPK/multica/platform-management/internal/einvoice"
 	"github.com/TuPK/multica/platform-management/internal/entitlement"
 	"github.com/TuPK/multica/platform-management/internal/fleet"
+	"github.com/TuPK/multica/platform-management/internal/fleetadmin"
 	"github.com/TuPK/multica/platform-management/internal/invoice"
 	"github.com/TuPK/multica/platform-management/internal/jobs"
 	"github.com/TuPK/multica/platform-management/internal/lifecycle"
@@ -309,7 +310,33 @@ func run() error {
 		}
 	}
 	paymentAccounts := paymentaccount.NewService(pool, paymentCipher)
+	// The managed machines. Without PLATFORM_FLEET_API_URL the console's fleet routes
+	// answer 503. No machine host driver exists yet, so a stop or a removal from the
+	// console fails with a 502 until one is wired in here and in the node API below.
+	var fleetDriver fleet.Driver = fleet.UnavailableDriver{}
+	capStore := modelgateway.NewPgCapStore(pool)
+	var fleetOps console.FleetOps
+	var fleetMetrics *fleet.Metrics
+	if cfg.Fleet.Configured() {
+		fleetStore := fleet.NewStore(pool)
+		var fleetAdmin *fleetadmin.Admin
+		fleetMetrics = fleet.NewMetrics(fleet.MetricsSource{
+			Running: func(ctx context.Context) (int, error) { return fleetAdmin.Running(ctx) },
+			Usage:   func(ctx context.Context) (fleet.UsageSnapshot, error) { return fleetAdmin.UsageSnapshot(ctx) },
+		})
+		fleetNodes := fleet.NewService(fleet.ServiceDeps{
+			Store: fleetStore, Driver: fleetDriver, Queue: fleet.NoQueue{}, Observer: fleetMetrics,
+			APIURL: cfg.Fleet.APIURL, GatewayURL: cfg.Fleet.GatewayURL, TokenTTL: cfg.Fleet.TokenTTL,
+			MaxNodes: cfg.Fleet.MaxNodes, Log: slog.Default(),
+		})
+		fleetAdmin = fleetadmin.New(fleetadmin.Deps{
+			Nodes: fleetNodes, Lister: fleetStore, Usage: modelgateway.NewPgStore(pool),
+			Caps: capStore, Audit: fleet.AuditWriter(pool), Log: slog.Default(),
+		})
+		fleetOps = fleetAdmin
+	}
 	consoleAPI := console.New(console.Deps{
+		Fleet:         fleetOps,
 		RequireStaff:  auth.RequirePlatformStaff,
 		QuotaMail:     noticeSender,
 		RequireOrigin: auth.RequireOrigin,
@@ -391,29 +418,30 @@ func run() error {
 	// Until a machine host driver exists, creating a machine fails with a 502.
 	if cfg.Fleet.Configured() {
 		fleetAPI := fleet.NewAPI(fleet.APIDeps{
-			Store: fleet.NewStore(pool), Driver: fleet.UnavailableDriver{},
+			Store: fleet.NewStore(pool), Driver: fleetDriver,
 			APIURL: cfg.Fleet.APIURL, GatewayURL: cfg.Fleet.GatewayURL, TokenTTL: cfg.Fleet.TokenTTL,
-			Log: slog.Default(),
+			Observer: fleetMetrics, Log: slog.Default(),
 		})
 		fleetNodes := fleetAPI.NodesHandler(peers.RequireUser)
 		for _, pattern := range fleet.NodePatterns {
 			routes = append(routes, server.Route{Pattern: pattern, Handler: fleetNodes})
 		}
 		routes = append(routes, server.Route{Pattern: fleet.VerifyPattern, Handler: fleetAPI.VerifyHandler()})
+		// The fleet metrics, on the API listener only: ratios and counts, no identifiers.
+		routes = append(routes, server.Route{Pattern: fleet.MetricsPattern, Handler: fleetMetrics.Handler()})
 
 		// The model gateway. It authenticates a node by the same token store as the
-		// verify route, and refuses every request until both caps are set.
+		// verify route, and refuses every request until both caps are set in the console.
+		// The caps are read from platform_model_cap, and a read is reused for 30 seconds.
 		prices := make(modelgateway.Prices, len(cfg.ModelGateway.Prices))
 		for model, p := range cfg.ModelGateway.Prices {
 			prices[model] = modelgateway.Price(p)
 		}
 		gateway, err := modelgateway.New(modelgateway.Deps{
 			Verifier: fleet.NewStore(pool), Store: modelgateway.NewPgStore(pool),
+			Caps: modelgateway.NewCachedCaps(capStore, modelgateway.MaxCapAge, nil),
 			Config: modelgateway.Config{
 				UpstreamURL: cfg.ModelGateway.UpstreamURL, UpstreamKey: cfg.ModelGateway.UpstreamKey,
-				Caps: modelgateway.Caps{
-					WorkspaceMonthlyUSD: cfg.ModelGateway.WorkspaceMonthlyUSD, GlobalDailyUSD: cfg.ModelGateway.GlobalDailyUSD,
-				},
 				Prices: prices,
 			},
 			Log: slog.Default(),
@@ -422,10 +450,8 @@ func run() error {
 			return err
 		}
 		routes = append(routes, server.Route{Pattern: modelgateway.Pattern, Handler: gateway})
-		if cfg.ModelGateway.UpstreamKey == "" || !(modelgateway.Caps{
-			WorkspaceMonthlyUSD: cfg.ModelGateway.WorkspaceMonthlyUSD, GlobalDailyUSD: cfg.ModelGateway.GlobalDailyUSD,
-		}).Configured() {
-			slog.Warn("the model gateway refuses every request: the provider key or a spending cap is not configured")
+		if cfg.ModelGateway.UpstreamKey == "" {
+			slog.Warn("the model gateway refuses every request: the provider key is not configured")
 		}
 	}
 

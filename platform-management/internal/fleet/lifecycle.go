@@ -14,6 +14,7 @@ import (
 type NodeStore interface {
 	CreateNode(ctx context.Context, workspaceID, ownerID, instanceID, name string) (Node, bool, error)
 	NodeByWorkspace(ctx context.Context, workspaceID string) (Node, bool, error)
+	NodeByID(ctx context.Context, nodeID string) (Node, bool, error)
 	ListAllNodes(ctx context.Context) ([]Node, error)
 	SetStatus(ctx context.Context, nodeID, status string) (Node, error)
 	TouchNode(ctx context.Context, nodeID string, at time.Time) error
@@ -61,6 +62,12 @@ const (
 	ReportRemoveFailed     = "remove_failed"
 )
 
+// Provisioning refusals, counted by the Observer next to the Report kinds.
+const (
+	ReasonNotEntitled = "not_entitled"
+	ReasonNoOwner     = "no_owner"
+)
+
 // Report is something an operator should look at.
 type Report struct{ Kind, WorkspaceID, NodeID, Detail string }
 
@@ -86,8 +93,10 @@ type ServiceDeps struct {
 	Queue       QueueReader
 	Entitlement Entitlement
 	Reporter    Reporter
-	Clock       Clock
-	Log         *slog.Logger
+	// Observer receives provisioning durations and errors. Nil counts nothing.
+	Observer Observer
+	Clock    Clock
+	Log      *slog.Logger
 
 	// APIURL and GatewayURL are the addresses a machine is given.
 	APIURL, GatewayURL string
@@ -178,6 +187,18 @@ func (s *Service) lock(workspaceID string) func() {
 	return m.Unlock
 }
 
+func (s *Service) observeProvisioned(begin time.Time) {
+	if s.Observer != nil {
+		s.Observer.Provisioned(s.Clock.Now().Sub(begin))
+	}
+}
+
+func (s *Service) observeFailed(reason string) {
+	if s.Observer != nil {
+		s.Observer.ProvisionFailed(reason)
+	}
+}
+
 func (s *Service) entitled(workspaceID string) bool {
 	return s.Entitlement == nil || s.Entitlement.Entitled(workspaceID)
 }
@@ -227,6 +248,7 @@ func (s *Service) attempt(ctx context.Context, f func() error) error {
 // context that outlives a caller that has gone.
 func (s *Service) fail(ctx context.Context, node Node, kind string, cause error) Node {
 	ctx = context.WithoutCancel(ctx)
+	s.observeFailed(kind)
 	if err := s.Store.RevokeTokens(ctx, node.ID); err != nil {
 		s.Log.Error("fleet: revoke tokens of a failed node", "error", err)
 	}
@@ -250,6 +272,7 @@ func (s *Service) reserve(ctx context.Context, workspaceID string, claim func() 
 		return err
 	}
 	if n >= s.MaxNodes {
+		s.observeFailed(ReportCapReached)
 		s.reportOnce(ctx, Report{Kind: ReportCapReached, WorkspaceID: workspaceID, Detail: fmt.Sprintf("%d of %d machines in use", n, s.MaxNodes)})
 		return ErrCapReached
 	}
@@ -262,6 +285,7 @@ func (s *Service) reserve(ctx context.Context, workspaceID string, claim func() 
 func (s *Service) Ensure(ctx context.Context, workspaceID string) (Node, error) {
 	defer s.lock(workspaceID)()
 	if !s.entitled(workspaceID) {
+		s.observeFailed(ReasonNotEntitled)
 		node, _, _ := s.Store.NodeByWorkspace(ctx, workspaceID)
 		return node, ErrNotEntitled
 	}
@@ -287,6 +311,7 @@ func (s *Service) create(ctx context.Context, workspaceID string) (Node, error) 
 		return Node{}, err
 	}
 	if !ok {
+		s.observeFailed(ReasonNoOwner)
 		return Node{}, ErrNoOwner
 	}
 	instanceID, err := NewInstanceID()
@@ -305,6 +330,7 @@ func (s *Service) create(ctx context.Context, workspaceID string) (Node, error) 
 	if !created {
 		return node, nil
 	}
+	begin := s.Clock.Now()
 	token, err := s.Store.IssueToken(ctx, node.ID, s.Clock.Now().Add(s.TokenTTL))
 	if err != nil {
 		s.fail(ctx, node, ReportCreateFailed, err)
@@ -314,6 +340,7 @@ func (s *Service) create(ctx context.Context, workspaceID string) (Node, error) 
 	if err := s.attempt(ctx, func() error { return s.Driver.Create(ctx, spec) }); err != nil {
 		return s.fail(ctx, node, ReportCreateFailed, err), fmt.Errorf("%w: %v", ErrProvisionFailed, err)
 	}
+	s.observeProvisioned(begin)
 	return s.launched(ctx, node)
 }
 
@@ -366,6 +393,7 @@ func (s *Service) start(ctx context.Context, node Node) (Node, error) {
 	if err != nil {
 		return node, err
 	}
+	begin := s.Clock.Now()
 	if err := s.Store.RevokeTokens(ctx, node.ID); err != nil {
 		return node, err
 	}
@@ -382,6 +410,7 @@ func (s *Service) start(ctx context.Context, node Node) (Node, error) {
 	if err != nil {
 		return s.fail(ctx, node, ReportStartFailed, err), fmt.Errorf("%w: %v", ErrProvisionFailed, err)
 	}
+	s.observeProvisioned(begin)
 	return s.launched(ctx, node)
 }
 

@@ -120,6 +120,7 @@ export function Layout({
         { id: "users", label: t("Users"), icon: Users },
         ...(canSeeResources ? [{ id: "resources", label: t("Resources"), icon: Gauge }] : []),
         ...(canSeeRuntimes ? [{ id: "runtimes", label: t("Runtimes"), icon: Server }] : []),
+        ...(isSystemAdmin ? [{ id: "fleet", label: t("Managed machines"), icon: Server }] : []),
         ...(isSystemAdmin ? [{ id: "managed-agents", label: t("Managed agents"), icon: Bot }] : []),
         ...(isSystemAdmin
           ? [

@@ -59,8 +59,8 @@ func newDBFixture(t *testing.T) *dbFixture {
 func (f *dbFixture) gateway(t *testing.T, upstreamURL string, caps Caps) *httptest.Server {
 	t.Helper()
 	g, err := New(Deps{
-		Verifier: f.fleet, Store: NewPgStore(f.pool),
-		Config: Config{UpstreamURL: upstreamURL, UpstreamKey: fakeKey, Caps: caps, Prices: testPrices},
+		Verifier: f.fleet, Store: NewPgStore(f.pool), Caps: staticCaps(caps),
+		Config: Config{UpstreamURL: upstreamURL, UpstreamKey: fakeKey, Prices: testPrices},
 	})
 	if err != nil {
 		t.Fatal(err)

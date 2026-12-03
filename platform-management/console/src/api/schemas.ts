@@ -178,6 +178,9 @@ export const AUDIT_ACTIONS = [
   "payment_refund.completed",
   "payment_refund.canceled",
   "payment_refund.revocation_skipped",
+  "fleet.node_stopped",
+  "fleet.node_removed",
+  "model_cap.changed",
 ] as const;
 
 export type WorkspaceStatus = (typeof WORKSPACE_STATUSES)[number] | "unknown";
@@ -2448,4 +2451,105 @@ export function parseUnreadCount(data: unknown): number {
   return parseWithFallback<UnreadCount>(data, UnreadCountSchema, { unread: 0 }, {
     endpoint: "GET /api/platform/notifications/unread-count",
   }).unread;
+}
+
+// Fleet (managed machines and model caps)
+
+export const FLEET_NODE_STATUSES = [
+  "creating",
+  "starting",
+  "running",
+  "stopping",
+  "stopped",
+  "removing",
+  "failed",
+] as const;
+export type FleetNodeStatus = (typeof FLEET_NODE_STATUSES)[number] | "unknown";
+
+export const MODEL_CAP_KINDS = [
+  "global_daily",
+  "workspace_monthly_default",
+  "workspace_monthly",
+] as const;
+export type ModelCapKind = (typeof MODEL_CAP_KINDS)[number] | "unknown";
+
+export const FleetNodeSchema = z.object({
+  id: text,
+  workspace_id: text,
+  name: text,
+  status: enumOf(FLEET_NODE_STATUSES),
+  last_active_at: nullableText,
+  created_at: text,
+  month_cost_micro_usd: count,
+});
+export type FleetNode = z.output<typeof FleetNodeSchema>;
+
+export const FleetNodeListSchema = z.object({
+  nodes: z.array(FleetNodeSchema).default([]),
+});
+export type FleetNodeList = z.output<typeof FleetNodeListSchema>;
+
+export const FleetNodeResponseSchema = z.object({
+  node: FleetNodeSchema,
+});
+
+export const FleetRemoveResponseSchema = z.object({
+  removed: z.boolean().default(false),
+  node_id: text,
+});
+export type FleetRemoveResponse = z.output<typeof FleetRemoveResponseSchema>;
+
+export const ModelCapSchema = z.object({
+  kind: enumOf(MODEL_CAP_KINDS),
+  workspace_id: nullableText,
+  cap_micro_usd: count,
+  updated_at: nullableText,
+});
+export type ModelCap = z.output<typeof ModelCapSchema>;
+
+export const ModelCapListSchema = z.object({
+  caps: z.array(ModelCapSchema).default([]),
+});
+export type ModelCapList = z.output<typeof ModelCapListSchema>;
+
+export const ModelCapResponseSchema = z.object({
+  cap: ModelCapSchema,
+});
+
+export function parseFleetNodeList(data: unknown): FleetNodeList {
+  return parseWithFallback<FleetNodeList>(data, FleetNodeListSchema, { nodes: [] }, {
+    endpoint: "GET /api/platform/fleet/nodes",
+  });
+}
+
+export function parseFleetNodeResponse(data: unknown, endpoint: string): FleetNode | null {
+  const parsed = parseWithFallback<z.output<typeof FleetNodeResponseSchema> | null>(
+    data,
+    FleetNodeResponseSchema,
+    null,
+    { endpoint },
+  );
+  return parsed?.node ?? null;
+}
+
+export function parseFleetRemoveResponse(data: unknown, endpoint: string): FleetRemoveResponse | null {
+  return parseWithFallback<FleetRemoveResponse | null>(data, FleetRemoveResponseSchema, null, {
+    endpoint,
+  });
+}
+
+export function parseModelCapList(data: unknown): ModelCapList {
+  return parseWithFallback<ModelCapList>(data, ModelCapListSchema, { caps: [] }, {
+    endpoint: "GET /api/platform/fleet/model-caps",
+  });
+}
+
+export function parseModelCapResponse(data: unknown, endpoint: string): ModelCap | null {
+  const parsed = parseWithFallback<z.output<typeof ModelCapResponseSchema> | null>(
+    data,
+    ModelCapResponseSchema,
+    null,
+    { endpoint },
+  );
+  return parsed?.cap ?? null;
 }

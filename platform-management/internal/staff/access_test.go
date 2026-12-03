@@ -86,13 +86,16 @@ func specMatrix() []matrixRow {
 		{"PA2", ActionPaymentAccountManage, All, None, None, None},
 		// Refund records of paid orders: billing already handles payment notices, so it records them too.
 		{"RF1", ActionPaymentRefundManage, All, None, None, All},
+		// The managed machines and the model caps: system_admin only, for reads and writes.
+		{"FL1", ActionFleetRead, All, None, None, None},
+		{"FL2", ActionFleetWrite, All, None, None, None},
 	}
 }
 
 func TestPermissionMatrixMatchesSpec(t *testing.T) {
 	rows := specMatrix()
-	if len(rows) != 67 {
-		t.Fatalf("the hand-written matrix has %d rows, want 67", len(rows))
+	if len(rows) != 69 {
+		t.Fatalf("the hand-written matrix has %d rows, want 69", len(rows))
 	}
 	for _, r := range rows {
 		for role, want := range map[Role]Access{

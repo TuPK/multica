@@ -89,6 +89,15 @@ func (s *memStore) NodeByWorkspace(_ context.Context, ws string) (Node, bool, er
 	return Node{}, false, nil
 }
 
+func (s *memStore) NodeByID(_ context.Context, id string) (Node, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if n, ok := s.nodes[id]; ok {
+		return *n, true, nil
+	}
+	return Node{}, false, nil
+}
+
 func (s *memStore) ListAllNodes(context.Context) ([]Node, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

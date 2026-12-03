@@ -117,6 +117,9 @@ type Deps struct {
 	PaymentAccountMail PaymentAccountMailer
 	// Refunds serves the refund records of paid orders. *refund.Service is one.
 	Refunds PaymentRefunds
+	// Fleet serves the managed machine routes. *fleetadmin.Admin is one. Nil when the
+	// platform has no Fleet configured; the routes then answer 503.
+	Fleet FleetOps
 
 	Log *slog.Logger
 	Now func() time.Time
@@ -311,6 +314,16 @@ func routeTable() []routeSpec {
 		{base + "/payment-accounts/{id}/verification", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).createPaymentAccountVerification}},
 		{base + "/payment-accounts/{id}/verification/confirm", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).confirmPaymentAccountVerification}},
 		{base + "/payment-accounts/{id}/verify", staff.ActionPaymentAccountManage, nil, map[string]handlerFunc{http.MethodPost: (*Handler).verifyPaymentAccount}},
+		// The managed machines and the model caps. Only system_admin reads them. The write routes
+		// admit every staff role, and the handler answers a role without fleet.write with 403
+		// forbidden, so a role that is refused is told so.
+		{base + "/fleet/nodes", staff.ActionFleetRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listFleetNodes}},
+		{base + "/fleet/nodes/{id}/stop", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodPost: (*Handler).stopFleetNode}},
+		{base + "/fleet/nodes/{id}/remove", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodPost: (*Handler).removeFleetNode}},
+		{base + "/fleet/model-caps", staff.ActionFleetRead, map[string]string{http.MethodPut: staff.ActionConsoleSignIn}, map[string]handlerFunc{
+			http.MethodGet: (*Handler).listModelCaps,
+			http.MethodPut: (*Handler).setModelCap,
+		}},
 		{base + "/overview", staff.ActionOverviewRead, nil, map[string]handlerFunc{http.MethodGet: (*Handler).overview}},
 		{base + "/notifications", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).listNotifications}},
 		{base + "/notifications/unread-count", staff.ActionConsoleSignIn, nil, map[string]handlerFunc{http.MethodGet: (*Handler).unreadNotificationCount}},

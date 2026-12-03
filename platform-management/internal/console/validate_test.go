@@ -373,10 +373,16 @@ func TestRouteRoles(t *testing.T) {
 		"/api/platform/managed-agents/margin":                           {sa, support},
 		"/api/platform/managed-agents/margin/{period}/close":            {sa, support},
 		"/api/platform/managed-agents/margin/{period}/{agent_id}/infra": {sa, support},
+		// The managed machines: read by system_admin only; the write routes admit every role and the handler answers 403.
+		"/api/platform/fleet/nodes":             systemOnly,
+		"/api/platform/fleet/nodes/{id}/stop":   scopedAll,
+		"/api/platform/fleet/nodes/{id}/remove": scopedAll,
+		"/api/platform/fleet/model-caps":        systemOnly,
 	}
 	methodRoles := map[string][]staff.Role{
 		"GET /api/platform/tenants/{id}/policy": {sa, ta, support},
 		"POST /api/platform/tenants":            systemOnly,
+		"PUT /api/platform/fleet/model-caps":    scopedAll,
 		"POST /api/platform/tenants/{id}/users": systemOnly,
 		"POST /api/platform/users":              {sa, ta},
 	}

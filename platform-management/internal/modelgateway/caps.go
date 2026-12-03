@@ -5,6 +5,7 @@
 package modelgateway
 
 import (
+	"context"
 	"math"
 	"time"
 )
@@ -18,6 +19,12 @@ const microPerUSD = 1_000_000
 // configured, and the gateway refuses every request until both are set.
 type Caps struct {
 	WorkspaceMonthlyUSD, GlobalDailyUSD float64
+}
+
+// CapSource returns the caps that apply to a workspace. A cap that has no
+// setting comes back as zero, which counts as not configured.
+type CapSource interface {
+	Caps(ctx context.Context, workspaceID string) (Caps, error)
 }
 
 func validCap(v float64) bool { return v > 0 && !math.IsInf(v, 0) && !math.IsNaN(v) }

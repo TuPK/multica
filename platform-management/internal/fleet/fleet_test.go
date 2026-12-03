@@ -498,3 +498,21 @@ func TestTransitionStatusesAreThePendingStatusesOfTheClient(t *testing.T) {
 		}
 	}
 }
+
+func TestCreateCountsProvisioningInTheMetrics(t *testing.T) {
+	f := newFixture(t)
+	m := NewMetrics(MetricsSource{})
+	api := NewAPI(APIDeps{Store: f.store, Driver: f.drv, APIURL: "https://api.example.test", TokenTTL: time.Hour, Observer: m})
+	h := api.NodesHandler(trust.New(trust.DefaultCIDRs()).RequireUser)
+
+	f.drv.failNext = errors.New("host down")
+	if w := f.do(h, http.MethodPost, "/api/v1/nodes", f.owner, map[string]any{"workspace_id": f.ws}); w.Code != http.StatusBadGateway {
+		t.Fatalf("failed create = %d %s, want 502", w.Code, w.Body)
+	}
+	text := metricsText(t, m)
+	wantLine(t, text, `platform_fleet_provision_errors_total{reason="create_failed"} 1`)
+	wantLine(t, text, "platform_fleet_provision_duration_seconds_count 0")
+	if strings.Contains(text, f.ws) || strings.Contains(text, "host down") {
+		t.Fatalf("the metrics carry a workspace id or an error text:\n%s", text)
+	}
+}

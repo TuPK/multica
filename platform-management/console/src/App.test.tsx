@@ -31,6 +31,11 @@ vi.mock("./api/hooks", () => ({
   useRemoveTenantWorkspace: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSignupApprovals: () => ({ data: undefined, isLoading: false, isError: false, refetch: vi.fn() }),
   useVerifyCode: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useFleetNodes: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+  useModelCaps: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+  useStopFleetNode: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRemoveFleetNode: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSetModelCap: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useOverview: () => ({
     data: {
       workspaces_by_status: { active: 5 },
@@ -613,6 +618,7 @@ describe("App", () => {
       { buttonName: /^Users$/i, expectedPath: "/users", headingName: "Users" },
       { buttonName: /^Resources$/i, expectedPath: "/resources", headingName: "Resources" },
       { buttonName: /^Runtimes$/i, expectedPath: "/runtimes", headingName: "Runtimes" },
+      { buttonName: /^Managed machines$/i, expectedPath: "/fleet", headingName: "Managed machines" },
       { buttonName: /^Managed agents$/i, expectedPath: "/managed-agents", headingName: "Managed agents" },
       { buttonName: /^Deletion requests$/i, expectedPath: "/deletion-requests", headingName: "Deletion requests" },
       { buttonName: /^Orders$/i, expectedPath: "/orders", headingName: "Orders" },
@@ -708,6 +714,31 @@ describe("App", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Payment accounts" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/payment-accounts");
+  });
+
+  it("keeps the fleet route from every role but system_admin", () => {
+    for (const role of ["admin", "support", "billing"] as const) {
+      window.history.replaceState(null, "", "/fleet");
+      mockUseMe.mockReturnValue({
+        data: { user_id: `u-${role}`, email: `${role}@example.com`, role, tenant_id: role === "admin" ? "t-1" : null },
+        isLoading: false,
+        refetch: vi.fn(),
+      });
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole("heading", { name: "Managed machines" })).not.toBeInTheDocument();
+      expect(window.location.pathname).toBe("/");
+      unmount();
+    }
+
+    window.history.replaceState(null, "", "/fleet");
+    mockUseMe.mockReturnValue({
+      data: { user_id: "u-sys", email: "sys@example.com", role: "system_admin", tenant_id: null },
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Managed machines" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/fleet");
   });
 
   it("navigates from SideNav into TenantDetail and UserDetail routes and back", () => {
@@ -973,6 +1004,7 @@ describe("App", () => {
           "Users",
           "Resources",
           "Runtimes",
+          "Managed machines",
           "Managed agents",
           "Managed agent pricing",
           "Managed agent profit",
@@ -1007,6 +1039,7 @@ describe("App", () => {
           "Audit Log",
         ],
         hidden: [
+          "Managed machines",
           "Managed agents",
           "Managed agent pricing",
           "Managed agent profit",
@@ -1025,6 +1058,7 @@ describe("App", () => {
         role: "support",
         visible: ["Overview", "Tenants", "Workspaces", "Users", "Runtimes", "Policy", "Audit Log"],
         hidden: [
+          "Managed machines",
           "Managed agents",
           "Managed agent pricing",
           "Managed agent profit",
@@ -1056,6 +1090,7 @@ describe("App", () => {
           "Audit Log",
         ],
         hidden: [
+          "Managed machines",
           "Managed agents",
           "Managed agent pricing",
           "Managed agent profit",

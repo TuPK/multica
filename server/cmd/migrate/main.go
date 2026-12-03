@@ -494,6 +494,7 @@ var concurrentIndexCleanups = map[string]string{
 	"1182_platform_node_token_node_idx":                         "platform_node_token_node_idx",
 	"1184_platform_model_usage_uidx":                            "platform_model_usage_uidx",
 	"1185_platform_model_usage_day_idx":                         "platform_model_usage_day_idx",
+	"1187_platform_model_cap_uidx":                              "platform_model_cap_uidx",
 }
 
 // concurrentDownIndexCleanups covers every migration whose down direction

@@ -124,6 +124,16 @@ func (s *Store) NodeByWorkspace(ctx context.Context, workspaceID string) (Node, 
 	return found(row, err)
 }
 
+// NodeByID returns the node with the id.
+func (s *Store) NodeByID(ctx context.Context, nodeID string) (Node, bool, error) {
+	id, err := parseUUID(nodeID)
+	if err != nil {
+		return Node{}, false, nil
+	}
+	row, err := s.q.GetPlatformNode(ctx, id)
+	return found(row, err)
+}
+
 // NodeByInstance returns the node with the instance id.
 func (s *Store) NodeByInstance(ctx context.Context, instanceID string) (Node, bool, error) {
 	row, err := s.q.GetPlatformNodeByInstance(ctx, instanceID)

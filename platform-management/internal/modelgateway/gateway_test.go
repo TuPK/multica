@@ -150,7 +150,8 @@ func newHarness(t *testing.T, caps Caps, up http.HandlerFunc) *harness {
 			"mcn_other-tok": {OwnerID: "u", WorkspaceID: wsB, NodeID: nodeB},
 		},
 		Store:  h.store,
-		Config: Config{UpstreamURL: h.upstream.URL, UpstreamKey: fakeKey, Caps: caps, Prices: testPrices},
+		Caps:   staticCaps(caps),
+		Config: Config{UpstreamURL: h.upstream.URL, UpstreamKey: fakeKey, Prices: testPrices},
 		Log:    slog.New(slog.NewTextHandler(h.logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
 	})
 	if err != nil {

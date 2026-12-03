@@ -813,8 +813,10 @@ type ModelPrice struct {
 	Input, Output, CacheRead, CacheWrite float64
 }
 
-// ModelGateway holds the settings of the model gateway. The gateway refuses
-// every request until both caps are set, and refuses a model that has no price.
+// ModelGateway holds the settings of the model gateway. The spending caps are not
+// here: the operator sets them in the console and they are kept in the database.
+// The gateway refuses every request until both caps are set, and refuses a model
+// that has no price.
 type ModelGateway struct {
 	// UpstreamURL is PLATFORM_MODEL_UPSTREAM_URL: the model provider's address.
 	// Default https://api.anthropic.com.
@@ -822,12 +824,6 @@ type ModelGateway struct {
 	// UpstreamKey is PLATFORM_MODEL_UPSTREAM_KEY: the provider key. It goes on
 	// the outbound request only and is never logged.
 	UpstreamKey string
-	// WorkspaceMonthlyUSD is PLATFORM_MODEL_CAP_WORKSPACE_MONTHLY_USD. Zero or
-	// unset means not configured.
-	WorkspaceMonthlyUSD float64
-	// GlobalDailyUSD is PLATFORM_MODEL_CAP_GLOBAL_DAILY_USD. Zero or unset means
-	// not configured.
-	GlobalDailyUSD float64
 	// Prices is PLATFORM_MODEL_PRICE_JSON by model name.
 	Prices map[string]ModelPrice
 }
@@ -851,20 +847,6 @@ func loadModelGateway(get func(string) string, fail func(variable, reason string
 			m.UpstreamURL = raw
 		}
 	}
-	usd := func(name string) float64 {
-		raw := get(name)
-		if raw == "" {
-			return 0
-		}
-		v, err := strconv.ParseFloat(raw, 64)
-		if err != nil || v < 0 || math.IsInf(v, 0) || math.IsNaN(v) {
-			fail(name, "must be a number of US dollars, zero or more")
-			return 0
-		}
-		return v
-	}
-	m.WorkspaceMonthlyUSD = usd("PLATFORM_MODEL_CAP_WORKSPACE_MONTHLY_USD")
-	m.GlobalDailyUSD = usd("PLATFORM_MODEL_CAP_GLOBAL_DAILY_USD")
 	if raw := get("PLATFORM_MODEL_PRICE_JSON"); raw != "" {
 		m.Prices = parseModelPrices(raw, fail)
 	}

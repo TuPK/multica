@@ -49,6 +49,11 @@ import {
   parseManagedAgentMarginList,
   parseManagedAgentMarginRowResponse,
   parseManagedAgentPeriodClose,
+  parseFleetNodeList,
+  parseFleetNodeResponse,
+  parseFleetRemoveResponse,
+  parseModelCapList,
+  parseModelCapResponse,
   parsePutSubscriptionResponse,
   parseBillingProfile,
   parseBillingProfileVerifyResponse,
@@ -96,6 +101,10 @@ import {
   parsePaymentAccountVerification,
   parsePaymentAccountConfirm,
   type Me,
+  type FleetNode,
+  type FleetRemoveResponse,
+  type ModelCap,
+  type ModelCapKind,
   type Overview,
   type StaffRole,
   type TenantDetail,
@@ -399,6 +408,8 @@ export const platformKeys = {
   managedAgents: () => ["platform", "managed-agents"] as const,
   managedAgentPricing: () => ["platform", "managed-agents", "pricing"] as const,
   managedAgentMargin: (period: string) => ["platform", "managed-agents", "margin", period] as const,
+  fleetNodes: () => ["platform", "fleet", "nodes"] as const,
+  modelCaps: () => ["platform", "fleet", "model-caps"] as const,
   legalHolds: () => ["platform", "legal-holds"] as const,
   paymentAccounts: () => ["platform", "payment-accounts"] as const,
   workspace: (id: string) => ["platform", "workspaces", "detail", id] as const,
@@ -3276,5 +3287,75 @@ export function useMarkAllNotificationsRead() {
       await platformFetch("/notifications/read-all", { method: "POST" });
     },
     onSuccess: () => invalidateAll(queryClient, [platformKeys.notifications()]),
+  });
+}
+
+// Fleet (managed machines and model caps)
+
+export function useFleetNodes() {
+  return useQuery({
+    queryKey: platformKeys.fleetNodes(),
+    queryFn: async ({ signal }): Promise<FleetNode[]> =>
+      parseFleetNodeList(await platformFetch("/fleet/nodes", { signal })).nodes,
+  });
+}
+
+export function useStopFleetNode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { nodeId: string }): Promise<FleetNode> => {
+      const res = await platformFetch(`/fleet/nodes/${pathSegment(vars.nodeId)}/stop`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parseFleetNodeResponse(res, "POST /api/platform/fleet/nodes/{id}/stop"),
+      );
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.fleetNodes(), platformKeys.audits()]),
+  });
+}
+
+export function useRemoveFleetNode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { nodeId: string }): Promise<FleetRemoveResponse> => {
+      const res = await platformFetch(`/fleet/nodes/${pathSegment(vars.nodeId)}/remove`, {
+        method: "POST",
+      });
+      return orMalformed(
+        parseFleetRemoveResponse(res, "POST /api/platform/fleet/nodes/{id}/remove"),
+      );
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.fleetNodes(), platformKeys.audits()]),
+  });
+}
+
+export function useModelCaps() {
+  return useQuery({
+    queryKey: platformKeys.modelCaps(),
+    queryFn: async ({ signal }): Promise<ModelCap[]> =>
+      parseModelCapList(await platformFetch("/fleet/model-caps", { signal })).caps,
+  });
+}
+
+export interface SetModelCapInput {
+  kind: Exclude<ModelCapKind, "unknown">;
+  workspace_id?: string;
+  cap_micro_usd: number;
+}
+
+export function useSetModelCap() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: SetModelCapInput): Promise<ModelCap> => {
+      const res = await platformFetch("/fleet/model-caps", {
+        method: "PUT",
+        body: vars,
+      });
+      return orMalformed(
+        parseModelCapResponse(res, "PUT /api/platform/fleet/model-caps"),
+      );
+    },
+    onSuccess: () => invalidateAll(queryClient, [platformKeys.modelCaps(), platformKeys.audits()]),
   });
 }

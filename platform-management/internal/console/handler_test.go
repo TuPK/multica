@@ -108,6 +108,10 @@ func matrix() []matrixRoute {
 		{"POST", "/api/platform/deletion-requests/" + delReqID + "/cancel", "", systemTenant, 200},
 		{"POST", "/api/platform/deletion-requests/" + delReqID + "/retry", "", systemTenant, 200},
 		{"GET", "/api/platform/overview", "", all, 200},
+		// The managed machines and the model caps: system_admin only. The write routes admit every
+		// staff role and answer 403 to the others, so they are tested on their own.
+		{"GET", "/api/platform/fleet/nodes", "", systemOnly, 200},
+		{"GET", "/api/platform/fleet/model-caps", "", systemOnly, 200},
 		// Managed agents: support and system_admin read them. A write by support is a 403, not a row here.
 		{"GET", "/api/platform/managed-agents", "", supportAdmin, 200},
 		// The payment accounts: system_admin only. billing holds payments.manage and is still refused.

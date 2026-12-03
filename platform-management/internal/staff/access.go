@@ -81,6 +81,8 @@ const (
 	ActionPaymentAccountRead     = "payment_account.read"     // list the masked bank accounts that receive transfers; system_admin only
 	ActionPaymentAccountManage   = "payment_account.manage"   // create, approve, activate and retire one; system_admin only, not billing
 	ActionPaymentRefundManage    = "payment_refund.manage"    // read, record, complete and cancel refunds of paid orders; system_admin and billing
+	ActionFleetRead              = "fleet.read"               // list managed machines and model caps; system_admin only
+	ActionFleetWrite             = "fleet.write"              // stop and remove a machine, set a model cap; system_admin only
 )
 
 // roleOrder is the order of RolesWith and of the columns of matrix.
@@ -156,6 +158,8 @@ var matrix = map[string][4]Access{
 	ActionAccountDeleteChoice:    {All, None, None, None},
 	ActionDeletionRequestsRead:   {All, Own, None, None},
 	ActionDeletionRequestsAct:    {All, Own, None, None},
+	ActionFleetRead:              {All, None, None, None},
+	ActionFleetWrite:             {All, None, None, None},
 	ActionConsoleSignIn:          {All, All, All, All},
 }
 

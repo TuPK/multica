@@ -48,6 +48,27 @@ func (q *Queries) DeletePlatformNodeTokens(ctx context.Context, nodeID pgtype.UU
 	return result.RowsAffected(), nil
 }
 
+const getPlatformNode = `-- name: GetPlatformNode :one
+SELECT id, workspace_id, owner_id, instance_id, name, status, last_active_at, created_at, updated_at FROM platform_node WHERE id = $1
+`
+
+func (q *Queries) GetPlatformNode(ctx context.Context, id pgtype.UUID) (PlatformNode, error) {
+	row := q.db.QueryRow(ctx, getPlatformNode, id)
+	var i PlatformNode
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.OwnerID,
+		&i.InstanceID,
+		&i.Name,
+		&i.Status,
+		&i.LastActiveAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getPlatformNodeByInstance = `-- name: GetPlatformNodeByInstance :one
 SELECT id, workspace_id, owner_id, instance_id, name, status, last_active_at, created_at, updated_at FROM platform_node WHERE instance_id = $1
 `

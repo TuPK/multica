@@ -82,6 +82,8 @@ var Required = []string{
 	"1183_platform_model_usage",                  // platform_model_usage: table, what the model gateway metered per workspace, node and day
 	"1184_platform_model_usage_uidx",             // platform_model_usage: unique index on workspace, day, node
 	"1185_platform_model_usage_day_idx",          // platform_model_usage: index on usage_day
+	"1186_platform_model_cap",                    // platform_model_cap: table, the model gateway spending caps
+	"1187_platform_model_cap_uidx",               // platform_model_cap: unique index on kind, workspace_id
 	"651_platform_account",                       // platform_account: table
 	"652_platform_account_user_idx",              // platform_account: unique index on user_id
 	"653_platform_account_status_idx",            // platform_account: partial index on status

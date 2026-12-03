@@ -351,6 +351,9 @@ var Catalog = []string{
 	ActionPaymentRefundCompleted,
 	ActionPaymentRefundCanceled,
 	ActionPaymentRefundRevocationSkipped,
+	ActionFleetNodeStopped,
+	ActionFleetNodeRemoved,
+	ActionModelCapChanged,
 }
 
 // Managed agent actions. The
@@ -492,6 +495,17 @@ const (
 	ActionGroupMemberAdded        = "group.member_added"
 	ActionGroupMemberRemoved      = "group.member_removed"
 	ActionGroupPermissionsChanged = "group.permissions_changed"
+)
+
+// Managed machine actions: written by the platform's console in the transaction of
+// the change, or right after the machine host call that the change made succeeded,
+// with the staff actor. The target of a node action is the node; the detail holds the
+// workspace id and the status before. The target of a cap change is the kind of cap.
+// The detail holds the old and new cap in micro-USD and the workspace id of an override.
+const (
+	ActionFleetNodeStopped = "fleet.node_stopped"
+	ActionFleetNodeRemoved = "fleet.node_removed"
+	ActionModelCapChanged  = "model_cap.changed"
 )
 
 // Actor types.

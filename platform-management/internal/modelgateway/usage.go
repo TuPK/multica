@@ -67,6 +67,21 @@ func (s *PgStore) GlobalDayMicroUSD(ctx context.Context, at time.Time) (int64, e
 	return s.q.SumPlatformModelUsageForDay(ctx, date(at))
 }
 
+// WorkspaceMonthsMicroUSD is the cost of every workspace in the UTC month of at,
+// keyed by workspace id. A workspace with no usage is not in the map.
+func (s *PgStore) WorkspaceMonthsMicroUSD(ctx context.Context, at time.Time) (map[string]int64, error) {
+	from, to := monthRange(at)
+	rows, err := s.q.SumPlatformModelUsageByWorkspace(ctx, db.SumPlatformModelUsageByWorkspaceParams{UsageDay: date(from), UsageDay_2: date(to)})
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]int64, len(rows))
+	for _, r := range rows {
+		out[uuidString(r.WorkspaceID)] = r.CostMicroUsd
+	}
+	return out, nil
+}
+
 // AddUsage implements Store.
 func (s *PgStore) AddUsage(ctx context.Context, u Usage) error {
 	ws, err := uuidOf(u.WorkspaceID)

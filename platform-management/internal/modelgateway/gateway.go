@@ -49,7 +49,6 @@ type Config struct {
 	UpstreamURL string
 	// UpstreamKey is the provider key. It goes on the outbound request only.
 	UpstreamKey string
-	Caps        Caps
 	Prices      Prices
 }
 
@@ -57,7 +56,10 @@ type Config struct {
 type Deps struct {
 	Verifier TokenVerifier
 	Store    Store
-	Config   Config
+	// Caps is where the spending caps are read, for each request. The caps are set in
+	// the console and kept in platform_model_cap; there is no other setting for them.
+	Caps   CapSource
+	Config Config
 	// Client sends the outbound requests. The default has no overall timeout, so
 	// a long stream is not cut off.
 	Client *http.Client
@@ -73,8 +75,8 @@ type Gateway struct {
 
 // New checks the dependencies and returns the gateway.
 func New(d Deps) (*Gateway, error) {
-	if d.Verifier == nil || d.Store == nil {
-		return nil, errors.New("modelgateway: Verifier and Store are required")
+	if d.Verifier == nil || d.Store == nil || d.Caps == nil {
+		return nil, errors.New("modelgateway: Verifier, Store and Caps are required")
 	}
 	u, err := url.Parse(d.Config.UpstreamURL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
@@ -140,7 +142,13 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	log := g.d.Log.With("workspace_id", id.WorkspaceID, "node_id", id.NodeID)
 
-	if !g.d.Config.Caps.Configured() {
+	caps, err := g.d.Caps.Caps(ctx, id.WorkspaceID)
+	if err != nil {
+		log.Error("model gateway: read caps failed", "error", g.redact(err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "api_error", "gateway_unavailable")
+		return
+	}
+	if !caps.Configured() {
 		log.Warn("model gateway: refused, caps are not configured")
 		capReached(w)
 		return
@@ -176,7 +184,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	over, err := g.overCap(ctx, id.WorkspaceID, now)
+	over, err := g.overCap(ctx, caps, id.WorkspaceID, now)
 	if err != nil {
 		log.Error("model gateway: read usage failed", "error", g.redact(err.Error()))
 		writeError(w, http.StatusServiceUnavailable, "api_error", "gateway_unavailable")
@@ -192,8 +200,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // overCap names the cap that is reached, or returns "".
-func (g *Gateway) overCap(ctx context.Context, workspaceID string, now time.Time) (string, error) {
-	caps := g.d.Config.Caps
+func (g *Gateway) overCap(ctx context.Context, caps Caps, workspaceID string, now time.Time) (string, error) {
 	spent, err := g.d.Store.WorkspaceMonthMicroUSD(ctx, workspaceID, now)
 	if err != nil {
 		return "", err

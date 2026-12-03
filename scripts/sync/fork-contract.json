@@ -2121,6 +2121,86 @@
           "path": "packages/core/simple/onboarding.ts"
         }
       ]
+    },
+    {
+      "id": "file:platform-management/internal/console/fleet.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/console/fleet.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/db/model_cap.sql.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/db/model_cap.sql.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/audit.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/audit.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/metrics.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/metrics.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/ops.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/ops.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleetadmin/admin.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleetadmin/admin.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/modelgateway/capstore.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/modelgateway/capstore.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/console/src/screens/Fleet.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/console/src/screens/Fleet.tsx"
+        }
+      ]
     }
   ]
 }

@@ -39,6 +39,7 @@ const STATUS_CONFIG: Record<string, StatusPresentation> = {
 
   // Inactive / neutral operational states — quiet dot + secondary text
   read_only: { kind: "quiet", label: "Read-only", dotVariant: "neutral", textColor: "secondary" },
+  stopped: { kind: "quiet", label: "Stopped", dotVariant: "neutral", textColor: "secondary" },
   deleted: { kind: "quiet", label: "Deleted", dotVariant: "neutral", textColor: "secondary" },
   archived: { kind: "quiet", label: "Archived", dotVariant: "neutral", textColor: "secondary" },
   inactive: { kind: "quiet", label: "Inactive", dotVariant: "neutral", textColor: "secondary" },
@@ -90,7 +91,11 @@ const STATUS_CONFIG: Record<string, StatusPresentation> = {
   needs_info: { kind: "badge", label: "Needs info", badgeVariant: "error", dotVariant: "error" },
 
   // Transitional / informational states — semantic info badge + dot
+  creating: { kind: "badge", label: "Creating", badgeVariant: "info", dotVariant: "accent" },
+  starting: { kind: "badge", label: "Starting", badgeVariant: "info", dotVariant: "accent" },
   running: { kind: "badge", label: "Running", badgeVariant: "info", dotVariant: "accent" },
+  stopping: { kind: "badge", label: "Stopping", badgeVariant: "warning", dotVariant: "warning" },
+  removing: { kind: "badge", label: "Removing", badgeVariant: "warning", dotVariant: "warning" },
   trialing: { kind: "badge", label: "Trialing", badgeVariant: "info", dotVariant: "accent" },
   provisioned: { kind: "badge", label: "Provisioned", badgeVariant: "info", dotVariant: "accent" },
   scheduled: { kind: "badge", label: "Scheduled", badgeVariant: "info", dotVariant: "accent" },

@@ -46,6 +46,8 @@ type APIDeps struct {
 	APIURL, GatewayURL string
 	// TokenTTL is how long a new node token is valid.
 	TokenTTL time.Duration
+	// Observer receives how long a create took and why one failed. Nil counts nothing.
+	Observer Observer
 	Now      func() time.Time
 	Log      *slog.Logger
 }
@@ -234,23 +236,35 @@ func (a *API) create(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, toJSON(node))
 		return
 	}
+	begin := a.Now()
 	token, err := a.Store.IssueToken(ctx, node.ID, a.Now().Add(a.TokenTTL))
 	if err != nil {
+		a.provisionFailed(ReportCreateFailed)
 		a.fail(ctx, node.ID)
 		a.internalError(w, "issue token", err)
 		return
 	}
 	spec := NodeSpec{InstanceID: node.InstanceID, WorkspaceID: ws, Token: token, APIURL: a.APIURL, GatewayURL: a.GatewayURL}
 	if err := a.Driver.Create(ctx, spec); err != nil {
+		a.provisionFailed(ReportCreateFailed)
 		a.fail(ctx, node.ID)
 		a.driverError(w, "create", err)
 		return
+	}
+	if a.Observer != nil {
+		a.Observer.Provisioned(a.Now().Sub(begin))
 	}
 	if node, err = a.Store.SetStatus(ctx, node.ID, StatusLaunching); err != nil {
 		a.internalError(w, "set status", err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, toJSON(node))
+}
+
+func (a *API) provisionFailed(reason string) {
+	if a.Observer != nil {
+		a.Observer.ProvisionFailed(reason)
+	}
 }
 
 // fail marks the node failed and revokes its tokens, on a context that outlives

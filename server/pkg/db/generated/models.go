@@ -2873,6 +2873,28 @@ type PlatformMemberRequest struct {
 	CompletedAt      pgtype.Timestamptz `json:"completed_at"`
 }
 
+type PlatformModelCap struct {
+	Kind        string             `json:"kind"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	CapMicroUsd int64              `json:"cap_micro_usd"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type PlatformModelUsage struct {
+	WorkspaceID      pgtype.UUID        `json:"workspace_id"`
+	NodeID           pgtype.UUID        `json:"node_id"`
+	UsageDay         pgtype.Date        `json:"usage_day"`
+	Requests         int64              `json:"requests"`
+	InputTokens      int64              `json:"input_tokens"`
+	OutputTokens     int64              `json:"output_tokens"`
+	CacheReadTokens  int64              `json:"cache_read_tokens"`
+	CacheWriteTokens int64              `json:"cache_write_tokens"`
+	CostMicroUsd     int64              `json:"cost_micro_usd"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+}
+
 type PlatformNode struct {
 	ID           pgtype.UUID        `json:"id"`
 	WorkspaceID  pgtype.UUID        `json:"workspace_id"`
