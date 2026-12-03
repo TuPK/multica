@@ -2211,6 +2211,326 @@
           "path": "e2e/managed-machine.spec.ts"
         }
       ]
+    },
+    {
+      "id": "file:apps/web/app/zalo/bind/page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/zalo/bind/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:e2e/zalo-connect.spec.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/zalo-connect.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/zalo/index.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/zalo/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/zalo/queries.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/zalo/queries.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/zalo/schema.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/zalo/schema.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/settings/components/zalo-channel-settings.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/settings/components/zalo-channel-settings.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/zalo/bind-page.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/zalo/bind-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/zalo/connect-steps.tsx",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/zalo/connect-steps.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/zalo/index.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/zalo/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/server/job_notice_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/server/job_notice_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/server/router_zalo_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/server/router_zalo_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/job_reply_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/job_reply_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/zalo_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/zalo_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/api.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/api.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/binding.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/binding.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/config.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/config.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/health.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/health.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/inbound.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/inbound.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/install.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/install.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/media.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/media.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/notifier.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/notifier.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/outbound.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/outbound.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/replier.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/replier.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/reply.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/reply.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/reply_apply.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/reply_apply.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/resolvers.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/resolvers.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/sender.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/sender.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/webhook.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/webhook.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/integrations/zalo/zalo_channel.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/integrations/zalo/zalo_channel.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/scheduler/jobs_job_notice_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_job_notice_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/job_notice.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/job_notice.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/job_reply.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/job_reply.go"
+        }
+      ]
     }
   ]
 }

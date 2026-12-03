@@ -3080,6 +3080,28 @@
          "pattern": "\\bisManagedMachine\\b"
        }
      ]
+   },
+   {
+     "id": "inline:packages/views/settings/components/channels-tab.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/settings/components/channels-tab.tsx",
+         "pattern": "const\\s+\\{\\s+wsId,\\s+queries,\\s+connections,\\s+isAdmin,\\s+available,\\s+zaloEnabled\\s+\\}\\s+="
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/settings/components/use-messaging-channels.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/settings/components/use-messaging-channels.ts",
+         "pattern": "return\\s+\\{\\s+wsId,\\s+queries,\\s+connections,\\s+isAdmin,\\s+canManage,\\s+available,\\s+zaloEnabled\\s+\\};"
+       }
+     ]
    }
  ]
 }
