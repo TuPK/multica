@@ -622,9 +622,9 @@ func (h *Handler) storeOutcomeAfterMove(ctx context.Context, issue db.Issue, out
 }
 
 // cancelQueuedRunsOfClosedFlowTask cancels the queued runs of a flow task that
-// has just closed. The engine counts a task open while any of its runs is still
-// queued, so a closed task would otherwise hold its request until a runtime
-// claims a run nobody needs. A run that has started is left to finish, since its
+// has just closed, so a run nobody needs does not start later on a closed task.
+// The engine does not wait for a queued run (loadFlowTasks), so this is not what
+// releases the request. A run that has started is left to finish, since its
 // agent may still be writing the verdict. Best effort, like storeOutcomeAfterMove:
 // a failure is logged and the close stands.
 func (h *Handler) cancelQueuedRunsOfClosedFlowTask(ctx context.Context, issue db.Issue, actor service.TaskCancellationActor) {

@@ -167,8 +167,14 @@ func (h *Handler) loadFlowTasks(ctx context.Context, q *db.Queries, run *flowRun
 			if err != nil {
 				return nil, err
 			}
-			if len(active) > 0 {
-				ts.Closed = false
+			// Only a started run holds the task: a queued one has not begun, and the verdict is
+			// already in. A run queued after the close waits for its agent's slot, which can be
+			// hours, so it must not keep the step waiting.
+			for _, r := range active {
+				if r.Status != "queued" {
+					ts.Closed = false
+					break
+				}
 			}
 		}
 		out = append(out, flowTaskRow{issue: t, state: ts})
