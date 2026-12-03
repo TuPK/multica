@@ -227,6 +227,28 @@ func TestFormatErrorTooLargeUsesServerMessage(t *testing.T) {
 	}
 }
 
+// A 403 that names who may act reaches the user: the generic line only says
+// "no permission", and the server's message says whose action it was.
+func TestFormatErrorForbiddenUsesServerMessage(t *testing.T) {
+	const serverMsg = "only the agent this task is given to, or a member who manages the squad, can change it"
+	httpErr := &HTTPError{
+		Method:     "PUT",
+		Path:       "/api/issues/task",
+		StatusCode: 403,
+		Body:       `{"error":"` + serverMsg + `","code":"flow_task_not_assignee"}`,
+	}
+	wrapped := fmt.Errorf("update status: %w", httpErr)
+
+	withLang(t, "en_US.UTF-8")
+	if got, want := FormatError(wrapped, false), "Permission denied: "+serverMsg; got != want {
+		t.Errorf("EN: got %q, want %q", got, want)
+	}
+	withLang(t, "zh_CN.UTF-8")
+	if got, want := FormatError(wrapped, false), "权限不足："+serverMsg; got != want {
+		t.Errorf("ZH: got %q, want %q", got, want)
+	}
+}
+
 // A 413 a proxy writes itself (nginx's client_max_body_size page) has no JSON
 // message, so it gets the generic size copy, never the raw page.
 func TestFormatErrorTooLargeFallsBackToGenericTemplate(t *testing.T) {

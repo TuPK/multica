@@ -501,6 +501,9 @@ var serverMessagePrefixes = map[ErrorKind][2]string{
 	KindValidation: {"Invalid request: ", "请求无效："},
 	KindConflict:   {"Request conflict: ", "请求冲突："},
 	KindTooLarge:   {"Request too large: ", "请求过大："},
+	// 403 names who may act (a flow task: its assignee or a squad manager). The generic
+	// line only says "no permission", which sent a lead looking for a workspace grant.
+	KindForbidden: {"Permission denied: ", "权限不足："},
 }
 
 // TaskTokenRejectedMessage returns the localized stop guidance for a rejected
