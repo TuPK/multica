@@ -26,7 +26,10 @@ import {
   issueTimelineOptions,
 } from "@delegora/core/issues/queries";
 import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
-import type { SimpleTaskState } from "@delegora/core/simple";
+import {
+  trackSimpleTaskMarkedDone,
+  type SimpleTaskState,
+} from "@delegora/core/simple";
 import { Alert, AlertDescription, AlertTitle } from "@delegora/ui/components/ui/alert";
 import { Badge } from "@delegora/ui/components/ui/badge";
 import { Button } from "@delegora/ui/components/ui/button";
@@ -222,6 +225,7 @@ export function TaskDetailPage({ issueRef }: TaskDetailPageProps) {
     if (updateIssue.isPending) return;
     void updateIssue.mutateAsync({ id: issue.id, status: "done" }).then(
       () => {
+        trackSimpleTaskMarkedDone();
         invalidateSimpleTaskLists(qc, wsId);
         toast.success(t(($) => $.task_detail.mark_done_success));
       },

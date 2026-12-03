@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   patchOnboarding: vi.fn(),
   updateMe: vi.fn(),
   setUser: vi.fn(),
+  captureEvent: vi.fn(),
   push: vi.fn(),
   toastError: vi.fn(),
   user: {
@@ -53,6 +54,7 @@ vi.mock("@delegora/core/auth", () => ({
 
 vi.mock("@delegora/core/analytics", () => ({
   setPersonProperties: vi.fn(),
+  captureEvent: mocks.captureEvent,
 }));
 
 vi.mock("@delegora/core/paths", async () => {
@@ -126,6 +128,10 @@ describe("ProfessionPicker", () => {
     });
     expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
     expect(onSelect).toHaveBeenCalledWith("teacher");
+    expect(mocks.captureEvent).toHaveBeenCalledWith("simple_profession_selected", {
+      profession: "teacher",
+    });
+    expect(JSON.stringify(mocks.captureEvent.mock.calls)).not.toContain("lan@example.com");
   });
 
   it("saves role:'real_estate' and ui_mode:'simple' when choosing Môi giới bất động sản", async () => {
@@ -151,6 +157,9 @@ describe("ProfessionPicker", () => {
     });
     expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
     expect(onSelect).toHaveBeenCalledWith("real_estate");
+    expect(mocks.captureEvent).toHaveBeenCalledWith("simple_profession_selected", {
+      profession: "real_estate",
+    });
   });
 
   it("saves role_skipped and navigates to company() on Bỏ qua", async () => {
@@ -174,5 +183,6 @@ describe("ProfessionPicker", () => {
     });
     expect(mocks.push).toHaveBeenCalledWith(paths.workspace("acme").company());
     expect(onSkip).toHaveBeenCalled();
+    expect(mocks.captureEvent).not.toHaveBeenCalled();
   });
 });

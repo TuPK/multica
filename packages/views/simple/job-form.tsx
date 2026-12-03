@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE, matchLocale } from "@delegora/core/i18n";
 import { issueRouteRef, useWorkspacePaths } from "@delegora/core/paths";
 import { runtimeListOptions } from "@delegora/core/runtimes";
 import {
+  trackSimpleJobStarted,
   useJobDraftStore,
   useStartJob,
   type jobsFor,
@@ -155,6 +156,7 @@ export function JobForm({ job, onSuccess, onCancel }: JobFormProps) {
   const submit = async () => {
     if (submitDisabled) return;
     setFailure(null);
+    trackSimpleJobStarted(job.id);
     try {
       const result = await startJobMutation.mutateAsync({
         job,

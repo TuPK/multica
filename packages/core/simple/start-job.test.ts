@@ -1,6 +1,14 @@
 // @vitest-environment node
-import { describe, expect, it, vi, type Mock } from "vitest";
+import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { CATALOG_JOBS } from "../catalog/generated/jobs";
+
+const analyticsMocks = vi.hoisted(() => ({
+  captureEvent: vi.fn(),
+}));
+
+vi.mock("../analytics", () => ({
+  captureEvent: analyticsMocks.captureEvent,
+}));
 import { SQUAD_ROLES, SQUAD_TEMPLATES } from "../squads/templates";
 import type { CompanyFloor } from "../company/types";
 import type { Agent, AgentRuntime, Issue, IssueWorkflow, Squad } from "../types";
@@ -173,6 +181,10 @@ describe("pickRuntime", () => {
 });
 
 describe("startJob", () => {
+  afterEach(() => {
+    analyticsMocks.captureEvent.mockClear();
+  });
+
   it("returns no_machine and creates nothing when no usable runtime exists", async () => {
     const client = fakeClient();
     const res = await startJob(client, baseArgs({ runtimes: [] }));
@@ -181,6 +193,7 @@ describe("startJob", () => {
     expect(client.getAgentQuota).not.toHaveBeenCalled();
     expect(client.createAgent).not.toHaveBeenCalled();
     expect(client.createIssue).not.toHaveBeenCalled();
+    expect(analyticsMocks.captureEvent).not.toHaveBeenCalled();
   });
 
   it("counts only missing agents against quota: allows when needed <= limit - used, blocks with quota when exceeded", async () => {
@@ -245,6 +258,7 @@ describe("startJob", () => {
     expect(client.createAgent).not.toHaveBeenCalled();
     expect(client.createSquad).not.toHaveBeenCalled();
     expect(client.createIssue).toHaveBeenCalledTimes(1);
+    expect(analyticsMocks.captureEvent).not.toHaveBeenCalled();
     expect(client.createIssue).toHaveBeenCalledWith(
       expect.objectContaining({
         assignee_type: "squad",
@@ -277,6 +291,11 @@ describe("startJob", () => {
     expect(first.kind).toBe("install_failed");
     expect(client.createIssue).not.toHaveBeenCalled();
     expect(createdOnServer).toHaveLength(5);
+    expect(analyticsMocks.captureEvent).toHaveBeenNthCalledWith(
+      1,
+      "simple_team_install_finished",
+      { job_id: "teacher_test", ok: false },
+    );
 
     const second = await startJob(
       client,
@@ -286,6 +305,12 @@ describe("startJob", () => {
     // Only the 1 failed agent was created on retry; the 5 existing were reused.
     expect(createdOnServer).toHaveLength(6);
     expect(client.createIssue).toHaveBeenCalledTimes(1);
+    expect(analyticsMocks.captureEvent).toHaveBeenNthCalledWith(
+      2,
+      "simple_team_install_finished",
+      { job_id: "teacher_test", ok: true },
+    );
+    expect(JSON.stringify(analyticsMocks.captureEvent.mock.calls)).not.toContain("Toán");
   });
 
   it("passes createWorkflow: false and creates issue with squad assignee, todo status, and attachmentIds", async () => {

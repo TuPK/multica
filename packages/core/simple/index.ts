@@ -31,3 +31,9 @@ export {
   type JobDraftStore,
 } from "./draft-store";
 export { useStartJob } from "./mutations";
+export {
+  trackSimpleJobStarted,
+  trackSimpleProfessionSelected,
+  trackSimpleTaskMarkedDone,
+  trackSimpleTeamInstallFinished,
+} from "./analytics";

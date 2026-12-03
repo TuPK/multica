@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   listAgents: vi.fn(),
   listSquads: vi.fn(),
   mutateAsync: vi.fn(),
+  captureEvent: vi.fn(),
   isPending: false,
   toastError: vi.fn(),
 }));
@@ -70,6 +71,10 @@ vi.mock("@delegora/core/paths", async () => {
     useWorkspacePaths: () => actual.paths.workspace("acme"),
   };
 });
+
+vi.mock("@delegora/core/analytics", () => ({
+  captureEvent: mocks.captureEvent,
+}));
 
 vi.mock("@delegora/core/simple", async () => {
   const actual = await vi.importActual<typeof import("@delegora/core/simple")>(
@@ -280,6 +285,12 @@ describe("JobForm", () => {
     });
     expect(useJobDraftStore.getState().drafts[TEACHER_TEST.id]).toBeUndefined();
     expect(onSuccess).toHaveBeenCalled();
+    expect(mocks.captureEvent).toHaveBeenCalledWith("simple_job_started", {
+      job_id: TEACHER_TEST.id,
+    });
+    const serialized = JSON.stringify(mocks.captureEvent.mock.calls);
+    expect(serialized).not.toContain("Toán");
+    expect(serialized).not.toContain("Chương Phân số");
   });
 
   it("keeps values and allows resubmitting after create_failed", async () => {

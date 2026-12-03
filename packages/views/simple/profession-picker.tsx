@@ -7,7 +7,10 @@ import { api } from "@delegora/core/api";
 import { useAuthStore } from "@delegora/core/auth";
 import { saveQuestionnaire, type QuestionnaireAnswers } from "@delegora/core/onboarding";
 import { useWorkspacePaths } from "@delegora/core/paths";
-import type { PilotProfession } from "@delegora/core/simple";
+import {
+  trackSimpleProfessionSelected,
+  type PilotProfession,
+} from "@delegora/core/simple";
 import { Button } from "@delegora/ui/components/ui/button";
 import {
   Card,
@@ -61,6 +64,7 @@ export function ProfessionPicker({ onSelect, onSkip }: ProfessionPickerProps) {
       );
       const updated = await api.updateMe({ ui_mode: "simple" });
       if (updated) useAuthStore.getState().setUser(updated);
+      trackSimpleProfessionSelected(profession);
       onSelect?.(profession);
     } catch (err) {
       toast.error(err instanceof Error && err.message ? err.message : t(($) => $.profession_picker.save_failed));

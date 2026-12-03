@@ -74,6 +74,7 @@ vi.mock("@delegora/core/chat", () => ({
 
 vi.mock("@delegora/core/analytics", () => ({
   setPersonProperties: vi.fn(),
+  captureEvent: vi.fn(),
 }));
 
 vi.mock("@delegora/core/hooks", async () => {

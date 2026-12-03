@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   listSquads: vi.fn(),
   listIssueStatuses: vi.fn(),
   openAttachment: vi.fn(),
+  captureEvent: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -47,6 +48,10 @@ vi.mock("@delegora/core/api", async () => {
     },
   };
 });
+
+vi.mock("@delegora/core/analytics", () => ({
+  captureEvent: mocks.captureEvent,
+}));
 
 vi.mock("sonner", () => ({
   toast: {
@@ -307,6 +312,18 @@ describe("TaskDetailPage", () => {
     resolveUpdate({ ...BASE_ISSUE, status: "done", status_category: "done" });
 
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
+    expect(mocks.captureEvent).toHaveBeenCalledWith("simple_task_marked_done");
+  });
+
+  it("does not emit simple_task_marked_done when marking done fails", async () => {
+    mocks.updateIssue.mockRejectedValue(new Error("network error"));
+
+    renderTaskDetail();
+    await screen.findByText("Ra đề kiểm tra Toán lớp 6");
+
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    expect(mocks.captureEvent).not.toHaveBeenCalled();
   });
 
   it("shows 'Chưa làm được' and 'Thử lại' calling rerunIssue when last run failed and issue is blocked", async () => {

@@ -17,6 +17,7 @@ import type {
   Squad,
 } from "../types";
 import { buildJobIssue } from "./jobs";
+import { trackSimpleTeamInstallFinished } from "./analytics";
 
 /**
  * Selects an online runtime the user may bind new agents to: prefers the
@@ -111,8 +112,10 @@ export async function startJob(
       createWorkflow: false,
     });
     if (quickstartHasProblems(outcome) || !outcome.squad.id) {
+      trackSimpleTeamInstallFinished(a.job.id, false);
       return { kind: "install_failed", outcome };
     }
+    trackSimpleTeamInstallFinished(a.job.id, true);
     squadId = outcome.squad.id;
   }
 
