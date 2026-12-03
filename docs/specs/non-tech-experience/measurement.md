@@ -66,3 +66,20 @@ Ghi chú của lượt `teacher_parent_note`: kế hoạch của trưởng độ
 - Lượt A và lượt B đều dưới 10 phút khi chạy không dừng.
 - Lượt A lần đầu có dừng vì thiếu đầu vào mà biểu mẫu hỏi được. Đã xử lý theo thiết kế (mặc định có nhãn giả định), không thêm đường việc nhanh, không bỏ cổng kiểm.
 - Kết luận: **đi tiếp các task giai đoạn 1.** Thẻ `teacher_parent_note` cần điều tra vấn đề 1 và 2 trước khi tuyên bố thẻ này đạt.
+
+## Điều tra lượt `teacher_parent_note` (kẹt ở bàn giao)
+
+Nguyên nhân đã xác định trên CSDL và nhật ký:
+
+- Đến bước bàn giao, con đã đóng với kết quả `approved`, nhưng quy tắc "con xong thì đánh thức trưởng đội" của cha không tạo lần đánh thức nào sau bước đó. Các bước trước đều có lần đánh thức. Chưa tìm ra vì sao; cần xem thêm mã của bộ xử lý điều kiện con (`condition` của quy tắc `child_done`).
+- Không gọi được đánh thức thủ công qua API: máy chủ trả `wakeup permission denied`. Không vượt qua giới hạn này.
+- Công tắc: kế hoạch của trưởng đội luôn chọn `route=teaching_material`, dù mô tả ghi `route=class_records`. Thẻ đã khai `records_anonymised=true` như một giả định có nhãn, và đã ghi rõ giá trị theo đặc tả trong mô tả. Trưởng đội vẫn ghi đè công tắc. Đây là quyết định của tác tử lập kế hoạch, không phải của thẻ; để buộc giá trị theo thẻ cần một thay đổi trong máy chủ, chưa làm.
+
+Lần đo lại sau khi sửa thẻ (`2bbff6aae8`-sau: `a27507271d`, `816a19b14c`):
+
+| Lần | Kết quả | Thời gian tới "Chờ bạn" | Công tắc trưởng đội chọn |
+| --- | --- | --- | --- |
+| v2 | Chờ bạn | 2,7 phút | `route=teaching_material`, `records_anonymised=true` |
+| v3 | Chờ bạn | 3,0 phút | `route=teaching_material`, `records_anonymised=false` |
+
+Kết luận: thẻ không còn kẹt ở bàn giao trong hai lần đo sau; nhưng vì trưởng đội vẫn chọn `teaching_material`, thẻ chưa chạy đúng đường `class_records` của đặc tả. Mục này phải được duyệt trước khi thẻ được tính là đạt.
