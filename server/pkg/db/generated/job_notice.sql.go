@@ -177,6 +177,44 @@ func (q *Queries) GetJobNoticeBinding(ctx context.Context, arg GetJobNoticeBindi
 	return i, err
 }
 
+const getJobNoticeByRef = `-- name: GetJobNoticeByRef :one
+SELECT id, workspace_id, issue_id, user_id, installation_id, milestone, ref_number, state, attempts, last_error, next_attempt_at, expires_at, delivered_at, created_at FROM job_notice_delivery
+WHERE workspace_id = $1
+  AND user_id = $2
+  AND ref_number = $3
+`
+
+type GetJobNoticeByRefParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	UserID      pgtype.UUID `json:"user_id"`
+	RefNumber   int32       `json:"ref_number"`
+}
+
+// The notice a person's short number names. The number is counted per workspace
+// and person, so the three together are the only key: another person's number,
+// or the same number in another workspace, is no row.
+func (q *Queries) GetJobNoticeByRef(ctx context.Context, arg GetJobNoticeByRefParams) (JobNoticeDelivery, error) {
+	row := q.db.QueryRow(ctx, getJobNoticeByRef, arg.WorkspaceID, arg.UserID, arg.RefNumber)
+	var i JobNoticeDelivery
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.IssueID,
+		&i.UserID,
+		&i.InstallationID,
+		&i.Milestone,
+		&i.RefNumber,
+		&i.State,
+		&i.Attempts,
+		&i.LastError,
+		&i.NextAttemptAt,
+		&i.ExpiresAt,
+		&i.DeliveredAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getJobNoticePreference = `-- name: GetJobNoticePreference :one
 
 SELECT workspace_id, user_id, enabled, include_summary, created_at, updated_at FROM job_notice_preference
@@ -228,6 +266,76 @@ func (q *Queries) GetJobNoticeSummarySource(ctx context.Context, arg GetJobNotic
 	var content string
 	err := row.Scan(&content)
 	return content, err
+}
+
+const hasOpenProposalForIssue = `-- name: HasOpenProposalForIssue :one
+SELECT EXISTS (
+    SELECT 1 FROM proposal
+    WHERE workspace_id = $1
+      AND issue_id = $2
+      AND state IN ('pending', 'revising')
+)
+`
+
+type HasOpenProposalForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+// A job that is a company decision (a proposal still waiting, or sent back for
+// changes) is decided on the web, never from chat.
+func (q *Queries) HasOpenProposalForIssue(ctx context.Context, arg HasOpenProposalForIssueParams) (bool, error) {
+	row := q.db.QueryRow(ctx, hasOpenProposalForIssue, arg.WorkspaceID, arg.IssueID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const listWaitingJobNoticeRefs = `-- name: ListWaitingJobNoticeRefs :many
+SELECT d.ref_number, d.issue_id
+FROM job_notice_delivery d
+JOIN issue i ON i.id = d.issue_id AND i.workspace_id = d.workspace_id
+WHERE d.workspace_id = $1
+  AND d.user_id = $2
+  AND d.milestone = 'needs_you'
+  AND d.state = 'sent'
+  AND d.expires_at > $3
+  AND i.status IN ('in_review', 'blocked')
+ORDER BY d.ref_number
+`
+
+type ListWaitingJobNoticeRefsParams struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	UserID      pgtype.UUID        `json:"user_id"`
+	Now         pgtype.Timestamptz `json:"now"`
+}
+
+type ListWaitingJobNoticeRefsRow struct {
+	RefNumber int32       `json:"ref_number"`
+	IssueID   pgtype.UUID `json:"issue_id"`
+}
+
+// The numbers a person can still answer without naming one: notices that were
+// sent, have not expired, and whose job still waits for them. Closed jobs and
+// expired numbers are left out.
+func (q *Queries) ListWaitingJobNoticeRefs(ctx context.Context, arg ListWaitingJobNoticeRefsParams) ([]ListWaitingJobNoticeRefsRow, error) {
+	rows, err := q.db.Query(ctx, listWaitingJobNoticeRefs, arg.WorkspaceID, arg.UserID, arg.Now)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListWaitingJobNoticeRefsRow{}
+	for rows.Next() {
+		var i ListWaitingJobNoticeRefsRow
+		if err := rows.Scan(&i.RefNumber, &i.IssueID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const lockJobNoticeRefs = `-- name: LockJobNoticeRefs :exec

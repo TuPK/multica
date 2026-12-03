@@ -51,7 +51,7 @@ type Webhook struct {
 func NewWebhook(deps WebhookDeps) *Webhook {
 	return &Webhook{
 		deps: deps,
-		in:   newInbound(deps.Handler, deps.Dedup, deps.AcceptsMedia, deps.logger()),
+		in:   newInbound(deps.Handler, deps.Dedup, deps.AcceptsMedia, deps.logger()).withReplies(deps.replyRouter()),
 		sem:  make(chan struct{}, maxWebhookInFlight),
 	}
 }

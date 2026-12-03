@@ -92,3 +92,37 @@ WITH cleared_preferences AS (
     DELETE FROM job_notice_preference p WHERE p.user_id = $1
 )
 DELETE FROM job_notice_delivery d WHERE d.user_id = $1;
+
+-- name: GetJobNoticeByRef :one
+-- The notice a person's short number names. The number is counted per workspace
+-- and person, so the three together are the only key: another person's number,
+-- or the same number in another workspace, is no row.
+SELECT * FROM job_notice_delivery
+WHERE workspace_id = @workspace_id
+  AND user_id = @user_id
+  AND ref_number = @ref_number;
+
+-- name: ListWaitingJobNoticeRefs :many
+-- The numbers a person can still answer without naming one: notices that were
+-- sent, have not expired, and whose job still waits for them. Closed jobs and
+-- expired numbers are left out.
+SELECT d.ref_number, d.issue_id
+FROM job_notice_delivery d
+JOIN issue i ON i.id = d.issue_id AND i.workspace_id = d.workspace_id
+WHERE d.workspace_id = @workspace_id
+  AND d.user_id = @user_id
+  AND d.milestone = 'needs_you'
+  AND d.state = 'sent'
+  AND d.expires_at > @now
+  AND i.status IN ('in_review', 'blocked')
+ORDER BY d.ref_number;
+
+-- name: HasOpenProposalForIssue :one
+-- A job that is a company decision (a proposal still waiting, or sent back for
+-- changes) is decided on the web, never from chat.
+SELECT EXISTS (
+    SELECT 1 FROM proposal
+    WHERE workspace_id = @workspace_id
+      AND issue_id = @issue_id
+      AND state IN ('pending', 'revising')
+);

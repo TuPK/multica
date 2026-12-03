@@ -50,6 +50,7 @@ type inboundMedia struct {
 type noticeDedup interface {
 	Claim(ctx context.Context, installationID pgtype.UUID, messageID string) (pgtype.UUID, error)
 	Mark(ctx context.Context, installationID pgtype.UUID, messageID string, claimToken pgtype.UUID) error
+	Release(ctx context.Context, installationID pgtype.UUID, messageID string, claimToken pgtype.UUID) error
 }
 
 // inbound turns Zalo events into engine input. Webhook delivery and polling both
@@ -59,6 +60,9 @@ type inbound struct {
 	dedup        noticeDedup
 	acceptsMedia bool
 	logger       *slog.Logger
+	// replies reads "XONG 3" and "SỬA 3 ..." answers to job notices before a text
+	// message reaches the conversation. Nil leaves every text to the conversation.
+	replies *replyRouter
 }
 
 func newInbound(handler channel.InboundHandler, dedup noticeDedup, acceptsMedia bool, logger *slog.Logger) *inbound {
@@ -66,6 +70,12 @@ func newInbound(handler channel.InboundHandler, dedup noticeDedup, acceptsMedia 
 		logger = slog.Default()
 	}
 	return &inbound{handler: handler, dedup: dedup, acceptsMedia: acceptsMedia, logger: logger}
+}
+
+// withReplies makes the inbound read answers to job notices.
+func (in *inbound) withReplies(rr *replyRouter) *inbound {
+	in.replies = rr
+	return in
 }
 
 // dispatch handles one event for one bot. A non-nil error is an infrastructure
@@ -102,6 +112,11 @@ func (in *inbound) dispatch(ctx context.Context, installationID pgtype.UUID, bot
 	switch u.EventName {
 	case EventText:
 		msg.Type, msg.Text = channel.MsgTypeText, strings.TrimSpace(m.Text)
+		// An answer to a job notice is applied and answered here; any other text
+		// goes on to the conversation below.
+		if handled, err := in.replies.tryReply(ctx, in, installationID, api, m, msg.Text); handled || err != nil {
+			return err
+		}
 	case EventLink:
 		msg.Type = channel.MsgTypeText
 		msg.Text = strings.TrimSpace(strings.TrimSpace(m.Title) + "\n" + strings.TrimSpace(m.LinkURL))
@@ -135,24 +150,40 @@ func (in *inbound) dispatch(ctx context.Context, installationID pgtype.UUID, bot
 // The claim makes a redelivered event get one answer. A failed send is logged
 // and not retried: it is a courtesy, not a delivery.
 func (in *inbound) invite(ctx context.Context, installationID pgtype.UUID, api botAPI, m *Message, text string) error {
-	var claim pgtype.UUID
-	if in.dedup != nil {
-		token, err := in.dedup.Claim(ctx, installationID, m.MessageID)
-		if err != nil {
-			if errors.Is(err, engine.ErrDuplicate) {
-				return nil
-			}
-			return err
-		}
-		claim = token
+	claim, dup, err := in.claim(ctx, installationID, m.MessageID)
+	if err != nil || dup {
+		return err
 	}
-	if _, err := api.SendMessage(ctx, m.Chat.ID, text); err != nil {
-		in.logger.WarnContext(ctx, "zalo: could not send the type-text reply", "installation_id", uuidString(installationID), "error", err)
-	}
-	if in.dedup != nil {
-		if err := in.dedup.Mark(ctx, installationID, m.MessageID, claim); err != nil {
-			in.logger.WarnContext(ctx, "zalo: could not settle the reply claim", "installation_id", uuidString(installationID), "error", err)
-		}
-	}
+	in.send(ctx, installationID, api, m, text)
+	in.settle(ctx, installationID, m.MessageID, claim)
 	return nil
+}
+
+// claim takes the message's dedup claim. dup is true when another delivery of the
+// same message already holds it.
+func (in *inbound) claim(ctx context.Context, installationID pgtype.UUID, messageID string) (claim pgtype.UUID, dup bool, err error) {
+	if in.dedup == nil {
+		return pgtype.UUID{}, false, nil
+	}
+	token, err := in.dedup.Claim(ctx, installationID, messageID)
+	if errors.Is(err, engine.ErrDuplicate) {
+		return pgtype.UUID{}, true, nil
+	}
+	return token, false, err
+}
+
+// send posts a reply. A failed send is logged and not retried.
+func (in *inbound) send(ctx context.Context, installationID pgtype.UUID, api botAPI, m *Message, text string) {
+	if _, err := api.SendMessage(ctx, m.Chat.ID, text); err != nil {
+		in.logger.WarnContext(ctx, "zalo: could not send a reply", "installation_id", uuidString(installationID), "error", err)
+	}
+}
+
+func (in *inbound) settle(ctx context.Context, installationID pgtype.UUID, messageID string, claim pgtype.UUID) {
+	if in.dedup == nil {
+		return
+	}
+	if err := in.dedup.Mark(ctx, installationID, messageID, claim); err != nil {
+		in.logger.WarnContext(ctx, "zalo: could not settle the reply claim", "installation_id", uuidString(installationID), "error", err)
+	}
 }

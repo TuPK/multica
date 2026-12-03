@@ -44,6 +44,10 @@ type ChannelDeps struct {
 	AcceptsMedia bool
 	// Dedup claims a message id for a reply that does not go through the engine.
 	Dedup noticeDedup
+	// Bindings and Replies let a text such as "XONG 3" answer a job notice. When
+	// either is nil, every text goes to the conversation.
+	Bindings bindingLookup
+	Replies  ReplyApplier
 	// Enabled reports whether the channel is on (the zalo_channel flag). Off, the
 	// webhook answers 404, polling pauses and nothing is sent. Nil means on.
 	Enabled func(ctx context.Context) bool
@@ -54,7 +58,7 @@ func (d ChannelDeps) enabled(ctx context.Context) bool { return d.Enabled == nil
 // NewChannelDeps is the production wiring of ChannelDeps: queries as the
 // installation store, and the engine's message-id claim for replies.
 func NewChannelDeps(q *db.Queries, decrypt Decrypter, logger *slog.Logger, acceptsMedia bool, enabled func(context.Context) bool) ChannelDeps {
-	return ChannelDeps{Store: q, Decrypt: decrypt, Logger: logger, AcceptsMedia: acceptsMedia, Dedup: &deduper{q: q}, Enabled: enabled}
+	return ChannelDeps{Store: q, Decrypt: decrypt, Logger: logger, AcceptsMedia: acceptsMedia, Dedup: &deduper{q: q}, Bindings: q, Enabled: enabled}
 }
 
 func (d ChannelDeps) logger() *slog.Logger {
@@ -87,7 +91,7 @@ func RegisterZalo(reg *channel.Registry, deps ChannelDeps) {
 			creds:      creds,
 			api:        api,
 			handler:    cfg.Handler,
-			in:         newInbound(cfg.Handler, deps.Dedup, deps.AcceptsMedia, deps.logger()),
+			in:         newInbound(cfg.Handler, deps.Dedup, deps.AcceptsMedia, deps.logger()).withReplies(deps.replyRouter()),
 			deps:       deps,
 			logger:     deps.logger(),
 			retryDelay: pollRetryDelay,

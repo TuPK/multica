@@ -193,6 +193,13 @@ func (d *memDedup) Claim(_ context.Context, inst pgtype.UUID, messageID string) 
 
 func (d *memDedup) Mark(context.Context, pgtype.UUID, string, pgtype.UUID) error { return nil }
 
+func (d *memDedup) Release(_ context.Context, inst pgtype.UUID, messageID string, _ pgtype.UUID) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	delete(d.seen, fmt.Sprintf("%x/%s", inst.Bytes, messageID))
+	return nil
+}
+
 // recordingHandler is a channel.InboundHandler that keeps what it was given.
 type recordingHandler struct {
 	mu   sync.Mutex

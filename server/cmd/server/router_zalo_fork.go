@@ -18,6 +18,7 @@ import (
 	"github.com/TuPK/multica/server/internal/integrations/channel/engine"
 	"github.com/TuPK/multica/server/internal/integrations/zalo"
 	"github.com/TuPK/multica/server/internal/middleware"
+	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/storage"
 	"github.com/TuPK/multica/server/internal/util/secretbox"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -59,6 +60,9 @@ func wireForkZalo(h *handler.Handler, queries *db.Queries, pool *pgxpool.Pool, r
 	bindings := zalo.NewBindingTokenService(queries, pool)
 	enabled := func(ctx context.Context) bool { return featureflags.ZaloChannelEnabled(ctx, h.FeatureFlags) }
 	deps := zalo.NewChannelDeps(queries, box.Open, slog.Default(), store != nil, enabled)
+	// "XONG 3" and "SỬA 3 ..." answer a job notice; they change the job through
+	// the app's own issue handlers, as the person.
+	deps.Replies = zalo.JobReplier{Service: service.NewJobReplyService(queries, handler.NewJobReplyActions(h), appURLFromEnv())}
 
 	var media engine.MediaResolver // stays nil without object storage
 	if store != nil {
