@@ -248,3 +248,66 @@ func (s *Store) RevokeTokens(ctx context.Context, nodeID string) error {
 	_, err = s.q.RevokePlatformNodeTokens(ctx, id)
 	return err
 }
+
+// ListAllNodes returns every node, oldest first.
+func (s *Store) ListAllNodes(ctx context.Context) ([]Node, error) {
+	rows, err := s.q.ListPlatformNodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Node, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, nodeFrom(r))
+	}
+	return out, nil
+}
+
+// TouchNode records that the node was active at the given time.
+func (s *Store) TouchNode(ctx context.Context, nodeID string, at time.Time) error {
+	id, err := parseUUID(nodeID)
+	if err != nil {
+		return err
+	}
+	return s.q.TouchPlatformNode(ctx, db.TouchPlatformNodeParams{ID: id, LastActiveAt: pgtype.Timestamptz{Time: at, Valid: true}})
+}
+
+// TokenExpiry returns the latest expiry among the node's tokens that are not
+// revoked, and false when it has none.
+func (s *Store) TokenExpiry(ctx context.Context, nodeID string) (time.Time, bool, error) {
+	id, err := parseUUID(nodeID)
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	exp, err := s.q.GetPlatformNodeTokenExpiry(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	return exp.Time, true, nil
+}
+
+// CountActiveNodes counts the nodes that hold or are about to hold a running
+// container (status pending, launching, running or stopping).
+func (s *Store) CountActiveNodes(ctx context.Context) (int, error) {
+	n, err := s.q.CountActivePlatformNodes(ctx)
+	return int(n), err
+}
+
+// WorkspaceOwner returns the id of the workspace's oldest owner, and false when
+// the workspace has none.
+func (s *Store) WorkspaceOwner(ctx context.Context, workspaceID string) (string, bool, error) {
+	ws, err := parseUUID(workspaceID)
+	if err != nil {
+		return "", false, err
+	}
+	owner, err := s.q.GetWorkspaceOwnerID(ctx, ws)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return uuidText(owner), true, nil
+}

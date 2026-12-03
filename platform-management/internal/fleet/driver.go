@@ -41,8 +41,13 @@ type NodeSpec struct {
 }
 
 // Driver runs machines on a host. Status returns one of Statuses.
+//
+// SetToken replaces the token in a machine's configuration while it is not
+// running, so the next Start signs in with it. Create writes the first token
+// from NodeSpec.
 type Driver interface {
 	Create(ctx context.Context, spec NodeSpec) error
+	SetToken(ctx context.Context, instanceID, token string) error
 	Start(ctx context.Context, instanceID string) error
 	Stop(ctx context.Context, instanceID string) error
 	Remove(ctx context.Context, instanceID string, keepData bool) error
@@ -56,7 +61,10 @@ var ErrDriverUnavailable = errors.New("fleet: no machine driver is configured")
 // every call fails, so no machine is ever started.
 type UnavailableDriver struct{}
 
-func (UnavailableDriver) Create(context.Context, NodeSpec) error     { return ErrDriverUnavailable }
+func (UnavailableDriver) Create(context.Context, NodeSpec) error { return ErrDriverUnavailable }
+func (UnavailableDriver) SetToken(context.Context, string, string) error {
+	return ErrDriverUnavailable
+}
 func (UnavailableDriver) Start(context.Context, string) error        { return ErrDriverUnavailable }
 func (UnavailableDriver) Stop(context.Context, string) error         { return ErrDriverUnavailable }
 func (UnavailableDriver) Remove(context.Context, string, bool) error { return ErrDriverUnavailable }

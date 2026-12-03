@@ -11,6 +11,19 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countActivePlatformNodes = `-- name: CountActivePlatformNodes :one
+SELECT count(*) FROM platform_node
+WHERE status IN ('pending', 'launching', 'running', 'stopping')
+`
+
+// Nodes that hold or are about to hold a running container.
+func (q *Queries) CountActivePlatformNodes(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countActivePlatformNodes)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const deletePlatformNode = `-- name: DeletePlatformNode :execrows
 DELETE FROM platform_node WHERE id = $1
 `
@@ -77,6 +90,37 @@ func (q *Queries) GetPlatformNodeByWorkspace(ctx context.Context, workspaceID pg
 	return i, err
 }
 
+const getPlatformNodeTokenExpiry = `-- name: GetPlatformNodeTokenExpiry :one
+SELECT expires_at FROM platform_node_token
+WHERE node_id = $1 AND revoked_at IS NULL
+ORDER BY expires_at DESC
+LIMIT 1
+`
+
+// The latest expiry among the node's tokens that are not revoked. No row when
+// the node has no live token.
+func (q *Queries) GetPlatformNodeTokenExpiry(ctx context.Context, nodeID pgtype.UUID) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, getPlatformNodeTokenExpiry, nodeID)
+	var expires_at pgtype.Timestamptz
+	err := row.Scan(&expires_at)
+	return expires_at, err
+}
+
+const getWorkspaceOwnerID = `-- name: GetWorkspaceOwnerID :one
+SELECT user_id FROM member
+WHERE workspace_id = $1 AND role = 'owner'
+ORDER BY created_at, id
+LIMIT 1
+`
+
+// The oldest owner of the workspace, who owns the node record.
+func (q *Queries) GetWorkspaceOwnerID(ctx context.Context, workspaceID pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, getWorkspaceOwnerID, workspaceID)
+	var user_id pgtype.UUID
+	err := row.Scan(&user_id)
+	return user_id, err
+}
+
 const insertPlatformNode = `-- name: InsertPlatformNode :one
 
 INSERT INTO platform_node (workspace_id, owner_id, instance_id, name, status)
@@ -133,6 +177,41 @@ type InsertPlatformNodeTokenParams struct {
 func (q *Queries) InsertPlatformNodeToken(ctx context.Context, arg InsertPlatformNodeTokenParams) error {
 	_, err := q.db.Exec(ctx, insertPlatformNodeToken, arg.NodeID, arg.TokenHash, arg.ExpiresAt)
 	return err
+}
+
+const listPlatformNodes = `-- name: ListPlatformNodes :many
+SELECT id, workspace_id, owner_id, instance_id, name, status, last_active_at, created_at, updated_at FROM platform_node ORDER BY created_at, id
+`
+
+// Every node, for the lifecycle sweep. The fleet is a few hundred rows at most.
+func (q *Queries) ListPlatformNodes(ctx context.Context) ([]PlatformNode, error) {
+	rows, err := q.db.Query(ctx, listPlatformNodes)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PlatformNode{}
+	for rows.Next() {
+		var i PlatformNode
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.OwnerID,
+			&i.InstanceID,
+			&i.Name,
+			&i.Status,
+			&i.LastActiveAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listPlatformNodesForUser = `-- name: ListPlatformNodesForUser :many
@@ -230,6 +309,20 @@ func (q *Queries) SetPlatformNodeStatus(ctx context.Context, arg SetPlatformNode
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const touchPlatformNode = `-- name: TouchPlatformNode :exec
+UPDATE platform_node SET last_active_at = $2, updated_at = now() WHERE id = $1
+`
+
+type TouchPlatformNodeParams struct {
+	ID           pgtype.UUID        `json:"id"`
+	LastActiveAt pgtype.Timestamptz `json:"last_active_at"`
+}
+
+func (q *Queries) TouchPlatformNode(ctx context.Context, arg TouchPlatformNodeParams) error {
+	_, err := q.db.Exec(ctx, touchPlatformNode, arg.ID, arg.LastActiveAt)
+	return err
 }
 
 const verifyPlatformNodeToken = `-- name: VerifyPlatformNodeToken :one

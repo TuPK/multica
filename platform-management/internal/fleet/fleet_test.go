@@ -45,6 +45,7 @@ func (d *fakeDriver) Create(_ context.Context, spec NodeSpec) error {
 	d.creates = append(d.creates, spec)
 	return nil
 }
+func (d *fakeDriver) SetToken(context.Context, string, string) error { return nil }
 func (d *fakeDriver) Start(_ context.Context, id string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()

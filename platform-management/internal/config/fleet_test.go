@@ -46,3 +46,27 @@ func TestFleetRejectsBadValues(t *testing.T) {
 		}
 	}
 }
+
+func TestFleetCapDefaultsToZeroAndLoads(t *testing.T) {
+	cfg, err := load(resendEnv())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Fleet.MaxNodes != 0 || cfg.Fleet.QueueDSN != "" {
+		t.Errorf("fleet = %+v, want no cap and no queue DSN", cfg.Fleet)
+	}
+	env := resendEnv()
+	env["PLATFORM_FLEET_MAX_NODES"] = "12"
+	env["PLATFORM_FLEET_QUEUE_DSN"] = "postgres://reader@db.example.test/server"
+	cfg, err = load(env)
+	if err != nil || cfg.Fleet.MaxNodes != 12 || cfg.Fleet.QueueDSN == "" {
+		t.Fatalf("fleet = %+v, err = %v", cfg.Fleet, err)
+	}
+	for _, bad := range []string{"-1", "many", "10001", "1.5"} {
+		env := resendEnv()
+		env["PLATFORM_FLEET_MAX_NODES"] = bad
+		if _, err := load(env); err == nil {
+			t.Errorf("PLATFORM_FLEET_MAX_NODES=%q loaded, want an error", bad)
+		}
+	}
+}

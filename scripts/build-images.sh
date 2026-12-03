@@ -10,13 +10,13 @@
 #       Build for <platform> and push them as <namespace>/delegora-<name>:<TAG>.
 #
 # With no service names every image is built. With service names only those are
-# built; a name is one of: backend web collab landing fde-landing platform.
+# built; a name is one of: backend web collab landing fde-landing platform node.
 #
 # Environment:
 #   TAG  tag for push mode (default: 1.0.0-<ddmmyy>-<hhmmss>, the build time)
 set -euo pipefail
 
-ALL_SERVICES="backend web collab landing fde-landing platform"
+ALL_SERVICES="backend web collab landing fde-landing platform node"
 MODE="${1:?usage: scripts/build-images.sh local | push <namespace> <platform> [service...]}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
@@ -101,4 +101,8 @@ if wanted fde-landing; then
 fi
 if wanted platform; then
   build platform platform-management/Dockerfile
+fi
+if wanted node; then
+  build node Dockerfile.node \
+    --build-arg VERSION="$TAG" --build-arg COMMIT="$COMMIT" --build-arg DATE="$BUILD_DATE"
 fi

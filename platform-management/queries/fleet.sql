@@ -55,3 +55,30 @@ WHERE node_id = $1 AND revoked_at IS NULL;
 
 -- name: DeletePlatformNodeTokens :execrows
 DELETE FROM platform_node_token WHERE node_id = $1;
+
+-- name: ListPlatformNodes :many
+-- Every node, for the lifecycle sweep. The fleet is a few hundred rows at most.
+SELECT * FROM platform_node ORDER BY created_at, id;
+
+-- name: TouchPlatformNode :exec
+UPDATE platform_node SET last_active_at = $2, updated_at = now() WHERE id = $1;
+
+-- name: GetPlatformNodeTokenExpiry :one
+-- The latest expiry among the node's tokens that are not revoked. No row when
+-- the node has no live token.
+SELECT expires_at FROM platform_node_token
+WHERE node_id = $1 AND revoked_at IS NULL
+ORDER BY expires_at DESC
+LIMIT 1;
+
+-- name: CountActivePlatformNodes :one
+-- Nodes that hold or are about to hold a running container.
+SELECT count(*) FROM platform_node
+WHERE status IN ('pending', 'launching', 'running', 'stopping');
+
+-- name: GetWorkspaceOwnerID :one
+-- The oldest owner of the workspace, who owns the node record.
+SELECT user_id FROM member
+WHERE workspace_id = $1 AND role = 'owner'
+ORDER BY created_at, id
+LIMIT 1;

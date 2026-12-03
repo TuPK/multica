@@ -1996,6 +1996,66 @@
           "path": "platform-management/internal/fleet/token.go"
         }
       ]
+    },
+    {
+      "id": "file:Dockerfile.node",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "Dockerfile.node"
+        }
+      ]
+    },
+    {
+      "id": "file:docker/node-entrypoint.sh",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "docker/node-entrypoint.sh"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/docker.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/docker.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/lifecycle.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/lifecycle.go"
+        }
+      ]
+    },
+    {
+      "id": "file:platform-management/internal/fleet/queue.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "platform-management/internal/fleet/queue.go"
+        }
+      ]
+    },
+    {
+      "id": "file:scripts/node-host-firewall.sh",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/node-host-firewall.sh"
+        }
+      ]
     }
   ]
 }

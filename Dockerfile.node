@@ -1,0 +1,70 @@
+# The managed machine of a workspace: the Delegora daemon, one agent tool
+# (Claude Code), Python and the tools the field teams use. platform-management's
+# Docker driver runs it as the fixed non-root user below, with the data volume
+# on /home/node and the node token in /etc/delegora-node/token.
+
+# --- Catalog stage (the CLI embeds generated template data) ---
+FROM node:22.23.4-alpine AS catalog
+WORKDIR /src
+COPY catalog/ catalog/
+COPY scripts/catalog/ scripts/catalog/
+COPY scripts/lib/ scripts/lib/
+COPY packages/core/i18n/types.ts packages/core/i18n/types.ts
+RUN node scripts/catalog/cli.mjs build --target go
+
+# --- CLI build stage ---
+FROM golang:1.27.4-alpine AS builder
+RUN apk add --no-cache git
+WORKDIR /src
+COPY platform-management/ ./platform-management/
+COPY server/go.mod server/go.sum ./server/
+RUN cd server && go mod download
+COPY server/ ./server/
+COPY --from=catalog /src/server/internal/catalog/generated/ ./server/internal/catalog/generated/
+ARG VERSION=dev
+ARG COMMIT=unknown
+ARG DATE=unknown
+RUN cd server && CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.date=${DATE}" -o bin/delegora ./cmd/delegora
+
+# --- Runtime stage ---
+# Same Node patch release as the other images; the agent tool needs Node.
+FROM node:22.23.4-bookworm-slim
+
+# Pinned to the version the daemon was measured with (fleet-spike.md).
+ARG CLAUDE_CODE_VERSION=2.1.332
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl git jq unzip zip ripgrep poppler-utils \
+      python3 python3-pip python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+# Python tools for spreadsheets, documents and PDFs, in a venv so the system
+# Python stays untouched.
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --no-cache-dir pandas openpyxl python-docx pypdf requests
+
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+ && npm cache clean --force
+
+# The user is fixed (UID/GID 10001, no shell login password, no sudo). The base
+# image's own node user (1000) is replaced so the home directory is ours.
+RUN userdel -r node 2>/dev/null || true \
+ && groupadd --gid 10001 node \
+ && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/node --shell /bin/bash node \
+ && install -d -o root -g root -m 0755 /etc/delegora-node
+
+COPY --from=builder /src/server/bin/delegora /usr/local/bin/delegora
+COPY docker/node-entrypoint.sh /usr/local/bin/node-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/node-entrypoint.sh
+
+ENV PATH="/opt/venv/bin:${PATH}" \
+    HOME=/home/node \
+    DELEGORA_NODE_TOKEN_FILE=/etc/delegora-node/token
+USER 10001:10001
+WORKDIR /home/node
+# The per-node data volume (config, workspaces, agent state).
+VOLUME ["/home/node"]
+
+ENTRYPOINT ["/usr/local/bin/node-entrypoint.sh"]
+CMD []

@@ -157,6 +157,13 @@ type Fleet struct {
 	// TokenTTL is PLATFORM_FLEET_TOKEN_TTL: how long a new node token is valid.
 	// Default 720h.
 	TokenTTL time.Duration
+	// MaxNodes is PLATFORM_FLEET_MAX_NODES: how many machines may hold a running
+	// container. Default 0, which creates none until an operator sets a number.
+	MaxNodes int
+	// QueueDSN is PLATFORM_FLEET_QUEUE_DSN: a connection string for the Delegora
+	// server database, read-only use, to see the task queue. Empty means the
+	// queue cannot be read; the lifecycle then stops no machine for idleness.
+	QueueDSN string
 }
 
 // Configured reports whether the fleet is on.
@@ -537,6 +544,7 @@ const (
 	defaultFleetTokenTTL = 720 * time.Hour
 	minFleetTokenTTL     = time.Hour
 	maxFleetTokenTTL     = 90 * 24 * time.Hour
+	maxFleetNodes        = 10000
 )
 
 // loadFleet reads the machine settings. A value that is set must be well
@@ -566,6 +574,15 @@ func loadFleet(get func(string) string, fail func(variable, reason string)) Flee
 			f.TokenTTL = d
 		}
 	}
+	if raw := get("PLATFORM_FLEET_MAX_NODES"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 0 || n > maxFleetNodes {
+			fail("PLATFORM_FLEET_MAX_NODES", "must be a whole number between 0 and 10000")
+		} else {
+			f.MaxNodes = n
+		}
+	}
+	f.QueueDSN = get("PLATFORM_FLEET_QUEUE_DSN")
 	return f
 }
 

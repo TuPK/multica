@@ -38,6 +38,6 @@ chmod +x "$STUBS/fake/docker"
 built="$(cd "$ROOT" && PATH="$STUBS/fake:$PATH" TAG=t bash scripts/build-images.sh push ns linux/amd64 web 2>/dev/null | grep '^built' || true)"
 [ "$built" = "built ns/delegora-web:t" ] || fail "web-only build printed: $built"
 count="$(cd "$ROOT" && PATH="$STUBS/fake:$PATH" TAG=t bash scripts/build-images.sh push ns linux/amd64 2>/dev/null | grep -c '^built' || true)"
-[ "$count" -eq 6 ] || fail "full build produced $count images, want 6"
+[ "$count" -eq 7 ] || fail "full build produced $count images, want 7"
 
-echo "ok: a named service builds only its image; no name builds all six"
+echo "ok: a named service builds only its image; no name builds all seven"
