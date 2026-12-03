@@ -311,9 +311,10 @@ func run() error {
 	}
 	paymentAccounts := paymentaccount.NewService(pool, paymentCipher)
 	// The managed machines. Without PLATFORM_FLEET_API_URL the console's fleet routes
-	// answer 503. No machine host driver exists yet, so a stop or a removal from the
-	// console fails with a 502 until one is wired in here and in the node API below.
-	var fleetDriver fleet.Driver = fleet.UnavailableDriver{}
+	// answer 503. Without PLATFORM_FLEET_DRIVER=docker no machine host driver is
+	// wired, so a create, stop or removal from the console fails with a 502 and no
+	// sweep runs.
+	fleetDriver := newFleetDriver(cfg.Fleet)
 	capStore := modelgateway.NewPgCapStore(pool)
 	var fleetOps console.FleetOps
 	var fleetMetrics *fleet.Metrics
@@ -324,8 +325,13 @@ func run() error {
 			Running: func(ctx context.Context) (int, error) { return fleetAdmin.Running(ctx) },
 			Usage:   func(ctx context.Context) (fleet.UsageSnapshot, error) { return fleetAdmin.UsageSnapshot(ctx) },
 		})
+		fleetQueue, closeFleetQueue, err := newFleetQueue(ctx, cfg.Fleet)
+		if err != nil {
+			return err
+		}
+		defer closeFleetQueue()
 		fleetNodes := fleet.NewService(fleet.ServiceDeps{
-			Store: fleetStore, Driver: fleetDriver, Queue: fleet.NoQueue{}, Observer: fleetMetrics,
+			Store: fleetStore, Driver: fleetDriver, Queue: fleetQueue, Observer: fleetMetrics,
 			APIURL: cfg.Fleet.APIURL, GatewayURL: cfg.Fleet.GatewayURL, TokenTTL: cfg.Fleet.TokenTTL,
 			MaxNodes: cfg.Fleet.MaxNodes, Log: slog.Default(),
 		})
@@ -334,6 +340,18 @@ func run() error {
 			Caps: capStore, Audit: fleet.AuditWriter(pool), Log: slog.Default(),
 		})
 		fleetOps = fleetAdmin
+		if cfg.Fleet.Driver == config.FleetDriverDocker {
+			sweepCtx, stopSweep := context.WithCancel(ctx)
+			sweepDone := make(chan struct{})
+			go func() {
+				defer close(sweepDone)
+				fleetNodes.Run(sweepCtx, fleetSweepEvery)
+			}()
+			defer func() {
+				stopSweep()
+				<-sweepDone
+			}()
+		}
 	}
 	consoleAPI := console.New(console.Deps{
 		Fleet:         fleetOps,
@@ -588,6 +606,33 @@ func run() error {
 	// Let a code that was just requested finish sending.
 	auth.Wait()
 	return err
+}
+
+// fleetSweepEvery is how often the machine lifecycle runs when the Docker
+// driver is on.
+const fleetSweepEvery = time.Minute
+
+// newFleetDriver returns the Docker Engine driver when PLATFORM_FLEET_DRIVER is
+// "docker", and the driver that refuses every call otherwise.
+func newFleetDriver(f config.Fleet) fleet.Driver {
+	if f.Driver == config.FleetDriverDocker {
+		return fleet.NewDockerDriver(fleet.DockerConfig{})
+	}
+	return fleet.UnavailableDriver{}
+}
+
+// newFleetQueue returns the read-only queue reader only when the Docker driver
+// is on and PLATFORM_FLEET_QUEUE_DSN is set; otherwise the lifecycle sees no
+// queue and stops no machine for idleness. The returned func releases the reader.
+func newFleetQueue(ctx context.Context, f config.Fleet) (fleet.QueueReader, func(), error) {
+	if f.Driver != config.FleetDriverDocker || f.QueueDSN == "" {
+		return fleet.NoQueue{}, func() {}, nil
+	}
+	q, err := fleet.NewPGQueue(ctx, f.QueueDSN)
+	if err != nil {
+		return nil, nil, err
+	}
+	return q, q.Close, nil
 }
 
 // newPlatformMux routes the price-change staff routes to priceChanges. A PUT to

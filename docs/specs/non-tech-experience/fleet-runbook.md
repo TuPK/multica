@@ -8,7 +8,7 @@ Tính năng nằm sau cờ `managed_machine`, mặc định tắt. Chưa cấu h
 
 Đọc trước khi dựng máy chủ thật. Những mục dưới đây là việc mở đã ghi ở [plan-phase2.md](plan-phase2.md); runbook không giải chúng.
 
-- `platform-management/cmd/platform-server/main.go` dựng Fleet với `fleet.UnavailableDriver{}` (không có driver Docker nối vào). Tạo, dừng và gỡ máy qua API hoặc console đều trả 502 cho đến khi driver thật được nối. `Service.Run` và `Sweep` cũng chưa chạy, nên chưa có vòng đời tự động (dừng khi rảnh, xoay token, khởi động lại khi có việc).
+- `platform-management/cmd/platform-server/main.go` chọn driver bằng `PLATFORM_FLEET_DRIVER`. Để trống (mặc định, tắt) thì Fleet dùng `fleet.UnavailableDriver{}`: tạo, dừng và gỡ máy qua API hoặc console trả 502, và `Service.Run` không chạy, nên chưa có vòng đời tự động (dừng khi rảnh, xoay token, khởi động lại khi có việc). Đặt `docker` thì dùng driver Docker Engine và chạy `Service.Run` mỗi phút cho tới khi server tắt; mọi giá trị khác làm việc nạp cấu hình báo lỗi. `PLATFORM_FLEET_QUEUE_DSN` chỉ được đọc khi driver là `docker`. Chưa kiểm với máy chủ chứa máy thật.
 - Route `start` của Fleet chưa cấp token mới (Task 4 D3 chưa nối hết), nên mục 4.3 dưới đây mô tả cách làm đúng khi đã nối.
 - API create của Fleet chưa gọi `Ensure`, chưa kiểm quyền hay trần; `fleet.Entitlement` chưa nối với catalogue (nil nghĩa là có quyền); Fleet chưa đọc cờ `managed_machine`.
 - Hàng đợi vẫn đếm việc chờ theo workspace, chưa lọc theo runtime có `metadata.managed_node`.
@@ -37,6 +37,7 @@ Cấu hình tối thiểu cho Fleet (đặt trong môi trường của `platform
 ```bash
 PLATFORM_FLEET_API_URL=https://api.example.invalid          # địa chỉ công khai của API Delegora, máy khách gọi vào
 PLATFORM_FLEET_GATEWAY_URL=https://gateway.example.invalid  # địa chỉ cổng mô hình máy khách được cấp (tùy chọn)
+PLATFORM_FLEET_DRIVER=docker                                 # để trống = tắt (mặc định); chỉ "docker" được nhận
 PLATFORM_FLEET_MAX_NODES=0                                  # 0 = không tạo máy nào; đặt số tối đa khi sẵn sàng
 PLATFORM_FLEET_TOKEN_TTL=720h                               # từ 1h đến 2160h
 PLATFORM_FLEET_QUEUE_DSN=<chuỗi kết nối chỉ đọc tới CSDL của server>

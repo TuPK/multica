@@ -1,6 +1,8 @@
 package config
 
 import (
+	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -67,6 +69,35 @@ func TestFleetCapDefaultsToZeroAndLoads(t *testing.T) {
 		env["PLATFORM_FLEET_MAX_NODES"] = bad
 		if _, err := load(env); err == nil {
 			t.Errorf("PLATFORM_FLEET_MAX_NODES=%q loaded, want an error", bad)
+		}
+	}
+}
+
+func TestFleetDriverDefaultsOffAndSelectsDocker(t *testing.T) {
+	cfg, err := load(resendEnv())
+	if err != nil || cfg.Fleet.Driver != "" {
+		t.Fatalf("fleet = %+v, err = %v, want no driver", cfg.Fleet, err)
+	}
+	env := resendEnv()
+	env["PLATFORM_FLEET_DRIVER"] = "docker"
+	cfg, err = load(env)
+	if err != nil || cfg.Fleet.Driver != "docker" {
+		t.Fatalf("fleet = %+v, err = %v, want the docker driver", cfg.Fleet, err)
+	}
+}
+
+func TestFleetDriverRejectsOtherValues(t *testing.T) {
+	for _, bad := range []string{"podman", "Docker", "true", "1"} {
+		env := resendEnv()
+		env["PLATFORM_FLEET_DRIVER"] = bad
+		_, err := load(env)
+		if err == nil {
+			t.Errorf("PLATFORM_FLEET_DRIVER=%q loaded, want an error", bad)
+			continue
+		}
+		var ce *Error
+		if !errors.As(err, &ce) || ce.Variable != "PLATFORM_FLEET_DRIVER" || strings.Contains(err.Error(), bad) {
+			t.Errorf("PLATFORM_FLEET_DRIVER=%q: err = %v, want a message naming the variable and not the value", bad, err)
 		}
 	}
 }

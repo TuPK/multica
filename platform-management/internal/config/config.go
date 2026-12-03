@@ -166,7 +166,14 @@ type Fleet struct {
 	// server database, read-only use, to see the task queue. Empty means the
 	// queue cannot be read; the lifecycle then stops no machine for idleness.
 	QueueDSN string
+	// Driver is PLATFORM_FLEET_DRIVER: how machines are run. Empty means no
+	// driver, so a create, stop or removal answers 502 and no sweep runs.
+	// "docker" runs them on the local Docker Engine and starts the sweep.
+	Driver string
 }
+
+// FleetDriverDocker is the one value PLATFORM_FLEET_DRIVER accepts.
+const FleetDriverDocker = "docker"
 
 // Configured reports whether the fleet is on.
 func (f Fleet) Configured() bool { return f.APIURL != "" }
@@ -587,6 +594,12 @@ func loadFleet(get func(string) string, fail func(variable, reason string)) Flee
 		}
 	}
 	f.QueueDSN = get("PLATFORM_FLEET_QUEUE_DSN")
+	switch driver := get("PLATFORM_FLEET_DRIVER"); driver {
+	case "", FleetDriverDocker:
+		f.Driver = driver
+	default:
+		fail("PLATFORM_FLEET_DRIVER", `must be empty or "docker"`)
+	}
 	return f
 }
 
