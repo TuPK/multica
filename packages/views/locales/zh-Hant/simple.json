@@ -52,5 +52,40 @@
     "needs_you": "等待你確認",
     "done": "已完成",
     "cancelled": "已取消"
+  },
+  "tasks": {
+    "title": "我的工作",
+    "empty_title": "尚無工作",
+    "empty_action": "開始一項工作",
+    "load_failed": "無法載入工作清單",
+    "retry": "重試"
+  },
+  "task_detail": {
+    "back_to_tasks": "我的工作",
+    "view_full": "查看完整詳情",
+    "mark_done": "完成",
+    "mark_done_success": "已標記為完成",
+    "mark_done_failed": "無法更新工作狀態",
+    "result_heading": "結果",
+    "no_result_yet": "助手團隊正在處理中,尚未發布新回覆.",
+    "files_heading": "產出檔案",
+    "open_file": "開啟檔案",
+    "failed_title": "暫時未能完成",
+    "failed_retry": "重試",
+    "failed_retry_started": "已重新送出執行",
+    "failed_retry_error": "暫時無法重試",
+    "missing_input_title": "需要補充資訊",
+    "missing_input_label": "補充資訊",
+    "missing_input_placeholder": "請輸入缺少的資訊...",
+    "missing_input_submit": "送出補充",
+    "missing_input_sent": "已送出補充資訊",
+    "revision_label": "要求修改",
+    "revision_placeholder": "請說明需要調整的內容...",
+    "revision_submit": "要求修改",
+    "revision_sent": "已送出修改要求",
+    "comment_failed": "無法送出回覆",
+    "not_found": "找不到此項工作",
+    "load_failed": "無法載入工作詳情",
+    "retry": "重試"
   }
 }

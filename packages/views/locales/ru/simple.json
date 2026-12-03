@@ -52,5 +52,40 @@
     "needs_you": "Ждёт вас",
     "done": "Готово",
     "cancelled": "Отменено"
+  },
+  "tasks": {
+    "title": "Мои дела",
+    "empty_title": "Пока нет дел",
+    "empty_action": "Начать дело",
+    "load_failed": "Не удалось загрузить список дел",
+    "retry": "Повторить"
+  },
+  "task_detail": {
+    "back_to_tasks": "Мои дела",
+    "view_full": "Открыть полностью",
+    "mark_done": "Готово",
+    "mark_done_success": "Отмечено как готовое",
+    "mark_done_failed": "Не удалось обновить дело",
+    "result_heading": "Результат",
+    "no_result_yet": "Команда помощников работает и ещё не оставила ответ.",
+    "files_heading": "Готовые файлы",
+    "open_file": "Открыть файл",
+    "failed_title": "Пока не удалось выполнить",
+    "failed_retry": "Повторить",
+    "failed_retry_started": "Повторный запуск отправлен",
+    "failed_retry_error": "Сейчас не удалось повторить",
+    "missing_input_title": "Нужны дополнительные данные",
+    "missing_input_label": "Дополнительные данные",
+    "missing_input_placeholder": "Укажите недостающие сведения...",
+    "missing_input_submit": "Отправить данные",
+    "missing_input_sent": "Дополнительные данные отправлены",
+    "revision_label": "Попросить исправить",
+    "revision_placeholder": "Опишите, что нужно исправить...",
+    "revision_submit": "Попросить исправить",
+    "revision_sent": "Запрос на правку отправлен",
+    "comment_failed": "Не удалось отправить сообщение",
+    "not_found": "Дело не найдено",
+    "load_failed": "Не удалось загрузить сведения о деле",
+    "retry": "Повторить"
   }
 }

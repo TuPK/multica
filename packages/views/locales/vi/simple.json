@@ -52,5 +52,40 @@
     "needs_you": "Chờ bạn",
     "done": "Xong",
     "cancelled": "Đã hủy"
+  },
+  "tasks": {
+    "title": "Việc của tôi",
+    "empty_title": "Chưa có việc nào",
+    "empty_action": "Bắt đầu một việc",
+    "load_failed": "Không tải được danh sách việc",
+    "retry": "Thử lại"
+  },
+  "task_detail": {
+    "back_to_tasks": "Việc của tôi",
+    "view_full": "Xem đầy đủ",
+    "mark_done": "Xong",
+    "mark_done_success": "Đã đánh dấu xong",
+    "mark_done_failed": "Không thể cập nhật việc",
+    "result_heading": "Kết quả",
+    "no_result_yet": "Đội trợ lý đang xử lý và chưa có phản hồi mới.",
+    "files_heading": "Tệp kết quả",
+    "open_file": "Mở tệp",
+    "failed_title": "Chưa làm được",
+    "failed_retry": "Thử lại",
+    "failed_retry_started": "Đã gửi lại yêu cầu",
+    "failed_retry_error": "Không thể thử lại lúc này",
+    "missing_input_title": "Cần bổ sung thông tin",
+    "missing_input_label": "Thông tin bổ sung",
+    "missing_input_placeholder": "Nhập thông tin còn thiếu...",
+    "missing_input_submit": "Gửi bổ sung",
+    "missing_input_sent": "Đã gửi thông tin bổ sung",
+    "revision_label": "Yêu cầu sửa",
+    "revision_placeholder": "Nhập nội dung bạn muốn đội trợ lý sửa lại...",
+    "revision_submit": "Yêu cầu sửa",
+    "revision_sent": "Đã gửi yêu cầu sửa",
+    "comment_failed": "Không thể gửi phản hồi",
+    "not_found": "Không tìm thấy việc này",
+    "load_failed": "Không tải được chi tiết việc",
+    "retry": "Thử lại"
   }
 }

@@ -52,5 +52,40 @@
     "needs_you": "等待你确认",
     "done": "已完成",
     "cancelled": "已取消"
+  },
+  "tasks": {
+    "title": "我的工作",
+    "empty_title": "暂无工作",
+    "empty_action": "开始一项工作",
+    "load_failed": "无法加载工作列表",
+    "retry": "重试"
+  },
+  "task_detail": {
+    "back_to_tasks": "我的工作",
+    "view_full": "查看完整详情",
+    "mark_done": "完成",
+    "mark_done_success": "已标记为完成",
+    "mark_done_failed": "无法更新工作状态",
+    "result_heading": "结果",
+    "no_result_yet": "助手团队正在处理中,尚未发布新回复.",
+    "files_heading": "产出文件",
+    "open_file": "打开文件",
+    "failed_title": "暂时未能完成",
+    "failed_retry": "重试",
+    "failed_retry_started": "已重新提交执行",
+    "failed_retry_error": "暂时无法重试",
+    "missing_input_title": "需要补充信息",
+    "missing_input_label": "补充信息",
+    "missing_input_placeholder": "请输入缺少的信息...",
+    "missing_input_submit": "发送补充",
+    "missing_input_sent": "已发送补充信息",
+    "revision_label": "要求修改",
+    "revision_placeholder": "请说明需要调整的内容...",
+    "revision_submit": "要求修改",
+    "revision_sent": "已发送修改要求",
+    "comment_failed": "无法发送回复",
+    "not_found": "未找到此项工作",
+    "load_failed": "无法加载工作详情",
+    "retry": "重试"
   }
 }

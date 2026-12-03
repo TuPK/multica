@@ -52,5 +52,40 @@
     "needs_you": "確認待ち",
     "done": "完了",
     "cancelled": "キャンセル"
+  },
+  "tasks": {
+    "title": "自分の作業",
+    "empty_title": "作業はまだありません",
+    "empty_action": "作業を始める",
+    "load_failed": "作業一覧を読み込めませんでした",
+    "retry": "再試行"
+  },
+  "task_detail": {
+    "back_to_tasks": "自分の作業",
+    "view_full": "詳細をすべて見る",
+    "mark_done": "完了",
+    "mark_done_success": "完了にしました",
+    "mark_done_failed": "作業を更新できませんでした",
+    "result_heading": "結果",
+    "no_result_yet": "アシスタントチームが作業中で、まだ返信はありません。",
+    "files_heading": "出力ファイル",
+    "open_file": "ファイルを開く",
+    "failed_title": "完了できませんでした",
+    "failed_retry": "再試行",
+    "failed_retry_started": "再実行を開始しました",
+    "failed_retry_error": "今は再試行できません",
+    "missing_input_title": "追加の情報が必要です",
+    "missing_input_label": "補足情報",
+    "missing_input_placeholder": "不足している情報を入力してください...",
+    "missing_input_submit": "補足を送信",
+    "missing_input_sent": "補足情報を送信しました",
+    "revision_label": "修正を依頼",
+    "revision_placeholder": "修正してほしい内容を入力してください...",
+    "revision_submit": "修正を依頼",
+    "revision_sent": "修正依頼を送信しました",
+    "comment_failed": "メッセージを送信できませんでした",
+    "not_found": "この作業が見つかりません",
+    "load_failed": "作業の詳細を読み込めませんでした",
+    "retry": "再試行"
   }
 }

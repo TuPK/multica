@@ -52,5 +52,40 @@
     "needs_you": "Te espera",
     "done": "Listo",
     "cancelled": "Cancelado"
+  },
+  "tasks": {
+    "title": "Mis tareas",
+    "empty_title": "Aún no hay tareas",
+    "empty_action": "Iniciar una tarea",
+    "load_failed": "No se pudieron cargar tus tareas",
+    "retry": "Reintentar"
+  },
+  "task_detail": {
+    "back_to_tasks": "Mis tareas",
+    "view_full": "Ver todo en detalle",
+    "mark_done": "Listo",
+    "mark_done_success": "Marcada como lista",
+    "mark_done_failed": "No se pudo actualizar la tarea",
+    "result_heading": "Resultado",
+    "no_result_yet": "El equipo de asistentes está trabajando y aún no ha dejado una respuesta.",
+    "files_heading": "Archivos generados",
+    "open_file": "Abrir archivo",
+    "failed_title": "No se pudo completar esta tarea",
+    "failed_retry": "Reintentar",
+    "failed_retry_started": "Reintentando la tarea",
+    "failed_retry_error": "No se pudo reintentar ahora mismo",
+    "missing_input_title": "Falta información",
+    "missing_input_label": "Datos adicionales",
+    "missing_input_placeholder": "Escribe los datos que faltan...",
+    "missing_input_submit": "Enviar datos",
+    "missing_input_sent": "Datos adicionales enviados",
+    "revision_label": "Pedir cambios",
+    "revision_placeholder": "Describe qué te gustaría cambiar...",
+    "revision_submit": "Pedir cambios",
+    "revision_sent": "Solicitud de cambios enviada",
+    "comment_failed": "No se pudo enviar el mensaje",
+    "not_found": "No se encontró esta tarea",
+    "load_failed": "No se pudieron cargar los detalles de la tarea",
+    "retry": "Reintentar"
   }
 }

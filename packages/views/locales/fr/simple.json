@@ -52,5 +52,40 @@
     "needs_you": "À vérifier",
     "done": "Terminé",
     "cancelled": "Annulé"
+  },
+  "tasks": {
+    "title": "Mes tâches",
+    "empty_title": "Aucune tâche pour le moment",
+    "empty_action": "Démarrer une tâche",
+    "load_failed": "Impossible de charger vos tâches",
+    "retry": "Réessayer"
+  },
+  "task_detail": {
+    "back_to_tasks": "Mes tâches",
+    "view_full": "Voir tous les détails",
+    "mark_done": "Terminer",
+    "mark_done_success": "Tâche marquée comme terminée",
+    "mark_done_failed": "Impossible de mettre à jour la tâche",
+    "result_heading": "Résultat",
+    "no_result_yet": "L'équipe d'assistants travaille encore et n'a pas encore publié de réponse.",
+    "files_heading": "Fichiers produits",
+    "open_file": "Ouvrir le fichier",
+    "failed_title": "Impossible de mener cette tâche à bien",
+    "failed_retry": "Réessayer",
+    "failed_retry_started": "Nouvel essai lancé",
+    "failed_retry_error": "Impossible de réessayer pour le moment",
+    "missing_input_title": "Informations manquantes",
+    "missing_input_label": "Informations complémentaires",
+    "missing_input_placeholder": "Saisissez les informations manquantes...",
+    "missing_input_submit": "Envoyer les précisions",
+    "missing_input_sent": "Précisions envoyées",
+    "revision_label": "Demander une modification",
+    "revision_placeholder": "Indiquez ce que vous souhaitez modifier...",
+    "revision_submit": "Demander une modification",
+    "revision_sent": "Demande envoyée",
+    "comment_failed": "Impossible d'envoyer le message",
+    "not_found": "Tâche introuvable",
+    "load_failed": "Impossible de charger le détail de la tâche",
+    "retry": "Réessayer"
   }
 }

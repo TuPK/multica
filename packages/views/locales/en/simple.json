@@ -52,5 +52,40 @@
     "needs_you": "Needs you",
     "done": "Done",
     "cancelled": "Cancelled"
+  },
+  "tasks": {
+    "title": "My tasks",
+    "empty_title": "No tasks yet",
+    "empty_action": "Start a task",
+    "load_failed": "Could not load your tasks",
+    "retry": "Retry"
+  },
+  "task_detail": {
+    "back_to_tasks": "My tasks",
+    "view_full": "View full details",
+    "mark_done": "Done",
+    "mark_done_success": "Marked as done",
+    "mark_done_failed": "Could not update task",
+    "result_heading": "Result",
+    "no_result_yet": "The assistant team is working on this and has not posted a reply yet.",
+    "files_heading": "Output files",
+    "open_file": "Open file",
+    "failed_title": "Could not complete this task",
+    "failed_retry": "Retry",
+    "failed_retry_started": "Retrying task",
+    "failed_retry_error": "Could not retry right now",
+    "missing_input_title": "More information needed",
+    "missing_input_label": "Additional details",
+    "missing_input_placeholder": "Enter the missing details...",
+    "missing_input_submit": "Send details",
+    "missing_input_sent": "Additional details sent",
+    "revision_label": "Request changes",
+    "revision_placeholder": "Describe what you would like changed...",
+    "revision_submit": "Request changes",
+    "revision_sent": "Change request sent",
+    "comment_failed": "Could not send message",
+    "not_found": "Task not found",
+    "load_failed": "Could not load task details",
+    "retry": "Retry"
   }
 }
