@@ -25,6 +25,7 @@ export {
   PLUGINS_V1_FLAG,
   SIMPLE_MODE_FLAG,
   WORKSPACE_GUESTS_FLAG,
+  ZALO_CHANNEL_FLAG,
 } from "./keys";
 export {
   FeatureFlagsProvider,

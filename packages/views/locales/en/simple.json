@@ -8,7 +8,10 @@
     "no_machine_action": "Connect a machine",
     "other_task_title": "Need something else?",
     "other_task_placeholder": "Type or speak what you need...",
-    "other_task_action": "Ask Mika"
+    "other_task_action": "Ask Mika",
+    "zalo_card_title": "Connect Zalo",
+    "zalo_card_description": "Get task updates and reply directly in Zalo",
+    "zalo_card_action": "Connect Zalo"
   },
   "profession_picker": {
     "title": "What do you do?",

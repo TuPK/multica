@@ -9,6 +9,9 @@ import { dingtalkInstallationsOptions } from "@delegora/core/dingtalk";
 import { wecomInstallationsOptions } from "@delegora/core/wecom";
 import { weixinInstallationsOptions } from "@delegora/core/weixin";
 import { telegramInstallationsOptions } from "@delegora/core/telegram";
+import { zaloInstallationsOptions } from "@delegora/core/zalo";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
 import type {
   Agent,
   LarkInstallation,
@@ -17,6 +20,7 @@ import type {
   WecomInstallation,
   TelegramInstallation,
   WeixinInstallation,
+  ZaloInstallation,
 } from "@delegora/core/types";
 import type { ChannelIntegration } from "./settings-navigation";
 
@@ -26,7 +30,8 @@ export type ChannelConnection =
   | { channel: "dingtalk"; installation: DingTalkInstallation }
   | { channel: "wecom"; installation: WecomInstallation }
   | { channel: "telegram"; installation: TelegramInstallation }
-  | { channel: "weixin"; installation: WeixinInstallation };
+  | { channel: "weixin"; installation: WeixinInstallation }
+  | { channel: "zalo"; installation: ZaloInstallation };
 
 export function channelChatLink(
   connection: ChannelConnection,
@@ -53,6 +58,7 @@ export function channelChatLink(
 export function useMessagingChannels() {
   const wsId = useWorkspaceId();
   const { member, userId, role } = useCurrentMember(wsId);
+  const zaloEnabled = useFeatureEnabled(ZALO_CHANNEL_FLAG, false);
   const enabled = !!wsId && !!member;
   const lark = useQuery({ ...larkInstallationsOptions(wsId), enabled });
   const slack = useQuery({ ...slackInstallationsOptions(wsId), enabled });
@@ -60,7 +66,11 @@ export function useMessagingChannels() {
   const wecom = useQuery({ ...wecomInstallationsOptions(wsId), enabled });
   const telegram = useQuery({ ...telegramInstallationsOptions(wsId), enabled });
   const weixin = useQuery({ ...weixinInstallationsOptions(wsId), enabled });
-  const queries = { lark, slack, dingtalk, wecom, telegram, weixin };
+  const zalo = useQuery({
+    ...zaloInstallationsOptions(wsId, enabled && zaloEnabled),
+    enabled: enabled && zaloEnabled,
+  });
+  const queries = { lark, slack, dingtalk, wecom, telegram, weixin, zalo };
   const connections: ChannelConnection[] = [
     ...(lark.data?.installations ?? []).map((installation) => ({
       channel: "lark" as const,
@@ -86,6 +96,12 @@ export function useMessagingChannels() {
       channel: "telegram" as const,
       installation,
     })),
+    ...(zaloEnabled
+      ? (zalo.data?.installations ?? []).map((installation) => ({
+          channel: "zalo" as const,
+          installation,
+        }))
+      : []),
   ].filter(({ installation }) => installation.status === "active");
   const isAdmin = role === "owner" || role === "admin";
   const canManage = (channel: ChannelIntegration, agent: Agent) =>
@@ -94,8 +110,9 @@ export function useMessagingChannels() {
       ((channel === "lark" || channel === "dingtalk" || channel === "weixin") &&
         agent.owner_id === userId));
   const available = (channel: ChannelIntegration) =>
+    (channel !== "zalo" || zaloEnabled) &&
     queries[channel].data?.configured === true &&
     queries[channel].data?.install_supported === true;
 
-  return { wsId, queries, connections, isAdmin, canManage, available };
+  return { wsId, queries, connections, isAdmin, canManage, available, zaloEnabled };
 }

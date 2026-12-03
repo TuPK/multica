@@ -201,6 +201,8 @@
     "./weixin": "./weixin/index.ts",
     "./telegram": "./telegram/index.ts",
     "./telegram/queries": "./telegram/queries.ts",
+    "./zalo": "./zalo/index.ts",
+    "./zalo/queries": "./zalo/queries.ts",
     "./feedback": "./feedback/index.ts",
     "./feedback/mutations": "./feedback/mutations.ts",
     "./realtime": "./realtime/index.ts",

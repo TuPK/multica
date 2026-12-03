@@ -8,7 +8,10 @@
     "no_machine_action": "Conectar equipo",
     "other_task_title": "¿Necesitas otra cosa?",
     "other_task_placeholder": "Escribe o dicta lo que necesitas...",
-    "other_task_action": "Preguntar a Mika"
+    "other_task_action": "Preguntar a Mika",
+    "zalo_card_title": "Conectar Zalo",
+    "zalo_card_description": "Recibe avisos de tareas y responde en Zalo",
+    "zalo_card_action": "Conectar Zalo"
   },
   "profession_picker": {
     "title": "¿A qué te dedicas?",

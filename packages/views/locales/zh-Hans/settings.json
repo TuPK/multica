@@ -2712,5 +2712,11 @@
     "cancel": "取消",
     "toast_joined": "已加入 {{title}}",
     "toast_failed": "加入项目失败。"
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "在 Zalo 中接收任务通知并直接回复。",
+    "bot_token_label": "机器人令牌",
+    "token_rejected_error": "机器人令牌已被 Zalo 拒绝，请使用新令牌重新连接。"
   }
 }

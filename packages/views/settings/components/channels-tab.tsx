@@ -26,7 +26,7 @@ export function ChannelsTab() {
   const { t } = useT("settings");
   const navigation = useNavigation();
   const paths = useWorkspacePaths();
-  const { wsId, queries, connections, isAdmin, available } =
+  const { wsId, queries, connections, isAdmin, available, zaloEnabled } =
     useMessagingChannels();
   const agentsQuery = useQuery(agentListOptions(wsId));
   const agents = agentsQuery.data ?? [];
@@ -47,10 +47,11 @@ export function ChannelsTab() {
       <SettingsCard>
         {CHANNEL_INTEGRATIONS.filter(
           (id) =>
-            isAdmin ||
-            queries[id].data?.configured ||
-            queries[id].isPending ||
-            queries[id].isError,
+            (id !== "zalo" || zaloEnabled) &&
+            (isAdmin ||
+              queries[id].data?.configured ||
+              queries[id].isPending ||
+              queries[id].isError),
         ).map((id) => {
           const query = queries[id];
           const orphaned =
@@ -135,6 +136,19 @@ export function ChannelsTab() {
                     {t(($) => $.channels.unavailable)}
                   </span>
                 ) : null}
+                {id === "zalo" &&
+                connections.some(
+                  (entry) =>
+                    entry.channel === "zalo" &&
+                    entry.installation.error === "token_rejected",
+                ) ? (
+                  <span
+                    role="alert"
+                    className="text-caption text-destructive"
+                  >
+                    {t(($) => $.zalo.token_rejected_error)}
+                  </span>
+                ) : null}
               </div>
               {query.isError ? (
                 <Button
@@ -183,6 +197,7 @@ export function ChannelsTab() {
               {t(($) => $.wecom.section_title)},{" "}
               {t(($) => $.telegram.section_title)},{" "}
               {t(($) => $.weixin.section_title)}
+              {zaloEnabled ? `, ${t(($) => $.zalo.section_title)}` : ""}
             </span>
             <span className="text-muted-foreground">
               {t(($) => $.channels.admin_only)}

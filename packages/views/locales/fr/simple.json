@@ -8,7 +8,10 @@
     "no_machine_action": "Connecter un ordinateur",
     "other_task_title": "Besoin d'autre chose ?",
     "other_task_placeholder": "Écrivez ou dictez votre demande...",
-    "other_task_action": "Demander à Mika"
+    "other_task_action": "Demander à Mika",
+    "zalo_card_title": "Connecter Zalo",
+    "zalo_card_description": "Recevez les mises à jour et répondez sur Zalo",
+    "zalo_card_action": "Connecter Zalo"
   },
   "profession_picker": {
     "title": "Quel est votre métier ?",

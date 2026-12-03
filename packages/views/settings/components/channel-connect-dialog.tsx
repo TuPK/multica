@@ -28,6 +28,7 @@ import { useMessagingChannels } from "./use-messaging-channels";
 import { LarkChannelAuthorization } from "./lark-channel-authorization";
 import { WecomChannelAuthorization } from "./wecom-channel-authorization";
 import { WeixinChannelAuthorization } from "./weixin-channel-authorization";
+import { ZaloConnectSteps } from "../../zalo";
 
 export function ChannelConnectDialog({
   agents,
@@ -83,7 +84,7 @@ function ChannelConnectSteps({
   onBusyChange: (busy: boolean) => void;
 }) {
   const { t, i18n } = useT("settings");
-  const { wsId, queries, connections, isAdmin, canManage, available } =
+  const { wsId, queries, connections, isAdmin, canManage, available, zaloEnabled } =
     useMessagingChannels();
   const [agentId, setAgentId] = useState(initialAgent?.id ?? "");
   const [channel, setChannel] = useState<ChannelIntegration | undefined>(
@@ -169,7 +170,9 @@ function ChannelConnectSteps({
             >
               <Label>{t(($) => $.channels.platform_label)}</Label>
               {CHANNEL_INTEGRATIONS.filter(
-                (id) => queries[id].data?.configured || isAdmin,
+                (id) =>
+                  (id !== "zalo" || zaloEnabled) &&
+                  (queries[id].data?.configured || isAdmin),
               )
                 .filter((id) => !connected(id))
                 .map((id) => {
@@ -229,7 +232,7 @@ function ChannelConnectSteps({
         </>
       ) : (
         <>
-          {channel === "weixin" ? null : (
+          {channel === "weixin" || channel === "zalo" ? null : (
             <Button variant="link" className="w-fit p-0" onClick={openGuide}>
               {t(($) => $.channels.setup_guide)}
             </Button>
@@ -275,6 +278,13 @@ function ChannelConnectSteps({
               onOpenGuide={openGuide}
               onClose={onClose}
             />
+          ) : channel === "zalo" ? (
+            <ZaloConnectSteps
+              wsId={wsId}
+              agentId={agent.id}
+              onClose={onClose}
+              onBusyChange={onBusyChange}
+            />
           ) : scanWecom ? (
             <WecomChannelAuthorization
               wsId={wsId}
@@ -303,7 +313,7 @@ function ChannelCredentials({
   onClose,
   onBusyChange,
 }: {
-  channel: Exclude<ChannelIntegration, "lark" | "weixin">;
+  channel: Exclude<ChannelIntegration, "lark" | "weixin" | "zalo">;
   wsId: string;
   agentId: string;
   onClose: () => void;

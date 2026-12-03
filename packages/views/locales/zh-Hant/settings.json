@@ -2712,5 +2712,11 @@
     "cancel": "取消",
     "toast_joined": "已加入 {{title}}",
     "toast_failed": "加入專案失敗。"
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "在 Zalo 中接收任務通知並直接回覆。",
+    "bot_token_label": "機器人權杖",
+    "token_rejected_error": "機器人權杖已被 Zalo 拒絕，請使用新權杖重新連線。"
   }
 }

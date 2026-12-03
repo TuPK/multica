@@ -403,6 +403,12 @@ export type {
   RedeemTelegramBindingTokenResponse,
 } from "./telegram";
 export type {
+  ZaloInstallation,
+  ListZaloInstallationsResponse,
+  RegisterZaloRequest,
+  RedeemZaloBindingTokenResponse,
+} from "../zalo/schema";
+export type {
   Autopilot,
   AutopilotStatus,
   AutopilotExecutionMode,

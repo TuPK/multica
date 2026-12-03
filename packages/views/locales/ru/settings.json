@@ -2781,5 +2781,11 @@
       "forbidden": "You do not have permission to request a quota increase.",
       "submit_failed": "Could not submit the quota increase request."
     }
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Получайте уведомления о задачах и отвечайте прямо в Zalo.",
+    "bot_token_label": "Токен бота",
+    "token_rejected_error": "Токен бота отклонён Zalo. Подключите заново с новым токеном."
   }
 }

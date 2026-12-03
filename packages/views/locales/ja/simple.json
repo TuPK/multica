@@ -8,7 +8,10 @@
     "no_machine_action": "パソコンを接続",
     "other_task_title": "別の作業が必要ですか？",
     "other_task_placeholder": "必要な作業を入力または音声で伝えてください...",
-    "other_task_action": "Mika に相談"
+    "other_task_action": "Mika に相談",
+    "zalo_card_title": "Zaloを接続",
+    "zalo_card_description": "Zaloでタスク通知を受け取り返信する",
+    "zalo_card_action": "Zaloを接続"
   },
   "profession_picker": {
     "title": "ご職業をお選びください",

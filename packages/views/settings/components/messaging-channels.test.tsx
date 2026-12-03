@@ -9,6 +9,8 @@ import {
   AgentChannelsSection,
   AgentChannelLinks,
 } from "../../agents/components/agent-channels-section";
+import { configStore } from "@delegora/core/config";
+import { ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
 import { ChannelsTab } from "./channels-tab";
 import { ChannelConnectDialog } from "./channel-connect-dialog";
 
@@ -58,6 +60,7 @@ vi.mock("@delegora/core/api", async (original) => ({
       "listWecomInstallations",
       "listTelegramInstallations",
       "listWeixinInstallations",
+      "listZaloInstallations",
       "beginWeixinLogin",
       "pollWeixinLogin",
       "cancelWeixinLogin",
@@ -65,12 +68,14 @@ vi.mock("@delegora/core/api", async (original) => ({
       "registerDingTalkBYO",
       "registerWecomBYO",
       "registerTelegramBot",
+      "registerZaloBot",
       "deleteLarkInstallation",
       "deleteSlackInstallation",
       "deleteDingTalkInstallation",
       "deleteWecomInstallation",
       "deleteTelegramInstallation",
       "deleteWeixinInstallation",
+      "deleteZaloInstallation",
       "listAgentDingTalkGroups",
       "listAgents",
       "beginLarkInstall",
@@ -680,5 +685,34 @@ describe("workspace overview", () => {
     expect(
       screen.getByRole("button", { name: "Scan again" }),
     ).toBeInTheDocument();
+  });
+
+  it("hides Zalo completely when zalo_channel flag is off", async () => {
+    configStore.getState().setFeatureFlags({ [ZALO_CHANNEL_FLAG]: false });
+    show(<ChannelsTab />);
+    expect(await screen.findByText("Telegram")).toBeInTheDocument();
+    expect(screen.queryByText("Zalo")).not.toBeInTheDocument();
+    expect(api.listZaloInstallations).not.toHaveBeenCalled();
+  });
+
+  it("shows Zalo row and 3-step connect dialog when zalo_channel flag is on", async () => {
+    configStore.getState().setFeatureFlags({ [ZALO_CHANNEL_FLAG]: true });
+    vi.mocked(api.listZaloInstallations).mockResolvedValue(listing([]) as never);
+    show(<ChannelsTab />);
+
+    expect(await screen.findByText("Zalo")).toBeInTheDocument();
+    const connectButtons = await screen.findAllByRole("button", {
+      name: "Connect",
+    });
+    expect(connectButtons).toHaveLength(7);
+
+    fireEvent.click(connectButtons[6]!);
+    fireEvent.change(await screen.findByLabelText("Agent"), {
+      target: { value: "agent-1" },
+    });
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Zalo" }));
+    expect(await screen.findByTestId("zalo-step-1")).toBeInTheDocument();
+    expect(screen.getByTestId("zalo-infrastructure-notice")).toBeInTheDocument();
   });
 });

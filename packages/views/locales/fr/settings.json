@@ -2735,5 +2735,11 @@
     "cancel": "Annuler",
     "toast_joined": "Vous avez rejoint {{title}}",
     "toast_failed": "Impossible de rejoindre le projet."
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Recevez les mises à jour des tâches et répondez directement sur Zalo.",
+    "bot_token_label": "Jeton du bot",
+    "token_rejected_error": "Le jeton du bot a été refusé par Zalo. Reconnectez-le avec un nouveau jeton."
   }
 }

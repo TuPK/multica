@@ -8,7 +8,10 @@
     "no_machine_action": "連接電腦",
     "other_task_title": "需要處理其他事務？",
     "other_task_placeholder": "輸入或說出你需要的事...",
-    "other_task_action": "詢問 Mika"
+    "other_task_action": "詢問 Mika",
+    "zalo_card_title": "連線 Zalo",
+    "zalo_card_description": "在 Zalo 中接收任務通知並回覆",
+    "zalo_card_action": "連線 Zalo"
   },
   "profession_picker": {
     "title": "你的職業是什麼？",

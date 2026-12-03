@@ -2735,5 +2735,11 @@
     "cancel": "Cancelar",
     "toast_joined": "Te uniste a {{title}}",
     "toast_failed": "No se pudo unir al proyecto."
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Recibe avisos de tareas y responde directamente en Zalo.",
+    "bot_token_label": "Token del bot",
+    "token_rejected_error": "Zalo rechazó el token del bot. Vuelve a conectar con un token nuevo."
   }
 }

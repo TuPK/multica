@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "Open in new tab"
+  },
+  "zalo_bind": {
+    "page_title": "Link your Zalo account",
+    "unavailable": "Zalo channel is not available in this workspace.",
+    "redeeming": "Linking your account...",
+    "needs_auth_description": "Sign in to connect your Zalo account to your Delegora account.",
+    "sign_in": "Sign in",
+    "done_title": "Account linked",
+    "done_description": "Your next message to the bot in Zalo will go straight to the agent. You can close this tab.",
+    "error_title": "Couldn't complete the link",
+    "error_admin_hint": "If this keeps happening, message the bot again in Zalo to get a fresh link.",
+    "error_missing_token": "The link is missing its token. Message the bot again in Zalo to get a new one.",
+    "error_expired": "This link is invalid or expired (links are valid for 15 minutes). Message the bot again to get a new one.",
+    "error_already_bound": "This Zalo account is already linked to another Delegora account. Unlink it from that account first before linking it here.",
+    "error_not_member": "You're signed in to a Delegora account that isn't a member of this workspace.",
+    "error_unknown": "Something went wrong. Try again, and if the problem persists, contact the workspace admin."
+  },
+  "zalo_connect": {
+    "step_1_title": "1. Create a bot in Zalo",
+    "step_1_description": "Open Zalo, search for \"Zalo Bot Manager\", create a bot, and copy its bot token.",
+    "step_2_title": "2. Paste the bot token",
+    "bot_token_label": "Bot token",
+    "bot_token_placeholder": "Paste your bot token from Zalo Bot Manager",
+    "infrastructure_notice": "Messages sent and received here pass through Zalo's infrastructure.",
+    "connect_action": "Connect",
+    "connecting": "Connecting...",
+    "connect_failed": "Could not connect this Zalo bot.",
+    "connect_success": "Zalo bot connected",
+    "step_3_title": "3. Link your Zalo account",
+    "step_3_description": "Open your bot in Zalo and send any message. The bot will reply with a one-time link (valid for 15 minutes) to finish linking your account.",
+    "step_3_connected_bot": "Bot {{name}} is ready.",
+    "link_token_label": "Link token",
+    "link_token_placeholder": "Paste the link token from the bot (optional)",
+    "link_action": "Link account",
+    "linking": "Linking...",
+    "link_done": "Your Zalo account is linked.",
+    "link_failed": "Could not link your Zalo account. Check the token and try again.",
+    "close": "Close"
   }
 }

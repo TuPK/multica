@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "Ouvrir dans un nouvel onglet"
+  },
+  "zalo_bind": {
+    "page_title": "Lier votre compte Zalo",
+    "unavailable": "Le canal Zalo n'est pas disponible dans cet espace de travail.",
+    "redeeming": "Liaison de votre compte...",
+    "needs_auth_description": "Connectez-vous pour lier votre compte Zalo à votre compte Delegora.",
+    "sign_in": "Se connecter",
+    "done_title": "Compte lié",
+    "done_description": "Votre prochain message au bot sur Zalo ira directement à l'agent. Vous pouvez fermer cet onglet.",
+    "error_title": "Impossible de finaliser la liaison",
+    "error_admin_hint": "Si le problème persiste, envoyez un nouveau message au bot sur Zalo pour obtenir un lien récent.",
+    "error_missing_token": "Le jeton est absent du lien. Envoyez un message au bot sur Zalo pour en obtenir un nouveau.",
+    "error_expired": "Ce lien est invalide ou expiré (valide 15 minutes). Envoyez un message au bot pour en obtenir un nouveau.",
+    "error_already_bound": "Ce compte Zalo est déjà lié à un autre compte Delegora. Dissociez-le d'abord là-bas.",
+    "error_not_member": "Vous êtes connecté à un compte Delegora qui n'est pas membre de cet espace de travail.",
+    "error_unknown": "Une erreur est survenue. Réessayez, et si le problème persiste, contactez l'administrateur."
+  },
+  "zalo_connect": {
+    "step_1_title": "1. Créer un bot sur Zalo",
+    "step_1_description": "Ouvrez Zalo, recherchez \"Zalo Bot Manager\", créez un bot et copiez son jeton.",
+    "step_2_title": "2. Coller le jeton du bot",
+    "bot_token_label": "Jeton du bot",
+    "bot_token_placeholder": "Collez votre jeton depuis Zalo Bot Manager",
+    "infrastructure_notice": "Les messages envoyés et reçus ici transitent par l'infrastructure de Zalo.",
+    "connect_action": "Connecter",
+    "connecting": "Connexion...",
+    "connect_failed": "Impossible de connecter ce bot Zalo.",
+    "connect_success": "Bot Zalo connecté",
+    "step_3_title": "3. Lier votre compte Zalo",
+    "step_3_description": "Ouvrez votre bot sur Zalo et envoyez un message. Le bot répondra avec un lien à usage unique (valide 15 minutes) pour lier votre compte.",
+    "step_3_connected_bot": "Le bot {{name}} est prêt.",
+    "link_token_label": "Jeton de liaison",
+    "link_token_placeholder": "Collez le jeton de liaison du bot (facultatif)",
+    "link_action": "Lier le compte",
+    "linking": "Liaison...",
+    "link_done": "Votre compte Zalo est lié.",
+    "link_failed": "Impossible de lier votre compte Zalo. Vérifiez le jeton et réessayez.",
+    "close": "Fermer"
   }
 }

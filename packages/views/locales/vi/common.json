@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "Mở trong tab mới"
+  },
+  "zalo_bind": {
+    "page_title": "Liên kết tài khoản Zalo",
+    "unavailable": "Kênh Zalo chưa được bật cho không gian làm việc này.",
+    "redeeming": "Đang liên kết tài khoản...",
+    "needs_auth_description": "Đăng nhập để liên kết tài khoản Zalo với tài khoản Delegora của bạn.",
+    "sign_in": "Đăng nhập",
+    "done_title": "Đã liên kết tài khoản",
+    "done_description": "Tin nhắn tiếp theo bạn gửi cho bot trên Zalo sẽ đi thẳng đến trợ lý. Bạn có thể đóng tab này.",
+    "error_title": "Không thể hoàn tất liên kết",
+    "error_admin_hint": "Nếu vẫn lỗi, hãy nhắn lại cho bot trên Zalo để nhận liên kết mới.",
+    "error_missing_token": "Liên kết bị thiếu mã. Hãy nhắn lại cho bot trên Zalo để lấy liên kết mới.",
+    "error_expired": "Liên kết không hợp lệ hoặc đã hết hạn (mỗi liên kết chỉ dùng trong 15 phút). Hãy nhắn lại cho bot để lấy liên kết mới.",
+    "error_already_bound": "Tài khoản Zalo này đã liên kết với một tài khoản Delegora khác. Hãy gỡ liên kết bên đó trước.",
+    "error_not_member": "Tài khoản Delegora bạn đang đăng nhập không thuộc không gian làm việc này.",
+    "error_unknown": "Có lỗi xảy ra. Hãy thử lại, hoặc liên hệ quản trị viên nếu lỗi tiếp tục."
+  },
+  "zalo_connect": {
+    "step_1_title": "1. Tạo bot trên Zalo",
+    "step_1_description": "Mở Zalo, tìm \"Zalo Bot Manager\", tạo bot mới rồi sao chép mã bot.",
+    "step_2_title": "2. Dán mã bot",
+    "bot_token_label": "Mã bot",
+    "bot_token_placeholder": "Dán mã bot từ Zalo Bot Manager",
+    "infrastructure_notice": "Tin nhắn gửi và nhận qua kênh này sẽ đi qua hạ tầng của Zalo.",
+    "connect_action": "Kết nối",
+    "connecting": "Đang kết nối...",
+    "connect_failed": "Không thể kết nối bot Zalo này.",
+    "connect_success": "Đã kết nối bot Zalo",
+    "step_3_title": "3. Liên kết tài khoản Zalo",
+    "step_3_description": "Mở bot trên Zalo và nhắn một tin bất kỳ. Bot sẽ trả về liên kết dùng một lần (có hạn 15 phút) để liên kết tài khoản.",
+    "step_3_connected_bot": "Bot {{name}} đã sẵn sàng.",
+    "link_token_label": "Mã liên kết",
+    "link_token_placeholder": "Dán mã liên kết từ bot (tùy chọn)",
+    "link_action": "Liên kết tài khoản",
+    "linking": "Đang liên kết...",
+    "link_done": "Đã liên kết tài khoản Zalo của bạn.",
+    "link_failed": "Không thể liên kết tài khoản Zalo. Hãy kiểm tra lại mã và thử lại.",
+    "close": "Đóng"
   }
 }

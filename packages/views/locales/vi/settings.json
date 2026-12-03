@@ -2712,5 +2712,11 @@
     "cancel": "Hủy",
     "toast_joined": "Bạn đã tham gia {{title}}",
     "toast_failed": "Không thể tham gia dự án."
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Nhận thông báo việc và trả lời trực tiếp trên Zalo.",
+    "bot_token_label": "Mã bot",
+    "token_rejected_error": "Mã bot đã bị Zalo từ chối. Hãy kết nối lại bằng mã mới."
   }
 }

@@ -8,7 +8,10 @@
     "no_machine_action": "Kết nối máy",
     "other_task_title": "Bạn cần việc khác?",
     "other_task_placeholder": "Nhập hoặc nói việc bạn cần...",
-    "other_task_action": "Hỏi Mika"
+    "other_task_action": "Hỏi Mika",
+    "zalo_card_title": "Kết nối Zalo",
+    "zalo_card_description": "Nhận thông báo việc và trả lời ngay trên Zalo",
+    "zalo_card_action": "Kết nối Zalo"
   },
   "profession_picker": {
     "title": "Bạn làm nghề gì?",

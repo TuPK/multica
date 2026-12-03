@@ -144,5 +144,43 @@
     "unknown": "Este servidor no ha confirmado sus ajustes de conexión. Pide a tu administrador que actualice el servidor.",
     "incomplete": "Los ajustes de conexión están incompletos. Pide a tu administrador que configure las URL públicas de este servidor."
   },
-  "more_actions": "Más acciones"
+  "more_actions": "Más acciones",
+  "zalo_bind": {
+    "page_title": "Vincular tu cuenta de Zalo",
+    "unavailable": "El canal de Zalo no está disponible en este espacio de trabajo.",
+    "redeeming": "Vinculando tu cuenta...",
+    "needs_auth_description": "Inicia sesión para conectar tu cuenta de Zalo con tu cuenta de Delegora.",
+    "sign_in": "Iniciar sesión",
+    "done_title": "Cuenta vinculada",
+    "done_description": "Tu próximo mensaje al bot en Zalo irá directamente al agente. Puedes cerrar esta pestaña.",
+    "error_title": "No se pudo completar la vinculación",
+    "error_admin_hint": "Si sigue ocurriendo, escribe de nuevo al bot en Zalo para obtener un enlace nuevo.",
+    "error_missing_token": "Al enlace le falta el token. Escribe de nuevo al bot en Zalo para obtener uno nuevo.",
+    "error_expired": "Este enlace no es válido o ha expirado (los enlaces duran 15 minutos). Escribe de nuevo al bot para obtener uno nuevo.",
+    "error_already_bound": "Esta cuenta de Zalo ya está vinculada a otra cuenta de Delegora. Desvincúlala primero allí.",
+    "error_not_member": "Has iniciado sesión en una cuenta de Delegora que no es miembro de este espacio de trabajo.",
+    "error_unknown": "Algo salió mal. Inténtalo de nuevo y, si el problema continúa, contacta al administrador."
+  },
+  "zalo_connect": {
+    "step_1_title": "1. Crea un bot en Zalo",
+    "step_1_description": "Abre Zalo, busca \"Zalo Bot Manager\", crea un bot y copia su token.",
+    "step_2_title": "2. Pega el token del bot",
+    "bot_token_label": "Token del bot",
+    "bot_token_placeholder": "Pega el token de Zalo Bot Manager",
+    "infrastructure_notice": "Los mensajes enviados y recibidos aquí pasan por la infraestructura de Zalo.",
+    "connect_action": "Conectar",
+    "connecting": "Conectando...",
+    "connect_failed": "No se pudo conectar este bot de Zalo.",
+    "connect_success": "Bot de Zalo conectado",
+    "step_3_title": "3. Vincula tu cuenta de Zalo",
+    "step_3_description": "Abre tu bot en Zalo y envía cualquier mensaje. El bot responderá con un enlace de un solo uso (válido por 15 minutos) para vincular tu cuenta.",
+    "step_3_connected_bot": "El bot {{name}} está listo.",
+    "link_token_label": "Token de vinculación",
+    "link_token_placeholder": "Pega el token de vinculación del bot (opcional)",
+    "link_action": "Vincular cuenta",
+    "linking": "Vinculando...",
+    "link_done": "Tu cuenta de Zalo está vinculada.",
+    "link_failed": "No se pudo vincular tu cuenta de Zalo. Verifica el token e inténtalo de nuevo.",
+    "close": "Cerrar"
+  }
 }

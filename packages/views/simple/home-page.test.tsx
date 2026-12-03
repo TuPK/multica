@@ -3,6 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { configStore } from "@delegora/core/config";
+import { ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
 import { paths } from "@delegora/core/paths";
 import type { User } from "@delegora/core/types";
 import { NavigationProvider, type NavigationAdapter } from "../navigation";
@@ -17,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   listIssues: vi.fn(),
   listIssueStatuses: vi.fn(),
   listChatSessions: vi.fn(),
+  listZaloInstallations: vi.fn(),
   push: vi.fn(),
   setUser: vi.fn(),
   chatSetOpen: vi.fn(),
@@ -38,6 +41,7 @@ vi.mock("@delegora/core/api", () => ({
     listIssues: mocks.listIssues,
     listIssueStatuses: mocks.listIssueStatuses,
     listChatSessions: mocks.listChatSessions,
+    listZaloInstallations: mocks.listZaloInstallations,
   },
 }));
 
@@ -147,6 +151,13 @@ function renderHome() {
 
 describe("HomePage", () => {
   beforeEach(() => {
+    configStore.getState().setFeatureFlags({});
+    mocks.listZaloInstallations.mockReset();
+    mocks.listZaloInstallations.mockResolvedValue({
+      installations: [],
+      configured: true,
+      install_supported: true,
+    });
     mocks.floatingChatEnabled = true;
     mocks.user = makeUser({
       onboarding_questionnaire: { role: "teacher" },
@@ -268,5 +279,60 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Tìm tư liệu bài giảng có nguồn")).toBeInTheDocument();
     expect(screen.getByText("Soạn thông báo chung cho phụ huynh")).toBeInTheDocument();
+  });
+
+  it("hides the Zalo card when zalo_channel flag is off", async () => {
+    configStore.getState().setFeatureFlags({ [ZALO_CHANNEL_FLAG]: false });
+    renderHome();
+
+    expect(
+      await screen.findByText("Ra đề kiểm tra kèm ma trận và đáp án"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("simple-zalo-card")).not.toBeInTheDocument();
+    expect(mocks.listZaloInstallations).not.toHaveBeenCalled();
+  });
+
+  it("shows one Connect Zalo card when zalo_channel is on and workspace is not connected", async () => {
+    configStore.getState().setFeatureFlags({ [ZALO_CHANNEL_FLAG]: true });
+    mocks.listZaloInstallations.mockResolvedValue({
+      installations: [],
+      configured: true,
+      install_supported: true,
+    });
+    renderHome();
+
+    const card = await screen.findByTestId("simple-zalo-card");
+    expect(card).toBeInTheDocument();
+    expect(screen.getAllByTestId("simple-zalo-card")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kết nối Zalo" }));
+    expect(await screen.findByTestId("zalo-step-1")).toBeInTheDocument();
+  });
+
+  it("hides the Connect Zalo card when workspace already has an active Zalo installation", async () => {
+    configStore.getState().setFeatureFlags({ [ZALO_CHANNEL_FLAG]: true });
+    mocks.listZaloInstallations.mockResolvedValue({
+      installations: [
+        {
+          id: "inst-1",
+          workspace_id: "ws-1",
+          agent_id: "mika-1",
+          bot_id: "b-1",
+          bot_name: "Mika",
+          mode: "polling",
+          installer_user_id: "u-1",
+          status: "active",
+          installed_at: "",
+          created_at: "",
+          updated_at: "",
+        },
+      ],
+      configured: true,
+      install_supported: true,
+    });
+    renderHome();
+
+    await waitFor(() => expect(mocks.listZaloInstallations).toHaveBeenCalled());
+    expect(screen.queryByTestId("simple-zalo-card")).not.toBeInTheDocument();
   });
 });

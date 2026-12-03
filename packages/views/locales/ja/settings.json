@@ -2712,5 +2712,11 @@
     "cancel": "キャンセル",
     "toast_joined": "{{title}} に参加しました",
     "toast_failed": "プロジェクトに参加できませんでした。"
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Zaloでタスク通知を受け取り、直接返信します。",
+    "bot_token_label": "ボットトークン",
+    "token_rejected_error": "ボットトークンがZaloに拒否されました。新しいトークンで再接続してください。"
   }
 }

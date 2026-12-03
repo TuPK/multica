@@ -2712,5 +2712,11 @@
     "cancel": "취소",
     "toast_joined": "{{title}}에 참여했습니다",
     "toast_failed": "프로젝트에 참여하지 못했습니다."
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Zalo에서 작업 알림을 받고 바로 답장합니다.",
+    "bot_token_label": "봇 토큰",
+    "token_rejected_error": "Zalo에서 봇 토큰이 거부되었습니다. 새 토큰으로 다시 연결하세요."
   }
 }

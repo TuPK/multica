@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "新しいタブで開く"
+  },
+  "zalo_bind": {
+    "page_title": "Zaloアカウントを連携",
+    "unavailable": "このワークスペースではZaloチャンネルを利用できません。",
+    "redeeming": "アカウントを連携しています...",
+    "needs_auth_description": "ZaloアカウントをDelegoraアカウントに接続するにはサインインしてください。",
+    "sign_in": "サインイン",
+    "done_title": "アカウントを連携しました",
+    "done_description": "Zaloのボットへの次のメッセージはエージェントに直接届きます。このタブは閉じてもかまいません。",
+    "error_title": "連携を完了できませんでした",
+    "error_admin_hint": "解決しない場合は、Zaloでボットにもう一度メッセージを送り、新しいリンクを取得してください。",
+    "error_missing_token": "リンクにトークンが含まれていません。Zaloでボットに再度メッセージを送ってください。",
+    "error_expired": "このリンクは無効か期限切れです（有効期限は15分です）。ボットに再度メッセージを送って新しいリンクを取得してください。",
+    "error_already_bound": "このZaloアカウントはすでに別のDelegoraアカウントに連携されています。先にそちらの連携を解除してください。",
+    "error_not_member": "サインイン中のDelegoraアカウントはこのワークスペースのメンバーではありません。",
+    "error_unknown": "エラーが発生しました。もう一度お試しいただき、問題が続く場合は管理者にお問い合わせください。"
+  },
+  "zalo_connect": {
+    "step_1_title": "1. Zaloでボットを作成",
+    "step_1_description": "Zaloを開き、「Zalo Bot Manager」を検索してボットを作成し、ボットトークンをコピーします。",
+    "step_2_title": "2. ボットトークンを貼り付け",
+    "bot_token_label": "ボットトークン",
+    "bot_token_placeholder": "Zalo Bot Managerのボットトークンを貼り付け",
+    "infrastructure_notice": "ここで送受信されるメッセージはZaloのインフラストラクチャを経由します。",
+    "connect_action": "接続",
+    "connecting": "接続中...",
+    "connect_failed": "このZaloボットを接続できませんでした。",
+    "connect_success": "Zaloボットを接続しました",
+    "step_3_title": "3. Zaloアカウントを連携",
+    "step_3_description": "Zaloでボットを開いてメッセージを送信すると、アカウント連携用のワンタイムリンク（有効期限15分）が返されます。",
+    "step_3_connected_bot": "ボット {{name}} の準備ができました。",
+    "link_token_label": "連携トークン",
+    "link_token_placeholder": "ボットからの連携トークンを貼り付け（任意）",
+    "link_action": "アカウントを連携",
+    "linking": "連携中...",
+    "link_done": "Zaloアカウントが連携されました。",
+    "link_failed": "Zaloアカウントを連携できませんでした。トークンを確認してもう一度お試しください。",
+    "close": "閉じる"
   }
 }

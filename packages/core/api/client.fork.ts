@@ -3,6 +3,18 @@
 // reach the transport through the protected members declared below, which ApiClient provides.
 import type { WeixinLogin } from "../types/weixin";
 import { WeixinLoginSchema, INVALID_WEIXIN_LOGIN } from "../weixin/schema";
+import {
+  EMPTY_LIST_ZALO_INSTALLATIONS_RESPONSE,
+  EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE,
+  EMPTY_ZALO_INSTALLATION,
+  ListZaloInstallationsResponseSchema,
+  RedeemZaloBindingTokenResponseSchema,
+  ZaloInstallationSchema,
+  type ListZaloInstallationsResponse,
+  type RedeemZaloBindingTokenResponse,
+  type RegisterZaloRequest,
+  type ZaloInstallation,
+} from "../zalo/schema";
 import { AcceptConsentsResponseSchema, EMPTY_ACCEPT_CONSENTS_RESPONSE, EMPTY_REVOKE_ALL_SESSIONS_RESPONSE, RevokeAllSessionsResponseSchema, type AcceptConsentItem, type AcceptConsentsResponse, type RevokeAllSessionsResponse } from "../account/schema";
 import { AccountDeletionCanceledSchema, AccountDeletionPreviewSchema, AccountDeletionScheduledSchema, EMPTY_ACCOUNT_DELETION_CANCELED, EMPTY_ACCOUNT_DELETION_PREVIEW, EMPTY_ACCOUNT_DELETION_SCHEDULED, type AccountDeletionCanceled, type AccountDeletionPreview, type AccountDeletionScheduled } from "../account/deletion-schema";
 import { AuditEventPageSchema, EMPTY_AUDIT_EVENT_PAGE, type AuditEventPage } from "../audit/schema";
@@ -1962,6 +1974,62 @@ export abstract class ForkApiMethods {
     await this.fetch(`/api/workspaces/${workspaceId}/telegram/installations/${installationId}`, {
       method: "DELETE",
     });
+  }
+  async listZaloInstallations(
+    workspaceId: string,
+  ): Promise<ListZaloInstallationsResponse> {
+    const raw = await this.fetch<unknown>(
+      `/api/workspaces/${workspaceId}/zalo/installations`,
+    );
+    return parseWithFallback(
+      raw,
+      ListZaloInstallationsResponseSchema,
+      EMPTY_LIST_ZALO_INSTALLATIONS_RESPONSE,
+      { endpoint: "GET /api/workspaces/:id/zalo/installations" },
+    );
+  }
+  async registerZaloBot(
+    workspaceId: string,
+    agentId: string,
+    body: RegisterZaloRequest,
+  ): Promise<ZaloInstallation> {
+    const search = new URLSearchParams({ agent_id: agentId });
+    const raw = await this.fetch<unknown>(
+      `/api/workspaces/${workspaceId}/zalo/install?${search.toString()}`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
+    return parseWithFallback(
+      raw,
+      ZaloInstallationSchema,
+      EMPTY_ZALO_INSTALLATION,
+      { endpoint: "POST /api/workspaces/:id/zalo/install" },
+    );
+  }
+  async deleteZaloInstallation(
+    workspaceId: string,
+    installationId: string,
+  ): Promise<void> {
+    await this.fetch(
+      `/api/workspaces/${workspaceId}/zalo/installations/${installationId}`,
+      { method: "DELETE" },
+    );
+  }
+  async redeemZaloBindingToken(
+    token: string,
+  ): Promise<RedeemZaloBindingTokenResponse> {
+    const raw = await this.fetch<unknown>("/api/zalo/binding/redeem", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    });
+    return parseWithFallback(
+      raw,
+      RedeemZaloBindingTokenResponseSchema,
+      EMPTY_REDEEM_ZALO_BINDING_TOKEN_RESPONSE,
+      { endpoint: "POST /api/zalo/binding/redeem" },
+    );
   }
   // The Secretary's digest and briefs
   async getCompanyDigest(params?: DigestParams): Promise<Digest> {

@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "在新標籤頁開啟"
+  },
+  "zalo_bind": {
+    "page_title": "綁定你的 Zalo 帳號",
+    "unavailable": "目前工作區未啟用 Zalo 頻道。",
+    "redeeming": "正在綁定帳號...",
+    "needs_auth_description": "請先登入，再將你的 Zalo 帳號綁定到 Delegora 帳號。",
+    "sign_in": "登入",
+    "done_title": "帳號已綁定",
+    "done_description": "之後你在 Zalo 中傳送給機器人的訊息將直接送達智能體。你可以關閉此分頁。",
+    "error_title": "無法完成綁定",
+    "error_admin_hint": "若持續失敗，請在 Zalo 中再次向機器人傳送訊息以取得新連結。",
+    "error_missing_token": "連結中缺少權杖。請在 Zalo 中再次向機器人傳送訊息以取得新連結。",
+    "error_expired": "此連結無效或已過期（有效期限 15 分鐘）。請再次向機器人傳送訊息取得新連結。",
+    "error_already_bound": "此 Zalo 帳號已綁定到另一個 Delegora 帳號。請先在該帳號解除綁定。",
+    "error_not_member": "你目前登入的 Delegora 帳號不是此工作區的成員。",
+    "error_unknown": "發生錯誤。請重試，若問題持續請聯絡工作區管理員。"
+  },
+  "zalo_connect": {
+    "step_1_title": "1. 在 Zalo 中建立機器人",
+    "step_1_description": "開啟 Zalo，搜尋 \"Zalo Bot Manager\"，建立機器人並複製其權杖。",
+    "step_2_title": "2. 貼上機器人權杖",
+    "bot_token_label": "機器人權杖",
+    "bot_token_placeholder": "貼上來自 Zalo Bot Manager 的機器人權杖",
+    "infrastructure_notice": "透過此頻道收發的訊息將經過 Zalo 的基礎設施。",
+    "connect_action": "連線",
+    "connecting": "連線中...",
+    "connect_failed": "無法連線此 Zalo 機器人。",
+    "connect_success": "Zalo 機器人已連線",
+    "step_3_title": "3. 綁定你的 Zalo 帳號",
+    "step_3_description": "在 Zalo 中開啟機器人並傳送任意訊息，機器人會回覆一次性綁定連結（15 分鐘內有效）。",
+    "step_3_connected_bot": "機器人 {{name}} 已就緒。",
+    "link_token_label": "綁定權杖",
+    "link_token_placeholder": "貼上機器人回覆的綁定權杖（選填）",
+    "link_action": "綁定帳號",
+    "linking": "綁定中...",
+    "link_done": "你的 Zalo 帳號已綁定。",
+    "link_failed": "無法綁定 Zalo 帳號，請檢查權杖後重試。",
+    "close": "關閉"
   }
 }

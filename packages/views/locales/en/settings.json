@@ -2735,5 +2735,11 @@
     "cancel": "Cancel",
     "toast_joined": "You joined {{title}}",
     "toast_failed": "Could not join the project."
+  },
+  "zalo": {
+    "section_title": "Zalo",
+    "page_description": "Receive task updates and reply directly in Zalo.",
+    "bot_token_label": "Bot token",
+    "token_rejected_error": "Bot token was rejected by Zalo. Reconnect with a new token."
   }
 }

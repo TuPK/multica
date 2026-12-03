@@ -144,5 +144,43 @@
   },
   "navigation": {
     "open_in_new_tab": "在新标签页打开"
+  },
+  "zalo_bind": {
+    "page_title": "绑定你的 Zalo 账号",
+    "unavailable": "当前工作区未启用 Zalo 频道。",
+    "redeeming": "正在绑定账号...",
+    "needs_auth_description": "请先登录，再将你的 Zalo 账号绑定到 Delegora 账号。",
+    "sign_in": "登录",
+    "done_title": "账号已绑定",
+    "done_description": "之后你在 Zalo 中发给机器人的消息将直接送达智能体。你可以关闭此页面。",
+    "error_title": "无法完成绑定",
+    "error_admin_hint": "如果持续失败，请在 Zalo 中再次向机器人发送消息以获取新链接。",
+    "error_missing_token": "链接中缺少令牌。请在 Zalo 中再次向机器人发送消息以获取新链接。",
+    "error_expired": "此链接无效或已过期（有效期 15 分钟）。请再次向机器人发送消息获取新链接。",
+    "error_already_bound": "此 Zalo 账号已绑定到另一个 Delegora 账号。请先在那边解绑。",
+    "error_not_member": "你当前登录的 Delegora 账号不是该工作区的成员。",
+    "error_unknown": "出现错误。请重试，如问题持续请联系工作区管理员。"
+  },
+  "zalo_connect": {
+    "step_1_title": "1. 在 Zalo 中创建机器人",
+    "step_1_description": "打开 Zalo，搜索 \"Zalo Bot Manager\"，创建机器人并复制其令牌。",
+    "step_2_title": "2. 粘贴机器人令牌",
+    "bot_token_label": "机器人令牌",
+    "bot_token_placeholder": "粘贴来自 Zalo Bot Manager 的机器人令牌",
+    "infrastructure_notice": "通过此频道收发的消息将经过 Zalo 的基础设施。",
+    "connect_action": "连接",
+    "connecting": "连接中...",
+    "connect_failed": "无法连接此 Zalo 机器人。",
+    "connect_success": "Zalo 机器人已连接",
+    "step_3_title": "3. 绑定你的 Zalo 账号",
+    "step_3_description": "在 Zalo 中打开机器人并发送任意消息，机器人会回复一次性绑定链接（15 分钟内有效）。",
+    "step_3_connected_bot": "机器人 {{name}} 已就绪。",
+    "link_token_label": "绑定令牌",
+    "link_token_placeholder": "粘贴机器人返回的绑定令牌（可选）",
+    "link_action": "绑定账号",
+    "linking": "绑定中...",
+    "link_done": "你的 Zalo 账号已绑定。",
+    "link_failed": "无法绑定 Zalo 账号，请检查令牌后重试。",
+    "close": "关闭"
   }
 }

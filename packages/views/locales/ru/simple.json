@@ -8,7 +8,10 @@
     "no_machine_action": "Подключить компьютер",
     "other_task_title": "Нужно что-то ещё?",
     "other_task_placeholder": "Напишите или продиктуйте, что нужно сделать...",
-    "other_task_action": "Спросить Mika"
+    "other_task_action": "Спросить Mika",
+    "zalo_card_title": "Подключить Zalo",
+    "zalo_card_description": "Получайте уведомления о задачах и отвечайте в Zalo",
+    "zalo_card_action": "Подключить Zalo"
   },
   "profession_picker": {
     "title": "Чем вы занимаетесь?",

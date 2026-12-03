@@ -8,7 +8,10 @@
     "no_machine_action": "컴퓨터 연결",
     "other_task_title": "다른 일이 필요하신가요?",
     "other_task_placeholder": "필요한 일을 입력하거나 말씀해 주세요...",
-    "other_task_action": "Mika에게 물어보기"
+    "other_task_action": "Mika에게 물어보기",
+    "zalo_card_title": "Zalo 연결",
+    "zalo_card_description": "Zalo에서 작업 알림을 받고 바로 답장하기",
+    "zalo_card_action": "Zalo 연결"
   },
   "profession_picker": {
     "title": "어떤 일을 하시나요?",

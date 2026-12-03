@@ -2,10 +2,12 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, MessageSquare } from "@delegora/ui/icons";
+import { AlertCircle, ArrowRight, MessageCircle, MessageSquare } from "@delegora/ui/icons";
 import { useAuthStore } from "@delegora/core/auth";
 import { DRAFT_NEW_SESSION, useChatStore } from "@delegora/core/chat";
 import { chatSessionsOptions } from "@delegora/core/chat/queries";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { DEFAULT_LOCALE, matchLocale } from "@delegora/core/i18n";
 import { isMikaAgent, type QuestionnaireAnswers } from "@delegora/core/onboarding";
@@ -18,6 +20,7 @@ import {
   type PilotProfession,
 } from "@delegora/core/simple";
 import { agentListOptions } from "@delegora/core/workspace/queries";
+import { zaloInstallationsOptions } from "@delegora/core/zalo";
 import { Alert, AlertDescription, AlertTitle } from "@delegora/ui/components/ui/alert";
 import { Button } from "@delegora/ui/components/ui/button";
 import {
@@ -51,6 +54,7 @@ import {
 import { JobForm, type CatalogJobItem } from "./job-form";
 import { ProfessionPicker } from "./profession-picker";
 import { RecentTasks } from "./recent-tasks";
+import { ZaloConnectSteps } from "../zalo";
 
 function getJobText(job: CatalogJobItem, locale: string) {
   if (Object.hasOwn(job.text, locale)) return job.text[locale]!;
@@ -81,8 +85,11 @@ export function HomePage() {
   const [pickedProfession, setPickedProfession] = useState<PilotProfession | null>(null);
   const [fallbackProfession, setFallbackProfession] = useState<PilotProfession>("teacher");
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [zaloDialogOpen, setZaloDialogOpen] = useState(false);
+  const [zaloDialogBusy, setZaloDialogBusy] = useState(false);
   const [mikaPrompt, setMikaPrompt] = useState("");
   const mikaInputRef = useRef<HTMLTextAreaElement>(null);
+  const zaloEnabled = useFeatureEnabled(ZALO_CHANNEL_FLAG, false);
 
   const needsProfessionPicker = Boolean(user) && !storedRole && !roleSkipped && !pickedProfession;
   const activeProfession: PilotProfession = isPilotProfession(storedRole)
@@ -102,6 +109,19 @@ export function HomePage() {
     ...chatSessionsOptions(wsId),
     enabled: Boolean(wsId),
   });
+  const zaloQuery = useQuery({
+    ...zaloInstallationsOptions(wsId, Boolean(wsId) && zaloEnabled),
+    enabled: Boolean(wsId) && zaloEnabled,
+  });
+  const hasActiveZalo = (zaloQuery.data?.installations ?? []).some(
+    (installation) => installation.status === "active",
+  );
+  const showZaloCard =
+    zaloEnabled &&
+    Boolean(wsId) &&
+    zaloQuery.isSuccess &&
+    zaloQuery.data?.configured === true &&
+    !hasActiveZalo;
 
   const jobs = useMemo(() => jobsFor(activeProfession), [activeProfession]);
   const activeJob = useMemo(
@@ -169,7 +189,7 @@ export function HomePage() {
           <h1 className="text-body font-medium">{t(($) => $.home.title)}</h1>
         </PageHeader>
         <ProfessionPicker onSelect={(profession) => setPickedProfession(profession)} />
-      </div>
+    </div>
     );
   }
 
@@ -213,9 +233,9 @@ export function HomePage() {
                 >
                   {t(($) => $.home.profession_real_estate)}
                 </Button>
-              </div>
+            </div>
             )}
-          </div>
+        </div>
 
           <div className="flex flex-col gap-3">
             {jobs.map((job) => {
@@ -235,7 +255,7 @@ export function HomePage() {
                       className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
-                  </div>
+                </div>
                   {jobText.description && (
                     <p className="text-body text-muted-foreground">{jobText.description}</p>
                   )}
@@ -245,7 +265,7 @@ export function HomePage() {
                 </button>
               );
             })}
-          </div>
+        </div>
         </section>
 
         <section>
@@ -289,20 +309,52 @@ export function HomePage() {
                     <>
                       <div className={cn("flex items-center gap-1")}>
                         <VoiceMicButton voice={voice} />
-                      </div>
+                    </div>
                       <Button type="button" size="sm" onClick={openMikaChat}>
                         {t(($) => $.home.other_task_action)}
                       </Button>
                     </>
                   )}
-                </div>
               </div>
+            </div>
             </CardContent>
           </Card>
         </section>
 
+        {showZaloCard && (
+          <section data-testid="simple-zalo-card">
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageCircle className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <span>{t(($) => $.home.zalo_card_title)}</span>
+                </CardTitle>
+                <CardDescription>
+                  {t(($) => $.home.zalo_card_description)}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    if (mikaAgent) {
+                      setZaloDialogOpen(true);
+                    } else {
+                      push(`${wsPaths.settings()}?tab=channels`);
+                    }
+                  }}
+                >
+                  {t(($) => $.home.zalo_card_action)}
+                </Button>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
         <RecentTasks />
-      </div>
+    </div>
 
       <Dialog
         open={Boolean(activeJob)}
@@ -327,6 +379,29 @@ export function HomePage() {
               />
             </>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={zaloDialogOpen && Boolean(mikaAgent)}
+        onOpenChange={(open) => {
+          if (!zaloDialogBusy) setZaloDialogOpen(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg" showCloseButton={!zaloDialogBusy}>
+          <DialogHeader>
+            <DialogTitle>{t(($) => $.home.zalo_card_title)}</DialogTitle>
+            <DialogDescription>
+              {t(($) => $.home.zalo_card_description)}
+            </DialogDescription>
+          </DialogHeader>
+          {mikaAgent ? (
+            <ZaloConnectSteps
+              wsId={wsId}
+              agentId={mikaAgent.id}
+              onClose={() => setZaloDialogOpen(false)}
+              onBusyChange={setZaloDialogBusy}
+            />
+          ) : null}
         </DialogContent>
       </Dialog>
     </div>
