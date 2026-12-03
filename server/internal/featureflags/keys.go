@@ -100,6 +100,11 @@ const (
 	// server asks for nothing. A node that exists is not touched, and the
 	// runtime it registered stays registered.
 	ManagedMachine = "managed_machine"
+	// ZaloChannel gates the Zalo chat channel: installing a workspace's Zalo bot,
+	// listing and removing it, and redeeming the account-link token. Default off:
+	// the routes answer 404 and nothing is sent. It also needs
+	// DELEGORA_ZALO_SECRET_KEY; without that key the routes are not registered.
+	ZaloChannel = "zalo_channel"
 	// agentBuilderCompat is no longer a release flag. Keep publishing the key
 	// as enabled so installed desktop clients that still gate the AI creation
 	// entry on this config decision receive the permanently enabled behavior.

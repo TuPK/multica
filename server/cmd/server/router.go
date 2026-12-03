@@ -1491,6 +1491,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	} else {
 		logSecretboxGateDisabled("telegram integration", "DELEGORA_TELEGRAM_SECRET_KEY", err)
 	}
+	wireForkZalo(h, queries, pool) // fork: router_zalo_fork.go
 
 	// Composio integration (MUL-3720). Gated by COMPOSIO_API_KEY plus the
 	// composio_mcp_apps feature flag. The env var is the project-scoped key the
@@ -2488,6 +2489,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 					r.Delete("/telegram/installations/{installationId}", h.RevokeTelegramInstallation)
 					r.Post("/telegram/install", h.RegisterTelegramBot)
 				})
+				registerForkZaloWorkspaceRoutes(r, h, queries) // fork: router_zalo_fork.go
 			})
 		})
 
@@ -2518,6 +2520,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		// workspace-scoped, identity from the session, token proves only
 		// "this Telegram user id requested binding".
 		r.With(handler.RequireHumanActor).Post("/api/telegram/binding/redeem", h.RedeemTelegramBindingToken)
+		registerForkZaloUserRoutes(r, h) // fork: router_zalo_fork.go
 
 		// Composio integration (MUL-3720). User-scoped (no workspace context):
 		// a connection belongs to a user. These four require a logged-in

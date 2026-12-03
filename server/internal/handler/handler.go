@@ -454,6 +454,7 @@ type Handler struct {
 	// TelegramBindingTokens mints/redeems the user-binding tokens behind the
 	// "link your Telegram account" prompt. Nil unless Telegram is configured.
 	TelegramBindingTokens *telegram.BindingTokenService
+	Zalo *ZaloChannel // fork (zalo_fork.go); nil unless DELEGORA_ZALO_SECRET_KEY is set
 	// TelegramOutbound owns the asynchronous terminal-delivery worker pool.
 	// The process owner starts and joins it; the synchronous event bus only
 	// enqueues EventChatDone work.

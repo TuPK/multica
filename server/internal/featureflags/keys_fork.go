@@ -137,3 +137,9 @@ func applyDurableFrontendDependencies(ctx context.Context, flags *featureflag.Se
 func ManagedMachineEnabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, ManagedMachine, false)
 }
+
+// ZaloChannelEnabled reports whether the zalo_channel flag is on. It is off
+// unless an operator turns it on.
+func ZaloChannelEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return flags.IsEnabled(ctx, ZaloChannel, false)
+}
