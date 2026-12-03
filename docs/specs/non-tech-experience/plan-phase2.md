@@ -52,11 +52,22 @@
 
 **Interfaces — Produces:** verify trả `{"valid":true,"owner_id","workspace_id","instance_id","instance_record_id"}`; thiếu `workspace_id` coi như không hợp lệ (`reason="workspace_missing"`). `func cloudPATRouteAllowed(method, pattern string) bool`.
 
-- [ ] **Step 1: Test hỏng:** token hợp lệ trên route daemon đúng workspace → qua; workspace khác trong đường dẫn hoặc thân → 403; route người dùng (ví dụ `POST /api/agents`) → 403; mỗi route trong danh sách của Task 1 → qua; verify thiếu `workspace_id` → 401.
-- [ ] **Step 2:** `(cd server && go test ./internal/auth ./internal/middleware)` → FAIL.
-- [ ] **Step 3:** Cài; ràng workspace vào context cùng khóa mà nhánh `mdt_` dùng, để `requireDaemonWorkspaceAccess` áp dụng sẵn.
-- [ ] **Step 4:** chạy lại và `go test ./internal/handler -run Daemon` → PASS.
+- [x] **Step 1: Test hỏng:** token hợp lệ trên route daemon đúng workspace → qua; workspace khác trong đường dẫn hoặc thân → 403; route người dùng (ví dụ `POST /api/agents`) → 403; mỗi route trong danh sách của Task 1 → qua; verify thiếu `workspace_id` → 401.
+- [x] **Step 2:** `(cd server && go test ./internal/auth ./internal/middleware)` → FAIL.
+- [x] **Step 3:** Cài; ràng workspace vào context cùng khóa mà nhánh `mdt_` dùng, để `requireDaemonWorkspaceAccess` áp dụng sẵn.
+- [x] **Step 4:** chạy lại và `go test ./internal/handler -run Daemon` → PASS.
 - [ ] **Step 5: Commit** `fix(auth): bind node tokens to one workspace and the daemon routes`
+
+**Ghi chú Task 2:**
+
+- Quy tắc: toàn bộ nhóm `/api/daemon` được qua, với mọi phương thức, và chỉ khi workspace trong đường dẫn, query, header `X-Workspace-ID` và trường `workspace_id` ở thân (khóa không phân biệt hoa thường, như bộ giải mã của handler) đều bằng workspace của token. Slug không so được nên bị 403. Mọi route khác bị 403, gồm `POST /api/tokens/current/renew`.
+- Token không có `workspace_id` hợp lệ trong phản hồi verify bị coi là không hợp lệ (`workspace_missing`, 401). Cache Redis giữ thêm `WorkspaceID`; mục cache thiếu trường này bị bỏ qua.
+- Ràng buộc đi qua cùng khóa context `ctxKeyDaemonWorkspaceID` và chủ sở hữu token như nhánh `mdt_`. Hai chỗ trong handler phải đổi một dòng vì token `mcn_` không mang `daemon_id` và vẫn có `X-User-ID`: `daemonRuntimeBindingAllowed` (runtime phải thuộc chủ token, như người dùng) và `ListDaemonWorkspaces` (chỉ trả workspace của token, không trả mọi workspace của chủ token).
+- Các test cũ dùng `mcn_` trên route người dùng được cập nhật: fixture Fleet thêm `workspace_id`, và hai chỗ từng mong 200 khi `mcn_` đọc route người dùng (`/api/agents`, `/api/workspaces/{id}/plugins`) nay mong 403.
+- **A1:** `/api/me` và `/api/workspaces` bị từ chối với `mcn_`, vì lần đo chỉ thấy bước `login` của CLI gọi chúng. Entrypoint của máy (Task 4) phải ghi cấu hình daemon mà không chạy `login`.
+- **A2:** Gia hạn token không phải route được phép. Việc gia hạn token ngắn hạn thuộc về Fleet (Task 3). Mục mở cho Task 3: server không gia hạn `mcn_`; Fleet phải cấp token còn hạn đủ lâu hoặc đổi token trong máy, vì daemon bỏ qua 403 của `POST /api/tokens/current/renew`.
+- Bước 2 (chạy test thấy FAIL) không được quan sát: cài đặt được viết trước lần chạy test đầu tiên; các test mới chỉ chạy khi đã có mã.
+- Chưa kiểm chứng: bước nối `delegora daemon start` thật với server đã đổi (chỉ có test middleware và handler); `GET /api/daemon/ws` chưa chạy qua kết nối WebSocket thật.
 
 ### Task 3: Fleet — dữ liệu, token, API node
 

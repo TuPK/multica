@@ -58,6 +58,7 @@ func newFleetServer(t *testing.T, opts fleetServerOpts) *httptest.Server {
 			body = `{
 				"valid": true,
 				"owner_id": "01972f7e-7e8d-77ef-a13d-1b0ce3e9c001",
+				"workspace_id": "01972f7e-9000-7000-8000-00000000a001",
 				"instance_id": "i-0123456789abcdef0",
 				"instance_record_id": "01972f7e-8a13-72a1-bbb0-0874ed4e8e67"
 			}`
@@ -112,6 +113,9 @@ func TestCloudPATVerifier_VerifySuccess(t *testing.T) {
 	}
 	if id.OwnerID != "01972f7e-7e8d-77ef-a13d-1b0ce3e9c001" {
 		t.Errorf("unexpected owner_id: %q", id.OwnerID)
+	}
+	if id.WorkspaceID != "01972f7e-9000-7000-8000-00000000a001" {
+		t.Errorf("unexpected workspace_id: %q", id.WorkspaceID)
 	}
 	if id.InstanceID != "i-0123456789abcdef0" {
 		t.Errorf("unexpected instance_id: %q", id.InstanceID)
@@ -345,7 +349,6 @@ func TestCloudPATVerifier_NegativesNotCached(t *testing.T) {
 	}
 }
 
-
 // TestCloudPATVerifier_LookupRejectsUnknownOwner pins the new
 // owner-existence guard. Cloud says the token is valid, but the
 // caller's lookup says the owner_id does not exist locally — the
@@ -457,5 +460,30 @@ func TestCloudPATVerifier_LookupSuccessIsCached(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&lookupCalls); got != 1 {
 		t.Fatalf("expected 1 lookup call (second hits cache), got %d", got)
+	}
+}
+
+// A node token is bound to one workspace. A valid=true answer without a
+// usable workspace_id is an invalid token (401 upstream), never an unscoped one.
+func TestCloudPATVerifier_ValidTrueWithoutWorkspaceIsInvalid(t *testing.T) {
+	for name, body := range map[string]string{
+		"absent":     `{"valid":true,"owner_id":"01972f7e-7e8d-77ef-a13d-1b0ce3e9c001"}`,
+		"empty":      `{"valid":true,"owner_id":"01972f7e-7e8d-77ef-a13d-1b0ce3e9c001","workspace_id":""}`,
+		"not a uuid": `{"valid":true,"owner_id":"01972f7e-7e8d-77ef-a13d-1b0ce3e9c001","workspace_id":"acme"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv := newFleetServer(t, fleetServerOpts{body: body})
+			defer srv.Close()
+
+			v := NewCloudPATVerifier(CloudPATVerifierConfig{FleetBaseURL: srv.URL})
+			_, err := v.Verify(context.Background(), "mcn_x", nil)
+			if !errors.Is(err, ErrCloudPATInvalid) {
+				t.Fatalf("expected ErrCloudPATInvalid, got %v", err)
+			}
+			var invalid *CloudPATInvalidError
+			if !errors.As(err, &invalid) || invalid.Reason != CloudPATInvalidReasonWorkspaceMissing {
+				t.Fatalf("expected reason %q, got %v", CloudPATInvalidReasonWorkspaceMissing, err)
+			}
+		})
 	}
 }

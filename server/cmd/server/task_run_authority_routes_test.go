@@ -88,7 +88,7 @@ func newRunAuthorityFixture(t *testing.T) *runAuthorityFixture {
 			http.Error(w, "unexpected verification request", http.StatusBadRequest)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": db.UserID})
+		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": db.UserID, "workspace_id": db.WorkspaceID})
 	}))
 	t.Cleanup(fleet.Close)
 	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)
@@ -680,7 +680,9 @@ func TestCloudNodeCannotReachAgentSecrets(t *testing.T) {
 
 	for _, path := range []string{agent, "/api/agents"} {
 		rec := f.call(t, f.cloudNode, http.MethodGet, path, nil)
-		f.want(t, "cloud node reading "+path, rec, http.StatusOK)
+		// A cloud node token reaches the daemon routes only: the read is
+		// refused before the handler.
+		f.want(t, "cloud node reading "+path, rec, http.StatusForbidden)
 		if strings.Contains(rec.Body.String(), "run-authority-mcp") {
 			t.Errorf("cloud node read the owner's agent mcp_config from %s: %s", path, rec.Body)
 		}

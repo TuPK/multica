@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TuPK/multica/server/internal/util"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -88,6 +89,8 @@ var (
 // only the fields the auth path actually needs:
 //
 //   - OwnerID is the user whose request this is (mapped to X-User-ID).
+//   - WorkspaceID is the one workspace the token is bound to. The
+//     middleware refuses any request that names another workspace.
 //   - InstanceID / InstanceRecordID are recorded so downstream code can
 //     correlate the request with a specific cloud node; they are not
 //     used for authorization today, but stashing them now keeps the
@@ -98,6 +101,7 @@ var (
 // are diagnostic fields that don't belong in cached auth state.
 type CloudPATIdentity struct {
 	OwnerID          string `json:"o"`
+	WorkspaceID      string `json:"w"`
 	InstanceID       string `json:"i"`
 	InstanceRecordID string `json:"r"`
 }
@@ -139,6 +143,12 @@ func (e *CloudPATInvalidError) Is(target error) bool {
 // minted, or (worse) something is impersonating Cloud and trying to
 // surface a forged owner_id. Either way the request must be rejected.
 const CloudPATInvalidReasonOwnerUnknown = "owner_unknown"
+
+// CloudPATInvalidReasonWorkspaceMissing is emitted when Fleet answers
+// valid=true without a usable workspace_id. A node token is bound to one
+// workspace; a token without that binding is refused rather than treated
+// as unscoped.
+const CloudPATInvalidReasonWorkspaceMissing = "workspace_missing"
 
 // OwnerLookupFunc is the user-existence check Verify runs against
 // Cloud's owner_id before caching / returning the identity. The
@@ -310,6 +320,7 @@ type fleetVerifyResponse struct {
 	Valid            bool   `json:"valid"`
 	Reason           string `json:"reason,omitempty"`
 	OwnerID          string `json:"owner_id,omitempty"`
+	WorkspaceID      string `json:"workspace_id,omitempty"`
 	InstanceID       string `json:"instance_id,omitempty"`
 	InstanceRecordID string `json:"instance_record_id,omitempty"`
 }
@@ -391,8 +402,17 @@ func (v *CloudPATVerifier) fetch(ctx context.Context, token string) (CloudPATIde
 		return CloudPATIdentity{}, ErrCloudPATUnavailable
 	}
 
+	// A node token is bound to exactly one workspace. Without a usable
+	// workspace_id the token cannot be scoped, so it is refused.
+	workspaceID, err := util.ParseUUID(parsed.WorkspaceID)
+	if err != nil {
+		slog.Warn("cloud_pat: verify returned valid=true without a usable workspace_id")
+		return CloudPATIdentity{}, &CloudPATInvalidError{Reason: CloudPATInvalidReasonWorkspaceMissing}
+	}
+
 	return CloudPATIdentity{
 		OwnerID:          parsed.OwnerID,
+		WorkspaceID:      util.UUIDToString(workspaceID),
 		InstanceID:       parsed.InstanceID,
 		InstanceRecordID: parsed.InstanceRecordID,
 	}, nil
@@ -416,10 +436,11 @@ func (v *CloudPATVerifier) cacheGet(ctx context.Context, hash string) (CloudPATI
 		slog.Warn("cloud_pat: cache entry malformed; falling back to fleet", "error", err)
 		return CloudPATIdentity{}, false
 	}
-	if id.OwnerID == "" {
+	if id.OwnerID == "" || id.WorkspaceID == "" {
 		// Safety net: a malformed cache entry (e.g. left over from a
-		// prior schema) without an owner_id must not be treated as a
-		// hit, otherwise the middleware would set X-User-ID to "".
+		// prior schema) without an owner_id or workspace_id must not be
+		// treated as a hit: X-User-ID would be "" or the token would
+		// carry no workspace binding.
 		return CloudPATIdentity{}, false
 	}
 	return id, true

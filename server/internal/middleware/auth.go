@@ -313,6 +313,14 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				// treated as the owner having approved an account-
 				// level action.
 				r.Header.Set("X-Actor-Source", "cloud_pat")
+				// The node token is bound to one workspace and the daemon
+				// routes; this middleware serves none of them, so the call
+				// ends here unless the route is one of those
+				// (cloud_pat_scope_fork.go).
+				r, ok := enforceCloudPATScope(w, r, identity)
+				if !ok {
+					return
+				}
 				next.ServeHTTP(w, r.WithContext(withCloudNode(r.Context(), identity.OwnerID)))
 				return
 			}

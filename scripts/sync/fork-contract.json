@@ -1936,6 +1936,16 @@
           "path": "server/internal/handler/agent_quota_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/middleware/cloud_pat_scope_fork.go",
+      "why": "Managed-node (mcn_) tokens are limited to one workspace and the daemon routes; deleting this file in a merge leaves those tokens unscoped.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/middleware/cloud_pat_scope_fork.go"
+        }
+      ]
     }
   ]
 }

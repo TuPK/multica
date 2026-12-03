@@ -129,7 +129,7 @@ func TestEveryInboxRouteDeniesMachineCredentialsWithoutOwnerTrigger(t *testing.T
 			http.Error(w, "unexpected verification request", http.StatusBadRequest)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": db.UserID})
+		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": db.UserID, "workspace_id": db.WorkspaceID})
 	}))
 	t.Cleanup(fleet.Close)
 	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)

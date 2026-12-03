@@ -145,7 +145,10 @@ func (h *Handler) daemonHiddenProjects(w http.ResponseWriter, r *http.Request, w
 // non-writing sibling) — this does not re-check membership or workspace.
 func daemonRuntimeBindingAllowed(r *http.Request, daemonID pgtype.Text, ownerID pgtype.UUID) bool {
 	ctx := r.Context()
-	if middleware.DaemonWorkspaceIDFromContext(ctx) != "" {
+	// A managed-node (mcn_) token is workspace-bound like a daemon token but
+	// carries no daemon_id: it owns the runtimes of its owner, as a user
+	// credential does.
+	if middleware.DaemonWorkspaceIDFromContext(ctx) != "" && middleware.DaemonAuthPathFromContext(ctx) != middleware.DaemonAuthPathCloudPAT {
 		tokenDaemonID := middleware.DaemonIDFromContext(ctx)
 		if tokenDaemonID == "" || !daemonID.Valid ||
 			strings.TrimSpace(daemonID.String) == "" || daemonID.String != tokenDaemonID {

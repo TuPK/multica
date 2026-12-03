@@ -275,6 +275,7 @@ func TestDaemonAuth_MCN_ValidTokenSetsUserID(t *testing.T) {
 		_, _ = w.Write([]byte(`{
 			"valid": true,
 			"owner_id": "01972f7e-7e8d-77ef-a13d-1b0ce3e9c001",
+			"workspace_id": "01972f7e-9000-7000-8000-00000000a001",
 			"instance_id": "i-01"
 		}`))
 	}))
@@ -383,6 +384,7 @@ func TestDaemonAuth_MCN_OwnerNotInLocalDB(t *testing.T) {
 		_, _ = w.Write([]byte(`{
 			"valid": true,
 			"owner_id": "00000000-0000-0000-0000-0000000feed1",
+			"workspace_id": "01972f7e-9000-7000-8000-00000000a001",
 			"instance_id": "i-99"
 		}`))
 	}))

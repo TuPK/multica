@@ -26,7 +26,9 @@ type DaemonWorkspaceResponse struct {
 // requests instead of treating this response as an admission decision.
 func (h *Handler) ListDaemonWorkspaces(w http.ResponseWriter, r *http.Request) {
 	var resp []DaemonWorkspaceResponse
-	if userID := requestUserID(r); userID != "" {
+	// A workspace-bound credential (daemon token, managed-node token) lists only
+	// its workspace, even when it also resolves a user.
+	if userID := requestUserID(r); userID != "" && middleware.DaemonWorkspaceIDFromContext(r.Context()) == "" {
 		rows, err := dbreader.Read(
 			r.Context(),
 			h.ReadSelector,

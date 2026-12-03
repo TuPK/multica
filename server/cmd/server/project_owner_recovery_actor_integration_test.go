@@ -61,7 +61,7 @@ func TestPrivateProjectOwnerRecoveryRejectsMachineCredentials(t *testing.T) {
 			http.Error(w, "invalid verification request", http.StatusBadRequest)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID})
+		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID, "workspace_id": f.WorkspaceID})
 	}))
 	t.Cleanup(fleet.Close)
 	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)

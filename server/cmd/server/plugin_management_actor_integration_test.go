@@ -81,7 +81,7 @@ func newPluginConsentFixture(t *testing.T) *pluginConsentFixture {
 			http.Error(w, "invalid verification request", http.StatusBadRequest)
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID})
+		_ = json.NewEncoder(w).Encode(map[string]any{"valid": true, "owner_id": f.UserID, "workspace_id": f.WorkspaceID})
 	}))
 	t.Cleanup(fleet.Close)
 	t.Setenv("DELEGORA_CLOUD_URL", fleet.URL)
@@ -224,8 +224,9 @@ func TestPluginManagementRejectsMachineCredentials(t *testing.T) {
 			}
 			for _, path := range []string{base, base + "/packages", installation + "/surfaces/panel/launch", "/api/plugin-bridge/v1/context"} {
 				want := http.StatusOK
-				// A cloud node holds at most the member role; the package list is admin-only.
-				if name == "cloud" && path == base+"/packages" {
+				// A cloud node token reaches the daemon routes only, so every
+				// plugin read is refused before the handler.
+				if name == "cloud" {
 					want = http.StatusForbidden
 				}
 				t.Run(role+"/"+name+"/read"+path, func(t *testing.T) {

@@ -3053,6 +3053,17 @@
          "pattern": "resolveUiMode\\(simpleFlagOn,\\s+loggedInUser\\.ui_mode\\),"
        }
      ]
+   },
+   {
+     "id": "inline:server/internal/auth/cloud_pat.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/internal/auth/cloud_pat.go",
+         "pattern": "\\bCloudPATInvalidReasonWorkspaceMissing\\b"
+       }
+     ]
    }
  ]
 }

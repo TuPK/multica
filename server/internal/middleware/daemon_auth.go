@@ -280,6 +280,12 @@ func DaemonAuth(queries *db.Queries, patCache *auth.PATCache, daemonCache *auth.
 				// or shared between the two middlewares would behave
 				// differently depending on which one routed it.
 				r.Header.Set("X-Actor-Source", "cloud_pat")
+				// The node token is bound to one workspace and the daemon
+				// routes (cloud_pat_scope_fork.go).
+				r, ok := enforceCloudPATScope(w, r, identity)
+				if !ok {
+					return
+				}
 				ctx := context.WithValue(r.Context(), ctxKeyDaemonAuthPath, DaemonAuthPathCloudPAT)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return

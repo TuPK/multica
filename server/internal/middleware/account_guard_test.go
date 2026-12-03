@@ -67,11 +67,15 @@ func (taskTokenRows) Exec(context.Context, string, ...any) (pgconn.CommandTag, e
 	return pgconn.CommandTag{}, nil
 }
 
+// nodeTokenPath is a route a managed-node token may call; the guard cases
+// are about the account, so the token kind must not be refused for its route.
+const nodeTokenPath = "/api/daemon/heartbeat"
+
 func fleetReturningOwner(t *testing.T, ownerID string) *auth.CloudPATVerifier {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"valid":true,"owner_id":"` + ownerID + `","instance_id":"i-01"}`))
+		_, _ = w.Write([]byte(`{"valid":true,"owner_id":"` + ownerID + `","workspace_id":"` + scopeTestWorkspace + `","instance_id":"i-01"}`))
 	}))
 	t.Cleanup(srv.Close)
 	return auth.NewCloudPATVerifier(auth.CloudPATVerifierConfig{FleetBaseURL: srv.URL})
@@ -128,7 +132,7 @@ func guardCases() []guardCase {
 			return Auth(db.New(taskTokenRows{}), nil, nil, nil, g), bearer("GET", path, "mat_guard_test")
 		}},
 		{"auth/cloud_pat", func(t *testing.T, g *accountguard.Guard, path string) (func(http.Handler) http.Handler, *http.Request) {
-			return Auth(nil, nil, fleetReturningOwner(t, guardTestUserID), nil, g), bearer("GET", path, "mcn_guard_test")
+			return Auth(nil, nil, fleetReturningOwner(t, guardTestUserID), nil, g), bearer("GET", nodeTokenPath, "mcn_guard_test")
 		}},
 		{"daemon/daemon_token", func(t *testing.T, g *accountguard.Guard, path string) (func(http.Handler) http.Handler, *http.Request) {
 			return DaemonAuth(nil, nil, daemonCache(t, guardTestUserID), nil, g), bearer("GET", path, "mdt_guard_test")
@@ -140,7 +144,7 @@ func guardCases() []guardCase {
 			return DaemonAuth(nil, patCache(guardTestUserID), nil, nil, g), bearer("GET", path, "mul_guard_test")
 		}},
 		{"daemon/cloud_pat", func(t *testing.T, g *accountguard.Guard, path string) (func(http.Handler) http.Handler, *http.Request) {
-			return DaemonAuth(nil, nil, nil, fleetReturningOwner(t, guardTestUserID), g), bearer("GET", path, "mcn_guard_test")
+			return DaemonAuth(nil, nil, nil, fleetReturningOwner(t, guardTestUserID), g), bearer("GET", nodeTokenPath, "mcn_guard_test")
 		}},
 	}
 }
