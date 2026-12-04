@@ -318,6 +318,7 @@ services:
       FF_DURABLE_PRINCIPAL:
       FF_DURABLE_SEATS:
       FF_DURABLE_OPEN:
+      FF_FLOW_RUNNER:
       # Live co-editing for Workspace Docs, served by the optional collab
       # service below. Setting COLLAB_SECRET turns it on and points the API at
       # that service; enable the service with COMPOSE_PROFILES=collab.
