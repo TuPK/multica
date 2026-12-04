@@ -41,7 +41,12 @@
     "approve_failed": "このアクションを承認できませんでした。",
     "rejected": "却下しました。エージェントに理由が伝わります。",
     "reject_failed": "このアクションを却下できませんでした。",
-    "already_decided": "このアクションはすでに決定済みです。"
+    "already_decided": "このアクションはすでに決定済みです。",
+    "comment_approval": "このissueへのコメントで承認。1行目:"
+  },
+  "pill": {
+    "waiting": "{{count}}件が承認を待っています",
+    "review": "確認する"
   },
   "batch": {
     "title": "同じ種類のアクション {{count}} 件",

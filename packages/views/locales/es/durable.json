@@ -41,7 +41,12 @@
     "approve_failed": "No se pudo aprobar esta acción.",
     "rejected": "Rechazada. El agente recibe el motivo.",
     "reject_failed": "No se pudo rechazar esta acción.",
-    "already_decided": "Esta acción ya fue decidida."
+    "already_decided": "Esta acción ya fue decidida.",
+    "comment_approval": "Aprobar con un comentario en este issue. Primera línea:"
+  },
+  "pill": {
+    "waiting": "{{count}} esperando tu aprobación",
+    "review": "Revisar"
   },
   "batch": {
     "title": "{{count}} acciones del mismo tipo",

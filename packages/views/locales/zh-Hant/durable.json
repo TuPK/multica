@@ -41,7 +41,12 @@
     "approve_failed": "無法核准此操作。",
     "rejected": "已拒絕。智慧代理會收到理由。",
     "reject_failed": "無法拒絕此操作。",
-    "already_decided": "此操作已經處理過。"
+    "already_decided": "此操作已經處理過。",
+    "comment_approval": "在此議題下留言批准。第一行："
+  },
+  "pill": {
+    "waiting": "{{count}} 項等待你批准",
+    "review": "查看"
   },
   "batch": {
     "title": "{{count}} 個同類操作",

@@ -26,7 +26,7 @@ function PendingIntentList() {
   if (groups.length === 0) return null;
 
   return (
-    <section aria-labelledby="pending-intents-heading" className="flex flex-col gap-3 p-4">
+    <section aria-labelledby="pending-intents-heading" className="flex max-h-[45vh] shrink-0 flex-col gap-3 overflow-y-auto border-b p-4">
       <h2 id="pending-intents-heading" className="text-title-sm font-medium">
         {t(($) => $.intent.title)}
       </h2>

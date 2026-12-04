@@ -41,7 +41,12 @@
     "approve_failed": "Could not approve this action.",
     "rejected": "Rejected. The agent gets the reason.",
     "reject_failed": "Could not reject this action.",
-    "already_decided": "This action was already decided."
+    "already_decided": "This action was already decided.",
+    "comment_approval": "Approve by comment on this issue. First line:"
+  },
+  "pill": {
+    "waiting": "{{count}} waiting for your approval",
+    "review": "Review"
   },
   "batch": {
     "title": "{{count}} actions of the same kind",

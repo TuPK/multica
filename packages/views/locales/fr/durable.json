@@ -41,7 +41,12 @@
     "approve_failed": "Impossible d'approuver cette action.",
     "rejected": "Refusée. L'agent reçoit le motif.",
     "reject_failed": "Impossible de refuser cette action.",
-    "already_decided": "Cette action a déjà été décidée."
+    "already_decided": "Cette action a déjà été décidée.",
+    "comment_approval": "Approuver par commentaire sur cette issue. Première ligne :"
+  },
+  "pill": {
+    "waiting": "{{count}} en attente de votre approbation",
+    "review": "Examiner"
   },
   "batch": {
     "title": "{{count}} actions du même type",

@@ -1441,8 +1441,6 @@ export function InboxPage() {
       <PageHeader>
         <h1 className="text-body font-semibold">{tabLabel}</h1>
       </PageHeader>
-      {/* The desktop page shows no list (the Work panel holds it), so the decisions waiting for a person sit here. */}
-      {!isArchivedView && !isSnoozedView && <PendingIntents />}
       {liveFailed ? (
         <div className="flex min-h-0 flex-1 flex-col justify-center">{liveLoadFailed}</div>
       ) : (
@@ -1469,8 +1467,11 @@ export function InboxPage() {
     );
   }
 
+  // The desktop page shows no list (the Work panel holds it), so the decisions waiting for a
+  // person sit above whatever detail is open: they stay in reach while an item is read.
   return (
     <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      {!isArchivedView && !isSnoozedView && <PendingIntents />}
       {detailContent ?? emptyDetail}
     </div>
   );

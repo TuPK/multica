@@ -21,6 +21,7 @@ import { ShellRouteDataPrefetch } from "./route-data-prefetch";
 import { SpacePanel } from "./space-panel";
 import { WorkspacePresencePrefetch } from "./workspace-presence-prefetch";
 import { GlobalShortcuts } from "./global-shortcuts";
+import { PendingDecisionsPill } from "../durable/effects/pending-decisions-pill";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -96,6 +97,7 @@ export function DashboardLayout({
                   {children}
                   <ModalRegistry />
                   <SourceBackfillModal />
+                  <PendingDecisionsPill />
                   {extra}
                 </AppShellCard>
                 {isSimple ? <SimpleBottomNav /> : <AppBottomBar />}

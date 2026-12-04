@@ -7,6 +7,7 @@ import { useQuestionOpenedAt } from "@delegora/core/durable/attention";
 import {
   buildEditedCall,
   canEditIntent,
+  commentApprovalLine,
   editableArgKey,
   useApproveIntent,
   useRejectIntent,
@@ -88,6 +89,7 @@ export function IntentCard({ intent, onDecided }: { intent: Intent; onDecided?: 
   };
 
   const preview = intent.preview;
+  const commentLine = commentApprovalLine(intent);
 
   return (
     <article
@@ -110,6 +112,13 @@ export function IntentCard({ intent, onDecided }: { intent: Intent; onDecided?: 
         <div className="rounded-md bg-muted/50 px-3 py-2 text-caption">
           <p className="text-muted-foreground">{t(($) => $.intent.rationale)}</p>
           <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground">{intent.rationale}</p>
+        </div>
+      ) : null}
+
+      {commentLine ? (
+        <div className="flex flex-col gap-1 text-caption">
+          <p className="text-muted-foreground">{t(($) => $.intent.comment_approval)}</p>
+          <code className="break-all rounded-md bg-muted/50 px-2 py-1 font-mono text-foreground">{commentLine}</code>
         </div>
       ) : null}
 

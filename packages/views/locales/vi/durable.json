@@ -41,7 +41,12 @@
     "approve_failed": "Không duyệt được hành động này.",
     "rejected": "Đã từ chối. Agent nhận được lý do.",
     "reject_failed": "Không từ chối được hành động này.",
-    "already_decided": "Hành động này đã được quyết định."
+    "already_decided": "Hành động này đã được quyết định.",
+    "comment_approval": "Duyệt bằng comment trên issue này, dòng đầu tiên:"
+  },
+  "pill": {
+    "waiting": "{{count}} hành động đang chờ bạn duyệt",
+    "review": "Xem"
   },
   "batch": {
     "title": "{{count}} hành động cùng loại",

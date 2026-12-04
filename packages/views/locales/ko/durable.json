@@ -41,7 +41,12 @@
     "approve_failed": "이 작업을 승인하지 못했습니다.",
     "rejected": "거절했습니다. 에이전트에 사유가 전달됩니다.",
     "reject_failed": "이 작업을 거절하지 못했습니다.",
-    "already_decided": "이 작업은 이미 결정되었습니다."
+    "already_decided": "이 작업은 이미 결정되었습니다.",
+    "comment_approval": "이 이슈에 댓글로 승인. 첫 줄:"
+  },
+  "pill": {
+    "waiting": "{{count}}건이 승인을 기다리고 있습니다",
+    "review": "검토"
   },
   "batch": {
     "title": "같은 종류의 작업 {{count}}건",

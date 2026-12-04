@@ -41,7 +41,12 @@
     "approve_failed": "无法批准此操作。",
     "rejected": "已拒绝。智能体会收到理由。",
     "reject_failed": "无法拒绝此操作。",
-    "already_decided": "此操作已经处理过。"
+    "already_decided": "此操作已经处理过。",
+    "comment_approval": "在此问题下评论批准。第一行："
+  },
+  "pill": {
+    "waiting": "{{count}} 项等待你批准",
+    "review": "查看"
   },
   "batch": {
     "title": "{{count}} 个同类操作",
