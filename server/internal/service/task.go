@@ -8286,10 +8286,38 @@ func (s *TaskService) ResolveTaskScopeChecked(ctx context.Context, task db.Agent
 	if dc, ok := ParseDocCommentContext(task); ok {
 		return TaskScope{WorkspaceID: dc.WorkspaceID}, nil
 	}
+	// Principal routine tasks (decision predictions and profile learning) link to no
+	// issue, chat, autopilot or doc. Their workspace lives in the context, as for
+	// quick-create tasks; without it the daemon cannot start or report them.
+	if ws, ok := principalRoutineWorkspace(task); ok {
+		return TaskScope{WorkspaceID: ws}, nil
+	}
 	if lookupErr != nil {
 		return TaskScope{}, fmt.Errorf("resolve task workspace: %w", lookupErr)
 	}
 	return TaskScope{}, nil
+}
+
+// principalRoutineWorkspace reads the workspace of a principal routine task from its
+// context. It reports false for every other task, including a task with a source link.
+func principalRoutineWorkspace(task db.AgentTaskQueue) (string, bool) {
+	if task.IssueID.Valid || task.ChatSessionID.Valid || task.AutopilotRunID.Valid || len(task.Context) == 0 {
+		return "", false
+	}
+	var marker struct {
+		Kind        string `json:"kind"`
+		WorkspaceID string `json:"workspace_id"`
+	}
+	if err := json.Unmarshal(task.Context, &marker); err != nil {
+		return "", false
+	}
+	if marker.Kind != principalPredictionKind && marker.Kind != principalLearningKind {
+		return "", false
+	}
+	if _, err := util.ParseUUID(marker.WorkspaceID); err != nil {
+		return "", false
+	}
+	return marker.WorkspaceID, true
 }
 
 func (s *TaskService) broadcastChatDone(ctx context.Context, task db.AgentTaskQueue, msg *db.ChatMessage, quickActionsPending bool) {

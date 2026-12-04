@@ -324,7 +324,11 @@ func (h *Handler) requireDaemonTaskAccessWithScope(w http.ResponseWriter, r *htt
 	}
 	wsID := scope.WorkspaceID
 	if wsID == "" {
-		writeError(w, http.StatusNotFound, "task not found")
+		// The row exists, so this is not a deletion: the daemon reads 404 "task not
+		// found" as a kill signal and as proof the row is gone. Report the unresolved
+		// scope as a server error so the daemon keeps the task and it stays visible.
+		slog.Error("task workspace unresolved", "task_id", taskID)
+		writeError(w, http.StatusInternalServerError, "failed to resolve task workspace")
 		return db.AgentTaskQueue{}, service.TaskScope{}, false
 	}
 
