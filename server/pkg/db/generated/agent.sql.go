@@ -1881,6 +1881,8 @@ WHERE id = (
           SELECT 1 FROM agent_task_queue active
           WHERE active.agent_id = atq.agent_id
             AND active.status IN ('dispatched', 'running', 'waiting_local_directory')
+            -- A verification check on the same issue does not hold back this run.
+            AND active.context->>'durable_kind' IS DISTINCT FROM 'verification'
             AND (
               (atq.issue_id IS NOT NULL AND active.issue_id = atq.issue_id)
               OR (atq.chat_session_id IS NOT NULL AND active.chat_session_id = atq.chat_session_id)
@@ -2452,7 +2454,11 @@ func (q *Queries) CountDelegatedFailureRecoveryTasks(ctx context.Context, failed
 
 const countRunningTasks = `-- name: CountRunningTasks :one
 SELECT count(*) FROM agent_task_queue
-WHERE agent_id = $1 AND status IN ('dispatched', 'running', 'waiting_local_directory')
+WHERE agent_id = $1
+  AND status IN ('dispatched', 'running', 'waiting_local_directory')
+  -- A durable verification check never takes the agent's slot: checks run beside
+  -- each other and beside the agent's own work instead of queueing behind it.
+  AND context->>'durable_kind' IS DISTINCT FROM 'verification'
 `
 
 // waiting_local_directory remains capacity-bearing until resume admission has

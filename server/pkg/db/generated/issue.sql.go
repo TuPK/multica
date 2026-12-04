@@ -317,6 +317,7 @@ WHERE p.workspace_id = $1
     OR EXISTS (
       SELECT 1 FROM agent_task_queue t
       WHERE t.issue_id = p.id
+        AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
         AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
   )
 `
@@ -2095,6 +2096,7 @@ WHERE i.status = 'backlog'
         OR EXISTS (
           SELECT 1 FROM agent_task_queue t
           WHERE t.issue_id = p.id
+            AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
             AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
       )
   )
@@ -2114,7 +2116,14 @@ WHERE i.status = 'backlog'
       AND EXISTS (
         SELECT 1 FROM agent_task_queue t
         WHERE t.issue_id = r.id
-          AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
+          AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
+          AND (
+            t.status IN ('dispatched', 'running', 'waiting_local_directory')
+            OR (t.status = 'queued' AND NOT (r.status IN ('done', 'cancelled') OR EXISTS (
+              SELECT 1 FROM issue_status rs
+              WHERE rs.workspace_id = r.workspace_id AND rs.key = r.status
+                AND rs.category IN ('done', 'closed')))))
+        )
   )
 ORDER BY i.workspace_id, i.created_at, i.id
 LIMIT $3::int
@@ -2220,6 +2229,7 @@ WHERE i.workspace_id = $1
     OR EXISTS (
       SELECT 1 FROM agent_task_queue t
       WHERE t.issue_id = p.id
+        AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
         AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
   )
 `
