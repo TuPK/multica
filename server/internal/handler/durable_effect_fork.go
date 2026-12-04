@@ -109,8 +109,14 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		Target        string `json:"target"`
 		Summary       string `json:"summary"`
 		Rationale     string `json:"rationale"`
+		Ref           string `json:"ref"`
 	}
 	if !readCappedJSON(w, r, durableRequestBodyLimit, &req, "invalid request body") {
+		return
+	}
+	ref := strings.TrimSpace(req.Ref)
+	if len(ref) > effectRefMax || strings.ContainsAny(ref, "\r\n") {
+		writeError(w, http.StatusUnprocessableEntity, "ref must be one line of at most "+strconv.Itoa(effectRefMax)+" characters")
 		return
 	}
 	if !validDeclaredClass(req.Class) {
@@ -143,6 +149,13 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 	}
 	if task, ok := h.taskFromRequestHeader(r); ok {
 		in.TaskID, in.AgentID = task.ID, task.AgentID
+		// The task's issue is where the person reads the decision and where the agent
+		// wakes on it. Without it the approval wakes nobody (the intent has no issue).
+		if task.IssueID.Valid {
+			if issue, err := h.Queries.GetIssueInWorkspace(r.Context(), db.GetIssueInWorkspaceParams{ID: task.IssueID, WorkspaceID: wsUUID}); err == nil {
+				in.IssueID = issue.ID
+			}
+		}
 		// A shadow run may only read (durable spec D18): any other class it declares is blocked.
 		if service.IsShadowRunContext(task.Context) && req.Class != connectedapps.EffectRead {
 			in.Prior = connectedapps.PolicyBlock
@@ -158,7 +171,7 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 	// does not run it: the decision goes back to the agent (durable spec 5.2).
 	var intentID *string
 	if ticket.Decision == connectedapps.PolicyRehearse && h.durable.Intents != nil {
-		id, err := h.durable.Intents.Rehearse(r.Context(), ticket.EventID, in, connectedapps.CanonicalCall{}, req.Rationale)
+		id, err := h.durable.Intents.Rehearse(r.Context(), ticket.EventID, in, declaredCall(ref), req.Rationale)
 		if err != nil {
 			slog.Error("declare effect: rehearse", "error", err)
 			writeError(w, http.StatusInternalServerError, "could not hold the declared action for approval")

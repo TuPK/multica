@@ -74,9 +74,11 @@ func effectDeclarationBriefing() BriefingBlock {
 	body := "Trước mọi hành động có kết quả ra ngoài nền tảng thuộc lớp send, share, delete, spend, " +
 		"hoặc không hoàn tác được, khai báo trước bằng lệnh:\n\n" +
 		"    delegora effect declare --class <lớp> --reversibility <reversible|compensable|irreversible> " +
-		"--target \"<hệ thống:đối tượng>\" --summary \"<một dòng cho người đọc>\"\n\n" +
+		"--target \"<hệ thống:đối tượng>\" --summary \"<một dòng cho người đọc>\" " +
+		"--ref \"<mã cụ thể người duyệt sẽ đối chiếu, ví dụ commit SHA>\"\n\n" +
 		"Làm theo quyết định của lệnh: exit 0 thì làm; exit 3 thì chờ người duyệt, không làm; " +
-		"exit 4 thì không làm và báo người.\n\n" +
+		"exit 4 thì không làm và báo người. Khi chờ, lệnh in dòng duyệt bằng comment trên issue này; " +
+		"người duyệt cũng thấy hành động ở mục Chờ duyệt hành động trong Inbox.\n\n" +
 		"Khai báo là thoả thuận, không phải hàng rào. Không khai báo thì hành động vẫn không bị " +
 		"chặn, và sẽ không được ghi là đã kiểm soát."
 	return BriefingBlock{Title: briefingEffectsTitle, Body: body}

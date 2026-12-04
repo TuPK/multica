@@ -94,6 +94,11 @@ type proposalInput struct {
 	HandoffSquad   string
 	Urgent         bool
 	UrgentReason   string
+	// Reason, WhyNotDecide and Searched are the attention rules a question an agent
+	// files must carry (durable spec 7.4). The server enforces them for agents only.
+	Reason       string
+	WhyNotDecide string
+	Searched     []string
 }
 
 func trimmedAll(in []string) []string {
@@ -187,6 +192,11 @@ func (in proposalInput) body(squadID, handoffSquadID string) map[string]any {
 		body["urgent"] = true
 		body["urgent_reason"] = in.UrgentReason
 	}
+	if in.Reason != "" {
+		body["reason"] = in.Reason
+		body["why_not_decide"] = in.WhyNotDecide
+		body["searched"] = in.Searched
+	}
 	return body
 }
 
@@ -252,6 +262,9 @@ func runProposalCreate(cmd *cobra.Command, _ []string) error {
 	in.HandoffSquad, _ = cmd.Flags().GetString("handoff-squad")
 	in.Urgent, _ = cmd.Flags().GetBool("urgent")
 	in.UrgentReason, _ = cmd.Flags().GetString("urgent-reason")
+	in.Reason, _ = cmd.Flags().GetString("reason")
+	in.WhyNotDecide, _ = cmd.Flags().GetString("why-not-decide")
+	in.Searched, _ = cmd.Flags().GetStringArray("searched")
 	kind, payload, err := proposalKindFromFlags(cmd)
 	if err != nil {
 		return err
@@ -443,6 +456,9 @@ func addProposalCreateFlags(cmd *cobra.Command) {
 	cmd.Flags().String("squad", "", "Proposing squad (id or name) — required")
 	addProposalBodyFlags(cmd)
 	cmd.Flags().String("handoff-squad", "", "Squad (id or name) that starts the work if the boss approves")
+	cmd.Flags().String("reason", "", "Agent filings: why a person must decide: judgment, irreversible, missing_access, missing_info, policy or verification")
+	cmd.Flags().String("why-not-decide", "", "Agent filings: why the agent cannot decide this itself")
+	cmd.Flags().StringArray("searched", nil, "Agent filings with --reason missing_info: where you looked: knowledge, issues, comments, web or attachments; repeat for more")
 	cmd.Flags().String("kind", "decision", "Proposal kind: decision (the default), opportunity, goal or publish. Stage gates are filed by the system")
 	cmd.Flags().String("thesis", "", "Opportunity: why this is worth doing — required with --kind opportunity")
 	cmd.Flags().String("market", "", "Opportunity: the market it is in")

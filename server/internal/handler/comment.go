@@ -1993,6 +1993,11 @@ func (h *Handler) CreateComment(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// A member's comment can approve a declared action (durable spec 5.3).
+	if authorType == "member" && comment.Type == "comment" {
+		h.decideIntentFromComment(r, issue, comment.Content, parseUUID(authorID))
+	}
+
 	// Fetch linked attachments so the response includes them.
 	groupedAtt := h.groupAttachments(r, []pgtype.UUID{comment.ID})
 	resp := commentToResponse(comment, nil, groupedAtt[uuidToString(comment.ID)])

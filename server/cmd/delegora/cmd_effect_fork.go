@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"strings"
@@ -77,6 +78,7 @@ func runEffectDeclare(cmd *cobra.Command, _ []string) error {
 	target, _ := cmd.Flags().GetString("target")
 	summary, _ := cmd.Flags().GetString("summary")
 	rationale, _ := cmd.Flags().GetString("rationale")
+	ref, _ := cmd.Flags().GetString("ref")
 	if strings.TrimSpace(class) == "" {
 		return fmt.Errorf("--class is required: read, write_internal, write, send, share, delete or spend")
 	}
@@ -92,6 +94,7 @@ func runEffectDeclare(cmd *cobra.Command, _ []string) error {
 
 	body := map[string]any{
 		"class": class, "reversibility": rev, "target": target, "summary": summary, "rationale": rationale,
+		"ref": strings.TrimSpace(ref),
 	}
 	var out map[string]any
 	if err := client.PostJSON(ctx, "/api/effects/declare", body, &out); err != nil {
@@ -100,6 +103,9 @@ func runEffectDeclare(cmd *cobra.Command, _ []string) error {
 	decision, _ := out["decision"].(string)
 	if err := cli.PrintJSON(os.Stdout, out); err != nil {
 		return err
+	}
+	if intentID, _ := out["intent_id"].(string); decision == "rehearse" && intentID != "" {
+		printDecisionHint(os.Stderr, intentID, strings.TrimSpace(ref))
 	}
 	if code := effectExitCode(decision); code != effectExitAllow {
 		os.Exit(code)
@@ -170,10 +176,22 @@ func init() {
 	effectDeclareCmd.Flags().String("target", "", "the system and the object the action touches")
 	effectDeclareCmd.Flags().String("summary", "", "one line for the person: what the action does")
 	effectDeclareCmd.Flags().String("rationale", "", "why the action is needed (kept with the declaration)")
+	effectDeclareCmd.Flags().String("ref", "", "the exact thing the person approves, one line, e.g. the commit SHA being pushed; a comment approval must quote it")
 	effectListCmd.Flags().String("class", "", "filter by effect class")
 	effectListCmd.Flags().String("source", "", "filter by source: connected_app, plugin_action, cli, channel, webhook, publish_channel, declared")
 	effectListCmd.Flags().String("decision", "", "filter by decision: allow, confirm, rehearse, block")
 	effectListCmd.Flags().Int("limit", 50, "number of effects to show (1 to 200)")
 	effectListCmd.Flags().Bool("json", false, "print JSON")
 	effectCmd.AddCommand(effectDeclareCmd, effectListCmd, effectUndoCmd)
+}
+
+// printDecisionHint tells the agent, on stderr, where the person decides on a rehearsed
+// action: the Inbox card, or a comment on the issue that quotes the intent id and ref.
+func printDecisionHint(w io.Writer, intentID, ref string) {
+	fmt.Fprintf(w, "Waiting for a person. Decide in the Inbox (Chờ duyệt hành động) or comment on this issue with the first line:\n")
+	if ref == "" {
+		fmt.Fprintf(w, "  duyệt %s <ref>   (declare with --ref next time, so the comment can name what is approved)\n", intentID)
+		return
+	}
+	fmt.Fprintf(w, "  duyệt %s %s\n", intentID, ref)
 }
