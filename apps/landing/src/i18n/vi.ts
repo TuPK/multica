@@ -16,7 +16,7 @@ export const vi = {
       { href: "#xem-ben-trong", label: "Bên trong một đội" },
       { href: "#quy-trinh-dong", label: "Quy trình động" },
       { href: "#cach-lam", label: "Cách làm" },
-      { href: "#gia", label: "Giá" },
+      // { href: "#gia", label: "Giá" }, // hidden with the pricing section
       { href: "#tai-client", label: "Tải client" },
       { href: "/huong-dan/", label: "Hướng dẫn" },
     ],
@@ -548,7 +548,7 @@ export const vi = {
       { href: "#he-sinh-thai", label: "Hệ sinh thái" },
       { href: "#nganh", label: "Phòng ban" },
       { href: "#cach-lam", label: "Cách làm" },
-      { href: "#gia", label: "Giá" },
+      // { href: "#gia", label: "Giá" }, // hidden with the pricing section
       { href: "/huong-dan/", label: "Hướng dẫn" },
       { href: "#dang-ky", label: "Liên hệ" },
     ],

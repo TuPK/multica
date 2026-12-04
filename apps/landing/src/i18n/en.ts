@@ -18,7 +18,7 @@ export const en: Dict = {
       { href: "#xem-ben-trong", label: "Inside a team" },
       { href: "#quy-trinh-dong", label: "Dynamic workflow" },
       { href: "#cach-lam", label: "How it works" },
-      { href: "#gia", label: "Pricing" },
+      // { href: "#gia", label: "Pricing" }, // hidden with the pricing section
       { href: "#tai-client", label: "Client" },
       { href: "/en/guide/", label: "Guide" },
     ],
@@ -550,7 +550,7 @@ export const en: Dict = {
       { href: "#he-sinh-thai", label: "Ecosystem" },
       { href: "#nganh", label: "Teams" },
       { href: "#cach-lam", label: "How it works" },
-      { href: "#gia", label: "Pricing" },
+      // { href: "#gia", label: "Pricing" }, // hidden with the pricing section
       { href: "/en/guide/", label: "Guide" },
       { href: "#dang-ky", label: "Contact" },
     ],

@@ -18,7 +18,8 @@ import Process from "./Process.astro";
 import Audience from "./Audience.astro";
 import GetStarted from "./GetStarted.astro";
 import DaemonClient from "./DaemonClient.astro";
-import Pricing from "./Pricing.astro";
+// Pricing hidden: restore this import and the <Pricing> line below, and the #gia nav links in i18n.
+// import Pricing from "./Pricing.astro";
 import Faq from "./Faq.astro";
 import FinalCta from "./FinalCta.astro";
 import Footer from "./Footer.astro";
@@ -47,7 +48,7 @@ const { lang } = Astro.props;
     <Audience lang={lang} />
     <GetStarted lang={lang} />
     <DaemonClient lang={lang} />
-    <Pricing lang={lang} />
+    {/* <Pricing lang={lang} /> */}
     <Faq lang={lang} />
     <FinalCta lang={lang} />
   </main>
