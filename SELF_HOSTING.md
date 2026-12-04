@@ -459,19 +459,27 @@ Delegora can run a pinned [WeKnora](https://github.com/Tencent/WeKnora) sidecar 
 
 The stack adds five containers behind the `knowledge` compose profile: `knowledge-app`, `knowledge-ui`, `knowledge-docreader`, `knowledge-postgres` (ParadeDB) and `knowledge-redis`, with their own volumes. Only `knowledge-app` joins Delegora's network. Together they idle at roughly 650 MB of RAM, plus an embedding model.
 
-### 1. Choose an embedding model
+### 1. Choose the models
 
-The embedding model is fixed per knowledge base when it is created, and changing it later means re-ingesting everything, so decide first. The default is `bge-m3` (multilingual), served by [Ollama](https://ollama.com).
+The knowledge sidecar needs an embedding model and, for Wiki and summaries, a chat model. The recommended gateway is [9router](https://github.com/decolua/9router), which runs as the `9router` service in the `knowledge` profile and serves both through Gemini. Get a Gemini API key from Google AI Studio and put it in `.env` as `GEMINI_API_KEY`. Google's free tier may use the data it receives to improve its products, so decide before you publish company documents through it.
 
-`make dev-full` runs Ollama for you as the Docker container `delegora-ollama` (volume `delegora-ollama`) and pulls `KNOWLEDGE_EMBEDDING_MODEL` into it. Do not install Ollama on the host or run `ollama pull` by hand: the setup does not read a host Ollama. The container is published only on `172.17.0.1:11434`, the Docker bridge address, so WeKnora reaches it at `host.docker.internal` and the network does not. This applies when `KNOWLEDGE_EMBEDDING_URL` names Ollama on this machine (`http://host.docker.internal:11434`, `http://172.17.0.1:11434`, or `localhost` or `127.0.0.1` on port 11434). Any other URL is used as given, and no container is started.
+The embedding model is fixed per knowledge base when it is created, and changing it later means re-ingesting everything, so decide first. The setup script below uses `gemini/gemini-embedding-001` at 1536 dimensions.
 
-To check the model: `docker exec delegora-ollama ollama list` shows `bge-m3`. To use an OpenAI-compatible endpoint instead, set `KNOWLEDGE_EMBEDDING_PROVIDER=generic`, `KNOWLEDGE_EMBEDDING_URL`, `KNOWLEDGE_EMBEDDING_MODEL`, `KNOWLEDGE_EMBEDDING_DIMENSION` and `KNOWLEDGE_EMBEDDING_API_KEY`.
+Ollama is still supported for development: `make dev-full` runs it as the Docker container `delegora-ollama` with `bge-m3`. Do not install Ollama on the host or run `ollama pull` by hand. Use it only when you do not want a Gemini key, and set `KNOWLEDGE_EMBEDDING_PROVIDER=ollama` with `bge-m3` and 1024 dimensions in `.env`.
 
 > WeKnora refuses model URLs that resolve to a private address (its SSRF guard) unless the host is listed in `KNOWLEDGE_SSRF_WHITELIST_EXTRA`. Setting that variable **replaces** WeKnora's own default list, so list every internal host it must reach.
 
 ### 2. Configure and start
 
-In `.env`:
+Put `GEMINI_API_KEY` in `.env`, then start the profile and run the 9router setup. The script generates the 9router secrets, points the knowledge model settings at the 9router service, connects Gemini and writes the gateway key to `.env`. It is safe to run again.
+
+```bash
+docker compose --env-file .env -f docker-compose.selfhost.yml --profile knowledge up -d
+scripts/9router-setup.sh
+docker compose --env-file .env -f docker-compose.selfhost.yml up -d --no-deps backend   # pick up the new .env values
+```
+
+Set these in `.env` before the first start; the script does not generate them:
 
 ```bash
 KNOWLEDGE_SYSTEM_AES_KEY=$(openssl rand -hex 16)   # required, keep it stable
@@ -482,11 +490,9 @@ KNOWLEDGE_SERVICE_EMAIL=delegora-service@example.com
 KNOWLEDGE_SERVICE_PASSWORD=<8-32 characters, letters and digits>
 ```
 
-Then start the profile and register the service user once. Delegora signs in as this user to create one WeKnora workspace per Delegora workspace:
+Then register the service user once. Delegora signs in as this user to create one WeKnora workspace per Delegora workspace:
 
 ```bash
-docker compose -f docker-compose.selfhost.yml --profile knowledge up -d
-
 curl -X POST http://localhost:8090/api/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"username":"delegora-service","email":"delegora-service@example.com","password":"<the password above>"}'

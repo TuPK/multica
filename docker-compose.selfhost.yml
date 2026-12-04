@@ -703,6 +703,52 @@ services:
       - knowledge
     restart: unless-stopped
 
+  # 9router: an OpenAI-compatible gateway that gives the knowledge sidecar its
+  # chat and embedding models (Gemini through the key the setup script reads
+  # from .env). Runs only with the knowledge profile. Its dashboard and API are
+  # published on loopback by default; the setup script uses that port. Provider
+  # configuration stays on this machine: CLOUD_URL points at a closed port so
+  # sync to the vendor's cloud never runs. See SELF_HOSTING.md.
+  9router:
+    profiles: ["knowledge"]
+    image: ${NINEROUTER_IMAGE:-decolua/9router@sha256:b5f68a9d0f89a805f574b32ed00103a7f205ae0ddaa4e508ad6440e58a9bd07b}
+    # Refuse to boot without its secrets: the image's default login password is
+    # public. scripts/9router-setup.sh generates them into .env.
+    entrypoint:
+      - sh
+      - -c
+      - 'for v in INITIAL_PASSWORD JWT_SECRET API_KEY_SECRET MACHINE_ID_SALT; do case "$$v" in INITIAL_PASSWORD) val="$$INITIAL_PASSWORD";; JWT_SECRET) val="$$JWT_SECRET";; API_KEY_SECRET) val="$$API_KEY_SECRET";; MACHINE_ID_SALT) val="$$MACHINE_ID_SALT";; esac; if [ -z "$$val" ]; then echo "NINEROUTER_$$v is required: run scripts/9router-setup.sh" >&2; exit 1; fi; done; exec /entrypoint.sh "$$@"'
+      - --
+    command: ["node", "custom-server.js"]
+    environment:
+      PORT: "20128"
+      HOSTNAME: "0.0.0.0"
+      DATA_DIR: /app/data
+      INITIAL_PASSWORD: ${NINEROUTER_INITIAL_PASSWORD:-}
+      JWT_SECRET: ${NINEROUTER_JWT_SECRET:-}
+      API_KEY_SECRET: ${NINEROUTER_API_KEY_SECRET:-}
+      MACHINE_ID_SALT: ${NINEROUTER_MACHINE_ID_SALT:-}
+      # Every /v1 call needs a key from the dashboard; the backend and the
+      # knowledge sidecar send theirs.
+      REQUIRE_API_KEY: "true"
+      ENABLE_REQUEST_LOGS: "false"
+      CLOUD_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_CLOUD_URL: http://127.0.0.1:9
+    ports:
+      - "${NINEROUTER_PUBLISH:-127.0.0.1:20128}:20128"
+    volumes:
+      - ${NINEROUTER_DATA:-ninerouter-data}:/app/data
+    networks:
+      - knowledge
+    healthcheck:
+      # Any HTTP answer below 500 counts as up: the settings route asks for a login.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:20128/api/settings').then(r => process.exit(r.status < 500 ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
 networks:
   knowledge:
 
@@ -720,3 +766,5 @@ volumes:
   knowledge-data-files:
   knowledge-docreader-tmp:
   knowledge-redis-data:
+  # 9router state: providers, keys and usage (see scripts/9router-setup.sh).
+  ninerouter-data:
