@@ -128,7 +128,7 @@ A blocked issue is yours to unblock, and you do not wait for a person to do it. 
    Create an unblock issue for that member, in the project, with no parent, titled `[Unblock <identifier>] <class>: <question>`,
    at `backlog`, and queue it with `delegora issue queue <issue> --start-status <status>` and no `--after`. State the question,
    the evidence, what must not change, the output, and the resume instruction.
-3. **Wait** with a wakeup on the blocked issue: `delegora issue wakeup create <blocked issue> --until-issue <unblock issue> --until-issue-state ended --expires-in 72h --on-timeout wake --instruction "Read the answer. Verify it, then resume the issue or route again."`
+3. **Wait** on the platform blocker: `delegora issue update <blocked issue> --blocked-by <unblock issue>`. The platform wakes you when every blocker has ended or been removed (the `blockers_done` rule), so register no wakeup or watchdog; end your run.
 4. **Verify** the answer against its evidence, then **resume**: set the issue to its Blocked-from status and comment the answer,
    the paths, and what must not change. You do not give the stage's result yourself.
 

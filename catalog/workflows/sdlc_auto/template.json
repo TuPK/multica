@@ -28,7 +28,7 @@
         "statusKey": "analysis",
         "role": "analyst",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-product-analysis skills. For a planning stage, do the work the issue names. When the requirements, epics, or ledger in the issue are written and posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-product-analysis skills. For a planning stage, do the work the issue names. When the requirements, epics, or ledger in the issue are written and posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -39,7 +39,7 @@
         "statusKey": "design",
         "role": "ux",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-ux-design skills. For a planning stage, do the work the issue names. When every screen in the issue has its states and is registered, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-ux-design skills. For a planning stage, do the work the issue names. When every screen in the issue has its states and is registered, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -50,7 +50,7 @@
         "statusKey": "architecture",
         "role": "architect",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-architecture skills. For a planning stage, do the work the issue names. When the design, ADRs, and component list are committed and posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-architecture skills. For a planning stage, do the work the issue names. When the design, ADRs, and component list are committed and posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -60,7 +60,7 @@
         },
         "statusKey": "plan_review",
         "role": "reviewer",
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-code-review skills. For a planning stage, do the work the issue names. Give one verdict. PASS: move the issue to Stage done. CONCERNS or FAIL: set the issue to blocked and list each gap with its id, so the squad lead can create the gap issues. Do not move it to Stage done on CONCERNS. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-code-review skills. For a planning stage, do the work the issue names. Give one verdict. PASS: move the issue to Stage done. CONCERNS or FAIL: set the issue to blocked and list each gap with its id, so the squad lead can create the gap issues. Do not move it to Stage done on CONCERNS. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -71,7 +71,7 @@
         "statusKey": "security_review",
         "role": "security",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-security-review skills. For a planning stage, do the work the issue names. PASS: move the issue to Stage done. FAIL or NO_GO: set the issue to blocked and list each finding with its id. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-security-review skills. For a planning stage, do the work the issue names. PASS: move the issue to Stage done. FAIL or NO_GO: set the issue to blocked and list each finding with its id. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -82,7 +82,7 @@
         "statusKey": "release_prep",
         "role": "devops",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-devops-release skills. For a planning stage, do the work the issue names. Move the issue to Stage done only when the report lists the version, digests, and rollback steps. Production waits for the named approval: set the issue to blocked and say what the approver must decide. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-devops-release skills. For a planning stage, do the work the issue names. Move the issue to Stage done only when the report lists the version, digests, and rollback steps. Production waits for the named approval: set the issue to blocked and say what the approver must decide. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -93,7 +93,7 @@
         "statusKey": "environment",
         "role": "devops",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-devops-release skills. For a planning stage, do the work the issue names. Work in Environment mode. When the environment runs, `docs/sdlc/environment.md` and the one command that rebuilds it are written, and the health output is posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-devops-release skills. For a planning stage, do the work the issue names. Work in Environment mode. When the environment runs, `docs/sdlc/environment.md` and the one command that rebuilds it are written, and the health output is posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
@@ -104,7 +104,7 @@
         "statusKey": "harness",
         "role": "architect",
         "optionalRole": true,
-        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-harness skills. For a planning stage, do the work the issue names. Work in the mode the issue names (Mode 1 by default, Mode 3 for a refresh). When `check-harness` passes every blocking check and the result is posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode and end with the Ruling comment. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
+        "instructions": "This issue is either a planning stage of a request or an unblock ruling; its description says which. Load the sdlc-delivery-core and sdlc-harness skills. For a planning stage, do the work the issue names. Work in the mode the issue names (Mode 1 by default, Mode 3 for a refresh). When `check-harness` passes every blocking check and the result is posted, move the issue to Stage done. For an unblock ruling, follow your skill's Ruling mode, end with the Ruling comment, then move the issue to Stage done. If you cannot proceed, set the issue to blocked with the blocker report from sdlc-delivery-core.",
         "next": "stage_done",
         "back": "blocked"
       },
