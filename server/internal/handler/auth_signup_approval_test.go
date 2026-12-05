@@ -30,6 +30,7 @@ func storeLoginCode(t *testing.T, h *Handler, email, code string) {
 		Email:     email,
 		CodeHash:  auth.HashVerificationCode(email, code),
 		ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(10 * time.Minute), Valid: true},
+		Purpose:   auth.VerificationPurposeLogin,
 	}); err != nil {
 		t.Fatal(err)
 	}

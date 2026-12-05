@@ -84,6 +84,7 @@ func TestVerifyCodeRefusesUnregisteredEmailWithoutCreatingAccount(t *testing.T) 
 		Email:     email,
 		CodeHash:  auth.HashVerificationCode(email, code),
 		ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(10 * time.Minute), Valid: true},
+		Purpose:   auth.VerificationPurposeLogin,
 	}); err != nil {
 		t.Fatal(err)
 	}
