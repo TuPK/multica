@@ -54,6 +54,9 @@
   },
   "attachment": {
     "download_failed": "Không thể lấy liên kết tải xuống. Hãy thử lại sau ít phút.",
+    "preparing_download": "Đang chuẩn bị tệp...",
+    "download_ready": "{{filename}} đã sẵn sàng",
+    "save_file": "Lưu",
     "copy_contents": "Sao chép nội dung",
     "contents_copied": "Đã sao chép nội dung",
     "copy_failed": "Không thể sao chép nội dung",
@@ -64,6 +67,7 @@
     "preview_too_large": "Tệp quá lớn để xem trước. Vui lòng tải xuống.",
     "preview_unsupported": "Không thể xem trước loại tệp này.",
     "close": "Đóng",
+    "back": "Quay lại",
     "open_in_new_tab": "Mở trong tab mới",
     "remove": "Xóa tệp đính kèm",
     "previous": "Trước",

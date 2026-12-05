@@ -146,6 +146,9 @@ func newAppsFixture(t *testing.T, opts ...func(*connectedapps.Config)) *appsFixt
 	h.ConnectedApps = apps
 	withComposioMCPAppsFlag(t, &h, true)
 
+	// Created before the agent so its cleanup runs after the agent's: tests
+	// hand the agent to this member, and agent.owner_id would block the delete.
+	member := createTestUserAndMember(t, "member")
 	agentID := createHandlerTestAgent(t, fmt.Sprintf("apps-agent-%d", testSeq.Add(1)), nil)
 	issueID := createTestIssue(t, "apps confirmation test", "todo", "medium")
 	t.Cleanup(func() { deleteTestIssue(t, issueID) })
@@ -176,7 +179,7 @@ func newAppsFixture(t *testing.T, opts ...func(*connectedapps.Config)) *appsFixt
 
 	return &appsFixture{
 		h: &h, sdk: fake, agentID: agentID, issueID: issueID, taskID: taskID,
-		member: createTestUserAndMember(t, "member"),
+		member: member,
 	}
 }
 

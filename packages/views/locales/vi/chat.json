@@ -104,7 +104,9 @@
     "quick_actions_heading": "Câu hỏi tiếp theo",
     "quick_actions_aria": "Gợi ý câu hỏi tiếp theo",
     "quick_actions_regenerate": "Tạo lại gợi ý",
-    "quick_actions_regenerate_failed": "Không thể làm mới gợi ý. Vui lòng thử lại."
+    "quick_actions_regenerate_failed": "Không thể làm mới gợi ý. Vui lòng thử lại.",
+    "quick_actions_edit": "Sửa",
+    "quick_actions_send": "Gửi"
   },
   "session_history": {
     "untitled": "Chưa có tiêu đề",

@@ -23,6 +23,7 @@ function matchSupportedLocale(raw: string): SupportedLocale {
   if (lang === "fr") return "fr";
   if (lang === "es") return "es";
   if (lang === "ru") return "ru";
+  if (lang === "pt") return "pt-BR";
   return "vi";
 }
 
@@ -162,5 +163,16 @@ export const DESKTOP_EMERGENCY_COPY: Record<
     configDescriptionBefore: "Delegora không thể tải ",
     configDescriptionAfter:
       ". Hãy sửa hoặc xóa tệp này, rồi khởi động lại ứng dụng.",
+  },
+  "pt-BR": {
+    crashTitle: "Algo deu errado",
+    crashDescription:
+      "O Delegora encontrou um erro inesperado e não pôde continuar exibindo a tela. Recarregar normalmente resolve — seu trabalho está salvo no servidor.",
+    crashFallbackError: "Ocorreu um erro inesperado.",
+    reload: "Recarregar",
+    configTitle: "Erro de configuração do desktop",
+    configDescriptionBefore: "O Delegora não conseguiu carregar ",
+    configDescriptionAfter:
+      ". Corrija ou remova o arquivo e reinicie o aplicativo.",
   },
 };

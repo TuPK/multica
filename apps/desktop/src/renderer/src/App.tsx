@@ -68,6 +68,7 @@ const HTML_LANG: Record<SupportedLocale, string> = {
   es: "es",
   ru: "ru",
   vi: "vi-VN",
+  "pt-BR": "pt-BR",
 };
 
 

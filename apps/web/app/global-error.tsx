@@ -120,4 +120,10 @@ const EMERGENCY_COPY = {
     description: "Trang gặp một lỗi không mong muốn. Hãy thử tải lại.",
     reload: "Tải lại",
   },
+  "pt-BR": {
+    title: "Algo deu errado",
+    description:
+      "A página encontrou um erro inesperado. Tente recarregar.",
+    reload: "Recarregar",
+  },
 } as const;

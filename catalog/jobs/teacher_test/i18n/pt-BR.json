@@ -1,0 +1,27 @@
+{
+  "title": "Write a test with its matrix and answer key",
+  "description": "Every answer is checked before you get the draft. Do not enter student names or scores.",
+  "issueTitle": "Test: {{subject}} grade {{grade}}",
+  "issueBody": "Write a test with its matrix, specification, answer key and grading guide.\n- Subject: {{subject}}\n- Grade: {{grade}}\n- Test duration: {{duration}}\n- Score scale: {{scale}}\n- Lessons covered: {{scope}}\n- Matrix: {{matrix}}\n\nThis request contains no personal data of students.",
+  "fields": {
+    "subject": {
+      "label": "Subject"
+    },
+    "grade": {
+      "label": "Grade"
+    },
+    "duration": {
+      "label": "Test duration"
+    },
+    "scale": {
+      "label": "Score scale"
+    },
+    "scope": {
+      "label": "Lessons covered"
+    },
+    "matrix": {
+      "label": "Matrix",
+      "default": "No matrix of their own yet: build one from the learning outcomes and the current curriculum, and mark it as an assumption. Assumed: a mix of multiple-choice and essay items; levels Recall 40%, Understand 30%, Apply 30%."
+    }
+  }
+}

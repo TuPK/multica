@@ -7,6 +7,7 @@ export type SupportedLocale =
   | "fr"
   | "es"
   | "ru"
+  | "pt-BR"
   | "vi";
 
 export const SUPPORTED_LOCALES: SupportedLocale[] = [
@@ -18,6 +19,7 @@ export const SUPPORTED_LOCALES: SupportedLocale[] = [
   "fr",
   "es",
   "ru",
+  "pt-BR",
   "vi",
 ];
 export const DEFAULT_LOCALE: SupportedLocale = "vi";

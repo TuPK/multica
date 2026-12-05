@@ -218,6 +218,7 @@ Kind values: `field` (struct field, column, JSON key or TS property that holds a
 | `packages/views/locales/ja/runtimes.json` | `usd` | `unit_hint` | text | UI copy | exempt | Locale string: unit hint for AI token rates; not platform billing. |
 | `packages/views/locales/ko/runtimes.json` | `usd` | `unit_hint` | text | UI copy | exempt | Locale string: unit hint for AI token rates; not platform billing. |
 | `packages/views/locales/vi/runtimes.json` | `usd` | `unit_hint` | text | UI copy | exempt | Locale string: unit hint for AI token rates; not platform billing. |
+| `packages/views/locales/pt-BR/runtimes.json` | `usd` | `unit_hint` | text | UI copy | exempt | Locale string: unit hint for AI token rates; not platform billing. |
 | `packages/views/durable/seats/shadow-report.tsx` | `currency` | `Intl.NumberFormat` options | literal | display | exempt | The shadow report formats the agent AI cost of a shadow run in USD (provider-reported cost, the same as the usage card); not platform billing. |
 | `packages/views/durable/seats/shadow-report.tsx` | `usd` | `Intl.NumberFormat` options | text | comment | exempt | Display of the provider-reported AI cost in USD for the shadow report; agent cost, not platform billing. |
 | `packages/views/durable/seats/shadow-trial-dialog.tsx` | `currency` | `Intl.NumberFormat` options | literal | display | exempt | The shadow trial dialog formats the agent AI cost of a shadow run in USD (provider-reported cost, the same as the usage card); not platform billing. |
@@ -231,6 +232,7 @@ Kind values: `field` (struct field, column, JSON key or TS property that holds a
 | `packages/views/locales/ko/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 | `packages/views/locales/ru/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 | `packages/views/locales/vi/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
+| `packages/views/locales/pt-BR/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 | `packages/views/locales/zh-Hans/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 | `packages/views/locales/zh-Hant/durable.json` | `usd` | `budget` | text | UI copy | exempt | Locale label "Proposed budget (USD)" for the seat-offer form; locale strings are exempt. |
 
