@@ -32,6 +32,7 @@ const refReason = "authorship or ownership reference in a workspace that continu
 // that after the job no row names the user in that column; the database test
 // of the job checks it.
 var Columns = []Column{
+	{"account_deletion", "user_id", ActionKeep, "upstream's immediate-deletion job table; this fork writes no row in it"},
 	{"agent", "owner_id", ActionKeep, refReason},
 	{"agent_app", "created_by", ActionKeep, refReason},
 	{"agent_invocation_target", "created_by", ActionKeep, refReason},

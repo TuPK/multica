@@ -2718,6 +2718,14 @@
         {
           "kind": "exists",
           "path": "server/internal/handler/me_deletion.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_account_deletion_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/pkg/db/queries/account_deletion_fork.sql"
         }
       ]
     },

@@ -26,6 +26,7 @@ vi.mock("@delegora/core/issues/mutations", () => {
     useUpdateComment: mutation,
     useDeleteComment: mutation,
     useResolveComment: mutation,
+    usePinComment: mutation,
     useToggleCommentReaction: mutation,
   };
 });

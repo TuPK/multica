@@ -716,6 +716,8 @@
     "edit_action": "Chỉnh sửa",
     "update_failed": "Không thể cập nhật bình luận",
     "send_failed": "Không thể gửi bình luận",
+    "too_long": "Bình luận tối đa {{max}} ký tự; bình luận này có {{actual}}. Hãy đính kèm văn bản dài hơn dưới dạng tệp.",
+    "too_large": "Bình luận này quá dài để gửi. Hãy đính kèm văn bản dài hơn dưới dạng tệp.",
     "posted_partial_trigger_other": "Đã đăng bình luận, nhưng {{count}} lần nhắc đến không được kích hoạt",
     "posted_partial_trigger_named": "Đã đăng bình luận, nhưng {{name}} không được kích hoạt ({{reason}})",
     "trigger_blocked_chip_aria": "{{name}} sẽ không được kích hoạt — {{reason}}",
@@ -771,6 +773,17 @@
       "bar_authors_more_other": "{{names}} và {{count}} người khác",
       "resolve_failed": "Không thể giải quyết chuỗi",
       "unresolve_failed": "Không thể mở lại chuỗi"
+    },
+    "pin": {
+      "pin_action": "Ghim lên đầu",
+      "unpin_action": "Bỏ ghim",
+      "limit_action": "Đã đạt giới hạn ghim ({{max}})",
+      "pinned_marker": "Đã ghim",
+      "pinned_by": "{{name}} đã ghim",
+      "list_label": "Bình luận đã ghim",
+      "limit_reached": "Mỗi nhiệm vụ chỉ ghim được tối đa {{max}} bình luận. Hãy bỏ ghim một bình luận trước.",
+      "pin_failed": "Không ghim được bình luận",
+      "unpin_failed": "Không bỏ ghim được bình luận"
     },
     "recipient_steer": "Thêm vào lần chạy hiện tại",
     "recipient_steer_desc": "{{name}} đọc sau bước hiện tại và tiếp tục tác vụ ban đầu. Chỉ văn bản.",

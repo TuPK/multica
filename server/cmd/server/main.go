@@ -722,6 +722,10 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Every credential check refuses a deleted account (MUL-10578). Set
+	// before the router starts serving, like the access allowlist above.
+	auth.SetAccountStates(auth.NewAccountStates(storeRedis, accountDeletedLookup(queries)))
+
 	r, h := NewRouterWithOptions(pool, hub, bus, analyticsClient, storeRedis, RouterOptions{
 		AgentSecrets:        agentSecrets,
 		InboxReadMetrics:    inboxReadMetrics,
