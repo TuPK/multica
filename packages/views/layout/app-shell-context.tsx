@@ -2,8 +2,6 @@
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { spaceForPath, type AppSpaceId } from "@delegora/core/paths";
-import { useFeatureEnabled } from "@delegora/core/config";
-import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import { useSidebarSafe } from "@delegora/ui/components/ui/sidebar";
 import { useNavigation } from "../navigation";
 
@@ -79,8 +77,7 @@ export function AppShellProvider({
   // Keyed by `${workspaceSlug}/${space}`. The fragment is left out so a
   // comment deep link is not replayed on every return to the space.
   const [spaceUrls, setSpaceUrls] = useState<Record<string, string>>({});
-  const docsEnabled = useFeatureEnabled(DOCS_V1_FLAG, false);
-  const hasPanel = !isSimple && space !== null && PANEL_SPACES.has(space) && (space !== "docs" || docsEnabled);
+  const hasPanel = !isSimple && space !== null && PANEL_SPACES.has(space);
   const [listCollapsed, setListCollapsed] = useState(false);
   const [peekSpace, setPeekSpace] = useState<AppSpaceId | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

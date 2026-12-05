@@ -178,6 +178,11 @@
       "hint": "Chỉ đặt mặc định. Bạn vẫn có thể đổi cho từng tin nhắn trước khi gửi."
     },
     "comments_title": "Bình luận & trò chuyện",
+    "inbox_title": "Hộp thư đến",
+    "inbox_bar": {
+      "title": "Thanh thao tác",
+      "hint": "Hiện trạng thái, người phụ trách, tạm ẩn và lưu trữ bên dưới issue mở trong Hộp thư đến. Khi tắt, trạng thái và người phụ trách chuyển lên tiêu đề, phím tắt vẫn dùng được."
+    },
     "region_title": "Ngôn ngữ & khu vực",
     "issue_fields_title": "Các trường hiển thị khi tạo nhiệm vụ",
     "issue_fields": {
@@ -979,6 +984,7 @@
     "delete_button": "Xóa không gian làm việc",
     "deleting": "Đang xóa...",
     "toast_delete_failed": "Không thể xóa không gian làm việc",
+    "toast_delete_subscription_active": "Hủy gói đăng ký của workspace trong mục Thanh toán trước khi xóa",
     "confirm_cancel": "Hủy",
     "confirm_action": "Rời không gian làm việc",
     "context_hint": "Được cung cấp cho mọi tác nhân trong không gian làm việc này ở mỗi lần chạy.",
@@ -1581,6 +1587,7 @@
     "member_limit_full_description_billing": "Đăng ký của không gian làm việc cần được chú ý. Hãy khôi phục trong Thanh toán để thêm thành viên, hoặc xóa một thành viên trước.",
     "open_billing": "Mở Thanh toán",
     "guest_free_tag": "Miễn phí · không chiếm chỗ",
+    "guest_paid_tag": "Pro và Business",
     "guest_projects_label": "Các dự án họ có thể truy cập",
     "guest_projects_add": "Thêm dự án...",
     "guest_projects_remove": "Xóa {{project}}",
@@ -1589,6 +1596,11 @@
     "all_label": "Tất cả",
     "guests_label": "Khách",
     "guest_count": "Khách: {{count}}",
+    "guest_limit_usage": "{{used}} / {{limit}} khách",
+    "guest_limit_full_title": "Đã đạt giới hạn khách",
+    "guest_limit_full_description": "Workspace này đã đạt giới hạn {{limit}} khách, tính cả lời mời khách đang chờ. Thêm chỗ hoặc nâng cấp để mời thêm.",
+    "guest_limit_full_description_no_billing": "Workspace này đã đạt giới hạn {{limit}} khách, tính cả lời mời khách đang chờ. Thu hồi một lời mời đang chờ hoặc xóa một khách để trống chỗ.",
+    "toast_guest_limit_reached": "Workspace này đã đạt giới hạn khách. Thêm chỗ hoặc nâng cấp để thêm khách.",
     "list_separator": ", ",
     "takes_seat": "Chiếm 1 chỗ",
     "frees_seat": "Giải phóng một chỗ",

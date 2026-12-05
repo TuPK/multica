@@ -57,6 +57,7 @@
       "view_commands": "Xem lệnh",
       "owner_you": "Bạn",
       "connect": "Kết nối",
+      "runtime_settings": "Cài đặt runtime",
       "not_connected": "Chưa kết nối",
       "provided_by": "Bởi {{vendor}}",
       "no_matches": "Không có máy hoặc dịch vụ đám mây nào khớp"

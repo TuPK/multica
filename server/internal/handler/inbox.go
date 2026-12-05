@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/dbreader"
 	"github.com/TuPK/multica/server/internal/inbox"
 	"github.com/TuPK/multica/server/internal/logger"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -240,7 +241,11 @@ func (h *Handler) ListInbox(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	items, err := runInboxRead(r.Context(), h, "list", func(ctx context.Context, q *db.Queries) ([]db.ListInboxItemsRow, error) {
+	// The active list is the inbox's heaviest read, so it runs on the read
+	// replica when one is configured. A refetch that reaches the replica before
+	// it replays the change that prompted it returns the list without that
+	// change until the next inbox event refetches it.
+	items, err := runInboxReplicaRead(r.Context(), h, dbreader.BusinessInboxList, "list", func(ctx context.Context, q *db.Queries) ([]db.ListInboxItemsRow, error) {
 		return q.ListInboxItems(ctx, db.ListInboxItemsParams{
 			WorkspaceID:      wsUUID,
 			RecipientType:    "member",
@@ -635,7 +640,9 @@ func (h *Handler) UnreadInboxSummary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	value, err := h.inboxReadGuard().Summary(r.Context(), userID, func(ctx context.Context) (any, error) {
-		return runInboxRead(ctx, h, "summary", func(ctx context.Context, q *db.Queries) ([]db.CountUnreadInboxByWorkspaceRow, error) {
+		// Reads the replica like the inbox list it counts. A refetch fired by
+		// an inbox event can then keep the previous count until the next one.
+		return runInboxReplicaRead(ctx, h, dbreader.BusinessInboxUnreadSummary, "summary", func(ctx context.Context, q *db.Queries) ([]db.CountUnreadInboxByWorkspaceRow, error) {
 			return q.CountUnreadInboxByWorkspace(ctx, parseUUID(userID))
 		})
 	})

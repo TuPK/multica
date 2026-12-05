@@ -36,7 +36,8 @@
   "tree": {
     "more": "Thêm thao tác cho {{title}}",
     "empty": "Chưa có tài liệu",
-    "new_doc_in": "Tài liệu mới trong {{title}}"
+    "new_doc_in": "Tài liệu mới trong {{title}}",
+    "empty_folder": "Thư mục trống"
   },
   "editor": {
     "placeholder": "Viết nội dung, hoặc gõ / để xem lệnh...",
@@ -70,10 +71,6 @@
   "view_history": "Xem lịch sử",
   "outline": "Mục lục",
   "link_copied": "Đã sao chép liên kết",
-  "unavailable": {
-    "title": "Tài liệu chưa được bật trong không gian làm việc này",
-    "description": "Không gian làm việc này chưa bật tính năng Tài liệu."
-  },
   "comments": {
     "title": "Bình luận",
     "add": "Bình luận",
@@ -100,5 +97,51 @@
       "resolve": "Không thể cập nhật bình luận"
     },
     "run_waiting_retry": "Đang chờ thử lại"
+  },
+  "page": {
+    "folder_empty": {
+      "title": "Thư mục này đang trống",
+      "description": "Tạo tài liệu trong \"{{title}}\" hoặc kéo một tài liệu từ thanh bên vào đây."
+    },
+    "folder_not_found": {
+      "title": "Không tìm thấy thư mục",
+      "description": "Có thể thư mục đã bị xóa."
+    },
+    "load_error": {
+      "title": "Không tải được tài liệu",
+      "fallback": "Đã xảy ra lỗi. Hãy thử lại."
+    }
+  },
+  "intro": {
+    "title": "Lưu kiến thức của nhóm cùng agent",
+    "description": "Đưa danh sách hội nhập, quyết định dự án và quy trình vận hành vào workspace. Thành viên và agent đều đọc, sửa được và mọi thay đổi đều khôi phục được.",
+    "slides": {
+      "library": {
+        "title": "Kiến thức của nhóm ở một nơi",
+        "description": "Tài liệu và thư mục thuộc về cả workspace. Mọi thành viên đều mở và sửa được."
+      },
+      "agents": {
+        "title": "@ một agent để viết tiếp",
+        "description": "Bình luận vào một đoạn và @ agent. Agent trả lời trong cuộc thảo luận và có thể sửa tài liệu."
+      },
+      "history": {
+        "title": "Mọi thay đổi đều khôi phục được",
+        "description": "Lịch sử giữ mọi phiên bản để bạn xem ai đã sửa gì và khôi phục lại."
+      }
+    },
+    "art": {
+      "folder": "Nhóm",
+      "doc_title": "Danh sách hội nhập",
+      "doc_meta": "Mia · sửa 2 giờ trước",
+      "heading": "Tuần đầu",
+      "task_accounts": "Tạo tài khoản GitHub và Delegora",
+      "task_guide": "Đọc hướng dẫn kỹ thuật",
+      "task_issue": "Nhận issue đầu tiên",
+      "quote": "Trước khi hoàn tác, dừng các worker rồi chạy migrate down.",
+      "comment": "bổ sung đủ các bước hoàn tác và lệnh để kiểm tra",
+      "edited_doc": "đã sửa tài liệu",
+      "change": "Quy trình · thêm 4 bước",
+      "from_comment": "Từ một bình luận"
+    }
   }
 }

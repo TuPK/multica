@@ -2,9 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "@delegora/core/i18n/react";
-import { configStore } from "@delegora/core/config";
 import { docKeys, useDocDraftStore } from "@delegora/core/docs";
-import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import type { Doc } from "@delegora/core/types";
 import { DocPage } from "./doc-page";
 import enDocs from "../../locales/en/docs.json";
@@ -92,7 +90,6 @@ const doc: Doc = {
 let qc: QueryClient;
 beforeEach(() => {
   vi.clearAllMocks();
-  configStore.getState().setFeatureFlags({ [DOCS_V1_FLAG]: true });
   useDocDraftStore.getState().clearDraft();
   qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   live.answer = { enabled: true, token: "t", document: "doc:runbook", expiresAt: "" };

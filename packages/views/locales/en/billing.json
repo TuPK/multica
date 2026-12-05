@@ -122,9 +122,8 @@
         "pro_dashboard": "90 days of analytics history",
         "business_everything": "Everything in Pro",
         "business_access": "Private projects and member-level access",
-        "business_apps": "Team app accounts and approval rules",
-        "business_autopilots": "3,000 autopilot runs per member each month",
-        "business_reports": "Usage and cost reports by member"
+        "business_apps": "Team app accounts",
+        "business_autopilots": "3,000 autopilot runs per member each month"
       },
       "description": "Stripe Checkout confirms the seat count and the final amount.",
       "unit_price": "{{price}} per human seat",
@@ -234,7 +233,7 @@
     },
     "confirm": {
       "title": "Continue to Stripe Checkout?",
-      "description": "Plan: {{plan}}. Billing interval: {{interval}}. Current human members: {{count}}. Stripe will re-count seats and show the final amount before payment.",
+      "description": "Plan: {{plan}}. Billing interval: {{interval}}. Seats: {{count}}. Stripe will re-count seats and show the final amount before payment.",
       "held_invite": "One more paid seat is included for the invitation to {{email}}. Once the payment goes through, send it from Billing."
     },
     "plan_change": {

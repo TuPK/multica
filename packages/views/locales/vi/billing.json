@@ -122,8 +122,7 @@
         "business_everything": "Mọi thứ trong Pro",
         "business_access": "Dự án riêng tư và quyền truy cập theo từng thành viên",
         "business_apps": "Tài khoản ứng dụng nhóm và quy tắc phê duyệt",
-        "business_autopilots": "3.000 lần chạy tự động hóa mỗi thành viên mỗi tháng",
-        "business_reports": "Báo cáo sử dụng và chi phí theo từng thành viên"
+        "business_autopilots": "3.000 lần chạy tự động hóa mỗi thành viên mỗi tháng"
       },
       "description": "Stripe Checkout xác nhận số ghế và số tiền cuối cùng.",
       "unit_price": "{{price}} mỗi ghế người",

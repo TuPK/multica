@@ -277,6 +277,7 @@ func TestCloudWorkspaceSubscriptionsDisabledByDefault(t *testing.T) {
 			}
 		})
 	}
+
 }
 
 func TestCloudWorkspaceSubscriptionReadAndWritesUseScopedPaths(t *testing.T) {

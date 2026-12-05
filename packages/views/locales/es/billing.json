@@ -122,9 +122,8 @@
         "pro_dashboard": "90 días de historial de analítica",
         "business_everything": "Todo lo incluido en Pro",
         "business_access": "Proyectos privados y acceso por miembro",
-        "business_apps": "Cuentas de apps del equipo y reglas de aprobación",
-        "business_autopilots": "3.000 ejecuciones de automatización por miembro al mes",
-        "business_reports": "Informes de uso y coste por miembro"
+        "business_apps": "Cuentas de apps del equipo",
+        "business_autopilots": "3.000 ejecuciones de automatización por miembro al mes"
       },
       "description": "Stripe Checkout confirma el número de asientos y el importe final.",
       "unit_price": "{{price}} por puesto humano",
@@ -234,7 +233,7 @@
     },
     "confirm": {
       "title": "¿Continuar a Stripe Checkout?",
-      "description": "Plan: {{plan}}. Intervalo de facturación: {{interval}}. Miembros humanos actuales: {{count}}. Stripe volverá a contar los puestos y mostrará el importe final antes del pago.",
+      "description": "Plan: {{plan}}. Intervalo de facturación: {{interval}}. Puestos: {{count}}. Stripe volverá a contar los puestos y mostrará el importe final antes del pago.",
       "held_invite": "Incluye un puesto de pago más para la invitación a {{email}}. Cuando se complete el pago, envíala desde Facturación."
     },
     "plan_change": {

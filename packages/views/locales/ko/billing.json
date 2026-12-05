@@ -121,9 +121,8 @@
         "pro_dashboard": "90일 분석 기록",
         "business_everything": "Pro의 모든 기능",
         "business_access": "비공개 프로젝트와 멤버별 접근 권한",
-        "business_apps": "팀 앱 계정과 승인 규칙",
-        "business_autopilots": "멤버당 매월 자동화 실행 3,000회",
-        "business_reports": "멤버별 사용량 및 비용 보고서"
+        "business_apps": "팀 앱 계정",
+        "business_autopilots": "멤버당 매월 자동화 실행 3,000회"
       },
       "description": "Stripe Checkout에서 좌석 수와 최종 금액을 확인합니다.",
       "unit_price": "사용자 좌석당 {{price}}",
@@ -227,7 +226,7 @@
     },
     "confirm": {
       "title": "Stripe Checkout으로 이동할까요?",
-      "description": "요금제: {{plan}}. 결제 주기: {{interval}}. 현재 사용자 멤버: {{count}}. Stripe가 좌석을 다시 계산하고 결제 전에 최종 금액을 표시합니다.",
+      "description": "요금제: {{plan}}. 결제 주기: {{interval}}. 좌석: {{count}}. Stripe가 좌석을 다시 계산하고 결제 전에 최종 금액을 표시합니다.",
       "held_invite": "{{email}}에게 보낼 초대를 위한 유료 좌석 1개가 추가됩니다. 결제가 완료되면 결제 및 요금제에서 초대를 보내세요."
     },
     "plan_change": {

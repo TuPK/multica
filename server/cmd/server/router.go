@@ -680,6 +680,14 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			Logger:  slog.Default(),
 		}
 	}
+	// Both bundled backends delete by prefix; started from main.go.
+	if prefixStore, ok := store.(storage.PrefixStorage); ok {
+		h.WorkspaceObjectPurger = &service.WorkspaceObjectPurger{
+			Queries: queries,
+			Storage: prefixStore,
+			Logger:  slog.Default(),
+		}
+	}
 	installationStore := lark.NewChannelInstallationStore(queries)
 	h.ChannelSupervisor = buildChannelSupervisor(
 		installationStore,
@@ -1832,19 +1840,18 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 	})
 
 	// Live doc editing. Editors authenticate with a ticket from
-	// POST /api/docs/{id}/collab-ticket; the service calls back with the
-	// shared secret.
+	// POST /api/docs/{id}/collab-ticket. The service calls back on its own
+	// listener (collabCallbackRouter), not this one.
 	if h.Collab != nil {
-		r.Get("/collab", h.Collab.Proxy().ServeHTTP)
-		r.Route("/internal/collab/docs/{id}", func(r chi.Router) {
-			r.Use(h.RequireCollabSecret)
-			r.Get("/", h.GetCollabDoc)
-			r.Post("/store", h.StoreCollabDoc)
-		})
-		r.Route("/internal/collab/issues/{id}", func(r chi.Router) {
-			r.Use(h.RequireCollabSecret)
-			r.Get("/", h.GetCollabIssue)
-			r.Post("/store", h.StoreCollabIssue)
+		collabProxyTrust := middleware.ParseTrustedProxies(os.Getenv("RATE_LIMIT_TRUSTED_PROXIES"))
+		r.Get("/collab", h.Collab.Proxy(
+			envPositiveInt("COLLAB_MAX_SOCKETS_PER_CLIENT", defaultCollabMaxSocketsPerClient),
+			func(r *http.Request) string { return middleware.ClientIP(r, collabProxyTrust) },
+		).ServeHTTP)
+		// A service still pointed at this listener hears why, instead of a
+		// 404 it would take for a deleted doc.
+		r.HandleFunc("/internal/collab/*", func(w http.ResponseWriter, _ *http.Request) {
+			http.Error(w, "collab callbacks are served on COLLAB_CALLBACK_ADDR, not the public listener", http.StatusForbidden)
 		})
 	}
 
@@ -2189,9 +2196,10 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 					// room, and the room rules' preview for the create and assign forms.
 					r.Get("/room-workflow", h.GetRoomWorkflowPolicy)
 					r.Get("/room-workflow/check", h.CheckRoomWorkflow)
-					// The plan's member limit for upgrade UI; every admission
+					// The plan's member and guest limits for upgrade UI; every admission
 					// is checked on the server regardless.
 					r.Get("/member-limit", h.GetMemberLimit)
+					r.Get("/guest-limit", h.GetGuestLimit)
 					r.Get("/storage-usage", h.GetStorageUsage)
 					r.Get("/app-call-usage", h.GetAppCallUsage)
 					r.With(handler.RequireHumanActor).Post("/leave", h.LeaveWorkspace)
@@ -2840,9 +2848,8 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			// Commercial (server/ee) workspace routes; none in this build.
 			extension.MountWorkspaceRoutes(r, h)
 
-			// Docs, behind the docs_v1 flag until launch.
+			// Docs
 			r.Route("/api/docs", func(r chi.Router) {
-				r.Use(h.RequireDocsV1)
 				r.Get("/", h.ListDocTree)
 				r.Post("/", h.CreateDoc)
 				r.Get("/search", h.SearchDocs)
@@ -2870,7 +2877,6 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				})
 			})
 			r.Route("/api/doc-folders", func(r chi.Router) {
-				r.Use(h.RequireDocsV1)
 				r.Post("/", h.CreateDocFolder)
 				r.Route("/{id}", func(r chi.Router) {
 					r.Patch("/", h.UpdateDocFolder)

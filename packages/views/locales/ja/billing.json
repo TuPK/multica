@@ -121,9 +121,8 @@
         "pro_dashboard": "90 日間の分析履歴",
         "business_everything": "Pro のすべての機能",
         "business_access": "非公開プロジェクトとメンバー単位のアクセス設定",
-        "business_apps": "チームのアプリアカウントと承認ルール",
-        "business_autopilots": "メンバー 1 人あたり毎月 3,000 回の自動化実行",
-        "business_reports": "メンバー別の使用量とコストのレポート"
+        "business_apps": "チームのアプリアカウント",
+        "business_autopilots": "メンバー 1 人あたり毎月 3,000 回の自動化実行"
       },
       "description": "Stripe Checkoutで、シート数と最終金額を確認します。",
       "unit_price": "1席あたり {{price}}",
@@ -227,7 +226,7 @@
     },
     "confirm": {
       "title": "Stripe Checkout に進みますか？",
-      "description": "プラン: {{plan}}。請求期間: {{interval}}。現在のユーザーメンバー: {{count}}。Stripe が席数を再集計し、お支払い前に最終金額を表示します。",
+      "description": "プラン: {{plan}}。請求期間: {{interval}}。席数: {{count}}。Stripe が席数を再集計し、お支払い前に最終金額を表示します。",
       "held_invite": "{{email}} への招待用に有料席が 1 席追加されます。支払いが完了したら、請求とプランから招待を送信してください。"
     },
     "plan_change": {

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/logger"
 	"github.com/TuPK/multica/server/internal/auth"
+	"github.com/TuPK/multica/server/internal/fieldlimit"
 	"github.com/TuPK/multica/server/internal/middleware"
 	"github.com/TuPK/multica/server/internal/projectaccess"
 	"github.com/TuPK/multica/server/internal/service"
@@ -501,6 +502,11 @@ func (h *Handler) PatchPluginIssue(w http.ResponseWriter, r *http.Request) {
 			writePublicIssueRevisionConflict(w, r)
 			return
 		}
+		var tooLong *fieldlimit.TooLongError
+		if errors.As(err, &tooLong) {
+			publicapiv1.WriteProblem(w, r, http.StatusBadRequest, "invalid_request", tooLong.Error())
+			return
+		}
 		publicapiv1.WriteProblem(w, r, http.StatusInternalServerError, "internal_error", "failed to update the issue")
 		return
 	}
@@ -592,6 +598,8 @@ func (h *Handler) ListPluginTaskMessages(w http.ResponseWriter, r *http.Request)
 			Seq:    int32(sinceSeq),
 		})
 	} else {
+		// Stays on primary: a plugin may fetch the transcript once, on
+		// task.completed, and archive whatever it gets.
 		messages, err = h.Queries.ListTaskMessages(r.Context(), parsed)
 	}
 	if err != nil {

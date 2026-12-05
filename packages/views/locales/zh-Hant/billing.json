@@ -121,9 +121,8 @@
         "pro_dashboard": "90 天分析歷史記錄",
         "business_everything": "Pro 的全部功能",
         "business_access": "私有專案和按成員授權",
-        "business_apps": "團隊應用帳號和審批規則",
-        "business_autopilots": "自動化每人每月 3,000 次",
-        "business_reports": "按成員的用量和成本報表"
+        "business_apps": "團隊應用帳號",
+        "business_autopilots": "自動化每人每月 3,000 次"
       },
       "description": "Stripe Checkout 會確認席位數與最終金額。",
       "unit_price": "每個成員席位 {{price}}",
@@ -227,7 +226,7 @@
     },
     "confirm": {
       "title": "前往 Stripe Checkout？",
-      "description": "套餐：{{plan}}。付款週期：{{interval}}。當前成員：{{count}}。Stripe 會重新統計席位，並在付款前顯示最終金額。",
+      "description": "套餐：{{plan}}。付款週期：{{interval}}。席位：{{count}}。Stripe 會重新統計席位，並在付款前顯示最終金額。",
       "held_invite": "另含 1 個付費席位，留給發給 {{email}} 的邀請。付款完成後，在「帳單與套餐」裡發出這份邀請。"
     },
     "plan_change": {

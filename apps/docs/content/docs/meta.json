@@ -10,6 +10,7 @@
     "self-host-quickstart",
     "---Workspace---",
     "workspaces",
+    "workspace-docs",
     "members-roles",
     "account-groups",
     "subscriptions",

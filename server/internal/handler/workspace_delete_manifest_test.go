@@ -209,6 +209,7 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"knowledge_repo_sync":                workspaceDelete,
 	"knowledge_repo_file":                workspaceDelete,
 	"knowledge_project_file":             workspaceDelete,
+	"workspace_object_purge":             workspaceDeleteSettle, // Durable purge intent for the deleted workspace's stored objects.
 	"notification_preference":            workspaceDelete,
 	"company_floor":                      workspaceDelete,
 	"personal_access_token":              workspaceDelete, // workspace-bound PATs (migration 698) are revoked with the workspace, as account deletion revokes PATs

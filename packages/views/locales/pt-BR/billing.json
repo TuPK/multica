@@ -109,7 +109,7 @@
       "unit_price_month": "{{price}} por assento humano / mês",
       "unit_price_year_monthly": "{{price}} por assento humano / mês, cobrado anualmente",
       "unit_price_year": "{{price}} por assento humano / ano",
-      "price_at_checkout": "Os membros humanos ativos são contabilizados no checkout. O Stripe mostra o valor final por assento e o total antes de você pagar.",
+      "price_at_checkout": "Os membros humanos ativos e os convites pendentes são contabilizados no checkout. O Stripe mostra o valor final por assento e o total antes de você pagar.",
       "recommended": "Recomendado",
       "features": {
         "pro_members": "Membros ilimitados",
@@ -118,9 +118,8 @@
         "pro_dashboard": "90 dias de histórico de análises",
         "business_everything": "Tudo o que está incluído no Pro",
         "business_access": "Projetos privados e acesso por membro",
-        "business_apps": "Contas de aplicativos da equipe e regras de aprovação",
-        "business_autopilots": "3.000 execuções de automação por membro por mês",
-        "business_reports": "Relatórios de uso e custo por membro"
+        "business_apps": "Contas de aplicativos da equipe",
+        "business_autopilots": "3.000 execuções de automação por membro por mês"
       },
       "plan_label": "Plan",
       "plans_loading": "Loading plans...",
@@ -272,7 +271,7 @@
     },
     "confirm": {
       "title": "Continuar para o Stripe Checkout?",
-      "description": "Plano: {{plan}}. Ciclo de faturamento: {{interval}}. Membros humanos atuais: {{count}}. O Stripe fará uma nova contagem de assentos e mostrará o valor final antes do pagamento.",
+      "description": "Plano: {{plan}}. Ciclo de faturamento: {{interval}}. Assentos: {{count}}. O Stripe fará uma nova contagem de assentos e mostrará o valor final antes do pagamento.",
       "held_invite": "Um assento pago adicional está incluído para o convite enviado a {{email}}. Assim que o pagamento for confirmado, envie o convite em Faturamento."
     },
     "held_invite": {

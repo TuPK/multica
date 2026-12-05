@@ -613,7 +613,9 @@
   "timeline": {
     "loading": "Đang tải...",
     "jump_to_latest": "Đến mới nhất",
-    "new_comments_other": "{{count}} bình luận mới"
+    "new_comments_other": "{{count}} bình luận mới",
+    "quiet_runs_other": "đã chạy {{count}} lần mà không bình luận",
+    "quiet_runs_mixed_other": "{{count}} lượt chạy không có bình luận"
   },
   "activity": {
     "created": "đã tạo nhiệm vụ này",
@@ -2602,8 +2604,8 @@
     "block_title": "Chặn tác vụ khác",
     "blocked_by": "Bị chặn bởi",
     "blocking": "Đang chặn",
-    "stage_tag": "Giai đoạn",
-    "stage_tag_hint": "Do các giai đoạn của issue cha đặt",
+    "change_stage": "Đổi giai đoạn",
+    "stage_of": "{{identifier}} đang ở {{stage}}",
     "add_blocker_hint": "Tác vụ này bắt đầu sau khi tác vụ kia kết thúc",
     "add_blocking_hint": "Tác vụ kia bắt đầu sau khi tác vụ này kết thúc",
     "mark_duplicate_hint": "Hủy tác vụ này",

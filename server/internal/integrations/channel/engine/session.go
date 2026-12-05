@@ -18,6 +18,7 @@ import (
 	"github.com/TuPK/multica/server/internal/channelmedia"
 	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/chattitle"
+	"github.com/TuPK/multica/server/internal/fieldlimit"
 	"github.com/TuPK/multica/server/internal/integrations/channel"
 	"github.com/TuPK/multica/server/internal/planlimit"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -1159,13 +1160,22 @@ func (s *ChatSession) bindMediaRefs(ctx context.Context, qtx SessionQueries, in 
 				description = pgtype.Text{String: composed, Valid: true}
 			}
 		}
-		if _, err := qtx.MaterializeIssueChannelMediaMarkdown(ctx, db.MaterializeIssueChannelMediaMarkdownParams{
+		_, err := qtx.MaterializeIssueChannelMediaMarkdown(ctx, db.MaterializeIssueChannelMediaMarkdownParams{
 			ID:              in.IssueID,
 			WorkspaceID:     in.WorkspaceID,
 			BaseDescription: base,
 			Description:     description.String,
-			Markdown:        pgtype.Text{String: strings.Join(issueMarkdown, "\n\n"), Valid: true},
-		}); err != nil {
+			Markdown:        strings.Join(issueMarkdown, "\n\n"),
+			MaxChars:        fieldlimit.IssueDescriptionMaxChars,
+		})
+		if errors.Is(err, pgx.ErrNoRows) {
+			// The issue is locked above, so no row means the Markdown would take
+			// the description past its limit. The attachments stay on the issue.
+			slog.Warn("channel media: issue description is at its size limit; attachments linked without Markdown",
+				"issue_id", uuid.UUID(in.IssueID.Bytes).String(), "attachments", len(created))
+			return nil
+		}
+		if err != nil {
 			return fmt.Errorf("materialize issue channel media markdown: %w", err)
 		}
 		return nil

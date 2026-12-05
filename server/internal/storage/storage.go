@@ -47,13 +47,6 @@ type PresignPutter interface {
 	PresignPut(ctx context.Context, key string, ttl time.Duration, contentType string) (string, error)
 }
 
-// ObjectInfo describes one stored object.
-type ObjectInfo struct {
-	Key          string
-	Size         int64
-	LastModified time.Time
-}
-
 // Lister lists the objects whose keys start with prefix, sorted by key.
 // An empty prefix lists the whole store.
 type Lister interface {

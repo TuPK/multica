@@ -526,6 +526,7 @@ export type {
   WorkspaceFeatures,
   WorkspaceFeatureLimits,
   MemberLimit,
+  GuestLimit,
   StorageUsage,
   AppCallUsage,
   AppCallMemberUsage,

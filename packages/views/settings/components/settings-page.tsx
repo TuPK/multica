@@ -150,7 +150,7 @@ export function SettingsPage({ extraDeviceTabs = [] }: SettingsPageProps = {}) {
   const workspace = useCurrentWorkspace();
   const wsId = workspace?.id ?? "";
   const workspaceName = workspace?.name ?? t(($) => $.page.workspace_fallback);
-  const { role } = useCurrentMember(wsId);
+  const { role, isLoading: roleLoading } = useCurrentMember(wsId);
   const isMember = role === "member";
   const isOwner = role === "owner";
   const isManager = role === "owner" || role === "admin";
@@ -357,6 +357,8 @@ export function SettingsPage({ extraDeviceTabs = [] }: SettingsPageProps = {}) {
         ]
       : []),
   ];
+  // Workspace pages wait for the role below: until it is known a guest would
+  // mount them and read data the server refuses guests.
   const groups = isGuest
     ? scopeGroups.filter((group) => group.key !== "workspace")
     : scopeGroups;
@@ -723,7 +725,9 @@ export function SettingsPage({ extraDeviceTabs = [] }: SettingsPageProps = {}) {
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <div className="mx-auto w-full max-w-(--settings-column) px-4 py-6 sm:px-6 md:px-10 md:py-8">
-              {active.content}
+              {roleLoading && scopeOf(active.value)?.key === "workspace"
+                ? null
+                : active.content}
             </div>
           </div>
         </SettingsHeaderContext.Provider>

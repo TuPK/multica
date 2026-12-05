@@ -4361,6 +4361,17 @@ type WorkspaceMcpServer struct {
 	ConfigSealed []byte `json:"config_sealed"`
 }
 
+type WorkspaceObjectPurge struct {
+	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
+	PassesDone     int16              `json:"passes_done"`
+	LeaseToken     pgtype.UUID        `json:"lease_token"`
+	LeaseExpiresAt pgtype.Timestamptz `json:"lease_expires_at"`
+	NextAttemptAt  pgtype.Timestamptz `json:"next_attempt_at"`
+	Attempts       int32              `json:"attempts"`
+	LastError      pgtype.Text        `json:"last_error"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
 type WorkspacePolicy struct {
 	WorkspaceID          pgtype.UUID        `json:"workspace_id"`
 	AllowedInviteDomains []string           `json:"allowed_invite_domains"`

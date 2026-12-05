@@ -6,7 +6,6 @@ import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { CoreProvider } from "@delegora/core/platform";
 import { useSearchStore } from "@delegora/core/command-bar";
 import { useAuthStore } from "@delegora/core/auth";
-import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import { workspaceListOptions } from "@delegora/core/workspace";
 import { RESOURCES } from "@delegora/views/locales";
 import { useTabStore } from "@/stores/tab-store";
@@ -63,7 +62,7 @@ const TEST_TIMEOUT = 60_000;
 
 function payloadFor(path: string, workspace: string): unknown {
   if (path === "/api/config") {
-    return { feature_flags: { [DOCS_V1_FLAG]: true }, allow_signup: false };
+    return { feature_flags: {}, allow_signup: false };
   }
   if (path === "/api/me") return {
     id: "synthetic-user", name: "Synthetic user", email: "synthetic@example.test",

@@ -57,6 +57,7 @@
       "view_commands": "View commands",
       "owner_you": "You",
       "connect": "Connect",
+      "runtime_settings": "Runtime settings",
       "not_connected": "Not connected",
       "provided_by": "By {{vendor}}",
       "no_matches": "No machines or cloud services match"

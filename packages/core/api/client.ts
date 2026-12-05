@@ -260,6 +260,7 @@ import type {
   WorkspaceSubscriptionPrices,
   WorkspaceFeatures,
   MemberLimit,
+  GuestLimit,
   StorageUsage,
   AppCallUsage,
   CreateWorkspaceSubscriptionCheckoutRequest,
@@ -683,6 +684,7 @@ import {
   WorkspaceSubscriptionPricesSchema,
   WorkspaceFeaturesSchema,
   MemberLimitSchema,
+  GuestLimitSchema,
   StorageUsageSchema,
   AppCallUsageSchema,
   CreateWorkspaceSubscriptionCheckoutResponseSchema,
@@ -862,6 +864,10 @@ export const ACCOUNT_PENDING_APPROVAL_CODE = "account_pending_approval";
  * the server.
  */
 export type AuthIntent = "login" | "signup";
+
+// DELETE /api/workspaces/:id refuses with this code while the workspace has a
+// subscription that will renew; the owner cancels it in Billing first.
+export const WORKSPACE_SUBSCRIPTION_ACTIVE_CODE = "workspace_subscription_active";
 
 /** Why the server ended a session, when it is more than a dead credential. */
 export type SessionEndReason = typeof ACCESS_NOT_ALLOWED_CODE;
@@ -3179,6 +3185,18 @@ export class ApiClient extends ForkApiMethods {
       MemberLimitSchema,
       { action: "off", limit: null, members: null, pendingInvitations: null },
       { endpoint: "GET /api/workspaces/:id/member-limit" },
+    );
+  }
+
+  // The plan's guest limit (MUL-10513). A response that cannot be read falls
+  // back to no limit: the server still checks every guest admission.
+  async getGuestLimit(workspaceId: string): Promise<GuestLimit> {
+    const raw = await this.fetch<unknown>(`/api/workspaces/${workspaceId}/guest-limit`);
+    return parseWithFallback<GuestLimit>(
+      raw,
+      GuestLimitSchema,
+      { action: "off", limit: null, guests: null, pendingInvitations: null },
+      { endpoint: "GET /api/workspaces/:id/guest-limit" },
     );
   }
 

@@ -58,13 +58,6 @@ const (
 	// (FF_FLOW_PACKS). Default off: the routes answer 404 flow_authoring_disabled, and the
 	// squads, agents and skills already imported are not touched.
 	FlowPacks = "flow_packs"
-	// DocsV1 gates workspace Docs (MUL-8370) while it is still being tested:
-	// the /api/docs and /api/doc-folders APIs, the Web/Desktop entry points,
-	// and the doc lines in the agent brief. Off by default so a release can
-	// ship the code without launching the feature; FF_DOCS_V1=true turns it on
-	// for a deployment. It is a GLOBAL switch. Turning it off leaves existing
-	// doc rows untouched — they simply become unreachable until it is back on.
-	DocsV1 = "docs_v1"
 	// SimpleMode gates the simplified interface for teachers and real-estate
 	// agents (docs/specs/non-tech-experience). Off by default; FF_SIMPLE_MODE=true
 	// turns it on for a deployment. It is a GLOBAL switch. While it is off every
@@ -123,13 +116,17 @@ const (
 	// projectWorkflowsCompat keeps workflow UI available in installed desktop
 	// clients that still gate it on this config decision and default to false.
 	projectWorkflowsCompat = "project_workflows_v1"
+	// docsCompat is no longer a release flag: Docs launched for everyone.
+	// Keep publishing the key as enabled so installed desktop clients, which
+	// gate the Docs space on this config decision and default to false, show
+	// it too.
+	docsCompat = "docs_v1"
 )
 
 var frontendPublicFlags = append([]string{
 	BillingWorkspaceSubscriptions,
 	ComposioMCPApps,
 	PluginsV1,
-	DocsV1,
 	SimpleMode,
 }, durableFrontendFlags...)
 
@@ -173,10 +170,6 @@ func FlowGraphV2Enabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, FlowGraphV2, false)
 }
 
-func DocsV1Enabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, DocsV1, false)
-}
-
 func SimpleModeEnabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, SimpleMode, false)
 }
@@ -198,7 +191,7 @@ func ManagedAgentsMeteringEnabled(ctx context.Context, flags *featureflag.Servic
 }
 
 func EvaluateFrontendPublicFlags(ctx context.Context, flags *featureflag.Service) map[string]bool {
-	out := make(map[string]bool, len(frontendPublicFlags)+5)
+	out := make(map[string]bool, len(frontendPublicFlags)+6)
 	for _, key := range frontendPublicFlags {
 		out[key] = flags.IsEnabled(ctx, key, false)
 	}
@@ -208,5 +201,6 @@ func EvaluateFrontendPublicFlags(ctx context.Context, flags *featureflag.Service
 	out[agentSkillTogglesCompat] = true
 	out[resourceLabelsCompat] = true
 	out[projectWorkflowsCompat] = true
+	out[docsCompat] = true
 	return out
 }

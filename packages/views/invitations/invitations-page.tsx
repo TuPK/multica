@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@delegora/core/api";
-import { isMemberLimitReachedError } from "@delegora/core/billing";
+import { isGuestLimitReachedError, isMemberLimitReachedError } from "@delegora/core/billing";
 import {
   myInvitationListOptions,
   workspaceListOptions,
@@ -100,6 +100,10 @@ export function InvitationsPage({ invitationId, onBack }: InvitationsPageProps) 
         setError(
           isMemberLimitReachedError(e)
             ? t(($) => $.errors.member_limit_reached, {
+                workspace: invitation.workspace_name || t(($) => $.list.workspace_fallback),
+              })
+            : isGuestLimitReachedError(e)
+            ? t(($) => $.errors.guest_limit_reached, {
                 workspace: invitation.workspace_name || t(($) => $.list.workspace_fallback),
               })
             : e instanceof Error

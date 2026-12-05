@@ -1384,6 +1384,44 @@ delegora quick-action run "Code Review" MUL-123
 
 Creating, updating, archiving, restoring, and deleting quick actions require a human member (`--visibility public` requires workspace `owner` or `admin` and a publicly invocable target). During an agent run, private quick actions are reachable only when the run was started by their creator on a runtime that member still owns; runs started by another member see only public actions.
 
+## Docs
+
+Manage workspace docs, folders, version history, and doc discussions:
+
+```bash
+# List docs and folders, search titles and content, or read a doc
+delegora doc list
+delegora doc search "onboarding" --limit 20
+delegora doc get <doc-id>
+delegora doc get <doc-id> --output content     # Markdown body only
+
+# Create, replace quoted text (safe while people are editing), or update a full doc
+delegora doc create --title "Runbook" --folder <folder-id> --content-file ./runbook.md --message "Initial draft"
+delegora doc edit <doc-id> --old "Owner: TBD" --new "Owner: Dana"
+delegora doc update <doc-id> --base-revision <revision> --content-file ./runbook.md
+
+# Move a doc into a folder or back to the top level
+delegora doc move <doc-id> --folder <folder-id>
+delegora doc move <doc-id> --folder root
+
+# Read version history or restore an earlier version (creates a new version)
+delegora doc history <doc-id>
+delegora doc history <doc-id> --version 3 --output content
+delegora doc restore <doc-id> --version 3 --base-revision <revision>
+
+# Read discussions and reply in an existing thread
+delegora doc comment list <doc-id> [--thread <comment-id>] [--include-resolved]
+delegora doc comment add <doc-id> --parent <comment-id> --content-file ./reply.md
+
+# Manage folders
+delegora doc folder list
+delegora doc folder create --title "Runbooks" [--parent <folder-id>|root]
+delegora doc folder update <folder-id> --title "Engineering Runbooks"
+delegora doc folder move <folder-id> --parent <folder-id>|root
+```
+
+`doc edit` accepts `--old` / `--old-file`, `--new` / `--new-file`, and `--replace-all` without requiring `--base-revision`, making it safe while people are editing. `doc update` and `doc restore` require `--base-revision` from `doc get`. Starting, resolving, or deleting doc discussions, and deleting docs or folders, are done in the app rather than from the CLI.
+
 ## Other Commands
 
 ```bash

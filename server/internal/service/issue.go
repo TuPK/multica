@@ -15,6 +15,7 @@ import (
 	"github.com/TuPK/multica/server/internal/analytics"
 	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/events"
+	"github.com/TuPK/multica/server/internal/fieldlimit"
 	"github.com/TuPK/multica/server/internal/issueguard"
 	"github.com/TuPK/multica/server/internal/issueposition"
 	"github.com/TuPK/multica/server/internal/issueproperty"
@@ -254,6 +255,9 @@ func (s *IssueService) Create(ctx context.Context, p IssueCreateParams, opts Iss
 	// here so every create entry stores the same text.
 	p.Title = util.SanitizeTextForPostgres(p.Title)
 	p.Description.String = util.SanitizeTextForPostgres(p.Description.String)
+	if err := fieldlimit.CheckIssueDescription(p.Description.String, ""); err != nil {
+		return IssueCreateResult{}, err
+	}
 	res, err := s.createOnce(ctx, p, opts)
 	if err == nil {
 		return res, nil

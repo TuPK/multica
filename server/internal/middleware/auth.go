@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/platform-management/accountguard"
 	"github.com/TuPK/multica/server/internal/auth"
@@ -216,8 +217,17 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				hash := auth.HashToken(tokenString)
 				tt, err := queries.GetTaskTokenByHash(r.Context(), hash)
 				if err != nil {
-					slog.Warn("auth: invalid task token", "path", r.URL.Path, "error", err)
-					http.Error(w, `{"error":"invalid token"}`, http.StatusUnauthorized)
+					if errors.Is(err, pgx.ErrNoRows) {
+						slog.Warn("auth: invalid task token", "path", r.URL.Path, "error", err)
+						http.Error(w, `{"error":"invalid token"}`, http.StatusUnauthorized)
+						return
+					}
+					if r.Context().Err() == context.Canceled && errors.Is(err, context.Canceled) {
+						w.WriteHeader(StatusClientClosedRequest)
+						return
+					}
+					slog.Warn("auth: task token lookup unavailable", "path", r.URL.Path, "error", err)
+					http.Error(w, `{"error":"task token lookup unavailable"}`, http.StatusServiceUnavailable)
 					return
 				}
 				userID := uuidToString(tt.UserID)
@@ -355,8 +365,13 @@ func Auth(queries *db.Queries, patCache *auth.PATCache, cloudPAT *auth.CloudPATV
 				}
 				pat, err := queries.GetPersonalAccessTokenByHash(r.Context(), hash)
 				if err != nil {
-					slog.Warn("auth: invalid PAT", "path", r.URL.Path, "error", err)
-					http.Error(w, `{"error":"invalid token"}`, http.StatusUnauthorized)
+					if errors.Is(err, pgx.ErrNoRows) {
+						slog.Warn("auth: invalid PAT", "path", r.URL.Path, "error", err)
+						http.Error(w, `{"error":"invalid token"}`, http.StatusUnauthorized)
+						return
+					}
+					slog.Warn("auth: PAT lookup unavailable", "path", r.URL.Path, "error", err)
+					http.Error(w, `{"error":"pat lookup unavailable"}`, http.StatusServiceUnavailable)
 					return
 				}
 

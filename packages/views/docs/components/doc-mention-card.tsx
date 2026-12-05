@@ -3,9 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
-import { useFeatureEnabled } from "@delegora/core/config";
 import { docTreeOptions } from "@delegora/core/docs";
-import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { useWorkspacePaths } from "@delegora/core/paths";
 import { AppLink } from "../../navigation";
@@ -28,10 +26,7 @@ export function DocMentionCard({
   const wsId = useWorkspaceId();
   const p = useWorkspacePaths();
   const { t } = useT("docs");
-  // While docs_v1 is off the chip keeps its saved label instead of asking a
-  // server that answers 403.
-  const docsEnabled = useFeatureEnabled(DOCS_V1_FLAG, false);
-  const { data: tree } = useQuery({ ...docTreeOptions(wsId), enabled: docsEnabled });
+  const { data: tree } = useQuery(docTreeOptions(wsId));
   const doc = tree?.docs.find((d) => d.id === docId);
   const title = doc
     ? doc.title || t(($) => $.untitled)

@@ -178,6 +178,11 @@
       "hint": "Miniaturas mantêm tópicos longos compactos; clique em uma imagem para vê-la em tamanho original."
     },
     "comments_title": "Comentários e chat",
+    "inbox_title": "Caixa de entrada",
+    "inbox_bar": {
+      "title": "Barra de ações",
+      "hint": "Mostra status, responsável, adiar e arquivar abaixo de uma tarefa aberta na caixa de entrada. Desativada, status e responsável vão para o cabeçalho e os atalhos continuam funcionando."
+    },
     "region_title": "Idioma e região",
     "issue_fields_title": "Campos exibidos ao criar tarefas",
     "issue_fields": {
@@ -1167,6 +1172,7 @@
     "delete_button": "Excluir espaço de trabalho",
     "deleting": "Excluindo...",
     "toast_delete_failed": "Falha ao excluir o espaço de trabalho",
+    "toast_delete_subscription_active": "Cancele a assinatura deste espaço de trabalho em Faturamento antes de excluí-lo",
     "confirm_cancel": "Cancelar",
     "confirm_action": "Sair do espaço de trabalho",
     "context_hint": "Fornecido a todos os agentes deste espaço de trabalho em cada execução.",
@@ -1759,6 +1765,7 @@
     "member_limit_full_description_billing": "A assinatura do espaço de trabalho precisa de atenção. Restaure-a em Faturamento para adicionar membros ou remova um membro primeiro.",
     "open_billing": "Abrir Faturamento",
     "guest_free_tag": "Grátis · sem assento",
+    "guest_paid_tag": "Pro e Business",
     "guest_projects_label": "Projetos que pode acessar",
     "guest_projects_add": "Adicionar projeto...",
     "guest_projects_remove": "Remover {{project}}",
@@ -1767,6 +1774,11 @@
     "all_label": "Todos",
     "guests_label": "Convidados",
     "guest_count": "Convidados: {{count}}",
+    "guest_limit_usage": "{{used}} / {{limit}} convidados",
+    "guest_limit_full_title": "Limite de convidados atingido",
+    "guest_limit_full_description": "Este espaço de trabalho atingiu o limite de {{limit}} convidados, incluindo convites de convidado pendentes. Adicione assentos ou faça upgrade para convidar mais.",
+    "guest_limit_full_description_no_billing": "Este espaço de trabalho atingiu o limite de {{limit}} convidados, incluindo convites de convidado pendentes. Revogue um convite de convidado pendente ou remova um convidado para liberar uma vaga.",
+    "toast_guest_limit_reached": "Este espaço de trabalho atingiu o limite de convidados. Adicione assentos ou faça upgrade para adicionar mais convidados.",
     "list_separator": ", ",
     "takes_seat": "Ocupa 1 assento",
     "frees_seat": "Libera um assento",

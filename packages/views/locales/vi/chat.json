@@ -85,6 +85,7 @@
       "environment_prepare_failed": "Máy đang chạy tác nhân không thể thiết lập lần chạy này nên nó chưa bao giờ bắt đầu. Lỗi bên dưới cho biết điều gì thất bại — thường là hết dung lượng đĩa, thiếu quyền, thư mục đang được sử dụng, hoặc cấu hình cục bộ không đọc được. Đây không phải lỗi của tác nhân hay nhà cung cấp mô hình.",
       "local_directory_missing": "Thư mục cục bộ được liên kết với dự án này không còn tồn tại trên máy đang chạy tác nhân nên lần chạy chưa bắt đầu. Hãy khôi phục thư mục, rồi thử lại. Để dùng thư mục khác, hãy mở Tài nguyên → Thư mục cục bộ trong dự án bằng ứng dụng máy tính trên máy đó và liên kết tại đó — trình duyệt không thể chọn thư mục.",
       "provider_network": "Kết nối tới nhà cung cấp mô hình bị gián đoạn trước khi phản hồi hoàn tất. Hãy kiểm tra mạng và thử lại.",
+      "provider_content_filter": "Bộ lọc nội dung của nhà cung cấp mô hình đã chặn lượt chạy này. Gửi lại y nguyên có thể vẫn bị chặn, hãy diễn đạt lại hoặc kiểm tra cài đặt bộ lọc của nhà cung cấp.",
       "provider_auth_or_access": "Nhà cung cấp đã từ chối thông tin xác thực hoặc quyền truy cập của tác nhân này. Hãy kiểm tra khóa API hoặc tài khoản — có thể đã hết hạn hoặc không còn quyền truy cập.",
       "provider_quota_limit": "Tài khoản mô hình của tác nhân đã hết tín dụng. Hãy nạp thêm hoặc đổi tài khoản, rồi thử lại.",
       "provider_capacity_or_rate_limit": "Nhà cung cấp mô hình đang bận hoặc giới hạn tần suất của tài khoản này. Vui lòng thử lại sau ít phút.",

@@ -2,11 +2,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "@delegora/core/i18n/react";
-import { configStore } from "@delegora/core/config";
 import { useDocDraftStore } from "@delegora/core/docs";
-import { DOCS_V1_FLAG } from "@delegora/core/feature-flags";
 import type { Doc } from "@delegora/core/types";
 import { MAX_MARKDOWN_CHARS } from "../../rich-content/markdown-limit";
+import {
+  ScrollRestorationProvider,
+  type ScrollRestorationAdapter,
+} from "../../platform/scroll-restoration";
 import { DocPage } from "./doc-page";
 import enDocs from "../../locales/en/docs.json";
 import enEditor from "../../locales/en/editor.json";
@@ -85,7 +87,6 @@ const doc: Doc = {
 let qc: QueryClient;
 beforeEach(() => {
   vi.clearAllMocks();
-  configStore.getState().setFeatureFlags({ [DOCS_V1_FLAG]: true });
   useDocDraftStore.getState().clearDraft();
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   live.answer = { enabled: true, token: "t", document: "doc:runbook", expiresAt: "" };
@@ -96,9 +97,15 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); qc.clear(); });
 
-function mount(content: string) {
+function mount(content: string, children = <DocPage docId={doc.id} />) {
   apiMock.getDoc.mockResolvedValue({ ...doc, content });
-  return render(<QueryClientProvider client={qc}><I18nProvider locale="en" resources={{ en: { docs: enDocs, editor: enEditor, issues: enIssues } }}><DocPage docId="runbook" /></I18nProvider></QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={qc}>
+      <I18nProvider locale="en" resources={{ en: { docs: enDocs, editor: enEditor, issues: enIssues } }}>
+        {children}
+      </I18nProvider>
+    </QueryClientProvider>,
+  );
 }
 
 it("shows the doc readonly until its editor does", async () => {
@@ -111,4 +118,47 @@ it("shows a doc too long to format as loading lines, not its raw text", async ()
   await screen.findByDisplayValue("Release runbook");
   expect(screen.queryByTestId("readonly")).toBeNull();
   expect(container.querySelector("[data-slot=skeleton]")).not.toBeNull();
+});
+
+it("restores the document body scroll position when an opted-in tab remounts", async () => {
+  let savedTop = 0;
+  const adapter: ScrollRestorationAdapter = {
+    get: (key) => key === "doc-body" ? { top: savedTop, height: 2000 } : undefined,
+    registerScrollRoot: (key, element) => {
+      expect(key).toBe("doc-body");
+      return () => {
+        savedTop = element.scrollTop;
+      };
+    },
+  };
+  const page = (
+    <ScrollRestorationProvider adapter={adapter}>
+      <DocPage docId={doc.id} restoreScroll />
+    </ScrollRestorationProvider>
+  );
+  const scrollRoot = '[data-tab-scroll-root="doc-body"]';
+  const first = mount(doc.content, page);
+  await screen.findByTestId("readonly");
+  const body = first.container.querySelector<HTMLElement>(scrollRoot);
+  if (!body) throw new Error("Expected the document body scroll root");
+  body.scrollTop = 420;
+  first.unmount();
+
+  const reopened = mount(doc.content, page);
+  await screen.findByTestId("readonly");
+  expect(reopened.container.querySelector<HTMLElement>(scrollRoot)?.scrollTop).toBe(420);
+});
+
+it("leaves document scrolling alone without an opt-in", async () => {
+  const get = vi.fn();
+  const { container } = mount(
+    doc.content,
+    <ScrollRestorationProvider adapter={{ get }}>
+      <DocPage docId={doc.id} />
+    </ScrollRestorationProvider>,
+  );
+
+  await screen.findByTestId("readonly");
+  expect(container.querySelector('[data-tab-scroll-root="doc-body"]')).toBeNull();
+  expect(get).not.toHaveBeenCalled();
 });

@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -35,7 +36,8 @@ const (
 // Anything else fails the test, so an unexpected query on this path is
 // caught rather than silently returning zero values.
 type fakeTaskTokenDB struct {
-	t *testing.T
+	t         *testing.T
+	lookupErr error
 }
 
 func (f *fakeTaskTokenDB) Exec(context.Context, string, ...interface{}) (pgconn.CommandTag, error) {
@@ -53,6 +55,9 @@ func (f *fakeTaskTokenDB) QueryRow(_ context.Context, sql string, args ...interf
 	case strings.Contains(sql, "name: GetTaskTokenByHash"):
 		if len(args) != 1 || args[0] != auth.HashToken(ttTestToken) {
 			return fakeRow{err: pgx.ErrNoRows}
+		}
+		if f.lookupErr != nil {
+			return fakeRow{err: f.lookupErr}
 		}
 		return fakeRow{scan: func(dest ...any) {
 			*dest[0].(*pgtype.UUID) = util.MustParseUUID("44444444-0000-4000-8000-000000000004")
@@ -96,6 +101,41 @@ func (r fakeRow) Scan(dest ...any) error {
 	}
 	r.scan(dest...)
 	return nil
+}
+
+func TestAuth_TaskTokenLookupFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		lookupErr     error
+		cancelRequest bool
+		wantStatus    int
+		wantBody      string
+	}{
+		{"no active token", fmt.Errorf("lookup: %w", pgx.ErrNoRows), false, http.StatusUnauthorized, `{"error":"invalid token"}`},
+		{"database timeout", context.DeadlineExceeded, false, http.StatusServiceUnavailable, `{"error":"task token lookup unavailable"}`},
+		{"database connection error", errors.New("database connection reset"), false, http.StatusServiceUnavailable, `{"error":"task token lookup unavailable"}`},
+		// A client that disconnects mid-lookup is not a server failure:
+		// report 499 so the request log and 5xx metrics stay clean.
+		{"client closed request", fmt.Errorf("lookup: %w", context.Canceled), true, StatusClientClosedRequest, ``},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler := Auth(db.New(&fakeTaskTokenDB{t: t, lookupErr: tc.lookupErr}), nil, nil, nil, nil)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+				t.Error("failed lookup reached the protected handler")
+			}))
+			req := httptest.NewRequest(http.MethodGet, "/api/issues", nil)
+			req.Header.Set("Authorization", "Bearer "+ttTestToken)
+			if tc.cancelRequest {
+				ctx, cancel := context.WithCancel(req.Context())
+				cancel()
+				req = req.WithContext(ctx)
+			}
+			rr := httptest.NewRecorder()
+			handler.ServeHTTP(rr, req)
+			if rr.Code != tc.wantStatus || strings.TrimSpace(rr.Body.String()) != tc.wantBody {
+				t.Fatalf("got HTTP %d %s; want HTTP %d %s", rr.Code, rr.Body.String(), tc.wantStatus, tc.wantBody)
+			}
+		})
+	}
 }
 
 // TestAuth_TaskTokenWorkspaceSelectors drives the real Auth middleware with a

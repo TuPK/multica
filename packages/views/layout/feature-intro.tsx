@@ -24,7 +24,8 @@ export type FeatureDocsSlug =
   | "autopilots"
   | "agents"
   | "daemon-runtimes"
-  | "issue-wakeups";
+  | "issue-wakeups"
+  | "workspace-docs";
 
 export function featureDocsHref(slug: FeatureDocsSlug, language?: string): string {
   return `https://delegora.io.vn/docs${docsLocalePrefix(language)}/${slug}`;

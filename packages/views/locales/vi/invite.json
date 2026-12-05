@@ -31,7 +31,8 @@
   "errors": {
     "accept_failed": "Không thể chấp nhận lời mời",
     "decline_failed": "Không thể từ chối lời mời",
-    "member_limit_reached": "{{workspace}} đã đủ số lượng. Hãy nhờ người đã mời bạn; bạn có thể tham gia khi không gian làm việc được nâng cấp."
+    "member_limit_reached": "{{workspace}} đã đủ số lượng. Hãy nhờ người đã mời bạn; bạn có thể tham gia khi không gian làm việc được nâng cấp.",
+    "guest_limit_reached": "{{workspace}} đã đạt giới hạn khách. Hãy nhờ quản trị viên thêm chỗ."
   },
   "join": {
     "no_code": "Không tìm thấy mã mời. Vui lòng dùng liên kết chia sẻ hợp lệ.",
@@ -55,6 +56,7 @@
     "seats_unavailable": "Không thể xác minh số chỗ thành viên. Vui lòng thử lại.",
     "full_title": "{{workspace}} đã đầy",
     "full_description": "Hãy liên hệ người đã mời bạn. Liên kết này sẽ hoạt động trở lại khi không gian làm việc được nâng cấp.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "guest_limit_reached": "Workspace này đã đạt giới hạn khách. Hãy nhờ quản trị viên thêm chỗ."
   }
 }

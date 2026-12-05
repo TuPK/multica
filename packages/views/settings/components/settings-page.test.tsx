@@ -69,7 +69,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 
 const shell = vi.hoisted(() => ({
   appsAvailable: false,
-  role: "owner" as "owner" | "admin" | "member",
+  role: "owner" as "owner" | "admin" | "member" | "guest" | null,
+  roleLoading: false,
   // Keys granted to the caller, from permissions/me (spec 7b.2).
   keys: [] as string[],
 }));
@@ -86,7 +87,7 @@ vi.mock("@delegora/core/workspace/avatar-url", () => ({
 }));
 vi.mock("@delegora/core/permissions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/permissions")>()),
-  useCurrentMember: () => ({ role: shell.role, isLoading: false }),
+  useCurrentMember: () => ({ role: shell.role, isLoading: shell.roleLoading }),
   useCan: (_wsId: string, key: string) => ({
     allowed: shell.role === "owner" || shell.role === "admin" || shell.keys.includes(key),
     reason: "allowed",
@@ -146,6 +147,7 @@ beforeEach(() => {
   shell.appsAvailable = false;
   shell.role = "owner";
   shell.keys = [];
+  shell.roleLoading = false;
   tabs.channelDetail = false;
   configStore.getState().setFeatureFlags({});
   replace.mockClear();
@@ -328,6 +330,23 @@ describe("SettingsPage workspace subscription feature flag", () => {
 
     expect(screen.getByRole("link", { name: "Billing" })).toBeInTheDocument();
     expect(screen.getByText("BillingTab")).toBeInTheDocument();
+  });
+
+  it("does not mount Billing for a guest, even before the role is known", () => {
+    navigationState.search = "tab=billing";
+    configStore.getState().setFeatureFlags({
+      [BILLING_WORKSPACE_SUBSCRIPTIONS_FLAG]: true,
+    });
+    shell.role = null;
+    shell.roleLoading = true;
+
+    const { rerender } = renderWithI18n(<SettingsPage />);
+    expect(screen.queryByText("BillingTab")).not.toBeInTheDocument();
+
+    shell.role = "guest";
+    shell.roleLoading = false;
+    rerender(<SettingsPage />);
+    expect(screen.queryByText("BillingTab")).not.toBeInTheDocument();
   });
 });
 

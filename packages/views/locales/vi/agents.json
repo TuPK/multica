@@ -1171,6 +1171,7 @@
       "agent_error_provider_capacity_or_rate_limit": "Bị nhà cung cấp giới hạn tần suất",
       "agent_error_provider_server_error": "Lỗi máy chủ của nhà cung cấp",
       "agent_error_provider_network": "Lỗi mạng khi kết nối nhà cung cấp",
+      "agent_error_provider_content_filter": "Bị bộ lọc nội dung của nhà cung cấp chặn",
       "agent_error_process_failure": "Tiến trình tác nhân bị sập",
       "agent_error_empty_or_unparseable_output": "Tác nhân không trả về đầu ra hữu ích",
       "agent_error_agent_timeout": "Tác nhân hết thời gian",
