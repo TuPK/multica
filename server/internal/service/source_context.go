@@ -14,6 +14,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/planlimit"
 	"github.com/TuPK/multica/server/internal/thumbnail"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -188,6 +189,8 @@ type SourceContextCapture struct {
 	Snapshot         SourceContextSnapshot
 	Digest           string
 	Clones           []SourceContextClone
+	// StorageQuota is checked again, under its lock, when the capture is persisted.
+	StorageQuota planlimit.Policy
 }
 
 func sourceContextTime(v pgtype.Timestamptz) string {
@@ -612,6 +615,9 @@ func SourceContextCloneBytes(clones []SourceContextClone) int64 {
 }
 
 func PersistSourceContext(ctx context.Context, q *db.Queries, capture SourceContextCapture, issueID, taskID pgtype.UUID) (db.IssueSourceContext, error) {
+	if err := admitSourceContextStorage(ctx, q, capture); err != nil {
+		return db.IssueSourceContext{}, err
+	}
 	state := "pending"
 	var attachedAt pgtype.Timestamptz
 	if issueID.Valid {

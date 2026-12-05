@@ -15,6 +15,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/logger"
 	obsmetrics "github.com/TuPK/multica/server/internal/metrics"
 	"github.com/TuPK/multica/server/internal/projectaccess"
@@ -617,6 +618,7 @@ func (h *Handler) CreateCommentSubIssue(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusBadGateway, map[string]any{"code": "source_context_attachment_copy_failed", "error": "failed to copy source attachments"})
 		return
 	}
+	capture.StorageQuota = h.resolvePlanGate(r.Context(), wsUUID, entitlement.GateStorageBytes)
 	cleanup := func() {
 		for _, key := range objectKeys {
 			h.Storage.Delete(context.Background(), key)
@@ -985,7 +987,7 @@ func (h *Handler) createAgentCommentSubIssue(w http.ResponseWriter, r *http.Requ
 }
 
 func (h *Handler) writeSourceContextError(w http.ResponseWriter, err error, limits service.SourceContextLimitUsage) {
-	if writeIssueLimitReached(w, err) || writePlanLimitReached(w, err) {
+	if writeIssueLimitReached(w, err) || writePlanLimitReached(w, err) || writeStorageLimitReached(w, err, false) {
 		return
 	}
 	status := http.StatusInternalServerError

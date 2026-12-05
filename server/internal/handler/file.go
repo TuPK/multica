@@ -20,8 +20,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/imagemetadata"
 	"github.com/TuPK/multica/server/internal/logger"
+	"github.com/TuPK/multica/server/internal/planlimit"
 	"github.com/TuPK/multica/server/internal/projectaccess"
 	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/storage"
@@ -622,6 +624,8 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 			params.Width = pgtype.Int4{Int32: dimensions.Width, Valid: true}
 			params.Height = pgtype.Int4{Int32: dimensions.Height, Valid: true}
 		}
+		// Resolved before the creating transaction: a policy fetch is a network call.
+		storageQuota := h.resolvePlanGate(r.Context(), params.WorkspaceID, entitlement.GateStorageBytes)
 		link, err := h.Storage.Upload(r.Context(), key, data, contentType, header.Filename)
 		if err != nil {
 			if writeRequestCancellation(w, r, err) {
@@ -633,7 +637,10 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		}
 		params.Url = link
 
-		att, err := h.createAttachmentRow(r, params)
+		att, err := h.createAttachmentRow(r, params, storageQuota)
+		if h.refuseUploadOverQuota(w, r, err, member.Role, link) {
+			return
+		}
 		if params.CommentID.Valid && errors.Is(err, pgx.ErrNoRows) {
 			// A refused upload takes its stored object with it.
 			h.deleteS3Objects(r.Context(), []string{link})
@@ -703,7 +710,7 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 // written under the comment's lock, so a delete that commits while the object
 // uploaded cannot leave it on a tombstone; pgx.ErrNoRows then means the comment
 // is gone.
-func (h *Handler) createAttachmentRow(r *http.Request, params db.CreateAttachmentParams) (db.CreateAttachmentRow, error) {
+func (h *Handler) createAttachmentRow(r *http.Request, params db.CreateAttachmentParams, storageQuota planlimit.Policy) (db.CreateAttachmentRow, error) {
 	ctx := r.Context()
 	tx, err := h.beginWakeupWrite(ctx)
 	if err != nil {
@@ -711,6 +718,9 @@ func (h *Handler) createAttachmentRow(r *http.Request, params db.CreateAttachmen
 	}
 	defer tx.Rollback(ctx)
 	qtx := h.Queries.WithTx(tx)
+	if err := service.LockStorageQuota(ctx, qtx, storageQuota, params.WorkspaceID, params.SizeBytes); err != nil {
+		return db.CreateAttachmentRow{}, err
+	}
 	if params.CommentID.Valid {
 		if _, err := qtx.LockLiveComment(ctx, db.LockLiveCommentParams{ID: params.CommentID, WorkspaceID: params.WorkspaceID}); err != nil {
 			return db.CreateAttachmentRow{}, err

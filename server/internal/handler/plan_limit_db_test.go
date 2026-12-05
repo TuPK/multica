@@ -375,24 +375,36 @@ func TestPlanLimitStorageRefusesAnUploadThatDoesNotFit(t *testing.T) {
 	wantStorageLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 11)), 10, 0)
 }
 
-// The storage limit is a soft limit (see service.StorageQuota): the check takes
-// no lock, so uploads that run while the workspace crosses its limit may all
-// pass, and the overshoot is what was in flight. Unlike the other gates it does
-// not promise exactly one winner. What it does promise: every refusal is the
-// 403 storage_limit_reached, nothing fails with a 5xx, the stored bytes are
-// those of the uploads that passed, and once the workspace is over the limit
-// the next upload is refused.
+// gatedUploadStorage holds every upload until all of them are being stored, so
+// each caller has passed the check made before storing.
+type gatedUploadStorage struct {
+	deletedKeysStorage
+	arrived sync.WaitGroup
+}
+
+func (s *gatedUploadStorage) Upload(ctx context.Context, key string, data []byte, contentType, filename string) (string, error) {
+	s.arrived.Done()
+	s.arrived.Wait()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.deletedKeysStorage.Upload(ctx, key, data, contentType, filename)
+}
+
+// The check before storing takes no lock; the one in the creating transaction
+// does, so uploads that race for the last room cannot all pass. The losers get
+// the same 403 and take their stored object back.
 func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 	requirePlanLimitDB(t)
 	ws := planLimitWorkspace(t)
-	store := &deletedKeysStorage{}
+	const callers = 6
+	store := &gatedUploadStorage{}
+	store.arrived.Add(callers)
 	priorStorage, priorSigner := testHandler.Storage, testHandler.CFSigner
 	testHandler.Storage, testHandler.CFSigner = store, nil
 	t.Cleanup(func() { testHandler.Storage, testHandler.CFSigner = priorStorage, priorSigner })
 	// Room for one of the 8-byte uploads.
 	setPlanLimitGates(t, ws, map[entitlement.GateName]int{entitlement.GateStorageBytes: 10})
 
-	const callers = 6
 	reqs := make([]*http.Request, callers)
 	for i := range reqs {
 		reqs[i] = planLimitUploadRequest(t, ws, 8)
@@ -419,14 +431,15 @@ func TestPlanLimitStorageConcurrentUploadsAtOneSlot(t *testing.T) {
 			refused++
 		}
 	}
-	if passed < 1 || passed+refused != callers {
-		t.Fatalf("statuses = %v, want at least one 200 and every other upload a 403 storage_limit_reached", codes)
+	if passed != 1 || refused != callers-1 {
+		t.Fatalf("statuses = %v, want one 200 and %d 403 storage_limit_reached", codes, callers-1)
 	}
-	stored := planLimitAttachmentBytes(t, ws)
-	if stored != 8*passed {
-		t.Fatalf("stored bytes = %d, want %d (8 for each of the %d uploads that passed)", stored, 8*passed, passed)
+	if stored := planLimitAttachmentBytes(t, ws); stored != 8 {
+		t.Fatalf("stored bytes = %d, want 8", stored)
 	}
-	wantStorageLimit(t, testutil.Call(t, testHandler.UploadFile, planLimitUploadRequest(t, ws, 8)), 10, int64(stored))
+	if len(store.deleted) != callers-1 {
+		t.Fatalf("deleted keys = %v, want the %d refused objects", store.deleted, callers-1)
+	}
 }
 
 // ---- no cloud ---------------------------------------------------------------

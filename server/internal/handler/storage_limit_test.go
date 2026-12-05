@@ -2,11 +2,14 @@ package handler
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
@@ -305,6 +308,69 @@ func TestCommentSubIssueRefusedWhenCopyWouldExceedStorage(t *testing.T) {
 	create().Want(http.StatusCreated).JSON(&created)
 	if created.ID == "" {
 		t.Fatal("sub-issue was not created within the limit")
+	}
+}
+
+// fillOnReadStorage stands in for another upload landing while the source
+// attachments are being copied.
+type fillOnReadStorage struct {
+	*mockStorage
+	once sync.Once
+	fill func()
+}
+
+func (s *fillOnReadStorage) GetReader(ctx context.Context, key string) (io.ReadCloser, error) {
+	s.once.Do(s.fill)
+	return s.mockStorage.GetReader(ctx, key)
+}
+
+// The room checked before copying can be taken while the copy runs: the
+// transaction that persists the copies checks again under the quota lock.
+func TestCommentSubIssueRefusedWhenStorageFillsDuringCopy(t *testing.T) {
+	workspaceID, _ := storageLimitWorkspace(t, 900)
+	store := useMockStorage(t)
+	fx := testutil.New(testPool, workspaceID, testUserID)
+	sourceIssueID := fx.Issue(t, "Source issue")
+	commentID := fx.Comment(t, sourceIssueID, "selected context")
+	key := "workspaces/" + workspaceID + "/source.txt"
+	store.put(key, []byte(strings.Repeat("s", 50)))
+	fx.Insert(t, "attachment", testutil.Cols{
+		"workspace_id": workspaceID, "issue_id": sourceIssueID, "comment_id": commentID,
+		"uploader_type": "member", "uploader_id": testUserID,
+		"filename": "source.txt", "url": store.ObjectURL(key), "content_type": "text/plain", "size_bytes": 50,
+	})
+	dbfx.Cleanup(t, `DELETE FROM issue_source_context WHERE workspace_id = $1`, workspaceID)
+	dbfx.Cleanup(t, `DELETE FROM issue_source_context_object_intent WHERE workspace_id = $1`, workspaceID)
+
+	previewReq := newRequest(http.MethodGet, "/api/comments/"+commentID+"/sub-issue-preview", nil)
+	previewReq.Header.Set("X-Workspace-ID", workspaceID)
+	var preview sourceContextPreviewResponse
+	testutil.Call(t, testHandler.PreviewCommentSubIssue, withURLParam(previewReq, "commentId", commentID)).Want(http.StatusOK).JSON(&preview)
+
+	// 950 used and 50 to copy fit 1000 until 40 more arrive mid-copy.
+	useStorageLimit(t, workspaceID, entitlement.ActionEnforce, 1000)
+	testHandler.Storage = &fillOnReadStorage{mockStorage: store, fill: func() {
+		fx.Insert(t, "attachment", testutil.Cols{
+			"workspace_id": workspaceID, "uploader_type": "member", "uploader_id": testUserID,
+			"filename": "late.bin", "url": "https://cdn.example.com/late.bin",
+			"content_type": "application/octet-stream", "size_bytes": 40,
+		})
+	}}
+	req := newRequest(http.MethodPost, "/api/comments/"+commentID+"/sub-issues", map[string]any{
+		"mode": "manual", "capture_token": preview.CaptureToken,
+		"issue": map[string]any{"title": "Follow-up", "status": "todo", "priority": "none"},
+	})
+	req.Header.Set("X-Workspace-ID", workspaceID)
+	var body storageLimitBody
+	testutil.Call(t, testHandler.CreateCommentSubIssue, withURLParam(req, "commentId", commentID)).Want(http.StatusForbidden).JSON(&body)
+	if body.Code != storageLimitReachedCode {
+		t.Fatalf("code = %q, want %s", body.Code, storageLimitReachedCode)
+	}
+	if issues := dbfx.Count(t, `SELECT count(*) FROM issue WHERE workspace_id = $1`, workspaceID); issues != 1 {
+		t.Fatalf("issues = %d, want only the source", issues)
+	}
+	if copies := dbfx.Count(t, `SELECT count(*) FROM attachment WHERE workspace_id = $1 AND source_context_id IS NOT NULL`, workspaceID); copies != 0 {
+		t.Fatalf("copied attachments = %d, want none", copies)
 	}
 }
 

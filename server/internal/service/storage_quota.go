@@ -24,7 +24,8 @@ import (
 //
 // The check is a soft limit. It takes no lock, so uploads that run at the
 // same moment the workspace crosses its limit all pass: the overshoot is at
-// most what was in flight then. Reads, downloads, thumbnails and deletes are
+// most what was in flight then. The writes that add attachment rows on a
+// person's request close that gap with LockStorageQuota. Reads, downloads, thumbnails and deletes are
 // never checked, so a full workspace keeps every attachment it has.
 
 // DefaultStorageSumTimeout bounds the usage sum on an upload. A sum that runs
