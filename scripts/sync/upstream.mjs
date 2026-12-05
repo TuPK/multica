@@ -77,7 +77,7 @@ export function start({ root, upstream = "upstream/main", fetch = true, skipDoct
   }
   for (const p of policy.excluded ?? []) {
     if (git(root, "ls-files", "--", p).trim() || existsSync(join(root, p))) {
-      git(root, "rm", "-rq", "--ignore-unmatch", "--", p);
+      git(root, "rm", "-rqf", "--ignore-unmatch", "--", p);
       log.push(`excluded by policy: removed ${p}`);
     }
   }

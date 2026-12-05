@@ -44,6 +44,18 @@ test("start merges, removes excluded paths, rebrands upstream-only files and lis
   r.cleanup();
 });
 
+test("start removes excluded files upstream added, which the merge leaves staged", () => {
+  const r = build();
+  r.git("checkout", "-q", "upstream");
+  r.write("server/ee/added.go", "package ee\n");
+  r.commit("upstream adds under an excluded path");
+  r.git("checkout", "-q", "main");
+  r.git("update-ref", "refs/remotes/upstream/main", r.git("rev-parse", "upstream").trim());
+  start({ root: r.dir, fetch: false, skipDoctor: true, policy: POLICY, date: "d" });
+  assert.equal(r.git("ls-files", "server/ee").trim(), "");
+  r.cleanup();
+});
+
 test("start refuses a dirty tree, a branch other than main, and nothing to merge", () => {
   const r = build();
   r.write("dirty.txt", "x");
