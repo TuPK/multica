@@ -92,7 +92,7 @@ export DELEGORA_FDE_LANDING_IMAGE="$NS/delegora-fde-landing"
 export DELEGORA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull $COMPOSE_SERVICES
-\$COMPOSE up -d $COMPOSE_SERVICES
+\$COMPOSE up -d --no-deps $COMPOSE_SERVICES
 \$COMPOSE ps
 EOF
 
