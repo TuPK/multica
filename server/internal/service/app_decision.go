@@ -65,7 +65,7 @@ func (s *TaskService) EnqueueAppDecisionRun(ctx context.Context, issueID, agentI
 		OriginatorUserID:     actorID,
 		AccountableUserID:    actorID,
 		OriginatorSource:     pgtype.Text{String: string(attribution.SourceDirectHuman), Valid: true},
-		TriggerEvidenceKind:  pgtype.Text{String: "app_action_request", Valid: true},
+		TriggerEvidenceKind:  pgtype.Text{String: TriggerEvidenceAppDecision, Valid: true},
 		TriggerEvidenceRefID: requestID,
 		RuntimeMcpOverlay:    overlay.Overlay,
 		RuntimeConnectedApps: overlay.ConnectedApps,

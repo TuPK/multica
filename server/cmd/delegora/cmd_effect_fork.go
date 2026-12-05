@@ -190,7 +190,7 @@ func init() {
 func printDecisionHint(w io.Writer, intentID, ref string) {
 	fmt.Fprintf(w, "Waiting for a person. Decide in the Inbox (Chờ duyệt hành động) or comment on this issue with the first line:\n")
 	if ref == "" {
-		fmt.Fprintf(w, "  duyệt %s <ref>   (declare with --ref next time, so the comment can name what is approved)\n", intentID)
+		fmt.Fprintf(w, "  no comment approval: this declaration has no --ref. Decide in the Inbox, or declare with --ref so a comment can name what is approved.\n")
 		return
 	}
 	fmt.Fprintf(w, "  duyệt %s %s\n", intentID, ref)

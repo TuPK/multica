@@ -689,6 +689,19 @@ func taskRunsForAssignee(issue db.Issue, task *db.AgentTaskQueue) bool {
 	return false
 }
 
+// isDecisionRun reports whether a run was queued to resume its agent on a person's decision
+// about an intent or an app action.
+func isDecisionRun(task *db.AgentTaskQueue) bool {
+	if !task.TriggerEvidenceKind.Valid {
+		return false
+	}
+	switch task.TriggerEvidenceKind.String {
+	case service.TriggerEvidenceIntentDecision, service.TriggerEvidenceAppDecision:
+		return true
+	}
+	return false
+}
+
 // handoffRunStale reports whether a run queued by a workflow handoff has lost
 // its work. Such a run is owed to the issue while it sits on a step that hands
 // off to the run's assignee, or on the step it was queued for. Once the issue
@@ -696,10 +709,10 @@ func taskRunsForAssignee(issue db.Issue, task *db.AgentTaskQueue) bool {
 // handler takes, nothing hands the work to this run, and it must not start.
 // Assignment runs are stamped with the issue's status too, so an intake step
 // with no handler is not stale while the issue still sits on it. Comment,
-// mention, wakeup and delegated runs are not handoffs and are left alone.
+// mention, wakeup, delegated and decision runs are not handoffs and are left alone.
 func (h *Handler) handoffRunStale(ctx context.Context, issue db.Issue, task *db.AgentTaskQueue, wakeup bool) bool {
 	if task == nil || !task.WorkflowStep.Valid || wakeup || task.DelegatedFromTaskID.Valid ||
-		task.TriggerCommentID.Valid || len(task.CoalescedCommentIds) > 0 {
+		task.TriggerCommentID.Valid || len(task.CoalescedCommentIds) > 0 || isDecisionRun(task) {
 		return false
 	}
 	def, _, err := issueworkflow.Resolve(ctx, h.Queries, issueworkflow.RoomIssueOf(issue))

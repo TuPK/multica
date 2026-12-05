@@ -10,6 +10,13 @@ import (
 	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
+// Trigger evidence kinds of a decision run: the agent resumes on a decision a person made
+// about an intent or an app action. Such a run is not a workflow handoff.
+const (
+	TriggerEvidenceIntentDecision = "effect_intent"
+	TriggerEvidenceAppDecision    = "app_action_request"
+)
+
 // EnqueueIntentDecisionRun wakes an agent with the decision on one of its intents
 // (durable spec 5.3). It is EnqueueAppDecisionRun for intents: the same guards and
 // the same run, with the intent as the trigger evidence.
@@ -49,7 +56,7 @@ func (s *TaskService) EnqueueIntentDecisionRun(ctx context.Context, issueID, age
 		OriginatorUserID:     actorID,
 		AccountableUserID:    actorID,
 		OriginatorSource:     pgtype.Text{String: string(attribution.SourceDirectHuman), Valid: true},
-		TriggerEvidenceKind:  pgtype.Text{String: "effect_intent", Valid: true},
+		TriggerEvidenceKind:  pgtype.Text{String: TriggerEvidenceIntentDecision, Valid: true},
 		TriggerEvidenceRefID: intentID,
 		RuntimeMcpOverlay:    overlay.Overlay,
 		RuntimeConnectedApps: overlay.ConnectedApps,

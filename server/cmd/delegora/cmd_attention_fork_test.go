@@ -35,7 +35,7 @@ func TestPrintDecisionHintQuotesTheApprovalLine(t *testing.T) {
 
 	out.Reset()
 	printDecisionHint(&out, "d2e439a3-a39e-4e2a-a47e-15f167fc5ede", "")
-	if !strings.Contains(out.String(), "--ref") {
-		t.Fatalf("a declaration without ref should say how to name one: %q", out.String())
+	if strings.Contains(out.String(), "<ref>") || !strings.Contains(out.String(), "Inbox") || !strings.Contains(out.String(), "--ref") {
+		t.Fatalf("a declaration without ref must not print a placeholder approval line: %q", out.String())
 	}
 }
