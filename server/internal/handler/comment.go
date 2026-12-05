@@ -1995,7 +1995,7 @@ func (h *Handler) CreateComment(w http.ResponseWriter, r *http.Request) {
 
 	// A member's comment can approve a declared action (durable spec 5.3).
 	if authorType == "member" && comment.Type == "comment" {
-		h.decideIntentFromComment(r, issue, comment.Content, parseUUID(authorID))
+		h.decideIntentFromComment(r, issue, comment.Content, parseUUID(authorID), comment.CreatedAt)
 	}
 
 	// Fetch linked attachments so the response includes them.

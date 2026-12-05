@@ -69,19 +69,48 @@ func parseCommentDecision(content string) (intentID, ref string, ok bool) {
 	return m[2], m[3], true
 }
 
-// decideIntentFromComment applies an approval a member wrote as a comment on the issue
-// the action belongs to (durable spec 5.3). The approval goes through the same
-// intent approval as the Inbox card; a refusal is answered with a system comment that
-// says why, so the person is never left guessing. It does nothing for an ordinary comment.
-func (h *Handler) decideIntentFromComment(r *http.Request, issue db.Issue, content string, authorID pgtype.UUID) {
+// commentApprovalWords are how a person approves in their own words, in Vietnamese and English.
+// A word counts only as a whole word, so "disapprove" is not "approve".
+var commentApprovalWords = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(duyệt|duyet|approve|đồng ý|dong y|làm đi|lam di|cứ làm|cu lam|go ahead|lgtm)(?:[^\p{L}]|$)`)
+
+// commentRefusalWords make a comment that mentions an approval word still not an approval:
+// the person refuses, hesitates or asks.
+var commentRefusalWords = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(không|khong|chưa|chua|đừng|dừng|khoan|từ chối|tu choi|reject|hold|wait|don't|dont|not|no)(?:[^\p{L}]|$)`)
+
+// isCommentApproval reads a comment as an approval: it carries an approval word and no
+// refusal word and asks nothing. It says what the comment means, not what it approves; the
+// caller checks the action the comment is about.
+func isCommentApproval(content string) bool {
+	return commentApprovalWords.MatchString(content) &&
+		!commentRefusalWords.MatchString(content) &&
+		!strings.Contains(content, "?")
+}
+
+var (
+	uuidInText   = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+	hexRefInText = regexp.MustCompile(`(?i)\b[0-9a-f]{7,40}\b`)
+)
+
+// decideIntentFromComment applies an approval a member wrote as a comment on the issue the
+// action belongs to (durable spec 5.3). A comment that quotes the intent id and token on its
+// first line is an exact decision. Any other comment that reads as an approval decides the one
+// action waiting on the issue, if there is exactly one. A refusal is answered with a system
+// comment that says why. An ordinary comment does nothing.
+func (h *Handler) decideIntentFromComment(r *http.Request, issue db.Issue, content string, authorID pgtype.UUID, postedAt pgtype.Timestamptz) {
 	if !featureflags.DurableEffectsEnabled(r.Context(), h.FeatureFlags) || h.durable.Intents == nil {
 		return
 	}
-	intentID, ref, ok := parseCommentDecision(content)
-	if !ok {
+	if intentID, ref, ok := parseCommentDecision(content); ok {
+		h.approveNamedIntentFromComment(r.Context(), issue, content, authorID, intentID, ref)
 		return
 	}
-	ctx := r.Context()
+	if isCommentApproval(content) {
+		h.approveWaitingIntentFromComment(r.Context(), issue, content, authorID, postedAt)
+	}
+}
+
+// approveNamedIntentFromComment applies an exact approval: the full intent id and its token.
+func (h *Handler) approveNamedIntentFromComment(ctx context.Context, issue db.Issue, content string, authorID pgtype.UUID, intentID, ref string) {
 	refuse := func(msg string) { h.postDecisionReply(ctx, issue, msg) }
 
 	id, err := util.ParseUUID(intentID)
@@ -111,28 +140,99 @@ func (h *Handler) decideIntentFromComment(r *http.Request, issue db.Issue, conte
 		refuse(fmt.Sprintf("Chưa duyệt: mã không khớp. Hành động này có mã `%s`.", want))
 		return
 	}
+	h.approveIntentAsMember(ctx, issue, it, authorID, content)
+}
+
+// approveWaitingIntentFromComment applies an approval written in the person's own words. It
+// decides the one action waiting on the issue when the comment was written. Several waiting
+// actions, or a comment naming another reference, approve nothing: the person is told to name one.
+func (h *Handler) approveWaitingIntentFromComment(ctx context.Context, issue db.Issue, content string, authorID pgtype.UUID, postedAt pgtype.Timestamptz) {
+	refuse := func(msg string) { h.postDecisionReply(ctx, issue, msg) }
+
+	pending, err := h.Queries.ListPendingEffectIntentsForIssue(ctx, db.ListPendingEffectIntentsForIssueParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
+	if err != nil {
+		slog.Warn("comment decision: list pending intents", "error", err, "issue_id", util.UUIDToString(issue.ID))
+		refuse("Chưa duyệt: lỗi khi tìm hành động đang chờ. Thử lại hoặc duyệt trong Inbox.")
+		return
+	}
+	var waiting []db.EffectIntent
+	for _, it := range pending {
+		if !postedAt.Valid || !it.CreatedAt.Valid || !it.CreatedAt.Time.After(postedAt.Time) {
+			waiting = append(waiting, it)
+		}
+	}
+	switch len(waiting) {
+	case 0:
+		refuse("Chưa duyệt: lúc comment này không có hành động nào đang chờ trên issue. Nếu hành động được khai báo sau, hãy comment lại.")
+		return
+	case 1:
+	default:
+		var list strings.Builder
+		for _, it := range waiting {
+			fmt.Fprintf(&list, "\n- `%s` %s (mã `%s`)", util.UUIDToString(it.ID), it.Target, intentToken(it))
+		}
+		refuse("Chưa duyệt: có nhiều hành động đang chờ, nên không rõ duyệt cái nào. Hãy comment dòng `duyệt <mã> <ref>` cho đúng hành động:" + list.String())
+		return
+	}
+	it := waiting[0]
+	if msg := referenceMismatch(content, it); msg != "" {
+		refuse(msg)
+		return
+	}
+	h.approveIntentAsMember(ctx, issue, it, authorID, content)
+}
+
+// referenceMismatch names what a comment quotes that is not the waiting action: another intent
+// id, or another commit or message reference. It returns "" when the comment quotes nothing else.
+func referenceMismatch(content string, it db.EffectIntent) string {
+	for _, id := range uuidInText.FindAllString(content, -1) {
+		if !strings.EqualFold(id, util.UUIDToString(it.ID)) {
+			return "Chưa duyệt: comment nhắc tới mã khác với hành động đang chờ (`" + util.UUIDToString(it.ID) + "`)."
+		}
+	}
+	want := intentToken(it)
+	for _, ref := range hexRefInText.FindAllString(content, -1) {
+		if want != "" && !strings.EqualFold(ref, want) {
+			return fmt.Sprintf("Chưa duyệt: mã `%s` trong comment không khớp mã của hành động (`%s`).", ref, want)
+		}
+	}
+	return ""
+}
+
+// approveIntentAsMember records the approval for the member who wrote the comment, when that
+// member may decide the action: an owner, an admin, or the person who made the action.
+func (h *Handler) approveIntentAsMember(ctx context.Context, issue db.Issue, it db.EffectIntent, authorID pgtype.UUID, content string) {
+	refuse := func(msg string) { h.postDecisionReply(ctx, issue, msg) }
+
 	member, err := h.Queries.GetMemberByUserAndWorkspace(ctx, db.GetMemberByUserAndWorkspaceParams{UserID: authorID, WorkspaceID: issue.WorkspaceID})
 	if err != nil {
 		refuse("Chưa duyệt: không xác định được người duyệt.")
 		return
 	}
-	if member.Role != "owner" && member.Role != "admin" {
-		ev, err := h.Queries.GetEffectEventByIntent(ctx, db.GetEffectEventByIntentParams{IntentID: id, WorkspaceID: issue.WorkspaceID})
-		if err != nil || ev.MemberID != member.UserID {
-			refuse("Chưa duyệt: chỉ chủ sở hữu, quản trị viên hoặc người thực hiện hành động này mới duyệt được.")
-			return
-		}
+	if !h.memberMayDecide(ctx, member, it) {
+		refuse("Chưa duyệt: chỉ chủ sở hữu, quản trị viên hoặc người thực hiện hành động này mới duyệt được.")
+		return
 	}
 
 	note := sanitizeNullBytes(strings.TrimSpace(content))
-	if _, err := h.durable.Intents.ApproveAsPerson(ctx, issue.WorkspaceID, member.UserID, id, nil, note); err != nil {
+	if _, err := h.durable.Intents.ApproveAsPerson(ctx, issue.WorkspaceID, member.UserID, it.ID, nil, note); err != nil {
 		if errors.Is(err, service.ErrIntentNotPending) {
 			refuse("Chưa duyệt: hành động này vừa được xử lý.")
 			return
 		}
-		slog.Warn("comment decision: approve intent", "error", err, "intent_id", intentID)
+		slog.Warn("comment decision: approve intent", "error", err, "intent_id", util.UUIDToString(it.ID))
 		refuse("Chưa duyệt: lỗi khi ghi quyết định. Thử lại hoặc duyệt trong Inbox.")
 	}
+}
+
+// memberMayDecide reports whether a member may decide an action: an owner, an admin, or the
+// member the action was made for.
+func (h *Handler) memberMayDecide(ctx context.Context, member db.Member, it db.EffectIntent) bool {
+	if member.Role == "owner" || member.Role == "admin" {
+		return true
+	}
+	ev, err := h.Queries.GetEffectEventByIntent(ctx, db.GetEffectEventByIntentParams{IntentID: it.ID, WorkspaceID: it.WorkspaceID})
+	return err == nil && ev.MemberID == member.UserID
 }
 
 // postDecisionReply leaves the system comment that answers a comment decision.

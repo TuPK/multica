@@ -432,5 +432,6 @@ func registerDurableEffectRoutes(r chi.Router, h *handler.Handler) {
 		r.With(handler.RequireHumanActor).Post("/approve-batch", h.ApproveIntentBatch)
 		r.With(handler.RequireHumanActor).Post("/{id}/approve", h.ApproveIntent)
 		r.With(handler.RequireHumanActor).Post("/{id}/reject", h.RejectIntent)
+		r.Post("/{id}/approve-from-comment", h.ApproveIntentFromComment)
 	})
 }

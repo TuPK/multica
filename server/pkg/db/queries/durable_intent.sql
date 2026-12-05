@@ -123,3 +123,9 @@ SELECT * FROM effect_intent
 WHERE workspace_id = sqlc.arg('workspace_id')::uuid AND issue_id = sqlc.arg('issue_id')::uuid AND target = sqlc.arg('target')
 ORDER BY created_at DESC
 LIMIT 1;
+
+-- name: ListPendingEffectIntentsForIssue :many
+-- The actions waiting for a decision on one issue, oldest first. A comment approval decides among these.
+SELECT * FROM effect_intent
+WHERE workspace_id = sqlc.arg('workspace_id')::uuid AND issue_id = sqlc.arg('issue_id')::uuid AND state = 'pending'
+ORDER BY created_at ASC;

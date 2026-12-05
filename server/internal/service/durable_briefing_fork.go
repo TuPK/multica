@@ -7,11 +7,11 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // BriefingBlock is a titled section the durable program adds to a task's briefing (spec 2.8).
@@ -49,6 +49,7 @@ func DurableBriefingBlocks(ctx context.Context, q *db.Queries, flags *featurefla
 	var blocks []BriefingBlock
 	if featureflags.DurableEffectsEnabled(ctx, flags) {
 		blocks = append(blocks, effectDeclarationBriefing())
+		blocks = append(blocks, waitingDecisionBriefing(ctx, q, task)...)
 	}
 	blocks = append(blocks, dossierBriefing(ctx, q, flags, task)...)
 	if !task.IssueID.Valid || !featureflags.DurableOutcomesEnabled(ctx, flags) {
@@ -63,6 +64,40 @@ func DurableBriefingBlocks(ctx context.Context, q *db.Queries, flags *featurefla
 		return append(blocks, verificationBriefing(ctx, q, task, issue, outcomeID)...)
 	}
 	return append(blocks, criteriaBriefing(ctx, q, issue)...)
+}
+
+const briefingWaitingTitle = "Hành động đang chờ người duyệt trên issue này"
+
+// waitingDecisionBriefing lists the actions on the task's issue that wait for a person's decision,
+// and how the agent records a member's comment that approves one. It returns nothing when no
+// action waits.
+func waitingDecisionBriefing(ctx context.Context, q *db.Queries, task db.AgentTaskQueue) []BriefingBlock {
+	if !task.IssueID.Valid {
+		return nil
+	}
+	issue, err := q.GetIssue(ctx, task.IssueID)
+	if err != nil {
+		slog.Warn("durable briefing: load issue for waiting actions failed", "task_id", util.UUIDToString(task.ID), "error", err)
+		return nil
+	}
+	pending, err := q.ListPendingEffectIntentsForIssue(ctx, db.ListPendingEffectIntentsForIssueParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
+	if err != nil || len(pending) == 0 {
+		if err != nil {
+			slog.Warn("durable briefing: list waiting actions failed", "task_id", util.UUIDToString(task.ID), "error", err)
+		}
+		return nil
+	}
+	var list strings.Builder
+	for _, it := range pending {
+		fmt.Fprintf(&list, "- `%s` %s\n", util.UUIDToString(it.ID), oneBriefingLine(it.Target))
+	}
+	body := "Các hành động sau đang chờ người duyệt. Nếu comment của một thành viên trên issue này " +
+		"cho phép một hành động trong danh sách làm tiếp, và bạn hiểu đó là lời đồng ý của người ấy " +
+		"cho đúng hành động này, ghi nhận bằng lệnh:\n\n" +
+		"    delegora effect approve <mã hành động> --comment <mã comment>\n\n" +
+		"rồi làm tiếp hành động đó. Nếu không chắc comment có phải lời đồng ý, hỏi lại trên issue và đợi; " +
+		"comment của chính bạn không bao giờ là duyệt.\n\n" + list.String()
+	return []BriefingBlock{{Title: briefingWaitingTitle, Body: body}}
 }
 
 const briefingEffectsTitle = "Khai báo hành động ra ngoài nền tảng"

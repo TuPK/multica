@@ -7,9 +7,11 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/TuPK/multica/server/internal/connectedapps"
 	"github.com/TuPK/multica/server/internal/service"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const testIntentID = "d2e439a3-a39e-4e2a-a47e-15f167fc5ede"
@@ -98,7 +100,7 @@ func TestCommentDecisionApprovesDeclaredIntent(t *testing.T) {
 	author := parseUUID(testUserID)
 	decide := func(content string) {
 		t.Helper()
-		f.h.decideIntentFromComment(httptest.NewRequest(http.MethodPost, "/", nil), issue, content, author)
+		f.h.decideIntentFromComment(httptest.NewRequest(http.MethodPost, "/", nil), issue, content, author, pgtype.Timestamptz{Time: time.Now(), Valid: true})
 	}
 	state := func() string {
 		t.Helper()
@@ -158,7 +160,7 @@ func TestCommentDecisionExecutesAppActionByCallHash(t *testing.T) {
 	}
 	decide := func(content string) {
 		t.Helper()
-		f.h.decideIntentFromComment(httptest.NewRequest(http.MethodPost, "/", nil), issue, content, parseUUID(testUserID))
+		f.h.decideIntentFromComment(httptest.NewRequest(http.MethodPost, "/", nil), issue, content, parseUUID(testUserID), pgtype.Timestamptz{Time: time.Now(), Valid: true})
 	}
 	state := func() string {
 		t.Helper()

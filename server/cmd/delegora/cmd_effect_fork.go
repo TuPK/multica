@@ -45,6 +45,7 @@ the platform answers with the policy's decision.
       --target "smtp:customer@example.com" --summary "Send the quote to the customer"
   delegora effect list --class send --json
   delegora effect undo <effect-id>
+  delegora effect approve <intent-id> --comment <comment-id>
 
 declare exits 0 when the action may run, 3 when it waits for the person (confirm or
 rehearse), and 4 when the policy blocks it. The declaration is an agreement, not a
@@ -63,6 +64,17 @@ var effectListCmd = &cobra.Command{
 	Short: "List the workspace's effects, newest first",
 	Args:  cobra.NoArgs,
 	RunE:  runEffectList,
+}
+
+var effectApproveCmd = &cobra.Command{
+	Use:   "approve <intent-id>",
+	Short: "Record a person's approval that you read in a comment on this issue",
+	Long: `Record the approval of a waiting action when a member's comment on this issue
+says to go ahead. You judge what the comment means; the platform checks that the
+comment is a member's, is on this issue, and was written after the action was
+declared. Use only the comment of the person who may decide, never your own.`,
+	Args: cobra.ExactArgs(1),
+	RunE: runEffectApprove,
 }
 
 var effectUndoCmd = &cobra.Command{
@@ -170,6 +182,30 @@ func runEffectUndo(cmd *cobra.Command, args []string) error {
 	return cli.PrintJSON(os.Stdout, out)
 }
 
+func runEffectApprove(cmd *cobra.Command, args []string) error {
+	id := strings.TrimSpace(args[0])
+	if !uuidPattern.MatchString(id) {
+		return fmt.Errorf("%q is not an intent id; the briefing lists the waiting actions", id)
+	}
+	comment, _ := cmd.Flags().GetString("comment")
+	comment = strings.TrimSpace(comment)
+	if !uuidPattern.MatchString(comment) {
+		return fmt.Errorf("--comment is required: the id of the member's comment that approves the action")
+	}
+	client, err := newAPIClient(cmd)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := cli.APIContext(context.Background())
+	defer cancel()
+
+	var out map[string]any
+	if err := client.PostJSON(ctx, "/api/intents/"+id+"/approve-from-comment", map[string]any{"comment_id": comment}, &out); err != nil {
+		return fmt.Errorf("approve from comment: %w", err)
+	}
+	return cli.PrintJSON(os.Stdout, out)
+}
+
 func init() {
 	effectDeclareCmd.Flags().String("class", "", "effect class: read, write_internal, write, send, share, delete or spend")
 	effectDeclareCmd.Flags().String("reversibility", "", "reversible, compensable or irreversible (default from the class)")
@@ -182,7 +218,8 @@ func init() {
 	effectListCmd.Flags().String("decision", "", "filter by decision: allow, confirm, rehearse, block")
 	effectListCmd.Flags().Int("limit", 50, "number of effects to show (1 to 200)")
 	effectListCmd.Flags().Bool("json", false, "print JSON")
-	effectCmd.AddCommand(effectDeclareCmd, effectListCmd, effectUndoCmd)
+	effectApproveCmd.Flags().String("comment", "", "the id of the member's comment that approves the action")
+	effectCmd.AddCommand(effectDeclareCmd, effectListCmd, effectUndoCmd, effectApproveCmd)
 }
 
 // printDecisionHint tells the agent, on stderr, where the person decides on a rehearsed

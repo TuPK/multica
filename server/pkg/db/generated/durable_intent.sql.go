@@ -507,6 +507,60 @@ func (q *Queries) ListEffectIntents(ctx context.Context, arg ListEffectIntentsPa
 	return items, nil
 }
 
+const listPendingEffectIntentsForIssue = `-- name: ListPendingEffectIntentsForIssue :many
+SELECT id, workspace_id, task_id, agent_id, issue_id, source, target, effect_class, reversibility, call, call_sha256, preview, rationale, predicted, state, decided_by, decided_at, decision_note, expires_at, batch_key, created_at FROM effect_intent
+WHERE workspace_id = $1::uuid AND issue_id = $2::uuid AND state = 'pending'
+ORDER BY created_at ASC
+`
+
+type ListPendingEffectIntentsForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+// The actions waiting for a decision on one issue, oldest first. A comment approval decides among these.
+func (q *Queries) ListPendingEffectIntentsForIssue(ctx context.Context, arg ListPendingEffectIntentsForIssueParams) ([]EffectIntent, error) {
+	rows, err := q.db.Query(ctx, listPendingEffectIntentsForIssue, arg.WorkspaceID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []EffectIntent{}
+	for rows.Next() {
+		var i EffectIntent
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.TaskID,
+			&i.AgentID,
+			&i.IssueID,
+			&i.Source,
+			&i.Target,
+			&i.EffectClass,
+			&i.Reversibility,
+			&i.Call,
+			&i.CallSha256,
+			&i.Preview,
+			&i.Rationale,
+			&i.Predicted,
+			&i.State,
+			&i.DecidedBy,
+			&i.DecidedAt,
+			&i.DecisionNote,
+			&i.ExpiresAt,
+			&i.BatchKey,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const rejectEffectIntent = `-- name: RejectEffectIntent :execrows
 UPDATE effect_intent SET
     state = 'rejected',

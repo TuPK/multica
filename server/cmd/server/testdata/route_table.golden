@@ -692,6 +692,7 @@ POST /api/initiatives/{id}/shelve mw=16 github.com/TuPK/multica/server/internal/
 POST /api/integrations/composio/connect/init mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).ComposioConnectInit-fm
 POST /api/intents/approve-batch mw=17 github.com/TuPK/multica/server/internal/handler.(*Handler).ApproveIntentBatch-fm
 POST /api/intents/{id}/approve mw=17 github.com/TuPK/multica/server/internal/handler.(*Handler).ApproveIntent-fm
+POST /api/intents/{id}/approve-from-comment mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ApproveIntentFromComment-fm
 POST /api/intents/{id}/reject mw=17 github.com/TuPK/multica/server/internal/handler.(*Handler).RejectIntent-fm
 POST /api/invitations/{id}/accept mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).AcceptInvitation-fm
 POST /api/invitations/{id}/decline mw=15 github.com/TuPK/multica/server/internal/handler.(*Handler).DeclineInvitation-fm
