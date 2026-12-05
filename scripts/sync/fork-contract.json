@@ -2531,6 +2531,215 @@
           "path": "server/internal/service/job_reply.go"
         }
       ]
+    },
+    {
+      "id": "mobile-write-gating",
+      "why": "Mobile hides write controls from viewers and blocked workspaces; sync #1 dropped two of them while the hook calls stayed behind.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "apps/mobile/components/issue/attribute-row.tsx",
+          "pattern": "readOnly = guestReadOnly \\|\\| !canWrite"
+        },
+        {
+          "kind": "matches",
+          "path": "apps/mobile/components/ui/app-header-actions.tsx",
+          "pattern": "canWrite && !guest"
+        },
+        {
+          "kind": "matches",
+          "path": "apps/mobile/vitest.config.ts",
+          "pattern": "attribute-row\\.test\\.ts"
+        },
+        {
+          "kind": "matches",
+          "path": "apps/mobile/vitest.config.ts",
+          "pattern": "app-header-actions\\.test\\.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/components/issue/attribute-row.test.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/components/ui/app-header-actions.test.ts"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/mobile/components/workspace/write-access-notice.tsx"
+        }
+      ]
+    },
+    {
+      "id": "company-squad-add-agent",
+      "why": "An agent added from the company hub's squad pane joins that squad.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "packages/views/company/components/company-squad-detail.tsx",
+          "pattern": "\\?squad=\\$\\{encodeURIComponent\\(squad\\.id\\)\\}"
+        },
+        {
+          "kind": "exists",
+          "path": "packages/views/company/components/company-squad-detail.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "storage-quota-locked",
+      "why": "The storage plan limit is enforced under a lock in the transaction that inserts attachments; the unlocked check alone lets racing writes exceed it.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/file.go",
+          "pattern": "service\\.LockStorageQuota\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/file.go",
+          "pattern": "h\\.refuseUploadOverQuota\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/service/source_context.go",
+          "pattern": "admitSourceContextStorage\\(ctx, q, capture\\)"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/source_context.go",
+          "pattern": "capture\\.StorageQuota = "
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/source_context.go",
+          "pattern": "writeStorageLimitReached\\(w, err, false\\)"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/integrations/channel/engine/session.go",
+          "pattern": "storageQuota\\.AdmitEach\\("
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/service/storage_limit_fork.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/storage_limit_fork.go"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/plan_limit_db_test.go",
+          "pattern": "passed != 1 \\|\\| refused != callers-1"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/handler/storage_limit_test.go",
+          "pattern": "func TestCommentSubIssueRefusedWhenStorageFillsDuringCopy"
+        }
+      ]
+    },
+    {
+      "id": "cloud-node-token",
+      "why": "Managed nodes sign in with mcn_ tokens verified through Cloud Runtime; upstream removed both.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/auth/cloud_pat.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/middleware/owner_lookup.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/cloudruntime/client.go"
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/cloud_runtime.go"
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/delegora/cmd_auth.go",
+          "pattern": "\\[\\]string\\{\"mul_\", auth\\.CloudPATPrefix\\}"
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/delegora/cmd_login.go",
+          "pattern": "mcn_"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/middleware/auth.go",
+          "pattern": "auth\\.CloudPATPrefix"
+        },
+        {
+          "kind": "matches",
+          "path": "server/internal/middleware/daemon_auth.go",
+          "pattern": "auth\\.CloudPATPrefix"
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/server/router.go",
+          "pattern": "auth\\.NewCloudPATVerifier\\("
+        },
+        {
+          "kind": "matches",
+          "path": "docker/node-entrypoint.sh",
+          "pattern": "mcn_\\*\\)"
+        }
+      ]
+    },
+    {
+      "id": "account-deletion-waiting-period",
+      "why": "Deleting an account waits 14 days and can be canceled; upstream's immediate self-delete uses the same route.",
+      "checks": [
+        {
+          "kind": "matches",
+          "path": "platform-management/accountdeletion/rules.go",
+          "pattern": "Wait = 14 \\* 24 \\* time\\.Hour"
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/server/router.go",
+          "pattern": "Post\\(\"/api/me/deletion\", h\\.RequestAccountDeletion\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/server/router.go",
+          "pattern": "Delete\\(\"/api/me/deletion\", h\\.CancelAccountDeletion\\("
+        },
+        {
+          "kind": "matches",
+          "path": "server/cmd/server/main.go",
+          "pattern": "scheduler\\.AccountDeletionJob\\("
+        },
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/me_deletion.go"
+        }
+      ]
+    },
+    {
+      "id": "file:docs/specs/upstream-sync/audit-tools/lines_audit.py",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "docs/specs/upstream-sync/audit-tools/lines_audit.py"
+        }
+      ]
+    },
+    {
+      "id": "file:docs/specs/upstream-sync/audit-tools/lost_audit.py",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "docs/specs/upstream-sync/audit-tools/lost_audit.py"
+        }
+      ]
     }
   ]
 }
