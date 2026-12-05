@@ -56,7 +56,9 @@ export function addedOnBothSides(root, base, pre, up) {
  */
 function mergeTranslated(root, { from, onto, up, upstream }) {
   try {
-    git(root, "merge-recursive", from, "--", "HEAD", onto);
+    // Directory renames are off: upstream files under an excluded folder must
+    // stay there to be removed, not follow a fork folder that looks like it.
+    git(root, "-c", "merge.directoryRenames=false", "merge-recursive", from, "--", "HEAD", onto);
   } catch (error) {
     if (error.status !== 1) throw error; // 1 means conflicts
   }

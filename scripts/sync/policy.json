@@ -65,7 +65,7 @@
   "finishChecks": [
     {
       "name": "golden route table, currency inventory and entitlement fixtures",
-      "command": "cd server && DATABASE_URL=\"$(grep -E '^DATABASE_URL=' ../.env | cut -d= -f2- | sed 's#/multica?#/multica_test?#')\" go test ./cmd/server ./internal/currencyinventory ./internal/entitlement"
+      "command": "cd server && case \"${DATABASE_URL:-}\" in *_test|*_test\\?*) ;; *) echo \"set DATABASE_URL to a *_test database; these tests write to it\" >&2; exit 1;; esac && go test ./cmd/server ./internal/currencyinventory ./internal/entitlement"
     }
   ]
 }

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { finish, start } from "./upstream.mjs";
-import { makeRepo } from "./testlib.mjs";
+import { makeRepo, SYNC_DIR } from "./testlib.mjs";
 
 const ATTRS = "*.md merge=brand\n";
 const POLICY = { excluded: ["server/ee"], regenerate: [{ name: "x", command: "gen-x", order: 1 }], hotFiles: { "hot.go": "S2" } };
@@ -108,6 +111,16 @@ test("finish waits for conflicts, then runs regeneration and the checks in order
   assert.equal(res.ok, false);
   assert.deepEqual(res.steps.filter((s) => !s.ok).map((s) => s.name), ["brand:check"]);
   r.cleanup();
+});
+
+test("the finish check that writes to a database refuses one that is not a test database", () => {
+  const policy = JSON.parse(readFileSync(join(SYNC_DIR, "policy.json"), "utf8"));
+  const { command } = policy.finishChecks.find((c) => c.command.includes("go test"));
+  const guard = command.slice(0, command.indexOf("&& go test")).replace("cd server && ", "");
+  const accepts = (url) => spawnSync("sh", ["-c", guard], { env: { PATH: process.env.PATH, DATABASE_URL: url } }).status === 0;
+  assert.equal(accepts(""), false);
+  assert.equal(accepts("postgres://u:p@localhost:5432/delegora?sslmode=disable"), false);
+  assert.equal(accepts("postgres://u:p@localhost:5432/multica_test?sslmode=disable"), true);
 });
 
 test("finish stops when a file still has conflict markers", () => {
