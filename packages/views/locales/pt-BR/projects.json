@@ -148,7 +148,6 @@
     "add_repo_hint": "Clonado por execuções em qualquer computador",
     "add_local": "Pasta local...",
     "add_local_hint": "Usada apenas por execuções neste computador",
-    "add_local_desktop_only": "Apenas no app Desktop",
     "add_local_exists": "Já definida para este computador",
     "empty": "Adicione um repositório ou uma pasta local para os agentes trabalharem.",
     "empty_read_only": "Nenhum repositório ou pasta local ainda.",

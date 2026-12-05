@@ -1664,7 +1664,6 @@
     "group_comment_by": "Comentário de {{name}}"
   },
   "workflows": {
-    "default_name": "Padrão",
     "default_summary": "Todos os status, sem repasses",
     "hands_off_to": "Repassa para {{name}}",
     "not_in_workflow": "Não está no fluxo de trabalho {{name}}",
@@ -1799,14 +1798,7 @@
     },
     "project": {
       "label": "Fluxo de trabalho",
-      "switched": "Fluxo de trabalho alterado",
-      "error": "Não foi possível alterar o fluxo de trabalho",
-      "picker_title": "Escolha um fluxo de trabalho",
-      "default_badge": "Padrão",
-      "used_by_short": "Usado por: {{names}}",
-      "used_by_nobody": "Nenhum projeto ainda",
-      "manage": "Gerenciar fluxos de trabalho...",
-      "picker_more": "Crie mais fluxos de trabalho em Configurações → Fluxos de trabalho."
+      "manage": "Gerenciar fluxos de trabalho..."
     },
     "picker": {
       "footer": "Apenas os status do fluxo de trabalho desta tarefa são exibidos. O lado direito mostra a quem a tarefa é repassada ao entrar no status."
@@ -1872,28 +1864,12 @@
       "search_agents": "Buscar agentes",
       "search_members": "Buscar membros",
       "instructions": "O que esta etapa faz",
-      "scope_line": "Parte do fluxo de trabalho {{workflow}}",
-      "scope_line_shared": "Parte de {{workflow}}, também usado por {{projects}}",
-      "scope_more": "{{names}} e mais {{count}}",
-      "scope_question": "Onde esta alteração deve ser aplicada?",
-      "scope_all": "Todos os {{count}} projetos que usam {{workflow}}",
-      "scope_all_hint": "{{projects}} passarão a usar o novo repasse",
-      "scope_project": "Apenas {{project}}",
-      "scope_project_hint": "Copia o fluxo de trabalho como “{{copy}}” para {{project}}; os outros projetos permanecem como estão",
-      "saved_copy": "Salvo em “{{workflow}}”, usado apenas por {{project}}"
+      "scope_line": "Parte do fluxo de trabalho {{workflow}}"
     },
     "columns": {
       "new_status": "Novo status...",
       "name_placeholder": "Nome do status",
       "add": "Adicionar"
-    },
-    "flow": {
-      "title": "Fluxo de trabalho {{workflow}}",
-      "scope_own": "Apenas este projeto usa este fluxo de trabalho.",
-      "no_handoff_here": "Sem repasse",
-      "scope_shared_one": "{{count}} projeto usa este fluxo de trabalho. Seus repasses se aplicam a todos os projetos que o usam.",
-      "scope_shared_other": "{{count}} projetos usam este fluxo de trabalho. Seus repasses se aplicam a todos eles.",
-      "switch": "Trocar fluxo de trabalho"
     },
     "templates": {
       "delivery": {
