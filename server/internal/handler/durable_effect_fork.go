@@ -161,6 +161,20 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 			in.Prior = connectedapps.PolicyBlock
 		}
 	}
+	// An action the agent already has open on this issue answers with its intent (see
+	// ReuseOpenDeclaration): waiting again, or allowed once after the person approved it.
+	if h.durable.Intents != nil {
+		open, reused, err := h.durable.Intents.ReuseOpenDeclaration(r.Context(), in, declaredCall(ref))
+		if err != nil {
+			slog.Error("declare effect: reuse open declaration", "error", err)
+			writeError(w, http.StatusInternalServerError, "could not record the declared action")
+			return
+		}
+		if reused {
+			writeJSON(w, http.StatusOK, h.openDeclarationResponse(r.Context(), open))
+			return
+		}
+	}
 	ticket, err := h.durable.Effects.Gate(r.Context(), in)
 	if err != nil {
 		slog.Error("declare effect: gate", "error", err)
@@ -186,6 +200,24 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		Status:   "declared",
 		IntentID: intentID,
 	})
+}
+
+// openDeclarationResponse answers a declaration with the intent it reuses. An approved intent
+// allows the action; a waiting one still waits for the person; a declined one stays declined.
+func (h *Handler) openDeclarationResponse(ctx context.Context, it db.EffectIntent) DeclareEffectResponse {
+	out := DeclareEffectResponse{Decision: connectedapps.PolicyRehearse, Status: "declared"}
+	switch it.State {
+	case "approved":
+		out.Decision, out.Status = connectedapps.PolicyAllow, "approved"
+	case "rejected":
+		out.Decision, out.Status = connectedapps.PolicyBlock, "rejected"
+	}
+	if ev, err := h.Queries.GetEffectEventByIntent(ctx, db.GetEffectEventByIntentParams{IntentID: it.ID, WorkspaceID: it.WorkspaceID}); err == nil {
+		out.EventID = util.UUIDToString(ev.ID)
+	}
+	id := util.UUIDToString(it.ID)
+	out.IntentID = &id
+	return out
 }
 
 // effectListPageMax bounds one listing of the effect log (spec 14.4).

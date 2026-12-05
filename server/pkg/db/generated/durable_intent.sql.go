@@ -327,6 +327,69 @@ func (q *Queries) GetLatestEffectIntentForTarget(ctx context.Context, arg GetLat
 	return i, err
 }
 
+const getOpenDeclaredIntent = `-- name: GetOpenDeclaredIntent :one
+SELECT id, workspace_id, task_id, agent_id, issue_id, source, target, effect_class, reversibility, call, call_sha256, preview, rationale, predicted, state, decided_by, decided_at, decision_note, expires_at, batch_key, created_at FROM effect_intent
+WHERE workspace_id = $1::uuid
+    AND source = 'declared'
+    AND agent_id = $2::uuid
+    AND issue_id = $3::uuid
+    AND target = $4::text
+    AND effect_class = $5::text
+    AND call_sha256 = $6::text
+    AND state IN ('approved', 'pending', 'rejected')
+ORDER BY CASE state WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at DESC
+LIMIT 1
+`
+
+type GetOpenDeclaredIntentParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	AgentID     pgtype.UUID `json:"agent_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+	Target      string      `json:"target"`
+	EffectClass string      `json:"effect_class"`
+	CallSha256  string      `json:"call_sha256"`
+}
+
+// The declared action an agent made on an issue that is still open: approved and not yet used,
+// waiting for a decision, or declined. A repeated declaration of the same action (same target,
+// class and call) finds it. An approval comes first, then a waiting copy, then a decline: a newer
+// pending copy from before the reuse fix must not hide an approval, and a decline is not re-asked.
+func (q *Queries) GetOpenDeclaredIntent(ctx context.Context, arg GetOpenDeclaredIntentParams) (EffectIntent, error) {
+	row := q.db.QueryRow(ctx, getOpenDeclaredIntent,
+		arg.WorkspaceID,
+		arg.AgentID,
+		arg.IssueID,
+		arg.Target,
+		arg.EffectClass,
+		arg.CallSha256,
+	)
+	var i EffectIntent
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.TaskID,
+		&i.AgentID,
+		&i.IssueID,
+		&i.Source,
+		&i.Target,
+		&i.EffectClass,
+		&i.Reversibility,
+		&i.Call,
+		&i.CallSha256,
+		&i.Preview,
+		&i.Rationale,
+		&i.Predicted,
+		&i.State,
+		&i.DecidedBy,
+		&i.DecidedAt,
+		&i.DecisionNote,
+		&i.ExpiresAt,
+		&i.BatchKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const insertEffectIntent = `-- name: InsertEffectIntent :one
 
 INSERT INTO effect_intent (workspace_id, task_id, agent_id, issue_id, source, target,
@@ -467,6 +530,62 @@ func (q *Queries) ListEffectIntents(ctx context.Context, arg ListEffectIntentsPa
 		arg.HiddenProjectIds,
 		arg.RowLimit,
 	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []EffectIntent{}
+	for rows.Next() {
+		var i EffectIntent
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.TaskID,
+			&i.AgentID,
+			&i.IssueID,
+			&i.Source,
+			&i.Target,
+			&i.EffectClass,
+			&i.Reversibility,
+			&i.Call,
+			&i.CallSha256,
+			&i.Preview,
+			&i.Rationale,
+			&i.Predicted,
+			&i.State,
+			&i.DecidedBy,
+			&i.DecidedAt,
+			&i.DecisionNote,
+			&i.ExpiresAt,
+			&i.BatchKey,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listHeldEffectIntentsForIssue = `-- name: ListHeldEffectIntentsForIssue :many
+SELECT id, workspace_id, task_id, agent_id, issue_id, source, target, effect_class, reversibility, call, call_sha256, preview, rationale, predicted, state, decided_by, decided_at, decision_note, expires_at, batch_key, created_at FROM effect_intent
+WHERE workspace_id = $1::uuid AND issue_id = $2::uuid
+    AND state IN ('pending', 'rejected')
+ORDER BY created_at ASC
+`
+
+type ListHeldEffectIntentsForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+// The decisions on one issue that hold it: waiting for a person, or declined by one. A run that
+// ended while one is open is not re-run on its own.
+func (q *Queries) ListHeldEffectIntentsForIssue(ctx context.Context, arg ListHeldEffectIntentsForIssueParams) ([]EffectIntent, error) {
+	rows, err := q.db.Query(ctx, listHeldEffectIntentsForIssue, arg.WorkspaceID, arg.IssueID)
 	if err != nil {
 		return nil, err
 	}

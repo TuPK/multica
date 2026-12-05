@@ -61,6 +61,12 @@ func (h *Handler) reconcileUnmovedWorkflowRun(ctx context.Context, task *db.Agen
 	if err != nil || len(children) > 0 {
 		return
 	}
+	// An action on the issue waits for a person's decision, or was declined by one: the run ended
+	// on purpose. Re-running would declare the same action again and wait again, forever.
+	held, err := h.Queries.ListHeldEffectIntentsForIssue(ctx, db.ListHeldEffectIntentsForIssueParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
+	if err != nil || len(held) > 0 {
+		return
+	}
 	if _, err := h.TaskService.EnqueueTaskForIssueWithHandoff(ctx, issue, unmovedRunBrief, pgtype.UUID{}); err != nil {
 		slog.Warn("unmoved run: re-run enqueue failed", "issue_id", util.UUIDToString(issue.ID), "error", err)
 		return

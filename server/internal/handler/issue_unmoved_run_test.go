@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/TuPK/multica/server/internal/connectedapps"
 	"github.com/TuPK/multica/server/internal/testutil"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
@@ -81,5 +82,54 @@ func TestUnmovedRunWithoutHandlerStepIsNotRequeued(t *testing.T) {
 	testHandler.reconcileUnmovedWorkflowRun(context.Background(), run)
 	if after := issueTaskRows(t, issue); after != before {
 		t.Fatalf("task rows = %d, want %d: an issue with no handler step must not be re-run", after, before)
+	}
+}
+
+// A run that ends while an action on the issue waits for a person's decision is not
+// re-run: the re-run declares the same action again and ends the same way, every few
+// seconds, until someone decides (TUPK-158).
+func TestUnmovedRunWaitingOnPendingDecisionIsNotRequeued(t *testing.T) {
+	issue, agent, run := unmovedRunFixture(t, "story waiting on an approval", "in_progress")
+	ctx := context.Background()
+	iss, err := testHandler.Queries.GetIssue(ctx, parseUUID(issue))
+	if err != nil {
+		t.Fatalf("load issue: %v", err)
+	}
+	if _, err := testHandler.Queries.InsertEffectIntent(ctx, db.InsertEffectIntentParams{
+		WorkspaceID: iss.WorkspaceID, AgentID: parseUUID(agent), IssueID: iss.ID,
+		Source: connectedapps.SourceDeclared, Target: "github:TuPK/mua_ngon_ecommerce:origin/main",
+		EffectClass: connectedapps.EffectShare, Reversibility: connectedapps.ReversibilityIrreversible,
+		Call: []byte(`{}`), CallSha256: "unmoved-run-test", Preview: []byte(`{}`), Rationale: "",
+		ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(time.Hour), Valid: true}, BatchKey: "unmoved-run-test",
+	}); err != nil {
+		t.Fatalf("insert pending intent: %v", err)
+	}
+	before := issueTaskRows(t, issue)
+	testHandler.reconcileUnmovedWorkflowRun(ctx, run)
+	if after := issueTaskRows(t, issue); after != before {
+		t.Fatalf("task rows = %d, want %d: a run waiting on a pending decision must not be re-run", after, before)
+	}
+}
+
+// A run that ends while an action on the issue was declined is not re-run either: the
+// declined action is the person's conclusion, and the agent must wait for their next word.
+func TestUnmovedRunAfterDeclinedDecisionIsNotRequeued(t *testing.T) {
+	issue, agent, run := unmovedRunFixture(t, "story after a declined action", "in_progress")
+	ctx := context.Background()
+	iss, err := testHandler.Queries.GetIssue(ctx, parseUUID(issue))
+	if err != nil {
+		t.Fatalf("load issue: %v", err)
+	}
+	if _, err := testPool.Exec(ctx, `INSERT INTO effect_intent (workspace_id, agent_id, issue_id, source, target,
+		effect_class, reversibility, call, call_sha256, preview, rationale, expires_at, batch_key, state)
+		VALUES ($1, $2, $3, 'declared', 'github:TuPK/mua_ngon_ecommerce:origin/main', 'share', 'irreversible',
+		'{}', 'unmoved-declined-test', '{}', '', now() + interval '1 hour', 'unmoved-declined-test', 'rejected')`,
+		iss.WorkspaceID, parseUUID(agent), iss.ID); err != nil {
+		t.Fatalf("insert declined intent: %v", err)
+	}
+	before := issueTaskRows(t, issue)
+	testHandler.reconcileUnmovedWorkflowRun(ctx, run)
+	if after := issueTaskRows(t, issue); after != before {
+		t.Fatalf("task rows = %d, want %d: a run after a declined action must not be re-run", after, before)
 	}
 }

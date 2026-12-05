@@ -129,3 +129,28 @@ LIMIT 1;
 SELECT * FROM effect_intent
 WHERE workspace_id = sqlc.arg('workspace_id')::uuid AND issue_id = sqlc.arg('issue_id')::uuid AND state = 'pending'
 ORDER BY created_at ASC;
+
+-- name: GetOpenDeclaredIntent :one
+-- The declared action an agent made on an issue that is still open: approved and not yet used,
+-- waiting for a decision, or declined. A repeated declaration of the same action (same target,
+-- class and call) finds it. An approval comes first, then a waiting copy, then a decline: a newer
+-- pending copy from before the reuse fix must not hide an approval, and a decline is not re-asked.
+SELECT * FROM effect_intent
+WHERE workspace_id = sqlc.arg('workspace_id')::uuid
+    AND source = 'declared'
+    AND agent_id = sqlc.arg('agent_id')::uuid
+    AND issue_id = sqlc.arg('issue_id')::uuid
+    AND target = sqlc.arg('target')::text
+    AND effect_class = sqlc.arg('effect_class')::text
+    AND call_sha256 = sqlc.arg('call_sha256')::text
+    AND state IN ('approved', 'pending', 'rejected')
+ORDER BY CASE state WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at DESC
+LIMIT 1;
+
+-- name: ListHeldEffectIntentsForIssue :many
+-- The decisions on one issue that hold it: waiting for a person, or declined by one. A run that
+-- ended while one is open is not re-run on its own.
+SELECT * FROM effect_intent
+WHERE workspace_id = sqlc.arg('workspace_id')::uuid AND issue_id = sqlc.arg('issue_id')::uuid
+    AND state IN ('pending', 'rejected')
+ORDER BY created_at ASC;

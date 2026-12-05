@@ -85,6 +85,53 @@ func (s *IntentService) enabled(ctx context.Context) bool {
 	return featureflags.DurableEffectsEnabled(ctx, s.Flags)
 }
 
+// declaredApprovedBrief is the note an agent gets when a person approves its declared action. The
+// approval is binding: the agent carries the action out, and does not argue it against a gate.
+func declaredApprovedBrief(note string) string {
+	return "approved: " + note + "\nThe person approved this action. Declare the same action again to get allow, then carry it out now. " +
+		"Do not re-check the policy or a gate for it and do not argue the approval."
+}
+
+// declaredRejectedBrief is the note an agent gets when a person declines its declared action. The
+// decline is final for that action: the agent does not declare it again and does not carry it out.
+func declaredRejectedBrief(note string) string {
+	return "rejected: " + note + "\nThe person declined this action. Do not carry it out and do not declare it again. " +
+		"Wait for the person's next comment on the issue."
+}
+
+// ReuseOpenDeclaration answers a declaration of an action the agent already has open on this
+// issue. A waiting action returns its intent, so the person is not asked to approve it twice. A
+// declined action returns its declined intent, so the person's decline is not re-asked. An
+// approved action is used up by the declaration that follows its approval: the intent is marked
+// executed and returned, so a later declaration of the same action waits for a new decision.
+// reused is false when no open intent matches, or when another declaration used the approval first.
+func (s *IntentService) ReuseOpenDeclaration(ctx context.Context, in connectedapps.EffectRequest, call connectedapps.CanonicalCall) (it db.EffectIntent, reused bool, err error) {
+	if !s.enabled(ctx) || !in.AgentID.Valid || !in.IssueID.Valid {
+		return db.EffectIntent{}, false, nil
+	}
+	open, err := s.Queries.GetOpenDeclaredIntent(ctx, db.GetOpenDeclaredIntentParams{
+		WorkspaceID: in.WS, AgentID: in.AgentID, IssueID: in.IssueID,
+		Target: effectTruncate(in.Target, effectTargetMax), EffectClass: in.Class, CallSha256: CallSHA256(call),
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return db.EffectIntent{}, false, nil
+	}
+	if err != nil {
+		return db.EffectIntent{}, false, fmt.Errorf("find open declaration: %w", err)
+	}
+	if open.State == "pending" || open.State == "rejected" {
+		return open, true, nil
+	}
+	n, err := s.Queries.SetEffectIntentOutcome(ctx, db.SetEffectIntentOutcomeParams{State: "executed", ID: open.ID, WorkspaceID: in.WS})
+	if err != nil {
+		return db.EffectIntent{}, false, fmt.Errorf("use approved declaration: %w", err)
+	}
+	if n != 1 {
+		return db.EffectIntent{}, false, nil
+	}
+	return open, true, nil
+}
+
 // Rehearse stores a call the policy holds as a pending intent with its preview, and
 // links the awaiting effect event to it. It implements connectedapps.IntentGate.
 func (s *IntentService) Rehearse(ctx context.Context, eventID pgtype.UUID, in connectedapps.EffectRequest, call connectedapps.CanonicalCall, rationale string) (pgtype.UUID, error) {
@@ -181,7 +228,7 @@ func (s *IntentService) approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 	if it.Source == connectedapps.SourceDeclared {
 		// A declared action is not run by the platform. The decision goes back to the agent.
 		s.postIntentComment(ctx, it, "approved", wasEdited, "")
-		s.wake(ctx, it, actor, "approved: "+note)
+		s.wake(ctx, it, actor, declaredApprovedBrief(note))
 		return s.Get(ctx, ws, id)
 	}
 
@@ -492,7 +539,7 @@ func (s *IntentService) Reject(ctx context.Context, ws, actor, id pgtype.UUID, n
 		return db.EffectIntent{}, err
 	}
 	publishDurable(intentEvent(ws, id, "rejected"))
-	s.wake(ctx, it, actor, "rejected: "+note)
+	s.wake(ctx, it, actor, declaredRejectedBrief(note))
 	return s.Get(ctx, ws, id)
 }
 
