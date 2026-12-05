@@ -1,9 +1,10 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@delegora/core/api";
+import { useDecisionPopupStore } from "@delegora/core/durable/intents";
 import { renderWithI18n } from "../../test/i18n";
-import { PendingIntents } from "./pending-intents";
+import { PendingDecisionsDialog } from "./pending-intents";
 
 const { flag } = vi.hoisted(() => ({ flag: { on: false } }));
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
@@ -36,11 +37,11 @@ const pendingRow = (id: string, batchKey = "") => ({
   batch_key: batchKey,
 });
 
-function renderSection() {
+function renderPopup() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return renderWithI18n(
     <QueryClientProvider client={qc}>
-      <PendingIntents />
+      <PendingDecisionsDialog />
     </QueryClientProvider>,
   );
 }
@@ -48,33 +49,47 @@ function renderSection() {
 beforeEach(() => {
   flag.on = false;
   request.mockReset();
+  useDecisionPopupStore.setState({ dismissedIds: [] });
 });
 afterEach(() => request.mockReset());
 
-describe("PendingIntents", () => {
+describe("PendingDecisionsDialog", () => {
   it("shows nothing and asks for nothing while durable effects is off", async () => {
-    const { container } = renderSection();
+    const { container } = renderPopup();
     await waitFor(() => expect(container).toBeEmptyDOMElement());
     expect(request).not.toHaveBeenCalled();
   });
 
-  it("lists the pending decisions under one heading, batches and single cards alike", async () => {
+  it("opens a popup listing the pending decisions, batches and single cards alike", async () => {
     flag.on = true;
     request.mockResolvedValueOnce({
       intents: [pendingRow("i-1", "k"), pendingRow("i-2", "k"), pendingRow("i-3")],
     });
-    renderSection();
+    renderPopup();
 
-    expect(await screen.findByRole("heading", { name: "Waiting for approval" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Waiting for approval" })).toBeInTheDocument();
     expect(screen.getByText("2 actions of the same kind")).toBeInTheDocument();
     expect(screen.getByText("Preview i-3")).toBeInTheDocument();
     expect(request).toHaveBeenCalledWith("/api/intents?state=pending");
   });
 
+  it("closes with X and stays closed until a new decision arrives", async () => {
+    flag.on = true;
+    request.mockResolvedValueOnce({ intents: [pendingRow("i-1"), pendingRow("i-2")] });
+    renderPopup();
+
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(useDecisionPopupStore.getState().dismissedIds).toEqual(["i-1", "i-2"]);
+  });
+
   it("shows nothing when there is no pending decision", async () => {
     flag.on = true;
     request.mockResolvedValueOnce({ intents: [] });
-    const { container } = renderSection();
+    const { container } = renderPopup();
     await waitFor(() => expect(request).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
   });

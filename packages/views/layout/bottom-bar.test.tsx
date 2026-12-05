@@ -35,6 +35,9 @@ vi.mock("@delegora/ui/hooks/use-mobile", () => ({ useIsMobile: () => h.isMobile 
 vi.mock("./panels/team-status", () => ({ useTeamAgentStatus: () => h.team }));
 vi.mock("./app-shell-context", () => ({ useAppShell: () => null }));
 vi.mock("../chat/components/chat-bar", () => ({ ChatBar: () => <div data-testid="chat-bar" /> }));
+vi.mock("../durable/effects/pending-decisions-button", () => ({
+  PendingDecisionsButton: () => <div data-testid="pending-decisions" />,
+}));
 
 function renderBar(pathname = "/acme/issues") {
   const adapter: NavigationAdapter = {

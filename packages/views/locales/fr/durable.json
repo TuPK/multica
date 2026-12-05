@@ -44,10 +44,6 @@
     "already_decided": "Cette action a déjà été décidée.",
     "comment_approval": "Approuver par commentaire sur cette issue. Première ligne :"
   },
-  "pill": {
-    "waiting": "{{count}} en attente de votre approbation",
-    "review": "Examiner"
-  },
   "batch": {
     "title": "{{count}} actions du même type",
     "approve_all": "Tout approuver",
@@ -683,5 +679,8 @@
       "error_failed": "Impossible d'enregistrer le recrutement.",
       "error_unreadable": "Le recrutement a peut-être été enregistré, mais la réponse n'a pas pu être lue. Ne le renvoyez pas tout de suite."
     }
+  },
+  "bar": {
+    "waiting": "{{count}} en attente de votre approbation"
   }
 }

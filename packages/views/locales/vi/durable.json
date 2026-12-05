@@ -44,10 +44,6 @@
     "already_decided": "Hành động này đã được quyết định.",
     "comment_approval": "Duyệt bằng comment trên issue này, dòng đầu tiên:"
   },
-  "pill": {
-    "waiting": "{{count}} hành động đang chờ bạn duyệt",
-    "review": "Xem"
-  },
   "batch": {
     "title": "{{count}} hành động cùng loại",
     "approve_all": "Duyệt tất cả",
@@ -682,5 +678,8 @@
       "error_failed": "Không tạo được đề xuất tuyển.",
       "error_unreadable": "Đề xuất tuyển có thể đã được tạo nhưng không đọc được phản hồi. Chưa nên gửi lại ngay."
     }
+  },
+  "bar": {
+    "waiting": "{{count}} hành động đang chờ bạn duyệt"
   }
 }

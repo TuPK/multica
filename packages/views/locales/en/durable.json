@@ -44,10 +44,6 @@
     "already_decided": "This action was already decided.",
     "comment_approval": "Approve by comment on this issue. First line:"
   },
-  "pill": {
-    "waiting": "{{count}} waiting for your approval",
-    "review": "Review"
-  },
   "batch": {
     "title": "{{count}} actions of the same kind",
     "approve_all": "Approve all",
@@ -683,5 +679,8 @@
       "error_failed": "Could not file the hire.",
       "error_unreadable": "The hire may have gone through, but the reply could not be read. Do not resend right away."
     }
+  },
+  "bar": {
+    "waiting": "{{count}} waiting for your approval"
   }
 }

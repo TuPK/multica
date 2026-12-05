@@ -44,10 +44,6 @@
     "already_decided": "このアクションはすでに決定済みです。",
     "comment_approval": "このissueへのコメントで承認。1行目:"
   },
-  "pill": {
-    "waiting": "{{count}}件が承認を待っています",
-    "review": "確認する"
-  },
   "batch": {
     "title": "同じ種類のアクション {{count}} 件",
     "approve_all": "すべて承認",
@@ -682,5 +678,8 @@
       "error_failed": "採用を作成できませんでした。",
       "error_unreadable": "採用は作成された可能性がありますが、応答を読み取れませんでした。すぐには再送しないでください。"
     }
+  },
+  "bar": {
+    "waiting": "{{count}}件が承認を待っています"
   }
 }

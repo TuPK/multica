@@ -44,10 +44,6 @@
     "already_decided": "此操作已經處理過。",
     "comment_approval": "在此議題下留言批准。第一行："
   },
-  "pill": {
-    "waiting": "{{count}} 項等待你批准",
-    "review": "查看"
-  },
   "batch": {
     "title": "{{count}} 個同類操作",
     "approve_all": "全部核准",
@@ -682,5 +678,8 @@
       "error_failed": "無法提交錄用。",
       "error_unreadable": "錄用可能已提交，但無法讀取回覆。請先不要立即重送。"
     }
+  },
+  "bar": {
+    "waiting": "{{count}} 項等待你批准"
   }
 }

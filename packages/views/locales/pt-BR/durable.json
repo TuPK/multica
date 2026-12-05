@@ -44,10 +44,6 @@
     "already_decided": "Esta ação já foi decidida.",
     "comment_approval": "Aprove com um comentário nesta tarefa. Primeira linha:"
   },
-  "pill": {
-    "waiting": "{{count}} aguardando sua aprovação",
-    "review": "Revisar"
-  },
   "batch": {
     "title": "{{count}} ações do mesmo tipo",
     "approve_all": "Aprovar tudo",
@@ -683,5 +679,8 @@
       "error_failed": "Não foi possível registrar a contratação.",
       "error_unreadable": "A contratação pode ter sido registrada, mas não foi possível ler a resposta. Não reenvie logo em seguida."
     }
+  },
+  "bar": {
+    "waiting": "{{count}} aguardando sua aprovação"
   }
 }

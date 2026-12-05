@@ -44,10 +44,6 @@
     "already_decided": "Esta acción ya fue decidida.",
     "comment_approval": "Aprobar con un comentario en este issue. Primera línea:"
   },
-  "pill": {
-    "waiting": "{{count}} esperando tu aprobación",
-    "review": "Revisar"
-  },
   "batch": {
     "title": "{{count}} acciones del mismo tipo",
     "approve_all": "Aprobar todas",
@@ -683,5 +679,8 @@
       "error_failed": "No se pudo registrar la contratación.",
       "error_unreadable": "La contratación pudo registrarse, pero no se pudo leer la respuesta. No la envíes de nuevo todavía."
     }
+  },
+  "bar": {
+    "waiting": "{{count}} esperando tu aprobación"
   }
 }
