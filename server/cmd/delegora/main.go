@@ -69,6 +69,18 @@ func init() {
 	briefCmd.GroupID = groupCore
 	knowledgeCmd.GroupID = groupCore
 	chatCmd.GroupID = groupCore
+	attestationCmd.GroupID = groupCore
+	companyCmd.GroupID = groupCore
+	effectCmd.GroupID = groupCore
+	initiativeCmd.GroupID = groupCore
+	metricCmd.GroupID = groupCore
+	outcomeCmd.GroupID = groupCore
+	principalCmd.GroupID = groupCore
+	researchCmd.GroupID = groupCore
+	reviewCmd.GroupID = groupCore
+	salesCmd.GroupID = groupCore
+	seatCmd.GroupID = groupCore
+	secretaryCmd.GroupID = groupCore
 
 	// Runtime commands
 	daemonCmd.GroupID = groupRuntime
@@ -80,6 +92,7 @@ func init() {
 	userCmd.GroupID = groupAdditional
 	loginCmd.GroupID = groupAdditional
 	setupCmd.GroupID = groupAdditional
+	quickstartCmd.GroupID = groupAdditional
 	attachmentCmd.GroupID = groupAdditional
 	configCmd.GroupID = groupAdditional
 	updateCmd.GroupID = groupAdditional
