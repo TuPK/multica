@@ -184,7 +184,7 @@ func compatLinks(g Graph, st State, tasks []TaskState) (inputs, feedback []TaskI
 	}
 	if round > 0 {
 		for _, ts := range tasks {
-			if ts.Round == round-1 && ts.Kind == KindGate && (ts.Cancelled || ts.Outcome != OutcomeApproved) {
+			if ts.Round == round-1 && ts.Kind == KindGate && (ts.Cancelled || !GatePassed(ts.Outcome)) {
 				feedback = append(feedback, linkRef(ts, ""))
 			}
 		}

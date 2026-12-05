@@ -1099,7 +1099,7 @@ func flowTaskLinks(def issueworkflow.Definition, rows []flowTaskRow, prefix, ste
 	}
 	if round > 0 {
 		for _, r := range rows {
-			if r.state.Round == round-1 && r.state.Kind == issueworkflow.KindGate && (r.state.Cancelled || r.state.Outcome != issueworkflow.OutcomeApproved) {
+			if r.state.Round == round-1 && r.state.Kind == issueworkflow.KindGate && (r.state.Cancelled || !issueworkflow.GatePassed(r.state.Outcome)) {
 				rejected = append(rejected, ref(r))
 			}
 		}

@@ -502,6 +502,9 @@ func docTaskClass(doc FlowDoc, step DocStep, ts TaskState) (class string, closed
 			return ClassFail, true, true
 		}
 		return ClassPass, true, true
+	case kind == KindGate && ts.Outcome == OutcomeWaived:
+		// A person waived the gate on a resume: it passes, whatever the gate's own verdicts are.
+		return ClassPass, true, true
 	}
 	for _, v := range verdictsOf(doc, kind, verdicts) {
 		if v.Key == ts.Outcome {

@@ -225,6 +225,9 @@ func (h *Handler) ResumeIssueFlow(w http.ResponseWriter, r *http.Request) {
 		SkipCancelled bool     `json:"skip_cancelled"`
 		// AcknowledgeSkipCheckpoint: see FlowResumeInput.
 		AcknowledgeSkipCheckpoint bool `json:"acknowledge_skip_checkpoint"`
+		// WaiveGates and Note: see FlowResumeInput.
+		WaiveGates []string `json:"waive_gates"`
+		Note       string   `json:"note"`
 	}
 	if !decodeFlowBody(w, r, &req) {
 		return
@@ -235,7 +238,8 @@ func (h *Handler) ResumeIssueFlow(w http.ResponseWriter, r *http.Request) {
 	}
 	state, err := h.ResumeFlow(withFlowActorContext(r, actor), request, FlowResumeInput{
 		ToStep: req.ToStep, ResetRework: req.ResetRework, ResetLoops: req.ResetLoops, SkipCancelled: req.SkipCancelled,
-		AcknowledgeSkipCheckpoint: req.AcknowledgeSkipCheckpoint, By: actor.ID,
+		AcknowledgeSkipCheckpoint: req.AcknowledgeSkipCheckpoint, WaiveGates: req.WaiveGates, WaiveNote: req.Note,
+		By: actor.ID,
 	})
 	if err != nil {
 		writeFlowError(w, r, err)

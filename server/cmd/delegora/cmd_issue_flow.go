@@ -186,6 +186,8 @@ func init() {
 	issueFlowResumeCmd.Flags().StringArray("reset-loops", nil, "A loop whose count starts over, or \"all\"; repeat for several")
 	issueFlowResumeCmd.Flags().Bool("skip-cancelled", false, "Let the step go on without the work tasks a person cancelled")
 	issueFlowResumeCmd.Flags().Bool("acknowledge-skip-checkpoint", false, "Resume a request stalled because no person has seen the work of an agent, taking the place of that check")
+	issueFlowResumeCmd.Flags().StringArray("waive", nil, "A blocked gate of a request stopped for missing grounds that a person waives, so it passes; repeat for several")
+	issueFlowResumeCmd.Flags().String("note", "", "With --waive: the reason for the waiver (required)")
 	issueFlowStartCmd.Flags().String("workflow", "", "The id of the version of the squad's workflows to run on, instead of the active one")
 	issueFlowStartCmd.Flags().Bool("trial", false, "Make the run a rehearsal (a trial run), counted apart from real requests")
 	issueFlowDetachCmd.Flags().Bool("cancel-tasks", false, "Cancel the open tasks instead of keeping them as sub-issues")
@@ -336,6 +338,11 @@ func runIssueFlowResume(cmd *cobra.Command, args []string) error {
 	}
 	if len(resetLoops) > 0 {
 		body["reset_loops"] = resetLoops
+	}
+	if waive, _ := cmd.Flags().GetStringArray("waive"); len(waive) > 0 {
+		body["waive_gates"] = waive
+		note, _ := cmd.Flags().GetString("note")
+		body["note"] = note
 	}
 	var result map[string]any
 	if err := client.PostJSON(ctx, path+"/resume", body, &result); err != nil {

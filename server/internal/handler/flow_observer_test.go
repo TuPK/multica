@@ -312,7 +312,9 @@ func oracleTasksOutcomeOf(step issueworkflow.Step, current map[string]issueworkf
 			continue
 		}
 		gates++
-		if ts.Cancelled || ts.Outcome != issueworkflow.OutcomeApproved {
+		// A waived gate passes. The outcome exists only from a person's waiver on a resume, so no
+		// state the schema 1 engine ever produced changes its meaning here.
+		if ts.Cancelled || !issueworkflow.GatePassed(ts.Outcome) {
 			rejected = true
 		}
 	}

@@ -18,8 +18,10 @@ import (
 const (
 	OutcomeApproved = "approved"
 	OutcomeRejected = "rejected"
-	OutcomeBlocked  = "blocked"
-	OutcomeDone     = "done"
+	// OutcomeWaived closes a gate a person waived. Only the engine sets it, on a resume.
+	OutcomeWaived  = "waived"
+	OutcomeBlocked = "blocked"
+	OutcomeDone    = "done"
 )
 
 // Fields a condition can test.
@@ -106,6 +108,11 @@ type Facts struct {
 	// the tasks of the step it leaves, and its switch values.
 	TasksOutcome string
 	Switches     map[string]any
+}
+
+// GatePassed reports whether a closed gate passed: it was approved, or a person waived it.
+func GatePassed(outcome string) bool {
+	return outcome == OutcomeApproved || outcome == OutcomeWaived
 }
 
 // IsOutcome reports whether s is an outcome a handler may report.

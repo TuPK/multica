@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/TuPK/multica/server/internal/issuestatus"
 	"github.com/TuPK/multica/server/internal/issueworkflow"
+	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/dbid"
 )
@@ -424,6 +426,11 @@ type FlowResumeInput struct {
 	// request the engine stalled because of it (spec 4.7, 4.8), and resumes it anyway. The
 	// resume then counts as the human checkpoint.
 	AcknowledgeSkipCheckpoint bool
+	// WaiveGates are blocked gates of the stopped step that a person waives: each closes as
+	// waived and passes. WaiveNote is the reason, which a waiver needs. A waiver is only for a stop
+	// for missing grounds, and resumes the request where it stopped, in the same round.
+	WaiveGates []string
+	WaiveNote  string
 	// By is the user who resumes: the one a checkpoint made by the resume names.
 	By string
 }
@@ -444,6 +451,14 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 	if run.state.ClosedAt != "" || run.state.Stop == nil {
 		return IssueFlowStateResponse{}, wrongStep(run.state.Step, "the request is not stopped; there is nothing to resume")
 	}
+	if len(in.WaiveGates) > 0 {
+		if strings.TrimSpace(in.WaiveNote) == "" {
+			return IssueFlowStateResponse{}, &flowRejection{Status: 422, Code: "flow_waiver_note_required", Message: "a waiver needs the reason the person gives"}
+		}
+		if run.state.Stop.Code != issueworkflow.StopGroundsMissing || in.ToStep != "" || in.ResetRework || len(in.ResetLoops) > 0 {
+			return IssueFlowStateResponse{}, &flowRejection{Status: 422, Code: "flow_waiver_not_stop_one", Message: "only a blocked gate of a stop for missing grounds can be waived, and the waiver resumes the request where it stopped"}
+		}
+	}
 	g := run.def.Graph
 	target := in.ToStep
 	if target == "" {
@@ -461,6 +476,24 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 	rows, err := h.loadFlowTasks(ctx, qtx, run)
 	if err != nil {
 		return IssueFlowStateResponse{}, err
+	}
+	waived := make(map[string]bool, len(in.WaiveGates))
+	for _, key := range in.WaiveGates {
+		waived[key] = true
+	}
+	if len(waived) > 0 {
+		found := make(map[string]bool, len(waived))
+		for _, r := range rows {
+			if waived[r.state.Key] && r.state.Step == target && r.state.Round == run.round() &&
+				r.state.Kind == issueworkflow.KindGate && r.issue.Status == issuestatus.Blocked {
+				found[r.state.Key] = true
+			}
+		}
+		for key := range waived {
+			if !found[key] {
+				return IssueFlowStateResponse{}, &flowRejection{Status: 422, Code: "flow_waiver_task_invalid", Message: fmt.Sprintf("%q is not a blocked gate of the stopped step", key)}
+			}
+		}
 	}
 	var next issueworkflow.State
 	stop3 := run.state.Stop.Code == issueworkflow.StopLoopExhausted
@@ -525,9 +558,37 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 	if err := moveFlowRequest(ctx, qtx, run, run.stepStatus(), &effects); err != nil {
 		return IssueFlowStateResponse{}, err
 	}
+	for _, r := range rows {
+		if !waived[r.state.Key] || r.state.Step != target || r.state.Round != run.round() {
+			continue
+		}
+		prev := r.issue.Status
+		done, err := qtx.UpdateIssueStatus(ctx, db.UpdateIssueStatusParams{ID: r.issue.ID, Status: issuestatus.Done, WorkspaceID: r.issue.WorkspaceID})
+		if err != nil {
+			return IssueFlowStateResponse{}, fmt.Errorf("waive gate %s: %w", r.state.Key, err)
+		}
+		if err := qtx.SetIssueOutcome(ctx, db.SetIssueOutcomeParams{
+			ID: r.issue.ID, WorkspaceID: r.issue.WorkspaceID,
+			Outcome: pgtype.Text{String: issueworkflow.OutcomeWaived, Valid: true},
+		}); err != nil {
+			return IssueFlowStateResponse{}, err
+		}
+		done.Outcome = pgtype.Text{String: issueworkflow.OutcomeWaived, Valid: true}
+		effects.moves = append(effects.moves, statusMove{prev: prev, issue: done})
+		// The gate is closed: a run its agent still has queued or running stops after commit.
+		effects.cancelTasksOf = append(effects.cancelTasksOf, r.issue.ID)
+		actorID, _ := util.ParseUUID(in.By)
+		details, _ := json.Marshal(map[string]any{"task": r.state.Key, "step": r.state.Step, "round": r.state.Round, "note": in.WaiveNote})
+		if _, err := qtx.CreateActivity(ctx, db.CreateActivityParams{
+			ID: dbid.NewV7(), WorkspaceID: run.issue.WorkspaceID, IssueID: r.issue.ID,
+			ActorType: pgtype.Text{String: "member", Valid: true}, ActorID: actorID, Action: "flow_gate_waived", Details: details,
+		}); err != nil {
+			return IssueFlowStateResponse{}, err
+		}
+	}
 	if !freshRound {
 		for _, r := range rows {
-			if r.state.Step != target || r.state.Round != run.round() || r.issue.Status != issuestatus.Blocked {
+			if r.state.Step != target || r.state.Round != run.round() || r.issue.Status != issuestatus.Blocked || waived[r.state.Key] {
 				continue
 			}
 			prev := r.issue.Status
