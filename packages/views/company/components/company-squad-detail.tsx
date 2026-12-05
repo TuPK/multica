@@ -98,7 +98,7 @@ export function CompanySquadDetail({
         ) : (
           <span className="text-sm text-muted-foreground">{departmentName}</span>
         )}
-        <Button variant="outline" size="sm" onClick={() => navigation.push(paths.newAgent())}>
+        <Button variant="outline" size="sm" onClick={() => navigation.push(`${paths.newAgent()}?squad=${encodeURIComponent(squad.id)}`)}>
           {t(($) => $.agent_add)}
         </Button>
       </div>
