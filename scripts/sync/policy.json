@@ -4,6 +4,7 @@
     "server/ee",
     "packages/ee"
   ],
+  "translate": true,
   "regenerate": [
     {
       "name": "dependencies",

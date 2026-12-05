@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { check as doctorCheck } from "./doctor.mjs";
 import { countByClass } from "./classify.mjs";
 import { rebrandUpstreamOnly } from "./rebrand.mjs";
+import { translateCommit } from "./identifiers.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const git = (root, ...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
@@ -49,6 +50,22 @@ export function addedOnBothSides(root, base, pre, up) {
   return [...added(up)].filter((f) => fork.has(f));
 }
 
+/**
+ * Three-way merge of the translated upstream commit onto HEAD, recorded as a
+ * merge of the real one so the next sync starts from it.
+ */
+function mergeTranslated(root, { from, onto, up, upstream }) {
+  try {
+    git(root, "merge-recursive", from, "--", "HEAD", onto);
+  } catch (error) {
+    if (error.status !== 1) throw error; // 1 means conflicts
+  }
+  const dir = git(root, "rev-parse", "--absolute-git-dir").trim();
+  writeFileSync(join(dir, "MERGE_HEAD"), `${up}\n`);
+  writeFileSync(join(dir, "MERGE_MODE"), "no-ff");
+  writeFileSync(join(dir, "MERGE_MSG"), `Merge ${upstream} into the fork\n`);
+}
+
 export function start({ root, upstream = "upstream/main", fetch = true, skipDoctor = false, policy = loadPolicy(), date = new Date().toISOString().slice(0, 10) }) {
   const log = [];
   if (git(root, "status", "--porcelain").trim()) throw new Error("working tree is not clean; commit or stash first");
@@ -64,16 +81,24 @@ export function start({ root, upstream = "upstream/main", fetch = true, skipDoct
   const pre = git(root, "rev-parse", "HEAD").trim();
   const up = git(root, "rev-parse", upstream).trim();
   const base = git(root, "merge-base", pre, up).trim();
-  const collisions = addedOnBothSides(root, base, pre, up);
+  // The names the merge works in: upstream's own, or translated to the fork's.
+  const from = policy.translate ? translateCommit(root, base) : base;
+  const onto = policy.translate ? translateCommit(root, up) : up;
+  const collisions = addedOnBothSides(root, from, pre, onto);
   if (collisions.length) log.push(`same path added by fork and upstream (move the fork copy to a *_fork file): ${collisions.join(", ")}`);
   let syncBranch = `chore/sync-upstream-${date}`;
   for (let n = 2; git(root, "branch", "--list", syncBranch).trim(); n++) syncBranch = `chore/sync-upstream-${date}-${n}`;
   git(root, "checkout", "-b", syncBranch);
   log.push(`branch ${syncBranch}; merging ${ahead} upstream commits (base ${base.slice(0, 9)})`);
-  try {
-    git(root, "merge", "--no-commit", "--no-ff", upstream);
-  } catch {
-    /* conflicts are expected */
+  if (policy.translate) {
+    mergeTranslated(root, { from, onto, up, upstream });
+    log.push("merged with identifiers translated to the fork's names");
+  } else {
+    try {
+      git(root, "merge", "--no-commit", "--no-ff", upstream);
+    } catch {
+      /* conflicts are expected */
+    }
   }
   for (const p of policy.excluded ?? []) {
     if (git(root, "ls-files", "--", p).trim() || existsSync(join(root, p))) {
@@ -81,9 +106,9 @@ export function start({ root, upstream = "upstream/main", fetch = true, skipDoct
       log.push(`excluded by policy: removed ${p}`);
     }
   }
-  const rewritten = rebrandUpstreamOnly({ root, base, fork: pre, upstream: up });
+  const rewritten = rebrandUpstreamOnly({ root, base: from, fork: pre, upstream: onto });
   if (rewritten.length) log.push(`rebranded upstream-added lines in ${rewritten.length} files`);
-  writeFileSync(statePath(root), JSON.stringify({ pre, upstream: up, base, branch: syncBranch, ahead, date }, null, 2));
+  writeFileSync(statePath(root), JSON.stringify({ pre, upstream: up, base, from, onto, branch: syncBranch, ahead, date }, null, 2));
   const conflicts = describeConflicts(unmerged(root), policy);
   return { log, conflicts, byClass: countByClass(conflicts.map((c) => c.file)), ahead };
 }
@@ -110,7 +135,7 @@ export function finish({ root, policy = loadPolicy(), run = sh, skipRegenerate =
   const worklist = join(tmpdir(), "vi-worklist.json");
   const vi = run(root, `node scripts/sync/vi-worklist.mjs --list --out ${worklist}`);
   step("vi locale covers every English key", vi, vi ? "" : `translate ${worklist}, then node scripts/sync/vi-worklist.mjs --apply ${worklist}`);
-  step("sync-audit (review every hit)", run(root, `node scripts/sync-audit.mjs --fork ${state.pre} --upstream ${state.upstream}`));
+  step("sync-audit (review every hit)", run(root, `node scripts/sync-audit.mjs --fork ${state.pre} --upstream ${state.onto ?? state.upstream} --base ${state.from ?? state.base}`));
   step("sync:contract", run(root, "node scripts/sync/contract.mjs"));
   // Tests that read fork files by path or by shape and break silently after a seam move or an upstream addition.
   for (const c of policy.finishChecks ?? []) step(c.name, run(root, c.command), c.command);

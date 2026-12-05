@@ -56,6 +56,31 @@ test("start removes excluded files upstream added, which the merge leaves staged
   r.cleanup();
 });
 
+test("with translate, upstream changes to renamed identifiers merge cleanly and keep the fork's names", () => {
+  const r = makeRepo("");
+  r.write("src/multica/app.ts", 'import "@multica/core";\n\n\n\nconst a = 1;\n');
+  r.commit("base");
+  r.git("branch", "-M", "main");
+  r.git("branch", "upstream");
+  r.git("mv", "src/multica", "src/delegora");
+  r.write("src/delegora/app.ts", 'import "@delegora/core";\n\n\n\nconst a = 1;\n');
+  r.commit("fork renames identifiers");
+  r.git("checkout", "-q", "upstream");
+  r.write("src/multica/app.ts", 'import "@multica/core";\nimport "@multica/ui";\n\n\n\nconst a = process.env.MULTICA_A;\n');
+  r.write("src/multica/new.ts", 'export * from "@multica/ui";\n');
+  r.commit("upstream");
+  const up = r.git("rev-parse", "upstream").trim();
+  r.git("checkout", "-q", "main");
+  const res = start({ root: r.dir, upstream: "upstream", fetch: false, skipDoctor: true, policy: { translate: true }, date: "d" });
+  assert.deepEqual(res.conflicts, []);
+  assert.equal(r.read("src/delegora/app.ts"), 'import "@delegora/core";\nimport "@delegora/ui";\n\n\n\nconst a = process.env.DELEGORA_A;\n');
+  assert.equal(r.read("src/delegora/new.ts"), 'export * from "@delegora/ui";\n');
+  assert.equal(r.git("rev-parse", "MERGE_HEAD").trim(), up);
+  r.git("commit", "-q", "-m", "merge");
+  assert.equal(r.git("rev-parse", "HEAD^2").trim(), up);
+  r.cleanup();
+});
+
 test("start refuses a dirty tree, a branch other than main, and nothing to merge", () => {
   const r = build();
   r.write("dirty.txt", "x");
