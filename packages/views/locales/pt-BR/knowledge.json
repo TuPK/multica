@@ -1,346 +1,346 @@
 {
-  "title": "Knowledge",
+  "title": "Conhecimento",
   "tabs": {
-    "library": "Library",
-    "drafts": "Drafts",
-    "governance": "Governance",
-    "setup": "Setup"
+    "library": "Biblioteca",
+    "drafts": "Rascunhos",
+    "governance": "Governança",
+    "setup": "Configuração"
   },
   "state": {
-    "ready": "Ready",
-    "provisioning": "Setting up",
+    "ready": "Pronto",
+    "provisioning": "Configurando",
     "offline": "Offline",
-    "failed": "Setup failed",
-    "disabled": "Not enabled",
-    "unknown": "Unknown"
+    "failed": "Falha na configuração",
+    "disabled": "Não ativada",
+    "unknown": "Desconhecido"
   },
   "not_offered": {
-    "title": "Knowledge is not offered on this server"
+    "title": "O conhecimento não é oferecido neste servidor"
   },
   "disabled": {
-    "title": "Knowledge is not enabled",
-    "description": "Ask an owner or admin to enable it."
+    "title": "O conhecimento não está ativado",
+    "description": "Peça a um proprietário ou administrador para ativá-lo."
   },
-  "enable": "Enable knowledge",
-  "retry": "Retry setup",
+  "enable": "Ativar conhecimento",
+  "retry": "Tentar configurar novamente",
   "provisioning": {
-    "title": "Setting up knowledge"
+    "title": "Configurando o conhecimento"
   },
   "failed": {
-    "title": "Knowledge setup did not finish"
+    "title": "A configuração do conhecimento não terminou"
   },
   "offline": {
-    "title": "The knowledge service is offline",
-    "description": "Agents keep working without company knowledge until it is back."
+    "title": "O serviço de conhecimento está offline",
+    "description": "Os agentes continuam trabalhando sem o conhecimento da empresa até ele voltar."
   },
   "kb": {
-    "all": "All"
+    "all": "Todos"
   },
   "documents": {
     "filter": {
-      "all": "All",
-      "published": "Published",
-      "failed": "Failed",
-      "draft": "Draft"
+      "all": "Todos",
+      "published": "Publicado",
+      "failed": "Falhou",
+      "draft": "Rascunho"
     },
-    "empty": "No documents"
+    "empty": "Nenhum documento"
   },
   "search": {
-    "label": "Search company knowledge",
-    "placeholder": "Search company knowledge",
-    "submit": "Search",
-    "results": "Results",
-    "no_results": "No matches",
-    "score": "Score {{score}}",
-    "source": "Source",
-    "error": "Search failed"
+    "label": "Buscar no conhecimento da empresa",
+    "placeholder": "Buscar no conhecimento da empresa",
+    "submit": "Buscar",
+    "results": "Resultados",
+    "no_results": "Nenhum resultado",
+    "score": "Pontuação {{score}}",
+    "source": "Origem",
+    "error": "A busca falhou"
   },
   "drafts": {
-    "empty": "No drafts",
-    "publish": "Publish",
-    "discard": "Discard",
+    "empty": "Nenhum rascunho",
+    "publish": "Publicar",
+    "discard": "Descartar",
     "author": {
-      "agent": "Agent",
-      "member": "Member",
-      "system": "System"
+      "agent": "Agente",
+      "member": "Membro",
+      "system": "Sistema"
     }
   },
-  "discard_title": "Discard draft?",
-  "discard_description": "The draft is deleted and cannot be recovered.",
-  "cancel": "Cancel",
-  "open_in_weknora": "Open in WeKnora",
+  "discard_title": "Descartar rascunho?",
+  "discard_description": "O rascunho é excluído e não pode ser recuperado.",
+  "cancel": "Cancelar",
+  "open_in_weknora": "Abrir no WeKnora",
   "toast": {
-    "enabled": "Knowledge is enabled",
-    "enable_failed": "Could not enable knowledge",
-    "published": "Draft published",
-    "publish_failed": "Could not publish the draft",
-    "discarded": "Draft discarded",
-    "discard_failed": "Could not discard the draft"
+    "enabled": "O conhecimento está ativado",
+    "enable_failed": "Não foi possível ativar o conhecimento",
+    "published": "Rascunho publicado",
+    "publish_failed": "Não foi possível publicar o rascunho",
+    "discarded": "Rascunho descartado",
+    "discard_failed": "Não foi possível descartar o rascunho"
   },
   "load_error": {
-    "title": "Could not load knowledge",
-    "retry": "Try again"
+    "title": "Não foi possível carregar o conhecimento",
+    "retry": "Tentar novamente"
   },
   "ask_secretary": {
-    "button": "Ask the Secretary",
-    "prompt": "Answer my question from these company knowledge results. Cite each document you use by its title and link, and say so if the results do not answer it.\n\nQuestion: {{question}}\n\nResults:\n{{results}}"
+    "button": "Perguntar ao Secretário",
+    "prompt": "Responda à minha pergunta com base nestes resultados do conhecimento da empresa. Cite cada documento usado pelo título e link, e diga se os resultados não respondem.\n\nPergunta: {{question}}\n\nResultados:\n{{results}}"
   },
   "taxonomy": {
     "kind": {
-      "label": "Kind",
-      "all": "All kinds"
+      "label": "Tipo",
+      "all": "Todos os tipos"
     },
     "policy": {
-      "title": "Publish policy",
-      "description": "How an agent's draft is published. A kind's policy overrides its knowledge base's. Without a policy, drafts wait for a person.",
-      "scope_base": "Knowledge base",
-      "scope_kind": "Kind",
-      "inherited": "using the default",
-      "reset": "Reset",
-      "load_error": "Could not load the publish policies",
-      "aria_mode": "Publish mode for {{name}}",
-      "toast_failed": "Could not change the publish policy",
-      "toast_reset": "Publish policy reset",
+      "title": "Política de publicação",
+      "description": "Como o rascunho de um agente é publicado. A política de um tipo prevalece sobre a da base. Sem política, os rascunhos esperam uma pessoa.",
+      "scope_base": "Base de conhecimento",
+      "scope_kind": "Tipo",
+      "inherited": "usando o padrão",
+      "reset": "Redefinir",
+      "load_error": "Não foi possível carregar as políticas de publicação",
+      "aria_mode": "Modo de publicação de {{name}}",
+      "toast_failed": "Não foi possível mudar a política de publicação",
+      "toast_reset": "Política de publicação redefinida",
       "mode": {
-        "manual": "Manual: a person publishes",
-        "auto_after_review": "After a critic's review",
-        "auto": "Automatic",
-        "unknown": "Unknown mode"
+        "manual": "Manual: uma pessoa publica",
+        "auto_after_review": "Após a revisão de um crítico",
+        "auto": "Automático",
+        "unknown": "Modo desconhecido"
       }
     },
     "add_eval": {
-      "button": "Add as eval case",
-      "title": "Add as eval case",
-      "description": "The search should return this document for the question. The next eval run checks it.",
-      "question": "Question",
-      "document": "Expected document",
-      "submit": "Add case",
-      "toast_added": "Eval case added",
-      "toast_failed": "Could not add the eval case"
+      "button": "Adicionar como caso de avaliação",
+      "title": "Adicionar como caso de avaliação",
+      "description": "A busca deve retornar este documento para a pergunta. A próxima avaliação confere.",
+      "question": "Pergunta",
+      "document": "Documento esperado",
+      "submit": "Adicionar caso",
+      "toast_added": "Caso de avaliação adicionado",
+      "toast_failed": "Não foi possível adicionar o caso de avaliação"
     },
     "retrieval": {
-      "title": "Retrieval quality",
-      "run": "Run eval",
-      "last_run": "Hit rate {{rate}}% ({{hits}} of {{total}} cases)",
-      "no_runs": "No eval run yet. Add a case from a search result to start.",
-      "ran": "Eval recorded: hit rate {{rate}}%",
-      "offline": "Nothing recorded: the knowledge service is offline",
-      "run_failed": "Could not run the eval"
+      "title": "Qualidade da recuperação",
+      "run": "Rodar avaliação",
+      "last_run": "Taxa de acerto {{rate}}% ({{hits}} de {{total}} casos)",
+      "no_runs": "Nenhuma avaliação rodou ainda. Adicione um caso a partir de um resultado de busca para começar.",
+      "ran": "Avaliação registrada: taxa de acerto {{rate}}%",
+      "offline": "Nada registrado: o serviço de conhecimento está offline",
+      "run_failed": "Não foi possível rodar a avaliação"
     },
     "routines": {
-      "title": "Librarian routines",
-      "empty": "No routine has run yet.",
-      "load_error": "Could not load the routines",
-      "nothing": "Nothing to report",
+      "title": "Rotinas do Bibliotecário",
+      "empty": "Nenhuma rotina rodou ainda.",
+      "load_error": "Não foi possível carregar as rotinas",
+      "nothing": "Nada a relatar",
       "count": "{{label}}: {{count}}",
-      "triage": "Draft triage",
-      "freshness": "Freshness review",
-      "audit": "Taxonomy audit",
-      "eval": "Retrieval eval",
-      "backfill": "Setup backfill",
+      "triage": "Triagem de rascunhos",
+      "freshness": "Revisão de atualidade",
+      "audit": "Auditoria de taxonomia",
+      "eval": "Avaliação de recuperação",
+      "backfill": "Preenchimento inicial",
       "counts": {
-        "review_due": "due for review",
-        "duplicate": "duplicate titles",
-        "missing_sections": "missing headings",
-        "missing_kind": "no kind",
-        "orphaned": "gone from WeKnora",
-        "repaired": "repaired",
-        "new_drafts": "new drafts"
+        "review_due": "com revisão vencida",
+        "duplicate": "títulos duplicados",
+        "missing_sections": "títulos de seção ausentes",
+        "missing_kind": "sem tipo",
+        "orphaned": "sumiram do WeKnora",
+        "repaired": "reparados",
+        "new_drafts": "novos rascunhos"
       }
     }
   },
   "upload": {
-    "title": "Add a file",
-    "drop_hint": "Drop a file here, or choose one. It is published as soon as it is added.",
-    "choose": "Choose file",
-    "base_label": "Knowledge base",
-    "kind_label": "Kind",
-    "kind_hint": "Use lowercase letters, digits and underscores, such as market_report.",
-    "submit": "Upload",
+    "title": "Adicionar um arquivo",
+    "drop_hint": "Solte um arquivo aqui ou escolha um. Ele é publicado assim que adicionado.",
+    "choose": "Escolher arquivo",
+    "base_label": "Base de conhecimento",
+    "kind_label": "Tipo",
+    "kind_hint": "Use letras minúsculas, números e sublinhados, como market_report.",
+    "submit": "Enviar arquivo",
     "toast": {
-      "uploaded": "{{name}} is in the knowledge base",
-      "failed": "Could not upload the file"
+      "uploaded": "{{name}} está na base de conhecimento",
+      "failed": "Não foi possível enviar o arquivo"
     }
   },
   "import": {
-    "title": "Import a web page",
-    "url_label": "Page address",
-    "title_label": "Title (optional)",
-    "submit": "Import",
+    "title": "Importar uma página da web",
+    "url_label": "Endereço da página",
+    "title_label": "Título (opcional)",
+    "submit": "Importar",
     "toast": {
-      "imported": "The page is in the knowledge base",
-      "failed": "Could not import the page"
+      "imported": "A página está na base de conhecimento",
+      "failed": "Não foi possível importar a página"
     }
   },
   "sources": {
-    "title": "Sources",
-    "description": "Connections that WeKnora syncs into the knowledge bases. Failures are shown here; fix them in WeKnora.",
-    "load_error": "Could not load the sources",
-    "offline": "The knowledge service is offline, so the sources cannot be read.",
-    "empty": "No sources are connected.",
-    "create": "Add a source in WeKnora",
-    "never_synced": "Never synced",
-    "last_sync": "Last sync {{when}}",
-    "items": "{{count}} items",
+    "title": "Fontes",
+    "description": "Conexões que o WeKnora sincroniza nas bases de conhecimento. As falhas aparecem aqui; corrija-as no WeKnora.",
+    "load_error": "Não foi possível carregar as fontes",
+    "offline": "O serviço de conhecimento está offline, então as fontes não podem ser lidas.",
+    "empty": "Nenhuma fonte conectada.",
+    "create": "Adicione uma fonte no WeKnora",
+    "never_synced": "Nunca sincronizada",
+    "last_sync": "Última sincronização {{when}}",
+    "items": "{{count}} itens",
     "status": {
-      "active": "Active",
-      "paused": "Paused",
-      "error": "Failed",
-      "unknown": "Unknown"
+      "active": "Ativa",
+      "paused": "Pausado",
+      "error": "Falhou",
+      "unknown": "Desconhecido"
     }
   },
   "repo": {
-    "title": "Repository docs",
-    "description": "Keeps a repository's docs folder in the engineering knowledge base. Each Markdown file becomes a reference document; each file needs a Summary heading.",
-    "load_error": "Could not load the repository sync",
-    "enabled": "Sync this repository every day",
-    "repo_url": "Repository address (https)",
+    "title": "Documentação do repositório",
+    "description": "Mantém a pasta de documentação de um repositório na base de conhecimento de engenharia. Cada arquivo Markdown vira um documento de referência; cada arquivo precisa de um título Summary.",
+    "load_error": "Não foi possível carregar a sincronização do repositório",
+    "enabled": "Sincronizar este repositório todos os dias",
+    "repo_url": "Endereço do repositório (https)",
     "branch": "Branch",
-    "docs_path": "Docs folder",
-    "base": "Knowledge base",
-    "save": "Save",
-    "run": "Sync now",
-    "last_sync": "Last sync {{when}}",
-    "never_synced": "Never synced",
-    "last_error": "The last sync had failures; see below",
+    "docs_path": "Pasta de documentação",
+    "base": "Base de conhecimento",
+    "save": "Salvar",
+    "run": "Sincronizar agora",
+    "last_sync": "Última sincronização {{when}}",
+    "never_synced": "Nunca sincronizada",
+    "last_error": "A última sincronização teve falhas; veja abaixo",
     "toast": {
-      "saved": "Repository sync saved",
-      "synced": "Repository synced",
-      "failed": "Could not save the repository sync"
+      "saved": "Sincronização do repositório salva",
+      "synced": "Repositório sincronizado",
+      "failed": "Não foi possível salvar a sincronização do repositório"
     }
   },
   "bases": {
-    "title": "Knowledge bases",
-    "description": "Restrict a base to the squads, floors or agents you name. Wiki is limited to three bases; summaries cost model calls.",
-    "restricted": "Restricted",
+    "title": "Bases de conhecimento",
+    "description": "Restrinja uma base aos squads, andares ou agentes que você indicar. O Wiki é limitado a três bases; resumos custam chamadas de modelo.",
+    "restricted": "Restrita",
     "wiki": "Wiki",
-    "summaries": "Summaries",
-    "access": "Access",
+    "summaries": "Resumos",
+    "access": "Acesso",
     "toast": {
-      "failed": "The change was not saved"
+      "failed": "A mudança não foi salva"
     }
   },
   "access": {
-    "loading": "Loading access",
-    "load_error": "Could not load the access list",
-    "empty": "Only owners and admins can see this base.",
-    "remove": "Remove access",
+    "loading": "Carregando acesso",
+    "load_error": "Não foi possível carregar a lista de acesso",
+    "empty": "Somente proprietários e administradores podem ver esta base.",
+    "remove": "Remover acesso",
     "level": {
-      "read": "Read",
-      "write": "Write"
+      "read": "Lida",
+      "write": "Escrever"
     },
     "subject": {
       "squad": "Squad",
-      "floor": "Floor",
-      "agent": "Agent",
-      "unknown": "Unknown"
+      "floor": "Piso",
+      "agent": "Agente",
+      "unknown": "Desconhecido"
     },
     "add": {
-      "subject_type": "Granted to",
-      "subject": "Who",
-      "subject_placeholder": "Choose",
-      "level": "Access",
-      "submit": "Grant access"
+      "subject_type": "Concedido a",
+      "subject": "Quem",
+      "subject_placeholder": "Escolher",
+      "level": "Acesso",
+      "submit": "Conceder acesso"
     },
     "toast": {
-      "failed": "The access was not changed"
+      "failed": "O acesso não foi alterado"
     }
   },
   "models": {
-    "title": "Models",
-    "description": "Runs each configured chat, rerank and vision model once and reports which failed and why.",
-    "test": "Test models",
-    "not_configured": "No model is configured on this server, so summaries and Wiki are off.",
-    "ok": "Working",
-    "failed": "Failed",
+    "title": "Modelos",
+    "description": "Executa uma vez cada modelo de chat, rerank e visão configurado e informa quais falharam e por quê.",
+    "test": "Testar modelos",
+    "not_configured": "Nenhum modelo está configurado neste servidor, então resumos e Wiki estão desligados.",
+    "ok": "Trabalhando",
+    "failed": "Falhou",
     "role": {
       "chat": "Chat",
       "rerank": "Rerank",
-      "vision": "Vision",
-      "unknown": "Model"
+      "vision": "Visão",
+      "unknown": "Modelo"
     }
   },
   "owner_login": {
-    "title": "Your WeKnora login",
-    "description": "Sign in to WeKnora's own interface for advanced settings. The password is shown once.",
-    "show": "Show my password",
-    "email": "Email: {{email}}",
-    "once": "Copy it now. It will not be shown again.",
-    "open": "Open WeKnora",
-    "failed": "Could not show the password"
+    "title": "Seu login do WeKnora",
+    "description": "Entre na interface do próprio WeKnora para configurações avançadas. A senha é mostrada uma única vez.",
+    "show": "Mostrar minha senha",
+    "email": "E-mail: {{email}}",
+    "once": "Copie agora. Ela não será mostrada de novo.",
+    "open": "Abrir o WeKnora",
+    "failed": "Não foi possível mostrar a senha"
   },
   "explorer": {
-    "tree_label": "Library structure",
-    "all_documents": "All documents",
-    "company": "Company",
-    "projects": "Projects",
-    "no_projects": "Projects appear here as they are created.",
-    "wiki_on": "Wiki on",
-    "wiki_off": "Wiki off",
-    "summaries_on": "Summaries on",
-    "open_project": "Open project",
-    "path_label": "Folder path",
-    "company_hint": "A company-wide base. Everyone in the workspace can read it unless it is restricted.",
-    "project_hint": "This project's own base. Its files are added automatically from the project folder, and you can add documents by hand.",
+    "tree_label": "Estrutura da biblioteca",
+    "all_documents": "Todos os documentos",
+    "company": "Empresa",
+    "projects": "Projetos",
+    "no_projects": "Os projetos aparecem aqui à medida que são criados.",
+    "wiki_on": "Wiki ligado",
+    "wiki_off": "Wiki desligado",
+    "summaries_on": "Resumos ativados",
+    "open_project": "Abrir projeto",
+    "path_label": "Caminho da pasta",
+    "company_hint": "Uma base de toda a empresa. Todos no espaço de trabalho podem lê-la, a menos que seja restrita.",
+    "project_hint": "A base própria deste projeto. Os arquivos são adicionados automaticamente a partir da pasta do projeto, e você pode adicionar documentos manualmente.",
     "visibility": {
-      "workspace": "Visible to the workspace",
-      "restricted": "Restricted"
+      "workspace": "Visível para o espaço de trabalho",
+      "restricted": "Restrita"
     },
     "tabs": {
-      "documents": "Documents",
+      "documents": "Documentos",
       "wiki": "Wiki",
-      "add": "Add documents",
-      "settings": "Settings",
-      "collections": "Collections"
+      "add": "Adicionar documentos",
+      "settings": "Configurações",
+      "collections": "Coleções"
     },
-    "toggle": "Show or hide {{name}}"
+    "toggle": "Mostrar ou ocultar {{name}}"
   },
   "wiki": {
-    "off_title": "Wiki is off for this base",
-    "no_documents": "Add documents first. The Wiki is written from them.",
-    "no_chat_model": "This server has no chat model, so a Wiki cannot be written.",
-    "off_hint": "Write a Wiki from this base's {{count}} documents: a summary page for each, and pages for the people, products and ideas they share. It takes a few minutes for each document.",
-    "off_member": "An owner or admin can turn the Wiki on.",
-    "generate": "Generate Wiki",
-    "rewrite": "Rewrite Wiki",
-    "pages_one": "{{count}} page",
-    "pages_other": "{{count}} pages",
-    "writing": "Pages are still being written",
-    "none_yet": "No pages yet. They appear here as they are written.",
-    "pick": "Choose a page to read it.",
+    "off_title": "O Wiki está desligado nesta base",
+    "no_documents": "Adicione documentos primeiro. O Wiki é escrito a partir deles.",
+    "no_chat_model": "Este servidor não tem modelo de chat, então não é possível escrever um Wiki.",
+    "off_hint": "Escreva um Wiki a partir dos {{count}} documentos desta base: uma página de resumo para cada um e páginas sobre as pessoas, produtos e ideias em comum. Leva alguns minutos por documento.",
+    "off_member": "Um proprietário ou administrador pode ligar o Wiki.",
+    "generate": "Gerar Wiki",
+    "rewrite": "Reescrever Wiki",
+    "pages_one": "{{count}} página",
+    "pages_other": "{{count}} páginas",
+    "writing": "As páginas ainda estão sendo escritas",
+    "none_yet": "Nenhuma página ainda. Elas aparecem aqui à medida que são escritas.",
+    "pick": "Escolha uma página para ler.",
     "type": {
-      "all": "All",
-      "summary": "Summaries",
-      "entity": "Entities",
-      "concept": "Concepts",
-      "unknown": "Other"
+      "all": "Todos",
+      "summary": "Resumos",
+      "entity": "Entidades",
+      "concept": "Conceitos",
+      "unknown": "Outro"
     },
     "toast": {
-      "queued_one": "Writing the Wiki from {{count}} document",
-      "queued_other": "Writing the Wiki from {{count}} documents",
-      "failed": "Could not start the Wiki"
+      "queued_one": "Escrevendo o Wiki a partir de {{count}} documento",
+      "queued_other": "Escrevendo o Wiki a partir de {{count}} documentos",
+      "failed": "Não foi possível iniciar o Wiki"
     },
     "view": {
-      "label": "View",
-      "rendered": "Rendered",
+      "label": "Visualização",
+      "rendered": "Renderizado",
       "source": "Markdown"
     }
   },
   "collections": {
-    "no_kinds": "No kind in this base has fields yet.",
-    "browse": "Browse",
+    "no_kinds": "Nenhum tipo desta base tem campos ainda.",
+    "browse": "Explorar",
     "views": {
-      "pipeline": "Pipeline",
-      "needs_you": "Needs you",
-      "due": "Due",
-      "lessons": "Lessons",
-      "sources": "Source health"
+      "pipeline": "Funil",
+      "needs_you": "Precisa de você",
+      "due": "A vencer",
+      "lessons": "Lições",
+      "sources": "Saúde das fontes"
     },
-    "kind_label": "Kind",
-    "empty": "No documents match this view yet.",
-    "load_error": "Could not load this collection. Try again.",
-    "title_column": "Title",
-    "save_error": "Could not save the change.",
-    "no_properties": "This document has no properties yet."
+    "kind_label": "Tipo",
+    "empty": "Nenhum documento corresponde a esta visão ainda.",
+    "load_error": "Não foi possível carregar esta coleção. Tente novamente.",
+    "title_column": "Título",
+    "save_error": "Não foi possível salvar a mudança.",
+    "no_properties": "Este documento ainda não tem propriedades."
   }
 }

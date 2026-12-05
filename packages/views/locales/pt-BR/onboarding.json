@@ -92,11 +92,11 @@
       "student": "Estudante / uso pessoal",
       "other": "Outro",
       "other_placeholder": "ex.: professor, líder de suporte",
-      "teacher": "Teacher",
-      "real_estate": "Real estate agent",
-      "healthcare": "Healthcare worker",
-      "shop_owner": "Shop owner",
-      "accountant": "Accountant"
+      "teacher": "Professor",
+      "real_estate": "Corretor de imóveis",
+      "healthcare": "Profissional de saúde",
+      "shop_owner": "Dono de loja",
+      "accountant": "Contador"
     },
     "use_case": {
       "question": "Para que você quer usar o Delegora?",
@@ -171,8 +171,8 @@
     "creation_disabled_logout": "Sair",
     "creation_disabled_headline_resume": "Continue com {{name}}.",
     "creation_disabled_lede_resume": "A criação de espaços de trabalho está desativada nesta instância, então você continuará no seu espaço de trabalho existente.",
-    "same_tenant_label": "Same tenant as {{name}}",
-    "workspace_limit_toast": "This tenant reached its workspace limit"
+    "same_tenant_label": "Mesma organização (tenant) de {{name}}",
+    "workspace_limit_toast": "Esta organização atingiu o limite de espaços de trabalho"
   },
   "step_runtime": {
     "scanning_headline": "Conectando este computador...",

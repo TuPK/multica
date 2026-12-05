@@ -15,14 +15,14 @@
     "settings": "Configurações",
     "views": "Visualizações",
     "docs": "Documentos",
-    "home": "Home",
-    "tasks": "My tasks",
-    "company": "Company",
+    "home": "Início",
+    "tasks": "Minhas tarefas",
+    "company": "Empresa",
     "hub": "Hub",
-    "knowledge": "Knowledge",
-    "pipeline": "Pipeline",
-    "workflow": "Workflow",
-    "governance": "Governance"
+    "knowledge": "Conhecimento",
+    "pipeline": "Funil",
+    "workflow": "Fluxo de trabalho",
+    "governance": "Governança"
   },
   "tab": {
     "issue": "Tarefa",
@@ -41,8 +41,8 @@
     "unknown": "Página desconhecida",
     "doc": "Documento",
     "docFolder": "Pasta",
-    "create_workflow": "Create Workflow",
-    "workflow": "Workflow"
+    "create_workflow": "Criar fluxo de trabalho",
+    "workflow": "Fluxo de trabalho"
   },
   "help": {
     "trigger": "Ajuda",
@@ -135,9 +135,9 @@
     "workspace_meta_one": "{{slug}} · {{count}} membro",
     "workspace_meta_other": "{{slug}} · {{count}} membros",
     "docs": "Docs",
-    "company": "Company",
+    "company": "Empresa",
     "hub": "Hub",
-    "workflow": "Workflow"
+    "workflow": "Fluxo de trabalho"
   },
   "bottom_bar": {
     "label": "Barra de status",
@@ -246,15 +246,15 @@
       "light": "Claro",
       "dark": "Escuro",
       "system": "Sistema",
-      "blue-white": "Blue-White"
+      "blue-white": "Azul e branco"
     },
     "mode": "Modo",
     "appearance_settings": "Configurações de aparência",
     "language": "Idioma",
     "shortcuts": "Atalhos de teclado",
-    "platform_console": "Platform console",
-    "simple_mode": "Simple interface",
-    "simple_mode_failed": "Could not switch interface"
+    "platform_console": "Console da plataforma",
+    "simple_mode": "Interface simples",
+    "simple_mode_failed": "Não foi possível trocar de interface"
   },
   "collection": {
     "filter": "Filtrar",

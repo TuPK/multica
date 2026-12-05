@@ -1,4 +1,4 @@
 {
-  "title": "F&B Ops (Nhà hàng, quán ăn)",
-  "description": "Costs new dishes and menu changes from the shop's recipes and purchase invoices, and checks every allergen line and food cost figure with two independent gates before anything is printed or posted. Prints, posts and orders nothing."
+  "title": "Operações de alimentação (Nhà hàng, quán ăn)",
+  "description": "Calcula o custo de pratos novos e mudanças de cardápio a partir das receitas e notas de compra, e confere cada linha de alérgeno e cada custo de alimento com duas verificações independentes antes de imprimir ou publicar. Não imprime, não publica e não faz pedidos."
 }

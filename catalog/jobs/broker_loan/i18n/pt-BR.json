@@ -1,20 +1,20 @@
 {
-  "title": "Work out a home-loan plan",
-  "description": "A reference plan from the figures you enter, not a loan approval. Do not enter personal details of borrowers.",
-  "issueTitle": "Home-loan plan for a property priced {{price}}",
-  "issueBody": "Work out a home-loan plan.\n- Price: {{price}}\n- Own funds: {{own_funds}}\n- Loan term: {{term}}\n- Interest rate: {{rate}}\n\nWorkflow switches: route=loan_plan\nThis request contains no personal data of borrowers or customers.",
+  "title": "Calcular um plano de financiamento imobiliário",
+  "description": "Um plano de referência com base nos valores informados, não uma aprovação de empréstimo. Não informe dados pessoais de tomadores.",
+  "issueTitle": "Plano de financiamento para um imóvel de {{price}}",
+  "issueBody": "Calcule um plano de financiamento imobiliário.\n- Preço: {{price}}\n- Recursos próprios: {{own_funds}}\n- Prazo do empréstimo: {{term}}\n- Taxa de juros: {{rate}}\n\nWorkflow switches: route=loan_plan\nThis request contains no personal data of borrowers or customers.",
   "fields": {
     "price": {
-      "label": "Price"
+      "label": "Preço"
     },
     "own_funds": {
-      "label": "Own funds"
+      "label": "Recursos próprios"
     },
     "term": {
-      "label": "Loan term"
+      "label": "Prazo do empréstimo"
     },
     "rate": {
-      "label": "Interest rate"
+      "label": "Taxa de juros"
     }
   }
 }

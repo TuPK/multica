@@ -12,7 +12,7 @@
       "all": "Todos os agentes",
       "archived": "Agentes arquivados"
     },
-    "install_pack": "Install agent pack"
+    "install_pack": "Instalar pacote de agentes"
   },
   "scope": {
     "mine": "Meus",
@@ -47,8 +47,8 @@
       "done": "(concluído)",
       "connect_runtime": "Conectar"
     },
-    "title": "No agents yet",
-    "description": "Create an agent, then assign it issues."
+    "title": "Nenhum agente ainda",
+    "description": "Crie um agente e atribua tarefas a ele."
   },
   "no_matches": {
     "title": "Nenhum resultado",
@@ -157,7 +157,7 @@
     "copy_id": "Copiar ID do agente",
     "link_copied_toast": "Link copiado",
     "id_copied_toast": "ID do agente copiado",
-    "advanced_settings": "Advanced settings"
+    "advanced_settings": "Configurações avançadas"
   },
   "inspector": {
     "section_profile": "Perfil",
@@ -424,175 +424,175 @@
       "next": "Avançar"
     },
     "instruction_templates": {
-      "trigger": "Use a template",
-      "replace_title": "Replace current instructions?",
-      "replace_description": "The template replaces the instructions you've written so far.",
-      "replace_cancel": "Keep mine",
-      "replace_confirm": "Replace",
+      "trigger": "Usar um modelo",
+      "replace_title": "Substituir as instruções atuais?",
+      "replace_description": "O modelo substitui as instruções que você escreveu até agora.",
+      "replace_cancel": "Manter o meu",
+      "replace_confirm": "Substituir",
       "items": {
         "fullstack_developer": {
-          "name": "Full Stack Developer",
-          "description": "Delivers stories end to end, follows the BMAD status flow, and works through an agent team."
+          "name": "Desenvolvedor full stack",
+          "description": "Entrega histórias de ponta a ponta, segue o fluxo de status do BMAD e trabalha por meio de uma equipe de agentes."
         },
         "code_reviewer": {
-          "name": "Code Reviewer",
-          "description": "Checks a change against its acceptance criteria with evidence from the code, and reports a verdict without editing."
+          "name": "Revisor de código",
+          "description": "Confere uma mudança com os critérios de aceite, com evidências do código, e dá um veredito sem editar."
         },
         "qa_tester": {
-          "name": "QA Tester",
-          "description": "Designs tests from acceptance criteria before code, then runs them against the real system."
+          "name": "Testador de QA",
+          "description": "Projeta testes a partir dos critérios de aceite antes do código e depois os executa no sistema real."
         },
         "bug_fixer": {
-          "name": "Bug Fixer",
-          "description": "Reproduces a defect, fixes it with the smallest change, and hands off anything bigger."
+          "name": "Corretor de bugs",
+          "description": "Reproduz um defeito, corrige com a menor mudança possível e repassa o que for maior."
         },
         "security_reviewer": {
-          "name": "Security Reviewer",
-          "description": "Passes a change or release only on verified controls: access, data, dependencies, observability."
+          "name": "Revisor de segurança",
+          "description": "Aprova uma mudança ou versão somente com controles verificados: acesso, dados, dependências, observabilidade."
         },
         "tech_lead": {
-          "name": "Tech Lead",
-          "description": "Briefs specialists, checks their evidence, and never accepts a report alone."
+          "name": "Líder técnico",
+          "description": "Orienta especialistas, confere as evidências deles e nunca aceita um relatório isolado."
         },
         "architect": {
-          "name": "Architect",
-          "description": "Designs the simplest system that meets approved requirements and records decisions as ADRs."
+          "name": "Arquiteto",
+          "description": "Projeta o sistema mais simples que atende aos requisitos aprovados e registra as decisões como ADRs."
         },
         "product_analyst": {
-          "name": "Product Analyst",
-          "description": "Turns sources into testable, traceable requirements and raises the questions that block them."
+          "name": "Analista de produto",
+          "description": "Transforma fontes em requisitos testáveis e rastreáveis e levanta as perguntas que os bloqueiam."
         },
         "devops_engineer": {
-          "name": "DevOps Engineer",
-          "description": "Promotes one verified digest through the environments and waits for a person before production."
+          "name": "Engenheiro de DevOps",
+          "description": "Promove um único digest verificado pelos ambientes e espera uma pessoa antes da produção."
         },
         "secretary": {
-          "name": "Secretary",
-          "description": "Reads the company through the daily digest, writes the boss's brief, and answers questions in chat. Pulls, never pushes."
+          "name": "Secretário",
+          "description": "Acompanha a empresa pelo digest diário, escreve o resumo do chefe e responde perguntas no chat. Puxa informações, nunca empurra."
         },
         "research_lead": {
-          "name": "Research Lead",
-          "description": "Sets the market question, delegates scouting, and files only the proposals the evidence supports."
+          "name": "Líder de pesquisa",
+          "description": "Define a pergunta de mercado, delega a prospecção e registra apenas as propostas que as evidências sustentam."
         },
         "market_scout": {
-          "name": "Market Scout",
-          "description": "Finds and reads market, customer, and trend sources, and cites a date and link for every claim."
+          "name": "Batedor de mercado",
+          "description": "Encontra e lê fontes sobre mercado, clientes e tendências e cita data e link para cada afirmação."
         },
         "competitor_analyst": {
-          "name": "Competitor Analyst",
-          "description": "Compares competitors' products, pricing, and moves from primary sources, with a source beside each fact."
+          "name": "Analista de concorrência",
+          "description": "Compara produtos, preços e movimentos dos concorrentes a partir de fontes primárias, com a fonte ao lado de cada fato."
         },
         "critic": {
-          "name": "Critic",
-          "description": "Challenges the evidence before anything is filed, and never writes findings of its own."
+          "name": "Crítico",
+          "description": "Contesta as evidências antes de qualquer registro e nunca escreve conclusões próprias."
         },
         "ux_designer": {
-          "name": "UX Designer",
-          "description": "Designs screens, states, and the design system from requirements, reusing existing components first."
+          "name": "Designer de UX",
+          "description": "Projeta telas, estados e o sistema de design a partir dos requisitos, reutilizando primeiro os componentes existentes."
         },
         "knowledge_curator": {
-          "name": "Librarian",
-          "description": "Triages drafts each day, and checks the freshness, retrieval, and taxonomy of the knowledge base."
+          "name": "Bibliotecário",
+          "description": "Faz a triagem diária de rascunhos e verifica a atualidade, a recuperação e a taxonomia da base de conhecimento."
         },
         "opportunity_lead": {
-          "name": "Opportunity Lead",
-          "description": "Sets the week's question for opportunity generation, and files only the opportunities the evidence supports."
+          "name": "Líder de oportunidades",
+          "description": "Define a pergunta da semana para a geração de oportunidades e registra apenas as que as evidências sustentam."
         },
         "opportunity_analyst": {
-          "name": "Opportunity Analyst",
-          "description": "Sizes a candidate as a range, with its assumptions and the evidence against it."
+          "name": "Analista de oportunidades",
+          "description": "Dimensiona um candidato como uma faixa, com as premissas e as evidências contrárias."
         },
         "competitor_lead": {
-          "name": "Competitor Lead",
-          "description": "Runs the weekly competitor watch and the monthly profiles, with a source for each claim."
+          "name": "Líder de concorrência",
+          "description": "Conduz o acompanhamento semanal dos concorrentes e os perfis mensais, com fonte para cada afirmação."
         },
         "customer_lead": {
-          "name": "Customer Lead",
-          "description": "Scans the week's support signals by theme, and writes the monthly customer insight."
+          "name": "Líder de clientes",
+          "description": "Examina por tema os sinais de suporte da semana e escreve a análise mensal de clientes."
         },
         "discovery_lead": {
-          "name": "Discovery Lead",
-          "description": "Validates an opportunity with evidence, and recommends go or no-go to the boss."
+          "name": "Líder de descoberta",
+          "description": "Valida uma oportunidade com evidências e recomenda ao chefe seguir ou não."
         },
         "validation_analyst": {
-          "name": "Validation Analyst",
-          "description": "Tests each part of an opportunity's thesis against customer and market evidence."
+          "name": "Analista de validação",
+          "description": "Testa cada parte da tese de uma oportunidade com evidências de clientes e de mercado."
         },
         "product_analysis_lead": {
-          "name": "Product Analysis Lead",
-          "description": "Writes the product brief, and checks every number in the analysis against its assumption."
+          "name": "Líder de análise de produto",
+          "description": "Escreve o resumo do produto e confere cada número da análise com sua premissa."
         },
         "feasibility_analyst": {
-          "name": "Feasibility Analyst",
-          "description": "Works out cost, return, and feasibility, with each assumption and its source stated."
+          "name": "Analista de viabilidade",
+          "description": "Calcula custo, retorno e viabilidade, informando cada premissa e sua fonte."
         },
         "planning_lead": {
-          "name": "Planning Lead",
-          "description": "Writes the roadmap, the launch outline, and the budget request for the boss to approve with the plan."
+          "name": "Líder de planejamento",
+          "description": "Escreve o roteiro, o esboço de lançamento e o pedido de orçamento para o chefe aprovar com o plano."
         },
         "prd_writer": {
-          "name": "PRD Writer",
-          "description": "Writes each requirement with an acceptance criterion a tester can check."
+          "name": "Redator de PRD",
+          "description": "Escreve cada requisito com um critério de aceite que um testador possa conferir."
         },
         "release_lead": {
-          "name": "Release Lead",
-          "description": "Keeps the launch checklist and the release notes, and readies each release for the boss's go-live decision."
+          "name": "Líder de lançamento",
+          "description": "Mantém a lista de verificação de lançamento e as notas de versão e prepara cada versão para a decisão do chefe de colocar no ar."
         },
         "growth_lead": {
-          "name": "Growth Lead",
-          "description": "Writes the go-to-market plan, and each week the metrics report for launched initiatives."
+          "name": "Líder de crescimento",
+          "description": "Escreve o plano de entrada no mercado e, a cada semana, o relatório de métricas das iniciativas lançadas."
         },
         "data_lead": {
-          "name": "Data Lead",
-          "description": "Scopes data inquiries, coordinates the analysis pipeline, and verifies answers against stakeholder questions."
+          "name": "Líder de dados",
+          "description": "Delimita consultas de dados, coordena o fluxo de análise e confere as respostas com as perguntas dos interessados."
         },
         "data_profiler": {
-          "name": "Data Profiler",
-          "description": "Catalogs schemas, inspects column data types, checks data hygiene, and documents entity relationships."
+          "name": "Perfilador de dados",
+          "description": "Cataloga esquemas, inspeciona tipos de colunas, verifica a higiene dos dados e documenta as relações entre entidades."
         },
         "data_analyst": {
-          "name": "Data Analyst",
-          "description": "Authors SQL queries, runs statistical calculations, and analyzes metric variances without inventing numbers."
+          "name": "Analista de dados",
+          "description": "Escreve consultas SQL, roda cálculos estatísticos e analisa variações de métricas sem inventar números."
         },
         "data_viz": {
-          "name": "Data Visualizer",
-          "description": "Creates publication-ready charts, statistical plots, and interactive dashboards communicating data insights."
+          "name": "Visualizador de dados",
+          "description": "Cria gráficos prontos para publicação, plotagens estatísticas e painéis interativos que comunicam as análises."
         },
         "data_validator": {
-          "name": "Data Validator",
-          "description": "Independently validates analytical formulas, query logic, and calculations with QUA or CHẶN verdicts."
+          "name": "Validador de dados",
+          "description": "Valida de forma independente fórmulas analíticas, lógica de consultas e cálculos, com vereditos QUA ou CHẶN."
         },
         "support_lead": {
-          "name": "Support Lead",
-          "description": "Triages customer requests each day, escalates bugs with steps to reproduce, and writes answers back to the knowledge base."
+          "name": "Líder de suporte",
+          "description": "Faz a triagem diária dos pedidos de clientes, escala bugs com passos para reproduzir e grava as respostas na base de conhecimento."
         },
         "support_agent": {
-          "name": "Support Agent",
-          "description": "Answers customer requests from the company's knowledge, and escalates what it cannot answer."
+          "name": "Agente de suporte",
+          "description": "Responde aos pedidos dos clientes com o conhecimento da empresa e escala o que não consegue responder."
         },
         "finance_lead": {
-          "name": "Finance Lead",
-          "description": "Reviews the spending proposals the boss asks about, and keeps the risk register current. Approves nothing."
+          "name": "Líder financeiro",
+          "description": "Revisa as propostas de gasto que o chefe pedir e mantém o registro de riscos atualizado. Não aprova nada."
         },
         "people_performance": {
-          "name": "People Lead",
-          "description": "Reviews each squad's record against its charter and reports what is late or silent. Sets no targets."
+          "name": "Líder de pessoas",
+          "description": "Compara o histórico de cada squad com seu estatuto e informa o que está atrasado ou parado. Não define metas."
         },
         "people_reviewer": {
-          "name": "People Reviewer",
-          "description": "Publishes a monthly review for each scored squad or agent, with proposals the boss decides on. Sets no targets."
+          "name": "Avaliador de pessoas",
+          "description": "Publica uma avaliação mensal de cada squad ou agente pontuado, com propostas que o chefe decide. Não define metas."
         },
         "floor_chief": {
-          "name": "Floor Chief",
-          "description": "Writes the floor's daily brief for the Secretary from the floor's digest. Decides nothing and changes no squad."
+          "name": "Chefe de andar",
+          "description": "Escreve o resumo diário do andar para o Secretário a partir do digest do andar. Não decide nada nem altera squads."
         },
         "flow_lead": {
-          "name": "Flow Lead",
-          "description": "Follows the reminders of a workflow and does only the step it asks of the lead. Does not split the work or change the squad."
+          "name": "Líder de fluxo",
+          "description": "Segue os lembretes de um fluxo de trabalho e faz apenas a etapa pedida ao líder. Não divide o trabalho nem altera o squad."
         },
         "flow_designer": {
-          "name": "Flow Designer",
-          "description": "Turns a written procedure into one flow.json file and checks it until it has no errors. Proposes only: a person imports and publishes it."
+          "name": "Designer de fluxos",
+          "description": "Transforma um procedimento escrito em um arquivo flow.json e o verifica até não haver erros. Apenas propõe: uma pessoa o importa e publica."
         }
       }
     }
@@ -639,9 +639,9 @@
       "change_aria": "Alterar avatar",
       "remove_aria": "Remover avatar"
     },
-    "project_label": "Project",
-    "project_none": "No project",
-    "project_hint": "The copy joins this project's squad."
+    "project_label": "Projeto",
+    "project_none": "Sem projeto",
+    "project_hint": "A cópia entra no squad deste projeto."
   },
   "conversation_starters": {
     "label": "Sugestões de conversa",
@@ -899,8 +899,8 @@
       "add_dialog_confirm_other": "Adicionar {{count}} skills",
       "add_dialog_cancel": "Cancelar",
       "add_failed_toast": "Falha ao adicionar skill",
-      "inherited_squad_title": "Inherited from squads",
-      "inherited_squad_from": "From {{squads}}"
+      "inherited_squad_title": "Herdadas dos squads",
+      "inherited_squad_from": "De {{squads}}"
     },
     "activity": {
       "status": {
@@ -1171,9 +1171,9 @@
     "tool_details_hidden_body": "Apenas o proprietário deste agente e os administradores do espaço de trabalho podem vê-las.",
     "tool_details_hidden_toolbar": "Detalhes de ferramentas ocultos",
     "tool_details_restricted_toolbar": "Detalhes de ferramentas visíveis apenas para o proprietário e administradores",
-    "outcome_merged": "Merged into your checked-out branch",
-    "outcome_merge_skipped": "Not merged: {{reason}}",
-    "outcome_merge_failed": "Merge failed: {{reason}}"
+    "outcome_merged": "Mesclado no seu branch atual",
+    "outcome_merge_skipped": "Não mesclado: {{reason}}",
+    "outcome_merge_failed": "Falha na mesclagem: {{reason}}"
   },
   "task_failure": {
     "cancelled_by_system": "Cancelada pelo sistema",
@@ -1220,7 +1220,7 @@
       "codex_semantic_inactivity": "O Codex parou de progredir",
       "manual": "Cancelada pelo usuário",
       "user_cancelled": "Cancelada pelo usuário",
-      "model_cap_reached": "Monthly usage limit reached"
+      "model_cap_reached": "Limite mensal de uso atingido"
     }
   },
   "last_active": {
@@ -1296,26 +1296,26 @@
     "restore_label": "Restaurar agente"
   },
   "instruction_revisions": {
-    "title": "Revision history",
-    "show": "Show revisions",
-    "hide": "Hide revisions",
-    "loading": "Loading revisions...",
-    "load_failed": "Couldn't load the revision history.",
-    "empty": "No saved revisions yet.",
-    "revision_label": "Revision {{revision}}",
-    "current": "Current",
+    "title": "Histórico de revisões",
+    "show": "Mostrar revisões",
+    "hide": "Ocultar revisões",
+    "loading": "Carregando revisões...",
+    "load_failed": "Não foi possível carregar o histórico de revisões.",
+    "empty": "Nenhuma revisão salva ainda.",
+    "revision_label": "Revisão {{revision}}",
+    "current": "Atual",
     "source": {
-      "human": "Edited",
-      "proposal": "From an approved proposal",
-      "rollback": "Restored",
-      "unknown": "Changed"
+      "human": "Editada",
+      "proposal": "De uma proposta aprovada",
+      "rollback": "Restaurado",
+      "unknown": "Alterado"
     },
-    "show_text": "Show text",
-    "hide_text": "Hide text",
-    "restore": "Restore",
-    "restore_named": "Restore revision {{revision}}",
-    "restored": "Restored revision {{revision}}",
-    "restore_failed": "Couldn't restore this revision. Try again.",
-    "restore_unchanged": "The agent already has these instructions."
+    "show_text": "Mostrar texto",
+    "hide_text": "Ocultar texto",
+    "restore": "Restaurar",
+    "restore_named": "Restaurar revisão {{revision}}",
+    "restored": "Revisão {{revision}} restaurada",
+    "restore_failed": "Não foi possível restaurar esta revisão. Tente novamente.",
+    "restore_unchanged": "O agente já tem estas instruções."
   }
 }

@@ -137,15 +137,15 @@
     "skipped": "Ignorada",
     "completed": "Concluída",
     "failed": "Falhou",
-    "deferred": "Deferred",
-    "held": "Held"
+    "deferred": "Adiada",
+    "held": "Retida"
   },
   "run_source": {
     "schedule": "Agendamento",
     "manual": "Manual",
     "webhook": "Webhook",
     "api": "API",
-    "catchup": "Catch-up"
+    "catchup": "Recuperação"
   },
   "run": {
     "issue_linked": "Tarefa vinculada",
@@ -157,9 +157,9 @@
       "summary": "{{count}} execuções ignoradas"
     },
     "held_reason": {
-      "company_paused": "Held: the company is paused",
-      "budget_hold": "Held: the budget is at its limit",
-      "quiet_hours": "Held: quiet hours"
+      "company_paused": "Retida: a empresa está pausada",
+      "budget_hold": "Retida: o orçamento está no limite",
+      "quiet_hours": "Retida: horário de silêncio"
     }
   },
   "webhook_payload": {

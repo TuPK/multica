@@ -1,17 +1,17 @@
 {
-  "title": "Find teaching sources with references",
-  "description": "Every source comes with its level and access date.",
-  "issueTitle": "Teaching sources: {{subject}} grade {{grade}}, {{topic}}",
-  "issueBody": "Find sources for a lesson, each with its reference and access date.\n- Subject: {{subject}}\n- Grade: {{grade}}\n- Topic: {{topic}}\n\nWorkflow switches: route=teaching_material\nThis request contains no personal data of students.",
+  "title": "Encontrar fontes didáticas com referências",
+  "description": "Cada fonte vem com o nível de ensino e a data de acesso.",
+  "issueTitle": "Fontes didáticas: {{subject}} série {{grade}}, {{topic}}",
+  "issueBody": "Encontre fontes para uma aula, cada uma com a referência e a data de acesso.\n- Disciplina: {{subject}}\n- Série: {{grade}}\n- Tema: {{topic}}\n\nWorkflow switches: route=teaching_material\nThis request contains no personal data of students.",
   "fields": {
     "subject": {
-      "label": "Subject"
+      "label": "Disciplina"
     },
     "grade": {
-      "label": "Grade"
+      "label": "Série"
     },
     "topic": {
-      "label": "Topic"
+      "label": "Tema"
     }
   }
 }

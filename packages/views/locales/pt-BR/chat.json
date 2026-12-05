@@ -49,8 +49,8 @@
     "remove_project_context": "Remover contexto do projeto",
     "no_projects": "Nenhum projeto ainda",
     "project_context_unsupported": "A descrição do projeto não será aplicada — o daemon deste agente precisa de atualização",
-    "managed_agent_paused_toast": "Message not sent — this agent is paused",
-    "managed_agent_free_cap_toast": "Message not sent — this agent has used its free tasks for the month"
+    "managed_agent_paused_toast": "Mensagem não enviada — este agente está pausado",
+    "managed_agent_free_cap_toast": "Mensagem não enviada — este agente já usou as execuções gratuitas do mês"
   },
   "queue": {
     "title_one": "{{count}} mensagem na fila",

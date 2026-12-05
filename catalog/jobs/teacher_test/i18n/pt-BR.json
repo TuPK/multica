@@ -1,27 +1,27 @@
 {
-  "title": "Write a test with its matrix and answer key",
-  "description": "Every answer is checked before you get the draft. Do not enter student names or scores.",
-  "issueTitle": "Test: {{subject}} grade {{grade}}",
-  "issueBody": "Write a test with its matrix, specification, answer key and grading guide.\n- Subject: {{subject}}\n- Grade: {{grade}}\n- Test duration: {{duration}}\n- Score scale: {{scale}}\n- Lessons covered: {{scope}}\n- Matrix: {{matrix}}\n\nThis request contains no personal data of students.",
+  "title": "Escrever uma prova com matriz e gabarito",
+  "description": "Todas as respostas são conferidas antes de você receber o rascunho. Não informe nomes de alunos nem notas.",
+  "issueTitle": "Prova: {{subject}} série {{grade}}",
+  "issueBody": "Escreva uma prova com matriz, especificação, gabarito e guia de correção.\n- Disciplina: {{subject}}\n- Série: {{grade}}\n- Duração da prova: {{duration}}\n- Escala de notas: {{scale}}\n- Lições abrangidas: {{scope}}\n- Matriz: {{matrix}}\n\nThis request contains no personal data of students.",
   "fields": {
     "subject": {
-      "label": "Subject"
+      "label": "Disciplina"
     },
     "grade": {
-      "label": "Grade"
+      "label": "Série"
     },
     "duration": {
-      "label": "Test duration"
+      "label": "Duração da prova"
     },
     "scale": {
-      "label": "Score scale"
+      "label": "Escala de notas"
     },
     "scope": {
-      "label": "Lessons covered"
+      "label": "Lições abrangidas"
     },
     "matrix": {
-      "label": "Matrix",
-      "default": "No matrix of their own yet: build one from the learning outcomes and the current curriculum, and mark it as an assumption. Assumed: a mix of multiple-choice and essay items; levels Recall 40%, Understand 30%, Apply 30%."
+      "label": "Matriz",
+      "default": "Ainda não há matriz própria: monte uma a partir dos objetivos de aprendizagem e do currículo vigente e registre-a como premissa. Premissa: mistura de questões de múltipla escolha e dissertativas; níveis Lembrar 40%, Compreender 30%, Aplicar 30%."
     }
   }
 }

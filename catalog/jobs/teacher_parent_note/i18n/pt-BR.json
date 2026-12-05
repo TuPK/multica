@@ -1,17 +1,17 @@
 {
-  "title": "Draft a general notice for parents",
-  "description": "A notice for the whole class that you read and send yourself. Do not enter student names or personal details.",
-  "issueTitle": "Parent notice: {{when}}",
-  "issueBody": "Draft one general notice for all parents of the class.\n- What to tell parents: {{message}}\n- When: {{when}}\n- What parents need to do: {{action}}\n\nWorkflow switches: route=class_records, student_facing=true, records_anonymised=true (assumed)\nRoute is class_records per the spec; change it only if the plan states a reason.\nThis request contains no personal data of students.",
+  "title": "Redigir um comunicado geral aos responsáveis",
+  "description": "Um comunicado para a turma inteira, que você lê e envia. Não informe nomes de alunos nem dados pessoais.",
+  "issueTitle": "Comunicado aos responsáveis: {{when}}",
+  "issueBody": "Redija um único comunicado geral para todos os responsáveis da turma.\n- O que informar aos responsáveis: {{message}}\n- Quando: {{when}}\n- O que os responsáveis precisam fazer: {{action}}\n\nWorkflow switches: route=class_records, student_facing=true, records_anonymised=true (assumed)\nRoute is class_records per the spec; change it only if the plan states a reason.\nThis request contains no personal data of students.",
   "fields": {
     "message": {
-      "label": "What to tell parents"
+      "label": "O que informar aos responsáveis"
     },
     "when": {
-      "label": "When"
+      "label": "Quando"
     },
     "action": {
-      "label": "What parents need to do"
+      "label": "O que os responsáveis precisam fazer"
     }
   }
 }

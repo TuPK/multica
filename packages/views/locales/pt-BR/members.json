@@ -22,18 +22,18 @@
     "not_found_description": "Este membro pode ter saído do espaço de trabalho."
   },
   "trial_extension": {
-    "button": "Extend trial",
-    "title": "Extend trial",
-    "description": "Adds days to the trial of the selected accounts. An expired trial starts again from today.",
-    "days_label": "Days",
-    "accounts_label": "Accounts",
-    "submit": "Extend",
-    "success": "Trial extended for {{names}}.",
-    "skipped": "No trial to extend for {{names}}. Only accounts on a trial can be extended.",
-    "error_forbidden": "Only a system administrator, or an owner or admin of a business workspace, can extend trials.",
-    "error_needs_business": "Trials can be extended only in a verified business workspace.",
-    "error_not_in_workspace": "Every selected account must be a member of this workspace.",
-    "error_generic": "The trial could not be extended. Try again.",
-    "days_invalid": "Enter a whole number of days from 1 to 365."
+    "button": "Estender teste",
+    "title": "Estender teste",
+    "description": "Acrescenta dias ao teste das contas selecionadas. Um teste expirado recomeça a partir de hoje.",
+    "days_label": "Dias",
+    "accounts_label": "Contas",
+    "submit": "Prorrogar",
+    "success": "Teste estendido para {{names}}.",
+    "skipped": "Nenhum teste para estender para {{names}}. Apenas contas em teste podem ser estendidas.",
+    "error_forbidden": "Somente um administrador do sistema, ou um proprietário ou administrador de um espaço de trabalho empresarial, pode estender testes.",
+    "error_needs_business": "Testes só podem ser estendidos em um espaço de trabalho empresarial verificado.",
+    "error_not_in_workspace": "Toda conta selecionada precisa ser membro deste espaço de trabalho.",
+    "error_generic": "Não foi possível estender o teste. Tente novamente.",
+    "days_invalid": "Informe um número inteiro de dias de 1 a 365."
   }
 }

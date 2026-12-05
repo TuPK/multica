@@ -1,23 +1,23 @@
 {
-  "title": "Write a property listing",
-  "description": "A draft for you to read; nothing is posted or sent. Do not enter personal details of owners or customers.",
-  "issueTitle": "Listing: {{property_type}}, {{area_name}}",
-  "issueBody": "Write a draft property listing.\n- Property type: {{property_type}}\n- Area: {{area_name}}\n- Area on the title: {{titled_area}}\n- Type of title document: {{title_type}}\n- Price: {{price}}\n\nWorkflow switches: route=listing_pack\nThis request contains no personal data of borrowers or customers.",
+  "title": "Escrever um anúncio de imóvel",
+  "description": "Um rascunho para você ler; nada é publicado nem enviado. Não informe dados pessoais de proprietários ou clientes.",
+  "issueTitle": "Anúncio: {{property_type}}, {{area_name}}",
+  "issueBody": "Escreva um rascunho de anúncio de imóvel.\n- Tipo de imóvel: {{property_type}}\n- Região: {{area_name}}\n- Área no título: {{titled_area}}\n- Tipo de documento de titularidade: {{title_type}}\n- Preço: {{price}}\n\nWorkflow switches: route=listing_pack\nThis request contains no personal data of borrowers or customers.",
   "fields": {
     "property_type": {
-      "label": "Property type"
+      "label": "Tipo de imóvel"
     },
     "area_name": {
-      "label": "Area"
+      "label": "Região"
     },
     "titled_area": {
-      "label": "Area on the title"
+      "label": "Área no título"
     },
     "title_type": {
-      "label": "Type of title document"
+      "label": "Tipo de documento de titularidade"
     },
     "price": {
-      "label": "Price"
+      "label": "Preço"
     }
   }
 }

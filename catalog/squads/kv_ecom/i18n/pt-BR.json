@@ -1,4 +1,4 @@
 {
-  "title": "E-commerce Shop Ops (Bán hàng online)",
-  "description": "Takes a new product from supplier data to a marketplace listing and price, checked for banned claims and margin before the shop owner posts it."
+  "title": "Operação de loja online (Bán hàng online)",
+  "description": "Leva um produto novo dos dados do fornecedor até o anúncio e o preço no marketplace, conferindo alegações proibidas e margem antes de o lojista publicar."
 }

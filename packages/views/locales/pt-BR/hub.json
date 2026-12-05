@@ -1,199 +1,199 @@
 {
   "title": "Hub",
-  "search_placeholder": "Search skills and plugins",
-  "view_label": "View",
+  "search_placeholder": "Buscar skills e plugins",
+  "view_label": "Visualização",
   "tabs": {
-    "items": "Items",
-    "sources": "Sources",
-    "files": "Files",
-    "overview": "Overview",
-    "versions": "Versions",
-    "usage": "Usage",
-    "seat_offers": "Seat offers"
+    "items": "Itens",
+    "sources": "Fontes",
+    "files": "Arquivos",
+    "overview": "Visão geral",
+    "versions": "Versões",
+    "usage": "Uso",
+    "seat_offers": "Ofertas de assentos"
   },
   "kinds": {
-    "all": "All",
+    "all": "Todos",
     "skill": "Skills",
     "plugin": "Plugins"
   },
   "kind_singular": {
     "skill": "Skill",
     "plugin": "Plugin",
-    "agent": "Agent template"
+    "agent": "Modelo de agente"
   },
   "view": {
-    "list": "List",
-    "catalog": "Catalog"
+    "list": "Lista",
+    "catalog": "Catálogo"
   },
   "sort": {
-    "label": "Sort",
-    "name": "Name",
-    "updated": "Updated",
-    "created": "Created",
-    "usedBy": "Most used",
-    "source": "Source"
+    "label": "Ordenar",
+    "name": "Nome",
+    "updated": "Atualizada",
+    "created": "Criada",
+    "usedBy": "Mais usados",
+    "source": "Origem"
   },
   "columns": {
-    "name": "Name",
-    "kind": "Type",
-    "source": "Source",
-    "version": "Version",
-    "updated": "Updated"
+    "name": "Nome",
+    "kind": "Tipo",
+    "source": "Origem",
+    "version": "Versão",
+    "updated": "Atualizada"
   },
   "source_types": {
-    "manual": "Created here",
+    "manual": "Criado aqui",
     "runtime_local": "Runtime",
     "clawhub": "ClawHub",
     "skills_sh": "Skills.sh",
     "github": "GitHub",
-    "plugin": "Published plugin",
-    "url_zip": "Zip URL",
-    "registry": "Registry",
-    "upload": "Upload"
+    "plugin": "Plugin publicado",
+    "url_zip": "URL de Zip",
+    "registry": "Registro",
+    "upload": "Enviar arquivo"
   },
-  "open_source": "Open source",
-  "empty_title": "Nothing in the Hub yet",
-  "no_matches": "No items match",
-  "load_error": "Couldn't load the Hub",
-  "retry": "Retry",
+  "open_source": "Abrir fonte",
+  "empty_title": "Nada no Hub ainda",
+  "no_matches": "Nenhum item corresponde",
+  "load_error": "Não foi possível carregar o Hub",
+  "retry": "Tentar novamente",
   "item": {
-    "not_found": "This item isn't in the Hub.",
-    "load_error": "Couldn't load this item.",
+    "not_found": "Este item não está no Hub.",
+    "load_error": "Não foi possível carregar este item.",
     "version": "v{{version}}",
-    "updated": "Updated {{time}}",
-    "checksum": "Checksum"
+    "updated": "Atualizada {{time}}",
+    "checksum": "Soma de verificação"
   },
   "files": {
-    "list": "Files",
-    "list_error": "Couldn't load the files.",
-    "new_file": "New file",
-    "new_folder": "New folder",
+    "list": "Arquivos",
+    "list_error": "Não foi possível carregar os arquivos.",
+    "new_file": "Novo arquivo",
+    "new_folder": "Nova pasta",
     "file_placeholder": "path/to/file.md",
     "folder_placeholder": "folder-name",
-    "create": "Create",
-    "cancel": "Cancel",
+    "create": "Criar",
+    "cancel": "Cancelar",
     "errors": {
-      "empty": "Enter a name.",
-      "absolute": "Paths can't start with /.",
-      "double_dot": "Paths can't contain ..",
-      "reserved": "SKILL.md already exists.",
-      "exists": "A file with this name already exists.",
-      "is_directory": "A folder already has this name.",
-      "under_file": "A file already uses part of this path."
+      "empty": "Informe um nome.",
+      "absolute": "Caminhos não podem começar com /.",
+      "double_dot": "Caminhos não podem conter ..",
+      "reserved": "SKILL.md já existe.",
+      "exists": "Já existe um arquivo com este nome.",
+      "is_directory": "Uma pasta já tem este nome.",
+      "under_file": "Um arquivo já usa parte deste caminho."
     },
     "actions": {
-      "label": "Actions for {{path}}",
-      "rename": "Rename",
-      "delete": "Delete"
+      "label": "Ações para {{path}}",
+      "rename": "Renomear",
+      "delete": "Excluir"
     },
-    "rename_aria": "New name for {{path}}",
-    "rename_dirty": "Save or discard changes to this file before renaming it.",
-    "empty": "No files",
-    "select": "Select a file",
+    "rename_aria": "Novo nome para {{path}}",
+    "rename_dirty": "Salve ou descarte as mudanças deste arquivo antes de renomeá-lo.",
+    "empty": "Nenhum arquivo",
+    "select": "Selecione um arquivo",
     "mode": {
-      "aria": "View mode",
-      "preview": "Preview",
-      "source": "Source",
-      "edit": "Edit"
+      "aria": "Modo de visualização",
+      "preview": "Pré-visualizar",
+      "source": "Origem",
+      "edit": "Editar"
     },
-    "dirty": "Unsaved changes",
-    "save": "Save",
-    "discard": "Discard",
-    "unavailable": "This file can't be previewed here.",
-    "binary": "Binary file. Preview and editing aren't available here.",
-    "invalid_json": "Not valid JSON. Showing the text as written.",
-    "load_error": "Couldn't load this file.",
-    "editor_label": "Contents of {{path}}",
-    "plugin_banner": "Published versions can't change. Edits here form a draft until you publish a new version.",
-    "plugin_readonly": "Only workspace admins and owners can edit a plugin.",
-    "draft_count_one": "{{count}} unpublished change",
-    "draft_count_other": "{{count}} unpublished changes",
-    "draft_discard": "Discard draft",
-    "draft_publish": "Publish new version",
-    "discard_draft_title": "Discard the draft?",
-    "discard_draft_description": "Unpublished changes are removed. Published versions stay as they are."
+    "dirty": "Alterações não salvas",
+    "save": "Salvar",
+    "discard": "Descartar",
+    "unavailable": "Não há prévia deste arquivo aqui.",
+    "binary": "Arquivo binário. Prévia e edição não estão disponíveis aqui.",
+    "invalid_json": "Não é um JSON válido. Mostrando o texto como foi escrito.",
+    "load_error": "Não foi possível carregar este arquivo.",
+    "editor_label": "Conteúdo de {{path}}",
+    "plugin_banner": "Versões publicadas não mudam. As edições aqui formam um rascunho até você publicar uma nova versão.",
+    "plugin_readonly": "Somente administradores e proprietários do espaço de trabalho podem editar um plugin.",
+    "draft_count_one": "{{count}} mudança não publicada",
+    "draft_count_other": "{{count}} mudanças não publicadas",
+    "draft_discard": "Descartar rascunho",
+    "draft_publish": "Publicar nova versão",
+    "discard_draft_title": "Descartar o rascunho?",
+    "discard_draft_description": "As mudanças não publicadas são removidas. As versões publicadas ficam como estão."
   },
   "guard": {
-    "title": "Save changes to {{path}}?",
-    "save": "Save and continue",
-    "discard": "Discard changes",
-    "keep": "Keep editing"
+    "title": "Salvar as mudanças em {{path}}?",
+    "save": "Salvar e continuar",
+    "discard": "Descartar alterações",
+    "keep": "Continuar editando"
   },
   "conflict": {
-    "title": "{{path}} changed on the server",
-    "description": "Someone saved this file while you were editing. Reload to discard your edits, or overwrite their version with yours.",
-    "reload": "Reload",
-    "overwrite": "Overwrite"
+    "title": "{{path}} mudou no servidor",
+    "description": "Alguém salvou este arquivo enquanto você editava. Recarregue para descartar suas edições ou sobrescreva a versão da outra pessoa com a sua.",
+    "reload": "Recarregar",
+    "overwrite": "Sobrescrever"
   },
   "delete": {
-    "title": "Delete {{path}}?",
-    "confirm": "Delete",
-    "description_file": "This can't be undone.",
-    "description_folder_one": "This deletes {{count}} file and can't be undone.",
-    "description_folder_other": "This deletes {{count}} files and can't be undone.",
-    "description_draft": "The removal stays in the draft until you publish a new version."
+    "title": "Excluir {{path}}?",
+    "confirm": "Excluir",
+    "description_file": "Isto não pode ser desfeito.",
+    "description_folder_one": "Isto exclui {{count}} arquivo e não pode ser desfeito.",
+    "description_folder_other": "Isto exclui {{count}} arquivos e não pode ser desfeito.",
+    "description_draft": "A remoção fica no rascunho até você publicar uma nova versão."
   },
   "publish": {
-    "title": "Publish new version",
-    "version_label": "Version",
+    "title": "Publicar nova versão",
+    "version_label": "Versão",
     "version_placeholder": "1.1.0",
-    "current": "Latest is {{version}}",
+    "current": "A mais recente é {{version}}",
     "errors": {
-      "format": "Use a version like 1.2.0.",
-      "exists": "Version {{version}} is already published."
+      "format": "Use uma versão como 1.2.0.",
+      "exists": "A versão {{version}} já foi publicada."
     },
-    "confirm": "Publish",
-    "cancel": "Cancel"
+    "confirm": "Publicar",
+    "cancel": "Cancelar"
   },
   "overview": {
-    "no_content": "This skill has no SKILL.md content yet.",
-    "no_readme": "This version has no README.",
-    "plugin_key": "Plugin key",
-    "latest": "Latest version",
-    "published": "Published",
-    "versions": "Versions",
-    "manifest": "Manifest",
+    "no_content": "Esta skill ainda não tem conteúdo em SKILL.md.",
+    "no_readme": "Esta versão não tem README.",
+    "plugin_key": "Chave do plugin",
+    "latest": "Versão mais recente",
+    "published": "Publicado",
+    "versions": "Versões",
+    "manifest": "Manifesto",
     "readme": "README"
   },
   "versions": {
-    "none": "No versions yet.",
-    "installed": "Installed",
-    "published": "Published {{time}}"
+    "none": "Nenhuma versão ainda.",
+    "installed": "Instalado",
+    "published": "Publicado {{time}}"
   },
   "usage": {
-    "agents_title": "Agents using this skill",
-    "agents_empty": "No agent uses this skill yet.",
-    "installs_title": "Installed in this workspace",
-    "installs_empty": "Not installed in this workspace.",
-    "install_version": "Version {{version}}",
-    "enabled": "Enabled",
-    "disabled": "Disabled"
+    "agents_title": "Agentes que usam esta skill",
+    "agents_empty": "Nenhum agente usa esta skill ainda.",
+    "installs_title": "Instalado neste espaço de trabalho",
+    "installs_empty": "Não instalado neste espaço de trabalho.",
+    "install_version": "Versão {{version}}",
+    "enabled": "Ativado",
+    "disabled": "Desativado"
   },
   "toast": {
-    "saved": "Saved {{path}}",
-    "save_failed": "Couldn't save {{path}}",
-    "renamed": "Renamed to {{path}}",
-    "rename_failed": "Couldn't rename {{path}}",
-    "deleted": "Deleted {{path}}",
-    "delete_failed": "Couldn't delete {{path}}",
-    "published": "Published version {{version}}",
-    "publish_failed": "Couldn't publish the new version"
+    "saved": "{{path}} salvo",
+    "save_failed": "Não foi possível salvar {{path}}",
+    "renamed": "Renomeado para {{path}}",
+    "rename_failed": "Não foi possível renomear {{path}}",
+    "deleted": "{{path}} excluído",
+    "delete_failed": "Não foi possível excluir {{path}}",
+    "published": "Versão {{version}} publicada",
+    "publish_failed": "Não foi possível publicar a nova versão"
   },
   "add": {
-    "button": "Add",
-    "title": "Add to Hub",
-    "review_title": "Review import",
+    "button": "Adicionar",
+    "title": "Adicionar ao Hub",
+    "review_title": "Revisar importação",
     "tabs": {
-      "url": "From URL",
-      "registry": "From registry",
-      "upload": "Upload",
-      "blank": "Blank"
+      "url": "De uma URL",
+      "registry": "Do registro",
+      "upload": "Enviar arquivo",
+      "blank": "Em branco"
     },
     "url": {
-      "type_label": "Source",
+      "type_label": "Origem",
       "types": {
         "github": "GitHub",
-        "url_zip": "Zip URL",
+        "url_zip": "URL de Zip",
         "skills_sh": "skills.sh",
         "clawhub": "ClawHub"
       },
@@ -204,347 +204,347 @@
         "skills_sh": "https://skills.sh/owner/repo",
         "clawhub": "clawhub-slug"
       },
-      "ref_label": "Branch or tag",
+      "ref_label": "Branch ou tag",
       "ref_placeholder": "main",
-      "subdir_label": "Subdirectory",
+      "subdir_label": "Subdiretório",
       "subdir_placeholder": "skills/my-skill",
-      "submit": "Preview",
-      "invalid_url": "Enter a valid http:// or https:// URL.",
-      "preview_failed": "Couldn't read this source.",
-      "token_label": "Access token (optional)",
-      "token_help": "For private repositories. The token is saved with a new source, so this import and later syncs can use it.",
-      "submit_with_token": "Save source and preview"
+      "submit": "Pré-visualizar",
+      "invalid_url": "Informe uma URL http:// ou https:// válida.",
+      "preview_failed": "Não foi possível ler esta fonte.",
+      "token_label": "Token de acesso (opcional)",
+      "token_help": "Para repositórios privados. O token é salvo com uma nova fonte, para que esta importação e as próximas sincronizações o usem.",
+      "submit_with_token": "Salvar fonte e gerar prévia"
     },
     "registry": {
-      "url_label": "Registry URL",
+      "url_label": "URL do registro",
       "url_placeholder": "https://example.com/hub-index.json",
-      "load": "Load",
-      "invalid_url": "Enter a valid http:// or https:// URL.",
-      "load_failed": "Couldn't load this registry.",
-      "empty": "This registry has no items.",
-      "search_label": "Search registry items",
-      "search_placeholder": "Search items",
-      "no_matches": "No items match your search.",
+      "load": "Carregar",
+      "invalid_url": "Informe uma URL http:// ou https:// válida.",
+      "load_failed": "Não foi possível carregar este registro.",
+      "empty": "Este registro não tem itens.",
+      "search_label": "Buscar itens do registro",
+      "search_placeholder": "Buscar itens",
+      "no_matches": "Nenhum item corresponde à busca.",
       "version": "v{{version}}",
-      "preview": "Preview",
-      "preview_item": "Preview {{name}}",
-      "preview_failed": "Couldn't read this item."
+      "preview": "Pré-visualizar",
+      "preview_item": "Ver prévia de {{name}}",
+      "preview_failed": "Não foi possível ler este item."
     },
     "upload": {
-      "drop": "Drop a .zip, .skill archive or folder here",
-      "reading": "Reading files...",
-      "choose_archive": "Choose archive",
-      "choose_folder": "Choose folder",
-      "read_failed": "Couldn't read these files.",
+      "drop": "Solte aqui um .zip, um .skill ou uma pasta",
+      "reading": "Lendo arquivos...",
+      "choose_archive": "Escolher arquivo",
+      "choose_folder": "Escolher pasta",
+      "read_failed": "Não foi possível ler estes arquivos.",
       "errors": {
-        "missing_skill_md": "No SKILL.md found at the top level.",
-        "empty": "No files to import.",
-        "too_large": "This archive is too large.",
-        "too_many_files": "This import has too many files.",
-        "unreadable": "This archive couldn't be read."
+        "missing_skill_md": "Nenhum SKILL.md encontrado no nível superior.",
+        "empty": "Nenhum arquivo para importar.",
+        "too_large": "Este arquivo compactado é grande demais.",
+        "too_many_files": "Esta importação tem arquivos demais.",
+        "unreadable": "Não foi possível ler este arquivo compactado."
       }
     },
     "blank": {
-      "create": "Create blank skill"
+      "create": "Criar skill em branco"
     },
     "preview": {
-      "back": "Back",
-      "commit": "Import",
-      "committing": "Importing...",
+      "back": "Voltar",
+      "commit": "Importar",
+      "committing": "Importando...",
       "version": "v{{version}}",
-      "expired": "This preview has expired.",
-      "preview_again": "Preview again",
-      "preview_failed": "Couldn't preview again.",
+      "expired": "Esta prévia expirou.",
+      "preview_again": "Gerar prévia novamente",
+      "preview_failed": "Não foi possível gerar a prévia novamente.",
       "scan": {
-        "title": "Scan",
-        "clean": "No issues",
-        "warn": "Warnings",
-        "blocked": "Blocked",
-        "blocked_hint": "This import can't be installed. Go back and choose another source.",
-        "warn_hint": "Review the findings before importing.",
-        "blocked_error": "This import is blocked and can't be installed.",
-        "warn_error": "Confirm the warnings before importing.",
-        "acknowledge": "I understand the warnings",
+        "title": "Análise",
+        "clean": "Nenhuma tarefa",
+        "warn": "Avisos",
+        "blocked": "Bloqueada",
+        "blocked_hint": "Esta importação não pode ser instalada. Volte e escolha outra fonte.",
+        "warn_hint": "Revise os achados antes de importar.",
+        "blocked_error": "Esta importação foi bloqueada e não pode ser instalada.",
+        "warn_error": "Confirme os avisos antes de importar.",
+        "acknowledge": "Entendo os avisos",
         "severity": {
-          "info": "Info",
-          "warn": "Warning",
-          "block": "Blocked"
+          "info": "Informações",
+          "warn": "Aviso",
+          "block": "Bloqueada"
         }
       },
       "conflict": {
-        "legend": "“{{name}}” already exists in the Hub",
-        "rename": "Import under a new name",
-        "rename_label": "New name",
-        "replace": "Replace the existing item",
-        "replace_hint": "Its files are overwritten by this import.",
-        "skip": "Keep the existing item and skip this import"
+        "legend": "“{{name}}” já existe no Hub",
+        "rename": "Importar com um novo nome",
+        "rename_label": "Novo nome",
+        "replace": "Substituir o item existente",
+        "replace_hint": "Os arquivos dele são sobrescritos por esta importação.",
+        "skip": "Manter o item existente e ignorar esta importação"
       },
       "files": {
-        "title_one": "{{count}} file",
-        "title_other": "{{count}} files",
-        "list_label": "Files in this import"
+        "title_one": "{{count}} arquivo",
+        "title_other": "{{count}} arquivos",
+        "list_label": "Arquivos desta importação"
       },
-      "quota_error": "This workspace has reached its Hub limit. Remove items or ask an admin to raise it."
+      "quota_error": "Este espaço de trabalho atingiu o limite do Hub. Remova itens ou peça a um administrador para aumentá-lo."
     },
     "toast": {
-      "imported": "Imported {{name}}",
-      "replaced": "Replaced {{name}}",
-      "skipped": "{{name}} is already in the Hub",
-      "failed": "Couldn't import"
+      "imported": "{{name}} importado",
+      "replaced": "{{name}} substituído",
+      "skipped": "{{name}} já está no Hub",
+      "failed": "Não foi possível importar"
     }
   },
   "sync": {
-    "now": "Sync now",
-    "aria": "Sync {{name}} now",
-    "failed": "Couldn't sync this source.",
-    "done": "Checked {{checked}}. Updates: {{updates}}. Unchanged: {{unchanged}}. Errors: {{errors}}.",
-    "disabled_hint": "Enable the source to sync it.",
-    "auto": "Auto-sync: {{interval}}",
-    "auto_paused": "Auto-sync: {{interval}} (paused while the source is disabled)",
+    "now": "Sincronizar agora",
+    "aria": "Sincronizar {{name}} agora",
+    "failed": "Não foi possível sincronizar esta fonte.",
+    "done": "Verificados {{checked}}. Atualizações: {{updates}}. Sem mudança: {{unchanged}}. Erros: {{errors}}.",
+    "disabled_hint": "Ative a fonte para sincronizá-la.",
+    "auto": "Sincronização automática: {{interval}}",
+    "auto_paused": "Sincronização automática: {{interval}} (pausada enquanto a fonte estiver desativada)",
     "interval": {
-      "label": "Auto-sync",
-      "off": "Off",
-      "every_15m": "Every 15 minutes",
-      "every_1h": "Every hour",
-      "every_6h": "Every 6 hours",
-      "every_24h": "Every day",
-      "custom": "Every {{duration}}"
+      "label": "Sincronização automática",
+      "off": "Desativado",
+      "every_15m": "A cada 15 minutos",
+      "every_1h": "A cada hora",
+      "every_6h": "A cada 6 horas",
+      "every_24h": "Todos os dias",
+      "custom": "A cada {{duration}}"
     },
-    "quota_error": "This workspace has reached its Hub limit, so the sync stopped. Remove items or ask an admin to raise it."
+    "quota_error": "Este espaço de trabalho atingiu o limite do Hub, então a sincronização parou. Remova itens ou peça a um administrador para aumentá-lo."
   },
   "update": {
-    "available": "Update available",
-    "filter": "Updates available",
-    "banner": "A newer version of this item is available from its source.",
-    "review": "Review update",
-    "dialog_title": "Update {{name}}",
-    "check_failed": "Couldn't check for updates.",
-    "changes": "Added: {{added}} · Modified: {{modified}} · Removed: {{removed}}",
-    "files_label": "Changed files",
+    "available": "Atualização disponível",
+    "filter": "Atualizações disponíveis",
+    "banner": "Há uma versão mais nova deste item na fonte.",
+    "review": "Revisar atualização",
+    "dialog_title": "Atualizar {{name}}",
+    "check_failed": "Não foi possível verificar atualizações.",
+    "changes": "Adicionados: {{added}} · Modificados: {{modified}} · Removidos: {{removed}}",
+    "files_label": "Arquivos alterados",
     "status": {
-      "added": "Added",
-      "modified": "Modified",
-      "removed": "Removed",
-      "unchanged": "Unchanged"
+      "added": "Adicionado",
+      "modified": "Modificado",
+      "removed": "Removido",
+      "unchanged": "Sem mudança"
     },
     "size_change": "{{from}} → {{to}}",
     "size_none": "—",
-    "cancel": "Cancel",
-    "apply": "Update",
-    "applying": "Updating...",
-    "choose_local": "Choose an option to continue.",
+    "cancel": "Cancelar",
+    "apply": "Atualizar",
+    "applying": "Atualizando...",
+    "choose_local": "Escolha uma opção para continuar.",
     "local": {
-      "legend": "Local edits",
-      "description": "Updating replaces these files. Decide what happens to the edits made here.",
-      "overwrite": "Overwrite my edits",
-      "fork": "Fork (keep my edits, stop tracking)"
+      "legend": "Edições locais",
+      "description": "Atualizar substitui estes arquivos. Decida o que acontece com as edições feitas aqui.",
+      "overwrite": "Sobrescrever minhas edições",
+      "fork": "Bifurcar (manter minhas edições, parar de acompanhar)"
     },
     "diff": {
-      "region": "Changes to {{path}}",
-      "select_file": "Select a file to see its changes.",
-      "load_error": "Couldn't load this diff.",
-      "binary": "Binary file. Compare it outside the Hub.",
-      "no_changes": "No line changes.",
-      "approximate": "This file is too large to match line by line, so every old line shows as removed and every new line as added.",
-      "gap": "{{count}} unchanged lines hidden",
-      "added_line": "Added:",
-      "removed_line": "Removed:",
+      "region": "Mudanças em {{path}}",
+      "select_file": "Selecione um arquivo para ver as mudanças.",
+      "load_error": "Não foi possível carregar esta comparação.",
+      "binary": "Arquivo binário. Compare-o fora do Hub.",
+      "no_changes": "Nenhuma linha mudou.",
+      "approximate": "Este arquivo é grande demais para comparar linha a linha, então todas as linhas antigas aparecem como removidas e todas as novas como adicionadas.",
+      "gap": "{{count}} linhas sem mudança ocultas",
+      "added_line": "Adicionados:",
+      "removed_line": "Removidos:",
       "layout": {
-        "aria": "Diff layout",
-        "unified": "Unified",
-        "side_by_side": "Side by side"
+        "aria": "Layout da comparação",
+        "unified": "Unificado",
+        "side_by_side": "Lado a lado"
       },
-      "before": "Before",
-      "after": "After"
+      "before": "Antes",
+      "after": "Depois"
     },
     "toast": {
-      "updated": "Updated {{name}}"
+      "updated": "{{name}} atualizado"
     },
     "errors": {
-      "quota": "This workspace has reached its Hub item limit.",
-      "failed": "Couldn't apply this update."
+      "quota": "Este espaço de trabalho atingiu o limite de itens do Hub.",
+      "failed": "Não foi possível aplicar esta atualização."
     }
   },
   "fork": {
-    "action": "Fork",
-    "title": "Fork {{name}}?",
-    "description": "It stops receiving updates from {{source}}. Its current files stay as they are.",
-    "confirm": "Fork",
-    "cancel": "Cancel",
-    "toast": "Forked {{name}}",
-    "failed": "Couldn't fork this item."
+    "action": "Bifurcar",
+    "title": "Bifurcar {{name}}?",
+    "description": "Ele deixa de receber atualizações de {{source}}. Os arquivos atuais ficam como estão.",
+    "confirm": "Bifurcar",
+    "cancel": "Cancelar",
+    "toast": "{{name}} bifurcado",
+    "failed": "Não foi possível bifurcar este item."
   },
   "source_tab": {
-    "title": "Source",
-    "provenance": "Provenance",
-    "source": "Source",
-    "source_ref": "Reference",
+    "title": "Origem",
+    "provenance": "Procedência",
+    "source": "Origem",
+    "source_ref": "Referência",
     "no_source_ref": "—",
-    "version": "Version",
+    "version": "Versão",
     "digest": "Digest",
-    "size": "Size",
-    "files": "Files",
-    "last_checked": "Last checked",
-    "never_checked": "Never checked",
-    "up_to_date": "Up to date",
-    "tracking": "Tracking",
+    "size": "Tamanho",
+    "files": "Arquivos",
+    "last_checked": "Última verificação",
+    "never_checked": "Nunca verificado",
+    "up_to_date": "Atualizado",
+    "tracking": "Acompanhamento",
     "tracking_state": {
-      "tracking": "Tracking source",
-      "forked": "Forked",
-      "manual": "Created here"
+      "tracking": "Acompanhando a fonte",
+      "forked": "Bifurcado",
+      "manual": "Criado aqui"
     },
     "tracking_help": {
-      "tracking": "Updates from {{source}} can be applied after you review them.",
-      "forked": "This copy no longer receives updates from its source.",
-      "manual": "Not linked to a source, so there are no updates to check."
+      "tracking": "Atualizações de {{source}} podem ser aplicadas depois que você as revisar.",
+      "forked": "Esta cópia não recebe mais atualizações da fonte.",
+      "manual": "Sem vínculo com uma fonte, então não há atualizações a verificar."
     },
-    "local_edits_warning": "This item has edits made here. Applying an update asks what to do with them.",
-    "check": "Check for updates",
-    "checking": "Checking...",
-    "read_only": "Ask someone who can edit this item to check for or apply updates."
+    "local_edits_warning": "Este item tem edições feitas aqui. Ao aplicar uma atualização, será perguntado o que fazer com elas.",
+    "check": "Verificar atualizações",
+    "checking": "Verificando...",
+    "read_only": "Peça a alguém que possa editar este item para verificar ou aplicar atualizações."
   },
   "sources": {
-    "add": "Add source",
-    "empty_title": "No sources yet",
-    "read_only": "Only workspace admins and owners can manage sources.",
-    "load_error": "Couldn't load sources.",
-    "loading": "Loading sources",
-    "cancel": "Cancel",
-    "no_url": "No URL",
+    "add": "Adicionar fonte",
+    "empty_title": "Nenhuma fonte ainda",
+    "read_only": "Somente administradores e proprietários do espaço de trabalho podem gerenciar fontes.",
+    "load_error": "Não foi possível carregar as fontes.",
+    "loading": "Carregando fontes",
+    "cancel": "Cancelar",
+    "no_url": "Sem URL",
     "columns": {
-      "name": "Name",
-      "type": "Type",
+      "name": "Nome",
+      "type": "Tipo",
       "url": "URL",
-      "items": "Items",
-      "last_sync": "Last sync",
-      "enabled": "Enabled",
-      "actions": "Actions"
+      "items": "Itens",
+      "last_sync": "Última sincronização",
+      "enabled": "Ativado",
+      "actions": "Ações"
     },
     "sync": {
       "ok": "OK",
-      "syncing": "Syncing",
-      "error": "Error",
-      "never": "Never synced",
-      "unknown": "Unknown"
+      "syncing": "Sincronizando",
+      "error": "Erro",
+      "never": "Nunca sincronizada",
+      "unknown": "Desconhecido"
     },
-    "enabled": "Enabled",
-    "disabled": "Disabled",
-    "toggle_aria": "Enable {{name}}",
-    "toggle_failed": "Couldn't change this source.",
-    "edit_aria": "Edit {{name}}",
-    "remove_aria": "Remove {{name}}",
+    "enabled": "Ativado",
+    "disabled": "Desativado",
+    "toggle_aria": "Ativar {{name}}",
+    "toggle_failed": "Não foi possível alterar esta fonte.",
+    "edit_aria": "Editar {{name}}",
+    "remove_aria": "Remover {{name}}",
     "form": {
-      "add_title": "Add source",
-      "edit_title": "Edit source",
-      "name": "Name",
-      "type": "Type",
+      "add_title": "Adicionar fonte",
+      "edit_title": "Editar fonte",
+      "name": "Nome",
+      "type": "Tipo",
       "url": "URL",
       "url_placeholder": "https://example.com/source",
-      "create": "Add",
-      "save": "Save",
-      "save_failed": "Couldn't save this source.",
+      "create": "Adicionar",
+      "save": "Salvar",
+      "save_failed": "Não foi possível salvar esta fonte.",
       "errors": {
-        "name_required": "Enter a name.",
-        "url_invalid": "Enter a valid http:// or https:// URL.",
-        "token_required": "Enter the new token, or keep the saved one."
+        "name_required": "Informe um nome.",
+        "url_invalid": "Informe uma URL http:// ou https:// válida.",
+        "token_required": "Informe o novo token ou mantenha o salvo."
       },
-      "token_label": "Access token",
-      "token_help": "Used only to download from this source. It is stored encrypted and never shown again.",
-      "token_saved": "Token saved",
-      "token_replace": "Replace",
-      "token_remove": "Remove",
-      "token_removing": "The token is removed when you save.",
-      "token_keep": "Keep token"
+      "token_label": "Token de acesso",
+      "token_help": "Usado apenas para baixar desta fonte. É armazenado criptografado e nunca mais exibido.",
+      "token_saved": "Token salvo",
+      "token_replace": "Substituir",
+      "token_remove": "Remover",
+      "token_removing": "O token é removido quando você salvar.",
+      "token_keep": "Manter token"
     },
     "toast": {
-      "added": "Source added",
-      "updated": "Source saved",
-      "removed": "Source removed"
+      "added": "Fonte adicionada",
+      "updated": "Fonte salva",
+      "removed": "Fonte removida"
     },
     "delete": {
-      "title": "Remove {{name}}?",
-      "items_legend_one": "{{count}} item comes from this source.",
-      "items_legend_other": "{{count}} items come from this source.",
-      "keep": "Keep items",
-      "keep_hint": "They stay in the Hub without a source.",
-      "delete_items": "Delete items",
-      "delete_hint": "Removal stops if an agent uses any of them.",
-      "in_use": "Agents use these items, so the source can't be removed.",
-      "confirm": "Remove",
-      "failed": "Couldn't remove this source."
+      "title": "Remover {{name}}?",
+      "items_legend_one": "{{count}} item vem desta fonte.",
+      "items_legend_other": "{{count}} itens vêm desta fonte.",
+      "keep": "Manter itens",
+      "keep_hint": "Eles ficam no Hub sem fonte.",
+      "delete_items": "Excluir itens",
+      "delete_hint": "A remoção é interrompida se um agente usar algum deles.",
+      "in_use": "Agentes usam estes itens, então a fonte não pode ser removida.",
+      "confirm": "Remover",
+      "failed": "Não foi possível remover esta fonte."
     }
   },
   "activity": {
-    "tab": "Activity",
-    "list_label": "Activity",
-    "loading": "Loading activity",
-    "load_error": "Couldn't load activity.",
-    "empty": "No activity yet.",
-    "load_more": "Load more",
+    "tab": "Atividade",
+    "list_label": "Atividade",
+    "loading": "Carregando atividade",
+    "load_error": "Não foi possível carregar a atividade.",
+    "empty": "Nenhuma atividade ainda.",
+    "load_more": "Carregar mais",
     "actor": {
-      "system": "System",
-      "unknown": "Someone"
+      "system": "Sistema",
+      "unknown": "Alguém"
     },
     "actions": {
-      "source_created": "Source added",
-      "source_updated": "Source updated",
-      "source_deleted": "Source removed",
-      "import_committed": "Item imported",
-      "source_synced": "Source synced",
-      "update_applied": "Update applied",
-      "item_forked": "Item forked",
-      "item_exported": "Item exported",
-      "file_saved": "File saved",
-      "plugin_published": "Plugin version published",
-      "other": "Activity recorded"
+      "source_created": "Fonte adicionada",
+      "source_updated": "Origem atualizada",
+      "source_deleted": "Fonte removida",
+      "import_committed": "Item importado",
+      "source_synced": "Fonte sincronizada",
+      "update_applied": "Atualização aplicada",
+      "item_forked": "Item bifurcado",
+      "item_exported": "Item exportado",
+      "file_saved": "Arquivo salvo",
+      "plugin_published": "Versão do plugin publicada",
+      "other": "Atividade registrada"
     },
     "detail": {
-      "version": "Version {{version}}",
+      "version": "Versão {{version}}",
       "items_one": "{{count}} item",
-      "items_other": "{{count}} items",
-      "files_one": "{{count}} file",
-      "files_other": "{{count}} files",
-      "checked": "{{count}} checked",
-      "updates": "{{count}} with updates",
+      "items_other": "{{count}} itens",
+      "files_one": "{{count}} arquivo",
+      "files_other": "{{count}} arquivos",
+      "checked": "{{count}} verificados",
+      "updates": "{{count}} com atualizações",
       "path": "{{path}}",
       "size": "{{size}}"
     }
   },
   "quota": {
-    "label": "Usage",
-    "items": "Items",
-    "storage": "Storage",
-    "usage": "{{used}} of {{limit}}",
-    "usage_unlimited": "{{used}} used",
-    "warning": "Nearly full",
-    "full": "Limit reached"
+    "label": "Uso",
+    "items": "Itens",
+    "storage": "Armazenamento",
+    "usage": "{{used}} de {{limit}}",
+    "usage_unlimited": "{{used}} usados",
+    "warning": "Quase cheio",
+    "full": "Limite atingido"
   },
   "export": {
-    "bundle": "Download bundle",
-    "bundle_failed": "Couldn't prepare the download.",
-    "all": "Export all",
-    "all_failed": "Couldn't export the Hub."
+    "bundle": "Baixar pacote",
+    "bundle_failed": "Não foi possível preparar o download.",
+    "all": "Exportar tudo",
+    "all_failed": "Não foi possível exportar o Hub."
   },
   "list": {
-    "filters": "Filters",
-    "filter_source": "Source",
-    "filter_label": "Label",
+    "filters": "Filtros",
+    "filter_source": "Origem",
+    "filter_label": "Etiqueta",
     "filter_status": "Status",
-    "filter_usage": "In use",
+    "filter_usage": "Em uso",
     "status": {
-      "update_available": "Update available",
-      "scan_warning": "Scan warning",
-      "tracking": "Tracking source",
-      "forked": "Forked",
-      "manual": "Created here"
+      "update_available": "Atualização disponível",
+      "scan_warning": "Aviso de análise",
+      "tracking": "Acompanhando a fonte",
+      "forked": "Bifurcado",
+      "manual": "Criado aqui"
     },
     "usage": {
-      "used": "In use",
-      "unused": "Not in use"
+      "used": "Em uso",
+      "unused": "Sem uso"
     },
-    "clear": "Clear filters",
-    "count": "{{shown}} of {{total}}",
-    "sort_direction": "Sort direction",
-    "table_label": "Hub items"
+    "clear": "Limpar filtros",
+    "count": "{{shown}} de {{total}}",
+    "sort_direction": "Direção da ordenação",
+    "table_label": "Itens do Hub"
   }
 }

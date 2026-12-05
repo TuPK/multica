@@ -112,7 +112,7 @@
       "toast_cleared": "Nome da máquina limpo",
       "toast_failed": "Falha ao renomear a máquina"
     },
-    "managed_title": "Delegora machine"
+    "managed_title": "Máquina Delegora"
   },
   "health": {
     "online": {
@@ -720,23 +720,23 @@
     "duration_days": "{{days}}d {{hours}}h"
   },
   "quickstart": {
-    "action": "Quickstart",
-    "action_title": "Install Claude Code, team plugins and skills on this machine. Anything already present is skipped.",
-    "offline_title": "Start this machine's daemon to run quickstart.",
-    "start_failed": "Couldn't start quickstart. Try again.",
+    "action": "Início rápido",
+    "action_title": "Instale o Claude Code, plugins e skills da equipe nesta máquina. O que já existir é ignorado.",
+    "offline_title": "Inicie o daemon desta máquina para rodar o início rápido.",
+    "start_failed": "Não foi possível iniciar o início rápido. Tente novamente.",
     "status": {
-      "pending": "Waiting for the machine...",
-      "running": "Installing...",
-      "completed": "Done",
-      "failed": "Failed"
+      "pending": "Aguardando a máquina...",
+      "running": "Instalando...",
+      "completed": "Concluído",
+      "failed": "Falhou"
     },
     "step_status": {
-      "installed": "Installed",
-      "already_installed": "Already installed",
-      "failed": "Failed"
+      "installed": "Instalado",
+      "already_installed": "Já instalado",
+      "failed": "Falhou"
     },
-    "all_present": "Everything was already installed.",
-    "some_failed": "Some items failed. See the details below.",
-    "retry": "Retry"
+    "all_present": "Tudo já estava instalado.",
+    "some_failed": "Alguns itens falharam. Veja os detalhes abaixo.",
+    "retry": "Tentar novamente"
   }
 }

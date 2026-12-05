@@ -120,7 +120,7 @@
     "doc_comment": "Novo comentário em um documento",
     "doc_mentioned": "Mencionado em um documento",
     "blockers_done": "Tarefas aguardadas concluídas",
-    "brief_ready": "Brief ready"
+    "brief_ready": "Resumo pronto"
   },
   "labels": {
     "set_status_to": "Definiu o status para",
