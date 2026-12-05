@@ -42,7 +42,18 @@
     "rejected": "已拒绝。智能体会收到理由。",
     "reject_failed": "无法拒绝此操作。",
     "already_decided": "此操作已经处理过。",
-    "comment_approval": "在此问题下评论批准。第一行："
+    "comment_approval": "在此问题下评论批准。第一行：",
+    "state": {
+      "pending": "等待审批",
+      "approved": "已批准",
+      "rejected": "已拒绝",
+      "expired": "已过期",
+      "executed": "已执行",
+      "failed": "失败",
+      "withdrawn": "已撤回"
+    },
+    "decision_note": "决定说明",
+    "created": "创建于 {{when}}"
   },
   "batch": {
     "title": "{{count}} 个同类操作",
@@ -680,6 +691,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}} 项等待你批准"
+    "waiting": "{{count}} 项等待你批准",
+    "history": "操作记录",
+    "history_empty": "还没有操作"
   }
 }

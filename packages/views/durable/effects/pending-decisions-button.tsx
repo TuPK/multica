@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useIntents } from "@delegora/core/durable/intents";
 import { useWorkspaceId } from "@delegora/core/hooks";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@delegora/ui/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +12,7 @@ import {
 import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../../i18n";
 import { BOTTOM_BAR_ITEM_CLASS } from "../../layout/bottom-bar-styles";
-import { IntentCard } from "./intent-card";
+import { IntentDetailDialog } from "./intent-detail-dialog";
 import { useEffectsEnabled } from "./use-effects-enabled";
 
 /**
@@ -56,19 +55,7 @@ function PendingDecisionsMenu() {
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog
-        open={detail !== null}
-        onOpenChange={(next) => {
-          if (!next) setDetailId(null);
-        }}
-      >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{t(($) => $.intent.title)}</DialogTitle>
-          </DialogHeader>
-          {detail && <IntentCard intent={detail} onDecided={() => setDetailId(null)} />}
-        </DialogContent>
-      </Dialog>
+      <IntentDetailDialog intent={detail} onClose={() => setDetailId(null)} />
     </>
   );
 }

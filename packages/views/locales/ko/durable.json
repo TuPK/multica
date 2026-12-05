@@ -42,7 +42,18 @@
     "rejected": "거절했습니다. 에이전트에 사유가 전달됩니다.",
     "reject_failed": "이 작업을 거절하지 못했습니다.",
     "already_decided": "이 작업은 이미 결정되었습니다.",
-    "comment_approval": "이 이슈에 댓글로 승인. 첫 줄:"
+    "comment_approval": "이 이슈에 댓글로 승인. 첫 줄:",
+    "state": {
+      "pending": "승인 대기",
+      "approved": "승인됨",
+      "rejected": "거절됨",
+      "expired": "만료됨",
+      "executed": "실행됨",
+      "failed": "실패",
+      "withdrawn": "철회됨"
+    },
+    "decision_note": "결정 메모",
+    "created": "{{when}} 생성"
   },
   "batch": {
     "title": "같은 종류의 작업 {{count}}건",
@@ -680,6 +691,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}}건이 승인을 기다리고 있습니다"
+    "waiting": "{{count}}건이 승인을 기다리고 있습니다",
+    "history": "작업 기록",
+    "history_empty": "아직 작업이 없습니다"
   }
 }

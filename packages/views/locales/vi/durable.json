@@ -42,7 +42,18 @@
     "rejected": "Đã từ chối. Agent nhận được lý do.",
     "reject_failed": "Không từ chối được hành động này.",
     "already_decided": "Hành động này đã được quyết định.",
-    "comment_approval": "Duyệt bằng comment trên issue này, dòng đầu tiên:"
+    "comment_approval": "Duyệt bằng comment trên issue này, dòng đầu tiên:",
+    "state": {
+      "pending": "Chờ duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Đã từ chối",
+      "expired": "Hết hạn",
+      "executed": "Đã thực hiện",
+      "failed": "Lỗi",
+      "withdrawn": "Đã rút lại"
+    },
+    "decision_note": "Ghi chú quyết định",
+    "created": "Tạo {{when}}"
   },
   "batch": {
     "title": "{{count}} hành động cùng loại",
@@ -680,6 +691,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}} hành động đang chờ bạn duyệt"
+    "waiting": "{{count}} hành động đang chờ bạn duyệt",
+    "history": "Lịch sử hành động",
+    "history_empty": "Chưa có hành động nào"
   }
 }

@@ -42,7 +42,18 @@
     "rejected": "已拒絕。智慧代理會收到理由。",
     "reject_failed": "無法拒絕此操作。",
     "already_decided": "此操作已經處理過。",
-    "comment_approval": "在此議題下留言批准。第一行："
+    "comment_approval": "在此議題下留言批准。第一行：",
+    "state": {
+      "pending": "等待審批",
+      "approved": "已批准",
+      "rejected": "已拒絕",
+      "expired": "已過期",
+      "executed": "已執行",
+      "failed": "失敗",
+      "withdrawn": "已撤回"
+    },
+    "decision_note": "決定說明",
+    "created": "建立於 {{when}}"
   },
   "batch": {
     "title": "{{count}} 個同類操作",
@@ -680,6 +691,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}} 項等待你批准"
+    "waiting": "{{count}} 項等待你批准",
+    "history": "操作紀錄",
+    "history_empty": "還沒有操作"
   }
 }

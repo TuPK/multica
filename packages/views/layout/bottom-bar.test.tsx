@@ -38,6 +38,9 @@ vi.mock("../chat/components/chat-bar", () => ({ ChatBar: () => <div data-testid=
 vi.mock("../durable/effects/pending-decisions-button", () => ({
   PendingDecisionsButton: () => <div data-testid="pending-decisions" />,
 }));
+vi.mock("../durable/effects/intent-history-button", () => ({
+  IntentHistoryButton: () => <div data-testid="intent-history" />,
+}));
 
 function renderBar(pathname = "/acme/issues") {
   const adapter: NavigationAdapter = {

@@ -42,7 +42,18 @@
     "rejected": "Rechazada. El agente recibe el motivo.",
     "reject_failed": "No se pudo rechazar esta acción.",
     "already_decided": "Esta acción ya fue decidida.",
-    "comment_approval": "Aprobar con un comentario en este issue. Primera línea:"
+    "comment_approval": "Aprobar con un comentario en este issue. Primera línea:",
+    "state": {
+      "pending": "Pendiente de aprobación",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "expired": "Vencida",
+      "executed": "Ejecutada",
+      "failed": "Fallida",
+      "withdrawn": "Retirada"
+    },
+    "decision_note": "Nota de la decisión",
+    "created": "Creada {{when}}"
   },
   "batch": {
     "title": "{{count}} acciones del mismo tipo",
@@ -681,6 +692,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}} esperando tu aprobación"
+    "waiting": "{{count}} esperando tu aprobación",
+    "history": "Historial de acciones",
+    "history_empty": "Aún no hay acciones"
   }
 }

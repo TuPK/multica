@@ -42,7 +42,18 @@
     "rejected": "Rejected. The agent gets the reason.",
     "reject_failed": "Could not reject this action.",
     "already_decided": "This action was already decided.",
-    "comment_approval": "Approve by comment on this issue. First line:"
+    "comment_approval": "Approve by comment on this issue. First line:",
+    "state": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "executed": "Done",
+      "failed": "Failed",
+      "withdrawn": "Withdrawn"
+    },
+    "decision_note": "Decision note",
+    "created": "Created {{when}}"
   },
   "batch": {
     "title": "{{count}} actions of the same kind",
@@ -681,6 +692,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}} waiting for your approval"
+    "waiting": "{{count}} waiting for your approval",
+    "history": "Action history",
+    "history_empty": "No actions yet"
   }
 }

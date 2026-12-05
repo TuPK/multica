@@ -10,6 +10,7 @@ import { useIsGuest } from "@delegora/core/permissions";
 import { useIsMobile } from "@delegora/ui/hooks/use-mobile";
 import { ChatBar } from "../chat/components/chat-bar";
 import { isFloatingChatRouteSuppressed } from "../chat/floating-chat-visibility";
+import { IntentHistoryButton } from "../durable/effects/intent-history-button";
 import { PendingDecisionsButton } from "../durable/effects/pending-decisions-button";
 import { useT } from "../i18n";
 import { AppLink, useNavigation } from "../navigation";
@@ -105,6 +106,7 @@ export function AppBottomBar() {
       {!guest && (
         <div className="flex min-w-0 items-center gap-1">
           <PendingDecisionsButton />
+          <IntentHistoryButton />
           {showChat && <ChatBar />}
         </div>
       )}

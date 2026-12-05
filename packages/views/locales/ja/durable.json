@@ -42,7 +42,18 @@
     "rejected": "却下しました。エージェントに理由が伝わります。",
     "reject_failed": "このアクションを却下できませんでした。",
     "already_decided": "このアクションはすでに決定済みです。",
-    "comment_approval": "このissueへのコメントで承認。1行目:"
+    "comment_approval": "このissueへのコメントで承認。1行目:",
+    "state": {
+      "pending": "承認待ち",
+      "approved": "承認済み",
+      "rejected": "却下",
+      "expired": "期限切れ",
+      "executed": "実行済み",
+      "failed": "失敗",
+      "withdrawn": "取り下げ"
+    },
+    "decision_note": "判断の理由",
+    "created": "{{when}}に作成"
   },
   "batch": {
     "title": "同じ種類のアクション {{count}} 件",
@@ -680,6 +691,8 @@
     }
   },
   "bar": {
-    "waiting": "{{count}}件が承認を待っています"
+    "waiting": "{{count}}件が承認を待っています",
+    "history": "操作履歴",
+    "history_empty": "操作はまだありません"
   }
 }
