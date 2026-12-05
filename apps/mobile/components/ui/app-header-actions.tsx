@@ -1,7 +1,8 @@
 /**
  * Header utility buttons shared across primary tabs (Inbox / My Issues).
- * Provides two global actions on the right: search and create-issue. A
- * guest (MUL-9420) cannot create issues, so it gets search only.
+ * Provides two global actions on the right: search and create-issue. A guest
+ * (MUL-9420), a viewer and a blocked workspace cannot create issues, so they
+ * get search only.
  *
  * The workspace menu (global nav, workspace switcher, settings) is reached
  * via the "More" tab in the bottom bar.
@@ -37,7 +38,7 @@ export function HeaderActions() {
         onPress={onSearch}
         accessibilityLabel={t("common:actions.search")}
       />
-      {!guest && (
+      {canWrite && !guest && (
         <IconButton
           name="add"
           iconSize={24}

@@ -15,8 +15,9 @@
  *   project   →  issue/[id]/picker/project
  *   due_date  →  issue/[id]/picker/due-date
  *
- * `readOnly` (a guest, MUL-9420) renders the same chips without pickers and
- * drops the empty label / due-date placeholders, which only invite an edit.
+ * `readOnly` (a guest, MUL-9420), a viewer and a blocked workspace see the same
+ * chips without pickers and without the empty label / due-date placeholders,
+ * which only invite an edit.
  */
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -86,7 +87,7 @@ function formatDueDate(iso: string | null): string | null {
 
 export function AttributeRow({
   issue,
-  readOnly = false,
+  readOnly: guestReadOnly = false,
 }: {
   issue: Issue;
   readOnly?: boolean;
@@ -94,6 +95,7 @@ export function AttributeRow({
   const wsId = useWorkspaceStore((s) => s.currentWorkspaceId);
   const wsSlug = useWorkspaceStore((s) => s.currentWorkspaceSlug);
   const canWrite = useCanWrite(wsId);
+  const readOnly = guestReadOnly || !canWrite;
   const { getName } = useActorLookup();
   const { t } = useT("issues");
   // The chip shows the issue's own status, which may be a custom one — name
