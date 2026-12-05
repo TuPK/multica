@@ -26,7 +26,7 @@ import (
 	"github.com/TuPK/multica/server/internal/analytics"
 	"github.com/TuPK/multica/server/internal/attachmentpreview"
 	"github.com/TuPK/multica/server/internal/auth"
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/collab"
 	"github.com/TuPK/multica/server/internal/connectedapps"
 	"github.com/TuPK/multica/server/internal/daemonws"
@@ -609,7 +609,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 		// Wire the BusinessMetrics receiver into the cloud runtime client
 		// so every outbound Fleet/Gateway request feeds the
 		// delegora_cloudruntime_request_* histograms.
-		if client, ok := h.CloudRuntime.(*cloudruntime.Client); ok {
+		if client, ok := h.CloudClient.(*cloudclient.Client); ok {
 			client.SetRecorder(opts.BusinessMetrics)
 		}
 	}

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/middleware"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
@@ -113,7 +113,7 @@ func TestCloudBillingProxiesForwardCorrectly(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			proxy := &fakeCloudRuntimeProxy{
 				enabled: true,
-				resp: &cloudruntime.Response{
+				resp: &cloudclient.Response{
 					StatusCode: http.StatusOK,
 					Body:       []byte(`{"ok":true}`),
 				},
@@ -160,7 +160,7 @@ func TestCloudBillingProxiesForwardCorrectly(t *testing.T) {
 func TestGetCloudBillingCheckoutSession_AppendsSessionIDToPath(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusOK,
 			Body:       []byte(`{"order_id":"o","status":"credited"}`),
 		},
@@ -333,7 +333,7 @@ func TestCloudWorkspaceSubscriptionReadAndWritesUseScopedPaths(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			proxy := &fakeCloudRuntimeProxy{
 				enabled: true,
-				resp: &cloudruntime.Response{
+				resp: &cloudclient.Response{
 					StatusCode: tc.wantStatus,
 					Body:       []byte(`{"ok":true}`),
 				},
@@ -370,7 +370,7 @@ func TestCreateCloudWorkspaceSubscriptionCheckoutInjectsAuthoritativeWorkspaceAn
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusCreated,
 			Body:       []byte(`{"url":"https://checkout.stripe.test/session"}`),
 		},
@@ -481,7 +481,7 @@ func TestCreateCloudWorkspaceSubscriptionCheckoutAcceptsHeaderIdempotencyKey(t *
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusCreated,
 			Body:       []byte(`{"url":"https://checkout.stripe.test/session"}`),
 		},
@@ -510,7 +510,7 @@ func TestCreateCloudWorkspaceSubscriptionCheckoutAcceptsHeaderIdempotencyKey(t *
 
 func TestCloudWorkspaceSeatPurchaseForwardsOnlyAdditiveConfirmation(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusAccepted, Body: []byte(`{"status":"submitted"}`)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusAccepted, Body: []byte(`{"status":"submitted"}`)}}
 	useCloudRuntimeProxy(t, proxy)
 	req := withCloudSubscriptionWorkspace(newRequest(http.MethodPost, "/api/cloud-subscriptions/seats/purchases", map[string]any{
 		"workspace_id":              "00000000-0000-0000-0000-000000000001",
@@ -548,7 +548,7 @@ func TestCloudWorkspaceSeatPurchaseForwardsOnlyAdditiveConfirmation(t *testing.T
 
 func TestCloudWorkspaceSeatPurchasePreviewUsesAuthoritativePath(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{"resulting_seats":7}`)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{"resulting_seats":7}`)}}
 	useCloudRuntimeProxy(t, proxy)
 	req := withCloudSubscriptionWorkspace(newRequest(http.MethodPost, "/api/cloud-subscriptions/seats/purchase-preview", map[string]any{
 		"additional_seats": 10_001, "workspace_id": "00000000-0000-0000-0000-000000000002", "target_seats": 999,
@@ -715,7 +715,7 @@ func TestUpdateCloudWorkspaceBillingProfileForwardsTheAllowlistedBody(t *testing
 		t.Run(role, func(t *testing.T) {
 			proxy := &fakeCloudRuntimeProxy{
 				enabled: true,
-				resp:    &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{"account_kind":"business"}`)},
+				resp:    &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{"account_kind":"business"}`)},
 			}
 			useCloudRuntimeProxy(t, proxy)
 
@@ -768,7 +768,7 @@ func TestUpdateCloudWorkspaceBillingProfileForwardsTheAllowlistedBody(t *testing
 
 func TestUpdateCloudWorkspaceBillingProfileOmitsProfileFieldsTheClientDidNotSend(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{}`)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{}`)}}
 	useCloudRuntimeProxy(t, proxy)
 
 	req := withCloudSubscriptionWorkspace(newRequest(http.MethodPut, "/api/cloud-subscriptions/billing-profile",
@@ -900,7 +900,7 @@ func TestStripeWebhookForwardsRawBodyAndSignature(t *testing.T) {
 
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusOK,
 			Body:       []byte(`{"received":true}`),
 		},
@@ -980,7 +980,7 @@ func TestStripeWebhookMissingSignatureRejectedLocally(t *testing.T) {
 func TestStripeWebhookForwardsEmptyBody(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusBadRequest,
 			Body:       []byte(`{"error":"empty body"}`),
 		},

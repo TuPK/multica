@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
@@ -15,7 +15,7 @@ func TestCloudSubscriptionUsageProxiesPlatform(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp:    &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(platformUsageBody)},
+		resp:    &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(platformUsageBody)},
 	}
 	useCloudRuntimeProxy(t, proxy)
 

@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/testutil"
 )
@@ -21,7 +21,7 @@ func checkoutRequest(t *testing.T, body map[string]any) (*fakeCloudRuntimeProxy,
 	t.Helper()
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp:    &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{"url":"https://app.example.test/o"}`)},
+		resp:    &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{"url":"https://app.example.test/o"}`)},
 	}
 	useCloudRuntimeProxy(t, proxy)
 	req := newRequest(http.MethodPost, "/api/cloud-subscriptions/checkout-sessions", body)
@@ -273,7 +273,7 @@ func instructionsProxy(orders map[string]paymentInstructionsJSON) *fakeCloudRunt
 	if err != nil {
 		panic(err)
 	}
-	return &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: body}}
+	return &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: body}}
 }
 
 func TestWorkspaceOrderPaymentInstructionsComeFromThePlatformOnly(t *testing.T) {
@@ -305,14 +305,14 @@ func TestWorkspaceOrderPaymentInstructionsComeFromThePlatformOnly(t *testing.T) 
 	}
 
 	// A failing platform: the order still renders, with empty instructions.
-	useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusBadGateway, Body: []byte(`{}`)}})
+	useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusBadGateway, Body: []byte(`{}`)}})
 	if got := get(pending); got.ID != pending || got.PaymentInstructions != (paymentInstructionsJSON{}) {
 		t.Errorf("platform error: %+v", got)
 	}
 
 	// A body that is not the expected JSON reads as empty instructions too.
 	for _, body := range []string{`not json`, `{"orders":"x"}`} {
-		useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(body)}})
+		useCloudRuntimeProxy(t, &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(body)}})
 		if got := get(pending); got.ID != pending || got.PaymentInstructions != (paymentInstructionsJSON{}) {
 			t.Errorf("malformed body %q: %+v", body, got.PaymentInstructions)
 		}

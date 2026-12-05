@@ -15,7 +15,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 )
 
 // These tests are Delegora's half of the contract with the platform service
@@ -333,7 +333,7 @@ func TestPlatformPricesFixtureThroughTheCloudClient(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	resp, err := cloudruntime.NewClient(cloudruntime.Config{BaseURL: srv.URL}).Do(context.Background(), cloudruntime.Request{
+	resp, err := cloudclient.NewClient(cloudclient.Config{BaseURL: srv.URL}).Do(context.Background(), cloudclient.Request{
 		Method: http.MethodGet, Path: "/api/v1/subscriptions/" + ws + "/prices", UserID: user, Op: "billing",
 	})
 	if err != nil {

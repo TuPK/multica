@@ -1,4 +1,4 @@
-package cloudruntime
+package cloudclient
 
 import (
 	"bytes"
@@ -26,7 +26,7 @@ var (
 // outbound request without taking a hard dependency on the metrics package.
 // A nil recorder is safely no-op'd.
 type RequestRecorder interface {
-	RecordCloudRuntimeRequest(op, status string, durationSeconds float64)
+	RecordCloudRequest(op, status string, durationSeconds float64)
 }
 
 type Config struct {
@@ -113,12 +113,12 @@ func (c *Client) Do(ctx context.Context, req Request) (*Response, error) {
 		return nil, ErrDisabled
 	}
 
-	op := inferCloudRuntimeOp(req.Op, req.Method, req.Path)
+	op := inferCloudOp(req.Op, req.Method, req.Path)
 	start := time.Now()
 	resp, err := c.doInner(ctx, req)
 	if c.recorder != nil {
 		status := requestStatusBucket(resp, err)
-		c.recorder.RecordCloudRuntimeRequest(op, status, time.Since(start).Seconds())
+		c.recorder.RecordCloudRequest(op, status, time.Since(start).Seconds())
 	}
 	return resp, err
 }
@@ -194,10 +194,10 @@ func (c *Client) doInner(ctx context.Context, req Request) (*Response, error) {
 	}, nil
 }
 
-// inferCloudRuntimeOp returns the symbolic op label for the request metric.
+// inferCloudOp returns the symbolic op label for the request metric.
 // Callers may pin Request.Op explicitly; otherwise the bucket is derived
 // from the path so existing call sites don't need to change.
-func inferCloudRuntimeOp(op, method, path string) string {
+func inferCloudOp(op, method, path string) string {
 	op = strings.ToLower(strings.TrimSpace(op))
 	if op != "" {
 		return op

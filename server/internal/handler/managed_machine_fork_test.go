@@ -12,7 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/entitlement/entitlementtest"
 	"github.com/TuPK/multica/server/internal/featureflags"
@@ -28,12 +28,12 @@ type fakeFleet struct {
 	nodes   map[string]string // workspace id -> node status
 	posts   int               // create requests received
 	creates int               // nodes actually made
-	last    cloudruntime.Request
+	last    cloudclient.Request
 
 	// status is the status a new node gets (default launching).
 	status string
 	// reply, when set, answers every request instead of the node logic.
-	reply *cloudruntime.Response
+	reply *cloudclient.Response
 	err   error
 }
 
@@ -43,7 +43,7 @@ func newFakeFleet() *fakeFleet {
 
 func (f *fakeFleet) Enabled() bool { return true }
 
-func (f *fakeFleet) Do(_ context.Context, req cloudruntime.Request) (*cloudruntime.Response, error) {
+func (f *fakeFleet) Do(_ context.Context, req cloudclient.Request) (*cloudclient.Response, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.posts++
@@ -65,11 +65,11 @@ func (f *fakeFleet) Do(_ context.Context, req cloudruntime.Request) (*cloudrunti
 		code = http.StatusCreated
 	}
 	out, _ := json.Marshal(map[string]any{"id": "node-" + body.WorkspaceID, "status": f.nodes[body.WorkspaceID]})
-	return &cloudruntime.Response{StatusCode: code, Header: http.Header{}, Body: out}, nil
+	return &cloudclient.Response{StatusCode: code, Header: http.Header{}, Body: out}, nil
 }
 
-func fleetReply(status int, body string) *cloudruntime.Response {
-	return &cloudruntime.Response{StatusCode: status, Header: http.Header{}, Body: []byte(body)}
+func fleetReply(status int, body string) *cloudclient.Response {
+	return &cloudclient.Response{StatusCode: status, Header: http.Header{}, Body: []byte(body)}
 }
 
 func managedMachineEntitlement(entitled bool) *entitlementtest.Stub {
@@ -85,13 +85,13 @@ func managedMachineEntitlement(entitled bool) *entitlementtest.Stub {
 
 // managedMachineHandler is the shared test handler with the managed_machine
 // flag, the plan entitlement and the Fleet client set.
-func managedMachineHandler(flagOn, entitled bool, fleet cloudRuntimeProxy) *Handler {
+func managedMachineHandler(flagOn, entitled bool, fleet cloudProxy) *Handler {
 	h := *testHandler
 	p := featureflag.NewStaticProvider()
 	p.Set(featureflags.ManagedMachine, featureflag.Rule{Default: flagOn})
 	h.FeatureFlags = featureflag.NewService(p)
 	h.Entitlements = managedMachineEntitlement(entitled)
-	h.CloudRuntime = fleet
+	h.CloudClient = fleet
 	return &h
 }
 
@@ -314,7 +314,7 @@ func TestManagedMachineEnsureFleetAnswers(t *testing.T) {
 	})
 	t.Run("fleet not configured", func(t *testing.T) {
 		h := managedMachineHandler(true, true, nil)
-		h.CloudRuntime = nil
+		h.CloudClient = nil
 		if code, got, body := callEnsure(t, h); code != http.StatusOK || got.Status != "unavailable" {
 			t.Fatalf("no fleet: %d %s, want 200 unavailable", code, body)
 		}

@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/entitlement"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/logger"
@@ -94,20 +94,20 @@ func (h *Handler) EnsureManagedMachine(w http.ResponseWriter, r *http.Request) {
 		writeManagedMachine(w, managedMachineUnavailable, managedMachineReasonNotEntitled)
 		return
 	}
-	if h.CloudRuntime == nil || !h.CloudRuntime.Enabled() {
+	if h.CloudClient == nil || !h.CloudClient.Enabled() {
 		writeManagedMachine(w, managedMachineUnavailable, managedMachineReasonNotConfigured)
 		return
 	}
 
 	// One Fleet request per call. workspace_id is required by the Fleet.
 	body, _ := json.Marshal(map[string]string{"workspace_id": workspaceID.String()})
-	resp, err := h.CloudRuntime.Do(r.Context(), cloudruntime.Request{
+	resp, err := h.CloudClient.Do(r.Context(), cloudclient.Request{
 		Method:    http.MethodPost,
 		Path:      "/api/v1/nodes",
 		Query:     url.Values{},
 		Body:      body,
 		UserID:    userID,
-		RequestID: cloudRuntimeRequestID(r),
+		RequestID: cloudRequestID(r),
 	})
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -129,7 +129,7 @@ func (h *Handler) EnsureManagedMachine(w http.ResponseWriter, r *http.Request) {
 // readManagedMachineFleetReply turns the Fleet's answer to a create request
 // into the response status and reason. forbidden is true when the Fleet refused
 // the caller; the caller then answers 403.
-func readManagedMachineFleetReply(resp *cloudruntime.Response) (status, reason string, forbidden bool) {
+func readManagedMachineFleetReply(resp *cloudclient.Response) (status, reason string, forbidden bool) {
 	if resp == nil {
 		return managedMachineUnavailable, managedMachineReasonFleet, false
 	}

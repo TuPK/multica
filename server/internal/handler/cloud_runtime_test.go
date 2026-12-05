@@ -9,13 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 )
 
 type fakeCloudRuntimeProxy struct {
 	enabled bool
-	req     cloudruntime.Request
-	resp    *cloudruntime.Response
+	req     cloudclient.Request
+	resp    *cloudclient.Response
 	err     error
 	called  bool
 }
@@ -24,7 +24,7 @@ func (f *fakeCloudRuntimeProxy) Enabled() bool {
 	return f.enabled
 }
 
-func (f *fakeCloudRuntimeProxy) Do(ctx context.Context, req cloudruntime.Request) (*cloudruntime.Response, error) {
+func (f *fakeCloudRuntimeProxy) Do(ctx context.Context, req cloudclient.Request) (*cloudclient.Response, error) {
 	f.called = true
 	f.req = req
 	if f.err != nil {
@@ -33,12 +33,12 @@ func (f *fakeCloudRuntimeProxy) Do(ctx context.Context, req cloudruntime.Request
 	return f.resp, nil
 }
 
-func useCloudRuntimeProxy(t *testing.T, proxy cloudRuntimeProxy) {
+func useCloudRuntimeProxy(t *testing.T, proxy cloudProxy) {
 	t.Helper()
 
-	prevProxy := testHandler.CloudRuntime
-	testHandler.CloudRuntime = proxy
-	t.Cleanup(func() { testHandler.CloudRuntime = prevProxy })
+	prevProxy := testHandler.CloudClient
+	testHandler.CloudClient = proxy
+	t.Cleanup(func() { testHandler.CloudClient = prevProxy })
 }
 
 // TestCreateCloudRuntimeNodeForwardsBody is the post-MUL-2671 happy
@@ -50,7 +50,7 @@ func useCloudRuntimeProxy(t *testing.T, proxy cloudRuntimeProxy) {
 func TestCreateCloudRuntimeNodeForwardsBody(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusCreated,
 			Header:     http.Header{"X-Request-Id": []string{"fleet-request-id"}},
 			Body:       []byte(`{"status":"launching"}`),
@@ -106,7 +106,7 @@ func TestCloudRuntimeDisabledReturnsForbidden(t *testing.T) {
 func TestListCloudRuntimeNodesForwardsQuery(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusOK,
 			Body:       []byte(`[]`),
 		},
@@ -135,7 +135,7 @@ func TestListCloudRuntimeNodesForwardsQuery(t *testing.T) {
 func TestCloudRuntimeNonJSONResponseIsWrapped(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusBadGateway,
 			Body:       []byte("fleet failed\n"),
 		},
@@ -161,7 +161,7 @@ func TestCloudRuntimeNonJSONResponseIsWrapped(t *testing.T) {
 func TestCloudRuntimeEmptyResponseKeepsStatus(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusNoContent,
 			Body:       nil,
 		},
@@ -184,14 +184,14 @@ func TestCloudRuntimeEmptyResponseKeepsStatus(t *testing.T) {
 func TestCreateCloudRuntimeNodeRejectsLargeBody(t *testing.T) {
 	proxy := &fakeCloudRuntimeProxy{
 		enabled: true,
-		resp: &cloudruntime.Response{
+		resp: &cloudclient.Response{
 			StatusCode: http.StatusCreated,
 			Body:       []byte(`{"status":"launching"}`),
 		},
 	}
 	useCloudRuntimeProxy(t, proxy)
 
-	body := bytes.NewReader(bytes.Repeat([]byte("a"), maxCloudRuntimeRequestBodySize+1))
+	body := bytes.NewReader(bytes.Repeat([]byte("a"), maxCloudRequestBodySize+1))
 	req := httptest.NewRequest(http.MethodPost, "/api/cloud-runtime/nodes", body)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-User-ID", testUserID)

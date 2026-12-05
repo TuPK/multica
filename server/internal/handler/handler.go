@@ -21,7 +21,7 @@ import (
 	"github.com/TuPK/multica/server/internal/agentsecret"
 	"github.com/TuPK/multica/server/internal/analytics"
 	"github.com/TuPK/multica/server/internal/auth"
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/collab"
 	"github.com/TuPK/multica/server/internal/connectedapps"
 	"github.com/TuPK/multica/server/internal/daemonws"
@@ -188,9 +188,9 @@ type Config struct {
 	GitExtraCACerts []byte
 }
 
-type cloudRuntimeProxy interface {
+type cloudProxy interface {
 	Enabled() bool
-	Do(ctx context.Context, req cloudruntime.Request) (*cloudruntime.Response, error)
+	Do(ctx context.Context, req cloudclient.Request) (*cloudclient.Response, error)
 }
 
 type RuntimeProfileRefreshNotifier interface {
@@ -332,7 +332,7 @@ type Handler struct {
 	WebhookAbsoluteIPRateLimiter WebhookRateLimiter
 	InvitationRateLimiters       InvitationRateLimiters
 	WebhookDeliveryWorker        *WebhookDeliveryWorker
-	CloudRuntime                 cloudRuntimeProxy
+	CloudClient                 cloudProxy
 	// Test-only HTTP override; nil uses the default client in production.
 	googleOAuthHTTPClient *http.Client
 	// Optional overrides for per-email verification code lockout policy. Zero
@@ -621,7 +621,7 @@ func New(queries *db.Queries, txStarter txStarter, hub *realtime.Hub, bus *event
 		WebhookIPRateLimiter:          NewMemoryWebhookIPRateLimiter(DefaultWebhookIPRateLimit()),
 		WebhookAbsoluteIPRateLimiter:  NewMemoryWebhookAbsoluteIPRateLimiter(DefaultWebhookAbsoluteIPRateLimit()),
 		InvitationRateLimiters:        NewMemoryInvitationRateLimiters(DefaultInvitationRateLimits()),
-		CloudRuntime: cloudruntime.NewClient(cloudruntime.Config{
+		CloudClient: cloudclient.NewClient(cloudclient.Config{
 			BaseURL: cfg.CloudURL,
 			Timeout: cfg.CloudTimeout,
 		}),

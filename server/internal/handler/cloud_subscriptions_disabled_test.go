@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
@@ -65,8 +65,8 @@ func TestCloudSubscriptionRoutesAnswerAlikeWithoutCloudURL(t *testing.T) {
 		return answer{w.Code, body.Code}
 	}
 
-	proxies := map[string]cloudRuntimeProxy{
-		"empty client":   cloudruntime.NewClient(cloudruntime.Config{}),
+	proxies := map[string]cloudProxy{
+		"empty client":   cloudclient.NewClient(cloudclient.Config{}),
 		"disabled proxy": &fakeCloudRuntimeProxy{enabled: false},
 		"no proxy":       nil,
 	}

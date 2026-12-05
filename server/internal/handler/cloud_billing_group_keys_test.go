@@ -9,7 +9,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/TuPK/multica/platform-management/workspacestate"
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/membergroup"
 	"github.com/TuPK/multica/server/internal/middleware"
@@ -139,7 +139,7 @@ func newBillingKeyEnv(t *testing.T, outer ...func(http.Handler) http.Handler) *b
 	t.Helper()
 	e := newMGEnv(t)
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{"ok":true}`)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{"ok":true}`)}}
 	useCloudRuntimeProxy(t, proxy)
 	e.router = billingKeyRouter(testHandler.Queries, outer...)
 	// The order rows go before the workspace does.
@@ -324,7 +324,7 @@ func TestBillingGroupMemberRefusedWhileSuspendedOrPendingDeletion(t *testing.T) 
 func TestBillingProfileReadReturnsTheProxiedBodyWithoutVerifiedBy(t *testing.T) {
 	e := newBillingKeyEnv(t)
 	body := `{"account_kind":"business","legal_name":"Acme Co","tax_code":"0123456789","address":"1 Main St","invoice_email":"ap@acme.test","verified":true}`
-	e.proxy.resp = &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(body)}
+	e.proxy.resp = &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(body)}
 	e.groupWith([]string{membergroup.KeyBillingView}, e.member)
 	rt := billingKeyRoute{key: membergroup.KeyBillingView, method: http.MethodGet, path: "/api/cloud-subscriptions/billing-profile"}
 	got := e.call(rt, e.member)

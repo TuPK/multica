@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/featureflags"
 )
 
@@ -70,7 +70,7 @@ func TestCloudSubscriptionPlanChangeRoutesUseScopedPaths(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{"ok":true}`)}}
+			proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{"ok":true}`)}}
 			useCloudRuntimeProxy(t, proxy)
 
 			req := withCloudSubscriptionWorkspace(newRequest(tc.method, tc.path, tc.body), tc.role)
@@ -162,7 +162,7 @@ func TestCloudSubscriptionPlanChangeValidatesLocally(t *testing.T) {
 func TestCloudSubscriptionPlanChangeRoleChecks(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
 
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusOK, Body: []byte(`{}`)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusOK, Body: []byte(`{}`)}}
 	useCloudRuntimeProxy(t, proxy)
 	for _, role := range []string{"member", "viewer"} {
 		req := withCloudSubscriptionWorkspace(newRequest(http.MethodPost, "/api/cloud-subscriptions/cancel", nil), role)
@@ -191,7 +191,7 @@ func TestCloudSubscriptionCancelPassesTheRefusalThrough(t *testing.T) {
 	withFeatureFlag(t, testHandler, featureflags.BillingWorkspaceSubscriptions, true)
 
 	body := `{"error":"only an active or trialing subscription can be cancelled","code":"subscription_not_cancelable"}`
-	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudruntime.Response{StatusCode: http.StatusConflict, Body: []byte(body)}}
+	proxy := &fakeCloudRuntimeProxy{enabled: true, resp: &cloudclient.Response{StatusCode: http.StatusConflict, Body: []byte(body)}}
 	useCloudRuntimeProxy(t, proxy)
 	req := withCloudSubscriptionWorkspace(newRequest(http.MethodPost, "/api/cloud-subscriptions/cancel", nil), "owner")
 	req.Header.Set(idempotencyKeyHeader, "cancel-409")

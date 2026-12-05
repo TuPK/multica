@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgtype"
 
-	"github.com/TuPK/multica/server/internal/cloudruntime"
+	"github.com/TuPK/multica/server/internal/cloudclient"
 	"github.com/TuPK/multica/server/internal/logger"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
@@ -44,14 +44,14 @@ func (h *Handler) paymentInstructionsFor(r *http.Request, workspaceUUID pgtype.U
 		}
 	}
 	userID := requestUserID(r)
-	if !pending || userID == "" || h.CloudRuntime == nil || !h.CloudRuntime.Enabled() {
+	if !pending || userID == "" || h.CloudClient == nil || !h.CloudClient.Enabled() {
 		return nil
 	}
-	resp, err := h.CloudRuntime.Do(r.Context(), cloudruntime.Request{
+	resp, err := h.CloudClient.Do(r.Context(), cloudclient.Request{
 		Method:    http.MethodGet,
 		Path:      "/api/v1/subscriptions/" + uuidToString(workspaceUUID) + "/payment-instructions",
 		UserID:    userID,
-		RequestID: cloudRuntimeRequestID(r),
+		RequestID: cloudRequestID(r),
 		Op:        "billing",
 	})
 	if err != nil {
