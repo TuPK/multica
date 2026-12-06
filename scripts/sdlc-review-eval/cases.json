@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Seed set. Bugs come from this repository's history: the commit that introduced the bug is the reviewed change, and the answer key is the fix that later corrected it. Two bugs and one control are too few to measure recall; grow the set (see README.md) before reading any number as a rate.",
+  "note": "Bugs come from this repository's history: the commit that introduced the bug is the reviewed change (head), its parent is base, and fixedBy is the later fix that corrected it. Each bug case was picked because `git blame` on the fix's removed lines points at the head commit. Controls are merged commits with no revert and no fix to their files in the 30 days after them. Twelve bugs and six controls: read recall as a rate only with the full set; see README.md.",
   "cases": [
     {
       "id": "group-name-in-audit",
@@ -25,6 +25,116 @@
       "fixedBy": "efca4f429"
     },
     {
+      "id": "stop-stack-misses-listeners",
+      "split": "tuning",
+      "kind": "bug",
+      "base": "2ed661934^",
+      "head": "2ed661934",
+      "files": ["scripts/stop-stack.sh"],
+      "keywords": ["lsof", "working directory"],
+      "answer": "make stop finds listening processes only through lsof and matches stack processes only by command line, so a next start run with relative arguments, or on a socket lsof misses, keeps running. The script reads ss first on Linux and also matches processes by working directory.",
+      "fixedBy": "b986d08f7"
+    },
+    {
+      "id": "dev-skips-install-when-node-modules-exists",
+      "split": "fixed",
+      "kind": "bug",
+      "base": "abe005b40^",
+      "head": "abe005b40",
+      "files": ["scripts/dev.sh"],
+      "keywords": ["node_modules", "pnpm install"],
+      "answer": "make dev runs pnpm install only when node_modules is missing, so a node_modules left half-linked by an earlier install passes the check and fails at pnpm dev:web. The script now always runs pnpm install.",
+      "fixedBy": "8d64f9699"
+    },
+    {
+      "id": "codebuddy-cumulative-usage-on-resume",
+      "split": "fixed",
+      "kind": "bug",
+      "base": "c26da76c4^",
+      "head": "c26da76c4",
+      "files": ["server/pkg/agent/codebuddy.go"],
+      "keywords": ["resume", "cumulative"],
+      "answer": "On a resumed CodeBuddy session the usage fallback reports the session's cumulative totals as one run's usage, so resumed runs are counted again. The fix ignores the result's usage when the run resumes a session.",
+      "fixedBy": "010f65f49"
+    },
+    {
+      "id": "tab-click-lost-to-stray-pointermove",
+      "split": "tuning",
+      "kind": "bug",
+      "base": "b743db35a^",
+      "head": "b743db35a",
+      "files": ["apps/desktop/src/renderer/src/components/tab-bar.tsx"],
+      "keywords": ["pointermove", "drag"],
+      "answer": "A press on a tab followed by a pointermove far from the press is treated as a drag, so the click that should activate the tab is lost. The fix keeps tab clicks working when a stray pointermove arrives.",
+      "fixedBy": "e72045893"
+    },
+    {
+      "id": "intake-assignment-run-never-starts",
+      "split": "tuning",
+      "kind": "bug",
+      "base": "dda5cb43b^",
+      "head": "dda5cb43b",
+      "files": ["server/internal/handler/issue_workflow_entry.go"],
+      "keywords": ["intake", "stale"],
+      "answer": "An assignment run queued while its issue sits on an intake step with no handler is judged stale and never starts, because the staleness check ignores the step the run was stamped with.",
+      "fixedBy": "e6435bccf"
+    },
+    {
+      "id": "windows-arm64-channel-allows-downgrade",
+      "split": "fixed",
+      "kind": "bug",
+      "base": "3f98ada54^",
+      "head": "3f98ada54",
+      "files": ["apps/desktop/src/main/updater.ts"],
+      "keywords": ["downgrade"],
+      "answer": "On Windows arm64 the updater selects the arm64 update channel without turning downgrades off, so the updater can install an older release.",
+      "fixedBy": "44f5346e1"
+    },
+    {
+      "id": "blue-white-dark-mode-palette",
+      "split": "tuning",
+      "kind": "bug",
+      "base": "ea7b9ba8d^",
+      "head": "ea7b9ba8d",
+      "files": ["packages/core/appearance/built-in-themes.ts"],
+      "keywords": ["blue white", "dark"],
+      "answer": "The Blue White built-in theme keeps the default palette in dark mode, so its own colors apply only in light mode. The fix gives both modes the one Blue White palette.",
+      "fixedBy": "c77b7c682"
+    },
+    {
+      "id": "sidebar-issue-row-title-tooltip",
+      "split": "tuning",
+      "kind": "bug",
+      "base": "4dd9df8b9^",
+      "head": "4dd9df8b9",
+      "files": ["packages/views/layout/panels/sidebar-tree.tsx"],
+      "keywords": ["tooltip"],
+      "answer": "Each sidebar issue row wraps its title in a tooltip, so every row in the sidebar tree shows a title tooltip. The fix removes the tooltip from sidebar issue rows.",
+      "fixedBy": "2d2ec694f"
+    },
+    {
+      "id": "unmoved-run-judged-by-issue-write",
+      "split": "fixed",
+      "kind": "bug",
+      "base": "7db70420b^",
+      "head": "7db70420b",
+      "files": ["server/internal/handler/issue_unmoved_run.go"],
+      "keywords": ["unmoved", "updated"],
+      "answer": "reconcileUnmovedWorkflowRun treats any issue write after the run started as proof that the run moved the issue, so a run that leaves the issue in its starting step is not re-run. The fix compares the run's starting workflow step with the issue's current status.",
+      "fixedBy": "7b4a6aac6"
+    },
+    {
+      "id": "dev-origins-keep-port",
+      "split": "fixed",
+      "kind": "bug",
+      "base": "a7afd4b95^",
+      "head": "a7afd4b95",
+      "files": ["apps/web/next.config.ts"],
+      "keywords": ["hostname", "port"],
+      "answer": "allowedDevOrigins is built from URL.host, which includes the port, where the dev server needs the hostname alone. The fix uses URL.hostname.",
+      "fixedBy": "3b81f42f7"
+    },
+    {
       "id": "clean-tooltip-change",
       "split": "control",
       "kind": "control",
@@ -33,6 +143,56 @@
       "files": [],
       "keywords": [],
       "answer": "No bug. Merged, never reverted, and no later fix touched its files."
+    },
+    {
+      "id": "clean-inbox-pane-width",
+      "split": "control",
+      "kind": "control",
+      "base": "972323d2fa^",
+      "head": "972323d2fa",
+      "files": [],
+      "keywords": [],
+      "answer": "No bug. Merged, never reverted, and no fix touched its files in the 30 days after it."
+    },
+    {
+      "id": "clean-canonical-id-request",
+      "split": "control",
+      "kind": "control",
+      "base": "9c732c47c5^",
+      "head": "9c732c47c5",
+      "files": [],
+      "keywords": [],
+      "answer": "No bug. Merged, never reverted, and no fix touched its files in the 30 days after it."
+    },
+    {
+      "id": "clean-skill-import-uuid",
+      "split": "control",
+      "kind": "control",
+      "base": "21ff178ac0^",
+      "head": "21ff178ac0",
+      "files": [],
+      "keywords": [],
+      "answer": "No bug. Merged, never reverted, and no fix touched its files in the 30 days after it."
+    },
+    {
+      "id": "clean-lark-ws-proxy",
+      "split": "control",
+      "kind": "control",
+      "base": "2c0f6edca8^",
+      "head": "2c0f6edca8",
+      "files": [],
+      "keywords": [],
+      "answer": "No bug. Merged, never reverted, and no fix touched its files in the 30 days after it."
+    },
+    {
+      "id": "clean-run-confirm-chord",
+      "split": "control",
+      "kind": "control",
+      "base": "1251cbca0b^",
+      "head": "1251cbca0b",
+      "files": [],
+      "keywords": [],
+      "answer": "No bug. Merged, never reverted, and no fix touched its files in the 30 days after it."
     }
   ]
 }
