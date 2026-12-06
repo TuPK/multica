@@ -71,18 +71,19 @@ func parseCommentDecision(content string) (intentID, ref string, ok bool) {
 
 // commentApprovalWords are how a person approves in their own words, in Vietnamese and English.
 // A word counts only as a whole word, so "disapprove" is not "approve".
-var commentApprovalWords = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(duyệt|duyet|approve|đồng ý|dong y|làm đi|lam di|cứ làm|cu lam|go ahead|lgtm)(?:[^\p{L}]|$)`)
+var commentApprovalWords = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(duyệt|duyet|approve|đồng ý|dong y|làm đi|lam di|cứ làm|cu lam|cho phép|cho phep|go ahead|lgtm)(?:[^\p{L}]|$)`)
 
-// commentRefusalWords make a comment that mentions an approval word still not an approval:
-// the person refuses, hesitates or asks.
-var commentRefusalWords = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(không|khong|chưa|chua|đừng|dừng|khoan|từ chối|tu choi|reject|hold|wait|don't|dont|not|no)(?:[^\p{L}]|$)`)
+// commentRefusalNearApproval finds a refusal word that stands next to an approval word: at most two
+// words apart, in one clause. "không duyệt" and "duyệt nhưng đừng" refuse; "cho phép bạn push, …
+// và không hỏi lại nữa" does not, since the "không" belongs to another clause.
+var commentRefusalNearApproval = regexp.MustCompile(`(?i)(?:^|[^\p{L}])(?:(duyệt|duyet|approve|đồng ý|dong y|làm đi|lam di|cứ làm|cu lam|cho phép|cho phep|go ahead|lgtm)(?:[ \t]+\p{L}+){0,2}[ \t]+(không|khong|chưa|chua|đừng|dừng|khoan|từ chối|tu choi|reject|hold|wait|don't|dont|not|no)|(không|khong|chưa|chua|đừng|dừng|khoan|từ chối|tu choi|reject|hold|wait|don't|dont|not|no)(?:[ \t]+\p{L}+){0,2}[ \t]+(duyệt|duyet|approve|đồng ý|dong y|làm đi|lam di|cứ làm|cu lam|cho phép|cho phep|go ahead|lgtm))(?:[^\p{L}]|$)`)
 
-// isCommentApproval reads a comment as an approval: it carries an approval word and no
-// refusal word and asks nothing. It says what the comment means, not what it approves; the
+// isCommentApproval reads a comment as an approval: it carries an approval word, no refusal word
+// beside one, and asks nothing. It says what the comment means, not what it approves; the
 // caller checks the action the comment is about.
 func isCommentApproval(content string) bool {
 	return commentApprovalWords.MatchString(content) &&
-		!commentRefusalWords.MatchString(content) &&
+		!commentRefusalNearApproval.MatchString(content) &&
 		!strings.Contains(content, "?")
 }
 
@@ -163,7 +164,7 @@ func (h *Handler) approveWaitingIntentFromComment(ctx context.Context, issue db.
 	}
 	switch len(waiting) {
 	case 0:
-		refuse("Chưa duyệt: lúc comment này không có hành động nào đang chờ trên issue. Nếu hành động được khai báo sau, hãy comment lại.")
+		refuse(h.nothingWaitingReply(ctx, issue.WorkspaceID, authorID))
 		return
 	case 1:
 	default:

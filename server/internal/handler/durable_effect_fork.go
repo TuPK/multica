@@ -181,10 +181,12 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not record the declared action")
 		return
 	}
-	// A rehearsed declaration becomes an intent the person decides on. The platform
-	// does not run it: the decision goes back to the agent (durable spec 5.2).
+	// A held declaration (confirm or rehearse) becomes an intent the person decides on. The
+	// platform does not run it: the decision goes back to the agent (durable spec 5.2). A
+	// confirm hold with no intent would wait on a decision nobody can make.
 	var intentID *string
-	if ticket.Decision == connectedapps.PolicyRehearse && h.durable.Intents != nil {
+	if (ticket.Decision == connectedapps.PolicyRehearse || ticket.Decision == connectedapps.PolicyConfirm) && h.durable.Intents != nil {
+		cutoff := h.standingApprovalCutoff(r.Context(), in.WS, in.IssueID, in.Target)
 		id, err := h.durable.Intents.Rehearse(r.Context(), ticket.EventID, in, declaredCall(ref), req.Rationale)
 		if err != nil {
 			slog.Error("declare effect: rehearse", "error", err)
@@ -193,6 +195,15 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		}
 		s := util.UUIDToString(id)
 		intentID = &s
+		// An owner's approval written before this declaration, with nothing waiting then, carries
+		// over: the agent runs the action now, as it would after approving it in the Inbox.
+		if it, err := h.Queries.GetEffectIntent(r.Context(), db.GetEffectIntentParams{ID: id, WorkspaceID: in.WS}); err == nil &&
+			h.applyStandingApproval(r.Context(), in.WS, it, cutoff) {
+			if open, _, err := h.durable.Intents.ReuseOpenDeclaration(r.Context(), in, declaredCall(ref)); err == nil {
+				writeJSON(w, http.StatusOK, h.openDeclarationResponse(r.Context(), open))
+				return
+			}
+		}
 	}
 	writeJSON(w, http.StatusOK, DeclareEffectResponse{
 		EventID:  util.UUIDToString(ticket.EventID),

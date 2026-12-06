@@ -116,7 +116,7 @@ func runEffectDeclare(cmd *cobra.Command, _ []string) error {
 	if err := cli.PrintJSON(os.Stdout, out); err != nil {
 		return err
 	}
-	if intentID, _ := out["intent_id"].(string); decision == "rehearse" && intentID != "" {
+	if intentID, _ := out["intent_id"].(string); (decision == "rehearse" || decision == "confirm") && intentID != "" {
 		printDecisionHint(os.Stderr, intentID, strings.TrimSpace(ref))
 	}
 	if code := effectExitCode(decision); code != effectExitAllow {
