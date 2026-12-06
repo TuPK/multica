@@ -2748,6 +2748,16 @@
           "path": "docs/specs/upstream-sync/audit-tools/lost_audit.py"
         }
       ]
+    },
+    {
+      "id": "file:server/pkg/agent/runtime_block_fork.go",
+      "why": "Agent runs keep database credential env vars out of the child env and deny Claude the Postgres client tools and .env reads.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/pkg/agent/runtime_block_fork.go"
+        }
+      ]
     }
   ]
 }

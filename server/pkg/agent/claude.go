@@ -1553,6 +1553,7 @@ func buildClaudeArgs(opts ExecOptions, logger *slog.Logger) []string {
 	// never sees the question (see GitHub #2588). User-facing
 	// clarification belongs in an issue comment instead.
 	disallowed := []string{"AskUserQuestion"}
+	disallowed = append(disallowed, claudeForkDenyRules()...)
 	if opts.DenyBuildSkills {
 		disallowed = append(disallowed, claudeBuildSkillDenyRules...)
 	}
@@ -1766,12 +1767,15 @@ func mergeEnv(base []string, extra map[string]string) []string {
 		// DELEGORA_* in the daemon's own environment is not task context. Drop
 		// the inherited namespace for every backend and append only the values
 		// daemon.go explicitly assembled for this task below.
-		if isFilteredChildEnvKey(key) || strings.HasPrefix(strings.ToUpper(key), "DELEGORA_") {
+		if isFilteredChildEnvKey(key) || strings.HasPrefix(strings.ToUpper(key), "DELEGORA_") || isForkBlockedChildEnvKey(key) {
 			continue
 		}
 		env = append(env, entry)
 	}
 	for k, v := range extra {
+		if isForkBlockedChildEnvKey(k) {
+			continue
+		}
 		env = append(env, k+"="+v)
 	}
 	return env

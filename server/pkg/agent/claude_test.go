@@ -399,7 +399,7 @@ func TestBuildClaudeArgsInheritsMCPByDefault(t *testing.T) {
 		"--verbose",
 		"--include-partial-messages",
 		"--permission-mode", "bypassPermissions",
-		"--disallowedTools", "AskUserQuestion",
+		"--disallowedTools", strings.Join(append([]string{"AskUserQuestion"}, claudeForkDenyRules()...), ","),
 	}
 
 	if len(args) != len(expected) {
@@ -1425,8 +1425,8 @@ func TestBuildClaudeArgsKeepsBuildSkillsForMembers(t *testing.T) {
 
 	args := buildClaudeArgs(ExecOptions{}, slog.Default())
 	for i, a := range args {
-		if a == "--disallowedTools" && args[i+1] != "AskUserQuestion" {
-			t.Fatalf("member run denies %q, want only AskUserQuestion", args[i+1])
+		if a == "--disallowedTools" && strings.Contains(args[i+1], "Skill(") {
+			t.Fatalf("member run denies %q, want no Skill(...) rule", args[i+1])
 		}
 	}
 }
