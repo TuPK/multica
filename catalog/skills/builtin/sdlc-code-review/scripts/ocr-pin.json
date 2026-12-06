@@ -1,0 +1,30 @@
+{
+  "tool": "open-code-review",
+  "version": "v1.14.9",
+  "repo": "alibaba/open-code-review",
+  "license": "Apache-2.0",
+  "releaseBase": "https://github.com/alibaba/open-code-review/releases/download/v1.14.9",
+  "checksumSource": "sha256sum.txt of the v1.14.9 release. Each asset listed here was downloaded and hashed on 2026-12-06 and matched that file. Windows and linux-arm64 were hashed the same way.",
+  "platforms": {
+    "linux-amd64": {
+      "asset": "opencodereview-linux-amd64",
+      "sha256": "0aa015188399050504beb5dff362f4ca1932e1a5fc3a035a98c8076a55130617"
+    },
+    "linux-arm64": {
+      "asset": "opencodereview-linux-arm64",
+      "sha256": "6b70a2514a4a5e33c0c2181e41560556b089ea722194c4f80cc75cf391cfa0cf"
+    },
+    "darwin-amd64": {
+      "asset": "opencodereview-darwin-amd64",
+      "sha256": "d2cff79fd460972c94ddf94be250f349c35d0da5d7d7383637ae8b0e37b6ac81"
+    },
+    "darwin-arm64": {
+      "asset": "opencodereview-darwin-arm64",
+      "sha256": "53222825fdb51e722040e6146b86b889539341623c707a3976070f6e433f074f"
+    },
+    "windows-amd64": {
+      "asset": "opencodereview-windows-amd64.exe",
+      "sha256": "15b07d33fd036ddeca50a35b11c3d1ce8f6a8f5c11fd3c3b1b838841236b5727"
+    }
+  }
+}

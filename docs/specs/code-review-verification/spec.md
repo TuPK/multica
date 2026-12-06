@@ -539,6 +539,7 @@ Các câu còn lại (chặn ở tầng git hoặc remote, thay thế second opi
 | 17 | `ocr delegate preview --format json` với `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`, `OCR_LLM_URL` (cổng đóng), `OCR_LLM_TOKEN`, `OCR_LLM_MODEL` cùng được đặt | Thành công, `reviewable_count: 1`, thoát 0: `delegate` bỏ qua các biến này |
 | 18 | Liệt kê `HOME` sạch và `OCR_HOME` sau khi chạy `delegate preview` và `delegate rule` | Rỗng (ngoài file `rule.json` do chính tôi đặt ở mục 16): `delegate` không ghi gì |
 | 19 | Đọc mã Delegora: `AgentResponse` (`server/internal/handler/agent.go`), `runAgentGet` (`server/cmd/delegora/cmd_agent.go`), `taskDelegoraEnvironment` (`server/internal/daemon/daemon.go`) | Response có `runtime_id`, `model`, `thinking_level`, không có `custom_env`; run có `DELEGORA_AGENT_ID`. Chưa chạy với token agent (S0) |
+| 20 | Tải năm asset của v1.14.9 (linux-amd64, linux-arm64, darwin-amd64, darwin-arm64, windows-amd64.exe), băm bằng `sha256sum`, so với `ocr-pin.json` | Khớp cả năm. Asset linux-amd64 khớp `sha256sum.txt` của release. Test AC-1 (`squads/sdlc-verify-change.test.ts`): đỏ 6/6 khi chưa có `verify-change.mjs` (lỗi thiếu module), xanh 6/6 sau khi có module |
 
 ## Phụ lục B. Nguồn
 
