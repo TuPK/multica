@@ -203,6 +203,8 @@ to report using `delegora issue wakeup checkin`.
 - High-risk changes need a second opinion. Create a Code Reviewer issue for the same commit range, assigned to the same
   Code Reviewer member, whose description does not include the first verdict. The fresh run reviews from scratch. Do not
   wait for or ask the boss for a separate reviewer.
+- A High-risk change needs a verification record from the Verify pass (sdlc-code-review). If the record is missing or `NOT_RUN`,
+  block the issue with class `tooling` and route it like any blocker. Other changes with no record go on, and the final report says so.
 - A specialist's ruling: open the artifacts it names and run its Resume-check, or confirm its evidence. A ruling with no
   evidence is a failed round. A ruling may not change an acceptance criterion or an accepted decision unless the
   Product Analyst or the Architect made it, and it may not contradict `docs/sdlc/rulings.md` or an ADR; if it does,
@@ -320,6 +322,8 @@ When the final verification has passed (or keep sending fix rounds, each with a 
 one final report comment on the request in the format in reference.md, then move the request to Plan ready. Plan ready
 has no owner, and done is left to a person. On NO GO, FAIL, or a blocking finding in the final verification, create a fix
 issue for the Bug Fixer, queue the verification again behind it, and repeat, changing the approach each round, until it passes.
+
+The final report states the number of verification records (one per reviewed commit) and the number of `NOT_RUN` records.
 
 The issue list in the report is the output of `harness-metrics.mjs --parent <request> --status-table`, pasted as it is. Do not type
 it. Before you post, run `harness-metrics.mjs --parent <request> --lint-report <report file>`. The lint refuses a closing word

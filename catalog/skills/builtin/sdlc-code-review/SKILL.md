@@ -18,8 +18,48 @@ not fix. Load sdlc-delivery-core first.
 ## Inputs
 
 The issue and its acceptance criteria (AC), the spec or story file, linked decisions (ADRs), the diff or pull request, and
-the author's evidence (test output, runtime-check notes, screenshots). If an input is missing, say so. If the missing input
+the author's evidence (test output, notes from running the app, screenshots). If an input is missing, say so. If the missing input
 prevents a verdict, the verdict is BLOCKED and names what is missing.
+
+## Verify pass
+
+Run this first. It gives you a list of every file you must review, so you cannot stop at the first finding.
+
+`node <this skill's folder>/scripts/verify-change.mjs run --repo <project checkout> --commit <commit> --criteria <file holding the acceptance criteria>`
+(optional `--base <rev>`). It prints the paths of `verification.json` and `review-pack.json`.
+
+| `status` | Meaning |
+| --- | --- |
+| `NOT_RUN` | The run could not produce a pack. Write the reason and the Blocker-class (`tooling` or `environment`), continue the review as you would without this pass, and write `Verify pass: not verified` under what is not verified. |
+| `PENDING` | The pack is written and the record is not filled yet. |
+| `INCOMPLETE` | Coverage is missing, or a file is `skipped` without a reason. |
+| `FINDINGS` | Coverage is complete and at least one finding is `critical` or `high`, in any state. |
+| `CLEAN` | Coverage is complete and no finding is `critical` or `high`. With the reason "no reviewable code files", the pack holds nothing to review. |
+
+A finding is blocking when its severity is `critical` or `high`, its state is `open`, and `preExisting` is false.
+
+1. Read `review-pack.json`. Write a checklist with one row per entry in `reviewable_files`, and review by the entries of `rule_groups`.
+2. For each file, show the diff with `git --no-pager diff --no-ext-diff --no-textconv --no-color <base>..<commit> -- <path>`
+   (`base` and `commit` come from the pack). Read the whole file with `git show <commit>:<path>` when you need context.
+3. Mark each file `reviewed`, or `skipped` with a reason, in `files`. Do not stop after the first finding: finish the checklist. Do not use `--analysis`.
+4. Write each finding in `findings` with: id, path, startLine, endLine, severity, category, summary, existingCode, state,
+   preExisting, evidence, ownerRole. The lines of a finding lie inside the new side of the diff hunk for that file. A `V-0`
+   finding (the diff changes `.opencodereview/`) goes to the Architect: ownerRole `architect`.
+5. Paste the whole verification block verbatim into a file, then run
+   `node <this skill's folder>/scripts/verify-change.mjs check --repo <project checkout> --commit <commit> --file <file>`.
+   Quote its `verdict`, `status` and `reason` lines in the report. A `check` FAIL means the record is not usable yet: fix it before the verdict.
+
+Closing a finding: `false-positive` only with `evidence` naming a file and line you opened. `accepted-risk` or `waived` only with
+`Owner waiver O-<n>` that exists in `docs/sdlc/rulings.md`. The author's word never closes a finding.
+
+Verdict rules:
+
+- Never give PASS or PASS_WITH_CONDITIONS while a blocking finding is open.
+- Never give PASS or PASS_WITH_CONDITIONS when the status is `INCOMPLETE`.
+- `PENDING` is not a pass: fill the record first.
+- `NOT_RUN` does not block a verdict on its own: the verdict follows the review you did, and the report says `Verify pass: not verified`.
+
+When the Verify pass and your own review disagree, show both. Do not average them.
 
 ## Workflow
 
@@ -60,6 +100,7 @@ One issue comment, verdict first:
 - The coverage table.
 - Findings, blocking ones first.
 - Checks you ran, and what is not verified.
+- The Verify pass status and the `check` result, the count of files `reviewed` and `skipped`, and the line `Verify pass: not verified` when it did not run.
 
 Give every blocking finding an `Owner-role` (developer, architect, analyst, ux, security, devops, or qa). A blocking finding whose owner is not the developer blocks the issue with that class (sdlc-delivery-core, "When you cannot proceed") instead of REQUEST_CHANGES alone, and the report still lists the developer's findings.
 
@@ -80,3 +121,7 @@ An unblock issue of class `review-capacity` asks for a second, independent opini
 - Every AC has a row in the coverage table with a real call site and a test.
 - The checks that decide the verdict were run by you, or listed as not verified.
 - No finding was closed on the author's word.
+- `run` was executed and its output paths are cited.
+- Every entry of `reviewable_files` is `reviewed` or `skipped` with a reason.
+- `check` was run on the pasted record and its result is quoted.
+- No PASS was given while a blocking finding is open or the status was `INCOMPLETE`.

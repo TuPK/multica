@@ -59,6 +59,12 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
    each check's definition on the base branch with the commit's (sdlc-delivery-core, "The checks are not part of the
    change"). Run the suite the commit defines, and report each difference.
 
+   Before Landing, run the Verify pass check: `node <sdlc-code-review skill folder>/scripts/verify-change.mjs check --repo <project checkout> --commit <verified commit> --file <the verification block the Code Reviewer posted>`. Read the result:
+   - PASS: land as usual.
+   - FAIL with status `FINDINGS`, `INCOMPLETE`, `PENDING`, `UNKNOWN`, or a record for another commit: NO GO, and quote the reasons. A blocking finding goes to its `ownerRole` as today. `PENDING` means the Code Reviewer did not fill the record: it is a FAIL, not a `NOT_RUN`. Send it back to the Code Reviewer and do not land.
+   - `NOT_RUN`, or no record at all (including `check` reporting no review pack for the commit): if the change is High-risk, block with class `tooling` and let the Lead route it. If it is not High-risk, land as usual and write `Verify pass not run` in Remaining and in `docs/sdlc/release-conditions.md`.
+   - High-risk: auth, money, data migration or deletion, a public contract, a security control, a production release.
+
 9. **Shape.** Compare the output's columns, fields, sections, order and names with the request. A change the request did not ask for is
    a defect, unless the Developer recorded it as an assumption that you can confirm. Enforced by: prose and this checklist.
 
@@ -66,11 +72,12 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
 
 After GO or CONDITIONAL GO on a commit, you land that exact commit on `main`:
 
-1. `git fetch origin`, then `SDLC_ROLE=qa git push origin <commit id>:main`. This is a fast-forward push. Use no `--force`. The
+1. The `check` above passed for this commit.
+2. `git fetch origin`, then `SDLC_ROLE=qa git push origin <commit id>:main`. This is a fast-forward push. Use no `--force`. The
    `SDLC_ROLE=qa` prefix is required: the push guard installed in the clone (sdlc-harness, `install-guard.sh`) refuses a push to
    `main` without it. Do not use `--no-verify` to get past the guard. The remote refuses that push too, when it is set up.
-2. If the push is rejected because `main` moved, fetch and report the rejection in your comment. Do not rebase, merge, or force.
-3. Report the push result with the commit id and the `main` id before and after. The issue then stays where its brief says.
+3. If the push is rejected because `main` moved, fetch and report the rejection in your comment. Do not rebase, merge, or force.
+4. Report the push result with the commit id and the `main` id before and after. The issue then stays where its brief says.
 
 ## Recommendation
 

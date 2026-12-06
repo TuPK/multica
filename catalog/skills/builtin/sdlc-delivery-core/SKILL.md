@@ -47,7 +47,7 @@ the branch, including bmad-build and bmad-build-auto's version control sanity ch
 ## The checks are not part of the change
 
 The verify command, the test, lint and typecheck configuration, the check scripts, and the harness files (`AGENTS.md`
-"Verify", `docs/sdlc/harness-cert.json`) judge a change. A change must not edit them to make itself pass.
+"Verify", `docs/sdlc/harness-cert.json`) judge a change. A change must not edit them to make itself pass. `.opencodereview/rule.json` is a check definition: a change to it is judged like a change to the verify command.
 
 - The reviewer and QA read each check's definition from the base branch (`git show origin/main:<path>`). The branch's
   copy is the candidate, and each difference is listed in the report.

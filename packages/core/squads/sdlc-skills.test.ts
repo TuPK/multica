@@ -317,4 +317,58 @@ describe("built-in SDLC skills", () => {
     expect(step.handler).toBe("architect");
     expect(step.instructions).toContain("sdlc-harness");
   });
+  describe("Verify pass", () => {
+    const skill = (name: string) => SDLC_BUILTIN_SKILLS.find((s) => s.name === name)!.content;
+    const section = (text: string, heading: string) => text.split(heading)[1]!.split("\n## ")[0]!;
+
+    it("makes the Reviewer run the verify pass and never pass over a blocking finding", () => {
+      const content = skill("sdlc-code-review");
+      for (const text of [
+        "verify-change.mjs run",
+        "verify-change.mjs check",
+        "review-pack.json",
+        "git --no-pager diff --no-ext-diff --no-textconv --no-color",
+        "Do not use `--analysis`",
+        "Never give PASS or PASS_WITH_CONDITIONS while a blocking finding is open",
+        "Never give PASS or PASS_WITH_CONDITIONS when the status is `INCOMPLETE`",
+        "Do not stop after the first finding",
+        "`reviewed`",
+        "`skipped`",
+        "Verify pass: not verified",
+        "## Verify pass",
+      ]) {
+        expect(content).toContain(text);
+      }
+      for (const status of ["CLEAN", "FINDINGS", "INCOMPLETE", "NOT_RUN", "PENDING"]) {
+        expect(content).toContain(`\`${status}\``);
+      }
+    });
+
+    it("names no model, effort or runtime", () => {
+      const content = skill("sdlc-code-review");
+      expect(content).not.toMatch(/claude-|gpt-|gemini|opus|sonnet|haiku|effort|--model|thinking|runtime/i);
+    });
+
+    it("makes QA run the verify check before Landing and read NOT_RUN and PENDING", () => {
+      const qa = skill("sdlc-qa-verification");
+      const check = qa.indexOf("verify-change.mjs check");
+      expect(check).toBeGreaterThan(-1);
+      expect(check).toBeLessThan(qa.indexOf("## Landing (after GO)"));
+      for (const text of ["NOT_RUN", "PENDING", "Verify pass not run", "High-risk", "block with class", "`tooling`"]) {
+        expect(qa).toContain(text);
+      }
+    });
+
+    it("makes High-risk changes need a verification record and the final report count them", () => {
+      const lead = skill("sdlc-squad-lead");
+      expect(section(lead, "## Step 6: Verify every report")).toContain("High-risk change needs a verification record");
+      const step8 = section(lead, "## Step 8: The final report");
+      expect(step8).toContain("verification records");
+      expect(step8).toContain("`NOT_RUN`");
+    });
+
+    it("says the rule file is a check definition", () => {
+      expect(skill("sdlc-delivery-core")).toContain(".opencodereview/rule.json` is a check definition");
+    });
+  });
 });
