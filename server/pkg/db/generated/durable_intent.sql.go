@@ -390,6 +390,61 @@ func (q *Queries) GetOpenDeclaredIntent(ctx context.Context, arg GetOpenDeclared
 	return i, err
 }
 
+const getOpenPluginActionIntent = `-- name: GetOpenPluginActionIntent :one
+SELECT id, workspace_id, task_id, agent_id, issue_id, source, target, effect_class, reversibility, call, call_sha256, preview, rationale, predicted, state, decided_by, decided_at, decision_note, expires_at, batch_key, created_at FROM effect_intent
+WHERE workspace_id = $1::uuid
+    AND source = 'plugin_action'
+    AND target = $2::text
+    AND effect_class = $3::text
+    AND call_sha256 = $4::text
+    AND state IN ('approved', 'pending', 'rejected')
+ORDER BY CASE state WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at DESC
+LIMIT 1
+`
+
+type GetOpenPluginActionIntentParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	Target      string      `json:"target"`
+	EffectClass string      `json:"effect_class"`
+	CallSha256  string      `json:"call_sha256"`
+}
+
+// The held Action API write an identical request made: approved and not yet used, waiting for a
+// decision, or declined. A retry of the same request finds it, so one approval covers one write.
+func (q *Queries) GetOpenPluginActionIntent(ctx context.Context, arg GetOpenPluginActionIntentParams) (EffectIntent, error) {
+	row := q.db.QueryRow(ctx, getOpenPluginActionIntent,
+		arg.WorkspaceID,
+		arg.Target,
+		arg.EffectClass,
+		arg.CallSha256,
+	)
+	var i EffectIntent
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.TaskID,
+		&i.AgentID,
+		&i.IssueID,
+		&i.Source,
+		&i.Target,
+		&i.EffectClass,
+		&i.Reversibility,
+		&i.Call,
+		&i.CallSha256,
+		&i.Preview,
+		&i.Rationale,
+		&i.Predicted,
+		&i.State,
+		&i.DecidedBy,
+		&i.DecidedAt,
+		&i.DecisionNote,
+		&i.ExpiresAt,
+		&i.BatchKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const insertEffectIntent = `-- name: InsertEffectIntent :one
 
 INSERT INTO effect_intent (workspace_id, task_id, agent_id, issue_id, source, target,

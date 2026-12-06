@@ -225,8 +225,9 @@ func (s *IntentService) approve(ctx context.Context, ws, actor, id pgtype.UUID, 
 		s.wake(ctx, it, actor, it.DecisionNote)
 		return s.Get(ctx, ws, id)
 	}
-	if it.Source == connectedapps.SourceDeclared {
-		// A declared action is not run by the platform. The decision goes back to the agent.
+	if it.Source == connectedapps.SourceDeclared || it.Source == connectedapps.SourcePluginAction {
+		// A declared action, or a held Action API write, is not run by the platform. The decision
+		// goes back to its caller: the agent, or the plugin, which sends the same request again.
 		s.postIntentComment(ctx, it, "approved", wasEdited, "")
 		s.wake(ctx, it, actor, declaredApprovedBrief(note))
 		return s.Get(ctx, ws, id)
@@ -677,7 +678,7 @@ func (s *IntentService) wake(ctx context.Context, it db.EffectIntent, actor pgty
 // intentPreview is the preview a person reads. A declared action has no call the
 // platform can show, so its preview names what the agent declared.
 func intentPreview(in connectedapps.EffectRequest, call connectedapps.CanonicalCall) Preview {
-	if in.Source == connectedapps.SourceDeclared {
+	if in.Source == connectedapps.SourceDeclared || in.Source == connectedapps.SourcePluginAction {
 		return Preview{
 			Kind:  "declared",
 			Title: effectTruncate(in.Summary, 200),

@@ -154,3 +154,16 @@ SELECT * FROM effect_intent
 WHERE workspace_id = sqlc.arg('workspace_id')::uuid AND issue_id = sqlc.arg('issue_id')::uuid
     AND state IN ('pending', 'rejected')
 ORDER BY created_at ASC;
+
+-- name: GetOpenPluginActionIntent :one
+-- The held Action API write an identical request made: approved and not yet used, waiting for a
+-- decision, or declined. A retry of the same request finds it, so one approval covers one write.
+SELECT * FROM effect_intent
+WHERE workspace_id = sqlc.arg('workspace_id')::uuid
+    AND source = 'plugin_action'
+    AND target = sqlc.arg('target')::text
+    AND effect_class = sqlc.arg('effect_class')::text
+    AND call_sha256 = sqlc.arg('call_sha256')::text
+    AND state IN ('approved', 'pending', 'rejected')
+ORDER BY CASE state WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, created_at DESC
+LIMIT 1;

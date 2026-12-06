@@ -4,14 +4,12 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/connectedapps"
 	"github.com/TuPK/multica/server/internal/middleware"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
-	publicapiv1 "github.com/TuPK/multica/server/pkg/publicapi/v1"
 )
 
 // effectStatusRecorder keeps the status a handler wrote, so the effect event can
@@ -140,13 +138,10 @@ func (h *Handler) pluginWriteGate(w http.ResponseWriter, r *http.Request, ws pgt
 		return nil, nil, false
 	}
 	if ticket.Decision == connectedapps.PolicyConfirm || ticket.Decision == connectedapps.PolicyRehearse {
-		finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
-		if err := h.durable.Effects.Finish(finishCtx, ws, ticket.EventID, "blocked", nil); err != nil {
-			slog.Error("effect settle failed", "error", err, "outcome", "blocked")
+		// Held for the person: it runs only on the retry after an approval (durable_plugin_hold_fork.go).
+		if !h.pluginHeldWrite(w, r, ws, target, ticket.EventID) {
+			return nil, nil, false
 		}
-		publicapiv1.WriteProblem(w, r, http.StatusForbidden, "approval_required", "this request needs the person's approval before it runs")
-		return nil, nil, false
 	}
 	rec = &effectStatusRecorder{ResponseWriter: w}
 	settle = func() {
