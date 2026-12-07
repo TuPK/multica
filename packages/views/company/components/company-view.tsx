@@ -150,9 +150,19 @@ function CompanyScene({ issues, visibleStatuses, projectId }: BoardViewProps) {
     () => new Set(tasks.filter((task) => task.status === "running").map((task) => task.agent_id)),
     [tasks],
   );
+  const runningIssueByAgent = useMemo(
+    () =>
+      new Map(
+        tasks.filter((task) => task.status === "running" && task.issue_id).map((task) => [task.agent_id, task.issue_id]),
+      ),
+    [tasks],
+  );
 
   // Issues only feed the tag text; they decide nobody's seat.
-  const focusOf = useMemo(() => focusIssues(issues, visibleStatuses, squads), [issues, visibleStatuses, squads]);
+  const focusOf = useMemo(
+    () => focusIssues(issues, visibleStatuses, squads, runningIssueByAgent),
+    [issues, visibleStatuses, squads, runningIssueByAgent],
+  );
   const pendingBySlot = useMemo(
     () => layout.rooms.map((room) => (room.squad ? pending.filter((proposal) => proposal.squad_id === room.squad?.id).length : 0)),
     [layout, pending],
