@@ -17,7 +17,14 @@ const categoryOf = (status: string) => CATEGORIES[status];
 function issue(
   id: string,
   status: string,
-  options: { assignee?: string; priority?: IssuePriority; created?: string; updated?: string; title?: string } = {},
+  options: {
+    assignee?: string;
+    squad?: string;
+    priority?: IssuePriority;
+    created?: string;
+    updated?: string;
+    title?: string;
+  } = {},
 ): Issue {
   return {
     id,
@@ -25,8 +32,8 @@ function issue(
     title: options.title ?? `Task ${id}`,
     status,
     priority: options.priority ?? "none",
-    assignee_type: options.assignee ? "agent" : null,
-    assignee_id: options.assignee ?? null,
+    assignee_type: options.squad ? "squad" : options.assignee ? "agent" : null,
+    assignee_id: options.squad ?? options.assignee ?? null,
     created_at: options.created ?? "2026-01-01T00:00:00Z",
     updated_at: options.updated ?? "2026-01-01T00:00:00Z",
   } as Issue;
@@ -129,6 +136,38 @@ describe("groupAgentWork", () => {
     expect(ids(groups.next)).toEqual(["1"]);
     expect(ids(groups.assignable)).toEqual(["3"]);
     expect(ids(groupAgentWork([issue("7", "todo", { assignee: "me" })], "me", categoryOf, "mul-7").next)).toEqual(["7"]);
+  });
+
+  it("shows the issue an agent is running on, whoever it is assigned to", () => {
+    const groups = groupAgentWork(
+      [issue("run", "in_progress", { assignee: "other" }), issue("queued", "todo"), issue("idle", "todo")],
+      "me",
+      categoryOf,
+      "",
+      { workingIssueIds: new Set(["run", "queued"]) },
+    );
+
+    expect(ids(groups.active)).toEqual(["run"]);
+    expect(ids(groups.next)).toEqual(["queued"]);
+    expect(ids(groups.assignable)).toEqual(["idle"]);
+  });
+
+  it("counts issues assigned to a squad the agent leads or belongs to as its own work", () => {
+    const groups = groupAgentWork(
+      [
+        issue("led-doing", "in_progress", { squad: "squad-1" }),
+        issue("member-todo", "todo", { squad: "squad-3" }),
+        issue("other-squad", "todo", { squad: "squad-2" }),
+      ],
+      "me",
+      categoryOf,
+      "",
+      { squadIds: new Set(["squad-1", "squad-3"]) },
+    );
+
+    expect(ids(groups.active)).toEqual(["led-doing"]);
+    expect(ids(groups.next)).toEqual(["member-todo"]);
+    expect(ids(groups.assignable)).toEqual(["other-squad"]);
   });
 
   it("exposes how many finished issues the list shows", () => {

@@ -7,11 +7,12 @@
  * list is laid out, and how a choice on one side shows on the other.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { workspaceKeys } from "@delegora/core/workspace/queries";
-import type { Agent, Issue } from "@delegora/core/types";
+import type { Agent, AgentTask, Issue } from "@delegora/core/types";
+import { agentTaskSnapshotKeys } from "@delegora/core/agents/queries";
 import { renderWithI18n } from "../../test/i18n";
 import { CompanyAgentPanel } from "./company-agent-panel";
 
@@ -24,6 +25,16 @@ vi.mock("@delegora/core/company", async (importOriginal) => ({
   companySquadMembersOptions: (_wsId: string, squadId: string) => ({
     queryKey: ["squad-members", squadId],
     queryFn: async () => (squadId === "elsewhere" ? [] : [{ member_type: "agent", member_id: "ada" }]),
+  }),
+}));
+
+const server = vi.hoisted(() => ({ openIssues: [] as Issue[] }));
+
+vi.mock("@delegora/core/issues/queries", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/issues/queries")>()),
+  agentOpenIssuesOptions: (_wsId: string, agentId: string) => ({
+    queryKey: ["open-issues", agentId],
+    queryFn: async () => server.openIssues,
   }),
 }));
 
@@ -89,6 +100,7 @@ describe("CompanyAgentPanel", () => {
   beforeEach(() => {
     update.mutate.mockReset();
     setHome.mutate.mockReset();
+    server.openIssues = [];
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     queryClient.setQueryData(workspaceKeys.agents("ws-1"), [{ id: "ada", name: "Ada", home_squad_id: "build" } as Agent]);
     queryClient.setQueryData(workspaceKeys.squads("ws-1"), [
@@ -96,6 +108,7 @@ describe("CompanyAgentPanel", () => {
       { id: "research", name: "Research", archived_at: null },
       { id: "elsewhere", name: "Elsewhere", archived_at: null },
     ]);
+    queryClient.setQueryData(agentTaskSnapshotKeys.list("ws-1"), []);
   });
 
   afterEach(() => {
@@ -145,6 +158,41 @@ describe("CompanyAgentPanel", () => {
     fireEvent.click(within(work).getByRole("button", { name: /Done/ }));
 
     expect(within(work).getByText("MUL-finished")).toBeTruthy();
+  });
+
+  it("shows the issue the agent is running on under In progress, even when someone else holds it", () => {
+    queryClient.setQueryData(agentTaskSnapshotKeys.list("ws-1"), [
+      { id: "task-1", agent_id: "ada", issue_id: "held-run", status: "running" } as AgentTask,
+    ]);
+    setup({ issues: [...ISSUES, makeIssue("held-run", "in_progress", "bob")] });
+    const work = screen.getByRole("complementary", { name: "Work" });
+
+    expect(within(work).getByRole("region", { name: "In progress" }).textContent).toContain("MUL-held-run");
+    expect(within(work).queryByRole("region", { name: "Available to assign" })?.textContent ?? "").not.toContain("MUL-held-run");
+  });
+
+  it("lists work assigned to a squad the agent sits in under its own sections, and leaves other squads' work to assign", async () => {
+    const inSquad = { ...makeIssue("in-squad", "todo"), assignee_type: "squad", assignee_id: "research" } as Issue;
+    const outSquad = { ...makeIssue("out-squad", "todo"), assignee_type: "squad", assignee_id: "elsewhere" } as Issue;
+    setup({ issues: [...ISSUES, inSquad, outSquad] });
+    const work = screen.getByRole("complementary", { name: "Work" });
+
+    // Squad membership loads per squad, so the section fills in after the first render.
+    await waitFor(() =>
+      expect(within(work).getByRole("region", { name: "Queued" }).textContent).toContain("MUL-in-squad"),
+    );
+    expect(within(work).getByRole("region", { name: "Queued" }).textContent).not.toContain("MUL-out-squad");
+    expect(within(work).getByRole("region", { name: "Available to assign" }).textContent).toContain("MUL-out-squad");
+  });
+
+  it("lists the agent's open work from the server, even when the board has not loaded it", async () => {
+    server.openIssues = [makeIssue("server-only", "todo", "ada")];
+    setup();
+    const work = screen.getByRole("complementary", { name: "Work" });
+
+    await waitFor(() =>
+      expect(within(work).getByRole("region", { name: "Queued" }).textContent).toContain("MUL-server-only"),
+    );
   });
 
   it("opens an issue's thread from the list, and goes back to the same chat", () => {

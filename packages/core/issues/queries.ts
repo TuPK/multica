@@ -7,6 +7,7 @@ import {
 import { api, ApiError } from "../api";
 import type {
   Issue,
+  IssueActorRef,
   IssueAssigneeType,
   IssueStatusCategory,
   IssueTableFacetsRequest,
@@ -482,6 +483,48 @@ export function sidebarIssuesOptions(
   return queryOptions({
     queryKey: issueKeys.sidebar(wsId, source, request, limit),
     queryFn: () => listSidebarTableIssues(request.table, limit),
+  });
+}
+
+/** Page size of one agent-open-issues request; the server caps an issue list page at 100. */
+const AGENT_OPEN_PAGE_LIMIT = 100;
+/** Loop guard: a buggy server `total` cannot spin the loop forever. */
+const AGENT_OPEN_MAX_ISSUES = 2_000;
+
+async function fetchAgentOpenIssues(agentId: string, squadIds: readonly string[]): Promise<Issue[]> {
+  const assignee_filters: IssueActorRef[] = [
+    { type: "agent", id: agentId },
+    ...squadIds.map((id) => ({ type: "squad" as const, id })),
+  ];
+  const issues: Issue[] = [];
+  let offset = 0;
+  while (offset < AGENT_OPEN_MAX_ISSUES) {
+    const res = await api.listIssues({
+      assignee_filters,
+      status_categories: ["unstarted", "started"],
+      limit: AGENT_OPEN_PAGE_LIMIT,
+      offset,
+    });
+    issues.push(...res.issues);
+    if (res.issues.length === 0 || issues.length >= res.total) break;
+    if (res.issues.length < AGENT_OPEN_PAGE_LIMIT) break;
+    offset += res.issues.length;
+  }
+  return issues;
+}
+
+/**
+ * The open work an agent is responsible for: issues assigned to it or to one of
+ * `squadIds`, not started or in progress. Read from the server rather than from
+ * the board's loaded pages, so the agent's list is complete however many issues
+ * the board holds.
+ */
+export function agentOpenIssuesOptions(wsId: string, agentId: string, squadIds: readonly string[]) {
+  const squads = [...squadIds].sort();
+  return queryOptions({
+    queryKey: [...issueKeys.all(wsId), "agent-open", agentId, squads] as const,
+    queryFn: () => fetchAgentOpenIssues(agentId, squads),
+    enabled: !!wsId && !!agentId,
   });
 }
 

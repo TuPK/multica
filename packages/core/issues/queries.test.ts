@@ -19,6 +19,7 @@ import {
   PROJECT_GANTT_MAX_ISSUES,
   PROJECT_GANTT_PAGE_LIMIT,
   childrenByParentsOptions,
+  agentOpenIssuesOptions,
   childIssuesOptions,
   fetchIssueByRef,
   flattenIssueBuckets,
@@ -775,5 +776,33 @@ describe("prefetchIssuePage", () => {
     expect(getIssue.mock.calls[0]?.[0]).toBe("MUL-7");
     expect(qc.getQueryData(issueKeys.detail(WS_ID, "MUL-7"))).toBe(issue);
     expect(qc.getQueryData(issueKeys.detail(WS_ID, issue.id))).toBe(issue);
+  });
+});
+
+describe("agentOpenIssuesOptions", () => {
+  it("asks for open issues assigned to the agent or its squads, and reads every page", async () => {
+    const firstPage = Array.from({ length: 100 }, (_, i) => makeIssue(i + 1, { status: "todo", status_category: "unstarted" }));
+    const secondPage = Array.from({ length: 30 }, (_, i) => makeIssue(i + 101, { status: "in_progress", status_category: "started" }));
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const listIssues = vi.fn<(params?: ListIssuesParams) => Promise<ListIssuesResponse>>(async (params) =>
+      params?.offset === 0 ? { issues: firstPage, total: 130 } : { issues: secondPage, total: 130 },
+    );
+    installFakeApi(listIssues);
+
+    const issues = await qc.fetchQuery(agentOpenIssuesOptions(WS_ID, "ada", ["sq-2", "sq-1"]));
+
+    expect(listIssues).toHaveBeenNthCalledWith(1, {
+      assignee_filters: [
+        { type: "agent", id: "ada" },
+        { type: "squad", id: "sq-1" },
+        { type: "squad", id: "sq-2" },
+      ],
+      status_categories: ["unstarted", "started"],
+      limit: 100,
+      offset: 0,
+    });
+    expect(listIssues).toHaveBeenNthCalledWith(2, expect.objectContaining({ offset: 100 }));
+    expect(issues).toHaveLength(130);
+    qc.clear();
   });
 });

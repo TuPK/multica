@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ChevronDown, ChevronRight, Plus, Search } from "@delegora/ui/icons";
 import { useUpdateIssue } from "@delegora/core/issues/mutations";
+import { agentTaskSnapshotOptions } from "@delegora/core/agents";
+import { companySquadMembersOptions } from "@delegora/core/company";
 import { useIssueStatuses } from "@delegora/core/issue-statuses";
 import { useRoomWorkflowCheck, useRoomWorkflowPolicy } from "@delegora/core/issue-workflows/hooks";
-import { agentListOptions } from "@delegora/core/workspace/queries";
+import { agentListOptions, squadListOptions } from "@delegora/core/workspace/queries";
 import { useWorkspaceId } from "@delegora/core/hooks";
-import type { Issue, RoomWorkflowCheck } from "@delegora/core/types";
+import { agentOpenIssuesOptions, issueDetailOptions } from "@delegora/core/issues/queries";
+import type { AgentTask, Issue, RoomWorkflowCheck, Squad } from "@delegora/core/types";
 import { Button } from "@delegora/ui/components/ui/button";
 import { Input } from "@delegora/ui/components/ui/input";
 import { cn } from "@delegora/ui/lib/utils";
@@ -23,6 +26,12 @@ import {
   shouldPromptForRoomWorkflow,
 } from "../../issues/components/room-workflow-prompt";
 import { DONE_LIMIT, WORK_GROUPS, groupAgentWork, type WorkGroup } from "../lib/agent-work";
+
+const EMPTY_TASKS: AgentTask[] = [];
+const EMPTY_SQUADS: Squad[] = [];
+const EMPTY_ISSUES: Issue[] = [];
+/** Tasks that hold the agent's attention now; a finished run no longer counts as work in progress. */
+const UNFINISHED_TASK_STATUSES = new Set<AgentTask["status"]>(["queued", "dispatched", "waiting_local_directory", "running"]);
 
 /**
  * The agent's work, sorted for the question an admin asks: what is it doing,
@@ -47,15 +56,69 @@ export function CompanyAgentWork({
   const wsId = useWorkspaceId();
   const catalog = useIssueStatuses(wsId);
   const { data: agents = [] } = useQuery(agentListOptions(wsId));
+  const { data: tasks = EMPTY_TASKS } = useQuery(agentTaskSnapshotOptions(wsId));
+  const { data: squads = EMPTY_SQUADS } = useQuery(squadListOptions(wsId));
   const update = useUpdateIssue();
   const [query, setQuery] = useState("");
   const [doneOpen, setDoneOpen] = useState(false);
   const [roomPrompt, setRoomPrompt] = useState<RoomWorkflowCheck | null>(null);
   const [roomPromptIssue, setRoomPromptIssue] = useState<Issue | null>(null);
 
+  // The issues this agent is running on, and the squads it leads: the work the room tags already show it doing.
+  const workingIssueIds = useMemo(
+    () =>
+      new Set(
+        tasks
+          .filter((task) => task.agent_id === agentId && task.issue_id && UNFINISHED_TASK_STATUSES.has(task.status))
+          .map((task) => task.issue_id),
+      ),
+    [tasks, agentId],
+  );
+  // Members of each live squad, read per squad as the floor plan does; the agent's squads are those it leads or sits in.
+  const liveSquads = useMemo(() => squads.filter((squad) => !squad.archived_at), [squads]);
+  const membersBySquad = useQueries({
+    queries: liveSquads.map((squad) => companySquadMembersOptions(wsId, squad.id)),
+    // A squad whose members fail to load counts as having none, so one failure does not hold the whole list back.
+    combine: (results) => results.map((result) => (result.isError ? [] : result.data)),
+  });
+  const membershipSettled = membersBySquad.every((members) => members !== undefined);
+  const squadIds = useMemo(() => {
+    const ids = new Set<string>();
+    liveSquads.forEach((squad, index) => {
+      const isMember = membersBySquad[index]?.some((member) => member.member_type === "agent" && member.member_id === agentId);
+      if (isMember || squad.leader_id === agentId) ids.add(squad.id);
+    });
+    return ids;
+  }, [liveSquads, membersBySquad, agentId]);
+
+  // The agent's open work comes from the server, so the list does not depend on which board pages are loaded.
+  const { data: openIssues = EMPTY_ISSUES } = useQuery({
+    ...agentOpenIssuesOptions(wsId, agentId, [...squadIds]),
+    enabled: membershipSettled && !!wsId && !!agentId,
+  });
+  // A running task's issue is fetched by id when the board has not loaded it.
+  const boardIds = useMemo(() => new Set(issues.map((issue) => issue.id)), [issues]);
+  const runningIssues = useQueries({
+    queries: [...workingIssueIds].filter((id) => !boardIds.has(id)).map((id) => issueDetailOptions(wsId, id)),
+    combine: (results) => results.flatMap((result) => (result.data ? [result.data] : [])),
+  });
+  // The board's copy wins where both have the issue: it is the one the board keeps up to date.
+  const allIssues = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: Issue[] = [];
+    for (const list of [issues, openIssues, runningIssues]) {
+      for (const issue of list) {
+        if (seen.has(issue.id)) continue;
+        seen.add(issue.id);
+        merged.push(issue);
+      }
+    }
+    return merged;
+  }, [issues, openIssues, runningIssues]);
+
   const groups = useMemo(
-    () => groupAgentWork(issues, agentId, catalog.categoryOf, query),
-    [issues, agentId, catalog.categoryOf, query],
+    () => groupAgentWork(allIssues, agentId, catalog.categoryOf, query, { workingIssueIds, squadIds }),
+    [allIssues, agentId, catalog.categoryOf, query, workingIssueIds, squadIds],
   );
   const agent = agents.find((a) => a.id === agentId);
   const name = agent?.name ?? "";

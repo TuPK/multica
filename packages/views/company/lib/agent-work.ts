@@ -20,6 +20,14 @@ const byRecent = (a: Issue, b: Issue) => b.updated_at.localeCompare(a.updated_at
 const matches = (issue: Issue, query: string) =>
   issue.title.toLowerCase().includes(query) || issue.identifier.toLowerCase().includes(query);
 
+/** What the agent is doing beyond its direct assignments. */
+export interface AgentWorkContext {
+  /** Issues the agent has an unfinished run on, whoever they are assigned to. */
+  workingIssueIds?: ReadonlySet<string>;
+  /** Squads the agent leads or is a member of: issues assigned to them are the agent's work. */
+  squadIds?: ReadonlySet<string>;
+}
+
 /**
  * Sorts the project's issues into what an admin asks about one agent:
  * what it is doing (`active`), what is queued for it (`next`), what it could be
@@ -32,13 +40,17 @@ export function groupAgentWork(
   agentId: string,
   categoryOf: (status: string) => IssueStatusCategory | undefined,
   query = "",
+  context: AgentWorkContext = {},
 ): Record<WorkGroup, Issue[]> {
   const needle = query.trim().toLowerCase();
   const groups: Record<WorkGroup, Issue[]> = { active: [], next: [], assignable: [], done: [] };
   for (const issue of issues) {
     if (needle && !matches(issue, needle)) continue;
     const category = categoryOf(issue.status);
-    const mine = issue.assignee_type === "agent" && issue.assignee_id === agentId;
+    const mine =
+      context.workingIssueIds?.has(issue.id) === true ||
+      (issue.assignee_type === "agent" && issue.assignee_id === agentId) ||
+      (issue.assignee_type === "squad" && !!issue.assignee_id && context.squadIds?.has(issue.assignee_id) === true);
     if (mine) {
       if (category === "started") groups.active.push(issue);
       else if (category === "done" || category === "closed") groups.done.push(issue);
