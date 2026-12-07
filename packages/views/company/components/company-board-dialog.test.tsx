@@ -64,9 +64,11 @@ describe("CompanyBoardDialog", () => {
     expect(screen.getByTestId("surface").textContent).toBe("every issue");
   });
 
-  it("shares the dialog's width between the columns instead of scrolling sideways", () => {
+  it("keeps the columns at their width, inside the dialog's side padding, so a wide board scrolls sideways", () => {
     setup();
 
-    expect(screen.getByTestId("surface").parentElement?.className).toContain("flex-1!");
+    const wrapper = screen.getByTestId("surface").parentElement?.className ?? "";
+    expect(wrapper).toContain("px-4");
+    expect(wrapper).not.toContain("w-0!");
   });
 });
