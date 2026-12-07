@@ -118,6 +118,19 @@ Tout membre de l'espace de travail peut créer un squad. Les créateurs peuvent 
 
 Les noms de squads n'ont pas besoin d'être uniques dans l'espace de travail. Lors d'un changement de chef, le nouveau chef rejoint automatiquement le squad ; le chef actuel ne peut pas être retiré directement — désignez d'abord un autre chef.
 
+## Cloner un squad
+
+Clonez un squad pour en démarrer un nouveau à partir de sa configuration. Tout membre qui voit un squad peut le cloner : choisissez **Cloner** dans le menu de la ligne du squad sur la page Squads, ou **Copier un squad existant** lors de la création d'un squad. Donnez ensuite un nom à la copie. Le reste vient du squad d'origine :
+
+- **Agents :** chaque agent du squad, y compris le chef, est copié en tant que nouvel agent avec les mêmes instructions, runtime, compétences et modèle. Un agent ne peut diriger qu'un seul squad, donc la copie a toujours son propre chef.
+- **Réglages du squad :** description, avatar, instructions, mode de transfert, charte, niveau d'autonomie, compétences et plugins.
+- **Membres :** les membres humains et les agents copiés, avec leurs rôles.
+- **Workflows :** chaque workflow de la bibliothèque du squad d'origine, le workflow actif étant réglé sur la copie correspondante. Les agents des workflows pointent vers les copies.
+
+Les variables d'environnement et les arguments d'un agent ne sont copiés que si vous pouvez lire les secrets de cet agent : son propriétaire, ou un propriétaire ou administrateur de l'espace de travail. Sinon, la copie est tout de même créée sans eux, et Delegora vous le signale.
+
+La copie n'inclut pas les routines, les règles de transfert, les affectations de projet ni les sources, et ses agents reçoivent les réglages d'accès par défaut. Si une partie ne peut pas être copiée, le clonage se termine quand même et Delegora liste chaque partie ignorée. Créer un workflow de type flow exige un administrateur de l'espace de travail, donc ce workflow peut être ignoré pour les autres membres.
+
 ## Archiver un squad
 
 Une fois archivé, un squad disparaît des listes, des sélecteurs d'assignation et du menu @, et ne peut pas être restauré.

@@ -120,6 +120,19 @@ Any workspace member can create a squad. Creators can modify and archive their o
 
 Squad names don't have to be unique within the workspace. When changing the leader, the new leader joins the squad automatically; the current leader can't be removed directly — designate another leader first.
 
+## Clone a squad
+
+Clone a squad to start a new one from its setup. Any member who can see a squad can clone it: choose **Clone** from the squad's row menu on the Squads page, or pick **Copy from an existing squad** when you create a squad. Then give the copy a name. Everything else comes from the source squad:
+
+- **Agents:** each agent in the squad, including the lead, is copied as a new agent with the same instructions, runtime, skills, and model. An agent can lead only one squad, so the copy always gets its own lead.
+- **Squad settings:** description, avatar, instructions, handoff mode, charter, autonomy level, skills, and plugins.
+- **Members:** human members and the copied agents, with their roles.
+- **Workflows:** every workflow in the source squad's library, with the active workflow set to the matching copy. Agents in the workflows point to the copies.
+
+An agent's environment variables and arguments are copied only if you can read that agent's secrets: its owner, or a workspace owner or admin. Otherwise the copy is still made without them, and Delegora tells you.
+
+The copy doesn't include routines, handoff rules, project assignments, or sources, and its agents get the default access settings. If a part can't be copied, the clone still completes and Delegora lists each part that was skipped. Creating a flow workflow needs a workspace admin, so such a workflow can be skipped for other members.
+
 ## Archiving a squad
 
 Once archived, a squad disappears from lists, assignee pickers, and the @-menu, and cannot be restored.

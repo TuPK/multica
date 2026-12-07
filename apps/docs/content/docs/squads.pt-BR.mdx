@@ -118,6 +118,19 @@ Qualquer membro do espaço de trabalho pode criar um squad. Quem cria pode modif
 
 Nomes de squads não precisam ser únicos no espaço de trabalho. Ao trocar o líder, o novo líder passa a integrar o squad automaticamente; o líder atual não pode ser removido diretamente — designe outro líder primeiro.
 
+## Clonando um squad
+
+Clone um squad para começar outro a partir da configuração dele. Qualquer membro que veja um squad pode cloná-lo: escolha **Clonar** no menu da linha do squad na página de Squads, ou **Copiar de um squad existente** ao criar um squad. Depois, dê um nome à cópia. Todo o resto vem do squad de origem:
+
+- **Agentes:** cada agente do squad, incluindo o líder, é copiado como um novo agente com as mesmas instruções, runtime, skills e modelo. Um agente só pode liderar um squad, então a cópia sempre tem o próprio líder.
+- **Configurações do squad:** descrição, avatar, instruções, modo de handoff, charter, nível de autonomia, skills e plugins.
+- **Membros:** membros humanos e os agentes copiados, com seus papéis.
+- **Workflows:** todos os workflows da biblioteca do squad de origem, com o workflow ativo definido para a cópia correspondente. Os agentes dos workflows apontam para as cópias.
+
+As variáveis de ambiente e os argumentos de um agente só são copiados se você puder ler os segredos desse agente: o dono dele, ou um proprietário ou administrador do workspace. Caso contrário, a cópia é feita sem eles, e o Delegora avisa você.
+
+A cópia não inclui rotinas, regras de handoff, atribuições de projeto nem fontes, e os agentes copiados recebem as configurações de acesso padrão. Se alguma parte não puder ser copiada, a clonagem é concluída mesmo assim e o Delegora lista cada parte ignorada. Criar um workflow de fluxo exige um administrador do workspace, então esse workflow pode ser ignorado para outros membros.
+
 ## Arquivando um squad
 
 Depois de arquivado, o squad desaparece das listas, dos seletores de responsável e do menu `@`, e não pode ser restaurado.
