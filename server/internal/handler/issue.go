@@ -4668,6 +4668,9 @@ func (h *Handler) UpdateIssue(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to check flow rules")
 		return
 	}
+	if h.refuseUnsignedCompletion(w, r, prevIssue, params, flowWho) { // fork: signoff_fork.go
+		return
+	}
 	handoff, err := h.applyIssueWorkflow(r.Context(), prevIssue, &params, req.Status != nil, touchedType || touchedID, req.EnterWorkflowStep, callerRun, outcome)
 	if err != nil {
 		if writeIssueWorkflowError(w, err) {
@@ -4808,6 +4811,7 @@ func (h *Handler) UpdateIssue(w http.ResponseWriter, r *http.Request) {
 		issue = h.storeOutcomeAfterMove(r.Context(), issue, outcome)
 		h.cancelQueuedRunsOfClosedFlowTask(r.Context(), issue, h.taskCancellationActor(r.Context(), actorType, actorID))
 		h.logFlowManualAction(r.Context(), prevIssue, issue, outcome, flowWho)
+		h.afterSignoff(r.Context(), prevIssue, issue, flowWho) // fork: signoff_fork.go
 		if _, managed := flowRequestState(issue); managed {
 			// A member moved a request a workflow runs: the flow follows.
 			defer h.syncFlowAfterMove(context.WithoutCancel(r.Context()), issue)
@@ -5790,6 +5794,7 @@ func (h *Handler) BatchUpdateIssues(w http.ResponseWriter, r *http.Request) {
 				h.syncFlowAfterMove(r.Context(), issue)
 				h.cancelQueuedRunsOfClosedFlowTask(r.Context(), issue, h.taskCancellationActor(r.Context(), actorType, actorID))
 				h.logFlowManualAction(r.Context(), prevIssue, issue, batchOutcome, batchActor)
+				h.afterSignoff(r.Context(), prevIssue, issue, batchActor) // fork: signoff_fork.go
 			}
 			resp := issueToResponse(issue, prefix)
 			h.advanceRunStep(r.Context(), callerRun, prevIssue, issue)

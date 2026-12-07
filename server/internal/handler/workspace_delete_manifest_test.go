@@ -158,6 +158,7 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"member_delegation_day":              workspaceDeleteKeep, // user-scoped telemetry ledger, no workspace_id
 	"member_group":                       workspaceDelete,     // workspace-owned account group (spec 7b.2); its members go with it
 	"member_group_member":                workspaceDelete,     // workspace-owned group membership (spec 7b.2)
+	"member_credential":                    workspaceDelete,     // a member's professional credential, held by the workspace (profession packs, spec 7.1)
 	"member_removal":                     workspaceDelete,
 	"agent_mcp_server":                   workspaceDelete,
 	"brief":                              workspaceDelete,
@@ -294,6 +295,7 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"app_tool_class_override":            workspaceDelete,
 	"workspace":                          workspaceDelete,
 	"workspace_invitation":               workspaceDelete,
+	"workspace_regulation":                 workspaceDelete,     // the register version the workspace has seen (profession packs, spec 4.3)
 	"workspace_share_link":               workspaceDelete,
 	// Platform-management tables (gate G-R2 decisions).
 	"audit_event":               workspaceDeleteDetach, // rows survive with a NULL workspace_id; the retention job removes them

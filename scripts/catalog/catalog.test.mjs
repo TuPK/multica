@@ -15,6 +15,7 @@ import { buildMap } from "./lib/map.mjs";
 import { buildPackBundle, catalogSkillDirsOf } from "./lib/build-packs.mjs";
 import { jobRecords, renderJobs } from "./lib/build-jobs.mjs";
 import { regulationsIndex, squadRegulationsIndex } from "./lib/build-regulations.mjs";
+import { squadSignoffIndex } from "./lib/build-squads.mjs";
 import { withBuildLock } from "./lib/lock.mjs";
 import { supportedLocales, validateCatalog } from "./lib/validate.mjs";
 
@@ -1145,5 +1146,35 @@ describe("build output", () => {
     }
     assert.equal(existsSync(join(goOutDir, ".gitkeep")), true, ".gitkeep stays");
     assert.deepEqual(Object.keys(after).filter((p) => p.endsWith(".tmp")), [], "no temp file is left behind");
+  });
+});
+
+describe("sign-off of squad work (profession packs, spec 7.2)", () => {
+  const withSignoff = (signoff) => squadFixture(squadManifest({ signoff }));
+  const flowWith = (steps) => ({ schemaVersion: 1, kind: "workflow", id: "flow_demo_squad", version: "1.0.0", ui: false, flow: { squad: "demo_squad", config: { switches: [] }, steps } });
+
+  it("accepts a squad that signs off with a known credential kind", () => {
+    assert.doesNotMatch(check(withSignoff({ credential: "tax_agent" })).errors.join("\n"), /squad\.signoff/);
+  });
+
+  it("refuses a credential kind the service does not know", () => {
+    assert.match(check(withSignoff({ credential: "surgeon" })).errors.join("\n"), /squad\.signoff\.credential must be one of tax_agent/);
+  });
+
+  it("refuses a sign-off squad whose flow moves work to done", () => {
+    const root = withSignoff({ credential: "tax_agent" });
+    write(root, "workflows/flow_demo_squad/template.json", flowWith([{ status: { key: "todo" }, statusKey: "todo", transitions: [{ id: "finish", label: "Finish", when: null, to: "done" }] }]));
+    assert.match(check(root).errors.join("\n"), /squad\.signoff: flow_demo_squad moves work to done/);
+  });
+
+  it("accepts a sign-off squad whose flow stops in review", () => {
+    const root = withSignoff({ credential: "tax_agent" });
+    write(root, "workflows/flow_demo_squad/template.json", flowWith([{ status: { key: "in_review" }, statusKey: "in_review", humanOnly: true }]));
+    assert.doesNotMatch(check(root).errors.join("\n"), /squad\.signoff/);
+  });
+
+  it("indexes the credential of each sign-off squad by template id", () => {
+    assert.deepEqual(squadSignoffIndex(check(withSignoff({ credential: "lawyer" })).entries), { demo_squad: { credential: "lawyer" } });
+    assert.deepEqual(squadSignoffIndex(check(fixture()).entries), {});
   });
 });

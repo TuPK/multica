@@ -19,6 +19,17 @@ export const CATALOG_COLLECTIONS: readonly { id: SquadTemplateCategory }[] = ${J
 
 // The outcome criteria each squad template gives an issue it receives, by template id
 // (durable spec 2.5). Only squads that declare some are listed.
+// The credential each squad template needs before its finished work is done (profession packs, spec 7.2), by template id.
+export function squadSignoffIndex(entries) {
+  const out = {};
+  const squads = entries.filter((e) => e.kind === "squad").sort((a, b) => (a.manifest.id < b.manifest.id ? -1 : 1));
+  for (const entry of squads) {
+    const signoff = entry.manifest.squad?.signoff;
+    if (signoff) out[entry.manifest.id] = { credential: signoff.credential };
+  }
+  return out;
+}
+
 export function squadOutcomeCriteriaById(entries) {
   const out = {};
   for (const e of entries.filter((x) => x.kind === "squad")) {

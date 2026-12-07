@@ -313,6 +313,9 @@ func (h *Handler) checkBatchFlow(w http.ResponseWriter, r *http.Request, req Bat
 				writeError(w, http.StatusInternalServerError, "failed to check flow rules")
 				return "", flowActor{}, false
 			}
+			if h.refuseUnsignedCompletion(w, r, prevIssue, check, batchActor) {
+				return "", flowActor{}, false
+			}
 		}
 	}
 	return batchOutcome, batchActor, true

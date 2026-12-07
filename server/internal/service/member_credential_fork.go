@@ -43,10 +43,12 @@ const (
 	CredentialIssuerMax = 200
 )
 
-// Governance kinds of the credential lifecycle. The summaries never carry the number of the credential.
+// Governance kinds of the credential lifecycle and of sign-off. The summaries never carry the number of the credential.
 const (
 	GovernanceKindCredentialConfirmed = "credential_confirmed"
 	GovernanceKindCredentialRevoked   = "credential_revoked"
+	// GovernanceKindSignoff records work a squad completed through a credentialed member (spec 7.2).
+	GovernanceKindSignoff = "signoff"
 )
 
 // GovernanceSubjectCredential is the subject type of credential governance entries.
@@ -72,6 +74,7 @@ var (
 func init() {
 	governanceKinds[GovernanceKindCredentialConfirmed] = true
 	governanceKinds[GovernanceKindCredentialRevoked] = true
+	governanceKinds[GovernanceKindSignoff] = true
 }
 
 // ValidCredentialKind reports whether kind is one a member can declare.

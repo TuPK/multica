@@ -81,6 +81,12 @@ func (s *RegulationWatch) requirements() map[string][]string {
 	return catalogSquadRegulations()
 }
 
+// SquadRegisters returns the ids of the registers a squad template requires, from the catalog. Nil for a template that
+// requires none.
+func SquadRegisters(templateKey string) []string {
+	return catalogSquadRegulations()[templateKey]
+}
+
 var (
 	squadRegulationsOnce sync.Once
 	squadRegulationsData map[string][]string

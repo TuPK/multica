@@ -308,6 +308,21 @@ function validateOutcomeCriteria(criteria, roleKeys, err) {
   });
 }
 
+// The credential kinds a member can declare (profession packs, spec 7.1). Kept in step with the service's kinds in Go.
+export const CREDENTIAL_KINDS = ["tax_agent", "accountant", "teacher", "real_estate_broker", "lawyer", "other"];
+
+// True when a flow moves its request into the done group. A sign-off squad's flow never does: the signer completes the work.
+export function flowReachesDone(flow) {
+  return (flow?.steps ?? []).some((step) => step.statusKey === "done" || step.status?.key === "done" || step.status?.category === "done" || (step.transitions ?? []).some((tr) => tr?.to === "done"));
+}
+
+// A squad whose finished work needs a credentialed member (profession packs, spec 7.2).
+function validateSignoff(signoff, manifest, context, err) {
+  if (!isObject(signoff) || !CREDENTIAL_KINDS.includes(signoff.credential)) return err(`squad.signoff.credential must be one of ${CREDENTIAL_KINDS.join(", ")}`);
+  const flow = context.entries.find((e) => e.kind === "workflow" && e.manifest?.id === `flow_${manifest.id}`);
+  if (flow && flowReachesDone(flow.manifest.flow)) err(`squad.signoff: ${flow.manifest.id} moves work to done; a sign-off squad's flow stops in review`);
+}
+
 function validateSquad(entry, problems, context) {
   const { manifest, path } = entry;
   const err = (message) => problems.errors.push(`${path}: ${message}`);
@@ -323,6 +338,7 @@ function validateSquad(entry, problems, context) {
   }
   if (squad.operatingReview !== undefined && typeof squad.operatingReview !== "boolean") err("squad.operatingReview must be a boolean");
   if (!Array.isArray(squad.routines)) err("squad.routines must be an array");
+  if (squad.signoff !== undefined) validateSignoff(squad.signoff, manifest, context, err);
   if (!isObject(squad.charter)) err("squad.charter must be an object");
   const kitviet = manifest.adapter?.type === "kitviet";
   if (manifest.adapter !== undefined && !kitviet) err('adapter.type must be "kitviet"');

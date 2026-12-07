@@ -2898,6 +2898,26 @@
           "path": "server/internal/service/member_credential_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/catalog/signoff_fork.go",
+      "why": "Profession packs: the catalog's squad sign-off rules, read by the server (spec 7.2). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/catalog/signoff_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/signoff_fork.go",
+      "why": "Profession packs: a squad's finished work needs a credentialed member to move it to done, with the governance entry and label comment (spec 7.2). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/signoff_fork.go"
+        }
+      ]
     }
   ]
 }
