@@ -54,6 +54,7 @@ import {
   SIMPLE_STATE_BADGE_VARIANT,
   useSimpleTaskContext,
 } from "./use-simple-tasks";
+import { GateChecks } from "./gate-checks";
 
 export interface TaskDetailPageProps {
   issueRef: string;
@@ -430,6 +431,8 @@ export function TaskDetailPage({ issueRef }: TaskDetailPageProps) {
             )}
           </CardContent>
         </Card>
+
+        <GateChecks wsId={wsId} issueId={issueId} />
 
         {deliverableFiles.length > 0 && (
           <Card size="sm">

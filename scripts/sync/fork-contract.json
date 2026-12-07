@@ -2778,6 +2778,26 @@
           "path": "server/internal/featureflags/keys_profession_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:packages/core/simple/gate-summary.ts",
+      "why": "Simple-mode checks: summarizes a task's flow checks for the \"Reviewed N/M\" line.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/simple/gate-summary.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/simple/gate-checks.tsx",
+      "why": "Simple-mode checks: the \"Reviewed N/M\" list under a task's result, with each check's plain state.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/simple/gate-checks.tsx"
+        }
+      ]
     }
   ]
 }

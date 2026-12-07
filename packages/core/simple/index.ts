@@ -38,3 +38,9 @@ export {
   trackSimpleTeamInstallFinished,
 } from "./analytics";
 export { simpleWorkspaceDraft } from "./onboarding";
+export {
+  summarizeGates,
+  type GateCheck,
+  type GateCheckState,
+  type GateSummary,
+} from "./gate-summary";
