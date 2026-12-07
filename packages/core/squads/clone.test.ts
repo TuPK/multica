@@ -14,7 +14,7 @@ function agent(id: string, overrides: Partial<Agent> = {}): Agent {
     id,
     workspace_id: "ws",
     runtime_id: "runtime-1",
-    name: `agent ${id.slice(0, 4)}`,
+    name: `agent ${id.slice(-2)}`,
     description: "desc",
     instructions: "do the work",
     avatar_url: null,
@@ -143,6 +143,22 @@ describe("cloneSquad", () => {
       role: "member",
     });
     expect(outcome.issues).toEqual([]);
+  });
+
+  it("gives each copied agent a name that no other agent in the workspace has", async () => {
+    const client = makeClient({
+      listAgents: vi.fn(async () => [
+        agent(OLD_LEAD, { name: "Lead" }),
+        agent(OLD_WORKER, { name: "Worker" }),
+        // An archived agent already holds the name the first copy would take.
+        agent("55555555-0000-0000-0000-000000000001", { name: "Lead (Copy)", archived_at: "2026-01-01" }),
+      ]),
+    });
+
+    await cloneSquad(client, { source, name: "Copy", canReadAgentSecrets: canReadAll });
+
+    const names = (client.createAgent as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0].name);
+    expect(names).toEqual(["Lead (Copy) (2)", "Worker (Copy)"]);
   });
 
   it("points the copied workflow at the new agents and leaves out the catalog reference", async () => {

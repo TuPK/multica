@@ -114,13 +114,21 @@ export async function cloneSquad(client: SquadCloneClient, args: CloneSquadArgs)
       .filter((m) => m.member_type === "agent" && m.member_id !== source.leader_id)
       .map((m) => m.member_id),
   ];
+  // Agent names are unique in a workspace, archived agents included.
+  const takenNames = new Set(agents.map((a) => a.name));
   const agentCopies = new Map<string, string>();
   for (const [index, oldId] of sourceAgentIds.entries()) {
     const sourceAgent = agentsById.get(oldId);
     if (!sourceAgent) {
       throw new Error(index === 0 ? "the squad's lead agent was not found" : `agent ${oldId} was not found`);
     }
-    const copy = await copyAgent(client, sourceAgent, canReadAgentSecrets(sourceAgent), issues);
+    const copy = await copyAgent(
+      client,
+      sourceAgent,
+      freeAgentName(sourceAgent.name, name, takenNames),
+      canReadAgentSecrets(sourceAgent),
+      issues,
+    );
     agentCopies.set(oldId, copy.id);
   }
 
@@ -193,9 +201,22 @@ export async function cloneSquad(client: SquadCloneClient, args: CloneSquadArgs)
   return { squad, issues };
 }
 
+/**
+ * The name of an agent's copy: the source name with the new squad's name after it, numbered when
+ * that is taken too. The name is reserved in `taken`, so copies in one clone never collide.
+ */
+function freeAgentName(sourceName: string, squadName: string, taken: Set<string>): string {
+  const preferred = `${sourceName} (${squadName})`;
+  let candidate = preferred;
+  for (let n = 2; taken.has(candidate); n++) candidate = `${preferred} (${n})`;
+  taken.add(candidate);
+  return candidate;
+}
+
 async function copyAgent(
   client: SquadCloneClient,
   source: Agent,
+  name: string,
   readSecrets: boolean,
   issues: SquadCloneIssue[],
 ): Promise<Agent> {
@@ -208,7 +229,7 @@ async function copyAgent(
     });
   }
   return client.createAgent({
-    name: source.name,
+    name,
     description: source.description,
     instructions: source.instructions,
     conversation_starters: source.conversation_starters,
