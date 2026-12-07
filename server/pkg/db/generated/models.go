@@ -4407,6 +4407,13 @@ type WorkspacePolicy struct {
 	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
 }
 
+type WorkspaceRegulation struct {
+	WorkspaceID  pgtype.UUID        `json:"workspace_id"`
+	RegulationID string             `json:"regulation_id"`
+	Version      string             `json:"version"`
+	SeenAt       pgtype.Timestamptz `json:"seen_at"`
+}
+
 type WorkspaceShareLink struct {
 	ID          pgtype.UUID        `json:"id"`
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`

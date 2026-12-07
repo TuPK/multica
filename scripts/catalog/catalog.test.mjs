@@ -14,7 +14,7 @@ import { load } from "./cli.mjs";
 import { buildMap } from "./lib/map.mjs";
 import { buildPackBundle, catalogSkillDirsOf } from "./lib/build-packs.mjs";
 import { jobRecords, renderJobs } from "./lib/build-jobs.mjs";
-import { regulationsIndex } from "./lib/build-regulations.mjs";
+import { regulationsIndex, squadRegulationsIndex } from "./lib/build-regulations.mjs";
 import { withBuildLock } from "./lib/lock.mjs";
 import { supportedLocales, validateCatalog } from "./lib/validate.mjs";
 
@@ -525,6 +525,19 @@ describe("regulation validation", () => {
     const { errors, warnings } = checkAt(registerFixture({ rows: [{ ...ROW, checked_at: "2026-01-01" }] }));
     assert.deepEqual(errors, []);
     assert.match(warnings.join("\n"), /row TST-001 was last checked 340 days ago; check it again/);
+  });
+
+  it("maps each squad template to the registers it requires, and leaves the others out", () => {
+    const root = squadFixture({ ...squadManifest(), requires: [{ kind: "regulation", id: "vn_demo" }, { kind: "regulation", id: "vn_demo" }] });
+    write(root, "regulations/vn_demo/template.json", {
+      schemaVersion: 1, kind: "regulation", id: "vn_demo", version: "1.0.0",
+      regulation: { jurisdiction: "VN", domain: "demo_domain", as_of: TODAY, maintainers: [], sources: ["https://example.test/source"] },
+    });
+    write(root, "regulations/vn_demo/rows.json", []);
+    for (const locale of LOCALES) write(root, `regulations/vn_demo/i18n/${locale}.json`, { title: `Demo ${locale}`, description: `Demo register ${locale}` });
+    const { entries } = checkAt(root);
+    assert.deepEqual(squadRegulationsIndex(entries), { demo_squad: ["vn_demo"] });
+    assert.deepEqual(squadRegulationsIndex(check(fixture()).entries), {});
   });
 
   it("builds regulations.json with the version, the dates and the rows of each register", () => {

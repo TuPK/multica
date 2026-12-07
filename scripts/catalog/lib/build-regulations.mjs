@@ -194,6 +194,18 @@ export function regulationsIndex(entries) {
   return out;
 }
 
+// The registers each squad template needs (its `requires` of kind regulation). The server writes a row for each
+// register when a squad of the template is installed.
+export function squadRegulationsIndex(entries) {
+  const out = {};
+  const squads = entries.filter((e) => e.kind === "squad").sort((a, b) => (a.manifest.id < b.manifest.id ? -1 : 1));
+  for (const entry of squads) {
+    const ids = [...new Set((entry.manifest.requires ?? []).filter((r) => r.kind === "regulation").map((r) => r.id))].sort();
+    if (ids.length > 0) out[entry.manifest.id] = ids;
+  }
+  return out;
+}
+
 // The registers' state at a git ref, for `check --base`. A register that does not exist at the ref has no entry.
 export function readRegulationBase(base, ids) {
   const out = new Map();

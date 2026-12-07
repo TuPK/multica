@@ -15,7 +15,7 @@ import { companyForGo, renderAgents, renderCompany } from "./build-company.mjs";
 import { designerTemplates, flowsById, renderFlows, renderWorkflows, workflowsById } from "./build-workflows.mjs";
 import { contractsIndex, renderContracts } from "./build-contracts.mjs";
 import { renderJobs } from "./build-jobs.mjs";
-import { regulationsIndex } from "./build-regulations.mjs";
+import { regulationsIndex, squadRegulationsIndex } from "./build-regulations.mjs";
 
 // The files this build produced, so the stale ones can be removed afterwards.
 let produced = new Set();
@@ -89,6 +89,7 @@ export function buildAll({ entries, config, target, tsOutDir, goOutDir }) {
     written += write(join(goOutDir, "contracts.json"), `${JSON.stringify(contractsIndex(entries))}\n`);
     written += write(join(goOutDir, "squad-outcome-criteria.json"), `${JSON.stringify(squadOutcomeCriteriaById(entries))}\n`);
     written += write(join(goOutDir, "regulations.json"), `${JSON.stringify(regulationsIndex(entries))}\n`);
+    written += write(join(goOutDir, "squad-regulations.json"), `${JSON.stringify(squadRegulationsIndex(entries))}\n`);
     const bundle = entries.find((e) => e.kind === "bundle" && e.manifest.id === "quickstart");
     if (!bundle) throw new Error("catalog/bundles/quickstart is missing");
     written += write(join(goOutDir, "quickstart-bundle.json"), `${JSON.stringify(bundle.manifest.bundle)}\n`);

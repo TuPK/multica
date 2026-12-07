@@ -64,4 +64,5 @@ func registerDurableWiring(schedulerMgr *scheduler.Manager, queries *db.Queries,
 		slog.Error("scheduler: register durable reach", "error", err)
 	}
 	registerDurableShadowJobs(schedulerMgr, taskSvc.Shadow)
+	registerRegulationJobs(schedulerMgr, &service.RegulationWatch{Queries: queries, TxStarter: pool, Issues: h.IssueService, Flags: flags})
 }

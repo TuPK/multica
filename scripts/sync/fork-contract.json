@@ -2848,6 +2848,36 @@
           "path": "server/cmd/delegora/cmd_regulation_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/service/regulation_watch_fork.go",
+      "why": "Profession packs: the hourly watch that moves workspaces onto new register versions and flags affected work.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/regulation_watch_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/scheduler/jobs_regulation_fork.go",
+      "why": "Profession packs: the regulation_watch scheduler job.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/scheduler/jobs_regulation_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/server/regulation_wiring_fork.go",
+      "why": "Profession packs: registers the regulation_watch job at server start.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/server/regulation_wiring_fork.go"
+        }
+      ]
     }
   ]
 }
