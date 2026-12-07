@@ -19,11 +19,14 @@ import { scaffold } from "./lib/scaffold.mjs";
 import { buildAll } from "./lib/build.mjs";
 import { defaultLockDir, withBuildLock } from "./lib/lock.mjs";
 import { buildMap, formatMap } from "./lib/map.mjs";
+import { readRegulationBase } from "./lib/build-regulations.mjs";
 
-export function load(root = catalogDir) {
+// `base` is a git ref: the registers are compared with their state there (regulation rules, `--base`).
+export function load(root = catalogDir, { base } = {}) {
   const config = readRegistryConfig(root);
   const { entries, errors } = discover(root);
-  const problems = validateCatalog({ entries, discoverErrors: errors, config });
+  const regulationBase = base ? readRegulationBase(base, entries.filter((e) => e.kind === "regulation").map((e) => e.manifest.id)) : undefined;
+  const problems = validateCatalog({ entries, discoverErrors: errors, config, regulationBase });
   return { config, entries, problems };
 }
 
@@ -49,7 +52,7 @@ function baseIdProblems(base, entries, config) {
   }
   const current = new Set(entries.map((e) => `${e.kind}:${e.manifest?.id}`));
   const removed = new Set(config.removed ?? []);
-  const KIND_BY_DIR = { collections: "collection", skillsets: "skillset", squads: "squad", workflows: "workflow", companies: "company", agents: "agent", packs: "pack", bundles: "bundle", domains: "domain", jobs: "job" };
+  const KIND_BY_DIR = { collections: "collection", skillsets: "skillset", squads: "squad", workflows: "workflow", companies: "company", agents: "agent", packs: "pack", bundles: "bundle", domains: "domain", jobs: "job", regulations: "regulation" };
   for (const line of listing.split("\n")) {
     const match = /^catalog\/([^/]+)\/([^/]+)\/template\.json$/.exec(line);
     if (match && KIND_BY_DIR[match[1]]) {
@@ -69,8 +72,8 @@ export async function main(argv = process.argv.slice(2)) {
   const [command, ...args] = argv;
   switch (command) {
     case "check": {
-      const { config, entries, problems } = load();
       const base = flag(args, "--base");
+      const { config, entries, problems } = load(catalogDir, { base });
       if (base) problems.errors.push(...baseIdProblems(base, entries, config));
       if (!report(problems)) return 1;
       console.log(`catalog ok: ${entries.length} templates`);

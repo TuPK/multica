@@ -8,6 +8,7 @@ import { blocksOf, validateAgent, validateCompany } from "./build-company.mjs";
 import { validateContracts } from "./build-contracts.mjs";
 import { validatePack } from "./build-packs.mjs";
 import { validateWorkflow } from "./build-workflows.mjs";
+import { validateRegulation } from "./build-regulations.mjs";
 import { catalogDir, supportedLocalesFile } from "./paths.mjs";
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -18,7 +19,7 @@ const ID_RULES = {
   default: /^[a-z][a-z0-9_]{1,47}$/,
 };
 // Kinds whose title and description appear in the product, so every locale must carry them.
-export const KINDS_WITH_UI_TEXT = ["collection", "squad", "pack", "workflow"];
+export const KINDS_WITH_UI_TEXT = ["collection", "squad", "pack", "workflow", "regulation"];
 
 export { isNonEmptyString, isObject } from "./validate-shared.mjs";
 import { isNonEmptyString, isObject } from "./validate-shared.mjs";
@@ -459,10 +460,10 @@ function validateJob(entry, problems, context) {
 }
 
 // The validators of the other kinds register themselves here as the catalog grows.
-export const kindValidators = { skill: validateSkill, skillset: validateSkillset, collection: validateCollection, squad: validateSquad, agent: validateAgent, company: validateCompany, bundle: validateBundle, workflow: validateWorkflow, pack: validatePack, domain: validateDomain, job: validateJob };
+export const kindValidators = { skill: validateSkill, skillset: validateSkillset, collection: validateCollection, squad: validateSquad, agent: validateAgent, company: validateCompany, bundle: validateBundle, workflow: validateWorkflow, pack: validatePack, domain: validateDomain, job: validateJob, regulation: validateRegulation };
 const MEMBER_KINDS = ["squad", "skill", "skillset", "pack"];
 
-export function validateCatalog({ entries, discoverErrors = [], config, root = catalogDir }) {
+export function validateCatalog({ entries, discoverErrors = [], config, root = catalogDir, regulationBase, today }) {
   const problems = { errors: [...discoverErrors], warnings: [] };
   const locales = supportedLocales();
   if (JSON.stringify(config.locales) !== JSON.stringify(locales)) {
@@ -482,7 +483,7 @@ export function validateCatalog({ entries, discoverErrors = [], config, root = c
   }
 
   const domains = new Map(entries.filter((e) => e.kind === "domain").map((e) => [e.manifest?.id, e.manifest]));
-  const context = { ids, entries, config, locales, domains, unpinned: new Set(), noLicense: new Set(), restricted: new Set(), roleDefinitions: new Map(), roleInstructionFiles: new Map(), flowSquads: new Map(), blocks: blocksOf(root) };
+  const context = { ids, entries, config, locales, domains, regulationBase, today, unpinned: new Set(), noLicense: new Set(), restricted: new Set(), roleDefinitions: new Map(), roleInstructionFiles: new Map(), flowSquads: new Map(), blocks: blocksOf(root) };
   for (const entry of entries) {
     for (const required of entry.manifest?.requires ?? []) {
       if (!ids.has(keyOf(required.kind, required.id))) problems.errors.push(`${entry.path}: requires unknown ${required.kind} "${required.id}"`);

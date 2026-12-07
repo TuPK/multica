@@ -2798,6 +2798,26 @@
           "path": "packages/views/simple/gate-checks.tsx"
         }
       ]
+    },
+    {
+      "id": "file:scripts/catalog/lib/build-regulations.mjs",
+      "why": "Profession packs: the regulation register builder (catalog kind regulation, regulations.json).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/catalog/lib/build-regulations.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/catalog/regulations_fork.go",
+      "why": "Profession packs: server accessor for the regulation registers (RegulationsJSON).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/catalog/regulations_fork.go"
+        }
+      ]
     }
   ]
 }

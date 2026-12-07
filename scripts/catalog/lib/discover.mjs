@@ -18,6 +18,7 @@ export const KIND_DIRS = {
   bundle: "bundles",
   domain: "domains",
   job: "jobs",
+  regulation: "regulations",
 };
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));

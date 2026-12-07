@@ -14,6 +14,7 @@ import { load } from "./cli.mjs";
 import { buildMap } from "./lib/map.mjs";
 import { buildPackBundle, catalogSkillDirsOf } from "./lib/build-packs.mjs";
 import { jobRecords, renderJobs } from "./lib/build-jobs.mjs";
+import { regulationsIndex } from "./lib/build-regulations.mjs";
 import { withBuildLock } from "./lib/lock.mjs";
 import { supportedLocales, validateCatalog } from "./lib/validate.mjs";
 
@@ -50,9 +51,9 @@ function fixture(overrides = {}) {
   return root;
 }
 
-function check(root) {
+function check(root, options = {}) {
   const { entries, errors } = discover(root);
-  return { entries, ...validateCatalog({ entries, discoverErrors: errors, config: readRegistryConfig(root) }) };
+  return { entries, ...validateCatalog({ entries, discoverErrors: errors, config: readRegistryConfig(root), ...options }) };
 }
 
 describe("discovery", () => {
@@ -438,6 +439,101 @@ function packFixture(skills, overrides = {}) {
   for (const locale of LOCALES) files[`packs/demo-pack/i18n/${locale}.json`] = { title: "Demo Pack", description: "d" };
   return fixture(files);
 }
+
+describe("regulation validation", () => {
+  // Every code and value here is a test fixture (TST-*), never a legal value (P11).
+  const TODAY = "2026-12-07";
+  const ROW = {
+    id: "TST-001",
+    topic: "threshold",
+    key: "demo_threshold",
+    text: "Demo threshold rule.",
+    value: { type: "money", amount: 1000, unit: "TST" },
+    basis: [{ doc: "Test source", article: "1", url: "https://example.test/doc" }],
+    effective_from: "2026-01-01",
+    checked_at: "2026-12-01",
+    changed_in: "1.0.0",
+    status: "active",
+  };
+
+  function registerFixture({ rows = [ROW], version = "1.0.0", maintainers = [{ role: "tester", count: 2 }] } = {}) {
+    const root = fixture();
+    write(root, "regulations/vn_demo/template.json", {
+      schemaVersion: 1,
+      kind: "regulation",
+      id: "vn_demo",
+      version,
+      regulation: { jurisdiction: "VN", domain: "demo_domain", as_of: TODAY, maintainers, sources: ["https://example.test/source"] },
+    });
+    write(root, "regulations/vn_demo/rows.json", rows);
+    for (const locale of LOCALES) write(root, `regulations/vn_demo/i18n/${locale}.json`, { title: `Demo ${locale}`, description: `Demo register ${locale}` });
+    return root;
+  }
+
+  const checkAt = (root, options = {}) => check(root, { today: TODAY, ...options });
+  const errorsOf = (root, options) => checkAt(root, options).errors.join("\n");
+
+  it("accepts a valid register", () => {
+    assert.deepEqual(checkAt(registerFixture()).errors, []);
+  });
+
+  it("requires a basis, and a doc and a url on every basis", () => {
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, basis: [] }] })), /basis must list at least one source/);
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, basis: [{ doc: "only a doc" }] }] })), /basis\[0\] needs a doc and a url/);
+  });
+
+  it("refuses an effective_to before effective_from, and a checked_at after the build day", () => {
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, effective_to: "2025-12-31" }] })), /effective_to is before effective_from/);
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, checked_at: "2026-12-08" }] })), /after the build day/);
+  });
+
+  it("requires a row code of the pattern, and no code listed twice", () => {
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, id: "TST-1" }] })), /does not match/);
+    assert.match(errorsOf(registerFixture({ rows: [ROW, { ...ROW }] })), /row TST-001 is listed twice/);
+  });
+
+  it("refuses a row that vanished since the base ref, and a rows.json that changed without a higher version", () => {
+    const base = new Map([["vn_demo", { version: "1.0.0", rows: [ROW, { ...ROW, id: "TST-002" }] }]]);
+    assert.match(errorsOf(registerFixture({ rows: [ROW] }), { regulationBase: base }), /row TST-002 is gone since 1\.0\.0/);
+    const changed = new Map([["vn_demo", { version: "1.0.0", rows: [{ ...ROW, text: "Old text." }] }]]);
+    assert.match(errorsOf(registerFixture(), { regulationBase: changed }), /raise the version/);
+  });
+
+  it("requires a row that differs from the base ref to say it changed in this version", () => {
+    const base = new Map([["vn_demo", { version: "1.0.0", rows: [{ ...ROW, text: "Old text." }] }]]);
+    assert.match(errorsOf(registerFixture({ version: "1.1.0" }), { regulationBase: base }), /changed_in must be 1\.1\.0/);
+    const bumped = registerFixture({ version: "1.1.0", rows: [{ ...ROW, changed_in: "1.1.0" }] });
+    assert.deepEqual(checkAt(bumped, { regulationBase: base }).errors, []);
+  });
+
+  it("refuses a changed_in later than the version", () => {
+    assert.match(errorsOf(registerFixture({ rows: [{ ...ROW, changed_in: "2.0.0" }] })), /later than the version 1\.0\.0/);
+  });
+
+  it("refuses two active rows of one topic and key that hold on the same days, and accepts a successor from the next day", () => {
+    const later = { ...ROW, id: "TST-002", effective_from: "2026-06-01" };
+    assert.match(errorsOf(registerFixture({ rows: [ROW, later] })), /TST-001 and TST-002 are both active/);
+    const successor = [{ ...ROW, effective_to: "2026-05-31" }, { ...later, supersedes: ["TST-001"] }];
+    assert.deepEqual(checkAt(registerFixture({ rows: successor })).errors, []);
+  });
+
+  it("allows a maintainer to hold a role and a count only", () => {
+    assert.match(errorsOf(registerFixture({ maintainers: [{ role: "tester", count: 2, name: "Someone" }] })), /may hold only role and count/);
+  });
+
+  it("warns, without failing, when a row was checked more than 180 days ago", () => {
+    const { errors, warnings } = checkAt(registerFixture({ rows: [{ ...ROW, checked_at: "2026-01-01" }] }));
+    assert.deepEqual(errors, []);
+    assert.match(warnings.join("\n"), /row TST-001 was last checked 340 days ago; check it again/);
+  });
+
+  it("builds regulations.json with the version, the dates and the rows of each register", () => {
+    const { entries } = checkAt(registerFixture());
+    assert.deepEqual(regulationsIndex(entries), {
+      vn_demo: { version: "1.0.0", as_of: TODAY, jurisdiction: "VN", domain: "demo_domain", rows: [ROW] },
+    });
+  });
+});
 
 describe("pack skills", () => {
   it("resolves a skill the pack names to the catalog copy, and builds the same shape", () => {
