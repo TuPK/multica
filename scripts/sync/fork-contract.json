@@ -2758,6 +2758,16 @@
           "path": "server/pkg/agent/runtime_block_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/handler/issue_blocked_handback_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_blocked_handback_fork.go"
+        }
+      ]
     }
   ]
 }

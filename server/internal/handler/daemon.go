@@ -5631,6 +5631,7 @@ func (h *Handler) CompleteTask(w http.ResponseWriter, r *http.Request) {
 	// A run that finished without moving its workflow issue is re-run with a
 	// brief to try a different approach, so the issue never waits on a person.
 	h.reconcileUnmovedWorkflowRun(r.Context(), task)
+	h.handBackBlockedIssueAfterRun(r.Context(), task)
 	// A flow task whose run ended: the runner moves its request on without waiting for the sweep.
 	h.advanceFlowAfterRun(r.Context(), task)
 	// The terminal transaction and completion reconciliation are committed.
