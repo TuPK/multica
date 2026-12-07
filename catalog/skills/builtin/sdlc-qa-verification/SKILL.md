@@ -77,7 +77,8 @@ After GO or CONDITIONAL GO on a commit, you land that exact commit on `main`:
    `SDLC_ROLE=qa` prefix is required: the push guard installed in the clone (sdlc-harness, `install-guard.sh`) refuses a push to
    `main` without it. Do not use `--no-verify` to get past the guard. The remote refuses that push too, when it is set up.
 3. If the push is rejected because `main` moved, fetch and report the rejection in your comment. Do not rebase, merge, or force.
-4. Report the push result with the commit id and the `main` id before and after. The issue then stays where its brief says.
+4. If the push waits for a person's decision (the declared action is held), the issue is not blocked: leave it at QA, post the verdict and the approval request, and end the run. Do not set `blocked`; that hands the issue to the Lead for a wait only a person can end. When the decision wakes you, declare the same action again, push, and move the issue to Done in that same run. A declined action is the person's answer: record it in your comment and leave the issue at QA.
+5. Report the push result with the commit id and the `main` id before and after. The issue then stays where its brief says.
 
 ## Recommendation
 
