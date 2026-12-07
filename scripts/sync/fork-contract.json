@@ -2878,6 +2878,26 @@
           "path": "server/cmd/server/regulation_wiring_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/handler/member_credential_fork.go",
+      "why": "Profession packs: professional credentials of workspace members, declared by members and confirmed by owners and admins (spec 7.1). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/member_credential_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/member_credential_fork.go",
+      "why": "Profession packs: professional credentials of workspace members, the confirm and revoke governance, and the validity rule sign-off uses (spec 7.1). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/member_credential_fork.go"
+        }
+      ]
     }
   ]
 }

@@ -514,6 +514,7 @@ var concurrentIndexCleanups = map[string]string{
 	"1193_job_notice_delivery_due_idx":                          "job_notice_delivery_due_idx",
 	"1194_job_notice_preference_uidx":                           "job_notice_preference_uidx",
 	"1197_workspace_regulation_uidx":                            "workspace_regulation_uidx",
+	"1199_member_credential_workspace_user_idx":                 "member_credential_workspace_user_idx",
 }
 
 // concurrentDownIndexCleanups covers every migration whose down direction

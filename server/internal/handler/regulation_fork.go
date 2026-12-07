@@ -78,8 +78,8 @@ func regulationRowView(row service.RegulationRow) regulationRowResponse {
 	return out
 }
 
-// regulationsEnabled answers 404 for the caller and reports false while profession_packs is off.
-func (h *Handler) regulationsEnabled(w http.ResponseWriter, r *http.Request) bool {
+// professionPacksEnabled answers 404 for the caller and reports false while profession_packs is off.
+func (h *Handler) professionPacksEnabled(w http.ResponseWriter, r *http.Request) bool {
 	if h.FeatureFlags == nil || !featureflags.ProfessionPacksEnabled(r.Context(), h.FeatureFlags) {
 		writeError(w, http.StatusNotFound, "not found")
 		return false
@@ -114,7 +114,7 @@ func (h *Handler) regulationDay(w http.ResponseWriter, r *http.Request) (time.Ti
 
 // GetRegulation returns the rows of a register that hold on a day.
 func (h *Handler) GetRegulation(w http.ResponseWriter, r *http.Request) {
-	if !h.regulationsEnabled(w, r) {
+	if !h.professionPacksEnabled(w, r) {
 		return
 	}
 	reg, ok := regulationRegisters()[chi.URLParam(r, "id")]
@@ -142,7 +142,7 @@ func (h *Handler) GetRegulation(w http.ResponseWriter, r *http.Request) {
 
 // GetRegulationRow returns one row, withdrawn or not, with the rows it supersedes.
 func (h *Handler) GetRegulationRow(w http.ResponseWriter, r *http.Request) {
-	if !h.regulationsEnabled(w, r) {
+	if !h.professionPacksEnabled(w, r) {
 		return
 	}
 	reg, ok := regulationRegisters()[chi.URLParam(r, "id")]

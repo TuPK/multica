@@ -81,6 +81,7 @@ var Columns = []Column{
 	{"lark_user_binding", "multica_user_id", ActionDelete, "job removes the rows"},
 	{"managed_agent", "created_by", ActionKeep, refReason},
 	{"member", "user_id", ActionDelete, "removed with the membership, or with the workspace"},
+	{"member_credential", "user_id", ActionDelete, "job removes the rows"},
 	{"member_delegation_day", "user_id", ActionDelete, "job removes the rows"},
 	{"member_group", "created_by", ActionKeep, "the group creator is kept as workspace history; the group is workspace content"},
 	{"member_group_member", "added_by", ActionKeep, "the adder is kept as workspace history on the membership row"},

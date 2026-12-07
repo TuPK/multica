@@ -440,6 +440,7 @@ func (h *Handler) DeleteAccountForOrigin(ctx context.Context, userID string, now
 		{"chat pinned agents", func() error { return qtx.DeleteUserChatPinnedAgents(ctx, uid) }},
 		{"issue unread", func() error { return qtx.DeleteUserIssueUnread(ctx, uid) }},
 		{"delegation days", func() error { return qtx.DeleteUserDelegationDays(ctx, uid) }},
+		{"member credentials", func() error { return qtx.DeleteUserMemberCredentials(ctx, uid) }},
 		{"autopilot collaborators", func() error { return qtx.DeleteUserAutopilotCollaborators(ctx, uid) }},
 		{"project members", func() error { return qtx.DeleteUserProjectMembers(ctx, uid) }},
 		{"invitations", func() error {

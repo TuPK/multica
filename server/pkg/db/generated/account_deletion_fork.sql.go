@@ -203,6 +203,15 @@ func (q *Queries) DeleteUserLarkBindings(ctx context.Context, multicaUserID pgty
 	return err
 }
 
+const deleteUserMemberCredentials = `-- name: DeleteUserMemberCredentials :exec
+DELETE FROM member_credential WHERE user_id = $1
+`
+
+func (q *Queries) DeleteUserMemberCredentials(ctx context.Context, userID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUserMemberCredentials, userID)
+	return err
+}
+
 const deleteUserNotificationPreferences = `-- name: DeleteUserNotificationPreferences :exec
 DELETE FROM notification_preference WHERE user_id = $1
 `

@@ -367,6 +367,19 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 // the published keys, and verification, which verifyLimit rate limits. It also sets the
 // attestation service from the environment. The signing key is DELEGORA_ATTESTATION_KEY (D28); a
 // missing key leaves issuing off and keeps the other routes working.
+// registerForkWorkspaceByIDRoutes mounts the fork's routes under /api/workspaces/{id}, where the workspace comes from the
+// URL. Credentials of members (profession packs, spec 7.1): members read and declare, owners and admins confirm and
+// revoke; the handler decides those roles and refuses agents. Every route answers 404 while profession_packs is off.
+func registerForkWorkspaceByIDRoutes(r chi.Router, h *handler.Handler, queries *db.Queries) {
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.RequireWorkspaceMemberFromURL(queries, "id"))
+		r.Get("/credentials", h.ListCredentials)
+		r.Post("/credentials", h.DeclareCredential)
+		r.Post("/credentials/{credentialId}/confirm", h.ConfirmCredential)
+		r.Post("/credentials/{credentialId}/revoke", h.RevokeCredential)
+	})
+}
+
 func registerForkPublicRoutes(r chi.Router, h *handler.Handler, queries *db.Queries, verifyLimit func(http.Handler) http.Handler) {
 	h.SetAttestations(newAttestationServiceFromEnv(queries))
 	r.Get(service.AttestationKeysPath, h.GetAttestationKeys)

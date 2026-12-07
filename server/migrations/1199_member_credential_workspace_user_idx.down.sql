@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY IF EXISTS member_credential_workspace_user_idx;

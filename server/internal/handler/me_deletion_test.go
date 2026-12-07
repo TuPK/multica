@@ -730,6 +730,30 @@ func TestAccountDeletionJobRemovesTheUsersGroupRows(t *testing.T) {
 	}
 }
 
+// Profession packs (spec 7.1): deleting an account removes the credentials that name the user, and leaves the other
+// members' credentials. A credential holds a number and an issuer, which are personal.
+func TestAccountDeletionJobRemovesTheUsersCredentials(t *testing.T) {
+	requirePlatformTestDatabase(t)
+	ctx := context.Background()
+	f := newDeletionFixture(t)
+	for _, u := range []string{f.userID, f.otherUserID} {
+		dbfx.Exec(t, `INSERT INTO member_credential (id, workspace_id, user_id, kind, number) VALUES ($1::uuid, $2::uuid, $3::uuid, 'tax_agent', 'TST-900')`,
+			uuid.NewString(), f.sharedWS, u)
+	}
+	dbfx.Cleanup(t, `DELETE FROM member_credential WHERE workspace_id = $1::uuid`, f.sharedWS)
+	makeDue(t, f.userID)
+
+	if done, err := testHandler.DeleteAccount(ctx, f.userID, time.Now()); err != nil || !done {
+		t.Fatalf("DeleteAccount = %v, %v", done, err)
+	}
+	if n := dbfx.Count(t, `SELECT count(*) FROM member_credential WHERE user_id = $1::uuid`, f.userID); n != 0 {
+		t.Fatalf("credentials naming the deleted user = %d, want 0", n)
+	}
+	if n := dbfx.Count(t, `SELECT count(*) FROM member_credential WHERE workspace_id = $1::uuid AND user_id = $2::uuid`, f.sharedWS, f.otherUserID); n != 1 {
+		t.Fatalf("the other member's credentials = %d, want 1", n)
+	}
+}
+
 // Spec 13, AC25: the account export never carries a billing profile.
 func TestExportHasNoBillingProfile(t *testing.T) {
 	requirePlatformTestDatabase(t)

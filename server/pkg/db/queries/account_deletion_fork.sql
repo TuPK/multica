@@ -137,6 +137,9 @@ DELETE FROM issue_unread WHERE user_id = $1;
 -- name: DeleteUserDelegationDays :exec
 DELETE FROM member_delegation_day WHERE user_id = $1;
 
+-- name: DeleteUserMemberCredentials :exec
+DELETE FROM member_credential WHERE user_id = $1;
+
 -- name: DeleteUserAutopilotCollaborators :exec
 DELETE FROM autopilot_collaborator WHERE user_type = 'member' AND user_id = $1;
 
