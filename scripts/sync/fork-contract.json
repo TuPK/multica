@@ -2818,6 +2818,16 @@
           "path": "server/internal/catalog/regulations_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/service/regulation_fork.go",
+      "why": "Profession packs: the regulation register reader (rows at a day, changed since a version, whole-code citations).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/regulation_fork.go"
+        }
+      ]
     }
   ]
 }
