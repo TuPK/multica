@@ -469,6 +469,24 @@ describe("text contrast", () => {
       ]);
     });
 
+    // A `.dark` token that a theme does not restate leaks onto its light
+    // surfaces: Blue White reuses its light palette in dark mode, so the dark
+    // `*-foreground` (near-white) landed on light secondary and accent
+    // surfaces. The tones above never read these pairs, so check them here.
+    const foregroundPairs = [
+      ["--secondary-foreground", "--secondary"],
+      ["--accent-foreground", "--accent"],
+      ["--card-foreground", "--card"],
+      ["--popover-foreground", "--popover"],
+    ] as const;
+
+    it.each(cases)("%s's foreground tokens read on their surfaces in %s mode", (_name, mode, theme) => {
+      const palette = themePalette(mode, theme.tokens[mode]);
+      for (const [tone, surface] of foregroundPairs) {
+        expectTonePasses(palette, tone, WCAG_AA_NORMAL_TEXT, [surface]);
+      }
+    });
+
     it.each(cases.filter(([, mode, theme]) => theme.frame?.[mode]))(
       "%s's frame is legible in %s mode",
       (_name, mode, theme) => {

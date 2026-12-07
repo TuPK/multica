@@ -1006,6 +1006,33 @@ const BLUE_WHITE_LIGHT: ThemeTokens = {
   "sidebar-border": "oklch(0.922 0.000 89.9)",
   "sidebar-ring": "oklch(0.530 0.190 257.2)",
   tooltip: "oklch(0.453 0.149 255.0)",
+  // This palette also serves dark mode, so every token the `.dark` block of
+  // tokens.css sets must be restated here. Otherwise its light-on-dark values
+  // (white text, pale scrollbars) land on this palette's light surfaces.
+  "secondary-foreground": "oklch(0.178 0.000 89.9)",
+  "accent-foreground": "oklch(0.178 0.000 89.9)",
+  destructive: "oklch(0.577 0.245 27.325)",
+  success: "oklch(0.55 0.16 145)",
+  // Kept at the dark value: the light `--warning` is lighter and would drop
+  // "needs you" labels to 2.25:1 on white. Low contrast here is the palette's own.
+  warning: "oklch(0.70 0.16 85)",
+  info: "oklch(0.55 0.18 250)",
+  "priority-high": "oklch(0.68 0.18 50)",
+  "find-match": "oklch(0.92 0.15 100)",
+  "find-match-active": "oklch(0.82 0.17 62)",
+  "find-match-foreground": "oklch(0.22 0.03 92)",
+  "chart-1": "oklch(0.55 0.16 255)",
+  "chart-2": "oklch(0.66 0.13 255)",
+  "chart-3": "oklch(0.76 0.10 255)",
+  "chart-4": "oklch(0.85 0.06 255)",
+  "chart-5": "oklch(0.92 0.03 255)",
+  "scrollbar-thumb": "oklch(0 0 0 / 10%)",
+  "scrollbar-thumb-hover": "oklch(0 0 0 / 18%)",
+  "scrollbar-track": "transparent",
+  "surface-shadow": "0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03)",
+  "menu-shadow": "0 8px 24px rgb(15 23 42 / 0.08), 0 2px 6px rgb(15 23 42 / 0.05)",
+  "floating-shadow": "0 16px 40px rgb(15 23 42 / 0.14), 0 3px 10px rgb(15 23 42 / 0.08)",
+  "tooltip-shadow": "0 4px 12px rgb(15 23 42 / 0.16), 0 1px 3px rgb(15 23 42 / 0.12)",
 };
 
 const BLUE_WHITE_FRAME: ThemeTokens = {
