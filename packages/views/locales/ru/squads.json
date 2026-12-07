@@ -15,7 +15,8 @@
     "row_menu": "Действия с командой",
     "archive_action": "Архивировать",
     "quickstart_button": "Quickstart",
-    "empty_no_squads": "No squads yet."
+    "empty_no_squads": "No squads yet.",
+    "clone_action": "Клонировать"
   },
   "member_type": {
     "agent": "Агент",

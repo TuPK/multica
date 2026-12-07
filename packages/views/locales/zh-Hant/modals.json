@@ -117,7 +117,16 @@
     "submitting": "建立中...",
     "toast_created": "小隊已建立",
     "toast_failed": "建立小隊失敗",
-    "toast_member_add_failed": "新增 {{name}} 失敗：{{error}}"
+    "toast_member_add_failed": "新增 {{name}} 失敗：{{error}}",
+    "clone_from_label": "從現有小隊複製",
+    "clone_from_none": "不複製",
+    "clone_search_placeholder": "搜尋小隊...",
+    "clone_summary": "將複製 {{name}} 的智慧代理、成員、技能、設定和工作流程。每個智慧代理都會變成一個新的智慧代理。",
+    "clone_issue": {
+      "agent_secrets": "{{name}}：由於你無法查看該智慧代理的密鑰，環境變數和參數未被複製。",
+      "workflow": "工作流程 {{name}} 未能複製：{{error}}",
+      "other": "小隊的一部分未能複製：{{error}}"
+    }
   },
   "create_project": {
     "title": "新建專案",

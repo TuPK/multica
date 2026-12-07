@@ -15,7 +15,8 @@
     },
     "no_matches": "没有匹配的小队",
     "row_menu": "小队操作",
-    "archive_action": "归档"
+    "archive_action": "归档",
+    "clone_action": "克隆"
   },
   "member_type": {
     "agent": "智能体",

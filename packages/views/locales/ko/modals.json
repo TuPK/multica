@@ -117,7 +117,16 @@
     "submitting": "만드는 중...",
     "toast_created": "스쿼드를 만들었습니다",
     "toast_failed": "스쿼드를 만들지 못했습니다",
-    "toast_member_add_failed": "{{name}}을(를) 추가하지 못했습니다: {{error}}"
+    "toast_member_add_failed": "{{name}}을(를) 추가하지 못했습니다: {{error}}",
+    "clone_from_label": "기존 스쿼드에서 복사",
+    "clone_from_none": "복사 안 함",
+    "clone_search_placeholder": "스쿼드 검색...",
+    "clone_summary": "{{name}}의 에이전트, 멤버, 스킬, 설정, 워크플로가 복사됩니다. 각 에이전트는 새 에이전트가 됩니다.",
+    "clone_issue": {
+      "agent_secrets": "{{name}}: 이 에이전트의 시크릿을 읽을 수 없어 환경 변수와 인수는 복사되지 않았습니다.",
+      "workflow": "워크플로 {{name}}을(를) 복사하지 못했습니다: {{error}}",
+      "other": "스쿼드의 일부를 복사하지 못했습니다: {{error}}"
+    }
   },
   "create_project": {
     "title": "새 프로젝트",

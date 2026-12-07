@@ -15,7 +15,8 @@
     },
     "no_matches": "Không có nhóm nào khớp",
     "row_menu": "Thao tác nhóm",
-    "archive_action": "Lưu trữ"
+    "archive_action": "Lưu trữ",
+    "clone_action": "Nhân bản"
   },
   "member_type": {
     "agent": "Tác nhân",

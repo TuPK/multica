@@ -111,7 +111,16 @@
     "submitting": "Создание...",
     "toast_created": "Команда создана",
     "toast_failed": "Не удалось создать команду",
-    "toast_member_add_failed": "Не удалось добавить {{name}}: {{error}}"
+    "toast_member_add_failed": "Не удалось добавить {{name}}: {{error}}",
+    "clone_from_label": "Скопировать из существующей команды",
+    "clone_from_none": "Не копировать",
+    "clone_search_placeholder": "Поиск команд...",
+    "clone_summary": "Агенты, участники, навыки, настройки и workflow команды {{name}} будут скопированы. Каждый агент станет новым агентом.",
+    "clone_issue": {
+      "agent_secrets": "{{name}}: переменные окружения и аргументы не скопированы, так как у вас нет доступа к секретам этого агента.",
+      "workflow": "Workflow {{name}} не скопирован: {{error}}",
+      "other": "Часть команды не скопирована: {{error}}"
+    }
   },
   "create_project": {
     "title": "Новый проект",

@@ -117,7 +117,16 @@
     "submitting": "作成中...",
     "toast_created": "スクワッドを作成しました",
     "toast_failed": "スクワッドを作成できませんでした",
-    "toast_member_add_failed": "{{name}} を追加できませんでした: {{error}}"
+    "toast_member_add_failed": "{{name}} を追加できませんでした: {{error}}",
+    "clone_from_label": "既存のスクワッドからコピー",
+    "clone_from_none": "コピーしない",
+    "clone_search_placeholder": "スクワッドを検索...",
+    "clone_summary": "{{name}} のエージェント、メンバー、スキル、設定、ワークフローをコピーします。各エージェントは新しいエージェントになります。",
+    "clone_issue": {
+      "agent_secrets": "{{name}}: このエージェントのシークレットを読めないため、環境変数と引数はコピーされませんでした。",
+      "workflow": "ワークフロー {{name}} はコピーされませんでした: {{error}}",
+      "other": "スクワッドの一部がコピーされませんでした: {{error}}"
+    }
   },
   "create_project": {
     "title": "新規プロジェクト",

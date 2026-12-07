@@ -15,7 +15,8 @@
     },
     "no_matches": "沒有匹配的小隊",
     "row_menu": "小隊操作",
-    "archive_action": "歸檔"
+    "archive_action": "歸檔",
+    "clone_action": "複製"
   },
   "member_type": {
     "agent": "AI 代理",

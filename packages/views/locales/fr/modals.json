@@ -117,7 +117,16 @@
     "submitting": "Création...",
     "toast_created": "Squad créé",
     "toast_failed": "Échec de la création du squad",
-    "toast_member_add_failed": "Échec de l'ajout de {{name}} : {{error}}"
+    "toast_member_add_failed": "Échec de l'ajout de {{name}} : {{error}}",
+    "clone_from_label": "Copier un squad existant",
+    "clone_from_none": "Ne pas copier",
+    "clone_search_placeholder": "Rechercher des squads...",
+    "clone_summary": "Les agents, membres, compétences, réglages et workflows de {{name}} sont copiés. Chaque agent devient un nouvel agent.",
+    "clone_issue": {
+      "agent_secrets": "{{name}} : les variables d'environnement et les arguments n'ont pas été copiés, car vous ne pouvez pas lire les secrets de cet agent.",
+      "workflow": "Le workflow {{name}} n'a pas été copié : {{error}}",
+      "other": "Une partie du squad n'a pas été copiée : {{error}}"
+    }
   },
   "create_project": {
     "title": "Nouveau projet",

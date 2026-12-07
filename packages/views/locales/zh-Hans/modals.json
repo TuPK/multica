@@ -117,7 +117,16 @@
     "submitting": "创建中...",
     "toast_created": "小队已创建",
     "toast_failed": "创建小队失败",
-    "toast_member_add_failed": "添加 {{name}} 失败：{{error}}"
+    "toast_member_add_failed": "添加 {{name}} 失败：{{error}}",
+    "clone_from_label": "从现有小队复制",
+    "clone_from_none": "不复制",
+    "clone_search_placeholder": "搜索小队...",
+    "clone_summary": "将复制 {{name}} 的智能体、成员、skill、设置和工作流。每个智能体都会变成一个新的智能体。",
+    "clone_issue": {
+      "agent_secrets": "{{name}}：由于你无法查看该智能体的密钥，环境变量和参数未被复制。",
+      "workflow": "工作流 {{name}} 未能复制：{{error}}",
+      "other": "小队的一部分未能复制：{{error}}"
+    }
   },
   "create_project": {
     "title": "新建项目",

@@ -22,8 +22,10 @@ const OTHER = "user-other";
 const mocks = vi.hoisted(() => ({
   agents: [] as Agent[],
   members: [] as MemberWithUser[],
+  squads: [] as Squad[],
   createSquad: vi.fn(),
   addSquadMember: vi.fn(),
+  cloneSquad: vi.fn(),
   navigationPush: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
@@ -40,6 +42,9 @@ vi.mock("@tanstack/react-query", () => ({
     if (Array.isArray(key) && key.includes("members")) {
       return { data: mocks.members };
     }
+    if (Array.isArray(key) && key.includes("squads-list")) {
+      return { data: mocks.squads };
+    }
     return { data: [] };
   },
   useQueryClient: () => ({ invalidateQueries: mocks.invalidate }),
@@ -48,7 +53,19 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@delegora/core/workspace/queries", () => ({
   agentListOptions: () => ({ queryKey: ["agents"] }),
   memberListOptions: () => ({ queryKey: ["members"] }),
-  workspaceKeys: { squads: (id: string) => ["squads", id] },
+  squadListOptions: () => ({ queryKey: ["squads-list"] }),
+  workspaceKeys: {
+    squads: (id: string) => ["squads", id],
+    agents: (id: string) => ["agents", id],
+  },
+}));
+
+vi.mock("@delegora/core/issue-workflows/queries", () => ({
+  issueWorkflowKeys: { all: (id: string) => ["issue-workflows", id] },
+}));
+
+vi.mock("@delegora/core/squads", () => ({
+  cloneSquad: (...args: unknown[]) => mocks.cloneSquad(...args),
 }));
 
 vi.mock("@delegora/core/api", () => ({
@@ -489,5 +506,48 @@ describe("CreateSquadModal", () => {
     // not "Creating...").
     const button = getSubmitButton();
     expect(button.disabled).toBe(false);
+  });
+  it("copies a squad with only its name to choose: lead and member pickers give way to a summary", async () => {
+    const source = makeSquad({ id: "sq-src", name: "Source Squad", leader_id: myAgent.id });
+    mocks.squads = [source];
+    mocks.cloneSquad.mockResolvedValue({ squad: makeSquad({ id: "sq-copy", name: "Copy" }), issues: [] });
+    render(
+      <I18nProvider locale="en" resources={TEST_RESOURCES}>
+        <CreateSquadModal onClose={vi.fn()} cloneFromSquadId="sq-src" />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByText("Leader agent")).toBeNull();
+    expect(screen.queryByText("Additional members")).toBeNull();
+    expect(screen.queryByPlaceholderText(/Describe what this squad/i)).toBeNull();
+    expect(screen.getByText(/are copied\. Each agent/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Frontend Team/i), { target: { value: "Copy" } });
+    fireEvent.click(getSubmitButton());
+
+    await waitFor(() => expect(mocks.cloneSquad).toHaveBeenCalledTimes(1));
+    expect(mocks.cloneSquad.mock.calls[0]?.[1]).toMatchObject({ source, name: "Copy" });
+    expect(mocks.createSquad).not.toHaveBeenCalled();
+    expect(mocks.toastSuccess).toHaveBeenCalled();
+  });
+
+  it("reports each part of a copy that did not carry over as a warning", async () => {
+    const source = makeSquad({ id: "sq-src", name: "Source Squad" });
+    mocks.squads = [source];
+    mocks.cloneSquad.mockResolvedValue({
+      squad: makeSquad({ id: "sq-copy", name: "Copy" }),
+      issues: [{ kind: "agent_secrets", name: "MineAgentOne", message: "no access" }],
+    });
+    render(
+      <I18nProvider locale="en" resources={TEST_RESOURCES}>
+        <CreateSquadModal onClose={vi.fn()} cloneFromSquadId="sq-src" />
+      </I18nProvider>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Frontend Team/i), { target: { value: "Copy" } });
+    fireEvent.click(getSubmitButton());
+
+    await waitFor(() => expect(mocks.toastWarning).toHaveBeenCalledTimes(1));
+    expect(mocks.toastWarning.mock.calls[0]?.[0]).toContain("MineAgentOne");
   });
 });

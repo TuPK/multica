@@ -131,6 +131,9 @@ export function ModalRegistry() {
             open={isOpen}
             onClose={close}
             onOpenChangeComplete={handleOpenChangeComplete}
+            cloneFromSquadId={
+              typeof currentData?.cloneFromSquadId === "string" ? currentData.cloneFromSquadId : null
+            }
           />
         );
         break;

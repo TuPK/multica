@@ -117,7 +117,16 @@
     "submitting": "Creating...",
     "toast_created": "Squad created",
     "toast_failed": "Failed to create squad",
-    "toast_member_add_failed": "Failed to add {{name}}: {{error}}"
+    "toast_member_add_failed": "Failed to add {{name}}: {{error}}",
+    "clone_from_label": "Copy from an existing squad",
+    "clone_from_none": "Don't copy",
+    "clone_search_placeholder": "Search squads...",
+    "clone_summary": "The agents, members, skills, settings and workflows of {{name}} are copied. Each agent becomes a new agent.",
+    "clone_issue": {
+      "agent_secrets": "{{name}}: environment variables and arguments were not copied, because you cannot read this agent's secrets.",
+      "workflow": "Workflow {{name}} was not copied: {{error}}",
+      "other": "Part of the squad was not copied: {{error}}"
+    }
   },
   "create_project": {
     "title": "New project",

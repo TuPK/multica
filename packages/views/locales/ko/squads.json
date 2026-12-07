@@ -15,7 +15,8 @@
     },
     "no_matches": "일치하는 스쿼드가 없습니다",
     "row_menu": "스쿼드 작업",
-    "archive_action": "보관"
+    "archive_action": "보관",
+    "clone_action": "복제"
   },
   "member_type": {
     "agent": "에이전트",

@@ -10,8 +10,11 @@ import { useWorkspacePaths } from "@delegora/core/paths";
 import {
   agentListOptions,
   memberListOptions,
+  squadListOptions,
   workspaceKeys,
 } from "@delegora/core/workspace/queries";
+import { issueWorkflowKeys } from "@delegora/core/issue-workflows/queries";
+import { cloneSquad, type SquadCloneIssue } from "@delegora/core/squads";
 import { AGENT_DESCRIPTION_MAX_LENGTH } from "@delegora/core/agents";
 import { isImeComposing } from "@delegora/core/utils";
 import type { Agent, MemberWithUser, Squad } from "@delegora/core/types";
@@ -59,12 +62,15 @@ export function CreateSquadModal({
   onClose,
   onOpenChangeComplete,
   onCreated,
+  cloneFromSquadId = null,
 }: {
   open?: boolean;
   onClose: () => void;
   onOpenChangeComplete?: (open: boolean) => void;
   /** Called with the new squad instead of opening its page. */
   onCreated?: (squad: Squad) => void;
+  /** Starts the form as a copy of this squad: only the name is left to choose. */
+  cloneFromSquadId?: string | null;
 }) {
   const { t } = useT("modals");
   const router = useNavigation();
@@ -76,18 +82,29 @@ export function CreateSquadModal({
 
   const { data: agents = [] } = useQuery(agentListOptions(wsId));
   const { data: wsMembers = [] } = useQuery(memberListOptions(wsId));
+  const { data: squads = [] } = useQuery(squadListOptions(wsId));
 
   const activeAgents = useMemo(
     () => agents.filter((a: Agent) => !a.archived_at && a.runtime_id),
     [agents],
   );
+  const cloneableSquads = useMemo(
+    () => squads.filter((s: Squad) => !s.archived_at),
+    [squads],
+  );
+  const isWorkspaceAdmin = useMemo(() => {
+    const me = wsMembers.find((m: MemberWithUser) => m.user_id === currentUserId);
+    return me?.role === "owner" || me?.role === "admin";
+  }, [wsMembers, currentUserId]);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [leaderId, setLeaderId] = useState("");
   const [selectedMembers, setSelectedMembers] = useState<SelectedMember[]>([]);
+  const [sourceSquadId, setSourceSquadId] = useState(cloneFromSquadId ?? "");
   const [creating, setCreating] = useState(false);
+  const sourceSquad = cloneableSquads.find((s: Squad) => s.id === sourceSquadId) ?? null;
 
   // Promoting an agent to leader must actually drop it from selectedMembers,
   // not merely hide it. Otherwise switching leader away later resurrects the
@@ -101,11 +118,50 @@ export function CreateSquadModal({
     }
   };
 
-  const canSubmit = !!name.trim() && !!leaderId && !creating;
+  const canSubmit = !!name.trim() && (!!sourceSquad || !!leaderId) && !creating;
+
+  const issueText = (issue: SquadCloneIssue): string => {
+    const error = issue.message;
+    switch (issue.kind) {
+      case "agent_secrets":
+        return t(($) => $.create_squad.clone_issue.agent_secrets, { name: issue.name ?? "" });
+      case "workflow":
+        return t(($) => $.create_squad.clone_issue.workflow, { name: issue.name ?? "", error });
+      default:
+        return t(($) => $.create_squad.clone_issue.other, { error });
+    }
+  };
+
+  const handleClone = async (source: Squad) => {
+    try {
+      const outcome = await cloneSquad(api, {
+        source,
+        name: name.trim(),
+        canReadAgentSecrets: (agent) => isWorkspaceAdmin || agent.owner_id === currentUserId,
+      });
+      queryClient.invalidateQueries({ queryKey: workspaceKeys.squads(wsId) });
+      queryClient.invalidateQueries({ queryKey: workspaceKeys.agents(wsId) });
+      queryClient.invalidateQueries({ queryKey: issueWorkflowKeys.all(wsId) });
+      onClose();
+      toast.success(t(($) => $.create_squad.toast_created));
+      for (const issue of outcome.issues) toast.warning(issueText(issue));
+      if (onCreated) onCreated(outcome.squad);
+      else router.push(wsPaths.squadDetail(outcome.squad.id));
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : t(($) => $.create_squad.toast_failed),
+      );
+      setCreating(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setCreating(true);
+    if (sourceSquad) {
+      await handleClone(sourceSquad);
+      return;
+    }
     try {
       const squad = await api.createSquad({
         name: name.trim(),
@@ -168,16 +224,24 @@ export function CreateSquadModal({
 
         <div className="flex-1 overflow-y-auto p-5">
           <div className="space-y-4 min-w-0">
-            {/* Identity row: avatar (left) + name/description stack (right). */}
+            <SourceSquadPicker
+              squads={cloneableSquads}
+              value={sourceSquadId}
+              onChange={setSourceSquadId}
+            />
+
+            {/* Identity row: avatar (left) + name/description stack (right). A copy takes both from its source. */}
             <div className="flex items-start gap-4">
-              <AvatarUploadControl
-                variant="squad"
-                value={avatarUrl}
-                name={name}
-                size={64}
-                onUploaded={setAvatarUrl}
-                onClear={() => setAvatarUrl(null)}
-              />
+              {!sourceSquad ? (
+                <AvatarUploadControl
+                  variant="squad"
+                  value={avatarUrl}
+                  name={name}
+                  size={64}
+                  onUploaded={setAvatarUrl}
+                  onClear={() => setAvatarUrl(null)}
+                />
+              ) : null}
               <div className="flex-1 min-w-0 space-y-3">
                 <div>
                   <Label className="text-caption text-muted-foreground">
@@ -197,43 +261,51 @@ export function CreateSquadModal({
                   />
                 </div>
 
-                <div>
-                  <Label className="text-caption text-muted-foreground">
-                    {t(($) => $.create_squad.description_label)}
-                  </Label>
-                  <Textarea
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={t(($) => $.create_squad.description_placeholder)}
-                    maxLength={AGENT_DESCRIPTION_MAX_LENGTH}
-                    className="mt-1 field-sizing-fixed resize-y"
-                  />
-                  <div className="mt-1">
-                    <CharCounter
-                      length={[...description].length}
-                      max={AGENT_DESCRIPTION_MAX_LENGTH}
+                {!sourceSquad ? (
+                  <div>
+                    <Label className="text-caption text-muted-foreground">
+                      {t(($) => $.create_squad.description_label)}
+                    </Label>
+                    <Textarea
+                      rows={3}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder={t(($) => $.create_squad.description_placeholder)}
+                      maxLength={AGENT_DESCRIPTION_MAX_LENGTH}
+                      className="mt-1 field-sizing-fixed resize-y"
                     />
+                    <div className="mt-1">
+                      <CharCounter
+                        length={[...description].length}
+                        max={AGENT_DESCRIPTION_MAX_LENGTH}
+                      />
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
             </div>
 
-            <LeaderPicker
-              agents={activeAgents}
-              currentUserId={currentUserId}
-              value={leaderId}
-              onChange={handleLeaderChange}
-            />
+            {sourceSquad ? (
+              <CloneSummary squad={sourceSquad} />
+            ) : (
+              <>
+                <LeaderPicker
+                  agents={activeAgents}
+                  currentUserId={currentUserId}
+                  value={leaderId}
+                  onChange={handleLeaderChange}
+                />
 
-            <AdditionalMembersPicker
-              agents={activeAgents}
-              members={wsMembers}
-              currentUserId={currentUserId}
-              leaderId={leaderId}
-              value={selectedMembers}
-              onChange={setSelectedMembers}
-            />
+                <AdditionalMembersPicker
+                  agents={activeAgents}
+                  members={wsMembers}
+                  currentUserId={currentUserId}
+                  leaderId={leaderId}
+                  value={selectedMembers}
+                  onChange={setSelectedMembers}
+                />
+              </>
+            )}
           </div>
         </div>
 
@@ -252,6 +324,97 @@ export function CreateSquadModal({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// SourceSquadPicker — the squad to copy, or none to make a squad from scratch.
+function SourceSquadPicker({
+  squads,
+  value,
+  onChange,
+}: {
+  squads: Squad[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const { t } = useT("modals");
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState("");
+
+  const selected = squads.find((s) => s.id === value) ?? null;
+  const q = filter.trim().toLowerCase();
+  const matches = squads.filter((s) => !q || s.name.toLowerCase().includes(q));
+
+  const choose = (id: string) => {
+    onChange(id);
+    setOpen(false);
+    setFilter("");
+  };
+
+  return (
+    <div>
+      <Label className="text-caption text-muted-foreground">
+        {t(($) => $.create_squad.clone_from_label)}{" "}
+        <span className="text-muted-foreground">
+          {t(($) => $.create_squad.members_optional)}
+        </span>
+      </Label>
+      <Popover
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setFilter("");
+        }}
+      >
+        <PopoverTrigger className="mt-1 flex w-full min-w-0 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left text-body transition-colors hover:bg-muted">
+          <span
+            className={`min-w-0 flex-1 truncate ${selected ? "font-medium" : "text-muted-foreground"}`}
+          >
+            {selected?.name ?? t(($) => $.create_squad.clone_from_none)}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-[var(--anchor-width)] p-0">
+          <div className="border-b px-2 py-1.5">
+            <input
+              autoFocus
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t(($) => $.create_squad.clone_search_placeholder)}
+              className="w-full bg-transparent text-body placeholder:text-muted-foreground outline-none"
+            />
+          </div>
+          <div className="max-h-72 overflow-y-auto p-1">
+            {!q ? (
+              <PickerItem selected={!selected} onClick={() => choose("")}>
+                <span className="truncate">{t(($) => $.create_squad.clone_from_none)}</span>
+              </PickerItem>
+            ) : null}
+            {matches.map((s) => (
+              <PickerItem key={s.id} selected={value === s.id} onClick={() => choose(s.id)}>
+                <span className="truncate">{s.name}</span>
+              </PickerItem>
+            ))}
+            {q && matches.length === 0 ? <PickerEmpty /> : null}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+// CloneSummary — what a copy takes from its source, in place of the lead and member pickers.
+function CloneSummary({ squad }: { squad: Squad }) {
+  const { t } = useT("modals");
+  return (
+    <p className="rounded-lg border border-dashed bg-muted/30 px-3 py-2.5 text-body text-muted-foreground">
+      {t(($) => $.create_squad.clone_summary, { name: squad.name })}
+    </p>
   );
 }
 

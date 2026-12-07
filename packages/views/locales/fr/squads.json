@@ -15,7 +15,8 @@
     },
     "no_matches": "Aucun squad correspondant",
     "row_menu": "Actions du squad",
-    "archive_action": "Archiver"
+    "archive_action": "Archiver",
+    "clone_action": "Cloner"
   },
   "member_type": {
     "agent": "Agent",

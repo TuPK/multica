@@ -117,7 +117,16 @@
     "submitting": "Đang tạo...",
     "toast_created": "Đã tạo nhóm",
     "toast_failed": "Không thể tạo nhóm",
-    "toast_member_add_failed": "Không thể thêm {{name}}: {{error}}"
+    "toast_member_add_failed": "Không thể thêm {{name}}: {{error}}",
+    "clone_from_label": "Sao chép từ nhóm có sẵn",
+    "clone_from_none": "Không sao chép",
+    "clone_search_placeholder": "Tìm nhóm...",
+    "clone_summary": "Tác nhân, thành viên, kỹ năng, cấu hình và quy trình của {{name}} sẽ được sao chép. Mỗi tác nhân được tạo thành một tác nhân mới.",
+    "clone_issue": {
+      "agent_secrets": "{{name}}: biến môi trường và tham số không được sao chép vì bạn không xem được bí mật của tác nhân này.",
+      "workflow": "Chưa sao chép được quy trình {{name}}: {{error}}",
+      "other": "Chưa sao chép hết một phần của nhóm: {{error}}"
+    }
   },
   "create_project": {
     "title": "Dự án mới",

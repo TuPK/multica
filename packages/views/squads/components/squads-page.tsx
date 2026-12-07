@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  Copy,
   ExternalLink,
   Loader2,
   Package,
@@ -227,7 +228,7 @@ function ArchiveSquadDialog({
   );
 }
 
-function SquadRowActions({ squad }: { squad: Squad }) {
+function SquadRowActions({ squad, canArchive }: { squad: Squad; canArchive: boolean }) {
   const { t } = useT("squads");
   const { t: tCommon } = useT("common");
   const p = useWorkspacePaths();
@@ -248,20 +249,34 @@ function SquadRowActions({ squad }: { squad: Squad }) {
           <ExternalLink className="size-3.5" />
           {tCommon(($) => $.navigation.open_in_new_tab)}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
-          variant="destructive"
-          onClick={() => setArchiveOpen(true)}
+          onClick={() =>
+            useModalStore.getState().open("create-squad", { cloneFromSquadId: squad.id })
+          }
         >
-          <Trash2 className="size-3.5" />
-          {t(($) => $.page.archive_action)}
+          <Copy className="size-3.5" />
+          {t(($) => $.page.clone_action)}
         </DropdownMenuItem>
+        {canArchive ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setArchiveOpen(true)}
+            >
+              <Trash2 className="size-3.5" />
+              {t(($) => $.page.archive_action)}
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </CollectionRowMenu>
-      <ArchiveSquadDialog
-        squad={squad}
-        open={archiveOpen}
-        onOpenChange={setArchiveOpen}
-      />
+      {canArchive ? (
+        <ArchiveSquadDialog
+          squad={squad}
+          open={archiveOpen}
+          onOpenChange={setArchiveOpen}
+        />
+      ) : null}
     </>
   );
 }
@@ -495,16 +510,6 @@ export function SquadsPage() {
     return sorted;
   }, [scopeRows, filters, sortField, sortDirection]);
 
-  // Reserve the row-actions (kebab) track when the current user can manage at
-  // least one visible squad. Workspace admins manage all squads; a regular
-  // member manages the squads they created (MUL-4223).
-  const canManageAnyRow = useMemo(
-    () =>
-      isWorkspaceAdmin ||
-      (!!currentUser && rows.some((s) => s.creator_id === currentUser.id)),
-    [isWorkspaceAdmin, rows, currentUser],
-  );
-
   const canManage = (squad: Squad) =>
     isWorkspaceAdmin || (!!currentUser && squad.creator_id === currentUser.id);
 
@@ -660,11 +665,9 @@ export function SquadsPage() {
           getRowId={(squad) => squad.id}
           getRowHref={(squad) => p.squadDetail(squad.id)}
           getRowTitle={(squad) => squad.name}
-          rowMenu={
-            canManageAnyRow
-              ? (squad) => (canManage(squad) ? <SquadRowActions squad={squad} /> : null)
-              : undefined
-          }
+          rowMenu={(squad) => (
+            <SquadRowActions squad={squad} canArchive={canManage(squad)} />
+          )}
           sort={sort}
           empty={
             <CollectionNoMatches

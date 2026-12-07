@@ -15,7 +15,8 @@
     "row_menu": "Ações do squad",
     "archive_action": "Arquivar",
     "quickstart_button": "Início rápido",
-    "empty_no_squads": "Nenhum squad ainda."
+    "empty_no_squads": "Nenhum squad ainda.",
+    "clone_action": "Clonar"
   },
   "member_type": {
     "agent": "Agente",

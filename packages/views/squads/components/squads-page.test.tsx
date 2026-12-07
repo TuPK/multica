@@ -211,3 +211,20 @@ describe("SquadsPage import a pack", () => {
     expect(screen.getByRole("button", { name: "New squad" })).toBeInTheDocument();
   });
 });
+
+describe("SquadsPage row actions", () => {
+  it("offers Clone on a squad the viewer does not manage, and opens the create form from it", async () => {
+    const user = userEvent.setup();
+    mocks.viewState.scope = "all";
+    renderPage();
+
+    // Rows sort by name, so "Design Crew" (created by someone else) comes first.
+    const [rowMenu] = screen.getAllByRole("button", { name: "Squad actions" });
+    await user.click(rowMenu!);
+    expect(await screen.findByRole("menuitem", { name: "Clone" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Archive" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("menuitem", { name: "Clone" }));
+    expect(mocks.openModal).toHaveBeenCalledWith("create-squad", { cloneFromSquadId: "s2" });
+  });
+});
