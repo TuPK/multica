@@ -340,6 +340,11 @@ export function ManualCreatePanel({
   // The workflow a request given to a squad runs on; undefined is the squad's active one (spec 16.5).
   const [flowWorkflowId, setFlowWorkflowId] = useState<string | undefined>(undefined);
   const [assigneeCleared, setAssigneeCleared] = useState(data?.manual_assignee_cleared === true);
+  // The assignee came from an earlier draft or the last pick, not from the opener and not from
+  // a pick in this dialog. Such an assignee yields to the project already chosen (see below).
+  const assigneeCarriedRef = useRef(
+    assigneeId !== undefined && !(data && "assignee_id" in data),
+  );
   const recordAssigneePick = useRecordAssigneePick();
   // The draft's pending hand pick that the request in flight submits.
   const submittedPickRef = useRef<IssueCreateDraft["manual"]["assigneePick"]>(undefined);
@@ -418,8 +423,18 @@ export function ManualCreatePanel({
   const { data: projectList = [] } = useQuery(projectListOptions(wsId));
   const squadProjectId = findSquadProject(projectList, assigneeSquadId(assigneeType, assigneeId, agentList))?.id;
   useEffect(() => {
-    if (squadProjectId && projectId !== squadProjectId) setProjectId(squadProjectId);
-  }, [squadProjectId, projectId]);
+    if (!squadProjectId || projectId === squadProjectId) return;
+    // A carried-over assignee of another squad must not move an issue out of the project the
+    // user already chose: it is dropped, and the project stays.
+    if (projectId && assigneeCarriedRef.current) {
+      assigneeCarriedRef.current = false;
+      setAssigneeType(undefined);
+      setAssigneeId(undefined);
+      setManual({ assigneeType: undefined, assigneeId: undefined });
+      return;
+    }
+    setProjectId(squadProjectId);
+  }, [squadProjectId, projectId, setManual]);
   const { data: parentIssue } = useQuery({
     ...issueDetailOptions(wsId, parentIssueId ?? ""),
     enabled: !!parentIssueId,
@@ -481,6 +496,7 @@ export function ManualCreatePanel({
   const updateStatus = (v: IssueStatus) => { setStatus(v); setManual({ status: v }); };
   const updatePriority = (v: IssuePriority) => { setPriority(v); setShared({ priority: v }); };
   const updateAssignee = (type?: IssueAssigneeType, id?: string) => {
+    assigneeCarriedRef.current = false;
     // A workflow chosen for one squad means nothing for another assignee.
     if (id !== assigneeId) setFlowWorkflowId(undefined);
     // Re-picking the current assignee is not a new pick; clearing drops it.

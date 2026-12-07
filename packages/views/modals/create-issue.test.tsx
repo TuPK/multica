@@ -13,6 +13,8 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Issue } from "@delegora/core/types";
 import { I18nProvider } from "@delegora/core/i18n/react";
+import { projectKeys } from "@delegora/core/projects/queries";
+import { workspaceKeys } from "@delegora/core/workspace/queries";
 import enCommon from "../locales/en/common.json";
 import enModals from "../locales/en/modals.json";
 import enEditor from "../locales/en/editor.json";
@@ -1723,6 +1725,76 @@ describe("CreateIssueModal", () => {
       await waitFor(() => expect(mockCreateIssue).toHaveBeenCalledTimes(1));
       expect(mockCreateIssue.mock.calls[0]?.[0]).toMatchObject({ title: "Plain issue" });
       expect(mockCreateIssue.mock.calls[0]?.[0].flow_workflow_id).toBeUndefined();
+    });
+  });
+
+  describe("the project a create opens from", () => {
+    const squadAgents = [
+      { id: "agent-greenfield", name: "SDLC Lead", home_squad_id: "squad-greenfield" },
+      { id: "agent-sdlc1", name: "SDLC Lead (SDLC_1)", home_squad_id: "squad-sdlc1" },
+      { id: "bot", name: "Bot", home_squad_id: "squad-greenfield" },
+    ];
+    const squadProjects = [
+      { id: "proj-mua", title: "Mua Ngon", status: "in_progress", squad_id: "squad-greenfield", squad_ids: ["squad-greenfield"] },
+      { id: "proj-thu", title: "Thu Menh Game", status: "in_progress", squad_id: "squad-sdlc1", squad_ids: ["squad-sdlc1"] },
+    ];
+
+    function renderWithSquads(data: Record<string, unknown>) {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+      qc.setQueryData(projectKeys.list("ws-test"), { projects: squadProjects });
+      qc.setQueryData(workspaceKeys.agents("ws-test"), squadAgents);
+      return render(
+        <I18nWrapper>
+          <QueryClientProvider client={qc}>
+            <ManualCreatePanel onClose={vi.fn()} onSwitchMode={vi.fn()} data={data} isExpanded={false} setIsExpanded={vi.fn()} />
+          </QueryClientProvider>
+        </I18nWrapper>,
+      );
+    }
+
+    it("keeps the project it opened from when the carried-over assignee belongs to another squad's project", async () => {
+      mockDraftStore.draft.manual.assigneeType = "agent";
+      mockDraftStore.draft.manual.assigneeId = "agent-greenfield";
+      const user = userEvent.setup();
+      renderWithSquads({ project_id: "proj-thu" });
+      expect(screen.getByTestId("project-picker")).toHaveAttribute("data-project-id", "proj-thu");
+      await user.type(screen.getByPlaceholderText("Issue title"), "Design the level");
+      fireEvent.keyDown(screen.getByPlaceholderText("Issue title"), { key: "Enter", metaKey: true });
+
+      await waitFor(() => expect(mockCreateIssue).toHaveBeenCalledTimes(1));
+      const payload = mockCreateIssue.mock.calls[0]?.[0];
+      expect(payload).toMatchObject({ title: "Design the level", project_id: "proj-thu" });
+      expect(payload?.assignee_id).toBeUndefined();
+    });
+
+    it("keeps a carried-over assignee of the same squad and its project", async () => {
+      mockDraftStore.draft.manual.assigneeType = "agent";
+      mockDraftStore.draft.manual.assigneeId = "agent-sdlc1";
+      const user = userEvent.setup();
+      renderWithSquads({ project_id: "proj-thu" });
+      await user.type(screen.getByPlaceholderText("Issue title"), "Design the level");
+      fireEvent.keyDown(screen.getByPlaceholderText("Issue title"), { key: "Enter", metaKey: true });
+
+      await waitFor(() => expect(mockCreateIssue).toHaveBeenCalledTimes(1));
+      expect(mockCreateIssue.mock.calls[0]?.[0]).toMatchObject({
+        project_id: "proj-thu",
+        assignee_id: "agent-sdlc1",
+      });
+    });
+
+    it("moves the issue to the squad's project when the user picks an agent of that squad", async () => {
+      const user = userEvent.setup();
+      renderWithSquads({ project_id: "proj-thu" });
+      await user.click(screen.getByRole("button", { name: "pick bot" }));
+      expect(screen.getByTestId("project-picker")).toHaveAttribute("data-project-id", "proj-mua");
+      await user.type(screen.getByPlaceholderText("Issue title"), "Write the copy");
+      fireEvent.keyDown(screen.getByPlaceholderText("Issue title"), { key: "Enter", metaKey: true });
+
+      await waitFor(() => expect(mockCreateIssue).toHaveBeenCalledTimes(1));
+      expect(mockCreateIssue.mock.calls[0]?.[0]).toMatchObject({
+        project_id: "proj-mua",
+        assignee_id: "bot",
+      });
     });
   });
 
