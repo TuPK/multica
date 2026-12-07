@@ -41,7 +41,11 @@ COPY packages/core/i18n/types.ts packages/core/i18n/types.ts
 COPY scripts/build-daemon-clients.sh scripts/
 COPY LICENSE ./
 ARG CLIENT_VERSION=dev
-ENV CLIENT_VERSION=${CLIENT_VERSION}
+ARG CLIENT_COMMIT=unknown
+ARG CLIENT_BUILD_COMMIT=unknown
+ENV CLIENT_VERSION=${CLIENT_VERSION} \
+    CLIENT_COMMIT=${CLIENT_COMMIT} \
+    CLIENT_BUILD_COMMIT=${CLIENT_BUILD_COMMIT}
 RUN bash scripts/build-daemon-clients.sh /out
 
 # --- Runtime ---

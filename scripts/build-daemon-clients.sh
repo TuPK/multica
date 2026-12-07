@@ -9,8 +9,11 @@
 # Default output: apps/landing/public/downloads (git-ignored). Dockerfile.landing
 # runs this too, so the landing image ships the same files.
 #
-# Environment:
-#   CLIENT_VERSION  version string embedded in the binary (default: git describe, else "dev")
+# Environment (set these when building without the .git directory, as the
+# Dockerfile.landing clients stage does; otherwise they come from git):
+#   CLIENT_VERSION       version string embedded in the binary (default: git describe, else "dev")
+#   CLIENT_COMMIT        short revision (default: git rev-parse --short HEAD, else "unknown")
+#   CLIENT_BUILD_COMMIT  full revision (default: git rev-parse HEAD, else "unknown")
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,8 +21,8 @@ cd "$ROOT_DIR"
 
 OUT_DIR="${1:-$ROOT_DIR/apps/landing/public/downloads}"
 VERSION="${CLIENT_VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)}"
-COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-BUILD_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+COMMIT="${CLIENT_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
+BUILD_COMMIT="${CLIENT_BUILD_COMMIT:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}"
 DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The CLI embeds template data generated from catalog/ (not committed).

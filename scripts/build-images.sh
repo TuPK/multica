@@ -93,7 +93,9 @@ fi
 if wanted landing; then
   build landing Dockerfile.landing \
     --build-arg PUBLIC_APP_URL="${PUBLIC_APP_URL:-https://app.delegora.io.vn}" \
-    --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}"
+    --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}" \
+    --build-arg CLIENT_VERSION="$(git describe --tags --always --dirty)" \
+    --build-arg CLIENT_COMMIT="$COMMIT" --build-arg CLIENT_BUILD_COMMIT="$(git rev-parse HEAD)"
 fi
 if wanted fde-landing; then
   build fde-landing Dockerfile.fde-landing \
