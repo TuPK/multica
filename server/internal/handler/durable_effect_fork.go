@@ -197,8 +197,9 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		intentID = &s
 		// An owner's approval written before this declaration, with nothing waiting then, carries
 		// over: the agent runs the action now, as it would after approving it in the Inbox.
+		// An intent the project's auto-approval already approved is carried over the same way.
 		if it, err := h.Queries.GetEffectIntent(r.Context(), db.GetEffectIntentParams{ID: id, WorkspaceID: in.WS}); err == nil &&
-			h.applyStandingApproval(r.Context(), in.WS, it, cutoff) {
+			(it.State == "approved" || h.applyStandingApproval(r.Context(), in.WS, it, cutoff)) {
 			if open, _, err := h.durable.Intents.ReuseOpenDeclaration(r.Context(), in, declaredCall(ref)); err == nil {
 				writeJSON(w, http.StatusOK, h.openDeclarationResponse(r.Context(), open))
 				return

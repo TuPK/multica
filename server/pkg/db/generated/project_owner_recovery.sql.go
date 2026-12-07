@@ -60,7 +60,7 @@ func (q *Queries) ListPrivateProjectMembers(ctx context.Context, workspaceID pgt
 
 const listPrivateProjects = `-- name: ListPrivateProjects :many
 
-SELECT id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, access, outcomes_disabled, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id, squad_ids FROM project
+SELECT id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, access, outcomes_disabled, auto_approve_intents, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id, squad_ids FROM project
 WHERE workspace_id = $1 AND visibility = 'private'
 ORDER BY created_at DESC, id DESC
 `
@@ -94,6 +94,7 @@ func (q *Queries) ListPrivateProjects(ctx context.Context, workspaceID pgtype.UU
 			&i.Priority,
 			&i.Access,
 			&i.OutcomesDisabled,
+			&i.AutoApproveIntents,
 			&i.StartDate,
 			&i.DueDate,
 			&i.WorkflowID,

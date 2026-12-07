@@ -179,8 +179,41 @@ func (s *IntentService) Rehearse(ctx context.Context, eventID pgtype.UUID, in co
 		}
 	}
 	publishDurable(intentEvent(in.WS, row.ID, "proposed"))
+	if in.Source == connectedapps.SourceDeclared && s.autoApproveDeclared(ctx, in, row.ID) {
+		return row.ID, nil
+	}
 	s.admitIntent(ctx, in, row.ID, call, rationale)
 	return row.ID, nil
+}
+
+// autoApprovedNote is the decision note of an intent the project's auto-approval approved.
+const autoApprovedNote = "approved automatically: the project has intent auto-approval on"
+
+// autoApproveDeclared approves a declared action when its issue's project has auto-approval
+// on, and reports whether it did. The approval is the decision a person makes on the intent,
+// with no decider. The agent is not woken: the declare response hands the approved declaration
+// back to it at once. A failed approval leaves the intent pending for a person.
+func (s *IntentService) autoApproveDeclared(ctx context.Context, in connectedapps.EffectRequest, id pgtype.UUID) bool {
+	if !in.IssueID.Valid {
+		return false
+	}
+	issue, err := s.Queries.GetIssueInWorkspace(ctx, db.GetIssueInWorkspaceParams{ID: in.IssueID, WorkspaceID: in.WS})
+	if err != nil || !issue.ProjectID.Valid {
+		return false
+	}
+	project, err := s.Queries.GetProjectInWorkspace(ctx, db.GetProjectInWorkspaceParams{ID: issue.ProjectID, WorkspaceID: in.WS})
+	if err != nil || !project.AutoApproveIntents {
+		return false
+	}
+	claimed, _, _, err := s.claimForApproval(ctx, in.WS, pgtype.UUID{}, id, nil, autoApprovedNote)
+	if err != nil || claimed.State != "approved" {
+		if err != nil {
+			slog.Warn("intent: auto-approve", "error", err, "intent_id", util.UUIDToString(id))
+		}
+		return false
+	}
+	publishDurable(intentEvent(in.WS, id, "approved"))
+	return true
 }
 
 // Get returns one intent of the workspace.

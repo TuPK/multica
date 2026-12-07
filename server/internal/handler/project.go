@@ -24,8 +24,11 @@ import (
 )
 
 type ProjectResponse struct {
-	OutcomesDisabled bool    `json:"outcomes_disabled"`
-	ID               string  `json:"id"`
+	OutcomesDisabled bool `json:"outcomes_disabled"`
+	// AutoApproveIntents approves the pending intents of this project's issues as the
+	// person's own decision would. Only owners and admins may change it.
+	AutoApproveIntents bool    `json:"auto_approve_intents"`
+	ID                 string  `json:"id"`
 	WorkspaceID      string  `json:"workspace_id"`
 	Title            string  `json:"title"`
 	Description      *string `json:"description"`
@@ -103,8 +106,9 @@ func (h *Handler) publishProjectUpdate(ctx context.Context, workspaceID string, 
 
 func projectToResponse(p db.Project) ProjectResponse {
 	return ProjectResponse{
-		OutcomesDisabled: p.OutcomesDisabled,
-		ID:               uuidToString(p.ID),
+		OutcomesDisabled:   p.OutcomesDisabled,
+		AutoApproveIntents: p.AutoApproveIntents,
+		ID:                 uuidToString(p.ID),
 		WorkspaceID:      uuidToString(p.WorkspaceID),
 		Title:            p.Title,
 		Description:      textToPtr(p.Description),
@@ -311,8 +315,9 @@ type CreateProjectResourceRequestPayload struct {
 }
 
 type UpdateProjectRequest struct {
-	OutcomesDisabled *bool   `json:"outcomes_disabled"`
-	Title            *string `json:"title"`
+	OutcomesDisabled   *bool   `json:"outcomes_disabled"`
+	AutoApproveIntents *bool   `json:"auto_approve_intents"`
+	Title              *string `json:"title"`
 	Description      *string `json:"description"`
 	Icon             *string `json:"icon"`
 	Status           *string `json:"status"`
@@ -836,6 +841,17 @@ func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
 	params := db.UpdateProjectParams{ID: prevProject.ID}
 	if req.OutcomesDisabled != nil {
 		params.OutcomesDisabled = pgtype.Bool{Bool: *req.OutcomesDisabled, Valid: true}
+	}
+	if req.AutoApproveIntents != nil {
+		member, ok := h.workspaceMember(w, r, workspaceID)
+		if !ok {
+			return
+		}
+		if !projectaccess.IsManagerRole(member.Role) {
+			writeError(w, http.StatusForbidden, "only an owner or admin can change intent auto-approval")
+			return
+		}
+		params.AutoApproveIntents = pgtype.Bool{Bool: *req.AutoApproveIntents, Valid: true}
 	}
 	_, params.DescriptionSet = rawFields["description"]
 	_, params.IconSet = rawFields["icon"]
