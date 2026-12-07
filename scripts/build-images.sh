@@ -65,7 +65,7 @@ wanted() {
 
 # Builds can fail on transient network resets while fetching modules or base
 # images, so each image gets up to three attempts.
-build() {
+build_one() {
   local name="$1" dockerfile="$2" attempt
   shift 2
   for attempt in 1 2 3; do
@@ -80,31 +80,67 @@ build() {
   return 1
 }
 
+# Each image builds in its own background job, with the log kept per image so
+# parallel output does not interleave. BUILD_JOBS caps how many run at once.
+MAX_JOBS="${BUILD_JOBS:-3}"
+LOGDIR="$(mktemp -d)"
+trap 'rm -rf "$LOGDIR"' EXIT
+
+start_build() {
+  local name="$1"
+  shift
+  while [ "$(jobs -rp | wc -l)" -ge "$MAX_JOBS" ]; do
+    wait -n || true
+  done
+  (
+    if build_one "$name" "$@"; then
+      echo 0 > "$LOGDIR/$name.rc"
+    else
+      echo 1 > "$LOGDIR/$name.rc"
+    fi
+  ) > "$LOGDIR/$name.log" 2>&1 &
+  NAMES+=("$name")
+}
+
+NAMES=()
 if wanted backend; then
-  build backend Dockerfile \
+  start_build backend Dockerfile \
     --build-arg VERSION="$TAG" --build-arg COMMIT="$COMMIT" --build-arg DATE="$BUILD_DATE"
 fi
 if wanted web; then
-  build web Dockerfile.web --build-arg NEXT_PUBLIC_APP_VERSION="$TAG"
+  start_build web Dockerfile.web --build-arg NEXT_PUBLIC_APP_VERSION="$TAG"
 fi
 if wanted collab; then
-  build collab Dockerfile.collab
+  start_build collab Dockerfile.collab
 fi
 if wanted landing; then
-  build landing Dockerfile.landing \
+  start_build landing Dockerfile.landing \
     --build-arg PUBLIC_APP_URL="${PUBLIC_APP_URL:-https://app.delegora.io.vn}" \
     --build-arg PUBLIC_PLATFORM_URL="${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}" \
     --build-arg CLIENT_VERSION="$(git describe --tags --always --dirty)" \
     --build-arg CLIENT_COMMIT="$COMMIT" --build-arg CLIENT_BUILD_COMMIT="$(git rev-parse HEAD)"
 fi
 if wanted fde-landing; then
-  build fde-landing Dockerfile.fde-landing \
+  start_build fde-landing Dockerfile.fde-landing \
     --build-arg PUBLIC_APP_URL="${PUBLIC_APP_URL:-https://app.delegora.io.vn}"
 fi
 if wanted platform; then
-  build platform platform-management/Dockerfile
+  start_build platform platform-management/Dockerfile
 fi
 if wanted node; then
-  build node Dockerfile.node \
+  start_build node Dockerfile.node \
     --build-arg VERSION="$TAG" --build-arg COMMIT="$COMMIT" --build-arg DATE="$BUILD_DATE"
 fi
+
+# Wait for every job, then print each log in service order. Any failed image
+# fails the whole run, as the sequential script did.
+status=0
+for name in "${NAMES[@]+"${NAMES[@]}"}"; do
+  wait || true
+  echo "===== $name ====="
+  cat "$LOGDIR/$name.log"
+  if [ "$(cat "$LOGDIR/$name.rc" 2>/dev/null || echo 1)" != 0 ]; then
+    status=1
+  fi
+done
+exit "$status"
