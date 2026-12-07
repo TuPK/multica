@@ -16,17 +16,66 @@ import {
   type Budget,
   type BudgetHold,
   type BudgetScopeType,
+  type BudgetState,
 } from "@delegora/core/governance";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { useCurrentMember } from "@delegora/core/permissions";
 import { Button } from "@delegora/ui/components/ui/button";
 import { Input } from "@delegora/ui/components/ui/input";
-import { Plus } from "@delegora/ui/icons";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@delegora/ui/components/ui/table";
+import {
+  AlertTriangle,
+  Building2,
+  ChevronRight,
+  Coins,
+  History,
+  Layers,
+  Plus,
+  Rocket,
+  Users,
+  type IconComponent,
+} from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
-import { PAGE_GUTTER } from "../layout/page-header";
 import { useT } from "../i18n";
 import { GovernanceBudgetCreateDialog } from "./governance-budget-create-dialog";
+import {
+  GovernanceCard,
+  GovernanceCountBadge,
+  GovernanceReadOnlyBanner,
+  GovernanceSection,
+  GovernanceStatusPill,
+  GovernanceTabBody,
+  type GovernanceTone,
+} from "./governance-layout";
 import { GovernancePlaceholder } from "./governance-placeholder";
+
+const SCOPE_ICON: Record<BudgetScopeType, IconComponent> = {
+  company: Building2,
+  floor: Layers,
+  squad: Users,
+  initiative: Rocket,
+};
+
+const STATE_TONE: Record<BudgetState, GovernanceTone> = {
+  ok: "success",
+  soft: "warning",
+  hard: "destructive",
+  unknown: "neutral",
+};
+
+const BAR_TONE: Record<BudgetState, string> = {
+  ok: "bg-brand",
+  soft: "bg-warning",
+  hard: "bg-destructive",
+  unknown: "bg-muted-foreground",
+};
 
 /** Dollars from millionths, with the currency's own grouping. */
 export function formatBudgetUsd(micros: number): string {
@@ -71,37 +120,43 @@ export function GovernanceBudgetsTab() {
     return map;
   }, [holds.data]);
 
-  // Owners and admins create budgets here; a company with none yet still shows the button.
-  const createControls = editable ? (
-    <>
-      <div className="flex justify-end">
-        <Button type="button" size="sm" onClick={() => setCreating(true)}>
-          <Plus />
-          {t(($) => $.budgets.create.button)}
-        </Button>
-      </div>
-      <GovernanceBudgetCreateDialog open={creating} onOpenChange={setCreating} />
-    </>
+  const createButton = editable ? (
+    <Button type="button" size="sm" onClick={() => setCreating(true)}>
+      <Plus aria-hidden="true" />
+      {t(($) => $.budgets.create.button)}
+    </Button>
   ) : null;
 
   if (budgets.isSuccess && list.length === 0) {
     return (
-      <div className={cn(PAGE_GUTTER, "flex flex-col gap-4 py-4")}>
-        {createControls}
-        <GovernancePlaceholder />
-      </div>
+      <GovernanceTabBody>
+        {!editable ? <GovernanceReadOnlyBanner>{t(($) => $.budgets.read_only)}</GovernanceReadOnlyBanner> : null}
+        <GovernancePlaceholder icon={Coins} action={createButton} />
+        {editable ? <GovernanceBudgetCreateDialog open={creating} onOpenChange={setCreating} /> : null}
+      </GovernanceTabBody>
     );
   }
 
   return (
-    <div className={cn(PAGE_GUTTER, "space-y-6 py-4")}>
-      {createControls}
-      {!editable && <p className="text-muted-foreground text-sm">{t(($) => $.budgets.read_only)}</p>}
+    <GovernanceTabBody>
+      {editable ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {createButton}
+          <GovernanceBudgetCreateDialog open={creating} onOpenChange={setCreating} />
+        </div>
+      ) : (
+        <GovernanceReadOnlyBanner>{t(($) => $.budgets.read_only)}</GovernanceReadOnlyBanner>
+      )}
+
       {grouped.map(({ scope, items }) =>
         items.length === 0 ? null : (
-          <section key={scope} className="space-y-2">
-            <h2 className="text-sm font-medium">{t(($) => $.budgets.scope[scope])}</h2>
-            <ul className="space-y-3">
+          <GovernanceSection
+            key={scope}
+            icon={SCOPE_ICON[scope]}
+            title={t(($) => $.budgets.scope[scope])}
+            badge={<GovernanceCountBadge count={items.length} />}
+          >
+            <ul className="flex flex-col gap-3">
               {items.map((b) => (
                 <BudgetRow
                   key={b.id}
@@ -115,11 +170,12 @@ export function GovernanceBudgetsTab() {
                 />
               ))}
             </ul>
-          </section>
+          </GovernanceSection>
         ),
       )}
+
       <HoldsSection wsId={wsId} editable={editable} holds={holds.data ?? []} budgets={list} />
-    </div>
+    </GovernanceTabBody>
   );
 }
 
@@ -164,58 +220,109 @@ function BudgetRow({
   };
 
   return (
-    <li className="rounded-md border p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{scopeLabel}</span>
-        <span className="text-muted-foreground text-xs">
-          {t(($) => $.budgets.period[budget.period])} · {t(($) => $.budgets.mode[budget.mode])}
-        </span>
-        <span className="ml-auto text-xs" data-testid="budget-state">
-          {t(($) => $.budgets.state[budget.state])}
-        </span>
-      </div>
-      <div
-        className="bg-muted relative mt-2 h-2 w-full overflow-hidden rounded"
-        role="progressbar"
-        aria-label={t(($) => $.budgets.spent_label)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.min(100, width)}
-      >
-        <div className="bg-primary h-full" style={{ width: `${width}%` }} />
-        <div className="bg-foreground/60 absolute top-0 h-full w-px" style={{ left: `${elapsedAt}%` }} data-testid="budget-elapsed" />
-      </div>
-      <p className="text-muted-foreground mt-1 text-xs">
-        {t(($) => $.budgets.spent, { spent: formatBudgetUsd(budget.spent_micros), limit: formatBudgetUsd(limit) })} ·{" "}
-        {t(($) => $.budgets.elapsed, { percent: elapsedAt })}
-      </p>
-      <p className="text-muted-foreground text-xs">
-        {pace.overrunAt
-          ? t(($) => $.budgets.overrun, { date: formatDay(pace.overrunAt.toISOString()) })
-          : t(($) => $.budgets.no_overrun)}
-        {holdCount > 0 ? ` · ${t(($) => $.budgets.holds_count, { count: holdCount })}` : ""}
-      </p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="ghost" onClick={onToggleHistory}>
-          {t(($) => $.budgets.history)}
-        </Button>
-        {editable && (
-          <>
-            <Input
-              aria-label={t(($) => $.budgets.amount_label)}
-              className="h-8 w-32"
-              inputMode="decimal"
-              placeholder={t(($) => $.budgets.amount_placeholder)}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+    <li>
+      <GovernanceCard className="overflow-hidden">
+        <div className="flex flex-col gap-3.5 p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="text-body font-semibold text-foreground">{scopeLabel}</span>
+              <span className="rounded-md bg-muted px-2 py-0.5 text-caption text-muted-foreground">
+                {t(($) => $.budgets.period[budget.period])}
+              </span>
+              <span className="text-caption text-muted-foreground">{t(($) => $.budgets.mode[budget.mode])}</span>
+            </div>
+            <GovernanceStatusPill tone={STATE_TONE[budget.state]} dot data-testid="budget-state">
+              {t(($) => $.budgets.state[budget.state])}
+            </GovernanceStatusPill>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-body font-medium tabular-nums text-foreground">
+                {t(($) => $.budgets.spent, { spent: formatBudgetUsd(budget.spent_micros), limit: formatBudgetUsd(limit) })}
+              </p>
+              <span className="text-caption tabular-nums text-muted-foreground">
+                {t(($) => $.budgets.elapsed, { percent: elapsedAt })}
+              </span>
+            </div>
+
+            <div
+              className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              aria-label={t(($) => $.budgets.spent_label)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(100, width)}
+            >
+              <div
+                className={cn("h-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none", BAR_TONE[budget.state])}
+                style={{ width: `${width}%` }}
+              />
+              <div
+                className="absolute top-0 h-full w-0.5 bg-foreground/70"
+                style={{ left: `${elapsedAt}%` }}
+                data-testid="budget-elapsed"
+              />
+            </div>
+
+            <p className="text-caption text-muted-foreground">
+              {pace.overrunAt
+                ? t(($) => $.budgets.overrun, { date: formatDay(pace.overrunAt.toISOString()) })
+                : t(($) => $.budgets.no_overrun)}
+              {holdCount > 0 ? ` · ${t(($) => $.budgets.holds_count, { count: holdCount })}` : ""}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-muted/25 px-4 py-3 sm:px-5">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-expanded={open}
+            onClick={onToggleHistory}
+          >
+            <History aria-hidden="true" />
+            {t(($) => $.budgets.history)}
+            <ChevronRight
+              aria-hidden="true"
+              className={cn(
+                "size-3.5 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                open && "rotate-90",
+              )}
             />
-            <Button size="sm" variant="outline" disabled={!amount || update.isPending} onClick={save}>
-              {t(($) => $.budgets.set_amount)}
-            </Button>
-          </>
-        )}
-      </div>
-      {open && <BudgetHistory wsId={wsId} budget={budget} />}
+          </Button>
+
+          {editable ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                aria-label={t(($) => $.budgets.amount_label)}
+                className="h-8 w-36 bg-surface"
+                inputMode="decimal"
+                placeholder={t(($) => $.budgets.amount_placeholder)}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!amount || update.isPending}
+                aria-busy={update.isPending || undefined}
+                onClick={save}
+              >
+                {t(($) => $.budgets.set_amount)}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        {open ? (
+          <div className="border-t border-surface-border px-4 py-3.5 sm:px-5">
+            <BudgetHistory wsId={wsId} budget={budget} />
+          </div>
+        ) : null}
+      </GovernanceCard>
     </li>
   );
 }
@@ -225,33 +332,53 @@ function BudgetHistory({ wsId, budget }: { wsId: string; budget: Budget }) {
   const periods = useQuery(budgetPeriodsOptions(wsId, budget.id));
   const rows = periods.data ?? [];
   if (periods.isSuccess && rows.length === 0) {
-    return <p className="text-muted-foreground mt-2 text-xs">{t(($) => $.budgets.history_empty)}</p>;
+    return <p className="py-1 text-caption text-muted-foreground">{t(($) => $.budgets.history_empty)}</p>;
   }
   return (
-    <table className="mt-2 w-full text-xs" aria-label={t(($) => $.budgets.history)}>
-      <thead className="text-muted-foreground text-left">
-        <tr>
-          <th className="py-1 font-normal">{t(($) => $.budgets.columns.period)}</th>
-          <th className="py-1 font-normal">{t(($) => $.budgets.columns.spent)}</th>
-          <th className="py-1 font-normal">{t(($) => $.budgets.columns.extended)}</th>
-          <th className="py-1 font-normal">{t(($) => $.budgets.columns.runs)}</th>
-          <th className="py-1 font-normal">{t(($) => $.budgets.columns.state)}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((p) => (
-          <tr key={p.period_start} className="border-t">
-            <td className="py-1">
-              {formatDay(p.period_start)} – {formatDay(p.period_end)}
-            </td>
-            <td className="py-1">{formatBudgetUsd(p.spent_micros)}</td>
-            <td className="py-1">{formatBudgetUsd(p.extended_micros)}</td>
-            <td className="py-1">{p.runs}</td>
-            <td className="py-1">{t(($) => $.budgets.state[p.state])}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="overflow-hidden rounded-lg border border-surface-border">
+      <Table className="text-caption" aria-label={t(($) => $.budgets.history)}>
+        <TableHeader className="bg-muted/35">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="h-9 px-3 text-caption font-medium text-muted-foreground">
+              {t(($) => $.budgets.columns.period)}
+            </TableHead>
+            <TableHead className="h-9 px-3 text-caption font-medium text-muted-foreground">
+              {t(($) => $.budgets.columns.spent)}
+            </TableHead>
+            <TableHead className="h-9 px-3 text-caption font-medium text-muted-foreground">
+              {t(($) => $.budgets.columns.extended)}
+            </TableHead>
+            <TableHead className="h-9 px-3 text-caption font-medium text-muted-foreground">
+              {t(($) => $.budgets.columns.runs)}
+            </TableHead>
+            <TableHead className="h-9 px-3 text-caption font-medium text-muted-foreground">
+              {t(($) => $.budgets.columns.state)}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((p) => (
+            <TableRow key={p.period_start}>
+              <TableCell className="px-3 py-2 tabular-nums text-foreground">
+                {formatDay(p.period_start)} – {formatDay(p.period_end)}
+              </TableCell>
+              <TableCell className="px-3 py-2 font-medium tabular-nums text-foreground">
+                {formatBudgetUsd(p.spent_micros)}
+              </TableCell>
+              <TableCell className="px-3 py-2 tabular-nums text-muted-foreground">
+                {formatBudgetUsd(p.extended_micros)}
+              </TableCell>
+              <TableCell className="px-3 py-2 tabular-nums text-muted-foreground">{p.runs}</TableCell>
+              <TableCell className="px-3 py-2">
+                <GovernanceStatusPill tone={STATE_TONE[p.state]} dot>
+                  {t(($) => $.budgets.state[p.state])}
+                </GovernanceStatusPill>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
@@ -276,80 +403,101 @@ function HoldsSection({
 
   if (byBudget.size === 0) {
     return (
-      <section className="space-y-2">
-        <h2 className="text-sm font-medium">{t(($) => $.budgets.holds_title)}</h2>
-        <p className="text-muted-foreground text-sm">{t(($) => $.budgets.holds_empty)}</p>
-      </section>
+      <GovernanceSection title={t(($) => $.budgets.holds_title)}>
+        <GovernanceCard tone="muted" className="px-4 py-3.5">
+          <p className="text-label text-muted-foreground">{t(($) => $.budgets.holds_empty)}</p>
+        </GovernanceCard>
+      </GovernanceSection>
     );
   }
 
   return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-medium">{t(($) => $.budgets.holds_title)}</h2>
-      <p className="text-muted-foreground text-xs">{t(($) => $.budgets.release_hint)}</p>
-      <ul className="space-y-2">
-        {[...byBudget.entries()].map(([budgetId, items]) => {
-          const budget = budgets.find((b) => b.id === budgetId);
-          const amount = amounts[budgetId] ?? "";
-          return (
-            <li key={budgetId} className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
-              <span>{t(($) => $.budgets.holds_count, { count: items.length })}</span>
-              <span className="text-muted-foreground text-xs">
-                {budget ? t(($) => $.budgets.scope[budget.scope_type]) : ""}
-              </span>
-              {editable && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={release.isPending}
-                    onClick={() =>
-                      release.mutate(
-                        { id: budgetId },
-                        {
-                          onSuccess: (res) => toast.success(t(($) => $.budgets.released, { count: res?.released ?? 0 })),
-                          onError: () => toast.error(t(($) => $.budgets.save_failed)),
-                        },
-                      )
-                    }
-                  >
-                    {t(($) => $.budgets.release)}
-                  </Button>
-                  <Input
-                    aria-label={t(($) => $.budgets.extend_amount)}
-                    className="h-8 w-32"
-                    inputMode="decimal"
-                    placeholder={t(($) => $.budgets.amount_placeholder)}
-                    value={amount}
-                    onChange={(e) => setAmounts({ ...amounts, [budgetId]: e.target.value })}
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!amount || extend.isPending}
-                    onClick={() => {
-                      const dollars = Number(amount);
-                      if (!Number.isFinite(dollars) || dollars <= 0) return;
-                      extend.mutate(
-                        { id: budgetId, amount_micros: Math.round(dollars * 1_000_000) },
-                        {
-                          onSuccess: () => {
-                            setAmounts({ ...amounts, [budgetId]: "" });
-                            toast.success(t(($) => $.budgets.extended));
+    <GovernanceSection
+      icon={AlertTriangle}
+      title={t(($) => $.budgets.holds_title)}
+      description={t(($) => $.budgets.release_hint)}
+      badge={<GovernanceCountBadge count={holds.length} />}
+    >
+      <GovernanceCard className="overflow-hidden border-warning/40">
+        <ul className="flex flex-col divide-y divide-surface-border">
+          {[...byBudget.entries()].map(([budgetId, items]) => {
+            const budget = budgets.find((b) => b.id === budgetId);
+            const amount = amounts[budgetId] ?? "";
+            return (
+              <li
+                key={budgetId}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+              >
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <GovernanceStatusPill tone="warning" dot>
+                    <span>{t(($) => $.budgets.holds_count, { count: items.length })}</span>
+                  </GovernanceStatusPill>
+                  {budget ? (
+                    <span className="text-label font-medium text-foreground">
+                      {t(($) => $.budgets.scope[budget.scope_type])}
+                    </span>
+                  ) : null}
+                </div>
+
+                {editable ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={release.isPending}
+                      aria-busy={release.isPending || undefined}
+                      onClick={() =>
+                        release.mutate(
+                          { id: budgetId },
+                          {
+                            onSuccess: (res) =>
+                              toast.success(t(($) => $.budgets.released, { count: res?.released ?? 0 })),
+                            onError: () => toast.error(t(($) => $.budgets.save_failed)),
                           },
-                          onError: () => toast.error(t(($) => $.budgets.save_failed)),
-                        },
-                      );
-                    }}
-                  >
-                    {t(($) => $.budgets.extend)}
-                  </Button>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+                        )
+                      }
+                    >
+                      {t(($) => $.budgets.release)}
+                    </Button>
+                    <Input
+                      aria-label={t(($) => $.budgets.extend_amount)}
+                      className="h-8 w-36"
+                      inputMode="decimal"
+                      placeholder={t(($) => $.budgets.amount_placeholder)}
+                      value={amount}
+                      onChange={(e) => setAmounts({ ...amounts, [budgetId]: e.target.value })}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="default"
+                      disabled={!amount || extend.isPending}
+                      aria-busy={extend.isPending || undefined}
+                      onClick={() => {
+                        const dollars = Number(amount);
+                        if (!Number.isFinite(dollars) || dollars <= 0) return;
+                        extend.mutate(
+                          { id: budgetId, amount_micros: Math.round(dollars * 1_000_000) },
+                          {
+                            onSuccess: () => {
+                              setAmounts({ ...amounts, [budgetId]: "" });
+                              toast.success(t(($) => $.budgets.extended));
+                            },
+                            onError: () => toast.error(t(($) => $.budgets.save_failed)),
+                          },
+                        );
+                      }}
+                    >
+                      {t(($) => $.budgets.extend)}
+                    </Button>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </GovernanceCard>
+    </GovernanceSection>
   );
 }

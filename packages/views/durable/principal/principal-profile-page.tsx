@@ -23,12 +23,16 @@ import {
   DialogTrigger,
 } from "@delegora/ui/components/ui/dialog";
 import { Label } from "@delegora/ui/components/ui/label";
+import { Progress } from "@delegora/ui/components/ui/progress";
 import { Switch } from "@delegora/ui/components/ui/switch";
 import { Textarea } from "@delegora/ui/components/ui/textarea";
-import { Loader2, ShieldCheck } from "@delegora/ui/icons";
-import { cn } from "@delegora/ui/lib/utils";
+import { AlertCircle, CheckCircle2, Loader2, MessageCircleQuestion, ShieldCheck, Trash2 } from "@delegora/ui/icons";
+import {
+  GovernanceCard,
+  GovernanceStatusPill,
+  GovernanceTabBody,
+} from "../../governance/governance-layout";
 import { useLocale, useT } from "../../i18n";
-import { PAGE_GUTTER } from "../../layout/page-header";
 import { ConsentDialog } from "./consent-dialog";
 import { DelegationPanel } from "./delegation-panel";
 import { buildConsentText, principalErrorMessage } from "./error-copy";
@@ -53,19 +57,22 @@ export function PrincipalProfilePage() {
 
   if (profileQuery.isError) {
     return (
-      <div className={cn(PAGE_GUTTER, "py-4")}>
-        <p role="alert" className="text-caption text-destructive">
-          {t(($) => $.principal.load_failed)}
-        </p>
-      </div>
+      <GovernanceTabBody>
+        <GovernanceCard className="flex items-center gap-2.5 px-4 py-3.5 text-caption text-destructive">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          <p role="alert">{t(($) => $.principal.load_failed)}</p>
+        </GovernanceCard>
+      </GovernanceTabBody>
     );
   }
 
   if (profileQuery.isPending) {
     return (
-      <div className={cn(PAGE_GUTTER, "flex items-center py-8")}>
-        <Loader2 className="size-4 animate-spin text-muted-foreground" />
-      </div>
+      <GovernanceTabBody>
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" />
+        </div>
+      </GovernanceTabBody>
     );
   }
 
@@ -73,18 +80,26 @@ export function PrincipalProfilePage() {
 
   if (!profile) {
     return (
-      <div className={cn(PAGE_GUTTER, "flex max-w-2xl flex-col gap-4 py-6")}>
-        <div className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <p className="text-body text-muted-foreground">{t(($) => $.principal.off_description)}</p>
-        </div>
-        <div>
-          <Button type="button" onClick={() => setConsentOpen(true)}>
-            {t(($) => $.principal.enable)}
-          </Button>
-        </div>
+      <GovernanceTabBody>
+        <GovernanceCard className="p-6 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 flex-1 items-start gap-4">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <ShieldCheck className="size-5" aria-hidden="true" />
+              </div>
+              <p className="min-w-0 flex-1 text-body leading-relaxed text-foreground">
+                {t(($) => $.principal.off_description)}
+              </p>
+            </div>
+            <div className="shrink-0">
+              <Button type="button" onClick={() => setConsentOpen(true)}>
+                {t(($) => $.principal.enable)}
+              </Button>
+            </div>
+          </div>
+        </GovernanceCard>
         <ConsentDialog open={consentOpen} onOpenChange={setConsentOpen} wsId={wsId} />
-      </div>
+      </GovernanceTabBody>
     );
   }
 
@@ -120,68 +135,80 @@ export function PrincipalProfilePage() {
   const traitKinds = profile.traits.map((trait) => trait.decision_kind);
 
   return (
-    <div className={cn(PAGE_GUTTER, "flex max-w-3xl flex-col gap-8 py-6")}>
-      <section aria-label={t(($) => $.principal.title)} className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-surface-border px-2 py-0.5 text-caption text-foreground">
-              {statusLabel(profile.status, t)}
-            </span>
-            <span className="text-caption tabular-nums text-muted-foreground">
-              {t(($) => $.principal.version, { version: profile.version })}
-            </span>
-            {consentDate ? (
-              <span className="text-caption text-muted-foreground">
-                {t(($) => $.principal.consented_at, { date: consentDate })}
+    <GovernanceTabBody className="gap-8">
+      <section aria-label={t(($) => $.principal.title)}>
+        <GovernanceCard className="overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <GovernanceStatusPill tone={profile.status === "paused" ? "warning" : "success"} dot>
+                {statusLabel(profile.status, t)}
+              </GovernanceStatusPill>
+              <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-caption tabular-nums text-muted-foreground">
+                {t(($) => $.principal.version, { version: profile.version })}
               </span>
-            ) : null}
+              {consentDate ? (
+                <span className="text-caption text-muted-foreground">
+                  {t(($) => $.principal.consented_at, { date: consentDate })}
+                </span>
+              ) : null}
+            </div>
+
+            <Dialog
+              open={deleteOpen}
+              onOpenChange={(open) => {
+                if (!open && deleteProfile.isPending) return;
+                setDeleteOpen(open);
+              }}
+            >
+              <DialogTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  />
+                }
+              >
+                <Trash2 aria-hidden="true" />
+                {t(($) => $.principal.delete)}
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{t(($) => $.principal.delete_dialog_title)}</DialogTitle>
+                  <DialogDescription>{t(($) => $.principal.delete_dialog_description)}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose render={<Button type="button" variant="outline" disabled={deleteProfile.isPending} />}>
+                    {t(($) => $.principal.cancel)}
+                  </DialogClose>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={handleDelete}
+                    disabled={deleteProfile.isPending}
+                    aria-busy={deleteProfile.isPending || undefined}
+                  >
+                    {deleteProfile.isPending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
+                    {t(($) => $.principal.delete_confirm)}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
-          <Dialog
-            open={deleteOpen}
-            onOpenChange={(open) => {
-              if (!open && deleteProfile.isPending) return;
-              setDeleteOpen(open);
-            }}
-          >
-            <DialogTrigger render={<Button type="button" variant="destructive" size="sm" />}>
-              {t(($) => $.principal.delete)}
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>{t(($) => $.principal.delete_dialog_title)}</DialogTitle>
-                <DialogDescription>{t(($) => $.principal.delete_dialog_description)}</DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose render={<Button type="button" variant="outline" disabled={deleteProfile.isPending} />}>
-                  {t(($) => $.principal.cancel)}
-                </DialogClose>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={handleDelete}
-                  disabled={deleteProfile.isPending}
-                  aria-busy={deleteProfile.isPending || undefined}
-                >
-                  {deleteProfile.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-                  {t(($) => $.principal.delete_confirm)}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 rounded-md border border-surface-border px-3 py-2.5">
-          <Label htmlFor="principal-share-owners" className="text-body font-normal">
-            {t(($) => $.principal.share_with_owners)}
-          </Label>
-          <Switch
-            id="principal-share-owners"
-            checked={profile.share_with_owners}
-            disabled={updateProfile.isPending}
-            onCheckedChange={handleToggleShare}
-          />
-        </div>
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <Label htmlFor="principal-share-owners" className="text-body font-medium text-foreground">
+              {t(($) => $.principal.share_with_owners)}
+            </Label>
+            <Switch
+              id="principal-share-owners"
+              checked={profile.share_with_owners}
+              disabled={updateProfile.isPending}
+              onCheckedChange={handleToggleShare}
+            />
+          </div>
+        </GovernanceCard>
       </section>
 
       <InterviewSection wsId={wsId} />
@@ -189,7 +216,7 @@ export function PrincipalProfilePage() {
       <TraitList wsId={wsId} traits={profile.traits} />
 
       <DelegationPanel wsId={wsId} extraKinds={traitKinds} />
-    </div>
+    </GovernanceTabBody>
   );
 }
 
@@ -204,13 +231,19 @@ function InterviewSection({ wsId }: { wsId: string }) {
 
   if (interview.isError) {
     return (
-      <section aria-labelledby="principal-interview-heading" className="flex flex-col gap-2">
-        <h2 id="principal-interview-heading" className="text-title-sm font-medium">
-          {t(($) => $.principal.interview.title)}
-        </h2>
-        <p role="alert" className="text-caption text-destructive">
-          {t(($) => $.principal.interview.load_failed)}
-        </p>
+      <section aria-labelledby="principal-interview-heading" className="flex flex-col gap-3">
+        <GovernanceCard className="overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+            <MessageCircleQuestion aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <h2 id="principal-interview-heading" className="text-title-sm font-semibold text-foreground">
+              {t(($) => $.principal.interview.title)}
+            </h2>
+          </div>
+          <div className="flex items-center gap-2 p-5 text-caption text-destructive">
+            <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+            <p role="alert">{t(($) => $.principal.interview.load_failed)}</p>
+          </div>
+        </GovernanceCard>
       </section>
     );
   }
@@ -222,6 +255,7 @@ function InterviewSection({ wsId }: { wsId: string }) {
   const finished = index >= questions.length;
   const currentQuestion = finished ? "" : questions[index]!;
   const busy = answerMutation.isPending;
+  const progressValue = finished ? 100 : Math.round(((index + 1) / questions.length) * 100);
 
   const submitAnswer = (event: FormEvent) => {
     event.preventDefault();
@@ -240,76 +274,90 @@ function InterviewSection({ wsId }: { wsId: string }) {
   };
 
   return (
-    <section aria-labelledby="principal-interview-heading" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="principal-interview-heading" className="text-title-sm font-medium">
-          {t(($) => $.principal.interview.title)}
-        </h2>
-        {!finished ? (
-          <span className="text-caption tabular-nums text-muted-foreground">
-            {t(($) => $.principal.interview.progress, { current: index + 1, total: questions.length })}
-          </span>
-        ) : null}
-      </div>
-
-      {finished ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-surface-border px-3 py-3">
-          <p className="text-body text-muted-foreground">{t(($) => $.principal.interview.completed)}</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => setIndex(0)}>
-            {t(($) => $.principal.interview.restart)}
-          </Button>
-        </div>
-      ) : (
-        <form onSubmit={submitAnswer} className="flex flex-col gap-3 rounded-md border border-surface-border p-3">
-          <p className="text-body font-medium text-foreground">{currentQuestion}</p>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="principal-interview-answer" className="text-caption">
-              {t(($) => $.principal.interview.answer_label)}
-            </Label>
-            <Textarea
-              id="principal-interview-answer"
-              value={answer}
-              rows={3}
-              maxLength={500}
-              placeholder={t(($) => $.principal.interview.answer_placeholder)}
-              disabled={busy}
-              onChange={(e) => setAnswer(e.target.value)}
-            />
+    <section aria-labelledby="principal-interview-heading">
+      <GovernanceCard className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <MessageCircleQuestion aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <h2 id="principal-interview-heading" className="text-title-sm font-semibold text-foreground">
+              {t(($) => $.principal.interview.title)}
+            </h2>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={index === 0 || busy}
-                onClick={() => {
-                  setIndex((prev) => Math.max(0, prev - 1));
-                  setAnswer("");
-                }}
-              >
-                {t(($) => $.principal.interview.previous)}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => {
-                  setIndex((prev) => prev + 1);
-                  setAnswer("");
-                }}
-              >
-                {t(($) => $.principal.interview.next)}
-              </Button>
+          {!finished ? (
+            <span className="rounded-md bg-muted px-2 py-0.5 text-caption font-medium tabular-nums text-muted-foreground">
+              {t(($) => $.principal.interview.progress, { current: index + 1, total: questions.length })}
+            </span>
+          ) : null}
+        </div>
+
+        {finished ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <div className="flex items-center gap-2.5 text-body text-foreground">
+              <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
+              <p>{t(($) => $.principal.interview.completed)}</p>
             </div>
-            <Button type="submit" size="sm" disabled={!answer.trim() || busy} aria-busy={busy || undefined}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-              {t(($) => $.principal.interview.submit)}
+            <Button type="button" size="sm" variant="outline" onClick={() => setIndex(0)}>
+              {t(($) => $.principal.interview.restart)}
             </Button>
           </div>
-        </form>
-      )}
+        ) : (
+          <form onSubmit={submitAnswer}>
+            <div className="flex flex-col gap-4 p-5">
+              <Progress value={progressValue} className="w-full" />
+              <p className="rounded-lg border border-surface-border bg-muted/25 px-4 py-3 text-body font-medium leading-relaxed text-foreground">
+                {currentQuestion}
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="principal-interview-answer" className="text-caption font-medium text-foreground">
+                  {t(($) => $.principal.interview.answer_label)}
+                </Label>
+                <Textarea
+                  id="principal-interview-answer"
+                  value={answer}
+                  rows={3}
+                  maxLength={500}
+                  placeholder={t(($) => $.principal.interview.answer_placeholder)}
+                  disabled={busy}
+                  onChange={(e) => setAnswer(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-border bg-muted/25 px-5 py-3">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={index === 0 || busy}
+                  onClick={() => {
+                    setIndex((prev) => Math.max(0, prev - 1));
+                    setAnswer("");
+                  }}
+                >
+                  {t(($) => $.principal.interview.previous)}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setIndex((prev) => prev + 1);
+                    setAnswer("");
+                  }}
+                >
+                  {t(($) => $.principal.interview.next)}
+                </Button>
+              </div>
+              <Button type="submit" size="sm" disabled={!answer.trim() || busy} aria-busy={busy || undefined}>
+                {busy ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
+                {t(($) => $.principal.interview.submit)}
+              </Button>
+            </div>
+          </form>
+        )}
+      </GovernanceCard>
     </section>
   );
 }

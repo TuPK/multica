@@ -39,18 +39,31 @@ import {
 } from "@delegora/ui/components/ui/select";
 import { Switch } from "@delegora/ui/components/ui/switch";
 import { TimeInput } from "@delegora/ui/components/ui/time-input";
-import { cn } from "@delegora/ui/lib/utils";
-import { PAGE_GUTTER } from "../layout/page-header";
+import { AlertCircle, Info, Moon, Newspaper, Pause, Play, Power, TriangleAlert } from "@delegora/ui/icons";
 import { useT } from "../i18n";
 import { GovernanceHealthSection } from "./governance-health-section";
 import { AttentionBudgetSection } from "./attention-budget-section";
 import { JurySettingsLine } from "./jury-settings-line";
 import { AttentionQueueSection } from "./attention-queue-section";
+import {
+  GovernanceCard,
+  GovernanceReadOnlyBanner,
+  GovernanceStatusPill,
+  GovernanceTabBody,
+  type GovernanceTone,
+} from "./governance-layout";
 import { EffectPolicyGrid } from "../durable/effects/effect-policy-grid";
 import { useEffectsEnabled } from "../durable/effects/use-effects-enabled";
 import { usePrincipalEnabled } from "../durable/principal/use-principal-enabled";
 
 const SELECTABLE_STATES: readonly SelectableCompanyState[] = ["running", "quiet", "paused"];
+
+const STATE_TONE: Record<CompanyState, GovernanceTone> = {
+  running: "success",
+  quiet: "info",
+  paused: "warning",
+  unknown: "neutral",
+};
 
 /**
  * The company's controls: its state, the daily quiet window and the stop
@@ -91,94 +104,115 @@ export function GovernanceControlsTab() {
   };
 
   return (
-    <div className={cn(PAGE_GUTTER, "flex flex-col gap-8 py-4")}>
-      <section className="flex flex-col gap-3" aria-labelledby="governance-state-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="governance-state-heading" className="text-title-sm font-medium">
-            {t(($) => $.controls.state_heading)}
-          </h2>
-          {info && editable ? (
-            <Button
-              type="button"
-              size="sm"
-              variant={state === "paused" ? "brand" : "outline"}
-              disabled={busy}
-              aria-busy={busy}
-              onClick={() => choose(state === "paused" ? "running" : "paused")}
-            >
-              {state === "paused" ? t(($) => $.controls.resume) : t(($) => $.controls.pause)}
-            </Button>
-          ) : null}
-        </div>
+    <GovernanceTabBody>
+      {!editable ? <GovernanceReadOnlyBanner>{t(($) => $.controls.read_only)}</GovernanceReadOnlyBanner> : null}
 
-        {company.isError ? (
-          <p role="alert" className="text-caption text-destructive">
-            {t(($) => $.controls.state_load_failed)}
-          </p>
-        ) : null}
-
-        {info ? (
-          <div role="group" aria-label={t(($) => $.controls.state_heading)} className="flex flex-wrap gap-1 rounded-lg bg-muted p-[3px] w-fit">
-            {SELECTABLE_STATES.map((option) => {
-              const selected = setting === option;
-              return (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-labelledby="governance-state-heading" className="flex min-w-0 flex-col">
+          <GovernanceCard className="flex h-full flex-col overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <Power aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <h2 id="governance-state-heading" className="text-title-sm font-semibold text-foreground">
+                  {t(($) => $.controls.state_heading)}
+                </h2>
+              </div>
+              {info && editable ? (
                 <Button
-                  key={option}
                   type="button"
                   size="sm"
-                  variant={selected ? "brand" : "ghost"}
-                  aria-pressed={selected}
-                  disabled={!editable || busy}
-                  onClick={() => choose(option)}
+                  variant={state === "paused" ? "brand" : "outline"}
+                  disabled={busy}
+                  aria-busy={busy || undefined}
+                  onClick={() => choose(state === "paused" ? "running" : "paused")}
                 >
-                  {t(($) => $.controls.state[option])}
+                  {state === "paused" ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                  {state === "paused" ? t(($) => $.controls.resume) : t(($) => $.controls.pause)}
                 </Button>
-              );
-            })}
-          </div>
-        ) : null}
+              ) : null}
+            </div>
 
-        {info && state !== setting ? (
-          <p className="text-caption text-muted-foreground">
-            {t(($) => $.controls.in_force, { state: t(($) => $.controls.state[state]) })}
-          </p>
-        ) : null}
+            <div className="flex flex-1 flex-col gap-4 p-5">
+              {company.isError ? (
+                <div className="flex items-center gap-2 text-caption text-destructive">
+                  <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+                  <p role="alert">{t(($) => $.controls.state_load_failed)}</p>
+                </div>
+              ) : null}
 
-        {state === "paused" ? (
-          <p className="text-caption text-muted-foreground">{t(($) => $.controls.pause_hint)}</p>
-        ) : null}
+              {info ? (
+                <div
+                  role="group"
+                  aria-label={t(($) => $.controls.state_heading)}
+                  className="inline-flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1"
+                >
+                  {SELECTABLE_STATES.map((option) => {
+                    const selected = setting === option;
+                    return (
+                      <Button
+                        key={option}
+                        type="button"
+                        size="sm"
+                        variant={selected ? "brand" : "ghost"}
+                        aria-pressed={selected}
+                        disabled={!editable || busy}
+                        onClick={() => choose(option)}
+                      >
+                        {t(($) => $.controls.state[option])}
+                      </Button>
+                    );
+                  })}
+                </div>
+              ) : null}
 
-        <div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="text-destructive"
-            disabled={!editable || busy || !info}
-            onClick={() => setConfirmingStop(true)}
-          >
-            {t(($) => $.controls.stop_work)}
-          </Button>
-        </div>
+              {info && state !== setting ? (
+                <GovernanceStatusPill tone={STATE_TONE[state]} dot>
+                  {t(($) => $.controls.in_force, { state: t(($) => $.controls.state[state]) })}
+                </GovernanceStatusPill>
+              ) : null}
 
-        {!editable ? <p className="text-caption text-muted-foreground">{t(($) => $.controls.read_only)}</p> : null}
-      </section>
+              {state === "paused" ? (
+                <div className="flex items-start gap-2 rounded-lg border border-warning/35 bg-warning/10 px-3 py-2.5 text-caption text-foreground">
+                  <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warning" />
+                  <p className="leading-relaxed">{t(($) => $.controls.pause_hint)}</p>
+                </div>
+              ) : null}
+            </div>
 
-      {info ? (
-        <section className="flex flex-col gap-3" aria-labelledby="governance-quiet-heading">
-          <h2 id="governance-quiet-heading" className="text-title-sm font-medium">
-            {t(($) => $.controls.quiet_heading)}
-          </h2>
-          <QuietHoursForm key={JSON.stringify(info.quiet_hours)} wsId={wsId} initial={info.quiet_hours} editable={editable} />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-destructive/[0.03] px-5 py-3.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                disabled={!editable || busy || !info}
+                onClick={() => setConfirmingStop(true)}
+              >
+                <TriangleAlert aria-hidden="true" />
+                {t(($) => $.controls.stop_work)}
+              </Button>
+            </div>
+          </GovernanceCard>
         </section>
-      ) : null}
 
-      <DigestModeSection wsId={wsId} editable={editable} />
+        {info ? (
+          <section aria-labelledby="governance-quiet-heading" className="flex min-w-0 flex-col">
+            <QuietHoursForm
+              key={JSON.stringify(info.quiet_hours)}
+              wsId={wsId}
+              initial={info.quiet_hours}
+              editable={editable}
+            />
+          </section>
+        ) : null}
+      </div>
 
-      <AttentionBudgetSection wsId={wsId} editable={editable} />
-
-      <JurySettingsLine />
-      {principalOn ? <AttentionQueueSection wsId={wsId} /> : null}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <DigestModeSection wsId={wsId} editable={editable} />
+        <JurySettingsLine />
+        <AttentionBudgetSection wsId={wsId} editable={editable} />
+        {principalOn ? <AttentionQueueSection wsId={wsId} /> : null}
+      </div>
 
       <GovernanceHealthSection />
 
@@ -202,7 +236,7 @@ export function GovernanceControlsTab() {
             <AlertDialogAction
               variant="destructive"
               disabled={busy}
-              aria-busy={busy}
+              aria-busy={busy || undefined}
               onClick={stopRunningWork}
             >
               {t(($) => $.controls.stop_confirm_action)}
@@ -210,7 +244,7 @@ export function GovernanceControlsTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </GovernanceTabBody>
   );
 }
 
@@ -238,81 +272,95 @@ function QuietHoursForm({
   const busy = save.isPending;
 
   return (
-    <form
-      className="flex max-w-xl flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!editable || !dirty || busy) return;
-        save.mutate(draft, {
-          onSuccess: () => toast.success(t(($) => $.controls.quiet_saved)),
-          onError: () => toast.error(t(($) => $.controls.quiet_save_failed)),
-        });
-      }}
-    >
-      <div className="flex items-center gap-3">
-        <Switch
-          id="governance-quiet-enabled"
-          checked={draft.enabled}
-          disabled={!editable || busy}
-          onCheckedChange={(enabled) => setDraft({ ...draft, enabled })}
-        />
-        <Label htmlFor="governance-quiet-enabled">{t(($) => $.controls.quiet_enabled)}</Label>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium">{t(($) => $.controls.quiet_from)}</span>
-          <TimeInput
-            value={draft.start}
-            disabled={!editable || busy}
-            hourLabel={t(($) => $.controls.quiet_hour)}
-            minuteLabel={t(($) => $.controls.quiet_minute)}
-            onChange={(start) => setDraft({ ...draft, start })}
-          />
+    <GovernanceCard className="flex h-full flex-col overflow-hidden">
+      <form
+        className="flex h-full flex-col"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!editable || !dirty || busy) return;
+          save.mutate(draft, {
+            onSuccess: () => toast.success(t(($) => $.controls.quiet_saved)),
+            onError: () => toast.error(t(($) => $.controls.quiet_save_failed)),
+          });
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <Moon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <h2 id="governance-quiet-heading" className="text-title-sm font-semibold text-foreground">
+              {t(($) => $.controls.quiet_heading)}
+            </h2>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Label htmlFor="governance-quiet-enabled" className="text-caption font-medium text-muted-foreground">
+              {t(($) => $.controls.quiet_enabled)}
+            </Label>
+            <Switch
+              id="governance-quiet-enabled"
+              checked={draft.enabled}
+              disabled={!editable || busy}
+              onCheckedChange={(enabled) => setDraft({ ...draft, enabled })}
+            />
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium">{t(($) => $.controls.quiet_until)}</span>
-          <TimeInput
-            value={draft.end}
-            disabled={!editable || busy}
-            hourLabel={t(($) => $.controls.quiet_hour)}
-            minuteLabel={t(($) => $.controls.quiet_minute)}
-            onChange={(end) => setDraft({ ...draft, end })}
-          />
+
+        <div className="flex flex-1 flex-col gap-4 p-5">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-caption font-medium text-foreground">{t(($) => $.controls.quiet_from)}</span>
+              <TimeInput
+                value={draft.start}
+                disabled={!editable || busy}
+                hourLabel={t(($) => $.controls.quiet_hour)}
+                minuteLabel={t(($) => $.controls.quiet_minute)}
+                onChange={(start) => setDraft({ ...draft, start })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-caption font-medium text-foreground">{t(($) => $.controls.quiet_until)}</span>
+              <TimeInput
+                value={draft.end}
+                disabled={!editable || busy}
+                hourLabel={t(($) => $.controls.quiet_hour)}
+                minuteLabel={t(($) => $.controls.quiet_minute)}
+                onChange={(end) => setDraft({ ...draft, end })}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-caption font-medium text-foreground">{t(($) => $.controls.quiet_timezone)}</span>
+            <Select
+              items={zones.map((zone) => ({ value: zone, label: zone }))}
+              value={draft.timezone}
+              disabled={!editable || busy}
+              onValueChange={(timezone) => {
+                if (timezone) setDraft({ ...draft, timezone });
+              }}
+            >
+              <SelectTrigger aria-label={t(($) => $.controls.quiet_timezone)} className="w-full sm:max-w-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {zones.map((zone) => (
+                  <SelectItem key={zone} value={zone}>
+                    {zone}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <p className="text-caption leading-relaxed text-muted-foreground">{t(($) => $.controls.quiet_hint)}</p>
         </div>
-      </div>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium">{t(($) => $.controls.quiet_timezone)}</span>
-        <Select
-          items={zones.map((zone) => ({ value: zone, label: zone }))}
-          value={draft.timezone}
-          disabled={!editable || busy}
-          onValueChange={(timezone) => {
-            if (timezone) setDraft({ ...draft, timezone });
-          }}
-        >
-          <SelectTrigger aria-label={t(($) => $.controls.quiet_timezone)} className="w-72">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {zones.map((zone) => (
-              <SelectItem key={zone} value={zone}>
-                {zone}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <p className="text-caption text-muted-foreground">{t(($) => $.controls.quiet_hint)}</p>
-
-      <div>
-        <Button type="submit" size="sm" disabled={!editable || !dirty || busy} aria-busy={busy}>
-          {t(($) => $.controls.quiet_save)}
-        </Button>
-      </div>
-    </form>
+        <div className="flex justify-end border-t border-surface-border bg-muted/25 px-5 py-3">
+          <Button type="submit" size="sm" disabled={!editable || !dirty || busy} aria-busy={busy || undefined}>
+            {t(($) => $.controls.quiet_save)}
+          </Button>
+        </div>
+      </form>
+    </GovernanceCard>
   );
 }
 
@@ -327,36 +375,46 @@ function DigestModeSection({ wsId, editable }: { wsId: string; editable: boolean
   if (!data) return null;
   const label = t(($) => $.controls.digest_heading);
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="governance-digest-heading">
-      <h2 id="governance-digest-heading" className="text-title-sm font-medium">
-        {label}
-      </h2>
-      <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-        {DIGEST_MODES.map((mode) => (
-          <Button
-            key={mode}
-            type="button"
-            size="sm"
-            variant={data.setting === mode ? "default" : "outline"}
-            aria-pressed={data.setting === mode}
-            disabled={!editable || save.isPending}
-            onClick={() =>
-              save.mutate(mode, {
-                onError: () => toast.error(t(($) => $.controls.digest_save_failed)),
-              })
-            }
-          >
-            {t(($) => $.controls.digest_mode[mode])}
-          </Button>
-        ))}
-      </div>
-      <p className="max-w-prose text-caption text-muted-foreground">
-        {t(($) => $.controls.digest_note, {
-          resolved: t(($) => $.controls.digest_mode[data.resolved]),
-          count: data.active_squads,
-          threshold: data.auto_floor_threshold,
-        })}
-      </p>
+    <section className="flex min-w-0 flex-col" aria-labelledby="governance-digest-heading">
+      <GovernanceCard className="flex h-full flex-col overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+          <Newspaper aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <h2 id="governance-digest-heading" className="text-title-sm font-semibold text-foreground">
+            {label}
+          </h2>
+        </div>
+        <div className="flex flex-1 flex-col gap-3.5 p-5">
+          <div role="group" aria-label={label} className="inline-flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
+            {DIGEST_MODES.map((mode) => {
+              const selected = data.setting === mode;
+              return (
+                <Button
+                  key={mode}
+                  type="button"
+                  size="sm"
+                  variant={selected ? "brand" : "ghost"}
+                  aria-pressed={selected}
+                  disabled={!editable || save.isPending}
+                  onClick={() =>
+                    save.mutate(mode, {
+                      onError: () => toast.error(t(($) => $.controls.digest_save_failed)),
+                    })
+                  }
+                >
+                  {t(($) => $.controls.digest_mode[mode])}
+                </Button>
+              );
+            })}
+          </div>
+          <p className="text-caption leading-relaxed text-muted-foreground">
+            {t(($) => $.controls.digest_note, {
+              resolved: t(($) => $.controls.digest_mode[data.resolved]),
+              count: data.active_squads,
+              threshold: data.auto_floor_threshold,
+            })}
+          </p>
+        </div>
+      </GovernanceCard>
     </section>
   );
 }

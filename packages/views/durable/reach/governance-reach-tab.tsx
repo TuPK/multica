@@ -19,12 +19,20 @@ import { cachedIssueRouteRef } from "@delegora/core/issues/canonical-id";
 import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import { useCurrentMember } from "@delegora/core/permissions";
 import { Button } from "@delegora/ui/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "@delegora/ui/components/ui/empty";
 import { TabsContent, TabsTrigger } from "@delegora/ui/components/ui/tabs";
-import { Loader2 } from "@delegora/ui/icons";
+import { AlertCircle, Compass, LayoutGrid, Loader2, SignalHigh } from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
+import {
+  GOVERNANCE_TAB_TRIGGER_CLASS,
+  GovernanceCard,
+  GovernanceCountBadge,
+  GovernanceSection,
+  GovernanceStatusPill,
+  GovernanceTabBody,
+  type GovernanceTone,
+} from "../../governance/governance-layout";
+import { GovernancePlaceholder } from "../../governance/governance-placeholder";
 import { useT } from "../../i18n";
-import { PAGE_GUTTER } from "../../layout/page-header";
 import { PanelDisclosure } from "../../layout/panel-nav";
 import { useNavigation } from "../../navigation";
 import { ReachSurfaceDetail } from "./reach-surface-detail";
@@ -33,19 +41,19 @@ import { useReachEnabled } from "./use-reach-enabled";
 const EMPTY_SURFACES: ReachSurface[] = [];
 
 const STATE_TILE_CLASS: Record<ReachState, string> = {
-  agent_operable: "bg-success/15 border-success/40 hover:bg-success/20",
-  agent_with_confirm: "bg-info/15 border-info/40 hover:bg-info/20",
+  agent_operable: "bg-success/12 border-success/35 hover:bg-success/18",
+  agent_with_confirm: "bg-info/12 border-info/35 hover:bg-info/18",
   declared_only: "bg-warning/15 border-warning/40 hover:bg-warning/20",
-  human_only: "bg-destructive/15 border-destructive/40 hover:bg-destructive/20",
-  unknown: "bg-muted border-border hover:bg-surface-hover",
+  human_only: "bg-destructive/12 border-destructive/35 hover:bg-destructive/18",
+  unknown: "bg-muted/70 border-surface-border hover:bg-surface-hover",
 };
 
-const STATE_LABEL_CLASS: Record<ReachState, string> = {
-  agent_operable: "text-success",
-  agent_with_confirm: "text-info",
-  declared_only: "text-warning",
-  human_only: "text-destructive",
-  unknown: "text-muted-foreground",
+const STATE_TONE: Record<ReachState, GovernanceTone> = {
+  agent_operable: "success",
+  agent_with_confirm: "info",
+  declared_only: "warning",
+  human_only: "destructive",
+  unknown: "neutral",
 };
 
 const STATE_SWATCH_CLASS: Record<ReachState, string> = {
@@ -90,7 +98,11 @@ export function useReachGovernanceTab(): { triggers: ReactNode; contents: ReactN
     return { triggers: null, contents: null };
   }
   return {
-    triggers: <TabsTrigger value="reach">{t(($) => $.reach.tab_title)}</TabsTrigger>,
+    triggers: (
+      <TabsTrigger value="reach" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+        {t(($) => $.reach.tab_title)}
+      </TabsTrigger>
+    ),
     contents: (
       <TabsContent value="reach" className="min-h-0 flex-1 overflow-y-auto">
         <GovernanceReachTab />
@@ -141,6 +153,13 @@ function GovernanceReachTabContent() {
     () => surfaces.find((item) => item.surface === selectedSurfaceName) ?? null,
     [surfaces, selectedSurfaceName],
   );
+  const stateCounts = useMemo(() => {
+    const counts = new Map<ReachState, number>();
+    for (const surface of surfaces) {
+      counts.set(surface.state, (counts.get(surface.state) ?? 0) + 1);
+    }
+    return counts;
+  }, [surfaces]);
 
   const handleCloseGap = (surfaceName: string) => {
     setClosingSurface(surfaceName);
@@ -173,19 +192,22 @@ function GovernanceReachTabContent() {
 
   if (reachQuery.isPending) {
     return (
-      <div className={cn(PAGE_GUTTER, "flex items-center py-8")}>
-        <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
-      </div>
+      <GovernanceTabBody>
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden="true" />
+        </div>
+      </GovernanceTabBody>
     );
   }
 
   if (reachQuery.isError) {
     return (
-      <div className={cn(PAGE_GUTTER, "py-4")}>
-        <p role="alert" className="text-caption text-destructive">
-          {t(($) => $.reach.load_failed)}
-        </p>
-      </div>
+      <GovernanceTabBody>
+        <GovernanceCard className="flex items-center gap-2.5 px-4 py-3.5 text-caption text-destructive">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          <p role="alert">{t(($) => $.reach.load_failed)}</p>
+        </GovernanceCard>
+      </GovernanceTabBody>
     );
   }
 
@@ -194,36 +216,59 @@ function GovernanceReachTabContent() {
 
   if (isEmpty) {
     return (
-      <div className={cn(PAGE_GUTTER, "py-6")}>
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{t(($) => $.reach.empty)}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
-      </div>
+      <GovernanceTabBody>
+        <GovernancePlaceholder icon={Compass} title={t(($) => $.reach.empty)} />
+      </GovernanceTabBody>
     );
   }
 
   return (
-    <div className={cn(PAGE_GUTTER, "flex flex-col gap-8 py-4")}>
-      <section aria-label={t(($) => $.reach.title)} className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-title-sm font-semibold">{t(($) => $.reach.agent_share_title)}</h2>
-          {data.snapshot_date ? (
-            <span className="text-caption tabular-nums text-muted-foreground">
-              {t(($) => $.reach.snapshot_date, { date: data.snapshot_date })}
-            </span>
+    <GovernanceTabBody className="gap-8">
+      <section aria-label={t(($) => $.reach.title)}>
+        <GovernanceCard className="flex flex-col gap-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SignalHigh aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <h2 className="text-title-sm font-semibold text-foreground">
+                {t(($) => $.reach.agent_share_title)}
+              </h2>
+            </div>
+            {data.snapshot_date ? (
+              <span className="rounded-md bg-muted px-2 py-0.5 text-caption tabular-nums text-muted-foreground">
+                {t(($) => $.reach.snapshot_date, { date: data.snapshot_date })}
+              </span>
+            ) : null}
+          </div>
+
+          <p className="text-display font-semibold tabular-nums tracking-tight text-foreground">
+            {formatPercent(data.agent_share_30d)}
+          </p>
+
+          {surfaces.length > 0 ? (
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              {REACH_STATES.map((state) => {
+                const count = stateCounts.get(state) ?? 0;
+                if (count === 0) return null;
+                return (
+                  <div
+                    key={state}
+                    className={cn("h-full", STATE_SWATCH_CLASS[state])}
+                    style={{ width: `${(count / surfaces.length) * 100}%` }}
+                  />
+                );
+              })}
+            </div>
           ) : null}
-        </div>
-        <p className="text-display-sm font-semibold tabular-nums">
-          {formatPercent(data.agent_share_30d)}
-        </p>
+        </GovernanceCard>
       </section>
 
-      <section aria-label={t(($) => $.reach.grid_heading)} className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-title-sm font-medium">{t(($) => $.reach.grid_heading)}</h2>
-          <ul className="flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
+      <GovernanceSection
+        icon={LayoutGrid}
+        ariaLabel={t(($) => $.reach.grid_heading)}
+        title={t(($) => $.reach.grid_heading)}
+        badge={<GovernanceCountBadge count={surfaces.length} />}
+        action={
+          <ul className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3.5 gap-y-1.5 text-caption text-muted-foreground">
             {REACH_STATES.map((state) => (
               <li key={state} className="flex items-center gap-1.5">
                 <span
@@ -234,61 +279,67 @@ function GovernanceReachTabContent() {
               </li>
             ))}
           </ul>
-        </div>
-
+        }
+      >
         {surfaces.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t(($) => $.reach.gaps_empty)}</p>
+          <GovernanceCard tone="muted" className="px-4 py-4">
+            <p className="text-label text-muted-foreground">{t(($) => $.reach.gaps_empty)}</p>
+          </GovernanceCard>
         ) : (
-          <div className="flex flex-wrap gap-3">
-            {rankedSurfaces.map((item) => {
-              const isSelected = selectedSurface?.surface === item.surface;
-              const kind = reachSurfaceKind(item.surface);
-              const label = reachSurfaceLabel(item.surface);
-              const dims = tileDimensions(item.human_minutes_30d, maxMinutes);
-              return (
-                <button
-                  key={item.surface}
-                  type="button"
-                  data-state={item.state}
-                  data-surface={item.surface}
-                  aria-pressed={isSelected}
-                  style={dims}
-                  onClick={() =>
-                    setSelectedSurfaceName((current) =>
-                      current === item.surface ? null : item.surface,
-                    )
-                  }
-                  className={cn(
-                    "flex max-w-full flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-colors motion-reduce:transition-none",
-                    "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring",
-                    STATE_TILE_CLASS[item.state],
-                    isSelected && "ring-2 ring-ring ring-offset-1 ring-offset-background",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 truncate text-body font-medium text-foreground">
-                      {label}
-                    </span>
-                    <span className="shrink-0 text-caption text-muted-foreground">
-                      {t(($) => $.reach.kind[kind])}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-end justify-between gap-2">
-                    <span
-                      className={cn("text-caption font-medium", STATE_LABEL_CLASS[item.state])}
-                    >
-                      {t(($) => $.reach.state[item.state])}
-                    </span>
-                    <span className="text-caption tabular-nums text-muted-foreground">
-                      {t(($) => $.reach.minutes_short, {
-                        minutes: formatMinutes(item.human_minutes_30d),
-                      })}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          <GovernanceCard className="p-4">
+            <div className="flex flex-wrap gap-3">
+              {rankedSurfaces.map((item) => {
+                const isSelected = selectedSurface?.surface === item.surface;
+                const kind = reachSurfaceKind(item.surface);
+                const label = reachSurfaceLabel(item.surface);
+                const dims = tileDimensions(item.human_minutes_30d, maxMinutes);
+                return (
+                  <button
+                    key={item.surface}
+                    type="button"
+                    data-state={item.state}
+                    data-surface={item.surface}
+                    aria-pressed={isSelected}
+                    style={dims}
+                    onClick={() =>
+                      setSelectedSurfaceName((current) =>
+                        current === item.surface ? null : item.surface,
+                      )
+                    }
+                    className={cn(
+                      "flex max-w-full flex-col justify-between gap-2 rounded-lg border p-3.5 text-left transition-colors motion-reduce:transition-none",
+                      "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring",
+                      STATE_TILE_CLASS[item.state],
+                      isSelected && "ring-2 ring-ring ring-offset-1 ring-offset-background",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 truncate text-body font-semibold text-foreground">
+                        {label}
+                      </span>
+                      <span className="shrink-0 rounded-sm bg-background/70 px-1.5 py-0.5 text-micro text-muted-foreground">
+                        {t(($) => $.reach.kind[kind])}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-caption font-medium text-foreground">
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-1.5 shrink-0 rounded-full", STATE_SWATCH_CLASS[item.state])}
+                        />
+                        {t(($) => $.reach.state[item.state])}
+                      </span>
+                      <span className="text-caption font-medium tabular-nums text-muted-foreground">
+                        {t(($) => $.reach.minutes_short, {
+                          minutes: formatMinutes(item.human_minutes_30d),
+                        })}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </GovernanceCard>
         )}
 
         <PanelDisclosure open={Boolean(selectedSurface)}>
@@ -305,76 +356,84 @@ function GovernanceReachTabContent() {
             </div>
           ) : null}
         </PanelDisclosure>
-      </section>
+      </GovernanceSection>
 
-      <section aria-label={t(($) => $.reach.gaps_heading)} className="flex flex-col gap-3">
-        <h2 className="text-title-sm font-medium">{t(($) => $.reach.gaps_heading)}</h2>
+      <GovernanceSection
+        icon={Compass}
+        ariaLabel={t(($) => $.reach.gaps_heading)}
+        title={t(($) => $.reach.gaps_heading)}
+        badge={<GovernanceCountBadge count={rankedSurfaces.length} />}
+      >
         {rankedSurfaces.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t(($) => $.reach.gaps_empty)}</p>
+          <GovernanceCard tone="muted" className="px-4 py-4">
+            <p className="text-label text-muted-foreground">{t(($) => $.reach.gaps_empty)}</p>
+          </GovernanceCard>
         ) : (
-          <ul className="flex flex-col divide-y rounded-lg border border-surface-border bg-surface">
-            {rankedSurfaces.map((item) => {
-              const isSelected = selectedSurface?.surface === item.surface;
-              const isClosing = closingSurface === item.surface;
-              return (
-                <li
-                  key={item.surface}
-                  data-surface={item.surface}
-                  className={cn(
-                    "flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors motion-reduce:transition-none",
-                    isSelected && "bg-surface-selected",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSurfaceName(item.surface)}
-                    className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md text-left outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
+          <GovernanceCard className="overflow-hidden">
+            <ul className="flex flex-col divide-y divide-surface-border">
+              {rankedSurfaces.map((item) => {
+                const isSelected = selectedSurface?.surface === item.surface;
+                const isClosing = closingSurface === item.surface;
+                return (
+                  <li
+                    key={item.surface}
+                    data-surface={item.surface}
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-3 border-l-2 border-l-transparent px-4 py-3.5 transition-colors motion-reduce:transition-none sm:px-5",
+                      isSelected
+                        ? "border-l-brand bg-surface-selected text-surface-selected-foreground hover:bg-surface-selected"
+                        : "hover:bg-surface-hover",
+                    )}
                   >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-body font-medium text-foreground">
-                        {reachSurfaceLabel(item.surface)}
-                      </span>
-                      <span
-                        className={cn("text-caption font-medium", STATE_LABEL_CLASS[item.state])}
-                      >
-                        {t(($) => $.reach.state[item.state])}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 text-caption tabular-nums text-muted-foreground">
-                      <span>
-                        {t(($) => $.reach.minutes_short, {
-                          minutes: formatMinutes(item.human_minutes_30d),
-                        })}
-                      </span>
-                      <span>
-                        {t(($) => $.reach.effects_short, { count: item.effects_30d })}
-                      </span>
-                      <span>
-                        {t(($) => $.reach.gap_asks_short, { count: item.gap_asks_30d })}
-                      </span>
-                    </div>
-                  </button>
-                  {editable ? (
-                    <Button
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={isClosing}
-                      aria-busy={isClosing || undefined}
-                      onClick={() => handleCloseGap(item.surface)}
+                      onClick={() => setSelectedSurfaceName(item.surface)}
+                      className="flex min-w-0 flex-1 flex-col gap-1 rounded-md text-left outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      {isClosing ? (
-                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      ) : null}
-                      {t(($) => $.reach.close_gap)}
-                    </Button>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-body font-medium text-foreground">
+                          {reachSurfaceLabel(item.surface)}
+                        </span>
+                        <GovernanceStatusPill tone={STATE_TONE[item.state]} dot>
+                          {t(($) => $.reach.state[item.state])}
+                        </GovernanceStatusPill>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption tabular-nums text-muted-foreground">
+                        <span>
+                          {t(($) => $.reach.minutes_short, {
+                            minutes: formatMinutes(item.human_minutes_30d),
+                          })}
+                        </span>
+                        <span>
+                          {t(($) => $.reach.effects_short, { count: item.effects_30d })}
+                        </span>
+                        <span>
+                          {t(($) => $.reach.gap_asks_short, { count: item.gap_asks_30d })}
+                        </span>
+                      </div>
+                    </button>
+                    {editable ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isClosing}
+                        aria-busy={isClosing || undefined}
+                        onClick={() => handleCloseGap(item.surface)}
+                      >
+                        {isClosing ? (
+                          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        ) : null}
+                        {t(($) => $.reach.close_gap)}
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </GovernanceCard>
         )}
-      </section>
-    </div>
+      </GovernanceSection>
+    </GovernanceTabBody>
   );
 }

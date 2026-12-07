@@ -20,9 +20,14 @@ import {
   type ChartConfig,
 } from "@delegora/ui/components/ui/chart";
 import { Button } from "@delegora/ui/components/ui/button";
+import { Progress } from "@delegora/ui/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
-import { cn } from "@delegora/ui/lib/utils";
-import { PAGE_GUTTER } from "../../layout/page-header";
+import { AlertCircle, BarChart3, CheckCircle2, Loader2 } from "@delegora/ui/icons";
+import {
+  GovernanceCard,
+  GovernanceTabBody,
+} from "../../governance/governance-layout";
+import { GovernancePlaceholder } from "../../governance/governance-placeholder";
 import { useT } from "../../i18n";
 import { VerdictChip } from "./verdict-chip";
 
@@ -86,83 +91,139 @@ export function GovernanceOutcomesTab() {
   ];
 
   return (
-    <div className={cn(PAGE_GUTTER, "flex flex-col gap-8 py-4")}>
-      <section aria-label={t(($) => $.outcomes.tab.weekly_title)} className="flex flex-col gap-2">
-        <h2 className="text-heading">{t(($) => $.outcomes.tab.weekly_title)}</h2>
-        <p className="max-w-prose text-caption text-muted-foreground">{t(($) => $.outcomes.tab.weekly_hint)}</p>
-        <ChartContainer config={chartConfig} className="aspect-[3/1] w-full">
-          <BarChart
-            data={weeks.map((week) => ({ label: weekLabel(week.start), rate: week.rate }))}
-            margin={{ left: 0, right: 0, top: 4, bottom: 0 }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
-            <YAxis hide domain={[0, 100]} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="rate" fill="var(--color-rate)" radius={4} />
-          </BarChart>
-        </ChartContainer>
-        {/* The same numbers as text, for a screen reader and for anyone who needs the exact values. */}
-        <ul className="sr-only">
-          {weeks.map((week) => (
-            <li key={week.start.getTime()}>
-              {week.rate === null
-                ? t(($) => $.outcomes.tab.weekly_none, { week: weekLabel(week.start) })
-                : t(($) => $.outcomes.tab.weekly_row, {
-                    week: weekLabel(week.start),
-                    rate: week.rate,
-                    pass: week.pass,
-                    verified: week.verified,
-                  })}
-            </li>
-          ))}
-        </ul>
-      </section>
+    <GovernanceTabBody>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
+        <section aria-label={t(($) => $.outcomes.tab.weekly_title)} className="flex min-w-0 flex-col">
+          <GovernanceCard className="flex h-full flex-col gap-4 p-5">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2">
+                <BarChart3 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <h2 className="text-title-sm font-semibold text-foreground">
+                  {t(($) => $.outcomes.tab.weekly_title)}
+                </h2>
+              </div>
+              <p className="text-caption leading-relaxed text-muted-foreground">
+                {t(($) => $.outcomes.tab.weekly_hint)}
+              </p>
+            </div>
+            <ChartContainer config={chartConfig} className="h-52 w-full aspect-auto">
+              <BarChart
+                data={weeks.map((week) => ({ label: weekLabel(week.start), rate: week.rate }))}
+                margin={{ left: 0, right: 0, top: 8, bottom: 0 }}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
+                <YAxis hide domain={[0, 100]} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="rate" fill="var(--color-rate)" radius={4} />
+              </BarChart>
+            </ChartContainer>
+            {/* The same numbers as text, for a screen reader and for anyone who needs the exact values. */}
+            <ul className="sr-only">
+              {weeks.map((week) => (
+                <li key={week.start.getTime()}>
+                  {week.rate === null
+                    ? t(($) => $.outcomes.tab.weekly_none, { week: weekLabel(week.start) })
+                    : t(($) => $.outcomes.tab.weekly_row, {
+                        week: weekLabel(week.start),
+                        rate: week.rate,
+                        pass: week.pass,
+                        verified: week.verified,
+                      })}
+                </li>
+              ))}
+            </ul>
+          </GovernanceCard>
+        </section>
 
-      <section aria-label={t(($) => $.outcomes.tab.coverage)} className="flex max-w-prose flex-col gap-1">
-        <h2 className="text-heading">{t(($) => $.outcomes.tab.coverage)}</h2>
-        <p className="text-title font-semibold tabular-nums">{percent === null ? "—" : `${percent}%`}</p>
-        <p className="text-caption text-muted-foreground">{t(($) => $.outcomes.tab.coverage_hint)}</p>
-      </section>
+        <section aria-label={t(($) => $.outcomes.tab.coverage)} className="flex min-w-0 flex-col">
+          <GovernanceCard className="flex h-full flex-col justify-between gap-4 p-5">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <h2 className="text-title-sm font-semibold text-foreground">
+                {t(($) => $.outcomes.tab.coverage)}
+              </h2>
+            </div>
 
-      <section aria-label={tGov(($) => $.tabs.outcomes)} className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <FilterSelect label={t(($) => $.outcomes.tab.agent)} value={agentId} items={agentItems} onChange={setAgentId} />
-          <FilterSelect label={t(($) => $.outcomes.tab.squad)} value={squadId} items={squadItems} onChange={setSquadId} />
-          <FilterSelect label={t(($) => $.outcomes.tab.verdict)} value={verdict} items={verdictItems} onChange={setVerdict} />
-        </div>
+            <div className="flex flex-col gap-3">
+              <p className="text-display font-semibold tabular-nums tracking-tight text-foreground">
+                {percent === null ? "—" : `${percent}%`}
+              </p>
+              {percent !== null ? <Progress value={percent} className="w-full" /> : null}
+            </div>
+
+            <p className="text-caption leading-relaxed text-muted-foreground">
+              {t(($) => $.outcomes.tab.coverage_hint)}
+            </p>
+          </GovernanceCard>
+        </section>
+      </div>
+
+      <section aria-label={tGov(($) => $.tabs.outcomes)} className="flex flex-col gap-4">
+        <GovernanceCard className="p-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <FilterSelect label={t(($) => $.outcomes.tab.agent)} value={agentId} items={agentItems} onChange={setAgentId} />
+            <FilterSelect label={t(($) => $.outcomes.tab.squad)} value={squadId} items={squadItems} onChange={setSquadId} />
+            <FilterSelect label={t(($) => $.outcomes.tab.verdict)} value={verdict} items={verdictItems} onChange={setVerdict} />
+          </div>
+        </GovernanceCard>
 
         {outcomes.isError ? (
-          <p role="alert" className="text-caption text-destructive">
-            {t(($) => $.outcomes.tab.load_failed)}
-          </p>
+          <GovernanceCard className="flex items-center gap-2.5 px-4 py-3.5 text-caption text-destructive">
+            <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+            <p role="alert">{t(($) => $.outcomes.tab.load_failed)}</p>
+          </GovernanceCard>
         ) : null}
+
         {!outcomes.isPending && !outcomes.isError && rows.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t(($) => $.outcomes.tab.empty)}</p>
+          <GovernancePlaceholder icon={CheckCircle2} title={t(($) => $.outcomes.tab.empty)} />
         ) : null}
+
         {rows.length > 0 ? (
-          <ul className="flex flex-col divide-y">
-            {rows.map((outcome) => (
-              <li key={outcome.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2.5">
-                <span className="min-w-0 truncate text-body">{outcome.work_class}</span>
-                <VerdictChip verdict={outcome.verdict} />
-                <span className="min-w-0 truncate text-caption text-muted-foreground">
-                  {outcome.agent_id ? (agentNames.get(outcome.agent_id) ?? "") : ""}
-                </span>
-                <span className="text-caption tabular-nums text-muted-foreground">
-                  {new Date(outcome.created_at).toLocaleDateString()}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <GovernanceCard className="overflow-hidden">
+            <ul className="flex flex-col divide-y divide-surface-border">
+              {rows.map((outcome) => (
+                <li
+                  key={outcome.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-surface-hover/50 motion-reduce:transition-none sm:px-5"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="break-words text-body font-medium text-foreground">{outcome.work_class}</span>
+                    {outcome.agent_id && agentNames.get(outcome.agent_id) ? (
+                      <span className="truncate text-caption text-muted-foreground">
+                        {agentNames.get(outcome.agent_id)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <VerdictChip verdict={outcome.verdict} />
+                    <span className="text-caption tabular-nums text-muted-foreground">
+                      {new Date(outcome.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </GovernanceCard>
         ) : null}
+
         {outcomes.hasNextPage ? (
-          <Button variant="outline" className="self-start" disabled={outcomes.isFetching} onClick={() => void outcomes.fetchNextPage()}>
-            {tGov(($) => $.log.load_more)}
-          </Button>
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={outcomes.isFetching}
+              aria-busy={outcomes.isFetching || undefined}
+              onClick={() => void outcomes.fetchNextPage()}
+            >
+              {outcomes.isFetching ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
+              {tGov(($) => $.log.load_more)}
+            </Button>
+          </div>
         ) : null}
       </section>
-    </div>
+    </GovernanceTabBody>
   );
 }
 
@@ -178,24 +239,27 @@ function FilterSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <Select
-      items={items}
-      value={value}
-      onValueChange={(next) => {
-        if (next) onChange(next);
-      }}
-    >
-      <SelectTrigger aria-label={label} className="w-44">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex w-full flex-col gap-1.5 sm:w-48">
+      <span className="text-caption font-medium text-muted-foreground">{label}</span>
+      <Select
+        items={items}
+        value={value}
+        onValueChange={(next) => {
+          if (next) onChange(next);
+        }}
+      >
+        <SelectTrigger aria-label={label} className="w-full bg-background">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 

@@ -15,12 +15,25 @@ import { Button } from "@delegora/ui/components/ui/button";
 import { Label } from "@delegora/ui/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { Textarea } from "@delegora/ui/components/ui/textarea";
-import { Loader2, Pencil, Plus, Trash2 } from "@delegora/ui/icons";
+import { Loader2, Pencil, Plus, Sparkles, Trash2 } from "@delegora/ui/icons";
+import {
+  GovernanceCard,
+  GovernanceCountBadge,
+  GovernanceSection,
+  GovernanceStatusPill,
+  type GovernanceTone,
+} from "../../governance/governance-layout";
 import { useLocale, useT } from "../../i18n";
 import { KNOWN_DECISION_KINDS, decisionKindLabel, principalErrorMessage } from "./error-copy";
 
 // Mirror server/internal/service/durable_principal_fork.go:principalStatementMax.
 const MAX_STATEMENT_LENGTH = 500;
+
+const ORIGIN_TONE: Record<PrincipalOrigin, GovernanceTone> = {
+  interview: "info",
+  edited: "brand",
+  learned: "neutral",
+};
 
 /**
  * Lists the person's active principal traits grouped by `decision_kind` (durable spec 6.2–6.3),
@@ -129,140 +142,150 @@ export function TraitList({ wsId, traits }: { wsId: string; traits: PrincipalTra
   };
 
   return (
-    <section aria-labelledby="principal-traits-heading" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="principal-traits-heading" className="text-title-sm font-medium">
-          {t(($) => $.principal.traits.title)}
-        </h2>
-        {!adding ? (
+    <GovernanceSection
+      icon={Sparkles}
+      headingId="principal-traits-heading"
+      title={t(($) => $.principal.traits.title)}
+      badge={<GovernanceCountBadge count={traits.length} />}
+      action={
+        !adding ? (
           <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}>
-            <Plus className="size-3.5" />
+            <Plus className="size-3.5" aria-hidden="true" />
             {t(($) => $.principal.traits.add)}
           </Button>
-        ) : null}
-      </div>
-
+        ) : null
+      }
+    >
       {adding ? (
-        <form
-          onSubmit={submitAdd}
-          className="flex flex-col gap-3 rounded-md border border-surface-border p-3"
-        >
-          <div className="flex flex-col gap-1.5">
-            <span className="text-caption font-medium">
-              {t(($) => $.principal.traits.evidence_label)}
-            </span>
-            {candidatesQuery.isError ? (
-              <p role="alert" className="text-caption text-destructive">
-                {t(($) => $.principal.traits.evidence_load_failed)}
-              </p>
-            ) : candidatesQuery.isPending ? (
-              <div className="flex items-center py-1">
-                <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        <GovernanceCard className="overflow-hidden">
+          <form onSubmit={submitAdd}>
+            <div className="flex flex-col gap-4 p-4 sm:p-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-caption font-medium text-foreground">
+                    {t(($) => $.principal.traits.evidence_label)}
+                  </span>
+                  {candidatesQuery.isError ? (
+                    <p role="alert" className="text-caption text-destructive">
+                      {t(($) => $.principal.traits.evidence_load_failed)}
+                    </p>
+                  ) : candidatesQuery.isPending ? (
+                    <div className="flex items-center py-1.5">
+                      <Loader2 className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                    </div>
+                  ) : candidateItems.length === 0 ? (
+                    <p className="text-caption text-muted-foreground">
+                      {t(($) => $.principal.traits.evidence_empty)}
+                    </p>
+                  ) : (
+                    <Select
+                      items={candidateItems}
+                      value={evidenceRef}
+                      disabled={add.isPending}
+                      onValueChange={(next) => setEvidenceRef(next ?? null)}
+                    >
+                      <SelectTrigger
+                        aria-label={t(($) => $.principal.traits.evidence_label)}
+                        className="w-full"
+                      >
+                        <SelectValue placeholder={t(($) => $.principal.traits.evidence_placeholder)} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {candidateItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-caption font-medium text-foreground">
+                    {t(($) => $.principal.traits.decision_kind_label)}
+                  </span>
+                  <Select
+                    items={kindItems}
+                    value={decisionKind}
+                    disabled={add.isPending}
+                    onValueChange={(next) => {
+                      if (next) setDecisionKind(next);
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-label={t(($) => $.principal.traits.decision_kind_label)}
+                      className="w-full"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {kindItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            ) : candidateItems.length === 0 ? (
-              <p className="text-caption text-muted-foreground">
-                {t(($) => $.principal.traits.evidence_empty)}
-              </p>
-            ) : (
-              <Select
-                items={candidateItems}
-                value={evidenceRef}
-                disabled={add.isPending}
-                onValueChange={(next) => setEvidenceRef(next ?? null)}
-              >
-                <SelectTrigger
-                  aria-label={t(($) => $.principal.traits.evidence_label)}
-                  className="w-full"
-                >
-                  <SelectValue placeholder={t(($) => $.principal.traits.evidence_placeholder)} />
-                </SelectTrigger>
-                <SelectContent>
-                  {candidateItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-caption font-medium">
-              {t(($) => $.principal.traits.decision_kind_label)}
-            </span>
-            <Select
-              items={kindItems}
-              value={decisionKind}
-              disabled={add.isPending}
-              onValueChange={(next) => {
-                if (next) setDecisionKind(next);
-              }}
-            >
-              <SelectTrigger
-                aria-label={t(($) => $.principal.traits.decision_kind_label)}
-                className="w-full"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {kindItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="principal-trait-new-statement" className="text-caption font-medium text-foreground">
+                  {t(($) => $.principal.traits.statement_label)}
+                </Label>
+                <Textarea
+                  id="principal-trait-new-statement"
+                  value={newStatement}
+                  rows={2}
+                  maxLength={MAX_STATEMENT_LENGTH}
+                  placeholder={t(($) => $.principal.traits.statement_placeholder)}
+                  disabled={add.isPending}
+                  onChange={(e) => setNewStatement(e.target.value)}
+                />
+              </div>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="principal-trait-new-statement" className="text-caption font-medium">
-              {t(($) => $.principal.traits.statement_label)}
-            </Label>
-            <Textarea
-              id="principal-trait-new-statement"
-              value={newStatement}
-              rows={2}
-              maxLength={MAX_STATEMENT_LENGTH}
-              placeholder={t(($) => $.principal.traits.statement_placeholder)}
-              disabled={add.isPending}
-              onChange={(e) => setNewStatement(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={!canSubmitAdd} aria-busy={add.isPending || undefined}>
-              {add.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-              {t(($) => $.principal.traits.add)}
-            </Button>
-            <Button type="button" size="sm" variant="outline" disabled={add.isPending} onClick={resetAddForm}>
-              {t(($) => $.principal.cancel)}
-            </Button>
-          </div>
-        </form>
+            <div className="flex items-center justify-end gap-2 border-t border-surface-border bg-muted/25 px-4 py-3 sm:px-5">
+              <Button type="button" size="sm" variant="outline" disabled={add.isPending} onClick={resetAddForm}>
+                {t(($) => $.principal.cancel)}
+              </Button>
+              <Button type="submit" size="sm" disabled={!canSubmitAdd} aria-busy={add.isPending || undefined}>
+                {add.isPending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
+                {t(($) => $.principal.traits.add)}
+              </Button>
+            </div>
+          </form>
+        </GovernanceCard>
       ) : null}
 
       {traits.length === 0 ? (
-        <p className="text-body text-muted-foreground">{t(($) => $.principal.traits.empty)}</p>
+        <GovernanceCard tone="muted" className="px-4 py-4">
+          <p className="text-label text-muted-foreground">{t(($) => $.principal.traits.empty)}</p>
+        </GovernanceCard>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-4">
           {grouped.map(([kind, items]) => (
-            <div key={kind} className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <h3 className="text-caption font-medium text-muted-foreground">
-                  {decisionKindLabel(kind, t)}
-                </h3>
-                <code className="font-mono text-caption text-muted-foreground">{kind}</code>
+            <GovernanceCard key={kind} className="overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-muted/25 px-4 py-2.5 sm:px-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-label font-semibold text-foreground">{decisionKindLabel(kind, t)}</h3>
+                  <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">
+                    {kind}
+                  </code>
+                </div>
+                <GovernanceCountBadge count={items.length} />
               </div>
-              <ul className="flex flex-col divide-y divide-surface-border rounded-md border border-surface-border">
+
+              <ul className="flex flex-col divide-y divide-surface-border">
                 {items.map((trait) => {
                   const isEditing = editingId === trait.id;
                   const isRetiring = retiringId === trait.id;
                   return (
-                    <li key={trait.id} className="flex flex-col gap-2 px-3 py-3">
+                    <li key={trait.id} className="flex flex-col gap-2 px-4 py-3.5 sm:px-5">
                       {isEditing ? (
-                        <form onSubmit={(e) => submitEdit(e, trait)} className="flex flex-col gap-2">
-                          <Label htmlFor={`trait-edit-${trait.id}`} className="text-caption">
+                        <form onSubmit={(e) => submitEdit(e, trait)} className="flex flex-col gap-2.5">
+                          <Label htmlFor={`trait-edit-${trait.id}`} className="text-caption font-medium text-foreground">
                             {t(($) => $.principal.traits.statement_label)}
                           </Label>
                           <Textarea
@@ -273,30 +296,30 @@ export function TraitList({ wsId, traits }: { wsId: string; traits: PrincipalTra
                             disabled={edit.isPending}
                             onChange={(e) => setDraft(e.target.value)}
                           />
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button type="button" size="sm" variant="outline" disabled={edit.isPending} onClick={cancelEdit}>
+                              {t(($) => $.principal.cancel)}
+                            </Button>
                             <Button
                               type="submit"
                               size="sm"
                               disabled={!draft.trim() || draft.trim() === trait.statement || edit.isPending}
                               aria-busy={edit.isPending || undefined}
                             >
-                              {edit.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
+                              {edit.isPending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : null}
                               {t(($) => $.principal.traits.save)}
-                            </Button>
-                            <Button type="button" size="sm" variant="outline" disabled={edit.isPending} onClick={cancelEdit}>
-                              {t(($) => $.principal.cancel)}
                             </Button>
                           </div>
                         </form>
                       ) : (
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <p className="text-body text-foreground wrap-anywhere">{trait.statement}</p>
-                            <span className="inline-flex w-fit items-center rounded-md border border-surface-border px-1.5 py-0.5 text-caption text-muted-foreground">
+                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                            <p className="text-body leading-relaxed text-foreground wrap-anywhere">{trait.statement}</p>
+                            <GovernanceStatusPill tone={ORIGIN_TONE[trait.origin] ?? "neutral"}>
                               {originLabel(trait.origin, t)}
-                            </span>
+                            </GovernanceStatusPill>
                           </div>
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
                             <Button
                               type="button"
                               variant="ghost"
@@ -304,18 +327,23 @@ export function TraitList({ wsId, traits }: { wsId: string; traits: PrincipalTra
                               onClick={() => startEdit(trait)}
                               disabled={isRetiring}
                             >
-                              <Pencil className="size-3.5" />
+                              <Pencil className="size-3.5" aria-hidden="true" />
                               {t(($) => $.principal.traits.edit)}
                             </Button>
                             <Button
                               type="button"
                               variant="ghost"
                               size="sm"
+                              className="text-muted-foreground hover:text-destructive"
                               onClick={() => handleRetire(trait.id)}
                               disabled={retire.isPending}
                               aria-busy={isRetiring || undefined}
                             >
-                              {isRetiring ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+                              {isRetiring ? (
+                                <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                              ) : (
+                                <Trash2 className="size-3.5" aria-hidden="true" />
+                              )}
                               {t(($) => $.principal.traits.retire)}
                             </Button>
                           </div>
@@ -325,11 +353,11 @@ export function TraitList({ wsId, traits }: { wsId: string; traits: PrincipalTra
                   );
                 })}
               </ul>
-            </div>
+            </GovernanceCard>
           ))}
         </div>
       )}
-    </section>
+    </GovernanceSection>
   );
 }
 

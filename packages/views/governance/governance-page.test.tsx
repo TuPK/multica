@@ -19,10 +19,24 @@ const api = vi.hoisted(() => ({
   listBudgets: vi.fn(),
   listBudgetHolds: vi.fn(),
   listGoals: vi.fn(),
+  listCompanyFloors: vi.fn(),
+  listSquads: vi.fn(),
+  listInitiatives: vi.fn(),
+  listAgents: vi.fn(),
+  listApprovalPolicies: vi.fn(),
+  listReviews: vi.fn(),
+  getGovernanceHealth: vi.fn(),
+  getDigestMode: vi.fn(),
+  getAttentionBudget: vi.fn(),
   getQueuedAttention: vi.fn(),
   request: vi.fn(),
 }));
-const flags = vi.hoisted(() => ({ principal: false }));
+const flags = vi.hoisted(() => ({
+  principal: false,
+  effects: false,
+  outcomes: false,
+  open: false,
+}));
 const role = vi.hoisted(() => ({ value: "admin" as "owner" | "admin" | "member" }));
 const nav = vi.hoisted(() => ({
   pathname: "/acme/governance",
@@ -37,7 +51,13 @@ vi.mock("@delegora/core/api", async (importOriginal) => ({
 }));
 vi.mock("@delegora/core/config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/config")>()),
-  useFeatureEnabled: (key: string, fallback: boolean) => (key === "durable_principal" ? flags.principal : fallback),
+  useFeatureEnabled: (key: string, fallback: boolean) => {
+    if (key === "durable_principal") return flags.principal;
+    if (key === "durable_effects") return flags.effects;
+    if (key === "durable_outcomes") return flags.outcomes;
+    if (key === "durable_open") return flags.open;
+    return fallback;
+  },
 }));
 vi.mock("@delegora/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
 vi.mock("@delegora/core/permissions", async (importOriginal) => ({
@@ -65,6 +85,9 @@ function renderPage() {
 describe("GovernancePage", () => {
   beforeEach(() => {
     flags.principal = false;
+    flags.effects = false;
+    flags.outcomes = false;
+    flags.open = false;
     role.value = "admin";
     nav.searchParams = new URLSearchParams();
     nav.replace.mockReset();
@@ -74,6 +97,22 @@ describe("GovernancePage", () => {
     api.listBudgets.mockResolvedValue({ budgets: [] });
     api.listBudgetHolds.mockResolvedValue([]);
     api.listGoals.mockResolvedValue([]);
+    api.listCompanyFloors.mockResolvedValue([]);
+    api.listSquads.mockResolvedValue([]);
+    api.listInitiatives.mockResolvedValue([]);
+    api.listAgents.mockResolvedValue([]);
+    api.listApprovalPolicies.mockResolvedValue([]);
+    api.listReviews.mockResolvedValue({ reviews: [] });
+    api.getGovernanceHealth.mockResolvedValue({
+      checked_at: "2026-11-03T10:00:00Z",
+      jobs: [],
+      delivery_failures: 0,
+      knowledge: { offered: false, state: "disabled", reason: "" },
+      budget_gate: { reported: false, cache_age_seconds: null },
+      risks: [],
+    });
+    api.getDigestMode.mockResolvedValue({ setting: "auto", active_squads: 0, resolved: "squads", auto_floor_threshold: 30 });
+    api.getAttentionBudget.mockResolvedValue({ enabled: false, minutes_per_week: 60, split: "equal", week_start: "2026-11-23", spent_minutes: 0 });
     api.getQueuedAttention.mockResolvedValue({ asks: [] });
   });
   afterEach(cleanup);
@@ -177,5 +216,70 @@ describe("GovernancePage", () => {
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/acme/governance?tab=controls"));
     expect(await screen.findByRole("heading", { name: "Queued" })).toBeTruthy();
     expect(await screen.findByText("No questions are queued.")).toBeTruthy();
+  });
+
+  it("opens every governance tab when clicked and renders its distinctive content", async () => {
+    flags.principal = true;
+    flags.effects = true;
+    flags.outcomes = true;
+    flags.open = true;
+
+    api.request.mockImplementation(async (path: string) => {
+      if (path.startsWith("/api/effects/policy")) return { cells: [] };
+      if (path.startsWith("/api/effects")) return { effects: [] };
+      if (path.startsWith("/api/outcomes/summary")) return { group_by: "work_class", groups: [] };
+      if (path.startsWith("/api/outcomes")) return { outcomes: [], next_cursor: "" };
+      if (path.startsWith("/api/principal/profile")) {
+        throw new ApiError("the person has no principal profile", 404, "Not Found");
+      }
+      if (path.startsWith("/api/reach/map")) return { snapshot_date: null, agent_share_30d: 0, surfaces: [] };
+      return {};
+    });
+
+    function StatefulGovernance() {
+      const [, setTick] = useState(0);
+      nav.replace.mockImplementation((url: string) => {
+        const query = url.split("?")[1] ?? "";
+        nav.searchParams = new URLSearchParams(query);
+        setTick((n) => n + 1);
+      });
+      return <GovernancePage />;
+    }
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderWithI18n(
+      <QueryClientProvider client={queryClient}>
+        <StatefulGovernance />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole("button", { name: "New goal" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Budgets" }));
+    expect(await screen.findByRole("button", { name: "New budget" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Autonomy" }));
+    expect(await screen.findByRole("heading", { name: "What each level allows" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Reviews" }));
+    expect(await screen.findByText(/No reviews are visible to you yet/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Log" }));
+    expect(await screen.findByRole("button", { name: "Export CSV" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Controls" }));
+    expect(await screen.findByRole("heading", { name: "Company state" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Effects" }));
+    expect(await screen.findByRole("combobox", { name: "Effect class" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Outcomes" }));
+    expect(await screen.findByRole("heading", { name: "Pass rate by week" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Principal" }));
+    expect(await screen.findByRole("button", { name: "Enable profile" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Reach" }));
+    expect(await screen.findByText("No reach snapshot yet.")).toBeTruthy();
   });
 });

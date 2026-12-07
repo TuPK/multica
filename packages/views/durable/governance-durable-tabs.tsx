@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { TabsContent, TabsTrigger } from "@delegora/ui/components/ui/tabs";
+import { GOVERNANCE_TAB_TRIGGER_CLASS } from "../governance/governance-layout";
 import { useT } from "../i18n";
 import { GovernanceEffectsTab } from "./effects/governance-effects-tab";
 import { useEffectsEnabled } from "./effects/use-effects-enabled";
@@ -22,9 +23,21 @@ export function useDurableGovernanceTabs(): { triggers: ReactNode; contents: Rea
   return {
     triggers: (
       <>
-        {effectsOn ? <TabsTrigger value="effects">{t(($) => $.tabs.effects)}</TabsTrigger> : null}
-        {outcomesOn ? <TabsTrigger value="outcomes">{t(($) => $.tabs.outcomes)}</TabsTrigger> : null}
-        {principalOn ? <TabsTrigger value="principal">{t(($) => $.tabs.principal)}</TabsTrigger> : null}
+        {effectsOn ? (
+          <TabsTrigger value="effects" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+            {t(($) => $.tabs.effects)}
+          </TabsTrigger>
+        ) : null}
+        {outcomesOn ? (
+          <TabsTrigger value="outcomes" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+            {t(($) => $.tabs.outcomes)}
+          </TabsTrigger>
+        ) : null}
+        {principalOn ? (
+          <TabsTrigger value="principal" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+            {t(($) => $.tabs.principal)}
+          </TabsTrigger>
+        ) : null}
       </>
     ),
     contents: (

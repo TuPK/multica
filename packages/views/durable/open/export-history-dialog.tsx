@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { isValidElement, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { OCF_EXPORT_FILENAME, useExportOCF } from "@delegora/core/durable/ocf";
 import { usePrincipalProfile } from "@delegora/core/durable/principal";
@@ -69,7 +69,13 @@ function ExportHistoryDialogInner({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? (
-        <DialogTrigger render={<span className="inline-flex" />}>{trigger}</DialogTrigger>
+        isValidElement(trigger) ? (
+          <DialogTrigger render={trigger} />
+        ) : (
+          <DialogTrigger nativeButton={false} render={<span className="inline-flex" />}>
+            {trigger}
+          </DialogTrigger>
+        )
       ) : null}
       <DialogContent>
         <ExportHistoryForm

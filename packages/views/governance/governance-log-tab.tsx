@@ -30,12 +30,12 @@ import {
   TableHeader,
   TableRow,
 } from "@delegora/ui/components/ui/table";
-import { Download, FileArchive } from "@delegora/ui/icons";
-import { cn } from "@delegora/ui/lib/utils";
+import { AlertCircle, Download, FileArchive, Loader2, ScrollText } from "@delegora/ui/icons";
 import { ExportHistoryDialog } from "../durable/open/export-history-dialog";
-import { PAGE_GUTTER } from "../layout/page-header";
 import { useLocale, useT } from "../i18n";
 import { useNavigation } from "../navigation";
+import { GovernanceCard, GovernanceStatusPill, GovernanceTabBody } from "./governance-layout";
+import { GovernancePlaceholder } from "./governance-placeholder";
 import { saveBlob } from "./save-blob";
 
 const ALL = "";
@@ -84,7 +84,6 @@ export function GovernanceLogTab() {
     ...GOVERNANCE_SUBJECT_TYPES.map((type) => ({ value: type, label: t(($) => $.log.subject_type[type]) })),
   ];
 
-
   const formatTime = (value: string) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
@@ -119,84 +118,112 @@ export function GovernanceLogTab() {
     name: "kind" | "actor_type" | "subject_type",
     width: string,
   ) => (
-    <Select items={items} value={value} onValueChange={(next) => setFilter(name, next ?? ALL)}>
-      <SelectTrigger aria-label={label} className={width}>
-        <SelectValue>{items.find((item) => item.value === value)?.label ?? label}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className={`flex flex-col gap-1.5 ${width}`}>
+      <span className="text-caption font-medium text-muted-foreground">{label}</span>
+      <Select items={items} value={value} onValueChange={(next) => setFilter(name, next ?? ALL)}>
+        <SelectTrigger aria-label={label} className="w-full bg-background">
+          <SelectValue>{items.find((item) => item.value === value)?.label ?? label}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 
   return (
-    <div className={cn(PAGE_GUTTER, "flex flex-col gap-3 py-4")}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {filterSelect(t(($) => $.log.filter_kind), filters.kind ?? ALL, kindItems, "kind", "w-56")}
-          {filterSelect(t(($) => $.log.filter_actor), filters.actor_type ?? ALL, actorItems, "actor_type", "w-40")}
-          {filterSelect(t(($) => $.log.filter_subject), filters.subject_type ?? ALL, subjectItems, "subject_type", "w-40")}
+    <GovernanceTabBody>
+      <GovernanceCard className="p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end lg:flex-1">
+            {filterSelect(t(($) => $.log.filter_kind), filters.kind ?? ALL, kindItems, "kind", "w-full sm:w-56")}
+            {filterSelect(t(($) => $.log.filter_actor), filters.actor_type ?? ALL, actorItems, "actor_type", "w-full sm:w-44")}
+            {filterSelect(t(($) => $.log.filter_subject), filters.subject_type ?? ALL, subjectItems, "subject_type", "w-full sm:w-44")}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={exportCsv.isPending}
+              aria-busy={exportCsv.isPending || undefined}
+              onClick={exportLog}
+            >
+              {exportCsv.isPending ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Download aria-hidden="true" />}
+              {t(($) => $.log.export)}
+            </Button>
+            <ExportHistoryDialog
+              trigger={
+                <Button type="button" variant="outline" size="sm">
+                  <FileArchive aria-hidden="true" />
+                  {tDurable(($) => $.open_export.trigger)}
+                </Button>
+              }
+            />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={exportCsv.isPending}
-            aria-busy={exportCsv.isPending}
-            onClick={exportLog}
-          >
-            <Download />
-            {t(($) => $.log.export)}
-          </Button>
-          <ExportHistoryDialog
-            trigger={
-              <Button type="button" variant="outline" size="sm">
-                <FileArchive />
-                {tDurable(($) => $.open_export.trigger)}
-              </Button>
-            }
-          />
-        </div>
-      </div>
+      </GovernanceCard>
 
       {log.isError ? (
-        <p role="alert" className="text-caption text-destructive">
-          {t(($) => $.log.load_failed)}
-        </p>
+        <GovernanceCard className="flex items-center gap-2.5 px-4 py-3.5 text-caption text-destructive">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          <p role="alert">{t(($) => $.log.load_failed)}</p>
+        </GovernanceCard>
       ) : null}
 
       {log.isSuccess && events.length === 0 ? (
-        <p className="py-8 text-center text-body text-muted-foreground">{t(($) => $.log.empty)}</p>
+        <GovernancePlaceholder icon={ScrollText} title={t(($) => $.log.empty)} />
       ) : null}
 
       {events.length > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t(($) => $.log.column_kind)}</TableHead>
-              <TableHead>{t(($) => $.log.column_actor)}</TableHead>
-              <TableHead>{t(($) => $.log.column_subject)}</TableHead>
-              <TableHead>{t(($) => $.log.column_summary)}</TableHead>
-              <TableHead>{t(($) => $.log.column_time)}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {events.map((event) => (
-              <TableRow key={event.id}>
-                <TableCell className="whitespace-nowrap">{t(($) => $.log.kind[event.kind])}</TableCell>
-                <TableCell className="whitespace-nowrap">{actorText(event)}</TableCell>
-                <TableCell className="whitespace-nowrap">{subjectText(event.subject_type)}</TableCell>
-                <TableCell className="min-w-64 whitespace-normal break-words">{event.summary}</TableCell>
-                <TableCell className="whitespace-nowrap text-muted-foreground">{formatTime(event.created_at)}</TableCell>
+        <GovernanceCard className="overflow-hidden">
+          <Table>
+            <TableHeader className="bg-muted/35">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="h-10 px-4 text-caption font-medium text-muted-foreground">
+                  {t(($) => $.log.column_kind)}
+                </TableHead>
+                <TableHead className="h-10 px-4 text-caption font-medium text-muted-foreground">
+                  {t(($) => $.log.column_actor)}
+                </TableHead>
+                <TableHead className="h-10 px-4 text-caption font-medium text-muted-foreground">
+                  {t(($) => $.log.column_subject)}
+                </TableHead>
+                <TableHead className="h-10 px-4 text-caption font-medium text-muted-foreground">
+                  {t(($) => $.log.column_summary)}
+                </TableHead>
+                <TableHead className="h-10 px-4 text-caption font-medium text-muted-foreground">
+                  {t(($) => $.log.column_time)}
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {events.map((event) => (
+                <TableRow key={event.id}>
+                  <TableCell className="whitespace-nowrap px-4 py-3">
+                    <GovernanceStatusPill tone="neutral">{t(($) => $.log.kind[event.kind])}</GovernanceStatusPill>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-4 py-3 text-label font-medium text-foreground">
+                    {actorText(event)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-4 py-3 text-label text-muted-foreground">
+                    {subjectText(event.subject_type)}
+                  </TableCell>
+                  <TableCell className="min-w-64 whitespace-normal break-words px-4 py-3 text-body leading-snug text-foreground">
+                    {event.summary}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-4 py-3 text-caption tabular-nums text-muted-foreground">
+                    {formatTime(event.created_at)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </GovernanceCard>
       ) : null}
 
       {log.hasNextPage ? (
@@ -206,13 +233,14 @@ export function GovernanceLogTab() {
             variant="outline"
             size="sm"
             disabled={log.isFetchingNextPage}
-            aria-busy={log.isFetchingNextPage}
+            aria-busy={log.isFetchingNextPage || undefined}
             onClick={() => void log.fetchNextPage()}
           >
+            {log.isFetchingNextPage ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
             {t(($) => $.log.load_more)}
           </Button>
         </div>
       ) : null}
-    </div>
+    </GovernanceTabBody>
   );
 }

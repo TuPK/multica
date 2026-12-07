@@ -3,8 +3,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { governanceHealthOptions, type HealthReport, type ScheduledJobStatus } from "@delegora/core/governance";
 import { useWorkspaceId } from "@delegora/core/hooks";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@delegora/ui/components/ui/table";
+import { Activity, AlertCircle, AlertTriangle, CheckCircle2 } from "@delegora/ui/icons";
 import { useT } from "../i18n";
 import { useTimeAgo } from "../i18n/use-time-ago";
+import { GovernanceCard, GovernanceStatusPill, type GovernanceTone } from "./governance-layout";
 
 /**
  * System health (spec 4.9), shown in the Controls tab: what the company's
@@ -18,76 +28,138 @@ export function GovernanceHealthSection() {
   const timeAgo = useTimeAgo();
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="governance-health-heading">
-      <h2 id="governance-health-heading" className="text-title-sm font-medium">
-        {t(($) => $.health.heading)}
-      </h2>
+    <section aria-labelledby="governance-health-heading">
+      <GovernanceCard className="overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+          <Activity aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <h2 id="governance-health-heading" className="text-title-sm font-semibold text-foreground">
+            {t(($) => $.health.heading)}
+          </h2>
+        </div>
 
-      {health.isError ? (
-        <p role="alert" className="text-body text-destructive">
-          {t(($) => $.health.unreadable)}
-        </p>
-      ) : !health.data ? null : (
-        <HealthBody report={health.data} timeAgo={timeAgo} />
-      )}
+        <div className="p-5">
+          {health.isError ? (
+            <div className="flex items-center gap-2 text-body text-destructive">
+              <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+              <p role="alert">{t(($) => $.health.unreadable)}</p>
+            </div>
+          ) : !health.data ? null : (
+            <HealthBody report={health.data} timeAgo={timeAgo} />
+          )}
+        </div>
+      </GovernanceCard>
     </section>
   );
 }
 
+const KNOWLEDGE_TONE: Record<(typeof KNOWN_KNOWLEDGE_STATES)[number] | "unknown", GovernanceTone> = {
+  ready: "success",
+  provisioning: "info",
+  offline: "warning",
+  failed: "destructive",
+  disabled: "neutral",
+  unknown: "neutral",
+};
+
 function HealthBody({ report, timeAgo }: { report: HealthReport; timeAgo: (iso: string) => string }) {
   const { t } = useT("governance");
+  const knowledgeKey = knowledgeStateKey(report.knowledge.state);
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {report.risks.length === 0 ? (
-        <p className="text-body text-muted-foreground">{t(($) => $.health.nothing_at_risk)}</p>
+        <div className="flex items-center gap-2.5 rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 text-label text-foreground">
+          <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
+          <p>{t(($) => $.health.nothing_at_risk)}</p>
+        </div>
       ) : (
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-body" aria-label={t(($) => $.health.risks_label)}>
-          {report.risks.map((risk) => (
-            <li key={risk}>{risk}</li>
-          ))}
-        </ul>
+        <div className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-label text-destructive">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <ul
+            className="flex min-w-0 flex-1 list-disc flex-col gap-1 pl-4"
+            aria-label={t(($) => $.health.risks_label)}
+          >
+            {report.risks.map((risk) => (
+              <li key={risk} className="break-words">
+                {risk}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-body font-medium">{t(($) => $.health.jobs_heading)}</h3>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-surface-border bg-muted/20 px-3.5 py-3">
+          <dt className="text-caption text-muted-foreground">{t(($) => $.health.deliveries_label)}</dt>
+          <dd className="text-title-sm font-semibold tabular-nums text-foreground">
+            {report.delivery_failures > 0 ? (
+              <span className="text-destructive">
+                {t(($) => $.health.deliveries_value, { count: report.delivery_failures })}
+              </span>
+            ) : (
+              t(($) => $.health.deliveries_value, { count: report.delivery_failures })
+            )}
+          </dd>
+        </div>
+
+        <div className="flex flex-col gap-1.5 rounded-lg border border-surface-border bg-muted/20 px-3.5 py-3">
+          <dt className="text-caption text-muted-foreground">{t(($) => $.health.knowledge_label)}</dt>
+          <dd>
+            {report.knowledge.offered ? (
+              <GovernanceStatusPill tone={KNOWLEDGE_TONE[knowledgeKey]} dot>
+                {t(($) => $.health.knowledge_state[knowledgeKey])}
+              </GovernanceStatusPill>
+            ) : (
+              <span className="text-label text-muted-foreground">{t(($) => $.health.knowledge_not_offered)}</span>
+            )}
+          </dd>
+        </div>
+
+        <div className="flex flex-col gap-1.5 rounded-lg border border-surface-border bg-muted/20 px-3.5 py-3">
+          <dt className="text-caption text-muted-foreground">{t(($) => $.health.budget_gate_label)}</dt>
+          <dd className="text-label font-medium text-foreground">
+            {!report.budget_gate.reported ? (
+              <span className="text-muted-foreground">{t(($) => $.health.budget_gate_not_reported)}</span>
+            ) : report.budget_gate.cache_age_seconds == null ? (
+              <span className="text-muted-foreground">{t(($) => $.health.budget_gate_no_cache)}</span>
+            ) : (
+              <span className="tabular-nums">
+                {t(($) => $.health.budget_gate_age, { seconds: report.budget_gate.cache_age_seconds })}
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="flex flex-col gap-2.5">
+        <h3 className="text-label font-semibold text-foreground">{t(($) => $.health.jobs_heading)}</h3>
         {report.jobs.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t(($) => $.health.no_jobs)}</p>
+          <p className="text-label text-muted-foreground">{t(($) => $.health.no_jobs)}</p>
         ) : (
-          <table className="w-full text-body">
-            <thead className="text-left text-caption text-muted-foreground">
-              <tr>
-                <th scope="col" className="py-1 font-normal">{t(($) => $.health.col_job)}</th>
-                <th scope="col" className="py-1 font-normal">{t(($) => $.health.col_last_success)}</th>
-                <th scope="col" className="py-1 font-normal">{t(($) => $.health.col_state)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.jobs.map((job) => (
-                <JobRow key={job.name} job={job} timeAgo={timeAgo} />
-              ))}
-            </tbody>
-          </table>
+          <div className="overflow-hidden rounded-lg border border-surface-border">
+            <Table>
+              <TableHeader className="bg-muted/35">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead scope="col" className="h-9 px-3.5 text-caption font-medium text-muted-foreground">
+                    {t(($) => $.health.col_job)}
+                  </TableHead>
+                  <TableHead scope="col" className="h-9 px-3.5 text-caption font-medium text-muted-foreground">
+                    {t(($) => $.health.col_last_success)}
+                  </TableHead>
+                  <TableHead scope="col" className="h-9 px-3.5 text-caption font-medium text-muted-foreground">
+                    {t(($) => $.health.col_state)}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {report.jobs.map((job) => (
+                  <JobRow key={job.name} job={job} timeAgo={timeAgo} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
-
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-body">
-        <dt className="text-muted-foreground">{t(($) => $.health.deliveries_label)}</dt>
-        <dd>{t(($) => $.health.deliveries_value, { count: report.delivery_failures })}</dd>
-        <dt className="text-muted-foreground">{t(($) => $.health.knowledge_label)}</dt>
-        <dd>
-          {report.knowledge.offered
-            ? t(($) => $.health.knowledge_state[knowledgeStateKey(report.knowledge.state)])
-            : t(($) => $.health.knowledge_not_offered)}
-        </dd>
-        <dt className="text-muted-foreground">{t(($) => $.health.budget_gate_label)}</dt>
-        <dd>
-          {!report.budget_gate.reported
-            ? t(($) => $.health.budget_gate_not_reported)
-            : report.budget_gate.cache_age_seconds == null
-              ? t(($) => $.health.budget_gate_no_cache)
-              : t(($) => $.health.budget_gate_age, { seconds: report.budget_gate.cache_age_seconds })}
-        </dd>
-      </dl>
     </div>
   );
 }
@@ -95,21 +167,25 @@ function HealthBody({ report, timeAgo }: { report: HealthReport; timeAgo: (iso: 
 function JobRow({ job, timeAgo }: { job: ScheduledJobStatus; timeAgo: (iso: string) => string }) {
   const { t } = useT("governance");
   return (
-    <tr className="border-t" data-job={job.name} data-stuck={job.stuck ? "true" : "false"}>
-      <td className="py-1.5">{job.label || job.name}</td>
-      <td className="py-1.5 text-muted-foreground">
+    <TableRow data-job={job.name} data-stuck={job.stuck ? "true" : "false"}>
+      <TableCell className="whitespace-normal px-3.5 py-2.5 text-body font-medium text-foreground">
+        {job.label || job.name}
+      </TableCell>
+      <TableCell className="px-3.5 py-2.5 text-label tabular-nums text-muted-foreground">
         {job.last_success_at ? timeAgo(job.last_success_at) : t(($) => $.health.never_succeeded)}
-      </td>
-      <td className="py-1.5">
+      </TableCell>
+      <TableCell className="px-3.5 py-2.5">
         {job.stuck ? (
-          <span className="text-destructive" title={job.stuck_reason}>
+          <GovernanceStatusPill tone="destructive" dot title={job.stuck_reason}>
             {t(($) => $.health.stuck)}
-          </span>
+          </GovernanceStatusPill>
         ) : (
-          <span className="text-muted-foreground">{t(($) => $.health.ok)}</span>
+          <GovernanceStatusPill tone="success" dot>
+            {t(($) => $.health.ok)}
+          </GovernanceStatusPill>
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 

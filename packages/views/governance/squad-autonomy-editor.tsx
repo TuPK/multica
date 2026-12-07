@@ -22,8 +22,16 @@ import {
 import { Textarea } from "@delegora/ui/components/ui/textarea";
 import { useT } from "../i18n";
 import { AUTONOMY_LEVEL_KEYS } from "./autonomy-levels";
+import { GovernanceStatusPill, type GovernanceTone } from "./governance-layout";
 
 const LEVELS: readonly AutonomyLevel[] = [0, 1, 2, 3];
+
+const LEVEL_TONE: Record<AutonomyLevel, GovernanceTone> = {
+  0: "neutral",
+  1: "info",
+  2: "brand",
+  3: "success",
+};
 
 /**
  * One squad's autonomy level: the level, the reason of its last change, and, for
@@ -43,16 +51,23 @@ export function SquadAutonomyEditor({ wsId, squad, editable }: { wsId: string; s
   useEffect(() => setDraftLevel(level), [level]);
 
   const levelKey = AUTONOMY_LEVEL_KEYS[level as AutonomyLevel];
+  const levelTone = LEVEL_TONE[level as AutonomyLevel] ?? "neutral";
   const canSave = editable && !change.isPending && draftLevel !== level && reasonText.trim() !== "";
+
+  const levelItems = LEVELS.map((value) => ({
+    value: String(value),
+    label: `L${value} ${t(($) => $.autonomy.levels[AUTONOMY_LEVEL_KEYS[value]].name)}`,
+  }));
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-caption text-muted-foreground">
+    <div className="@container flex flex-col gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <GovernanceStatusPill tone={levelTone} dot>
           {t(($) => $.autonomy.level_tag, { level })}
           {levelKey ? ` ${t(($) => $.autonomy.levels[levelKey].name)}` : ""}
-        </span>
+        </GovernanceStatusPill>
         {reason ? (
-          <span className="text-caption text-muted-foreground">
+          <span className="min-w-0 break-words text-caption text-muted-foreground">
             {reason}
             {changedAt ? ` · ${new Date(changedAt).toLocaleDateString()}` : ""}
           </span>
@@ -60,9 +75,10 @@ export function SquadAutonomyEditor({ wsId, squad, editable }: { wsId: string; s
           <span className="text-caption text-muted-foreground">{t(($) => $.autonomy.default_level)}</span>
         )}
       </div>
+
       {editable ? (
         <form
-          className="flex flex-col gap-2 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 rounded-lg border border-surface-border bg-muted/25 p-3 @lg:flex-row @lg:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             if (!canSave) return;
@@ -78,30 +94,30 @@ export function SquadAutonomyEditor({ wsId, squad, editable }: { wsId: string; s
             );
           }}
         >
-          <div className="flex flex-col gap-1">
-            <Label className="text-caption">{t(($) => $.autonomy.level_label)}</Label>
+          <div className="flex shrink-0 flex-col gap-1.5">
+            <Label className="text-caption font-medium text-foreground">{t(($) => $.autonomy.level_label)}</Label>
             <Select
-              items={LEVELS.map((value) => ({ value: String(value), label: `L${value}` }))}
+              items={levelItems}
               value={String(draftLevel)}
               disabled={change.isPending}
               onValueChange={(value) => {
                 if (value) setDraftLevel(Number(value));
               }}
             >
-              <SelectTrigger aria-label={t(($) => $.autonomy.level_label)} className="w-32">
+              <SelectTrigger aria-label={t(($) => $.autonomy.level_label)} className="w-full bg-surface @lg:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {LEVELS.map((value) => (
-                  <SelectItem key={value} value={String(value)}>
-                    {`L${value} ${t(($) => $.autonomy.levels[AUTONOMY_LEVEL_KEYS[value]].name)}`}
+                {levelItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <Label htmlFor={`autonomy-reason-${squad.id}`} className="text-caption">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Label htmlFor={`autonomy-reason-${squad.id}`} className="text-caption font-medium text-foreground">
               {t(($) => $.autonomy.reason_label)}
             </Label>
             <Textarea
@@ -111,10 +127,17 @@ export function SquadAutonomyEditor({ wsId, squad, editable }: { wsId: string; s
               rows={2}
               placeholder={t(($) => $.autonomy.reason_placeholder)}
               disabled={change.isPending}
+              className="min-h-9 bg-surface"
               onChange={(event) => setReasonText(event.target.value)}
             />
           </div>
-          <Button type="submit" size="sm" disabled={!canSave}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={!canSave}
+            aria-busy={change.isPending || undefined}
+            className="shrink-0 self-start @lg:self-end"
+          >
             {t(($) => $.autonomy.save_level)}
           </Button>
         </form>

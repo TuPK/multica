@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { metricsOptions, useReportMetricReading, type GoalScopeType } from "@delegora/core/governance";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ export function GovernanceAddReading({
   const numeric = Number(value);
   const canSubmit = key !== "" && value.trim() !== "" && Number.isFinite(numeric) && !report.isPending;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
     report.mutate(
@@ -62,47 +62,56 @@ export function GovernanceAddReading({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3" aria-label={t(($) => $.reading.title)}>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="reading-metric">{t(($) => $.reading.metric)}</Label>
-        <Select items={metricItems} value={key} onValueChange={(next) => setKey(next ?? "")}>
-          <SelectTrigger id="reading-metric" aria-label={t(($) => $.reading.metric)} className="w-full">
-            <SelectValue placeholder={t(($) => $.reading.no_metrics)}>
-              {metricItems.find((m) => m.value === key)?.label ?? t(($) => $.reading.no_metrics)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {metricItems.map((m) => (
-              <SelectItem key={m.value} value={m.value}>
-                {m.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8.5rem]">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="reading-metric" className="text-caption font-medium text-foreground">
+            {t(($) => $.reading.metric)}
+          </Label>
+          <Select items={metricItems} value={key} onValueChange={(next) => setKey(next ?? "")}>
+            <SelectTrigger id="reading-metric" aria-label={t(($) => $.reading.metric)} className="w-full">
+              <SelectValue placeholder={t(($) => $.reading.no_metrics)}>
+                {metricItems.find((m) => m.value === key)?.label ?? t(($) => $.reading.no_metrics)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {metricItems.map((m) => (
+                <SelectItem key={m.value} value={m.value}>
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="reading-value" className="text-caption font-medium text-foreground">
+            {t(($) => $.reading.value)}
+          </Label>
+          <Input
+            id="reading-value"
+            type="number"
+            inputMode="decimal"
+            step="any"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="reading-value">{t(($) => $.reading.value)}</Label>
-        <Input
-          id="reading-value"
-          type="number"
-          inputMode="decimal"
-          step="any"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="reading-note">{t(($) => $.reading.note)}</Label>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="reading-note" className="text-caption font-medium text-foreground">
+          {t(($) => $.reading.note)}
+        </Label>
         <Input id="reading-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
       </div>
-      <p className="text-caption text-muted-foreground">
-        {t(($) => $.reading.scope_note, { scope: t(($) => $.goals.scope[defaultScope.type]) })}
-      </p>
-      <div>
-        <Button type="submit" size="sm" disabled={!canSubmit} aria-busy={report.isPending}>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <p className="text-caption text-muted-foreground">
+          {t(($) => $.reading.scope_note, { scope: t(($) => $.goals.scope[defaultScope.type]) })}
+        </p>
+        <Button type="submit" size="sm" disabled={!canSubmit} aria-busy={report.isPending || undefined}>
           {t(($) => $.reading.submit)}
         </Button>
       </div>
     </form>
   );
 }
-

@@ -10,16 +10,20 @@ import { useIssueRouteRef } from "@delegora/core/issues/canonical-id";
 import { paths, useWorkspaceSlug } from "@delegora/core/paths";
 import { Button } from "@delegora/ui/components/ui/button";
 import { ExternalLink, Loader2, X } from "@delegora/ui/icons";
-import { cn } from "@delegora/ui/lib/utils";
+import {
+  GovernanceCard,
+  GovernanceStatusPill,
+  type GovernanceTone,
+} from "../../governance/governance-layout";
 import { useT } from "../../i18n";
 import { AppLink } from "../../navigation";
 
-const STATE_BADGE_TONE: Record<ReachState, string> = {
-  agent_operable: "bg-success/15 text-success",
-  agent_with_confirm: "bg-info/15 text-info",
-  declared_only: "bg-warning/15 text-warning",
-  human_only: "bg-destructive/15 text-destructive",
-  unknown: "bg-muted text-muted-foreground",
+const STATE_TONE: Record<ReachState, GovernanceTone> = {
+  agent_operable: "success",
+  agent_with_confirm: "info",
+  declared_only: "warning",
+  human_only: "destructive",
+  unknown: "neutral",
 };
 
 function formatMinutes(minutes: number): string {
@@ -70,97 +74,93 @@ export function ReachSurfaceDetail({
   const label = reachSurfaceLabel(surface.surface);
 
   return (
-    <section
-      aria-label={t(($) => $.reach.detail.title)}
-      className="flex flex-col gap-4 rounded-xl border border-surface-border bg-surface p-4"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-title-sm font-semibold">{label}</h3>
-            <span className="rounded-md bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
-              {t(($) => $.reach.kind[kind])}
-            </span>
-            <span
-              className={cn(
-                "rounded-md px-1.5 py-0.5 text-caption font-medium",
-                STATE_BADGE_TONE[surface.state],
-              )}
-            >
-              {t(($) => $.reach.state[surface.state])}
-            </span>
+    <section aria-label={t(($) => $.reach.detail.title)}>
+      <GovernanceCard className="overflow-hidden">
+        <div className="flex items-start justify-between gap-3 border-b border-surface-border bg-muted/25 px-5 py-3.5">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate text-title-sm font-semibold text-foreground">{label}</h3>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
+                {t(($) => $.reach.kind[kind])}
+              </span>
+              <GovernanceStatusPill tone={STATE_TONE[surface.state]} dot>
+                {t(($) => $.reach.state[surface.state])}
+              </GovernanceStatusPill>
+            </div>
+            <p className="mt-0.5 truncate font-mono text-caption text-muted-foreground">
+              {surface.surface}
+            </p>
           </div>
-          <p className="mt-0.5 truncate font-mono text-caption text-muted-foreground">
-            {surface.surface}
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t(($) => $.reach.detail.close)}
-          onClick={onDismiss}
-        >
-          <X aria-hidden="true" />
-        </Button>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <MetricCell
-          label={t(($) => $.reach.detail.human_minutes_30d)}
-          value={t(($) => $.reach.minutes_short, {
-            minutes: formatMinutes(surface.human_minutes_30d),
-          })}
-        />
-        <MetricCell
-          label={t(($) => $.reach.detail.effects_30d)}
-          value={String(surface.effects_30d)}
-        />
-        <MetricCell
-          label={t(($) => $.reach.detail.agent_effects_30d)}
-          value={String(surface.agent_effects_30d)}
-        />
-        <MetricCell
-          label={t(($) => $.reach.detail.gap_asks_30d)}
-          value={String(surface.gap_asks_30d)}
-        />
-        <MetricCell
-          label={t(($) => $.reach.detail.top_asks_count)}
-          value={String(surface.top_ask_ids.length)}
-        />
-      </dl>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-        <div className="flex items-center gap-2 text-label">
-          {surface.gap_issue_id ? (
-            <>
-              <span className="text-muted-foreground">{t(($) => $.reach.detail.gap_issue)}</span>
-              <GapIssueLink wsId={wsId} issueId={surface.gap_issue_id} />
-            </>
-          ) : null}
-        </div>
-        {canCloseGap ? (
           <Button
             type="button"
-            size="sm"
-            disabled={closing}
-            aria-busy={closing || undefined}
-            onClick={() => onCloseGap(surface.surface)}
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t(($) => $.reach.detail.close)}
+            onClick={onDismiss}
           >
-            {closing ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-            {t(($) => $.reach.close_gap)}
+            <X aria-hidden="true" />
           </Button>
-        ) : null}
-      </div>
+        </div>
+
+        <div className="p-5">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <MetricCell
+              label={t(($) => $.reach.detail.human_minutes_30d)}
+              value={t(($) => $.reach.minutes_short, {
+                minutes: formatMinutes(surface.human_minutes_30d),
+              })}
+            />
+            <MetricCell
+              label={t(($) => $.reach.detail.effects_30d)}
+              value={String(surface.effects_30d)}
+            />
+            <MetricCell
+              label={t(($) => $.reach.detail.agent_effects_30d)}
+              value={String(surface.agent_effects_30d)}
+            />
+            <MetricCell
+              label={t(($) => $.reach.detail.gap_asks_30d)}
+              value={String(surface.gap_asks_30d)}
+            />
+            <MetricCell
+              label={t(($) => $.reach.detail.top_asks_count)}
+              value={String(surface.top_ask_ids.length)}
+            />
+          </dl>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border bg-muted/25 px-5 py-3">
+          <div className="flex items-center gap-2 text-label">
+            {surface.gap_issue_id ? (
+              <>
+                <span className="text-muted-foreground">{t(($) => $.reach.detail.gap_issue)}</span>
+                <GapIssueLink wsId={wsId} issueId={surface.gap_issue_id} />
+              </>
+            ) : null}
+          </div>
+          {canCloseGap ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={closing}
+              aria-busy={closing || undefined}
+              onClick={() => onCloseGap(surface.surface)}
+            >
+              {closing ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
+              {t(($) => $.reach.close_gap)}
+            </Button>
+          ) : null}
+        </div>
+      </GovernanceCard>
     </section>
   );
 }
 
 function MetricCell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-background px-3 py-2">
+    <div className="flex flex-col gap-0.5 rounded-lg border border-surface-border bg-muted/20 px-3 py-2.5">
       <dt className="text-caption text-muted-foreground">{label}</dt>
-      <dd className="text-title-sm font-semibold tabular-nums">{value}</dd>
+      <dd className="text-title-sm font-semibold tabular-nums text-foreground">{value}</dd>
     </div>
   );
 }

@@ -14,7 +14,12 @@ import {
 import { Button } from "@delegora/ui/components/ui/button";
 import { Input } from "@delegora/ui/components/ui/input";
 import { Label } from "@delegora/ui/components/ui/label";
-import { Loader2, Lock } from "@delegora/ui/icons";
+import { AlertCircle, Loader2, Lock, ShieldCheck } from "@delegora/ui/icons";
+import {
+  GovernanceCard,
+  GovernanceSection,
+  GovernanceStatusPill,
+} from "../../governance/governance-layout";
 import { useT } from "../../i18n";
 import { decisionKindLabel, principalErrorMessage } from "./error-copy";
 
@@ -119,45 +124,42 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
   };
 
   return (
-    <section aria-labelledby="principal-delegation-heading" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id="principal-delegation-heading" className="text-title-sm font-medium">
-          {t(($) => $.principal.delegation.title)}
-        </h2>
-        <p className="text-caption text-muted-foreground">{t(($) => $.principal.delegation.rules_note)}</p>
-      </div>
-
+    <GovernanceSection
+      icon={ShieldCheck}
+      headingId="principal-delegation-heading"
+      title={t(($) => $.principal.delegation.title)}
+      description={t(($) => $.principal.delegation.rules_note)}
+    >
       {delegationsQuery.isError ? (
-        <p role="alert" className="text-caption text-destructive">
-          {t(($) => $.principal.delegation.load_failed)}
-        </p>
+        <GovernanceCard className="flex items-center gap-2.5 px-4 py-3.5 text-caption text-destructive">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          <p role="alert">{t(($) => $.principal.delegation.load_failed)}</p>
+        </GovernanceCard>
       ) : delegationsQuery.isPending ? (
-        <div className="flex items-center py-4">
-          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        <div className="flex items-center justify-center py-6">
+          <Loader2 className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" />
         </div>
       ) : (
-        <>
-          <div className="flex items-end gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="principal-delegation-confidence" className="text-caption font-medium">
-                {t(($) => $.principal.delegation.min_confidence)}
-              </Label>
-              <Input
-                id="principal-delegation-confidence"
-                type="number"
-                inputMode="decimal"
-                min={0.01}
-                max={1}
-                step={0.05}
-                value={minConfidence}
-                aria-invalid={!validConfidence}
-                onChange={(e) => setMinConfidence(e.target.value)}
-                className="w-28"
-              />
-            </div>
+        <GovernanceCard className="overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border bg-muted/25 px-4 py-3 sm:px-5">
+            <Label htmlFor="principal-delegation-confidence" className="text-label font-medium text-foreground">
+              {t(($) => $.principal.delegation.min_confidence)}
+            </Label>
+            <Input
+              id="principal-delegation-confidence"
+              type="number"
+              inputMode="decimal"
+              min={0.01}
+              max={1}
+              step={0.05}
+              value={minConfidence}
+              aria-invalid={!validConfidence}
+              onChange={(e) => setMinConfidence(e.target.value)}
+              className="w-28 bg-surface tabular-nums"
+            />
           </div>
 
-          <ul className="flex flex-col divide-y divide-surface-border rounded-md border border-surface-border">
+          <ul className="flex flex-col divide-y divide-surface-border">
             {delegatable.map((kind) => {
               const label = decisionKindLabel(kind, t);
               const delegation = delegationByKind.get(kind);
@@ -166,17 +168,20 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
               const eligible = accuracy?.eligible === true;
               const isBusy = busyKind === kind;
               return (
-                <li key={kind} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <li
+                  key={kind}
+                  className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-body font-medium text-foreground">{label}</span>
-                      <span className="inline-flex items-center rounded-md border border-surface-border px-1.5 py-0.5 text-caption text-foreground">
+                      <GovernanceStatusPill tone={isOn ? "success" : "neutral"} dot>
                         {isOn
                           ? t(($) => $.principal.delegation.status_on)
                           : t(($) => $.principal.delegation.status_off)}
-                      </span>
+                      </GovernanceStatusPill>
                       {isOn && delegation ? (
-                        <span className="text-caption tabular-nums text-muted-foreground">
+                        <span className="rounded-md bg-muted px-1.5 py-0.5 text-caption tabular-nums text-muted-foreground">
                           {t(($) => $.principal.delegation.min_confidence_value, {
                             percent: Math.round(delegation.min_confidence * 100),
                           })}
@@ -184,7 +189,7 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-muted-foreground">
-                      <code className="font-mono">{kind}</code>
+                      <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-micro">{kind}</code>
                       <span className="tabular-nums">
                         {accuracy && accuracy.n > 0
                           ? t(($) => $.principal.delegation.accuracy, {
@@ -212,7 +217,9 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
                         aria-label={`${t(($) => $.principal.delegation.disable)} ${label}`}
                         onClick={() => handleDisable(kind)}
                       >
-                        {isBusy && disable.isPending ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                        {isBusy && disable.isPending ? (
+                          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                        ) : null}
                         {t(($) => $.principal.delegation.disable)}
                       </Button>
                     ) : (
@@ -225,7 +232,9 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
                         aria-label={`${t(($) => $.principal.delegation.enable)} ${label}`}
                         onClick={() => handleEnable(kind)}
                       >
-                        {isBusy && enable.isPending ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                        {isBusy && enable.isPending ? (
+                          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                        ) : null}
                         {t(($) => $.principal.delegation.enable)}
                       </Button>
                     )}
@@ -237,14 +246,17 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
             {locked.map((kind) => {
               const label = decisionKindLabel(kind, t);
               return (
-                <li key={kind} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 opacity-75">
-                  <div className="flex min-w-0 flex-col">
-                    <span className="flex items-center gap-1.5 text-body font-medium text-foreground">
-                      <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <li
+                  key={kind}
+                  className="flex flex-col gap-3 bg-muted/20 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="flex items-center gap-1.5 text-body font-medium text-muted-foreground">
+                      <Lock className="size-3.5 shrink-0 text-faint-foreground" aria-hidden="true" />
                       {label}
                     </span>
                     <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                      <code className="font-mono">{kind}</code>
+                      <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-micro">{kind}</code>
                       <span>{t(($) => $.principal.delegation.locked_reason)}</span>
                     </div>
                   </div>
@@ -255,15 +267,16 @@ export function DelegationPanel({ wsId, extraKinds = [] }: { wsId: string; extra
                     disabled
                     aria-label={`${t(($) => $.principal.delegation.enable)} ${label}`}
                   >
+                    <Lock className="size-3.5" aria-hidden="true" />
                     {t(($) => $.principal.delegation.locked)}
                   </Button>
                 </li>
               );
             })}
           </ul>
-        </>
+        </GovernanceCard>
       )}
-    </section>
+    </GovernanceSection>
   );
 }
 

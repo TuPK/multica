@@ -42,22 +42,24 @@ function EnvelopeSummary({ wsId, squadId, editable }: { wsId: string; squadId: s
   const score = reputation ? Math.round(reputation.score_lower * 100) : 0;
 
   return (
-    <div className="flex flex-col items-start gap-1 text-caption text-muted-foreground">
-      <span>
-        {t(($) => $.outcomes.envelope.column)}:{" "}
-        {envelope
-          ? t(($) => $.outcomes.envelope.range, { floor: envelope.floor_level, ceiling: envelope.ceiling_level })
-          : t(($) => $.outcomes.envelope.none)}
-      </span>
-      <span>
-        {t(($) => $.outcomes.envelope.reputation_column)}:{" "}
-        {reputation && reputation.n > 0
-          ? t(($) => $.outcomes.envelope.reputation, { n: reputation.n, score })
-          : t(($) => $.outcomes.envelope.reputation_none)}
-        {reputation?.high_fail_90 ? ` · ${t(($) => $.outcomes.envelope.high_fail)}` : ""}
-      </span>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface-border bg-muted/20 px-3.5 py-2.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {t(($) => $.outcomes.envelope.column)}:{" "}
+          {envelope
+            ? t(($) => $.outcomes.envelope.range, { floor: envelope.floor_level, ceiling: envelope.ceiling_level })
+            : t(($) => $.outcomes.envelope.none)}
+        </span>
+        <span className="tabular-nums">
+          {t(($) => $.outcomes.envelope.reputation_column)}:{" "}
+          {reputation && reputation.n > 0
+            ? t(($) => $.outcomes.envelope.reputation, { n: reputation.n, score })
+            : t(($) => $.outcomes.envelope.reputation_none)}
+          {reputation?.high_fail_90 ? ` · ${t(($) => $.outcomes.envelope.high_fail)}` : ""}
+        </span>
+      </div>
       {editable ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
             {t(($) => $.outcomes.envelope.set)}
           </Button>
@@ -67,7 +69,7 @@ function EnvelopeSummary({ wsId, squadId, editable }: { wsId: string; squadId: s
               size="sm"
               variant="ghost"
               disabled={clear.isPending}
-              aria-busy={clear.isPending}
+              aria-busy={clear.isPending || undefined}
               onClick={() =>
                 clear.mutateAsync().then(
                   () => toast.success(t(($) => $.outcomes.envelope.cleared)),
