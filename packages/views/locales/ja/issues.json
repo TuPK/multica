@@ -2468,7 +2468,8 @@
       "flow_agent_unavailable": "エージェントはこのタスクに使用できません",
       "workflow_managed_by_template": "このワークフローは Kit Việt により管理されており、編集できません",
       "workflow_has_flow_requests": "アクティブなフローリクエストがあるワークフローは削除できません",
-      "flow_workflow_forbidden": "フローワークフローの設定には管理者権限が必要です"
+      "flow_workflow_forbidden": "フローワークフローの設定には管理者権限が必要です",
+      "signoff_required": "確認済みの資格を持つメンバーだけがこの作業を完了にできます。そのメンバーに完了してもらってください。"
     },
     "resume_skip_cancelled": "キャンセルされたタスクを除いて再開",
     "skip_checkpoint_title": "このワークを確認した人はいません",

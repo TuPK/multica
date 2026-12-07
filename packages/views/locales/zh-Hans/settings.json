@@ -2740,5 +2740,39 @@
     "connect_action": "连接 Zalo",
     "delivery_error_title": "最近一次发送失败",
     "delivery_error_fallback": "无法通过 Zalo 发送最近一次通知。"
+  },
+  "credentials": {
+    "title": "执业资格",
+    "declare": "登记资格",
+    "kind_label": "类别",
+    "number_label": "编号",
+    "issuer_label": "颁发机构",
+    "valid_until_label": "有效期至",
+    "save": "登记",
+    "cancel": "取消",
+    "empty": "尚未登记任何资格。",
+    "you": "你",
+    "hidden": "不显示编号",
+    "valid_until_value": "有效期至 {{day}}",
+    "confirm": "确认",
+    "revoke": "撤销",
+    "status": {
+      "pending": "待确认",
+      "confirmed": "已确认",
+      "expired": "已过期",
+      "revoked": "已撤销"
+    },
+    "kinds": {
+      "tax_agent": "税务师",
+      "accountant": "会计师",
+      "teacher": "教师",
+      "real_estate_broker": "房地产经纪人",
+      "lawyer": "律师",
+      "other": "其他"
+    },
+    "declared_toast": "资格已登记，由所有者或管理员确认。",
+    "confirmed_toast": "资格已确认",
+    "revoked_toast": "资格已撤销",
+    "save_failed": "无法保存资格"
   }
 }

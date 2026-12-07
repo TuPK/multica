@@ -2740,5 +2740,39 @@
     "connect_action": "Kết nối Zalo",
     "delivery_error_title": "Lỗi gửi thông báo gần nhất",
     "delivery_error_fallback": "Không gửi được thông báo gần nhất qua Zalo."
+  },
+  "credentials": {
+    "title": "Hồ sơ hành nghề",
+    "declare": "Khai hồ sơ",
+    "kind_label": "Loại hồ sơ",
+    "number_label": "Số hồ sơ",
+    "issuer_label": "Cơ quan cấp",
+    "valid_until_label": "Hiệu lực đến",
+    "save": "Khai",
+    "cancel": "Hủy",
+    "empty": "Chưa có hồ sơ nào được khai.",
+    "you": "Bạn",
+    "hidden": "Không hiển thị số hồ sơ",
+    "valid_until_value": "hiệu lực đến {{day}}",
+    "confirm": "Xác nhận",
+    "revoke": "Thu hồi",
+    "status": {
+      "pending": "Chờ xác nhận",
+      "confirmed": "Đã xác nhận",
+      "expired": "Hết hạn",
+      "revoked": "Đã thu hồi"
+    },
+    "kinds": {
+      "tax_agent": "Đại lý thuế",
+      "accountant": "Kế toán",
+      "teacher": "Giáo viên",
+      "real_estate_broker": "Môi giới bất động sản",
+      "lawyer": "Luật sư",
+      "other": "Khác"
+    },
+    "declared_toast": "Đã khai hồ sơ. Chủ sở hữu hoặc quản trị viên sẽ xác nhận.",
+    "confirmed_toast": "Đã xác nhận hồ sơ",
+    "revoked_toast": "Đã thu hồi hồ sơ",
+    "save_failed": "Không lưu được hồ sơ"
   }
 }

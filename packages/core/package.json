@@ -26,6 +26,7 @@
     "./config": "./config/index.ts",
     "./account": "./account/index.ts",
     "./simple": "./simple/index.ts",
+    "./packs/fork": "./packs/index.fork.ts",
     "./audit": "./audit/index.ts",
     "./auth": "./auth/index.ts",
     "./workspace": "./workspace/index.ts",

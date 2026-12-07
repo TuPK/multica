@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { ApiError } from "@delegora/core/api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -324,6 +325,22 @@ describe("TaskDetailPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xong" }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
     expect(mocks.captureEvent).not.toHaveBeenCalled();
+  });
+
+  it("explains a sign-off refusal instead of the generic failure", async () => {
+    mocks.updateIssue.mockRejectedValue(
+      new ApiError("this work is completed by a credentialed member", 403, "Forbidden", { code: "signoff_required" }),
+    );
+
+    renderTaskDetail();
+    await screen.findByText("Ra đề kiểm tra Toán lớp 6");
+
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất.",
+      ),
+    );
   });
 
   it("shows 'Chưa làm được' and 'Thử lại' calling rerunIssue when last run failed and issue is blocked", async () => {

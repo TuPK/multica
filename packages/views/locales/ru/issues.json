@@ -2942,7 +2942,8 @@
       "flow_agent_unavailable": "Agent is unavailable for this task",
       "workflow_managed_by_template": "This workflow is managed by Kit Việt and cannot be edited",
       "workflow_has_flow_requests": "Cannot delete workflow with active flow requests",
-      "flow_workflow_forbidden": "Admin permission required to configure flow workflows"
+      "flow_workflow_forbidden": "Admin permission required to configure flow workflows",
+      "signoff_required": "Отметить работу выполненной может только участник с подтверждённой квалификацией. Попросите его завершить её."
     },
     "resume_skip_cancelled": "Resume without the `cancelled` tasks",
     "skip_checkpoint_title": "No one has seen this work",

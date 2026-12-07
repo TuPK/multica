@@ -2763,5 +2763,39 @@
     "connect_action": "Connecter Zalo",
     "delivery_error_title": "Échec du dernier envoi",
     "delivery_error_fallback": "Impossible d'envoyer la dernière notification via Zalo."
+  },
+  "credentials": {
+    "title": "Habilitations professionnelles",
+    "declare": "Déclarer une habilitation",
+    "kind_label": "Type",
+    "number_label": "Numéro",
+    "issuer_label": "Délivrée par",
+    "valid_until_label": "Valable jusqu'au",
+    "save": "Déclarer",
+    "cancel": "Annuler",
+    "empty": "Aucune habilitation déclarée.",
+    "you": "Vous",
+    "hidden": "Numéro non affiché",
+    "valid_until_value": "valable jusqu'au {{day}}",
+    "confirm": "Confirmer",
+    "revoke": "Révoquer",
+    "status": {
+      "pending": "En attente de confirmation",
+      "confirmed": "Confirmée",
+      "expired": "Expirée",
+      "revoked": "Révoquée"
+    },
+    "kinds": {
+      "tax_agent": "Conseiller fiscal",
+      "accountant": "Expert-comptable",
+      "teacher": "Enseignant",
+      "real_estate_broker": "Agent immobilier",
+      "lawyer": "Avocat",
+      "other": "Autre"
+    },
+    "declared_toast": "Habilitation déclarée. Un propriétaire ou un administrateur la confirmera.",
+    "confirmed_toast": "Habilitation confirmée",
+    "revoked_toast": "Habilitation révoquée",
+    "save_failed": "Impossible d'enregistrer l'habilitation"
   }
 }

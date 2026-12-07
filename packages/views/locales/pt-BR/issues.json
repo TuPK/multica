@@ -2736,7 +2736,8 @@
       "flow_agent_unavailable": "O agente não está disponível para esta atividade",
       "workflow_managed_by_template": "Este fluxo é gerenciado pelo Kit Việt e não pode ser editado",
       "workflow_has_flow_requests": "Não é possível excluir um fluxo com pedidos ativos",
-      "flow_workflow_forbidden": "Configurar fluxos exige permissão de administrador"
+      "flow_workflow_forbidden": "Configurar fluxos exige permissão de administrador",
+      "signoff_required": "Só um membro com credencial confirmada pode marcar isto como concluído. Peça que ele conclua."
     },
     "resume_skip_cancelled": "Retomar sem as atividades canceladas",
     "skip_checkpoint_title": "Ninguém viu este trabalho",

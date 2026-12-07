@@ -2763,5 +2763,39 @@
     "connect_action": "Connect Zalo",
     "delivery_error_title": "Latest delivery failed",
     "delivery_error_fallback": "Could not deliver the latest notification through Zalo."
+  },
+  "credentials": {
+    "title": "Professional credentials",
+    "declare": "Declare a credential",
+    "kind_label": "Kind",
+    "number_label": "Number",
+    "issuer_label": "Issued by",
+    "valid_until_label": "Valid until",
+    "save": "Declare",
+    "cancel": "Cancel",
+    "empty": "No credentials declared yet.",
+    "you": "You",
+    "hidden": "Number not shown",
+    "valid_until_value": "valid until {{day}}",
+    "confirm": "Confirm",
+    "revoke": "Revoke",
+    "status": {
+      "pending": "Awaiting confirmation",
+      "confirmed": "Confirmed",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "kinds": {
+      "tax_agent": "Tax agent",
+      "accountant": "Accountant",
+      "teacher": "Teacher",
+      "real_estate_broker": "Real estate broker",
+      "lawyer": "Lawyer",
+      "other": "Other"
+    },
+    "declared_toast": "Credential declared. An owner or admin will confirm it.",
+    "confirmed_toast": "Credential confirmed",
+    "revoked_toast": "Credential revoked",
+    "save_failed": "Could not save the credential"
   }
 }

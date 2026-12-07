@@ -2468,7 +2468,8 @@
       "flow_agent_unavailable": "Tác nhân không khả dụng cho tác vụ này",
       "workflow_managed_by_template": "Quy trình này do Kit Việt quản lý và không thể chỉnh sửa",
       "workflow_has_flow_requests": "Không thể xóa quy trình khi còn yêu cầu luồng đang hoạt động",
-      "flow_workflow_forbidden": "Cần quyền quản trị để cấu hình quy trình luồng"
+      "flow_workflow_forbidden": "Cần quyền quản trị để cấu hình quy trình luồng",
+      "signoff_required": "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất."
     },
     "resume_skip_cancelled": "Tiếp tục mà bỏ qua các tác vụ đã hủy",
     "skip_checkpoint_title": "Chưa có người nào xem công việc này",

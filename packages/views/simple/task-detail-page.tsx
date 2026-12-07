@@ -19,6 +19,7 @@ import {
 } from "@delegora/core/attachments/deliverables";
 import { useCanonicalIssue } from "@delegora/core/issues/canonical-id";
 import { useCreateComment, useUpdateIssue } from "@delegora/core/issues/mutations";
+import { isSignoffRequired } from "@delegora/core/packs/fork";
 import {
   issueAttachmentsOptions,
   issueKeys,
@@ -230,8 +231,12 @@ export function TaskDetailPage({ issueRef }: TaskDetailPageProps) {
         invalidateSimpleTaskLists(qc, wsId);
         toast.success(t(($) => $.task_detail.mark_done_success));
       },
-      () => {
-        toast.error(t(($) => $.task_detail.mark_done_failed));
+      (err) => {
+        toast.error(
+          isSignoffRequired(err)
+            ? t(($) => $.task_detail.signoff_required)
+            : t(($) => $.task_detail.mark_done_failed),
+        );
       },
     );
   };

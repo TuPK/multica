@@ -2763,5 +2763,39 @@
     "connect_action": "Conectar Zalo",
     "delivery_error_title": "A última entrega falhou",
     "delivery_error_fallback": "Não foi possível entregar a última notificação pelo Zalo."
+  },
+  "credentials": {
+    "title": "Credenciais profissionais",
+    "declare": "Declarar uma credencial",
+    "kind_label": "Tipo",
+    "number_label": "Número",
+    "issuer_label": "Emitida por",
+    "valid_until_label": "Válida até",
+    "save": "Declarar",
+    "cancel": "Cancelar",
+    "empty": "Nenhuma credencial declarada ainda.",
+    "you": "Você",
+    "hidden": "Número não exibido",
+    "valid_until_value": "válida até {{day}}",
+    "confirm": "Confirmar",
+    "revoke": "Revogar",
+    "status": {
+      "pending": "Aguardando confirmação",
+      "confirmed": "Confirmada",
+      "expired": "Vencida",
+      "revoked": "Revogada"
+    },
+    "kinds": {
+      "tax_agent": "Consultor tributário",
+      "accountant": "Contador",
+      "teacher": "Professor",
+      "real_estate_broker": "Corretor de imóveis",
+      "lawyer": "Advogado",
+      "other": "Outra"
+    },
+    "declared_toast": "Credencial declarada. Um proprietário ou administrador vai confirmá-la.",
+    "confirmed_toast": "Credencial confirmada",
+    "revoked_toast": "Credencial revogada",
+    "save_failed": "Não foi possível salvar a credencial"
   }
 }

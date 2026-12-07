@@ -98,6 +98,7 @@
     "comment_failed": "Impossible d'envoyer le message",
     "not_found": "Tâche introuvable",
     "load_failed": "Impossible de charger le détail de la tâche",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "signoff_required": "Seul un membre disposant d'une habilitation confirmée peut marquer ceci comme terminé. Demandez-lui de le finaliser."
   }
 }

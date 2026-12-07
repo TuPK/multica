@@ -2557,7 +2557,8 @@
       "flow_agent_unavailable": "El agente no está disponible para esta tarea",
       "workflow_managed_by_template": "Este flujo está gestionado por Kit Việt y no se puede editar",
       "workflow_has_flow_requests": "No se puede eliminar un flujo con solicitudes activas",
-      "flow_workflow_forbidden": "Se requiere permiso de administrador para configurar flujos"
+      "flow_workflow_forbidden": "Se requiere permiso de administrador para configurar flujos",
+      "signoff_required": "Solo un miembro con una credencial confirmada puede marcar esto como terminado. Pídele que lo complete."
     },
     "resume_skip_cancelled": "Reanudar sin las tareas canceladas",
     "skip_checkpoint_title": "Nadie ha visto este trabajo",

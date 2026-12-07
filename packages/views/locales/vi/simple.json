@@ -98,6 +98,7 @@
     "comment_failed": "Không thể gửi phản hồi",
     "not_found": "Không tìm thấy việc này",
     "load_failed": "Không tải được chi tiết việc",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "signoff_required": "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất."
   }
 }

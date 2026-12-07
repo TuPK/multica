@@ -37,6 +37,8 @@ vi.mock("@tanstack/react-query", () => ({
   }),
 }));
 
+// The credentials section has its own tests; this file covers the workspace settings only.
+vi.mock("../../packs/credentials-section", () => ({ CredentialsSection: () => null }));
 vi.mock("@delegora/core/paths", () => ({
   useCurrentWorkspace: () => workspaceRef.current,
   useHasOnboarded: () => true,

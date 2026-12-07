@@ -2740,5 +2740,39 @@
     "connect_action": "Zalo 연결",
     "delivery_error_title": "최근 전송 오류",
     "delivery_error_fallback": "Zalo를 통해 최근 알림을 보내지 못했습니다."
+  },
+  "credentials": {
+    "title": "전문 자격",
+    "declare": "자격 등록",
+    "kind_label": "종류",
+    "number_label": "번호",
+    "issuer_label": "발급 기관",
+    "valid_until_label": "유효기간",
+    "save": "등록",
+    "cancel": "취소",
+    "empty": "등록된 자격이 아직 없습니다.",
+    "you": "나",
+    "hidden": "번호 비공개",
+    "valid_until_value": "{{day}}까지 유효",
+    "confirm": "확인",
+    "revoke": "취소 처리",
+    "status": {
+      "pending": "확인 대기",
+      "confirmed": "확인됨",
+      "expired": "만료됨",
+      "revoked": "취소됨"
+    },
+    "kinds": {
+      "tax_agent": "세무사",
+      "accountant": "회계사",
+      "teacher": "교사",
+      "real_estate_broker": "공인중개사",
+      "lawyer": "변호사",
+      "other": "기타"
+    },
+    "declared_toast": "자격을 등록했습니다. 소유자나 관리자가 확인합니다.",
+    "confirmed_toast": "자격을 확인했습니다",
+    "revoked_toast": "자격을 취소했습니다",
+    "save_failed": "자격을 저장하지 못했습니다"
   }
 }

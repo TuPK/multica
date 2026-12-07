@@ -98,6 +98,7 @@
     "comment_failed": "无法发送回复",
     "not_found": "未找到此项工作",
     "load_failed": "无法加载工作详情",
-    "retry": "重试"
+    "retry": "重试",
+    "signoff_required": "只有持有已确认资格的成员才能将此标记为完成。请请他们完成。"
   }
 }

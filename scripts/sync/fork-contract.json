@@ -2918,6 +2918,56 @@
           "path": "server/internal/handler/signoff_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:packages/core/packs/index.fork.ts",
+      "why": "Profession packs: the credential client, queries and mutations, and the credentials section and its sign-off message (spec 7.1, 7.2). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/index.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/packs/mutations.fork.ts",
+      "why": "Profession packs: the credential mutations and the signoff_required check (spec 7.1, 7.2). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/mutations.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/packs/queries.fork.ts",
+      "why": "Profession packs: the credential list query (spec 7.1). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/queries.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/packs/schemas.fork.ts",
+      "why": "Profession packs: the credential schemas (spec 7.1). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/schemas.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/packs/credentials-section.tsx",
+      "why": "Profession packs: the credentials section of the workspace settings (spec 7.1). Deleting it drops that feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/packs/credentials-section.tsx"
+        }
+      ]
     }
   ]
 }

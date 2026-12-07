@@ -98,6 +98,7 @@
     "comment_failed": "No se pudo enviar el mensaje",
     "not_found": "No se encontró esta tarea",
     "load_failed": "No se pudieron cargar los detalles de la tarea",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "signoff_required": "Solo un miembro con una credencial confirmada puede marcar esto como terminado. Pídele que lo complete."
   }
 }

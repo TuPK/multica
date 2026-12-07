@@ -2740,5 +2740,39 @@
     "connect_action": "Zaloを接続",
     "delivery_error_title": "最新の送信エラー",
     "delivery_error_fallback": "Zalo経由で最新の通知を送信できませんでした。"
+  },
+  "credentials": {
+    "title": "専門資格",
+    "declare": "資格を登録",
+    "kind_label": "種類",
+    "number_label": "番号",
+    "issuer_label": "発行機関",
+    "valid_until_label": "有効期限",
+    "save": "登録",
+    "cancel": "キャンセル",
+    "empty": "登録された資格はまだありません。",
+    "you": "あなた",
+    "hidden": "番号は非表示",
+    "valid_until_value": "{{day}} まで有効",
+    "confirm": "確認",
+    "revoke": "取り消し",
+    "status": {
+      "pending": "確認待ち",
+      "confirmed": "確認済み",
+      "expired": "期限切れ",
+      "revoked": "取り消し済み"
+    },
+    "kinds": {
+      "tax_agent": "税理士",
+      "accountant": "会計士",
+      "teacher": "教員",
+      "real_estate_broker": "不動産仲介人",
+      "lawyer": "弁護士",
+      "other": "その他"
+    },
+    "declared_toast": "資格を登録しました。オーナーまたは管理者が確認します。",
+    "confirmed_toast": "資格を確認しました",
+    "revoked_toast": "資格を取り消しました",
+    "save_failed": "資格を保存できませんでした"
   }
 }

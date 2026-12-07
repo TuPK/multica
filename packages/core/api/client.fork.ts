@@ -42,6 +42,14 @@ import type { CreateQuotaRequestInput, QuotaRequest, QuotaRequestListResponse } 
 import { createSafeId } from "../utils";
 import { AgentQuotaSchema, EMPTY_AGENT_QUOTA, EMPTY_TRIAL_EXTENSION_RESULT, ManagedMachineEnsureResponseSchema, TrialExtensionResultSchema, UNAVAILABLE_MANAGED_MACHINE_RESPONSE, type AgentQuota, type ExtendUserTrialsInput, type ManagedMachineEnsureResponse, type TrialExtensionResult } from "./schemas.fork";
 import { parseWithFallback } from "./schema";
+import {
+  EMPTY_CREDENTIAL_LIST,
+  credentialListSchema,
+  credentialSchema,
+  type Credential,
+  type CredentialList,
+  type DeclareCredentialInput,
+} from "../packs/schemas.fork";
 import { attentionOpenedHeaders } from "./attention-opened";
 import { LoginAttemptSchema, LoginResponseSchema, type LoginAttempt } from "./login-schemas";
 import { NO_SSO, SSOConnectionSchema, SSODiscoverySchema, type SSOConnection, type SSOConnectionInput, type SSODiscovery } from "./sso-schemas";
@@ -113,6 +121,19 @@ type RoomCheckBody = { needs_workflow: boolean; code?: RoomWorkflowCode | null; 
 function toRoomWorkflowPolicy(body: RoomPolicyBody["non_request_workflow"]): RoomWorkflowPolicy {
   return { kind: body.kind, workflowId: body.kind === "workflow" ? (body.workflow_id ?? null) : null };
 }
+
+const EMPTY_CREDENTIAL: Credential = {
+  id: "",
+  user_id: "",
+  kind: "",
+  number: null,
+  issuer: null,
+  valid_until: null,
+  status: "pending",
+  confirmed_at: null,
+  revoked_at: null,
+  created_at: "",
+};
 
 export abstract class ForkApiMethods {
   protected abstract baseUrl: string;
@@ -2558,5 +2579,40 @@ export abstract class ForkApiMethods {
       }
       throw err;
     }
+  }
+
+  /** The professional credentials of the workspace's members (profession packs, spec 7.1). */
+  async listCredentials(workspaceId: string): Promise<CredentialList> {
+    const raw = await this.fetch<unknown>(`/api/workspaces/${workspaceId}/credentials`);
+    return parseWithFallback<CredentialList>(raw, credentialListSchema, EMPTY_CREDENTIAL_LIST, {
+      endpoint: "GET /api/workspaces/{id}/credentials",
+    });
+  }
+
+  /** Declares the caller's own credential. It is unconfirmed until an owner or admin confirms it. */
+  async declareCredential(workspaceId: string, input: DeclareCredentialInput): Promise<Credential> {
+    const raw = await this.fetch<unknown>(`/api/workspaces/${workspaceId}/credentials`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return parseWithFallback<Credential>(raw, credentialSchema, EMPTY_CREDENTIAL, {
+      endpoint: "POST /api/workspaces/{id}/credentials",
+    });
+  }
+
+  /** Confirms a member's credential. Owners and admins only. */
+  async confirmCredential(workspaceId: string, credentialId: string): Promise<Credential> {
+    const raw = await this.fetch<unknown>(`/api/workspaces/${workspaceId}/credentials/${credentialId}/confirm`, { method: "POST" });
+    return parseWithFallback<Credential>(raw, credentialSchema, EMPTY_CREDENTIAL, {
+      endpoint: "POST /api/workspaces/{id}/credentials/{credentialId}/confirm",
+    });
+  }
+
+  /** Revokes a member's credential, so it no longer signs. Owners and admins only. */
+  async revokeCredential(workspaceId: string, credentialId: string): Promise<Credential> {
+    const raw = await this.fetch<unknown>(`/api/workspaces/${workspaceId}/credentials/${credentialId}/revoke`, { method: "POST" });
+    return parseWithFallback<Credential>(raw, credentialSchema, EMPTY_CREDENTIAL, {
+      endpoint: "POST /api/workspaces/{id}/credentials/{credentialId}/revoke",
+    });
   }
 }

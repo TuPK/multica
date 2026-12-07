@@ -2740,5 +2740,39 @@
     "connect_action": "連接 Zalo",
     "delivery_error_title": "最近一次傳送失敗",
     "delivery_error_fallback": "無法透過 Zalo 傳送最近一次通知。"
+  },
+  "credentials": {
+    "title": "執業資格",
+    "declare": "登記資格",
+    "kind_label": "類別",
+    "number_label": "編號",
+    "issuer_label": "發證機關",
+    "valid_until_label": "有效期至",
+    "save": "登記",
+    "cancel": "取消",
+    "empty": "尚未登記任何資格。",
+    "you": "你",
+    "hidden": "不顯示編號",
+    "valid_until_value": "有效期至 {{day}}",
+    "confirm": "確認",
+    "revoke": "撤銷",
+    "status": {
+      "pending": "待確認",
+      "confirmed": "已確認",
+      "expired": "已過期",
+      "revoked": "已撤銷"
+    },
+    "kinds": {
+      "tax_agent": "稅務師",
+      "accountant": "會計師",
+      "teacher": "教師",
+      "real_estate_broker": "房地產經紀人",
+      "lawyer": "律師",
+      "other": "其他"
+    },
+    "declared_toast": "資格已登記，由擁有者或管理員確認。",
+    "confirmed_toast": "資格已確認",
+    "revoked_toast": "資格已撤銷",
+    "save_failed": "無法儲存資格"
   }
 }

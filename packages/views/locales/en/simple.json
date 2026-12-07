@@ -98,6 +98,7 @@
     "comment_failed": "Could not send message",
     "not_found": "Task not found",
     "load_failed": "Could not load task details",
-    "retry": "Retry"
+    "retry": "Retry",
+    "signoff_required": "Only a member with a confirmed credential can mark this done. Ask them to finish it."
   }
 }

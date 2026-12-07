@@ -2809,5 +2809,39 @@
     "connect_action": "Подключить Zalo",
     "delivery_error_title": "Ошибка последней отправки",
     "delivery_error_fallback": "Не удалось отправить последнее уведомление через Zalo."
+  },
+  "credentials": {
+    "title": "Профессиональные квалификации",
+    "declare": "Указать квалификацию",
+    "kind_label": "Тип",
+    "number_label": "Номер",
+    "issuer_label": "Кем выдана",
+    "valid_until_label": "Действует до",
+    "save": "Указать",
+    "cancel": "Отмена",
+    "empty": "Квалификации пока не указаны.",
+    "you": "Вы",
+    "hidden": "Номер не показан",
+    "valid_until_value": "действует до {{day}}",
+    "confirm": "Подтвердить",
+    "revoke": "Отозвать",
+    "status": {
+      "pending": "Ждёт подтверждения",
+      "confirmed": "Подтверждена",
+      "expired": "Истекла",
+      "revoked": "Отозвана"
+    },
+    "kinds": {
+      "tax_agent": "Налоговый консультант",
+      "accountant": "Бухгалтер",
+      "teacher": "Преподаватель",
+      "real_estate_broker": "Риелтор",
+      "lawyer": "Юрист",
+      "other": "Другое"
+    },
+    "declared_toast": "Квалификация указана. Владелец или администратор её подтвердит.",
+    "confirmed_toast": "Квалификация подтверждена",
+    "revoked_toast": "Квалификация отозвана",
+    "save_failed": "Не удалось сохранить квалификацию"
   }
 }
