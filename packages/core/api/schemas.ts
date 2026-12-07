@@ -2016,6 +2016,7 @@ const ProjectProgressSchema = z.object({
 
 export const ProjectSchema = z.object({
   outcomes_disabled: z.boolean().default(false).catch(false),
+  auto_approve_intents: z.boolean().default(false).catch(false),
   id: z.string(),
   workspace_id: z.string(),
   title: z.string(),

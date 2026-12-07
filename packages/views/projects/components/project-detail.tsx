@@ -461,6 +461,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         onUpdate={handleUpdateField}
         onStatusChange={handleStatusChange}
         readOnly={guest}
+        canManageAutoApprove={role === "owner" || role === "admin"}
       />
       <ProjectInsights
         project={project}

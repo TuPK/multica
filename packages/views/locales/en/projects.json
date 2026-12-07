@@ -87,6 +87,8 @@
     "section_description": "Description",
     "prop_start_date": "Start date",
     "prop_due_date": "Due date",
+    "prop_auto_approve": "Auto-approve intents",
+    "auto_approve_hint": "Actions an agent declares on this project's issues run without your review. Blocked actions stay blocked.",
     "no_start_date": "No start date",
     "no_due_date": "No due date",
     "description_placeholder": "Add description...",

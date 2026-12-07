@@ -87,6 +87,8 @@
     "section_description": "Mô tả",
     "prop_start_date": "Ngày bắt đầu",
     "prop_due_date": "Hạn chót",
+    "prop_auto_approve": "Tự duyệt intent",
+    "auto_approve_hint": "Hành động agent khai báo trên issue trong dự án này chạy mà không cần bạn duyệt. Hành động đang bị chặn vẫn bị chặn.",
     "no_start_date": "Chưa có ngày bắt đầu",
     "no_due_date": "Chưa có hạn chót",
     "description_placeholder": "Thêm mô tả...",

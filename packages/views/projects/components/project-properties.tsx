@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Check, Lock } from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
+import { Switch } from "@delegora/ui/components/ui/switch";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,12 +32,15 @@ export function ProjectPropertiesPanel({
   onUpdate,
   onStatusChange,
   readOnly = false,
+  canManageAutoApprove = false,
 }: {
   project: Project;
   onUpdate: (data: UpdateProjectRequest) => void;
   onStatusChange: (status: ProjectStatus) => void;
   /** Shows each property as it is, with nothing to open (a guest's view). */
   readOnly?: boolean;
+  /** Only owners and admins may let agent intents on the project run without a review. */
+  canManageAutoApprove?: boolean;
 }) {
   const { t } = useT("projects");
   const { getActorName } = useActorName();
@@ -125,6 +129,19 @@ export function ProjectPropertiesPanel({
         </ObjectProperty>
         <ObjectProperty label={t(($) => $.access.label)}>
           {field(<ProjectAccessControl project={project} />)}
+        </ObjectProperty>
+        <ObjectProperty label={t(($) => $.detail.prop_auto_approve)}>
+          {field(
+            <div className="flex min-w-0 flex-col gap-1">
+              <Switch
+                checked={project.auto_approve_intents === true}
+                disabled={!canManageAutoApprove}
+                aria-label={t(($) => $.detail.prop_auto_approve)}
+                onCheckedChange={(checked) => onUpdate({ auto_approve_intents: checked })}
+              />
+              <p className="text-caption text-muted-foreground">{t(($) => $.detail.auto_approve_hint)}</p>
+            </div>,
+          )}
         </ObjectProperty>
         <ObjectProperty label={t(($) => $.detail.prop_start_date)}>
           {field(<ProjectStartDatePicker startDate={project.start_date} onUpdate={onUpdate} />)}

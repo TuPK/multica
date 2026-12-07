@@ -121,6 +121,8 @@ export interface ProjectActivityPage {
 
 export interface Project {
   outcomes_disabled?: boolean;
+  /** Approves the pending intents of this project's issues as the person's decision would. */
+  auto_approve_intents?: boolean;
   id: string;
   workspace_id: string;
   title: string;
@@ -193,6 +195,7 @@ export interface CreateProjectRequest {
 
 export interface UpdateProjectRequest {
   outcomes_disabled?: boolean;
+  auto_approve_intents?: boolean;
   title?: string;
   visibility?: ProjectVisibility;
   member_ids?: string[];
