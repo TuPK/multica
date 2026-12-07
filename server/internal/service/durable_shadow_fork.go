@@ -270,6 +270,15 @@ func (s *ShadowService) OnPrimaryClaimed(ctx context.Context, task db.AgentTaskQ
 // the link fails, the pair rolls back and the queued shadow task is cancelled. The primary is not
 // affected, because its claim committed before this hook ran.
 func (s *ShadowService) recordClaimedPrimary(ctx context.Context, cfg db.ShadowConfig, task db.AgentTaskQueue, issue db.Issue) error {
+	// The claim gate refuses every shadow task on a project with a local directory, so its pair
+	// could never finish and the task would stay queued. Such an issue is not sampled.
+	local, err := issueHasLocalDirectory(ctx, s.Queries, issue)
+	if err != nil {
+		return err
+	}
+	if local {
+		return nil
+	}
 	shadowAgent, running, err := s.shadowAgentFor(ctx, cfg)
 	if err != nil || !running {
 		return err

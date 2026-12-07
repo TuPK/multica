@@ -317,7 +317,7 @@ WHERE p.workspace_id = $1
     OR EXISTS (
       SELECT 1 FROM agent_task_queue t
       WHERE t.issue_id = p.id
-        AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
+        AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
         AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
   )
 `
@@ -2096,7 +2096,7 @@ WHERE i.status = 'backlog'
         OR EXISTS (
           SELECT 1 FROM agent_task_queue t
           WHERE t.issue_id = p.id
-            AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
+            AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
             AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
       )
   )
@@ -2116,7 +2116,7 @@ WHERE i.status = 'backlog'
       AND EXISTS (
         SELECT 1 FROM agent_task_queue t
         WHERE t.issue_id = r.id
-          AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
+          AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
           AND (
             t.status IN ('dispatched', 'running', 'waiting_local_directory')
             OR (t.status = 'queued' AND NOT (r.status IN ('done', 'cancelled') OR EXISTS (
@@ -2139,7 +2139,10 @@ type ListReleasableQueuedIssuesParams struct {
 // has finished. A finished issue is one on done/cancelled or a custom status in
 // the done/closed category, and no agent run of it is still queued, dispatched,
 // parked on a local directory or running: its status alone can be set before
-// the run that finishes the work has ended. A queued issue also waits while an
+// the run that finishes the work has ended. Verification and shadow runs do not
+// count: a shadow run never touches the working copy and may stay queued for
+// good, since the claim gate refuses it on a project with a local directory. A
+// queued issue also waits while an
 // unqueued issue of its project is running an agent in the same room, because
 // they share the checkout. A room is the squad an issue is assigned to, or the
 // home squad of its agent (see the lane expressions below). An issue with no
@@ -2229,7 +2232,7 @@ WHERE i.workspace_id = $1
     OR EXISTS (
       SELECT 1 FROM agent_task_queue t
       WHERE t.issue_id = p.id
-        AND t.context->>'durable_kind' IS DISTINCT FROM 'verification'
+        AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
         AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory'))
   )
 `

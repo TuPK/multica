@@ -54,19 +54,32 @@ func shadowClaimRefusal(ctx context.Context, q *db.Queries, task db.AgentTaskQue
 	if err != nil {
 		return "", fmt.Errorf("load issue for shadow claim: %w", err)
 	}
+	local, err := issueHasLocalDirectory(ctx, q, issue)
+	if err != nil {
+		return "", err
+	}
+	if local {
+		return VerdictReasonShadowWorkspace, nil
+	}
+	return "", nil
+}
+
+// issueHasLocalDirectory reports whether the issue's project has a local directory, the
+// working copy a shadow run must never touch.
+func issueHasLocalDirectory(ctx context.Context, q *db.Queries, issue db.Issue) (bool, error) {
 	if !issue.ProjectID.Valid {
-		return "", nil
+		return false, nil
 	}
 	resources, err := q.ListProjectResources(ctx, issue.ProjectID)
 	if err != nil {
-		return "", fmt.Errorf("list project resources for shadow claim: %w", err)
+		return false, fmt.Errorf("list project resources for shadow claim: %w", err)
 	}
 	for _, r := range resources {
 		if r.ResourceType == localDirectoryResourceType {
-			return VerdictReasonShadowWorkspace, nil
+			return true, nil
 		}
 	}
-	return "", nil
+	return false, nil
 }
 
 // ShadowClaimFields are the claim fields a shadow task carries to the daemon: the shadow

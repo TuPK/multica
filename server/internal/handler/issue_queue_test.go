@@ -106,6 +106,30 @@ func TestPromoteQueuedIssuesWaitsForPredecessorRunToEnd(t *testing.T) {
 	}
 }
 
+// A queued shadow run on a finished predecessor does not hold its successor: the shadow
+// run reads only and may never be claimed, so it must not keep the wait open.
+func TestPromoteQueuedIssuesIgnoresQueuedShadowRun(t *testing.T) {
+	if testHandler == nil {
+		t.Skip("database not available")
+	}
+	agentID := seededReadyAgentID(t)
+	predecessor := dbfx.Issue(t, "queue shadow predecessor", testutil.Cols{"status": "done"})
+	successor := queueIssue(t, "queue shadow successor", predecessor)
+	var runtimeID string
+	dbfx.QueryRow(t, `SELECT runtime_id::text FROM agent WHERE id = $1`, agentID).Scan(&runtimeID)
+	dbfx.Task(t, agentID, testutil.Cols{
+		"issue_id": predecessor, "runtime_id": runtimeID, "status": "queued",
+		"context": testutil.Raw(`'{"durable_kind":"shadow"}'::jsonb`),
+	})
+
+	if n := promoteQueue(t); n != 1 {
+		t.Fatalf("moved %d issues while only a shadow run of the finished predecessor is queued, want 1", n)
+	}
+	if got := queuedIssueStatus(t, successor); got != "todo" {
+		t.Fatalf("successor status = %q, want todo", got)
+	}
+}
+
 func putRunQueue(t *testing.T, id, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	w := httptest.NewRecorder()

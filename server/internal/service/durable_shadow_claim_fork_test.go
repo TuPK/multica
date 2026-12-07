@@ -2,8 +2,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/TuPK/multica/server/internal/testutil"
@@ -214,6 +216,31 @@ func TestShadowClaimFieldsByPurpose(t *testing.T) {
 				t.Errorf("ShadowClaimFieldsOf(%s) = %+v, want %+v", string(tc.ctx), got, tc.want)
 			}
 		})
+	}
+}
+
+// TestShadowNotSampledOnLocalDirectory: the claim gate refuses a shadow task on a project with
+// a local directory, so an issue there is not sampled and no pair or shadow task is created.
+func TestShadowNotSampledOnLocalDirectory(t *testing.T) {
+	sf := newShadowFixture(t, true)
+	ctx := context.Background()
+	if _, err := sf.svc.Start(ctx, sf.ws, sf.owner, ShadowStartInput{
+		AgentID: util.MustParseUUID(sf.seat), CandidateRuntimeID: util.MustParseUUID(sf.cand),
+		CandidateModel: "gpt-candidate", Purpose: ShadowPurposeModelTrial, SampleRate: 1, TargetPairs: 10,
+	}); err != nil {
+		t.Fatalf("start shadow: %v", err)
+	}
+	sf.localDirectoryOnIssue(t, "in_place")
+	primaryID := sf.Task(t, sf.seat, testutil.Cols{"issue_id": sf.issue, "runtime_id": sf.runtime, "status": "dispatched"})
+	primary, err := sf.q.GetAgentTask(ctx, util.MustParseUUID(primaryID))
+	if err != nil {
+		t.Fatalf("load primary: %v", err)
+	}
+	if err := sf.svc.OnPrimaryClaimed(ctx, primary); err != nil {
+		t.Fatalf("OnPrimaryClaimed: %v", err)
+	}
+	if _, err := sf.q.GetShadowPairForPrimary(ctx, primary.ID); !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("pair for a primary on a local directory: err %v, want no pair", err)
 	}
 }
 
