@@ -2828,6 +2828,26 @@
           "path": "server/internal/service/regulation_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/handler/regulation_fork.go",
+      "why": "Profession packs: the regulation register HTTP routes (GET /api/regulations/{id}, rows of a register).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/regulation_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_regulation_fork.go",
+      "why": "Profession packs: the delegora regulation show command.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_regulation_fork.go"
+        }
+      ]
     }
   ]
 }

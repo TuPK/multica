@@ -90,6 +90,11 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 		r.Get("/eval/runs", h.ListKnowledgeEvalRuns)
 	})
 
+	// Regulation registers (profession packs, spec 4.3): the rules a pack relies on, read by day. Answer 404 while
+	// the profession_packs flag is off.
+	r.Get("/api/regulations/{id}", h.GetRegulation)
+	r.Get("/api/regulations/{id}/rows/{rowId}", h.GetRegulationRow)
+
 	// Pipeline and initiatives (spec 3.1). Decisions on a stage gate go through
 	// /api/proposals; the routes here move an initiative directly.
 	r.Get("/api/pipelines", h.ListPipelines)

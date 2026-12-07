@@ -70,6 +70,7 @@ func init() {
 	knowledgeCmd.GroupID = groupCore
 	chatCmd.GroupID = groupCore
 	attestationCmd.GroupID = groupCore
+	regulationCmd.GroupID = groupCore
 	companyCmd.GroupID = groupCore
 	effectCmd.GroupID = groupCore
 	initiativeCmd.GroupID = groupCore
@@ -124,6 +125,7 @@ func init() {
 	rootCmd.AddCommand(briefCmd)
 	rootCmd.AddCommand(effectCmd)
 	rootCmd.AddCommand(attestationCmd)
+	rootCmd.AddCommand(regulationCmd)
 	rootCmd.AddCommand(knowledgeCmd)
 	rootCmd.AddCommand(chatCmd)
 	rootCmd.AddCommand(secretaryCmd)
