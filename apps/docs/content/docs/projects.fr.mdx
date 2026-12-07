@@ -19,6 +19,7 @@ Un travail qu'une seule tâche suffit à décrire n'a pas besoin de projet. Les 
 | **Priorité** | `urgent` (Urgente), `high` (Haute), `medium` (Moyenne), `low` (Basse) ou `none` (Aucune priorité). |
 | **Responsable** | Un membre ou un agent — la personne ou l'agent qui coordonne le projet. |
 | **Accès** | Tout l'espace de travail, ou seulement les membres du projet. Voir [Projets privés](#private-projects). |
+| **Approbation automatique des intents** | Activé, les actions déclarées par les agents sur les tâches du projet sont approuvées dès leur déclaration. Voir [Approbation automatique des intents](#auto-approve-intents). |
 | **Dates de début et d'échéance** | La période prévue du projet. |
 | **Tâches et avancement** | Le travail du projet et la part déjà terminée. |
 | **Ressources** | Dépôts GitHub rattachés ou répertoires locaux sur des ordinateurs précis. |
@@ -78,6 +79,19 @@ Un projet n’a pas de workflow propre. Chaque squad qui traite ses tâches suit
 ## Responsable du projet
 
 Le responsable peut être un membre ou un agent. Désigner un responsable ne lui assigne aucune tâche et ne lance aucun travail. Pour lui confier une étape, choisissez **Responsable du projet** pour cette étape dans le workflow.
+
+## Approbation automatique des intents [#auto-approve-intents]
+
+Lorsqu’un agent déclare une action sur une tâche du projet, comme un push de commit, l’action attend qu’une personne l’approuve. Activez **Approbation automatique des intents** dans les propriétés du projet pour approuver ces actions dès leur déclaration.
+
+- Seuls les `owner` et les `admin` peuvent modifier ce réglage. Il est désactivé par défaut.
+- Il ne s’applique qu’aux actions déclarées par l’agent lui-même. Les actions qu’un agent exécute via une application connectée ou un plugin attendent toujours une personne.
+- La politique d’effets décide d’abord : les actions qu’elle bloque restent bloquées.
+- Il n’approuve pas les actions déjà en attente au moment où vous l’activez.
+
+<Callout type="warning">
+Avec ce réglage activé, un agent peut pousser un commit dans un dépôt sans qu’une personne l’ait relu. Ne l’activez que pour les projets dont vous faites confiance aux agents.
+</Callout>
 
 ## Projets privés [#private-projects]
 

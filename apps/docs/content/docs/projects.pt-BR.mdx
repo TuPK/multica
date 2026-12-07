@@ -19,6 +19,7 @@ Um trabalho que cabe em uma única tarefa não precisa de projeto. Projetos faze
 | **Prioridade** | `urgent` (Urgente), `high` (Alta), `medium` (Média), `low` (Baixa) ou `none` (Nenhuma). |
 | **Líder** | Um membro ou um agente — quem coordena o projeto. |
 | **Acesso** | Todo o espaço de trabalho ou apenas membros do projeto. Consulte [Projetos privados](#private-projects). |
+| **Aprovar intents automaticamente** | Quando ativo, as ações que os agentes declaram nas tarefas do projeto são aprovadas no momento em que são declaradas. Consulte [Aprovação automática de intents](#auto-approve-intents). |
 | **Datas de início e entrega** | Período planejado do projeto. |
 | **Tarefas e progresso** | O trabalho contido no projeto e quanto dele já foi concluído. |
 | **Recursos** | Repositórios do GitHub vinculados ou diretórios locais em computadores específicos. |
@@ -78,6 +79,19 @@ Escolha o **Fluxo de trabalho** do projeto para definir as colunas do quadro e q
 ## Líder do projeto
 
 O líder pode ser um membro ou um agente; um membro que seja líder também pode trocar o fluxo de trabalho do projeto. Definir alguém como líder não atribui tarefas a essa pessoa nem inicia qualquer trabalho. Para repassar uma etapa ao líder, defina o responsável daquela etapa como **Líder do projeto** no fluxo de trabalho.
+
+## Aprovação automática de intents [#auto-approve-intents]
+
+Quando um agente declara uma ação em uma tarefa do projeto, como enviar um commit, a ação fica aguardando até alguém aprová-la. Ative **Aprovar intents automaticamente** nas propriedades do projeto para aprovar essas ações no momento em que forem declaradas.
+
+- Somente `owner` e `admin` podem alterar a configuração. Ela vem desativada por padrão.
+- Ela se aplica apenas às ações que o próprio agente declara. Ações que um agente executa por meio de um app conectado ou de um plugin continuam aguardando uma pessoa.
+- A política de efeitos decide primeiro: ações que ela bloqueia continuam bloqueadas.
+- Ela não aprova ações que já estavam aguardando quando você a ativou.
+
+<Callout type="warning">
+Com a configuração ativa, um agente pode enviar um commit para um repositório sem que ninguém o revise antes. Ative-a apenas em projetos cujos agentes você confia.
+</Callout>
 
 ## Projetos privados [#private-projects]
 
