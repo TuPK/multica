@@ -311,4 +311,78 @@ describe("WorkflowManagePage", () => {
     expect(await screen.findByText("Cannot delete workflow")).toBeTruthy();
     expect(screen.getByText(/This workflow is currently used by 2 squad/)).toBeTruthy();
   });
+
+  it("shows loading skeletons while workflows are fetching", () => {
+    apiMock.listIssueWorkflows.mockReturnValue(new Promise(() => {}));
+    apiMock.listIssueWorkflowUsage.mockReturnValue(new Promise(() => {}));
+
+    const { container } = renderComponent();
+
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+    expect(screen.queryByText("No workflows yet")).toBeNull();
+  });
+
+  it("renders a dedicated empty state with a create link when the workspace has no workflows", async () => {
+    apiMock.listIssueWorkflows.mockResolvedValue({ workflows: [] });
+    apiMock.listIssueWorkflowUsage.mockResolvedValue({ usage: [], total: 0 });
+
+    renderComponent();
+
+    expect(await screen.findByText("No workflows yet")).toBeTruthy();
+    expect(screen.queryByPlaceholderText("Search workflows...")).toBeNull();
+    const createLink = screen.getByText("New workflow").closest("a");
+    expect(createLink?.getAttribute("href")).toBe("/acme/workflow/new");
+  });
+
+  it("shows a no-matches state with a clear action when search or filters hide all workflows", async () => {
+    renderComponent();
+    await screen.findByText("Default Workflow");
+
+    const searchInput = screen.getByPlaceholderText("Search workflows...");
+    fireEvent.change(searchInput, { target: { value: "does-not-exist" } });
+
+    expect(screen.getByText("No workflows match")).toBeTruthy();
+    const emptyState = screen.getByText("No workflows match").closest('[data-slot="empty"]') as HTMLElement;
+    fireEvent.click(within(emptyState).getByRole("button", { name: "Clear search" }));
+
+    expect(screen.getByText("Default Workflow")).toBeTruthy();
+    expect(screen.getByText("Custom QA Workflow")).toBeTruthy();
+  });
+
+  it("resets both filter and search from the no-matches state", async () => {
+    renderComponent();
+    await screen.findByText("Default Workflow");
+
+    fireEvent.click(screen.getByRole("button", { name: "Agents" }));
+    expect(screen.getByText("Default Workflow")).toBeTruthy();
+    expect(screen.queryByText("Custom QA Workflow")).toBeNull();
+
+    fireEvent.change(screen.getByPlaceholderText("Search workflows..."), {
+      target: { value: "QA" },
+    });
+
+    expect(screen.getByText("No workflows match")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters and search" }));
+
+    expect(screen.getByText("Default Workflow")).toBeTruthy();
+    expect(screen.getByText("Custom QA Workflow")).toBeTruthy();
+  });
+
+  it("shows owner metadata when present and marks the open workflow card selected", async () => {
+    renderComponent();
+    await screen.findByText("Custom QA Workflow");
+
+    const customCard = cardFor("Custom QA Workflow");
+    const defaultCard = cardFor("Default Workflow");
+
+    expect(within(customCard).getByText("Actor-user-1")).toBeTruthy();
+    expect(defaultCard.getAttribute("aria-pressed")).toBe("false");
+    expect(customCard.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(screen.getByText("Custom QA Workflow"));
+
+    expect(customCard.getAttribute("aria-pressed")).toBe("true");
+    expect(defaultCard.getAttribute("aria-pressed")).toBe("false");
+  });
 });

@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@delegora/ui/components/ui/dialog";
-import { AlertTriangle } from "@delegora/ui/icons";
+import { AlertTriangle, Loader2 } from "@delegora/ui/icons";
 import { useT } from "../../i18n";
 import type { IssueWorkflow } from "@delegora/core/types";
 import type { DeleteBlocker } from "../workflow-data";
@@ -54,17 +54,20 @@ export function WorkflowDeleteDialog({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="size-5 shrink-0" />
+              <AlertTriangle aria-hidden="true" className="size-5 shrink-0" />
               <DialogTitle>{t(($) => $.manage.delete_dialog.blocked_title)}</DialogTitle>
             </div>
-            <DialogDescription className="text-body text-foreground pt-2">
-              <span className="font-medium text-foreground">{workflow.name}</span>
+            <DialogDescription className="min-w-0 break-words pt-1 text-label font-medium text-foreground">
+              {workflow.name}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2 py-2 text-body-sm text-muted-foreground">
+          <div className="space-y-2 text-label text-muted-foreground">
             {blockers.map((blocker) => (
-              <p key={blocker.code} className="rounded-md bg-muted/60 p-2.5 text-foreground">
+              <p
+                key={blocker.code}
+                className="min-w-0 break-words rounded-lg border border-surface-border bg-muted/45 px-3 py-2.5 leading-relaxed text-foreground"
+              >
                 {blockerMessage(blocker)}
               </p>
             ))}
@@ -94,11 +97,11 @@ export function WorkflowDeleteDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-2 text-body font-medium text-foreground">
+        <div className="min-w-0 break-words rounded-lg border border-surface-border bg-muted/40 px-3 py-2.5 text-body font-medium text-foreground">
           {workflow.name}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             type="button"
             variant="outline"
@@ -112,8 +115,12 @@ export function WorkflowDeleteDialog({
             variant="destructive"
             onClick={onConfirmDelete}
             disabled={isDeleting}
+            aria-busy={isDeleting || undefined}
           >
-            {t(($) => $.manage.delete_dialog.confirm)}
+            {isDeleting ? (
+              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+            ) : null}
+            <span>{t(($) => $.manage.delete_dialog.confirm)}</span>
           </Button>
         </DialogFooter>
       </DialogContent>
