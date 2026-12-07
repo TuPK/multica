@@ -17,3 +17,6 @@ export const SIMPLE_MODE_FLAG = "simple_mode";
 // Zalo Bot Platform channel (docs/specs/non-tech-experience/spec-phase3.md).
 // Off by default; a missing key reads as off.
 export const ZALO_CHANNEL_FLAG = "zalo_channel";
+// Profession packs (docs/specs/profession-packs/spec.md §12). Off by default; a
+// missing key reads as off.
+export const PROFESSION_PACKS_FLAG = "profession_packs";

@@ -2768,6 +2768,16 @@
           "path": "server/internal/handler/issue_blocked_handback_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/featureflags/keys_profession_fork.go",
+      "why": "Profession packs flag (docs/specs/profession-packs §12): the profession_packs key, its FF_ name and the published value. Deleting it in a merge drops the flag.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/featureflags/keys_profession_fork.go"
+        }
+      ]
     }
   ]
 }

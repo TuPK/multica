@@ -123,12 +123,12 @@ const (
 	docsCompat = "docs_v1"
 )
 
-var frontendPublicFlags = append([]string{
+var frontendPublicFlags = append(append([]string{
 	BillingWorkspaceSubscriptions,
 	ComposioMCPApps,
 	PluginsV1,
 	SimpleMode,
-}, durableFrontendFlags...)
+}, durableFrontendFlags...), professionFrontendFlags...)
 
 func BillingWorkspaceSubscriptionsEnabled(ctx context.Context, flags *featureflag.Service) bool {
 	return flags.IsEnabled(ctx, BillingWorkspaceSubscriptions, false)
