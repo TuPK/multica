@@ -18,6 +18,11 @@ const unmovedRunBrief = "Your previous run ended, but this issue is still in pro
 	"tried, as the SDLC development skill describes under \"When a check fails or gives no evidence\", and keep " +
 	"going until each criterion passes on evidence or a check proves it false."
 
+// maxUnmovedReruns bounds consecutive re-runs. A large issue may need several runs
+// before it moves, so the bound is generous; past it the issue is blocked and the
+// handler of the blocked step takes over.
+const maxUnmovedReruns = 5
+
 // reconcileUnmovedWorkflowRun re-runs the step's handler when its run completed
 // without moving the issue. The step's move is the only signal that work
 // advanced, so a run that left the issue untouched is run again with a brief to
@@ -33,10 +38,6 @@ func (h *Handler) reconcileUnmovedWorkflowRun(ctx context.Context, task *db.Agen
 		return
 	}
 	if issue.Status != "in_progress" || issue.AssigneeType.String != "agent" || issue.AssigneeID != task.AgentID {
-		return
-	}
-	// The run started in a different step than the issue is in now: the run moved it.
-	if task.WorkflowStep.Valid && task.WorkflowStep.String != "" && task.WorkflowStep.String != issue.Status {
 		return
 	}
 	def, _, err := issueworkflow.Resolve(ctx, h.Queries, issueworkflow.RoomIssueOf(issue))
@@ -65,6 +66,17 @@ func (h *Handler) reconcileUnmovedWorkflowRun(ctx context.Context, task *db.Agen
 	// on purpose. Re-running would declare the same action again and wait again, forever.
 	held, err := h.Queries.ListHeldEffectIntentsForIssue(ctx, db.ListHeldEffectIntentsForIssueParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
 	if err != nil || len(held) > 0 {
+		return
+	}
+	reruns, err := h.unmovedReruns(ctx, issue.ID, task.AgentID)
+	if err != nil {
+		slog.Warn("unmoved run: count re-runs failed", "issue_id", util.UUIDToString(issue.ID), "error", err)
+		return
+	}
+	if reruns >= maxUnmovedReruns {
+		if err := h.blockUnmovedIssue(ctx, issue, task.AgentID); err != nil {
+			slog.Warn("unmoved run: block issue failed", "issue_id", util.UUIDToString(issue.ID), "error", err)
+		}
 		return
 	}
 	if _, err := h.TaskService.EnqueueTaskForIssueWithHandoff(ctx, issue, unmovedRunBrief, pgtype.UUID{}); err != nil {

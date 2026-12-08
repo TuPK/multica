@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"net/http"
 	"testing"
 	"time"
 
@@ -55,13 +56,62 @@ func TestUnmovedWorkflowRunRequeuesAssignee(t *testing.T) {
 	}
 }
 
-// A run that started in another step moved the issue, so nothing is queued.
-func TestMovedWorkflowRunIsNotRequeued(t *testing.T) {
-	issue, _, run := unmovedRunFixture(t, "story the run moved", "todo")
+// A run bound to an earlier step did not hand the issue off either: someone else put it
+// in progress while the run was queued. A run that moves the issue itself has its step
+// advanced with it, so a mismatch never means "this run moved it".
+func TestRunBoundToEarlierStepIsRequeued(t *testing.T) {
+	issue, _, run := unmovedRunFixture(t, "story moved while the run was queued", "todo")
 	before := issueTaskRows(t, issue)
 	testHandler.reconcileUnmovedWorkflowRun(context.Background(), run)
+	if after := issueTaskRows(t, issue); after != before+1 {
+		t.Fatalf("task rows = %d, want %d: the assignee must be queued once more", after, before+1)
+	}
+}
+
+// Re-running without limit never ends. After maxUnmovedReruns the issue is blocked
+// with a report instead.
+func TestUnmovedRunBlocksTheIssueAfterTheLimit(t *testing.T) {
+	issue, agent, run := unmovedRunFixture(t, "story that never moves", "in_progress")
+	var runtimeID string
+	dbfx.QueryRow(t, `SELECT runtime_id::text FROM agent WHERE id = $1`, agent).Scan(&runtimeID)
+	for range maxUnmovedReruns {
+		dbfx.Task(t, agent, testutil.Cols{
+			"issue_id": issue, "runtime_id": runtimeID, "status": "completed", "handoff_note": unmovedRunBrief,
+		})
+	}
+	before := issueTaskRows(t, issue)
+	testHandler.reconcileUnmovedWorkflowRun(context.Background(), run)
+	if status, _, _ := issueStatusAndAssignee(t, issue); status != "blocked" {
+		t.Fatalf("status = %q, want blocked", status)
+	}
 	if after := issueTaskRows(t, issue); after != before {
-		t.Fatalf("task rows = %d, want %d: a run that moved the issue must not be re-run", after, before)
+		t.Fatalf("task rows = %d, want %d: no further re-run once blocked", after, before)
+	}
+	var reports int
+	dbfx.QueryRow(t, `SELECT count(*) FROM comment WHERE issue_id = $1 AND content LIKE 'BLOCKED%'`, issue).Scan(&reports)
+	if reports != 1 {
+		t.Fatalf("blocker reports = %d, want 1", reports)
+	}
+}
+
+// A run queued before the issue reached the step it will work follows the issue there,
+// so it can move that step and is not told that someone moved the issue under it.
+func TestQueuedRunFollowsTheIssueIntoItsStep(t *testing.T) {
+	seedTestCatalog(t)
+	resetDefaultWorkflow(t)
+	agent := seededReadyAgentID(t)
+	var runtimeID string
+	dbfx.QueryRow(t, `SELECT runtime_id::text FROM agent WHERE id = $1`, agent).Scan(&runtimeID)
+	projectID := deliveryProject(t, "rebind "+workflowTestSuffix(), agent)
+	issue := dbfx.Issue(t, "assigned before it was started", testutil.Cols{
+		"project_id": projectID, "status": "todo", "assignee_type": "agent", "assignee_id": agent,
+	})
+	task := dbfx.Task(t, agent, testutil.Cols{
+		"issue_id": issue, "runtime_id": runtimeID, "status": "dispatched", "workflow_step": "todo",
+	})
+	updateIssueForTest(t, issue, map[string]any{"status": "in_progress"}).Want(http.StatusOK)
+	if step := taskWorkflowStep(t, task); step != "in_progress" {
+		t.Fatalf("workflow_step = %q, want in_progress", step)
 	}
 }
 

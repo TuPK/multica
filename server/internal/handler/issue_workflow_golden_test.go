@@ -203,6 +203,7 @@ func TestWorkflowGolden_SDLCAutoWrites(t *testing.T) {
 	goldenWantStatus(t, issueID, "qa", devID)
 
 	// A member moves the issue while the run works: the run's decision is refused.
+	dbfx.Exec(t, `UPDATE agent_task_queue SET status = 'running', started_at = now() WHERE id = $1`, taskID)
 	updateIssueForTest(t, issueID, map[string]any{"status": "todo"}).Want(http.StatusOK)
 	goldenWantStatus(t, issueID, "todo", "")
 	moved := agentUpdateIssue(t, issueID, devID, taskID, map[string]any{"status": "done"}).Want(http.StatusConflict).Map()

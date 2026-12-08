@@ -4807,6 +4807,7 @@ func (h *Handler) UpdateIssue(w http.ResponseWriter, r *http.Request) {
 	// Determine actor identity: agent (via X-Agent-ID header) or member.
 	actorType, actorID := h.resolveActor(r, userID, workspaceID)
 	h.advanceRunStep(r.Context(), callerRun, prevIssue, issue)
+	h.rebindPendingRuns(r.Context(), prevIssue, issue) // fork: issue_run_rebind_fork.go
 	if prevIssue.Status != issue.Status {
 		issue = h.storeOutcomeAfterMove(r.Context(), issue, outcome)
 		h.cancelQueuedRunsOfClosedFlowTask(r.Context(), issue, h.taskCancellationActor(r.Context(), actorType, actorID))
@@ -5798,6 +5799,7 @@ func (h *Handler) BatchUpdateIssues(w http.ResponseWriter, r *http.Request) {
 			}
 			resp := issueToResponse(issue, prefix)
 			h.advanceRunStep(r.Context(), callerRun, prevIssue, issue)
+			h.rebindPendingRuns(r.Context(), prevIssue, issue) // fork: issue_run_rebind_fork.go
 
 			fillBatch(&resp)
 			assigneeChanged := (req.Updates.AssigneeType != nil || req.Updates.AssigneeID != nil || handoff != nil) &&

@@ -3068,6 +3068,26 @@
           "path": "server/internal/handler/test_routes_packs_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/handler/issue_run_rebind_fork.go",
+      "why": "A run that has not started follows its issue into the workflow step it will work (rebindPendingRuns, hooked in issue.go).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_run_rebind_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/issue_unmoved_block_fork.go",
+      "why": "Re-runs of an issue that never moves are bounded; past the limit it is blocked and handed to the blocked step.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/issue_unmoved_block_fork.go"
+        }
+      ]
     }
   ]
 }
