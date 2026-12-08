@@ -82,8 +82,8 @@ func stepTransitionsTo(transitions []struct {
 }
 
 func TestFlowManifests_RulesHoldForEverySquad(t *testing.T) {
-	if len(kitVietFlowIDs) != 21 {
-		t.Fatalf("kitVietFlowIDs lists %d flows, want the 21 squads", len(kitVietFlowIDs))
+	if len(kitVietFlowIDs) != 22 {
+		t.Fatalf("kitVietFlowIDs lists %d flows, want the 22 squads", len(kitVietFlowIDs))
 	}
 	for _, id := range kitVietFlowIDs {
 		t.Run(id, func(t *testing.T) {
