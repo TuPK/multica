@@ -295,6 +295,7 @@ GET /api/issues/{id}/environment-commands/{commandId} mw=16 github.com/TuPK/mult
 GET /api/issues/{id}/environments mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListIssueEnvironments-fm
 GET /api/issues/{id}/flow mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetIssueFlow-fm
 GET /api/issues/{id}/handoff mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetIssueHandoff-fm
+GET /api/issues/{id}/handover mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetIssueHandover-fm
 GET /api/issues/{id}/labels mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListLabelsForIssue-fm
 GET /api/issues/{id}/metadata mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).ListIssueMetadata-fm
 GET /api/issues/{id}/outcome mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).GetIssueOutcome-fm
