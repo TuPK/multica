@@ -9,11 +9,10 @@ import { API_BASE, TestApiClient } from "../fixtures";
 // Durable spec 17.2 scenario 2, the part that is effects and intents (F3, F4): an L1 agent asks to send an
 // email through a connected app, the platform holds it for a person, the person edits the text and approves once.
 //
-// Setup this needs (see docs/specs/durable-platform/plan.md, Task B7):
-//   1. the environment's env file has FF_DURABLE_EFFECTS=true, and the API has been restarted with it;
-//   2. `node scripts/fake-composio.mjs up` has written COMPOSIO_BASE_URL (loopback) and COMPOSIO_STATE_SECRET
-//      to the same env file. The fake stands in for Composio, so no real email service is called.
-//   3. F5/F6 also need FF_DURABLE_PRINCIPAL=true and MULTICA_TEST_ROUTES=1 on the API.
+// Setup this needs (see docs/specs/durable-platform/plan.md, Task B7): run e2e/durable/run-isolated.sh with a
+// *_test DATABASE_URL. It starts an API with the durable flags, MULTICA_TEST_ROUTES=1 and the fake Composio (which
+// stands in for Composio, so no real email service is called), and then runs this suite. Nothing is written to the
+// dev env files, and the product defaults stay off.
 //
 // Each agent's run is seeded as a running task, and the gateway token is minted the way the server mints a run's
 // token (connectedapps.SignTaskToken with DeriveTokenSecret). No model runs.
@@ -54,7 +53,7 @@ function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) {
     throw new Error(
-      `${name} is not set. Start the fake Composio (node scripts/fake-composio.mjs up) and set FF_DURABLE_EFFECTS=true in the env file, then restart the API.`,
+      `${name} is not set. Run e2e/durable/run-isolated.sh, which sets the durable flags for its API.`,
     );
   }
   return value;
@@ -182,7 +181,7 @@ test.describe.serial("F3, F4: an email an agent wants to send waits for a person
     if (!["127.0.0.1", "localhost"].includes(fake.hostname)) {
       throw new Error(`COMPOSIO_BASE_URL must point at the local fake, not ${fake.host}`);
     }
-    expect(requireEnv("FF_DURABLE_EFFECTS"), "the env file turns durable_effects on").toBe("true");
+    expect(requireEnv("FF_DURABLE_EFFECTS"), "the isolated API turns durable_effects on").toBe("true");
     const health = await fetch(`${fake.origin}/health`);
     expect(health.ok, "the fake Composio answers").toBe(true);
 
