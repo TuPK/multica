@@ -177,20 +177,6 @@ func newHandoverFixture(t *testing.T) handoverFixture {
 	}
 }
 
-// holdCredential gives the member a confirmed credential of the kind, confirmed an hour before the test runs.
-func (f handoverFixture) holdCredential(t *testing.T, kind string) {
-	t.Helper()
-	svc := &MemberCredentialService{Queries: f.q, TxStarter: f.pool}
-	now := time.Now().Add(-time.Hour)
-	cred, err := svc.Declare(context.Background(), f.ws, f.member, CredentialDeclaration{Kind: kind, Number: "TST-001", Issuer: "TST issuer"}, now)
-	if err != nil {
-		t.Fatalf("Declare: %v", err)
-	}
-	if _, err := svc.Confirm(context.Background(), f.ws, cred.ID, GovernanceActor{Type: GovernanceActorMember, ID: f.owner}, now); err != nil {
-		t.Fatalf("Confirm: %v", err)
-	}
-}
-
 func (f handoverFixture) flags(on bool) *featureflag.Service {
 	p := featureflag.NewStaticProvider()
 	p.Set(featureflags.ProfessionPacks, featureflag.Rule{Default: on})
@@ -223,7 +209,6 @@ func (f handoverFixture) signedRequest(t *testing.T, comment string) db.Issue {
 	issueID := f.Issue(t, "Handover sample")
 	f.Comment(t, issueID, comment)
 	id := handoverUUID(t, issueID)
-	f.holdCredential(t, "tax_agent")
 
 	tx, err := f.pool.Begin(ctx)
 	if err != nil {
@@ -247,7 +232,7 @@ func (f handoverFixture) signedRequest(t *testing.T, comment string) db.Issue {
 		SubjectType: "issue",
 		SubjectID:   id,
 		Summary:     "Work completed with a credentialed sign-off",
-		Details:     map[string]any{"credential_kind": "tax_agent", "credential_id": "00000000-0000-0000-0000-0000000000ff"},
+		Details:     map[string]any{"record_kind": "tax_agent", "record_id": "00000000-0000-0000-0000-0000000000ff"},
 	}); err != nil {
 		t.Fatal(err)
 	}

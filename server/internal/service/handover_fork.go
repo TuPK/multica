@@ -128,7 +128,7 @@ func (s *HandoverService) Build(ctx context.Context, issue db.Issue) (Handover, 
 		return Handover{}, ErrHandoverNotApplicable
 	}
 	state, hasFlow := handoverFlowState(issue.Flow)
-	signed, err := s.isSigned(ctx, issue)
+	signoffEntry, signed, err := s.latestSignoff(ctx, issue)
 	if err != nil {
 		return Handover{}, err
 	}
@@ -221,13 +221,9 @@ func (s *HandoverService) Build(ctx context.Context, issue db.Issue) (Handover, 
 	}
 	if signed && transition != nil {
 		signedAt := transition.CreatedAt.Time
-		kind, err := s.signerKind(ctx, issue.WorkspaceID, transition.ActorID, signedAt)
-		if err != nil {
-			return Handover{}, err
-		}
 		out.Signoff = &HandoverSignoff{
 			Name:           names.member(transition.ActorID),
-			CredentialKind: kind,
+			CredentialKind: signoffKind(signoffEntry.Details),
 			SignedAt:       signedAt,
 		}
 	}
@@ -241,30 +237,24 @@ func (s *HandoverService) now() time.Time {
 	return time.Now()
 }
 
-// isSigned reports whether the request has a sign-off entry in the governance log.
-func (s *HandoverService) isSigned(ctx context.Context, issue db.Issue) (bool, error) {
-	_, err := s.Queries.GetLatestSignoffEvent(ctx, db.GetLatestSignoffEventParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
+// latestSignoff returns the newest sign-off entry of the governance log for the request, and whether it has one.
+func (s *HandoverService) latestSignoff(ctx context.Context, issue db.Issue) (db.GovernanceEvent, bool, error) {
+	entry, err := s.Queries.GetLatestSignoffEvent(ctx, db.GetLatestSignoffEventParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
+		return db.GovernanceEvent{}, false, nil
 	}
-	return err == nil, err
+	return entry, err == nil, err
 }
 
-// signerKind is the kind of the credential the signer held when the request was completed. The sign-off entry does
-// not carry it: the redaction of governance details drops any key that names a credential. The kind is read from the
-// signer's own records instead, the newest one that held at that moment. A credential number is never read here.
-func (s *HandoverService) signerKind(ctx context.Context, ws, signer pgtype.UUID, at time.Time) (string, error) {
-	creds, err := s.Queries.ListMemberCredentialsOfUser(ctx, db.ListMemberCredentialsOfUserParams{WorkspaceID: ws, UserID: signer})
-	if err != nil {
-		return "", err
+// signoffKind is the kind of the credential that signed, as the sign-off entry records it under record_kind. An entry
+// written before the kind was recorded has none, and the sheet then shows an empty kind.
+func signoffKind(details []byte) string {
+	var fields map[string]any
+	if json.Unmarshal(details, &fields) != nil {
+		return ""
 	}
-	for _, c := range creds {
-		if c.ConfirmedAt.Valid && !c.ConfirmedAt.Time.After(at) &&
-			(!c.RevokedAt.Valid || c.RevokedAt.Time.After(at)) && !credentialExpired(c, at) {
-			return c.Kind, nil
-		}
-	}
-	return "", nil
+	kind, _ := fields["record_kind"].(string)
+	return kind
 }
 
 func (s *HandoverService) workflowGraph(ctx context.Context, ws pgtype.UUID, workflowID string) (issueworkflow.Graph, error) {

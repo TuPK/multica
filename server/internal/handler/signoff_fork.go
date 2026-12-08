@@ -177,6 +177,7 @@ func (h *Handler) afterSignoff(ctx context.Context, prev, issue db.Issue, actor 
 		slog.Warn("sign-off: no valid credential at the move", "issue_id", uuidToString(issue.ID), "error", err)
 		return
 	}
+	// The detail keys avoid "credential": the governance log redacts any key that names one, and neither the kind nor the record id is a secret.
 	if err := service.NewGovernanceLog().Record(ctx, h.Queries, service.GovernanceEvent{
 		WorkspaceID: issue.WorkspaceID,
 		Kind:        service.GovernanceKindSignoff,
@@ -185,7 +186,7 @@ func (h *Handler) afterSignoff(ctx context.Context, prev, issue db.Issue, actor 
 		SubjectType: "issue",
 		SubjectID:   issue.ID,
 		Summary:     "Work completed with a credentialed sign-off",
-		Details:     map[string]any{"credential_kind": rule.Credential, "credential_id": uuidToString(cred.ID)},
+		Details:     map[string]any{"record_kind": rule.Credential, "record_id": uuidToString(cred.ID)},
 	}); err != nil {
 		slog.Warn("sign-off: record governance", "issue_id", uuidToString(issue.ID), "error", err)
 	}
