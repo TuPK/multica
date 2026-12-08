@@ -26,6 +26,8 @@ export interface CatalogSquadBody {
   skills?: { sets: string[]; extra?: string[]; leader?: string[]; byRole?: Record<string, string[]> };
   /** The leader's instructions (catalog/squads/<id>/instructions.md). A Kit Viet squad composes them from the pack. */
   instructions?: string;
+  /** The credential a member needs before the squad's finished work moves to done (profession packs, spec 7.2). */
+  signoff?: { credential: string };
 }
 
 export interface CatalogSquad {
