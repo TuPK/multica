@@ -2968,6 +2968,56 @@
           "path": "packages/views/packs/credentials-section.tsx"
         }
       ]
+    },
+    {
+      "id": "file:apps/desktop/src/renderer/src/pages/issue-handover-page.tsx",
+      "why": "Desktop handover sheet page for an issue (delegora-handover/1); deleting it drops the desktop route.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/desktop/src/renderer/src/pages/issue-handover-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:apps/web/app/[workspaceSlug]/issues/[id]/handover/page.tsx",
+      "why": "Web handover sheet page for an issue (delegora-handover/1); deleting it drops the web route.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/web/app/[workspaceSlug]/issues/[id]/handover/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/packs/handover.fork.ts",
+      "why": "Client schema and query for the issue handover sheet API; deleting it breaks the handover UI.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/handover.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/packs/handover-page.tsx",
+      "why": "Shared handover sheet page view for web and desktop; deleting it drops the handover page.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/packs/handover-page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/views/packs/handover-panel.tsx",
+      "why": "Handover sheet panel in the issue detail and the simple view; deleting it drops the panel.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/packs/handover-panel.tsx"
+        }
+      ]
     }
   ]
 }

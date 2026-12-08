@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 import { createMemoryRouter, Outlet, useLocation, useParams } from "react-router-dom";
 import type { RouteObject } from "react-router-dom";
 import { IssueDetailPage } from "./pages/issue-detail-page";
+import { IssueHandoverPage } from "./pages/issue-handover-page";
 import { ProjectDetailPage } from "./pages/project-detail-page";
 import { AutopilotDetailPage } from "./pages/autopilot-detail-page";
 import { SkillDetailPage } from "./pages/skill-detail-page";
@@ -160,6 +161,7 @@ export const appRoutes: RouteObject[] = [
             ),
           },
           { path: "issues/:id", element: <IssueDetailPage /> },
+          { path: "issues/:id/handover", element: <IssueHandoverPage /> },
           {
             path: "company",
             element: <CompanyPage />,

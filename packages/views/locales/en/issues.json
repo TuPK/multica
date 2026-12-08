@@ -2743,5 +2743,30 @@
     "marker_notify": "{{name}} is notified once these end.",
     "marker_unavailable": "{{name}} can't run right now, so nothing starts when these end.",
     "marker_unassigned": "No assignee, so nothing starts when these end."
+  },
+  "handover": {
+    "title": "Handover sheet",
+    "open_full": "Open the handover sheet",
+    "state_open": "In progress",
+    "state_completed": "Completed",
+    "checks_heading": "Checks",
+    "result_pass": "Passed",
+    "result_fail": "Failed",
+    "result_blocked": "Missing information",
+    "result_pending": "Pending",
+    "checked_by": "Checked by {{name}}",
+    "performers_heading": "Work done by",
+    "rules_heading": "Rules cited",
+    "rule_current": "Current",
+    "rule_changed": "Changed since it was cited. Check the work against the current text.",
+    "rule_withdrawn": "Withdrawn. The work relies on a rule that no longer applies.",
+    "rule_unknown": "No version is stated, so it cannot be checked.",
+    "signoff_heading": "Sign-off",
+    "signed_by": "Completed and signed off by {{name}}",
+    "signed_by_unnamed": "Completed and signed off",
+    "not_found": "There is no handover sheet for this request.",
+    "print": "Print",
+    "back": "Back to the request",
+    "truncated": "Only the newest 300 tasks are shown."
   }
 }

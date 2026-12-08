@@ -2643,5 +2643,30 @@
     "marker_notify": "阻塞結束後通知 {{name}}。",
     "marker_unavailable": "{{name}} 目前無法執行，阻塞結束後不會自動開始。",
     "marker_unassigned": "未指派負責人，阻塞結束後不會自動開始。"
+  },
+  "handover": {
+    "title": "交接單",
+    "open_full": "開啟交接單",
+    "state_open": "進行中",
+    "state_completed": "已完成",
+    "checks_heading": "檢查",
+    "result_pass": "通過",
+    "result_fail": "未通過",
+    "result_blocked": "資訊不足",
+    "result_pending": "待定",
+    "checked_by": "檢查人：{{name}}",
+    "performers_heading": "執行人",
+    "rules_heading": "引用的規定",
+    "rule_current": "現行有效",
+    "rule_changed": "引用之後已變更。請對照現行文字核對工作。",
+    "rule_withdrawn": "已廢止。工作所依據的規定已不再適用。",
+    "rule_unknown": "未註明版本，無法核對。",
+    "signoff_heading": "簽核",
+    "signed_by": "由 {{name}} 完成並簽核",
+    "signed_by_unnamed": "已完成並簽核",
+    "not_found": "此請求沒有交接單。",
+    "print": "列印",
+    "back": "返回請求",
+    "truncated": "僅顯示最新的 300 個任務。"
   }
 }

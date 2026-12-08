@@ -2743,5 +2743,30 @@
     "marker_notify": "{{name}} sera notifié une fois celles-ci terminées.",
     "marker_unavailable": "{{name}} ne peut pas s'exécuter pour l'instant : rien ne démarrera une fois celles-ci terminées.",
     "marker_unassigned": "Aucun responsable : rien ne démarrera une fois celles-ci terminées."
+  },
+  "handover": {
+    "title": "Fiche de transmission",
+    "open_full": "Ouvrir la fiche de transmission",
+    "state_open": "En cours",
+    "state_completed": "Terminé",
+    "checks_heading": "Contrôles",
+    "result_pass": "Validé",
+    "result_fail": "Non validé",
+    "result_blocked": "Informations manquantes",
+    "result_pending": "En attente",
+    "checked_by": "Contrôlé par {{name}}",
+    "performers_heading": "Travail réalisé par",
+    "rules_heading": "Règles citées",
+    "rule_current": "En vigueur",
+    "rule_changed": "Modifiée depuis la citation. Vérifiez le travail avec le texte en vigueur.",
+    "rule_withdrawn": "Retirée. Le travail repose sur une règle qui ne s'applique plus.",
+    "rule_unknown": "Aucune version indiquée, impossible à vérifier.",
+    "signoff_heading": "Validation",
+    "signed_by": "Terminé et validé par {{name}}",
+    "signed_by_unnamed": "Terminé et validé",
+    "not_found": "Il n'existe pas de fiche de transmission pour cette demande.",
+    "print": "Imprimer",
+    "back": "Retour à la demande",
+    "truncated": "Seules les 300 tâches les plus récentes sont affichées."
   }
 }

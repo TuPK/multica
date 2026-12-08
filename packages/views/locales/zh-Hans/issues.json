@@ -2643,5 +2643,30 @@
     "marker_notify": "阻塞结束后通知 {{name}}。",
     "marker_unavailable": "{{name}} 当前无法运行，阻塞结束后不会自动开始。",
     "marker_unassigned": "未指派负责人，阻塞结束后不会自动开始。"
+  },
+  "handover": {
+    "title": "交接单",
+    "open_full": "打开交接单",
+    "state_open": "进行中",
+    "state_completed": "已完成",
+    "checks_heading": "检查",
+    "result_pass": "通过",
+    "result_fail": "未通过",
+    "result_blocked": "信息不足",
+    "result_pending": "待定",
+    "checked_by": "检查人：{{name}}",
+    "performers_heading": "执行人",
+    "rules_heading": "引用的规定",
+    "rule_current": "现行有效",
+    "rule_changed": "引用之后已变更。请对照现行文本核对工作。",
+    "rule_withdrawn": "已废止。工作所依据的规定已不再适用。",
+    "rule_unknown": "未注明版本，无法核对。",
+    "signoff_heading": "签核",
+    "signed_by": "由 {{name}} 完成并签核",
+    "signed_by_unnamed": "已完成并签核",
+    "not_found": "此请求没有交接单。",
+    "print": "打印",
+    "back": "返回请求",
+    "truncated": "仅显示最新的 300 个任务。"
   }
 }

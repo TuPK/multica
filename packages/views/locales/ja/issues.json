@@ -2643,5 +2643,30 @@
     "marker_notify": "すべて終了すると {{name}} に通知されます。",
     "marker_unavailable": "{{name}} は現在実行できないため、すべて終了しても自動では開始しません。",
     "marker_unassigned": "担当者がいないため、すべて終了しても自動では開始しません。"
+  },
+  "handover": {
+    "title": "引き継ぎシート",
+    "open_full": "引き継ぎシートを開く",
+    "state_open": "作業中",
+    "state_completed": "完了",
+    "checks_heading": "チェック",
+    "result_pass": "合格",
+    "result_fail": "不合格",
+    "result_blocked": "情報不足",
+    "result_pending": "未確認",
+    "checked_by": "確認者: {{name}}",
+    "performers_heading": "作業者",
+    "rules_heading": "参照した規定",
+    "rule_current": "現行",
+    "rule_changed": "参照後に変更されています。現行の文面で作業を確認してください。",
+    "rule_withdrawn": "廃止されています。作業は現在適用されない規定に基づいています。",
+    "rule_unknown": "版が示されていないため確認できません。",
+    "signoff_heading": "承認",
+    "signed_by": "{{name}} が完了を承認",
+    "signed_by_unnamed": "完了し承認済み",
+    "not_found": "この依頼には引き継ぎシートがありません。",
+    "print": "印刷",
+    "back": "依頼に戻る",
+    "truncated": "直近の300件のタスクのみ表示しています。"
   }
 }

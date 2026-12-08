@@ -99,6 +99,7 @@
     "not_found": "Không tìm thấy việc này",
     "load_failed": "Không tải được chi tiết việc",
     "retry": "Thử lại",
-    "signoff_required": "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất."
+    "signoff_required": "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất.",
+    "handover_link": "Xem phiếu bàn giao"
   }
 }

@@ -2949,5 +2949,30 @@
     "skip_checkpoint_title": "No one has seen this work",
     "skip_checkpoint_ack": "I understand no person has seen the agent's work, and I resume the request anyway",
     "closed": "Closed"
+  },
+  "handover": {
+    "title": "Лист передачи",
+    "open_full": "Открыть лист передачи",
+    "state_open": "В работе",
+    "state_completed": "Завершено",
+    "checks_heading": "Проверки",
+    "result_pass": "Пройдено",
+    "result_fail": "Не пройдено",
+    "result_blocked": "Не хватает данных",
+    "result_pending": "Ожидает",
+    "checked_by": "Проверил: {{name}}",
+    "performers_heading": "Работу выполнили",
+    "rules_heading": "Указанные нормы",
+    "rule_current": "Действует",
+    "rule_changed": "Изменилась после ссылки. Проверьте работу по действующему тексту.",
+    "rule_withdrawn": "Отменена. Работа опирается на норму, которая больше не применяется.",
+    "rule_unknown": "Версия не указана, поэтому проверить нельзя.",
+    "signoff_heading": "Подтверждение",
+    "signed_by": "Завершено и подтверждено: {{name}}",
+    "signed_by_unnamed": "Завершено и подтверждено",
+    "not_found": "Для этого запроса нет листа передачи.",
+    "print": "Печать",
+    "back": "К запросу",
+    "truncated": "Показаны только 300 последних задач."
   }
 }

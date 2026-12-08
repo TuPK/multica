@@ -99,6 +99,7 @@
     "not_found": "No se encontró esta tarea",
     "load_failed": "No se pudieron cargar los detalles de la tarea",
     "retry": "Reintentar",
-    "signoff_required": "Solo un miembro con una credencial confirmada puede marcar esto como terminado. Pídele que lo complete."
+    "signoff_required": "Solo un miembro con una credencial confirmada puede marcar esto como terminado. Pídele que lo complete.",
+    "handover_link": "Ver hoja de traspaso"
   }
 }

@@ -4,7 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@delegora/ui/component
 import { issueFlowOptions } from "@delegora/core/issue-workflows";
 import { childIssuesOptions } from "@delegora/core/issues/queries";
 import { summarizeGates, type GateCheckState } from "@delegora/core/simple";
+import { issueHandoverOptions } from "@delegora/core/packs/fork";
 import { useT } from "../i18n";
+import { HandoverLink } from "../packs/handover-panel";
 
 const CHECK_BADGE_VARIANT: Record<
   GateCheckState,
@@ -35,6 +37,10 @@ export function GateChecks({ wsId, issueId }: GateChecksProps) {
   });
   const childrenQuery = useQuery({
     ...childIssuesOptions(wsId, issueId),
+    enabled: Boolean(issueId),
+  });
+  const handoverQuery = useQuery({
+    ...issueHandoverOptions(wsId, issueId),
     enabled: Boolean(issueId),
   });
 
@@ -78,6 +84,15 @@ export function GateChecks({ wsId, issueId }: GateChecksProps) {
             </li>
           ))}
         </ul>
+        {handoverQuery.data && (
+          <div className="pt-3">
+            <HandoverLink
+              sheet={handoverQuery.data}
+              issueId={issueId}
+              label={t(($) => $.task_detail.handover_link)}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

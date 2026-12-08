@@ -2743,5 +2743,30 @@
     "marker_notify": "{{name}} recibirá una notificación cuando terminen.",
     "marker_unavailable": "{{name}} no puede ejecutarse ahora, así que nada comenzará cuando terminen.",
     "marker_unassigned": "Sin responsable: nada comenzará cuando terminen."
+  },
+  "handover": {
+    "title": "Hoja de traspaso",
+    "open_full": "Abrir la hoja de traspaso",
+    "state_open": "En curso",
+    "state_completed": "Completado",
+    "checks_heading": "Controles",
+    "result_pass": "Aprobado",
+    "result_fail": "No aprobado",
+    "result_blocked": "Falta información",
+    "result_pending": "Pendiente",
+    "checked_by": "Revisado por {{name}}",
+    "performers_heading": "Trabajo realizado por",
+    "rules_heading": "Normas citadas",
+    "rule_current": "Vigente",
+    "rule_changed": "Cambió después de citarse. Revisa el trabajo con el texto vigente.",
+    "rule_withdrawn": "Retirada. El trabajo se apoya en una norma que ya no aplica.",
+    "rule_unknown": "No se indica la versión, así que no se puede comprobar.",
+    "signoff_heading": "Firma",
+    "signed_by": "Completado y firmado por {{name}}",
+    "signed_by_unnamed": "Completado y firmado",
+    "not_found": "Esta solicitud no tiene hoja de traspaso.",
+    "print": "Imprimir",
+    "back": "Volver a la solicitud",
+    "truncated": "Solo se muestran las 300 tareas más recientes."
   }
 }

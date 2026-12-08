@@ -147,6 +147,7 @@ import { QuickActionsSection } from "./quick-actions-section";
 import { PluginPanelSection } from "../../plugins";
 import { PullRequestsSection } from "./pull-requests-section";
 import { IssueAcceptancePanel } from "../../durable/outcomes/issue-acceptance-panel";
+import { HandoverPanel } from "../../packs/handover-panel";
 import { useOutcomesEnabled } from "../../durable/outcomes/use-outcomes-enabled";
 import { IssueEnvironmentsSection } from "./issue-environments-section";
 import { useGitHubSettings } from "@delegora/core/github";
@@ -5029,6 +5030,9 @@ function IssueWorkflowPropRow({
           currentStatus={status}
           canManage={canManage}
         />
+        <div className="pt-3">
+          <HandoverPanel wsId={wsId} issueId={issueId ?? ""} />
+        </div>
       </div>
     );
   }

@@ -99,6 +99,7 @@
     "not_found": "Tâche introuvable",
     "load_failed": "Impossible de charger le détail de la tâche",
     "retry": "Réessayer",
-    "signoff_required": "Seul un membre disposant d'une habilitation confirmée peut marquer ceci comme terminé. Demandez-lui de le finaliser."
+    "signoff_required": "Seul un membre disposant d'une habilitation confirmée peut marquer ceci comme terminé. Demandez-lui de le finaliser.",
+    "handover_link": "Voir la fiche de transmission"
   }
 }

@@ -2743,5 +2743,30 @@
     "skip_checkpoint_title": "Ninguém viu este trabalho",
     "skip_checkpoint_ack": "Entendo que nenhuma pessoa viu o trabalho do agente e retomo o pedido mesmo assim",
     "closed": "Fechada"
+  },
+  "handover": {
+    "title": "Folha de transferência",
+    "open_full": "Abrir a folha de transferência",
+    "state_open": "Em andamento",
+    "state_completed": "Concluído",
+    "checks_heading": "Verificações",
+    "result_pass": "Aprovado",
+    "result_fail": "Reprovado",
+    "result_blocked": "Falta informação",
+    "result_pending": "Pendente",
+    "checked_by": "Verificado por {{name}}",
+    "performers_heading": "Trabalho feito por",
+    "rules_heading": "Regras citadas",
+    "rule_current": "Vigente",
+    "rule_changed": "Mudou depois de citada. Confira o trabalho com o texto vigente.",
+    "rule_withdrawn": "Revogada. O trabalho depende de uma regra que não se aplica mais.",
+    "rule_unknown": "Sem versão indicada, por isso não dá para verificar.",
+    "signoff_heading": "Aprovação",
+    "signed_by": "Concluído e aprovado por {{name}}",
+    "signed_by_unnamed": "Concluído e aprovado",
+    "not_found": "Não há folha de transferência para esta solicitação.",
+    "print": "Imprimir",
+    "back": "Voltar à solicitação",
+    "truncated": "Só as 300 tarefas mais recentes são exibidas."
   }
 }

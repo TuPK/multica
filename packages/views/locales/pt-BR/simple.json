@@ -99,6 +99,7 @@
     "not_found": "Atividade não encontrada",
     "load_failed": "Não foi possível carregar os detalhes da atividade",
     "retry": "Tentar novamente",
-    "signoff_required": "Só um membro com credencial confirmada pode marcar isto como concluído. Peça que ele conclua."
+    "signoff_required": "Só um membro com credencial confirmada pode marcar isto como concluído. Peça que ele conclua.",
+    "handover_link": "Ver folha de transferência"
   }
 }

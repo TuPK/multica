@@ -2643,5 +2643,30 @@
     "marker_notify": "{{name}} sẽ được thông báo khi các tác vụ này kết thúc.",
     "marker_unavailable": "{{name}} hiện không chạy được nên sẽ không có gì bắt đầu khi các tác vụ này kết thúc.",
     "marker_unassigned": "Chưa có người được giao nên sẽ không có gì bắt đầu khi các tác vụ này kết thúc."
+  },
+  "handover": {
+    "title": "Phiếu bàn giao",
+    "open_full": "Mở phiếu bàn giao",
+    "state_open": "Đang làm",
+    "state_completed": "Đã xong",
+    "checks_heading": "Các bước soát",
+    "result_pass": "Đạt",
+    "result_fail": "Chưa đạt",
+    "result_blocked": "Thiếu thông tin",
+    "result_pending": "Đang chờ",
+    "checked_by": "Người soát: {{name}}",
+    "performers_heading": "Người làm việc",
+    "rules_heading": "Quy định đã trích",
+    "rule_current": "Còn hiệu lực",
+    "rule_changed": "Đã đổi sau khi trích. Hãy soát lại việc theo văn bản hiện tại.",
+    "rule_withdrawn": "Đã bãi bỏ. Việc này dựa trên quy định không còn áp dụng.",
+    "rule_unknown": "Chưa ghi phiên bản nên không soát được.",
+    "signoff_heading": "Xác nhận hoàn tất",
+    "signed_by": "Hoàn tất và được xác nhận bởi {{name}}",
+    "signed_by_unnamed": "Hoàn tất và đã được xác nhận",
+    "not_found": "Yêu cầu này chưa có phiếu bàn giao.",
+    "print": "In",
+    "back": "Quay lại yêu cầu",
+    "truncated": "Chỉ hiện 300 việc con mới nhất."
   }
 }
