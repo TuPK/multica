@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "squad",
+  "id": "pack_maintenance",
+  "version": "1.0.0",
+  "collection": "core",
+  "order": 80,
+  "squad": {
+    "name": "Pack Maintenance",
+    "description": "Keeps a profession pack's register current: watches its official sources, drafts the rows that change, and opens a pull request for review. Never merges or releases.",
+    "floorName": null,
+    "leader": "pack_lead",
+    "operatingReview": false,
+    "workflow": null,
+    "signoff": {
+      "credential": "tax_agent"
+    },
+    "skills": {
+      "sets": []
+    },
+    "roles": [
+      {
+        "key": "pack_lead",
+        "agentTemplate": "planning_lead",
+        "name": "Pack Maintenance Lead",
+        "description": "Plans each review of a register, hands out the stages, and checks that the pull request is complete before a credentialed member reads it.",
+        "role": "Squad leader"
+      },
+      {
+        "key": "pack_watcher",
+        "agentTemplate": "opportunity_analyst",
+        "name": "Source Watcher",
+        "description": "Reads the official sources of each register and lists the new or amended texts, with their link, issue date and effective date.",
+        "role": "Source watch"
+      },
+      {
+        "key": "pack_analyst",
+        "agentTemplate": "validation_analyst",
+        "name": "Impact Analyst",
+        "description": "Finds which rows change, which rows are new, and which skills, gates or routines must change with them.",
+        "role": "Impact analysis"
+      },
+      {
+        "key": "pack_drafter",
+        "agentTemplate": "product_analyst",
+        "name": "Register Drafter",
+        "description": "Edits the register's rows and version and prepares the pull request into catalog/. Drafts only.",
+        "role": "Draft pull request"
+      },
+      {
+        "key": "pack_legal_gate",
+        "agentTemplate": "feasibility_analyst",
+        "name": "Basis Gate",
+        "description": "Checks each row's legal basis, dates and codes against its source before anyone reviews the pull request. Writes no fixes.",
+        "role": "Basis check (gate)"
+      }
+    ],
+    "routines": [
+      {
+        "title": "Lịch rà văn bản",
+        "issueTitleTemplate": "Rà văn bản mới, tuần {{date}}",
+        "cron": "0 8 * * 1",
+        "description": "Đọc danh sách nguồn của từng sổ quy định trong gói. Liệt kê văn bản mới hoặc sửa đổi kèm liên kết, ngày ban hành và ngày hiệu lực. Ghi ngày chạy ở dòng đầu. Không có nguồn mới thì ghi 'không có thay đổi' và dừng.",
+        "startPaused": true
+      }
+    ],
+    "charter": {
+      "mission": "Keep each profession pack's register current, with every changed row traced to its legal basis and a person reviewing it before it reaches users.",
+      "responsibilities": [
+        {
+          "key": "watch",
+          "text": "List the new and amended texts of each register's sources every week, with their links and dates."
+        },
+        {
+          "key": "analyse",
+          "text": "Find the rows that change, the rows to add, and the skills, gates and routines that depend on them."
+        },
+        {
+          "key": "draft",
+          "text": "Edit the rows and the version of the register and open a pull request into catalog/."
+        },
+        {
+          "key": "gate",
+          "text": "Check every changed row's basis, dates and codes against its source before the pull request is reviewed."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "register_pull_request",
+          "kind": "issue",
+          "cadenceHint": "per register change"
+        }
+      ],
+      "boundaries": "Opens a pull request. Never merges, tags, publishes, releases or enables a pack for users. The finished work waits in review until a member with the credential named by this squad signs it off. The squad never invents a legal value: a row without an official source is not written.",
+      "escalation": "A source that cannot be read, or a gate that still blocks after two rounds, goes to the requester with the open rows.",
+      "intake": "Routine issues from the weekly watch, and requests to update a named register."
+    }
+  }
+}

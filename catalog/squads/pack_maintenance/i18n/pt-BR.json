@@ -1,0 +1,4 @@
+{
+  "title": "Manutenção de pacotes",
+  "description": "Mantém atualizado o registro de um pacote profissional: acompanha as fontes oficiais, redige as linhas que mudam e abre um pull request para revisão. Nunca faz merge nem publica."
+}

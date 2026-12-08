@@ -1200,8 +1200,8 @@ func TestValidateSchema1ForSquad_AllCatalogFlowsPass(t *testing.T) {
 			}
 		})
 	}
-	if checked != 25 {
-		t.Errorf("%d flows checked, want 25", checked)
+	if checked != 26 {
+		t.Errorf("%d flows checked, want 26", checked)
 	}
 	t.Logf("%d flows, warnings by code: %v", checked, warnings)
 

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "kind": "workflow",
+  "id": "flow_pack_maintenance",
+  "version": "1.0.0",
+  "ui": false,
+  "requires": [
+    {
+      "kind": "squad",
+      "id": "pack_maintenance"
+    }
+  ],
+  "flow": {
+    "squad": "pack_maintenance",
+    "config": {
+      "version": 1,
+      "task_timeout_minutes": 120,
+      "task_hard_cap_minutes": 240,
+      "task_max_attempts": 2,
+      "switches": [],
+      "messages": {
+        "stop1": "BLOCKED · stop 1 · thiếu căn cứ\nThiếu:\n{missing}\nLý do: {reason}\nCác task đã chạy:\n{tasks}\nCần từ bạn: gửi bổ sung đúng các mục trên rồi cho request chạy tiếp.\n{requester}",
+        "stop2": "IN REVIEW · stop 2 · trước khi ra khỏi workspace\nCác cổng soát và bàn giao đã QUA. Sản phẩm là bản nháp: chưa có gì được gửi, nộp, ký hay công bố.\nCác task:\n{tasks}\nViệc bạn phải làm: đọc sản phẩm và các điểm cần quyết trong comment bàn giao, rồi tự thực hiện bên ngoài workspace. Xong thì chuyển request sang done.\n{requester}",
+        "stop3": "BLOCKED · stop 3 · hết 2 vòng sửa\nVòng sửa đã dùng: {rework}/2\nCác task của bước cuối:\n{tasks}\nCần từ bạn: quyết định làm đổi bản nháp (dữ kiện, nguồn hoặc phê duyệt), rồi cho request chạy tiếp.\n{requester}",
+        "stalled": "BLOCKED · stalled · request không tiến thêm được\n{request} dừng ở bước {step}.\n{reason}\nCác task:\n{tasks}\n{requester}"
+      }
+    },
+    "steps": [
+      {
+        "statusKey": "todo",
+        "status": {
+          "key": "todo"
+        },
+        "transitions": [
+          {
+            "id": "plan_blocked",
+            "label": "Thiếu căn cứ (dừng 1)",
+            "when": {
+              "field": "outcome",
+              "op": "eq",
+              "value": "blocked"
+            },
+            "to": "blocked"
+          },
+          {
+            "id": "plan_ok",
+            "label": "Đã lập kế hoạch",
+            "when": null,
+            "to": "collect"
+          }
+        ]
+      },
+      {
+        "statusKey": "collect",
+        "status": {
+          "name": "Collect",
+          "category": "started"
+        },
+        "tasks": [
+          {
+            "key": "watcher",
+            "title": "Rà văn bản mới trên nguồn chính thức",
+            "kind": "work",
+            "role": "pack_watcher",
+            "requires": [
+              "attachment"
+            ],
+            "instructions": "Liệt kê văn bản mới hoặc sửa đổi của từng nguồn sổ quy định, kèm liên kết, ngày ban hành, ngày hiệu lực và ngày bạn đọc nguồn. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn."
+          }
+        ],
+        "transitions": [
+          {
+            "id": "collect_blocked",
+            "label": "Có task bị chặn",
+            "when": {
+              "field": "tasks_outcome",
+              "op": "eq",
+              "value": "any_blocked"
+            },
+            "to": "blocked"
+          },
+          {
+            "id": "collect_done",
+            "label": "Đã rà",
+            "when": null,
+            "to": "analyse"
+          }
+        ]
+      },
+      {
+        "statusKey": "analyse",
+        "status": {
+          "name": "Analyse",
+          "category": "started"
+        },
+        "tasks": [
+          {
+            "key": "analyst",
+            "title": "Xác định dòng sổ bị ảnh hưởng",
+            "kind": "work",
+            "role": "pack_analyst",
+            "requires": [
+              "attachment"
+            ],
+            "instructions": "Với mỗi văn bản, xác định dòng nào đổi, dòng nào thêm, dòng nào rút, và kỹ năng, cổng, thẻ việc, routine nào phụ thuộc vào dòng đó. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn."
+          }
+        ],
+        "transitions": [
+          {
+            "id": "analyse_blocked",
+            "label": "Có task bị chặn",
+            "when": {
+              "field": "tasks_outcome",
+              "op": "eq",
+              "value": "any_blocked"
+            },
+            "to": "blocked"
+          },
+          {
+            "id": "analyse_done",
+            "label": "Đã phân tích",
+            "when": null,
+            "to": "draft"
+          }
+        ]
+      },
+      {
+        "statusKey": "draft",
+        "status": {
+          "name": "Draft",
+          "category": "started"
+        },
+        "tasks": [
+          {
+            "key": "drafter",
+            "title": "Soạn thay đổi sổ và mở pull request",
+            "kind": "work",
+            "role": "pack_drafter",
+            "requires": [
+              "attachment"
+            ],
+            "instructions": "Sửa rows.json và version của sổ, đặt changed_in cho dòng đổi, chạy pnpm catalog:check và pnpm catalog:build, rồi mở pull request vào catalog/. Không merge pull request. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn."
+          }
+        ],
+        "transitions": [
+          {
+            "id": "draft_blocked",
+            "label": "Có task bị chặn",
+            "when": {
+              "field": "tasks_outcome",
+              "op": "eq",
+              "value": "any_blocked"
+            },
+            "to": "blocked"
+          },
+          {
+            "id": "draft_done",
+            "label": "Đã soạn",
+            "when": null,
+            "to": "gate"
+          }
+        ]
+      },
+      {
+        "statusKey": "gate",
+        "status": {
+          "name": "Gate",
+          "category": "started"
+        },
+        "tasks": [
+          {
+            "key": "basis_gate",
+            "title": "Soát căn cứ từng dòng",
+            "kind": "gate",
+            "role": "pack_legal_gate",
+            "requires": [
+              "outcome"
+            ],
+            "instructions": "Soát căn cứ, ngày và mã của từng dòng đổi trong pull request so với nguồn của nó. Chỉ đọc, không sửa gì. Dòng đầu của comment là `VERDICT: QUA` hoặc `VERDICT: CHẶN`, theo sau là bảng lỗi có mã dòng. Sau đó đóng task với outcome tương ứng (approved hoặc rejected). Không mở được nguồn là một lỗi, không phải lý do để đạt."
+          }
+        ],
+        "transitions": [
+          {
+            "id": "gate_blocked",
+            "label": "Có cổng bị chặn",
+            "when": {
+              "field": "tasks_outcome",
+              "op": "eq",
+              "value": "any_blocked"
+            },
+            "to": "blocked"
+          },
+          {
+            "id": "gate_approved",
+            "label": "Cổng QUA (dừng 2)",
+            "when": {
+              "field": "tasks_outcome",
+              "op": "eq",
+              "value": "all_approved"
+            },
+            "to": "in_review"
+          },
+          {
+            "id": "gate_rework",
+            "label": "Cổng CHẶN, còn vòng sửa",
+            "rework": true,
+            "when": {
+              "all": [
+                {
+                  "field": "tasks_outcome",
+                  "op": "eq",
+                  "value": "any_rejected"
+                },
+                {
+                  "field": "rework_count",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            "to": "draft"
+          },
+          {
+            "id": "gate_exhausted",
+            "label": "Hết vòng sửa (dừng 3)",
+            "when": null,
+            "to": "blocked"
+          }
+        ]
+      },
+      {
+        "statusKey": "in_review",
+        "status": {
+          "key": "in_review"
+        },
+        "humanOnly": true,
+        "transitions": []
+      },
+      {
+        "statusKey": "blocked",
+        "status": {
+          "key": "blocked"
+        },
+        "transitions": []
+      }
+    ]
+  }
+}

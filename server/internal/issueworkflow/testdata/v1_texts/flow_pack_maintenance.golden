@@ -1,0 +1,407 @@
+=== round 0 / collect / watcher / TaskDescription ===
+Liệt kê văn bản mới hoặc sửa đổi của từng nguồn sổ quy định, kèm liên kết, ngày ban hành, ngày hiệu lực và ngày bạn đọc nguồn. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `watcher` of the request KV-1. Read the request first; do only this task.
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 0 / collect / watcher / FlowTaskBrief ===
+This issue is the task "watcher" (Rà văn bản mới trên nguồn chính thức) of the request KV-1, run by the workflow flow_pack_maintenance at the step Collect. A server drives the workflow: do this task and nothing else.
+
+Your moves:
+Attach your output  → delegora issue comment add KV-2 --attachment <file> --content "..."
+Done                → delegora issue status KV-2 done
+Can't go on         → comment what is missing, then delegora issue status KV-2 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 0 / analyse / analyst / TaskDescription ===
+Với mỗi văn bản, xác định dòng nào đổi, dòng nào thêm, dòng nào rút, và kỹ năng, cổng, thẻ việc, routine nào phụ thuộc vào dòng đó. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `analyst` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-2 · watcher: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 0 / analyse / analyst / FlowTaskBrief ===
+This issue is the task "analyst" (Xác định dòng sổ bị ảnh hưởng) of the request KV-1, run by the workflow flow_pack_maintenance at the step Analyse. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-2 · watcher
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+Your moves:
+Attach your output  → delegora issue comment add KV-3 --attachment <file> --content "..."
+Done                → delegora issue status KV-3 done
+Can't go on         → comment what is missing, then delegora issue status KV-3 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 0 / draft / drafter / TaskDescription ===
+Sửa rows.json và version của sổ, đặt changed_in cho dòng đổi, chạy pnpm catalog:check và pnpm catalog:build, rồi mở pull request vào catalog/. Không merge pull request. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `drafter` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-3 · analyst: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 0 / draft / drafter / FlowTaskBrief ===
+This issue is the task "drafter" (Soạn thay đổi sổ và mở pull request) of the request KV-1, run by the workflow flow_pack_maintenance at the step Draft. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-3 · analyst
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+Your moves:
+Attach your output  → delegora issue comment add KV-4 --attachment <file> --content "..."
+Done                → delegora issue status KV-4 done
+Can't go on         → comment what is missing, then delegora issue status KV-4 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 0 / gate / basis_gate / TaskDescription ===
+Soát căn cứ, ngày và mã của từng dòng đổi trong pull request so với nguồn của nó. Chỉ đọc, không sửa gì. Dòng đầu của comment là `VERDICT: QUA` hoặc `VERDICT: CHẶN`, theo sau là bảng lỗi có mã dòng. Sau đó đóng task với outcome tương ứng (approved hoặc rejected). Không mở được nguồn là một lỗi, không phải lý do để đạt.
+
+This issue is the task `basis_gate` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-4 · drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## How to finish
+`<id>` is the identifier of this issue.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue without `--outcome approved` or `--outcome rejected`.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 0 / gate / basis_gate / FlowTaskBrief ===
+This issue is the task "basis_gate" (Soát căn cứ từng dòng) of the request KV-1, run by the workflow flow_pack_maintenance at the step Gate. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-4 · drafter
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+Your moves:
+Pass                → delegora issue status KV-5 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-5 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-5 blocked --outcome blocked
+
+The server refuses:
+- closing this issue without --outcome approved or --outcome rejected;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 1 / collect / watcher / TaskDescription ===
+Liệt kê văn bản mới hoặc sửa đổi của từng nguồn sổ quy định, kèm liên kết, ngày ban hành, ngày hiệu lực và ngày bạn đọc nguồn. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `watcher` of the request KV-1. Read the request first; do only this task.
+
+## Rework (round 2)
+The previous round was rejected. Read what these tasks found and fix it:
+- KV-5 · basis_gate
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 1 / collect / watcher / FlowTaskBrief ===
+This issue is the task "watcher" (Rà văn bản mới trên nguồn chính thức) of the request KV-1, run by the workflow flow_pack_maintenance at the step Collect. A server drives the workflow: do this task and nothing else.
+
+This is round 2: the previous round was rejected by these gates. Read what they found:
+- KV-5 · basis_gate
+
+Your moves:
+Attach your output  → delegora issue comment add KV-6 --attachment <file> --content "..."
+Done                → delegora issue status KV-6 done
+Can't go on         → comment what is missing, then delegora issue status KV-6 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 1 / analyse / analyst / TaskDescription ===
+Với mỗi văn bản, xác định dòng nào đổi, dòng nào thêm, dòng nào rút, và kỹ năng, cổng, thẻ việc, routine nào phụ thuộc vào dòng đó. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `analyst` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-6 · watcher: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## Rework (round 2)
+The previous round was rejected. Read what these tasks found and fix it:
+- KV-5 · basis_gate
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 1 / analyse / analyst / FlowTaskBrief ===
+This issue is the task "analyst" (Xác định dòng sổ bị ảnh hưởng) of the request KV-1, run by the workflow flow_pack_maintenance at the step Analyse. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-6 · watcher
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+This is round 2: the previous round was rejected by these gates. Read what they found:
+- KV-5 · basis_gate
+
+Your moves:
+Attach your output  → delegora issue comment add KV-7 --attachment <file> --content "..."
+Done                → delegora issue status KV-7 done
+Can't go on         → comment what is missing, then delegora issue status KV-7 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 1 / draft / drafter / TaskDescription ===
+Sửa rows.json và version của sổ, đặt changed_in cho dòng đổi, chạy pnpm catalog:check và pnpm catalog:build, rồi mở pull request vào catalog/. Không merge pull request. Chỉ dùng nguồn chính thức được ghi trên sổ quy định và các tệp đính kèm của request. Đính kèm kết quả vào comment cuối của sub-issue. Không merge, không phát hành, không bật gói cho người dùng. Thiếu nguồn không đọc được thì đây là điểm dừng 1: nêu từng mục thiếu rồi báo task bị chặn.
+
+This issue is the task `drafter` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-7 · analyst: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## Rework (round 2)
+The previous round was rejected. Read what these tasks found and fix it:
+- KV-5 · basis_gate
+
+## How to finish
+`<id>` is the identifier of this issue.
+1. Attach your output as a file: `delegora issue comment add <id> --attachment <file> --content "..."`.
+- Done: `delegora issue status <id> done`.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue before you attached a file to it.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 1 / draft / drafter / FlowTaskBrief ===
+This issue is the task "drafter" (Soạn thay đổi sổ và mở pull request) of the request KV-1, run by the workflow flow_pack_maintenance at the step Draft. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-7 · analyst
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+This is round 2: the previous round was rejected by these gates. Read what they found:
+- KV-5 · basis_gate
+
+Your moves:
+Attach your output  → delegora issue comment add KV-8 --attachment <file> --content "..."
+Done                → delegora issue status KV-8 done
+Can't go on         → comment what is missing, then delegora issue status KV-8 blocked --outcome blocked
+
+The server refuses:
+- closing this issue before you attached a file to it;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== round 1 / gate / basis_gate / TaskDescription ===
+Soát căn cứ, ngày và mã của từng dòng đổi trong pull request so với nguồn của nó. Chỉ đọc, không sửa gì. Dòng đầu của comment là `VERDICT: QUA` hoặc `VERDICT: CHẶN`, theo sau là bảng lỗi có mã dòng. Sau đó đóng task với outcome tương ứng (approved hoặc rejected). Không mở được nguồn là một lỗi, không phải lý do để đạt.
+
+This issue is the task `basis_gate` of the request KV-1. Read the request first; do only this task.
+
+## Inputs
+- KV-8 · drafter: the files attached to it (download one with `delegora attachment download <attachment-id>`).
+Judge the attached files only. Do not rely on the comments of whoever wrote them.
+
+## Rework (round 2)
+The previous round was rejected. Read what these tasks found and fix it:
+- KV-5 · basis_gate
+
+## How to finish
+`<id>` is the identifier of this issue.
+- Pass: `delegora issue status <id> done --outcome approved`.
+- Fail: `delegora issue status <id> done --outcome rejected`, after a comment that lists each finding.
+- You cannot go on (missing input or grounds): `delegora issue status <id> blocked --outcome blocked`, after a comment that says what is missing.
+
+## What the server refuses
+- Closing this issue without `--outcome approved` or `--outcome rejected`.
+- `--outcome blocked` with a done status, and any outcome other than `blocked` with a blocked status.
+- Moving the request itself or opening sub-issues under it: the request is run by the workflow.
+=== round 1 / gate / basis_gate / FlowTaskBrief ===
+This issue is the task "basis_gate" (Soát căn cứ từng dòng) of the request KV-1, run by the workflow flow_pack_maintenance at the step Gate. A server drives the workflow: do this task and nothing else.
+
+Your input is the files attached to these tasks (download one with `delegora attachment download <attachment-id>`):
+- KV-8 · drafter
+Work from the attached files. Do not rely on the comments of whoever wrote them.
+
+This is round 2: the previous round was rejected by these gates. Read what they found:
+- KV-5 · basis_gate
+
+Your moves:
+Pass                → delegora issue status KV-9 done --outcome approved
+Fail                → comment each finding, then delegora issue status KV-9 done --outcome rejected
+Can't go on         → comment what is missing, then delegora issue status KV-9 blocked --outcome blocked
+
+The server refuses:
+- closing this issue without --outcome approved or --outcome rejected;
+- --outcome blocked with a done status, and any other outcome with a blocked status;
+- any change of the status of the request, and sub-issues created under it.
+Do not run `delegora issue flow`: the lead of the squad does.
+=== lead / plan step / FlowLeadBrief ===
+KV-1 is run by the workflow flow_pack_maintenance and is at the step todo. A server moves it: you do not split the work and you do not hand it out.
+
+Plan it:
+1. Read the request and its attachments: `delegora issue get KV-1`.
+2. Run `delegora issue flow show KV-1` to see the state.
+3. Choose the switches and run `delegora issue flow plan KV-1`, for example `--switch customs_lookup=true`.
+4. If the request lacks what the work needs, report it instead: `delegora issue flow plan KV-1 --blocked --missing "<what>" --reason "<why>"`.
+
+Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
+The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
+=== lead / after the plan / FlowLeadBrief ===
+KV-1 is run by the workflow flow_pack_maintenance and is at the step Collect. A server moves it: you do not split the work and you do not hand it out.
+
+When you are woken, run `delegora issue flow advance KV-1`. It opens the tasks of the step, or moves the request on when they are all closed, and tells you what it waits for. It is safe to run again.
+
+Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
+The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
+=== lead / stop 1 / FlowLeadBrief ===
+KV-1 is run by the workflow flow_pack_maintenance and is at the step Collect. A server moves it: you do not split the work and you do not hand it out.
+
+The request has stopped and waits for a person (a member who manages the squad resumes it). There is nothing for you to run now.
+
+Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
+The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
+=== lead / stop 3 / FlowLeadBrief ===
+KV-1 is run by the workflow flow_pack_maintenance and is at the step Collect. A server moves it: you do not split the work and you do not hand it out.
+
+The request has stopped and waits for a person (a member who manages the squad resumes it). There is nothing for you to run now.
+
+Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
+The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
+=== lead / stalled / FlowLeadBrief ===
+KV-1 is run by the workflow flow_pack_maintenance and is at the step Collect. A server moves it: you do not split the work and you do not hand it out.
+
+The request has stopped and waits for a person (a member who manages the squad resumes it). There is nothing for you to run now.
+
+Do not create sub-issues under this request and do not set the status of the request: the server refuses both.
+The server sets the status of the request when it stops. It posts the stop comment (the headers "BLOCKED · stop 1", "BLOCKED · stop 3" and "IN REVIEW · stop 2") unless you already posted one for that stop. You may post the stop comment yourself, as your squad rules say; the request then gets exactly one.
+=== round 0 / message stop1 ===
+BLOCKED · stop 1 · thiếu căn cứ
+Thiếu:
+- the signed contract
+Lý do: The task did not report in time.
+Các task đã chạy:
+- KV-2 · watcher · done · -
+Cần từ bạn: gửi bổ sung đúng các mục trên rồi cho request chạy tiếp.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 0 / message stop2 ===
+IN REVIEW · stop 2 · trước khi ra khỏi workspace
+Các cổng soát và bàn giao đã QUA. Sản phẩm là bản nháp: chưa có gì được gửi, nộp, ký hay công bố.
+Các task:
+- KV-2 · watcher · done · -
+Việc bạn phải làm: đọc sản phẩm và các điểm cần quyết trong comment bàn giao, rồi tự thực hiện bên ngoài workspace. Xong thì chuyển request sang done.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 0 / message stop3 ===
+BLOCKED · stop 3 · hết 2 vòng sửa
+Vòng sửa đã dùng: 0/2
+Các task của bước cuối:
+- KV-2 · watcher · done · -
+Cần từ bạn: quyết định làm đổi bản nháp (dữ kiện, nguồn hoặc phê duyệt), rồi cho request chạy tiếp.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 0 / message stalled ===
+BLOCKED · stalled · request không tiến thêm được
+KV-1 dừng ở bước Collect.
+The task did not report in time.
+Các task:
+- KV-2 · watcher · done · -
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 0 / message human ===
+WAITING · Collect
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa) KV-1 waits for a person at Collect.
+- KV-2 · watcher · done · -
+=== round 1 / message stop1 ===
+BLOCKED · stop 1 · thiếu căn cứ
+Thiếu:
+- the signed contract
+Lý do: The task did not report in time.
+Các task đã chạy:
+- KV-6 · watcher · done · -
+Cần từ bạn: gửi bổ sung đúng các mục trên rồi cho request chạy tiếp.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 1 / message stop2 ===
+IN REVIEW · stop 2 · trước khi ra khỏi workspace
+Các cổng soát và bàn giao đã QUA. Sản phẩm là bản nháp: chưa có gì được gửi, nộp, ký hay công bố.
+Các task:
+- KV-6 · watcher · done · -
+Việc bạn phải làm: đọc sản phẩm và các điểm cần quyết trong comment bàn giao, rồi tự thực hiện bên ngoài workspace. Xong thì chuyển request sang done.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 1 / message stop3 ===
+BLOCKED · stop 3 · hết 2 vòng sửa
+Vòng sửa đã dùng: 1/2
+Các task của bước cuối:
+- KV-6 · watcher · done · -
+Cần từ bạn: quyết định làm đổi bản nháp (dữ kiện, nguồn hoặc phê duyệt), rồi cho request chạy tiếp.
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 1 / message stalled ===
+BLOCKED · stalled · request không tiến thêm được
+KV-1 dừng ở bước Collect.
+The task did not report in time.
+Các task:
+- KV-6 · watcher · done · -
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa)
+=== round 1 / message human ===
+WAITING · Collect
+[@Requester](mention://member/00000000-0000-4000-8000-0000000000aa) KV-1 waits for a person at Collect.
+- KV-6 · watcher · done · -

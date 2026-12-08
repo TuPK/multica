@@ -1,0 +1,4 @@
+{
+  "title": "Maintenance des packs",
+  "description": "Tient à jour le registre d'un pack métier : suit ses sources officielles, rédige les lignes modifiées et ouvre une pull request pour relecture. Ne fusionne ni ne publie jamais."
+}

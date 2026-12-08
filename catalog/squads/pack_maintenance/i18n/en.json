@@ -1,0 +1,4 @@
+{
+  "title": "Pack Maintenance",
+  "description": "Keeps a profession pack's register current: watches its official sources, drafts the rows that change, and opens a pull request for review. Never merges or releases."
+}
