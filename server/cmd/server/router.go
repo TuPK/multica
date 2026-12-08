@@ -2994,6 +2994,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 			if handler.TestRoutesEnabled() {
 				r.Post("/api/test/retro/evaluate", h.EvaluateRetrosForTest)
 				r.Post("/api/test/durable/jobs", h.RunDurableJobsForTest)
+				registerForkTestRoutes(r, h) // fork: router_fork.go
 			}
 
 			// Fork-owned workspace routes (router_fork.go): knowledge, pipeline, goals, company, governance, hub.

@@ -364,6 +364,12 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	r.With(handler.RequireHumanActor, middleware.RequireWorkspaceRole(queries, "owner", "admin")).Post("/api/attestations/issue", h.IssueAttestation)
 }
 
+// registerForkTestRoutes mounts the profession-pack test route (handler/test_routes_packs_fork.go). The caller registers
+// it only when DELEGORA_TEST_ROUTES=1 outside production, as it does the other test routes.
+func registerForkTestRoutes(r chi.Router, h *handler.Handler) {
+	r.Post("/api/test/regulations/publish", h.PublishRegulationsForTest)
+}
+
 // registerForkPublicRoutes mounts the attestation routes that need no session (durable spec 13.2):
 // the published keys, and verification, which verifyLimit rate limits. It also sets the
 // attestation service from the environment. The signing key is DELEGORA_ATTESTATION_KEY (D28); a

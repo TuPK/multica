@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -132,9 +133,25 @@ var (
 	regulationsData map[string]Regulation
 )
 
+// regulationsOverride replaces the catalog's registers. Only the test route of a server started with
+// DELEGORA_TEST_ROUTES=1 sets it (the profession-pack E2E publishes fake registers through it); production never does.
+var regulationsOverride atomic.Pointer[map[string]Regulation]
+
+// SetRegulationsOverride serves regs in place of the catalog's registers; nil restores the catalog.
+func SetRegulationsOverride(regs map[string]Regulation) {
+	if regs == nil {
+		regulationsOverride.Store(nil)
+		return
+	}
+	regulationsOverride.Store(&regs)
+}
+
 // Regulations reads the registers the catalog builds, once. A catalog that is not built, or a file that does not
 // parse, gives none; the build check catches the file.
 func Regulations() map[string]Regulation {
+	if o := regulationsOverride.Load(); o != nil {
+		return *o
+	}
 	regulationsOnce.Do(func() {
 		var err error
 		regulationsData, err = LoadRegulations(catalog.RegulationsJSON())
