@@ -95,42 +95,21 @@ func issueStatus(t *testing.T, issueID string) string {
 	return status
 }
 
-func TestSignoffRefusesAgentsGuestsAndMembersWithoutTheRightCredential(t *testing.T) {
+// TestDoneRequiresSignoff: the squad's agent and a member without a credential are refused; a credentialed member completes the
+// work, and the completion is recorded with its governance entry and label comment.
+func TestDoneRequiresSignoff(t *testing.T) {
 	env := setupSignoffTest(t)
-	yesterday := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")
-
-	holdCredential(t, env.signer, service.CredentialKindAccountant, nil)
-	holdCredential(t, env.guest, service.CredentialKindTaxAgent, nil)
-
-	cases := []struct {
-		name string
-		resp func() *testutil.Response
-	}{
-		{"the squad's agent", func() *testutil.Response { return moveAs(t, testUserID, env.issue, "done", env.agent) }},
-		{"a member with no credential", func() *testutil.Response { return moveAs(t, env.plain, env.issue, "done", "") }},
-		{"a member with another kind", func() *testutil.Response { return moveAs(t, env.signer, env.issue, "done", "") }},
-		{"a guest with the right kind", func() *testutil.Response { return moveAs(t, env.guest, env.issue, "done", "") }},
+	if code := moveAs(t, testUserID, env.issue, "done", env.agent).Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
+		t.Fatalf("agent refused with code %v, want signoff_required", code)
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if code := tc.resp().Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
-				t.Fatalf("code = %v, want signoff_required", code)
-			}
-		})
+	if code := moveAs(t, env.plain, env.issue, "done", "").Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
+		t.Fatalf("member without a credential refused with code %v, want signoff_required", code)
 	}
 	if got := issueStatus(t, env.issue); got != "in_progress" {
 		t.Fatalf("refused moves left the issue %q, want in_progress", got)
 	}
 
-	// An expired credential of the right kind is refused too.
-	holdCredential(t, env.plain, service.CredentialKindTaxAgent, yesterday)
-	moveAs(t, env.plain, env.issue, "done", "").Want(http.StatusForbidden)
-}
-
-func TestSignoffLetsTheCredentialedMemberCompleteAndRecordsIt(t *testing.T) {
-	env := setupSignoffTest(t)
 	holdCredential(t, env.signer, service.CredentialKindTaxAgent, nil)
-
 	moveAs(t, env.signer, env.issue, "done", "").Want(http.StatusOK)
 	if got := issueStatus(t, env.issue); got != "done" {
 		t.Fatalf("status = %q, want done", got)
@@ -150,45 +129,40 @@ func TestSignoffLetsTheCredentialedMemberCompleteAndRecordsIt(t *testing.T) {
 	}
 }
 
-func TestSignoffRecordsTheSignerAsActor(t *testing.T) {
+// TestWrongKindRefused: a credential of another kind does not sign a move the squad's kind requires.
+func TestWrongKindRefused(t *testing.T) {
 	env := setupSignoffTest(t)
-	holdCredential(t, env.signer, service.CredentialKindTaxAgent, nil)
-	moveAs(t, env.signer, env.issue, "done", "").Want(http.StatusOK)
-	var actor string
-	dbfx.QueryRow(t, `SELECT actor_id::text FROM governance_event WHERE workspace_id = $1 AND kind = 'signoff' AND subject_id = $2`, testWorkspaceID, env.issue).Scan(&actor)
-	if actor != env.signer {
-		t.Fatalf("governance actor = %s, want the signer %s", actor, env.signer)
+	holdCredential(t, env.signer, service.CredentialKindAccountant, nil)
+	if code := moveAs(t, env.signer, env.issue, "done", "").Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
+		t.Fatalf("code = %v, want signoff_required", code)
 	}
 }
 
-func TestSignoffLabelOmitsTheRegisterWhenTheSquadHasNone(t *testing.T) {
+// TestExpiredCredentialRefused: a credential of the right kind that ended yesterday does not sign.
+func TestExpiredCredentialRefused(t *testing.T) {
 	env := setupSignoffTest(t)
-	holdCredential(t, env.signer, service.CredentialKindTaxAgent, nil)
-	leader := dbfx.Agent(t, "plain leader", dbfx.Runtime(t, "plain runtime"))
-	squad := dbfx.Squad(t, "plain squad", leader, testutil.Cols{"template_key": "tst_plain"})
-	issue := dbfx.Issue(t, "plain issue", testutil.Cols{"assignee_type": "squad", "assignee_id": squad, "status": "in_progress"})
-	moveAs(t, env.signer, issue, "done", "").Want(http.StatusOK)
-	var label string
-	dbfx.QueryRow(t, `SELECT content FROM comment WHERE issue_id = $1 AND author_type = 'system' ORDER BY created_at DESC LIMIT 1`, issue).Scan(&label)
-	if strings.Contains(label, "Sổ quy định") {
-		t.Fatalf("a squad with no register must not name one: %q", label)
-	}
-	if !strings.Contains(label, "đã soát và hoàn tất bởi signoff signer, đại lý thuế.") {
-		t.Fatalf("label %q lacks the signer and kind", label)
+	yesterday := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")
+	holdCredential(t, env.signer, service.CredentialKindTaxAgent, yesterday)
+	if code := moveAs(t, env.signer, env.issue, "done", "").Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
+		t.Fatalf("code = %v, want signoff_required", code)
 	}
 }
 
-func TestSignoffLeavesCancelAndOtherSquadsAlone(t *testing.T) {
+// TestGuestCannotSignoff: a guest holds the right credential and still cannot complete the work. The guest reaches the
+// issue through its project, the only way a guest sees an issue.
+func TestGuestCannotSignoff(t *testing.T) {
 	env := setupSignoffTest(t)
-	moveAs(t, env.plain, env.issue, "cancelled", "").Want(http.StatusOK)
-
-	otherLeader := dbfx.Agent(t, "unsigned leader", dbfx.Runtime(t, "unsigned runtime"))
-	other := dbfx.Squad(t, "unsigned squad", otherLeader, testutil.Cols{"template_key": "tst_unsigned"})
-	unsigned := dbfx.Issue(t, "unsigned issue", testutil.Cols{"assignee_type": "squad", "assignee_id": other, "status": "in_progress"})
-	moveAs(t, env.plain, unsigned, "done", "").Want(http.StatusOK)
+	holdCredential(t, env.guest, service.CredentialKindTaxAgent, nil)
+	if code := moveAs(t, env.guest, env.issue, "done", "").Want(http.StatusForbidden).Map()["code"]; code != "signoff_required" {
+		t.Fatalf("code = %v, want signoff_required", code)
+	}
+	if got := issueStatus(t, env.issue); got != "in_progress" {
+		t.Fatalf("a refused guest left the issue %q", got)
+	}
 }
 
-func TestSignoffBatchMoveNeedsTheCredential(t *testing.T) {
+// TestBatchDoneRequiresSignoff: the batch update runs the same check, refuses the whole batch, and passes for a credentialed member.
+func TestBatchDoneRequiresSignoff(t *testing.T) {
 	env := setupSignoffTest(t)
 	batch := func(asUser string) *testutil.Response {
 		req := newRequestAs(asUser, http.MethodPost, "/api/issues/batch-update", map[string]any{
@@ -210,8 +184,57 @@ func TestSignoffBatchMoveNeedsTheCredential(t *testing.T) {
 	}
 }
 
-func TestSignoffOffWhenProfessionPacksIsOff(t *testing.T) {
+// TestCancelNeedsNoSignoff: moving a sign-off squad's issue to cancelled is not a completion and passes for anyone who may edit it.
+func TestCancelNeedsNoSignoff(t *testing.T) {
+	env := setupSignoffTest(t)
+	moveAs(t, env.plain, env.issue, "cancelled", "").Want(http.StatusOK)
+	if got := issueStatus(t, env.issue); got != "cancelled" {
+		t.Fatalf("status = %q, want cancelled", got)
+	}
+}
+
+// TestOtherSquadUnaffected: an issue of a squad whose template signs nothing completes without a credential.
+func TestOtherSquadUnaffected(t *testing.T) {
+	env := setupSignoffTest(t)
+	otherLeader := dbfx.Agent(t, "unsigned leader", dbfx.Runtime(t, "unsigned runtime"))
+	other := dbfx.Squad(t, "unsigned squad", otherLeader, testutil.Cols{"template_key": "tst_unsigned"})
+	unsigned := dbfx.Issue(t, "unsigned issue", testutil.Cols{"assignee_type": "squad", "assignee_id": other, "status": "in_progress"})
+	moveAs(t, env.plain, unsigned, "done", "").Want(http.StatusOK)
+}
+
+// TestNoSignoffWhenFlagOff: with profession_packs off, the sign-off rule does not apply.
+func TestNoSignoffWhenFlagOff(t *testing.T) {
 	env := setupSignoffTest(t)
 	testHandler.FeatureFlags = regulationFlags(false)
 	moveAs(t, env.plain, env.issue, "done", "").Want(http.StatusOK)
+}
+
+// TestSignerIsTransitionActor: the governance entry names the member who made the move.
+func TestSignerIsTransitionActor(t *testing.T) {
+	env := setupSignoffTest(t)
+	holdCredential(t, env.signer, service.CredentialKindTaxAgent, nil)
+	moveAs(t, env.signer, env.issue, "done", "").Want(http.StatusOK)
+	var actor string
+	dbfx.QueryRow(t, `SELECT actor_id::text FROM governance_event WHERE workspace_id = $1 AND kind = 'signoff' AND subject_id = $2`, testWorkspaceID, env.issue).Scan(&actor)
+	if actor != env.signer {
+		t.Fatalf("governance actor = %s, want the signer %s", actor, env.signer)
+	}
+}
+
+// TestLabelWithoutRegulation: a sign-off squad with no register gets a label that names no register.
+func TestLabelWithoutRegulation(t *testing.T) {
+	env := setupSignoffTest(t)
+	holdCredential(t, env.signer, service.CredentialKindTaxAgent, nil)
+	leader := dbfx.Agent(t, "plain leader", dbfx.Runtime(t, "plain runtime"))
+	squad := dbfx.Squad(t, "plain squad", leader, testutil.Cols{"template_key": "tst_plain"})
+	issue := dbfx.Issue(t, "plain issue", testutil.Cols{"assignee_type": "squad", "assignee_id": squad, "status": "in_progress"})
+	moveAs(t, env.signer, issue, "done", "").Want(http.StatusOK)
+	var label string
+	dbfx.QueryRow(t, `SELECT content FROM comment WHERE issue_id = $1 AND author_type = 'system' ORDER BY created_at DESC LIMIT 1`, issue).Scan(&label)
+	if strings.Contains(label, "Sổ quy định") {
+		t.Fatalf("a squad with no register must not name one: %q", label)
+	}
+	if !strings.Contains(label, "đã soát và hoàn tất bởi signoff signer, đại lý thuế.") {
+		t.Fatalf("label %q lacks the signer and kind", label)
+	}
 }
