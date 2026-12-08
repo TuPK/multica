@@ -97,6 +97,8 @@ var corsAllowedHeaders = []string{
 	"X-Client-Version",
 	"X-Client-OS",
 	"X-Client-Capabilities",
+	// The decision time of an intent approve, reject or batch approve (durable spec 7.2).
+	"X-Attention-Opened-At",
 	// Sent by the host page when it relays a plugin surface's Action API call.
 	"X-Multica-Plugin-Installation",
 }

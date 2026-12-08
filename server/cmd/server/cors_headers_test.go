@@ -37,6 +37,25 @@ func TestRouterCORSContract(t *testing.T) {
 		}
 	})
 
+	// The approve, reject and batch-approve calls of an intent send X-Attention-Opened-At (durable
+	// spec 7.2). A browser that fails the preflight never sends the POST, so the decision is lost.
+	t.Run("preflight accepts the decision time header", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodOptions, "/api/intents/approve-batch", nil)
+		req.Header.Set("Origin", origin)
+		req.Header.Set("Access-Control-Request-Method", http.MethodPost)
+		req.Header.Set("Access-Control-Request-Headers", "Authorization, Content-Type, X-Attention-Opened-At")
+		rec := httptest.NewRecorder()
+
+		router.ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusOK {
+			t.Fatalf("preflight status = %d, want %d", rec.Code, http.StatusOK)
+		}
+		if !headerListContains(rec.Header().Get("Access-Control-Allow-Headers"), "X-Attention-Opened-At") {
+			t.Errorf("Access-Control-Allow-Headers = %q, missing %q", rec.Header().Get("Access-Control-Allow-Headers"), "X-Attention-Opened-At")
+		}
+	})
+
 	t.Run("browser can read truncation signals", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/health", nil)
 		req.Header.Set("Origin", origin)
