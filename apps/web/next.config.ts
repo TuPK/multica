@@ -40,6 +40,9 @@ const allowedDevOrigins = process.env.CORS_ALLOWED_ORIGINS
 
 const nextConfig: NextConfig = {
   ...(process.env.STANDALONE === "true" ? { output: "standalone" as const } : {}),
+  // A second dev server in this checkout (the isolated profession-pack E2E stack, e2e/profession-packs-stack.sh) builds
+  // into its own directory; next dev refuses to share one with a running server.
+  ...(process.env.DELEGORA_WEB_DIST_DIR ? { distDir: process.env.DELEGORA_WEB_DIST_DIR } : {}),
   // Otherwise `next dev` writes a generic apps/web/AGENTS.md; agent guidance
   // lives in the root AGENTS.md.
   agentRules: false,
