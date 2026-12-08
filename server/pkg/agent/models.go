@@ -2066,6 +2066,8 @@ func discoverKiroModels(ctx context.Context, runtimeCmd Command) ([]Model, error
 	return discoverACPModels(ctx, runtimeCmd, kiroDiscoveryProvider())
 }
 
+const kiroDiscoveryTimeout = 40 * time.Second
+
 // kiroDiscoveryProvider launches discovery with the runtime's trust flag. Without
 // it kiro-cli rejects the per-model effort request (`_kiro.dev/commands/options`),
 // so effort metadata is lost.
@@ -2077,6 +2079,9 @@ func kiroDiscoveryProvider() acpDiscoveryProvider {
 		acpArgs:      []string{"acp", "--trust-all-tools"},
 		annotate:     annotateKiroConfigOptionThinking,
 		enrich:       enrichKiroModelThinking,
+		// session/new alone can take 25s on a loaded host, and the effort
+		// request has to fit after it.
+		timeout: kiroDiscoveryTimeout,
 	}
 }
 
@@ -2181,7 +2186,7 @@ type acpDiscoveryProvider struct {
 	annotate func([]Model, json.RawMessage)
 	// enrich reads provider-specific metadata through the same discovery
 	// session when session/new does not include model capabilities.
-	enrich func(context.Context, acpRequestFn, []Model, json.RawMessage)
+	enrich func(context.Context, acpRequestFn, []Model, json.RawMessage) error
 	// probeModelEffort switches the throwaway session onto each non-current
 	// model to read that model's own effort catalog; see probeACPModelEffort.
 	probeModelEffort bool
@@ -2431,9 +2436,11 @@ func discoverACPModels(ctx context.Context, runtimeCmd Command, p acpDiscoveryPr
 		p.annotate(models, sessionResult)
 	}
 	if p.enrich != nil {
-		p.enrich(runCtx, func(_ context.Context, method string, params any) (json.RawMessage, error) {
+		if err := p.enrich(runCtx, func(_ context.Context, method string, params any) (json.RawMessage, error) {
 			return requestACP(method, params)
-		}, models, sessionResult)
+		}, models, sessionResult); err != nil {
+			return models, err
+		}
 	}
 	if p.probeModelEffort {
 		probeIncomplete := false

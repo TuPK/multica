@@ -3,29 +3,45 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"strings"
 )
 
 // Kiro CLI v2 exposes reasoning metadata through the same model options
 // extension its TUI uses, rather than ACP configOptions. Observed on 2.34.0.
-func enrichKiroModelThinking(ctx context.Context, request acpRequestFn, models []Model, session json.RawMessage) {
+//
+// It returns errACPEffortDiscoveryIncomplete when the request failed and no
+// other source described any model: the capabilities are unknown, not absent.
+func enrichKiroModelThinking(ctx context.Context, request acpRequestFn, models []Model, session json.RawMessage) error {
 	sessionID := extractACPSessionID(session)
 	if sessionID == "" {
-		return
+		return nil
 	}
 	raw, err := request(ctx, "_kiro.dev/commands/options", map[string]any{
 		"sessionId": sessionID,
 		"command":   "model",
 	})
 	if err != nil {
-		return
+		slog.Warn("kiro model effort request failed", "error", err)
+		// -32601 is an older CLI without the method, which has no effort dial.
+		var rpcErr *acpRPCError
+		if errors.As(err, &rpcErr) && rpcErr.Code == -32601 {
+			return nil
+		}
+		for _, m := range models {
+			if m.Thinking != nil {
+				return nil
+			}
+		}
+		return errACPEffortDiscoveryIncomplete
 	}
 	thinking, err := parseKiroModelThinking(raw)
 	if err != nil {
-		return
+		return nil
 	}
 	applyKiroThinking(models, thinking)
+	return nil
 }
 
 // Kiro 3.8 answers session/new with the model catalog under configOptions and

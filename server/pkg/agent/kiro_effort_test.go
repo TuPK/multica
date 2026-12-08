@@ -411,3 +411,45 @@ func TestKiroBackendAppliesEffortBeforePrompt(t *testing.T) {
 		})
 	}
 }
+
+// A failed effort request says nothing about the models. The catalog must stay
+// unverified so the daemon keeps the saved level instead of dropping it.
+func TestListModelsKiroFailedEffortRequestIsUnverified(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake CLI is a shell script")
+	}
+	t.Parallel()
+	for name, reply := range map[string]string{
+		"request error": `printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"Internal error"}}\n' "$id"`,
+		"process exits": `exit 1`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			script := `#!/bin/sh
+while IFS= read -r line; do
+  id=$(printf '%s' "$line" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+  case "$line" in
+    *'"method":"initialize"'*)
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":1}}\n' "$id" ;;
+    *'"method":"session/new"'*)
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"sessionId":"discovery","models":{"currentModelId":"auto","availableModels":[{"modelId":"auto"},{"modelId":"claude-haiku-5.5"}]}}}\n' "$id" ;;
+    *'"method":"_kiro.dev/commands/options"'*)
+      ` + reply + ` ;;
+  esac
+done
+`
+			fake := filepath.Join(t.TempDir(), "kiro-cli")
+			writeTestExecutable(t, fake, []byte(script))
+			catalog, err := ListModels(context.Background(), "kiro", Command{Path: fake})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(catalog.Models) != 2 || catalog.Verified() || !catalog.EffortDiscoveryIncomplete {
+				t.Fatalf("catalog = %+v, want two models with incomplete effort discovery", catalog)
+			}
+			check, err := CheckThinkingLevelWith(func() (Catalog, error) { return catalog, nil }, "kiro", "claude-haiku-5.5", "high")
+			if err == nil {
+				t.Fatalf("check = %+v, want an unverified error so the level passes through", check)
+			}
+		})
+	}
+}
