@@ -3028,6 +3028,46 @@
           "path": "packages/core/packs/visibility.fork.ts"
         }
       ]
+    },
+    {
+      "id": "file:e2e/profession-packs-stack.sh",
+      "why": "Profession packs E2E stack (plan V1): the isolated database, backend and frontend the E2E runs against. Deleting it in a merge drops the way to run the E2E.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/profession-packs-stack.sh"
+        }
+      ]
+    },
+    {
+      "id": "file:e2e/profession-packs.spec.ts",
+      "why": "Profession packs E2E (plan V1): sign-off, register watch and handover sheet end to end. Deleting it in a merge drops those checks.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/profession-packs.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/flow_signoff_fork.go",
+      "why": "Profession packs: a flow cannot move a signed squad's request into done without a confirmed credential (spec 7.2). Deleting it in a merge reopens that bypass.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/flow_signoff_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/test_routes_packs_fork.go",
+      "why": "Profession packs test route: publishes fake registers for the E2E, only with DELEGORA_TEST_ROUTES=1. Deleting it in a merge drops the E2E's register seam.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/test_routes_packs_fork.go"
+        }
+      ]
     }
   ]
 }

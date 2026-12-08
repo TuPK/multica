@@ -3530,6 +3530,50 @@
          "pattern": "writeErrorCode\\(w,\\s+http\\.StatusForbidden,\\s+accountPendingApprovalCode,\\s+ErrAccountPendingApproval\\.Error\\(\\)\\)"
        }
      ]
+   },
+   {
+     "id": "inline:server/internal/handler/flow_engine.go",
+     "why": "Profession packs: a flow's routed move of a signed request into done passes the sign-off gate (flow_signoff_fork.go). A failure means a merge dropped the gate.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/internal/handler/flow_engine.go",
+         "pattern": "\\bflowSignoffGate\\(ctx, run\\.issue, to\\)"
+       }
+     ]
+   },
+   {
+     "id": "inline:server/internal/handler/flow_engine_ops.go",
+     "why": "Profession packs: a resumed flow step that moves a signed request into done passes the sign-off gate (flow_signoff_fork.go). A failure means a merge dropped the gate.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/internal/handler/flow_engine_ops.go",
+         "pattern": "\\bflowSignoffGate\\(ctx, run\\.issue, run\\.stepStatus\\(\\)\\)"
+       }
+     ]
+   },
+   {
+     "id": "inline:server/cmd/server/router.go",
+     "why": "Profession packs: the test-only regulation publish route is mounted only with DELEGORA_TEST_ROUTES=1 (router_fork.go). A failure means a merge dropped the mount.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/cmd/server/router.go",
+         "pattern": "\\bregisterForkTestRoutes\\(r, h\\)"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/web/next.config.ts",
+     "why": "Profession packs E2E: the isolated stack builds into its own Next directory (e2e/profession-packs-stack.sh). A failure means a merge dropped the setting.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/web/next.config.ts",
+         "pattern": "DELEGORA_WEB_DIST_DIR"
+       }
+     ]
    }
  ]
 }
