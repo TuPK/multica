@@ -1,0 +1,14 @@
+{
+  "title": "Chuẩn bị số liệu kỳ kê khai",
+  "description": "Bản nháp để bạn đọc; không nộp hay gửi gì. Đừng nhập số định danh, số tài khoản hay thông tin cá nhân của chủ hộ.",
+  "issueTitle": "Số liệu kỳ kê khai: {{period}}",
+  "issueBody": "Chuẩn bị số liệu kê khai của hộ kinh doanh cho kỳ {{period}}.\n- Ngành nghề kinh doanh: {{activity}}\n\nChứng từ của kỳ nằm trong tệp đính kèm. Đội không nộp, không gửi và không ký gì.",
+  "fields": {
+    "period": {
+      "label": "Kỳ kê khai"
+    },
+    "activity": {
+      "label": "Ngành nghề kinh doanh"
+    }
+  }
+}

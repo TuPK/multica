@@ -1,0 +1,44 @@
+{
+  "order": 36,
+  "templateId": "kv_household_tax",
+  "trade": "ke-toan",
+  "name": "Household business tax (Thuế hộ kinh doanh)",
+  "agents": {
+    "lap-ke-hoach-dieu-phoi": {
+      "role": "hkd_lead",
+      "kind": "kv_lead"
+    },
+    "gom-chung-tu-ke-toan": {
+      "role": "hkd_collector",
+      "kind": "kv_collector"
+    },
+    "lap-so-lieu-doi-chieu": {
+      "role": "hkd_reconciler",
+      "kind": "kv_drafter"
+    },
+    "soan-ho-so-thue": {
+      "role": "hkd_drafter",
+      "kind": "kv_drafter"
+    },
+    "soat-so-lieu": {
+      "role": "hkd_numbers_gate",
+      "kind": "kv_gate"
+    },
+    "soat-tuan-thu-thue": {
+      "role": "hkd_rules_gate",
+      "kind": "kv_gate"
+    },
+    "kiem-dinh-ban-giao": {
+      "role": "hkd_handover",
+      "kind": "kv_handover"
+    }
+  },
+  "builtinSkills": [],
+  "leaderSkills": [
+    "kv-squad-lead",
+    "kv-company-profile"
+  ],
+  "roleSkills": {},
+  "promoted": [],
+  "deferredSkills": []
+}

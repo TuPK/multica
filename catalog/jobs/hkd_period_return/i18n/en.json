@@ -1,0 +1,14 @@
+{
+  "title": "Prepare a period's figures",
+  "description": "A draft for you to read; nothing is filed or sent. Do not enter identity numbers, account numbers or personal details of the owner.",
+  "issueTitle": "Period figures: {{period}}",
+  "issueBody": "Prepare the household business's figures for the period {{period}}.\n- Business activity: {{activity}}\n\nThe vouchers for the period are attached. Nothing is filed, sent or signed by the squad.",
+  "fields": {
+    "period": {
+      "label": "Period"
+    },
+    "activity": {
+      "label": "Business activity"
+    }
+  }
+}

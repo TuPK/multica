@@ -14,11 +14,11 @@ import (
 // Trade was fixed for (O2 and O5): a collect task that makes a file requires an attachment, and a gate
 // tells a blocked verdict (stop 1, grounds missing) apart from a rejected one (rework).
 
-// kitVietFlowIDs lists the 21 squad flows. A new squad flow is added here.
+// kitVietFlowIDs lists the 22 squad flows. A new squad flow is added here.
 var kitVietFlowIDs = []string{
 	"flow_kv_academic", "flow_kv_accounting", "flow_kv_admin", "flow_kv_b2b", "flow_kv_banking",
 	"flow_kv_construction", "flow_kv_ecom", "flow_kv_education", "flow_kv_factory", "flow_kv_fnb",
-	"flow_kv_health", "flow_kv_hospitality", "flow_kv_insurance", "flow_kv_legal", "flow_kv_marketing",
+	"flow_kv_health", "flow_kv_hospitality", "flow_kv_household_tax", "flow_kv_insurance", "flow_kv_legal", "flow_kv_marketing",
 	"flow_kv_officeops", "flow_kv_pr", "flow_kv_realestate", "flow_kv_talent", "flow_kv_teaching",
 	"flow_kv_trade",
 }

@@ -31,7 +31,7 @@ export interface CatalogJob {
   id: string;
   version: string;
   order: number;
-  profession: "teacher" | "real_estate";
+  profession: "teacher" | "real_estate" | "household_tax";
   /** The id of the squad in the catalog that takes the issue. */
   squad: string;
   /** The values the issue asks the squad's workflow to set. */

@@ -6,6 +6,9 @@ import { Loader2 } from "@delegora/ui/icons";
 import { useAuthStore } from "@delegora/core/auth";
 import { catalogText } from "@delegora/core/catalog";
 import { useWorkspaceId } from "@delegora/core/hooks";
+import { useFeatureEnabled } from "@delegora/core/config";
+import { PROFESSION_PACKS_FLAG } from "@delegora/core/feature-flags";
+import { visibleSquadTemplates } from "@delegora/core/packs/fork";
 import { recommendedSquadTemplates } from "@delegora/core/onboarding";
 import { useWorkspacePaths } from "@delegora/core/paths";
 import { isRuntimeUsableForUser, runtimeListOptions } from "@delegora/core/runtimes";
@@ -70,12 +73,13 @@ export function SquadQuickstartModal({
   const { data: agents = [] } = useQuery(agentListOptions(wsId));
 
   const recommendedIds = useMemo(() => recommendedSquadTemplates(userRole), [userRole]);
+  const packsEnabled = useFeatureEnabled(PROFESSION_PACKS_FLAG, false);
   const templateGroups = useMemo(() => {
     const baseGroups = TEMPLATE_GROUPS.map((group) => ({
       key: group.category as string,
       title: catalogText("collection", group.category, locale).title,
-      templates: group.templates,
-    }));
+      templates: visibleSquadTemplates(group.templates, packsEnabled),
+    })).filter((group) => group.templates.length > 0);
     if (recommendedIds.length === 0) return baseGroups;
 
     const recommendedSet = new Set<SquadTemplateId>(recommendedIds);
@@ -100,7 +104,7 @@ export function SquadQuickstartModal({
       },
       ...filteredBase,
     ];
-  }, [recommendedIds, locale, t]);
+  }, [recommendedIds, locale, t, packsEnabled]);
 
   const [templateId, setTemplateId] = useState<SquadTemplate["id"]>(
     () => recommendedIds[0] ?? SQUAD_TEMPLATES[0]!.id,

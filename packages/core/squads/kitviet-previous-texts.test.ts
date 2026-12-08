@@ -29,7 +29,8 @@ describe("the upgrade registry lists earlier texts of Kit Viet roles", () => {
 
 describe("gate texts from before the no-repeat VERDICT rule stay listed (drill KVM-75)", () => {
   it("every gate role has the text that stated the rule before the no-repeat rule", () => {
-    const gateKeys = KITVIET_SQUADS.flatMap((squad) => squad.roles.filter((role) => role.kind === "kv_gate").map((role) => role.key));
+    // The household tax squad was added after the drill, so its gates have no earlier text to list.
+    const gateKeys = KITVIET_SQUADS.filter((squad) => squad.pack !== "household_tax").flatMap((squad) => squad.roles.filter((role) => role.kind === "kv_gate").map((role) => role.key));
     expect(gateKeys.length).toBeGreaterThan(0);
     for (const key of gateKeys) {
       const previous = KITVIET_PREVIOUS_AGENT_INSTRUCTIONS[key] ?? [];

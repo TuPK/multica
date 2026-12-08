@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "kind": "squad",
+  "id": "kv_household_tax",
+  "version": "1.0.0",
+  "collection": "kitviet",
+  "order": 55,
+  "requires": [
+    {
+      "kind": "regulation",
+      "id": "vn_household_tax"
+    }
+  ],
+  "squad": {
+    "name": "Household business tax (Thuế hộ kinh doanh)",
+    "description": "Prepares a household business's period figures from its vouchers, figures computed by script, and the standard register. Files nothing; a credentialed member signs off.",
+    "floorName": null,
+    "leader": "hkd_lead",
+    "operatingReview": false,
+    "workflow": null,
+    "signoff": {
+      "credential": "tax_agent"
+    },
+    "roles": [
+      {
+        "key": "hkd_lead",
+        "description": "Leads household tax squads: plans the period, delegates the stages, checks each handover, and reports.",
+        "role": "Squad leader"
+      },
+      {
+        "key": "hkd_collector",
+        "description": "Lists the period's vouchers and sales records, and flags what is missing or unusual. Reads only.",
+        "role": "Voucher and record collection"
+      },
+      {
+        "key": "hkd_reconciler",
+        "description": "Reconciles sales records with invoices and bank statements, with every figure computed by script.",
+        "role": "Reconciliation and figures"
+      },
+      {
+        "key": "hkd_drafter",
+        "description": "Drafts the period's figures and the explanation for the person who files. Drafts only.",
+        "role": "Period figures and drafts"
+      },
+      {
+        "key": "hkd_numbers_gate",
+        "description": "Recomputes every figure in a draft against its source and returns the verdict. Writes no fixes.",
+        "role": "Figures check (gate)"
+      },
+      {
+        "key": "hkd_rules_gate",
+        "description": "Checks each legal value in a draft against the standard register rows valid on the period's last day. Writes no fixes.",
+        "role": "Register check (gate)"
+      },
+      {
+        "key": "hkd_handover",
+        "description": "Compares the finished pack with the lead's plan and each gate verdict, and lists what the person who files must decide and do.",
+        "role": "Handover check"
+      }
+    ],
+    "routines": [
+      {
+        "title": "Lịch kỳ kê khai",
+        "issueTitleTemplate": "Lịch kỳ kê khai, tuần {{date}}",
+        "cron": "0 8 * * 1",
+        "description": "Đọc Hồ sơ đơn vị của từng dự án và Sổ quy định chuẩn vn_household_tax. Liệt kê kỳ đang mở và hạn trong 30 ngày tới cho từng hộ, cùng đầu vào còn thiếu. Ghi ngày chạy ở dòng đầu. Thiếu lịch nghỉ thì ghi [chưa có lịch nghỉ], không tự lùi hạn.",
+        "startPaused": true
+      }
+    ],
+    "charter": {
+      "mission": "Prepare each household business's period figures and drafts for the person who files, with every legal value traced to the standard register.",
+      "responsibilities": [
+        {
+          "key": "collect",
+          "text": "List the period's vouchers and sales records, and flag what is missing before any figure is computed."
+        },
+        {
+          "key": "reconcile",
+          "text": "Reconcile sales records with invoices and bank statements, computing every figure with a script."
+        },
+        {
+          "key": "draft",
+          "text": "Prepare the period's figures and the explanation, using only legal values from the standard register."
+        },
+        {
+          "key": "gates",
+          "text": "Have independent gates recompute the figures and check the register rows before the pack is handed over."
+        },
+        {
+          "key": "routine",
+          "text": "The period calendar routine (Lịch kỳ kê khai) is created paused; the owner starts it once each project's profile is filled in."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "period_pack",
+          "kind": "issue",
+          "cadenceHint": "per period"
+        },
+        {
+          "key": "period_calendar",
+          "kind": "report",
+          "cadenceHint": "weekly"
+        }
+      ],
+      "boundaries": "Does not file returns, send anything, sign, pay or post to any tax system. Computes with a script, never by eye, and needs Bash and Python on the runtime. Nothing leaves the workspace: the person who files does that.",
+      "escalation": "Missing vouchers or a missing standard register row: block the issue; a gate still blocking after two rounds: hand over with the open lines.",
+      "intake": "Thu chứng từ, số liệu kỳ kê khai, hồ sơ hộ kinh doanh, đối chiếu doanh thu"
+    }
+  },
+  "adapter": {
+    "type": "kitviet"
+  }
+}

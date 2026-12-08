@@ -59,7 +59,8 @@ describe("a fix reruns every gate (D3)", () => {
 });
 
 describe("agents and squads made before this change can still be upgraded", () => {
-  const leads = KITVIET_SQUADS.flatMap((squad) => squad.roles.filter((role) => role.kind === "kv_lead").map((role) => role.key));
+  // The household tax squad was added after the flow change, so it has no earlier lead text to list.
+  const leads = KITVIET_SQUADS.filter((squad) => squad.pack !== "household_tax").flatMap((squad) => squad.roles.filter((role) => role.kind === "kv_lead").map((role) => role.key));
   const beforeFlow = (text: string) => text.includes("Your job: turn a request into sub-issues") && !text.includes(FLOW_SHOW);
 
   it("lists the earlier lead text of every squad", () => {

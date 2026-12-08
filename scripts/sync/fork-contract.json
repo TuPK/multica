@@ -3018,6 +3018,16 @@
           "path": "packages/views/packs/handover-panel.tsx"
         }
       ]
+    },
+    {
+      "id": "file:packages/core/packs/visibility.fork.ts",
+      "why": "Profession packs: lists of squads and job cards hide the templates a pack adds while profession_packs is off (spec 12). Deleting it in a merge shows those templates to every workspace.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/packs/visibility.fork.ts"
+        }
+      ]
     }
   ]
 }

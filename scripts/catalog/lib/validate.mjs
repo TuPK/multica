@@ -386,7 +386,7 @@ function validateSquad(entry, problems, context) {
 // A job card is a form of the simple interface (spec non-tech-experience 6.5): the fields a person fills in, the
 // squad that takes the issue, the workflow switches it asks for, and the title and body of the issue. Its text
 // is by locale, so a field's label and default sit in i18n/<locale>.json next to the issue templates.
-const PROFESSIONS = ["teacher", "real_estate"];
+const PROFESSIONS = ["teacher", "real_estate", "household_tax"];
 const FIELD_TYPES = ["text", "textarea"];
 const JOB_TEXT_KEYS = ["description", "fields", "issueBody", "issueTitle", "title"];
 const PLACEHOLDER = /\{\{([^{}]*)\}\}/g;

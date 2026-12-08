@@ -7,9 +7,10 @@ import { useAuthStore } from "@delegora/core/auth";
 import { DRAFT_NEW_SESSION, useChatStore } from "@delegora/core/chat";
 import { chatSessionsOptions } from "@delegora/core/chat/queries";
 import { useFeatureEnabled } from "@delegora/core/config";
-import { ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
+import { PROFESSION_PACKS_FLAG, ZALO_CHANNEL_FLAG } from "@delegora/core/feature-flags";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { DEFAULT_LOCALE, matchLocale } from "@delegora/core/i18n";
+import { visibleJobCards } from "@delegora/core/packs/fork";
 import { isMikaAgent, type QuestionnaireAnswers } from "@delegora/core/onboarding";
 import { useWorkspacePaths } from "@delegora/core/paths";
 import { runtimeListOptions } from "@delegora/core/runtimes";
@@ -90,6 +91,7 @@ export function HomePage() {
   const [mikaPrompt, setMikaPrompt] = useState("");
   const mikaInputRef = useRef<HTMLTextAreaElement>(null);
   const zaloEnabled = useFeatureEnabled(ZALO_CHANNEL_FLAG, false);
+  const packsEnabled = useFeatureEnabled(PROFESSION_PACKS_FLAG, false);
 
   const needsProfessionPicker = Boolean(user) && !storedRole && !roleSkipped && !pickedProfession;
   const activeProfession: PilotProfession = isPilotProfession(storedRole)
@@ -123,7 +125,10 @@ export function HomePage() {
     zaloQuery.data?.configured === true &&
     !hasActiveZalo;
 
-  const jobs = useMemo(() => jobsFor(activeProfession), [activeProfession]);
+  const jobs = useMemo(
+    () => visibleJobCards(jobsFor(activeProfession), packsEnabled),
+    [activeProfession, packsEnabled],
+  );
   const activeJob = useMemo(
     () => jobs.find((j) => j.id === activeJobId) ?? null,
     [jobs, activeJobId],

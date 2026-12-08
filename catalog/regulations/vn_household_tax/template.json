@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "regulation",
+  "id": "vn_household_tax",
+  "version": "1.0.0",
+  "status": "hidden",
+  "regulation": {
+    "jurisdiction": "VN",
+    "domain": "household_tax",
+    "as_of": "2026-12-08",
+    "maintainers": [
+      {
+        "role": "tax_agent",
+        "count": 2
+      }
+    ],
+    "sources": [
+      "https://vanban.chinhphu.vn/",
+      "https://www.gdt.gov.vn/"
+    ]
+  }
+}

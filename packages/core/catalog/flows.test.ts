@@ -16,7 +16,7 @@ function conditions(c: CatalogFlowCondition | null | undefined): CatalogFlowCond
 
 describe("the flows of the Kit Viet squads", () => {
   it("gives every Kit Viet squad exactly one flow", () => {
-    expect(KITVIET).toHaveLength(21);
+    expect(KITVIET).toHaveLength(22);
     for (const squad of KITVIET) {
       const flows = Object.values(CATALOG_FLOWS).filter((f) => f.squad === squad.id);
       expect(flows, squad.id).toHaveLength(1);
@@ -33,7 +33,7 @@ describe("the flows of the Kit Viet squads", () => {
   it("gives the route switch exactly the routes of the squad's table (spec 12.2)", () => {
     const routes: Record<string, string[]> = {
       kv_trade: [], kv_b2b: [], kv_admin: [], kv_marketing: [], kv_talent: [], kv_education: [], kv_officeops: [], kv_health: [],
-      kv_construction: [], kv_fnb: [], kv_banking: [],
+      kv_construction: [], kv_fnb: [], kv_banking: [], kv_household_tax: [],
       kv_pr: ["article_check", "release_qa"],
       kv_ecom: ["listing", "aftersale", "order_report"],
       kv_academic: ["chapter_draft", "chapter_review"],

@@ -407,7 +407,7 @@ describe("job build", () => {
   it("renders the jobs of the catalog in the shape the client reads", () => {
     const { entries } = load();
     const jobs = jobRecords(entries, LOCALES);
-    assert.deepEqual(jobs.map((j) => j.id).sort(), ["broker_listing", "broker_loan", "teacher_material", "teacher_parent_note", "teacher_test"]);
+    assert.deepEqual(jobs.map((j) => j.id).sort(), ["broker_listing", "broker_loan", "hkd_period_return", "teacher_material", "teacher_parent_note", "teacher_test"]);
     const test = jobs.find((j) => j.id === "teacher_test");
     assert.equal(test.squad, "kv_education");
     assert.deepEqual(test.fields.filter((f) => f.assumption).map((f) => f.key), ["matrix"]);

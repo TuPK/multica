@@ -1,0 +1,14 @@
+{
+  "title": "Preparar las cifras del periodo",
+  "description": "Un borrador para que lo leas; no se presenta ni envía nada. No introduzcas números de identidad, de cuenta ni datos personales del titular.",
+  "issueTitle": "Cifras del periodo: {{period}}",
+  "issueBody": "Prepara las cifras del negocio familiar para el periodo {{period}}.\n- Actividad del negocio: {{activity}}\n\nLos comprobantes del periodo están adjuntos. El equipo no presenta, envía ni firma nada.",
+  "fields": {
+    "period": {
+      "label": "Periodo"
+    },
+    "activity": {
+      "label": "Actividad del negocio"
+    }
+  }
+}

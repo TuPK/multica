@@ -1,0 +1,14 @@
+{
+  "title": "Préparer les chiffres de la période",
+  "description": "Un brouillon à lire ; rien n'est déposé ni envoyé. N'indiquez ni numéros d'identité, ni numéros de compte, ni données personnelles du titulaire.",
+  "issueTitle": "Chiffres de la période : {{period}}",
+  "issueBody": "Préparer les chiffres de la micro-entreprise pour la période {{period}}.\n- Activité : {{activity}}\n\nLes pièces de la période sont jointes. L'équipe ne dépose, n'envoie et ne signe rien.",
+  "fields": {
+    "period": {
+      "label": "Période"
+    },
+    "activity": {
+      "label": "Activité"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Preparar os números do período",
+  "description": "Um rascunho para você ler; nada é enviado ou apresentado. Não informe números de identidade, de conta nem dados pessoais do titular.",
+  "issueTitle": "Números do período: {{period}}",
+  "issueBody": "Prepare os números do negócio familiar para o período {{period}}.\n- Atividade do negócio: {{activity}}\n\nOs comprovantes do período estão anexados. A equipe não envia, apresenta nem assina nada.",
+  "fields": {
+    "period": {
+      "label": "Período"
+    },
+    "activity": {
+      "label": "Atividade do negócio"
+    }
+  }
+}

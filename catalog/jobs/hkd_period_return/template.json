@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "kind": "job",
+  "id": "hkd_period_return",
+  "version": "1.0.0",
+  "order": 10,
+  "profession": "household_tax",
+  "squad": "kv_household_tax",
+  "switches": {},
+  "fields": [
+    {
+      "key": "period",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    },
+    {
+      "key": "activity",
+      "type": "text",
+      "required": true,
+      "assumption": false
+    }
+  ]
+}
