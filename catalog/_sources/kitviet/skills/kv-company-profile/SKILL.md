@@ -22,6 +22,10 @@ Under 60 lines. Plain facts and rules, no story.
 
 Never record an ID card number, a bank account number, a password, a token or any secret. If the request contains one, leave it out of the profile and name the field in your report as `[không lưu: nhạy cảm]`.
 
+## A project's own profile
+
+A project may keep its profile in its description, under a `## Hồ sơ đơn vị` heading. `delegora project get <project>` prints the description. When the request's project has that heading, that section is the profile for every request in the project: use it as it stands, and do not copy it into the workspace profile or file a new draft from it. A project without the heading uses the workspace profile, as described above. This skill reads a project's description and never writes to it.
+
 ## Per-squad sections
 
 Put each section under its own heading so a squad reads only its own part.

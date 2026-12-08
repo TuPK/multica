@@ -69,7 +69,8 @@ Read the requester id from the request: run `delegora issue get <request> --outp
 ## Sources and legal text
 
 - Every factual claim names its source: a link with the date you opened it, or a passage of the squad's register (`Sổ quy định - <squad>`), with the row id you read.
-- Search the register and the company's profile before you write: `delegora knowledge search "Sổ quy định"` and `delegora knowledge search "Hồ sơ đơn vị"`. If the profile is missing, write `chưa có hồ sơ` in your comment and use the skill defaults; that is not a stop.
+- Standard register first. When your squad's instructions name a standard register (`Sổ chuẩn: <id>`), run `delegora regulation show <id> --at <last day of the period>` before you read the squad's own register. Use the rows it prints as current, and cite each one as `<row id>@<version>` with the version the command printed. A squad that names no standard register skips this step.
+- Then search the squad's own register and the company's profile before you write: `delegora knowledge search "Sổ quy định"`, and the profile as `kv--company-profile` says. If the profile is missing, write `chưa có hồ sơ` in your comment and use the skill defaults; that is not a stop.
 - Do not write a legal date, rate or threshold from memory. If the register has no row for it, write `[chưa tìm thấy trên nguồn chính thức]`, and do not guess.
 - A role with web tools cites each page it used with its URL and access date. A role without web tools does not answer from memory: it stops at stop 1 and asks the person to paste the exact text of the source.
 - Lịch nghỉ lễ and thông báo gia hạn come from the register. A routine's issue gives today's date on its first line; use that date. If the holiday calendar is missing, write `[chưa có lịch nghỉ]` and do not move any deadline.

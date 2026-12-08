@@ -500,6 +500,25 @@ describe("legal citations point at the Sổ quy định (F8, F23)", () => {
   });
 });
 
+// The authored rules that tell an agent where a legal value and a company's profile come from (profession packs,
+// spec 4.3 and 10.1). Both skills ship in every Kit Viet pack, so an installed workspace gets them by refresh.
+describe("standard register and project profile rules (profession packs)", () => {
+  const delivery = skillByName.get("kv--delivery-core")?.content ?? "";
+  const profile = skillByName.get("kv--company-profile")?.content ?? "";
+
+  it("tells the agent to read the standard register by its row and version before the squad's register", () => {
+    expect(delivery).toContain("delegora regulation show <id> --at");
+    expect(delivery).toContain("`<row id>@<version>`");
+    expect(delivery.indexOf("delegora regulation show")).toBeLessThan(delivery.indexOf('delegora knowledge search "Sổ quy định"'));
+  });
+
+  it("reads a project's own profile section, and never writes to the project", () => {
+    expect(profile).toContain("## Hồ sơ đơn vị");
+    expect(profile).toContain("delegora project get <project>");
+    expect(profile).toContain("never writes to it");
+  });
+});
+
 // The upstream cleanup removes platform sections and the Pro block; it must not remove the two sections
 // every upstream skill carries. Skills with neither section (the authored ones) are not forced to have one.
 describe("sections survive the cleanup (K8)", () => {
