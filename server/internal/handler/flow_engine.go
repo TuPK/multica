@@ -350,6 +350,9 @@ func (h *Handler) routeFlowRequest(ctx context.Context, qtx *db.Queries, run *fl
 	next := issueworkflow.ApplyDecision(run.def.Graph, old, d, issueworkflow.ApplyMeta{Now: now, By: by})
 	applied := next
 	to := d.Status
+	if err := h.flowSignoffGate(ctx, run.issue, to); err != nil { // fork: flow_signoff_fork.go
+		return false, err
+	}
 	if d.StopCode != "" && run.compat() {
 		// A schema 1 request parks on the blocked step.
 		next.Step = to

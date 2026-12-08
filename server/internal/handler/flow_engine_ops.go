@@ -555,6 +555,9 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 		return IssueFlowStateResponse{}, wrongStep(run.state.Step, "the request moved while it was being resumed; read its state and try again")
 	}
 	var effects flowEffects
+	if err := h.flowSignoffGate(ctx, run.issue, run.stepStatus()); err != nil { // fork: flow_signoff_fork.go
+		return IssueFlowStateResponse{}, err
+	}
 	if err := moveFlowRequest(ctx, qtx, run, run.stepStatus(), &effects); err != nil {
 		return IssueFlowStateResponse{}, err
 	}
