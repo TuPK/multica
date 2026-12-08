@@ -83,3 +83,86 @@ Mã theo `review-codex-xhigh.md`.
 - `TestClaimTasksByRuntime_ResponsePrecedesRecoveryNotifications` (handler): flaky, chạy riêng PASS.
 
 Các test này không thuộc phạm vi durable. Ghi lại để không nhầm với hồi quy.
+
+## 7. Kết quả F1 (2026-12-08, nhánh `durable-platform` tại `37e62b0f40`)
+
+**F1 không đạt.** Không có mã nguồn nào bị sửa trong lượt này: mọi đỏ dưới đây đã có sẵn ở trạng thái đầu, nên không có đỏ mới do lượt này. Máy chạy ở tải rất cao (load average 30–116, nhiều phiên dùng chung), nhiều đỏ là timeout của worker hoặc `go test` mặc định 10 phút; những mục đó đã được ghi rõ bên dưới.
+
+### 7.1 Môi trường cô lập
+
+- Backend: `go run ./cmd/server` trên DB `delegora_multica_51_test` (DB test riêng, đã migrate), cổng 18231. DB dev `delegora_multica_51` và stack dev (cổng 18131, 13051) không bị đụng tới.
+- Frontend: bản sao working tree trong thư mục scratchpad của phiên, chạy `next dev` cổng 13231. Không chạy trong `apps/web` của checkout chính vì `.next` đang bị khoá bởi frontend dev (PID 1723297, cổng 13051).
+- `test-results/` ở gốc repo thuộc root (từ lần chạy cũ), nên Playwright lỗi `EACCES` khi ghi `.last-run.json`. Lượt này dùng `--output` trỏ sang scratchpad. Không sửa thư mục đó.
+- Cờ feature: không bật cờ nào.
+
+### 7.2 Bảng kiểm
+
+| Hạng mục | Kết quả | Ghi chú |
+|---|---|---|
+| `make check` (nguyên khối) | **Không chạy** | Gồm cả toàn bộ suite Playwright và `go test` toàn repo; chạy trên máy tải này không khả thi. Thay bằng các bước dưới. |
+| `pnpm typecheck` | Pass | exit 0, 8m42s |
+| `pnpm test` (Vitest, turbo) | **Đỏ** | Xem 7.3 |
+| `scripts/test-go.sh` toàn bộ | **Không chạy** | Chỉ chạy các gói durable, xem 7.4 |
+| `pnpm exec playwright test e2e/durable` | **Đỏ / chưa chạy** | 16 test: 3 đỏ, 13 không chạy, xem 7.5 |
+| `pnpm sync:contract` | Pass | 216 feature, 412 kiểm tra |
+| `pnpm sync:coverage` | Exit 0, có cảnh báo | 257 file upstream đã sửa nhưng không có kiểm tra nào trong contract nhắc tới. Advisory, chưa xử lý. |
+| `pnpm test:scripts` | Pass | 462 pass, 0 fail (`scripts/` có thay đổi trong phạm vi durable) |
+| `/security-review` (phạm vi: durable từ `33a0ce26ea`) | Không có phát hiện ≥ 8 | Xem 7.6 |
+
+### 7.3 Vitest (`pnpm test`)
+
+- `@multica/core` chạy lại riêng (ít tải hơn): 14 đỏ trong 5 file, không phải timeout: `catalog/marketing-domain` (1), `squads/company-template-data` (1), `squads/kitviet-skills` (1, dữ liệu sinh ra lệch với `generate-kitviet-pack.mjs` ngay cả sau `pnpm catalog:build`), `squads/sdlc-harness-check` (9, kiểm tra chứng nhận qua git), `squads/sdlc-skills` (1). Không có test nào trong các file durable.
+- `@multica/docs` 7 đỏ: `runtime-facts-coverage` (1) và `unrendered-bold` (6, nội dung `.mdx` có `**` chưa render).
+- `@multica/web` 1 đỏ: `product UI expresses text hierarchy with tokens, not transparency` (timeout 422s).
+- `@multica/desktop` 6 đỏ: 5 test CLI/daemon và 1 `electron-builder hook resolver`, phần lớn là timeout 5–50s.
+- `@multica/views`: worker bị timeout khi máy tải cao (không có assertion nào lỗi được ghi nhận). Chưa chạy lại riêng.
+- `@multica/ui` pass (22 pass, 1 skip). `@multica/collab` pass (34).
+
+### 7.4 Go (test DB, `-p 1`)
+
+- `internal/migrations`, `cmd/migrate`: pass.
+- `internal/service`: pass (`-timeout 90m`, 422s). Lần chạy đầu bị timeout 10 phút mặc định.
+- `cmd/server`: **3 đỏ** (chạy lần đầu, chưa chạy lại):
+  - `TestRouteTableMatchesGolden`: bảng route lệch golden file, báo "added (878)". Golden file lỗi thời so với route hiện tại; cần cập nhật bằng quy trình sinh golden của repo.
+  - `TestSweepDispatchedStaleTask`: "expected at least 1 stale dispatched task".
+  - `TestLocalAttachmentAPIStillRequiresMembership`: trả 401 thay vì 404.
+- `internal/handler`: **20 đỏ** (`-timeout 90m`, 2174s). Nhóm chính:
+  - Webhook (12): `TestWebhookDeliveryWorker_*`, `TestWebhookHandler_*`, `TestWebhookGitLabCI_*`, và các test paced/redelivery.
+  - Quick-create, restricted project, outcome visibility, squad và stage leader (8), ví dụ `TestQuickCreateIssueRespectsProject` (422 `runtime_offline`), `TestBacklogToTodoByAgentTriggersSquadLeader`.
+  - `TestWorkspaceWakeupsInventory`, `TestCompanyDay`, `TestTeamAppAccountsAgentAppUnderEachAction`.
+  - `TestWorkspaceDeletionManifestCoversPublicSchema`: 21 bảng public chưa được phân loại, không có bảng durable nào trong danh sách. Vì vậy chưa thấy lỗ hổng xóa dữ liệu durable, nhưng 21 bảng còn lại cần người sở hữu manifest xử lý.
+- Các gói durable khác (`cmd/server` trong phần durable-wiring, `scheduler`, `middleware`) chưa chạy riêng.
+
+### 7.5 Playwright `e2e/durable` (16 test, 1 worker)
+
+- `effects.spec.ts` (serial, 14 test): test đầu lỗi `COMPOSIO_BASE_URL is not set`, cần fake Composio và `FF_DURABLE_EFFECTS=true`. 13 test còn lại không chạy do serial. **Đỏ vì cờ tắt.**
+- `outcomes.spec.ts` spec 17.2 (1): `PUT /api/squads/.../autonomy/envelope` → 503 `durable outcomes is off`. **Đỏ vì cờ tắt.**
+- `shadow.spec.ts` spec 17.2 (3): `POST /api/agents/.../shadow` → 404. **Đỏ vì cờ tắt** (route không mount).
+- C6 (`effects.spec.ts`, F5/F6) và D7 (`shadow.spec.ts`) đã chạy ở đây; trước đó chưa chạy. Cả hai vẫn đỏ vì cờ tắt. Chưa có bằng chứng nào cho thấy chúng đúng khi bật cờ.
+- Để chạy được cần bật cờ trên stack cô lập (`FF_DURABLE_EFFECTS` và các cờ liên quan), việc này nằm ở F2 và cần người dùng đồng ý.
+
+### 7.6 Security review (phạm vi: durable từ `33a0ce26ea`)
+
+Phạm vi: 173 file không test trong `server/`, `packages/`, `apps/` đã đổi trong khoảng đó. Vì `origin/durable-platform` là tổ tiên của `main`, so với `main` gần như không có diff, nên tôi dùng `33a0ce26ea` làm mốc.
+
+Đã đọc: đăng ký route (`router_fork.go`, `router.go`), route effects/intents/principal/seat offers/attestation/test route, `DeclareEffect`, `ApproveIntent`, `VerifyAttestation`, `taskFromRequestHeader` và việc middleware xoá/gắn lại `X-Task-ID`.
+
+Kết luận: không có lỗ hổng nào đạt confidence ≥ 8.
+- Route ghi của durable đều có `RequireHumanActor` (và `RequireWorkspaceRole` cho owner/admin khi cần).
+- `X-Task-ID` bị middleware xoá và gắn lại từ token của task, nên agent không tự giả mạo được.
+- Route test chỉ mount khi `MULTICA_TEST_ROUTES=1` và không phải production.
+- `VerifyAttestation` nhận host từ caller nhưng bị giới hạn bởi `validAttestationHost` và `hub.NewSafeFetcher`.
+
+Chưa đọc hết: `durable_ocf_fork.go`, `durable_necessity_*`, `durable_reach_*`, các hàm xử lý dossier và shadow. Mục E3–E5 còn dở, theo yêu cầu không review sâu.
+
+Lưu ý thiết kế (không phải lỗ hổng): `effect declare` là báo cáo tự khai. Agent chọn `class`, nên cổng chỉ mạnh bằng sự trung thực của agent. Cần người viết spec xác nhận.
+
+### 7.7 Việc còn lại cho F2
+
+1. Chạy lại `e2e/durable` với cờ bật trên stack cô lập (cần đồng ý của người dùng). Mục tiêu: 16/16 pass.
+2. Sửa hoặc xác nhận đỏ sẵn của `handler` (webhook, quick-create, squad) và `cmd/server` (golden route, stale dispatch, membership 401/404).
+3. Cập nhật golden route table và phân loại 21 bảng trong manifest xoá workspace.
+4. Chạy lại `cmd/server` và `handler` riêng để xác nhận đỏ không phải do tải.
+5. Chạy `make check` đầy đủ khi máy đủ rảnh.
+6. Xử lý cảnh báo `sync:coverage` (257 file).
+7. Xử lý `test-results/` root-owned.
