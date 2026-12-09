@@ -176,6 +176,7 @@ Blocker-class: environment | tooling | requirement | design | ux | security | ve
 Blocked-from: <the status you were working in>
 Symptom: <the exact command and error, or the two conflicting sources with file and line>
 Tried: <each approach and its result>
+Searched: <find-ruling output, or none>
 Question: <the one question a specialist must answer, or the one action needed>
 Resume-check: <the command or check that proves this is resolved>
 ```
@@ -194,6 +195,10 @@ Resume-check: <the command or check that proves this is resolved>
 | `review-capacity` | An independent reviewer or a second opinion is needed |
 | `capability` | The agent's runtime, sandbox, host, or model does not allow what the work needs |
 | `irreversible` | Deleting data, a production release, spending money, a person's credential, a risk waiver |
+
+Before you block with class `requirement`, `design`, `ux` or `security`, run
+`node <this skill's folder>/scripts/find-ruling.mjs <2 to 4 key terms>`. Put its output under the `Searched:` line of the
+blocker report. If a hit answers the question, follow it and do not block.
 
 A blocker whose evidence is a failing check of the repository (typecheck, lint, test, build, with its exit code) is `tooling` when the check is wrong and `defect` when the code is wrong, never `design`.
 

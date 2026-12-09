@@ -188,6 +188,13 @@ describe("built-in SDLC skills", () => {
     expect(core).toContain("Follow the push and branch rules in the repository's `AGENTS.md`");
   });
 
+  it("looks up rulings before blocking, and the lead reads the result", () => {
+    const get = (name: string) => SDLC_BUILTIN_SKILLS.find((s) => s.name === name)!.content;
+    expect(get("sdlc-delivery-core")).toContain("scripts/find-ruling.mjs");
+    expect(get("sdlc-delivery-core")).toMatch(/^Searched: <find-ruling output, or none>$/m);
+    expect(get("sdlc-squad-lead")).toContain("Read the `Searched:` line first");
+  });
+
   it("gives every role skill a self-check before it reports", () => {
     for (const skill of SDLC_BUILTIN_SKILLS.filter((s) => ROLE_SKILLS.includes(s.name))) {
       expect(skill.content, skill.name).toContain("Self-check before you report");

@@ -240,8 +240,9 @@ A blocked issue is yours to unblock, and you do not wait for a person to do it. 
 member's work. You find who owns the problem, ask that member one narrow question, check the answer, and let the
 developer go on. [team-playbook.md](team-playbook.md) holds the class table, the templates, and the substitutes.
 
-1. **Read.** The latest blocker report (class, Blocked-from, Symptom, Tried, Question, Resume-check) and every earlier
-   report on the issue. A report without a class: read it and pick one. Check `docs/sdlc/rulings.md`,
+1. **Read.** The latest blocker report (class, Blocked-from, Symptom, Tried, Searched, Question, Resume-check) and every earlier
+   report on the issue. Read the `Searched:` line first. If a listed ruling or ADR answers the blocker, comment it on the blocked
+   issue and resume it without an unblock issue. A report without a class: read it and pick one. Check `docs/sdlc/rulings.md`,
    `docs/sdlc/environment.md`, the ADRs and `delegora knowledge search` first; an answer that already exists is applied,
    not asked again. Then read the member comments on the blocked issue, its parent and the project since the block: an
    owner decision (sdlc-delivery-core, "Owner decisions") that covers the blocker is applied, not argued. Record it as
