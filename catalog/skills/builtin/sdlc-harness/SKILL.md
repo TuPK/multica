@@ -197,7 +197,7 @@ The smoke is a pass or fail test of the harness, not a statistic: one run cannot
 
 `scripts/harness-metrics.mjs` turns the platform's own run, usage, timeline and comment data into first-pass rate, runs and tokens per delivered
 issue, blocks by class and harness-attributable blocks. It also reports M1 (the harness stage's cost), M3 ungraded runs (platform, provider and timeout
-failures, not counted as failed), M8 with `--harness <repo>` (footprint and certificate age), and M9 (smoke issues, identified by a "Harness smoke" title).
+failures, not counted as failed), M8 with `--harness <repo>` (footprint and certificate age), M9 (smoke issues, identified by a "Harness smoke" title), M10 (silent runs: no comment, no status move) and M11 (blocker reports with a `Searched:` hit that still blocked).
 Every run is counted once by its id. Measures are grouped by the `Harness:` fingerprint on the Lead's first comment; a fingerprint mix is reported
 unless `--allow-mix` is given. The lead pastes the table into the epic report. Read it as a description with `n` shown, not as proof.
 

@@ -17,10 +17,14 @@ interface Fixture {
   id: string;
   status: string;
   title?: string;
-  runs?: { id?: string; status: string; failure_reason?: string }[];
+  runs?: { id?: string; status: string; failure_reason?: string; agent_name?: string }[];
   usage?: { total_input_tokens: number; total_output_tokens: number };
   moves?: { from?: string; to?: string; at: string }[];
   comments?: string[];
+  /** Run ids whose work left a comment (the comment carries source_task_id). */
+  commentFrom?: string[];
+  /** Run ids whose work moved the issue's status (the timeline entry carries task_id). */
+  movedBy?: string[];
 }
 
 /** Writes the files `--from-dir` reads, in the shape the CLI prints. */
@@ -33,11 +37,14 @@ function dirOf(issues: Fixture[]) {
     w("issue", { status: i.status, title: i.title ?? "" });
     w("runs", i.runs ?? []);
     if (i.usage) w("usage", i.usage);
-    w(
-      "timeline",
-      (i.moves ?? []).map((m) => ({ type: "activity", action: "status_changed", created_at: m.at, details: { from: m.from, to: m.to } })),
-    );
-    w("comments", (i.comments ?? []).map((content) => ({ content })));
+    w("timeline", [
+      ...(i.moves ?? []).map((m) => ({ type: "activity", action: "status_changed", created_at: m.at, details: { from: m.from, to: m.to } })),
+      ...(i.movedBy ?? []).map((task_id) => ({ type: "activity", action: "status_changed", created_at: day(15), details: { from: "in_progress", to: "in_review" }, task_id })),
+    ]);
+    w("comments", [
+      ...(i.comments ?? []).map((content) => ({ content })),
+      ...(i.commentFrom ?? []).map((source_task_id) => ({ content: "Progress update", source_task_id })),
+    ]);
   }
   return dir;
 }
@@ -133,6 +140,41 @@ describe("harness-metrics", () => {
     expect(m.M5_blockEvents).toBe(2);
     expect(m.M5_blockEventsPerIssue).toBe(1);
     expect(m.M5_blocksByClass).toEqual({ tooling: 3 });
+  });
+
+  it("counts runs that left no comment, no status move and no infrastructure failure as silent (M10)", () => {
+    const dir = dirOf([
+      {
+        id: "M10",
+        status: "in_progress",
+        runs: [
+          { id: "r1", status: "completed", agent_name: "agent-a" },
+          { id: "r2", status: "completed", agent_name: "agent-a" },
+          { id: "r3", status: "completed", agent_name: "agent-a" },
+          { id: "r4", status: "failed", failure_reason: "agent_timeout", agent_name: "agent-a" },
+        ],
+        commentFrom: ["r1"],
+        movedBy: ["r2"],
+      },
+    ]);
+    const m = JSON.parse(metrics(dir).out);
+    expect(m.M10_silentRuns).toEqual({ total: 1, byAgent: { "agent-a": 1 } });
+    expect(metrics(dir, "--output", "table").out).toContain("| M10 silent runs (total / by agent) | 1 (agent-a: 1) |");
+  });
+
+  it("counts a blocker report whose Searched: line names a hit, not one that says none (M11)", () => {
+    const dir = dirOf([
+      {
+        id: "M11",
+        status: "blocked",
+        comments: [
+          "Blocker-class: requirement\nSearched: docs/sdlc/rulings.md:12: R-9 sprite by age",
+          "Blocker-class: design\nSearched: none",
+          "Blocker-class: tooling",
+        ],
+      },
+    ]);
+    expect(JSON.parse(metrics(dir).out).M11_blocksWithPriorAnswer).toBe(1);
   });
 
   it("defaults M2 to the SDLC Auto order, so a return from qa counts", () => {
@@ -260,7 +302,7 @@ describe("harness-metrics", () => {
       expect(m.M3_ungradedRuns).toBe(3);
       expect(m.M3_failedRuns).toBe(1);
       expect(m.M3_runsPerDelivered.median).toBe(5);
-      expect(m.metric_version).toBe(2);
+      expect(m.metric_version).toBe(3);
     });
 
     it("counts a run id that appears twice once, and says so", () => {

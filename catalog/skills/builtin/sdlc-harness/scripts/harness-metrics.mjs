@@ -31,7 +31,8 @@ import { checkHarness } from "./check-harness.mjs";
 
 // metric_version 2: M3_failedRuns no longer counts runs that failed on the platform (ungraded), and the output has
 // M1, M3_ungradedRuns, M3_duplicateRunIds, M8 and M9. Version 1 (no field) counted every failed run as failed.
-export const METRIC_VERSION = 2;
+// metric_version 3: adds M10_silentRuns (runs that left no trace) and M11_blocksWithPriorAnswer.
+export const METRIC_VERSION = 3;
 
 const DEFAULT_ORDER = ["backlog", "todo", "in_progress", "in_review", "qa", "done"];
 const UNKNOWN_FINGERPRINT = "unknown";
@@ -92,6 +93,48 @@ function blockerClasses(comments) {
 export function isInfrastructureFailure(run) {
   const reason = String(run?.failure_reason ?? "");
   return /^agent_error\.provider_/.test(reason) || /(^|[._])timeout$/.test(reason) || /^(runtime_(offline|access_revoked|recovery)|queued_expired)$/.test(reason);
+}
+
+/** The task id a timeline entry was produced by, read from the entry or from its details; undefined when it has none. */
+function taskIdOf(entry) {
+  if (!entry) return undefined;
+  if (entry.task_id) return entry.task_id;
+  const d = typeof entry.details === "string" ? safeJson(entry.details) : entry.details;
+  return d?.task_id || undefined;
+}
+
+/**
+ * M10: terminal runs that left nothing behind: no comment with their source_task_id, no timeline entry with their task id.
+ * Infrastructure failures are not agent work, so they are not silent. Counted over every issue, delivered or not.
+ */
+function silentRuns(issues) {
+  const byAgent = {};
+  let total = 0;
+  for (const issue of issues) {
+    const commentSources = new Set(asList(issue.comments, "comments", "items").map((c) => c?.source_task_id).filter(Boolean));
+    const activityTasks = new Set(asList(issue.timeline, "entries", "items").map(taskIdOf).filter(Boolean));
+    for (const run of asList(issue.runs, "runs", "items")) {
+      if (!run?.id || (run.status !== "completed" && run.status !== "failed") || isInfrastructureFailure(run)) continue;
+      if (commentSources.has(run.id) || activityTasks.has(run.id)) continue;
+      total += 1;
+      const agent = run.agent_name ?? run.agent_id ?? "unknown";
+      byAgent[agent] = (byAgent[agent] ?? 0) + 1;
+    }
+  }
+  return { total, byAgent };
+}
+
+/** M11: blocker reports that name a prior answer in their Searched: line. "none" or an empty value is not a prior answer. */
+function blocksWithPriorAnswer(issues) {
+  let n = 0;
+  for (const issue of issues) {
+    for (const { text } of blockerClasses(issue.comments)) {
+      const m = /^\s*[*_`]*Searched[*_`]*:[*_`\s]*(.*)$/im.exec(text);
+      const value = (m?.[1] ?? "").trim();
+      if (value !== "" && !/^none\b/i.test(value)) n += 1;
+    }
+  }
+  return n;
 }
 
 const isSmoke = (issue) => /harness smoke/i.test(issue.meta?.title ?? "");
@@ -199,6 +242,9 @@ export function computeMetrics(issues, { order = DEFAULT_ORDER } = {}) {
 
   const firstPass = perIssue.filter((p) => !p.returned).length;
   if (duplicateRunIds > 0) approximate.add(`M3: ${duplicateRunIds} run id(s) appeared more than once and were counted once`);
+  const timelineEntries = issues.reduce((n, i) => n + asList(i.timeline, "entries", "items").length, 0);
+  const timelineLinked = issues.some((i) => asList(i.timeline, "entries", "items").some(taskIdOf));
+  if (timelineEntries > 0 && !timelineLinked) approximate.add("M10: timeline entries carry no task id, so a run that only moved a status counts as silent");
   return {
     metric_version: METRIC_VERSION,
     issues: issues.length,
@@ -226,6 +272,8 @@ export function computeMetrics(issues, { order = DEFAULT_ORDER } = {}) {
     M5_blockEventsPerIssue: issues.length === 0 ? null : Math.round((blockEvents / issues.length) * 100) / 100,
     M6_cycleHours: spread(perIssue.map((p) => p.cycleHours).filter((h) => h !== null)),
     M7_harnessBlocks: harnessBlocks,
+    M10_silentRuns: silentRuns(issues),
+    M11_blocksWithPriorAnswer: blocksWithPriorAnswer(issues),
     approximate: [...approximate],
   };
 }
@@ -297,6 +345,8 @@ export function renderTable(m) {
     ["M6 cycle time, hours (median / p90)", f(m.M6_cycleHours)],
     ["M5 block events (moves to blocked)", `${m.M5_blockEvents} (${m.M5_blockEventsPerIssue} per issue)`],
     ["M7 harness-attributable blocks", String(m.M7_harnessBlocks)],
+    ["M10 silent runs (total / by agent)", `${m.M10_silentRuns.total} (${Object.entries(m.M10_silentRuns.byAgent).map(([k, v]) => `${k}: ${v}`).join(", ") || "none"})`],
+    ["M11 blocks with a prior answer", String(m.M11_blocksWithPriorAnswer)],
     ["M3 ungraded runs (platform or provider failures)", String(m.M3_ungradedRuns)],
     ["M1 harness stage: issues / runs / tokens", `${m.M1_harnessStage.issues} / ${m.M1_harnessStage.runs} / ${m.M1_harnessStage.tokens}`],
     ["M9 smoke: pass / fail / unknown", `${m.M9_smoke.pass} / ${m.M9_smoke.fail} / ${m.M9_smoke.unknown} (commands discovered: ${m.M9_smoke.discoveredCommands})`],
