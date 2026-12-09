@@ -135,7 +135,7 @@ describe("check-harness", () => {
   it("passes a complete harness, prints JSON, and exits 0", () => {
     const { dir } = fixture();
     const { code, report } = run(dir);
-    expect(report.checks.map((c) => c.id)).toEqual(["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17", "H18", "H19"]);
+    expect(report.checks.map((c) => c.id)).toEqual(["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17", "H18", "H19", "H21"]);
     expect(report.checks.filter((c) => c.status === "fail").map((c) => `${c.id}: ${c.details.join("; ")}`)).toEqual([]);
     expect(report.ok).toBe(true);
     expect(code).toBe(0);
@@ -369,6 +369,34 @@ describe("check-harness", () => {
     });
     it("passes when every recent commit carries a trailer", () => {
       expect(check(run(fixture().dir).report, "H19").status).toBe("pass");
+    });
+  });
+
+  describe("H21 rulings", () => {
+    const withRulings = (rulings: string) => fixture({ extra: { "docs/sdlc/rulings.md": rulings } }).dir;
+
+    it("warns when two active rulings share a Topic and neither supersedes the other", () => {
+      const c = check(run(withRulings("- R-1 | Topic: sprite | by age\n- R-2 | Topic: sprite | by size\n")).report, "H21");
+      expect(c).toMatchObject({ status: "fail", level: "warning" });
+      expect(c.details.join()).toContain("R-1 and R-2 are both in force on Topic: sprite");
+      expect(c.findings![0]).toEqual({ what: expect.any(String), why: expect.any(String), fix: expect.any(String) });
+    });
+    it("warns when Supersedes names a missing id", () => {
+      const c = check(run(withRulings("- R-2 | Topic: sprite | Supersedes: R-9\n")).report, "H21");
+      expect(c.status).toBe("fail");
+      expect(c.details.join()).toContain("R-9, which is not in docs/sdlc/rulings.md");
+    });
+    it("passes when the later ruling supersedes the earlier", () => {
+      expect(check(run(withRulings("- R-1 | Topic: sprite | by age\n- R-2 | Topic: sprite | Supersedes: R-1\n")).report, "H21").status).toBe("pass");
+    });
+    it("ignores rulings without a Topic, and a repository without rulings", () => {
+      expect(check(run(withRulings("- R-1 | class: design | by age\n- R-2 | class: design | by size\n")).report, "H21").status).toBe("pass");
+      expect(check(run(fixture().dir).report, "H21").status).toBe("pass");
+    });
+    it("never blocks", () => {
+      const { report, code } = run(withRulings("- R-1 | Topic: a\n- R-2 | Topic: a\n"), "--cert");
+      expect(report.blocking).not.toContain("H21");
+      expect(code).toBe(0);
     });
   });
 

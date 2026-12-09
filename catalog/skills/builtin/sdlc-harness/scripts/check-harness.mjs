@@ -795,6 +795,38 @@ function h19(ctx) {
   return details.length > 0 ? fail(details) : pass([`all ${commits.length} recent commits carry a Verified-by trailer`]);
 }
 
+/**
+ * H21 (warning): two rulings in force on the same Topic, or a Supersedes that names no ruling.
+ * A ruling is a line of docs/sdlc/rulings.md that starts with its id (R-n). One without a Topic is not compared.
+ */
+function h21(ctx) {
+  const text = read(ctx.root, "docs/sdlc/rulings.md");
+  if (text === null) return pass(["no docs/sdlc/rulings.md"]);
+  const rulings = [];
+  for (const line of text.split("\n")) {
+    const id = /^\s*(?:[-*|]\s*)?\**(R-\d+)\b/.exec(line)?.[1];
+    if (!id) continue;
+    const topic = /\bTopic:\s*`?([\w.-]+)/i.exec(line)?.[1]?.toLowerCase() ?? null;
+    const sup = /\bSupersedes:\s*`?((?:R-\d+(?:\s*,\s*)?)+)/i.exec(line)?.[1].match(/R-\d+/g) ?? [];
+    rulings.push({ id, topic, supersedes: sup });
+  }
+  const known = new Set(rulings.map((r) => r.id));
+  const superseded = new Set(rulings.flatMap((r) => r.supersedes));
+  const details = [];
+  for (const r of rulings) {
+    for (const s of r.supersedes) if (!known.has(s)) details.push(`${r.id} supersedes ${s}, which is not in docs/sdlc/rulings.md`);
+  }
+  const byTopic = new Map();
+  for (const r of rulings) {
+    if (r.topic === null || superseded.has(r.id)) continue;
+    byTopic.set(r.topic, [...(byTopic.get(r.topic) ?? []), r.id]);
+  }
+  for (const [topic, ids] of byTopic) {
+    if (ids.length > 1) details.push(`${ids.join(" and ")} are both in force on Topic: ${topic}, and neither supersedes the other`);
+  }
+  return details.length > 0 ? fail(details) : pass([`${rulings.length} rulings checked`]);
+}
+
 const CHECKS = [
   { id: "H1", title: "AGENTS.md exists; CLAUDE.md imports it", level: "gate", run: h1 },
   { id: "H2", title: "provenance with a sha that exists in git", level: "warning", run: h2 },
@@ -815,6 +847,7 @@ const CHECKS = [
   { id: "H17", title: "instruction files hold no grader or QA output (leak tripwire)", level: "warning", run: h17 },
   { id: "H18", title: "every skill or runbook is named under Read when, with its condition", level: "warning", run: h18 },
   { id: "H19", title: "recent commits carry a Verified-by trailer (observe only)", level: "warning", run: h19 },
+  { id: "H21", title: "no two rulings in force on one Topic; Supersedes names a real ruling", level: "warning", run: h21 },
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -880,6 +913,7 @@ const WHY = {
   H17: "A grader's or QA's verdict in an instruction file lets the agent copy the answer instead of solving the task.",
   H18: "A skill that nothing names is never called. Its work is lost and its files only add weight.",
   H19: "A commit without a verification stamp cannot show later what was checked before it was made. Observe first, then decide whether a gate is worth its cost.",
+  H21: "Two rulings on one Topic that disagree leave the agent to guess which is newer. A Supersedes line says which one stands.",
   E1: "The Ensure command is the first thing an agent runs. If it fails, nothing after it can be trusted.",
   E2: "The Done command is the proof. An exit code other than 0 means the work is not verified.",
 };
@@ -905,6 +939,7 @@ const FIX = {
   H17: "Remove the verdict or grade text from the file, or state the rule it implies. Do not paste results into instructions.",
   H18: "Name the skill or runbook under Read when with its condition, or delete it.",
   H19: "End each commit message with a `Verified-by: <the checks that ran and their level>` trailer, or `Verified-by: none` with the reason.",
+  H21: "Add `Supersedes: R-<n>` to the later ruling, or give the two rulings different Topics. Correct a Supersedes that names a missing id.",
   E1: "Fix the Ensure command so it exits 0 on a clean machine, then run `--run` again.",
   E2: "Fix the Done command, or commit the open paths, then run `--run` again.",
 };

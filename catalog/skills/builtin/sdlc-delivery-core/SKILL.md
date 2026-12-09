@@ -282,11 +282,13 @@ Every role ends with one issue comment, verdict or outcome first, then:
 A report with no evidence in Verified is a claim, not a result.
 
 A specialist who answers an unblock issue ends with one Ruling comment instead, in this form. You do not move, assign or comment on the blocked issue: only the lead resumes it, after it has verified your ruling. Then move the unblock issue itself to Stage done: that ends it, and the platform wakes the lead. It also adds one line
-to `docs/sdlc/rulings.md`: id R-n, class, question, ruling, issue, date, how to reverse it.
+to `docs/sdlc/rulings.md`: id R-n, topic, class, question, ruling, issue, date, supersedes, how to reverse it.
 
 ```
 Ruling: <one-line decision, or the state achieved>
 Class: <class>   For: <mention://issue/... of the blocked issue>
+Topic: <slug of what the ruling decides>
+Supersedes: <R-n, or none>
 Basis: <evidence: file and line, command and output, source documents>
 Binding artifacts: <ADR, spec, runbook, commit ids>
 Impact: <what already built must change, and what must not change>

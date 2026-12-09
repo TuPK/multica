@@ -195,6 +195,12 @@ describe("built-in SDLC skills", () => {
     expect(get("sdlc-squad-lead")).toContain("Read the `Searched:` line first");
   });
 
+  it("gives each ruling a Topic and a Supersedes line", () => {
+    const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!.content;
+    expect(core).toMatch(/^Topic: <slug of what the ruling decides>$/m);
+    expect(core).toMatch(/^Supersedes: <R-n, or none>$/m);
+  });
+
   it("gives every role skill a self-check before it reports", () => {
     for (const skill of SDLC_BUILTIN_SKILLS.filter((s) => ROLE_SKILLS.includes(s.name))) {
       expect(skill.content, skill.name).toContain("Self-check before you report");
