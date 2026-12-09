@@ -3118,6 +3118,36 @@
           "path": "server/internal/service/durable_workflow_qa_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:catalog/skills/builtin/sdlc-delivery-core/scripts/find-ruling.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "catalog/skills/builtin/sdlc-delivery-core/scripts/find-ruling.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:catalog/skills/builtin/sdlc-devops-release/scripts/preflight.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "catalog/skills/builtin/sdlc-devops-release/scripts/preflight.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:catalog/skills/builtin/sdlc-harness/scripts/check-docs.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "catalog/skills/builtin/sdlc-harness/scripts/check-docs.mjs"
+        }
+      ]
     }
   ]
 }

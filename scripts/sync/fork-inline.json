@@ -3574,6 +3574,48 @@
          "pattern": "DELEGORA_WEB_DIST_DIR"
        }
      ]
+   },
+   {
+     "id": "inline:catalog/skills/builtin/sdlc-harness/scripts/check-harness.mjs",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/check-harness.mjs",
+         "pattern": "\\bensureText\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/check-harness.mjs",
+         "pattern": "\\bmakeRecipe\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/check-harness.mjs",
+         "pattern": "\\bensureCommandOf\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:catalog/skills/builtin/sdlc-harness/scripts/harness-metrics.mjs",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/harness-metrics.mjs",
+         "pattern": "\\bMETRIC_VERSION\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/harness-metrics.mjs",
+         "pattern": "\\btaskIdOf\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "catalog/skills/builtin/sdlc-harness/scripts/harness-metrics.mjs",
+         "pattern": "\\bsilentRuns\\b"
+       }
+     ]
    }
  ]
 }
