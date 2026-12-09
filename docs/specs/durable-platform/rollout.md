@@ -90,9 +90,9 @@ Các test này không thuộc phạm vi durable. Ghi lại để không nhầm v
 
 ### 7.1 Môi trường cô lập
 
-- Backend: `go run ./cmd/server` trên DB `delegora_multica_51_test` (DB test riêng, đã migrate), cổng 18231. DB dev `delegora_multica_51` và stack dev (cổng 18131, 13051) không bị đụng tới.
-- Frontend: bản sao working tree trong thư mục scratchpad của phiên, chạy `next dev` cổng 13231. Không chạy trong `apps/web` của checkout chính vì `.next` đang bị khoá bởi frontend dev (PID 1723297, cổng 13051).
-- `test-results/` ở gốc repo thuộc root (từ lần chạy cũ), nên Playwright lỗi `EACCES` khi ghi `.last-run.json`. Lượt này dùng `--output` trỏ sang scratchpad. Không sửa thư mục đó.
+- Backend: API chạy từ mã nguồn trên một DB test riêng (`*_test`, đã migrate), cổng riêng. Stack dev không bị đụng tới.
+- Frontend: bản build production của một bản sao working tree, trỏ vào API cô lập. Không chạy trong checkout chính vì tiến trình dev đang giữ thư mục build.
+- Thư mục `test-results/` ở gốc repo thuộc root (từ lần chạy cũ), nên Playwright lỗi `EACCES` khi ghi kết quả. Lượt này ghi kết quả ra thư mục tạm riêng. Không sửa thư mục đó.
 - Cờ feature: không bật cờ nào.
 
 ### 7.2 Bảng kiểm
@@ -179,7 +179,7 @@ Lưu ý thiết kế (không phải lỗ hổng): `effect declare` là báo cáo
 | `f9effa5666` | `test(durable)`: `e2e/durable/run-isolated.sh` chạy suite trên API cô lập với cờ test-only; sửa ghi chú setup trong `effects.spec.ts` |
 | (commit này) | `docs(durable)`: mục 8 |
 
-Cờ durable chỉ có trong tiến trình của runner. Không sửa file env, không đổi giá trị mặc định, không chạm stack dev. DB dùng `delegora_multica_51_test`.
+Cờ durable chỉ có trong tiến trình của runner. Không sửa file env, không đổi giá trị mặc định, không chạm stack dev. DB là một DB `*_test` riêng.
 
 ### 8.2 Lỗi durable đã tìm và sửa
 
@@ -223,7 +223,7 @@ Cờ durable chỉ có trong tiến trình của runner. Không sửa file env, 
 
 ### 8.5 Playwright `e2e/durable`
 
-- Môi trường: API cô lập trên `:18231` với `FF_DURABLE_OUTCOMES/EFFECTS/PRINCIPAL/SEATS/OPEN=true`, `MULTICA_TEST_ROUTES=1`, `MULTICA_DEV_VERIFICATION_CODE`, fake Composio trên `:18233`. Frontend là bản production build trong bản sao scratchpad, trỏ vào API này. `next dev` mất 6–10 phút cho mỗi trang khi máy tải.
+- Môi trường: API cô lập với `FF_DURABLE_OUTCOMES/EFFECTS/PRINCIPAL/SEATS/OPEN=true`, `MULTICA_TEST_ROUTES=1`, `MULTICA_DEV_VERIFICATION_CODE`, fake Composio cục bộ. Frontend là bản production build, trỏ vào API này. `next dev` mất 6–10 phút cho mỗi trang khi máy tải.
 - Lần chạy đầy đủ có CORS fix: 15 pass (14 test `effects`, 1 test `outcomes`), 1 đỏ (`shadow`).
 - `shadow` đã đỏ hoặc pass theo tải: pass một lần khi chạy riêng lúc tải thấp, đỏ ở ba lần khác. Log API có `durable shadow: sampling a claimed task failed ... timeout` và `batch claim: finalize task claim failed ... timeout` (3–8 s). Đây là DB chậm, và chưa biết có phải tranh chấp khóa với job `durable_shadow_reconcile` hay không. Chưa kết luận; cần chạy lại khi máy rảnh và xem khóa trên DB.
 
@@ -234,3 +234,45 @@ Cờ durable chỉ có trong tiến trình của runner. Không sửa file env, 
 3. Phân loại 21 bảng trong manifest xóa workspace (không thuộc durable).
 4. Chạy lại `internal/handler` đầy đủ khi máy rảnh, và `make check` nguyên khối.
 5. Chạy `/security-review` lại trên phạm vi durable sau khi các sửa trên xong.
+
+## 9. Kết quả F1 lần 3 (2026-12-09, nhánh `durable-platform`)
+
+**F1 chưa đạt.** Hai đỏ không thuộc durable trong mục 8 đã được sửa. Đỏ durable `shadow` vẫn còn, với nguyên nhân đã xác định (mục 9.3) nhưng chưa sửa vì cách sửa đổi thời điểm phản hồi của claim.
+
+### 9.1 Commit trong lượt này
+
+| Commit | Nội dung |
+|---|---|
+| `f871a1fcbe` | `test(router)`: làm mới golden bảng route cho cổng duyệt đăng ký (`RequireApprovedUser`). Chỉ số middleware của route người dùng tăng 1; không route nào thêm hoặc bớt |
+| `b9f043b049` | `test(attachments)`: tạo người ngoài thành một dòng user đã duyệt, để test kiểm tra đúng 404 thay vì 401 |
+
+Golden được sinh lại với cờ mặc định của sản phẩm. Lần sinh đầu lẫn các cờ `FF_DURABLE_*` và `MULTICA_TEST_ROUTES` nên có thêm hai route test; đã loại bỏ trước khi commit.
+
+### 9.2 Kiểm tra lại
+
+| Hạng mục | Kết quả |
+|---|---|
+| `cmd/server`: `TestRouteTableMatchesGolden`, `TestLocalAttachmentAPIStillRequiresMembership`, `TestRouterCORSContract` | Pass |
+| `handler`: các test đỏ của mục 8.4 chạy riêng (`-p 1`) | `TestRequeueUndeliveredBatchClaims_*` pass; `TestPendingQueueHeadMatches…`, `TestClaimTask_*`, `TestCreateComment_ThreadReplyDoesNotEscalateToAssignee` pass; còn đỏ: `TestCompanyDay/5`, `TestClaimTasksByRuntime_PartialSuccessFitsClientDeadlines/ws/recovery_0s`, `TestClaimTasksByRuntime_ResponsePrecedesRecoveryNotifications` (http, ws) |
+| `e2e/durable/shadow.spec.ts` (spec 17.2 (3)), 2 lần, tải máy 36–51 | Đỏ cả 2 lần |
+
+### 9.3 Đỏ durable: `shadow`
+
+- Lần 1: claim của seat trả về không có task (`primary` undefined). Log API có `batch claim: undelivered claim recovery failed … timeout: context deadline exceeded` và `webhook worker … failed to receive message: timeout`. Đây là DB không phản hồi kịp trong lúc máy quá tải.
+- Lần 2: claim thành công, nhưng `shadow_pair` không được tạo. Log API có: `durable shadow: sampling a claimed task failed … error="commit: timeout: context deadline exceeded"`.
+- Nguyên nhân (đã đọc mã, chưa đo được trên máy rảnh): `ShadowPrimaryClaimed` chạy **đồng bộ** trong request claim (`daemon.go`, hai nơi gọi), dùng `r.Context()` của request đó. Transaction lấy mẫu chạy trước khi claim trả về, nên nếu commit vượt hạn của request thì mẫu mất hẳn: lỗi chỉ được ghi log, không có thử lại, và pair không bao giờ được tạo. Test giả định pair có ngay sau claim nên đỏ.
+- Vì sao chưa sửa: có hai hướng. (a) Chạy lấy mẫu sau khi trả response, bằng context tách khỏi request và có hạn riêng. Hướng này đổi thứ tự với hoàn tất task (`OnTaskSettled`) và cần quyết định về thiết kế. (b) Giữ đồng bộ nhưng nới hạn. Hướng này làm claim chậm hơn trong lúc tải cao. Cả hai đều đổi hành vi durable (spec 9.4), nên chờ quyết định của người phụ trách spec.
+- Ngoài ra, `pair` mất vĩnh viễn khi commit lỗi. Đây là một lỗ hổng thật của thiết kế "ghi log rồi bỏ" đối với mẫu shadow, độc lập với tải.
+
+### 9.4 Đỏ không thuộc durable (không sửa)
+
+- `TestCompanyDay/5`: đỏ cả khi chạy riêng và lúc tải thấp. Đoạn `internal/service/digest_budget.go` và test giống hệt `origin/main`, nên không phải do durable. Giả thuyết chưa kiểm chứng: cửa sổ kỳ của budget được tính từ `created_at` thật của task, còn digest dùng đồng hồ giả của test, nên chi tiêu không rơi vào kỳ được đọc.
+- Hai test `TestClaimTasksByRuntime_*` (batch claim) đỏ do DB timeout dưới tải (`requeue … context deadline exceeded`). Chúng pass ở lần chạy khác. Đường claim batch dùng chung với nhiều tính năng; chưa xác định có phải durable hay không.
+
+### 9.5 Việc còn lại để F1 đạt
+
+1. Quyết định cách sửa mẫu shadow (mục 9.3). Sau quyết định, sửa và chạy lại `shadow.spec.ts` khi máy rảnh.
+2. Chạy lại `e2e/durable` đầy đủ (16 test) trên stack cô lập, cần khi máy rảnh.
+3. Phân loại 21 bảng trong manifest xoá workspace (không thuộc durable, cần người sở hữu manifest quyết định).
+4. `TestCompanyDay/5`: kiểm chứng giả thuyết mục 9.4 và sửa test, nếu xác nhận.
+5. Chạy `make check` nguyên khối khi máy rảnh. Lượt này không chạy được.
