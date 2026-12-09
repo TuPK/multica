@@ -28,6 +28,8 @@ export interface CatalogSquadBody {
   instructions?: string;
   /** The credential a member needs before the squad's finished work moves to done (profession packs, spec 7.2). */
   signoff?: { credential: string };
+  /** `workflow_qa`: the squad's QA step verifies an outcome, so no verifier task is queued once QA has passed it. */
+  outcomeVerification?: "workflow_qa";
 }
 
 export interface CatalogSquad {
