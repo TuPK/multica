@@ -291,6 +291,7 @@ describe("built-in SDLC skills", () => {
     const harness = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-harness")!;
     expect(harness.files.map((f) => f.path).sort()).toEqual([
       "references/agents-md-template.md",
+      "references/lint-pack-web.md",
       "references/profile-baas.md",
       "references/profile-backend.md",
       "references/profile-mobile.md",
@@ -319,6 +320,18 @@ describe("built-in SDLC skills", () => {
     expect(harness.content).toContain("--cert --run --write-cert");
     expect(harness.content.split("\n").length).toBeLessThan(500);
     expect(harness.content).not.toContain("| blocks |");
+  });
+
+  it("points the web profile and the Harness stage at the lint pack", () => {
+    const harness = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-harness")!;
+    const file = (path: string) => harness.files.find((f) => f.path === path)!.content;
+    expect(file("references/profile-web.md")).toContain("lint-pack-web.md");
+    expect(harness.content).toMatch(/6\. \*\*Collect the Rules\.\*\*[\s\S]*?references\/lint-pack-web\.md[\s\S]*?7\. /);
+    expect(harness.content).toContain("Prefer a rule from `references/lint-pack-web.md`");
+    const pack = file("references/lint-pack-web.md");
+    for (const part of ["testing-library/no-node-access", "testing-library/no-container", "no-restricted-syntax", "expectNoHorizontalOverflow"]) {
+      expect(pack, part).toContain(part);
+    }
   });
 
   it("gates the Developer on the harness and adds no blocker class for it", () => {

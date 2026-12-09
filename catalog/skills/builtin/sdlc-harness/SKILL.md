@@ -138,6 +138,7 @@ The issue is in the Harness status, after Environment. The environment runs and 
    Pitfall: record the command, the exit code and what fixed it. These are the facts an agent cannot read from the code.
 6. **Collect the Rules.** From the architecture document sections "Non-default conventions" and "Verification strategy" (if present), the policy the
    organisation requires, and the tools the repository already configures. Each Rule names what enforces it, or says `prose`.
+   For a web profile, enable the rules in `references/lint-pack-web.md` that fit the stack, in the lint that Quick and Done run.
 7. **Write `AGENTS.md`** from the template. Keep an existing file's instructions (ledger rule), moving status and overview text out to `docs/` with a pointer.
    Make `CLAUDE.md` exactly `@AGENTS.md`. Apply the delete test to every line.
 8. **Scratch and secrets.** Squad scratch and logs go in an ignored folder. Evidence worth keeping goes under `docs/`. Never write a secret value.
@@ -164,6 +165,7 @@ ruling with the same cause, or when a Developer blocked on a `gate` failure.
 3. Pruning rule: apply the delete test to every line outside Verify. Remove a Pitfall whose cause was fixed in the code (cite the commit). The ledger rule
    governs every removal.
 4. A Rule marked `prose` that was broken twice becomes a lint rule, test, CI job or hook. The lead queues that as a Developer issue; it is not part of this stage.
+   Prefer a rule from `references/lint-pack-web.md` when one fits.
    A lint rule the Developer writes for it prints three things on failure: what is wrong (file and line), why the rule exists, and the fix. The
    same three fields as `check-harness` findings.
 5. Run `check-harness --cert --run --write-cert`, commit the certificate, and report as in Mode 1 with lines before and after.

@@ -10,5 +10,6 @@ carries the evidence (command and exit code). Do not paste this list into the fi
 - **Environment variables.** Are public (shipped to the browser) and private variables in separate files or prefixes? `.env.example` lists names only.
   A service key behind a public prefix is a Rule, enforced by a check you add to the Done command if the repository has none.
 - **Accessibility.** If the repository has an accessibility check, it belongs in the Done command or the Quick check.
+- **Lint pack.** `references/lint-pack-web.md` lists the lint rules that catch the test mistakes that recur on web projects. Enable those that fit the stack.
 - **Look for.** A saved session the server no longer accepts; a dev server that is not running; a stale build served instead of the dev server;
   a test suite slow enough that the Quick check must skip it.
