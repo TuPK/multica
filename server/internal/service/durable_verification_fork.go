@@ -735,6 +735,9 @@ func (s *VerificationService) Schedule(ctx context.Context, o db.WorkOutcome) er
 		}
 		open = []db.AcceptanceCriterion{implicit}
 	}
+	if err := s.passByWorkflowQA(ctx, o, open); err != nil {
+		return err
+	}
 	handled, err := s.handledCriteria(ctx, o)
 	if err != nil {
 		return err

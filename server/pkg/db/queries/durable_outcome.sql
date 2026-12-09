@@ -110,3 +110,7 @@ WHERE workspace_id = sqlc.arg('workspace_id')::uuid
     AND settled_at IS NOT NULL
     AND settled_at >= sqlc.arg('period_start')::timestamptz
     AND settled_at <= sqlc.arg('period_end')::timestamptz;
+
+-- name: GetOutcomeDoneTransition :one
+SELECT from_status_key, actor_type, actor_id FROM issue_status_transition
+WHERE id = $1 AND workspace_id = $2;

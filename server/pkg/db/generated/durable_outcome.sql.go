@@ -153,6 +153,29 @@ func (q *Queries) CreateWorkOutcome(ctx context.Context, arg CreateWorkOutcomePa
 	return i, err
 }
 
+const getOutcomeDoneTransition = `-- name: GetOutcomeDoneTransition :one
+SELECT from_status_key, actor_type, actor_id FROM issue_status_transition
+WHERE id = $1 AND workspace_id = $2
+`
+
+type GetOutcomeDoneTransitionParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+type GetOutcomeDoneTransitionRow struct {
+	FromStatusKey pgtype.Text `json:"from_status_key"`
+	ActorType     string      `json:"actor_type"`
+	ActorID       pgtype.UUID `json:"actor_id"`
+}
+
+func (q *Queries) GetOutcomeDoneTransition(ctx context.Context, arg GetOutcomeDoneTransitionParams) (GetOutcomeDoneTransitionRow, error) {
+	row := q.db.QueryRow(ctx, getOutcomeDoneTransition, arg.ID, arg.WorkspaceID)
+	var i GetOutcomeDoneTransitionRow
+	err := row.Scan(&i.FromStatusKey, &i.ActorType, &i.ActorID)
+	return i, err
+}
+
 const listDueWorkOutcomes = `-- name: ListDueWorkOutcomes :many
 SELECT id, workspace_id, issue_id, done_transition_id, agent_id, member_id, squad_id, runtime_provider, model, work_class, verification_mode, sampled, verdict, severity, fail_cause, criteria_results, evidence, cost_micros, verification_cost_micros, settle_at, settled_at, superseded_by, created_at, updated_at FROM work_outcome
 WHERE settle_at <= $1::timestamptz AND settled_at IS NULL

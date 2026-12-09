@@ -3108,6 +3108,16 @@
           "path": "server/internal/service/issue_wakeup_stalled_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/service/durable_workflow_qa_fork.go",
+      "why": "An outcome whose squad declares workflow_qa takes its agent checks from the QA step instead of a verifier task; deleting this file in a merge drops that.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_workflow_qa_fork.go"
+        }
+      ]
     }
   ]
 }
