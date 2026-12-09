@@ -2,7 +2,14 @@
 import { describe, expect, it } from "vitest";
 import type { DashboardUsageByAgent, Project } from "@delegora/core/types";
 import type { Budget } from "@delegora/core/governance";
-import { budgetTotals, budgetUsed, projectStats, rollUpCost } from "./company-insights";
+import {
+  budgetTotals,
+  budgetUsed,
+  projectProgressRows,
+  projectStats,
+  resolveProjectProgressScope,
+  rollUpCost,
+} from "./company-insights";
 
 const row = (agent_id: string, ticks: number): DashboardUsageByAgent => ({
   agent_id,
@@ -70,6 +77,137 @@ describe("projectStats", () => {
 
   it("reports zero completion with no issues", () => {
     expect(projectStats([], new Date()).completion).toBe(0);
+  });
+
+  it("ignores archived projects and prefers server progress over raw done_count", () => {
+    const out = projectStats(
+      [
+        project({
+          issue_count: 10,
+          done_count: 8,
+          progress: { unit: "issues", scope: 8, completed: 6, started: 1, unstarted: 1, cancelled: 2, percent: 75 },
+        }),
+        project({ issue_count: 20, done_count: 20, archived_at: "2026-02-01T00:00:00Z" }),
+      ],
+      new Date("2026-06-01T00:00:00Z"),
+    );
+    expect(out.total).toBe(1);
+    expect(out.issues).toBe(8);
+    expect(out.done).toBe(6);
+    expect(out.completion).toBe(0.75);
+  });
+});
+
+describe("projectProgressRows", () => {
+  const now = new Date("2026-06-15T00:00:00Z");
+  const squads = [
+    { id: "s-1", name: "SDLC_0" },
+    { id: "s-2", name: "Growth" },
+  ];
+  const makeProject = (over: Partial<Project>): Project =>
+    ({
+      id: "p-1",
+      workspace_id: "ws-1",
+      title: "Project",
+      description: null,
+      icon: null,
+      status: "in_progress",
+      priority: "none",
+      lead_type: null,
+      lead_id: null,
+      start_date: null,
+      due_date: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-06-01T00:00:00Z",
+      issue_count: 0,
+      done_count: 0,
+      resource_count: 0,
+      ...over,
+    }) as Project;
+
+  it("computes progress from project.progress with fallback to issue_count/done_count and excludes archived", () => {
+    const rows = projectProgressRows(
+      [
+        makeProject({
+          id: "p-rich",
+          title: "Payments v2",
+          status: "in_progress",
+          squad_ids: ["s-1", "s-2"],
+          progress: { unit: "issues", scope: 10, completed: 4, started: 3, unstarted: 3, cancelled: 2, percent: 40 },
+        }),
+        makeProject({
+          id: "p-legacy",
+          title: "Legacy import",
+          status: "planned",
+          squad_id: "s-1",
+          issue_count: 4,
+          done_count: 1,
+        }),
+        makeProject({
+          id: "p-archived",
+          title: "Old project",
+          archived_at: "2026-05-01T00:00:00Z",
+          issue_count: 5,
+          done_count: 5,
+        }),
+      ],
+      squads,
+      now,
+    );
+
+    expect(rows.map((r) => r.id)).toEqual(["p-rich", "p-legacy"]);
+    expect(rows[0]).toMatchObject({
+      completed: 4,
+      started: 3,
+      total: 10,
+      cancelled: 2,
+      percent: 40,
+      overdue: false,
+      squadNames: ["SDLC_0", "Growth"],
+    });
+    expect(rows[1]).toMatchObject({
+      completed: 1,
+      started: 0,
+      total: 4,
+      percent: 25,
+      squadNames: ["SDLC_0"],
+    });
+  });
+
+  it("orders active and overdue projects first and completed/cancelled last", () => {
+    const rows = projectProgressRows(
+      [
+        makeProject({ id: "p-done", title: "Shipped", status: "completed", due_date: "2026-01-01", issue_count: 5, done_count: 5 }),
+        makeProject({ id: "p-on-time", title: "On time", status: "in_progress", due_date: "2026-07-01", issue_count: 4, done_count: 2 }),
+        makeProject({ id: "p-late", title: "Late release", status: "in_progress", due_date: "2026-06-01", issue_count: 6, done_count: 3 }),
+        makeProject({ id: "p-cancel", title: "Dropped", status: "cancelled", issue_count: 2, done_count: 0 }),
+        makeProject({ id: "p-pause", title: "Paused", status: "paused", issue_count: 3, done_count: 1 }),
+      ],
+      squads,
+      now,
+    );
+
+    expect(rows.map((r) => r.id)).toEqual(["p-late", "p-on-time", "p-pause", "p-done", "p-cancel"]);
+    expect(rows[0]?.overdue).toBe(true);
+    expect(rows[3]?.overdue).toBe(false);
+  });
+});
+
+describe("resolveProjectProgressScope", () => {
+  it("always uses company scope when no department is open", () => {
+    expect(resolveProjectProgressScope(false, 0, 5, "department")).toBe("company");
+    expect(resolveProjectProgressScope(false, 2, 5, "auto")).toBe("company");
+  });
+
+  it("auto-selects department when it has projects, otherwise falls back to company when workspace has projects", () => {
+    expect(resolveProjectProgressScope(true, 2, 5, "auto")).toBe("department");
+    expect(resolveProjectProgressScope(true, 0, 5, "auto")).toBe("company");
+    expect(resolveProjectProgressScope(true, 0, 0, "auto")).toBe("department");
+  });
+
+  it("honors explicit user choice in department view", () => {
+    expect(resolveProjectProgressScope(true, 2, 5, "company")).toBe("company");
+    expect(resolveProjectProgressScope(true, 0, 5, "department")).toBe("department");
   });
 });
 

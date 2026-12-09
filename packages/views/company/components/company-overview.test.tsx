@@ -141,6 +141,20 @@ describe("CompanyOverview drill-down", () => {
     renderOverview("squad=s-2");
     expect(screen.getByText("squad pane: Discovery")).toBeInTheDocument();
   });
+
+  it("prompts to choose a department in the squads column before one is selected", () => {
+    renderOverview();
+    const squadsPane = screen.getByRole("region", { name: "Squads" });
+    expect(within(squadsPane).getByText("Choose a department to see its squads")).toBeInTheDocument();
+  });
+
+  it("marks the selected department and squad with aria-current", () => {
+    renderOverview("dept=f-1&squad=s-1");
+    const departmentsPane = screen.getByRole("complementary", { name: "Departments" });
+    const squadsPane = screen.getByRole("region", { name: "Squads" });
+    expect(within(departmentsPane).getByRole("button", { name: /Executive/ })).toHaveAttribute("aria-current", "true");
+    expect(within(squadsPane).getByRole("button", { name: /Planning/ })).toHaveAttribute("aria-current", "true");
+  });
 });
 
 describe("CompanyOverview department delete", () => {

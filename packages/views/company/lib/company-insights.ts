@@ -1,7 +1,10 @@
 import type { Agent, DashboardUsageByAgent, Project, ProjectStatus, Squad } from "@delegora/core/types";
 import type { Budget } from "@delegora/core/governance";
+import type { ProjectProgressScopePreference } from "@delegora/core/company";
 import { PROJECT_STATUS_ORDER } from "@delegora/core/projects/config";
+import { isProjectArchived } from "@delegora/core/projects";
 import { aggregateAgentTokens } from "../../dashboard/utils";
+import { getProjectProgress } from "../../projects/components/project-issue-metrics";
 import { UNSEATED_DEPARTMENT } from "./company-selection";
 
 export interface CostLine {
@@ -93,20 +96,122 @@ export function projectStats(projects: Project[], now: Date): ProjectStats {
   let overdue = 0;
   const today = now.toISOString().slice(0, 10);
   for (const project of projects) {
+    if (isProjectArchived(project)) continue;
     counts.set(project.status, (counts.get(project.status) ?? 0) + 1);
-    issues += project.issue_count;
-    done += project.done_count;
+    const progress = getProjectProgress(project);
+    issues += progress.scope;
+    done += progress.completed;
     const open = project.status === "planned" || project.status === "in_progress";
     if (open && project.due_date && project.due_date < today) overdue += 1;
   }
+  const total = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
   return {
-    total: projects.length,
+    total,
     byStatus: PROJECT_STATUS_ORDER.map((status) => ({ status, count: counts.get(status) ?? 0 })),
     issues,
     done,
     completion: issues > 0 ? done / issues : 0,
     overdue,
   };
+}
+
+export interface ProjectProgressRow {
+  id: string;
+  title: string;
+  icon: string | null;
+  status: ProjectStatus;
+  dueDate: string | null;
+  overdue: boolean;
+  completed: number;
+  started: number;
+  unstarted: number;
+  total: number;
+  cancelled: number;
+  /** 0 to 100, floored when partial so 99/100 never rounds up to 100%. */
+  percent: number;
+  squadNames: string[];
+  updatedAt: string;
+}
+
+const PROJECT_PROGRESS_RANK: Record<ProjectStatus, number> = {
+  in_progress: 0,
+  planned: 1,
+  paused: 2,
+  completed: 3,
+  cancelled: 4,
+};
+
+function readProjectSquadIds(project: Pick<Project, "squad_id" | "squad_ids">): string[] {
+  if (project.squad_ids) return project.squad_ids;
+  return project.squad_id ? [project.squad_id] : [];
+}
+
+/**
+ * Per-project progress rows for the company org chart. Leaves out archived
+ * projects, uses `project.progress` when the server sends it (falling back to
+ * `done_count` / `issue_count`), and orders active and overdue projects first.
+ */
+export function projectProgressRows(
+  projects: readonly Project[],
+  squads: readonly Pick<Squad, "id" | "name">[],
+  now: Date,
+): ProjectProgressRow[] {
+  const today = now.toISOString().slice(0, 10);
+  const squadNameById = new Map(squads.map((squad) => [squad.id, squad.name]));
+
+  return projects
+    .filter((project) => !isProjectArchived(project))
+    .map((project): ProjectProgressRow => {
+      const progress = getProjectProgress(project);
+      const open = project.status === "planned" || project.status === "in_progress";
+      const overdue = open && !!project.due_date && project.due_date < today;
+      const squadNames = readProjectSquadIds(project)
+        .map((id) => squadNameById.get(id))
+        .filter((name): name is string => !!name);
+
+      return {
+        id: project.id,
+        title: project.title,
+        icon: project.icon ?? null,
+        status: project.status,
+        dueDate: project.due_date ?? null,
+        overdue,
+        completed: progress.completed,
+        started: progress.started,
+        unstarted: progress.unstarted,
+        total: progress.scope,
+        cancelled: progress.cancelled,
+        percent: progress.percent,
+        squadNames,
+        updatedAt: project.last_activity_at ?? project.updated_at ?? "",
+      };
+    })
+    .toSorted((a, b) => {
+      const statusDiff = (PROJECT_PROGRESS_RANK[a.status] ?? 99) - (PROJECT_PROGRESS_RANK[b.status] ?? 99);
+      if (statusDiff !== 0) return statusDiff;
+      if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+      const aHasWork = a.total > 0 ? 1 : 0;
+      const bHasWork = b.total > 0 ? 1 : 0;
+      if (aHasWork !== bHasWork) return bHasWork - aHasWork;
+      const timeDiff = b.updatedAt.localeCompare(a.updatedAt);
+      if (timeDiff !== 0) return timeDiff;
+      return a.title.localeCompare(b.title);
+    });
+}
+
+/**
+ * Resolves whether the Project progress section displays department-scoped or
+ * workspace-wide projects when viewing a department.
+ */
+export function resolveProjectProgressScope(
+  hasDepartment: boolean,
+  departmentProjectCount: number,
+  allProjectCount: number,
+  preference: ProjectProgressScopePreference,
+): "department" | "company" {
+  if (!hasDepartment) return "company";
+  if (preference === "department" || preference === "company") return preference;
+  return departmentProjectCount > 0 || allProjectCount === 0 ? "department" : "company";
 }
 
 export interface BudgetTotals {

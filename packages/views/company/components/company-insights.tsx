@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import type { Agent, AgentStatus, ProjectStatus, Squad } from "@delegora/core/types";
+import { isProjectArchived } from "@delegora/core/projects";
 import { projectListOptions } from "@delegora/core/projects/queries";
 import {
   attentionBudgetOptions,
@@ -12,7 +13,12 @@ import {
   type Budget,
   type BudgetState,
 } from "@delegora/core/governance";
-import { digestOptions, projectSquadIds } from "@delegora/core/company";
+import {
+  COMPANY_INSIGHTS_RANGES,
+  digestOptions,
+  projectSquadIds,
+  useCompanyInsightsStore,
+} from "@delegora/core/company";
 import {
   dashboardAgentRunTimeOptions,
   dashboardFailuresDailyOptions,
@@ -20,8 +26,28 @@ import {
   dashboardUsageByAgentOptions,
   dashboardUsageDailyOptions,
 } from "@delegora/core/dashboard";
-import { Progress } from "@delegora/ui/components/ui/progress";
-import { Skeleton } from "@delegora/ui/components/ui/skeleton";
+import { NumberFlow } from "@delegora/ui/components/ui/number-flow";
+import { TruncatedTooltip } from "@delegora/ui/components/common/truncated-tooltip";
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  Ban,
+  BarChart3,
+  Bot,
+  Building2,
+  CheckCircle2,
+  CircleDot,
+  Clock,
+  Coins,
+  FolderKanban,
+  Gauge,
+  Hourglass,
+  Layers,
+  Target,
+  Users,
+  Workflow,
+} from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
 import { useViewingTimezone } from "../../common/use-viewing-timezone";
 import { DailyCostChart, DailyErrorsChart, DailyTasksChart } from "../../runtimes/components/charts";
@@ -49,7 +75,19 @@ import {
   inScope,
   type InsightScope,
 } from "../lib/company-insights";
-import { Card, CostBars, CostTable, Empty, Kpi, StackedBar, formatUsd, percent } from "./company-insights-parts";
+import {
+  Card,
+  CostBars,
+  CostTable,
+  Empty,
+  Kpi,
+  StackedBar,
+  StatusPill,
+  formatUsd,
+  percent,
+  type StatusTone,
+} from "./company-insights-parts";
+import { CompanyProjectProgress } from "./company-project-progress";
 
 interface Department {
   id: string;
@@ -57,22 +95,11 @@ interface Department {
   squads: Squad[];
 }
 
-const RANGES = [7, 30, 90] as const;
-type Range = (typeof RANGES)[number];
-
 /** The digest looks back at most 35 days, so its work-health figures cap there. */
 const DIGEST_MAX_DAYS = 35;
 /** Projects whose own spend is fetched; each costs one request, so the busiest are enough for a ranking. */
 const PROJECT_COST_LIMIT = 8;
 const TOP_ROWS = 8;
-
-const PROJECT_STATUS_BAR: Record<ProjectStatus, string> = {
-  planned: "bg-chart-4",
-  in_progress: "bg-chart-1",
-  paused: "bg-chart-3",
-  completed: "bg-success",
-  cancelled: "bg-muted-foreground/40",
-};
 
 const AGENT_STATUS_ORDER: AgentStatus[] = ["working", "idle", "blocked", "error", "offline"];
 const AGENT_STATUS_BAR: Record<AgentStatus, string> = {
@@ -83,17 +110,17 @@ const AGENT_STATUS_BAR: Record<AgentStatus, string> = {
   offline: "bg-muted-foreground/40",
 };
 
-const BUDGET_STATE_TEXT: Record<BudgetState, string> = {
-  ok: "text-muted-foreground",
-  soft: "text-warning",
-  hard: "text-destructive",
-  unknown: "text-muted-foreground",
+const BUDGET_STATE_TONE: Record<BudgetState, StatusTone> = {
+  ok: "success",
+  soft: "warning",
+  hard: "danger",
+  unknown: "neutral",
 };
 
-const CONFIDENCE_TEXT: Record<string, string> = {
-  on_track: "text-success",
-  at_risk: "text-warning",
-  off_track: "text-destructive",
+const CONFIDENCE_TONE: Record<string, StatusTone> = {
+  on_track: "success",
+  at_risk: "warning",
+  off_track: "danger",
 };
 
 function useLabels() {
@@ -151,17 +178,26 @@ export function CompanyInsights({
   squads,
   agents,
   department,
+  onSelectSquad,
+  projectHref,
 }: {
   departments: Department[];
   squads: Squad[];
   agents: Agent[];
   department: Department | null;
+  onSelectSquad?: (squad: Squad) => void;
+  projectHref?: (projectId: string) => string;
 }) {
   const { t } = useT("company");
   const wsId = useWorkspaceId();
   const tz = useViewingTimezone();
   const labels = useLabels();
-  const [days, setDays] = useState<Range>(30);
+  const days = useCompanyInsightsStore((s) => s.days);
+  const setDays = useCompanyInsightsStore((s) => s.setDays);
+  const projectScope = useCompanyInsightsStore((s) => s.projectScope);
+  const setProjectScope = useCompanyInsightsStore((s) => s.setProjectScope);
+  const projectStatusFilter = useCompanyInsightsStore((s) => s.projectStatusFilter);
+  const setProjectStatusFilter = useCompanyInsightsStore((s) => s.setProjectStatusFilter);
   const now = useMemo(() => new Date(), []);
 
   const scope = useMemo<InsightScope>(
@@ -172,6 +208,7 @@ export function CompanyInsights({
     [department, squads],
   );
   const scopedSquads = department ? department.squads : squads;
+  const squadById = useMemo(() => new Map(squads.map((squad) => [squad.id, squad])), [squads]);
   const scopedAgents = useMemo(
     () => (department ? agents.filter((a) => inScope(scope, a.home_squad_id)) : agents),
     [department, agents, scope],
@@ -201,9 +238,10 @@ export function CompanyInsights({
     enabled: companyWide && !!wsId,
   });
 
+  const liveProjects = useMemo(() => allProjects.filter((p) => !isProjectArchived(p)), [allProjects]);
   const projects = useMemo(
-    () => (department ? allProjects.filter((p) => projectSquadIds(p).some((id) => inScope(scope, id))) : allProjects),
-    [department, allProjects, scope],
+    () => (department ? liveProjects.filter((p) => projectSquadIds(p).some((id) => inScope(scope, id))) : liveProjects),
+    [department, liveProjects, scope],
   );
   const projectIds = useMemo(() => new Set(projects.map((p) => p.id)), [projects]);
   const budgets = useMemo(() => budgetsInScope(budgetList?.budgets ?? [], scope, projectIds), [budgetList, scope, projectIds]);
@@ -259,7 +297,7 @@ export function CompanyInsights({
   const costPerRun = runs.runs > 0 ? rollup.total / runs.runs : null;
 
   const health = useMemo(
-    () => workHealth(digest?.squads ?? [], digest?.quiet.squads ?? [], scopedSquads, scope),
+    () => workHealth(digest?.squads ?? [], digest?.quiet?.squads ?? [], scopedSquads, scope),
     [digest, scopedSquads, scope],
   );
   const pipeline = useMemo(() => pipelineSummary(digest?.pipeline ?? [], scope), [digest, scope]);
@@ -292,6 +330,8 @@ export function CompanyInsights({
     ? budgets.reduce((sum, b) => sum + (b.status === "active" ? b.spent_micros : 0), 0)
     : totals.companySpent;
   const budgetShare = budgetLimit > 0 ? budgetSpent / budgetLimit : null;
+  const budgetHasHard = budgets.some((b) => b.state === "hard");
+  const budgetHasSoft = budgets.some((b) => b.state === "soft");
 
   const agentStatusCounts = useMemo(() => {
     const counts = new Map<AgentStatus, number>();
@@ -309,85 +349,171 @@ export function CompanyInsights({
 
   const duration = (seconds: number) => formatDuration(seconds, t(($) => $.insights_under_a_minute));
   const successShare = (rate: number | null) => (rate === null ? "—" : percent(rate));
+  const heading = department ? department.name : t(($) => $.insights_title);
+  const seatedDepartmentCount = departments.filter((d) => d.id !== UNSEATED_DEPARTMENT).length;
+  const activeProjectCount = projectSummary.byStatus.find((s) => s.status === "in_progress")?.count ?? 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="truncate text-sm font-medium">
-          {department ? department.name : t(($) => $.insights_title)}
-        </h2>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-surface text-muted-foreground shadow-(--surface-shadow)"
+          >
+            {department?.id === UNSEATED_DEPARTMENT ? (
+              <Layers className="size-4" />
+            ) : (
+              <Building2 className="size-4" />
+            )}
+          </span>
+          <TruncatedTooltip content={heading}>
+            <h2 className="min-w-0 truncate text-title font-semibold tracking-tight text-foreground">{heading}</h2>
+          </TruncatedTooltip>
+        </div>
+
         <Segmented
           label={t(($) => $.insights_range)}
           value={days}
           onChange={setDays}
-          options={RANGES.map((range) => ({ value: range, label: t(($) => $.insights_days, { days: range }) }))}
+          options={COMPANY_INSIGHTS_RANGES.map((range) => ({
+            value: range,
+            label: t(($) => $.insights_days, { days: range }),
+          }))}
         />
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        {department ? null : (
-          <Kpi label={t(($) => $.departments)} value={departments.filter((d) => d.id !== UNSEATED_DEPARTMENT).length} />
-        )}
-        <Kpi label={t(($) => $.squads)} value={scopedSquads.length} />
-        <Kpi label={t(($) => $.agents)} value={scopedAgents.length} />
-        <Kpi
-          label={t(($) => $.insights_kpi_projects)}
-          value={projectSummary.total}
-          hint={t(($) => $.insights_kpi_projects_active, {
-            active: projectSummary.byStatus.find((s) => s.status === "in_progress")?.count ?? 0,
-          })}
-        />
-        <Kpi
-          label={t(($) => $.insights_kpi_spend, { days })}
-          value={costPending ? "…" : formatUsd(rollup.total)}
-          hint={costPerRun === null ? undefined : t(($) => $.insights_kpi_cost_per_run, { amount: formatUsd(costPerRun) })}
-        />
-        <Kpi
-          label={department ? t(($) => $.insights_kpi_budget_department) : t(($) => $.insights_kpi_budget)}
-          value={budgetShare === null ? "—" : percent(budgetShare)}
-          hint={
-            budgetShare === null
-              ? t(($) => $.insights_kpi_budget_none)
-              : `${formatUsd(microsToUsd(budgetSpent))} / ${formatUsd(microsToUsd(budgetLimit))}`
-          }
-          tone={
-            budgets.some((b) => b.state === "hard") ? "danger" : budgets.some((b) => b.state === "soft") ? "warning" : undefined
-          }
-        />
-      </dl>
+      {/* Executive KPI overview: structure, spend/budget, and work delivery in balanced rows with full unwrapped labels. */}
+      <div className="flex flex-col gap-3">
+        <dl
+          className={cn(
+            "grid gap-3",
+            companyWide ? "grid-cols-2 @2xl:grid-cols-4" : "grid-cols-1 @sm:grid-cols-3",
+          )}
+        >
+          {companyWide ? (
+            <Kpi
+              label={t(($) => $.departments)}
+              value={<NumberFlow value={seatedDepartmentCount} format={{ maximumFractionDigits: 0 }} />}
+              icon={<Building2 />}
+            />
+          ) : null}
+          <Kpi
+            label={t(($) => $.squads)}
+            value={<NumberFlow value={scopedSquads.length} format={{ maximumFractionDigits: 0 }} />}
+            icon={<Users />}
+          />
+          <Kpi
+            label={t(($) => $.agents)}
+            value={<NumberFlow value={scopedAgents.length} format={{ maximumFractionDigits: 0 }} />}
+            icon={<Bot />}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_projects)}
+            value={<NumberFlow value={projectSummary.total} format={{ maximumFractionDigits: 0 }} />}
+            hint={t(($) => $.insights_kpi_projects_active, { active: activeProjectCount })}
+            icon={<FolderKanban />}
+          />
+        </dl>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        <Kpi label={t(($) => $.insights_kpi_done, { days: digestDays })} value={health.done} />
-        <Kpi label={t(($) => $.insights_kpi_in_progress)} value={health.inProgress} />
-        <Kpi
-          label={t(($) => $.insights_kpi_blocked)}
-          value={health.blocked}
-          tone={health.blocked > 0 ? "warning" : undefined}
-        />
-        <Kpi
-          label={t(($) => $.insights_kpi_stale)}
-          value={health.stale}
-          tone={health.stale > 0 ? "warning" : undefined}
-        />
-        <Kpi
-          label={t(($) => $.insights_kpi_success, { days })}
-          value={successShare(runs.successRate)}
-          hint={t(($) => $.insights_kpi_runs, { runs: runs.runs, time: duration(runs.seconds) })}
-          tone={runs.successRate !== null && runs.successRate < 0.8 ? "warning" : undefined}
-        />
-        <Kpi label={t(($) => $.insights_kpi_decisions)} value={health.pendingProposals} />
-      </dl>
+        <dl className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
+          <Kpi
+            label={t(($) => $.insights_kpi_spend, { days })}
+            value={costPending ? "…" : formatUsd(rollup.total)}
+            hint={costPerRun === null ? undefined : t(($) => $.insights_kpi_cost_per_run, { amount: formatUsd(costPerRun) })}
+            icon={<Coins />}
+          />
+          <Kpi
+            label={department ? t(($) => $.insights_kpi_budget_department) : t(($) => $.insights_kpi_budget)}
+            value={budgetShare === null ? "—" : percent(budgetShare)}
+            hint={
+              budgetShare === null
+                ? department
+                  ? t(($) => $.insights_kpi_budget_department_none)
+                  : t(($) => $.insights_kpi_budget_none)
+                : `${formatUsd(microsToUsd(budgetSpent))} / ${formatUsd(microsToUsd(budgetLimit))}`
+            }
+            progress={budgetShare === null ? null : budgetShare * 100}
+            progressTone={budgetHasHard ? "danger" : budgetHasSoft ? "warning" : "default"}
+            tone={budgetHasHard ? "danger" : budgetHasSoft ? "warning" : undefined}
+            icon={<Gauge />}
+          />
+        </dl>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+        <dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
+          <Kpi
+            label={t(($) => $.insights_kpi_done, { days: digestDays })}
+            value={<NumberFlow value={health.done} format={{ maximumFractionDigits: 0 }} />}
+            icon={<CheckCircle2 />}
+            tone={health.done > 0 ? "success" : undefined}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_in_progress)}
+            value={<NumberFlow value={health.inProgress} format={{ maximumFractionDigits: 0 }} />}
+            icon={<CircleDot />}
+            tone={health.inProgress > 0 ? "info" : undefined}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_blocked)}
+            value={<NumberFlow value={health.blocked} format={{ maximumFractionDigits: 0 }} />}
+            icon={<Ban />}
+            tone={health.blocked > 0 ? "warning" : undefined}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_stale)}
+            value={<NumberFlow value={health.stale} format={{ maximumFractionDigits: 0 }} />}
+            icon={<Hourglass />}
+            tone={health.stale > 0 ? "warning" : undefined}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_success, { days })}
+            value={successShare(runs.successRate)}
+            hint={t(($) => $.insights_kpi_runs, { runs: runs.runs, time: duration(runs.seconds) })}
+            icon={<Activity />}
+            tone={runs.successRate !== null && runs.successRate < 0.8 ? "warning" : undefined}
+          />
+          <Kpi
+            label={t(($) => $.insights_kpi_decisions)}
+            value={<NumberFlow value={health.pendingProposals} format={{ maximumFractionDigits: 0 }} />}
+            icon={<Clock />}
+            tone={health.pendingProposals > 0 ? "info" : undefined}
+          />
+        </dl>
+      </div>
+
+      {/* Main insight cards grid */}
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
+        <CompanyProjectProgress
+          departmentProjects={projects}
+          allProjects={liveProjects}
+          squads={squads}
+          hasDepartment={!companyWide}
+          isPending={projectsPending}
+          now={now}
+          statusLabels={labels.project}
+          projectHref={projectHref}
+          scopePreference={projectScope}
+          onScopeChange={setProjectScope}
+          statusFilter={projectStatusFilter}
+          onStatusFilterChange={setProjectStatusFilter}
+        />
+
         {companyWide ? (
-          <Card title={t(($) => $.insights_cost_daily)} className="xl:col-span-2">
-            {dailyCost.length === 0 ? <Empty>{t(($) => $.insights_cost_empty)}</Empty> : <DailyCostChart data={dailyCost} />}
+          <Card title={t(($) => $.insights_cost_daily)} icon={<BarChart3 />} className="@3xl:col-span-2">
+            {dailyCost.length === 0 ? (
+              <Empty icon={<Coins />}>{t(($) => $.insights_cost_empty)}</Empty>
+            ) : (
+              <DailyCostChart data={dailyCost} />
+            )}
           </Card>
         ) : null}
 
-        <Card title={companyWide ? t(($) => $.insights_cost_departments) : t(($) => $.insights_cost_squads)}>
+        <Card
+          title={companyWide ? t(($) => $.insights_cost_departments) : t(($) => $.insights_cost_squads)}
+          icon={<Coins />}
+        >
           {rollup.total === 0 ? (
-            <Empty>{t(($) => $.insights_cost_empty)}</Empty>
+            <Empty icon={<Coins />}>{t(($) => $.insights_cost_empty)}</Empty>
           ) : (
             <CostBars
               lines={(companyWide ? rollup.byDepartment : rollup.bySquad.filter((s) => inScope(scope, s.id))).filter(
@@ -396,20 +522,24 @@ export function CompanyInsights({
             />
           )}
           {unattributed > 0.005 ? (
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-3 text-caption text-muted-foreground">
               {t(($) => $.insights_cost_unattributed, { amount: formatUsd(unattributed) })}
             </p>
           ) : null}
         </Card>
 
-        <Card title={t(($) => $.insights_cost_projects)}>
-          {projectCostLines.length === 0 ? <Empty>{t(($) => $.insights_cost_empty)}</Empty> : <CostBars lines={projectCostLines} />}
+        <Card title={t(($) => $.insights_cost_projects)} icon={<FolderKanban />}>
+          {projectCostLines.length === 0 ? (
+            <Empty icon={<FolderKanban />}>{t(($) => $.insights_cost_empty)}</Empty>
+          ) : (
+            <CostBars lines={projectCostLines} />
+          )}
         </Card>
 
         {companyWide ? (
-          <Card title={t(($) => $.insights_cost_squads)}>
+          <Card title={t(($) => $.insights_cost_squads)} icon={<Users />}>
             {rollup.total === 0 ? (
-              <Empty>{t(($) => $.insights_cost_empty)}</Empty>
+              <Empty icon={<Users />}>{t(($) => $.insights_cost_empty)}</Empty>
             ) : (
               <CostTable
                 lines={rollup.bySquad.filter((line) => line.cost > 0).slice(0, TOP_ROWS)}
@@ -420,84 +550,206 @@ export function CompanyInsights({
           </Card>
         ) : null}
 
-        <Card title={t(($) => $.insights_cost_agents)}>
+        <Card title={t(($) => $.insights_cost_agents)} icon={<Bot />}>
           {rollup.byAgent.length === 0 ? (
-            <Empty>{t(($) => $.insights_cost_empty)}</Empty>
+            <Empty icon={<Bot />}>{t(($) => $.insights_cost_empty)}</Empty>
           ) : (
             <CostTable lines={rollup.byAgent.slice(0, TOP_ROWS)} total={rollup.total} />
           )}
         </Card>
 
-        <Card title={t(($) => $.insights_work_health, { days: digestDays })} className="xl:col-span-2">
+        <Card
+          title={t(($) => $.insights_work_health, { days: digestDays })}
+          icon={<Activity />}
+          count={health.rows.length > 0 ? health.rows.length : undefined}
+          className="@3xl:col-span-2"
+          bodyClassName={health.rows.length > 0 ? "p-0" : undefined}
+        >
           {health.rows.length === 0 ? (
-            <Empty>{t(($) => $.insights_work_empty)}</Empty>
+            <Empty icon={<Activity />}>{t(($) => $.insights_work_empty)}</Empty>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-muted-foreground">
-                    <th className="py-1 pr-3 font-normal">{t(($) => $.squads)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_done)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_in_progress)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_blocked)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_stale)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_failed_runs)}</th>
-                    <th className="py-1 pl-2 text-right font-normal">{t(($) => $.insights_col_decisions)}</th>
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {health.rows.slice(0, 12).map((row) => (
-                    <tr key={row.id} className="border-t">
-                      <td className="max-w-48 truncate py-1.5 pr-3">{row.name}</td>
-                      <td className="px-2 text-right">{row.done}</td>
-                      <td className="px-2 text-right">{row.inProgress}</td>
-                      <td className={cn("px-2 text-right", row.blocked > 0 && "text-warning")}>{row.blocked}</td>
-                      <td className={cn("px-2 text-right", row.stale > 0 && "text-warning")}>{row.stale}</td>
-                      <td className={cn("px-2 text-right", row.failedRuns > 0 && "text-destructive")}>{row.failedRuns}</td>
-                      <td className="pl-2 text-right">{row.pendingProposals}</td>
+            <div className="flex flex-col">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-label">
+                  <thead>
+                    <tr className="border-b border-border/60 bg-muted/35 text-left text-caption font-medium text-muted-foreground">
+                      <th className="py-2.5 pl-4 pr-3 font-medium">{t(($) => $.squads)}</th>
+                      <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_done)}
+                      </th>
+                      <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_in_progress)}
+                      </th>
+                      <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_blocked)}
+                      </th>
+                      <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_stale)}
+                      </th>
+                      <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_failed_runs)}
+                      </th>
+                      <th className="py-2.5 pl-2.5 pr-4 text-right font-medium whitespace-nowrap">
+                        {t(($) => $.insights_col_decisions)}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-border/50 tabular-nums">
+                    {health.rows.slice(0, 12).map((row) => {
+                      const squad = squadById.get(row.id);
+                      const clickable = !!squad && !!onSelectSquad;
+                      return (
+                        <tr
+                          key={row.id}
+                          className="transition-colors hover:bg-surface-hover/60 motion-reduce:transition-none"
+                        >
+                          <td className="max-w-52 py-2.5 pl-4 pr-3">
+                            <TruncatedTooltip content={row.name}>
+                              {clickable ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectSquad(squad)}
+                                  className="block max-w-full truncate rounded-sm text-left font-medium text-foreground underline-offset-2 hover:text-brand hover:underline outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+                                >
+                                  {row.name}
+                                </button>
+                              ) : (
+                                <span className="block truncate font-medium text-foreground">{row.name}</span>
+                              )}
+                            </TruncatedTooltip>
+                          </td>
+                          <td className={cn("px-2.5 py-2.5 text-right", row.done === 0 && "text-faint-foreground")}>
+                            {row.done}
+                          </td>
+                          <td
+                            className={cn(
+                              "px-2.5 py-2.5 text-right",
+                              row.inProgress === 0 ? "text-faint-foreground" : "font-medium text-foreground",
+                            )}
+                          >
+                            {row.inProgress}
+                          </td>
+                          <td className="px-2.5 py-2.5 text-right">
+                            {row.blocked > 0 ? (
+                              <span className="inline-flex rounded-md bg-warning/15 px-1.5 py-0.5 text-caption font-medium text-warning">
+                                {row.blocked}
+                              </span>
+                            ) : (
+                              <span className="text-faint-foreground">{row.blocked}</span>
+                            )}
+                          </td>
+                          <td className="px-2.5 py-2.5 text-right">
+                            {row.stale > 0 ? (
+                              <span className="inline-flex rounded-md bg-warning/15 px-1.5 py-0.5 text-caption font-medium text-warning">
+                                {row.stale}
+                              </span>
+                            ) : (
+                              <span className="text-faint-foreground">{row.stale}</span>
+                            )}
+                          </td>
+                          <td className="px-2.5 py-2.5 text-right">
+                            {row.failedRuns > 0 ? (
+                              <span className="inline-flex rounded-md bg-destructive/12 px-1.5 py-0.5 text-caption font-medium text-destructive">
+                                {row.failedRuns}
+                              </span>
+                            ) : (
+                              <span className="text-faint-foreground">{row.failedRuns}</span>
+                            )}
+                          </td>
+                          <td
+                            className={cn(
+                              "py-2.5 pl-2.5 pr-4 text-right",
+                              row.pendingProposals === 0 ? "text-faint-foreground" : "font-medium text-info",
+                            )}
+                          >
+                            {row.pendingProposals}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
               {health.quiet > 0 ? (
-                <p className="mt-2 text-xs text-muted-foreground">{t(($) => $.insights_quiet, { quiet: health.quiet })}</p>
+                <div className="border-t border-border/60 bg-muted/20 px-4 py-2.5">
+                  <p className="text-caption text-muted-foreground">
+                    {t(($) => $.insights_quiet, { quiet: health.quiet })}
+                  </p>
+                </div>
               ) : null}
             </div>
           )}
         </Card>
 
-        <Card title={t(($) => $.insights_reliability)} className="xl:col-span-2">
+        <Card
+          title={t(($) => $.insights_reliability)}
+          icon={<Gauge />}
+          count={squadRuns.length > 0 ? squadRuns.length : undefined}
+          className="@3xl:col-span-2"
+          bodyClassName={squadRuns.length > 0 ? "p-0" : undefined}
+        >
           {squadRuns.length === 0 ? (
-            <Empty>{t(($) => $.insights_runs_empty)}</Empty>
+            <Empty icon={<Activity />}>{t(($) => $.insights_runs_empty)}</Empty>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full border-collapse text-label">
                 <thead>
-                  <tr className="text-left text-xs text-muted-foreground">
-                    <th className="py-1 pr-3 font-normal">{t(($) => $.squads)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_runs)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_success)}</th>
-                    <th className="px-2 py-1 text-right font-normal">{t(($) => $.insights_col_run_time)}</th>
-                    <th className="py-1 pl-2 text-right font-normal">{t(($) => $.insights_col_cost_per_run)}</th>
+                  <tr className="border-b border-border/60 bg-muted/35 text-left text-caption font-medium text-muted-foreground">
+                    <th className="py-2.5 pl-4 pr-3 font-medium">{t(($) => $.squads)}</th>
+                    <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                      {t(($) => $.insights_col_runs)}
+                    </th>
+                    <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                      {t(($) => $.insights_col_success)}
+                    </th>
+                    <th className="px-2.5 py-2.5 text-right font-medium whitespace-nowrap">
+                      {t(($) => $.insights_col_run_time)}
+                    </th>
+                    <th className="py-2.5 pl-2.5 pr-4 text-right font-medium whitespace-nowrap">
+                      {t(($) => $.insights_col_cost_per_run)}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="tabular-nums">
+                <tbody className="divide-y divide-border/50 tabular-nums">
                   {squadRuns.slice(0, 12).map((row) => {
                     const cost = squadCostById.get(row.id) ?? 0;
+                    const squad = squadById.get(row.id);
+                    const clickable = !!squad && !!onSelectSquad;
+                    const lowSuccess = row.successRate !== null && row.successRate < 0.8;
                     return (
-                      <tr key={row.id} className="border-t">
-                        <td className="max-w-48 truncate py-1.5 pr-3">{row.name}</td>
-                        <td className="px-2 text-right">{row.runs}</td>
-                        <td
-                          className={cn(
-                            "px-2 text-right",
-                            row.successRate !== null && row.successRate < 0.8 && "text-destructive",
-                          )}
-                        >
-                          {successShare(row.successRate)}
+                      <tr
+                        key={row.id}
+                        className="transition-colors hover:bg-surface-hover/60 motion-reduce:transition-none"
+                      >
+                        <td className="max-w-52 py-2.5 pl-4 pr-3">
+                          <TruncatedTooltip content={row.name}>
+                            {clickable ? (
+                              <button
+                                type="button"
+                                onClick={() => onSelectSquad(squad)}
+                                className="block max-w-full truncate rounded-sm text-left font-medium text-foreground underline-offset-2 hover:text-brand hover:underline outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+                              >
+                                {row.name}
+                              </button>
+                            ) : (
+                              <span className="block truncate font-medium text-foreground">{row.name}</span>
+                            )}
+                          </TruncatedTooltip>
                         </td>
-                        <td className="px-2 text-right">{duration(row.seconds)}</td>
-                        <td className="pl-2 text-right">{cost > 0 ? formatUsd(cost / row.runs) : "—"}</td>
+                        <td className="px-2.5 py-2.5 text-right font-medium">{row.runs}</td>
+                        <td className="px-2.5 py-2.5 text-right">
+                          {lowSuccess ? (
+                            <span className="inline-flex rounded-md bg-destructive/12 px-1.5 py-0.5 text-caption font-medium text-destructive">
+                              {successShare(row.successRate)}
+                            </span>
+                          ) : (
+                            <span>{successShare(row.successRate)}</span>
+                          )}
+                        </td>
+                        <td className="px-2.5 py-2.5 text-right text-muted-foreground">{duration(row.seconds)}</td>
+                        <td className="py-2.5 pl-2.5 pr-4 text-right font-medium">
+                          {cost > 0 ? formatUsd(cost / row.runs) : "—"}
+                        </td>
                       </tr>
                     );
                   })}
@@ -509,12 +761,16 @@ export function CompanyInsights({
 
         {companyWide ? (
           <>
-            <Card title={t(($) => $.insights_runs_daily)}>
-              {dailyTasks.length === 0 ? <Empty>{t(($) => $.insights_runs_empty)}</Empty> : <DailyTasksChart data={dailyTasks} />}
+            <Card title={t(($) => $.insights_runs_daily)} icon={<Activity />}>
+              {dailyTasks.length === 0 ? (
+                <Empty icon={<Activity />}>{t(($) => $.insights_runs_empty)}</Empty>
+              ) : (
+                <DailyTasksChart data={dailyTasks} />
+              )}
             </Card>
-            <Card title={t(($) => $.insights_failures_daily)}>
+            <Card title={t(($) => $.insights_failures_daily)} icon={<AlertCircle />}>
               {dailyErrors.length === 0 ? (
-                <Empty>{t(($) => $.insights_failures_empty)}</Empty>
+                <Empty icon={<CheckCircle2 />}>{t(($) => $.insights_failures_empty)}</Empty>
               ) : (
                 <DailyErrorsChart data={dailyErrors} />
               )}
@@ -522,42 +778,9 @@ export function CompanyInsights({
           </>
         ) : null}
 
-        <Card title={t(($) => $.insights_projects)}>
-          {projectsPending ? (
-            <Skeleton className="h-24 w-full" />
-          ) : projectSummary.total === 0 ? (
-            <Empty>{t(($) => $.insights_projects_empty)}</Empty>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <StackedBar
-                segments={projectSummary.byStatus.map(({ status, count }) => ({
-                  key: status,
-                  label: labels.project[status],
-                  count,
-                  className: PROJECT_STATUS_BAR[status],
-                }))}
-              />
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-baseline justify-between text-sm">
-                  <span>{t(($) => $.insights_projects_completion)}</span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {t(($) => $.insights_projects_done_of, { done: projectSummary.done, total: projectSummary.issues })}
-                  </span>
-                </div>
-                <Progress value={projectSummary.completion * 100} />
-                {projectSummary.overdue > 0 ? (
-                  <p className="text-xs text-destructive">
-                    {t(($) => $.insights_projects_overdue, { overdue: projectSummary.overdue })}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          )}
-        </Card>
-
-        <Card title={t(($) => $.insights_agents)}>
+        <Card title={t(($) => $.insights_agents)} icon={<Bot />} count={scopedAgents.length}>
           {scopedAgents.length === 0 ? (
-            <Empty>{t(($) => $.insights_agents_empty)}</Empty>
+            <Empty icon={<Bot />}>{t(($) => $.insights_agents_empty)}</Empty>
           ) : (
             <StackedBar
               segments={agentStatusCounts.map(({ status, count }) => ({
@@ -570,60 +793,98 @@ export function CompanyInsights({
           )}
         </Card>
 
-        <Card title={t(($) => $.insights_pipeline)}>
+        <Card
+          title={t(($) => $.insights_pipeline)}
+          icon={<Workflow />}
+          count={pipeline.total > 0 ? pipeline.total : undefined}
+        >
           {pipeline.total === 0 ? (
-            <Empty>{t(($) => $.insights_pipeline_empty)}</Empty>
+            <Empty icon={<Workflow />}>{t(($) => $.insights_pipeline_empty)}</Empty>
           ) : (
-            <ul className="flex flex-col gap-1.5 text-sm">
+            <ul className="flex flex-col gap-2 text-label">
               {pipeline.byStage.map((stage) => (
-                <li key={stage.key} className="flex items-baseline justify-between gap-2">
-                  <span className="truncate">{stage.name}</span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                <li
+                  key={stage.key}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-page-canvas/50 px-3 py-2"
+                >
+                  <TruncatedTooltip content={stage.name}>
+                    <span className="min-w-0 truncate font-medium text-foreground">{stage.name}</span>
+                  </TruncatedTooltip>
+                  <div className="flex shrink-0 items-center gap-2 tabular-nums">
                     {stage.stalled > 0 ? (
-                      <span className="mr-2 text-warning">{t(($) => $.insights_pipeline_stalled, { stalled: stage.stalled })}</span>
+                      <StatusPill tone="warning">
+                        {t(($) => $.insights_pipeline_stalled, { stalled: stage.stalled })}
+                      </StatusPill>
                     ) : null}
-                    {stage.count}
-                  </span>
+                    <span className="min-w-6 text-right font-semibold text-foreground">{stage.count}</span>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
         </Card>
 
-        <Card title={t(($) => $.insights_goals)}>
+        <Card title={t(($) => $.insights_goals)} icon={<Target />} count={goals.length > 0 ? goals.length : undefined}>
           {goals.length === 0 ? (
-            <Empty>{t(($) => $.insights_goals_empty)}</Empty>
+            <Empty icon={<Target />}>{t(($) => $.insights_goals_empty)}</Empty>
           ) : (
             <ul className="flex flex-col gap-3">
-              {goals.slice(0, TOP_ROWS).map((goal) => (
-                <li key={goal.id} className="flex flex-col gap-1">
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="min-w-0 truncate">{goal.title}</span>
-                    <span className={cn("shrink-0 text-xs", CONFIDENCE_TEXT[goal.confidence])}>
-                      {labels.confidence[goal.confidence] ?? goal.confidence}
-                    </span>
-                  </div>
-                  <Progress value={(goal.progress ?? 0) * 100} />
-                </li>
-              ))}
+              {goals.slice(0, TOP_ROWS).map((goal) => {
+                const progressValue = Math.max(0, Math.min(100, (goal.progress ?? 0) * 100));
+                const tone = CONFIDENCE_TONE[goal.confidence] ?? "neutral";
+                return (
+                  <li key={goal.id} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <TruncatedTooltip content={goal.title}>
+                        <span className="min-w-0 truncate text-label font-medium text-foreground">{goal.title}</span>
+                      </TruncatedTooltip>
+                      <StatusPill tone={tone}>{labels.confidence[goal.confidence] ?? goal.confidence}</StatusPill>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                          tone === "danger"
+                            ? "bg-destructive"
+                            : tone === "warning"
+                              ? "bg-warning"
+                              : "bg-success",
+                        )}
+                        style={{ width: `${progressValue}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Card>
 
-        <Card title={t(($) => $.insights_overdue)}>
+        <Card
+          title={t(($) => $.insights_overdue)}
+          icon={<AlertTriangle />}
+          count={overdue.length > 0 ? overdue.length : undefined}
+        >
           {overdue.length === 0 ? (
-            <Empty>{t(($) => $.insights_overdue_empty)}</Empty>
+            <Empty icon={<CheckCircle2 />}>{t(($) => $.insights_overdue_empty)}</Empty>
           ) : (
-            <ul className="flex flex-col gap-1.5 text-sm">
+            <ul className="flex flex-col gap-2 text-label">
               {overdue.slice(0, TOP_ROWS).map((request) => (
-                <li key={request.issue_id} className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 truncate">
-                    <span className="mr-2 text-xs text-muted-foreground">{request.identifier}</span>
-                    {request.title}
-                  </span>
-                  <span className="shrink-0 text-xs tabular-nums text-warning">
+                <li
+                  key={request.issue_id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-page-canvas/50 px-3 py-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">
+                      {request.identifier}
+                    </span>
+                    <TruncatedTooltip content={request.title}>
+                      <span className="min-w-0 truncate text-label text-foreground">{request.title}</span>
+                    </TruncatedTooltip>
+                  </div>
+                  <StatusPill tone="warning" className="tabular-nums">
                     {t(($) => $.insights_overdue_hours, { hours: Math.round(request.hours_overdue) })}
-                  </span>
+                  </StatusPill>
                 </li>
               ))}
             </ul>
@@ -631,47 +892,67 @@ export function CompanyInsights({
         </Card>
 
         {attention?.enabled ? (
-          <Card title={t(($) => $.insights_attention)}>
-            <p className="text-sm tabular-nums">
-              {t(($) => $.insights_attention_spent, {
-                spent: Math.round(attention.spent_minutes),
-                budget: attention.minutes_per_week,
-              })}
-            </p>
-            <p className="text-sm">
-              {digest?.attention_minutes_per_done == null
-                ? t(($) => $.insights_attention_no_done)
-                : t(($) => $.insights_attention_per_done, { minutes: digest.attention_minutes_per_done.toFixed(1) })}
-            </p>
-            {queuedAsks.length === 0 ? (
-              <Empty>{t(($) => $.insights_attention_held_empty)}</Empty>
-            ) : (
-              <>
-                <p className="text-xs text-muted-foreground">
-                  {t(($) => $.insights_attention_held, { count: queuedAsks.length })}
+          <Card title={t(($) => $.insights_attention)} icon={<Clock />}>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <p className="text-label font-medium tabular-nums text-foreground">
+                  {t(($) => $.insights_attention_spent, {
+                    spent: Math.round(attention.spent_minutes),
+                    budget: attention.minutes_per_week,
+                  })}
                 </p>
-                <ul className="flex flex-col gap-1.5 text-sm">
-                  {queuedAsks.slice(0, TOP_ROWS).map((ask) => (
-                    <li key={ask.subject_id} className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">
+                {attention.minutes_per_week > 0 ? (
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                        attention.spent_minutes >= attention.minutes_per_week ? "bg-warning" : "bg-chart-1",
+                      )}
+                      style={{
+                        width: `${Math.min(100, (attention.spent_minutes / attention.minutes_per_week) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                ) : null}
+                <p className="text-caption text-muted-foreground">
+                  {digest?.attention_minutes_per_done == null
+                    ? t(($) => $.insights_attention_no_done)
+                    : t(($) => $.insights_attention_per_done, { minutes: digest.attention_minutes_per_done.toFixed(1) })}
+                </p>
+              </div>
+              {queuedAsks.length === 0 ? (
+                <p className="text-caption text-muted-foreground">{t(($) => $.insights_attention_held_empty)}</p>
+              ) : (
+                <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2.5">
+                  <p className="text-caption font-medium text-muted-foreground">
+                    {t(($) => $.insights_attention_held, { count: queuedAsks.length })}
+                  </p>
+                  <ul className="flex flex-col gap-1.5">
+                    {queuedAsks.slice(0, TOP_ROWS).map((ask) => (
+                      <li key={ask.subject_id} className="text-caption text-muted-foreground">
                         {t(($) => $.insights_attention_row, {
                           minutes: ask.estimated_minutes,
                           date: new Date(ask.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
                         })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </Card>
         ) : null}
 
-        <Card title={t(($) => $.insights_budgets)} className="xl:col-span-2">
+        <Card
+          title={t(($) => $.insights_budgets)}
+          icon={<Gauge />}
+          count={budgets.length > 0 ? budgets.length : undefined}
+          className="@3xl:col-span-2"
+        >
           {budgets.length === 0 ? (
-            <Empty>{t(($) => $.insights_budgets_empty)}</Empty>
+            <Empty icon={<Gauge />}>{t(($) => $.insights_budgets_empty)}</Empty>
           ) : (
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
               {budgets.map((budget) => (
                 <BudgetRow
                   key={budget.id}
@@ -706,20 +987,41 @@ function BudgetRow({
 }) {
   const { t } = useT("company");
   const used = budgetUsed(budget);
+  const usedPct = Number.isFinite(used) ? Math.min(100, used * 100) : 100;
   const pace = budgetPace(budget, now);
+  const tone: StatusTone = budget.status === "paused" ? "neutral" : BUDGET_STATE_TONE[budget.state];
+
   return (
-    <li className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="min-w-0 truncate">
-          {name}
-          <span className="ml-2 text-xs text-muted-foreground">{labels.period[budget.period]}</span>
-        </span>
-        <span className={cn("shrink-0 text-xs", BUDGET_STATE_TEXT[budget.state])}>
+    <li className="flex flex-col gap-2 rounded-lg border border-border/60 bg-page-canvas/60 p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <TruncatedTooltip content={name}>
+            <span className="min-w-0 truncate text-label font-medium text-foreground">{name}</span>
+          </TruncatedTooltip>
+          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-micro text-muted-foreground">
+            {labels.period[budget.period]}
+          </span>
+        </div>
+        <StatusPill tone={tone}>
           {budget.status === "paused" ? t(($) => $.insights_budget_paused) : labels.state[budget.state]}
-        </span>
+        </StatusPill>
       </div>
-      <Progress value={Math.min(100, used * 100)} />
-      <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn(
+            "h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            budget.status === "paused"
+              ? "bg-muted-foreground/40"
+              : budget.state === "hard"
+                ? "bg-destructive"
+                : budget.state === "soft"
+                  ? "bg-warning"
+                  : "bg-chart-1",
+          )}
+          style={{ width: `${usedPct}%` }}
+        />
+      </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-muted-foreground">
         <span className="tabular-nums">
           {t(($) => $.insights_budget_spent_of, {
             spent: formatUsd(microsToUsd(budget.spent_micros)),
@@ -727,7 +1029,7 @@ function BudgetRow({
           })}
         </span>
         {pace.overrunAt && budget.status === "active" ? (
-          <span className="text-warning">
+          <span className="font-medium text-warning">
             {t(($) => $.insights_budget_overrun, { date: pace.overrunAt.toLocaleDateString() })}
           </span>
         ) : null}
