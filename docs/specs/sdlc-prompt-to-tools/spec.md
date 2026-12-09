@@ -284,6 +284,6 @@ Mục tiêu là giả thuyết. Đo lại sau hai epic trên mỗi dự án.
 
 ## 6. Chưa kiểm chứng
 
-- Nguồn các lượt Secretary "không có việc" là verification task (A2): giả thuyết từ code, chưa đối chiếu dữ liệu.
+- Nguồn các lượt Secretary "không có việc" là verification task (A2): đã xác nhận từ dữ liệu run và thời điểm (80 lượt Secretary sau `qa → done` trên 82 issue, xem `baseline.md`), nhưng không có quyền đọc cơ sở dữ liệu nên chưa đối chiếu được trường `durable_kind` của task.
 - Lý do sent-back chi tiết ở Chăn Tâm: UI cắt ngắn dòng thời gian.
 - Token theo issue: UI không hiện. Số đo dùng số run và thời lượng.
