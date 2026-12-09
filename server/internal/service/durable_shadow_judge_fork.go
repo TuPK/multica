@@ -157,12 +157,19 @@ func (s *ShadowService) ReconcileUnjudgedPairs(ctx context.Context) (int, error)
 	return settled, firstErr
 }
 
+// shadowSampleTimeout bounds one claim's sample, so a stuck database cannot hold the claim open.
+const shadowSampleTimeout = 30 * time.Second
+
 // ShadowPrimaryClaimed samples a seat's claimed task into its shadow run (durable spec 9.4). A
 // failure is logged: the claim it follows has already succeeded.
 func (s *TaskService) ShadowPrimaryClaimed(ctx context.Context, task db.AgentTaskQueue) {
 	if s.Shadow == nil {
 		return
 	}
+	// The sample commits on its own deadline. The request's deadline is the daemon's claim budget,
+	// and ending it mid-commit lost the pair with no retry.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shadowSampleTimeout)
+	defer cancel()
 	if err := s.Shadow.OnPrimaryClaimed(ctx, task); err != nil {
 		slog.Warn("durable shadow: sampling a claimed task failed", "task_id", util.UUIDToString(task.ID), "error", err)
 	}

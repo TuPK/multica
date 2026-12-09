@@ -260,3 +260,30 @@ func TestShadowOnPrimaryClaimedSetsOmitSkillsByPurpose(t *testing.T) {
 		})
 	}
 }
+
+// TestShadowSampleSurvivesEndedRequest: the claim hook runs inside the claim request, and the
+// request's context ends when its deadline passes. The sample must still commit, or the pair
+// is lost and never retried. The context here is already cancelled, as a late request's is.
+func TestShadowSampleSurvivesEndedRequest(t *testing.T) {
+	sf := newShadowFixture(t, true)
+	ctx := context.Background()
+	if _, err := sf.svc.Start(ctx, sf.ws, sf.owner, ShadowStartInput{
+		AgentID: util.MustParseUUID(sf.seat), CandidateRuntimeID: util.MustParseUUID(sf.cand),
+		CandidateModel: "gpt-candidate", Purpose: ShadowPurposeModelTrial, SampleRate: 1, TargetPairs: 10,
+	}); err != nil {
+		t.Fatalf("start shadow: %v", err)
+	}
+	primaryID := sf.Task(t, sf.seat, testutil.Cols{"issue_id": sf.issue, "runtime_id": sf.runtime, "status": "dispatched"})
+	primary, err := sf.q.GetAgentTask(ctx, util.MustParseUUID(primaryID))
+	if err != nil {
+		t.Fatalf("load primary: %v", err)
+	}
+
+	ended, cancel := context.WithCancel(ctx)
+	cancel()
+	(&TaskService{Queries: sf.q, Shadow: sf.svc}).ShadowPrimaryClaimed(ended, primary)
+
+	if _, err := sf.q.GetShadowPairForPrimary(ctx, primary.ID); err != nil {
+		t.Fatalf("the sample of an ended request left no pair: %v", err)
+	}
+}

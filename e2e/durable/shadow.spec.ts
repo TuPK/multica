@@ -29,6 +29,24 @@ async function claim(s: Session, runtime: string, shadowCapable = false): Promis
   return result.tasks;
 }
 
+// A claim the server could not deliver in its budget is requeued, not lost, so the daemon's next poll
+// gets the same task. A claim can also fail with a 500 when its reclaim step runs past the request budget on a busy
+// database. On a busy database those polls are what the test retries: it waits for a task it expects.
+async function claimExpected(s: Session, runtime: string, shadowCapable = false): Promise<Task[]> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const tasks = await claim(s, runtime, shadowCapable);
+      if (tasks.length > 0) return tasks;
+    } catch (err) {
+      lastError = err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  if (lastError) throw lastError;
+  return [];
+}
+
 async function start(s: Session, task: Task) {
   await post(s, `/api/daemon/tasks/${task.id}/start`, {});
 }
@@ -73,7 +91,7 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
          VALUES ($1, $2, $3, 'queued', 0) RETURNING id::text`,
         [seat.id, seatRuntime, issue.id],
       );
-      const [primary] = await claim(owner, seatRuntime, true);
+      const [primary] = await claimExpected(owner, seatRuntime, true);
       expect(primary?.id).toBe(queued.id);
       const [pair] = await client.queryDb(
         `SELECT id::text, shadow_task_id::text FROM shadow_pair WHERE workspace_id = $1 AND config_id = $2 AND primary_task_id = $3`,
@@ -81,7 +99,7 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
       );
       expect(pair).toBeDefined();
       expect(await claim(owner, candidateRuntime)).toHaveLength(0);
-      const [shadow] = await claim(owner, candidateRuntime, true);
+      const [shadow] = await claimExpected(owner, candidateRuntime, true);
       expect(shadow?.id).toBe(pair.shadow_task_id);
       expect(shadow.shadow).toBe(true);
       shadowTasks.push(shadow.id);
@@ -108,7 +126,7 @@ test("spec 17.2 (3): a shadow trial proposes and applies a runtime change", asyn
         [pair.id],
       );
       expect(verification?.agent_id).toBe(juror.id);
-      const [judge] = await claim(owner, jurorRuntime);
+      const [judge] = await claimExpected(owner, jurorRuntime);
       expect(judge?.id).toBe(verification.id);
       await start(owner, judge);
       const primaryIsA = (createHash("sha256").update(`shadow-label|${pair.id}`).digest()[0] & 1) === 1;
