@@ -36,6 +36,8 @@ stop or alter a stack you did not start.
 4. **Make it self-healing.** If the repo has no single idempotent command, add one (for example `scripts/env-ensure.sh` or a
    Makefile target). It checks health, brings up what is missing, and prints the result. Every role runs it first when it
    needs the running system.
+   Copy `scripts/preflight.mjs` from this skill to `scripts/sdlc/preflight.mjs` in the repository and call it with `--fix` first in the Ensure
+   command. Write `Ports:` and `Flags:` lines in `docs/sdlc/environment.md`. Make the e2e runner read `E2E_WORKERS`, which preflight prints.
 5. **Reach L2 yourself.** Build the production-like local level (sdlc-delivery-core, "Evidence ladder"): a production build
    running locally, the local backend with migrations and seed data, and a synthetic test user, with one command to start it.
    Report L1 (hosted, a cloud account) as class `capability` only when an acceptance criterion states it as the minimum.

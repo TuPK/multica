@@ -40,6 +40,8 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
 2. Record each case as PASS, FAIL, BLOCKED, NOT_RUN, or FLAKY. Every failure gets a stable defect id (DEF-1, DEF-2, ...) with steps,
    expected result, actual result, and logs. A re-run never erases the original failure. A case that fails and then passes
    on a re-run is FLAKY, not PASS: record both runs, and open a defect for it. A re-run does not close it.
+   When an e2e test fails and preflight reported `load1` above `cores`, re-run that test once with one worker before you record a defect,
+   and record both results.
 3. You may fix only defects in the tests themselves. Everything else goes back to the developer.
 4. Close a defect only after a re-test shows the fix, and cite the run.
 5. Before you run the system, run `docs/sdlc/environment.md`'s `env-ensure` command when it exists, and run an isolated suite on the QA stack, never by stopping the shared one. If the environment is not there, build or ask for what is missing in this order before you block: the local production-like level (sdlc-delivery-core, "Evidence ladder"), then a contract level. Block with class `environment` only when the evidence would fall below the minimum the criterion states.
