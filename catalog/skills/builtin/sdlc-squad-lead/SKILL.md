@@ -175,7 +175,7 @@ Without this wait, nothing wakes you when the chain ends, and the request stays 
 For Plans B, C and D the epics do not exist yet. Queue only the planning issues, and register a wakeup so you create the
 epic issues when the readiness review has passed:
 `delegora issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, create the epic issues and the final verification as in Step 3 and Step 4. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
-Also register a check every 2 hours with `--kind every --every 2h --expires-in 336h`.
+Also register one watch for stalled work: `delegora issue wakeup create <request> --until-stalled --mode continuous --expires-in 336h --instruction "Some work in the project has no run and no wait. Follow Stalls."`
 
 ## Step 5: Follow the work
 

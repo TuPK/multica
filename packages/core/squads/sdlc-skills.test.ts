@@ -158,8 +158,14 @@ describe("built-in SDLC skills", () => {
     expect(lead).toContain("No issue is left at blocked whose cause is gone");
     expect(lead).toContain("**Provider limits.**");
     expect(lead).toContain("**Stalls.**");
-    expect(lead).toContain("Watchdog: read the unblock issue");
     expect(get("sdlc-bug-fix")).toContain("not finished at a ruling that still needs code");
+  });
+
+  it("watches for stalled work instead of a timed check", () => {
+    const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!.content;
+    expect(lead).toContain("--until-stalled");
+    expect(lead).not.toMatch(/--kind every --every 2h/);
+    expect(lead).not.toMatch(/Watchdog: read the unblock issue/);
   });
 
   it("gives every role skill a self-check before it reports", () => {
@@ -244,7 +250,7 @@ describe("built-in SDLC skills", () => {
     const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!.content;
     expect(lead).toContain("[Unblock <identifier>]");
     expect(lead).toContain("Unblock issues are the exception");
-    expect(lead).toContain("--until-issue <unblock issue> --until-issue-state ended");
+    expect(lead).toContain("--blocked-by <unblock issue>");
     expect(lead).toContain("Readiness checks");
   });
 
