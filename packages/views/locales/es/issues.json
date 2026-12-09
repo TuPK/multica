@@ -1552,7 +1552,8 @@
       "checked": "marcado",
       "unchecked": "sin marcar",
       "pr_conflicts": "Cuando un PR enlazado tiene conflictos de fusión",
-      "other_blocked": "Cuando {{issue}} pase a Bloqueado"
+      "other_blocked": "Cuando {{issue}} pase a Bloqueado",
+      "stalled": "Cuando el trabajo del proyecto lleva {{minutes}} minutos detenido"
     },
     "wait": {
       "reply_from": "Esperando la respuesta de {{name}}",
@@ -1575,7 +1576,8 @@
       "paused": "Activación pausada",
       "open": "Mostrar activaciones",
       "pr_conflicts": "Vigilando conflictos de fusión",
-      "other_blocked": "Esperando a que {{issue}} pase a Bloqueado"
+      "other_blocked": "Esperando a que {{issue}} pase a Bloqueado",
+      "stalled": "Esperando trabajo detenido en este proyecto"
     },
     "paused": {
       "max_fires": "Detenida tras alcanzar {{count}} ejecuciones",

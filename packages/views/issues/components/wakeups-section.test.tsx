@@ -510,3 +510,13 @@ describe("conditions, limits and history", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
   });
 });
+
+it.each([
+  [{ type: "stalled", idle_minutes: 30 } as const, 30],
+  [{ type: "stalled" } as const, 20],
+])("describes a stalled condition with its minutes", (condition, minutes) => {
+  wakeup.kind = "event";
+  wakeup.condition = condition;
+  renderWithI18n(<WakeupsSection issueId="issue" />);
+  expect(screen.getByRole("button", { name: new RegExp(`When work in this project stalls for ${minutes} minutes`) })).toBeVisible();
+});
