@@ -40,6 +40,16 @@ export function squadOutcomeCriteriaById(entries) {
   return out;
 }
 
+// Squads that declare how an outcome is verified (SDLC prompt-to-tools A2): { [templateId]: "workflow_qa" }.
+export function squadOutcomeVerificationById(entries) {
+  const out = {};
+  for (const e of entries.filter((x) => x.kind === "squad")) {
+    const mode = e.manifest.squad?.outcomeVerification;
+    if (mode !== undefined) out[e.manifest.id] = mode;
+  }
+  return out;
+}
+
 export function squadRecords(entries) {
   const collectionOrder = new Map(entries.filter((e) => e.kind === "collection").sort(byOrder).map((e, i) => [e.manifest.id, i]));
   return entries

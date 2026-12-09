@@ -9,6 +9,7 @@
   "collection": "core",
   "order": 20,
   "squad": {
+    "outcomeVerification": "workflow_qa",
     "name": "SDLC Maintenance",
     "description": "Changes an existing product: triages a bug, feature, optimization, or upgrade, routes it, verifies it, and reports.",
     "floorName": null,

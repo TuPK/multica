@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync
 import { dirname, join, resolve } from "node:path";
 import { catalogDir, repoRoot } from "./paths.mjs";
 import { chunkSkillsets, renderSkillsBuiltin, renderSkillsChunk, renderSkillsets } from "./build-skills.mjs";
-import { squadOutcomeCriteriaById } from "./build-squads.mjs";
+import { squadOutcomeCriteriaById, squadOutcomeVerificationById } from "./build-squads.mjs";
 import { buildPackBundle, catalogSkillDirsOf, packDirs, renderPackIndex } from "./build-packs.mjs";
 import { renderCollections, renderI18n, renderRoleInstructions, renderSquads, squadSignoffIndex } from "./build-squads.mjs";
 import { companyForGo, renderAgents, renderCompany } from "./build-company.mjs";
@@ -88,6 +88,7 @@ export function buildAll({ entries, config, target, tsOutDir, goOutDir }) {
     written += write(join(goOutDir, "designer-workflows.json"), `${JSON.stringify(designerTemplates(entries))}\n`);
     written += write(join(goOutDir, "contracts.json"), `${JSON.stringify(contractsIndex(entries))}\n`);
     written += write(join(goOutDir, "squad-outcome-criteria.json"), `${JSON.stringify(squadOutcomeCriteriaById(entries))}\n`);
+    written += write(join(goOutDir, "squad-outcome-verification.json"), `${JSON.stringify(squadOutcomeVerificationById(entries))}\n`);
     written += write(join(goOutDir, "regulations.json"), `${JSON.stringify(regulationsIndex(entries))}\n`);
     written += write(join(goOutDir, "squad-regulations.json"), `${JSON.stringify(squadRegulationsIndex(entries))}\n`);
     written += write(join(goOutDir, "squad-signoff.json"), `${JSON.stringify(squadSignoffIndex(entries))}\n`);

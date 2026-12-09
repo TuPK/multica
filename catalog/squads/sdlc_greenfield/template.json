@@ -9,6 +9,7 @@
   "collection": "core",
   "order": 10,
   "squad": {
+    "outcomeVerification": "workflow_qa",
     "name": "SDLC Greenfield",
     "description": "Builds a new product from a request: brief, PRD, UX, architecture, epics, a queued build, final verification, and a report.",
     "floorName": null,

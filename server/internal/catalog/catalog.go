@@ -47,3 +47,8 @@ func FlowsJSON() []byte { return read("flows.json") }
 // get when the squad receives them (durable spec 2.5). Empty when the catalog has not been
 // built; {} when no squad declares criteria.
 func SquadOutcomeCriteriaJSON() []byte { return read("squad-outcome-criteria.json") }
+
+// SquadOutcomeVerificationJSON maps a squad template id to how its outcomes are verified:
+// "workflow_qa" takes agent checks from the workflow's QA step. Empty when the catalog has
+// not been built.
+func SquadOutcomeVerificationJSON() []byte { return read("squad-outcome-verification.json") }

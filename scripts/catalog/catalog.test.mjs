@@ -15,7 +15,7 @@ import { buildMap } from "./lib/map.mjs";
 import { buildPackBundle, catalogSkillDirsOf } from "./lib/build-packs.mjs";
 import { jobRecords, renderJobs } from "./lib/build-jobs.mjs";
 import { regulationsIndex, squadRegulationsIndex } from "./lib/build-regulations.mjs";
-import { squadSignoffIndex } from "./lib/build-squads.mjs";
+import { squadOutcomeVerificationById, squadSignoffIndex } from "./lib/build-squads.mjs";
 import { withBuildLock } from "./lib/lock.mjs";
 import { supportedLocales, validateCatalog } from "./lib/validate.mjs";
 
@@ -235,6 +235,17 @@ describe("squad validation", () => {
       { role: "demo_lead", text: "The suite passes.", check_kind: "command", check_spec: { run: "pnpm test", expect_exit: 0 } },
     ];
     assert.deepEqual(check(squadFixture({ ...squadManifest(), squad: { ...squadManifest().squad, outcomeCriteria } })).errors, []);
+  });
+
+  it("lists the squads that declare workflow_qa outcome verification", () => {
+    const real = load();
+    assert.deepEqual(squadOutcomeVerificationById(real.entries), { sdlc_greenfield: "workflow_qa", sdlc_maintenance: "workflow_qa" });
+  });
+
+  it("refuses an unknown outcomeVerification and names the squad", () => {
+    const text = check(squadFixture({ ...squadManifest(), squad: { ...squadManifest().squad, outcomeVerification: "vibes" } })).errors.join("\n");
+    assert.match(text, /squad\.outcomeVerification must be "workflow_qa"/);
+    assert.deepEqual(check(squadFixture({ ...squadManifest(), squad: { ...squadManifest().squad, outcomeVerification: "workflow_qa" } })).errors, []);
   });
 
   it("rejects outcome criteria with a role that is not in the squad, an unknown check kind, or no text", () => {

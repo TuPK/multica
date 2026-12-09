@@ -358,6 +358,7 @@ function validateSquad(entry, problems, context) {
   }
   if (!keys.has(squad.leader)) err(`squad.leader "${squad.leader}" is not one of its roles`);
   if (squad.outcomeCriteria !== undefined) validateOutcomeCriteria(squad.outcomeCriteria, keys, err);
+  if (squad.outcomeVerification !== undefined && squad.outcomeVerification !== "workflow_qa") err('squad.outcomeVerification must be "workflow_qa"');
   if (kitviet) {
     if (squad.skills !== undefined) err("squad.skills comes from the Kit Viet pack for a Kit Viet squad");
   } else {
