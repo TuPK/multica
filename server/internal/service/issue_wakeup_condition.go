@@ -33,7 +33,7 @@ const (
 // stored facts (a field value, sub-issue status, a linked pull request's
 // state); it does not interpret business meaning.
 type WakeupCondition struct {
-	// issue_field | children_done | pull_request | other_issue
+	// issue_field | children_done | pull_request | other_issue | stalled
 	Type string `json:"type"`
 	// issue_field: status | assignee | label | property
 	Field        string          `json:"field,omitempty"`
@@ -59,6 +59,8 @@ type WakeupCondition struct {
 	IssueID    string `json:"issue_id,omitempty"`
 	State      string `json:"state,omitempty"`
 	Identifier string `json:"identifier,omitempty"`
+	// stalled: minutes without a run or a change before an issue counts as stalled.
+	IdleMinutes int32 `json:"idle_minutes,omitempty"`
 }
 
 var errBadCondition = errors.New("invalid condition")
@@ -240,8 +242,10 @@ func validateCondition(ctx context.Context, tx pgx.Tx, issue db.Issue, creator p
 			return nil, nil, err
 		}
 		out = WakeupCondition{Type: c.Type, IssueID: util.UUIDToString(id), State: c.State, Identifier: identifier}
+	case "stalled":
+		return validateStalledCondition(ctx, tx, issue, c)
 	default:
-		return nil, nil, badCondition("type must be issue_field, children_done, pull_request or other_issue")
+		return nil, nil, badCondition("type must be issue_field, children_done, pull_request, other_issue or stalled")
 	}
 	normalized, _ := json.Marshal(out)
 	return normalized, events, nil
@@ -442,6 +446,8 @@ func (s *IssueWakeupService) evaluateCondition(ctx context.Context, tx pgx.Tx, q
 		}
 		sort.Strings(keys)
 		return len(keys) > 0, "pr:" + strings.Join(keys, ","), map[string]any{"pull_requests": prs}, nil
+	case "stalled":
+		return s.evaluateStalled(ctx, tx, w, c)
 	case "other_issue":
 		var status string
 		var number int32
