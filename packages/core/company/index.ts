@@ -16,6 +16,7 @@ export * from "./charter-queries";
 export * from "./charter-mutations";
 export * from "./seat-plan";
 export * from "./floor-store";
+export * from "./insights-store";
 export * from "./setup-schema";
 export * from "./setup-query";
 export * from "./setup-mutations";
