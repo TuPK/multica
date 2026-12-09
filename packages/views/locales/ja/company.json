@@ -137,5 +137,19 @@
   "insights_attention_no_done": "測定できる完了 issue はまだありません",
   "insights_attention_held_empty": "あなたの時間のために保留中の質問はありません",
   "insights_attention_held": "あなたの時間を使い切ったため待機中：{{count}}",
-  "insights_attention_row": "{{minutes}} 分、{{date}} に質問"
+  "insights_attention_row": "{{minutes}} 分、{{date}} に質問",
+  "insights_departments_empty": "部門はまだありません",
+  "insights_kpi_budget_department_none": "部門の予算は未設定",
+  "insights_project_progress": "プロジェクト進捗",
+  "insights_project_progress_scope_label": "プロジェクト範囲",
+  "insights_project_progress_scope_department": "部門 ({{count}})",
+  "insights_project_progress_scope_company": "全プロジェクト ({{count}})",
+  "insights_project_progress_filter_label": "ステータスでプロジェクトを絞り込む",
+  "insights_project_progress_filter_all": "すべて",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} 完了",
+  "insights_project_progress_no_issues": "課題なし",
+  "insights_project_progress_overdue": "期限超過",
+  "insights_project_progress_empty_filtered": "このステータスのプロジェクトはありません",
+  "insights_project_progress_show_all": "全 {{count}} 件のプロジェクトを表示",
+  "insights_project_progress_show_less": "折りたたむ"
 }

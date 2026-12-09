@@ -137,5 +137,19 @@
   "insights_attention_no_done": "측정할 완료 issue가 아직 없습니다",
   "insights_attention_held_empty": "내 시간 때문에 보류된 질문이 없습니다",
   "insights_attention_held": "내 시간이 다 떨어져 대기 중: {{count}}",
-  "insights_attention_row": "{{minutes}}분, {{date}}에 질문"
+  "insights_attention_row": "{{minutes}}분, {{date}}에 질문",
+  "insights_departments_empty": "아직 부서가 없습니다",
+  "insights_kpi_budget_department_none": "부서 예산 없음",
+  "insights_project_progress": "프로젝트 진행률",
+  "insights_project_progress_scope_label": "프로젝트 범위",
+  "insights_project_progress_scope_department": "부서 ({{count}})",
+  "insights_project_progress_scope_company": "전체 프로젝트 ({{count}})",
+  "insights_project_progress_filter_label": "상태별 프로젝트 필터",
+  "insights_project_progress_filter_all": "전체",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} 완료",
+  "insights_project_progress_no_issues": "이슈 없음",
+  "insights_project_progress_overdue": "기한 초과",
+  "insights_project_progress_empty_filtered": "이 상태의 프로젝트가 없습니다",
+  "insights_project_progress_show_all": "전체 프로젝트 {{count}}개 보기",
+  "insights_project_progress_show_less": "간략히 보기"
 }

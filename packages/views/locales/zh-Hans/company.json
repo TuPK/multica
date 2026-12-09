@@ -137,5 +137,19 @@
   "insights_attention_no_done": "还没有可衡量的已完成 issue",
   "insights_attention_held_empty": "没有因你的时间而被留存的问题",
   "insights_attention_held": "因你的时间已用完而排队：{{count}}",
-  "insights_attention_row": "{{minutes}} 分钟，提问于 {{date}}"
+  "insights_attention_row": "{{minutes}} 分钟，提问于 {{date}}",
+  "insights_departments_empty": "还没有部门",
+  "insights_kpi_budget_department_none": "未设置部门预算",
+  "insights_project_progress": "项目进度",
+  "insights_project_progress_scope_label": "项目范围",
+  "insights_project_progress_scope_department": "本部门 ({{count}})",
+  "insights_project_progress_scope_company": "全部项目 ({{count}})",
+  "insights_project_progress_filter_label": "按状态筛选项目",
+  "insights_project_progress_filter_all": "全部",
+  "insights_project_progress_done_ratio": "已完成 {{done}}/{{total}}",
+  "insights_project_progress_no_issues": "暂无任务",
+  "insights_project_progress_overdue": "已逾期",
+  "insights_project_progress_empty_filtered": "没有符合该状态的项目",
+  "insights_project_progress_show_all": "展开全部 {{count}} 个项目",
+  "insights_project_progress_show_less": "收起"
 }

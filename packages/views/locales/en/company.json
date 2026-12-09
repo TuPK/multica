@@ -141,5 +141,19 @@
   "insights_attention_no_done": "No finished issue to measure yet",
   "insights_attention_held_empty": "Nothing held for your time",
   "insights_attention_held": "Waiting because your time is used up: {{count}}",
-  "insights_attention_row": "{{minutes}} min, asked {{date}}"
+  "insights_attention_row": "{{minutes}} min, asked {{date}}",
+  "insights_departments_empty": "No departments yet",
+  "insights_kpi_budget_department_none": "No department budget",
+  "insights_project_progress": "Project progress",
+  "insights_project_progress_scope_label": "Project scope",
+  "insights_project_progress_scope_department": "Department ({{count}})",
+  "insights_project_progress_scope_company": "All projects ({{count}})",
+  "insights_project_progress_filter_label": "Filter projects by status",
+  "insights_project_progress_filter_all": "All",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} done",
+  "insights_project_progress_no_issues": "No issues",
+  "insights_project_progress_overdue": "Overdue",
+  "insights_project_progress_empty_filtered": "No projects match this status",
+  "insights_project_progress_show_all": "Show all {{count}} projects",
+  "insights_project_progress_show_less": "Show fewer"
 }

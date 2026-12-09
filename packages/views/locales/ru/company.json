@@ -149,5 +149,19 @@
   "insights_attention_no_done": "Пока нет завершённых задач для измерения",
   "insights_attention_held_empty": "Ничего не придержано из-за вашего времени",
   "insights_attention_held": "Ждут, потому что ваше время исчерпано: {{count}}",
-  "insights_attention_row": "{{minutes}} мин, спрошено {{date}}"
+  "insights_attention_row": "{{minutes}} мин, спрошено {{date}}",
+  "insights_departments_empty": "Отделов пока нет",
+  "insights_kpi_budget_department_none": "Бюджет отдела не задан",
+  "insights_project_progress": "Прогресс проектов",
+  "insights_project_progress_scope_label": "Охват проектов",
+  "insights_project_progress_scope_department": "Отдел ({{count}})",
+  "insights_project_progress_scope_company": "Все проекты ({{count}})",
+  "insights_project_progress_filter_label": "Фильтр проектов по статусу",
+  "insights_project_progress_filter_all": "Все",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} выполнено",
+  "insights_project_progress_no_issues": "Нет задач",
+  "insights_project_progress_overdue": "Просрочено",
+  "insights_project_progress_empty_filtered": "Нет проектов с этим статусом",
+  "insights_project_progress_show_all": "Показать все проекты ({{count}})",
+  "insights_project_progress_show_less": "Свернуть"
 }

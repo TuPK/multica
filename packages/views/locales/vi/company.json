@@ -137,5 +137,19 @@
   "insights_attention_no_done": "Chưa có việc xong nào để đo",
   "insights_attention_held_empty": "Không có câu hỏi nào đang giữ vì thời gian của bạn",
   "insights_attention_held": "Đang xếp hàng vì hết thời gian của bạn: {{count}}",
-  "insights_attention_row": "{{minutes}} phút, hỏi ngày {{date}}"
+  "insights_attention_row": "{{minutes}} phút, hỏi ngày {{date}}",
+  "insights_departments_empty": "Chưa có phòng ban nào",
+  "insights_kpi_budget_department_none": "Chưa có ngân sách phòng ban",
+  "insights_project_progress": "Tiến độ dự án",
+  "insights_project_progress_scope_label": "Phạm vi dự án",
+  "insights_project_progress_scope_department": "Phòng ban ({{count}})",
+  "insights_project_progress_scope_company": "Tất cả dự án ({{count}})",
+  "insights_project_progress_filter_label": "Lọc dự án theo trạng thái",
+  "insights_project_progress_filter_all": "Tất cả",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} đã xong",
+  "insights_project_progress_no_issues": "Chưa có nhiệm vụ",
+  "insights_project_progress_overdue": "Quá hạn",
+  "insights_project_progress_empty_filtered": "Không có dự án nào ở trạng thái này",
+  "insights_project_progress_show_all": "Xem tất cả {{count}} dự án",
+  "insights_project_progress_show_less": "Thu gọn"
 }

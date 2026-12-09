@@ -141,5 +141,19 @@
   "insights_attention_no_done": "Aucune issue terminée à mesurer pour l'instant",
   "insights_attention_held_empty": "Rien retenu pour votre temps",
   "insights_attention_held": "En attente parce que votre temps est épuisé : {{count}}",
-  "insights_attention_row": "{{minutes}} min, demandé le {{date}}"
+  "insights_attention_row": "{{minutes}} min, demandé le {{date}}",
+  "insights_departments_empty": "Aucun département pour l'instant",
+  "insights_kpi_budget_department_none": "Aucun budget de département",
+  "insights_project_progress": "Avancement des projets",
+  "insights_project_progress_scope_label": "Périmètre des projets",
+  "insights_project_progress_scope_department": "Département ({{count}})",
+  "insights_project_progress_scope_company": "Tous les projets ({{count}})",
+  "insights_project_progress_filter_label": "Filtrer les projets par statut",
+  "insights_project_progress_filter_all": "Tous",
+  "insights_project_progress_done_ratio": "{{done}}/{{total}} terminés",
+  "insights_project_progress_no_issues": "Aucune tâche",
+  "insights_project_progress_overdue": "En retard",
+  "insights_project_progress_empty_filtered": "Aucun projet avec ce statut",
+  "insights_project_progress_show_all": "Afficher les {{count}} projets",
+  "insights_project_progress_show_less": "Afficher moins"
 }
