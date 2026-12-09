@@ -827,6 +827,49 @@ function h21(ctx) {
   return details.length > 0 ? fail(details) : pass([`${rulings.length} rulings checked`]);
 }
 
+/** Everything an Ensure command runs: its own text, the files it names, and the make targets and package scripts it calls (three levels deep). */
+function ensureText(ctx, command, depth = 0, seen = new Set()) {
+  if (depth > 3 || seen.has(command)) return "";
+  seen.add(command);
+  let text = command;
+  const words = command.split(/\s+/).map((w) => w.replace(/^["'`]|["'`;]$/g, ""));
+  const known = makeTargets(ctx.makeText);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const body = read(ctx.root, w.replace(/^\.\//, ""));
+    if (body !== null && !w.startsWith("-")) text += `\n${body}`;
+    if (words[0] === "make" && i > 0 && known.has(w)) text += `\n${makeRecipe(ctx.makeText, w, new Set())}`;
+  }
+  const m = /^(?:npm|pnpm|yarn)\s+(?:run\s+)?([A-Za-z0-9:_.-]+)/.exec(command);
+  const script = m && ctx.pkg?.scripts?.[m[1]];
+  if (typeof script === "string") text += `\n${ensureText(ctx, script, depth + 1, seen)}`;
+  return text;
+}
+
+/** The recipe lines of a make target and, recursively, of its prerequisites. */
+function makeRecipe(makeText, target, seen) {
+  if (makeText === null || seen.has(target)) return "";
+  seen.add(target);
+  const lines = makeText.split("\n");
+  const head = lines.findIndex((l) => new RegExp(`^${escapeRe(target)}\\s*:(?![=:])`).test(l));
+  if (head < 0) return "";
+  let out = "";
+  for (const dep of lines[head].replace(/^[^:]*:/, "").split(/\s+/).filter(Boolean)) out += `\n${makeRecipe(makeText, dep, seen)}`;
+  for (let i = head + 1; i < lines.length && (/^\s/.test(lines[i]) || lines[i].trim() === ""); i++) out += `\n${lines[i]}`;
+  return out;
+}
+
+/** H20 (warning): an Ensure command with no Ports line, or one that never calls preflight.mjs, misses the stale-server and flag checks. */
+function h20(ctx) {
+  const env = read(ctx.root, "docs/sdlc/environment.md");
+  const command = env === null ? null : ensureCommandOf(env);
+  if (command === null) return pass(["no Ensure command to check (H10 reports that)"]);
+  const details = [];
+  if (!/^\s*(?:[-*]\s+)?\**Ports\**\s*[:=]\s*\S/im.test(env)) details.push("docs/sdlc/environment.md has an Ensure command but no `Ports:` line");
+  if (!/preflight\.mjs/.test(ensureText(ctx, command))) details.push(`the Ensure command \`${command}\` does not call preflight.mjs`);
+  return details.length > 0 ? fail(details) : pass();
+}
+
 const CHECKS = [
   { id: "H1", title: "AGENTS.md exists; CLAUDE.md imports it", level: "gate", run: h1 },
   { id: "H2", title: "provenance with a sha that exists in git", level: "warning", run: h2 },
@@ -847,6 +890,7 @@ const CHECKS = [
   { id: "H17", title: "instruction files hold no grader or QA output (leak tripwire)", level: "warning", run: h17 },
   { id: "H18", title: "every skill or runbook is named under Read when, with its condition", level: "warning", run: h18 },
   { id: "H19", title: "recent commits carry a Verified-by trailer (observe only)", level: "warning", run: h19 },
+  { id: "H20", title: "the Ensure command calls preflight and environment.md names the ports", level: "warning", run: h20 },
   { id: "H21", title: "no two rulings in force on one Topic; Supersedes names a real ruling", level: "warning", run: h21 },
 ];
 
@@ -913,6 +957,7 @@ const WHY = {
   H17: "A grader's or QA's verdict in an instruction file lets the agent copy the answer instead of solving the task.",
   H18: "A skill that nothing names is never called. Its work is lost and its files only add weight.",
   H19: "A commit without a verification stamp cannot show later what was checked before it was made. Observe first, then decide whether a gate is worth its cost.",
+  H20: "A stale server holding a port, or a flag that is off, costs a whole verification round. Preflight finds both before the tests run.",
   H21: "Two rulings on one Topic that disagree leave the agent to guess which is newer. A Supersedes line says which one stands.",
   E1: "The Ensure command is the first thing an agent runs. If it fails, nothing after it can be trusted.",
   E2: "The Done command is the proof. An exit code other than 0 means the work is not verified.",
@@ -939,6 +984,7 @@ const FIX = {
   H17: "Remove the verdict or grade text from the file, or state the rule it implies. Do not paste results into instructions.",
   H18: "Name the skill or runbook under Read when with its condition, or delete it.",
   H19: "End each commit message with a `Verified-by: <the checks that ran and their level>` trailer, or `Verified-by: none` with the reason.",
+  H20: "Add a `Ports:` line to docs/sdlc/environment.md, copy preflight.mjs to scripts/sdlc/preflight.mjs, and call it with --fix first in the Ensure command.",
   H21: "Add `Supersedes: R-<n>` to the later ruling, or give the two rulings different Topics. Correct a Supersedes that names a missing id.",
   E1: "Fix the Ensure command so it exits 0 on a clean machine, then run `--run` again.",
   E2: "Fix the Done command, or commit the open paths, then run `--run` again.",
@@ -1036,10 +1082,14 @@ function runCommand(root, command, seconds) {
   });
 }
 
+function ensureCommandOf(env) {
+  const m = /^\s*(?:[-*]\s+)?\**Ensure command\**\s*[:=]\s*`([^`]+)`/im.exec(env);
+  return m ? m[1].trim() : null;
+}
+
 function ensureCommand(root) {
   const env = read(root, "docs/sdlc/environment.md");
-  const m = env === null ? null : /^\s*(?:[-*]\s+)?\**Ensure command\**\s*[:=]\s*`([^`]+)`/im.exec(env);
-  return m ? m[1].trim() : null;
+  return env === null ? null : ensureCommandOf(env);
 }
 
 function describeRun(label, r, extra = []) {

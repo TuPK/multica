@@ -81,7 +81,8 @@ const BASE_FILES: Record<string, string> = {
   Makefile: "build:\n\techo build\n\n.PHONY: build\n",
   "src/lib/api.ts": "export {};\n",
   "src/pages/home.ts": "export {};\n",
-  "docs/sdlc/environment.md": "# Environment\n\n- Ensure command: `pnpm env:ensure`\n",
+  "docs/sdlc/environment.md": "# Environment\n\n- Ensure command: `pnpm env:ensure`\n- Ports: 3100\n",
+  "scripts/env.sh": "node scripts/sdlc/preflight.mjs --fix\n",
   "CONTRIBUTING.md": "Conventional commits.\n",
   ".gitignore": ".env\n.delegora/\nnode_modules/\n",
   ".env.example": "API_URL=\n",
@@ -135,7 +136,7 @@ describe("check-harness", () => {
   it("passes a complete harness, prints JSON, and exits 0", () => {
     const { dir } = fixture();
     const { code, report } = run(dir);
-    expect(report.checks.map((c) => c.id)).toEqual(["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17", "H18", "H19", "H21"]);
+    expect(report.checks.map((c) => c.id)).toEqual(["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17", "H18", "H19", "H20", "H21"]);
     expect(report.checks.filter((c) => c.status === "fail").map((c) => `${c.id}: ${c.details.join("; ")}`)).toEqual([]);
     expect(report.ok).toBe(true);
     expect(code).toBe(0);
@@ -396,6 +397,41 @@ describe("check-harness", () => {
     it("never blocks", () => {
       const { report, code } = run(withRulings("- R-1 | Topic: a\n- R-2 | Topic: a\n"), "--cert");
       expect(report.blocking).not.toContain("H21");
+      expect(code).toBe(0);
+    });
+  });
+
+  describe("H20", () => {
+    const env = (lines: string) => ({ "docs/sdlc/environment.md": lines });
+    it("warns when environment.md has an Ensure command but no Ports line", () => {
+      const { dir } = fixture({ extra: env("- Ensure command: `pnpm env:ensure`\n") });
+      const h = check(run(dir).report, "H20");
+      expect(h).toMatchObject({ status: "fail", level: "warning" });
+      expect(h.findings).toEqual([{ what: expect.stringContaining("Ports:"), why: expect.any(String), fix: expect.any(String) }]);
+    });
+    it("warns when the Ensure command does not call preflight", () => {
+      const { dir } = fixture({ extra: { "scripts/env.sh": "docker compose up -d\n" } });
+      expect(check(run(dir).report, "H20").details.join()).toContain("preflight.mjs");
+    });
+    it("passes when Ports is present and Ensure reaches preflight.mjs through a script or a make target", () => {
+      expect(check(run(fixture().dir).report, "H20").status).toBe("pass");
+      const made = fixture({
+        extra: {
+          ...env("- Ensure command: `make env`\n- Ports: 3100\n"),
+          Makefile: "env: preflight\n\tdocker compose up -d\n\npreflight:\n\tnode scripts/sdlc/preflight.mjs --fix\n",
+        },
+      });
+      expect(check(run(made.dir).report, "H20").status).toBe("pass");
+    });
+    it("passes when there is no Ensure command (H10 reports that)", () => {
+      const { dir } = fixture({ extra: env("# Environment\n") });
+      expect(check(run(dir).report, "H20").status).toBe("pass");
+    });
+    it("never blocks", () => {
+      const { dir } = fixture({ extra: env("- Ensure command: `pnpm env:ensure`\n") });
+      const { code, report } = run(dir, "--cert");
+      expect(report.warnings).toContain("H20");
+      expect(report.blocking).not.toContain("H20");
       expect(code).toBe(0);
     });
   });
