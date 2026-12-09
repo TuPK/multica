@@ -79,7 +79,10 @@ func TestLocalAttachmentAPIStillRequiresMembership(t *testing.T) {
 		"filename": "private.png", "url": "/uploads/" + key,
 		"content_type": "image/png", "size_bytes": len(body),
 	})
-	foreignToken, err := generateTestJWT(uuid.NewString(), "outsider@example.test", "Outsider")
+	// A real, approved account that is not a member. The approval gate refuses a token whose user row
+	// does not exist, so the outsider must be a row, as it is for any signed-in person.
+	outsiderID := fixture.Insert(t, "user", testutil.Cols{"name": "Outsider", "email": "outsider-" + id + "@example.test"})
+	foreignToken, err := generateTestJWT(outsiderID, "outsider@example.test", "Outsider")
 	if err != nil {
 		t.Fatal(err)
 	}
