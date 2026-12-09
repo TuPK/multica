@@ -1279,6 +1279,9 @@ type hermesClient struct {
 
 	usageMu sync.Mutex
 	usage   acpUsageAccumulator
+	// turnCredits is Kiro's per-turn credit charge by execution id (see
+	// kiro_credits_fork.go).
+	turnCredits map[string]int64
 
 	// terminalEnabled is only set for ACP runtimes whose client-side terminal
 	// calls are implemented below. Keeping it opt-in avoids advertising a
@@ -1899,7 +1902,7 @@ func acpTokenUsagePresent(u TokenUsage) bool {
 }
 
 func acpUsagePresent(u TokenUsage) bool {
-	return acpTokenUsagePresent(u) || u.CostUSDTicks > 0
+	return acpTokenUsagePresent(u) || u.CostUSDTicks > 0 || u.CreditsMicros > 0
 }
 
 // parseACPModelIDFromMeta pulls the model id off an ACP result `_meta`
@@ -1968,6 +1971,8 @@ func (c *hermesClient) handleNotification(raw map[string]json.RawMessage) {
 		c.handleToolCallUpdate(updateData)
 	case "usage_update":
 		c.handleUsageUpdate(updateData)
+	case "session_info_update":
+		c.handleKiroSessionInfo(updateData)
 	case "turn_end":
 		c.extractPromptResult(updateData)
 	}
@@ -2013,6 +2018,8 @@ func normalizeACPUpdateType(t string) string {
 		return "usage_update"
 	case "turnend", "endturn":
 		return "turn_end"
+	case "sessioninfoupdate":
+		return "session_info_update"
 	default:
 		return ""
 	}
@@ -2509,7 +2516,7 @@ func (c *hermesClient) mergeUsage(usage acpUsageSnapshot) {
 func (c *hermesClient) accumulatedUsage() TokenUsage {
 	c.usageMu.Lock()
 	defer c.usageMu.Unlock()
-	return c.usage.TokenUsage
+	return c.withTurnCredits(c.usage.TokenUsage)
 }
 
 // liveUsage is the mid-run view of the accumulator the terminal Result.Usage is
@@ -2518,7 +2525,7 @@ func (c *hermesClient) accumulatedUsage() TokenUsage {
 // call has to stay unknown on the board, not a reported zero.
 func (c *hermesClient) liveUsage() map[string]TokenUsage {
 	c.usageMu.Lock()
-	usage, model := c.usage.TokenUsage, c.usageModel
+	usage, model := c.withTurnCredits(c.usage.TokenUsage), c.usageModel
 	c.usageMu.Unlock()
 	if !acpUsagePresent(usage) {
 		return nil

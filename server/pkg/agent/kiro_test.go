@@ -1359,3 +1359,49 @@ func TestKiroDrainsNotificationsAfterPromptResponse(t *testing.T) {
 		t.Fatalf("late output was truncated: %q", result.Output)
 	}
 }
+
+// Kiro bills in credits and reports no tokens: the charge arrives only as
+// `_meta.kiro` on session_info_update notifications, never in the prompt result.
+func TestKiroBackendReportsCreditsFromSessionInfoUpdate(t *testing.T) {
+	t.Parallel()
+
+	script := strings.Replace(fakeKiroACPScript(),
+		`printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn","usage":{"inputTokens":2,"outputTokens":1,"cacheReadTokens":7,"cacheWriteTokens":3,"costUsdTicks":900}}}\n' "$id"`,
+		`printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"ses_new","update":{"sessionUpdate":"session_info_update","_meta":{"kiro":{"kind":"turn_completion","executionId":"exec-1","promptTurnSummaries":[{"unit":"credit","unitPlural":"credits","usage":0.024867792371475954}]}}}}}\n'
+      printf '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"ses_new","update":{"sessionUpdate":"session_info_update","_meta":{"kiro":{"kind":"session_usage","credits":[{"usage":0.024867792371475954,"unit":"credit","unitPlural":"credits"}]}}}}}\n'
+      printf '{"jsonrpc":"2.0","id":%s,"result":{"stopReason":"end_turn"}}\n' "$id"`, 1)
+	if script == fakeKiroACPScript() {
+		t.Fatal("fake script was not rewritten")
+	}
+	fakePath := filepath.Join(t.TempDir(), "kiro-cli")
+	writeTestExecutable(t, fakePath, []byte(script))
+
+	backend, err := New("kiro", Config{ExecutablePath: fakePath, Logger: slog.Default()})
+	if err != nil {
+		t.Fatalf("new kiro backend: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	session, err := backend.Execute(ctx, "prompt-ignored", ExecOptions{Timeout: 5 * time.Second})
+	if err != nil {
+		t.Fatalf("execute: %v", err)
+	}
+	go func() {
+		for range session.Messages {
+		}
+	}()
+
+	result := <-session.Result
+	if result.Status != "completed" {
+		t.Fatalf("status=%q error=%q", result.Status, result.Error)
+	}
+	usage, ok := result.Usage["auto"]
+	if !ok {
+		t.Fatalf("expected usage under current model auto, got %+v", result.Usage)
+	}
+	// The turn summary and the session total describe the same charge: it is
+	// counted once, in millionths of a credit.
+	if usage != (TokenUsage{CreditsMicros: 24868}) {
+		t.Fatalf("usage = %+v, want 24868 credit micros and no tokens", usage)
+	}
+}

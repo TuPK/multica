@@ -13,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/TuPK/multica/server/pkg/agent"
 )
 
 // A test-created Grok ACP process carries provider cost through the real
@@ -82,5 +84,22 @@ func TestRunTaskPreservesProviderCostWithoutTokens(t *testing.T) {
 				t.Fatalf("usage = %+v, want %+v", result.Usage, tc.want)
 			}
 		})
+	}
+}
+
+// Kiro reports credits and no tokens; a credits-only record must reach the
+// server instead of being dropped as an all-zero usage.
+func TestTaskUsageEntriesKeepCreditsWithoutTokens(t *testing.T) {
+	got := taskUsageEntries("kiro", map[string]agent.TokenUsage{"auto": {CreditsMicros: 24868}})
+	want := []TaskUsageEntry{{Provider: "kiro", Model: "auto", CreditsMicros: 24868}}
+	if len(got) != 1 || got[0] != want[0] {
+		t.Fatalf("entries = %+v, want %+v", got, want)
+	}
+	merged := mergeUsage(
+		map[string]agent.TokenUsage{"auto": {CreditsMicros: 100}},
+		map[string]agent.TokenUsage{"auto": {CreditsMicros: 24868}},
+	)
+	if merged["auto"].CreditsMicros != 24968 {
+		t.Fatalf("merged credits = %d, want 24968", merged["auto"].CreditsMicros)
 	}
 }

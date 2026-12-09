@@ -321,6 +321,11 @@ type TokenUsage struct {
 	// a turn — so the stored token counts cannot say which tier any single
 	// request hit. The provider's own figure already has that priced in.
 	CostUSDTicks int64
+	// CreditsMicros is the provider's charge in millionths of its own credit
+	// unit, for agents that bill in credits and report no tokens (Kiro). Zero
+	// means "not reported". A credit has no USD rate, so it is stored and
+	// shown in its own unit rather than converted into CostUSDTicks.
+	CreditsMicros int64
 }
 
 // CostUSDTicksPerUSD is the scale of the provider-reported cost unit: xAI

@@ -347,6 +347,9 @@ type TaskUsageEntry struct {
 	// server then leaves the column NULL and the client estimates from the
 	// pricing table instead. See agent.TokenUsage.CostUSDTicks.
 	CostUSDTicks int64 `json:"cost_usd_ticks,omitempty"`
+	// CreditsMicros is the provider's own charge in millionths of its credit
+	// unit (Kiro). Omitted when the agent reports none.
+	CreditsMicros int64 `json:"credits_micros,omitempty"`
 }
 
 // TaskResult is the outcome of executing a task.
