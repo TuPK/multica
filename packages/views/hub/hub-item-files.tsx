@@ -26,6 +26,7 @@ import { useT } from "../i18n";
 import { HubFileTree } from "./hub-file-tree";
 import { HubFileViewer, HubViewModeToggle, type HubViewMode } from "./hub-file-viewer";
 import { folderMembers, previewKind, type HubPathError } from "./hub-files";
+import { HubStatusPill } from "./hub-layout";
 import { PublishPluginDialog, UnsavedChangesDialog, SaveConflictDialog, DeletePathDialog, type DeleteTarget } from "./hub-item-dialogs";
 import type { HubFilesState } from "./use-hub-files";
 
@@ -135,22 +136,24 @@ export function HubItemFiles({
   })();
 
   const editor = (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
+    <div className="flex h-full min-h-0 flex-col bg-surface">
+      <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-b border-surface-border bg-muted/15 px-3 py-1.5 sm:px-4">
         {files.selectedPath ? (
-          <>
-            <span className="min-w-0 truncate font-mono text-caption text-muted-foreground" title={files.selectedPath}>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span
+              className="min-w-0 break-all font-mono text-caption font-medium text-foreground"
+              title={files.selectedPath}
+            >
               {files.selectedPath}
             </span>
-            {files.isSelectedDirty && (
-              <span className="flex shrink-0 items-center gap-1.5 text-caption text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+            {files.isSelectedDirty ? (
+              <HubStatusPill tone="brand" dot>
                 {t(($) => $.files.dirty)}
-              </span>
-            )}
-          </>
+              </HubStatusPill>
+            ) : null}
+          </div>
         ) : null}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1.5">
           {previewable && (
             <HubViewModeToggle mode={mode} editable={canEdit} onChange={setMode} />
           )}
@@ -204,16 +207,16 @@ export function HubItemFiles({
   return (
     <div className="flex min-h-full flex-col md:h-full">
       {isPlugin && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5">
-          <div className="min-w-0 flex-1 text-caption text-muted-foreground">
-            <p>{t(($) => $.files.plugin_banner)}</p>
-            {!canEdit && <p>{t(($) => $.files.plugin_readonly)}</p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-surface-border bg-muted/25 px-4 py-3">
+          <div className="min-w-0 flex-1 space-y-0.5 text-caption leading-relaxed text-muted-foreground">
+            <p className="break-words">{t(($) => $.files.plugin_banner)}</p>
+            {!canEdit && <p className="break-words">{t(($) => $.files.plugin_readonly)}</p>}
           </div>
           {canEdit && files.isDirty && (
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="text-caption font-medium">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <HubStatusPill tone="brand" dot>
                 {t(($) => $.files.draft_count, { count: draftCount })}
-              </span>
+              </HubStatusPill>
               <Button type="button" variant="ghost" size="sm" onClick={() => setDiscardDraftOpen(true)}>
                 {t(($) => $.files.draft_discard)}
               </Button>
@@ -239,8 +242,8 @@ export function HubItemFiles({
           minSize={isMobile ? "20%" : "16%"}
           maxSize={isMobile ? "70%" : "50%"}
         >
-          <aside className="flex h-full min-h-0 flex-col border-r border-surface-border">
-            <div className="flex h-10 shrink-0 items-center gap-1 px-2.5">
+          <aside className="flex h-full min-h-0 flex-col border-b border-surface-border bg-muted/15 md:border-b-0 md:border-r">
+            <div className="flex h-11 shrink-0 items-center gap-1 border-b border-surface-border/70 px-3">
               <p className="text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                 {t(($) => $.files.list)}
               </p>

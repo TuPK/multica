@@ -256,10 +256,10 @@ function FileList({
           const selected = file.path === activePath;
           const statusTone =
             file.status === "added"
-              ? "bg-success/15 text-success border-success/30"
+              ? "border-success/30 bg-success/10 text-foreground"
               : file.status === "modified"
-                ? "bg-warning/15 text-warning border-warning/30"
-                : "bg-destructive/15 text-destructive border-destructive/30";
+                ? "border-warning/40 bg-warning/15 text-foreground"
+                : "border-destructive/30 bg-destructive/10 text-destructive";
           return (
             <li key={file.path}>
               <button
@@ -267,8 +267,10 @@ function FileList({
                 aria-pressed={selected}
                 onClick={() => onSelect(file.path)}
                 className={cn(
-                  "flex w-full min-w-0 flex-col items-start gap-1 rounded-md px-2.5 py-2 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                  selected ? "bg-muted font-medium" : "hover:bg-muted/60",
+                  "flex w-full min-w-0 flex-col items-start gap-1 rounded-md px-2.5 py-2 text-left outline-none transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                  selected
+                    ? "bg-surface-selected font-medium text-surface-selected-foreground hover:bg-surface-selected"
+                    : "hover:bg-surface-hover",
                 )}
               >
                 <span className="flex w-full min-w-0 items-center justify-between gap-2 text-caption">
@@ -384,7 +386,7 @@ function DiffLayoutToggle({
     <div
       role="group"
       aria-label={t(($) => $.update.diff.layout.aria)}
-      className="flex w-fit items-center gap-0.5 rounded-md bg-muted p-0.5"
+      className="flex w-fit items-center gap-0.5 rounded-md border border-surface-border bg-muted/60 p-0.5"
     >
       {(["unified", "side_by_side"] as const).map((value) => (
         <button
@@ -393,8 +395,10 @@ function DiffLayoutToggle({
           aria-pressed={layout === value}
           onClick={() => onChange(value)}
           className={cn(
-            "h-6 rounded-xs px-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            layout === value ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            "h-6 rounded-xs px-2.5 text-caption font-medium outline-none transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+            layout === value
+              ? "bg-surface text-foreground shadow-xs hover:bg-surface"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {value === "unified" ? t(($) => $.update.diff.layout.unified) : t(($) => $.update.diff.layout.side_by_side)}

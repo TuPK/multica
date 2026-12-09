@@ -281,11 +281,11 @@ function TreeRow({
       onFocus={onFocusRow}
       onClick={row.isFolder ? onToggle : onSelect}
       className={cn(
-        "flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-2 text-left text-caption transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+        "flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-2 text-left text-caption outline-none transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         row.isFolder
           ? "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           : selected
-            ? "bg-surface-selected font-medium text-surface-selected-foreground hover:bg-surface-selected/90"
+            ? "bg-surface-selected font-medium text-surface-selected-foreground hover:bg-surface-selected"
             : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
       )}
     >
@@ -339,7 +339,7 @@ function RowMenu({
             aria-label={t(($) => $.files.actions.label, { path })}
             // Hidden until the row is hovered or focused; the 2px negative inset
             // widens the hit area past the glyph without covering the name.
-            className="relative mr-1 shrink-0 rounded-xs p-0.5 text-faint-foreground opacity-0 transition-opacity after:absolute after:-inset-1 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
+            className="relative mr-1 shrink-0 rounded-xs p-0.5 text-faint-foreground opacity-0 outline-none transition-opacity motion-reduce:transition-none after:absolute after:-inset-1 hover:text-foreground focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
             onClick={(event) => event.stopPropagation()}
           >
             <MoreHorizontal className="size-3.5" aria-hidden="true" />

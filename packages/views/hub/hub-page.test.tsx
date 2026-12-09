@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   packages: [] as PluginPackage[],
   sources: [] as HubSource[],
   metas: [] as Array<Record<string, unknown>>,
+  skillsLoading: false,
   skillsError: false,
   role: "member" as "member" | "admin" | "owner",
   quota: null as Record<string, unknown> | null,
@@ -25,7 +26,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: { queryKey?: readonly unknown[] }) => {
     const key = options.queryKey?.[0];
     if (key === "skills") {
-      return { data: mocks.skills, isLoading: false, isError: mocks.skillsError, refetch: vi.fn() };
+      return { data: mocks.skills, isLoading: mocks.skillsLoading, isError: mocks.skillsError, refetch: vi.fn() };
     }
     if (key === "hub-sources") {
       return { data: mocks.sources, isLoading: false, isError: false, refetch: vi.fn() };
@@ -139,6 +140,7 @@ beforeEach(() => {
     search: "",
   });
   flags.durableOpen = false;
+  mocks.skillsLoading = false;
   mocks.skillsError = false;
   mocks.role = "member";
   mocks.quota = null;
@@ -198,7 +200,7 @@ describe("HubPage", () => {
       },
     ];
     renderPage();
-    await userEvent.click(screen.getByRole("button", { name: "Sources" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Sources" }));
     expect(screen.getByRole("row", { name: /Team skills/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "deploy" })).not.toBeInTheDocument();
   });
@@ -317,7 +319,7 @@ describe("HubPage", () => {
 
   it("shows the workspace activity on the Activity tab", async () => {
     renderPage();
-    await userEvent.click(screen.getByRole("button", { name: "Activity" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Activity" }));
     expect(screen.getByText("No activity yet.")).toBeInTheDocument();
   });
 
@@ -327,13 +329,52 @@ describe("HubPage", () => {
     expect(screen.getByText("Couldn't load the Hub")).toBeInTheDocument();
   });
 
+  it("shows a loading placeholder while skills are loading", () => {
+    mocks.skillsLoading = true;
+    mocks.skills = [];
+    mocks.packages = [];
+    renderPage();
+    expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByText("Nothing in the Hub yet")).not.toBeInTheDocument();
+  });
+
+  it("shows the empty state when the Hub has no items", () => {
+    mocks.skills = [];
+    mocks.packages = [];
+    renderPage();
+    expect(screen.getByText("Nothing in the Hub yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
+  });
+
+  it("searches items, shows a no-matches state, and resets the search", async () => {
+    renderPage();
+    const search = screen.getByRole("textbox", { name: "Search skills and plugins" });
+    await userEvent.type(search, "nonexistent-item");
+    const empty = screen.getByText("No items match").closest<HTMLElement>('[data-slot="empty"]')!;
+    expect(empty).toBeInTheDocument();
+    await userEvent.click(within(empty).getByRole("button", { name: "Clear search" }));
+    expect(screen.getByRole("link", { name: "deploy" })).toBeInTheDocument();
+  });
+
+  it("renders descriptions, version, and status pills in catalog view", () => {
+    useHubViewStore.setState({ view: "catalog" });
+    mocks.metas = [
+      { id: "m1", kind: "skill", ref_id: "s1", tracking: "tracking", update_available: true, scan_status: "warn" },
+    ];
+    renderPage();
+    expect(screen.getByText("deploy description")).toBeInTheDocument();
+    expect(screen.getByText("v1.2.0")).toBeInTheDocument();
+    expect(screen.getByText("Update available")).toBeInTheDocument();
+    expect(screen.getByText("Scan warning")).toBeInTheDocument();
+  });
+
   it("offers the Seat offers tab only while the durable open flag is on", () => {
     renderPage();
-    expect(screen.queryByRole("button", { name: "Seat offers" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Seat offers" })).not.toBeInTheDocument();
     cleanup();
 
     flags.durableOpen = true;
     renderPage();
-    expect(screen.getByRole("button", { name: "Seat offers" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Seat offers" })).toBeInTheDocument();
   });
 });

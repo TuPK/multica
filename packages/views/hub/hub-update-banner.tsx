@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@delegora/ui/components/ui/badge";
 import { Button } from "@delegora/ui/components/ui/button";
 import { ArrowUpCircle } from "@delegora/ui/icons";
 import type { HubItemKind, HubItemMeta } from "@delegora/core/hub";
 import { useT } from "../i18n";
+import { HubStatusPill } from "./hub-layout";
 import { HubUpdateDialog } from "./hub-update-dialog";
 
 /** Compact marker for a Hub row or card whose tracked source has a newer version. Text, not colour alone. */
 export function UpdateAvailableBadge() {
   const { t } = useT("hub");
-  return <Badge variant="secondary">{t(($) => $.update.available)}</Badge>;
+  return (
+    <HubStatusPill tone="info" icon={ArrowUpCircle}>
+      {t(($) => $.update.available)}
+    </HubStatusPill>
+  );
 }
 
 /**
@@ -40,12 +44,18 @@ export function HubUpdateBanner({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-label"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-label text-foreground"
     >
       <ArrowUpCircle className="size-4 shrink-0 text-info" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{t(($) => $.update.banner)}</span>
+      <span className="min-w-0 flex-1 break-words leading-relaxed">{t(($) => $.update.banner)}</span>
       {canEdit ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => setReviewing(true)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="bg-surface"
+          onClick={() => setReviewing(true)}
+        >
           {t(($) => $.update.review)}
         </Button>
       ) : null}

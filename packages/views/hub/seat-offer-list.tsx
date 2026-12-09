@@ -5,12 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { squadListOptions } from "@delegora/core/workspace/queries";
 import { runtimeDisplayLabel, runtimeListOptions } from "@delegora/core/runtimes";
 import { useSeatOfferList, type SeatOffer } from "@delegora/core/durable/seat-offers";
-import { Plus, RefreshCw } from "@delegora/ui/icons";
-import { Badge } from "@delegora/ui/components/ui/badge";
+import { AlertCircle, Briefcase, Plus, RefreshCw } from "@delegora/ui/icons";
 import { Button } from "@delegora/ui/components/ui/button";
-import { cn } from "@delegora/ui/lib/utils";
+import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useT, useTimeAgo } from "../i18n";
+import { CollectionPageState } from "../layout/collection-page";
 import { useReachEnabled } from "../durable/reach/use-reach-enabled";
+import { HubCard, HubSection, HubStatusPill } from "./hub-layout";
 import { ApplySeatOfferDialog } from "./seat-offer-apply-dialog";
 import { PostSeatOfferDialog } from "./seat-offer-post-dialog";
 
@@ -39,80 +40,115 @@ export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: bo
 
   let body: ReactNode;
   if (offers.isPending) {
-    body = <p className="py-6 text-caption text-muted-foreground">{t(($) => $.seat_offers.loading)}</p>;
+    body = (
+      <HubCard className="divide-y divide-surface-border">
+        <div
+          className="divide-y divide-surface-border"
+          aria-busy="true"
+          aria-label={t(($) => $.seat_offers.loading)}
+        >
+          {Array.from({ length: 3 }, (_, index) => (
+            <div key={index} className="flex flex-col gap-2 px-4 py-4">
+              <Skeleton className="h-4 w-52 max-w-full" />
+              <Skeleton className="h-3.5 w-72 max-w-full" />
+            </div>
+          ))}
+        </div>
+      </HubCard>
+    );
   } else if (offers.isError) {
     body = (
-      <div role="alert" className="flex items-center gap-3 py-6 text-caption text-destructive">
-        <span>{t(($) => $.seat_offers.load_error)}</span>
-        <Button variant="outline" size="sm" onClick={() => void offers.refetch()}>
-          <RefreshCw aria-hidden="true" />
-          {t(($) => $.seat_offers.retry)}
-        </Button>
-      </div>
+      <HubCard tone="dashed">
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center"
+        >
+          <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <AlertCircle className="size-5" aria-hidden="true" />
+          </div>
+          <p className="text-body font-medium text-foreground">{t(($) => $.seat_offers.load_error)}</p>
+          <Button variant="outline" size="sm" onClick={() => void offers.refetch()}>
+            <RefreshCw aria-hidden="true" />
+            {t(($) => $.seat_offers.retry)}
+          </Button>
+        </div>
+      </HubCard>
     );
   } else if (offers.data.length === 0) {
-    body = <p className="py-6 text-caption text-muted-foreground">{t(($) => $.seat_offers.empty)}</p>;
+    body = (
+      <HubCard tone="dashed">
+        <CollectionPageState icon={Briefcase} title={t(($) => $.seat_offers.empty)} />
+      </HubCard>
+    );
   } else {
     body = (
-      <ul className="divide-y" aria-label={t(($) => $.seat_offers.list_label)}>
-        {offers.data.map((offer) => {
-          const squad = squadName(offer.squad_id);
-          const meta = [offer.role, offer.work_class, squad, runtimeName(offer.runtime_id)].filter(Boolean);
-          return (
-            <li key={offer.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-medium text-label">{offer.name}</span>
-                  <Badge
-                    variant="outline"
-                    data-status={offer.status}
-                    className={cn(offer.status === "open" ? "text-success" : "text-muted-foreground")}
-                  >
-                    {offer.status === "open"
-                      ? t(($) => $.seat_offers.status.open)
-                      : t(($) => $.seat_offers.status.closed)}
-                  </Badge>
+      <HubCard className="overflow-hidden">
+        <ul className="divide-y divide-surface-border" aria-label={t(($) => $.seat_offers.list_label)}>
+          {offers.data.map((offer) => {
+            const squad = squadName(offer.squad_id);
+            const meta = [offer.role, offer.work_class, squad, runtimeName(offer.runtime_id)].filter(Boolean);
+            const isOpen = offer.status === "open";
+            return (
+              <li
+                key={offer.id}
+                className="flex flex-col gap-3 px-4 py-4 transition-colors motion-reduce:transition-none hover:bg-surface-hover/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="min-w-0 break-words text-body font-semibold text-foreground">
+                      {offer.name}
+                    </span>
+                    <HubStatusPill
+                      tone={isOpen ? "success" : "neutral"}
+                      dot
+                      data-status={offer.status}
+                    >
+                      {isOpen
+                        ? t(($) => $.seat_offers.status.open)
+                        : t(($) => $.seat_offers.status.closed)}
+                    </HubStatusPill>
+                  </div>
+                  <p className="min-w-0 break-words text-label leading-relaxed text-muted-foreground">
+                    {meta.join(" · ")}
+                    {offer.created_at ? ` · ${t(($) => $.seat_offers.posted, { time: timeAgo(offer.created_at) })}` : ""}
+                  </p>
                 </div>
-                <p className="mt-0.5 truncate text-caption text-muted-foreground">
-                  {meta.join(" · ")}
-                  {offer.created_at ? ` · ${t(($) => $.seat_offers.posted, { time: timeAgo(offer.created_at) })}` : ""}
-                </p>
-              </div>
-              {offer.status === "open" ? (
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setFiling({ offer, mode: "apply" })}>
-                    {t(($) => $.seat_offers.apply.action)}
-                  </Button>
-                  {canManage ? (
-                    <Button size="sm" onClick={() => setFiling({ offer, mode: "hire" })}>
-                      {t(($) => $.seat_offers.hire.action)}
+                {isOpen ? (
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setFiling({ offer, mode: "apply" })}>
+                      {t(($) => $.seat_offers.apply.action)}
                     </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                    {canManage ? (
+                      <Button size="sm" onClick={() => setFiling({ offer, mode: "hire" })}>
+                        {t(($) => $.seat_offers.hire.action)}
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </HubCard>
     );
   }
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="seat-offers-title">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="seat-offers-title" className="font-medium text-label">
-            {t(($) => $.seat_offers.title)}
-          </h2>
-          <p className="text-caption text-muted-foreground">{t(($) => $.seat_offers.description)}</p>
-        </div>
-        {canManage ? (
+    <HubSection
+      headingId="seat-offers-title"
+      icon={Briefcase}
+      title={t(($) => $.seat_offers.title)}
+      description={t(($) => $.seat_offers.description)}
+      count={offers.data ? offers.data.length : undefined}
+      action={
+        canManage ? (
           <Button size="sm" onClick={() => setPosting(true)}>
             <Plus aria-hidden="true" />
             {t(($) => $.seat_offers.post)}
           </Button>
-        ) : null}
-      </header>
+        ) : undefined
+      }
+    >
       {body}
       {canManage ? (
         <PostSeatOfferDialog open={posting} onOpenChange={setPosting} wsId={wsId} />
@@ -127,6 +163,6 @@ export function SeatOfferList({ wsId, canManage }: { wsId: string; canManage: bo
           }}
         />
       ) : null}
-    </section>
+    </HubSection>
   );
 }

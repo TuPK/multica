@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ExternalLink, Loader2 } from "@delegora/ui/icons";
+import { AlertTriangle, ExternalLink, GitBranch, Globe, Loader2 } from "@delegora/ui/icons";
 import { Button } from "@delegora/ui/components/ui/button";
 import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import {
@@ -15,6 +15,7 @@ import { useT, useTimeAgo } from "../i18n";
 import { safeSourceLink } from "./hub-source-meta";
 import { formatHubSize } from "./hub-files";
 import { HubForkDialog } from "./hub-fork-dialog";
+import { HubCard, HubReadOnlyBanner, HubSection, HubStatusPill } from "./hub-layout";
 import { UpdateAvailableBadge } from "./hub-update-banner";
 import { HubUpdateDialog } from "./hub-update-dialog";
 
@@ -45,7 +46,12 @@ export function HubItemSourceTab({
   const [forking, setForking] = useState(false);
 
   if (metaLoading && !meta) {
-    return <Skeleton className="mx-auto h-24 w-full max-w-[760px]" aria-busy="true" />;
+    return (
+      <div className="flex flex-col gap-5" aria-busy="true">
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+    );
   }
 
   const sourceLabel = t(($) => $.source_types[item.source]);
@@ -60,13 +66,14 @@ export function HubItemSourceTab({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4">
-      <section aria-labelledby={headingId} className="flex flex-col gap-3">
-        <h2 id={headingId} className="text-label font-medium">
-          {t(($) => $.source_tab.provenance)}
-        </h2>
-        <div className="rounded-lg border bg-card p-4">
-          <dl className="grid grid-cols-[minmax(7rem,auto)_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-label">
+    <div className="flex min-w-0 flex-col gap-6">
+      <HubSection
+        headingId={headingId}
+        icon={Globe}
+        title={t(($) => $.source_tab.provenance)}
+      >
+        <HubCard className="p-5">
+          <dl className="grid grid-cols-1 gap-y-3 text-label sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-2.5">
             <dt className="text-muted-foreground">{t(($) => $.source_tab.source)}</dt>
             <dd className="min-w-0">
               {link ? (
@@ -74,29 +81,32 @@ export function HubItemSourceTab({
                   href={link}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex max-w-full items-center gap-1 hover:underline hover:text-foreground"
+                  className="inline-flex max-w-full items-center gap-1.5 font-medium text-foreground outline-none transition-colors motion-reduce:transition-none hover:text-brand hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <span className="truncate">{sourceLabel}</span>
-                  <ExternalLink className="size-3 shrink-0 opacity-70" aria-hidden="true" />
+                  <span className="break-words">{sourceLabel}</span>
+                  <ExternalLink className="size-3.5 shrink-0 text-faint-foreground" aria-hidden="true" />
                   <span className="sr-only">{t(($) => $.open_source)}</span>
                 </a>
               ) : (
-                <span>{sourceLabel}</span>
+                <span className="font-medium text-foreground">{sourceLabel}</span>
               )}
             </dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.source_ref)}</dt>
-            <dd className="min-w-0 truncate font-mono text-caption">
+            <dd className="min-w-0 break-all font-mono text-caption text-foreground">
               {meta?.source_ref || t(($) => $.source_tab.no_source_ref)}
             </dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.version)}</dt>
-            <dd className="font-mono text-caption">{meta?.latest_version || "—"}</dd>
+            <dd className="font-mono text-caption text-foreground">{meta?.latest_version || "—"}</dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.digest)}</dt>
             <dd className="min-w-0">
               {meta?.bundle_digest ? (
-                <code className="font-mono text-caption" title={meta.bundle_digest}>
+                <code
+                  className="rounded-sm border border-surface-border bg-muted/40 px-1.5 py-0.5 font-mono text-caption text-foreground"
+                  title={meta.bundle_digest}
+                >
                   {meta.bundle_digest.slice(0, 12)}
                 </code>
               ) : (
@@ -105,40 +115,48 @@ export function HubItemSourceTab({
             </dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.size)}</dt>
-            <dd className="tabular-nums">{meta ? formatHubSize(meta.size_bytes) : "—"}</dd>
+            <dd className="tabular-nums text-foreground">{meta ? formatHubSize(meta.size_bytes) : "—"}</dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.files)}</dt>
-            <dd className="tabular-nums">{meta ? meta.file_count : "—"}</dd>
+            <dd className="tabular-nums text-foreground">{meta ? meta.file_count : "—"}</dd>
 
             <dt className="text-muted-foreground">{t(($) => $.source_tab.last_checked)}</dt>
-            <dd>
+            <dd className="tabular-nums text-foreground">
               {meta?.checked_at ? timeAgo(meta.checked_at) : t(($) => $.source_tab.never_checked)}
             </dd>
           </dl>
-        </div>
-      </section>
+        </HubCard>
+      </HubSection>
 
-      <section aria-labelledby={`${headingId}-updates`} className="flex flex-col gap-3">
-        <h2 id={`${headingId}-updates`} className="text-label font-medium">
-          {t(($) => $.source_tab.tracking)}
-        </h2>
-        <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <HubSection
+        headingId={`${headingId}-updates`}
+        icon={GitBranch}
+        title={t(($) => $.source_tab.tracking)}
+      >
+        <HubCard className="flex flex-col gap-4 p-5">
           {tracking ? (
-            <p className="text-label">
-              <span className="font-medium">{t(($) => $.source_tab.tracking_state[tracking])}</span>
-              <span className="text-muted-foreground">
-                {" "}
+            <div className="flex flex-col gap-2">
+              <HubStatusPill
+                tone={tracking === "tracking" ? "brand" : "neutral"}
+                dot={tracking === "tracking"}
+                icon={tracking === "forked" ? GitBranch : undefined}
+              >
+                {t(($) => $.source_tab.tracking_state[tracking])}
+              </HubStatusPill>
+              <p className="min-w-0 break-words text-label leading-relaxed text-muted-foreground">
                 {t(($) => $.source_tab.tracking_help[tracking], { source: sourceLabel })}
-              </span>
-            </p>
+              </p>
+            </div>
           ) : null}
 
           {tracking === "tracking" && meta ? (
             <>
               {meta.local_modified ? (
-                <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-caption text-muted-foreground">
-                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">{t(($) => $.source_tab.local_edits_warning)}</span>
+                <div className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/15 px-3.5 py-2.5 text-caption text-foreground">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 break-words leading-relaxed">
+                    {t(($) => $.source_tab.local_edits_warning)}
+                  </span>
                 </div>
               ) : null}
 
@@ -146,11 +164,11 @@ export function HubItemSourceTab({
                 {updateAvailable ? (
                   <UpdateAvailableBadge />
                 ) : (
-                  <span className="text-label text-muted-foreground">
+                  <HubStatusPill tone={check.data || meta.checked_at ? "success" : "neutral"} dot>
                     {check.data || meta.checked_at
                       ? t(($) => $.source_tab.up_to_date)
                       : t(($) => $.source_tab.never_checked)}
-                  </span>
+                  </HubStatusPill>
                 )}
                 {canEdit ? (
                   <>
@@ -178,11 +196,13 @@ export function HubItemSourceTab({
               </div>
 
               {/* The badge or the "up to date" text carries the result; this line only reports a failed check. */}
-              <p role="status" className="text-caption text-destructive">
+              <p role="status" className="text-caption text-destructive empty:hidden">
                 {check.isError ? t(($) => $.update.check_failed) : null}
               </p>
 
-              {canEdit ? null : <p className="text-caption text-muted-foreground">{t(($) => $.source_tab.read_only)}</p>}
+              {canEdit ? null : (
+                <HubReadOnlyBanner>{t(($) => $.source_tab.read_only)}</HubReadOnlyBanner>
+              )}
 
               {canEdit ? (
                 <>
@@ -207,8 +227,8 @@ export function HubItemSourceTab({
               ) : null}
             </>
           ) : null}
-        </div>
-      </section>
+        </HubCard>
+      </HubSection>
     </div>
   );
 }

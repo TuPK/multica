@@ -5,13 +5,20 @@ import { hubQuotaOptions, type HubQuotaUsage } from "@delegora/core/hub";
 import { cn } from "@delegora/ui/lib/utils";
 import { useT } from "../i18n";
 import { formatHubSize } from "./hub-files";
+import { HubStatusPill } from "./hub-layout";
 import { hubQuotaLevel, type HubQuotaLevel } from "./hub-quota-state";
 
 /**
  * Item count and storage against the workspace limits. Renders nothing when the
  * quota cannot be read, so the Hub still works without it.
  */
-export function HubQuotaMeter({ wsId }: { wsId: string }) {
+export function HubQuotaMeter({
+  wsId,
+  className,
+}: {
+  wsId: string;
+  className?: string;
+}) {
   const { t } = useT("hub");
   const quota = useQuery({ ...hubQuotaOptions(wsId), retry: false });
   if (!quota.data) return null;
@@ -20,13 +27,17 @@ export function HubQuotaMeter({ wsId }: { wsId: string }) {
     <div
       role="group"
       aria-label={t(($) => $.quota.label)}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption"
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 text-caption",
+        className,
+      )}
     >
       <QuotaUsage
         label={t(($) => $.quota.items)}
         usage={quota.data.items}
         format={formatCount}
       />
+      <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-surface-border sm:inline-block" />
       <QuotaUsage
         label={t(($) => $.quota.storage)}
         usage={quota.data.storage_bytes}
@@ -55,9 +66,11 @@ function QuotaUsage({
 
   if (level === "unlimited") {
     return (
-      <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
         <span>{label}</span>
-        <span className="text-foreground">{t(($) => $.quota.usage_unlimited, { used })}</span>
+        <span className="font-medium tabular-nums text-foreground">
+          {t(($) => $.quota.usage_unlimited, { used })}
+        </span>
       </span>
     );
   }
@@ -66,7 +79,7 @@ function QuotaUsage({
   const ratio = Math.min(1, usage.used / usage.limit);
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-muted-foreground">{label}</span>
       <div
         role="meter"
@@ -75,20 +88,26 @@ function QuotaUsage({
         aria-valuemax={usage.limit}
         aria-valuenow={usage.used}
         aria-valuetext={text}
-        className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted sm:w-20"
       >
-        <div className={cn("h-full rounded-full transition-all duration-300 ease-out", barClass(level))} style={{ width: `${ratio * 100}%` }} />
+        <div
+          className={cn(
+            "h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            barClass(level),
+          )}
+          style={{ width: `${ratio * 100}%` }}
+        />
       </div>
-      <span className={cn("truncate", textClass(level))}>{text}</span>
+      <span className={cn("font-medium tabular-nums", textClass(level))}>{text}</span>
       {level === "warning" ? (
-        <span className="shrink-0 rounded-xs bg-warning/15 px-1.5 py-0.5 text-micro font-medium text-warning">
+        <HubStatusPill tone="warning" className="px-1.5 py-0 text-micro">
           {t(($) => $.quota.warning)}
-        </span>
+        </HubStatusPill>
       ) : null}
       {level === "full" ? (
-        <span className="shrink-0 rounded-xs bg-destructive/15 px-1.5 py-0.5 text-micro font-medium text-destructive">
+        <HubStatusPill tone="destructive" className="px-1.5 py-0 text-micro">
           {t(($) => $.quota.full)}
-        </span>
+        </HubStatusPill>
       ) : null}
     </div>
   );
@@ -102,6 +121,6 @@ function barClass(level: HubQuotaLevel): string {
 
 function textClass(level: HubQuotaLevel): string {
   if (level === "full") return "text-destructive";
-  if (level === "warning") return "text-warning";
+  if (level === "warning") return "text-foreground";
   return "text-muted-foreground";
 }

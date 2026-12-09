@@ -29,7 +29,7 @@ export function HubViewModeToggle({
     <div
       role="group"
       aria-label={t(($) => $.files.mode.aria)}
-      className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
+      className="flex items-center gap-0.5 rounded-md border border-surface-border bg-muted/60 p-0.5"
     >
       {(["preview", "source"] as const).map((value) => (
         <button
@@ -38,8 +38,10 @@ export function HubViewModeToggle({
           aria-pressed={mode === value}
           onClick={() => onChange(value)}
           className={cn(
-            "h-6 rounded-xs px-2 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            mode === value ? "bg-surface font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+            "h-6 rounded-xs px-2.5 text-caption font-medium outline-none transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+            mode === value
+              ? "bg-surface font-medium text-foreground shadow-xs hover:bg-surface"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {value === "preview"
@@ -57,10 +59,10 @@ function Notice({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="status"
-      className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-caption text-muted-foreground"
+      className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/15 px-3.5 py-2.5 text-caption text-foreground"
     >
-      <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{children}</span>
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      <span className="min-w-0 flex-1 break-words leading-relaxed">{children}</span>
     </div>
   );
 }
@@ -154,7 +156,7 @@ export function HubFileViewer({
       >
         <div className="mx-auto max-w-[68ch] px-6 pb-12 pt-7 sm:px-8">
           {frontmatter && Object.keys(frontmatter).length > 0 && (
-            <div className="mb-6 rounded-md border bg-muted/30 p-3 text-caption">
+            <div className="mb-6 rounded-xl border border-surface-border bg-muted/30 p-3.5 text-caption">
               <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono">
                 {Object.entries(frontmatter).map(([k, v]) => (
                   <div key={k} className="contents">
