@@ -296,6 +296,7 @@ describe("built-in SDLC skills", () => {
       "references/profile-backend.md",
       "references/profile-mobile.md",
       "references/profile-web.md",
+      "scripts/check-docs.mjs",
       "scripts/check-harness.mjs",
       "scripts/guard-push.sh",
       "scripts/harness-metrics.mjs",
@@ -320,6 +321,13 @@ describe("built-in SDLC skills", () => {
     expect(harness.content).toContain("--cert --run --write-cert");
     expect(harness.content.split("\n").length).toBeLessThan(500);
     expect(harness.content).not.toContain("| blocks |");
+  });
+
+  it("runs check-docs for retired terms in the Harness stage and has the Architect feed it", () => {
+    const harness = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-harness")!;
+    expect(harness.content).toContain("docs/sdlc/retired-terms.md");
+    expect(harness.content).toContain("scripts/check-docs.mjs");
+    expect(SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-architecture")!.content).toContain("docs/sdlc/retired-terms.md");
   });
 
   it("points the web profile and the Harness stage at the lint pack", () => {

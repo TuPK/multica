@@ -38,6 +38,7 @@ When the route is D (working code, no usable plan), your stage 1 is the assessme
    document, in a form the repo can render.
 4. **ADRs.** For each significant choice: context, options considered, decision, consequences, how to reverse it, and
    who decided. Mark each Proposed until it is accepted: a ruling's ADR is Accepted by the squad, with who decided and how to reverse it.
+   An ADR that retires a term, concept or technology adds one line to `docs/sdlc/retired-terms.md`: `` - `<term>` — retired by ADR-<n> ``.
 5. **Conflicts.** When two sources of authority conflict, look for a precedent first. If there is none, record both sources
    with at least two options, choose one with the reason, and write the choice as an ADR.
 6. **Components.** Split the design into components, each with one owner and one repo. For each: responsibilities, interface,

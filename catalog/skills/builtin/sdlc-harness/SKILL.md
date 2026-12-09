@@ -131,7 +131,8 @@ The issue is in the Harness status, after Environment. The environment runs and 
    command you mean to write down; drop any that does not run. Probe what the profile lists.
 4. **Make Done real.** If there is no single verification command, add one (a `verify` script or target) that gathers the typecheck, lint and tests the
    repository already has, plus a faster variant. It must exit non-zero when any of them fails. If no single idempotent command rebuilds the environment,
-   that is DevOps work: block with class `tooling`.
+   that is DevOps work: block with class `tooling`. When the repository has `docs/sdlc/retired-terms.md`, add `scripts/check-docs.mjs` (copied
+   to `scripts/sdlc/check-docs.mjs`) to the Quick and Done commands: it exits 1 and names each file and line that still uses a term an ADR retired.
 4a. **Shape of the product.** The request names the product's shape: its columns, fields, sections, order and names. The harness does not change it, and
    the Harness stage does not change it either. If you think it must change, record it as an assumption and let QA check it. Enforced by: prose and QA.
 5. **Keep a list of every trip.** Each environment error, wrong order of commands, missing variable or slow command you met in steps 3 and 4 is a candidate
