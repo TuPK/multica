@@ -37,8 +37,8 @@ the branch, including bmad-build and bmad-build-auto's version control sanity ch
 - Work on top of what is there. Read the changes in a file you must edit and keep them.
 - Commit only your own work, naming each path (`git add <path> ...`). Never `git add -A` or `git add .`.
 - Push your commit to your own branch after you commit (`git push origin HEAD:<your branch>`), and name the commit id and
-  the branch in your handoff. Never push to `main`. Only the QA tester lands a change on `main`, under the Landing rule in
-  sdlc-qa-verification.
+  the branch in your handoff. Follow the push and branch rules in the repository's `AGENTS.md`. Where they
+  say nothing about `main`, only the QA tester lands a change on it, under the Landing rule in sdlc-qa-verification.
 - Never stash, reset, checkout over, clean, or delete changes you did not make. Leave them uncommitted.
 - A file that you must edit already holds another run's uncommitted change and the two cannot be separated: commit the
   file with yours and say so in Remaining.
@@ -195,6 +195,8 @@ Resume-check: <the command or check that proves this is resolved>
 | `capability` | The agent's runtime, sandbox, host, or model does not allow what the work needs |
 | `irreversible` | Deleting data, a production release, spending money, a person's credential, a risk waiver |
 
+A blocker whose evidence is a failing check of the repository (typecheck, lint, test, build, with its exit code) is `tooling` when the check is wrong and `defect` when the code is wrong, never `design`.
+
 Pick the closest class; the lead may reclassify. If the blocker has two causes, name the one that comes first. A dirty
 working tree is never a class: see "The state of the workspace is never a stop".
 
@@ -249,7 +251,7 @@ architect, analyst, ux, security, devops, or qa.
 - Never print secrets. Never force push, run `git reset --hard`, rewrite history, or delete
   branches. Do not revert changes you did not make; mention them in your report. Enforced by: prose, and the push guard
   refuses any push to `main` or its deletion without `SDLC_ROLE=qa`, when it is installed.
-- Push your own branch: `git push origin HEAD:<branch>`. Only the QA landing step moves `main`, with `SDLC_ROLE=qa`. Do not use
+- Push your own branch: `git push origin HEAD:<branch>`. Follow the push and branch rules in the repository's `AGENTS.md`; where they say nothing about `main`, only the QA landing step moves it, with `SDLC_ROLE=qa`. Do not use
   `--no-verify`. Enforced by: the pre-push guard (sdlc-harness `install-guard.sh`) in the clone; the remote check is not installed by
   this skill. Prose otherwise.
 - Stage the paths you changed by name, for example `git add src/x.ts`. Do not use `git add -A` or `git add .`: they stage other

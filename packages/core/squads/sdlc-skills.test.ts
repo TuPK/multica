@@ -168,6 +168,26 @@ describe("built-in SDLC skills", () => {
     expect(lead).not.toMatch(/Watchdog: read the unblock issue/);
   });
 
+  it("keeps project-wide rules out of issue descriptions and records acceptance criteria on the issue", () => {
+    const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!.content;
+    expect(lead).toMatch(/project-wide rules .* live in `AGENTS\.md`/is);
+    expect(lead).toContain("delegora criteria add <issue>");
+    expect(lead).toContain("Reclassify a blocker before you count it");
+  });
+
+  it("classes a failing repo check as tooling or defect", () => {
+    const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!.content;
+    expect(core).toMatch(/failing check of the repository .* `tooling` .* `defect`/s);
+  });
+
+  it("no sdlc skill forbids pushing to main on its own", () => {
+    for (const skill of SDLC_BUILTIN_SKILLS.filter((s) => s.name.startsWith("sdlc-"))) {
+      expect(skill.content, skill.name).not.toMatch(/(do not|never) push (to )?`?main/i);
+    }
+    const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!.content;
+    expect(core).toContain("Follow the push and branch rules in the repository's `AGENTS.md`");
+  });
+
   it("gives every role skill a self-check before it reports", () => {
     for (const skill of SDLC_BUILTIN_SKILLS.filter((s) => ROLE_SKILLS.includes(s.name))) {
       expect(skill.content, skill.name).toContain("Self-check before you report");

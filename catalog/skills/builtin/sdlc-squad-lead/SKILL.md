@@ -141,6 +141,12 @@ Each issue's description holds: the goal; the input paths or links; the output p
 (for example sdlc-product-analysis, or bmad-build-auto for an epic); the acceptance check; and the sentence "This run is
 unattended. Do not wait for approval; take the recommended default and record it as an assumption."
 
+Project-wide rules (folders, branch and push policy, documents to read, UI rules) live in `AGENTS.md` under Rules or Read
+when. Do not copy them into a description. A new owner rule goes into `AGENTS.md` through a Harness refresh issue.
+
+For each acceptance criterion of a build issue, run `delegora criteria add <issue> "<criterion>"`, at most 8; name the spec
+file for the rest. A limit error is noted in your comment, not a stop.
+
 Rules for the plan:
 - **Folder mode `in_place`: one issue at a time, always.** Two runs would edit the same working copy at once, so no two
   issues of the project may run together. Order all the issues into one line, from the plan and then by epic number,
@@ -240,7 +246,7 @@ developer go on. [team-playbook.md](team-playbook.md) holds the class table, the
    not asked again. Then read the member comments on the blocked issue, its parent and the project since the block: an
    owner decision (sdlc-delivery-core, "Owner decisions") that covers the blocker is applied, not argued. Record it as
    `Owner waiver O-<n>` in `docs/sdlc/rulings.md`, tell the specialists it replaces their finding, and go to step 6.
-2. **Classify.** You may reclassify with a reason. Two causes: one issue for each, in the order they depend on each other.
+2. **Classify.** You may reclassify with a reason. Reclassify a blocker before you count it against the two-per-class limit. Two causes: one issue for each, in the order they depend on each other.
 3. **Route.** Create an unblock issue for the member who owns the class (team-playbook.md), with the template there:
    the question, the evidence, what must not change, the output, and the resume instruction. Create it at `backlog`,
    assign it by roster id, queue it with `delegora issue queue <issue> --start-status <status>` and no `--after`. Create
