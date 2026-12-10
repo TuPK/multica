@@ -1202,6 +1202,44 @@ func (q *Queries) SetSquadSeat(ctx context.Context, arg SetSquadSeatParams) (Squ
 	return i, err
 }
 
+const setSquadTemplateKey = `-- name: SetSquadTemplateKey :one
+UPDATE squad SET template_key = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, workspace_id, name, description, leader_id, creator_id, created_at, updated_at, archived_at, archived_by, avatar_url, instructions, floor_id, company_slot, handoff_mode, autonomy_level, template_key, active_workflow_id
+`
+
+type SetSquadTemplateKeyParams struct {
+	ID          pgtype.UUID `json:"id"`
+	TemplateKey pgtype.Text `json:"template_key"`
+}
+
+// Sets or clears (NULL) the template a squad is made from. COALESCE cannot clear a value, so this is its own query.
+func (q *Queries) SetSquadTemplateKey(ctx context.Context, arg SetSquadTemplateKeyParams) (Squad, error) {
+	row := q.db.QueryRow(ctx, setSquadTemplateKey, arg.ID, arg.TemplateKey)
+	var i Squad
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.Name,
+		&i.Description,
+		&i.LeaderID,
+		&i.CreatorID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ArchivedAt,
+		&i.ArchivedBy,
+		&i.AvatarUrl,
+		&i.Instructions,
+		&i.FloorID,
+		&i.CompanySlot,
+		&i.HandoffMode,
+		&i.AutonomyLevel,
+		&i.TemplateKey,
+		&i.ActiveWorkflowID,
+	)
+	return i, err
+}
+
 const transferSquadAssignees = `-- name: TransferSquadAssignees :exec
 UPDATE issue SET assignee_type = 'agent', assignee_id = $2, revision = revision + 1, updated_at = now()
 WHERE assignee_type = 'squad' AND assignee_id = $1

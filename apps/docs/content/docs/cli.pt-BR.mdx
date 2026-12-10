@@ -565,7 +565,7 @@ Migração da análise em CSV: substitua `--attachment a,b` por `--attachment a 
 | | `search <query>` | Buscar skills | |
 | | `files list/upsert/delete <skill-id>` | Gerenciar os arquivos dentro de uma skill | `list`: `--with-content`; `upsert` / `delete`: `--base-revision` (rejeita sobrescritas desatualizadas com HTTP 409) |
 | | `label list/add/remove <skill-id>` | Gerenciar etiquetas em uma skill | `add` / `remove`: `<label-id>` aceita UUID completo ou prefixo curto |
-| `squad` | `list/get/create/update/delete` | Gerenciar squads (`delete` arquiva) | `update`: `--name`, `--description`, `--instructions`, `--leader`, `--avatar-url`, `--handoff-mode` (`leader` ou `direct`; veja [Modo de colaboração](/squads#collaboration-mode)) |
+| `squad` | `list/get/create/update/delete` | Gerenciar squads (`delete` arquiva) | `update`: `--name`, `--description`, `--instructions`, `--leader`, `--avatar-url`, `--handoff-mode` (`leader` ou `direct`; veja [Modo de colaboração](/squads#collaboration-mode)), `--template-key` |
 | | `briefs <squad>` | Mostrar o contexto do squad recebido por cada agente membro; exige permissão para gerenciar o squad | `--agent` (nome ou ID) |
 | | `member list/add/set-role/remove` | Gerenciar membros do squad | |
 | | `activity <issue-id> <outcome>` | Registrar uma avaliação do líder | |

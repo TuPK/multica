@@ -117,6 +117,12 @@ UPDATE squad SET
 WHERE id = $1
 RETURNING *;
 
+-- name: SetSquadTemplateKey :one
+-- Sets or clears (NULL) the template a squad is made from. COALESCE cannot clear a value, so this is its own query.
+UPDATE squad SET template_key = sqlc.narg('template_key'), updated_at = now()
+WHERE id = $1
+RETURNING *;
+
 -- name: ArchiveSquad :one
 -- Archiving frees the squad's company seat. The partial unique index already
 -- ignores archived rows; clearing the columns as well keeps archived squads

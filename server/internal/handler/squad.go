@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strconv"
 	"time"
 
@@ -594,6 +595,9 @@ func (h *Handler) GetSquad(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
+// squadTemplateKeyPattern is the shape of a catalog squad template id, such as sdlc_greenfield.
+var squadTemplateKeyPattern = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+
 func (h *Handler) UpdateSquad(w http.ResponseWriter, r *http.Request) {
 	workspaceID := workspaceIDFromURL(r, "workspaceId")
 	member, ok := h.requireWorkspaceMember(w, r, workspaceID, "workspace not found")
@@ -621,6 +625,8 @@ func (h *Handler) UpdateSquad(w http.ResponseWriter, r *http.Request) {
 		HandoffMode  *string `json:"handoff_mode"`
 		LeaderID     *string `json:"leader_id"`
 		AvatarURL    *string `json:"avatar_url"`
+		// TemplateKey is the catalog template the squad is made from; "" clears it.
+		TemplateKey *string `json:"template_key"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -628,6 +634,10 @@ func (h *Handler) UpdateSquad(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Name != nil && *req.Name == "" {
 		writeError(w, http.StatusBadRequest, "name is required")
+		return
+	}
+	if req.TemplateKey != nil && *req.TemplateKey != "" && !squadTemplateKeyPattern.MatchString(*req.TemplateKey) {
+		writeError(w, http.StatusBadRequest, "template_key must start with a lowercase letter and contain only lowercase letters, digits and underscores")
 		return
 	}
 
@@ -742,6 +752,14 @@ func (h *Handler) UpdateSquad(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to update squad")
 		return
+	}
+	if req.TemplateKey != nil {
+		templateKey := pgtype.Text{String: *req.TemplateKey, Valid: *req.TemplateKey != ""}
+		updated, err = qtx.SetSquadTemplateKey(r.Context(), db.SetSquadTemplateKeyParams{ID: squad.ID, TemplateKey: templateKey})
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to update squad")
+			return
+		}
 	}
 	var pausedAutopilots []db.Autopilot
 	if req.LeaderID != nil && !newLeaderRuntimeBound {

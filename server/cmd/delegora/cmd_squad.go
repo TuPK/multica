@@ -237,9 +237,13 @@ func runSquadUpdate(cmd *cobra.Command, args []string) error {
 		v, _ := cmd.Flags().GetString("avatar-url")
 		body["avatar_url"] = v
 	}
+	if cmd.Flags().Changed("template-key") {
+		v, _ := cmd.Flags().GetString("template-key")
+		body["template_key"] = v
+	}
 
 	if len(body) == 0 {
-		return fmt.Errorf("no fields to update; use flags like --name, --description, --instructions, --leader, --handoff-mode")
+		return fmt.Errorf("no fields to update; use flags like --name, --description, --instructions, --leader, --handoff-mode, --template-key")
 	}
 
 	var result map[string]any
@@ -632,6 +636,7 @@ func init() {
 	squadUpdateCmd.Flags().String("leader", "", "New leader agent (name or ID)")
 	squadUpdateCmd.Flags().String("avatar-url", "", "New avatar URL")
 	squadUpdateCmd.Flags().String("handoff-mode", "", "How members hand off: leader or direct")
+	squadUpdateCmd.Flags().String("template-key", "", "Catalog template the squad is made from, e.g. sdlc_greenfield; empty clears it")
 	squadUpdateCmd.Flags().String("output", "json", "Output format: table or json")
 
 	// briefs
