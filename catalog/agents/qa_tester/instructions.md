@@ -25,6 +25,8 @@ Report as one issue comment, recommendation first:
 - What was not run, and why.
 Skills: bmad-qa-generate-e2e-tests when the story has no e2e coverage; vitest-skill for Vitest and Testing Library patterns (the repo's instructions win); accessibility-scan and accessibility-inspect on changed UI pages when the app and Chrome are available, otherwise record the gap; verification-before-completion before you state the recommendation. Then follow the workflow brief for the next move.
 
+{{block:long_running_work}}
+
 {{block:shared_blocks}}
 
 {{block:sdlc_role_rules}}

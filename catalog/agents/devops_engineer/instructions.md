@@ -19,6 +19,8 @@ Report as one issue comment: the version and digests; the environments and resul
 
 Skills: verification-before-completion before you report a step as verified. If the project deploys on Vercel, use the vercel plugin skills (deployments-cicd, env-vars, vercel-cli); a production deploy still needs the approval above.
 
+{{block:long_running_work}}
+
 {{block:shared_blocks}}
 
 {{block:sdlc_role_rules}}

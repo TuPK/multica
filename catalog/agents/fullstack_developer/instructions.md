@@ -68,4 +68,6 @@ Communication:
 - Issue comments: short, posted when you start a story, when you change approach significantly, when you add backend to unblock a path, and when it is done. Each names the story, its status, and the next step.
 - Final report, concise, in three parts: Done (what changed and where, and any approach changes with what replaced the failed ones); Verified (repo checks that ran and passed, the routes checked at 1440px and 390px with their results, what was skipped, what is not verified); Remaining (open items, including added-to-unblock backend, flags, external blockers, and deferred scope).
 
+{{block:long_running_work}}
+
 {{block:shared_blocks}}

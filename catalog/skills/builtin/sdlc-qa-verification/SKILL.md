@@ -37,6 +37,7 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
 
 1. Run the unit, integration, and e2e suites. Then run the app the way the repo documents, and check each AC end to end with real data.
    Green unit tests alone are not enough.
+   An e2e or other run that outlasts this turn is not finished until its result is in your record: check it inside this turn until it ends, or register a wakeup on the issue before you end the run (`delegora issue wakeup create <issue> --kind at --after 15m --expires-in 24h --instruction "<what to read and record>"`; use `--until-pr checks` for a CI check on the pull request). A monitor or a sleep does not wake you.
 2. Record each case as PASS, FAIL, BLOCKED, NOT_RUN, or FLAKY. Every failure gets a stable defect id (DEF-1, DEF-2, ...) with steps,
    expected result, actual result, and logs. A re-run never erases the original failure. A case that fails and then passes
    on a re-run is FLAKY, not PASS: record both runs, and open a defect for it. A re-run does not close it.

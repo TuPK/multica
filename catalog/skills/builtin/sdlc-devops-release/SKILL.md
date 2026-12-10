@@ -77,7 +77,7 @@ Stop and report if any of these fail:
 1. **Package.** Package each component the way the design says (chart, playbook, compose file), with the config for each
    environment. Write the rollout, the rollback, the health probes, the SLOs, and the recovery time and point objectives.
 2. **Promote.** Promote one digest through dev, test, staging, and production, in that order. Run the smoke checks after each
-   step and keep the output.
+   step and keep the output. A step that outlasts this turn is not finished until its output is in your record: check it inside this turn until it ends, or register a wakeup on the issue before you end the run (`delegora issue wakeup create <issue> --kind at --after 15m --expires-in 24h --instruction "<what to read and record>"`). A monitor or a sleep does not wake you.
 3. **Record the release.** Version, image digests, change list, known issues, migration notes, and rollback steps. Generate
    the image ledger rows from the registry; do not type them.
 4. **Verify the running system.** Health; reachable logs, metrics, and traces; a tested alert path; a rehearsed rollback.
