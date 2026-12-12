@@ -135,6 +135,12 @@ type PrepareParams struct {
 
 // TaskContextForEnv is the subset of task context used for writing context files.
 type TaskContextForEnv struct {
+	// SharedDirectory says other runs may use the local directory at the same
+	// time; see claude_context_fork.go.
+	SharedDirectory bool
+	// SkillsBaseDir overrides the workdir as the parent of the provider's
+	// skills tree. Prepare sets it from Environment.ClaudeContextDir.
+	SkillsBaseDir    string
 	IssueID          string
 	TriggerCommentID string // comment that triggered this task (empty for on_assign)
 	TriggerThreadID  string // root comment ID for the triggering thread; falls back to TriggerCommentID when empty
@@ -317,6 +323,9 @@ type Environment struct {
 	// scratch that the GC should reclaim on the normal schedule, and the
 	// sidecar rollback that protects a user's directory is unnecessary.
 	LocalDirectory bool
+	// ClaudeContextDir holds the brief and skills of an in-place Claude run; see
+	// claude_context_fork.go.
+	ClaudeContextDir string
 	// DelegoraConfigRoot is the private per-task config directory exported to
 	// child CLI invocations. It prevents implicit discovery of the daemon
 	// owner's ~/.delegora profile without changing the provider-facing HOME.
@@ -596,15 +605,20 @@ func Prepare(params PrepareParams, logger *slog.Logger) (*Environment, error) {
 	}
 
 	env := &Environment{
-		SkillDirectories:  make(map[string]string),
-		RootDir:           envRoot,
-		WorkDir:           workDir,
-		LocalDirectory:    params.LocalWorkDir != "",
-		LocalWorktree:     localWorktree,
+		SkillDirectories:   make(map[string]string),
+		RootDir:            envRoot,
+		WorkDir:            workDir,
+		LocalDirectory:     params.LocalWorkDir != "",
+		LocalWorktree:      localWorktree,
 		DelegoraConfigRoot: delegoraConfigRoot,
-		logger:            logger,
-		lockFile:          lockFile,
+		logger:             logger,
+		lockFile:           lockFile,
+		ClaudeContextDir:   claudeContextDirFor(params),
 	}
+	if err := prepareClaudeContextDir(env.ClaudeContextDir); err != nil {
+		return nil, fmt.Errorf("execenv: %w", err)
+	}
+	params.Task.SkillsBaseDir = env.ClaudeContextDir
 
 	// Write context files into workdir (skills go to provider-native paths).
 	// Track every file/dir we create in a manifest so CleanupSidecars can

@@ -177,7 +177,12 @@ func writeContextFilesTracked(workDir, provider string, ctx TaskContextForEnv, m
 		// workdir-local skills dir at all — skip the resolve too, to avoid
 		// leaving an empty .agent_context/skills/ behind.
 		if provider != "hermes" {
-			skillsDir, err := resolveSkillsDir(workDir, provider, manifest)
+			base := workDir
+			if ctx.SkillsBaseDir != "" {
+				base = ctx.SkillsBaseDir
+				manifest.sharedSkillsDir = skillsDirPath(workDir, provider)
+			}
+			skillsDir, err := resolveSkillsDir(base, provider, manifest)
 			if err != nil {
 				return nil, fmt.Errorf("resolve skills dir: %w", err)
 			}
@@ -999,7 +1004,7 @@ func writeSkillFilesWithNamesTracked(skillsDir string, skills []SkillContextForE
 	preparedSkillNames := make([]string, len(skills))
 
 	for i, skill := range skills {
-		slug, dir, err := allocateCollisionFreeSkillDir(skillsDir, batchSlugs[i])
+		slug, dir, err := allocateSkillDir(skillsDir, manifest.sharedDir(), batchSlugs[i])
 		if err != nil {
 			return nil, fmt.Errorf("allocate skill dir for %q: %w", skill.Name, err)
 		}

@@ -65,6 +65,15 @@ var errPathPreExists = errors.New("execenv: refuse to overwrite pre-existing pat
 type sidecarManifest struct {
 	Files []string `json:"files,omitempty"`
 	Dirs  []string `json:"dirs,omitempty"`
+	// sharedSkillsDir is set only while writing; see allocateSkillDir.
+	sharedSkillsDir string
+}
+
+func (m *sidecarManifest) sharedDir() string {
+	if m == nil {
+		return ""
+	}
+	return m.sharedSkillsDir
 }
 
 // skillFiles returns the primary SKILL.md files we wrote directly under the

@@ -8553,6 +8553,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// Repos are passed as metadata only — the agent checks them out on demand
 	// via `delegora repo checkout <url>`.
 	taskCtx := execenv.TaskContextForEnv{
+		SharedDirectory:     task.LaneSquadID != "" || task.ChatSessionID != "",
 		IssueID:             task.IssueID,
 		TriggerCommentID:    task.TriggerCommentID,
 		TriggerThreadID:     task.TriggerThreadID,
@@ -9334,7 +9335,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 
 	// Build the runtime brief and inject it into the provider-specific
 	// instruction file when supported.
-	runtimeBrief, err := execenv.InjectRuntimeConfig(env.WorkDir, provider, taskCtx)
+	runtimeBrief, err := execenv.InjectRuntimeBrief(env, provider, taskCtx)
 	runtimeBriefWritten := err == nil
 	if err != nil {
 		if execenv.RuntimeBriefInRuleFiles(provider) {
@@ -9673,7 +9674,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		TaskToken:              agentToken,
 		DelegoraServerURL:       d.cfg.ServerBaseURL,
 		DelegoraWorkspaceID:     task.WorkspaceID,
-		ExtraArgs:              extraArgs,
+		ExtraArgs:              execenv.WithClaudeContextArgs(extraArgs, env),
 		CustomArgs:             customArgs,
 		McpConfig:              mcpConfig,
 		ThinkingLevel:          thinkingLevel,
@@ -9883,7 +9884,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		execOpts.ResumeContinuityNotice = ""
 		taskCtx.PriorSessionResumed = false
 		runtimeBriefWritten = false
-		freshBrief, briefErr := execenv.InjectRuntimeConfig(env.WorkDir, provider, taskCtx)
+		freshBrief, briefErr := execenv.InjectRuntimeBrief(env, provider, taskCtx)
 		if briefErr != nil && execenv.RuntimeBriefInRuleFiles(provider) {
 			return TaskResult{}, fmt.Errorf("rewrite runtime brief rule files for fresh retry: %w", briefErr)
 		}
