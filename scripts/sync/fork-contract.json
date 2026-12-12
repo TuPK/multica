@@ -3148,6 +3148,36 @@
           "path": "catalog/skills/builtin/sdlc-harness/scripts/check-docs.mjs"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/daemon/execenv/claude_context_fork.go",
+      "why": "Claude runs sharing a local directory get their brief and skills from outside it, not from the repository.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/execenv/claude_context_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/daemon/execenv/runtime_config_batching_fork.go",
+      "why": "The runtime brief asks agents to batch independent commands into one turn.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/execenv/runtime_config_batching_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/daemon/execenv/runtime_config_marker_fork.go",
+      "why": "Runtime-brief markers count only on their own line, so cleanup never cuts a block at a quoted marker.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/execenv/runtime_config_marker_fork.go"
+        }
+      ]
     }
   ]
 }

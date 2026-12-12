@@ -3616,6 +3616,17 @@
          "pattern": "\\bsilentRuns\\b"
        }
      ]
+   },
+   {
+     "id": "inline:server/internal/daemon/execenv/execenv.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/internal/daemon/execenv/execenv.go",
+         "pattern": "if\\s+err\\s+:=\\s+prepareClaudeContextDir\\(env\\.ClaudeContextDir\\);\\s+err\\s+!=\\s+nil\\s+\\{"
+       }
+     ]
    }
  ]
 }
