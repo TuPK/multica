@@ -419,12 +419,12 @@ func runtimeBoundaryInStyle(boundary, gap string) string {
 //     half-block. Treating "begin found, no end after" as "the block ends
 //     at EOF" makes the next write replace the half-block in place.
 func locateMarkerBlock(content string) (start, end int, found bool) {
-	start = strings.Index(content, runtimeMarkerBegin)
+	start = indexMarkerLine(content, runtimeMarkerBegin)
 	if start < 0 {
 		return 0, 0, false
 	}
 	afterBegin := start + len(runtimeMarkerBegin)
-	endRel := strings.Index(content[afterBegin:], runtimeMarkerEnd)
+	endRel := indexMarkerLine(content[afterBegin:], runtimeMarkerEnd)
 	if endRel < 0 {
 		// Malformed — no end marker after begin. Treat the rest of the file
 		// as the block so the next write replaces it cleanly instead of
