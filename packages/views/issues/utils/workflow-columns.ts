@@ -116,10 +116,24 @@ export function workflowColumns(
 }
 
 /**
+ * The workflows behind a workspace-wide board: Default first, then every other
+ * workspace workflow in its listed order. Empty while workflows are loading.
+ */
+export function workspaceBoardWorkflows(
+  workflows: readonly IssueWorkflow[] | undefined,
+): IssueWorkflow[] {
+  if (!workflows || workflows.length === 0) return [];
+  const fallback = defaultWorkflow(workflows);
+  if (!fallback) return [...workflows];
+  return [fallback, ...workflows.filter((wf) => wf.id !== fallback.id)];
+}
+
+/**
  * The workflow(s) a surface's columns follow.
  * - With an explicit status filter: returns null so filtered statuses always show
  *   (including statuses outside the room workflows).
- * - Outside a project (workspace-wide): follows the workspace Default workflow.
+ * - Outside a project (workspace-wide): the union of every workspace workflow,
+ *   so a step only a project's workflow lists (such as QA) can still be shown.
  * - On a project board: union of the room workflows its issues follow, in the
  *   order each workflow's statuses first appear among the project's issues.
  */
@@ -136,8 +150,7 @@ export function useColumnWorkflow(
       return { workflow: null, workflowByStatus: EMPTY_WORKFLOW_BY_STATUS };
     }
     if (!projectId) {
-      const def = defaultWorkflow(workflows);
-      return mergeColumnWorkflows(def ? [def] : []);
+      return mergeColumnWorkflows(workspaceBoardWorkflows(workflows));
     }
     return mergeColumnWorkflows(projectBoardWorkflows(workflows, roster, issues));
   }, [hasStatusFilter, issues, projectId, roster, workflows]);

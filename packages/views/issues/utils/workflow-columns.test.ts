@@ -7,6 +7,7 @@ import {
   projectBoardWorkflows,
   useColumnWorkflow,
   workflowColumns,
+  workspaceBoardWorkflows,
 } from "./workflow-columns";
 
 function makeWorkflow(
@@ -182,11 +183,21 @@ describe("projectBoardWorkflows & mergeColumnWorkflows (P3)", () => {
 });
 
 describe("useColumnWorkflow (P3)", () => {
-  it("follows Default on a workspace-wide board (no project)", () => {
+  it("shows every workspace workflow's steps on a workspace-wide board (no project)", () => {
     mockState.workflows = allWorkflows;
     mockState.roster = roster;
     const { workflow } = useColumnWorkflow("ws-1", null, false);
     expect(workflow?.id).toBe("default");
+    expect(workflowColumns(null, workflow)).toEqual([
+      "todo",
+      "in_progress",
+      "in_review",
+      "done",
+      "cancelled",
+      "qa",
+      "design_review",
+      "copywriting",
+    ]);
   });
 
   it("returns the union of room workflows on a project board", () => {
@@ -215,5 +226,24 @@ describe("useColumnWorkflow (P3)", () => {
     ];
     const { workflow } = useColumnWorkflow("ws-1", "proj-1", true, issues);
     expect(workflowColumns(["blocked"], workflow)).toEqual(["blocked"]);
+  });
+});
+
+describe("workspaceBoardWorkflows", () => {
+  it("lists Default first, then the other workspace workflows in order", () => {
+    const ids = workspaceBoardWorkflows([deliveryWorkflow, defaultWorkflow, designWorkflow]).map(
+      (wf) => wf.id,
+    );
+    expect(ids).toEqual(["default", "wf-delivery", "wf-design"]);
+  });
+
+  it("keeps the workflows as given when there is no Default", () => {
+    const ids = workspaceBoardWorkflows([deliveryWorkflow, designWorkflow]).map((wf) => wf.id);
+    expect(ids).toEqual(["wf-delivery", "wf-design"]);
+  });
+
+  it("is empty while workflows are loading", () => {
+    expect(workspaceBoardWorkflows(undefined)).toEqual([]);
+    expect(workspaceBoardWorkflows([])).toEqual([]);
   });
 });
