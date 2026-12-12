@@ -1208,6 +1208,7 @@ func buildMetaSkillSegments(provider string, ctx TaskContextForEnv) (string, []b
 		writeInstructionPrecedence(&b)
 	}
 
+	writeTurnBatching(&b)
 	writeWorkflowHeader(&b)
 	switch taskKind {
 	case kindChat:
