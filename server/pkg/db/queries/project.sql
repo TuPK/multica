@@ -191,3 +191,7 @@ WHERE i.workspace_id = sqlc.arg('workspace_id')::uuid
   )
 ORDER BY a.created_at DESC, a.id DESC
 LIMIT sqlc.arg('row_limit');
+
+-- name: SetProjectResumeTaskIDs :exec
+-- Records the runs a project Stop cancelled (or clears them after Start resumes them).
+UPDATE project SET resume_task_ids = sqlc.arg('task_ids')::uuid[] WHERE id = sqlc.arg('id');

@@ -744,7 +744,7 @@ func (q *Queries) TouchProjectSearchIndexEntries(ctx context.Context, arg TouchP
 const updateProjectVisibility = `-- name: UpdateProjectVisibility :one
 UPDATE project SET visibility = $1, updated_at = now()
 WHERE id = $2 AND workspace_id = $3
-RETURNING id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, access, outcomes_disabled, auto_approve_intents, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id, squad_ids
+RETURNING id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, access, outcomes_disabled, auto_approve_intents, resume_task_ids, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id, squad_ids
 `
 
 type UpdateProjectVisibilityParams struct {
@@ -771,6 +771,7 @@ func (q *Queries) UpdateProjectVisibility(ctx context.Context, arg UpdateProject
 		&i.Access,
 		&i.OutcomesDisabled,
 		&i.AutoApproveIntents,
+		&i.ResumeTaskIds,
 		&i.StartDate,
 		&i.DueDate,
 		&i.WorkflowID,

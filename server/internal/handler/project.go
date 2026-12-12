@@ -962,6 +962,7 @@ func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	admission.admitted(r.Context())
 	guestAdmission.admitted(r.Context())
+	h.applyProjectStatusRuns(r, prevProject, project)
 	resp := projectToResponse(project)
 	h.fillProjectIssueStats(r.Context(), &resp, project)
 	resp.ResourceCount = h.loadProjectResourceCount(r.Context(), project.ID)

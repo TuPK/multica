@@ -57,6 +57,8 @@ Among the built-in statuses, `done` counts as completed and `cancelled` is close
 
 Project status and issue status are independent: finishing every issue does not set the project to `completed`, and changing the project's status does not bulk-change its issues.
 
+**Stop project** on the project page sets the status to `paused` and cancels the runs active on its issues right away. **Start project** sets it back to `in_progress` and resumes each cancelled run from the session where it stopped. A project that has just been created has no runs, so starting it only marks it in progress. Stopping does not block new runs: an issue that gets a comment or an assignment still starts one.
+
 <ProjectDemo />
 
 ## Project description and execution context

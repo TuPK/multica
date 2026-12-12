@@ -57,6 +57,8 @@ Parmi les statuts intégrés, `done` compte comme terminé et `cancelled` appart
 
 Le statut du projet et celui des tâches sont indépendants : terminer toutes les tâches ne fait pas passer le projet à `completed`, et modifier le statut du projet ne touche pas à ses tâches.
 
+Sur la page du projet, **Arrêter le projet** passe le statut à `paused` et annule immédiatement les exécutions en cours sur ses tâches. **Démarrer le projet** le repasse à `in_progress` et reprend chaque exécution annulée depuis la session où elle s'est arrêtée. Un projet qui vient d'être créé n'a aucune exécution : le démarrer le marque seulement comme en cours. Arrêter le projet n'empêche pas les nouvelles exécutions : une tâche qui reçoit un commentaire ou une assignation en lance toujours une.
+
 <ProjectDemo />
 
 ## Description du projet et contexte d'exécution

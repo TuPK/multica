@@ -3181,3 +3181,11 @@ SELECT (
         WHERE w.issue_id = @issue_id::uuid AND w.source_task_id = @task_id::uuid AND w.enabled
     )
 )::boolean AS passed_on;
+
+-- name: ListActiveAgentTasksByProject :many
+-- Every active run on the project's issues, oldest first. Project Stop cancels
+-- these and keeps their ids so Start can resume them.
+SELECT t.* FROM agent_task_queue t
+JOIN issue i ON i.id = t.issue_id
+WHERE i.project_id = $1 AND t.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory', 'deferred')
+ORDER BY t.created_at;

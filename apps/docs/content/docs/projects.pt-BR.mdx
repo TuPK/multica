@@ -57,6 +57,8 @@ Entre os status integrados, `done` (Concluído) conta como concluído e `cancell
 
 O status do projeto e o status das tarefas são independentes: concluir todas as tarefas não altera o projeto para `completed`, e mudar o status do projeto não altera suas tarefas em lote.
 
+Em **Parar projeto**, na página do projeto, o status vai para `paused` e as execuções em andamento nas tarefas do projeto são canceladas imediatamente. **Iniciar projeto** volta o status para `in_progress` e retoma cada execução cancelada a partir da sessão em que parou. Um projeto recém-criado não tem execuções, então iniciá-lo apenas o marca como em andamento. Parar o projeto não bloqueia novas execuções: uma tarefa que recebe um comentário ou uma atribuição ainda inicia uma.
+
 <ProjectDemo />
 
 ## Descrição do projeto e contexto de execução

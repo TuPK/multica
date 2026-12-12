@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, ChevronDown } from "@delegora/ui/icons";
+import { Bot, ChevronDown, Play, Square } from "@delegora/ui/icons";
 import { Button } from "@delegora/ui/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import { TooltipHint } from "@delegora/ui/components/common/tooltip-hint";
@@ -126,6 +126,52 @@ export function ProjectOverviewHeader({
 }
 
 /**
+ * Stop cancels the project's running runs and records them; Start resumes the
+ * recorded runs. Both are the status change itself: the server does the runs.
+ * A project that has finished or was cancelled has no run control.
+ */
+function ProjectRunControl({
+  project,
+  onUpdate,
+}: {
+  project: Project;
+  onUpdate: (data: UpdateProjectRequest) => void;
+}) {
+  const { t } = useT("projects");
+  if (project.status === "in_progress") {
+    return (
+      <TooltipHint label={t(($) => $.detail.stop_project_hint)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1.5"
+          onClick={() => onUpdate({ status: "paused" })}
+        >
+          <Square className="size-3.5" aria-hidden="true" />
+          {t(($) => $.detail.stop_project)}
+        </Button>
+      </TooltipHint>
+    );
+  }
+  if (project.status === "planned" || project.status === "paused") {
+    return (
+      <TooltipHint label={t(($) => $.detail.start_project_hint)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1.5"
+          onClick={() => onUpdate({ status: "in_progress" })}
+        >
+          <Play className="size-3.5" aria-hidden="true" />
+          {t(($) => $.detail.start_project)}
+        </Button>
+      </TooltipHint>
+    );
+  }
+  return null;
+}
+
+/**
  * The project as an object page body: its mark and name, then what agents
  * receive as project context — the description and the resources.
  */
@@ -202,6 +248,7 @@ export function ProjectOverviewBody({
               if (trimmed && trimmed !== project.title) onUpdate({ title: trimmed });
             }}
           />
+          <ProjectRunControl project={project} onUpdate={onUpdate} />
         </div>
 
         <ObjectSection

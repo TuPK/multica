@@ -3226,6 +3226,7 @@ type Project struct {
 	Access             string             `json:"access"`
 	OutcomesDisabled   bool               `json:"outcomes_disabled"`
 	AutoApproveIntents bool               `json:"auto_approve_intents"`
+	ResumeTaskIds      []pgtype.UUID      `json:"resume_task_ids"`
 	StartDate          pgtype.Date        `json:"start_date"`
 	DueDate            pgtype.Date        `json:"due_date"`
 	WorkflowID         pgtype.UUID        `json:"workflow_id"`
