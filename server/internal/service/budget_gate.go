@@ -373,6 +373,13 @@ func (s *TaskService) claimRefusalFor(ctx context.Context, q *db.Queries, ws pgt
 			return &claimRefusal{WorkspaceID: ws, Task: task, Class: class, Reason: reason}, nil
 		}
 	}
+	held, err := taskProjectPauseHolds(ctx, q, ws, task, class)
+	if err != nil {
+		return nil, err
+	}
+	if held {
+		return &claimRefusal{WorkspaceID: ws, Task: task, Class: class, Reason: VerdictReasonProjectPaused}, nil
+	}
 	now := time.Now()
 	verdict, err := CompanyVerdict(ctx, q, ws, class, now)
 	if err != nil {

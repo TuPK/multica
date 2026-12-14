@@ -1348,6 +1348,17 @@ func (s *IssueWakeupService) dispatch(ctx context.Context, prev db.IssueWakeup) 
 				return err
 			}
 		}
+		// A paused project holds its routine runs the same way: inputs stay
+		// pending until the project starts again.
+		if verdict.Admit {
+			held, err := projectPauseHolds(ctx, q, issue, wakeupRunClass(manual))
+			if err != nil {
+				return err
+			}
+			if held {
+				verdict = Verdict{Reason: VerdictReasonProjectPaused}
+			}
+		}
 		if !verdict.Admit {
 			if err = q.AdvanceIssueWakeup(ctx, db.AdvanceIssueWakeupParams{ID: w.ID, Enabled: w.Enabled, NextFireAt: next}); err != nil {
 				return err
