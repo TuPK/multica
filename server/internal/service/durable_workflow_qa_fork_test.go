@@ -139,3 +139,48 @@ func TestWorkflowQAIsIdempotent(t *testing.T) {
 		t.Fatalf("%d checks after two runs, want 2", n)
 	}
 }
+
+// A request a member closes after all its sub-issues closed carries no verifier task: each
+// sub-issue already passed its own checks.
+func TestWorkflowQAPassWhenSubIssuesAreClosed(t *testing.T) {
+	vf := newVerificationFixture(t)
+	vf.setVerifierSettings(t, map[string]any{"outcome_verifier_agent_id": vf.verifier})
+	issue, o := vf.qaOutcome(t, "sdlc_greenfield", "in_review", "")
+	child := outcomeIssue(t, vf.principalFixture, "done")
+	verificationCleanup(t, vf.principalFixture, child)
+	vf.Exec(t, `UPDATE issue SET parent_issue_id = $2 WHERE id = $1`, child, issue)
+	vf.qaCriteria(t, issue)
+	vf.schedule(t, o)
+
+	if n := vf.taskCount(t, o); n != 0 {
+		t.Fatalf("%d verification tasks enqueued for a request whose sub-issues are all closed, want none", n)
+	}
+	rows := verificationsOf(t, vf.principalFixture, util.UUIDToString(o.ID))
+	if len(rows) != 2 {
+		t.Fatalf("verifications = %+v, want 2 system passes", rows)
+	}
+	for _, r := range rows {
+		if r.VerifierType != "system" || r.Result != "pass" {
+			t.Fatalf("check = %+v, want a system pass", r)
+		}
+	}
+}
+
+// A member's done on a request with an open sub-issue is still checked by the verifier.
+func TestWorkflowQASkipsWhenSubIssueIsOpen(t *testing.T) {
+	vf := newVerificationFixture(t)
+	vf.setVerifierSettings(t, map[string]any{"outcome_verifier_agent_id": vf.verifier})
+	issue, o := vf.qaOutcome(t, "sdlc_greenfield", "in_review", "")
+	child := outcomeIssue(t, vf.principalFixture, "todo")
+	verificationCleanup(t, vf.principalFixture, child)
+	vf.Exec(t, `UPDATE issue SET parent_issue_id = $2 WHERE id = $1`, child, issue)
+	vf.qaCriteria(t, issue)
+	vf.schedule(t, o)
+
+	if vf.qaPassed(t, o) {
+		t.Fatal("pass recorded while a sub-issue is still open")
+	}
+	if n := vf.taskCount(t, o); n == 0 {
+		t.Fatal("no verification task while a sub-issue is still open")
+	}
+}
