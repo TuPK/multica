@@ -695,5 +695,30 @@
     "waiting": "{{count}} hành động đang chờ bạn duyệt",
     "history": "Lịch sử hành động",
     "history_empty": "Chưa có hành động nào"
+  },
+  "evolution": {
+    "title": "Tiến hoá",
+    "explainer": "Kết quả việc đã kiểm của tác nhân này, chỉ tính các việc đã chốt. Đạt tính 1, một phần 0,5, không đạt 0.",
+    "empty": "Chưa có việc nào được chốt. Số liệu hiện khi việc đầu tiên xong và được kiểm.",
+    "load_failed": "Không tải được dữ liệu tiến hoá.",
+    "stat_rate": "Tỷ lệ đạt",
+    "stat_settled": "Việc đã kiểm",
+    "stat_breakdown": "Đạt / một phần / không đạt",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}} (chưa kiểm {{unverified}})",
+    "stat_trend": "4 tuần gần nhất so với 4 tuần trước",
+    "trend_none": "Chưa đủ dữ liệu",
+    "trend_up": "Tăng: {{recent}}, trước đó {{previous}}",
+    "trend_down": "Giảm: {{recent}}, trước đó {{previous}}",
+    "trend_flat": "Ổn định: {{recent}}, trước đó {{previous}}",
+    "weekly_title": "Tỷ lệ đạt theo tuần (12 tuần gần nhất)",
+    "weekly_hint": "Mỗi cột là tỷ lệ đạt của việc được chốt trong tuần đó. Cột trống nghĩa là tuần đó không có việc được kiểm.",
+    "week_row": "Tuần {{week}}: {{settled}} việc đã kiểm, tỷ lệ đạt {{rate}}",
+    "week_empty": "Tuần {{week}}: không có việc đã kiểm",
+    "projects_title": "Theo dự án",
+    "no_project": "Không thuộc dự án",
+    "project_row": "{{settled}} việc đã kiểm · tỷ lệ đạt {{rate}} · gần nhất {{last}}",
+    "competence_title": "Năng lực theo loại việc (90 ngày)",
+    "competence_empty": "Chưa có loại việc nào có thành tích.",
+    "competence_row": "Đạt {{pass}} · một phần {{partial}} · không đạt {{fail}} · cận dưới {{score}}"
   }
 }

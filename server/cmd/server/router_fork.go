@@ -352,6 +352,7 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	// Track records and verification modes (durable spec 3.5). Reads are for members and
 	// agents. Only an owner or an admin pins a mode, as a person.
 	r.Get("/api/track-records", h.ListTrackRecords)
+	r.Get("/api/agents/{id}/evolution", h.GetAgentEvolution)
 	r.With(handler.RequireHumanActor).Put("/api/track-records/pin", h.PinTrackRecord)
 
 	// The Reach Map (durable spec 11, F10). Reads are for members. Closing a gap opens an issue

@@ -695,5 +695,30 @@
     "waiting": "{{count}}건이 승인을 기다리고 있습니다",
     "history": "작업 기록",
     "history_empty": "아직 작업이 없습니다"
+  },
+  "evolution": {
+    "title": "진화",
+    "explainer": "이 에이전트가 확인된 작업의 결과입니다. 확정된 결과만 집계합니다. 통과는 1, 부분 통과는 0.5, 실패는 0으로 셉니다.",
+    "empty": "아직 확정된 작업이 없습니다. 완료된 첫 작업이 검증되면 수치가 표시됩니다.",
+    "load_failed": "진화 정보를 불러오지 못했습니다.",
+    "stat_rate": "통과율",
+    "stat_settled": "검증된 작업",
+    "stat_breakdown": "통과 / 부분 / 실패",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}} (미검증 {{unverified}})",
+    "stat_trend": "최근 4주와 그 이전 4주 비교",
+    "trend_none": "아직 데이터가 부족합니다",
+    "trend_up": "상승: 최근 {{recent}}, 이전 {{previous}}",
+    "trend_down": "하락: 최근 {{recent}}, 이전 {{previous}}",
+    "trend_flat": "유지: 최근 {{recent}}, 이전 {{previous}}",
+    "weekly_title": "주별 통과율 (최근 12주)",
+    "weekly_hint": "각 막대는 그 주에 확정된 작업의 통과율입니다. 막대가 없으면 그 주에 검증된 작업이 없었습니다.",
+    "week_row": "{{week}} 주: 검증 {{settled}}건, 통과율 {{rate}}",
+    "week_empty": "{{week}} 주: 검증된 작업 없음",
+    "projects_title": "프로젝트별",
+    "no_project": "프로젝트 없음",
+    "project_row": "검증 {{settled}}건 · 통과율 {{rate}} · 마지막 {{last}}",
+    "competence_title": "작업 종류별 역량 (90일)",
+    "competence_empty": "실적이 있는 작업 종류가 아직 없습니다.",
+    "competence_row": "통과 {{pass}} · 부분 {{partial}} · 실패 {{fail}} · 하한 {{score}}"
   }
 }

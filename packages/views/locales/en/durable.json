@@ -696,5 +696,30 @@
     "waiting": "{{count}} waiting for your approval",
     "history": "Action history",
     "history_empty": "No actions yet"
+  },
+  "evolution": {
+    "title": "Evolution",
+    "explainer": "How this agent's checked work has gone, from settled outcomes only. Pass counts 1, partial 0.5, fail 0.",
+    "empty": "No work has settled yet. Figures appear once the first finished task is checked.",
+    "load_failed": "Could not load the evolution.",
+    "stat_rate": "Pass rate",
+    "stat_settled": "Checked work",
+    "stat_breakdown": "Pass / partial / fail",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}} (unchecked {{unverified}})",
+    "stat_trend": "Last 4 weeks vs previous 4",
+    "trend_none": "Not enough data yet",
+    "trend_up": "Up: {{recent}}, from {{previous}}",
+    "trend_down": "Down: {{recent}}, from {{previous}}",
+    "trend_flat": "Steady: {{recent}}, against {{previous}}",
+    "weekly_title": "Pass rate by week (last 12 weeks)",
+    "weekly_hint": "Each bar is the pass rate of the work settled that week. A missing bar means no work was checked that week.",
+    "week_row": "Week of {{week}}: {{settled}} checked, pass rate {{rate}}",
+    "week_empty": "Week of {{week}}: no checked work",
+    "projects_title": "By project",
+    "no_project": "No project",
+    "project_row": "{{settled}} checked · pass rate {{rate}} · last {{last}}",
+    "competence_title": "Competence by kind of work (90 days)",
+    "competence_empty": "No kind of work has a record yet.",
+    "competence_row": "Pass {{pass}} · partial {{partial}} · fail {{fail}} · lower bound {{score}}"
   }
 }

@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { parseAgentEvolution } from "./schemas";
+
+describe("parseAgentEvolution", () => {
+  it("reads a full response and keeps a null pass rate as null", () => {
+    const got = parseAgentEvolution(
+      {
+        agent_id: "a1",
+        since: "2026-09-21T00:00:00Z",
+        weeks: 12,
+        totals: { settled: 2, pass: 1, partial: 0, fail: 1, unverified: 0, pass_rate: 0.5 },
+        series: [
+          {
+            week_start: "2026-12-07T00:00:00Z",
+            settled: 2,
+            pass: 1,
+            partial: 0,
+            fail: 1,
+            unverified: 0,
+            pass_rate: 0.5,
+            avg_cost_micros: 1200,
+          },
+        ],
+        projects: [
+          {
+            project_id: null,
+            title: "",
+            settled: 2,
+            pass: 1,
+            partial: 0,
+            fail: 1,
+            unverified: 0,
+            pass_rate: null,
+            first_settled_at: "2026-12-07T00:00:00Z",
+            last_settled_at: "2026-12-08T00:00:00Z",
+          },
+        ],
+      },
+      "test",
+    );
+    expect(got.totals.pass_rate).toBe(0.5);
+    expect(got.series[0]?.avg_cost_micros).toBe(1200);
+    expect(got.projects[0]?.project_id).toBeNull();
+  });
+
+  it("falls back to an empty, unrated agent for a malformed response", () => {
+    const got = parseAgentEvolution("not an object", "test");
+    expect(got.totals.settled).toBe(0);
+    expect(got.totals.pass_rate).toBeNull();
+    expect(got.series).toEqual([]);
+    expect(got.projects).toEqual([]);
+  });
+
+  it("drops one bad week without losing the others", () => {
+    const got = parseAgentEvolution(
+      {
+        agent_id: "a1",
+        since: "",
+        weeks: 12,
+        totals: { settled: 1 },
+        series: [{ week_start: "2026-12-07T00:00:00Z", settled: 1, pass_rate: "oops" }, "bad row"],
+        projects: [],
+      },
+      "test",
+    );
+    expect(got.series.length).toBeGreaterThanOrEqual(1);
+    expect(got.series[0]?.week_start).toBe("2026-12-07T00:00:00Z");
+  });
+});

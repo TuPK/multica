@@ -695,5 +695,30 @@
     "waiting": "{{count}} 項等待你批准",
     "history": "操作紀錄",
     "history_empty": "還沒有操作"
+  },
+  "evolution": {
+    "title": "進化",
+    "explainer": "該智慧代理已驗收工作的結果，僅統計已確定的結論。通過計 1 分，部分通過計 0.5 分，未通過計 0 分。",
+    "empty": "還沒有已確定的工作。第一個完成的任務通過驗收後，這裡會顯示資料。",
+    "load_failed": "無法載入進化資料。",
+    "stat_rate": "通過率",
+    "stat_settled": "已驗收的工作",
+    "stat_breakdown": "通過 / 部分 / 未通過",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}}（未驗收 {{unverified}}）",
+    "stat_trend": "最近 4 週與之前 4 週比較",
+    "trend_none": "資料暫時不足",
+    "trend_up": "上升：近期 {{recent}}，此前 {{previous}}",
+    "trend_down": "下降：近期 {{recent}}，此前 {{previous}}",
+    "trend_flat": "持平：近期 {{recent}}，此前 {{previous}}",
+    "weekly_title": "依週的通過率（最近 12 週）",
+    "weekly_hint": "每根柱子是該週已確定工作的通過率。沒有柱子表示該週沒有已驗收的工作。",
+    "week_row": "{{week}} 當週：已驗收 {{settled}} 項，通過率 {{rate}}",
+    "week_empty": "{{week}} 當週：沒有已驗收的工作",
+    "projects_title": "依專案",
+    "no_project": "無專案",
+    "project_row": "已驗收 {{settled}} 項 · 通過率 {{rate}} · 最近 {{last}}",
+    "competence_title": "依工作類型的能力（90 天）",
+    "competence_empty": "還沒有任何工作類型的紀錄。",
+    "competence_row": "通過 {{pass}} · 部分 {{partial}} · 未通過 {{fail}} · 下限 {{score}}"
   }
 }

@@ -102,6 +102,7 @@ import { AgentSkillsSection } from "./agent-skills-section";
 import { AgentWorkDialog } from "./agent-work-dialog";
 import { AgentWorkSections } from "./tabs/activity-tab";
 import { AgentTrackRecordTab } from "../../durable/outcomes/agent-track-record-tab";
+import { AgentEvolutionPanel } from "../../durable/outcomes/agent-evolution-panel";
 import { useOutcomesEnabled } from "../../durable/outcomes/use-outcomes-enabled";
 import { SeatDossierTab } from "../../durable/seats/seat-dossier-tab";
 import { useSeatsEnabled } from "../../durable/seats/use-seats-enabled";
@@ -726,6 +727,7 @@ export function AgentDetailPage({ agentId, onArchived }: AgentDetailPageProps) {
             onViewAll={() => openWork(true)}
           />
 
+          {outcomesOn ? <AgentEvolutionPanel agentId={agent.id} /> : null}
           {outcomesOn ? <AgentTrackRecordTab agentId={agent.id} /> : null}
           {seatsOn ? <SeatDossierTab agentId={agent.id} /> : null}
 

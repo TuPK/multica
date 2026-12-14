@@ -695,5 +695,30 @@
     "waiting": "{{count}}件が承認を待っています",
     "history": "操作履歴",
     "history_empty": "操作はまだありません"
+  },
+  "evolution": {
+    "title": "進化",
+    "explainer": "このエージェントの確認済み作業の結果です。確定した結果のみを対象にします。合格は1、一部合格は0.5、不合格は0で数えます。",
+    "empty": "確定した作業はまだありません。最初に完了したタスクが確認されると数値が表示されます。",
+    "load_failed": "進化の情報を読み込めませんでした。",
+    "stat_rate": "合格率",
+    "stat_settled": "確認済みの作業",
+    "stat_breakdown": "合格 / 一部 / 不合格",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}}（未確認 {{unverified}}）",
+    "stat_trend": "直近4週間と、その前の4週間の比較",
+    "trend_none": "まだデータが不足しています",
+    "trend_up": "上昇：直近 {{recent}}（前は {{previous}}）",
+    "trend_down": "低下：直近 {{recent}}（前は {{previous}}）",
+    "trend_flat": "横ばい：直近 {{recent}}（前は {{previous}}）",
+    "weekly_title": "週ごとの合格率（直近12週）",
+    "weekly_hint": "各バーはその週に確定した作業の合格率です。バーがない週は確認済みの作業がありませんでした。",
+    "week_row": "{{week}} の週：確認済み {{settled}} 件、合格率 {{rate}}",
+    "week_empty": "{{week}} の週：確認済みの作業なし",
+    "projects_title": "プロジェクト別",
+    "no_project": "プロジェクトなし",
+    "project_row": "確認済み {{settled}} 件 · 合格率 {{rate}} · 最終 {{last}}",
+    "competence_title": "作業の種類別の能力（90日）",
+    "competence_empty": "実績のある作業の種類はまだありません。",
+    "competence_row": "合格 {{pass}} · 一部 {{partial}} · 不合格 {{fail}} · 下限 {{score}}"
   }
 }

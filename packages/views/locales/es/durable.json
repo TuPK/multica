@@ -696,5 +696,30 @@
     "waiting": "{{count}} esperando tu aprobación",
     "history": "Historial de acciones",
     "history_empty": "Aún no hay acciones"
+  },
+  "evolution": {
+    "title": "Evolución",
+    "explainer": "Resultados del trabajo verificado de este agente, solo de tareas cerradas. Aprobado cuenta 1, parcial 0,5, no aprobado 0.",
+    "empty": "Aún no hay trabajo cerrado. Las cifras aparecen cuando se verifica la primera tarea terminada.",
+    "load_failed": "No se pudo cargar la evolución.",
+    "stat_rate": "Tasa de aprobación",
+    "stat_settled": "Trabajo verificado",
+    "stat_breakdown": "Aprobado / parcial / no aprobado",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}} (sin verificar {{unverified}})",
+    "stat_trend": "Últimas 4 semanas frente a las 4 anteriores",
+    "trend_none": "Aún no hay datos suficientes",
+    "trend_up": "Subida: {{recent}}, antes {{previous}}",
+    "trend_down": "Bajada: {{recent}}, antes {{previous}}",
+    "trend_flat": "Estable: {{recent}}, frente a {{previous}}",
+    "weekly_title": "Tasa de aprobación por semana (últimas 12)",
+    "weekly_hint": "Cada barra es la tasa de aprobación del trabajo cerrado esa semana. Una barra vacía significa que esa semana no hubo trabajo verificado.",
+    "week_row": "Semana del {{week}}: {{settled}} verificados, tasa de aprobación {{rate}}",
+    "week_empty": "Semana del {{week}}: sin trabajo verificado",
+    "projects_title": "Por proyecto",
+    "no_project": "Sin proyecto",
+    "project_row": "{{settled}} verificados · tasa de aprobación {{rate}} · último {{last}}",
+    "competence_title": "Competencia por tipo de trabajo (90 días)",
+    "competence_empty": "Ningún tipo de trabajo tiene historial todavía.",
+    "competence_row": "Aprobado {{pass}} · parcial {{partial}} · no aprobado {{fail}} · límite inferior {{score}}"
   }
 }

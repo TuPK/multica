@@ -696,5 +696,30 @@
     "waiting": "{{count}} en attente de votre approbation",
     "history": "Historique des actions",
     "history_empty": "Aucune action pour l'instant"
+  },
+  "evolution": {
+    "title": "Évolution",
+    "explainer": "Résultats du travail vérifié de cet agent, uniquement pour les tâches clôturées. Réussi compte 1, partiel 0,5, échoué 0.",
+    "empty": "Aucun travail clôturé pour l'instant. Les chiffres apparaissent dès que la première tâche terminée est vérifiée.",
+    "load_failed": "Impossible de charger l'évolution.",
+    "stat_rate": "Taux de réussite",
+    "stat_settled": "Travail vérifié",
+    "stat_breakdown": "Réussi / partiel / échoué",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}} (non vérifié {{unverified}})",
+    "stat_trend": "4 dernières semaines contre les 4 précédentes",
+    "trend_none": "Pas encore assez de données",
+    "trend_up": "Hausse : {{recent}}, contre {{previous}}",
+    "trend_down": "Baisse : {{recent}}, contre {{previous}}",
+    "trend_flat": "Stable : {{recent}}, contre {{previous}}",
+    "weekly_title": "Taux de réussite par semaine (12 dernières)",
+    "weekly_hint": "Chaque barre est le taux de réussite du travail clôturé cette semaine-là. Une barre absente signifie qu'aucun travail n'a été vérifié.",
+    "week_row": "Semaine du {{week}} : {{settled}} vérifiés, taux de réussite {{rate}}",
+    "week_empty": "Semaine du {{week}} : aucun travail vérifié",
+    "projects_title": "Par projet",
+    "no_project": "Aucun projet",
+    "project_row": "{{settled}} vérifiés · taux de réussite {{rate}} · dernier {{last}}",
+    "competence_title": "Compétence par type de travail (90 jours)",
+    "competence_empty": "Aucun type de travail n'a encore d'historique.",
+    "competence_row": "Réussi {{pass}} · partiel {{partial}} · échoué {{fail}} · borne inférieure {{score}}"
   }
 }

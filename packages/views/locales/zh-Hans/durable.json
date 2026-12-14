@@ -695,5 +695,30 @@
     "waiting": "{{count}} 项等待你批准",
     "history": "操作记录",
     "history_empty": "还没有操作"
+  },
+  "evolution": {
+    "title": "进化",
+    "explainer": "该智能体已验收工作的结果，仅统计已确定的结论。通过计 1 分，部分通过计 0.5 分，未通过计 0 分。",
+    "empty": "还没有已确定的工作。第一个完成的任务通过验收后，这里会显示数据。",
+    "load_failed": "无法加载进化数据。",
+    "stat_rate": "通过率",
+    "stat_settled": "已验收的工作",
+    "stat_breakdown": "通过 / 部分 / 未通过",
+    "breakdown": "{{pass}} / {{partial}} / {{fail}}（未验收 {{unverified}}）",
+    "stat_trend": "最近 4 周与之前 4 周对比",
+    "trend_none": "数据暂不足",
+    "trend_up": "上升：近期 {{recent}}，此前 {{previous}}",
+    "trend_down": "下降：近期 {{recent}}，此前 {{previous}}",
+    "trend_flat": "持平：近期 {{recent}}，此前 {{previous}}",
+    "weekly_title": "按周的通过率（最近 12 周）",
+    "weekly_hint": "每根柱子是该周已确定工作的通过率。没有柱子表示该周没有已验收的工作。",
+    "week_row": "{{week}} 当周：已验收 {{settled}} 项，通过率 {{rate}}",
+    "week_empty": "{{week}} 当周：没有已验收的工作",
+    "projects_title": "按项目",
+    "no_project": "无项目",
+    "project_row": "已验收 {{settled}} 项 · 通过率 {{rate}} · 最近 {{last}}",
+    "competence_title": "按工作类型的能力（90 天）",
+    "competence_empty": "还没有任何工作类型的记录。",
+    "competence_row": "通过 {{pass}} · 部分 {{partial}} · 未通过 {{fail}} · 下限 {{score}}"
   }
 }
