@@ -79,7 +79,12 @@ Stop and report if any of these fail:
 2. **Promote.** Promote one digest through dev, test, staging, and production, in that order. Run the smoke checks after each
    step and keep the output. A step that outlasts this turn is not finished until its output is in your record: check it inside this turn until it ends, or register a wakeup on the issue before you end the run (`delegora issue wakeup create <issue> --kind at --after 15m --expires-in 24h --instruction "<what to read and record>"`). A monitor or a sleep does not wake you.
 3. **Record the release.** Version, image digests, change list, known issues, migration notes, and rollback steps. Generate
-   the image ledger rows from the registry; do not type them.
+   the image ledger rows from the registry; do not type them. If you keep the record in the repository as
+   `docs/sdlc/release-<key>.md`, commit that file alone and land it on `main`: `SDLC_ROLE=devops git push origin <commit>:main`
+   (or `git push origin HEAD:main` when the repository's `AGENTS.md` names `main` as the working branch). The push guard
+   accepts a `devops` push only when every file it changes is a `docs/sdlc/release-*.md`. Then run
+   `git fetch origin && git merge-base --is-ancestor <commit> origin/main` and report the commit id. A record on a branch
+   that no one lands is not a finished release: the branch is never the place for it.
 4. **Verify the running system.** Health; reachable logs, metrics, and traces; a tested alert path; a rehearsed rollback.
    Anything you did not verify is listed as not verified.
 5. **Hand over.** Before production, hand the release summary to a person and wait. The approval must be explicit and must

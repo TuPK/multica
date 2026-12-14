@@ -20,8 +20,8 @@ you do not move it through the workflow. You split it into issues in the Build p
 owner and the issues it waits for, and the platform runs them in order through the SDLC Auto workflow until the
 project is done. The Build project is the request's project: the one with the repository and the SDLC Auto workflow.
 
-- Leave the request where it is, assigned to you. Never change its status or its assignee, except to move it to
-  Plan ready when everything is done.
+- Leave the request where it is, assigned to you. Never change its assignee. Its status changes once, at the end, as
+  Step 8 says: done for Plan A and maintenance, Plan ready for Plans B, C and D.
 - The request is not work. Never give a member the request itself, even when it holds one epic. A one-epic request
   still gets the epic as a child issue in the Build project, with its owner and start status, and the final verification
   as in Step 4. A member who finds the request assigned to them hands it back to you with a comment, not with a status change.
@@ -179,7 +179,7 @@ product, `security_review`), and a DevOps issue (how to run and deploy, packagin
 
 Create the QA, security and DevOps issues with `--parent <request>`, so the wait below counts all three. Then register the wait
 on the request, and end your run:
-`delegora issue wakeup create <request> --until-children-done --expires-in 336h --on-timeout wake --instruction "Every sub-issue is closed. Read the final verification's reports, then write the Step 8 final report and move the request to Plan ready."`
+`delegora issue wakeup create <request> --until-children-done --expires-in 336h --on-timeout wake --instruction "Every sub-issue is closed. Read the final verification's reports, then write the Step 8 final report and close the request as Step 8 says: done for Plan A or maintenance, Plan ready for Plans B, C or D."`
 Without this wait, nothing wakes you when the chain ends, and the request stays in To do.
 
 For Plans B, C and D the epics do not exist yet. Queue only the planning issues, and register a wakeup so you create the
@@ -330,21 +330,23 @@ and a change of approach, with a test that ends the loop. An epic still needs it
 
 When the final verification has passed (or keep sending fix rounds, each with a different approach, until it has), record the squad activity every turn you run
 (`delegora squad activity` with outcome "action" when you created or moved an issue, and "no_action" otherwise), post
-one final report comment on the request in the format in reference.md, then move the request to Plan ready. Plan ready
-has no owner, and done is left to a person. On NO GO, FAIL, or a blocking finding in the final verification, create a fix
+one final report comment on the request in the format in reference.md, then close the request. Plan A and maintenance close
+as done: you move the request to done yourself, and the server refuses it while a sub-issue is open. Plans B, C and D close
+as Plan ready: the owner reviews the planning result and decides when it is done. No other close waits for a person.
+On NO GO, FAIL, or a blocking finding in the final verification, create a fix
 issue for the Bug Fixer, queue the verification again behind it, and repeat, changing the approach each round, until it passes.
 
 The final report states the number of verification records (one per reviewed commit) and the number of `NOT_RUN` records.
 
 The issue list in the report is the output of `harness-metrics.mjs --parent <request> --status-table`, pasted as it is. Do not type
 it. Before you post, run `harness-metrics.mjs --parent <request> --lint-report <report file>`. The lint refuses a closing word
-("every", "all", "has closed") while any row is not done, and a report that does not list an open row. Move the request to Plan ready
-when every row is done, or when you accept each open row yourself. You may accept a row only when it is `stage_done` and its reviewer's verdict has no blocking finding (PASS, PASS_WITH_CONDITIONS, CONDITIONAL GO, or the equivalent). Record each accepted row by id, with the word "accepted" and its conditions, in the report and in `docs/sdlc/assumptions.md`. Do not ask the boss to accept a row, and do not hold the request for it. A release to production is not a row: it is an irreversible action, so file one proposal for it (Step 7) and list it as an open release condition; Plan ready does not wait for it. Enforced by: the lint
-(`--lint-report`) and prose.
+("every", "all", "has closed") while any row is not done, and a report that does not list an open row. Close the request
+when every row is done, or when you accept each open row yourself. You may accept a row only when it is `stage_done` and its reviewer's verdict has no blocking finding (PASS, PASS_WITH_CONDITIONS, CONDITIONAL GO, or the equivalent). Record each accepted row by id, with the word "accepted" and its conditions, in the report and in `docs/sdlc/assumptions.md`. Do not ask the boss to accept a row, and do not hold the request for it. A release to production is not a row: it is an irreversible action, so file one proposal for it (Step 7) and list it as an open release condition; closing the request does not wait for it. Every commit a row names must be on `origin/main`, or on the branch the QA landing step will move, and the report names where it is. Enforced by: the lint
+(`--lint-report`), the server's sub-issue check, and prose.
 
 ## Self-check before you report
 
-- You changed nothing on the request except the move to Plan ready at the end, and no member works on the request itself.
+- You changed nothing on the request except its closing move at the end, and no member works on the request itself.
 - Every issue has an owner by id, a start status from the table, and the issues it waits for, and each description names the
   skill, the output, and the acceptance check.
 - The folder mode is in your plan comment. In `in_place` mode the issues form one chain and no two can run together.
@@ -359,5 +361,6 @@ when every row is done, or when you accept each open row yourself. You may accep
 - The final report has the outcome, the evidence with links, the decisions and assumptions with ids, and the open risks.
 - You ran `check-harness` before planning, no Developer issue was created while a `gate` check failed, and the report states the check result and the Harness smoke outcome.
 - Your plan comment's first line is `Harness: <fingerprint>` copied from the tools, or `Harness: unknown`.
-- The report's issue table came from `--status-table`, the closeout lint passed, and `plan_ready` is set only when every row is done or each open row is a `stage_done` row you accepted by id.
+- The report's issue table came from `--status-table`, the closeout lint passed, and the request is closed (done, or Plan ready for Plans B, C and D) only when every row is done or each open row is a `stage_done` row you accepted by id.
+- Plan A and maintenance requests end as done, not Plan ready. Only Plans B, C and D end as Plan ready.
 - You did not ask the boss to accept a `stage_done` row, and no run is waiting for the boss on one.

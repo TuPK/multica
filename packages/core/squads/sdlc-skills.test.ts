@@ -98,7 +98,8 @@ describe("built-in SDLC skills", () => {
   it("makes the lead turn a request into queued issues and leave the request alone", () => {
     const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!.content;
     expect(lead).toContain("## Your whole job: turn the request into issues");
-    expect(lead).toContain("Never change its status or its assignee");
+    expect(lead).toContain("Never change its assignee");
+    expect(lead).toContain("Plan A and maintenance close\nas done");
     expect(lead).toContain("--start-status");
     expect(lead).toContain("delegora issue queue <issue> --after <issue>");
     for (const status of ["analysis", "design", "architecture", "plan_review", "todo", "qa", "security_review", "release_prep"]) {
@@ -203,7 +204,14 @@ describe("built-in SDLC skills", () => {
       expect(skill.content, skill.name).not.toMatch(/(do not|never) push (to )?`?main/i);
     }
     const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!.content;
-    expect(core).toContain("Follow the push and branch rules in the repository's `AGENTS.md`");
+    expect(core).toContain("Where the repository's `AGENTS.md` names `main` as the working branch");
+  });
+
+  it("lands the DevOps release record on main through the devops role of the push guard", () => {
+    const devops = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-devops-release")!.content;
+    expect(devops).toContain("SDLC_ROLE=devops git push origin <commit>:main");
+    const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!.content;
+    expect(core).toContain("the DevOps release record moves it with `SDLC_ROLE=devops`");
   });
 
   it("looks up rulings before blocking, and the lead reads the result", () => {

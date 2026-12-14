@@ -36,9 +36,11 @@ the branch, including bmad-build and bmad-build-auto's version control sanity ch
 
 - Work on top of what is there. Read the changes in a file you must edit and keep them.
 - Commit only your own work, naming each path (`git add <path> ...`). Never `git add -A` or `git add .`.
-- Push your commit to your own branch after you commit (`git push origin HEAD:<your branch>`), and name the commit id and
-  the branch in your handoff. Follow the push and branch rules in the repository's `AGENTS.md`. Where they
-  say nothing about `main`, only the QA tester lands a change on it, under the Landing rule in sdlc-qa-verification.
+- Where the repository's `AGENTS.md` names `main` as the working branch (an owner rule), commit on `main` and push it there
+  (`git push origin HEAD:main`, a fast-forward, no force). Create no branch and no worktree for it. Otherwise push your own
+  branch after you commit (`git push origin HEAD:<your branch>`), name the commit id and the branch in your handoff, and only
+  the QA tester lands the change on `main`, under the Landing rule in sdlc-qa-verification. A commit made after QA follows
+  sdlc-devops-release. Never leave a commit on a branch that no one will land: the report names where each commit is.
 - Never stash, reset, checkout over, clean, or delete changes you did not make. Leave them uncommitted.
 - A file that you must edit already holds another run's uncommitted change and the two cannot be separated: commit the
   file with yours and say so in Remaining.
@@ -256,7 +258,7 @@ architect, analyst, ux, security, devops, or qa.
 - Never print secrets. Never force push, run `git reset --hard`, rewrite history, or delete
   branches. Do not revert changes you did not make; mention them in your report. Enforced by: prose, and the push guard
   refuses any push to `main` or its deletion without `SDLC_ROLE=qa`, when it is installed.
-- Push your own branch: `git push origin HEAD:<branch>`. Follow the push and branch rules in the repository's `AGENTS.md`; where they say nothing about `main`, only the QA landing step moves it, with `SDLC_ROLE=qa`. Do not use
+- Push to the branch the Push rule names: `main` when the repository's `AGENTS.md` names it, otherwise your own branch (`git push origin HEAD:<branch>`). By default only the QA landing step moves `main`, with `SDLC_ROLE=qa`; the DevOps release record moves it with `SDLC_ROLE=devops`, for its `docs/sdlc/release-*.md` file only. Do not use
   `--no-verify`. Enforced by: the pre-push guard (sdlc-harness `install-guard.sh`) in the clone; the remote check is not installed by
   this skill. Prose otherwise.
 - Stage the paths you changed by name, for example `git add src/x.ts`. Do not use `git add -A` or `git add .`: they stage other
