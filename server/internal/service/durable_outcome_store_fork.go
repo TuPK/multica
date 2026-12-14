@@ -357,13 +357,19 @@ func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.List
 	case "squad":
 		params.SquadID = r.AssigneeID
 		in.SquadID = util.UUIDToString(r.AssigneeID)
+		// A squad-assigned issue is done by the agent of its latest completed task (spec 1.1).
+		doer, err := latestCompletedAgent(ctx, q, r.IssueID)
+		if err != nil {
+			return err
+		}
+		params.AgentID = doer
 	}
 	params.WorkClass = WorkClassFor(in)
 
-	// Only an agent has a track record, so a member's or squad's outcome is checked in full.
-	// The model and provider are the agent's now: the outcome keeps them when the agent
-	// changes later (spec 2.3). The sample is chosen from the id the row is created with
-	// (spec 3.3).
+	// Only an agent has a track record, so a member's outcome, or a squad's with no agent that
+	// completed a task, is checked in full. The model and provider are the agent's now: the
+	// outcome keeps them when the agent changes later (spec 2.3). The sample is chosen from the
+	// id the row is created with (spec 3.3).
 	params.VerificationMode = VerificationModeFull
 	if params.AgentID.Valid {
 		mode, err := s.trackRecords().ModeFor(ctx, r.WorkspaceID, params.AgentID, params.WorkClass)
@@ -376,7 +382,11 @@ func (s *OutcomeService) enterDone(ctx context.Context, q *db.Queries, r db.List
 		case err == nil:
 			params.RuntimeProvider = m.Provider
 			params.Model = m.Model
-			params.SquadID = m.HomeSquadID
+			// An issue assigned to a squad keeps that squad; the agent's home squad is for an
+			// issue assigned to the agent alone.
+			if !params.SquadID.Valid {
+				params.SquadID = m.HomeSquadID
+			}
 		case errors.Is(err, pgx.ErrNoRows):
 			// The agent is gone; the outcome keeps no model. Failing here would stall the cursor.
 		default:
@@ -645,4 +655,26 @@ func (s *OutcomeService) postSettledNote(ctx context.Context, q *db.Queries, o d
 		return fmt.Errorf("post settled note: %w", err)
 	}
 	return nil
+}
+
+// latestCompletedAgent returns the agent of the issue's most recently completed task. It is
+// the doer of an issue assigned to a squad (spec 1.1). An issue with no completed agent task
+// returns an invalid id, and its outcome keeps no agent.
+func latestCompletedAgent(ctx context.Context, q *db.Queries, issueID pgtype.UUID) (pgtype.UUID, error) {
+	tasks, err := q.ListTasksByIssue(ctx, issueID)
+	if err != nil {
+		return pgtype.UUID{}, fmt.Errorf("list issue tasks: %w", err)
+	}
+	var doer pgtype.UUID
+	var doneAt time.Time
+	for _, t := range tasks {
+		if t.Status != "completed" || !t.AgentID.Valid || !t.CompletedAt.Valid {
+			continue
+		}
+		if doer.Valid && !t.CompletedAt.Time.After(doneAt) {
+			continue
+		}
+		doer, doneAt = t.AgentID, t.CompletedAt.Time
+	}
+	return doer, nil
 }

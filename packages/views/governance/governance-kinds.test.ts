@@ -14,14 +14,18 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
 const localesDir = resolve(here, "../locales");
 
+// Kind constants live in the core log file and in the durable feature files
+// beside it, so every non-test file in the service package is scanned.
 function serverKinds(): string[] {
-  const source = readFileSync(
-    resolve(repoRoot, "server/internal/service/governance_log.go"),
-    "utf8",
-  );
-  return [...source.matchAll(/GovernanceKind\w+\s*=\s*"([a-z_]+)"/g)].map(
-    (match) => match[1]!,
-  );
+  const serviceDir = resolve(repoRoot, "server/internal/service");
+  return readdirSync(serviceDir)
+    .filter((name) => name.endsWith(".go") && !name.endsWith("_test.go"))
+    .flatMap((name) => {
+      const source = readFileSync(resolve(serviceDir, name), "utf8");
+      return [...source.matchAll(/GovernanceKind\w+\s*=\s*"([a-z_]+)"/g)].map(
+        (match) => match[1]!,
+      );
+    });
 }
 
 function localeKindKeys(locale: string): string[] {

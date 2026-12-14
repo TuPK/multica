@@ -55,6 +55,22 @@ export const GOVERNANCE_EVENT_KINDS = [
   "review_published",
   "squad_handoff",
   "verification_mode_changed",
+  "credential_confirmed",
+  "credential_revoked",
+  "effect_policy_changed",
+  "outcome_overridden",
+  "principal_delegated_decision",
+  "principal_delegation_disabled",
+  "principal_delegation_enabled",
+  "principal_delegation_reverted",
+  "principal_profile_deleted",
+  "principal_profile_enabled",
+  "regulation_impact",
+  "regulation_installed",
+  "regulation_updated",
+  "seat_lesson_retired",
+  "seat_model_changed",
+  "signoff",
 ] as const;
 
 export type GovernanceEventKind = (typeof GOVERNANCE_EVENT_KINDS)[number] | "unknown";
