@@ -153,39 +153,6 @@ func dossierInput(kind, text string) DossierEntryInput {
 	}
 }
 
-func TestLessonTaskOnFailOnly(t *testing.T) {
-	df := newDossierFixture(t, true)
-	df.cleanLessonIssues(t)
-	outcomes, _ := outcomeService(t, df.principalFixture, true)
-
-	for _, verdict := range []string{"pass", "partial", "fail", "unable"} {
-		before := df.lessonIssues(t)
-		issue := outcomeIssue(t, df.principalFixture, "todo")
-		verificationCleanup(t, df.principalFixture, issue)
-		df.Exec(t, `UPDATE issue SET assignee_type = 'agent', assignee_id = $2 WHERE id = $1`, issue, df.seat)
-		df.Exec(t, `UPDATE issue SET status = 'done' WHERE id = $1`, issue)
-		runOutcomeJob(t, outcomes)
-		o, err := df.q.GetCurrentWorkOutcomeForIssue(context.Background(), db.GetCurrentWorkOutcomeForIssueParams{
-			WorkspaceID: df.ws, IssueID: util.MustParseUUID(issue),
-		})
-		if err != nil {
-			t.Fatalf("current outcome: %v", err)
-		}
-		o.Verdict = verdict
-
-		if err := df.svc.OnOutcomeSettled(context.Background(), o); err != nil {
-			t.Fatalf("OnOutcomeSettled(%s): %v", verdict, err)
-		}
-		want := 0
-		if verdict == "fail" || verdict == "partial" {
-			want = 1
-		}
-		if got := df.lessonIssues(t) - before; got != want {
-			t.Errorf("verdict %s filed %d lesson tasks, want %d", verdict, got, want)
-		}
-	}
-}
-
 func TestMax100Active(t *testing.T) {
 	df := newDossierFixture(t, true)
 	ctx := context.Background()

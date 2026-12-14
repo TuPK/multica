@@ -51,9 +51,9 @@ type OutcomeService struct {
 	// TrackRecords gives a new outcome its verification mode (A6). Nil reads the track
 	// record through Queries.
 	TrackRecords *TrackRecordService
-	// Dossier files the lesson task of a seat whose outcome settles fail or partial (spec
-	// 9.2). Nil files none.
-	Dossier *DossierService
+	// Lessons writes what a fail or partial teaches into the knowledge base, at once. Nil
+	// writes none.
+	Lessons LessonRecorder
 	// testApplyErr is a test-only seam to inject a deterministic apply error for a transition.
 	testApplyErr func(r db.ListIssueTransitionsAfterCursorRow) error
 }
@@ -550,13 +550,11 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 		return 0, fmt.Errorf("commit settle: %w", err)
 	}
 	pending.publish()
-	if n == 1 && s.Dossier != nil {
-		// The lesson task comes after the verdict commits. A failure is logged, not returned,
+	if n == 1 && s.Lessons != nil && (v.Verdict == "fail" || v.Verdict == "partial") {
+		// The lesson is written after the verdict commits. A failure is logged, not returned,
 		// because the verdict stands either way.
-		settled := o
-		settled.Verdict = v.Verdict
-		if err := s.Dossier.OnOutcomeSettled(ctx, settled); err != nil {
-			slog.Warn("seat lesson task: outcome settled", "outcome_id", util.UUIDToString(o.ID), "error", err)
+		if err := s.writeLesson(ctx, o, v.Verdict, notMet); err != nil {
+			slog.Warn("lesson: outcome settled", "outcome_id", util.UUIDToString(o.ID), "error", err)
 		}
 	}
 	return int(n), nil
@@ -677,4 +675,27 @@ func latestCompletedAgent(ctx context.Context, q *db.Queries, issueID pgtype.UUI
 		doer, doneAt = t.AgentID, t.CompletedAt.Time
 	}
 	return doer, nil
+}
+
+// writeLesson records what a settled fail or partial taught, under the agent that did the work.
+// An outcome with no agent (a member's) has no seat to learn it, so it writes nothing.
+func (s *OutcomeService) writeLesson(ctx context.Context, o db.WorkOutcome, verdict string, notMet []string) error {
+	if !o.AgentID.Valid {
+		return nil
+	}
+	issue, err := s.Queries.GetIssue(ctx, o.IssueID)
+	if err != nil {
+		return fmt.Errorf("load issue of settled outcome: %w", err)
+	}
+	return s.Lessons.WriteAgentLesson(ctx, o.WorkspaceID, AgentLesson{
+		WorkspaceID:  o.WorkspaceID,
+		AgentID:      o.AgentID,
+		OutcomeID:    o.ID,
+		IssueTitle:   issue.Title,
+		WorkClass:    o.WorkClass,
+		Verdict:      verdict,
+		FailCause:    o.FailCause,
+		FailedChecks: notMet,
+		SettledAt:    s.now(),
+	})
 }

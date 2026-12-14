@@ -1,0 +1,106 @@
+package service
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
+
+	"github.com/TuPK/multica/server/internal/util"
+)
+
+// Lessons (durable spec 9.2, as revised): when a settled outcome of an agent fails or is partly
+// met, the lesson goes straight into the knowledge base, published at once. No issue is filed and
+// no task waits to write it. One entry is written per agent and kind of failure, so a failure that
+// repeats does not fill the base with copies; the entry is found later by the same retrieval that
+// serves every issue run.
+
+// LessonsKnowledgeKey is the base that holds what agents learned from work that did not pass.
+const LessonsKnowledgeKey = "lessons"
+
+// AgentLesson is one failed or partly met outcome, as the lesson records it.
+type AgentLesson struct {
+	WorkspaceID  pgtype.UUID
+	AgentID      pgtype.UUID
+	OutcomeID    pgtype.UUID
+	IssueTitle   string
+	WorkClass    string
+	Verdict      string
+	FailCause    string
+	FailedChecks []string
+	SettledAt    time.Time
+}
+
+// LessonRecorder writes lessons. OutcomeService calls it after a settled verdict commits.
+type LessonRecorder interface {
+	WriteAgentLesson(ctx context.Context, ws pgtype.UUID, lesson AgentLesson) error
+}
+
+// Pattern is the kind of failure a lesson is about: the kind of work, the verdict, the cause and the
+// checks that were not met, sorted so the same failure gives the same pattern whatever the order.
+func (l AgentLesson) Pattern() string {
+	checks := slices.Clone(l.FailedChecks)
+	slices.Sort(checks)
+	return strings.Join([]string{l.WorkClass, l.Verdict, l.FailCause, strings.Join(checks, "\n")}, "\x1f")
+}
+
+// LessonIdempotencyKey is the key of an agent's lesson for one pattern.
+func LessonIdempotencyKey(agentID pgtype.UUID, pattern string) string {
+	sum := sha256.Sum256([]byte(pattern))
+	return "lesson:" + util.UUIDToString(agentID) + ":" + hex.EncodeToString(sum[:8])
+}
+
+// Markdown renders the lesson the way it is stored and retrieved.
+func (l AgentLesson) Markdown() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Lesson: %s\n\n", l.IssueTitle)
+	fmt.Fprintf(&b, "- Kind of work: %s\n", l.WorkClass)
+	fmt.Fprintf(&b, "- Verdict: %s\n", l.Verdict)
+	if l.FailCause != "" {
+		fmt.Fprintf(&b, "- Cause: %s\n", l.FailCause)
+	}
+	fmt.Fprintf(&b, "- Date: %s\n", l.SettledAt.UTC().Format("2006-01-02"))
+	b.WriteString("\n## Record\n\n")
+	if len(l.FailedChecks) == 0 {
+		b.WriteString("No acceptance check was met.\n")
+	} else {
+		b.WriteString("Checks not met:\n\n")
+		for _, c := range l.FailedChecks {
+			fmt.Fprintf(&b, "- %s\n", c)
+		}
+	}
+	b.WriteString("\n## Applies to\n\n")
+	fmt.Fprintf(&b, "Work of the kind %q. Before starting such work, check each listed item above is covered.\n", l.WorkClass)
+	return b.String()
+}
+
+// WriteAgentLesson publishes a lesson to the lessons base. A workspace without knowledge is skipped
+// without error. A workspace whose lessons base does not exist yet gets its default bases first, once.
+func (s *KnowledgeService) WriteAgentLesson(ctx context.Context, ws pgtype.UUID, lesson AgentLesson) error {
+	if s == nil {
+		return nil
+	}
+	in := KnowledgeDocumentInput{
+		KB:             LessonsKnowledgeKey,
+		Title:          clipRunes("Lesson: "+lesson.IssueTitle, knowledgeMaxTitle),
+		Content:        lesson.Markdown(),
+		Publish:        true,
+		SourceType:     "outcome",
+		SourceID:       lesson.OutcomeID,
+		IdempotencyKey: LessonIdempotencyKey(lesson.AgentID, lesson.Pattern()),
+	}
+	err := s.writeSystem(ctx, ws, in)
+	if errors.Is(err, ErrKnowledgeBaseNotFound) {
+		if berr := s.backfillTaxonomy(ctx, ws); berr != nil {
+			return fmt.Errorf("provision lessons base: %w", berr)
+		}
+		err = s.writeSystem(ctx, ws, in)
+	}
+	return err
+}

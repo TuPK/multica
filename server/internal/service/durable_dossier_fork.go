@@ -372,23 +372,6 @@ func (s *DossierService) List(ctx context.Context, ws, seat pgtype.UUID, status 
 	})
 }
 
-// OnOutcomeSettled files a lesson task for the seat that did an outcome that settled fail or
-// partial (spec 9.2). Nothing else gets one. The task is an issue assigned to the seat, which
-// the seat works like any other issue.
-func (s *DossierService) OnOutcomeSettled(ctx context.Context, o db.WorkOutcome) error {
-	if !s.enabled(ctx) || !o.AgentID.Valid || (o.Verdict != "fail" && o.Verdict != "partial") {
-		return nil
-	}
-	issue, err := s.Queries.GetIssue(ctx, o.IssueID)
-	if err != nil {
-		return fmt.Errorf("load issue of settled outcome: %w", err)
-	}
-	outcome := util.UUIDToString(o.ID)
-	body := fmt.Sprintf("This outcome of %q settled %s.\n\n", issue.Title, o.Verdict) +
-		lessonTaskSteps("outcome", outcome)
-	return s.fileSeatIssue(ctx, o.WorkspaceID, o.AgentID, lessonTitle(issue.Title), body)
-}
-
 // afterFireDossier is the retrospective hook: the seat that takes a retrospective gets a
 // lesson task with it (spec 9.2). A failure is logged, so the retrospective stands.
 func (s *RetroService) afterFireDossier(ctx context.Context, ws, agent, retroIssue pgtype.UUID, name string) {
