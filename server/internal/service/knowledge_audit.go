@@ -550,7 +550,7 @@ func (s *KnowledgeService) backfillTaxonomy(ctx context.Context, workspaceID pgt
 		have[b.Key] = true
 	}
 	actor := s.workspaceActor(ctx, workspaceID)
-	if have[KnowledgeVentureBaseKey] && have[KnowledgeSalesBaseKey] {
+	if have[KnowledgeVentureBaseKey] && have[KnowledgeSalesBaseKey] && have[LessonsKnowledgeKey] && have[LibraryKnowledgeKey] {
 		return s.seedDefaultPublishModes(ctx, workspaceID, actor)
 	}
 	release, err := s.lock(ctx, workspaceID)

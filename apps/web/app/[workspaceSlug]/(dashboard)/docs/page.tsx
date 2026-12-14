@@ -1,3 +1,3 @@
 "use client";
-import { DocsHomePage } from "@delegora/views/docs";
-export default function DocsRoute() { return <DocsHomePage />; }
+import { DocsWorkspacePage } from "@delegora/views/docs";
+export default function DocsRoute() { return <DocsWorkspacePage />; }

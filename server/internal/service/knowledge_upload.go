@@ -39,6 +39,9 @@ func (e *KnowledgeTooLargeError) Error() string {
 
 // KnowledgeUploadInput is a file a person uploads. Size is the declared size
 // from the request; the limit is checked against it before any byte is sent.
+// LibraryKnowledgeKey is the shared base that uploaded documents go to unless they name another.
+const LibraryKnowledgeKey = "library"
+
 type KnowledgeUploadInput struct {
 	KB      string
 	Kind    string
@@ -70,9 +73,10 @@ func (s *KnowledgeService) UploadDocument(ctx context.Context, workspaceID pgtyp
 	in.KB = strings.TrimSpace(in.KB)
 	in.Kind = strings.TrimSpace(in.Kind)
 	in.Name = strings.TrimSpace(path.Base(strings.ReplaceAll(in.Name, "\\", "/")))
+	if in.KB == "" {
+		in.KB = LibraryKnowledgeKey
+	}
 	switch {
-	case in.KB == "":
-		return KnowledgeDocumentView{}, false, &KnowledgeInvalidError{"kb is required"}
 	case in.Kind == "":
 		return KnowledgeDocumentView{}, false, &KnowledgeInvalidError{"kind is required"}
 	case !knowledgeKindPattern.MatchString(in.Kind):
@@ -118,6 +122,13 @@ func (s *KnowledgeService) UploadDocument(ctx context.Context, workspaceID pgtyp
 		return KnowledgeDocumentView{}, false, err
 	}
 	base, err := s.Queries.GetKnowledgeBaseByKey(ctx, db.GetKnowledgeBaseByKeyParams{WorkspaceID: workspaceID, Key: in.KB})
+	if errors.Is(err, pgx.ErrNoRows) && in.KB == LibraryKnowledgeKey {
+		// A workspace enabled before the library base existed gets its default bases once.
+		if err := s.backfillTaxonomy(ctx, workspaceID); err != nil {
+			return KnowledgeDocumentView{}, false, fmt.Errorf("provision library base: %w", err)
+		}
+		base, err = s.Queries.GetKnowledgeBaseByKey(ctx, db.GetKnowledgeBaseByKeyParams{WorkspaceID: workspaceID, Key: in.KB})
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return KnowledgeDocumentView{}, false, ErrKnowledgeBaseNotFound
 	}

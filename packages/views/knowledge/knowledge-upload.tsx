@@ -40,7 +40,10 @@ export function KnowledgeUploadPanel({
   const importUrl = useCreateKnowledgeDocument(wsId);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const [kb, setKb] = useState(knowledgeBases[0]?.key ?? "");
+  // Uploads land in the shared library unless the person picks another base.
+  const [kb, setKb] = useState(
+    (knowledgeBases.find((b) => b.key === "library") ?? knowledgeBases[0])?.key ?? "",
+  );
   const [kind, setKind] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);

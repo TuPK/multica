@@ -598,10 +598,10 @@ export function TeamPanel() {
         <PanelSection label={t(($) => $.panels.team.resources)}>
           <PanelList>
             <PanelLink
-              href={p.knowledge()}
+              href={`${p.docs()}?view=knowledge`}
               icon={<Database />}
               label={t(($) => $.nav.knowledge)}
-              active={isPathWithin(pathname, p.knowledge())}
+              active={false}
             />
             <PanelLink
               href={p.skills()}

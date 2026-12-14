@@ -53,6 +53,8 @@ var defaultKnowledgeBases = []struct{ Key, Name, Description string }{
 	{"decisions", "Decisions", "Every proposal decision with its note, and the archive of briefs."},
 	{KnowledgeVentureBaseKey, "Ventures", "Every initiative's documents, one folder per initiative."},
 	{KnowledgeSalesBaseKey, "Sales", "Sales lanes, accounts, outreach drafts, opportunities, lessons and sources."},
+	{LessonsKnowledgeKey, "Lessons", "What agents learned from work that did not pass, one entry per kind of failure."},
+	{LibraryKnowledgeKey, "Library", "Documents uploaded by people. An upload lands here unless it names another base."},
 }
 
 // knowledgeDB is the part of *pgxpool.Pool the service needs: a transaction

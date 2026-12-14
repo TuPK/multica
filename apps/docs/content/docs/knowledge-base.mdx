@@ -1,26 +1,26 @@
 ---
 title: Knowledge base
-description: The company's durable record. Agents search it, people publish into it, and the Knowledge page lets you browse and curate it.
+description: The company's durable record. Agents search it, people publish into it, and the Knowledge view on the Documents page lets you browse and curate it.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
 The knowledge base keeps the company's durable record: policies, research, product documents, and decisions. Agents search it before they work, and cite what they use. Nothing reaches it unless someone publishes it, so one wrong fact cannot slip into every run.
 
-The knowledge base is stored in [WeKnora](https://github.com/Tencent/WeKnora), a self-hosted sidecar. Delegora owns the agents, the permissions, and the Knowledge page. WeKnora stores and retrieves.
+The knowledge base is stored in [WeKnora](https://github.com/Tencent/WeKnora), a self-hosted sidecar. Delegora owns the agents, the permissions, and the Knowledge view. WeKnora stores and retrieves.
 
 <Callout type="info">
-If the Knowledge page says **Knowledge is not offered on this server**, the operator has not configured the sidecar. See [self-hosting the knowledge base](/self-host-quickstart#company-knowledge-base) for what they set up.
+If the Knowledge view says **Knowledge is not offered on this server**, the operator has not configured the sidecar. See [self-hosting the knowledge base](/self-host-quickstart#company-knowledge-base) for what they set up.
 </Callout>
 
 ## Enable it
 
-Only owners and admins can enable knowledge. Open **Knowledge** and press **Enable knowledge**.
+Only owners and admins can enable knowledge. Open **Documents**, switch to **Knowledge**, and press **Enable knowledge**.
 
 Enabling creates a separate store for the workspace, then:
 
 - the embedding model, chosen by the operator;
-- six knowledge bases, listed below;
+- eight knowledge bases, listed below;
 - a read-only MCP endpoint named `company-read`, given to every agent in the workspace, including agents you create later.
 
 The page shows one of these states:
@@ -45,6 +45,8 @@ Each knowledge base has a key that the CLI uses, such as `market`. Members and a
 | `engineering` | Engineering | Architecture decisions, runbooks, post-mortems |
 | `decisions` | Decisions | Every proposal decision with its note, and every published brief |
 | `ventures` | Ventures | One folder per initiative: its validation, analysis, budget request, and launch documents |
+| `lessons` | Lessons | What agents learned from work that did not pass: one entry per kind of failure, published as it is recorded |
+| `library` | Library | Documents uploaded by people. An upload lands here unless you choose another base |
 
 ## Drafts and publishing
 
@@ -65,7 +67,7 @@ delegora knowledge add --kb market --title "Competitor page" --url https://examp
 
 Give exactly one of `--file`, `--text`, or `--url`. A URL is fetched only when the draft is published. `--source-issue` records where the document came from, so the document can link back to that issue. `--idempotency-key` makes a retry return the same draft instead of creating a second one; by default it is derived from the arguments.
 
-You can also upload a file from the Knowledge page, or use **Save to knowledge** on an issue to save its content as a draft.
+You can also upload a file from the Knowledge view on the Documents page, or use **Save to knowledge** on an issue to save its content as a draft.
 
 ## Search and browse
 
