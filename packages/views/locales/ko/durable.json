@@ -719,6 +719,14 @@
     "project_row": "검증 {{settled}}건 · 통과율 {{rate}} · 마지막 {{last}}",
     "competence_title": "작업 종류별 역량 (90일)",
     "competence_empty": "실적이 있는 작업 종류가 아직 없습니다.",
-    "competence_row": "통과 {{pass}} · 부분 {{partial}} · 실패 {{fail}} · 하한 {{score}}"
+    "competence_row": "통과 {{pass}} · 부분 {{partial}} · 실패 {{fail}} · 하한 {{score}}",
+    "recurring_title": "반복된 실패",
+    "recurring_hint": "실패 유형마다 지식 베이스에 교훈이 하나만 남습니다. 횟수는 그 유형에 해당한 확정된 작업 수입니다.",
+    "recurring_empty": "아직 기록된 실패가 없습니다.",
+    "recurring_row": "{{count}}회 · 최근 {{last}}",
+    "recurring_checks": "충족하지 못한 항목: {{checks}}",
+    "works_title": "최근 확정된 작업",
+    "works_empty": "이 기간에 확정된 작업이 없습니다.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

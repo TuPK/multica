@@ -41,3 +41,23 @@ WHERE wo.workspace_id = sqlc.arg(workspace_id)
   AND wo.settled_at >= sqlc.arg(since)
 GROUP BY i.project_id, p.title
 ORDER BY max(wo.settled_at) DESC;
+
+-- name: ListAgentEvolutionWorks :many
+-- The newest settled works of one agent, one row each, with the issue they were for. Superseded
+-- outcomes are excluded, as in the other evolution queries.
+SELECT
+    wo.id AS outcome_id,
+    wo.issue_id,
+    i.title AS issue_title,
+    wo.verdict,
+    wo.cost_micros::bigint AS cost_micros,
+    wo.settled_at::timestamptz AS settled_at
+FROM work_outcome wo
+JOIN issue i ON i.id = wo.issue_id
+WHERE wo.workspace_id = sqlc.arg(workspace_id)
+  AND wo.agent_id = sqlc.arg(agent_id)
+  AND wo.superseded_by IS NULL
+  AND wo.settled_at IS NOT NULL
+  AND wo.settled_at >= sqlc.arg(since)
+ORDER BY wo.settled_at DESC
+LIMIT sqlc.arg(row_limit);

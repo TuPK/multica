@@ -720,6 +720,14 @@
     "project_row": "{{settled}} checked · pass rate {{rate}} · last {{last}}",
     "competence_title": "Competence by kind of work (90 days)",
     "competence_empty": "No kind of work has a record yet.",
-    "competence_row": "Pass {{pass}} · partial {{partial}} · fail {{fail}} · lower bound {{score}}"
+    "competence_row": "Pass {{pass}} · partial {{partial}} · fail {{fail}} · lower bound {{score}}",
+    "recurring_title": "Repeated failures",
+    "recurring_hint": "Each kind of failure keeps one lesson in the knowledge base. The count is how many settled works fell into that kind.",
+    "recurring_empty": "No failure has been recorded yet.",
+    "recurring_row": "{{count}} times · last {{last}}",
+    "recurring_checks": "Checks not met: {{checks}}",
+    "works_title": "Recent settled work",
+    "works_empty": "No settled work in this window.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

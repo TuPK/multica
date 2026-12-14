@@ -8,6 +8,9 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
+	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
 // evolutionCall reads an agent's evolution through the handler, with the agent id in the route.
@@ -41,6 +44,9 @@ func TestAgentEvolutionCountsSettledWork(t *testing.T) {
 	if len(got.Projects) != 1 || got.Projects[0].ProjectID != nil {
 		t.Fatalf("projects = %+v, want one line with no project", got.Projects)
 	}
+	if len(got.Works) != 1 || got.Works[0].Verdict != "partial" || got.Works[0].IssueTitle == "" {
+		t.Fatalf("works = %+v, want the one settled partial with its issue title", got.Works)
+	}
 }
 
 // TestAgentEvolutionIsEmptyBeforeAnythingSettles: an outcome that has not settled counts for
@@ -55,5 +61,35 @@ func TestAgentEvolutionIsEmptyBeforeAnythingSettles(t *testing.T) {
 	}
 	if len(got.Series) != 0 || len(got.Projects) != 0 {
 		t.Fatalf("series %+v projects %+v, want both empty", got.Series, got.Projects)
+	}
+}
+
+// TestAgentEvolutionListsRepeatedFailures: a kind of failure that happened twice is listed once,
+// with its count of two.
+func TestAgentEvolutionListsRepeatedFailures(t *testing.T) {
+	o := newOutcomeFixture(t)
+	for range 2 {
+		if _, err := testHandler.Queries.UpsertAgentLessonOccurrence(context.Background(), db.UpsertAgentLessonOccurrenceParams{
+			ID:           dbid.NewV7(),
+			WorkspaceID:  util.MustParseUUID(o.fx.ID),
+			AgentID:      util.MustParseUUID(o.doer),
+			PatternKey:   "evolution-test-" + o.doer,
+			WorkClass:    "general",
+			Verdict:      "fail",
+			FailCause:    "criteria",
+			FailedChecks: []string{"tests pass"},
+			Title:        "Lesson: Write the spec",
+			OutcomeID:    util.MustParseUUID(o.outcome),
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	got := evolutionCall(t, o, o.doer)
+	if len(got.Recurring) != 1 {
+		t.Fatalf("recurring = %+v, want one kind of failure", got.Recurring)
+	}
+	if got.Recurring[0].Occurrences != 2 || len(got.Recurring[0].FailedChecks) != 1 {
+		t.Fatalf("recurring[0] = %+v, want two occurrences and one failed check", got.Recurring[0])
 	}
 }

@@ -719,6 +719,14 @@
     "project_row": "確認済み {{settled}} 件 · 合格率 {{rate}} · 最終 {{last}}",
     "competence_title": "作業の種類別の能力（90日）",
     "competence_empty": "実績のある作業の種類はまだありません。",
-    "competence_row": "合格 {{pass}} · 一部 {{partial}} · 不合格 {{fail}} · 下限 {{score}}"
+    "competence_row": "合格 {{pass}} · 一部 {{partial}} · 不合格 {{fail}} · 下限 {{score}}",
+    "recurring_title": "繰り返し発生した失敗",
+    "recurring_hint": "失敗の種類ごとにナレッジベースへ教訓は1件だけ残ります。回数はその種類に当たった確定済みの作業数です。",
+    "recurring_empty": "まだ失敗は記録されていません。",
+    "recurring_row": "{{count}} 回 · 直近 {{last}}",
+    "recurring_checks": "未達の項目: {{checks}}",
+    "works_title": "最近の確定済みの作業",
+    "works_empty": "この期間に確定した作業はありません。",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

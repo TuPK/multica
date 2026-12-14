@@ -720,6 +720,14 @@
     "project_row": "{{settled}} vérifiés · taux de réussite {{rate}} · dernier {{last}}",
     "competence_title": "Compétence par type de travail (90 jours)",
     "competence_empty": "Aucun type de travail n'a encore d'historique.",
-    "competence_row": "Réussi {{pass}} · partiel {{partial}} · échoué {{fail}} · borne inférieure {{score}}"
+    "competence_row": "Réussi {{pass}} · partiel {{partial}} · échoué {{fail}} · borne inférieure {{score}}",
+    "recurring_title": "Échecs répétés",
+    "recurring_hint": "Chaque type d'échec ne garde qu'une leçon dans la base de connaissances. Le nombre compte les travaux clos tombés dans ce type.",
+    "recurring_empty": "Aucun échec enregistré pour l'instant.",
+    "recurring_row": "{{count}} fois · dernier {{last}}",
+    "recurring_checks": "Critères non atteints : {{checks}}",
+    "works_title": "Travaux clos récents",
+    "works_empty": "Aucun travail clos sur cette période.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

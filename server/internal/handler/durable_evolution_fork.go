@@ -19,6 +19,12 @@ import (
 // evolutionWeekCount is how many weeks, the current one included, the endpoint covers.
 const evolutionWeekCount = 12
 
+// evolutionRecurringLimit caps the kinds of failure the evolution response lists.
+const evolutionRecurringLimit = 10
+
+// evolutionWorksLimit caps the settled works the evolution response lists, newest first.
+const evolutionWorksLimit = 25
+
 // AgentEvolutionTotals sums the settled outcomes over the window.
 type AgentEvolutionTotals struct {
 	Settled    int64    `json:"settled"`
@@ -63,6 +69,32 @@ type AgentEvolutionResponse struct {
 	Totals   AgentEvolutionTotals    `json:"totals"`
 	Series   []AgentEvolutionWeek    `json:"series"`
 	Projects []AgentEvolutionProject `json:"projects"`
+	// Recurring lists the kinds of failure the agent has, the most repeated first.
+	Recurring []AgentRecurringFailure `json:"recurring"`
+	// Works lists the newest settled works, one row each.
+	Works []AgentEvolutionWork `json:"works"`
+}
+
+// AgentEvolutionWork is one settled work of the agent: its issue, verdict and cost.
+type AgentEvolutionWork struct {
+	OutcomeID  string `json:"outcome_id"`
+	IssueID    string `json:"issue_id"`
+	IssueTitle string `json:"issue_title"`
+	Verdict    string `json:"verdict"`
+	CostMicros int64  `json:"cost_micros"`
+	SettledAt  string `json:"settled_at"`
+}
+
+// AgentRecurringFailure is one kind of failure and how many times it has happened.
+type AgentRecurringFailure struct {
+	Title        string   `json:"title"`
+	WorkClass    string   `json:"work_class"`
+	Verdict      string   `json:"verdict"`
+	FailCause    string   `json:"fail_cause"`
+	FailedChecks []string `json:"failed_checks"`
+	Occurrences  int32    `json:"occurrences"`
+	FirstSeenAt  string   `json:"first_seen_at"`
+	LastSeenAt   string   `json:"last_seen_at"`
 }
 
 // passRateOf is (pass + half the partials) over the verdicts that were checked, or nil when none was.
@@ -139,6 +171,44 @@ func (h *Handler) GetAgentEvolution(w http.ResponseWriter, r *http.Request) {
 		resp.Totals.Unverified += row.Unverified
 	}
 	resp.Totals.PassRate = passRateOf(resp.Totals.Pass, resp.Totals.Partial, resp.Totals.Fail)
+
+	lessons, err := h.Queries.ListAgentLessons(r.Context(), db.ListAgentLessonsParams{
+		WorkspaceID: agent.WorkspaceID, AgentID: agent.ID, RowLimit: evolutionRecurringLimit,
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load evolution")
+		return
+	}
+	works, err := h.Queries.ListAgentEvolutionWorks(r.Context(), db.ListAgentEvolutionWorksParams{
+		WorkspaceID: agent.WorkspaceID, AgentID: agent.ID, Since: sinceTS, RowLimit: evolutionWorksLimit,
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load evolution")
+		return
+	}
+	for _, wk := range works {
+		resp.Works = append(resp.Works, AgentEvolutionWork{
+			OutcomeID:  util.UUIDToString(wk.OutcomeID),
+			IssueID:    util.UUIDToString(wk.IssueID),
+			IssueTitle: wk.IssueTitle,
+			Verdict:    wk.Verdict,
+			CostMicros: wk.CostMicros,
+			SettledAt:  timestampToString(wk.SettledAt),
+		})
+	}
+
+	for _, l := range lessons {
+		resp.Recurring = append(resp.Recurring, AgentRecurringFailure{
+			Title:        l.Title,
+			WorkClass:    l.WorkClass,
+			Verdict:      l.Verdict,
+			FailCause:    l.FailCause,
+			FailedChecks: l.FailedChecks,
+			Occurrences:  l.Occurrences,
+			FirstSeenAt:  timestampToString(l.FirstSeenAt),
+			LastSeenAt:   timestampToString(l.LastSeenAt),
+		})
+	}
 
 	for _, p := range projects {
 		var projectID *string

@@ -4,9 +4,15 @@ import { useMemo } from "react";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { useAgentEvolution, type EvolutionWeek, type AgentEvolution } from "@delegora/core/durable/evolution";
 import { useTrackRecords } from "@delegora/core/durable/track-records";
+import type { OutcomeVerdict } from "@delegora/core/durable/outcomes";
 import { useT } from "../../i18n";
+import { VerdictChip } from "./verdict-chip";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function usd(micros: number): string {
+  return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(micros / 1_000_000);
+}
 
 function percent(rate: number | null): string {
   return rate === null ? "—" : `${Math.round(rate * 100)}%`;
@@ -183,6 +189,53 @@ export function AgentEvolutionPanel({ agentId }: { agentId: string }) {
           </div>
         </>
       )}
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-caption font-medium">{t(($) => $.evolution.works_title)}</h3>
+        {data.works.length === 0 ? (
+          <p className="text-caption text-muted-foreground">{t(($) => $.evolution.works_empty)}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-surface-border">
+            {data.works.map((w) => (
+              <li key={w.outcome_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <VerdictChip verdict={w.verdict as OutcomeVerdict} />
+                  <span className="truncate text-caption">{w.issue_title}</span>
+                </span>
+                <span className="text-caption text-muted-foreground">
+                  {t(($) => $.evolution.works_row, { cost: usd(w.cost_micros), date: dateOf(w.settled_at) })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-caption font-medium">{t(($) => $.evolution.recurring_title)}</h3>
+        <p className="text-caption text-muted-foreground">{t(($) => $.evolution.recurring_hint)}</p>
+        {data.recurring.length === 0 ? (
+          <p className="text-caption text-muted-foreground">{t(($) => $.evolution.recurring_empty)}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-surface-border">
+            {data.recurring.map((r) => (
+              <li key={`${r.title}-${r.first_seen_at}`} className="flex flex-col gap-0.5 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-caption">{r.title}</span>
+                  <span className="text-caption text-muted-foreground">
+                    {t(($) => $.evolution.recurring_row, { count: r.occurrences, last: dateOf(r.last_seen_at) })}
+                  </span>
+                </div>
+                {r.failed_checks.length > 0 && (
+                  <span className="text-caption text-muted-foreground">
+                    {t(($) => $.evolution.recurring_checks, { checks: r.failed_checks.join(", ") })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div className="flex flex-col gap-2">
         <h3 className="text-caption font-medium">{t(($) => $.evolution.competence_title)}</h3>

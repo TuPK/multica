@@ -720,6 +720,14 @@
     "project_row": "{{settled}} verificados · taxa de aprovação {{rate}} · último {{last}}",
     "competence_title": "Competência por tipo de trabalho (90 dias)",
     "competence_empty": "Nenhum tipo de trabalho tem histórico ainda.",
-    "competence_row": "Aprovado {{pass}} · parcial {{partial}} · reprovado {{fail}} · limite inferior {{score}}"
+    "competence_row": "Aprovado {{pass}} · parcial {{partial}} · reprovado {{fail}} · limite inferior {{score}}",
+    "recurring_title": "Falhas repetidas",
+    "recurring_hint": "Cada tipo de falha mantém uma única lição na base de conhecimento. A contagem mostra quantos trabalhos concluídos caíram nesse tipo.",
+    "recurring_empty": "Nenhuma falha registrada ainda.",
+    "recurring_row": "{{count}} vezes · última {{last}}",
+    "recurring_checks": "Critérios não atendidos: {{checks}}",
+    "works_title": "Trabalhos concluídos recentes",
+    "works_empty": "Nenhum trabalho concluído neste período.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

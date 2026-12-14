@@ -720,6 +720,14 @@
     "project_row": "{{settled}} verificados · tasa de aprobación {{rate}} · último {{last}}",
     "competence_title": "Competencia por tipo de trabajo (90 días)",
     "competence_empty": "Ningún tipo de trabajo tiene historial todavía.",
-    "competence_row": "Aprobado {{pass}} · parcial {{partial}} · no aprobado {{fail}} · límite inferior {{score}}"
+    "competence_row": "Aprobado {{pass}} · parcial {{partial}} · no aprobado {{fail}} · límite inferior {{score}}",
+    "recurring_title": "Fallos repetidos",
+    "recurring_hint": "Cada tipo de fallo conserva una sola lección en la base de conocimiento. El número cuenta los trabajos cerrados que cayeron en ese tipo.",
+    "recurring_empty": "Aún no se ha registrado ningún fallo.",
+    "recurring_row": "{{count}} veces · último {{last}}",
+    "recurring_checks": "Criterios no cumplidos: {{checks}}",
+    "works_title": "Trabajos cerrados recientes",
+    "works_empty": "No hay trabajos cerrados en este periodo.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

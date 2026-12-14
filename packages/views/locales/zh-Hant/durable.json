@@ -719,6 +719,14 @@
     "project_row": "已驗收 {{settled}} 項 · 通過率 {{rate}} · 最近 {{last}}",
     "competence_title": "依工作類型的能力（90 天）",
     "competence_empty": "還沒有任何工作類型的紀錄。",
-    "competence_row": "通過 {{pass}} · 部分 {{partial}} · 未通過 {{fail}} · 下限 {{score}}"
+    "competence_row": "通過 {{pass}} · 部分 {{partial}} · 未通過 {{fail}} · 下限 {{score}}",
+    "recurring_title": "重複出現的失敗",
+    "recurring_hint": "每類失敗在知識庫中只保留一條教訓。次數是落入該類的已結算工作數。",
+    "recurring_empty": "尚未記錄失敗。",
+    "recurring_row": "{{count}} 次 · 最近 {{last}}",
+    "recurring_checks": "未達標項：{{checks}}",
+    "works_title": "最近已結算的工作",
+    "works_empty": "這段時間內沒有已結算的工作。",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

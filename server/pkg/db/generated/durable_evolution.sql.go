@@ -148,3 +148,72 @@ func (q *Queries) ListAgentEvolutionWeeks(ctx context.Context, arg ListAgentEvol
 	}
 	return items, nil
 }
+
+const listAgentEvolutionWorks = `-- name: ListAgentEvolutionWorks :many
+SELECT
+    wo.id AS outcome_id,
+    wo.issue_id,
+    i.title AS issue_title,
+    wo.verdict,
+    wo.cost_micros::bigint AS cost_micros,
+    wo.settled_at::timestamptz AS settled_at
+FROM work_outcome wo
+JOIN issue i ON i.id = wo.issue_id
+WHERE wo.workspace_id = $1
+  AND wo.agent_id = $2
+  AND wo.superseded_by IS NULL
+  AND wo.settled_at IS NOT NULL
+  AND wo.settled_at >= $3
+ORDER BY wo.settled_at DESC
+LIMIT $4
+`
+
+type ListAgentEvolutionWorksParams struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	AgentID     pgtype.UUID        `json:"agent_id"`
+	Since       pgtype.Timestamptz `json:"since"`
+	RowLimit    int32              `json:"row_limit"`
+}
+
+type ListAgentEvolutionWorksRow struct {
+	OutcomeID  pgtype.UUID        `json:"outcome_id"`
+	IssueID    pgtype.UUID        `json:"issue_id"`
+	IssueTitle string             `json:"issue_title"`
+	Verdict    string             `json:"verdict"`
+	CostMicros int64              `json:"cost_micros"`
+	SettledAt  pgtype.Timestamptz `json:"settled_at"`
+}
+
+// The newest settled works of one agent, one row each, with the issue they were for. Superseded
+// outcomes are excluded, as in the other evolution queries.
+func (q *Queries) ListAgentEvolutionWorks(ctx context.Context, arg ListAgentEvolutionWorksParams) ([]ListAgentEvolutionWorksRow, error) {
+	rows, err := q.db.Query(ctx, listAgentEvolutionWorks,
+		arg.WorkspaceID,
+		arg.AgentID,
+		arg.Since,
+		arg.RowLimit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAgentEvolutionWorksRow{}
+	for rows.Next() {
+		var i ListAgentEvolutionWorksRow
+		if err := rows.Scan(
+			&i.OutcomeID,
+			&i.IssueID,
+			&i.IssueTitle,
+			&i.Verdict,
+			&i.CostMicros,
+			&i.SettledAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

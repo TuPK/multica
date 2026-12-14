@@ -719,6 +719,14 @@
     "project_row": "{{settled}} việc đã kiểm · tỷ lệ đạt {{rate}} · gần nhất {{last}}",
     "competence_title": "Năng lực theo loại việc (90 ngày)",
     "competence_empty": "Chưa có loại việc nào có thành tích.",
-    "competence_row": "Đạt {{pass}} · một phần {{partial}} · không đạt {{fail}} · cận dưới {{score}}"
+    "competence_row": "Đạt {{pass}} · một phần {{partial}} · không đạt {{fail}} · cận dưới {{score}}",
+    "recurring_title": "Lỗi lặp lại",
+    "recurring_hint": "Mỗi loại lỗi chỉ giữ một bài học trong kho kiến thức. Số lần là số việc đã chốt rơi vào loại lỗi đó.",
+    "recurring_empty": "Chưa ghi nhận lỗi nào.",
+    "recurring_row": "{{count}} lần · gần nhất {{last}}",
+    "recurring_checks": "Chưa đạt: {{checks}}",
+    "works_title": "Việc đã chốt gần đây",
+    "works_empty": "Chưa có việc nào được chốt trong kỳ này.",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

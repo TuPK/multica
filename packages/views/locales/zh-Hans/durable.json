@@ -719,6 +719,14 @@
     "project_row": "已验收 {{settled}} 项 · 通过率 {{rate}} · 最近 {{last}}",
     "competence_title": "按工作类型的能力（90 天）",
     "competence_empty": "还没有任何工作类型的记录。",
-    "competence_row": "通过 {{pass}} · 部分 {{partial}} · 未通过 {{fail}} · 下限 {{score}}"
+    "competence_row": "通过 {{pass}} · 部分 {{partial}} · 未通过 {{fail}} · 下限 {{score}}",
+    "recurring_title": "重复出现的失败",
+    "recurring_hint": "每类失败在知识库中只保留一条教训。次数是落入该类的已结算工作数。",
+    "recurring_empty": "尚未记录失败。",
+    "recurring_row": "{{count}} 次 · 最近 {{last}}",
+    "recurring_checks": "未达标项：{{checks}}",
+    "works_title": "最近已结算的工作",
+    "works_empty": "这段时间内没有已结算的工作。",
+    "works_row": "{{cost}} · {{date}}"
   }
 }

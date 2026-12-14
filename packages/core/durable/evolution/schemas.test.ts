@@ -60,10 +60,44 @@ describe("parseAgentEvolution", () => {
         totals: { settled: 1 },
         series: [{ week_start: "2026-12-07T00:00:00Z", settled: 1, pass_rate: "oops" }, "bad row"],
         projects: [],
+        recurring: [],
+        works: [],
       },
       "test",
     );
     expect(got.series.length).toBeGreaterThanOrEqual(1);
     expect(got.series[0]?.week_start).toBe("2026-12-07T00:00:00Z");
+  });
+
+  it("reads repeated failures with their counts", () => {
+    const got = parseAgentEvolution(
+      {
+        agent_id: "a1",
+        since: "",
+        weeks: 12,
+        totals: { settled: 3 },
+        series: [],
+        projects: [],
+        recurring: [
+          {
+            title: "Lesson: Write the spec",
+            work_class: "general",
+            verdict: "fail",
+            fail_cause: "criteria",
+            failed_checks: ["tests pass"],
+            occurrences: 3,
+            first_seen_at: "2026-12-01T00:00:00Z",
+            last_seen_at: "2026-12-09T00:00:00Z",
+          },
+        ],
+      },
+      "test",
+    );
+    expect(got.recurring[0]?.occurrences).toBe(3);
+    expect(got.recurring[0]?.failed_checks).toEqual(["tests pass"]);
+  });
+
+  it("gives no repeated failures when the response has none", () => {
+    expect(parseAgentEvolution({}, "test").recurring).toEqual([]);
   });
 });
