@@ -110,18 +110,21 @@ func TestWorkflowQASkipsSquadWithoutDeclaration(t *testing.T) {
 	}
 }
 
-func TestWorkflowQASkipsWhenDoerMovedIt(t *testing.T) {
+// In production the QA agent closes the issue it is assigned, so the outcome's agent is the QA
+// agent itself. The pass must hold in that shape; the outcome does not record the doer.
+func TestWorkflowQAPassWhenQAAgentIsAssignee(t *testing.T) {
 	vf := newVerificationFixture(t)
-	vf.setVerifierSettings(t, map[string]any{"outcome_verifier_agent_id": vf.verifier})
-	issue, o := vf.qaOutcome(t, "sdlc_greenfield", "qa", vf.doer)
+	issue, o := vf.qaOutcome(t, "sdlc_greenfield", "qa", vf.verifier)
+	vf.Exec(t, `UPDATE work_outcome SET agent_id = $2 WHERE id = $1`, util.UUIDToString(o.ID), vf.verifier)
+	o = vf.currentOutcome(t, issue)
 	vf.qaCriteria(t, issue)
 	vf.schedule(t, o)
 
-	if vf.qaPassed(t, o) {
-		t.Fatal("QA pass recorded for a done moved by the doer")
+	if !vf.qaPassed(t, o) {
+		t.Fatal("no QA pass when the QA agent closed the issue it is assigned")
 	}
-	if n := vf.taskCount(t, o); n == 0 {
-		t.Fatal("no verification task for a done moved by the doer")
+	if n := vf.taskCount(t, o); n != 0 {
+		t.Fatalf("%d verification tasks enqueued, want none", n)
 	}
 }
 

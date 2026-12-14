@@ -48,9 +48,10 @@ func parseSquadOutcomeVerification(raw []byte) map[string]string {
 
 // passByWorkflowQA records a system pass for each open agent_judgment and command criterion of an
 // outcome whose squad declares workflow_qa and whose issue reached done from the QA step, moved by
-// an agent other than the doer. QA has just checked the running system, so a verifier task would
-// repeat it. A done set by anyone else, such as the Lead straight from review, still gets the
-// verifier. Idempotent: a criterion that already has a check is skipped.
+// an agent. QA has just checked the running system, so a verifier task would repeat it. A done set
+// by a member, or straight from review by the Lead, still gets the verifier. The outcome's agent is
+// the assignee at done, so it is not compared here. Idempotent: a criterion that already has a
+// check is skipped.
 func (s *VerificationService) passByWorkflowQA(ctx context.Context, o db.WorkOutcome, open []db.AcceptanceCriterion) error {
 	if !o.SquadID.Valid {
 		return nil
@@ -72,7 +73,7 @@ func (s *VerificationService) passByWorkflowQA(ctx context.Context, o db.WorkOut
 	if err != nil {
 		return fmt.Errorf("load done transition: %w", err)
 	}
-	if !tr.FromStatusKey.Valid || tr.FromStatusKey.String != workflowQAStatusKey || tr.ActorType != "agent" || !tr.ActorID.Valid || tr.ActorID == o.AgentID {
+	if !tr.FromStatusKey.Valid || tr.FromStatusKey.String != workflowQAStatusKey || tr.ActorType != "agent" || !tr.ActorID.Valid {
 		return nil
 	}
 	checked, err := s.Queries.ListLatestCriterionVerifications(ctx, o.ID)
