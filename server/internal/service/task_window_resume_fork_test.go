@@ -124,16 +124,16 @@ func TestWindowLimitResumeRules(t *testing.T) {
 	}
 	quota := taskfailure.ReasonAgentProviderQuotaLimit.String()
 
-	if !retryEligible(quota, windowText, task(1, 2)) {
+	if !retryEligible(quota, windowText, "", task(1, 2)) {
 		t.Fatal("window limit at attempt 1 should be retried")
 	}
-	if !retryEligible(quota, windowText, task(windowResumeMaxAttempts-1, 2)) {
+	if !retryEligible(quota, windowText, "", task(windowResumeMaxAttempts-1, 2)) {
 		t.Fatal("window limit below the resume budget should be retried")
 	}
-	if retryEligible(quota, windowText, task(windowResumeMaxAttempts, 2)) {
+	if retryEligible(quota, windowText, "", task(windowResumeMaxAttempts, 2)) {
 		t.Fatal("window limit at the resume budget should not be retried")
 	}
-	if retryEligible(quota, billingText, task(1, 2)) {
+	if retryEligible(quota, billingText, "", task(1, 2)) {
 		t.Fatal("billing limit has no reset and should not be retried")
 	}
 	if got := retryAttemptCeiling(quota, 2); got != windowResumeMaxAttempts {
@@ -141,5 +141,79 @@ func TestWindowLimitResumeRules(t *testing.T) {
 	}
 	if got := retryAttemptCeiling(quota, 1); got != 1 {
 		t.Fatalf("ceiling for a disabled task = %d, want 1", got)
+	}
+}
+
+// Each runtime family has its own limit wording and reset source. The decision
+// depends on the runtime provider, so the same text can resume on one runtime and
+// stay failed on another.
+func TestResumeKindByProvider(t *testing.T) {
+	quota := taskfailure.ReasonAgentProviderQuotaLimit.String()
+	capacity := taskfailure.ReasonAgentProviderCapacityOrRateLimit.String()
+	cases := []struct {
+		name     string
+		reason   string
+		provider string
+		err      string
+		want     resumeKind
+	}{
+		{"claude window", quota, "claude", "You've hit your 5-hour limit · resets 2pm (UTC)", resumeWindow},
+		{"codex usage window", quota, "codex", "You've hit your usage limit. Upgrade to Plus to continue using Codex, or try again later.", resumeWindow},
+		{"codex billing stays failed", quota, "codex", "You've hit your monthly usage limit", resumeNone},
+		{"kiro credits are monthly", quota, providerKiro, "Credits exhausted for this billing period", resumeMonthly},
+		{"agy exhaustion is transient", quota, providerAntigravity, "RESOURCE_EXHAUSTED: Quota exceeded for quota group", resumeTransient},
+		{"agy 429 is transient", capacity, providerAntigravity, "API error (attempt 3): request failed: 429 Too Many Requests", resumeTransient},
+		{"agy billing stays failed", quota, providerAntigravity, "RESOURCE_EXHAUSTED: insufficient credits", resumeNone},
+		{"429 on claude is not resumed", capacity, "claude", "API error (attempt 3): request failed: 429 Too Many Requests", resumeNone},
+		{"agy capacity is not resumed", capacity, providerAntigravity, "model capacity exhausted, retry later", resumeNone},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := resumeKindFor(tc.reason, tc.provider, tc.err); got != tc.want {
+				t.Fatalf("resumeKindFor(%s, %s, %q) = %d, want %d", tc.reason, tc.provider, tc.err, got, tc.want)
+			}
+		})
+	}
+}
+
+// Kiro credits reopen at the start of the next month (UTC), so the retry waits
+// for that date rather than the one-hour fallback.
+func TestFailTaskKiroCreditLimitResumesNextMonth(t *testing.T) {
+	f, svc := seedDelegatedFailureFixture(t)
+	ctx := context.Background()
+	setRuntimeProvider(t, f, providerKiro)
+	failedID := f.insertWorkerTask(t, "running", "comment", 1, 2)
+	raw := "Credits exhausted for this billing period"
+	reason := taskfailure.Classify(raw).String()
+
+	if _, err := svc.FailTask(ctx, failedID, raw, "", "", "", reason, false, "", ""); err != nil {
+		t.Fatalf("FailTask: %v", err)
+	}
+
+	now := time.Now().UTC()
+	nextMonth := time.Date(now.Year(), now.Month()+1, 1, 0, 0, 0, 0, time.UTC)
+	assertWindowResumeRetry(t, f, failedID, nextMonth.Add(windowResumeGrace))
+}
+
+// Antigravity's rate or quota rejection resumes after the delay the CLI states.
+func TestFailTaskAntigravityExhaustionResumesAfterStatedDelay(t *testing.T) {
+	f, svc := seedDelegatedFailureFixture(t)
+	ctx := context.Background()
+	setRuntimeProvider(t, f, providerAntigravity)
+	failedID := f.insertWorkerTask(t, "running", "comment", 1, 2)
+	raw := "RESOURCE_EXHAUSTED (429): retry in 90s"
+	reason := taskfailure.Classify(raw).String()
+
+	if _, err := svc.FailTask(ctx, failedID, raw, "", "", "", reason, false, "", ""); err != nil {
+		t.Fatalf("FailTask: %v", err)
+	}
+
+	assertWindowResumeRetry(t, f, failedID, time.Now().Add(90*time.Second+windowResumeGrace))
+}
+
+func setRuntimeProvider(t *testing.T, f *delegatedFailureFixture, provider string) {
+	t.Helper()
+	if _, err := f.pool.Exec(context.Background(), `UPDATE agent_runtime SET provider = $2 WHERE id = $1`, f.runtimeID, provider); err != nil {
+		t.Fatalf("set runtime provider: %v", err)
 	}
 }

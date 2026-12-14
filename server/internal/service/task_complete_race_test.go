@@ -246,7 +246,7 @@ func TestProviderNetworkRetrySchedule(t *testing.T) {
 		{"non-retryable reason never retries", "agent_error.unknown", 1, 2, false},
 	}
 	for _, tc := range eligCases {
-		if got := retryEligible(tc.reason, "", mkTask(tc.attempt, tc.max)); got != tc.want {
+		if got := retryEligible(tc.reason, "", "", mkTask(tc.attempt, tc.max)); got != tc.want {
 			t.Errorf("%s: retryEligible(%q, attempt=%d/max=%d) = %v, want %v", tc.name, tc.reason, tc.attempt, tc.max, got, tc.want)
 		}
 	}
@@ -408,12 +408,12 @@ func TestOpencodeStreamEndedFailureRetries(t *testing.T) {
 					t.Errorf("resumeUnsafeFailureReason(%q) = true, want false", reason)
 				}
 				// With an attempt left, the failure produces a retry task.
-				if !retryEligible(reason, "", mkTask(1, 2)) {
+				if !retryEligible(reason, "", "", mkTask(1, 2)) {
 					t.Errorf("retryEligible(%q, attempt=1/max=2) = false, want true", reason)
 				}
 				// And still terminates once the ceiling is reached, so a
 				// deterministically broken provider cannot loop forever.
-				if retryEligible(reason, "", mkTask(providerNetworkMaxAttempts, 2)) {
+				if retryEligible(reason, "", "", mkTask(providerNetworkMaxAttempts, 2)) {
 					t.Errorf("retryEligible(%q, attempt=%d/max=2) = true, want false at the ceiling",
 						reason, providerNetworkMaxAttempts)
 				}
@@ -456,7 +456,7 @@ func TestSkillBundleFailureFromLegacyDaemonRetries(t *testing.T) {
 
 	// What an old daemon puts on the wire, and what FailTask does with it.
 	legacyReason := taskfailure.ReasonAgentUnknown.String()
-	if retryEligible(legacyReason, "", task) {
+	if retryEligible(legacyReason, "", "", task) {
 		t.Fatal("precondition: the raw catchall must not be retryable, or this test proves nothing")
 	}
 
@@ -464,7 +464,7 @@ func TestSkillBundleFailureFromLegacyDaemonRetries(t *testing.T) {
 	if normalized != taskfailure.ReasonSkillBundleUnavailable.String() {
 		t.Fatalf("normalized reason = %q, want %q", normalized, taskfailure.ReasonSkillBundleUnavailable)
 	}
-	if !retryEligible(normalized, "", task) {
+	if !retryEligible(normalized, "", "", task) {
 		t.Errorf("a skill-bundle failure reported by an old daemon must still be retried; got reason %q", normalized)
 	}
 
@@ -474,7 +474,7 @@ func TestSkillBundleFailureFromLegacyDaemonRetries(t *testing.T) {
 		taskfailure.ReasonSkillBundleUnavailable.String(),
 		`skill bundle unavailable: skill "x" (id=1, 10 bytes) after 30s: context deadline exceeded`,
 	).String()
-	if !retryEligible(current, "", task) {
+	if !retryEligible(current, "", "", task) {
 		t.Errorf("a skill-bundle failure reported by a current daemon must be retried; got reason %q", current)
 	}
 }

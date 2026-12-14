@@ -88,7 +88,7 @@ When an agent has **Restrict tool details** turned on (under the agent's **Setti
 
 Transient faults — a runtime going briefly offline, a daemon restart, an execution timeout, or a network interruption in the AI coding tool — can trigger an automatic retry. A regular run executes at most twice by default; tool network interruptions get up to three attempts.
 
-Errors returned by the agent itself are usually not retried automatically. Expired credentials, exhausted billing, misconfiguration, or a model unable to complete the request all need the cause fixed first, then a manual retry. The exception is a subscription usage window (such as the 5-hour or weekly limit) that reports its reset time: the run resumes when that window reopens.
+Errors returned by the agent itself are usually not retried automatically. Expired credentials, exhausted billing, misconfiguration, or a model unable to complete the request all need the cause fixed first, then a manual retry. The exception is a limit with a known reset time: a subscription usage window, Kiro's monthly credits, or an Antigravity rate limit that states a retry delay. The run resumes when that limit reopens.
 
 An Autopilot's **run only** mode does not retry automatically, to avoid overlapping with the next scheduled run. The **create issue** mode produces regular issue runs, so infrastructure failures still retry under the rules above. Both modes show their final result in the Autopilot run history.
 
@@ -186,7 +186,9 @@ Automatic retry covers only the transient faults below, and only applies to runs
 | Codex stalled with no meaningful output | 2 by default |
 | Skill bundle download failure | 2 by default (the agent process has not started at this point; already-downloaded bundles come from the local cache) |
 | Tool network interruption | Up to 3; the final attempt starts after a delay of about 5 seconds |
-| Subscription usage window limit (such as the 5-hour or weekly limit) with a known reset | Up to 8 resumes. Each resume waits until the window reopens; without a readable reset, it waits 1 hour |
+| Subscription usage window with a known reset (Claude Code's 5-hour or weekly limit, Codex's usage limit) | Up to 8 resumes, each at the reset time; without a readable reset, it waits 1 hour |
+| Kiro credit limit | Up to 8 resumes, each at the start of the next month (UTC) |
+| Antigravity quota or rate limit (RESOURCE_EXHAUSTED, 429) | Up to 8 resumes, after the delay the CLI states; without one, it waits 1 hour |
 
 All other failure reasons (auth, billing, configuration, model, and so on) never retry automatically; fix the cause first, then retry manually.
 

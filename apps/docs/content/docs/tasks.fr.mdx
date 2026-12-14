@@ -88,7 +88,7 @@ Lorsqu'un agent active **Restreindre les détails des outils** (dans **Paramètr
 
 Les défaillances transitoires — un runtime brièvement hors ligne, un redémarrage du daemon, un délai d'exécution dépassé ou une interruption réseau dans l'outil de codage IA — peuvent déclencher une relance automatique. Par défaut, une exécution ordinaire est tentée au plus deux fois ; les interruptions réseau de l'outil ont droit à trois tentatives au maximum.
 
-Les erreurs renvoyées par l'agent lui-même ne sont généralement pas relancées automatiquement. Identifiants expirés, facturation ou solde épuisé, mauvaise configuration ou modèle incapable de traiter la requête : il faut d'abord corriger la cause, puis relancer manuellement. Exception : une fenêtre d'utilisation d'abonnement (par exemple la limite de 5 heures ou la limite hebdomadaire) dont l'heure de réinitialisation est connue ; l'exécution reprend alors à la réouverture de cette fenêtre.
+Les erreurs renvoyées par l'agent lui-même ne sont généralement pas relancées automatiquement. Identifiants expirés, facturation ou solde épuisé, mauvaise configuration ou modèle incapable de traiter la requête : il faut d'abord corriger la cause, puis relancer manuellement. Exception : une limite dont l'heure de réinitialisation est connue, à savoir une fenêtre d'utilisation d'abonnement, les crédits mensuels de Kiro ou une limite de débit Antigravity indiquant un délai d'attente ; l'exécution reprend alors à la réouverture de cette limite.
 
 Le mode **Exécution seule** d'une automatisation ne relance pas automatiquement, pour éviter tout chevauchement avec la prochaine exécution planifiée. Le mode **Créer une tâche** produit des exécutions de tâche ordinaires, donc les défaillances d'infrastructure sont toujours relancées selon les règles ci-dessus. Les deux modes affichent leur résultat final dans l'historique des exécutions de l'automatisation.
 
@@ -186,7 +186,9 @@ La relance automatique ne couvre que les défaillances transitoires ci-dessous, 
 | Codex bloqué sans sortie utile | 2 par défaut |
 | Échec du téléchargement du bundle de skills | 2 par défaut (le processus de l'agent n'a pas encore démarré à ce stade ; les bundles déjà téléchargés proviennent du cache local) |
 | Interruption réseau de l'outil | Jusqu'à 3 ; la dernière tentative démarre après un délai d'environ 5 secondes |
-| Fenêtre d'utilisation d'abonnement atteinte (par exemple la limite de 5 heures ou la limite hebdomadaire) avec une heure de réinitialisation connue | Jusqu'à 8 reprises ; chacune attend la réouverture de la fenêtre. Sans heure de réinitialisation lisible, attente d'1 heure |
+| Fenêtre d'utilisation d'abonnement avec heure de réinitialisation connue (limite de 5 heures ou hebdomadaire de Claude Code, limite d'utilisation de Codex) | Jusqu'à 8 reprises, chacune à l'heure de réinitialisation ; sans heure lisible, attente d'1 heure |
+| Limite de crédits Kiro | Jusqu'à 8 reprises, chacune au 1er du mois suivant (UTC) |
+| Quota ou limite de débit Antigravity (RESOURCE_EXHAUSTED, 429) | Jusqu'à 8 reprises, après le délai indiqué par la CLI ; sans délai, attente d'1 heure |
 
 Tous les autres motifs d'échec (authentification, facturation, configuration, modèle, etc.) ne sont jamais relancés automatiquement ; corrigez d'abord la cause, puis relancez manuellement.
 

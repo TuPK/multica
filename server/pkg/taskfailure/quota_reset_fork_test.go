@@ -15,6 +15,7 @@ func TestIsWindowLimit(t *testing.T) {
 		{"weekly window", "You've hit your weekly limit · resets Nov 3, 9am (UTC)", true},
 		{"five hour window", "You've hit your 5-hour limit · resets 2:40pm (Asia/Ho_Chi_Minh)", true},
 		{"curly apostrophe", "You’ve hit your 5-hour limit · resets 2:40pm (UTC)", true},
+		{"codex usage window", "You've hit your usage limit. Upgrade to Plus to continue using Codex, or try again later.", true},
 		{"monthly cap is not a window", "You've hit your monthly usage limit", false},
 		{"balance is not a window", "You've hit your session limit; insufficient balance", false},
 		{"credits are not a window", "You've hit your weekly limit, credits exhausted", false},
@@ -116,5 +117,45 @@ func TestResetTimeFromError(t *testing.T) {
 				t.Fatalf("reset = %s, want %s", got.Format(time.RFC3339), tc.want.Format(time.RFC3339))
 			}
 		})
+	}
+}
+
+func TestIsTransientExhaustion(t *testing.T) {
+	cases := []struct {
+		raw  string
+		want bool
+	}{
+		{"RESOURCE_EXHAUSTED: Quota exceeded for quota group", true},
+		{"API error (attempt 3): request failed: 429 Too Many Requests", true},
+		{"RESOURCE_EXHAUSTED (429): retry in 1m0.45s", true},
+		{"RESOURCE_EXHAUSTED: insufficient credits", false},
+		{"model capacity exhausted, retry later", false},
+		{"unauthenticated: invalid API key", false},
+	}
+	for _, tc := range cases {
+		if got := IsTransientExhaustion(tc.raw); got != tc.want {
+			t.Errorf("IsTransientExhaustion(%q) = %v, want %v", tc.raw, got, tc.want)
+		}
+	}
+}
+
+func TestRetryDelayFromError(t *testing.T) {
+	cases := []struct {
+		raw  string
+		want time.Duration
+		ok   bool
+	}{
+		{"RESOURCE_EXHAUSTED (429): retry in 1m0.45s", 60*time.Second + 450*time.Millisecond, true},
+		{"retry after 23s", 23 * time.Second, true},
+		{`{"retryDelay": "23s"}`, 23 * time.Second, true},
+		{"retry in 500ms", 500 * time.Millisecond, true},
+		{"429 Too Many Requests", 0, false},
+		{"retry in soon", 0, false},
+	}
+	for _, tc := range cases {
+		got, ok := RetryDelayFromError(tc.raw)
+		if ok != tc.ok || got != tc.want {
+			t.Errorf("RetryDelayFromError(%q) = (%s, %v), want (%s, %v)", tc.raw, got, ok, tc.want, tc.ok)
+		}
 	}
 }

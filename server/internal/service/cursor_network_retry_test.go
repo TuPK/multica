@@ -38,7 +38,7 @@ func TestCursorConnectionStalledRetriesWithSession(t *testing.T) {
 					Attempt: tc.attempt, MaxAttempts: tc.max,
 					IssueID: pgtype.UUID{Bytes: [16]byte{1}, Valid: true},
 				}
-				if got := retryEligible(reason, "", task); got != tc.want {
+				if got := retryEligible(reason, "", "", task); got != tc.want {
 					t.Errorf("%s: retryEligible = %v, want %v", tc.name, got, tc.want)
 				}
 			}

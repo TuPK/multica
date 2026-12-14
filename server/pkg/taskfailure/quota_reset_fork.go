@@ -10,8 +10,18 @@ import (
 
 // windowLimitRe matches the message an agent CLI prints when one of its
 // subscription usage windows is exhausted: "You've hit your 5-hour limit",
-// "You've hit your session limit", "You've hit your weekly limit".
-var windowLimitRe = regexp.MustCompile(`(?i)(hit|reached) your (\d+-hour |session |weekly |daily )?limit`)
+// "You've hit your session limit", "You've hit your weekly limit" (Claude Code),
+// and "You've hit your usage limit" (Codex).
+var windowLimitRe = regexp.MustCompile(`(?i)(hit|reached) your (\d+-hour |session |weekly |daily |usage )?limit`)
+
+// exhaustionRe matches the provider wording for a rejected request that a later
+// attempt can succeed on: Gemini-style RESOURCE_EXHAUSTED, "Quota exceeded",
+// HTTP 429 and "Too Many Requests" (Antigravity agy).
+var exhaustionRe = regexp.MustCompile(`(?i)RESOURCE_EXHAUSTED|quota exceeded|too many requests|\b429\b`)
+
+// retryDelayRe matches a retry delay the CLI prints: "retry in 1m0.45s",
+// "retry after 23s", or a "retryDelay": "23s" field.
+var retryDelayRe = regexp.MustCompile(`(?i)(?:retry (?:in|after)|retrydelay["']?\s*[:=]\s*["']?)\s*((?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+)`)
 
 // nonWindowQuotaRe marks quota messages that do not reset on their own: a
 // monthly cap, a prepaid balance or credits. Waiting does not clear these.
@@ -27,6 +37,26 @@ var resetClauseRe = regexp.MustCompile(`(?i)resets\s+(?:([a-z]{3})\s+(\d{1,2}),?
 // they need a top-up, so a retry cannot help.
 func IsWindowLimit(errText string) bool {
 	return windowLimitRe.MatchString(errText) && !nonWindowQuotaRe.MatchString(errText)
+}
+
+// IsTransientExhaustion reports whether errText is a rate or quota rejection
+// that clears by itself after a delay, not a billing or balance limit.
+func IsTransientExhaustion(errText string) bool {
+	return exhaustionRe.MatchString(errText) && !nonWindowQuotaRe.MatchString(errText)
+}
+
+// RetryDelayFromError returns the delay the CLI states before a retry, such as
+// "retry in 1m0.45s". It returns false when the message names no delay.
+func RetryDelayFromError(errText string) (time.Duration, bool) {
+	m := retryDelayRe.FindStringSubmatch(errText)
+	if m == nil {
+		return 0, false
+	}
+	d, err := time.ParseDuration(m[1])
+	if err != nil || d <= 0 {
+		return 0, false
+	}
+	return d, true
 }
 
 // ResetTimeFromError reads the reset clause of a window-limit message and
