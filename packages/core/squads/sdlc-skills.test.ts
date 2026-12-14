@@ -109,6 +109,24 @@ describe("built-in SDLC skills", () => {
     expect(lead).toContain("resource_ref.execution_mode");
   });
 
+  it("queues a Developer issue at in_progress, the status the SDLC Auto workflow hands to the developer, never at todo", () => {
+    const lead = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-squad-lead")!;
+    const skill = lead.content;
+    const reference = lead.files.find((f) => f.path === "reference.md")!.content;
+    const squadRole = readFileSync(
+      fileURLToPath(new URL("../../../catalog/squads/sdlc_greenfield/roles/lead.md", import.meta.url)),
+      "utf8",
+    );
+    expect(skill).toContain("| Developer | an epic or a story | `in_progress` |");
+    expect(skill).not.toContain("| Developer | an epic or a story | `todo` |");
+    expect(reference).toContain("--start-status in_progress");
+    expect(reference).not.toContain("--start-status todo");
+    expect(squadRole).toContain("--start-status in_progress");
+    expect(squadRole).not.toContain("--start-status todo");
+    const developerStep = SDLC_AUTO_WORKFLOW.steps.find((s) => "key" in s.status && s.status.key === "in_progress");
+    expect(developerStep?.handler).toBe("developer");
+  });
+
   it("keeps the unattended rules in the shared core, so no role waits for approval", () => {
     const core = SDLC_BUILTIN_SKILLS.find((s) => s.name === "sdlc-delivery-core")!;
     expect(core.content).toContain("Do not wait for an approval");
@@ -346,7 +364,7 @@ describe("built-in SDLC skills", () => {
     const get = (name: string) => SDLC_BUILTIN_SKILLS.find((s) => s.name === name)!;
     const lead = get("sdlc-squad-lead");
     expect(lead.content).toContain("**Harness gate.**");
-    expect(lead.content).toContain("create no `todo` issue for the Developer or the Bug Fixer");
+    expect(lead.content).toContain("create no Developer issue queued at `in_progress`, and no Bug Fixer issue at `todo`.");
     expect(lead.content).toContain("While `check-harness` fails a `gate` check");
     expect(lead.content).toContain("stops nobody");
     expect(lead.content).toContain("harness-metrics.mjs --parent <epic>");

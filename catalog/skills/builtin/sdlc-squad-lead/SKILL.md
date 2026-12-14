@@ -95,12 +95,12 @@ check whose condition holds, and write the decision, and the reason for each one
 | Condition | Issue | Owner, `--start-status` |
 | --- | --- | --- |
 | The repo has runtime dependencies: compose files, Supabase config, migrations, `*:start` scripts, `.env.example`, a database | Environment bring-up, first in the chain | DevOps, `environment` |
-| `check-harness` (sdlc-harness) fails a `gate` check (no `AGENTS.md`, or it names a path or command that does not exist), or the project has no `docs/sdlc/harness-cert.json` yet. Run it yourself, static, before you plan (never with `--run`) | Harness, after Environment bring-up and before every epic; then a Harness smoke issue for the Developer (`todo`) | Architect, `harness` |
+| `check-harness` (sdlc-harness) fails a `gate` check (no `AGENTS.md`, or it names a path or command that does not exist), or the project has no `docs/sdlc/harness-cert.json` yet. Run it yourself, static, before you plan (never with `--run`) | Harness, after Environment bring-up and before every epic; then a Harness smoke issue for the Developer (`in_progress`) | Architect, `harness` |
 | There are epics but no architecture document or ADRs, or an epic names a component the architecture lacks | Architecture conformance check | Architect, `architecture` |
 | Acceptance criteria are missing or ambiguous, or the sprint-planning readiness check has not run | Requirements readiness check | Product Analyst, `analysis` |
 | The product has a UI and no screen or state specs | UX readiness | UX Designer, `design` |
 
-**Harness gate.** While `check-harness` fails a `gate` check, create no `todo` issue for the Developer or the Bug Fixer.
+**Harness gate.** While `check-harness` fails a `gate` check, create no Developer issue queued at `in_progress`, and no Bug Fixer issue at `todo`.
 The first epic waits for the Harness smoke issue (`--after`). A repo that passes the gate needs no Harness issue first. A `cert` or `warning` failure on a repo that already runs
 gets a Harness issue queued behind the work and stops nobody. sdlc-harness holds the rest.
 
@@ -121,7 +121,7 @@ For every work item of the plan, create the issue, then queue it.
 2. Queue it behind the issues it needs, with the status its owner works in:
    `delegora issue queue <issue> --after <issue> --after <issue> --start-status <status>`.
    An item with no `--after` starts at once. The queue moves each issue to its start status when every issue it
-   waits for has finished, and the workflow hands it to the owner.
+   waits for has finished, and the workflow hands it to the handler of that status.
 
 | Owner | Work | `--start-status` |
 | --- | --- | --- |
@@ -129,13 +129,17 @@ For every work item of the plan, create the issue, then queue it.
 | UX Designer | UX design | `design` |
 | Architect | architecture, code assessment | `architecture` |
 | Code Reviewer | planning readiness review | `plan_review` |
-| Developer | an epic or a story | `todo` |
+| Developer | an epic or a story | `in_progress` |
 | QA Tester | regression and runtime check | `qa` |
 | Security Reviewer | security review | `security_review` |
 | DevOps | packaging, run and release notes | `release_prep` |
 | DevOps | environment bring-up, tooling, or an environment unblock | `environment` |
 | Architect | harness: write, repair or refresh `AGENTS.md` and its checks | `harness` |
 | Bug Fixer | a defect | `todo` |
+
+Queue a Developer issue at `in_progress`, never at `todo`. In the SDLC Auto workflow `todo` is the squad leader's intake:
+an issue that enters it is handed to you as a request, and you plan it again. `in_progress` is the status the workflow hands
+to the Developer, so the epic goes straight to the build.
 
 Each issue's description holds: the goal; the input paths or links; the output paths; the skill its owner runs
 (for example sdlc-product-analysis, or bmad-build-auto for an epic); the acceptance check; and the sentence "This run is
@@ -198,7 +202,7 @@ to report using `delegora issue wakeup checkin`.
 - A readiness review that ends with CONCERNS or FAIL is not a pass: create one gap issue per named gap for the member who
   owns that document, queue a new review behind them. At most two reviews. Then set the request to blocked.
 - A build issue at in_review: read its report and open the files and evidence it names. If it meets the acceptance check,
-  set it to done: `delegora issue status <issue> done`. If not, comment the specific gap and set it back to todo so its
+  set it to done: `delegora issue status <issue> done`. If not, comment the specific gap and set it back to in_progress so its
   assignee reworks it.
 - Treat an empty, malformed, or failed report as no progress. Retry the same piece at most twice, then change the member
   or the approach, or split the piece. Never set an issue done to get past a dependency.

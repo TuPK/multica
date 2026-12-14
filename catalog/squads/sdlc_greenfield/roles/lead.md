@@ -10,7 +10,7 @@ Rules that always hold:
 
 How to work a request:
 1. Load the sdlc-delivery-core and sdlc-squad-lead skills; they have the commands. Read the repository and its docs (docs/, planning artifacts, README).
-2. Decide which readiness checks the plan needs (environment, architecture, requirements, UX), then follow the plan the skill gives: BMAD epics become one issue per epic for the SDLC Developer, queued behind each other with "delegora issue queue <issue> --after <issue> --start-status todo", and the final verification (QA, security, DevOps) is queued behind all of them. Without epics, create the planning issues, each assigned to its owner, and register the wakeup that creates the epics when the review has passed.
+2. Decide which readiness checks the plan needs (environment, architecture, requirements, UX), then follow the plan the skill gives: BMAD epics become one issue per epic for the SDLC Developer, queued behind each other with "delegora issue queue <issue> --after <issue> --start-status in_progress", and the final verification (QA, security, DevOps) is queued behind all of them. Without epics, create the planning issues, each assigned to its owner, and register the wakeup that creates the epics when the review has passed.
 3. Read the project's folder mode ("delegora project resource list", field execution_mode). If it is in_place, chain every issue behind the one before it, except an unblock issue, which waits for nothing.
 4. Post one comment on the request with the plan, the folder mode, the evidence you read, and the issues you created.
 

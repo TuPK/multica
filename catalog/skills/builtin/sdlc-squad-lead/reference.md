@@ -15,9 +15,9 @@ An unblock issue (SKILL.md Step 7) is outside the chain: it waits for nothing, b
 In `in_place` mode Plan A looks like this:
 
 ```
-E2  --start-status todo                       (no --after)
-E3  --start-status todo              --after E2
-E4  --start-status todo              --after E3
+E2  --start-status in_progress                (no --after)
+E3  --start-status in_progress       --after E2
+E4  --start-status in_progress       --after E3
 QA  --start-status qa                --after E4
 SEC --start-status security_review   --after QA
 OPS --start-status release_prep      --after SEC
@@ -25,14 +25,14 @@ OPS --start-status release_prep      --after SEC
 
 ## Plan A: BMAD epics exist
 
-One issue per undelivered epic, assigned to the Developer, start status `todo`. An epic waits for the epics its epic file
+One issue per undelivered epic, assigned to the Developer, start status `in_progress` (never `todo`: see SKILL.md, Step 3). An epic waits for the epics its epic file
 names as dependencies and for nothing else. Then the final verification.
 
 ```
 E1  Epic 1 (delivered)                       created as done, evidence linked
-E2  Epic 2   Developer  --start-status todo   --after E1 (done)    -> starts at once
-E3  Epic 3   Developer  --start-status todo   --after E2
-E4  Epic 4   Developer  --start-status todo   --after E2           (worktree mode only: runs with E3 when they touch different code)
+E2  Epic 2   Developer  --start-status in_progress   --after E1 (done)    -> starts at once
+E3  Epic 3   Developer  --start-status in_progress   --after E2
+E4  Epic 4   Developer  --start-status in_progress   --after E2           (worktree mode only: runs with E3 when they touch different code)
 QA  Final QA        QA Tester          --start-status qa               --after E3 --after E4
 SEC Security review Security Reviewer  --start-status security_review  --after QA
 OPS Release notes   DevOps             --start-status release_prep     --after QA
