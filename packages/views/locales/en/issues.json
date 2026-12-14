@@ -940,6 +940,8 @@
     "status_completed": "Completed",
     "status_failed": "Failed",
     "status_cancelled": "Cancelled",
+    "status_deferred": "Waiting to retry",
+    "status_deferred_until": "Retries at {{time}}",
     "attribution": {
       "on_behalf_of": "On behalf of {{name}}",
       "someone": "someone",

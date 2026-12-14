@@ -939,6 +939,8 @@
     "status_completed": "Completada",
     "status_failed": "Fallida",
     "status_cancelled": "Cancelada",
+    "status_deferred": "Esperando reintento",
+    "status_deferred_until": "Reintenta el {{time}}",
     "attribution": {
       "on_behalf_of": "En nombre de {{name}}",
       "someone": "alguien",

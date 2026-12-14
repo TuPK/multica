@@ -1,6 +1,6 @@
 import type { AgentTask } from "@delegora/core/types";
 import { providerDisplayName } from "@delegora/core/runtimes";
-import { useT } from "../../i18n";
+import { useLocale, useT } from "../../i18n";
 import { formatSpend, type TaskUsageSummary } from "../../runtimes/utils";
 import { stripMentionMarkdown } from "../utils/strip-mention-markdown";
 
@@ -87,8 +87,24 @@ export function plainTriggerSummary(raw: string, imageLabel: string): string {
     .trim();
 }
 
-export function useStatusLabel(status: AgentTask["status"]): string {
+/**
+ * When a deferred run becomes claimable, as a clock time on the same day or a
+ * date and time otherwise (a weekly limit can hold a run for days). "" when the
+ * run has no fire time.
+ */
+export function formatDeferredRunTime(fireAt: string | null | undefined, locale: string, now: Date = new Date()): string {
+  if (!fireAt) return "";
+  const at = new Date(fireAt);
+  if (Number.isNaN(at.getTime())) return "";
+  if (at.toDateString() === now.toDateString()) {
+    return at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  }
+  return at.toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+export function useStatusLabel(status: AgentTask["status"], fireAt?: string | null): string {
   const { t } = useT("issues");
+  const locale = useLocale();
   switch (status) {
     case "queued": return t(($) => $.execution_log.status_queued);
     case "dispatched": return t(($) => $.execution_log.status_dispatched);
@@ -98,6 +114,12 @@ export function useStatusLabel(status: AgentTask["status"]): string {
     case "completed": return t(($) => $.execution_log.status_completed);
     case "failed": return t(($) => $.execution_log.status_failed);
     case "cancelled": return t(($) => $.execution_log.status_cancelled);
+    case "deferred": {
+      const time = formatDeferredRunTime(fireAt, locale);
+      return time
+        ? t(($) => $.execution_log.status_deferred_until, { time })
+        : t(($) => $.execution_log.status_deferred);
+    }
     default: return status;
   }
 }

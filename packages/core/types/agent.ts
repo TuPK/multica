@@ -350,6 +350,8 @@ export interface AgentTask {
   dispatched_at: string | null;
   started_at: string | null;
   completed_at: string | null;
+  /** When a deferred run (an automatic retry waiting out a usage limit) becomes claimable. */
+  fire_at?: string | null;
   /** Set once an admin has cleared this run's log; absent otherwise. */
   transcript_purged_at?: string | null;
   transcript_purged_by?: string;

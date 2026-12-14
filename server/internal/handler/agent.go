@@ -482,6 +482,7 @@ type AgentTaskResponse struct {
 	DispatchedAt       *string                  `json:"dispatched_at"`
 	StartedAt          *string                  `json:"started_at"`
 	CompletedAt        *string                  `json:"completed_at"`
+	FireAt             *string                  `json:"fire_at"` // when a deferred run (an automatic retry waiting out a usage limit) becomes claimable
 	TranscriptPurgedAt *string                  `json:"transcript_purged_at,omitempty"`
 	TranscriptPurgedBy string                   `json:"transcript_purged_by,omitempty"`
 	Result             any                      `json:"result"`
@@ -999,6 +1000,7 @@ func taskToResponse(t db.AgentTaskQueue, workspaceID string) AgentTaskResponse {
 		Priority:               t.Priority,
 		DispatchedAt:           timestampToPtr(t.DispatchedAt),
 		StartedAt:              timestampToPtr(t.StartedAt),
+		FireAt:                 timestampToPtr(t.FireAt),
 		CompletedAt:            timestampToPtr(t.CompletedAt),
 		TranscriptPurgedAt:     timestampToPtr(t.TranscriptPurgedAt),
 		TranscriptPurgedBy:     uuidToString(t.TranscriptPurgedBy),

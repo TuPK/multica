@@ -903,6 +903,8 @@
     "status_completed": "완료됨",
     "status_failed": "실패함",
     "status_cancelled": "취소됨",
+    "status_deferred": "재시도 대기 중",
+    "status_deferred_until": "{{time}}에 재시도",
     "attribution": {
       "on_behalf_of": "{{name}} 님을 대신하여",
       "someone": "어떤 멤버",

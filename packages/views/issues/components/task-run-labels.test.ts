@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { plainTriggerSummary } from "./task-run-labels";
+import { formatDeferredRunTime, plainTriggerSummary } from "./task-run-labels";
 
 const IMAGE = "[Image]";
 
@@ -43,5 +43,26 @@ describe("plainTriggerSummary", () => {
 
   it("collapses whitespace into one line", () => {
     expect(plainTriggerSummary("  first   line\n\nsecond ", IMAGE)).toBe("first line second");
+  });
+});
+
+describe("formatDeferredRunTime", () => {
+  const now = new Date("2026-12-14T02:00:00Z");
+
+  it("is empty when the run has no fire time or the time is unreadable", () => {
+    expect(formatDeferredRunTime(null, "en-US", now)).toBe("");
+    expect(formatDeferredRunTime(undefined, "en-US", now)).toBe("");
+    expect(formatDeferredRunTime("not a date", "en-US", now)).toBe("");
+  });
+
+  it("shows only the clock time when the run resumes later today", () => {
+    const text = formatDeferredRunTime("2026-12-14T09:52:00Z", "en-US", now);
+    expect(text).not.toBe("");
+    expect(text).not.toMatch(/Dec/);
+  });
+
+  it("shows the date as well when the run resumes on another day", () => {
+    const text = formatDeferredRunTime("2026-12-20T09:52:00Z", "en-US", now);
+    expect(text).toMatch(/Dec/);
   });
 });

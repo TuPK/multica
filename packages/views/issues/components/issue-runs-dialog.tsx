@@ -643,7 +643,7 @@ function RunHoverCard({ run, parts }: { run: TimelineRun; parts: boolean }) {
   const partLabel = useCostPartLabel();
   const { getActorName } = useActorName();
   const trigger = useTriggerText(run.task);
-  const status = useStatusLabel(run.task.status);
+  const status = useStatusLabel(run.task.status, run.task.fire_at);
   const locale = useLocale();
   const when = new Intl.DateTimeFormat(locale, {
     month: "short",

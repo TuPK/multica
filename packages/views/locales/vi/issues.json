@@ -903,6 +903,8 @@
     "status_completed": "Đã hoàn thành",
     "status_failed": "Thất bại",
     "status_cancelled": "Đã hủy",
+    "status_deferred": "Chờ chạy lại",
+    "status_deferred_until": "Chạy lại lúc {{time}}",
     "attribution": {
       "on_behalf_of": "Thay mặt {{name}}",
       "someone": "ai đó",

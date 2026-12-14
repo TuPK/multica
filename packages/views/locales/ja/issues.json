@@ -903,6 +903,8 @@
     "status_completed": "完了",
     "status_failed": "失敗",
     "status_cancelled": "キャンセル済み",
+    "status_deferred": "再試行待ち",
+    "status_deferred_until": "{{time}} に再試行",
     "attribution": {
       "on_behalf_of": "{{name}} の代理として",
       "someone": "あるメンバー",

@@ -940,6 +940,8 @@
     "status_completed": "Terminée",
     "status_failed": "En échec",
     "status_cancelled": "Annulée",
+    "status_deferred": "En attente de reprise",
+    "status_deferred_until": "Reprise le {{time}}",
     "attribution": {
       "on_behalf_of": "Au nom de {{name}}",
       "someone": "quelqu'un",

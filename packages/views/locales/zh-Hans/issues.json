@@ -903,6 +903,8 @@
     "status_completed": "已完成",
     "status_failed": "失败",
     "status_cancelled": "已取消",
+    "status_deferred": "等待重试",
+    "status_deferred_until": "{{time}} 重试",
     "attribution": {
       "on_behalf_of": "代表 {{name}}",
       "someone": "某位成员",

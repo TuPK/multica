@@ -947,6 +947,8 @@
     "status_completed": "Concluída",
     "status_failed": "Falhou",
     "status_cancelled": "Cancelada",
+    "status_deferred": "Aguardando nova tentativa",
+    "status_deferred_until": "Nova tentativa em {{time}}",
     "attribution": {
       "on_behalf_of": "Em nome de {{name}}",
       "someone": "alguém",
