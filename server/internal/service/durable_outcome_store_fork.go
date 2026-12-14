@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/dbid"
 	"github.com/TuPK/multica/server/pkg/featureflag"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // ErrOutcomesOff: a write that needs durable_outcomes was asked while the flag is off.
@@ -51,9 +51,6 @@ type OutcomeService struct {
 	// TrackRecords gives a new outcome its verification mode (A6). Nil reads the track
 	// record through Queries.
 	TrackRecords *TrackRecordService
-	// Lessons writes what a fail or partial teaches into the knowledge base, at once. Nil
-	// writes none.
-	Lessons LessonRecorder
 	// testApplyErr is a test-only seam to inject a deterministic apply error for a transition.
 	testApplyErr func(r db.ListIssueTransitionsAfterCursorRow) error
 }
@@ -545,18 +542,16 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 		if err := s.postSettledNote(ctx, q, o, v, notMet); err != nil {
 			return 0, err
 		}
+		// The lesson is counted in this transaction, so it settles with the verdict. Its base
+		// entry is published later by the lesson pass, never here.
+		if o.AgentID.Valid {
+			s.countLessonInSavepoint(ctx, tx, o, v, notMet)
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, fmt.Errorf("commit settle: %w", err)
 	}
 	pending.publish()
-	if n == 1 && s.Lessons != nil && (v.Verdict == "fail" || v.Verdict == "partial") {
-		// The lesson is written after the verdict commits. A failure is logged, not returned,
-		// because the verdict stands either way.
-		if err := s.writeLesson(ctx, o, v.Verdict, notMet); err != nil {
-			slog.Warn("lesson: outcome settled", "outcome_id", util.UUIDToString(o.ID), "error", err)
-		}
-	}
 	return int(n), nil
 }
 
@@ -677,25 +672,77 @@ func latestCompletedAgent(ctx context.Context, q *db.Queries, issueID pgtype.UUI
 	return doer, nil
 }
 
-// writeLesson records what a settled fail or partial taught, under the agent that did the work.
-// An outcome with no agent (a member's) has no seat to learn it, so it writes nothing.
-func (s *OutcomeService) writeLesson(ctx context.Context, o db.WorkOutcome, verdict string, notMet []string) error {
-	if !o.AgentID.Valid {
-		return nil
-	}
-	issue, err := s.Queries.GetIssue(ctx, o.IssueID)
+// countLessonInSavepoint counts the lesson inside a savepoint of the settling transaction. A failure
+// to record a lesson is logged and rolled back to the savepoint, so it can never abort the verdict.
+func (s *OutcomeService) countLessonInSavepoint(ctx context.Context, tx pgx.Tx, o db.WorkOutcome, v VerdictResult, notMet []string) {
+	sp, err := tx.Begin(ctx)
 	if err != nil {
-		return fmt.Errorf("load issue of settled outcome: %w", err)
+		slog.Warn("lesson: savepoint", "outcome_id", util.UUIDToString(o.ID), "error", err)
+		return
 	}
-	return s.Lessons.WriteAgentLesson(ctx, o.WorkspaceID, AgentLesson{
+	lq := db.New(sp)
+	lesson, err := s.lessonFor(ctx, lq, o, v, notMet)
+	if err == nil {
+		err = recordAgentLesson(ctx, lq, lesson)
+	}
+	if err != nil {
+		if rerr := sp.Rollback(ctx); rerr != nil {
+			slog.Warn("lesson: rollback", "outcome_id", util.UUIDToString(o.ID), "error", rerr)
+		}
+		slog.Warn("lesson: not recorded, verdict stands", "outcome_id", util.UUIDToString(o.ID), "error", err)
+		return
+	}
+	if err := sp.Commit(ctx); err != nil {
+		slog.Warn("lesson: commit savepoint", "outcome_id", util.UUIDToString(o.ID), "error", err)
+	}
+}
+
+// lessonFor gathers what a lesson records about a settled fail or partial: the issue, the agent's name,
+// and each criterion that was not met with the verifier's note. It reads inside the settling transaction.
+func (s *OutcomeService) lessonFor(ctx context.Context, q *db.Queries, o db.WorkOutcome, v VerdictResult, notMet []string) (AgentLesson, error) {
+	issue, err := q.GetIssue(ctx, o.IssueID)
+	if err != nil {
+		return AgentLesson{}, fmt.Errorf("load issue of settled outcome: %w", err)
+	}
+	var agentName string
+	if agent, err := q.GetAgent(ctx, o.AgentID); err == nil {
+		agentName = agent.Name
+	}
+	criteria, err := q.ListIssueAcceptanceCriteria(ctx, db.ListIssueAcceptanceCriteriaParams{WorkspaceID: o.WorkspaceID, IssueID: o.IssueID})
+	if err != nil {
+		return AgentLesson{}, fmt.Errorf("list criteria for lesson: %w", err)
+	}
+	text := make(map[string]string, len(criteria))
+	for _, c := range criteria {
+		text[util.UUIDToString(c.ID)] = c.Text
+	}
+	latest, err := q.ListLatestCriterionVerifications(ctx, o.ID)
+	if err != nil {
+		return AgentLesson{}, fmt.Errorf("list checks for lesson: %w", err)
+	}
+	var misses []LessonMiss
+	for _, check := range latest {
+		if check.Result != "fail" && check.Result != "partial" {
+			continue
+		}
+		criterion := text[util.UUIDToString(check.CriterionID)]
+		if criterion == "" {
+			continue
+		}
+		misses = append(misses, LessonMiss{Criterion: criterion, Note: check.Note})
+	}
+	return AgentLesson{
 		WorkspaceID:  o.WorkspaceID,
 		AgentID:      o.AgentID,
+		AgentName:    agentName,
 		OutcomeID:    o.ID,
 		IssueTitle:   issue.Title,
+		Situation:    clipRunes(issue.Description.String, lessonSituationRunes),
 		WorkClass:    o.WorkClass,
-		Verdict:      verdict,
-		FailCause:    o.FailCause,
+		Verdict:      v.Verdict,
+		FailCause:    v.FailCause,
 		FailedChecks: notMet,
+		Misses:       misses,
 		SettledAt:    s.now(),
-	})
+	}, nil
 }

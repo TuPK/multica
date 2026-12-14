@@ -19,7 +19,7 @@ func registerDurableWiring(schedulerMgr *scheduler.Manager, queries *db.Queries,
 	durableChecks := &service.VerificationService{Queries: queries, TxStarter: pool, Tasks: taskSvc, Jury: durableJury, Flags: flags}
 	trackRecords := &service.TrackRecordService{Queries: queries, TxStarter: pool, Flags: flags}
 	durableDossier := &service.DossierService{Queries: queries, TxStarter: pool, Issues: h.IssueService, Flags: flags}
-	durableOutcomes := &service.OutcomeService{Queries: queries, TxStarter: pool, Flags: flags, Verification: durableChecks, TrackRecords: trackRecords, Lessons: h.Knowledge}
+	durableOutcomes := &service.OutcomeService{Queries: queries, TxStarter: pool, Flags: flags, Verification: durableChecks, TrackRecords: trackRecords}
 	if err := schedulerMgr.Register(scheduler.DurableOutcomeJob(durableOutcomes)); err != nil {
 		slog.Error("scheduler: register durable outcome", "error", err)
 	}

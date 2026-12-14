@@ -18,31 +18,42 @@ import (
 	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
-// Lessons (durable spec 9.2, as revised): when a settled outcome of an agent fails or is partly
-// met, the lesson goes straight into the knowledge base, published at once. No issue is filed and
-// no task waits to write it. One entry is written per agent and kind of failure, so a failure that
-// repeats does not fill the base with copies; the entry is found later by the same retrieval that
-// serves every issue run.
+// Lessons (durable spec 9.2, as revised). When a settled outcome of an agent fails or is partly met,
+// the lesson is recorded in the same transaction that settles it: a row counts the kind of failure for
+// the agent, and the row keeps what a reader needs. A background pass then publishes the lesson to the
+// lessons base, so no request waits on the knowledge sidecar and no issue waits on a lesson. One base
+// entry is made per kind of failure, whichever agent hit it, so the squad shares one entry.
 
 // LessonsKnowledgeKey is the base that holds what agents learned from work that did not pass.
 const LessonsKnowledgeKey = "lessons"
+
+// LessonKindKey is the knowledge kind of a lesson entry: its headings say what to do instead first,
+// because a run reads only the opening of a passage.
+const LessonKindKey = "agent_lesson"
+
+// lessonSituationRunes caps the issue description kept in a lesson.
+const lessonSituationRunes = 600
 
 // AgentLesson is one failed or partly met outcome, as the lesson records it.
 type AgentLesson struct {
 	WorkspaceID  pgtype.UUID
 	AgentID      pgtype.UUID
+	AgentName    string
 	OutcomeID    pgtype.UUID
 	IssueTitle   string
+	Situation    string
 	WorkClass    string
 	Verdict      string
 	FailCause    string
 	FailedChecks []string
+	Misses       []LessonMiss
 	SettledAt    time.Time
 }
 
-// LessonRecorder writes lessons. OutcomeService calls it after a settled verdict commits.
-type LessonRecorder interface {
-	WriteAgentLesson(ctx context.Context, ws pgtype.UUID, lesson AgentLesson) error
+// LessonMiss is one acceptance criterion that was not met, with the verifier's note on why.
+type LessonMiss struct {
+	Criterion string
+	Note      string
 }
 
 // Pattern is the kind of failure a lesson is about: the kind of work, the verdict, the cause and the
@@ -53,70 +64,99 @@ func (l AgentLesson) Pattern() string {
 	return strings.Join([]string{l.WorkClass, l.Verdict, l.FailCause, strings.Join(checks, "\n")}, "\x1f")
 }
 
-// LessonIdempotencyKey is the key of an agent's lesson for one pattern.
-func LessonIdempotencyKey(agentID pgtype.UUID, pattern string) string {
-	return "lesson:" + util.UUIDToString(agentID) + ":" + patternHash(pattern)[:16]
+// PatternKey is the stored key of a pattern: the hex SHA-256 of the pattern text.
+func (l AgentLesson) PatternKey() string {
+	return patternHash(l.Pattern())
 }
 
-// patternHash is the stored key of a pattern: the hex SHA-256 of the pattern text.
 func patternHash(pattern string) string {
 	sum := sha256.Sum256([]byte(pattern))
 	return hex.EncodeToString(sum[:])
 }
 
-// Markdown renders the lesson the way it is stored and retrieved.
+// LessonIdempotencyKey is the base entry's key for a kind of failure. It is shared by the squad, so it
+// holds no agent.
+func LessonIdempotencyKey(patternKey string) string {
+	return "lesson:" + patternKey[:16]
+}
+
+// Markdown renders the lesson. The first section is what to do instead, because a run reads the
+// first few hundred characters of a passage.
 func (l AgentLesson) Markdown() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Lesson: %s\n\n", l.IssueTitle)
+	b.WriteString("## What to do instead\n\n")
+	if len(l.Misses) == 0 && len(l.FailedChecks) == 0 {
+		b.WriteString("- Check every acceptance criterion of the issue before reporting it done.\n")
+	}
+	for _, m := range l.Misses {
+		fmt.Fprintf(&b, "- Before reporting done, meet: %s\n", m.Criterion)
+		if m.Note != "" {
+			fmt.Fprintf(&b, "  Verifier said: %s\n", m.Note)
+		}
+	}
+	for _, c := range l.FailedChecks {
+		if !lessonHasMiss(l.Misses, c) {
+			fmt.Fprintf(&b, "- Before reporting done, meet: %s\n", c)
+		}
+	}
+	b.WriteString("\n## Situation\n\n")
+	fmt.Fprintf(&b, "- Issue: %s\n", l.IssueTitle)
 	fmt.Fprintf(&b, "- Kind of work: %s\n", l.WorkClass)
+	if l.AgentName != "" {
+		fmt.Fprintf(&b, "- Done by: %s\n", l.AgentName)
+	}
+	fmt.Fprintf(&b, "- Settled: %s\n", l.SettledAt.UTC().Format("2006-01-02"))
+	if l.Situation != "" {
+		fmt.Fprintf(&b, "\n%s\n", l.Situation)
+	}
+	b.WriteString("\n## What failed\n\n")
 	fmt.Fprintf(&b, "- Verdict: %s\n", l.Verdict)
 	if l.FailCause != "" {
 		fmt.Fprintf(&b, "- Cause: %s\n", l.FailCause)
 	}
-	fmt.Fprintf(&b, "- Date: %s\n", l.SettledAt.UTC().Format("2006-01-02"))
-	b.WriteString("\n## Record\n\n")
-	if len(l.FailedChecks) == 0 {
-		b.WriteString("No acceptance check was met.\n")
-	} else {
-		b.WriteString("Checks not met:\n\n")
-		for _, c := range l.FailedChecks {
-			fmt.Fprintf(&b, "- %s\n", c)
-		}
-	}
 	b.WriteString("\n## Applies to\n\n")
-	fmt.Fprintf(&b, "Work of the kind %q. Before starting such work, check each listed item above is covered.\n", l.WorkClass)
+	fmt.Fprintf(&b, "Work of the kind %q. Read this before starting such work.\n", l.WorkClass)
 	return b.String()
 }
 
-// WriteAgentLesson records a failed or partly met outcome. The lesson goes to the lessons base first,
-// then the kind of failure is counted for the agent. The base write is idempotent, so a repeat returns
-// the first entry and only the count moves.
-func (s *KnowledgeService) WriteAgentLesson(ctx context.Context, ws pgtype.UUID, lesson AgentLesson) error {
-	if s == nil {
-		return nil
+func lessonHasMiss(misses []LessonMiss, criterion string) bool {
+	for _, m := range misses {
+		if m.Criterion == criterion {
+			return true
+		}
 	}
-	in := KnowledgeDocumentInput{
-		KB:             LessonsKnowledgeKey,
-		Title:          clipRunes("Lesson: "+lesson.IssueTitle, knowledgeMaxTitle),
-		Content:        lesson.Markdown(),
-		Publish:        true,
-		SourceType:     "outcome",
-		SourceID:       lesson.OutcomeID,
-		IdempotencyKey: LessonIdempotencyKey(lesson.AgentID, lesson.Pattern()),
+	return false
+}
+
+// recordAgentLesson counts a failure of an agent inside the transaction that settles it. It writes no
+// knowledge: the publish pass does that later, so settling never waits on the sidecar.
+func recordAgentLesson(ctx context.Context, q *db.Queries, lesson AgentLesson) error {
+	checks := lesson.FailedChecks
+	if checks == nil {
+		checks = []string{}
 	}
-	if err := s.writeLessonDoc(ctx, ws, in); err != nil {
-		return err
+	misses := make([]string, 0, len(lesson.Misses))
+	for _, m := range lesson.Misses {
+		line := "- " + m.Criterion
+		if m.Note != "" {
+			line += " (verifier: " + m.Note + ")"
+		}
+		misses = append(misses, line)
 	}
-	_, err := s.Queries.UpsertAgentLessonOccurrence(ctx, db.UpsertAgentLessonOccurrenceParams{
+	_, err := q.UpsertAgentLessonOccurrence(ctx, db.UpsertAgentLessonOccurrenceParams{
 		ID:           dbid.NewV7(),
-		WorkspaceID:  ws,
+		WorkspaceID:  lesson.WorkspaceID,
 		AgentID:      lesson.AgentID,
-		PatternKey:   patternHash(lesson.Pattern()),
+		AgentName:    clipRunes(lesson.AgentName, 200),
+		PatternKey:   lesson.PatternKey(),
 		WorkClass:    lesson.WorkClass,
 		Verdict:      lesson.Verdict,
 		FailCause:    lesson.FailCause,
-		FailedChecks: lesson.FailedChecks,
+		FailedChecks: checks,
 		Title:        clipRunes(lesson.IssueTitle, 200),
+		Situation:    clipRunes(lesson.Situation, 2000),
+		Misses:       clipRunes(strings.Join(misses, "\n"), 8000),
 		OutcomeID:    lesson.OutcomeID,
 	})
 	if err != nil {
@@ -125,22 +165,97 @@ func (s *KnowledgeService) WriteAgentLesson(ctx context.Context, ws pgtype.UUID,
 	return nil
 }
 
+// PublishPendingLessons writes the lessons that have no base entry yet, oldest first, and marks each
+// one published. A failed write is logged and left for the next pass. It returns how many it published.
+func (s *KnowledgeService) PublishPendingLessons(ctx context.Context, limit int32) (int, error) {
+	if s == nil {
+		return 0, nil
+	}
+	rows, err := s.Queries.ListUnpublishedAgentLessons(ctx, limit)
+	if err != nil {
+		return 0, fmt.Errorf("list unpublished lessons: %w", err)
+	}
+	published := 0
+	for _, r := range rows {
+		lesson := AgentLesson{
+			WorkspaceID:  r.WorkspaceID,
+			AgentID:      r.AgentID,
+			AgentName:    r.AgentName,
+			OutcomeID:    r.LastOutcomeID,
+			IssueTitle:   r.Title,
+			Situation:    r.Situation,
+			WorkClass:    r.WorkClass,
+			Verdict:      r.Verdict,
+			FailCause:    r.FailCause,
+			FailedChecks: r.FailedChecks,
+			Misses:       parseLessonMisses(r.Misses),
+			SettledAt:    r.FirstSeenAt.Time,
+		}
+		in := KnowledgeDocumentInput{
+			KB:             LessonsKnowledgeKey,
+			Kind:           LessonKindKey,
+			Title:          clipRunes("Lesson ("+r.WorkClass+"): "+r.Title, knowledgeMaxTitle),
+			Content:        lesson.Markdown(),
+			Publish:        true,
+			SourceType:     "outcome",
+			SourceID:       r.LastOutcomeID,
+			IdempotencyKey: LessonIdempotencyKey(r.PatternKey),
+		}
+		if err := s.writeLessonDoc(ctx, r.WorkspaceID, in); err != nil {
+			slog.Warn("lesson: publish failed, retried next pass", "lesson_id", util.UUIDToString(r.ID), "error", err)
+			continue
+		}
+		if err := s.Queries.MarkAgentLessonPublished(ctx, db.MarkAgentLessonPublishedParams{
+			WorkspaceID: r.WorkspaceID, ID: r.ID,
+		}); err != nil {
+			return published, fmt.Errorf("mark lesson published: %w", err)
+		}
+		published++
+	}
+	return published, nil
+}
+
+// parseLessonMisses reads the stored misses back: one line per criterion, with the verifier's note in
+// brackets. A criterion's text never holds the note marker, so the split is exact.
+func parseLessonMisses(stored string) []LessonMiss {
+	var out []LessonMiss
+	for _, line := range strings.Split(stored, "\n") {
+		line = strings.TrimPrefix(line, "- ")
+		if line == "" {
+			continue
+		}
+		m := LessonMiss{Criterion: line}
+		if i := strings.LastIndex(line, " (verifier: "); i >= 0 && strings.HasSuffix(line, ")") {
+			m = LessonMiss{Criterion: line[:i], Note: strings.TrimSuffix(line[i+len(" (verifier: "):], ")")}
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
 // WriteRetroLesson publishes what a retrospective found to the lessons base at once. The entry is keyed
 // by the retrospective's issue, so one retrospective writes one entry.
 func (s *KnowledgeService) WriteRetroLesson(ctx context.Context, ws, retroIssue pgtype.UUID, name string, evidence []string) error {
 	if s == nil {
 		return nil
 	}
-	var b strings.Builder
-	fmt.Fprintf(&b, "# Retrospective: %s\n\n", name)
-	b.WriteString("What the retrospective found:\n\n")
+	var what strings.Builder
 	for _, line := range evidence {
-		fmt.Fprintf(&b, "- %s\n", line)
+		fmt.Fprintf(&what, "- %s\n", line)
 	}
+	content := fmt.Sprintf("# Lesson: retrospective of %s\n\n", name) +
+		"## What to do instead\n\n" +
+		"- Follow the actions the retrospective issue for " + name + " agreed on.\n\n" +
+		"## Situation\n\n" +
+		"- Retrospective: " + name + "\n\n" +
+		"## What failed\n\n" + what.String() + "\n" +
+		"## Applies to\n\n" +
+		"Work of the kind the retrospective names.\n"
 	return s.writeLessonDoc(ctx, ws, KnowledgeDocumentInput{
 		KB:             LessonsKnowledgeKey,
-		Title:          clipRunes("Retrospective: "+name, knowledgeMaxTitle),
-		Content:        b.String(),
+		Kind:           LessonKindKey,
+		Title:          clipRunes("Lesson (retrospective): "+name, knowledgeMaxTitle),
+		Content:        content,
 		Publish:        true,
 		SourceType:     "retro",
 		SourceID:       retroIssue,
@@ -159,11 +274,11 @@ func (s *RetroService) recordRetroLesson(ctx context.Context, ws, retroIssue pgt
 	}
 }
 
-// writeLessonDoc publishes one lesson document. A workspace whose lessons base does not exist yet gets
-// its default bases first, once.
+// writeLessonDoc publishes one lesson document. A workspace whose lessons base or kind does not exist
+// yet is provisioned once, then the write is retried.
 func (s *KnowledgeService) writeLessonDoc(ctx context.Context, ws pgtype.UUID, in KnowledgeDocumentInput) error {
 	err := s.writeSystem(ctx, ws, in)
-	if errors.Is(err, ErrKnowledgeBaseNotFound) {
+	if errors.Is(err, ErrKnowledgeBaseNotFound) || errors.Is(err, ErrKnowledgeKindNotFound) {
 		if berr := s.backfillTaxonomy(ctx, ws); berr != nil {
 			return fmt.Errorf("provision lessons base: %w", berr)
 		}

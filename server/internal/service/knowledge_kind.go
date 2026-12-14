@@ -76,6 +76,9 @@ var defaultKnowledgeKinds = []defaultKnowledgeKind{
 	{"metrics_report", "Metrics report", KnowledgeVentureBaseKey, 0, []string{"Period", "Metrics", "Commentary"}},
 	{"retrospective", "Retrospective", KnowledgeVentureBaseKey, 0, []string{"What happened", "What we learned", "Actions"}},
 	{"postmortem", "Postmortem", "engineering", 0, []string{"Summary", "Timeline", "Root cause", "Actions"}},
+	// A lesson from failed work, written by the system from the verifier's notes. Its first heading is
+	// what to do instead, because a run reads only the opening of a passage.
+	{LessonKindKey, "Agent lesson", LessonsKnowledgeKey, 180, []string{"What to do instead", "Situation", "What failed", "Applies to"}},
 	{"decision_record", "Decision record", "decisions", 0, []string{"Decision", "Context"}},
 	{"brief_archive", "Brief archive", "decisions", 0, []string{"Headline", "Decisions"}},
 	{"policy", "Policy", "company", 365, []string{"Scope", "Rule", "Owner"}},

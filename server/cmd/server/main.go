@@ -1082,6 +1082,9 @@ func main() {
 		}
 	}
 	// The repo-docs sync (plan 10.12) runs for workspaces that enabled it.
+	if err := schedulerMgr.Register(scheduler.LessonPublishJob(h.Knowledge)); err != nil {
+		slog.Error("scheduler: register lesson publish job", "error", err)
+	}
 	if err := schedulerMgr.Register(scheduler.KnowledgeRepoDocsJob(h.Knowledge)); err != nil {
 		slog.Error("scheduler: register knowledge repo docs job", "error", err)
 	}

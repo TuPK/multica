@@ -143,3 +143,35 @@ func TestKnowledgeIssueContextIsEmptyBeforeEnabling(t *testing.T) {
 		t.Fatalf("a workspace without knowledge must add nothing: %+v", hits)
 	}
 }
+
+// A lesson gets its own slots: a crowd of general passages cannot push out the lesson a run needs, and
+// the lessons cannot push out the general passages either.
+func TestSelectIssueContextReservesSlotsForLessons(t *testing.T) {
+	var hits []KnowledgeHitView
+	for i := range 5 {
+		hits = append(hits, KnowledgeHitView{Title: "general", KnowledgeBase: "product", Score: 0.9 - float64(i)*0.01})
+	}
+	for i := range 3 {
+		hits = append(hits, KnowledgeHitView{Title: "lesson", KnowledgeBase: LessonsKnowledgeKey, Score: 0.6 - float64(i)*0.01})
+	}
+	got := selectIssueContext(hits)
+	var general, lessons int
+	for _, h := range got {
+		if h.KnowledgeBase == LessonsKnowledgeKey {
+			lessons++
+		} else {
+			general++
+		}
+	}
+	if general != knowledgeIssueContextLimit || lessons != knowledgeIssueLessonLimit {
+		t.Fatalf("general %d lessons %d, want %d and %d", general, lessons, knowledgeIssueContextLimit, knowledgeIssueLessonLimit)
+	}
+}
+
+// A lesson below the score floor is not attached, the same as any other passage.
+func TestSelectIssueContextDropsWeakLessons(t *testing.T) {
+	got := selectIssueContext([]KnowledgeHitView{{Title: "lesson", KnowledgeBase: LessonsKnowledgeKey, Score: 0.3}})
+	if len(got) != 0 {
+		t.Fatalf("weak lesson attached: %+v", got)
+	}
+}

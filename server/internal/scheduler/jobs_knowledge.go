@@ -107,3 +107,37 @@ func KnowledgeAutoEnableJob(runner KnowledgeAutoEnableRunner) JobSpec {
 		},
 	}
 }
+
+// JobNameLessonPublish publishes the lessons that settled outcomes recorded into the lessons base.
+const JobNameLessonPublish = "lesson_publish"
+
+// LessonPublishRunner publishes the lessons that have no base entry yet.
+type LessonPublishRunner interface {
+	PublishPendingLessons(ctx context.Context, limit int32) (int, error)
+}
+
+// LessonPublishJob returns the pass that publishes lessons every few minutes. It runs off the
+// settlement path, so a slow knowledge sidecar delays only the lesson, never a verdict or an issue.
+// A lesson that fails to publish stays pending and the next pass retries it.
+func LessonPublishJob(runner LessonPublishRunner) JobSpec {
+	return JobSpec{
+		Name:              JobNameLessonPublish,
+		Cadence:           3 * time.Minute,
+		CatchUpMode:       CatchUpLatestOnly,
+		CatchUpWindow:     3 * time.Minute,
+		RunTimeout:        10 * time.Minute,
+		StaleTimeout:      15 * time.Minute,
+		HeartbeatInterval: 30 * time.Second,
+		AllowStaleReentry: true,
+		MaxAttempts:       2,
+		RetryBackoff:      []time.Duration{time.Minute},
+		Scopes:            StaticScopes(ScopeGlobal),
+		Handler: func(ctx context.Context, _ HandlerInput) (HandlerResult, error) {
+			n, err := runner.PublishPendingLessons(ctx, lessonPublishBatchSize)
+			return HandlerResult{RowsAffected: int64(n)}, err
+		},
+	}
+}
+
+// lessonPublishBatchSize bounds one pass of the lesson publish job.
+const lessonPublishBatchSize = 50

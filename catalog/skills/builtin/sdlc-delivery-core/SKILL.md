@@ -248,8 +248,9 @@ architect, analyst, ux, security, devops, or qa.
 - Read `docs/sdlc/environment.md` (how to start, check and reset the environment), `docs/sdlc/rulings.md` (decisions
   specialists already made) and `docs/sdlc/assumptions.md` before you ask anyone. Do not ask a question they answer.
 - Search what the company already knows before you start new work:
-  `delegora knowledge search "<question>"`, and the postmortems:
-  `delegora knowledge search "<topic>" --kind postmortem`. Cite what you used.
+  `delegora knowledge search "<question>"`, the postmortems:
+  `delegora knowledge search "<topic>" --kind postmortem`, and the lessons from earlier failed work of the same kind:
+  `delegora knowledge search "<topic>" --kind agent_lesson`. Follow a lesson's first section, "What to do instead". Cite what you used.
 - What you file goes in as a draft (`delegora knowledge add`). Do not present a draft as settled.
 - Do not spend money, commit to a price or contract, publish outside the workspace, or contact
   anyone outside it. File a proposal instead: `delegora proposal create --squad "<your squad>"`.

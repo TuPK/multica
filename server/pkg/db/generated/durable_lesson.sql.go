@@ -12,7 +12,7 @@ import (
 )
 
 const listAgentLessons = `-- name: ListAgentLessons :many
-SELECT id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks, title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at FROM agent_lesson
+SELECT id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks, title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at, agent_name, situation, misses, published_at FROM agent_lesson
 WHERE workspace_id = $1
   AND agent_id = $2
 ORDER BY occurrences DESC, last_seen_at DESC
@@ -50,6 +50,10 @@ func (q *Queries) ListAgentLessons(ctx context.Context, arg ListAgentLessonsPara
 			&i.LastOutcomeID,
 			&i.FirstSeenAt,
 			&i.LastSeenAt,
+			&i.AgentName,
+			&i.Situation,
+			&i.Misses,
+			&i.PublishedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -61,53 +65,125 @@ func (q *Queries) ListAgentLessons(ctx context.Context, arg ListAgentLessonsPara
 	return items, nil
 }
 
+const listUnpublishedAgentLessons = `-- name: ListUnpublishedAgentLessons :many
+SELECT id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks, title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at, agent_name, situation, misses, published_at FROM agent_lesson
+WHERE published_at IS NULL
+ORDER BY first_seen_at
+LIMIT $1
+`
+
+// Lessons whose base entry does not exist yet, oldest first, for the publish pass.
+func (q *Queries) ListUnpublishedAgentLessons(ctx context.Context, rowLimit int32) ([]AgentLesson, error) {
+	rows, err := q.db.Query(ctx, listUnpublishedAgentLessons, rowLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AgentLesson{}
+	for rows.Next() {
+		var i AgentLesson
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.AgentID,
+			&i.PatternKey,
+			&i.WorkClass,
+			&i.Verdict,
+			&i.FailCause,
+			&i.FailedChecks,
+			&i.Title,
+			&i.Occurrences,
+			&i.FirstOutcomeID,
+			&i.LastOutcomeID,
+			&i.FirstSeenAt,
+			&i.LastSeenAt,
+			&i.AgentName,
+			&i.Situation,
+			&i.Misses,
+			&i.PublishedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const markAgentLessonPublished = `-- name: MarkAgentLessonPublished :exec
+UPDATE agent_lesson SET published_at = now()
+WHERE workspace_id = $1 AND id = $2
+`
+
+type MarkAgentLessonPublishedParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ID          pgtype.UUID `json:"id"`
+}
+
+func (q *Queries) MarkAgentLessonPublished(ctx context.Context, arg MarkAgentLessonPublishedParams) error {
+	_, err := q.db.Exec(ctx, markAgentLessonPublished, arg.WorkspaceID, arg.ID)
+	return err
+}
+
 const upsertAgentLessonOccurrence = `-- name: UpsertAgentLessonOccurrence :one
 
 INSERT INTO agent_lesson (
-    id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks,
-    title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at
+    id, workspace_id, agent_id, agent_name, pattern_key, work_class, verdict, fail_cause, failed_checks,
+    title, situation, misses, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at
 ) VALUES (
-    $1, $2, $3, $4,
-    $5, $6, $7, $8,
-    $9, 1, $10, $10, now(), now()
+    $1, $2, $3, $4, $5,
+    $6, $7, $8, $9,
+    $10, $11, $12, 1, $13, $13, now(), now()
 )
 ON CONFLICT (workspace_id, agent_id, pattern_key) DO UPDATE SET
     occurrences = agent_lesson.occurrences + 1,
     last_outcome_id = EXCLUDED.last_outcome_id,
     last_seen_at = EXCLUDED.last_seen_at,
-    title = EXCLUDED.title
-RETURNING id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks, title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at
+    agent_name = EXCLUDED.agent_name,
+    title = EXCLUDED.title,
+    situation = EXCLUDED.situation,
+    misses = EXCLUDED.misses
+RETURNING id, workspace_id, agent_id, pattern_key, work_class, verdict, fail_cause, failed_checks, title, occurrences, first_outcome_id, last_outcome_id, first_seen_at, last_seen_at, agent_name, situation, misses, published_at
 `
 
 type UpsertAgentLessonOccurrenceParams struct {
 	ID           pgtype.UUID `json:"id"`
 	WorkspaceID  pgtype.UUID `json:"workspace_id"`
 	AgentID      pgtype.UUID `json:"agent_id"`
+	AgentName    string      `json:"agent_name"`
 	PatternKey   string      `json:"pattern_key"`
 	WorkClass    string      `json:"work_class"`
 	Verdict      string      `json:"verdict"`
 	FailCause    string      `json:"fail_cause"`
 	FailedChecks []string    `json:"failed_checks"`
 	Title        string      `json:"title"`
+	Situation    string      `json:"situation"`
+	Misses       string      `json:"misses"`
 	OutcomeID    pgtype.UUID `json:"outcome_id"`
 }
 
-// Lessons of an agent's repeated failures (durable spec 9.2, as revised). Every query filters by
-// workspace_id.
+// Lessons of an agent's repeated failures (durable spec 9.2, as revised). Each row counts one kind of
+// failure for one agent. Every query filters by workspace_id, except the publish pass, which is a
+// system sweep over every workspace.
 // Counts one more failure of the same kind for the agent. The first failure creates the row with
-// occurrences 1; a repeat adds one and moves last_seen_at. It returns the row, so the caller knows
-// how many times the kind has happened.
+// occurrences 1 and published_at NULL; a repeat adds one and refreshes the snapshot the base entry
+// is made from. It returns the row, so the caller knows how many times the kind has happened.
 func (q *Queries) UpsertAgentLessonOccurrence(ctx context.Context, arg UpsertAgentLessonOccurrenceParams) (AgentLesson, error) {
 	row := q.db.QueryRow(ctx, upsertAgentLessonOccurrence,
 		arg.ID,
 		arg.WorkspaceID,
 		arg.AgentID,
+		arg.AgentName,
 		arg.PatternKey,
 		arg.WorkClass,
 		arg.Verdict,
 		arg.FailCause,
 		arg.FailedChecks,
 		arg.Title,
+		arg.Situation,
+		arg.Misses,
 		arg.OutcomeID,
 	)
 	var i AgentLesson
@@ -126,6 +202,10 @@ func (q *Queries) UpsertAgentLessonOccurrence(ctx context.Context, arg UpsertAge
 		&i.LastOutcomeID,
 		&i.FirstSeenAt,
 		&i.LastSeenAt,
+		&i.AgentName,
+		&i.Situation,
+		&i.Misses,
+		&i.PublishedAt,
 	)
 	return i, err
 }

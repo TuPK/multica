@@ -153,6 +153,10 @@ type AgentLesson struct {
 	LastOutcomeID  pgtype.UUID        `json:"last_outcome_id"`
 	FirstSeenAt    pgtype.Timestamptz `json:"first_seen_at"`
 	LastSeenAt     pgtype.Timestamptz `json:"last_seen_at"`
+	AgentName      string             `json:"agent_name"`
+	Situation      string             `json:"situation"`
+	Misses         string             `json:"misses"`
+	PublishedAt    pgtype.Timestamptz `json:"published_at"`
 }
 
 type AgentMcpServer struct {

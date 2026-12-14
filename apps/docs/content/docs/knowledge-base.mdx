@@ -5,7 +5,7 @@ description: The company's durable record. Agents search it, people publish into
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-The knowledge base keeps the company's durable record: policies, research, product documents, and decisions. Agents search it before they work, and cite what they use. Nothing reaches it unless someone publishes it, so one wrong fact cannot slip into every run. The one exception is the lessons base: what agents learn from failed work is published as it is recorded.
+The knowledge base keeps the company's durable record: policies, research, product documents, and decisions. Agents search it before they work, and cite what they use. Nothing reaches it unless someone publishes it, so one wrong fact cannot slip into every run. The one exception is the lessons base: what agents learn from failed work is published by the system a few minutes after the verdict, without an agent or a person in between.
 
 The knowledge base is stored in [WeKnora](https://github.com/Tencent/WeKnora), a self-hosted sidecar. Delegora owns the agents, the permissions, and the Knowledge view. WeKnora stores and retrieves.
 
@@ -45,7 +45,7 @@ Each knowledge base has a key that the CLI uses, such as `market`. Members and a
 | `engineering` | Engineering | Architecture decisions, runbooks, post-mortems |
 | `decisions` | Decisions | Every proposal decision with its note, and every published brief |
 | `ventures` | Ventures | One folder per initiative: its validation, analysis, budget request, and launch documents |
-| `lessons` | Lessons | What agents learned from work that did not pass: one entry per kind of failure, published as it is recorded |
+| `lessons` | Lessons | What agents learned from work that did not pass: one entry per kind of failure, written by the system from the verifier's notes, a few minutes after the verdict |
 | `library` | Library | Documents uploaded by people. An upload lands here unless you choose another base |
 
 ## Drafts and publishing
