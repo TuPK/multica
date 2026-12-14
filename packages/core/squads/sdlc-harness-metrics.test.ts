@@ -266,7 +266,23 @@ describe("harness-metrics", () => {
       const res = metrics(dir, "--lint-report", file);
       expect(res.code).toBe(1);
       expect(res.out).toContain("does not list DEV-25");
-      expect(res.out).toContain("plan_ready while issues are not done");
+      expect(res.out).toContain("does not record DEV-25 as accepted");
+    });
+
+    it("refuses a plan_ready that waits for the boss to accept a stage_done row", () => {
+      const dir = dirOf(REQUEST);
+      const file = reportFile(dir, "Waiting for the boss to accept DEV-25 and DEV-26.\n| DEV-24 | done |\n| DEV-25 | stage_done |\n| DEV-26 | stage_done |\nplan_ready\n");
+      const res = metrics(dir, "--lint-report", file);
+      expect(res.code).toBe(1);
+      expect(res.out).toContain("does not record DEV-25 as accepted");
+    });
+
+    it("refuses a plan_ready while an open row is not stage_done", () => {
+      const dir = dirOf([{ id: "DEV-30", status: "blocked" }]);
+      const file = reportFile(dir, "Accepted DEV-30.\n| DEV-30 | blocked |\nplan_ready\n");
+      const res = metrics(dir, "--lint-report", file);
+      expect(res.code).toBe(1);
+      expect(res.out).toContain("DEV-30 is blocked");
     });
 
     it("passes a report with a generated table when every issue is done, even with the word every", () => {
@@ -279,6 +295,12 @@ describe("harness-metrics", () => {
     it("passes a plan_ready that records the accepted stage_done rows", () => {
       const dir = dirOf(REQUEST);
       const file = reportFile(dir, "Outcome: accepted DEV-25 and DEV-26 as stage_done.\n| DEV-24 | done |\n| DEV-25 | stage_done |\n| DEV-26 | stage_done |\nplan_ready\n");
+      expect(metrics(dir, "--lint-report", file).code).toBe(0);
+    });
+
+    it("passes a Vietnamese plan_ready that records each accepted stage_done row by id", () => {
+      const dir = dirOf(REQUEST);
+      const file = reportFile(dir, "Lead đã chấp nhận DEV-25 (PASS_WITH_CONDITIONS).\nLead đã chấp nhận DEV-26 (CONDITIONAL GO).\n| DEV-24 | done |\n| DEV-25 | stage_done |\n| DEV-26 | stage_done |\nplan_ready\n");
       expect(metrics(dir, "--lint-report", file).code).toBe(0);
     });
   });

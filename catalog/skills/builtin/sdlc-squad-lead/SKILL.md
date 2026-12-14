@@ -335,7 +335,7 @@ The final report states the number of verification records (one per reviewed com
 The issue list in the report is the output of `harness-metrics.mjs --parent <request> --status-table`, pasted as it is. Do not type
 it. Before you post, run `harness-metrics.mjs --parent <request> --lint-report <report file>`. The lint refuses a closing word
 ("every", "all", "has closed") while any row is not done, and a report that does not list an open row. Move the request to Plan ready
-only when every row is done, or when the report records each `stage_done` row the boss accepted, by id. Enforced by: the lint
+when every row is done, or when you accept each open row yourself. You may accept a row only when it is `stage_done` and its reviewer's verdict has no blocking finding (PASS, PASS_WITH_CONDITIONS, CONDITIONAL GO, or the equivalent). Record each accepted row by id, with the word "accepted" and its conditions, in the report and in `docs/sdlc/assumptions.md`. Do not ask the boss to accept a row, and do not hold the request for it. A release to production is not a row: it is an irreversible action, so file one proposal for it (Step 7) and list it as an open release condition; Plan ready does not wait for it. Enforced by: the lint
 (`--lint-report`) and prose.
 
 ## Self-check before you report
@@ -355,4 +355,5 @@ only when every row is done, or when the report records each `stage_done` row th
 - The final report has the outcome, the evidence with links, the decisions and assumptions with ids, and the open risks.
 - You ran `check-harness` before planning, no Developer issue was created while a `gate` check failed, and the report states the check result and the Harness smoke outcome.
 - Your plan comment's first line is `Harness: <fingerprint>` copied from the tools, or `Harness: unknown`.
-- The report's issue table came from `--status-table`, the closeout lint passed, and `plan_ready` is set only when every row is done or each open row is accepted by id.
+- The report's issue table came from `--status-table`, the closeout lint passed, and `plan_ready` is set only when every row is done or each open row is a `stage_done` row you accepted by id.
+- You did not ask the boss to accept a `stage_done` row, and no run is waiting for the boss on one.
