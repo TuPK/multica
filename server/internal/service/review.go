@@ -307,15 +307,11 @@ func (r *ReviewService) Publish(ctx context.Context, ws pgtype.UUID, reviewer db
 				Kind:        proposalkinds.KeyOrgChange,
 				Payload:     payloads[i],
 			})
-			switch {
-			case err == nil:
-				out.ProposalID = util.UUIDToString(res.Proposal.ID)
-				out.ProposalIssueID = util.UUIDToString(res.Proposal.IssueID)
-			case isAttentionLimit(err):
-				out.Refused = err.Error()
-			default:
+			if err != nil {
 				return ReviewPublished{}, fmt.Errorf("recommendation %d (%s): %w", i+1, rec.Type, err)
 			}
+			out.ProposalID = util.UUIDToString(res.Proposal.ID)
+			out.ProposalIssueID = util.UUIDToString(res.Proposal.IssueID)
 		}
 		recs = append(recs, out)
 	}
@@ -363,12 +359,6 @@ func (r *ReviewService) Publish(ctx context.Context, ws pgtype.UUID, reviewer db
 		slog.Warn("review: governance event not recorded", "review_id", util.UUIDToString(row.ID), "error", err)
 	}
 	return ReviewPublished{ReviewID: util.UUIDToString(row.ID), Recommendations: recs}, nil
-}
-
-// isAttentionLimit reports whether a filing was refused by an attention limit.
-func isAttentionLimit(err error) bool {
-	var lim *ProposalLimitError
-	return errors.As(err, &lim)
 }
 
 // mergeChangeType sets payload.type to the recommendation's type. The payload

@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
@@ -553,12 +552,8 @@ func TestBuildSquadLeaderBriefing_ProposingToTheBossOnlyForScheduledSquads(t *te
 		"delegora proposal create --squad " + uuidToString(squad.ID),
 		"--handoff-squad",
 		"reaches the boss in the Secretary's next brief",
-		"at most 3 waiting",
-		"3 filed in any rolling 7 days",
-		"10 waiting across the whole workspace",
 		"--urgent --urgent-reason",
 		"cannot wait a day",
-		"1 urgent proposal in any rolling 7 days",
 		"No proposal is a valid result",
 		`delegora squad activity <issue-id> no_action --reason "..."`,
 	} {
@@ -575,7 +570,7 @@ func TestBuildSquadLeaderBriefing_ProposingToTheBossOnlyForScheduledSquads(t *te
 	if !(roster >= 0 && roster < proposing && proposing < instructions) {
 		t.Errorf("block order wrong: roster=%d proposing=%d instructions=%d", roster, proposing, instructions)
 	}
-	if got := util.ParseMentions(squadProposingBriefing(squad, service.DefaultSquadCaps())); len(got) != 0 {
+	if got := util.ParseMentions(squadProposingBriefing(squad)); len(got) != 0 {
 		t.Errorf("the proposing block must not contain mention syntax, found %v", got)
 	}
 }
@@ -652,7 +647,6 @@ func TestBuildSquadLeaderBriefing_CharterBlock(t *testing.T) {
 		"Search the company knowledge before you start",
 		"File a proposal instead of acting when the work involves money, an effect outside the company, or a change to how the company is organized.",
 		"record `no action` with a reason",
-		"Respect the attention limits",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected the charter block to contain %q\n--- briefing ---\n%s", want, out)

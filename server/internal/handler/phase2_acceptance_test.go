@@ -187,12 +187,9 @@ func TestPhase2Acceptance_Bullet2_FiveRejectionsCapTheSquadWithAReason(t *testin
 			got.PendingCap, got.WeeklyCap, got.Reason, got.SampleSize, service.AttentionReasonBelowThreshold)
 	}
 
-	// The capped squad files one proposal, and its second is refused.
-	fx.fileProposal(t, "first after the cap", nil)
-	res := testutil.Call(t, testHandler.CreateProposal, asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("second after the cap"), nil)), fx.LeaderID, fx.LeaderTaskID)).Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" {
-		t.Fatalf("second filing code = %v, want proposal_limit", res.Map()["code"])
-	}
+	// The band is a reference for the boss; it does not refuse a filing.
+	fx.fileProposal(t, "first after the band", nil)
+	fx.fileProposal(t, "second after the band", nil)
 }
 
 // TestPhase2Acceptance_Bullet3_ReviseAndSnoozeFromTheAppAndAChatButton drives
@@ -236,8 +233,6 @@ func TestPhase2Acceptance_Bullet3_ExpiredProposalFreesTheCapAndWakesTheLeaderOnc
 	seedProposalRow(t, fx.SquadID, "pending", false, 8*24*time.Hour)
 	waiting := fx.fileProposal(t, "expires unanswered", nil)
 
-	testutil.Call(t, testHandler.CreateProposal, asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("blocked"), nil)), fx.LeaderID, fx.LeaderTaskID)).Want(http.StatusConflict)
-
 	setExpiry(t, waiting.ID, "now() - interval '1 second'")
 	runExpiry(t)
 	runExpiry(t)
@@ -248,7 +243,6 @@ func TestPhase2Acceptance_Bullet3_ExpiredProposalFreesTheCapAndWakesTheLeaderOnc
 	if n := dbfx.Count(t, `SELECT count(*) FROM agent_task_queue WHERE issue_id = $1 AND agent_id = $2`, waiting.IssueID, fx.LeaderID); n != 1 {
 		t.Fatalf("the leader was woken %d times across two runs, want once", n)
 	}
-	testutil.Call(t, testHandler.CreateProposal, asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("cap freed"), nil)), fx.LeaderID, fx.LeaderTaskID)).Want(http.StatusCreated)
 }
 
 // phase2Telegram records every request the Telegram notifier makes and answers

@@ -164,25 +164,6 @@ func TestDecideProposal_SnoozeKeepsItPendingAndChecksTheDate(t *testing.T) {
 	testutil.Call(t, testHandler.DecideProposal, decideRequest(p.ID, map[string]any{"decision": "approve"})).Want(http.StatusOK)
 }
 
-func TestSnoozedProposalCountsTowardThePendingCap(t *testing.T) {
-	fx := newProposalTestFixture(t)
-	first := fx.fileProposal(t, "snooze cap one", nil)
-	fx.fileProposal(t, "snooze cap two", nil)
-	fx.fileProposal(t, "snooze cap three", nil)
-
-	until := time.Now().AddDate(0, 0, 7).Format(time.RFC3339)
-	testutil.Call(t, testHandler.DecideProposal, decideRequest(first.ID, map[string]any{"decision": "snooze", "until": until})).Want(http.StatusOK)
-
-	req := asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("snooze cap four"), nil)), fx.LeaderID, fx.LeaderTaskID)
-	res := testutil.Call(t, testHandler.CreateProposal, req).Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" {
-		t.Fatalf("code = %v, want proposal_limit", res.Map()["code"])
-	}
-	if msg, _ := res.Map()["error"].(string); !strings.Contains(msg, "waiting for the boss's decision") {
-		t.Errorf("a snoozed proposal should count as waiting: %q", msg)
-	}
-}
-
 func TestResubmitProposal_ReturnsTheRevisedProposalToTheQueue(t *testing.T) {
 	fx := newProposalTestFixture(t)
 	p := fx.fileProposal(t, "resubmit", nil)
@@ -258,36 +239,6 @@ func TestResubmitProposal_RefusalsAndTheRefilingRules(t *testing.T) {
 			t.Errorf("an invalid resubmission changed the proposal to %s", state)
 		}
 	})
-}
-
-func TestResubmitProposal_CountsAgainstThePendingCaps(t *testing.T) {
-	fx := newProposalTestFixture(t)
-	// Two old pending proposals fill the squad's queue without touching the
-	// weekly window, so only the pending cap is in play.
-	seedProposalRow(t, fx.SquadID, "pending", false, 8*24*time.Hour)
-	seedProposalRow(t, fx.SquadID, "pending", false, 8*24*time.Hour)
-	first := fx.fileProposal(t, "cap resubmit first", nil)
-	reviseProposal(t, first.ID, "Narrow it.")
-	// The queue has room again, so a new filing takes the third slot.
-	fx.fileProposal(t, "cap resubmit second", nil)
-
-	// Back in the queue the revision would be the fourth pending proposal.
-	res := testutil.Call(t, testHandler.ReviseProposal, resubmitRequest(fx, first.ID, "cap resubmit first v2")).Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" {
-		t.Fatalf("code = %v, want proposal_limit", res.Map()["code"])
-	}
-	if msg, _ := res.Map()["error"].(string); !strings.Contains(msg, "before sending this revision back") {
-		t.Errorf("the refusal should say what to do: %q", msg)
-	}
-	if state := proposalState(t, first.ID); state != "revising" {
-		t.Fatalf("a refused resubmission changed the proposal to %s", state)
-	}
-
-	// Deciding one of the pending proposals frees a slot for the revision.
-	var pendingID string
-	dbfx.QueryRow(t, `SELECT id::text FROM proposal WHERE squad_id = $1 AND state = 'pending' AND issue_id IN (SELECT id FROM issue WHERE title = $2) LIMIT 1`, fx.SquadID, fx.title("cap resubmit second")).Scan(&pendingID)
-	testutil.Call(t, testHandler.DecideProposal, decideRequest(pendingID, map[string]any{"decision": "reject", "note": "Not now."})).Want(http.StatusOK)
-	testutil.Call(t, testHandler.ReviseProposal, resubmitRequest(fx, first.ID, "cap resubmit first v2")).Want(http.StatusOK)
 }
 
 func TestRevisionDoesNotCountAsANewFiling(t *testing.T) {

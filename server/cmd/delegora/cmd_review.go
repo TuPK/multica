@@ -68,7 +68,7 @@ var reviewPublishCmd = &cobra.Command{
 The server copies each cited figure from the stored scorecard into the review.
 A change recommendation becomes an organisation change proposal for the boss.
 The payload is that change's fields; its type is set from the recommendation.
-A change the attention limits refuse is kept on the review with its reason.`,
+`,
 	Args: cobra.NoArgs,
 	RunE: runReviewPublish,
 }

@@ -152,7 +152,7 @@ describe("built-in SDLC skills", () => {
     expect(get("sdlc-delivery-core")).toContain("## Proportion");
     expect(get("sdlc-squad-lead")).toContain("is applied, not argued");
     expect(get("sdlc-squad-lead")).toContain("must be doable with the");
-    expect(get("sdlc-squad-lead")).toContain("a refused proposal is not a reason to stop");
+    expect(get("sdlc-squad-lead")).toContain("a refused filing is not a reason to stop");
     expect(get("sdlc-security-review")).toContain("## Context and severity");
     expect(get("sdlc-security-review")).toContain("**Required**");
   });

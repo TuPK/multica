@@ -2,7 +2,6 @@ package handler
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/TuPK/multica/server/internal/service"
@@ -84,50 +83,15 @@ func TestPinSquadAttention_SetsSurvivesRecomputeAndClears(t *testing.T) {
 	}
 }
 
-// The pinned caps are what the filing limits check. Here the weekly cap of 1
-// refuses a second filing that the default of 3 would allow.
-func TestPinSquadAttention_PinnedCapsLimitFilings(t *testing.T) {
+// A pinned cap is recorded as the squad's attention, and it does not refuse a
+// filing: a squad pinned to a weekly cap of 1 still files a second proposal.
+func TestPinSquadAttention_PinnedCapsDoNotRefuseFilings(t *testing.T) {
 	fx := newProposalTestFixture(t)
 	fx.fileProposal(t, "before the pin", nil)
 	testutil.Call(t, testHandler.PinSquadAttention, pinRequest(testWorkspaceID, fx.SquadID,
 		map[string]any{"pinned": true, "pending_cap": 3, "weekly_cap": 1})).Want(http.StatusOK)
 
-	res := fx.filingAsLeader(t, "after the pin").Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" {
-		t.Fatalf("pinned weekly cap should refuse with proposal_limit, got %v", res.Map()["code"])
-	}
-
-	testutil.Call(t, testHandler.PinSquadAttention, pinRequest(testWorkspaceID, fx.SquadID, map[string]any{"pinned": false})).Want(http.StatusOK)
-	fx.filingAsLeader(t, "after clearing").Want(http.StatusCreated)
-}
-
-// The workspace cap is fixed: a squad pinned to the maximum still cannot push
-// the workspace's pending queue past ten.
-func TestPinSquadAttention_DoesNotMoveTheWorkspaceCap(t *testing.T) {
-	fx := newProposalTestFixture(t)
-	testutil.Call(t, testHandler.PinSquadAttention, pinRequest(testWorkspaceID, fx.SquadID,
-		map[string]any{"pinned": true, "pending_cap": service.AttentionMaxCap, "weekly_cap": service.AttentionMaxCap})).Want(http.StatusOK)
-
-	// Fill the workspace's queue from a neighbouring squad, so only the
-	// workspace cap is in play for the pinned squad.
-	neighbour := dbfx.Squad(t, "Cap neighbour "+fx.Prefix, freshSquadLeader(t, "neighbour"))
-	registerProposalCleanup(t, fx.Prefix, neighbour)
-	pending := dbfx.Count(t, `SELECT count(*) FROM proposal WHERE workspace_id = $1 AND state = 'pending'`, testWorkspaceID)
-	for i := pending; i < service.ProposalMaxPendingPerWorkspace; i++ {
-		dbfx.Insert(t, "proposal", testutil.Cols{
-			"workspace_id":    testWorkspaceID,
-			"squad_id":        neighbour,
-			"issue_id":        testutil.Raw("gen_random_uuid()"),
-			"state":           "pending",
-			"created_by_type": "agent",
-			"created_by_id":   testutil.Raw("gen_random_uuid()"),
-		})
-	}
-
-	res := fx.filingAsLeader(t, "over the workspace cap").Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" || !strings.Contains(res.Map()["error"].(string), "across the workspace") {
-		t.Fatalf("the workspace cap must refuse even with a pinned squad: %v", res.Map())
-	}
+	fx.filingAsLeader(t, "after the pin").Want(http.StatusCreated)
 }
 
 // A pin is per squad: another squad in the workspace keeps its own caps.

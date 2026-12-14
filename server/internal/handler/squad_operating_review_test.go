@@ -106,7 +106,7 @@ func TestOperatingReviewDescriptionCarriesCharterAndGoals(t *testing.T) {
 		"Escalate to the boss on anything irreversible.",
 		"Goals: see \"Your goals this period\" in your briefing",
 		"1. Compare last week's outputs with the charter",
-		"4. File it as a proposal (the attention limits apply)",
+		"4. File it as a proposal",
 		"5. Draft updates for stale knowledge-base documents (drafts only).",
 	} {
 		if !strings.Contains(description, want) {

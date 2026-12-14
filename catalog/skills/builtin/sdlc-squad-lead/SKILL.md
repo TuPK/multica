@@ -273,12 +273,12 @@ Limits: two rounds per class on one issue, four rounds in all, and a ruling that
 most. A specialist that is itself blocked reaches you through this same step. The substitutes in team-playbook.md apply
 only when the roster has no member for the class.
 
-Only a person decides these: `irreversible`, `capability` (after the DevOps probe, when the host or runtime must change),
-and a limit reached. A person who already decided it (an owner decision) is not asked again. Then file `delegora proposal create --squad "<your squad>"` with the blocker, every ruling so far,
+Only a person decides these: `irreversible` and `capability` (after the DevOps probe, when the host or runtime must change).
+A person who already decided it (an owner decision) is not asked again. Then file `delegora proposal create --squad "<your squad>"` with the blocker, every ruling so far,
 your recommended default, and the one question. Cite each blocked issue in the proposal's evidence as
 `mention://issue/<id>`; when the boss decides, the platform moves those issues back to their start status and wakes their
-assignee. Leave the issue at Blocked meanwhile, and mention the requester. If the platform refuses the proposal (weekly limit),
-comment the same question on the root issue and mention the requester there; a refused proposal is not a reason to stop
+assignee. Leave the issue at Blocked meanwhile, and mention the requester. If the platform refuses the proposal with an error,
+comment the same question on the root issue and mention the requester there; a refused filing is not a reason to stop
 asking. Ask the person one consolidated question, never one per blocker.
 
 **Park and proceed.** An issue that waits only for a person (`capability` after the DevOps probe, `irreversible`, or a

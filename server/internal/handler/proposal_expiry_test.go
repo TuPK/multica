@@ -132,25 +132,6 @@ func TestProposalExpiry_LeavesDecidedRevisingAndSnoozedAlone(t *testing.T) {
 	}
 }
 
-func TestProposalExpiry_FreesThePendingCap(t *testing.T) {
-	fx := newProposalTestFixture(t)
-	// Two old pending proposals fill the squad's queue without using the weekly
-	// window, so only the pending cap is in play.
-	seedProposalRow(t, fx.SquadID, "pending", false, 8*24*time.Hour)
-	seedProposalRow(t, fx.SquadID, "pending", false, 8*24*time.Hour)
-	waiting := fx.fileProposal(t, "cap waiting", nil)
-
-	res := testutil.Call(t, testHandler.CreateProposal, asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("cap blocked"), nil)), fx.LeaderID, fx.LeaderTaskID)).Want(http.StatusConflict)
-	if res.Map()["code"] != "proposal_limit" {
-		t.Fatalf("code = %v, want proposal_limit with three waiting", res.Map()["code"])
-	}
-
-	setExpiry(t, waiting.ID, "now() - interval '1 second'")
-	runExpiry(t)
-
-	testutil.Call(t, testHandler.CreateProposal, asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("cap freed"), nil)), fx.LeaderID, fx.LeaderTaskID)).Want(http.StatusCreated)
-}
-
 func TestProposalExpiry_ExpiredProposalsAreFilterable(t *testing.T) {
 	fx := newProposalTestFixture(t)
 	p := fx.fileProposal(t, "filter expired", nil)

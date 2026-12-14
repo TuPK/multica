@@ -416,7 +416,6 @@ func (h *Handler) CreateProposal(w http.ResponseWriter, r *http.Request) {
 		EstimatedCostMicros: req.EstimatedCostMicros,
 		Scope:               scope,
 	})
-	var limitErr *service.ProposalLimitError
 	var payloadErr *service.ProposalPayloadError
 	switch {
 	case errors.Is(err, proposalkinds.ErrUnknownKind):
@@ -427,9 +426,6 @@ func (h *Handler) CreateProposal(w http.ResponseWriter, r *http.Request) {
 		return
 	case errors.As(err, &payloadErr):
 		writeErrorCode(w, http.StatusBadRequest, "invalid_payload", payloadErr.Message)
-		return
-	case errors.As(err, &limitErr):
-		writeErrorCode(w, http.StatusConflict, "proposal_limit", limitErr.Message)
 		return
 	case errors.Is(err, service.ErrProposalSquadNotFound):
 		writeError(w, http.StatusNotFound, "squad not found")
@@ -919,7 +915,6 @@ func (h *Handler) ReviseProposal(w http.ResponseWriter, r *http.Request) {
 		CreatorType: actorType,
 		CreatorID:   actorUUID,
 	})
-	var limitErr *service.ProposalLimitError
 	switch {
 	case errors.Is(err, service.ErrProposalNotFound):
 		writeError(w, http.StatusNotFound, "proposal not found")
@@ -932,9 +927,6 @@ func (h *Handler) ReviseProposal(w http.ResponseWriter, r *http.Request) {
 		return
 	case errors.Is(err, service.ErrProposalNoBoss):
 		writeError(w, http.StatusConflict, "this workspace has no owner to receive an urgent proposal")
-		return
-	case errors.As(err, &limitErr):
-		writeErrorCode(w, http.StatusConflict, "proposal_limit", limitErr.Message)
 		return
 	case err != nil:
 		slog.Warn("resubmit proposal failed", append(logger.RequestAttrs(r), "error", err, "proposal_id", chi.URLParam(r, "id"))...)

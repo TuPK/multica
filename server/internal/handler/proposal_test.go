@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/testutil"
 )
 
@@ -231,130 +230,6 @@ func TestCreateProposal_RejectsInvalidBodies(t *testing.T) {
 	}
 }
 
-func TestCreateProposal_Limits(t *testing.T) {
-	const day = 24 * time.Hour
-	type limitCase struct {
-		name   string
-		seed   func(t *testing.T, fx proposalTestFixture)
-		over   map[string]any
-		wantOK bool
-		// message fragment the 409 must carry so the agent can act on it
-		wantMsg string
-	}
-	urgent := map[string]any{"urgent": true, "urgent_reason": "cannot wait"}
-	cases := []limitCase{
-		{
-			name: "3 pending in the squad blocks the 4th",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalDefaultPendingPerSquad; i++ {
-					seedProposalRow(t, fx.SquadID, "pending", false, time.Hour)
-				}
-			},
-			wantMsg: "waiting for the boss's decision",
-		},
-		{
-			name: "2 pending in the squad allows a 3rd",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				seedProposalRow(t, fx.SquadID, "pending", false, time.Hour)
-				seedProposalRow(t, fx.SquadID, "pending", false, time.Hour)
-			},
-			wantOK: true,
-		},
-		{
-			name: "3 created this week blocks the 4th even when decided",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalDefaultWeeklyPerSquad; i++ {
-					seedProposalRow(t, fx.SquadID, "rejected", false, 2*day)
-				}
-			},
-			wantMsg: "last 7 days",
-		},
-		{
-			name: "3 created more than 7 days ago do not count",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalDefaultWeeklyPerSquad; i++ {
-					seedProposalRow(t, fx.SquadID, "approved", false, 8*day)
-				}
-			},
-			wantOK: true,
-		},
-		{
-			name: "10 pending in the workspace blocks any squad",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalMaxPendingPerWorkspace; i++ {
-					seedProposalRow(t, dbidString(t), "pending", false, time.Hour)
-				}
-			},
-			wantMsg: "across the workspace",
-		},
-		{
-			name: "9 pending in the workspace allows one more",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalMaxPendingPerWorkspace-1; i++ {
-					seedProposalRow(t, dbidString(t), "pending", false, time.Hour)
-				}
-			},
-			wantOK: true,
-		},
-		{
-			name: "1 urgent this week blocks another urgent",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				seedProposalRow(t, fx.SquadID, "approved", true, 2*day)
-			},
-			over:    urgent,
-			wantMsg: "without --urgent",
-		},
-		{
-			name: "1 urgent this week still allows a non-urgent proposal",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				seedProposalRow(t, fx.SquadID, "approved", true, 2*day)
-			},
-			wantOK: true,
-		},
-		{
-			name: "an urgent proposal older than 7 days does not count",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				seedProposalRow(t, fx.SquadID, "approved", true, 8*day)
-			},
-			over:   urgent,
-			wantOK: true,
-		},
-		{
-			name: "another squad's proposals do not count",
-			seed: func(t *testing.T, fx proposalTestFixture) {
-				for i := 0; i < service.ProposalDefaultPendingPerSquad; i++ {
-					seedProposalRow(t, dbidString(t), "pending", true, time.Hour)
-				}
-			},
-			over:   urgent,
-			wantOK: true,
-		},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			fx := newProposalTestFixture(t)
-			tc.seed(t, fx)
-			req := asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title("limit"), tc.over)), fx.LeaderID, fx.LeaderTaskID)
-			res := testutil.Call(t, testHandler.CreateProposal, req)
-			if tc.wantOK {
-				res.Want(http.StatusCreated)
-				return
-			}
-			res.Want(http.StatusConflict)
-			body := res.Map()
-			if body["code"] != "proposal_limit" {
-				t.Errorf("code = %v, want proposal_limit", body["code"])
-			}
-			if msg, _ := body["error"].(string); !strings.Contains(msg, tc.wantMsg) {
-				t.Errorf("error %q should contain %q", msg, tc.wantMsg)
-			}
-			if n := dbfx.Count(t, `SELECT count(*) FROM issue WHERE workspace_id = $1 AND title LIKE $2`, testWorkspaceID, fx.Prefix+"%"); n != 0 {
-				t.Errorf("a refused proposal must not leave an issue behind, got %d", n)
-			}
-		})
-	}
-}
-
 func dbidString(t *testing.T) string {
 	t.Helper()
 	var id string
@@ -362,7 +237,24 @@ func dbidString(t *testing.T) string {
 	return id
 }
 
-func TestCreateProposal_ConcurrentCreatesRespectTheSquadLimit(t *testing.T) {
+// Filings are not capped: a squad past the old reference values still files,
+// whatever is waiting for the boss and whatever was filed or marked urgent this week.
+func TestCreateProposal_NoFilingLimit(t *testing.T) {
+	const day = 24 * time.Hour
+	fx := newProposalTestFixture(t)
+	for i := 0; i < 12; i++ {
+		seedProposalRow(t, fx.SquadID, "pending", false, time.Hour)
+	}
+	for i := 0; i < 3; i++ {
+		seedProposalRow(t, fx.SquadID, "approved", true, 2*day)
+	}
+	for i := 0; i < 2; i++ {
+		req := asAgent(newRequest("POST", "/api/proposals", proposalBody(fx.SquadID, fx.title(fmt.Sprintf("filing %d", i)), map[string]any{"urgent": true, "urgent_reason": "cannot wait"})), fx.LeaderID, fx.LeaderTaskID)
+		testutil.Call(t, testHandler.CreateProposal, req).Want(http.StatusCreated)
+	}
+}
+
+func TestCreateProposal_ConcurrentCreatesAllLand(t *testing.T) {
 	fx := newProposalTestFixture(t)
 	const attempts = 8
 	codes := make(chan int, attempts)
@@ -383,8 +275,8 @@ func TestCreateProposal_ConcurrentCreatesRespectTheSquadLimit(t *testing.T) {
 			t.Fatalf("unexpected status %d", code)
 		}
 	}
-	if created != service.ProposalDefaultPendingPerSquad {
-		t.Fatalf("concurrent creates produced %d proposals, want exactly %d", created, service.ProposalDefaultPendingPerSquad)
+	if created != attempts {
+		t.Fatalf("concurrent creates produced %d proposals, want all %d", created, attempts)
 	}
 }
 

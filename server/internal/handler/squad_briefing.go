@@ -265,13 +265,11 @@ const squadSteerRule = `- A worker already running on this issue gets a new comm
 // squadProposingBriefing is the system-managed "Proposing to the boss" block.
 // It is sent only to leaders of squads that work on a schedule (an active
 // autopilot assigned to the squad), the squads whose runs can end with
-// something the boss must decide. The per-squad limits are the squad's effective
-// caps (pinned, computed or default), so the text matches what the server
-// enforces for this squad.
+// something the boss must decide.
 //
 // It repeats nothing from the Operating Protocol; it only points at the
 // protocol's own recording rule for the "nothing to propose" outcome.
-func squadProposingBriefing(squad db.Squad, caps service.SquadCaps) string {
+func squadProposingBriefing(squad db.Squad) string {
 	return fmt.Sprintf(`## Proposing to the boss
 
 Your squad works on a schedule, so a run can surface something only the boss
@@ -289,13 +287,8 @@ post it as a comment on the boss or the Secretary.
   start the work if the boss approves.
 - A proposal queues silently and reaches the boss in the Secretary's next
   brief. It notifies no one, so do not @mention anyone to chase it.
-- The server limits how many proposals a squad may have: at most %d waiting
-  for a decision, %d filed in any rolling 7 days, and %d waiting across the
-  whole workspace. At a limit the command fails with a message saying so;
-  take that as the answer for this turn and do not retry or work around it.
 - `+"`"+`--urgent --urgent-reason "..."`+"`"+` is only for a decision that cannot wait a
-  day. It assigns the proposal to the boss at once, and a squad gets %d urgent
-  proposal in any rolling 7 days. When in doubt, file without it.
+  day. It assigns the proposal to the boss at once. When in doubt, file without it.
 - A new proposal reports `+"`"+`related`+"`"+` earlier proposals and decisions. Where one bears on
   the decision, cite it in the summary rather than arguing it again.
 - When the boss asks for changes, the note arrives on the proposal's issue and
@@ -306,10 +299,6 @@ post it as a comment on the boss or the Secretary.
   bar your task states. When nothing does, file nothing and record that with
   `+"`"+`delegora squad activity <issue-id> no_action --reason "..."`+"`"+`.`,
 		util.UUIDToString(squad.ID),
-		caps.Pending,
-		caps.Weekly,
-		service.ProposalMaxPendingPerWorkspace,
-		service.ProposalMaxUrgentPerSquadPerWeek,
 	)
 }
 
@@ -320,8 +309,7 @@ post it as a comment on the boss or the Secretary.
 // pointed at here.
 const squadCharterStandingRules = `- Search the company knowledge before you start, so you build on what already exists.
 - File a proposal instead of acting when the work involves money, an effect outside the company, or a change to how the company is organized. The boss decides those.
-- When a run has nothing worth doing, record ` + "`no action`" + ` with a reason, as the Operating Protocol describes, instead of producing filler.
-- Respect the attention limits. The server refuses proposals past a squad's caps; a refused proposal is the answer for that run, so do not retry or work around it.`
+- When a run has nothing worth doing, record ` + "`no action`" + ` with a reason, as the Operating Protocol describes, instead of producing filler.`
 
 // squadCharterBriefing renders the system-managed "Your charter" block from a
 // squad's charter, then the standing rules. Sections with no content are left
@@ -555,14 +543,8 @@ func buildSquadLeaderBriefing(ctx context.Context, q *db.Queries, squad db.Squad
 	if scheduled, err := q.HasActiveSquadAutopilot(ctx, db.HasActiveSquadAutopilotParams{
 		WorkspaceID: squad.WorkspaceID, AssigneeID: squad.ID,
 	}); err == nil && scheduled {
-		// A failed lookup shows the defaults, which is what a squad with no
-		// attention row is held to.
-		caps, err := service.EffectiveSquadCaps(ctx, q, squad.WorkspaceID, squad.ID)
-		if err != nil {
-			caps = service.DefaultSquadCaps()
-		}
 		sb.WriteString("\n\n")
-		sb.WriteString(squadProposingBriefing(squad, caps))
+		sb.WriteString(squadProposingBriefing(squad))
 	}
 
 	if trimmed := strings.TrimSpace(squad.Instructions); trimmed != "" {

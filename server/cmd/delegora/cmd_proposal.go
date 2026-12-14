@@ -62,8 +62,7 @@ Every section is required, as for a new proposal:
     --cost-risk "..." --ask "..."
 
 The revised proposal goes back into the boss's queue with its revision number
-raised. A revision is not a new proposal, so the weekly limit does not count it,
-but the pending limits do.`,
+raised. A revision is not a new proposal.`,
 	Args: cobra.ExactArgs(1),
 	RunE: runProposalRevise,
 }

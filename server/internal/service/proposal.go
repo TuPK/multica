@@ -20,23 +20,14 @@ import (
 	"github.com/TuPK/multica/server/pkg/dbid"
 )
 
-// The boss's attention is the scarce resource, so the server enforces these
-// limits instead of trusting prompts. The per-squad pair are defaults: a squad's
-// effective caps move with its acceptance rate and can be pinned (see
-// attention.go). The workspace cap and the urgent rule never move.
+// Reference values for a squad's attention (see attention.go). They do not refuse
+// a filing: every proposal is accepted, and the boss decides how many to take.
 const (
-	// ProposalDefaultPendingPerSquad is a squad's default cap on proposals waiting.
+	// ProposalDefaultPendingPerSquad is a squad's default reference for proposals waiting.
 	ProposalDefaultPendingPerSquad = 3
-	// ProposalDefaultWeeklyPerSquad is a squad's default cap on proposals filed
-	// over the rolling seven days, whatever their state. A revision is not a new
-	// filing and does not count here.
-	ProposalDefaultWeeklyPerSquad = 3
-	// ProposalMaxPendingPerWorkspace bounds the whole queue, which per-squad
-	// limits alone would let grow with the number of squads.
-	ProposalMaxPendingPerWorkspace = 10
-	// ProposalMaxUrgentPerSquadPerWeek caps proposals one squad may mark urgent
+	// ProposalDefaultWeeklyPerSquad is a squad's default reference for proposals filed
 	// over the rolling seven days.
-	ProposalMaxUrgentPerSquadPerWeek = 1
+	ProposalDefaultWeeklyPerSquad = 3
 )
 
 // Proposal states.
@@ -82,12 +73,6 @@ const ProposalOriginType = "proposal"
 type ProposalPayloadError struct{ Message string }
 
 func (e *ProposalPayloadError) Error() string { return e.Message }
-
-// ProposalLimitError reports that an attention limit stopped a new proposal.
-// Message is written for the filing agent: it names the limit and what to do.
-type ProposalLimitError struct{ Message string }
-
-func (e *ProposalLimitError) Error() string { return e.Message }
 
 var (
 	// ErrProposalSquadNotFound: the proposing squad is not a live squad of the
@@ -288,14 +273,6 @@ func (s *ProposalService) Create(ctx context.Context, p ProposalCreateParams) (P
 		}
 	}
 
-	caps, err := EffectiveSquadCaps(ctx, qtx, p.WorkspaceID, p.SquadID)
-	if err != nil {
-		return ProposalCreateResult{}, err
-	}
-	if err := s.checkLimits(ctx, qtx, p, caps); err != nil {
-		return ProposalCreateResult{}, err
-	}
-
 	var assigneeType pgtype.Text
 	var assigneeID pgtype.UUID
 	if p.Urgent {
@@ -411,87 +388,6 @@ func liveSquad(ctx context.Context, q *db.Queries, workspaceID, squadID pgtype.U
 		return db.Squad{}, pgx.ErrNoRows
 	}
 	return squad, nil
-}
-
-// checkLimits enforces the attention limits on a new filing. It runs under the
-// workspace proposal lock. Each message tells the filing agent what to do
-// instead.
-func (s *ProposalService) checkLimits(ctx context.Context, q *db.Queries, p ProposalCreateParams, caps SquadCaps) error {
-	if err := s.checkPendingSquadCap(ctx, q, p.WorkspaceID, p.SquadID, caps.Pending, "filing another"); err != nil {
-		return err
-	}
-
-	createdThisWeek, err := q.CountRecentProposalsBySquad(ctx, db.CountRecentProposalsBySquadParams{
-		WorkspaceID: p.WorkspaceID, SquadID: p.SquadID,
-	})
-	if err != nil {
-		return fmt.Errorf("count recent proposals by squad: %w", err)
-	}
-	if createdThisWeek >= int64(caps.Weekly) {
-		return &ProposalLimitError{Message: fmt.Sprintf(
-			"this squad has already filed %d proposals in the last 7 days (the limit); "+
-				"hold this one for next week, or fold it into a pending proposal. "+
-				"Record the decision to wait with `delegora squad activity ... --reason`",
-			createdThisWeek)}
-	}
-
-	if err := s.checkPendingWorkspaceCap(ctx, q, p.WorkspaceID, "file this again"); err != nil {
-		return err
-	}
-
-	if p.Urgent {
-		urgentThisWeek, err := q.CountRecentUrgentProposalsBySquad(ctx, db.CountRecentUrgentProposalsBySquadParams{
-			WorkspaceID: p.WorkspaceID, SquadID: p.SquadID,
-		})
-		if err != nil {
-			return fmt.Errorf("count recent urgent proposals by squad: %w", err)
-		}
-		if urgentThisWeek >= ProposalMaxUrgentPerSquadPerWeek {
-			return &ProposalLimitError{Message: fmt.Sprintf(
-				"this squad has already filed %d urgent proposal in the last 7 days (the limit); "+
-					"file this one without --urgent and it will reach the boss in the next brief",
-				urgentThisWeek)}
-		}
-	}
-	return nil
-}
-
-// checkPendingSquadCap refuses when the squad already has the maximum waiting
-// for the boss. action completes "...before %s" in the message: the filing
-// agent reads it as the thing it was about to do.
-func (s *ProposalService) checkPendingSquadCap(ctx context.Context, q *db.Queries, workspaceID, squadID pgtype.UUID, limit int, action string) error {
-	pendingInSquad, err := q.CountPendingProposalsBySquad(ctx, db.CountPendingProposalsBySquadParams{
-		WorkspaceID: workspaceID, SquadID: squadID,
-	})
-	if err != nil {
-		return fmt.Errorf("count pending proposals by squad: %w", err)
-	}
-	if pendingInSquad >= int64(limit) {
-		return &ProposalLimitError{Message: fmt.Sprintf(
-			"this squad already has %d proposals waiting for the boss's decision (the limit); "+
-				"wait until some are decided before %s. If nothing new clears the bar, "+
-				"record that with `delegora squad activity ... --reason`",
-			pendingInSquad, action)}
-	}
-	return nil
-}
-
-// checkPendingWorkspaceCap refuses when the boss's queue is full. retry
-// completes "decide the pending ones first, then ...": the verb phrase the
-// caller was about to carry out.
-func (s *ProposalService) checkPendingWorkspaceCap(ctx context.Context, q *db.Queries, workspaceID pgtype.UUID, retry string) error {
-	pendingInWorkspace, err := q.CountPendingProposalsByWorkspace(ctx, workspaceID)
-	if err != nil {
-		return fmt.Errorf("count pending proposals by workspace: %w", err)
-	}
-	if pendingInWorkspace >= ProposalMaxPendingPerWorkspace {
-		return &ProposalLimitError{Message: fmt.Sprintf(
-			"the boss already has %d proposals waiting across the workspace (the limit); "+
-				"decide the pending ones first, then %s. "+
-				"Record the decision to wait with `delegora squad activity ... --reason`",
-			pendingInWorkspace, retry)}
-	}
-	return nil
 }
 
 // ProposalDecideParams are the already-authorized inputs to Decide. The caller
@@ -911,17 +807,6 @@ func (s *ProposalService) Resubmit(ctx context.Context, p ProposalResubmitParams
 		return ProposalResubmitResult{}, ErrProposalNotRevising
 	default:
 		return ProposalResubmitResult{}, ErrProposalAlreadyDecided
-	}
-
-	caps, err := EffectiveSquadCaps(ctx, qtx, p.WorkspaceID, current.SquadID)
-	if err != nil {
-		return ProposalResubmitResult{}, err
-	}
-	if err := s.checkPendingSquadCap(ctx, qtx, p.WorkspaceID, current.SquadID, caps.Pending, "sending this revision back"); err != nil {
-		return ProposalResubmitResult{}, err
-	}
-	if err := s.checkPendingWorkspaceCap(ctx, qtx, p.WorkspaceID, "send this revision back again"); err != nil {
-		return ProposalResubmitResult{}, err
 	}
 
 	issue, err := qtx.GetIssueInWorkspace(ctx, db.GetIssueInWorkspaceParams{ID: current.IssueID, WorkspaceID: p.WorkspaceID})
