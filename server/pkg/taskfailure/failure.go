@@ -232,7 +232,9 @@ const (
 
 	// ReasonAgentProviderQuotaLimit: 402, insufficient_balance,
 	// monthly usage limit, credits exhausted. Not retryable until the
-	// account is topped up.
+	// account is topped up. The exception is a subscription usage window
+	// limit with a readable reset ("hit your 5-hour limit · resets 2pm"),
+	// which the platform resumes at that reset; see IsWindowLimit.
 	ReasonAgentProviderQuotaLimit Reason = "agent_error.provider_quota_limit"
 
 	// ReasonAgentProviderCapacityOrRateLimit: 429 / 529, rate-limited,

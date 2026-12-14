@@ -918,7 +918,7 @@ func issueInboxItemsForRecipient(t *testing.T, queries *db.Queries, recipientID,
 }
 
 // TestNotification_TaskFailed_FinalFailureNotifiesCreator covers a top-level run
-// on a request that fails for good with a non-retryable usage limit. The
+// on a request that fails for good with a non-retryable billing limit. The
 // requester who created the request must get one task_failed item for it.
 func TestNotification_TaskFailed_FinalFailureNotifiesCreator(t *testing.T) {
 	queries := db.New(testPool)
@@ -944,7 +944,7 @@ func TestNotification_TaskFailed_FinalFailureNotifiesCreator(t *testing.T) {
 			"issue_id":       issueID,
 			"status":         "failed",
 			"failure_reason": "agent_error.provider_quota_limit",
-			"error":          "You've hit your 5-hour limit · resets 2:40pm",
+			"error":          "You've hit your monthly usage limit",
 			"retry_pending":  false,
 		},
 	})

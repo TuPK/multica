@@ -421,13 +421,15 @@ func (f *delegatedFailureFixture) pending(t *testing.T, svc *TaskService, commen
 	return false
 }
 
-// A subscription usage limit is not retryable, but a delegated worker that hits
-// one must still wake the coordinator so the request can be re-planned.
+// A billing limit has no reset to wait for, so it is not retried, and a
+// delegated worker that hits one must still wake the coordinator so the request
+// can be re-planned. A window limit with a reset resumes instead (see
+// task_window_resume_fork_test.go).
 func TestFailTaskUsageLimitDelegatedFailureWakesCoordinator(t *testing.T) {
 	f, svc := seedDelegatedFailureFixture(t)
 	ctx := context.Background()
 	failedID := f.insertWorkerTask(t, "running", "comment", 1, 2)
-	raw := "You've hit your 5-hour limit · resets 2:40pm (Asia/Ho_Chi_Minh)"
+	raw := "You've hit your monthly usage limit"
 
 	reason := taskfailure.Classify(raw).String()
 	if reason != taskfailure.ReasonAgentProviderQuotaLimit.String() {
@@ -451,7 +453,7 @@ func TestFailTaskUsageLimitDelegatedFailureWakesCoordinator(t *testing.T) {
 		t.Fatalf("count retries: %v", err)
 	}
 	if retryCount != 0 {
-		t.Fatalf("usage-limit retry count = %d, want 0 (quota is not retryable)", retryCount)
+		t.Fatalf("billing-limit retry count = %d, want 0 (billing quota has no reset)", retryCount)
 	}
 	if err := f.pool.QueryRow(ctx, `
 		SELECT count(*), COALESCE(max(agent_id::text), ''), COALESCE(max(issue_id::text), '')

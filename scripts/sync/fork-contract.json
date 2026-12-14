@@ -3178,6 +3178,26 @@
           "path": "server/internal/daemon/execenv/runtime_config_marker_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:server/internal/service/task_window_resume_fork.go",
+      "why": "Subscription usage-window limits with a known reset: the failed run is retried deferred until the window reopens (DB-backed tests in task_window_resume_fork_test.go).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/task_window_resume_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/pkg/taskfailure/quota_reset_fork.go",
+      "why": "Parses the reset clause of a subscription usage-window limit message and tells window limits apart from billing limits.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/pkg/taskfailure/quota_reset_fork.go"
+        }
+      ]
     }
   ]
 }

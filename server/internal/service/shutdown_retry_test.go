@@ -19,7 +19,7 @@ func TestShutdownRetryUsesExistingBudgetAndSessionPolicy(t *testing.T) {
 		{"cancelled", 1, 2, false},
 	} {
 		task := db.AgentTaskQueue{Attempt: tc.attempt, MaxAttempts: tc.max, IssueID: pgtype.UUID{Valid: true}}
-		if got := retryEligible(tc.reason, task); got != tc.want {
+		if got := retryEligible(tc.reason, "", task); got != tc.want {
 			t.Errorf("retryEligible(%s, %d/%d) = %v, want %v", tc.reason, tc.attempt, tc.max, got, tc.want)
 		}
 		if ceiling := retryAttemptCeiling(tc.reason, tc.max); ceiling != tc.max {

@@ -28,7 +28,7 @@ func TestContentFilterIsNotRetried(t *testing.T) {
 				Attempt: 1, MaxAttempts: 3,
 				IssueID: pgtype.UUID{Bytes: [16]byte{1}, Valid: true},
 			}
-			if retryEligible(reason, task) {
+			if retryEligible(reason, "", task) {
 				t.Fatal("content filtering must not be retried")
 			}
 		})

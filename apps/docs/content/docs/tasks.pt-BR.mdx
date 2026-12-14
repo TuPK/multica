@@ -88,7 +88,7 @@ Quando um agente tem **Restringir detalhes de ferramentas** ativado (em **Config
 
 Falhas transitórias — um runtime que fica brevemente offline, uma reinicialização do daemon, um tempo limite de execução ou uma interrupção de rede na ferramenta de código com IA — podem acionar uma nova tentativa automática. Por padrão, uma execução comum roda no máximo duas vezes; interrupções de rede da ferramenta recebem até três tentativas.
 
-Erros retornados pelo próprio agente geralmente não são repetidos automaticamente. Credenciais expiradas, cota esgotada, erro de configuração ou um modelo incapaz de atender à solicitação exigem corrigir a causa primeiro e depois acionar uma nova tentativa manual.
+Erros retornados pelo próprio agente geralmente não são repetidos automaticamente. Credenciais expiradas, cobrança ou saldo esgotado, configuração incorreta ou um modelo incapaz de concluir a solicitação exigem primeiro corrigir a causa e depois uma nova tentativa manual. A exceção é uma janela de uso da assinatura (como o limite de 5 horas ou o semanal) cujo horário de reinício é conhecido: a execução é retomada quando essa janela reabre.
 
 O modo **apenas executar** de uma Automação não faz nova tentativa automática, para evitar sobreposição com o próximo disparo agendado. O modo **criar tarefa** produz execuções normais de tarefa, portanto falhas de infraestrutura continuam sendo repetidas segundo as regras acima. Ambos os modos mostram o resultado final no histórico de execuções da Automação.
 
@@ -123,7 +123,7 @@ O prefixo `agent_error.` é omitido nesta tabela.
 | Motivo | Significado | O que fazer |
 | --- | --- | --- |
 | `provider_auth_or_access` | Falha de autenticação ou acesso negado pelo provedor do modelo (401/403) | Faça login novamente nessa ferramenta de código com IA ou verifique a chave de API |
-| `provider_quota_limit` | Cota ou saldo esgotado | Recarregue o saldo ou troque de conta |
+| `provider_quota_limit` | Cobrança ou saldo esgotado. Uma janela de uso da assinatura reabre sozinha e a execução é retomada no reinício | Recarregue o saldo ou troque de conta |
 | `provider_capacity_or_rate_limit` | Limite de taxa atingido ou falta de capacidade | Tente novamente mais tarde |
 | `provider_server_error` | Erro de servidor do provedor do modelo (5xx) | Tente novamente mais tarde |
 | `provider_network` | Falha de rede ao acessar o provedor do modelo | Repete automaticamente; verifique a rede da máquina executora se persistir |
@@ -186,8 +186,9 @@ A nova tentativa automática cobre apenas as falhas transitórias abaixo e se ap
 | Codex travado sem saída útil | 2 por padrão |
 | Falha ao baixar o pacote de skill | 2 por padrão (o processo do agente ainda não começou nesse ponto; pacotes já baixados vêm do cache local) |
 | Interrupção de rede da ferramenta | Até 3; a última tentativa começa após um intervalo de cerca de 5 segundos |
+| Janela de uso da assinatura atingida (como o limite de 5 horas ou o semanal) com horário de reinício conhecido | Até 8 retomadas; cada uma aguarda a reabertura da janela. Sem horário de reinício legível, aguarda 1 hora |
 
-Todos os demais motivos de falha (autenticação, cota, configuração, modelo e assim por diante) nunca são repetidos automaticamente; corrija a causa primeiro e tente novamente manualmente.
+Todos os demais motivos de falha (autenticação, cobrança, configuração, modelo e assim por diante) nunca são repetidos automaticamente; corrija a causa primeiro e depois tente novamente manualmente.
 
 ## Próximos passos
 
