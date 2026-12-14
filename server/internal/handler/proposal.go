@@ -79,6 +79,10 @@ type ProposalResponse struct {
 	// most similar first. It is always an array. The create response fills it
 	// with decisions too; reads report proposals only.
 	Related []ProposalRelatedResponse `json:"related"`
+	// CitedIssueIDs are the issues the proposal's description cites as evidence
+	// (mention://issue/<id>), so the request page can show the decision it waits
+	// on. Reads fill it; the other responses keep it an empty array.
+	CitedIssueIDs []string `json:"cited_issue_ids"`
 }
 
 // ProposalCreateResponse is the response to filing a proposal: the proposal
@@ -138,7 +142,8 @@ func proposalToResponse(p db.Proposal, issueTitle, issueStatus, issuePrefix stri
 		ExpiresAt:         timestampToPtr(p.ExpiresAt),
 		SnoozedUntil:      timestampToPtr(p.SnoozedUntil),
 		// Reads and events fill Related themselves; this default keeps it an array.
-		Related: []ProposalRelatedResponse{},
+		Related:       []ProposalRelatedResponse{},
+		CitedIssueIDs: []string{},
 	}
 }
 
@@ -510,6 +515,7 @@ func (h *Handler) ListProposals(w http.ResponseWriter, r *http.Request) {
 	subjects := make([]service.ProposalPriorArtSubject, len(rows))
 	for i, row := range rows {
 		resp[i] = proposalToResponse(row.Proposal, row.IssueTitle, row.IssueStatus, prefix, row.IssueNumber)
+		resp[i].CitedIssueIDs = service.CitedIssueIDs(row.IssueDescription.String)
 		subjects[i] = proposalPriorArtSubject(row.Proposal, row.IssueTitle)
 	}
 	related := h.relatedProposalsForRead(r.Context(), wsUUID, subjects, prefix, scope)
@@ -550,6 +556,7 @@ func (h *Handler) GetProposal(w http.ResponseWriter, r *http.Request) {
 	}
 	prefix := h.getIssuePrefix(r.Context(), wsUUID)
 	resp := proposalToResponse(row.Proposal, row.IssueTitle, row.IssueStatus, prefix, row.IssueNumber)
+	resp.CitedIssueIDs = service.CitedIssueIDs(row.IssueDescription.String)
 	related := h.relatedProposalsForRead(r.Context(), wsUUID,
 		[]service.ProposalPriorArtSubject{proposalPriorArtSubject(row.Proposal, row.IssueTitle)}, prefix, scope)
 	resp.Related = relatedToResponse(related[resp.ID])

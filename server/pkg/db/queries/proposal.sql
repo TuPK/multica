@@ -19,7 +19,7 @@ INSERT INTO proposal (
 SELECT * FROM proposal WHERE id = $1 AND workspace_id = $2;
 
 -- name: GetProposalWithIssue :one
-SELECT sqlc.embed(p), i.title AS issue_title, i.number AS issue_number, i.status AS issue_status
+SELECT sqlc.embed(p), i.title AS issue_title, i.number AS issue_number, i.status AS issue_status, i.description AS issue_description
 FROM proposal p
 JOIN issue i ON i.id = p.issue_id AND i.workspace_id = p.workspace_id
 WHERE p.id = $1 AND p.workspace_id = $2
@@ -33,7 +33,7 @@ SELECT * FROM proposal WHERE id = $1 AND workspace_id = $2 FOR UPDATE;
 
 -- name: ListProposals :many
 -- Newest first. state and squad_id are optional filters.
-SELECT sqlc.embed(p), i.title AS issue_title, i.number AS issue_number, i.status AS issue_status
+SELECT sqlc.embed(p), i.title AS issue_title, i.number AS issue_number, i.status AS issue_status, i.description AS issue_description
 FROM proposal p
 JOIN issue i ON i.id = p.issue_id AND i.workspace_id = p.workspace_id
 WHERE p.workspace_id = sqlc.arg('workspace_id')

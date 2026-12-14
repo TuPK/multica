@@ -741,3 +741,32 @@ func TestDecideProposal_LeavesACitedIssueThatIsNotBlocked(t *testing.T) {
 		t.Errorf("an issue that was not blocked got %d comments", n)
 	}
 }
+
+func TestProposalReads_ReportTheIssuesTheyCite(t *testing.T) {
+	fx := newProposalTestFixture(t)
+	request := dbfx.Issue(t, fx.title("request waiting for the boss"), testutil.Cols{
+		"number": time.Now().UnixNano()%1000000000 + 1000000,
+		"status": "blocked", "assignee_type": "agent", "assignee_id": fx.LeaderID,
+	})
+	cited := fx.fileProposal(t, "cites request", map[string]any{"evidence": []string{"mention://issue/" + request}})
+	plain := fx.fileProposal(t, "cites nothing", nil)
+
+	var got ProposalResponse
+	testutil.Call(t, testHandler.GetProposal, getRequest("/api/proposals/"+cited.ID, cited.ID)).Want(http.StatusOK).JSON(&got)
+	if len(got.CitedIssueIDs) != 1 || got.CitedIssueIDs[0] != request {
+		t.Fatalf("GET cited_issue_ids = %v, want [%s]", got.CitedIssueIDs, request)
+	}
+
+	var out []ProposalResponse
+	testutil.Call(t, testHandler.ListProposals, newRequest("GET", "/api/proposals?state=pending", nil)).Want(http.StatusOK).JSON(&out)
+	byID := map[string]ProposalResponse{}
+	for _, p := range out {
+		byID[p.ID] = p
+	}
+	if p := byID[cited.ID]; len(p.CitedIssueIDs) != 1 || p.CitedIssueIDs[0] != request {
+		t.Errorf("list cited_issue_ids for the citing proposal = %v, want [%s]", p.CitedIssueIDs, request)
+	}
+	if p, ok := byID[plain.ID]; !ok || p.CitedIssueIDs == nil || len(p.CitedIssueIDs) != 0 {
+		t.Errorf("list cited_issue_ids for a proposal with no citation = %#v, want an empty array", p.CitedIssueIDs)
+	}
+}

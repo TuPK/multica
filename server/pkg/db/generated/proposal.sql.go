@@ -326,7 +326,7 @@ func (q *Queries) GetProposalInWorkspace(ctx context.Context, arg GetProposalInW
 }
 
 const getProposalWithIssue = `-- name: GetProposalWithIssue :one
-SELECT p.id, p.workspace_id, p.squad_id, p.issue_id, p.handoff_squad_id, p.urgent, p.urgent_reason, p.state, p.created_by_type, p.created_by_id, p.decided_by, p.decided_at, p.decision_note, p.created_at, p.revision, p.expires_at, p.snoozed_until, p.kind, p.payload, p.decided_by_policy_id, p.estimated_cost_micros, p.reversed_at, p.reversal_note, p.tags, i.title AS issue_title, i.number AS issue_number, i.status AS issue_status
+SELECT p.id, p.workspace_id, p.squad_id, p.issue_id, p.handoff_squad_id, p.urgent, p.urgent_reason, p.state, p.created_by_type, p.created_by_id, p.decided_by, p.decided_at, p.decision_note, p.created_at, p.revision, p.expires_at, p.snoozed_until, p.kind, p.payload, p.decided_by_policy_id, p.estimated_cost_micros, p.reversed_at, p.reversal_note, p.tags, i.title AS issue_title, i.number AS issue_number, i.status AS issue_status, i.description AS issue_description
 FROM proposal p
 JOIN issue i ON i.id = p.issue_id AND i.workspace_id = p.workspace_id
 WHERE p.id = $1 AND p.workspace_id = $2
@@ -341,10 +341,11 @@ type GetProposalWithIssueParams struct {
 }
 
 type GetProposalWithIssueRow struct {
-	Proposal    Proposal `json:"proposal"`
-	IssueTitle  string   `json:"issue_title"`
-	IssueNumber int32    `json:"issue_number"`
-	IssueStatus string   `json:"issue_status"`
+	Proposal         Proposal    `json:"proposal"`
+	IssueTitle       string      `json:"issue_title"`
+	IssueNumber      int32       `json:"issue_number"`
+	IssueStatus      string      `json:"issue_status"`
+	IssueDescription pgtype.Text `json:"issue_description"`
 }
 
 func (q *Queries) GetProposalWithIssue(ctx context.Context, arg GetProposalWithIssueParams) (GetProposalWithIssueRow, error) {
@@ -378,6 +379,7 @@ func (q *Queries) GetProposalWithIssue(ctx context.Context, arg GetProposalWithI
 		&i.IssueTitle,
 		&i.IssueNumber,
 		&i.IssueStatus,
+		&i.IssueDescription,
 	)
 	return i, err
 }
@@ -437,7 +439,7 @@ func (q *Queries) ListDueProposals(ctx context.Context, limit int32) ([]ListDueP
 }
 
 const listProposals = `-- name: ListProposals :many
-SELECT p.id, p.workspace_id, p.squad_id, p.issue_id, p.handoff_squad_id, p.urgent, p.urgent_reason, p.state, p.created_by_type, p.created_by_id, p.decided_by, p.decided_at, p.decision_note, p.created_at, p.revision, p.expires_at, p.snoozed_until, p.kind, p.payload, p.decided_by_policy_id, p.estimated_cost_micros, p.reversed_at, p.reversal_note, p.tags, i.title AS issue_title, i.number AS issue_number, i.status AS issue_status
+SELECT p.id, p.workspace_id, p.squad_id, p.issue_id, p.handoff_squad_id, p.urgent, p.urgent_reason, p.state, p.created_by_type, p.created_by_id, p.decided_by, p.decided_at, p.decision_note, p.created_at, p.revision, p.expires_at, p.snoozed_until, p.kind, p.payload, p.decided_by_policy_id, p.estimated_cost_micros, p.reversed_at, p.reversal_note, p.tags, i.title AS issue_title, i.number AS issue_number, i.status AS issue_status, i.description AS issue_description
 FROM proposal p
 JOIN issue i ON i.id = p.issue_id AND i.workspace_id = p.workspace_id
 WHERE p.workspace_id = $1
@@ -457,10 +459,11 @@ type ListProposalsParams struct {
 }
 
 type ListProposalsRow struct {
-	Proposal    Proposal `json:"proposal"`
-	IssueTitle  string   `json:"issue_title"`
-	IssueNumber int32    `json:"issue_number"`
-	IssueStatus string   `json:"issue_status"`
+	Proposal         Proposal    `json:"proposal"`
+	IssueTitle       string      `json:"issue_title"`
+	IssueNumber      int32       `json:"issue_number"`
+	IssueStatus      string      `json:"issue_status"`
+	IssueDescription pgtype.Text `json:"issue_description"`
 }
 
 // Newest first. state and squad_id are optional filters.
@@ -506,6 +509,7 @@ func (q *Queries) ListProposals(ctx context.Context, arg ListProposalsParams) ([
 			&i.IssueTitle,
 			&i.IssueNumber,
 			&i.IssueStatus,
+			&i.IssueDescription,
 		); err != nil {
 			return nil, err
 		}

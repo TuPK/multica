@@ -1139,6 +1139,23 @@ type ProposalResumedIssue struct {
 
 var issueMentionPattern = regexp.MustCompile(`mention://issue/([0-9a-fA-F-]{36})`)
 
+// CitedIssueIDs returns the issues a proposal's description cites as evidence,
+// each once, in the order they appear. It reads the same mentions that
+// resumeWaitingIssues releases on a decision.
+func CitedIssueIDs(description string) []string {
+	ids := []string{}
+	seen := map[string]bool{}
+	for _, m := range issueMentionPattern.FindAllStringSubmatch(description, -1) {
+		id := strings.ToLower(m[1])
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		ids = append(ids, id)
+	}
+	return ids
+}
+
 // resumeWaitingIssues releases the issues that were blocked waiting for this
 // decision. A squad files a proposal and leaves the issue it needs the answer
 // for blocked, citing that issue as evidence; once the boss decides, nobody else
