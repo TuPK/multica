@@ -162,6 +162,7 @@ func TestResumeKindByProvider(t *testing.T) {
 		{"codex billing stays failed", quota, "codex", "You've hit your monthly usage limit", resumeNone},
 		{"kiro credits are monthly", quota, providerKiro, "Credits exhausted for this billing period", resumeMonthly},
 		{"agy exhaustion is transient", quota, providerAntigravity, "RESOURCE_EXHAUSTED: Quota exceeded for quota group", resumeTransient},
+		{"agy third-party quota is transient", quota, providerAntigravity, "Third-party quota reached. Resets in 106h57m50s.", resumeTransient},
 		{"agy 429 is transient", capacity, providerAntigravity, "API error (attempt 3): request failed: 429 Too Many Requests", resumeTransient},
 		{"agy billing stays failed", quota, providerAntigravity, "RESOURCE_EXHAUSTED: insufficient credits", resumeNone},
 		{"429 on claude is not resumed", capacity, "claude", "API error (attempt 3): request failed: 429 Too Many Requests", resumeNone},
@@ -195,20 +196,21 @@ func TestFailTaskKiroCreditLimitResumesNextMonth(t *testing.T) {
 	assertWindowResumeRetry(t, f, failedID, nextMonth.Add(windowResumeGrace))
 }
 
-// Antigravity's rate or quota rejection resumes after the delay the CLI states.
+// Antigravity's rate or quota rejection resumes after the reset the CLI states.
 func TestFailTaskAntigravityExhaustionResumesAfterStatedDelay(t *testing.T) {
 	f, svc := seedDelegatedFailureFixture(t)
 	ctx := context.Background()
 	setRuntimeProvider(t, f, providerAntigravity)
 	failedID := f.insertWorkerTask(t, "running", "comment", 1, 2)
-	raw := "RESOURCE_EXHAUSTED (429): retry in 90s"
+	// The wording agy reported in production for a third-party model quota.
+	raw := `Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 106h57m50s. AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached.","status":"RESOURCE_EXHAUSTED","error_code":429}`
 	reason := taskfailure.Classify(raw).String()
 
 	if _, err := svc.FailTask(ctx, failedID, raw, "", "", "", reason, false, "", ""); err != nil {
 		t.Fatalf("FailTask: %v", err)
 	}
 
-	assertWindowResumeRetry(t, f, failedID, time.Now().Add(90*time.Second+windowResumeGrace))
+	assertWindowResumeRetry(t, f, failedID, time.Now().Add(106*time.Hour+57*time.Minute+50*time.Second+windowResumeGrace))
 }
 
 func setRuntimeProvider(t *testing.T, f *delegatedFailureFixture, provider string) {

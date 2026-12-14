@@ -128,6 +128,7 @@ func TestIsTransientExhaustion(t *testing.T) {
 		{"RESOURCE_EXHAUSTED: Quota exceeded for quota group", true},
 		{"API error (attempt 3): request failed: 429 Too Many Requests", true},
 		{"RESOURCE_EXHAUSTED (429): retry in 1m0.45s", true},
+		{"Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 106h57m50s.", true},
 		{"RESOURCE_EXHAUSTED: insufficient credits", false},
 		{"model capacity exhausted, retry later", false},
 		{"unauthenticated: invalid API key", false},
@@ -149,6 +150,8 @@ func TestRetryDelayFromError(t *testing.T) {
 		{"retry after 23s", 23 * time.Second, true},
 		{`{"retryDelay": "23s"}`, 23 * time.Second, true},
 		{"retry in 500ms", 500 * time.Millisecond, true},
+		// Production Antigravity wording (agy, Third-party quota).
+		{"Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 106h57m50s.", 106*time.Hour + 57*time.Minute + 50*time.Second, true},
 		{"429 Too Many Requests", 0, false},
 		{"retry in soon", 0, false},
 	}

@@ -16,12 +16,13 @@ var windowLimitRe = regexp.MustCompile(`(?i)(hit|reached) your (\d+-hour |sessio
 
 // exhaustionRe matches the provider wording for a rejected request that a later
 // attempt can succeed on: Gemini-style RESOURCE_EXHAUSTED, "Quota exceeded",
-// HTTP 429 and "Too Many Requests" (Antigravity agy).
-var exhaustionRe = regexp.MustCompile(`(?i)RESOURCE_EXHAUSTED|quota exceeded|too many requests|\b429\b`)
+// "Third-party quota reached" (Antigravity agy), HTTP 429 and "Too Many Requests".
+var exhaustionRe = regexp.MustCompile(`(?i)RESOURCE_EXHAUSTED|quota exceeded|third-party quota|too many requests|\b429\b`)
 
-// retryDelayRe matches a retry delay the CLI prints: "retry in 1m0.45s",
-// "retry after 23s", or a "retryDelay": "23s" field.
-var retryDelayRe = regexp.MustCompile(`(?i)(?:retry (?:in|after)|retrydelay["']?\s*[:=]\s*["']?)\s*((?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+)`)
+// retryDelayRe matches the delay a CLI states before the limit reopens: "retry
+// in 1m0.45s", "retry after 23s", a "retryDelay": "23s" field, or Antigravity's
+// "Resets in 106h57m50s".
+var retryDelayRe = regexp.MustCompile(`(?i)(?:retry (?:in|after)|resets in|retrydelay["']?\s*[:=]\s*["']?)\s*((?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+)`)
 
 // nonWindowQuotaRe marks quota messages that do not reset on their own: a
 // monthly cap, a prepaid balance or credits. Waiting does not clear these.
