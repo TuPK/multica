@@ -50,6 +50,13 @@ const full = {
 };
 
 describe("ProposalSchema", () => {
+  it("reads cited_issue_ids and defaults it to an empty array when the server omits it", () => {
+    const cites = parseWithFallback({ id: "p1", cited_issue_ids: ["issue-a"] }, ProposalSchema, FALLBACK_PROPOSAL, { endpoint: "t" });
+    expect(cites.cited_issue_ids).toEqual(["issue-a"]);
+    const old = parseWithFallback({ id: "p2" }, ProposalSchema, FALLBACK_PROPOSAL, { endpoint: "t" });
+    expect(old.cited_issue_ids).toEqual([]);
+  });
+
   it("parses a full server response", () => {
     const p = parseWithFallback(full, ProposalSchema, FALLBACK_PROPOSAL, { endpoint: "t" });
     expect(p).toMatchObject({ id: "p1", state: "pending", urgent: true, handoff: null });

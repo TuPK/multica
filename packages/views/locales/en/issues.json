@@ -1642,6 +1642,9 @@
     "panel_summary": "Hands finished requests to {{squad}} ({{mode}}).",
     "save_failed": "Could not save the handoff"
   },
+  "decision_banner": {
+    "prefix": "Waiting for your decision:"
+  },
   "duplicates": {
     "banner_prefix": "Duplicate of",
     "unmark": "Not a duplicate",

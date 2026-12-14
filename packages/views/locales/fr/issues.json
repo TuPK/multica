@@ -1642,6 +1642,9 @@
     "panel_summary": "Transfère les demandes terminées à {{squad}} ({{mode}}).",
     "save_failed": "Impossible d'enregistrer le transfert"
   },
+  "decision_banner": {
+    "prefix": "En attente de votre décision :"
+  },
   "duplicates": {
     "banner_prefix": "Doublon de",
     "unmark": "Pas un doublon",

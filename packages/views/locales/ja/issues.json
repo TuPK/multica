@@ -1579,6 +1579,9 @@
     "panel_summary": "完了した依頼を{{squad}}に引き継ぎます（{{mode}}）。",
     "save_failed": "引き継ぎ設定を保存できませんでした"
   },
+  "decision_banner": {
+    "prefix": "あなたの判断待ち:"
+  },
   "duplicates": {
     "banner_prefix": "重複元:",
     "unmark": "重複ではない",

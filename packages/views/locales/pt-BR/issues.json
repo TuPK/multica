@@ -1608,6 +1608,9 @@
       "every_seconds": "A cada {{seconds}} segundos"
     }
   },
+  "decision_banner": {
+    "prefix": "Aguardando sua decisão:"
+  },
   "duplicates": {
     "banner_prefix": "Duplicada de",
     "unmark": "Não é duplicada",

@@ -19,6 +19,7 @@ import { Virtuoso, type ListRange, type VirtuosoHandle } from "react-virtuoso";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
 import { AppLink, useBackOrReplace } from "../../navigation";
 import { IssueRelationsSection } from "./issue-blockers";
+import { IssueDecisionBanner } from "./issue-decision-banner";
 import { IssueDuplicateBanner, isDuplicateIssue } from "./issue-duplicates";
 import {
   AlertTriangle,
@@ -4148,6 +4149,7 @@ export function IssueDetail({ issueId, onDelete, inbox, defaultSidebarOpen = tru
                 : "animate-inbox-enter-prev"),
           )}
         >
+          <IssueDecisionBanner issueId={issue.id} />
           <IssueDuplicateBanner
             issue={issue}
             onUnmark={() =>

@@ -1642,6 +1642,9 @@
     "panel_summary": "Traspasa las solicitudes terminadas a {{squad}} ({{mode}}).",
     "save_failed": "No se pudo guardar el traspaso"
   },
+  "decision_banner": {
+    "prefix": "Esperando tu decisión:"
+  },
   "duplicates": {
     "banner_prefix": "Duplicada de",
     "unmark": "No es una duplicada",

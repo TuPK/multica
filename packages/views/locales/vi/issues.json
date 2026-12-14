@@ -1579,6 +1579,9 @@
     "panel_summary": "Bàn giao các yêu cầu đã xong cho {{squad}} ({{mode}}).",
     "save_failed": "Không thể lưu bàn giao"
   },
+  "decision_banner": {
+    "prefix": "Đang chờ bạn quyết định:"
+  },
   "duplicates": {
     "banner_prefix": "Trùng lặp của",
     "unmark": "Không phải trùng lặp",

@@ -103,6 +103,8 @@ export interface Proposal {
   snoozed_until: string | null;
   /** Earlier proposals and decisions that look related. Empty when none do. */
   related: ProposalRelated[];
+  /** Issues the proposal cites as evidence (`mention://issue/<id>`), in order. Empty on writes. */
+  cited_issue_ids: string[];
   /** Present only on the response to an approval that handed off to a squad. */
   handoff: ProposalHandoff | null;
 }
@@ -234,6 +236,7 @@ export const ProposalSchema = z
     expires_at: z.string().nullable().default(null),
     snoozed_until: z.string().nullable().default(null),
     related: z.array(ProposalRelatedSchema).default([]),
+    cited_issue_ids: z.array(z.string()).default([]),
     handoff: ProposalHandoffSchema.nullable().default(null),
   })
   .loose();
@@ -265,6 +268,7 @@ export const FALLBACK_PROPOSAL: Proposal = {
   expires_at: null,
   snoozed_until: null,
   related: [],
+  cited_issue_ids: [],
   handoff: null,
 };
 

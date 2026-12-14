@@ -1579,6 +1579,9 @@
     "panel_summary": "완료된 요청을 {{squad}}에 인계합니다({{mode}}).",
     "save_failed": "인계 설정을 저장하지 못했습니다"
   },
+  "decision_banner": {
+    "prefix": "결정 대기 중:"
+  },
   "duplicates": {
     "banner_prefix": "중복 원본:",
     "unmark": "중복 아님",

@@ -38,6 +38,7 @@ const PROPOSAL: Proposal = {
   expires_at: null,
   snoozed_until: null,
   related: [],
+  cited_issue_ids: [],
   handoff: null,
 };
 

@@ -1733,6 +1733,9 @@
       "every_seconds": "Каждые {{seconds}} с"
     }
   },
+  "decision_banner": {
+    "prefix": "Ждёт вашего решения:"
+  },
   "duplicates": {
     "banner_prefix": "Дубликат",
     "unmark": "Не дубликат",

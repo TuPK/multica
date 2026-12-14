@@ -1579,6 +1579,9 @@
     "panel_summary": "把完成的需求交给 {{squad}}（{{mode}}）。",
     "save_failed": "无法保存移交设置"
   },
+  "decision_banner": {
+    "prefix": "等待你的决定:"
+  },
   "duplicates": {
     "banner_prefix": "重复于",
     "unmark": "不是重复",
