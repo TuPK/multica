@@ -131,3 +131,26 @@ func RestoreAgentInstructionRevision(ctx context.Context, q *db.Queries, ws, age
 	}
 	return agent, *rev, nil
 }
+
+// ErrPendingTasksFenced: the agent or runtime was removed while its pending tasks
+// were being moved. The caller must abort its write.
+var ErrPendingTasksFenced = errors.New("pending tasks fenced: agent or runtime removed")
+
+// MovePendingTasksToRuntime re-stamps the agent's queued and deferred tasks onto
+// runtimeID. Every write that sets agent.runtime_id calls it in the same
+// transaction, after the agent row is locked. A task is claimable only on its
+// agent's current runtime (the claim fence), so a row left on the old runtime is
+// never claimed again.
+func MovePendingTasksToRuntime(ctx context.Context, q *db.Queries, agentID, runtimeID pgtype.UUID) error {
+	moved, err := q.ReassignPendingAgentTasksToRuntime(ctx, db.ReassignPendingAgentTasksToRuntimeParams{
+		AgentID:      agentID,
+		NewRuntimeID: runtimeID,
+	})
+	if err != nil {
+		return fmt.Errorf("reassign pending tasks: %w", err)
+	}
+	if !moved.FenceOk {
+		return ErrPendingTasksFenced
+	}
+	return nil
+}

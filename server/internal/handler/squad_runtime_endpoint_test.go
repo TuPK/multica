@@ -57,6 +57,33 @@ func TestSetSquadRuntime_MovesEligibleAgentsAndLeavesTheRest(t *testing.T) {
 	}
 }
 
+// A squad move re-points each member's pending work with the agent, the same as
+// PATCH /api/agents/:id does. Otherwise a queued or deferred row stays on the old
+// runtime, and the claim fence never matches it again.
+func TestSetSquadRuntime_MovesPendingTasksWithTheAgent(t *testing.T) {
+	e := newDigestEnv(t)
+	squad := e.squad(t, "Runtime pending tasks")
+	target := dbfx.Runtime(t, "Pending target "+uuid.NewString(), testutil.Cols{
+		"workspace_id": e.WorkspaceID, "provider": "codex", "visibility": "public", "owner_id": testUserID,
+	})
+	dbfx.SquadMember(t, squad, "agent", e.AgentID)
+	issueID := dbfx.Issue(t, "squad runtime pending tasks")
+	queuedID := dbfx.Task(t, e.AgentID, testutil.Cols{"runtime_id": e.RuntimeID, "issue_id": issueID})
+	deferredID := dbfx.Task(t, e.AgentID, testutil.Cols{
+		"runtime_id": e.RuntimeID, "issue_id": issueID, "status": "deferred",
+	})
+
+	testutil.Call(t, testHandler.SetSquadRuntime, asUser(setSquadRuntimeRequest(e.WorkspaceID, squad,
+		map[string]any{"runtime_id": target}), testUserID)).Want(http.StatusOK)
+
+	got := taskRuntimes(t, queuedID, deferredID)
+	for id, runtimeID := range map[string]string{queuedID: target, deferredID: target} {
+		if got[id] != runtimeID {
+			t.Errorf("task %s runtime = %s, want %s", id, got[id], runtimeID)
+		}
+	}
+}
+
 // An agent whose owner cannot use a private runtime is reported and left on its
 // current runtime; the rest of the batch still moves.
 func TestSetSquadRuntime_SkipsAgentsOwnersCannotUseTheRuntime(t *testing.T) {

@@ -358,3 +358,24 @@ func TestProbationWorseAutoRevertsThroughJudge(t *testing.T) {
 		t.Errorf("rollback proposals = %d, want none for an auto-promotion", n)
 	}
 }
+
+// A runtime change moves the seat's pending work with it. Otherwise a queued row
+// stays on the old runtime, which the claim fence never matches again.
+func TestRuntimeChangeMovesPendingTasks(t *testing.T) {
+	re := newRuntimeChangeEnv(t, true)
+	ctx := context.Background()
+	taskID := re.fx.Task(t, util.UUIDToString(re.subject), testutil.Cols{
+		"runtime_id": re.fromRuntime, "issue_id": re.fx.Issue(t, "pending during runtime change"),
+	})
+	if err := re.svc.OnShadowCompleted(ctx, re.cfg, readyReport()); err != nil {
+		t.Fatalf("OnShadowCompleted: %v", err)
+	}
+	if rt, _ := re.seat(t); rt != re.toRuntime {
+		t.Fatalf("seat runtime = %s, want the candidate %s", rt, re.toRuntime)
+	}
+	var got string
+	re.fx.QueryRow(t, `SELECT runtime_id::text FROM agent_task_queue WHERE id = $1`, taskID).Scan(&got)
+	if got != re.toRuntime {
+		t.Errorf("queued task runtime = %s, want %s", got, re.toRuntime)
+	}
+}

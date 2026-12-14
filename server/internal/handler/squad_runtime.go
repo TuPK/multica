@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -208,6 +209,16 @@ func (h *Handler) SetSquadRuntime(w http.ResponseWriter, r *http.Request) {
 		updated, err := qtx.UpdateAgent(r.Context(), params)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, "failed to update agent runtime")
+			return
+		}
+		// The agent row is locked by the update above; its pending tasks follow it
+		// to the new runtime, as they do on a single-agent switch.
+		if err := service.MovePendingTasksToRuntime(r.Context(), qtx, p.agent.ID, runtime.ID); err != nil {
+			if errors.Is(err, service.ErrPendingTasksFenced) {
+				writeError(w, http.StatusConflict, "the agent or runtime was removed while switching runtimes")
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "failed to move queued tasks to the new runtime")
 			return
 		}
 		// Moving a squad member to another runtime changes its seat occupant (durable spec 9.3).

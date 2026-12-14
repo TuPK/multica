@@ -128,6 +128,9 @@ func (s *OrgChangeService) applyRuntimeChange(ctx context.Context, q *db.Queries
 	if err != nil {
 		return orgSubject{}, orgBefore{}, fmt.Errorf("set seat runtime: %w", err)
 	}
+	if err := MovePendingTasksToRuntime(ctx, q, agent.ID, toRuntime); err != nil {
+		return orgSubject{}, orgBefore{}, err
+	}
 	if err := RecordSeatModelChange(ctx, q, s.Flags, actor, agent, after); err != nil {
 		return orgSubject{}, orgBefore{}, err
 	}
@@ -155,6 +158,11 @@ func (s *OrgChangeService) revertRuntimeChange(ctx context.Context, q *db.Querie
 	})
 	if err != nil {
 		return fmt.Errorf("restore seat runtime: %w", err)
+	}
+	if runtimeID.Valid {
+		if err := MovePendingTasksToRuntime(ctx, q, agent.ID, runtimeID); err != nil {
+			return err
+		}
 	}
 	return RecordSeatModelChange(ctx, q, s.Flags, actor, agent, after)
 }

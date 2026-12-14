@@ -3038,17 +3038,13 @@ func (h *Handler) UpdateAgent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if locked.RuntimeID != runtime.ID {
-			reassignment, err := updateQueries.ReassignPendingAgentTasksToRuntime(r.Context(), db.ReassignPendingAgentTasksToRuntimeParams{
-				AgentID:      existing.ID,
-				NewRuntimeID: runtime.ID,
-			})
-			if err != nil {
+			if err := service.MovePendingTasksToRuntime(r.Context(), updateQueries, existing.ID, runtime.ID); err != nil {
+				if errors.Is(err, service.ErrPendingTasksFenced) {
+					writeError(w, http.StatusConflict, "the agent or runtime was removed while switching runtimes")
+					return
+				}
 				slog.Warn("update agent: reassign pending tasks failed", append(logger.RequestAttrs(r), "error", err, "agent_id", id)...)
 				writeError(w, http.StatusInternalServerError, "failed to move queued tasks to the new runtime")
-				return
-			}
-			if !reassignment.FenceOk {
-				writeError(w, http.StatusConflict, "the agent or runtime was removed while switching runtimes")
 				return
 			}
 			pendingMovedTo = runtime.ID
