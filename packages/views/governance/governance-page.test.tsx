@@ -84,6 +84,9 @@ function renderPage() {
 
 describe("GovernancePage", () => {
   beforeEach(() => {
+    // Advanced tabs are opt-in per viewer; these tests open them. The default is tested below.
+    window.localStorage.clear();
+    window.localStorage.setItem("delegora.governance.advanced", "1");
     flags.principal = false;
     flags.effects = false;
     flags.outcomes = false;
@@ -128,6 +131,28 @@ describe("GovernancePage", () => {
     await waitFor(() => expect(screen.getAllByText("Nothing to show yet").length).toBeGreaterThan(0));
   });
 
+  it("hides the advanced tabs until the viewer opens them", async () => {
+    window.localStorage.setItem("delegora.governance.advanced", "0");
+    renderPage();
+
+    expect(screen.getByRole("tab", { name: "Goals" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Log" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Budgets" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Controls" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show advanced tabs" }));
+    expect(screen.getByRole("tab", { name: "Budgets" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hide advanced tabs" })).toBeTruthy();
+  });
+
+  it("keeps an advanced tab visible when the URL opens it", () => {
+    window.localStorage.setItem("delegora.governance.advanced", "0");
+    nav.searchParams = new URLSearchParams("tab=controls");
+    renderPage();
+
+    expect(screen.getByRole("tab", { name: "Controls" }).getAttribute("aria-selected")).toBe("true");
+  });
+
   it("selects the tab named by the URL", async () => {
     nav.searchParams = new URLSearchParams("tab=log");
     renderPage();
@@ -157,7 +182,7 @@ describe("GovernancePage", () => {
 
   it("hides the Principal tab when durable_principal is off", () => {
     renderPage();
-    expect(screen.queryByRole("tab", { name: "Principal" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "My decisions" })).toBeNull();
   });
 
   it("opens the Principal profile screen when clicking the Principal tab", async () => {
@@ -181,7 +206,7 @@ describe("GovernancePage", () => {
       </QueryClientProvider>,
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: "Principal" }));
+    fireEvent.click(screen.getByRole("tab", { name: "My decisions" }));
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/acme/governance?tab=principal"));
     expect(
       await screen.findByText(
@@ -270,16 +295,16 @@ describe("GovernancePage", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Controls" }));
     expect(await screen.findByRole("heading", { name: "Company state" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Effects" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Outside actions" }));
     expect(await screen.findByRole("combobox", { name: "Effect class" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Outcomes" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Checked work" }));
     expect(await screen.findByRole("heading", { name: "Pass rate by week" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Principal" }));
+    fireEvent.click(screen.getByRole("tab", { name: "My decisions" }));
     expect(await screen.findByRole("button", { name: "Enable profile" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Reach" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Work map" }));
     expect(await screen.findByText("No reach snapshot yet.")).toBeTruthy();
   });
 });

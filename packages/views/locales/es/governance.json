@@ -7,9 +7,9 @@
     "reviews": "Revisiones",
     "log": "Registro",
     "controls": "Controles",
-    "effects": "Efectos",
-    "outcomes": "Resultados",
-    "principal": "Principal"
+    "effects": "Acciones externas",
+    "outcomes": "Trabajo verificado",
+    "principal": "Mis decisiones"
   },
   "placeholder": {
     "title": "Aún no hay nada que mostrar"
@@ -500,5 +500,16 @@
       "failed": "No se pudo crear el presupuesto. Revisa los campos e inténtalo de nuevo.",
       "exists": "Ya existe un presupuesto para este ámbito y periodo."
     }
+  },
+  "guide": {
+    "title": "Gobierno te ayuda a ver si los agentes hacen bien el trabajo",
+    "outcomes": "Trabajo verificado: qué tareas están hechas, aprobadas o no, y por qué.",
+    "effects": "Acciones externas: lo que los agentes enviaron, compartieron, borraron o gastaron.",
+    "log": "Registro: cada cambio y decisión deja huella.",
+    "dismiss": "Entendido"
+  },
+  "advanced": {
+    "show": "Mostrar pestañas avanzadas",
+    "hide": "Ocultar pestañas avanzadas"
   }
 }

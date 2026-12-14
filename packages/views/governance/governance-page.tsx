@@ -1,6 +1,7 @@
 "use client";
 
 import { parseGovernanceTab, type GovernanceTab } from "@delegora/core/paths";
+import { Button } from "@delegora/ui/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@delegora/ui/components/ui/tabs";
 import { Shield } from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
@@ -15,8 +16,12 @@ import { GovernanceGoalsTab } from "./governance-goals-tab";
 import { GOVERNANCE_CONTAINER, GOVERNANCE_TAB_TRIGGER_CLASS } from "./governance-layout";
 import { GovernanceLogTab } from "./governance-log-tab";
 import { GovernanceReviewsTab } from "./governance-reviews-tab";
+import { GovernanceGuide } from "./governance-guide";
+import { ADVANCED_GOVERNANCE_TABS, useShowAdvancedTabs } from "./governance-preferences";
 import { useDurableGovernanceTabs } from "../durable/governance-durable-tabs";
 import { useReachGovernanceTab } from "../durable/reach/governance-reach-tab";
+import { useEffectsEnabled } from "../durable/effects/use-effects-enabled";
+import { useOutcomesEnabled } from "../durable/outcomes/use-outcomes-enabled";
 
 /**
  * Governance: how the company is steered. Tabs are selected by the URL's `tab`
@@ -26,8 +31,14 @@ export function GovernancePage() {
   const { t } = useT("governance");
   const { pathname, searchParams, replace } = useNavigation();
   const tab = parseGovernanceTab(searchParams.get("tab"));
-  const durableTabs = useDurableGovernanceTabs();
-  const reachTab = useReachGovernanceTab();
+  const [showAdvanced, setShowAdvanced] = useShowAdvancedTabs();
+  // An advanced tab stays visible while it is the open one, so a linked URL still shows its tab.
+  const isVisible = (value: string) =>
+    showAdvanced || tab === value || !ADVANCED_GOVERNANCE_TABS.includes(value);
+  const durableTabs = useDurableGovernanceTabs(isVisible);
+  const reachTab = useReachGovernanceTab(isVisible);
+  const outcomesOn = useOutcomesEnabled();
+  const effectsOn = useEffectsEnabled();
 
   const selectTab = (next: GovernanceTab) => {
     const params = new URLSearchParams(searchParams);
@@ -38,6 +49,7 @@ export function GovernancePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-page-canvas">
       <CollectionPageHeader icon={Shield} title={t(($) => $.title)} />
+      <GovernanceGuide outcomesOn={outcomesOn} effectsOn={effectsOn} />
       <Tabs
         value={tab}
         onValueChange={(value) => selectTab(parseGovernanceTab(String(value)))}
@@ -52,24 +64,42 @@ export function GovernancePage() {
               <TabsTrigger value="goals" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
                 {t(($) => $.tabs.goals)}
               </TabsTrigger>
-              <TabsTrigger value="budgets" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
-                {t(($) => $.tabs.budgets)}
-              </TabsTrigger>
-              <TabsTrigger value="autonomy" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
-                {t(($) => $.tabs.autonomy)}
-              </TabsTrigger>
-              <TabsTrigger value="reviews" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
-                {t(($) => $.tabs.reviews)}
-              </TabsTrigger>
+              {isVisible("budgets") ? (
+                <TabsTrigger value="budgets" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+                  {t(($) => $.tabs.budgets)}
+                </TabsTrigger>
+              ) : null}
+              {isVisible("autonomy") ? (
+                <TabsTrigger value="autonomy" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+                  {t(($) => $.tabs.autonomy)}
+                </TabsTrigger>
+              ) : null}
+              {isVisible("reviews") ? (
+                <TabsTrigger value="reviews" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+                  {t(($) => $.tabs.reviews)}
+                </TabsTrigger>
+              ) : null}
               <TabsTrigger value="log" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
                 {t(($) => $.tabs.log)}
               </TabsTrigger>
-              <TabsTrigger value="controls" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
-                {t(($) => $.tabs.controls)}
-              </TabsTrigger>
+              {isVisible("controls") ? (
+                <TabsTrigger value="controls" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
+                  {t(($) => $.tabs.controls)}
+                </TabsTrigger>
+              ) : null}
               {durableTabs.triggers}
               {reachTab.triggers}
             </TabsList>
+          </div>
+          <div className={cn(PAGE_GUTTER, GOVERNANCE_CONTAINER, "flex justify-end pb-2")}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={showAdvanced}
+              onClick={() => setShowAdvanced(!showAdvanced)}
+            >
+              {showAdvanced ? t(($) => $.advanced.hide) : t(($) => $.advanced.show)}
+            </Button>
           </div>
         </div>
         <TabsContent value="goals" className="min-h-0 flex-1 overflow-y-auto">

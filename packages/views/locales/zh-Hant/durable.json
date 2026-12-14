@@ -206,7 +206,8 @@
       "pin_label": "{{work}} 的檢查方式",
       "pin_automatic": "自動",
       "pinned": "已儲存檢查方式。",
-      "pin_failed": "無法儲存檢查方式。"
+      "pin_failed": "無法儲存檢查方式。",
+      "explainer": "履歷是依工作類型劃分的已驗收工作結果。任務較少時，下限是可以信賴的最低水準。"
     },
     "envelope": {
       "column": "區間",
@@ -540,7 +541,7 @@
     }
   },
   "reach": {
-    "tab_title": "觸達範圍",
+    "tab_title": "工作地圖",
     "title": "觸達範圍圖",
     "agent_share_title": "Agent 執行的效應佔比（30天）",
     "snapshot_date": "快照 {{date}}",

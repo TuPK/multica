@@ -15,7 +15,9 @@ import { usePrincipalEnabled } from "./principal/use-principal-enabled";
  * The durable tabs of Governance (effects, outcomes and principal profile). Each one shows only while its flag is on;
  * the governance page places the triggers in its tab list and the contents after its own tabs.
  */
-export function useDurableGovernanceTabs(): { triggers: ReactNode; contents: ReactNode } {
+export function useDurableGovernanceTabs(
+  isVisible: (tab: string) => boolean = () => true,
+): { triggers: ReactNode; contents: ReactNode } {
   const { t } = useT("governance");
   const effectsOn = useEffectsEnabled();
   const outcomesOn = useOutcomesEnabled();
@@ -33,7 +35,7 @@ export function useDurableGovernanceTabs(): { triggers: ReactNode; contents: Rea
             {t(($) => $.tabs.outcomes)}
           </TabsTrigger>
         ) : null}
-        {principalOn ? (
+        {principalOn && isVisible("principal") ? (
           <TabsTrigger value="principal" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
             {t(($) => $.tabs.principal)}
           </TabsTrigger>

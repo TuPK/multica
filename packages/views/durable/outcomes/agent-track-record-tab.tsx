@@ -42,6 +42,7 @@ export function AgentTrackRecordTab({ agentId }: { agentId: string }) {
   return (
     <section aria-label={t(($) => $.outcomes.track_record.title)} className="flex flex-col gap-3">
       <h2 className="text-heading">{t(($) => $.outcomes.track_record.title)}</h2>
+      <p className="text-caption text-muted-foreground">{t(($) => $.outcomes.track_record.explainer)}</p>
       {records.isError ? (
         <p role="alert" className="text-caption text-destructive">
           {t(($) => $.outcomes.track_record.load_failed)}

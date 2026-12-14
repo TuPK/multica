@@ -91,18 +91,20 @@ function tileDimensions(minutes: number, maxMinutes: number): {
  * Governance → Reach tab hook, matching useDurableGovernanceTabs(). Shows only while
  * durable_open is on.
  */
-export function useReachGovernanceTab(): { triggers: ReactNode; contents: ReactNode } {
+export function useReachGovernanceTab(
+  isVisible: (tab: string) => boolean = () => true,
+): { triggers: ReactNode; contents: ReactNode } {
   const { t } = useT("durable");
   const reachOn = useReachEnabled();
   if (!reachOn) {
     return { triggers: null, contents: null };
   }
   return {
-    triggers: (
+    triggers: isVisible("reach") ? (
       <TabsTrigger value="reach" className={GOVERNANCE_TAB_TRIGGER_CLASS}>
         {t(($) => $.reach.tab_title)}
       </TabsTrigger>
-    ),
+    ) : null,
     contents: (
       <TabsContent value="reach" className="min-h-0 flex-1 overflow-y-auto">
         <GovernanceReachTab />

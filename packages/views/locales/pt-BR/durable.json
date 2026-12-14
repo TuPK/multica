@@ -206,7 +206,8 @@
       "pin_label": "Modo de verificação de {{work}}",
       "pin_automatic": "Automático",
       "pinned": "Modo salvo.",
-      "pin_failed": "Não foi possível salvar o modo."
+      "pin_failed": "Não foi possível salvar o modo.",
+      "explainer": "O histórico é o resultado do trabalho verificado, separado por tipo de trabalho. O limite inferior é o mínimo confiável quando há poucas tarefas."
     },
     "envelope": {
       "column": "Faixa",
@@ -541,7 +542,7 @@
     }
   },
   "reach": {
-    "tab_title": "Alcance",
+    "tab_title": "Mapa de trabalho",
     "title": "Mapa de alcance",
     "agent_share_title": "Parcela dos efeitos feita por agentes (30 dias)",
     "snapshot_date": "Retrato de {{date}}",

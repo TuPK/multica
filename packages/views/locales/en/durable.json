@@ -206,7 +206,8 @@
       "pin_label": "Check mode for {{work}}",
       "pin_automatic": "Automatic",
       "pinned": "Mode saved.",
-      "pin_failed": "Could not save the mode."
+      "pin_failed": "Could not save the mode.",
+      "explainer": "Track record is the outcome of checked work, split by kind of work. The lower bound is the least you can trust when there are few tasks."
     },
     "envelope": {
       "column": "Range",
@@ -541,7 +542,7 @@
     }
   },
   "reach": {
-    "tab_title": "Reach",
+    "tab_title": "Work map",
     "title": "Reach map",
     "agent_share_title": "Agent share of effects (30 days)",
     "snapshot_date": "Snapshot {{date}}",

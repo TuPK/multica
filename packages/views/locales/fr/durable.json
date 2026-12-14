@@ -206,7 +206,8 @@
       "pin_label": "Mode de contrôle pour {{work}}",
       "pin_automatic": "Automatique",
       "pinned": "Mode enregistré.",
-      "pin_failed": "Impossible d'enregistrer le mode."
+      "pin_failed": "Impossible d'enregistrer le mode.",
+      "explainer": "Le palmarès est le résultat du travail vérifié, par type de travail. La borne inférieure est le minimum fiable quand il y a peu de tâches."
     },
     "envelope": {
       "column": "Plage",
@@ -541,7 +542,7 @@
     }
   },
   "reach": {
-    "tab_title": "Portée",
+    "tab_title": "Carte du travail",
     "title": "Carte de portée",
     "agent_share_title": "Part des effets réalisés par les agents (30 jours)",
     "snapshot_date": "Instantané du {{date}}",

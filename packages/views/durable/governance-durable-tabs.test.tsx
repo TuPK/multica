@@ -39,23 +39,23 @@ describe("useDurableGovernanceTabs", () => {
   it("shows neither durable tab while both flags are off", () => {
     renderWithI18n(<Harness />);
 
-    expect(screen.queryByRole("tab", { name: "Effects" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: "Outcomes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Outside actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Checked work" })).not.toBeInTheDocument();
   });
 
   it("shows the effects tab only while durable_effects is on", () => {
     flags.on.add("durable_effects");
     renderWithI18n(<Harness />);
 
-    expect(screen.getByRole("tab", { name: "Effects" })).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: "Outcomes" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Outside actions" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Checked work" })).not.toBeInTheDocument();
   });
 
   it("shows the outcomes tab only while durable_outcomes is on", () => {
     flags.on.add("durable_outcomes");
     renderWithI18n(<Harness />);
 
-    expect(screen.getByRole("tab", { name: "Outcomes" })).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: "Effects" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Checked work" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Outside actions" })).not.toBeInTheDocument();
   });
 });

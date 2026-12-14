@@ -206,7 +206,8 @@
       "pin_label": "{{work}} 확인 방식",
       "pin_automatic": "자동",
       "pinned": "확인 방식을 저장했습니다.",
-      "pin_failed": "확인 방식을 저장하지 못했습니다."
+      "pin_failed": "확인 방식을 저장하지 못했습니다.",
+      "explainer": "실적은 작업 종류별로 나눈 검증된 작업의 결과입니다. 하한은 작업 수가 적을 때 믿을 수 있는 최소치입니다."
     },
     "envelope": {
       "column": "범위",
@@ -540,7 +541,7 @@
     }
   },
   "reach": {
-    "tab_title": "도달 범위",
+    "tab_title": "작업 지도",
     "title": "도달 범위 맵",
     "agent_share_title": "에이전트가 처리한 영향 비율(30일)",
     "snapshot_date": "스냅샷 {{date}}",

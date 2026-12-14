@@ -7,9 +7,9 @@
     "reviews": "Reviews",
     "log": "Log",
     "controls": "Controls",
-    "effects": "Последствия",
-    "outcomes": "Результаты",
-    "principal": "Профиль решений"
+    "effects": "Внешние действия",
+    "outcomes": "Проверенная работа",
+    "principal": "Мои решения"
   },
   "placeholder": {
     "title": "Nothing to show yet"
@@ -500,5 +500,16 @@
       "failed": "Couldn't create the budget. Check the fields and try again.",
       "exists": "A budget already exists for this scope and period."
     }
+  },
+  "guide": {
+    "title": "Управление помогает видеть, правильно ли агенты выполняют работу",
+    "outcomes": "Проверенная работа: какие задачи выполнены, засчитаны или нет, и почему.",
+    "effects": "Внешние действия: что агенты отправили, открыли доступ, удалили или оплатили.",
+    "log": "Журнал: каждое изменение и решение оставляет след.",
+    "dismiss": "Понятно"
+  },
+  "advanced": {
+    "show": "Показать расширенные вкладки",
+    "hide": "Скрыть расширенные вкладки"
   }
 }

@@ -206,7 +206,8 @@
       "pin_label": "Chế độ kiểm cho {{work}}",
       "pin_automatic": "Tự động",
       "pinned": "Đã lưu chế độ.",
-      "pin_failed": "Không lưu được chế độ."
+      "pin_failed": "Không lưu được chế độ.",
+      "explainer": "Thành tích là kết quả của các việc đã kiểm, tách theo loại việc. Cận dưới là mức tối thiểu có thể tin cậy khi số việc còn ít."
     },
     "envelope": {
       "column": "Khoảng",
@@ -540,7 +541,7 @@
     }
   },
   "reach": {
-    "tab_title": "Độ phủ",
+    "tab_title": "Bản đồ công việc",
     "title": "Bản đồ độ phủ",
     "agent_share_title": "Phần trăm hệ quả do agent làm (30 ngày)",
     "snapshot_date": "Bản chụp {{date}}",

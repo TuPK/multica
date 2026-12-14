@@ -7,9 +7,9 @@
     "reviews": "Đánh giá",
     "log": "Nhật ký",
     "controls": "Điều khiển",
-    "effects": "Hệ quả",
-    "outcomes": "Kết quả",
-    "principal": "Hồ sơ quyết định"
+    "effects": "Hành động ra ngoài",
+    "outcomes": "Việc đã kiểm",
+    "principal": "Quyết định của tôi"
   },
   "placeholder": {
     "title": "Chưa có gì để hiển thị"
@@ -500,5 +500,16 @@
       "failed": "Không thể tạo ngân sách. Hãy kiểm tra các trường và thử lại.",
       "exists": "Đã có ngân sách cho phạm vi và kỳ này."
     }
+  },
+  "guide": {
+    "title": "Quản trị giúp bạn biết tác nhân làm đúng việc hay chưa",
+    "outcomes": "Việc đã kiểm: việc nào đã xong, đạt hay chưa đạt, và vì sao.",
+    "effects": "Hành động ra ngoài: tác nhân đã gửi, chia sẻ, xoá hoặc chi tiền những gì.",
+    "log": "Nhật ký: mọi thay đổi và quyết định đều để lại dấu vết.",
+    "dismiss": "Đã hiểu"
+  },
+  "advanced": {
+    "show": "Hiện tab nâng cao",
+    "hide": "Ẩn tab nâng cao"
   }
 }

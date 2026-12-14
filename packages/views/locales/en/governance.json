@@ -7,9 +7,9 @@
     "reviews": "Reviews",
     "log": "Log",
     "controls": "Controls",
-    "effects": "Effects",
-    "outcomes": "Outcomes",
-    "principal": "Principal"
+    "effects": "Outside actions",
+    "outcomes": "Checked work",
+    "principal": "My decisions"
   },
   "placeholder": {
     "title": "Nothing to show yet"
@@ -500,5 +500,16 @@
       "failed": "Couldn't create the budget. Check the fields and try again.",
       "exists": "A budget already exists for this scope and period."
     }
+  },
+  "guide": {
+    "title": "Governance helps you see whether agents do the work right",
+    "outcomes": "Checked work: which tasks are done, passed or failed, and why.",
+    "effects": "Outside actions: what agents sent, shared, deleted or spent.",
+    "log": "Log: every change and decision leaves a trace.",
+    "dismiss": "Got it"
+  },
+  "advanced": {
+    "show": "Show advanced tabs",
+    "hide": "Hide advanced tabs"
   }
 }

@@ -134,6 +134,6 @@ describe("Account settings to Principal profile navigation", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enable profile" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Principal" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "My decisions" }).getAttribute("aria-selected")).toBe("true");
   });
 });

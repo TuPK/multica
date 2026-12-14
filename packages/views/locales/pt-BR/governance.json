@@ -7,9 +7,9 @@
     "reviews": "Avaliações",
     "log": "Registro",
     "controls": "Controles",
-    "effects": "Efeitos",
-    "outcomes": "Resultados",
-    "principal": "Principal"
+    "effects": "Ações externas",
+    "outcomes": "Trabalho verificado",
+    "principal": "Minhas decisões"
   },
   "placeholder": {
     "title": "Nada para mostrar ainda"
@@ -500,5 +500,16 @@
       "failed": "Não foi possível criar o orçamento. Confira os campos e tente novamente.",
       "exists": "Já existe um orçamento para este escopo e período."
     }
+  },
+  "guide": {
+    "title": "A governança ajuda a ver se os agentes fazem o trabalho certo",
+    "outcomes": "Trabalho verificado: quais tarefas foram concluídas, aprovadas ou reprovadas, e por quê.",
+    "effects": "Ações externas: o que os agentes enviaram, compartilharam, excluíram ou gastaram.",
+    "log": "Registro: cada mudança e decisão deixa um rastro.",
+    "dismiss": "Entendi"
+  },
+  "advanced": {
+    "show": "Mostrar abas avançadas",
+    "hide": "Ocultar abas avançadas"
   }
 }

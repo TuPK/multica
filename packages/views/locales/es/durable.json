@@ -206,7 +206,8 @@
       "pin_label": "Modo de revisión para {{work}}",
       "pin_automatic": "Automático",
       "pinned": "Modo guardado.",
-      "pin_failed": "No se pudo guardar el modo."
+      "pin_failed": "No se pudo guardar el modo.",
+      "explainer": "El historial es el resultado del trabajo verificado, por tipo de trabajo. El límite inferior es lo mínimo en que puedes confiar cuando hay pocas tareas."
     },
     "envelope": {
       "column": "Rango",
@@ -541,7 +542,7 @@
     }
   },
   "reach": {
-    "tab_title": "Alcance",
+    "tab_title": "Mapa de trabajo",
     "title": "Mapa de alcance",
     "agent_share_title": "Porcentaje de efectos hechos por agentes (30 días)",
     "snapshot_date": "Captura {{date}}",

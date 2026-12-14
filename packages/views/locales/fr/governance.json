@@ -7,9 +7,9 @@
     "reviews": "Évaluations",
     "log": "Journal",
     "controls": "Contrôles",
-    "effects": "Effets",
-    "outcomes": "Résultats",
-    "principal": "Décideur"
+    "effects": "Actions externes",
+    "outcomes": "Travail vérifié",
+    "principal": "Mes décisions"
   },
   "placeholder": {
     "title": "Rien à afficher pour l'instant"
@@ -500,5 +500,16 @@
       "failed": "Impossible de créer le budget. Vérifiez les champs et réessayez.",
       "exists": "Un budget existe déjà pour ce périmètre et cette période."
     }
+  },
+  "guide": {
+    "title": "La gouvernance vous aide à voir si les agents font bien le travail",
+    "outcomes": "Travail vérifié : quelles tâches sont terminées, réussies ou non, et pourquoi.",
+    "effects": "Actions externes : ce que les agents ont envoyé, partagé, supprimé ou dépensé.",
+    "log": "Journal : chaque changement et décision laisse une trace.",
+    "dismiss": "Compris"
+  },
+  "advanced": {
+    "show": "Afficher les onglets avancés",
+    "hide": "Masquer les onglets avancés"
   }
 }
