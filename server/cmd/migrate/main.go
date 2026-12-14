@@ -143,6 +143,7 @@ var concurrentIndexCleanups = map[string]string{
 	"1042_issue_status_transition_issue_idx":                    "issue_status_transition_issue_idx",
 	"1043_issue_status_transition_to_status_idx":                "issue_status_transition_to_status_idx",
 	"1049_work_outcome_done_transition_uidx":                    "work_outcome_done_transition_uidx",
+	"1202_agent_lesson_pattern_uidx":                            "agent_lesson_pattern_uidx",
 	"1050_work_outcome_agent_class_idx":                         "work_outcome_agent_class_settled_idx",
 	"1051_work_outcome_current_idx":                             "work_outcome_current_idx",
 	"1052_work_outcome_due_idx":                                 "work_outcome_due_idx",

@@ -57,6 +57,7 @@ const (
 var knowledgeSourceTypes = map[string]bool{
 	"issue": true, "comment": true, "proposal": true, "brief": true,
 	"project": true, "upload": true, "url": true, "sync": true,
+	"outcome": true, "retro": true,
 }
 
 var (

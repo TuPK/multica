@@ -1002,7 +1002,7 @@ func main() {
 	}
 	// Hourly: the retrospective triggers (spec 4.7). A subject that trips one
 	// gets a retrospective issue for its leader, once per 14-day window.
-	if err := schedulerMgr.Register(scheduler.RetroTriggerJob(&service.RetroService{Queries: queries, Issues: h.IssueService, Flags: flags})); err != nil {
+	if err := schedulerMgr.Register(scheduler.RetroTriggerJob(&service.RetroService{Queries: queries, Issues: h.IssueService, Knowledge: h.Knowledge})); err != nil {
 		slog.Error("scheduler: register retro triggers", "error", err)
 	}
 	// Weekly: the policy section of the weekly review, which lists the

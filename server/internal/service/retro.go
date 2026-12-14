@@ -16,7 +16,6 @@ import (
 	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/dbid"
-	"github.com/TuPK/multica/server/pkg/featureflag"
 )
 
 // Retrospectives (spec 4.7). Five triggers look at what the company already
@@ -204,8 +203,8 @@ type RetroService struct {
 	Issues  *IssueService
 	// Now is the clock; nil means time.Now. Tests pin it.
 	Now func() time.Time
-	// Flags reads durable_seats for the lesson task that a retrospective files (spec 9.2).
-	Flags *featureflag.Service
+	// Knowledge publishes what a retrospective found to the lessons base. Nil skips it.
+	Knowledge *KnowledgeService
 }
 
 func (s *RetroService) now() time.Time {
@@ -389,7 +388,7 @@ func (s *RetroService) fire(ctx context.Context, workspaceID pgtype.UUID, c Retr
 	}); err != nil {
 		return false, fmt.Errorf("record retro trigger: %w", err)
 	}
-	s.afterFireDossier(ctx, workspaceID, assignee, res.Issue.ID, c.Name)
+	s.recordRetroLesson(ctx, workspaceID, res.Issue.ID, c)
 	return true, nil
 }
 

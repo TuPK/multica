@@ -5,7 +5,7 @@ description: The company's durable record. Agents search it, people publish into
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-The knowledge base keeps the company's durable record: policies, research, product documents, and decisions. Agents search it before they work, and cite what they use. Nothing reaches it unless someone publishes it, so one wrong fact cannot slip into every run.
+The knowledge base keeps the company's durable record: policies, research, product documents, and decisions. Agents search it before they work, and cite what they use. Nothing reaches it unless someone publishes it, so one wrong fact cannot slip into every run. The one exception is the lessons base: what agents learn from failed work is published as it is recorded.
 
 The knowledge base is stored in [WeKnora](https://github.com/Tencent/WeKnora), a self-hosted sidecar. Delegora owns the agents, the permissions, and the Knowledge view. WeKnora stores and retrieves.
 
@@ -20,7 +20,7 @@ Only owners and admins can enable knowledge. Open **Documents**, switch to **Kno
 Enabling creates a separate store for the workspace, then:
 
 - the embedding model, chosen by the operator;
-- eight knowledge bases, listed below;
+- nine knowledge bases, listed below;
 - a read-only MCP endpoint named `company-read`, given to every agent in the workspace, including agents you create later.
 
 The page shows one of these states:

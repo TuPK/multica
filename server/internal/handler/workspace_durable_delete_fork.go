@@ -17,6 +17,7 @@ var workspaceDurableTables = []string{
 	"effect_event",
 	"effect_intent",
 	"effect_policy_override",
+	"agent_lesson",
 	"issue_status_transition",
 	"jury_panel",
 	"necessity_test",

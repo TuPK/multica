@@ -138,6 +138,23 @@ type AgentInvocationTarget struct {
 	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 }
 
+type AgentLesson struct {
+	ID             pgtype.UUID        `json:"id"`
+	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
+	AgentID        pgtype.UUID        `json:"agent_id"`
+	PatternKey     string             `json:"pattern_key"`
+	WorkClass      string             `json:"work_class"`
+	Verdict        string             `json:"verdict"`
+	FailCause      string             `json:"fail_cause"`
+	FailedChecks   []string           `json:"failed_checks"`
+	Title          string             `json:"title"`
+	Occurrences    int32              `json:"occurrences"`
+	FirstOutcomeID pgtype.UUID        `json:"first_outcome_id"`
+	LastOutcomeID  pgtype.UUID        `json:"last_outcome_id"`
+	FirstSeenAt    pgtype.Timestamptz `json:"first_seen_at"`
+	LastSeenAt     pgtype.Timestamptz `json:"last_seen_at"`
+}
+
 type AgentMcpServer struct {
 	AgentID   pgtype.UUID        `json:"agent_id"`
 	ServerID  pgtype.UUID        `json:"server_id"`

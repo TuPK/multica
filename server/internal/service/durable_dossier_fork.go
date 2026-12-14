@@ -49,7 +49,6 @@ const (
 	// the reason (spec 9.2: the cleanup job gives a reason).
 	GovernanceKindSeatLessonRetired = "seat_lesson_retired"
 
-	lessonTitlePrefix  = "Write lessons: "
 	cleanupTitlePrefix = "Seat dossier cleanup "
 )
 
@@ -370,33 +369,6 @@ func (s *DossierService) List(ctx context.Context, ws, seat pgtype.UUID, status 
 	return s.Queries.ListSeatDossierEntries(ctx, db.ListSeatDossierEntriesParams{
 		WorkspaceID: ws, AgentID: seat, Status: status, RowLimit: limit,
 	})
-}
-
-// afterFireDossier is the retrospective hook: the seat that takes a retrospective gets a
-// lesson task with it (spec 9.2). A failure is logged, so the retrospective stands.
-func (s *RetroService) afterFireDossier(ctx context.Context, ws, agent, retroIssue pgtype.UUID, name string) {
-	d := &DossierService{Queries: s.Queries, Issues: s.Issues, Flags: s.Flags}
-	if !d.enabled(ctx) || !agent.Valid {
-		return
-	}
-	body := fmt.Sprintf("This retrospective of %q is open.\n\n", name) +
-		lessonTaskSteps("retro", util.UUIDToString(retroIssue))
-	if err := d.fileSeatIssue(ctx, ws, agent, lessonTitle(name), body); err != nil {
-		slog.Warn("retro: lesson task failed", "workspace_id", util.UUIDToString(ws), "error", err)
-	}
-}
-
-// lessonTaskSteps tells the seat what to record and how, with the command the CLI runs.
-func lessonTaskSteps(source, ref string) string {
-	return "Record what this seat learned, at most three entries, each with the evidence it rests on:\n\n" +
-		"    delegora seat lesson add --kind pitfall --text \"<one line>\" --evidence " + source + ":" + ref + "\n\n" +
-		"Kinds: pitfall (avoid this), lesson (this worked), context, preference, contact. " +
-		"Add --work-class when the entry is for one kind of work. Add nothing when nothing new was learned. " +
-		"Then close this issue.\n"
-}
-
-func lessonTitle(name string) string {
-	return dossierTruncate(lessonTitlePrefix+name, dossierTitleMax)
 }
 
 // CleanupMonthly files, once a month, one cleanup issue for each seat that holds at least two
