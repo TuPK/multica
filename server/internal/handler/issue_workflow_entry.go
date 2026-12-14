@@ -109,6 +109,11 @@ func (h *Handler) applyIssueWorkflow(ctx context.Context, prev db.Issue, params 
 			return nil, err
 		}
 	}
+	if statusExplicit && statusChanging && run != nil && !def.IsDefault {
+		if err := h.refuseSquadRequestHandoff(ctx, def, prev, run, project, params.Status.String); err != nil {
+			return nil, err
+		}
+	}
 	if statusExplicit && statusChanging && outcome != "" {
 		if err := h.checkOutcomeRoute(ctx, *def, prev, outcome, params.Status.String); err != nil {
 			return nil, err
@@ -394,6 +399,15 @@ func writeIssueWorkflowError(w http.ResponseWriter, err error) bool {
 		})
 		return true
 	}
+	var held *issueworkflow.SquadRequestHeldError
+	if errors.As(err, &held) {
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":  held.Error(),
+			"code":   "squad_request_held",
+			"status": held.Status,
+		})
+		return true
+	}
 	var moved *issueworkflow.StepMovedError
 	if errors.As(err, &moved) {
 		writeJSON(w, http.StatusConflict, map[string]any{
@@ -488,6 +502,29 @@ func (h *Handler) stepSkippedError(ctx context.Context, issue db.Issue, next str
 		StepName:        resolver.Name(ctx, h.Queries, issue.Status),
 		Next:            next,
 		NextName:        resolver.Name(ctx, h.Queries, next),
+	}
+}
+
+// refuseSquadRequestHandoff refuses a squad leader's run that moves the request
+// into a step another handler works in. The review step stays allowed: a request
+// in review is finished work waiting for its reviewer.
+func (h *Handler) refuseSquadRequestHandoff(ctx context.Context, def *issueworkflow.Definition, prev db.Issue, run *db.AgentTaskQueue, project db.Project, target string) error {
+	if target == issuestatus.InReview || !h.isSquadRequest(ctx, prev) || !h.isRunOfRequestLeader(ctx, prev, run) {
+		return nil
+	}
+	step, ok := def.Step(target)
+	if !ok || !step.HandsOff() {
+		return nil
+	}
+	assigneeType, assigneeID, ok := issueworkflow.ResolveHandler(step, project, prev.CreatorType, prev.CreatorID)
+	if !ok || (assigneeType == "agent" && uuidToString(assigneeID) == uuidToString(run.AgentID)) {
+		return nil
+	}
+	resolver := issuestatus.NewResolver(prev.WorkspaceID)
+	return &issueworkflow.SquadRequestHeldError{
+		IssueIdentifier: h.getIssuePrefix(ctx, prev.WorkspaceID) + "-" + strconv.Itoa(int(prev.Number)),
+		Status:          target,
+		StatusName:      resolver.Name(ctx, h.Queries, target),
 	}
 }
 

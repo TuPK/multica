@@ -821,6 +821,20 @@ func (e *StepSkippedError) Error() string {
 		e.IssueIdentifier, statusLabel(e.StepName, e.Step), statusLabel(e.NextName, e.Next), statusLabel(e.NextName, e.Next))
 }
 
+// SquadRequestHeldError refuses a squad leader's run that moves its request into
+// a step another handler works in. The leader splits a request into sub-issues
+// and the members work those, so the request stays with its leader.
+type SquadRequestHeldError struct {
+	IssueIdentifier    string
+	Status, StatusName string
+}
+
+func (e *SquadRequestHeldError) Error() string {
+	return fmt.Sprintf("%s is a request to its squad, so its leader cannot set it to %s: that status hands the request "+
+		"to another handler. Split the work into sub-issues for the members, and leave the request where it is.",
+		e.IssueIdentifier, statusLabel(e.StatusName, e.Status))
+}
+
 // statusLabel names a status for an agent: its display name with the key the
 // CLI takes, or the bare key when the two are the same.
 func statusLabel(name, key string) string {
