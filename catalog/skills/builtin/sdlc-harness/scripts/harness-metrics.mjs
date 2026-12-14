@@ -394,13 +394,12 @@ export function lintCloseout(reportText, rows) {
   for (const r of open) {
     if (!reportText.includes(r.id)) problems.push(`the report does not list ${r.id} (status ${r.status}): paste the status table`);
   }
-  if (/plan[_ ]ready/i.test(reportText)) {
-    // The lead accepts an open row itself, so each one needs its own line that records the acceptance.
-    const lines = reportText.split("\n");
-    for (const r of open) {
-      if (r.status !== "stage_done") problems.push(`the report moves the request to plan_ready while ${r.id} is ${r.status}: only a stage_done row can be accepted`);
-      else if (!lines.some((line) => line.includes(r.id) && /\baccepted\b|đã chấp nhận/i.test(line))) problems.push(`the report moves the request to plan_ready and does not record ${r.id} as accepted`);
-    }
+  // Closing the request (done, or plan_ready for Plans B, C and D) needs the same acceptance: the lead accepts an open
+  // row itself, so each one needs its own line that records the acceptance.
+  const lines = reportText.split("\n");
+  for (const r of open) {
+    if (r.status !== "stage_done") problems.push(`the report closes the request while ${r.id} is ${r.status}: only a stage_done row can be accepted`);
+    else if (!lines.some((line) => line.includes(r.id) && /\baccepted\b|đã chấp nhận/i.test(line))) problems.push(`the report closes the request and does not record ${r.id} as accepted`);
   }
   return problems;
 }

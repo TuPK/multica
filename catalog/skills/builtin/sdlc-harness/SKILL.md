@@ -172,7 +172,7 @@ ruling with the same cause, or when a Developer blocked on a `gate` failure.
 5. Run `check-harness --cert --run --write-cert`, commit the certificate, and report as in Mode 1 with lines before and after.
 
 **Push guard.** The squad's clone gets the pre-push guard once: `sh <this skill's folder>/scripts/install-guard.sh --repo <clone>`. It refuses a push
-to `main` unless `SDLC_ROLE=qa` is set, which only the QA landing step does. The rollback is `install-guard.sh --repo <clone> --remove`. The guard does
+to `main` unless `SDLC_ROLE=qa` is set (the QA landing step, any change) or `SDLC_ROLE=devops` is set and the push changes only `docs/sdlc/release-*.md` (the DevOps release record). The rollback is `install-guard.sh --repo <clone> --remove`. The guard does
 not stop `git push --no-verify`, and nothing in this repository installs it on the remote: that check belongs to the remote's own configuration.
 
 ## Harness smoke

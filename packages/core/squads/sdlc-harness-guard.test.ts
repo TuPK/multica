@@ -74,6 +74,31 @@ describe("push guard (W5.a)", () => {
     expect(execFileSync("git", ["-C", remote, "rev-parse", "main"], { encoding: "utf8" }).trim()).toBe(git(clone, "rev-parse", "HEAD"));
   });
 
+  it("accepts a DevOps push to main that changes only a release record", () => {
+    const { remote, clone } = remoteAndClone();
+    install(clone);
+    mkdirSync(join(clone, "docs/sdlc"), { recursive: true });
+    writeFileSync(join(clone, "docs/sdlc/release-e99.md"), "record\n");
+    git(clone, "add", "-A");
+    git(clone, "commit", "-q", "-m", "release record");
+    const res = pushMain(clone, "devops");
+    expect(res.status, res.stderr).toBe(0);
+    expect(execFileSync("git", ["-C", remote, "rev-parse", "main"], { encoding: "utf8" }).trim()).toBe(git(clone, "rev-parse", "HEAD"));
+  });
+
+  it("refuses a DevOps push to main that changes anything besides a release record", () => {
+    const { remote, clone } = remoteAndClone();
+    install(clone);
+    writeFileSync(join(clone, "src.txt"), "code\n");
+    git(clone, "add", "-A");
+    git(clone, "commit", "-q", "-m", "code change");
+    const before = execFileSync("git", ["-C", remote, "rev-parse", "main"], { encoding: "utf8" }).trim();
+    const res = pushMain(clone, "devops");
+    expect(res.status).not.toBe(0);
+    expect(res.stderr).toContain("docs/sdlc/release-*.md");
+    expect(execFileSync("git", ["-C", remote, "rev-parse", "main"], { encoding: "utf8" }).trim()).toBe(before);
+  });
+
   it("does not block a push to a branch", () => {
     const { clone } = remoteAndClone();
     install(clone);
