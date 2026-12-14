@@ -1726,7 +1726,9 @@ const cancelSupersededDeferredRetriesForRuntimes = `-- name: CancelSupersededDef
 UPDATE agent_task_queue r
 SET status = 'cancelled', completed_at = now(), prepare_lease_expires_at = NULL,
     cancelled_by_type = 'system', cancelled_by_id = NULL, cancelled_by_name = NULL
-WHERE r.runtime_id = ANY($1::uuid[])
+FROM agent a
+WHERE a.id = r.agent_id
+  AND COALESCE(a.runtime_id, r.runtime_id) = ANY($1::uuid[])
   AND r.status = 'deferred'
   AND r.issue_id IS NOT NULL
   AND r.retry_of_task_id IS NOT NULL
@@ -1739,7 +1741,7 @@ WHERE r.runtime_id = ANY($1::uuid[])
       AND successor.id <> r.id
       AND successor.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory')
   )
-RETURNING id, agent_id, issue_id, status, priority, dispatched_at, started_at, completed_at, result, error, created_at, context, runtime_id, session_id, work_dir, trigger_comment_id, chat_session_id, autopilot_run_id, attempt, max_attempts, parent_task_id, failure_reason, trigger_summary, force_fresh_session, is_leader_task, wait_reason, initiator_user_id, handoff_note, prepare_lease_expires_at, squad_id, runtime_mcp_overlay, escalation_for_task_id, fire_at, originator_user_id, runtime_connected_apps, coalesced_comment_ids, delivered_comment_ids, chat_input_task_id, chat_finalize_deferred_at, originator_source, delegated_from_task_id, retry_of_task_id, rerun_of_task_id, rule_version_id, trigger_evidence_kind, trigger_evidence_ref_id, accountable_user_id, session_rollout_missing, retired_session_id, quick_actions_disabled, regenerate_quick_actions_for, branch_name, durable_work_dir, channel_context_revision, comment_thread_id, cancelled_by_type, cancelled_by_id, cancelled_by_name, issue_snapshot, workflow_step, branch_merge_status, branch_merge_error, usage_squad_id, doc_id, doc_thread_id, doc_comment_id, transcript_purged_at, transcript_purged_by, first_dispatched_at, budget_accounted_micros, reply_chat_session_id, chat_route
+RETURNING r.id, r.agent_id, r.issue_id, r.status, r.priority, r.dispatched_at, r.started_at, r.completed_at, r.result, r.error, r.created_at, r.context, r.runtime_id, r.session_id, r.work_dir, r.trigger_comment_id, r.chat_session_id, r.autopilot_run_id, r.attempt, r.max_attempts, r.parent_task_id, r.failure_reason, r.trigger_summary, r.force_fresh_session, r.is_leader_task, r.wait_reason, r.initiator_user_id, r.handoff_note, r.prepare_lease_expires_at, r.squad_id, r.runtime_mcp_overlay, r.escalation_for_task_id, r.fire_at, r.originator_user_id, r.runtime_connected_apps, r.coalesced_comment_ids, r.delivered_comment_ids, r.chat_input_task_id, r.chat_finalize_deferred_at, r.originator_source, r.delegated_from_task_id, r.retry_of_task_id, r.rerun_of_task_id, r.rule_version_id, r.trigger_evidence_kind, r.trigger_evidence_ref_id, r.accountable_user_id, r.session_rollout_missing, r.retired_session_id, r.quick_actions_disabled, r.regenerate_quick_actions_for, r.branch_name, r.durable_work_dir, r.channel_context_revision, r.comment_thread_id, r.cancelled_by_type, r.cancelled_by_id, r.cancelled_by_name, r.issue_snapshot, r.workflow_step, r.branch_merge_status, r.branch_merge_error, r.usage_squad_id, r.doc_id, r.doc_thread_id, r.doc_comment_id, r.transcript_purged_at, r.transcript_purged_by, r.first_dispatched_at, r.budget_accounted_micros, r.reply_chat_session_id, r.chat_route
 `
 
 // Cancels deferred auto-retry rows that a newer active task has already
@@ -8797,11 +8799,12 @@ func (q *Queries) MergeDelegatedFailureCommentIntoPendingTask(ctx context.Contex
 const nextDeferredTaskFireAtForRuntimes = `-- name: NextDeferredTaskFireAtForRuntimes :one
 SELECT MIN(fire_at)::timestamptz
 FROM agent_task_queue t
-WHERE t.runtime_id = ANY($1::uuid[])
+JOIN agent a ON a.id = t.agent_id
+WHERE COALESCE(a.runtime_id, t.runtime_id) = ANY($1::uuid[])
   AND t.status = 'deferred'
   AND EXISTS (
     SELECT 1 FROM agent_runtime r
-    WHERE r.id = t.runtime_id
+    WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
       AND r.status = 'online'
       AND COALESCE(r.last_seen_at, r.updated_at) >=
           now() - make_interval(secs => $2::double precision)
@@ -8935,17 +8938,19 @@ const promoteDueDeferredTasksForRuntime = `-- name: PromoteDueDeferredTasksForRu
 WITH due AS (
     SELECT t.id,
            t.issue_id,
+           COALESCE(a.runtime_id, t.runtime_id) AS current_runtime_id,
            row_number() OVER (
                PARTITION BY t.issue_id, t.agent_id, t.comment_thread_id
                ORDER BY t.priority DESC, t.created_at ASC, t.id
            ) AS rn
     FROM agent_task_queue t
-    WHERE t.runtime_id = $1
+    JOIN agent a ON a.id = t.agent_id
+    WHERE COALESCE(a.runtime_id, t.runtime_id) = $1
       AND t.status = 'deferred'
       AND t.fire_at <= now()
       AND EXISTS (
         SELECT 1 FROM agent_runtime r
-        WHERE r.id = t.runtime_id
+        WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
           AND r.status = 'online'
           AND COALESCE(r.last_seen_at, r.updated_at) >=
               now() - make_interval(secs => $2::double precision)
@@ -8963,9 +8968,10 @@ WITH due AS (
       )
 )
 UPDATE agent_task_queue
-SET status = 'queued'
-WHERE id IN (SELECT id FROM due WHERE issue_id IS NULL OR rn = 1)
-RETURNING id, agent_id, issue_id, status, priority, dispatched_at, started_at, completed_at, result, error, created_at, context, runtime_id, session_id, work_dir, trigger_comment_id, chat_session_id, autopilot_run_id, attempt, max_attempts, parent_task_id, failure_reason, trigger_summary, force_fresh_session, is_leader_task, wait_reason, initiator_user_id, handoff_note, prepare_lease_expires_at, squad_id, runtime_mcp_overlay, escalation_for_task_id, fire_at, originator_user_id, runtime_connected_apps, coalesced_comment_ids, delivered_comment_ids, chat_input_task_id, chat_finalize_deferred_at, originator_source, delegated_from_task_id, retry_of_task_id, rerun_of_task_id, rule_version_id, trigger_evidence_kind, trigger_evidence_ref_id, accountable_user_id, session_rollout_missing, retired_session_id, quick_actions_disabled, regenerate_quick_actions_for, branch_name, durable_work_dir, channel_context_revision, comment_thread_id, cancelled_by_type, cancelled_by_id, cancelled_by_name, issue_snapshot, workflow_step, branch_merge_status, branch_merge_error, usage_squad_id, doc_id, doc_thread_id, doc_comment_id, transcript_purged_at, transcript_purged_by, first_dispatched_at, budget_accounted_micros, reply_chat_session_id, chat_route
+SET status = 'queued', runtime_id = due.current_runtime_id
+FROM due
+WHERE agent_task_queue.id = due.id AND (due.issue_id IS NULL OR due.rn = 1)
+RETURNING agent_task_queue.id, agent_task_queue.agent_id, agent_task_queue.issue_id, agent_task_queue.status, agent_task_queue.priority, agent_task_queue.dispatched_at, agent_task_queue.started_at, agent_task_queue.completed_at, agent_task_queue.result, agent_task_queue.error, agent_task_queue.created_at, agent_task_queue.context, agent_task_queue.runtime_id, agent_task_queue.session_id, agent_task_queue.work_dir, agent_task_queue.trigger_comment_id, agent_task_queue.chat_session_id, agent_task_queue.autopilot_run_id, agent_task_queue.attempt, agent_task_queue.max_attempts, agent_task_queue.parent_task_id, agent_task_queue.failure_reason, agent_task_queue.trigger_summary, agent_task_queue.force_fresh_session, agent_task_queue.is_leader_task, agent_task_queue.wait_reason, agent_task_queue.initiator_user_id, agent_task_queue.handoff_note, agent_task_queue.prepare_lease_expires_at, agent_task_queue.squad_id, agent_task_queue.runtime_mcp_overlay, agent_task_queue.escalation_for_task_id, agent_task_queue.fire_at, agent_task_queue.originator_user_id, agent_task_queue.runtime_connected_apps, agent_task_queue.coalesced_comment_ids, agent_task_queue.delivered_comment_ids, agent_task_queue.chat_input_task_id, agent_task_queue.chat_finalize_deferred_at, agent_task_queue.originator_source, agent_task_queue.delegated_from_task_id, agent_task_queue.retry_of_task_id, agent_task_queue.rerun_of_task_id, agent_task_queue.rule_version_id, agent_task_queue.trigger_evidence_kind, agent_task_queue.trigger_evidence_ref_id, agent_task_queue.accountable_user_id, agent_task_queue.session_rollout_missing, agent_task_queue.retired_session_id, agent_task_queue.quick_actions_disabled, agent_task_queue.regenerate_quick_actions_for, agent_task_queue.branch_name, agent_task_queue.durable_work_dir, agent_task_queue.channel_context_revision, agent_task_queue.comment_thread_id, agent_task_queue.cancelled_by_type, agent_task_queue.cancelled_by_id, agent_task_queue.cancelled_by_name, agent_task_queue.issue_snapshot, agent_task_queue.workflow_step, agent_task_queue.branch_merge_status, agent_task_queue.branch_merge_error, agent_task_queue.usage_squad_id, agent_task_queue.doc_id, agent_task_queue.doc_thread_id, agent_task_queue.doc_comment_id, agent_task_queue.transcript_purged_at, agent_task_queue.transcript_purged_by, agent_task_queue.first_dispatched_at, agent_task_queue.budget_accounted_micros, agent_task_queue.reply_chat_session_id, agent_task_queue.chat_route
 `
 
 type PromoteDueDeferredTasksForRuntimeParams struct {
@@ -9085,17 +9091,19 @@ const promoteDueDeferredTasksForRuntimes = `-- name: PromoteDueDeferredTasksForR
 WITH due AS (
     SELECT t.id,
            t.issue_id,
+           COALESCE(a.runtime_id, t.runtime_id) AS current_runtime_id,
            row_number() OVER (
                PARTITION BY t.issue_id, t.agent_id, t.comment_thread_id
                ORDER BY t.priority DESC, t.created_at ASC, t.id
            ) AS rn
     FROM agent_task_queue t
-    WHERE t.runtime_id = ANY($1::uuid[])
+    JOIN agent a ON a.id = t.agent_id
+    WHERE COALESCE(a.runtime_id, t.runtime_id) = ANY($1::uuid[])
       AND t.status = 'deferred'
       AND t.fire_at <= now()
       AND EXISTS (
         SELECT 1 FROM agent_runtime r
-        WHERE r.id = t.runtime_id
+        WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
           AND r.status = 'online'
           AND COALESCE(r.last_seen_at, r.updated_at) >=
               now() - make_interval(secs => $2::double precision)
@@ -9113,9 +9121,10 @@ WITH due AS (
       )
 )
 UPDATE agent_task_queue
-SET status = 'queued'
-WHERE id IN (SELECT id FROM due WHERE issue_id IS NULL OR rn = 1)
-RETURNING id, agent_id, issue_id, status, priority, dispatched_at, started_at, completed_at, result, error, created_at, context, runtime_id, session_id, work_dir, trigger_comment_id, chat_session_id, autopilot_run_id, attempt, max_attempts, parent_task_id, failure_reason, trigger_summary, force_fresh_session, is_leader_task, wait_reason, initiator_user_id, handoff_note, prepare_lease_expires_at, squad_id, runtime_mcp_overlay, escalation_for_task_id, fire_at, originator_user_id, runtime_connected_apps, coalesced_comment_ids, delivered_comment_ids, chat_input_task_id, chat_finalize_deferred_at, originator_source, delegated_from_task_id, retry_of_task_id, rerun_of_task_id, rule_version_id, trigger_evidence_kind, trigger_evidence_ref_id, accountable_user_id, session_rollout_missing, retired_session_id, quick_actions_disabled, regenerate_quick_actions_for, branch_name, durable_work_dir, channel_context_revision, comment_thread_id, cancelled_by_type, cancelled_by_id, cancelled_by_name, issue_snapshot, workflow_step, branch_merge_status, branch_merge_error, usage_squad_id, doc_id, doc_thread_id, doc_comment_id, transcript_purged_at, transcript_purged_by, first_dispatched_at, budget_accounted_micros, reply_chat_session_id, chat_route
+SET status = 'queued', runtime_id = due.current_runtime_id
+FROM due
+WHERE agent_task_queue.id = due.id AND (due.issue_id IS NULL OR due.rn = 1)
+RETURNING agent_task_queue.id, agent_task_queue.agent_id, agent_task_queue.issue_id, agent_task_queue.status, agent_task_queue.priority, agent_task_queue.dispatched_at, agent_task_queue.started_at, agent_task_queue.completed_at, agent_task_queue.result, agent_task_queue.error, agent_task_queue.created_at, agent_task_queue.context, agent_task_queue.runtime_id, agent_task_queue.session_id, agent_task_queue.work_dir, agent_task_queue.trigger_comment_id, agent_task_queue.chat_session_id, agent_task_queue.autopilot_run_id, agent_task_queue.attempt, agent_task_queue.max_attempts, agent_task_queue.parent_task_id, agent_task_queue.failure_reason, agent_task_queue.trigger_summary, agent_task_queue.force_fresh_session, agent_task_queue.is_leader_task, agent_task_queue.wait_reason, agent_task_queue.initiator_user_id, agent_task_queue.handoff_note, agent_task_queue.prepare_lease_expires_at, agent_task_queue.squad_id, agent_task_queue.runtime_mcp_overlay, agent_task_queue.escalation_for_task_id, agent_task_queue.fire_at, agent_task_queue.originator_user_id, agent_task_queue.runtime_connected_apps, agent_task_queue.coalesced_comment_ids, agent_task_queue.delivered_comment_ids, agent_task_queue.chat_input_task_id, agent_task_queue.chat_finalize_deferred_at, agent_task_queue.originator_source, agent_task_queue.delegated_from_task_id, agent_task_queue.retry_of_task_id, agent_task_queue.rerun_of_task_id, agent_task_queue.rule_version_id, agent_task_queue.trigger_evidence_kind, agent_task_queue.trigger_evidence_ref_id, agent_task_queue.accountable_user_id, agent_task_queue.session_rollout_missing, agent_task_queue.retired_session_id, agent_task_queue.quick_actions_disabled, agent_task_queue.regenerate_quick_actions_for, agent_task_queue.branch_name, agent_task_queue.durable_work_dir, agent_task_queue.channel_context_revision, agent_task_queue.comment_thread_id, agent_task_queue.cancelled_by_type, agent_task_queue.cancelled_by_id, agent_task_queue.cancelled_by_name, agent_task_queue.issue_snapshot, agent_task_queue.workflow_step, agent_task_queue.branch_merge_status, agent_task_queue.branch_merge_error, agent_task_queue.usage_squad_id, agent_task_queue.doc_id, agent_task_queue.doc_thread_id, agent_task_queue.doc_comment_id, agent_task_queue.transcript_purged_at, agent_task_queue.transcript_purged_by, agent_task_queue.first_dispatched_at, agent_task_queue.budget_accounted_micros, agent_task_queue.reply_chat_session_id, agent_task_queue.chat_route
 `
 
 type PromoteDueDeferredTasksForRuntimesParams struct {

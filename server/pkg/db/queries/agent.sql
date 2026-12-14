@@ -2599,7 +2599,9 @@ ORDER BY atq.priority DESC, atq.created_at ASC;
 UPDATE agent_task_queue r
 SET status = 'cancelled', completed_at = now(), prepare_lease_expires_at = NULL,
     cancelled_by_type = 'system', cancelled_by_id = NULL, cancelled_by_name = NULL
-WHERE r.runtime_id = ANY(@runtime_ids::uuid[])
+FROM agent a
+WHERE a.id = r.agent_id
+  AND COALESCE(a.runtime_id, r.runtime_id) = ANY(@runtime_ids::uuid[])
   AND r.status = 'deferred'
   AND r.issue_id IS NOT NULL
   AND r.retry_of_task_id IS NOT NULL
@@ -2612,7 +2614,7 @@ WHERE r.runtime_id = ANY(@runtime_ids::uuid[])
       AND successor.id <> r.id
       AND successor.status IN ('queued', 'dispatched', 'running', 'waiting_local_directory')
   )
-RETURNING *;
+RETURNING r.*;
 
 -- name: PromoteDueDeferredTasksForRuntime :many
 -- Promotion is fenced against the single queued/dispatched slot
@@ -2633,17 +2635,19 @@ RETURNING *;
 WITH due AS (
     SELECT t.id,
            t.issue_id,
+           COALESCE(a.runtime_id, t.runtime_id) AS current_runtime_id,
            row_number() OVER (
                PARTITION BY t.issue_id, t.agent_id, t.comment_thread_id
                ORDER BY t.priority DESC, t.created_at ASC, t.id
            ) AS rn
     FROM agent_task_queue t
-    WHERE t.runtime_id = @runtime_id
+    JOIN agent a ON a.id = t.agent_id
+    WHERE COALESCE(a.runtime_id, t.runtime_id) = @runtime_id
       AND t.status = 'deferred'
       AND t.fire_at <= now()
       AND EXISTS (
         SELECT 1 FROM agent_runtime r
-        WHERE r.id = t.runtime_id
+        WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
           AND r.status = 'online'
           AND COALESCE(r.last_seen_at, r.updated_at) >=
               now() - make_interval(secs => @runtime_stale_secs::double precision)
@@ -2661,9 +2665,10 @@ WITH due AS (
       )
 )
 UPDATE agent_task_queue
-SET status = 'queued'
-WHERE id IN (SELECT id FROM due WHERE issue_id IS NULL OR rn = 1)
-RETURNING *;
+SET status = 'queued', runtime_id = due.current_runtime_id
+FROM due
+WHERE agent_task_queue.id = due.id AND (due.issue_id IS NULL OR due.rn = 1)
+RETURNING agent_task_queue.*;
 
 -- name: ListQueuedClaimCandidatesByRuntimes :many
 -- Batch variant of ListQueuedClaimCandidatesByRuntime (MUL-4257): returns
@@ -2705,11 +2710,12 @@ ORDER BY atq.priority DESC, atq.created_at ASC;
 -- daemon/server clock synchronization.
 SELECT MIN(fire_at)::timestamptz
 FROM agent_task_queue t
-WHERE t.runtime_id = ANY(@runtime_ids::uuid[])
+JOIN agent a ON a.id = t.agent_id
+WHERE COALESCE(a.runtime_id, t.runtime_id) = ANY(@runtime_ids::uuid[])
   AND t.status = 'deferred'
   AND EXISTS (
     SELECT 1 FROM agent_runtime r
-    WHERE r.id = t.runtime_id
+    WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
       AND r.status = 'online'
       AND COALESCE(r.last_seen_at, r.updated_at) >=
           now() - make_interval(secs => @runtime_stale_secs::double precision)
@@ -2736,17 +2742,19 @@ WHERE t.runtime_id = ANY(@runtime_ids::uuid[])
 WITH due AS (
     SELECT t.id,
            t.issue_id,
+           COALESCE(a.runtime_id, t.runtime_id) AS current_runtime_id,
            row_number() OVER (
                PARTITION BY t.issue_id, t.agent_id, t.comment_thread_id
                ORDER BY t.priority DESC, t.created_at ASC, t.id
            ) AS rn
     FROM agent_task_queue t
-    WHERE t.runtime_id = ANY(@runtime_ids::uuid[])
+    JOIN agent a ON a.id = t.agent_id
+    WHERE COALESCE(a.runtime_id, t.runtime_id) = ANY(@runtime_ids::uuid[])
       AND t.status = 'deferred'
       AND t.fire_at <= now()
       AND EXISTS (
         SELECT 1 FROM agent_runtime r
-        WHERE r.id = t.runtime_id
+        WHERE r.id = COALESCE(a.runtime_id, t.runtime_id)
           AND r.status = 'online'
           AND COALESCE(r.last_seen_at, r.updated_at) >=
               now() - make_interval(secs => @runtime_stale_secs::double precision)
@@ -2764,9 +2772,10 @@ WITH due AS (
       )
 )
 UPDATE agent_task_queue
-SET status = 'queued'
-WHERE id IN (SELECT id FROM due WHERE issue_id IS NULL OR rn = 1)
-RETURNING *;
+SET status = 'queued', runtime_id = due.current_runtime_id
+FROM due
+WHERE agent_task_queue.id = due.id AND (due.issue_id IS NULL OR due.rn = 1)
+RETURNING agent_task_queue.*;
 
 -- name: ListActiveTasksByIssue :many
 -- Backs the issue-detail "agent live" banner. Includes 'queued' so the
