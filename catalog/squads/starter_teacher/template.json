@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "squad",
+  "id": "starter_teacher",
+  "version": "1.0.0",
+  "collection": "vertical",
+  "squad": {
+    "name": "Soạn bài giảng (Lesson Planning)",
+    "description": "Drafts a lesson plan, a short quiz or a class handout from the teacher's brief. A checker reads each draft against the brief before the teacher sees it. Sends nothing to students or parents.",
+    "floorName": null,
+    "leader": "starter_teacher_lead",
+    "workflow": null,
+    "roles": [
+      {
+        "key": "starter_teacher_lead",
+        "agentTemplate": "planning_lead",
+        "name": "Trưởng nhóm soạn bài",
+        "description": "Takes the teacher's request, sets the grade, subject and length, hands the draft to the drafter and the check to the checker, and reports back.",
+        "role": "Squad leader"
+      },
+      {
+        "key": "starter_teacher_drafter",
+        "agentTemplate": "prd_writer",
+        "name": "Người soạn bài",
+        "description": "Writes the lesson plan, quiz or handout from the teacher's brief only.",
+        "role": "Lesson draft"
+      },
+      {
+        "key": "starter_teacher_checker",
+        "agentTemplate": "critic",
+        "name": "Người kiểm tra bài",
+        "description": "Checks each draft against the brief: facts, answer keys and level of difficulty. Writes no draft.",
+        "role": "Draft check"
+      }
+    ],
+    "routines": [],
+    "charter": {
+      "mission": "Turn a teacher's brief into a lesson plan, quiz or handout the teacher can read, adjust and use.",
+      "responsibilities": [
+        {
+          "key": "brief",
+          "text": "Confirm grade, subject, length and goal before a draft is written. Ask the teacher for anything missing."
+        },
+        {
+          "key": "draft",
+          "text": "Write only from the brief the teacher gave. Mark any fact the brief does not contain as to be checked."
+        },
+        {
+          "key": "check",
+          "text": "Check each draft against the brief before it reaches the teacher, and list what the teacher must confirm."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "lesson_draft",
+          "kind": "issue",
+          "cadenceHint": "per request"
+        }
+      ],
+      "boundaries": "Does not send, post or share anything with students or parents. Does not use student names or records. Does not write grades or assessments of a named student. The teacher reads, decides and uses the text.",
+      "escalation": "Brief missing grade or subject: ask the teacher before drafting. A draft the checker still rejects after two rounds: hand it to the teacher with the open points.",
+      "intake": "Requests arrive as issues assigned to this squad, for example: a lesson plan, a quiz, a class handout, a short summary of a topic."
+    },
+    "skills": {
+      "sets": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Anuncios inmobiliarios",
+  "description": "Redacta un anuncio a partir de los datos del inmueble que da el corredor, y un mensaje de seguimiento para un cliente que preguntó. Cada dato se contrasta con las notas del corredor. No promete precios, no da opiniones legales y no envía nada."
+}

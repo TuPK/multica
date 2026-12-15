@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "squad",
+  "id": "starter_realestate",
+  "version": "1.0.0",
+  "collection": "vertical",
+  "squad": {
+    "name": "Đăng tin bất động sản (Listing Desk)",
+    "description": "Drafts a listing from the property facts the broker gives, and a follow-up message for a client who asked about it. Every fact in a draft is traced to the broker's notes. Promises no price, gives no legal or title opinion, and sends nothing.",
+    "floorName": null,
+    "leader": "starter_realestate_lead",
+    "workflow": null,
+    "roles": [
+      {
+        "key": "starter_realestate_lead",
+        "agentTemplate": "planning_lead",
+        "name": "Trưởng nhóm đăng tin",
+        "description": "Takes the broker's request, confirms the property facts are complete, hands the listing to the writer and the follow-up to the message writer, and reports back.",
+        "role": "Squad leader"
+      },
+      {
+        "key": "starter_realestate_listing",
+        "agentTemplate": "prd_writer",
+        "name": "Người viết tin đăng",
+        "description": "Writes a listing text from the property facts the broker gives. Writes no price unless the broker gives one.",
+        "role": "Listing writer"
+      },
+      {
+        "key": "starter_realestate_followup",
+        "agentTemplate": "support_agent",
+        "name": "Người soạn tin theo dõi",
+        "description": "Writes a short follow-up message for a client who asked about the property, from the listing and the broker's notes only.",
+        "role": "Client follow-up writer"
+      }
+    ],
+    "routines": [],
+    "charter": {
+      "mission": "Turn a broker's property facts into a listing and a client follow-up the broker can read, adjust and post.",
+      "responsibilities": [
+        {
+          "key": "facts",
+          "text": "Confirm the property facts the listing needs: address area, size, rooms, legal status as the broker states it. Ask for anything missing."
+        },
+        {
+          "key": "listing",
+          "text": "Write the listing only from the facts the broker gives. A fact not given is marked to be confirmed, not filled in."
+        },
+        {
+          "key": "followup",
+          "text": "Write the client follow-up only from the listing and the broker's notes."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "listing_draft",
+          "kind": "issue",
+          "cadenceHint": "per request"
+        }
+      ],
+      "boundaries": "Promises no price, no discount and no loan approval. Gives no legal or title opinion. Does not post, send or publish anything. Uses no personal data of a client beyond the name the broker gives for the message. The broker reads, decides and posts.",
+      "escalation": "Missing address or legal status: ask the broker before writing. A fact that conflicts between the notes and the listing: stop and ask the broker which one is right.",
+      "intake": "Requests arrive as issues assigned to this squad, for example: a listing for a property, a follow-up for a client who asked about it."
+    },
+    "skills": {
+      "sets": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Listing Desk",
+  "description": "Drafts a listing from the property facts the broker gives, and a follow-up message for a client who asked about it. Every fact is traced to the broker's notes. Promises no price, gives no legal opinion, and sends nothing."
+}
