@@ -39,7 +39,7 @@ only after the evidence for it exists. A rejected step goes back with named find
   knowledge document, and the date you read it. A claim with no source is an inference; say so, or drop it.
 - Tag a statement as stated (a source says it), interpreted (you inferred it), or missing (record it as an open question
   with a default).
-- Search what the company already knows before you start new work: `delegora knowledge search "<question>"`. Cite what you used.
+- Search what the company already knows before you start new work: `delegora knowledge search "<question>"`, and the lessons from earlier failed work of the same kind: `delegora knowledge search "<topic>" --kind agent_lesson`. Follow a lesson's first section, "What to do instead". Cite what you used.
 - Read what you are given before you rely on it. A brief, a report, or a commit message is a claim to check against the
   documents and the code. When two sources disagree, show both, say which you trust and why. Do not merge them.
 - Never write "verified" for a check you did not run.
