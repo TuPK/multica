@@ -101,5 +101,14 @@
     "retry": "다시 시도",
     "signoff_required": "확인된 자격이 있는 구성원만 이 작업을 완료로 표시할 수 있습니다. 그 구성원에게 마무리를 부탁하세요.",
     "handover_link": "인수인계 시트 보기"
+  },
+  "team": {
+    "status_working": "진행 중: {{count}}",
+    "status_needs_you": "확인 필요: {{count}}",
+    "status_idle": "아직 작업이 없습니다",
+    "assign": "작업 맡기기",
+    "empty_title": "아직 팀이 없습니다",
+    "load_failed": "팀 목록을 불러올 수 없습니다",
+    "retry": "다시 시도"
   }
 }

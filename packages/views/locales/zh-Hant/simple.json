@@ -101,5 +101,14 @@
     "retry": "重試",
     "signoff_required": "只有持有已確認資格的成員才能將此標記為完成。請請他們完成。",
     "handover_link": "查看交接單"
+  },
+  "team": {
+    "status_working": "進行中：{{count}}",
+    "status_needs_you": "需要你查看：{{count}}",
+    "status_idle": "還沒有工作",
+    "assign": "指派工作",
+    "empty_title": "還沒有團隊",
+    "load_failed": "無法載入團隊",
+    "retry": "重試"
   }
 }

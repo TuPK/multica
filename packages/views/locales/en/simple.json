@@ -101,5 +101,14 @@
     "retry": "Retry",
     "signoff_required": "Only a member with a confirmed credential can mark this done. Ask them to finish it.",
     "handover_link": "View handover sheet"
+  },
+  "team": {
+    "status_working": "In progress: {{count}}",
+    "status_needs_you": "Needs your review: {{count}}",
+    "status_idle": "No work yet",
+    "assign": "Assign work",
+    "empty_title": "No teams yet",
+    "load_failed": "Could not load teams",
+    "retry": "Try again"
   }
 }

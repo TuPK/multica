@@ -101,5 +101,14 @@
     "retry": "Tentar novamente",
     "signoff_required": "Só um membro com credencial confirmada pode marcar isto como concluído. Peça que ele conclua.",
     "handover_link": "Ver folha de transferência"
+  },
+  "team": {
+    "status_working": "Em andamento: {{count}}",
+    "status_needs_you": "Precisa da sua revisão: {{count}}",
+    "status_idle": "Sem trabalho ainda",
+    "assign": "Atribuir trabalho",
+    "empty_title": "Ainda não há equipes",
+    "load_failed": "Não foi possível carregar as equipes",
+    "retry": "Tentar novamente"
   }
 }

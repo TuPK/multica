@@ -101,5 +101,14 @@
     "retry": "Réessayer",
     "signoff_required": "Seul un membre disposant d'une habilitation confirmée peut marquer ceci comme terminé. Demandez-lui de le finaliser.",
     "handover_link": "Voir la fiche de transmission"
+  },
+  "team": {
+    "status_working": "En cours : {{count}}",
+    "status_needs_you": "À relire : {{count}}",
+    "status_idle": "Aucun travail pour l'instant",
+    "assign": "Confier une tâche",
+    "empty_title": "Aucune équipe pour l'instant",
+    "load_failed": "Impossible de charger les équipes",
+    "retry": "Réessayer"
   }
 }

@@ -101,5 +101,14 @@
     "retry": "Thử lại",
     "signoff_required": "Chỉ thành viên có hồ sơ hành nghề đã xác nhận mới chuyển việc này sang xong. Nhờ họ hoàn tất.",
     "handover_link": "Xem phiếu bàn giao"
+  },
+  "team": {
+    "status_working": "Đang làm: {{count}} việc",
+    "status_needs_you": "Cần bạn xem: {{count}} việc",
+    "status_idle": "Chưa có việc",
+    "assign": "Giao việc",
+    "empty_title": "Chưa có đội nào",
+    "load_failed": "Không tải được danh sách đội",
+    "retry": "Thử lại"
   }
 }

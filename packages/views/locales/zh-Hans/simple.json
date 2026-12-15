@@ -101,5 +101,14 @@
     "retry": "重试",
     "signoff_required": "只有持有已确认资格的成员才能将此标记为完成。请请他们完成。",
     "handover_link": "查看交接单"
+  },
+  "team": {
+    "status_working": "进行中：{{count}}",
+    "status_needs_you": "需要你查看：{{count}}",
+    "status_idle": "还没有工作",
+    "assign": "分配工作",
+    "empty_title": "还没有团队",
+    "load_failed": "无法加载团队",
+    "retry": "重试"
   }
 }
