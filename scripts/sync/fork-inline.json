@@ -3659,6 +3659,22 @@
          "pattern": "\\bevolutionStepsFromRows\\b"
        }
      ]
+   },
+   {
+     "id": "inline:server/internal/scheduler/jobs_durable_outcome_fork.go",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "server/internal/scheduler/jobs_durable_outcome_fork.go",
+         "pattern": "\\bBatchChecker\\b"
+       },
+       {
+         "kind": "matches",
+         "path": "server/internal/scheduler/jobs_durable_outcome_fork.go",
+         "pattern": "\\bDurableCheckBatchJob\\b"
+       }
+     ]
    }
  ]
 }

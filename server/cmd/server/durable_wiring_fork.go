@@ -46,6 +46,10 @@ func registerDurableWiring(schedulerMgr *scheduler.Manager, queries *db.Queries,
 	if err := schedulerMgr.Register(scheduler.DurableMetricJob(durableOutcomes)); err != nil {
 		slog.Error("scheduler: register durable metric", "error", err)
 	}
+	// Hourly: agent checks start in batches, off the work path (durable plan Phase 5).
+	if err := schedulerMgr.Register(scheduler.DurableCheckBatchJob(durableChecks)); err != nil {
+		slog.Error("scheduler: register durable check batch", "error", err)
+	}
 	if err := schedulerMgr.Register(scheduler.DurableJuryTimeoutJob(durableJury)); err != nil {
 		slog.Error("scheduler: register durable jury timeout", "error", err)
 	}

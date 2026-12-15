@@ -647,6 +647,8 @@ func (s *VerificationService) PickVerifier(ctx context.Context, ws, doer pgtype.
 type outcomeVerifierSettings struct {
 	OutcomeVerifierAgentID string   `json:"outcome_verifier_agent_id"`
 	OutcomeVerifierPool    []string `json:"outcome_verifier_pool"`
+	// DurableCheckDailyTokenCap bounds the tokens of batch checks in 24 hours; zero starts none.
+	DurableCheckDailyTokenCap int64 `json:"durable_check_daily_token_cap"`
 }
 
 // verifierSettings reads the verifier settings and the workspace's Secretary. A read that

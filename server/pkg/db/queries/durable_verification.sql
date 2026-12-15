@@ -231,3 +231,22 @@ SET context = COALESCE(context, '{}'::jsonb)
     || jsonb_build_object('durable_kind', 'verification', 'outcome_id', sqlc.arg(outcome_id)::text)
 WHERE id = sqlc.arg(id)
   AND status IN ('queued', 'dispatched', 'deferred');
+
+-- name: CountInPlaceDirectoriesOfProject :one
+-- Local directories of a project that a task may edit in place: every one not in worktree mode.
+-- An empty mode is in_place, as the daemon reads it. Batch checks never start in such a project.
+SELECT count(*)::bigint
+FROM project_resource
+WHERE project_id = @project_id
+  AND resource_type = 'local_directory'
+  AND COALESCE(resource_ref->>'execution_mode', '') <> 'worktree';
+
+-- name: SumVerificationTokensSince :one
+-- Input and output tokens of the verification tasks of a workspace that started since a time.
+SELECT COALESCE(SUM(u.input_tokens + u.output_tokens), 0)::bigint AS tokens
+FROM task_usage u
+JOIN agent_task_queue t ON t.id = u.task_id
+JOIN issue i ON i.id = t.issue_id
+WHERE i.workspace_id = @workspace_id
+  AND t.context->>'durable_kind' = 'verification'
+  AND t.created_at >= @since;

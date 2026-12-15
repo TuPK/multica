@@ -66,6 +66,23 @@ func (q *Queries) CountCriterionChecksOnCurrentOutcome(ctx context.Context, arg 
 	return column_1, err
 }
 
+const countInPlaceDirectoriesOfProject = `-- name: CountInPlaceDirectoriesOfProject :one
+SELECT count(*)::bigint
+FROM project_resource
+WHERE project_id = $1
+  AND resource_type = 'local_directory'
+  AND COALESCE(resource_ref->>'execution_mode', '') <> 'worktree'
+`
+
+// Local directories of a project that a task may edit in place: every one not in worktree mode.
+// An empty mode is in_place, as the daemon reads it. Batch checks never start in such a project.
+func (q *Queries) CountInPlaceDirectoriesOfProject(ctx context.Context, projectID pgtype.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countInPlaceDirectoriesOfProject, projectID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const countOpenAcceptanceCriteria = `-- name: CountOpenAcceptanceCriteria :one
 SELECT count(*)::bigint FROM acceptance_criterion
 WHERE workspace_id = $1 AND issue_id = $2
@@ -981,6 +998,29 @@ func (q *Queries) SetWorkOutcomeOverride(ctx context.Context, arg SetWorkOutcome
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const sumVerificationTokensSince = `-- name: SumVerificationTokensSince :one
+SELECT COALESCE(SUM(u.input_tokens + u.output_tokens), 0)::bigint AS tokens
+FROM task_usage u
+JOIN agent_task_queue t ON t.id = u.task_id
+JOIN issue i ON i.id = t.issue_id
+WHERE i.workspace_id = $1
+  AND t.context->>'durable_kind' = 'verification'
+  AND t.created_at >= $2
+`
+
+type SumVerificationTokensSinceParams struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	Since       pgtype.Timestamptz `json:"since"`
+}
+
+// Input and output tokens of the verification tasks of a workspace that started since a time.
+func (q *Queries) SumVerificationTokensSince(ctx context.Context, arg SumVerificationTokensSinceParams) (int64, error) {
+	row := q.db.QueryRow(ctx, sumVerificationTokensSince, arg.WorkspaceID, arg.Since)
+	var tokens int64
+	err := row.Scan(&tokens)
+	return tokens, err
 }
 
 const summarizeWorkOutcomes = `-- name: SummarizeWorkOutcomes :many

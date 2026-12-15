@@ -49,3 +49,22 @@ func DurableMetricJob(checker MetricChecker) JobSpec {
 		},
 	}
 }
+
+// BatchChecker starts the agent checks of open outcomes in batches (durable plan Phase 5).
+type BatchChecker interface {
+	BatchChecks(ctx context.Context, now time.Time) (int, error)
+}
+
+// DurableCheckBatchJob starts the batched agent checks once an hour. A run with nothing to start
+// writes nothing.
+func DurableCheckBatchJob(checker BatchChecker) JobSpec {
+	return JobSpec{
+		Name: "durable_check_batch", Cadence: time.Hour, CatchUpMode: CatchUpLatestOnly, CatchUpWindow: 24 * time.Hour,
+		RunTimeout: 8 * time.Minute, StaleTimeout: 10 * time.Minute, HeartbeatInterval: 30 * time.Second,
+		AllowStaleReentry: true, MaxAttempts: 1, Scopes: StaticScopes(ScopeGlobal),
+		Handler: func(ctx context.Context, _ HandlerInput) (HandlerResult, error) {
+			_, err := checker.BatchChecks(ctx, time.Now())
+			return HandlerResult{}, err
+		},
+	}
+}
