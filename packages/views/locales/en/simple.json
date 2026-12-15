@@ -40,7 +40,7 @@
     "quota_error": "Need {{needed}} more assistants for this task (currently using {{used}}/{{limit}}).",
     "install_failed_title": "Could not finish setting up the assistant team",
     "install_failed_squad": "Assistant team",
-    "install_failed_workflow": "Workflow",
+    "install_failed_workflow": "Work steps",
     "install_failed_sources": "Starter materials",
     "install_failed_generic": "Part of the assistant team is not ready yet.",
     "create_failed_title": "Could not start the task",

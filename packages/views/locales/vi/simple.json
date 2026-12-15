@@ -40,7 +40,7 @@
     "quota_error": "Cần thêm {{needed}} trợ lý cho việc này (hiện dùng {{used}}/{{limit}}).",
     "install_failed_title": "Chưa cài xong đội trợ lý",
     "install_failed_squad": "Đội trợ lý",
-    "install_failed_workflow": "Quy trình",
+    "install_failed_workflow": "Các bước làm việc",
     "install_failed_sources": "Tài liệu mẫu",
     "install_failed_generic": "Một phần của đội trợ lý chưa sẵn sàng.",
     "create_failed_title": "Chưa tạo được việc",
