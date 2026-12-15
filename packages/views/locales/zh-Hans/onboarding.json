@@ -109,6 +109,12 @@
       "evaluate": "只是随便看看",
       "other": "其他",
       "other_placeholder": "例如：协调学习小组"
+    },
+    "interface": {
+      "question": "界面",
+      "simple": "简单",
+      "full": "完整",
+      "hint": "你可以随时在账户菜单中切换。"
     }
   },
   "step_question": {

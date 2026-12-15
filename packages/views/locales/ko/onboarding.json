@@ -109,6 +109,12 @@
       "evaluate": "일단 둘러보기",
       "other": "기타",
       "other_placeholder": "예: 스터디 그룹 운영"
+    },
+    "interface": {
+      "question": "인터페이스",
+      "simple": "간단하게",
+      "full": "전체",
+      "hint": "계정 메뉴에서 언제든지 바꿀 수 있습니다."
     }
   },
   "step_question": {

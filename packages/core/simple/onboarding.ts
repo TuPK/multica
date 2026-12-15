@@ -41,3 +41,14 @@ export function simpleWorkspaceDraft(
 
   return { name, slug, issuePrefix };
 }
+
+/**
+ * Whether onboarding may skip the workspace-name and machine steps for a
+ * managed machine. Only a machine that is running or being prepared counts;
+ * anything else keeps the connect step, which has a Skip button.
+ */
+export function managedMachineReadyForFastPath(ensured: {
+  status: "running" | "preparing" | "unavailable" | "failed";
+}): boolean {
+  return ensured.status === "running" || ensured.status === "preparing";
+}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { RESERVED_SLUGS } from "../paths/reserved-slugs";
-import { simpleWorkspaceDraft } from "./onboarding";
+import { managedMachineReadyForFastPath, simpleWorkspaceDraft } from "./onboarding";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -36,5 +36,15 @@ describe("simpleWorkspaceDraft", () => {
       expect(draft0.slug).toMatch(SLUG_RE);
       expect(draft1.slug).toMatch(SLUG_RE);
     }
+  });
+});
+
+describe("managedMachineReadyForFastPath", () => {
+  it.each(["running", "preparing"] as const)("takes the fast path when the machine is %s", (status) => {
+    expect(managedMachineReadyForFastPath({ status })).toBe(true);
+  });
+
+  it.each(["unavailable", "failed"] as const)("keeps the connect step when the machine is %s", (status) => {
+    expect(managedMachineReadyForFastPath({ status })).toBe(false);
   });
 });

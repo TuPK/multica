@@ -40,7 +40,8 @@ export {
   trackSimpleTaskMarkedDone,
   trackSimpleTeamInstallFinished,
 } from "./analytics";
-export { simpleWorkspaceDraft } from "./onboarding";
+export { managedMachineReadyForFastPath, simpleWorkspaceDraft } from "./onboarding";
+export { defaultUiMode, SIMPLE_DEFAULT_ROLES } from "./default-ui-mode";
 export {
   teamAssistants,
   teamStatus,

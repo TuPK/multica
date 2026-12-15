@@ -10,6 +10,8 @@ import {
   FileEdit,
   GraduationCap,
   Heart,
+  Layers,
+  LayoutGrid,
   ListChecks,
   Megaphone,
   MoreHorizontal,
@@ -23,6 +25,7 @@ import {
 } from "@delegora/ui/icons";
 import { Button } from "@delegora/ui/components/ui/button";
 import type { QuestionnaireAnswers, Role, UseCase } from "@delegora/core/onboarding";
+import type { UiMode } from "@delegora/core/types";
 import {
   StepFooter,
   StepHeading,
@@ -54,17 +57,24 @@ import { useT } from "../../i18n";
  * Every selection change PATCHes through `onChange` immediately (the
  * flow's `applyAnswers` fire-and-forgets persistence), so re-entry
  * pre-fills both groups.
+ *
+ * A third group picks the interface (simple or full) when `interfaceChoice`
+ * is given. It is preselected by the flow from the role and is not required.
  */
 export function StepAboutYou({
   answers,
   onChange,
   onAdvance,
   onSkip,
+  interfaceChoice,
+  onInterfaceChange,
 }: {
   answers: QuestionnaireAnswers;
   onChange: (patch: Partial<QuestionnaireAnswers>) => void;
   onAdvance: () => void;
   onSkip: () => void;
+  interfaceChoice?: UiMode;
+  onInterfaceChange?: (mode: UiMode) => void;
 }) {
   const { t } = useT("onboarding");
 
@@ -84,6 +94,11 @@ export function StepAboutYou({
     { slug: "accountant", icon: <ListChecks className="h-4 w-4" />, label: t(($) => $.questions.role.accountant) },
     { slug: "student", icon: <GraduationCap className="h-4 w-4" />, label: t(($) => $.questions.role.student) },
     { slug: "other", icon: <MoreHorizontal className="h-4 w-4" />, label: t(($) => $.questions.role.other), isOther: true },
+  ];
+
+  const interfaceOptions: QuestionOption[] = [
+    { slug: "simple", icon: <LayoutGrid className="h-4 w-4" />, label: t(($) => $.questions.interface.simple) },
+    { slug: "full", icon: <Layers className="h-4 w-4" />, label: t(($) => $.questions.interface.full) },
   ];
 
   const useCaseOptions: QuestionOption[] = [
@@ -206,6 +221,23 @@ export function StepAboutYou({
           multiSelect
         />
 
+        {interfaceChoice !== undefined && onInterfaceChange && (
+          <section className="flex flex-col gap-3">
+            <QuestionGroup
+              question={t(($) => $.questions.interface.question)}
+              options={interfaceOptions}
+              selectedSlugs={[interfaceChoice]}
+              otherValue=""
+              onOtherChange={() => {}}
+              otherPlaceholder=""
+              onAnswer={(slug) => onInterfaceChange(slug as UiMode)}
+              onConfirm={confirmAdvance}
+            />
+            <p className="text-caption text-muted-foreground">
+              {t(($) => $.questions.interface.hint)}
+            </p>
+          </section>
+        )}
       </div>
 
       <StepFooter hint={footerHint}>

@@ -109,6 +109,12 @@
       "evaluate": "只是隨便看看",
       "other": "其他",
       "other_placeholder": "例如：協調學習小組"
+    },
+    "interface": {
+      "question": "介面",
+      "simple": "簡單",
+      "full": "完整",
+      "hint": "你可以隨時在帳戶選單中切換。"
     }
   },
   "step_question": {

@@ -109,6 +109,12 @@
       "evaluate": "Just exploring",
       "other": "Other",
       "other_placeholder": "e.g. study group coordination"
+    },
+    "interface": {
+      "question": "Interface",
+      "simple": "Simple",
+      "full": "Full",
+      "hint": "You can switch at any time from the account menu."
     }
   },
   "step_question": {

@@ -14,6 +14,7 @@ const TEST_RESOURCES = {
 
 const mocks = vi.hoisted(() => ({
   updateMe: vi.fn(),
+  ensureManagedMachine: vi.fn(),
   saveQuestionnaire: vi.fn(),
   completeOnboarding: vi.fn(),
   bootstrapMika: vi.fn(),
@@ -42,6 +43,7 @@ vi.mock("@delegora/core/api", async () => {
     api: {
       getBaseUrl: () => "https://delegora.io.vn",
       updateMe: (...args: unknown[]) => mocks.updateMe(...args),
+      ensureManagedMachine: () => mocks.ensureManagedMachine(),
       createIssue: (...args: unknown[]) => mocks.createIssue(...args),
       createWorkspace: (...args: unknown[]) => mocks.createWorkspace(...args),
     },
@@ -126,6 +128,7 @@ beforeEach(() => {
   mocks.createIssue.mockResolvedValue({ id: "issue-1", identifier: "NEW-1" });
   mocks.createWorkspace.mockResolvedValue(NEW_WORKSPACE);
   mocks.updateMe.mockResolvedValue({ ...mocks.user, ui_mode: "simple" });
+  mocks.ensureManagedMachine.mockResolvedValue({ status: "running", reason: "" });
 });
 
 describe("OnboardingFlow — simple_mode pilot professions", () => {
@@ -159,6 +162,48 @@ describe("OnboardingFlow — simple_mode pilot professions", () => {
       expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
       expect(onComplete).toHaveBeenCalledWith(NEW_WORKSPACE, { kind: "home" });
     });
+  });
+
+  it("keeps the connect step when the managed machine is not available", async () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    mocks.ensureManagedMachine.mockResolvedValue({ status: "unavailable", reason: "" });
+    const { onComplete } = renderFlow();
+
+    fireEvent.click(screen.getByRole("button", { name: "start welcome" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Teacher" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("button", { name: "create workspace" })).toBeInTheDocument();
+    expect(mocks.createWorkspace).not.toHaveBeenCalled();
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(mocks.updateMe).toHaveBeenCalledWith({ ui_mode: "simple" });
+  });
+
+  it("takes the full interface when the person switches it, and does not skip steps", async () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    renderFlow();
+
+    fireEvent.click(screen.getByRole("button", { name: "start welcome" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Teacher" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Full" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByRole("button", { name: "create workspace" })).toBeInTheDocument();
+    expect(mocks.ensureManagedMachine).not.toHaveBeenCalled();
+    expect(mocks.createWorkspace).not.toHaveBeenCalled();
+    expect(mocks.updateMe).not.toHaveBeenCalled();
+  });
+
+  it("skipping the whole step means the full interface and the normal steps", async () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    renderFlow();
+
+    fireEvent.click(screen.getByRole("button", { name: "start welcome" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Teacher" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+
+    expect(await screen.findByRole("button", { name: "create workspace" })).toBeInTheDocument();
+    expect(mocks.ensureManagedMachine).not.toHaveBeenCalled();
   });
 
   it("keeps existing chat destination for non-pilot roles when simple_mode is on", async () => {

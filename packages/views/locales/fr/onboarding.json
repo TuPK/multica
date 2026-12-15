@@ -109,6 +109,12 @@
       "evaluate": "Je découvre simplement",
       "other": "Autre",
       "other_placeholder": "ex. coordination d'un groupe d'étude"
+    },
+    "interface": {
+      "question": "Interface",
+      "simple": "Simple",
+      "full": "Complète",
+      "hint": "Vous pouvez changer à tout moment depuis le menu du compte."
     }
   },
   "step_question": {

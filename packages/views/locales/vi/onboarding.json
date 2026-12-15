@@ -109,6 +109,12 @@
       "evaluate": "Chỉ đang khám phá",
       "other": "Khác",
       "other_placeholder": "ví dụ: điều phối nhóm học tập"
+    },
+    "interface": {
+      "question": "Giao diện",
+      "simple": "Đơn giản",
+      "full": "Đầy đủ",
+      "hint": "Bạn có thể đổi bất cứ lúc nào trong menu tài khoản."
     }
   },
   "step_question": {

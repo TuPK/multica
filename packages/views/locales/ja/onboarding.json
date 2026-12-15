@@ -109,6 +109,12 @@
       "evaluate": "とりあえず試してみる",
       "other": "その他",
       "other_placeholder": "例: スタディグループの運営"
+    },
+    "interface": {
+      "question": "表示モード",
+      "simple": "シンプル",
+      "full": "フル",
+      "hint": "アカウントメニューからいつでも切り替えられます。"
     }
   },
   "step_question": {

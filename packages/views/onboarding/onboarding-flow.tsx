@@ -12,7 +12,12 @@ import {
 import { useAuthStore } from "@delegora/core/auth";
 import { useFeatureEnabled } from "@delegora/core/config";
 import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
-import { isPilotProfession, simpleWorkspaceDraft, useUiMode } from "@delegora/core/simple";
+import {
+  defaultUiMode,
+  managedMachineReadyForFastPath,
+  simpleWorkspaceDraft,
+  useUiMode,
+} from "@delegora/core/simple";
 import {
   completeOnboarding,
   ONBOARDING_STEP_ORDER,
@@ -22,7 +27,7 @@ import {
   type QuestionnaireAnswers,
 } from "@delegora/core/onboarding";
 import { useWorkspaceList } from "@delegora/core/workspace";
-import type { AgentRuntime, Workspace } from "@delegora/core/types";
+import type { AgentRuntime, UiMode, Workspace } from "@delegora/core/types";
 import { StepWelcome } from "./steps/step-welcome";
 import { StepShell } from "./components/step-shell";
 import { StepAboutYou } from "./steps/step-about-you";
@@ -169,8 +174,26 @@ export function OnboardingFlow({
     useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const uiMode = useUiMode();
-  const isSimplePilot =
-    !isNewWorkspace && simpleModeFlagOn && isPilotProfession(answers.role);
+  // The interface choice in "About you". It is shown only when the simple
+  // interface is available and the workspace is not a second one. Until the user
+  // picks, it follows the role.
+  const showInterfaceChoice = !isNewWorkspace && simpleModeFlagOn;
+  const [interfaceChoice, setInterfaceChoice] = useState<UiMode | null>(null);
+  const chosenInterface: UiMode = showInterfaceChoice
+    ? (interfaceChoice ?? defaultUiMode(answers.role))
+    : "full";
+  const isSimplePilot = showInterfaceChoice && chosenInterface === "simple";
+  // One call per visit: the managed machine state does not change while the
+  // user is in onboarding, and a failed call keeps the connect step.
+  const managedMachineFastPath = useRef<Promise<boolean> | null>(null);
+  const checkManagedMachineFastPath = useCallback(() => {
+    if (!managedMachineFastPath.current) {
+      managedMachineFastPath.current = Promise.resolve()
+        .then(() => api.ensureManagedMachine())
+        .then(managedMachineReadyForFastPath, () => false);
+    }
+    return managedMachineFastPath.current;
+  }, []);
   const [step, setStep] = useState<OnboardingStep>(
     isNewWorkspace ? "workspace" : "welcome",
   );
@@ -313,6 +336,42 @@ export function OnboardingFlow({
       setStepBusy(false);
     }
   }, [answers, existingWorkspace, onComplete, stepBusy, t, user.name]);
+
+  // Continue or Skip on "About you". A simple choice goes straight home when
+  // the managed machine is ready; otherwise it follows the normal steps, and
+  // the connect step still offers Skip. Skipping the step means the full
+  // interface.
+  const continueFromAboutYou = useCallback(
+    async (choice: UiMode) => {
+      if (showInterfaceChoice && choice !== user.ui_mode) {
+        try {
+          const updated = await api.updateMe({ ui_mode: choice });
+          if (updated) useAuthStore.getState().setUser(updated);
+        } catch (err) {
+          toast.error(
+            err instanceof Error ? err.message : t(($) => $.errors.skip_failed),
+          );
+        }
+      }
+      if (
+        showInterfaceChoice &&
+        choice === "simple" &&
+        (await checkManagedMachineFastPath())
+      ) {
+        await finishSimpleOnboarding();
+        return;
+      }
+      advanceFrom("about_you");
+    },
+    [
+      advanceFrom,
+      checkManagedMachineFastPath,
+      finishSimpleOnboarding,
+      showInterfaceChoice,
+      t,
+      user.ui_mode,
+    ],
+  );
 
   const handleRuntimeNext = useCallback(
     async (rt: AgentRuntime | null, model?: string) => {
@@ -521,20 +580,10 @@ export function OnboardingFlow({
         <StepAboutYou
           answers={answers}
           onChange={applyAnswers}
-          onAdvance={() => {
-            if (isSimplePilot || (!isNewWorkspace && uiMode === "simple")) {
-              void finishSimpleOnboarding();
-              return;
-            }
-            advanceFrom("about_you");
-          }}
-          onSkip={() => {
-            if (!isNewWorkspace && uiMode === "simple") {
-              void finishSimpleOnboarding();
-              return;
-            }
-            advanceFrom("about_you");
-          }}
+          interfaceChoice={showInterfaceChoice ? chosenInterface : undefined}
+          onInterfaceChange={showInterfaceChoice ? setInterfaceChoice : undefined}
+          onAdvance={() => void continueFromAboutYou(chosenInterface)}
+          onSkip={() => void continueFromAboutYou("full")}
         />
       )}
 
