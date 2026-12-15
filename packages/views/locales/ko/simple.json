@@ -109,7 +109,8 @@
     "assign": "작업 맡기기",
     "empty_title": "아직 팀이 없습니다",
     "load_failed": "팀 목록을 불러올 수 없습니다",
-    "retry": "다시 시도"
+    "retry": "다시 시도",
+    "add_sample": "예시 팀 추가"
   },
   "team_detail": {
     "back": "팀",
@@ -120,5 +121,25 @@
     "no_assistants": "이 팀에는 아직 어시스턴트가 없습니다",
     "recent_heading": "최근 작업",
     "no_recent": "아직 작업이 없습니다"
+  },
+  "assign_work": {
+    "title": "{{name}}에게 작업 맡기기",
+    "description": "원하는 작업을 적어 주세요. 구체적일수록 결과가 원하는 것에 가까워집니다.",
+    "label": "할 작업",
+    "placeholder": "예: 5학년용 15분 시험 만들기",
+    "submit": "맡기기",
+    "submitting": "맡기는 중...",
+    "cancel": "취소",
+    "sent": "작업을 맡겼습니다",
+    "failed": "작업을 맡기지 못했습니다. 다시 시도해 주세요."
+  },
+  "sample_team": {
+    "title": "예시 팀 추가",
+    "description": "팀은 작업용 컴퓨터에 설치됩니다. 연결된 컴퓨터가 필요합니다.",
+    "add": "이 팀 추가",
+    "adding": "추가 중...",
+    "added": "팀 {{name}}을(를) 추가했습니다",
+    "failed": "팀을 추가하지 못했습니다. 다시 시도해 주세요.",
+    "no_machine": "연결된 컴퓨터가 없어 팀을 추가하지 않았습니다. 먼저 컴퓨터를 연결해 주세요."
   }
 }

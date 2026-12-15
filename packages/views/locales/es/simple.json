@@ -109,7 +109,8 @@
     "assign": "Asignar trabajo",
     "empty_title": "Aún no hay equipos",
     "load_failed": "No se pudieron cargar los equipos",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "add_sample": "Añadir un equipo de ejemplo"
   },
   "team_detail": {
     "back": "Equipo",
@@ -120,5 +121,25 @@
     "no_assistants": "Este equipo aún no tiene asistentes",
     "recent_heading": "Trabajo reciente",
     "no_recent": "Sin trabajo todavía"
+  },
+  "assign_work": {
+    "title": "Asignar trabajo a {{name}}",
+    "description": "Escribe lo que quieres que haga. Cuanto más claro, más se acercará el resultado a lo que necesitas.",
+    "label": "Trabajo a realizar",
+    "placeholder": "Por ejemplo: una prueba de 15 minutos para 5.º grado",
+    "submit": "Asignar",
+    "submitting": "Asignando...",
+    "cancel": "Cancelar",
+    "sent": "Trabajo asignado",
+    "failed": "No se pudo asignar el trabajo. Inténtalo de nuevo."
+  },
+  "sample_team": {
+    "title": "Añadir un equipo de ejemplo",
+    "description": "El equipo se instala en tu máquina de trabajo. Hace falta una máquina conectada.",
+    "add": "Añadir este equipo",
+    "adding": "Añadiendo...",
+    "added": "Equipo {{name}} añadido",
+    "failed": "No se pudo añadir el equipo. Inténtalo de nuevo.",
+    "no_machine": "No hay ninguna máquina conectada, así que el equipo no se añadió. Conecta una máquina primero."
   }
 }

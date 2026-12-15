@@ -109,7 +109,8 @@
     "assign": "Confier une tâche",
     "empty_title": "Aucune équipe pour l'instant",
     "load_failed": "Impossible de charger les équipes",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "add_sample": "Ajouter une équipe exemple"
   },
   "team_detail": {
     "back": "Équipe",
@@ -120,5 +121,25 @@
     "no_assistants": "Cette équipe n'a pas encore d'assistant",
     "recent_heading": "Travaux récents",
     "no_recent": "Aucun travail pour l'instant"
+  },
+  "assign_work": {
+    "title": "Confier une tâche à {{name}}",
+    "description": "Décrivez ce que vous voulez obtenir. Plus c'est précis, plus le résultat correspondra à vos besoins.",
+    "label": "Travail à faire",
+    "placeholder": "Par exemple : un test de 15 minutes pour la 5e",
+    "submit": "Confier",
+    "submitting": "Envoi...",
+    "cancel": "Annuler",
+    "sent": "Travail confié",
+    "failed": "Impossible de confier la tâche. Réessayez."
+  },
+  "sample_team": {
+    "title": "Ajouter une équipe exemple",
+    "description": "L'équipe est installée sur votre machine de travail. Une machine connectée est nécessaire.",
+    "add": "Ajouter cette équipe",
+    "adding": "Ajout...",
+    "added": "Équipe {{name}} ajoutée",
+    "failed": "Impossible d'ajouter l'équipe. Réessayez.",
+    "no_machine": "Aucune machine n'est connectée, l'équipe n'a donc pas été ajoutée. Connectez d'abord une machine."
   }
 }

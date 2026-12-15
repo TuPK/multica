@@ -109,7 +109,8 @@
     "assign": "Assign work",
     "empty_title": "No teams yet",
     "load_failed": "Could not load teams",
-    "retry": "Try again"
+    "retry": "Try again",
+    "add_sample": "Add a sample team"
   },
   "team_detail": {
     "back": "Team",
@@ -120,5 +121,25 @@
     "no_assistants": "No assistants in this team yet",
     "recent_heading": "Recent work",
     "no_recent": "No work yet"
+  },
+  "assign_work": {
+    "title": "Assign work to {{name}}",
+    "description": "Write what you want done. The clearer it is, the closer the result will be to what you need.",
+    "label": "Work to do",
+    "placeholder": "For example: a 15-minute test for grade 5",
+    "submit": "Assign",
+    "submitting": "Assigning...",
+    "cancel": "Cancel",
+    "sent": "Work assigned",
+    "failed": "Could not assign the work. Try again."
+  },
+  "sample_team": {
+    "title": "Add a sample team",
+    "description": "The team is installed on your work machine. A connected machine is needed.",
+    "add": "Add this team",
+    "adding": "Adding...",
+    "added": "Added the team {{name}}",
+    "failed": "Could not add the team. Try again.",
+    "no_machine": "No machine is connected yet, so the team was not added. Connect a machine first."
   }
 }

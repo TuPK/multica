@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronRight } from "@delegora/ui/icons";
 import { api } from "@delegora/core/api";
@@ -9,12 +10,14 @@ import { simpleTaskState, teamAssistants } from "@delegora/core/simple";
 import { agentListOptions, squadListOptions, workspaceKeys } from "@delegora/core/workspace/queries";
 import { Alert, AlertTitle } from "@delegora/ui/components/ui/alert";
 import { Badge } from "@delegora/ui/components/ui/badge";
+import { Button } from "@delegora/ui/components/ui/button";
 import { Card } from "@delegora/ui/components/ui/card";
 import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useT } from "../i18n";
 import { PageHeader } from "../layout/page-header";
 import { AppLink } from "../navigation";
 import { SIMPLE_STATE_BADGE_VARIANT } from "./use-simple-tasks";
+import { AssignWorkDialog } from "./assign-work-dialog";
 import { useTeamIssues } from "./use-team-issues";
 
 const RECENT_WORK_LIMIT = 5;
@@ -31,6 +34,7 @@ export function TeamDetailPage({ squadId }: TeamDetailPageProps) {
   const { t } = useT("simple");
   const wsId = useWorkspaceId();
   const wsPaths = useWorkspacePaths();
+  const [assignOpen, setAssignOpen] = useState(false);
 
   const squadsQuery = useQuery({ ...squadListOptions(wsId), enabled: Boolean(wsId) });
   const membersQuery = useQuery({
@@ -97,13 +101,23 @@ export function TeamDetailPage({ squadId }: TeamDetailPageProps) {
 
         {!loading && !failed && squad && (
           <>
-            <header className="flex flex-col gap-1">
-              <h1 className="font-heading text-title-sm font-medium text-foreground">
-                {squad.name}
-              </h1>
-              {squad.description && (
-                <p className="text-body text-muted-foreground">{squad.description}</p>
-              )}
+            <header className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-1">
+                <h1 className="font-heading text-title-sm font-medium text-foreground">
+                  {squad.name}
+                </h1>
+                {squad.description && (
+                  <p className="text-body text-muted-foreground">{squad.description}</p>
+                )}
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                className="shrink-0"
+                onClick={() => setAssignOpen(true)}
+              >
+                {t(($) => $.team.assign)}
+              </Button>
             </header>
 
             <section className="flex flex-col gap-2.5">
@@ -182,6 +196,16 @@ export function TeamDetailPage({ squadId }: TeamDetailPageProps) {
           </>
         )}
       </div>
+
+      {squad && wsId && (
+        <AssignWorkDialog
+          open={assignOpen}
+          onOpenChange={setAssignOpen}
+          wsId={wsId}
+          target={{ assignee_type: "squad", assignee_id: squad.id }}
+          targetName={squad.name}
+        />
+      )}
     </div>
   );
 }

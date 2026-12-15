@@ -10,13 +10,20 @@ import { renderWithI18n } from "../test/i18n";
 const mocks = vi.hoisted(() => ({
   listIssues: vi.fn(),
   listSquads: vi.fn(),
+  listRuntimes: vi.fn(),
 }));
 
 vi.mock("@delegora/core/api", () => ({
   api: {
     listIssues: mocks.listIssues,
     listSquads: mocks.listSquads,
+    listRuntimes: mocks.listRuntimes,
   },
+}));
+
+vi.mock("@delegora/core/auth", () => ({
+  useAuthStore: (selector: (s: { user: { id: string } }) => unknown) =>
+    selector({ user: { id: "u-1" } }),
 }));
 
 vi.mock("@delegora/core/hooks", async () => {
@@ -87,6 +94,7 @@ describe("TeamPage", () => {
       squad("sq-2", "Đội Lịch Học"),
       squad("sq-old", "Đội Cũ", true),
     ]);
+    mocks.listRuntimes.mockResolvedValue([]);
     mocks.listIssues.mockResolvedValue({
       issues: [
         issue("i-1", "in_progress", "sq-1"),

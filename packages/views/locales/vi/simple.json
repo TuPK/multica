@@ -109,7 +109,8 @@
     "assign": "Giao việc",
     "empty_title": "Chưa có đội nào",
     "load_failed": "Không tải được danh sách đội",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "add_sample": "Thêm đội mẫu"
   },
   "team_detail": {
     "back": "Đội",
@@ -120,5 +121,25 @@
     "no_assistants": "Đội này chưa có trợ lý nào",
     "recent_heading": "Việc gần đây",
     "no_recent": "Chưa có việc nào"
+  },
+  "assign_work": {
+    "title": "Giao việc cho {{name}}",
+    "description": "Viết việc bạn muốn đội làm. Viết càng rõ, kết quả càng sát ý bạn.",
+    "label": "Việc cần làm",
+    "placeholder": "Ví dụ: soạn bài kiểm tra 15 phút cho lớp 5",
+    "submit": "Giao việc",
+    "submitting": "Đang giao...",
+    "cancel": "Hủy",
+    "sent": "Đã giao việc",
+    "failed": "Không giao được việc. Thử lại sau."
+  },
+  "sample_team": {
+    "title": "Thêm đội mẫu",
+    "description": "Đội được cài trên máy làm việc của bạn. Cần có máy đang kết nối.",
+    "add": "Thêm đội này",
+    "adding": "Đang thêm...",
+    "added": "Đã thêm đội {{name}}",
+    "failed": "Không thêm được đội. Thử lại sau.",
+    "no_machine": "Chưa có máy nào được kết nối nên đội chưa được thêm. Hãy kết nối máy trước."
   }
 }

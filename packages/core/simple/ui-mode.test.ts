@@ -88,10 +88,17 @@ describe("resolveUiMode", () => {
 });
 
 describe("useUiMode", () => {
-  it('returns "full" when flag is off even if user ui_mode is "simple"', () => {
+  it('returns "full" when flag is explicitly off even if user ui_mode is "simple"', () => {
+    configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: false });
     authState.user = { ui_mode: "simple" };
     const { result } = renderHook(() => useUiMode());
     expect(result.current).toBe("full");
+  });
+
+  it('returns "simple" by default when the flag is not loaded and user ui_mode is "simple"', () => {
+    authState.user = { ui_mode: "simple" };
+    const { result } = renderHook(() => useUiMode());
+    expect(result.current).toBe("simple");
   });
 
   it('returns "simple" when config flag is on and user ui_mode is "simple"', () => {

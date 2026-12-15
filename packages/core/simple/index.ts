@@ -30,7 +30,10 @@ export {
   type JobDraft,
   type JobDraftStore,
 } from "./draft-store";
-export { useStartJob } from "./mutations";
+export { useAddSampleTeam, useAssignWork, useStartJob } from "./mutations";
+export { assignWorkIssue, type AssignWorkTarget } from "./assign-work";
+export { addSampleTeam, type AddSampleTeamResult } from "./add-sample-team";
+export { SQUAD_TEMPLATES, type SquadTemplate } from "../squads/templates";
 export {
   trackSimpleJobStarted,
   trackSimpleProfessionSelected,

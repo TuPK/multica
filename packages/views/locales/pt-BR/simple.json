@@ -109,7 +109,8 @@
     "assign": "Atribuir trabalho",
     "empty_title": "Ainda não há equipes",
     "load_failed": "Não foi possível carregar as equipes",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "add_sample": "Adicionar uma equipe de exemplo"
   },
   "team_detail": {
     "back": "Equipe",
@@ -120,5 +121,25 @@
     "no_assistants": "Esta equipe ainda não tem assistentes",
     "recent_heading": "Trabalho recente",
     "no_recent": "Sem trabalho ainda"
+  },
+  "assign_work": {
+    "title": "Atribuir trabalho a {{name}}",
+    "description": "Escreva o que você quer que seja feito. Quanto mais claro, mais o resultado se aproxima do que você precisa.",
+    "label": "Trabalho a fazer",
+    "placeholder": "Por exemplo: um teste de 15 minutos para o 5.º ano",
+    "submit": "Atribuir",
+    "submitting": "Atribuindo...",
+    "cancel": "Cancelar",
+    "sent": "Trabalho atribuído",
+    "failed": "Não foi possível atribuir o trabalho. Tente novamente."
+  },
+  "sample_team": {
+    "title": "Adicionar uma equipe de exemplo",
+    "description": "A equipe é instalada na sua máquina de trabalho. É preciso ter uma máquina conectada.",
+    "add": "Adicionar esta equipe",
+    "adding": "Adicionando...",
+    "added": "Equipe {{name}} adicionada",
+    "failed": "Não foi possível adicionar a equipe. Tente novamente.",
+    "no_machine": "Nenhuma máquina está conectada, então a equipe não foi adicionada. Conecte uma máquina primeiro."
   }
 }

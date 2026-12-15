@@ -1,9 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "@delegora/ui/icons";
 import { useWorkspaceId } from "@delegora/core/hooks";
-import { useWorkspacePaths } from "@delegora/core/paths";
 import { teamStatus, type TeamStatus } from "@delegora/core/simple";
 import type { Squad } from "@delegora/core/types";
 import { squadListOptions } from "@delegora/core/workspace/queries";
@@ -13,18 +13,21 @@ import { Card } from "@delegora/ui/components/ui/card";
 import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useT } from "../i18n";
 import { PageHeader } from "../layout/page-header";
-import { AppLink } from "../navigation";
+import { AddSampleTeamDialog } from "./add-sample-team-dialog";
+import { AssignWorkDialog } from "./assign-work-dialog";
 import { useTeamIssues } from "./use-team-issues";
 
 /**
  * Simple-mode "Team" page: one card per team with its plain-language status.
- * Read-only apart from giving work; teams are edited in the full interface.
+ * Read-only apart from giving work and adding a sample team; teams are edited
+ * in the full interface.
  */
 export function TeamPage() {
   const { t } = useT("simple");
   const { t: tLayout } = useT("layout");
   const wsId = useWorkspaceId();
-  const wsPaths = useWorkspacePaths();
+  const [assignTo, setAssignTo] = useState<Squad | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const squadsQuery = useQuery({ ...squadListOptions(wsId), enabled: Boolean(wsId) });
   const issuesQuery = useTeamIssues(wsId);
 
@@ -85,11 +88,32 @@ export function TeamPage() {
             key={squad.id}
             squad={squad}
             statusText={statusText(teamStatus(issues, squad.id))}
-            detailHref={wsPaths.teamDetail(squad.id)}
             assignLabel={t(($) => $.team.assign)}
+            onAssign={() => setAssignTo(squad)}
           />
         ))}
+
+        {!squadsQuery.isPending && !squadsQuery.isError && (
+          <div className="flex justify-center pt-2">
+            <Button type="button" variant="outline" onClick={() => setAddOpen(true)}>
+              {t(($) => $.team.add_sample)}
+            </Button>
+          </div>
+        )}
       </div>
+
+      {assignTo && wsId && (
+        <AssignWorkDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setAssignTo(null);
+          }}
+          wsId={wsId}
+          target={{ assignee_type: "squad", assignee_id: assignTo.id }}
+          targetName={assignTo.name}
+        />
+      )}
+      <AddSampleTeamDialog open={addOpen} onOpenChange={setAddOpen} />
     </div>
   );
 }
@@ -97,13 +121,13 @@ export function TeamPage() {
 function TeamCard({
   squad,
   statusText,
-  detailHref,
   assignLabel,
+  onAssign,
 }: {
   squad: Squad;
   statusText: string;
-  detailHref: string;
   assignLabel: string;
+  onAssign: () => void;
 }) {
   return (
     <Card size="sm" className="flex-row items-center justify-between gap-3 p-4">
@@ -114,12 +138,9 @@ function TeamCard({
         )}
         <p className="text-caption text-muted-foreground">{statusText}</p>
       </div>
-      <AppLink
-        href={detailHref}
-        className="inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-3 text-caption font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-      >
+      <Button type="button" size="sm" onClick={onAssign} className="shrink-0">
         {assignLabel}
-      </AppLink>
+      </Button>
     </Card>
   );
 }

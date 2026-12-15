@@ -109,7 +109,8 @@
     "assign": "分配工作",
     "empty_title": "还没有团队",
     "load_failed": "无法加载团队",
-    "retry": "重试"
+    "retry": "重试",
+    "add_sample": "添加示例团队"
   },
   "team_detail": {
     "back": "团队",
@@ -120,5 +121,25 @@
     "no_assistants": "这个团队还没有助手",
     "recent_heading": "最近的工作",
     "no_recent": "还没有工作"
+  },
+  "assign_work": {
+    "title": "给{{name}}分配工作",
+    "description": "写下你想让它做什么。写得越清楚，结果越接近你的需要。",
+    "label": "要做的工作",
+    "placeholder": "例如：给五年级做一份 15 分钟的测验",
+    "submit": "分配",
+    "submitting": "分配中...",
+    "cancel": "取消",
+    "sent": "已分配工作",
+    "failed": "无法分配工作，请重试。"
+  },
+  "sample_team": {
+    "title": "添加示例团队",
+    "description": "团队会安装在你的工作机器上，需要已连接的机器。",
+    "add": "添加此团队",
+    "adding": "添加中...",
+    "added": "已添加团队 {{name}}",
+    "failed": "无法添加团队，请重试。",
+    "no_machine": "还没有连接机器，因此没有添加团队。请先连接机器。"
   }
 }
