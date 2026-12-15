@@ -20,7 +20,7 @@ export function IntentDetailDialog({ intent, onClose }: { intent: Intent | null;
         if (!next) onClose();
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[85%] overflow-y-auto sm:max-w-xl">
         {intent && (
           <>
             <DialogHeader>

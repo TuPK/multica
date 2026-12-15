@@ -91,6 +91,8 @@
     "section_description": "説明",
     "prop_start_date": "開始日",
     "prop_due_date": "期限",
+    "prop_auto_approve": "インテントを自動承認",
+    "auto_approve_hint": "このプロジェクトのイシューでエージェントが宣言したアクションは、確認なしで実行されます。ブロックされたアクションはブロックされたままです。",
     "no_start_date": "開始日なし",
     "no_due_date": "期限なし",
     "description_placeholder": "説明を追加...",

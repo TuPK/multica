@@ -43,7 +43,7 @@ function PendingDecisionsPopup() {
         if (!next) dismissAll(pendingIds);
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[85%] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t(($) => $.intent.title)}</DialogTitle>
         </DialogHeader>

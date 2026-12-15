@@ -91,6 +91,8 @@
     "section_description": "Descrição",
     "prop_start_date": "Data de início",
     "prop_due_date": "Data de entrega",
+    "prop_auto_approve": "Aprovar intents automaticamente",
+    "auto_approve_hint": "As ações que um agente declara nas issues deste projeto são executadas sem a sua revisão. Ações bloqueadas continuam bloqueadas.",
     "no_start_date": "Sem data de início",
     "no_due_date": "Sem data de entrega",
     "description_placeholder": "Adicionar descrição...",

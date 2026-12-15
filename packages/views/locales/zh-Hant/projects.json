@@ -91,6 +91,8 @@
     "section_description": "描述",
     "prop_start_date": "開始日期",
     "prop_due_date": "截止日期",
+    "prop_auto_approve": "自動核准意圖",
+    "auto_approve_hint": "智慧代理在本專案事項中宣告的操作無需你審核即可執行。被封鎖的操作仍維持封鎖。",
     "no_start_date": "無開始日期",
     "no_due_date": "無截止日期",
     "description_placeholder": "新增描述...",

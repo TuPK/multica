@@ -91,6 +91,8 @@
     "section_description": "Description",
     "prop_start_date": "Date de début",
     "prop_due_date": "Date d'échéance",
+    "prop_auto_approve": "Approuver automatiquement les intents",
+    "auto_approve_hint": "Les actions qu'un agent déclare sur les tickets de ce projet s'exécutent sans votre relecture. Les actions bloquées restent bloquées.",
     "no_start_date": "Aucune date de début",
     "no_due_date": "Aucune date d'échéance",
     "description_placeholder": "Ajouter une description...",

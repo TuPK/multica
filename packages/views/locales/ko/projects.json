@@ -91,6 +91,8 @@
     "section_description": "설명",
     "prop_start_date": "시작일",
     "prop_due_date": "마감일",
+    "prop_auto_approve": "인텐트 자동 승인",
+    "auto_approve_hint": "이 프로젝트의 이슈에서 에이전트가 선언한 작업은 검토 없이 실행됩니다. 차단된 작업은 계속 차단됩니다.",
     "no_start_date": "시작일 없음",
     "no_due_date": "마감일 없음",
     "description_placeholder": "설명 추가...",

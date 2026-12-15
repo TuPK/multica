@@ -91,6 +91,8 @@
     "section_description": "描述",
     "prop_start_date": "开始日期",
     "prop_due_date": "截止日期",
+    "prop_auto_approve": "自动批准意图",
+    "auto_approve_hint": "智能体在本项目事项中声明的操作无需你审核即可运行。被阻止的操作仍保持阻止。",
     "no_start_date": "无开始日期",
     "no_due_date": "无截止日期",
     "description_placeholder": "添加描述...",
