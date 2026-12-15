@@ -107,7 +107,7 @@ export function usePostAuthSuccess(
   const qc = useQueryClient();
   const simpleFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
 
   return useCallback(async () => {

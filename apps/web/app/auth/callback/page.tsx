@@ -59,7 +59,7 @@ function CallbackContent() {
   const configStatus = useConfigStore((s) => s.configStatus);
   const simpleFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const [error, setError] = useState<CallbackError | null>(null);
   const [desktopHandoff, setDesktopHandoff] =

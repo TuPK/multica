@@ -107,7 +107,7 @@ export function AccountMenu({
   const language = useLanguageSwitch();
   const simpleModeFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const uiMode = useUiMode();
   const [updatingUiMode, setUpdatingUiMode] = useState(false);

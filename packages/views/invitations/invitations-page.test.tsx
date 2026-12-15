@@ -18,7 +18,9 @@ const {
   listMyInvitations,
   listWorkspaces,
 } = vi.hoisted(() => {
-  const auth = { user: null as { onboarded_at: string | null } | null };
+  const auth = {
+    user: null as { onboarded_at: string | null; ui_mode?: string } | null,
+  };
   return {
     auth,
     navigate: vi.fn(),
@@ -346,8 +348,13 @@ describe("InvitationsPage", () => {
     expect(navigate).toHaveBeenCalledWith("/onboarding");
   });
 
-  it("navigates first-time invitee to home() when simple_mode flag is on", async () => {
+  it("navigates first-time invitee to home() when simple_mode flag is on and they chose simple", async () => {
     configStore.getState().setFeatureFlags({ [SIMPLE_MODE_FLAG]: true });
+    auth.user = { onboarded_at: null, ui_mode: "simple" };
+    markOnboardingComplete.mockResolvedValue({
+      ...ONBOARDED,
+      ui_mode: "simple",
+    });
     listMyInvitations.mockResolvedValue([mkInvite("inv-1", "ws-1", "Acme")]);
     listWorkspaces.mockResolvedValue([mkWs("ws-1", "acme")]);
     renderPage();

@@ -32,7 +32,7 @@ export function resolveUiMode(flagOn: boolean, stored: unknown): UiMode {
 export function useUiMode(): UiMode {
   const flagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const stored = useAuthStore((s) => s.user?.ui_mode);
   return resolveUiMode(flagOn, stored);

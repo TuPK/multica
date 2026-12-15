@@ -166,7 +166,7 @@ export function OnboardingFlow({
   const isNewWorkspace = mode === "new_workspace";
   const simpleModeFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const uiMode = useUiMode();
   const isSimplePilot =

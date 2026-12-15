@@ -928,7 +928,7 @@ export function useRealtimeSync(
   hasOnboardedRef.current = hasOnboarded;
   const simpleFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
   const simpleFlagOnRef = useRef(simpleFlagOn);
   simpleFlagOnRef.current = simpleFlagOn;

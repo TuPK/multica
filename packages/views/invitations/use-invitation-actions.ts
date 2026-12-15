@@ -3,6 +3,7 @@ import { api } from "@delegora/core/api";
 import { useAuthStore } from "@delegora/core/auth";
 import { useFeatureEnabled } from "@delegora/core/config";
 import { SIMPLE_MODE_FLAG, useFlag } from "@delegora/core/feature-flags";
+import { resolveUiMode } from "@delegora/core/simple";
 import { paths, useHasOnboarded } from "@delegora/core/paths";
 import type { Invitation } from "@delegora/core/types";
 import {
@@ -21,7 +22,7 @@ export function useInvitationActions() {
   const hasOnboarded = useHasOnboarded();
   const simpleModeFlagOn = useFlag(
     SIMPLE_MODE_FLAG,
-    useFeatureEnabled(SIMPLE_MODE_FLAG, false),
+    useFeatureEnabled(SIMPLE_MODE_FLAG, true),
   );
 
   const accept = useMutation({
@@ -60,7 +61,11 @@ export function useInvitationActions() {
       const joined = workspaces.find((w) => w.id === invitation.workspace_id);
       if (joined) {
         const ws = paths.workspace(joined.slug);
-        push(simpleModeFlagOn && !wasOnboarded ? ws.home() : ws.issues());
+        const uiMode = resolveUiMode(
+          simpleModeFlagOn,
+          useAuthStore.getState().user?.ui_mode,
+        );
+        push(uiMode === "simple" && !wasOnboarded ? ws.home() : ws.issues());
       }
     },
     // On failure the invitation was usually concluded on another surface

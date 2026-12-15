@@ -58,10 +58,10 @@ const (
 	// (FF_FLOW_PACKS). Default off: the routes answer 404 flow_authoring_disabled, and the
 	// squads, agents and skills already imported are not touched.
 	FlowPacks = "flow_packs"
-	// SimpleMode gates the simplified interface for teachers and real-estate
-	// agents (docs/specs/non-tech-experience). Off by default; FF_SIMPLE_MODE=true
-	// turns it on for a deployment. It is a GLOBAL switch. While it is off every
-	// user is shown the full interface; the stored ui_mode is left as it is.
+	// SimpleMode gates the simplified interface (docs/specs/non-tech-experience).
+	// On by default; FF_SIMPLE_MODE=false turns it off for a deployment. It is a
+	// GLOBAL switch. While it is off every user is shown the full interface; the
+	// stored ui_mode is left as it is.
 	SimpleMode = "simple_mode"
 	// IssueDescriptionLive lets people and agents edit an issue's description
 	// together in real time (MUL-9778), on the collaboration service Docs use.
@@ -171,7 +171,7 @@ func FlowGraphV2Enabled(ctx context.Context, flags *featureflag.Service) bool {
 }
 
 func SimpleModeEnabled(ctx context.Context, flags *featureflag.Service) bool {
-	return flags.IsEnabled(ctx, SimpleMode, false)
+	return flags.IsEnabled(ctx, SimpleMode, true)
 }
 
 func IssueDescriptionLiveEnabled(ctx context.Context, flags *featureflag.Service) bool {
