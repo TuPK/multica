@@ -28,6 +28,13 @@ const mockUseConfigStore = vi.hoisted(() =>
   ),
 );
 
+const authUser = vi.hoisted(() => ({ name: "" as string | undefined }));
+
+vi.mock("@delegora/core/auth", () => ({
+  useAuthStore: (selector: (s: { user: { name?: string } | null }) => unknown) =>
+    selector({ user: authUser.name === undefined ? null : { name: authUser.name } }),
+}));
+
 vi.mock("../../auth", () => ({
   useLogout: () => mockLogout,
 }));
@@ -210,6 +217,19 @@ describe("StepWorkspace — random workspace identity", () => {
 describe("StepWorkspace — issue prefix", () => {
   const prefixInput = () =>
     screen.getByLabelText("Issue prefix") as HTMLInputElement;
+
+  it("starts the name from the person's own name, with URL and prefix following it", () => {
+    authUser.name = "Trường Mẫu Giáo Hoa Sen";
+    try {
+      renderStep({ existing: null, disabled: false });
+
+      expect(screen.getByLabelText("Workspace name")).toHaveValue("Trường Mẫu Giáo Hoa Sen");
+      expect(screen.getByLabelText("URL")).toHaveValue("truong-mau-giao-hoa-sen");
+      expect(prefixInput()).toHaveValue("TRUO");
+    } finally {
+      authUser.name = "";
+    }
+  });
 
   it("derives the prefix from the slug, not the name", () => {
     renderStep({ existing: null, disabled: false });

@@ -68,11 +68,26 @@ function romanizeHan(name: string): string {
  * Hangul-only, emoji-only, or any name opted out above — where the form
  * leaves the field empty and asks the user to type one.
  */
+/**
+ * Letters with a diacritic become their base letter, so a Vietnamese name keeps
+ * its sounds in the URL: "Trường" becomes "truong", not "tr-ng". Đ and đ are
+ * not decomposed by Unicode normalization, so they are mapped here.
+ */
+function stripDiacritics(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D");
+}
+
 export function nameToWorkspaceSlug(
   name: string,
   locale?: SupportedLocale,
 ): string {
-  const romanized = shouldRomanize(name, locale) ? romanizeHan(name) : name;
+  const romanized = stripDiacritics(
+    shouldRomanize(name, locale) ? romanizeHan(name) : name,
+  );
   return romanized
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")

@@ -19,6 +19,7 @@ import { useCreateWorkspace } from "@delegora/core/workspace/mutations";
 import type { Workspace } from "@delegora/core/types";
 import { isImeComposing } from "@delegora/core/utils";
 import { matchLocale } from "@delegora/core/i18n";
+import { useAuthStore } from "@delegora/core/auth";
 import { useConfigStore } from "@delegora/core/config";
 import { workspaceUrlHost } from "@delegora/core/workspace/workspace-url";
 import { useLogout } from "../../auth";
@@ -143,15 +144,19 @@ export function StepWorkspace({
   // internals: slug auto-fills from name until the user manually edits
   // it; server-side slug conflicts show inline. Kept at this level so
   // the footer CTA can read `canCreate` and trigger `handleCreate`.
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
+  // The name starts from the person's own name, so the form is one click from
+  // done. The URL and prefix follow it the same way they follow any typed name.
+  const suggestedName = (useAuthStore((s) => s.user?.name) ?? "").trim();
+  const suggestedSlug = suggestedName ? nameToWorkspaceSlug(suggestedName, locale) : "";
+  const [name, setName] = useState(suggestedName);
+  const [slug, setSlug] = useState(suggestedSlug);
   const [slugServerError, setSlugServerError] = useState<string | null>(null);
   const slugTouched = useRef(false);
   // Prefix follows the slug the same way the slug follows the name, and stops
   // following the moment the user edits it (MUL-6050). Editable here because
   // settings was the only place to change it, and a user who never noticed the
   // default would never go looking.
-  const [prefix, setPrefix] = useState("");
+  const [prefix, setPrefix] = useState(() => issuePrefix(suggestedSlug));
   const prefixTouched = useRef(false);
   const existingTenantId = reusing?.tenant_id;
   const [sameTenant, setSameTenant] = useState(false);

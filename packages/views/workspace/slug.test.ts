@@ -7,6 +7,11 @@ import {
 import { CELESTIAL_WORKSPACE_NAMES } from "./celestial-workspace-names";
 
 describe("nameToWorkspaceSlug", () => {
+  it("keeps the sounds of Vietnamese names by dropping their diacritics", () => {
+    expect(nameToWorkspaceSlug("Trường Mẫu Giáo Hoa Sen", "vi")).toBe("truong-mau-giao-hoa-sen");
+    expect(nameToWorkspaceSlug("Đà Nẵng", "vi")).toBe("da-nang");
+  });
+
   it("lowercases ASCII names and joins words with hyphens", () => {
     expect(nameToWorkspaceSlug("My Team")).toBe("my-team");
     expect(nameToWorkspaceSlug("Acme Inc")).toBe("acme-inc");
