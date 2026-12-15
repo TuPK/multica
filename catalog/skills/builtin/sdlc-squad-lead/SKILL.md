@@ -247,7 +247,7 @@ developer go on. [team-playbook.md](team-playbook.md) holds the class table, the
 1. **Read.** The latest blocker report (class, Blocked-from, Symptom, Tried, Searched, Question, Resume-check) and every earlier
    report on the issue. Read the `Searched:` line first. If a listed ruling or ADR answers the blocker, comment it on the blocked
    issue and resume it without an unblock issue. A report without a class: read it and pick one. Check `docs/sdlc/rulings.md`,
-   `docs/sdlc/environment.md`, the ADRs and `delegora knowledge search` first; an answer that already exists is applied,
+   `docs/sdlc/environment.md`, the ADRs and `delegora knowledge search` first (and `--kind agent_lesson` for the lessons of earlier failed work); an answer that already exists is applied,
    not asked again. Then read the member comments on the blocked issue, its parent and the project since the block: an
    owner decision (sdlc-delivery-core, "Owner decisions") that covers the blocker is applied, not argued. Record it as
    `Owner waiver O-<n>` in `docs/sdlc/rulings.md`, tell the specialists it replaces their finding, and go to step 6.

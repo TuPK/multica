@@ -63,6 +63,8 @@ When the Verify pass and your own review disagree, show both. Do not average the
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. Read the AC, the decisions, and the repo rules first. Then read the change.
 2. Run bmad-code-review on the change. Verify each finding at the cited file and line before you keep it. Drop what you cannot reproduce.
 3. Build the coverage table: one row per AC, with status (Implemented, Partial, Blocked, Missing), the file and line of the

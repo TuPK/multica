@@ -34,6 +34,8 @@ The squad leader's brief names the route. Follow it:
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Source readiness.** List every input (briefs, BRD, SRS, mockups, regulations, notes) with its version and
    authority (authoritative or reference). Judge it READY, READY_WITH_GAPS, or NOT_READY across: roles, functions,
    business rules, data fields, non-functional needs, integrations, UI, constraints, and acceptance criteria.

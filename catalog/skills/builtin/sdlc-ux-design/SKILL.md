@@ -19,6 +19,8 @@ sdlc-delivery-core first.
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Read first.** The requirements, the users, the constraints, the existing design system and screens, and the repo
    rules. Before you design anything, search for a screen or component that already serves the same job, and extend it.
    Do not add a second entry point for the same job.

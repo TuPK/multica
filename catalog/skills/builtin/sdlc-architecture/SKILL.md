@@ -28,6 +28,8 @@ When the route is D (working code, no usable plan), your stage 1 is the assessme
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Inputs.** Read the requirements, constraints, assumptions, existing architecture and ADRs, and the repo rules.
    Review them from a designer's view and list the gaps that would force a guess. A Critical gap stops the design.
 2. **Decisions that need a person.** Put them in one comment, each with its options, trade-offs, and a recommended

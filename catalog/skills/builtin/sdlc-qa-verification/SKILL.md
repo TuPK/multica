@@ -19,6 +19,8 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
 
 ## Mode 1: test design (before code)
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Testability.** For each AC: can it be checked, and what is the expected result? Record each gap as a finding (T-1, T-2, ...).
    A Critical gap blocks the start of coding.
 2. **Cases.** Write each case (ITC-1, ITC-2, ...) with its AC, the technique that derived it, its steps, its data, and its expected
@@ -34,6 +36,8 @@ afterwards. You report; you do not change product code. Load sdlc-delivery-core 
    issue owner accepts the plan. The `ui-e2e` workflow starts only after that acceptance.
 
 ## Mode 2: execution (after code)
+
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
 
 1. Run the unit, integration, and e2e suites. Then run the app the way the repo documents, and check each AC end to end with real data.
    Green unit tests alone are not enough.

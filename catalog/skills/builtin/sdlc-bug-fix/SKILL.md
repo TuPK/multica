@@ -18,6 +18,8 @@ sdlc-delivery-core first.
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Restate the defect.** Symptom, expected result, steps, logs, component. If something is missing and you cannot find
    it yourself, ask once on the issue, take the default, and record it.
 2. **Reproduce first.** Write the failing test or script before you touch the code, and keep it in the change. The test must

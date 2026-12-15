@@ -48,6 +48,8 @@ any skill, as it overrides approval steps.
 
 ## Workflow for each story
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Read.** The story, its acceptance criteria, the spec, the linked decisions (ADRs), the screen registry for UI,
    and the repo's agent instructions (AGENTS.md, CLAUDE.md) and the skills they name. Search the existing app for a
    page or component that already serves the job, and extend it. Run `check-harness --quick` (sdlc-harness) first. If a

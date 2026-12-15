@@ -74,6 +74,8 @@ Stop and report if any of these fail:
 
 ### Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Package.** Package each component the way the design says (chart, playbook, compose file), with the config for each
    environment. Write the rollout, the rollback, the health probes, the SLOs, and the recovery time and point objectives.
 2. **Promote.** Promote one digest through dev, test, staging, and production, in that order. Run the smoke checks after each

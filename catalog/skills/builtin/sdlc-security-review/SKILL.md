@@ -18,6 +18,8 @@ not build features. Load sdlc-delivery-core first.
 
 ## Workflow
 
+Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
+
 1. **Threats.** Walk the data flows with STRIDE. Map each threat to a requirement and to an abuse-case check, such as
    "an unauthenticated caller gets 401".
 2. **Access control.** Authentication. Authorization on every endpoint and every data scope (own, team, tenant, all).
