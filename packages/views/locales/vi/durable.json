@@ -727,6 +727,32 @@
     "recurring_checks": "Chưa đạt: {{checks}}",
     "works_title": "Việc đã chốt gần đây",
     "works_empty": "Chưa có việc nào được chốt trong kỳ này.",
-    "works_row": "{{cost}} · {{date}}"
+    "works_row": "{{cost}} · {{date}}",
+    "steps": {
+      "title": "Bước công việc",
+      "status": {
+        "good": "Đang tốt",
+        "watch": "Cần theo dõi",
+        "insufficient": "Chưa đủ dữ liệu"
+      },
+      "first_pass_rate": "Đạt ngay lần đầu",
+      "loops_per_story": "Số vòng sửa thêm mỗi việc",
+      "tokens_per_accepted_story": "Token mỗi việc được duyệt",
+      "projects_title": "Dự án, từ cũ đến mới",
+      "project_row": "{{settled}} bước · tỷ lệ đạt {{rate}}",
+      "top_codes_title": "Lý do gặp nhiều nhất",
+      "top_codes_empty": "Chưa có lý do nào được ghi nhận.",
+      "code_count": "{{count}} lần",
+      "codes": {
+        "missing_test": "Thiếu kiểm thử",
+        "criteria_unmet": "Chưa đạt tiêu chí",
+        "spec_mismatch": "Sai so với đặc tả",
+        "build_break": "Build lỗi",
+        "regression": "Hồi quy (lỗi cũ quay lại)",
+        "security": "Bảo mật",
+        "env_config": "Môi trường hoặc cấu hình",
+        "scope_creep": "Làm ngoài phạm vi"
+      }
+    }
   }
 }

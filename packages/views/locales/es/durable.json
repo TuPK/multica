@@ -728,6 +728,32 @@
     "recurring_checks": "Criterios no cumplidos: {{checks}}",
     "works_title": "Trabajos cerrados recientes",
     "works_empty": "No hay trabajos cerrados en este periodo.",
-    "works_row": "{{cost}} · {{date}}"
+    "works_row": "{{cost}} · {{date}}",
+    "steps": {
+      "title": "Work steps",
+      "status": {
+        "good": "On track",
+        "watch": "Needs attention",
+        "insufficient": "Not enough data yet"
+      },
+      "first_pass_rate": "Passed on the first try",
+      "loops_per_story": "Extra rounds per story",
+      "tokens_per_accepted_story": "Tokens per accepted story",
+      "projects_title": "Projects, oldest first",
+      "project_row": "{{settled}} steps · pass rate {{rate}}",
+      "top_codes_title": "Most common reasons",
+      "top_codes_empty": "No reason recorded yet.",
+      "code_count": "{{count}} times",
+      "codes": {
+        "missing_test": "Missing test",
+        "criteria_unmet": "Criteria not met",
+        "spec_mismatch": "Does not match the spec",
+        "build_break": "Build broken",
+        "regression": "Regression",
+        "security": "Security",
+        "env_config": "Environment or config",
+        "scope_creep": "Scope creep"
+      }
+    }
   }
 }

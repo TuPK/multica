@@ -73,6 +73,8 @@ type AgentEvolutionResponse struct {
 	Recurring []AgentRecurringFailure `json:"recurring"`
 	// Works lists the newest settled works, one row each.
 	Works []AgentEvolutionWork `json:"works"`
+	// Steps summarises the agent's work steps: first-attempt pass rate, loops, cost and reasons.
+	Steps AgentEvolutionSteps `json:"steps"`
 }
 
 // AgentEvolutionWork is one settled work of the agent: its issue, verdict and cost.
@@ -210,6 +212,15 @@ func (h *Handler) GetAgentEvolution(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	steps, err := h.Queries.ListAgentWorkSteps(r.Context(), db.ListAgentWorkStepsParams{
+		WorkspaceID: agent.WorkspaceID, AgentID: agent.ID, Since: sinceTS,
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to load evolution")
+		return
+	}
+	resp.Steps = summarizeEvolutionSteps(evolutionStepsFromRows(steps))
+
 	for _, p := range projects {
 		var projectID *string
 		if p.ProjectID.Valid {
@@ -230,4 +241,26 @@ func (h *Handler) GetAgentEvolution(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// evolutionStepsFromRows reads the work-step rows of one agent into the summary's input.
+func evolutionStepsFromRows(rows []db.ListAgentWorkStepsRow) []evolutionStep {
+	steps := make([]evolutionStep, 0, len(rows))
+	for _, r := range rows {
+		var projectID *string
+		if r.ProjectID.Valid {
+			id := util.UUIDToString(r.ProjectID)
+			projectID = &id
+		}
+		steps = append(steps, evolutionStep{
+			IssueID:      util.UUIDToString(r.IssueID),
+			ProjectID:    projectID,
+			ProjectTitle: r.ProjectTitle,
+			Verdict:      r.Verdict,
+			ReasonCodes:  r.ReasonCodes,
+			Tokens:       r.TokensIn + r.TokensOut,
+			CompletedAt:  r.CompletedAt.Time,
+		})
+	}
+	return steps
 }

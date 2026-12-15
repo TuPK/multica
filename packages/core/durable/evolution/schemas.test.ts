@@ -101,3 +101,44 @@ describe("parseAgentEvolution", () => {
     expect(parseAgentEvolution({}, "test").recurring).toEqual([]);
   });
 });
+
+describe("parseAgentEvolution steps", () => {
+  it("defaults steps to insufficient when the response has none", () => {
+    const got = parseAgentEvolution({ agent_id: "a1" }, "test");
+    expect(got.steps.status).toBe("insufficient");
+    expect(got.steps.first_pass_rate).toBeNull();
+    expect(got.steps.projects).toEqual([]);
+  });
+
+  it("reads an unknown status as insufficient and keeps the rest", () => {
+    const got = parseAgentEvolution(
+      {
+        agent_id: "a1",
+        steps: {
+          status: "amazing",
+          settled: 7,
+          first_pass_rate: 0.8,
+          loops_per_story: 0.5,
+          tokens_per_accepted_story: 1200,
+          projects: [
+            { project_id: "p1", title: "Shop", settled: 7, pass: 5, partial: 1, fail: 1, pass_rate: 0.7, first_settled_at: "2026-12-01T00:00:00Z", last_settled_at: "2026-12-10T00:00:00Z" },
+            "junk",
+          ],
+          top_codes: [{ code: "missing_test", count: 3 }],
+        },
+      },
+      "test",
+    );
+    expect(got.steps.status).toBe("insufficient");
+    expect(got.steps.settled).toBe(7);
+    expect(got.steps.first_pass_rate).toBe(0.8);
+    expect(got.steps.projects).toHaveLength(1);
+    expect(got.steps.top_codes).toEqual([{ code: "missing_test", count: 3 }]);
+  });
+
+  it("drops a malformed steps block without losing the rest of the response", () => {
+    const got = parseAgentEvolution({ agent_id: "a1", steps: "broken", totals: { settled: 3, pass: 3 } }, "test");
+    expect(got.steps.status).toBe("insufficient");
+    expect(got.totals.settled).toBe(3);
+  });
+});

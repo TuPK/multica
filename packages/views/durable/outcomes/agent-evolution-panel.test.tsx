@@ -28,6 +28,15 @@ function emptyEvolution(): AgentEvolution {
     projects: [],
     recurring: [],
     works: [],
+    steps: {
+      status: "insufficient",
+      settled: 0,
+      first_pass_rate: null,
+      loops_per_story: null,
+      tokens_per_accepted_story: null,
+      projects: [],
+      top_codes: [],
+    },
   };
 }
 
@@ -90,5 +99,53 @@ describe("AgentEvolutionPanel", () => {
     renderPanel();
     expect(screen.getByText("No settled work in this window.")).toBeTruthy();
     expect(screen.getByText("No failure has been recorded yet.")).toBeTruthy();
+  });
+  it("shows the work steps: status, first-attempt pass rate, projects and the top reasons", () => {
+    evolution.data = {
+      ...emptyEvolution(),
+      totals: { settled: 5, pass: 3, partial: 1, fail: 1, unverified: 0, pass_rate: 0.7 },
+      steps: {
+        status: "watch",
+        settled: 5,
+        first_pass_rate: 0.5,
+        loops_per_story: 0.2,
+        tokens_per_accepted_story: 300,
+        projects: [
+          {
+            project_id: "p-1",
+            title: "Shop",
+            settled: 5,
+            pass: 3,
+            partial: 1,
+            fail: 1,
+            pass_rate: 0.7,
+            first_settled_at: "2026-12-01T00:00:00Z",
+            last_settled_at: "2026-12-09T00:00:00Z",
+          },
+        ],
+        top_codes: [{ code: "missing_test", count: 2 }],
+      },
+    };
+    renderPanel();
+
+    const steps = screen.getByRole("region", { name: /work steps/i });
+    expect(within(steps).getByText("Needs attention")).toBeTruthy();
+    expect(within(steps).getByText("50%")).toBeTruthy();
+    expect(within(steps).getByText("0.2")).toBeTruthy();
+    expect(within(steps).getByText("Shop")).toBeTruthy();
+    expect(within(steps).getByText("Missing test")).toBeTruthy();
+    expect(within(steps).getByText("2 times")).toBeTruthy();
+  });
+
+  it("says the steps are not enough yet when fewer than five have settled", () => {
+    evolution.data = {
+      ...emptyEvolution(),
+      totals: { settled: 1, pass: 1, partial: 0, fail: 0, unverified: 0, pass_rate: 1 },
+      steps: { ...emptyEvolution().steps, status: "insufficient", settled: 1, first_pass_rate: 1 },
+    };
+    renderPanel();
+    const steps = screen.getByRole("region", { name: /work steps/i });
+    expect(within(steps).getByText("Not enough data yet")).toBeTruthy();
+    expect(within(steps).getByText("No reason recorded yet.")).toBeTruthy();
   });
 });

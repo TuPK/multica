@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { count, listOfItems, nullableStr, str } from "../schema-helpers";
+import { count, enumOr, listOfItems, nullableStr, str } from "../schema-helpers";
 import { parseWithFallback } from "../../api/schema";
 
 // An agent's evolution (GET /api/agents/{id}/evolution): its settled work by week and by project.
@@ -62,6 +62,51 @@ export const EvolutionWorkSchema = z
   })
   .loose();
 
+// How the agent's work steps have gone (see the server's evolution handler for the thresholds).
+// status is "good" or "watch" once enough steps have settled, and "insufficient" before that.
+export const EVOLUTION_STEP_STATUSES = ["good", "watch", "insufficient"] as const;
+
+export const EvolutionStepProjectSchema = z
+  .object({
+    project_id: nullableStr,
+    title: str,
+    settled: count,
+    pass: count,
+    partial: count,
+    fail: count,
+    pass_rate: passRate,
+    first_settled_at: str,
+    last_settled_at: str,
+  })
+  .loose();
+
+// A reason code a Reviewer or QA gave, with how many steps carried it.
+export const EvolutionCodeSchema = z.object({ code: str, count }).loose();
+
+const nullableNumber = z.coerce.number().nullable().catch(null);
+
+export const EvolutionStepsSchema = z
+  .object({
+    status: enumOr(EVOLUTION_STEP_STATUSES, "insufficient"),
+    settled: count,
+    first_pass_rate: passRate,
+    loops_per_story: nullableNumber,
+    tokens_per_accepted_story: nullableNumber,
+    projects: listOfItems(EvolutionStepProjectSchema),
+    top_codes: listOfItems(EvolutionCodeSchema),
+  })
+  .loose();
+
+export const EMPTY_EVOLUTION_STEPS: EvolutionSteps = {
+  status: "insufficient",
+  settled: 0,
+  first_pass_rate: null,
+  loops_per_story: null,
+  tokens_per_accepted_story: null,
+  projects: [],
+  top_codes: [],
+};
+
 export const AgentEvolutionSchema = z
   .object({
     agent_id: z.string().min(1),
@@ -74,6 +119,7 @@ export const AgentEvolutionSchema = z
     projects: listOfItems(EvolutionProjectSchema),
     recurring: listOfItems(EvolutionRecurringSchema),
     works: listOfItems(EvolutionWorkSchema),
+    steps: EvolutionStepsSchema.catch(EMPTY_EVOLUTION_STEPS),
   })
   .loose();
 
@@ -82,12 +128,15 @@ export type EvolutionWeek = z.infer<typeof EvolutionWeekSchema>;
 export type EvolutionProject = z.infer<typeof EvolutionProjectSchema>;
 export type EvolutionRecurring = z.infer<typeof EvolutionRecurringSchema>;
 export type EvolutionWork = z.infer<typeof EvolutionWorkSchema>;
+export type EvolutionSteps = z.infer<typeof EvolutionStepsSchema>;
+export type EvolutionStepProject = z.infer<typeof EvolutionStepProjectSchema>;
+export type EvolutionCode = z.infer<typeof EvolutionCodeSchema>;
 
 export function parseAgentEvolution(raw: unknown, endpoint: string): AgentEvolution {
   return parseWithFallback<AgentEvolution>(
     raw,
     AgentEvolutionSchema,
-    { agent_id: "", since: "", weeks: 0, totals: { settled: 0, pass: 0, partial: 0, fail: 0, unverified: 0, pass_rate: null }, series: [], projects: [], recurring: [], works: [] },
+    { agent_id: "", since: "", weeks: 0, totals: { settled: 0, pass: 0, partial: 0, fail: 0, unverified: 0, pass_rate: null }, series: [], projects: [], recurring: [], works: [], steps: EMPTY_EVOLUTION_STEPS },
     { endpoint },
   );
 }

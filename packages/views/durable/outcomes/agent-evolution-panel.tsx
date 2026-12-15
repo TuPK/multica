@@ -7,6 +7,7 @@ import { useTrackRecords } from "@delegora/core/durable/track-records";
 import type { OutcomeVerdict } from "@delegora/core/durable/outcomes";
 import { useT } from "../../i18n";
 import { VerdictChip } from "./verdict-chip";
+import { AgentStepsSummary } from "./agent-steps-summary";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -112,6 +113,8 @@ export function AgentEvolutionPanel({ agentId }: { agentId: string }) {
         <p className="text-caption text-muted-foreground">{t(($) => $.evolution.empty)}</p>
       ) : (
         <>
+          {data.steps.settled > 0 && <AgentStepsSummary steps={data.steps} />}
+
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="flex flex-col">
               <dt className="text-caption text-muted-foreground">{t(($) => $.evolution.stat_rate)}</dt>

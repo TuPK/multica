@@ -93,3 +93,46 @@ func TestAgentEvolutionListsRepeatedFailures(t *testing.T) {
 		t.Fatalf("recurring[0] = %+v, want two occurrences and one failed check", got.Recurring[0])
 	}
 }
+
+// TestEvolutionStepsByProject: work steps are read per project, oldest project first, and the
+// first-attempt pass rate counts the first step of each issue only. A step with no verdict is not
+// counted as settled.
+func TestEvolutionStepsByProject(t *testing.T) {
+	o := newOutcomeFixture(t)
+	shop := o.wsfx.Project(t, "Shop")
+	blog := o.wsfx.Project(t, "Blog")
+	storyA := o.wsfx.Issue(t, "story A", testutil.Cols{"status": "done"})
+	storyB := o.wsfx.Issue(t, "story B", testutil.Cols{"status": "done"})
+	storyC := o.wsfx.Issue(t, "story C", testutil.Cols{"status": "done"})
+	storyD := o.wsfx.Issue(t, "story D", testutil.Cols{"status": "done"})
+	storyE := o.wsfx.Issue(t, "story E", testutil.Cols{"status": "in_progress"})
+
+	step := func(issue, project, verdict string, codes []string, minutesAgo int) {
+		o.wsfx.Exec(t, `INSERT INTO work_step (id, workspace_id, issue_id, task_id, agent_id, project_id, stage, kind, verdict, reason_codes, tokens_in, tokens_out, completed_at)
+			VALUES (gen_random_uuid(), $1, $2, gen_random_uuid(), $3, $4, 'developer', 'work', $5, $6, 100, 50, now() - ($7 * interval '1 minute'))`,
+			o.fx.ID, issue, o.doer, project, verdict, codes, minutesAgo)
+	}
+	step(storyA, blog, "fail", []string{"missing_test"}, 100)
+	step(storyA, blog, "pass", []string{}, 90)
+	step(storyB, blog, "pass", []string{}, 80)
+	step(storyC, shop, "partial", []string{"criteria_unmet", "missing_test"}, 60)
+	step(storyD, shop, "pass", []string{}, 50)
+	step(storyE, shop, "none", []string{}, 10)
+
+	got := evolutionCall(t, o, o.doer)
+	if got.Steps.Settled != 5 {
+		t.Fatalf("settled = %d, want 5 (the unsettled step is not counted)", got.Steps.Settled)
+	}
+	if got.Steps.Status != "watch" || got.Steps.FirstPassRate == nil || *got.Steps.FirstPassRate != 0.5 {
+		t.Fatalf("status %q first-pass %v, want watch at 0.5 (two of four first steps passed)", got.Steps.Status, got.Steps.FirstPassRate)
+	}
+	if len(got.Steps.Projects) != 2 || got.Steps.Projects[0].Title != "Blog" || got.Steps.Projects[1].Title != "Shop" {
+		t.Fatalf("projects = %+v, want Blog then Shop", got.Steps.Projects)
+	}
+	if got.Steps.Projects[0].Settled != 3 || got.Steps.Projects[0].Fail != 1 || got.Steps.Projects[0].Pass != 2 {
+		t.Fatalf("blog line = %+v, want three settled: one fail and two passes", got.Steps.Projects[0])
+	}
+	if len(got.Steps.TopCodes) == 0 || got.Steps.TopCodes[0] != (AgentEvolutionCode{Code: "missing_test", Count: 2}) {
+		t.Fatalf("top codes = %+v, want missing_test twice first", got.Steps.TopCodes)
+	}
+}
