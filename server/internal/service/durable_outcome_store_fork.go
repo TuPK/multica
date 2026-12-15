@@ -482,6 +482,29 @@ func (s *OutcomeService) Settle(ctx context.Context, now time.Time) (int, error)
 	}
 }
 
+// stepVerdict decides an outcome that no check decided, from the verdicts its issue's work steps
+// already have (durable plan Phase 1; the full derivation comes in Phase 3). A failed step makes
+// the outcome fail; a passed step, with none failed, makes it pass. Otherwise the fallback stands.
+func stepVerdict(ctx context.Context, q *db.Queries, o db.WorkOutcome, fallback VerdictResult) (VerdictResult, error) {
+	verdicts, err := q.ListWorkStepVerdictsForIssue(ctx, db.ListWorkStepVerdictsForIssueParams{
+		WorkspaceID: o.WorkspaceID, IssueID: o.IssueID,
+	})
+	if err != nil {
+		return fallback, fmt.Errorf("list step verdicts: %w", err)
+	}
+	passed := false
+	for _, v := range verdicts {
+		if v == "fail" {
+			return VerdictResult{Verdict: "fail", Severity: "none", FailCause: "criteria"}, nil
+		}
+		passed = passed || v == "pass"
+	}
+	if passed {
+		return VerdictResult{Verdict: "pass", Severity: "none"}, nil
+	}
+	return fallback, nil
+}
+
 // settleOne decides one outcome from the newest check of each criterion, writes the
 // verdict, and for a fail or partial leaves the system note on the issue. All of it is
 // one transaction, so a verdict never settles without its note.
@@ -512,6 +535,12 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 		return 0, err
 	}
 	v := DecideVerdict(VerdictInput{Sampled: o.Sampled, Reopened: o.FailCause == "reopened", Results: results})
+	// "unable" results are in results too, so the test is that no check decided the outcome.
+	if v.Verdict == "unverified" && o.Sampled && featureflags.DurableBatchChecksEnabled(ctx, s.Flags) {
+		if v, err = stepVerdict(ctx, q, o, v); err != nil {
+			return 0, err
+		}
+	}
 	n, err := q.SettleWorkOutcome(ctx, db.SettleWorkOutcomeParams{
 		ID:        o.ID,
 		Verdict:   v.Verdict,
@@ -524,6 +553,7 @@ func (s *OutcomeService) settleOne(ctx context.Context, o db.WorkOutcome, at pgt
 	}
 	var pending durablePending
 	if n == 1 {
+		s.stampSteps(ctx, tx, o)
 		pending.add(outcomeEvent(o.WorkspaceID, o.ID, "settled"))
 		// A settled result moves its pair's record and mode at once, so a high fail
 		// takes effect with the verdict (spec 3.2).

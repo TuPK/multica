@@ -39,3 +39,81 @@ INSERT INTO work_step (
     @stage, @kind, @tokens_in, @tokens_out, @completed_at
 )
 ON CONFLICT (task_id) DO NOTHING;
+
+-- name: ListWorkStepVerdictsForIssue :many
+-- Verdicts already recorded on the work steps of one issue. Only pass and fail count; a step with
+-- no verdict yet is left out.
+SELECT verdict
+FROM work_step
+WHERE workspace_id = @workspace_id
+  AND issue_id = @issue_id
+  AND kind = 'work'
+  AND verdict IN ('pass', 'fail');
+
+-- name: UpsertWorkGate :one
+-- The gate result of one run. A run may record again while it is still working; the last one wins.
+INSERT INTO work_gate (id, workspace_id, issue_id, task_id, agent_id, result, reason_codes, note)
+VALUES (@id, @workspace_id, @issue_id, @task_id, @agent_id, @result, @reason_codes, @note)
+ON CONFLICT (task_id) DO UPDATE SET
+    result = EXCLUDED.result,
+    reason_codes = EXCLUDED.reason_codes,
+    note = EXCLUDED.note,
+    updated_at = now()
+RETURNING *;
+
+-- name: ListWorkGatesForIssue :many
+-- The gate results of one issue, oldest first.
+SELECT * FROM work_gate
+WHERE workspace_id = @workspace_id AND issue_id = @issue_id
+ORDER BY created_at, id;
+
+-- name: ListStepFactsForIssue :many
+-- The work steps of one issue, oldest first, with the gate result of each run when it recorded one.
+SELECT
+    s.task_id,
+    s.agent_id,
+    s.stage,
+    s.kind,
+    s.completed_at::timestamptz AS completed_at,
+    COALESCE(g.result, '')::text AS gate_result,
+    COALESCE(g.reason_codes, '{}')::text[] AS gate_codes
+FROM work_step s
+LEFT JOIN work_gate g ON g.task_id = s.task_id
+WHERE s.workspace_id = @workspace_id AND s.issue_id = @issue_id
+ORDER BY s.completed_at, s.task_id;
+
+-- name: ListIssueStatusHistory :many
+-- The status changes of one issue, oldest first. The first row has no "from" status.
+SELECT
+    COALESCE(from_status_key, '')::text AS from_status_key,
+    to_status_key,
+    created_at::timestamptz AS created_at
+FROM issue_status_transition
+WHERE workspace_id = @workspace_id AND issue_id = @issue_id
+ORDER BY seq;
+
+-- name: UpdateWorkStepVerdict :execrows
+-- Stores the derived verdict of one work step. Verification runs carry none.
+UPDATE work_step
+SET verdict = @verdict, reason_codes = @reason_codes
+WHERE workspace_id = @workspace_id AND task_id = @task_id AND kind = 'work';
+
+-- name: ListAgentWorkSteps :many
+-- The work steps of one agent since a time, oldest first, with the project each was in. Steps of a
+-- verification run are left out. A step with no verdict yet is returned with an empty verdict.
+SELECT
+    s.issue_id,
+    s.project_id,
+    COALESCE(p.title, '')::text AS project_title,
+    s.verdict,
+    COALESCE(s.reason_codes, '{}')::text[] AS reason_codes,
+    s.tokens_in,
+    s.tokens_out,
+    s.completed_at::timestamptz AS completed_at
+FROM work_step s
+LEFT JOIN project p ON p.id = s.project_id
+WHERE s.workspace_id = @workspace_id
+  AND s.agent_id = @agent_id
+  AND s.kind = 'work'
+  AND s.completed_at >= @since
+ORDER BY s.completed_at, s.task_id;

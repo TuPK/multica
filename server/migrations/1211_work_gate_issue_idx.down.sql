@@ -1,0 +1,1 @@
+DROP INDEX CONCURRENTLY IF EXISTS work_gate_issue_idx;

@@ -147,6 +147,8 @@ var concurrentIndexCleanups = map[string]string{
 	"1205_agent_lesson_unpublished_idx":                         "agent_lesson_unpublished_idx",
 	"1207_work_step_task_uidx":                                  "work_step_task_uidx",
 	"1208_work_step_agent_completed_idx":                        "work_step_agent_completed_idx",
+	"1210_work_gate_task_uidx":                                  "work_gate_task_uidx",
+	"1211_work_gate_issue_idx":                                  "work_gate_issue_idx",
 	"1050_work_outcome_agent_class_idx":                         "work_outcome_agent_class_settled_idx",
 	"1051_work_outcome_current_idx":                             "work_outcome_current_idx",
 	"1052_work_outcome_due_idx":                                 "work_outcome_due_idx",

@@ -28,7 +28,9 @@ var workspaceDurableTables = []string{
 	"shadow_config",
 	"shadow_pair",
 	"track_record",
+	"work_gate",
 	"work_outcome",
+	"work_step",
 }
 
 // deleteWorkspaceDurableData removes the durable rows of a workspace inside the teardown transaction.

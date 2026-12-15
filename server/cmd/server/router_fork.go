@@ -320,6 +320,7 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	r.Get("/api/outcomes/{id}", h.GetWorkOutcome)
 	r.Get("/api/outcomes/{id}/jury", h.ListOutcomeJuryPanels)
 	r.Post("/api/outcomes/{id}/verifications", h.RecordOutcomeVerification)
+	r.Post("/api/steps/verdict", h.RecordStepGate)
 	r.With(handler.RequireHumanActor).Post("/api/outcomes/{id}/override", h.OverrideOutcome)
 	r.Get("/api/issues/{id}/outcome", h.GetIssueOutcome)
 	r.Get("/api/issues/{id}/handover", h.GetIssueHandover)

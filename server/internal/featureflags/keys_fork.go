@@ -18,6 +18,10 @@ const (
 	DurablePrincipal = "durable_principal"
 	DurableSeats     = "durable_seats"
 	DurableOpen      = "durable_open"
+
+	// DurableBatchChecks moves agent-judgment checks off the done transition into hourly
+	// batches (durable plan Phase 1). Off by default; removed in Phase 6.
+	DurableBatchChecks = "durable_batch_checks"
 )
 
 // durableFrontendFlags are published to the web and desktop clients so their
@@ -65,6 +69,10 @@ func DurableSeatsEnabled(ctx context.Context, flags *featureflag.Service) bool {
 
 func DurableOpenEnabled(ctx context.Context, flags *featureflag.Service) bool {
 	return durableFlagEnabled(ctx, flags, DurableOpen)
+}
+
+func DurableBatchChecksEnabled(ctx context.Context, flags *featureflag.Service) bool {
+	return durableFlagEnabled(ctx, flags, DurableBatchChecks)
 }
 
 // durableFlagEnabled reports whether key and every flag it transitively depends

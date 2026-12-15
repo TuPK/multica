@@ -754,6 +754,7 @@ func (s *VerificationService) Schedule(ctx context.Context, o db.WorkOutcome) er
 			}
 		}
 	}
+	batchChecks := featureflags.DurableBatchChecksEnabled(ctx, s.Flags)
 	var agentChecks []db.AcceptanceCriterion
 	for _, c := range open {
 		if openPanels[util.UUIDToString(c.ID)] {
@@ -763,6 +764,11 @@ func (s *VerificationService) Schedule(ctx context.Context, o db.WorkOutcome) er
 			continue
 		}
 		if handled[util.UUIDToString(c.ID)] {
+			continue
+		}
+		// With batch checks on, agent judgment is not started at done: the hourly batch
+		// checks it off the work path (durable plan Phase 5). Nothing is written here.
+		if batchChecks && (c.CheckKind == CheckKindAgentJudgment || c.CheckKind == CheckKindCommand) {
 			continue
 		}
 		switch c.CheckKind {

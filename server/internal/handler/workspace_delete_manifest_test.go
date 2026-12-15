@@ -40,6 +40,8 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"shadow_config":                      workspaceDelete,
 	"shadow_pair":                        workspaceDelete,
 	"work_outcome":                       workspaceDelete,
+	"work_step":                          workspaceDelete,
+	"work_gate":                          workspaceDelete,
 	"decision_prediction":                workspaceDelete,
 	"principal_delegation":               workspaceDelete,
 	"principal_profile":                  workspaceDelete,

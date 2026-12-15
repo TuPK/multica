@@ -59,6 +59,73 @@ func (q *Queries) InsertWorkStepIfAbsent(ctx context.Context, arg InsertWorkStep
 	return result.RowsAffected(), nil
 }
 
+const listAgentWorkSteps = `-- name: ListAgentWorkSteps :many
+SELECT
+    s.issue_id,
+    s.project_id,
+    COALESCE(p.title, '')::text AS project_title,
+    s.verdict,
+    COALESCE(s.reason_codes, '{}')::text[] AS reason_codes,
+    s.tokens_in,
+    s.tokens_out,
+    s.completed_at::timestamptz AS completed_at
+FROM work_step s
+LEFT JOIN project p ON p.id = s.project_id
+WHERE s.workspace_id = $1
+  AND s.agent_id = $2
+  AND s.kind = 'work'
+  AND s.completed_at >= $3
+ORDER BY s.completed_at, s.task_id
+`
+
+type ListAgentWorkStepsParams struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	AgentID     pgtype.UUID        `json:"agent_id"`
+	Since       pgtype.Timestamptz `json:"since"`
+}
+
+type ListAgentWorkStepsRow struct {
+	IssueID      pgtype.UUID        `json:"issue_id"`
+	ProjectID    pgtype.UUID        `json:"project_id"`
+	ProjectTitle string             `json:"project_title"`
+	Verdict      string             `json:"verdict"`
+	ReasonCodes  []string           `json:"reason_codes"`
+	TokensIn     int64              `json:"tokens_in"`
+	TokensOut    int64              `json:"tokens_out"`
+	CompletedAt  pgtype.Timestamptz `json:"completed_at"`
+}
+
+// The work steps of one agent since a time, oldest first, with the project each was in. Steps of a
+// verification run are left out. A step with no verdict yet is returned with an empty verdict.
+func (q *Queries) ListAgentWorkSteps(ctx context.Context, arg ListAgentWorkStepsParams) ([]ListAgentWorkStepsRow, error) {
+	rows, err := q.db.Query(ctx, listAgentWorkSteps, arg.WorkspaceID, arg.AgentID, arg.Since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAgentWorkStepsRow{}
+	for rows.Next() {
+		var i ListAgentWorkStepsRow
+		if err := rows.Scan(
+			&i.IssueID,
+			&i.ProjectID,
+			&i.ProjectTitle,
+			&i.Verdict,
+			&i.ReasonCodes,
+			&i.TokensIn,
+			&i.TokensOut,
+			&i.CompletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listCompletedTasksForSteps = `-- name: ListCompletedTasksForSteps :many
 SELECT
     t.id AS task_id,
@@ -131,6 +198,186 @@ func (q *Queries) ListCompletedTasksForSteps(ctx context.Context, arg ListComple
 	return items, nil
 }
 
+const listIssueStatusHistory = `-- name: ListIssueStatusHistory :many
+SELECT
+    COALESCE(from_status_key, '')::text AS from_status_key,
+    to_status_key,
+    created_at::timestamptz AS created_at
+FROM issue_status_transition
+WHERE workspace_id = $1 AND issue_id = $2
+ORDER BY seq
+`
+
+type ListIssueStatusHistoryParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+type ListIssueStatusHistoryRow struct {
+	FromStatusKey string             `json:"from_status_key"`
+	ToStatusKey   string             `json:"to_status_key"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
+// The status changes of one issue, oldest first. The first row has no "from" status.
+func (q *Queries) ListIssueStatusHistory(ctx context.Context, arg ListIssueStatusHistoryParams) ([]ListIssueStatusHistoryRow, error) {
+	rows, err := q.db.Query(ctx, listIssueStatusHistory, arg.WorkspaceID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListIssueStatusHistoryRow{}
+	for rows.Next() {
+		var i ListIssueStatusHistoryRow
+		if err := rows.Scan(&i.FromStatusKey, &i.ToStatusKey, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listStepFactsForIssue = `-- name: ListStepFactsForIssue :many
+SELECT
+    s.task_id,
+    s.agent_id,
+    s.stage,
+    s.kind,
+    s.completed_at::timestamptz AS completed_at,
+    COALESCE(g.result, '')::text AS gate_result,
+    COALESCE(g.reason_codes, '{}')::text[] AS gate_codes
+FROM work_step s
+LEFT JOIN work_gate g ON g.task_id = s.task_id
+WHERE s.workspace_id = $1 AND s.issue_id = $2
+ORDER BY s.completed_at, s.task_id
+`
+
+type ListStepFactsForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+type ListStepFactsForIssueRow struct {
+	TaskID      pgtype.UUID        `json:"task_id"`
+	AgentID     pgtype.UUID        `json:"agent_id"`
+	Stage       string             `json:"stage"`
+	Kind        string             `json:"kind"`
+	CompletedAt pgtype.Timestamptz `json:"completed_at"`
+	GateResult  string             `json:"gate_result"`
+	GateCodes   []string           `json:"gate_codes"`
+}
+
+// The work steps of one issue, oldest first, with the gate result of each run when it recorded one.
+func (q *Queries) ListStepFactsForIssue(ctx context.Context, arg ListStepFactsForIssueParams) ([]ListStepFactsForIssueRow, error) {
+	rows, err := q.db.Query(ctx, listStepFactsForIssue, arg.WorkspaceID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListStepFactsForIssueRow{}
+	for rows.Next() {
+		var i ListStepFactsForIssueRow
+		if err := rows.Scan(
+			&i.TaskID,
+			&i.AgentID,
+			&i.Stage,
+			&i.Kind,
+			&i.CompletedAt,
+			&i.GateResult,
+			&i.GateCodes,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listWorkGatesForIssue = `-- name: ListWorkGatesForIssue :many
+SELECT id, workspace_id, issue_id, task_id, agent_id, result, reason_codes, note, created_at, updated_at FROM work_gate
+WHERE workspace_id = $1 AND issue_id = $2
+ORDER BY created_at, id
+`
+
+type ListWorkGatesForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+// The gate results of one issue, oldest first.
+func (q *Queries) ListWorkGatesForIssue(ctx context.Context, arg ListWorkGatesForIssueParams) ([]WorkGate, error) {
+	rows, err := q.db.Query(ctx, listWorkGatesForIssue, arg.WorkspaceID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []WorkGate{}
+	for rows.Next() {
+		var i WorkGate
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.IssueID,
+			&i.TaskID,
+			&i.AgentID,
+			&i.Result,
+			&i.ReasonCodes,
+			&i.Note,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listWorkStepVerdictsForIssue = `-- name: ListWorkStepVerdictsForIssue :many
+SELECT verdict
+FROM work_step
+WHERE workspace_id = $1
+  AND issue_id = $2
+  AND kind = 'work'
+  AND verdict IN ('pass', 'fail')
+`
+
+type ListWorkStepVerdictsForIssueParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+// Verdicts already recorded on the work steps of one issue. Only pass and fail count; a step with
+// no verdict yet is left out.
+func (q *Queries) ListWorkStepVerdictsForIssue(ctx context.Context, arg ListWorkStepVerdictsForIssueParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listWorkStepVerdictsForIssue, arg.WorkspaceID, arg.IssueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var verdict string
+		if err := rows.Scan(&verdict); err != nil {
+			return nil, err
+		}
+		items = append(items, verdict)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const sumTaskUsageTokens = `-- name: SumTaskUsageTokens :one
 SELECT
     COALESCE(SUM(input_tokens), 0)::bigint AS tokens_in,
@@ -149,5 +396,82 @@ func (q *Queries) SumTaskUsageTokens(ctx context.Context, taskID pgtype.UUID) (S
 	row := q.db.QueryRow(ctx, sumTaskUsageTokens, taskID)
 	var i SumTaskUsageTokensRow
 	err := row.Scan(&i.TokensIn, &i.TokensOut)
+	return i, err
+}
+
+const updateWorkStepVerdict = `-- name: UpdateWorkStepVerdict :execrows
+UPDATE work_step
+SET verdict = $1, reason_codes = $2
+WHERE workspace_id = $3 AND task_id = $4 AND kind = 'work'
+`
+
+type UpdateWorkStepVerdictParams struct {
+	Verdict     string      `json:"verdict"`
+	ReasonCodes []string    `json:"reason_codes"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	TaskID      pgtype.UUID `json:"task_id"`
+}
+
+// Stores the derived verdict of one work step. Verification runs carry none.
+func (q *Queries) UpdateWorkStepVerdict(ctx context.Context, arg UpdateWorkStepVerdictParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateWorkStepVerdict,
+		arg.Verdict,
+		arg.ReasonCodes,
+		arg.WorkspaceID,
+		arg.TaskID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const upsertWorkGate = `-- name: UpsertWorkGate :one
+INSERT INTO work_gate (id, workspace_id, issue_id, task_id, agent_id, result, reason_codes, note)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+ON CONFLICT (task_id) DO UPDATE SET
+    result = EXCLUDED.result,
+    reason_codes = EXCLUDED.reason_codes,
+    note = EXCLUDED.note,
+    updated_at = now()
+RETURNING id, workspace_id, issue_id, task_id, agent_id, result, reason_codes, note, created_at, updated_at
+`
+
+type UpsertWorkGateParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+	TaskID      pgtype.UUID `json:"task_id"`
+	AgentID     pgtype.UUID `json:"agent_id"`
+	Result      string      `json:"result"`
+	ReasonCodes []string    `json:"reason_codes"`
+	Note        string      `json:"note"`
+}
+
+// The gate result of one run. A run may record again while it is still working; the last one wins.
+func (q *Queries) UpsertWorkGate(ctx context.Context, arg UpsertWorkGateParams) (WorkGate, error) {
+	row := q.db.QueryRow(ctx, upsertWorkGate,
+		arg.ID,
+		arg.WorkspaceID,
+		arg.IssueID,
+		arg.TaskID,
+		arg.AgentID,
+		arg.Result,
+		arg.ReasonCodes,
+		arg.Note,
+	)
+	var i WorkGate
+	err := row.Scan(
+		&i.ID,
+		&i.WorkspaceID,
+		&i.IssueID,
+		&i.TaskID,
+		&i.AgentID,
+		&i.Result,
+		&i.ReasonCodes,
+		&i.Note,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
 	return i, err
 }

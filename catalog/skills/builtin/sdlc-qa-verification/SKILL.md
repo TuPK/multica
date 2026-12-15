@@ -98,6 +98,17 @@ After GO or CONDITIONAL GO on a commit, you land that exact commit on `main`:
 
 For the final verification of a Greenfield product, run a full regression and a runtime check from a clean clone.
 
+## Gate result (record it last)
+
+As the last step of the work, record your gate on this issue once:
+
+    delegora step verdict --result pass --note "<what the gate found>"
+    delegora step verdict --result fail --reason <code> [--reason <code> ...] --note "<what the gate found>"
+
+- `pass` cites no `--reason`. `partial` and `fail` cite at least one.
+- The codes are: missing_test, criteria_unmet, spec_mismatch, build_break, regression, security, env_config, scope_creep. Use the one that fits best; do not invent codes.
+- Record it after the report. A run that ends before it records nothing, and the gate stays open.
+
 ## Ruling mode (unblock issues)
 
 An unblock issue of class `verification` asks how to check a criterion that looks hard or unmeasurable.

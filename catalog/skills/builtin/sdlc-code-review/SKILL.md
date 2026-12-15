@@ -107,6 +107,17 @@ Give every blocking finding an `Owner-role` (developer, architect, analyst, ux, 
 Then follow the workflow brief: "Step done" for PASS or PASS_WITH_CONDITIONS; "Needs changes" for REQUEST_CHANGES, naming each
 blocking finding id.
 
+## Gate result (record it last)
+
+As the last step of the work, record your gate on this issue once:
+
+    delegora step verdict --result pass --note "<what the gate found>"
+    delegora step verdict --result fail --reason <code> [--reason <code> ...] --note "<what the gate found>"
+
+- `pass` cites no `--reason`. `partial` and `fail` cite at least one.
+- The codes are: missing_test, criteria_unmet, spec_mismatch, build_break, regression, security, env_config, scope_creep. Use the one that fits best; do not invent codes.
+- Record it after the report. A run that ends before it records nothing, and the gate stays open.
+
 ## Ruling mode (unblock issues)
 
 An unblock issue of class `review-capacity` asks for a second, independent opinion on the same commit range.
