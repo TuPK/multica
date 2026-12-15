@@ -110,5 +110,15 @@
     "empty_title": "Aucune équipe pour l'instant",
     "load_failed": "Impossible de charger les équipes",
     "retry": "Réessayer"
+  },
+  "team_detail": {
+    "back": "Équipe",
+    "not_found": "Cette équipe est introuvable",
+    "assistants_heading": "Assistants",
+    "leader": "Responsable",
+    "managed": "Géré par Delegora",
+    "no_assistants": "Cette équipe n'a pas encore d'assistant",
+    "recent_heading": "Travaux récents",
+    "no_recent": "Aucun travail pour l'instant"
   }
 }

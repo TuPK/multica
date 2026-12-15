@@ -110,5 +110,15 @@
     "empty_title": "Команд пока нет",
     "load_failed": "Не удалось загрузить команды",
     "retry": "Повторить"
+  },
+  "team_detail": {
+    "back": "Команда",
+    "not_found": "Команда не найдена",
+    "assistants_heading": "Помощники",
+    "leader": "Руководитель",
+    "managed": "Управляется Delegora",
+    "no_assistants": "В этой команде пока нет помощников",
+    "recent_heading": "Последние задачи",
+    "no_recent": "Работы пока нет"
   }
 }

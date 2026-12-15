@@ -644,6 +644,8 @@ export interface Agent {
    * has env".
    */
   has_custom_env?: boolean;
+  /** True for an agent the operator manages in this workspace (read-only for members). Absent when false. */
+  managed?: boolean;
   /**
    * Number of keys in the agent's custom_env map. Always present
    * alongside `has_custom_env`. Treat `undefined` as zero. MUL-2600.

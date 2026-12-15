@@ -38,7 +38,13 @@ export {
   trackSimpleTeamInstallFinished,
 } from "./analytics";
 export { simpleWorkspaceDraft } from "./onboarding";
-export { teamStatus, type TeamIssueInput, type TeamStatus } from "./team";
+export {
+  teamAssistants,
+  teamStatus,
+  type TeamAssistant,
+  type TeamIssueInput,
+  type TeamStatus,
+} from "./team";
 export {
   summarizeGates,
   type GateCheck,

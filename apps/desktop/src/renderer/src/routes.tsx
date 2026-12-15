@@ -24,7 +24,7 @@ import { ProjectsPage } from "@delegora/views/projects/components";
 import { DashboardPage } from "@delegora/views/dashboard";
 import { AutopilotsPage } from "@delegora/views/autopilots/components";
 import { MyIssuesPage } from "@delegora/views/my-issues";
-import { HomePage, TaskDetailPage, TasksPage, TeamPage } from "@delegora/views/simple";
+import { HomePage, TaskDetailPage, TasksPage, TeamDetailPage, TeamPage } from "@delegora/views/simple";
 import { CompanyPage } from "@delegora/views/company";
 import { KnowledgePage } from "@delegora/views/knowledge";
 import { PipelinePage } from "@delegora/views/pipeline";
@@ -58,6 +58,12 @@ const MY_VIEW_SCOPE = { scope_type: "my" } as const;
 function HubItemRoute() {
   const { kind = "", id = "" } = useParams();
   return <HubItemPage kind={kind} refId={id} />;
+}
+
+function TeamDetailRoute() {
+  const { id = "" } = useParams<{ id: string }>();
+  if (!id) return null;
+  return <TeamDetailPage squadId={id} />;
 }
 
 function TaskDetailRoute() {
@@ -186,6 +192,7 @@ export const appRoutes: RouteObject[] = [
           { path: "home", element: <HomePage /> },
           { path: "tasks", element: <TasksPage /> },
           { path: "team", element: <TeamPage /> },
+          { path: "team/:id", element: <TeamDetailRoute /> },
           { path: "tasks/:ref", element: <TaskDetailRoute /> },
           { path: "runtimes", element: <DesktopRuntimesPage /> },
           { path: "runtimes/:id", element: <RuntimeDetailPage /> },

@@ -110,5 +110,15 @@
     "empty_title": "まだチームがありません",
     "load_failed": "チームを読み込めませんでした",
     "retry": "再試行"
+  },
+  "team_detail": {
+    "back": "チーム",
+    "not_found": "このチームは見つかりませんでした",
+    "assistants_heading": "アシスタント",
+    "leader": "リーダー",
+    "managed": "Delegora が管理",
+    "no_assistants": "このチームにはまだアシスタントがいません",
+    "recent_heading": "最近の作業",
+    "no_recent": "まだ作業はありません"
   }
 }

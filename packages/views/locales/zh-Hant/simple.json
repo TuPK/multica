@@ -110,5 +110,15 @@
     "empty_title": "還沒有團隊",
     "load_failed": "無法載入團隊",
     "retry": "重試"
+  },
+  "team_detail": {
+    "back": "團隊",
+    "not_found": "找不到這個團隊",
+    "assistants_heading": "助手",
+    "leader": "隊長",
+    "managed": "由 Delegora 管理",
+    "no_assistants": "這個團隊還沒有助手",
+    "recent_heading": "最近的工作",
+    "no_recent": "還沒有工作"
   }
 }

@@ -2,8 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "@delegora/ui/icons";
-import { api } from "@delegora/core/api";
-import { issueKeys } from "@delegora/core/issues/queries";
 import { useWorkspaceId } from "@delegora/core/hooks";
 import { useWorkspacePaths } from "@delegora/core/paths";
 import { teamStatus, type TeamStatus } from "@delegora/core/simple";
@@ -16,28 +14,7 @@ import { Skeleton } from "@delegora/ui/components/ui/skeleton";
 import { useT } from "../i18n";
 import { PageHeader } from "../layout/page-header";
 import { AppLink } from "../navigation";
-
-const TEAM_ISSUES_LIMIT = 200;
-
-/**
- * Open and recent issues assigned to any team. Team status is derived from
- * these in the page; finished work past the first page is not counted.
- */
-function useTeamIssues(wsId: string) {
-  return useQuery({
-    queryKey: [...issueKeys.all(wsId), "simple-team"],
-    queryFn: async () => {
-      const res = await api.listIssues({
-        assignee_types: ["squad"],
-        limit: TEAM_ISSUES_LIMIT,
-        sort_by: "updated_at",
-        sort_direction: "desc",
-      });
-      return res.issues;
-    },
-    enabled: Boolean(wsId),
-  });
-}
+import { useTeamIssues } from "./use-team-issues";
 
 /**
  * Simple-mode "Team" page: one card per team with its plain-language status.

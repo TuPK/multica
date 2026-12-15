@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { teamStatus, type TeamIssueInput } from "./team";
+import type { Agent } from "../types";
+import { teamAssistants, teamStatus, type TeamIssueInput } from "./team";
 
 const TEAM = "squad-1";
 
@@ -40,5 +41,48 @@ describe("teamStatus", () => {
     expect(
       teamStatus([issue("in_progress", "squad-2"), issue("in_review", null)], TEAM),
     ).toEqual({ kind: "idle", count: 0 });
+  });
+});
+
+function agent(id: string, overrides: Partial<Agent> = {}): Agent {
+  return {
+    id,
+    name: `Trợ lý ${id}`,
+    description: `Việc của ${id}`,
+    archived_at: null,
+    system_key: undefined,
+    ...overrides,
+  } as Agent;
+}
+
+describe("teamAssistants", () => {
+  const squad = { id: TEAM, leader_id: "a-2" };
+  const members = [
+    { member_type: "agent" as const, member_id: "a-1" },
+    { member_type: "agent" as const, member_id: "a-2" },
+    { member_type: "agent" as const, member_id: "a-3" },
+    { member_type: "agent" as const, member_id: "a-4" },
+    { member_type: "member" as const, member_id: "u-1" },
+  ];
+
+  it("lists the leader first, then the other assistants by name", () => {
+    const list = teamAssistants(squad, members, [
+      agent("a-1"),
+      agent("a-2"),
+      agent("a-3", { managed: true }),
+      agent("a-4", { archived_at: "2026-12-01T00:00:00Z" }),
+    ]);
+    expect(list.map((a) => [a.agentId, a.isLeader, a.managed])).toEqual([
+      ["a-2", true, false],
+      ["a-1", false, false],
+      ["a-3", false, true],
+    ]);
+  });
+
+  it("hides the product's own assistant", () => {
+    const list = teamAssistants(squad, [{ member_type: "agent", member_id: "a-1" }], [
+      agent("a-1", { system_key: "mika" }),
+    ]);
+    expect(list).toEqual([]);
   });
 });

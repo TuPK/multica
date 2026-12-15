@@ -110,5 +110,15 @@
     "empty_title": "Aún no hay equipos",
     "load_failed": "No se pudieron cargar los equipos",
     "retry": "Reintentar"
+  },
+  "team_detail": {
+    "back": "Equipo",
+    "not_found": "No se encontró este equipo",
+    "assistants_heading": "Asistentes",
+    "leader": "Líder",
+    "managed": "Gestionado por Delegora",
+    "no_assistants": "Este equipo aún no tiene asistentes",
+    "recent_heading": "Trabajo reciente",
+    "no_recent": "Sin trabajo todavía"
   }
 }

@@ -110,5 +110,15 @@
     "empty_title": "还没有团队",
     "load_failed": "无法加载团队",
     "retry": "重试"
+  },
+  "team_detail": {
+    "back": "团队",
+    "not_found": "找不到这个团队",
+    "assistants_heading": "助手",
+    "leader": "队长",
+    "managed": "由 Delegora 管理",
+    "no_assistants": "这个团队还没有助手",
+    "recent_heading": "最近的工作",
+    "no_recent": "还没有工作"
   }
 }

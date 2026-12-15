@@ -1,3 +1,5 @@
+import { isMikaAgent } from "../onboarding/mika";
+import type { Agent, SquadMember } from "../types";
 import { simpleTaskState } from "./task-state";
 
 export type TeamStatus = { kind: "working" | "needs_you" | "idle"; count: number };
@@ -32,4 +34,36 @@ export function teamStatus(
   if (needsYou > 0) return { kind: "needs_you", count: needsYou };
   if (working > 0) return { kind: "working", count: working };
   return { kind: "idle", count: 0 };
+}
+
+export interface TeamAssistant {
+  agentId: string;
+  name: string;
+  description: string;
+  isLeader: boolean;
+  managed: boolean;
+}
+
+/**
+ * The assistants of one team, leader first, then by name. Archived agents and
+ * the product's own assistant are left out.
+ */
+export function teamAssistants(
+  squad: { id: string; leader_id: string },
+  members: readonly Pick<SquadMember, "member_type" | "member_id">[],
+  agents: readonly Agent[],
+): TeamAssistant[] {
+  const memberIds = new Set(
+    members.filter((m) => m.member_type === "agent").map((m) => m.member_id),
+  );
+  return agents
+    .filter((a) => memberIds.has(a.id) && !a.archived_at && !isMikaAgent(a))
+    .map((a) => ({
+      agentId: a.id,
+      name: a.name,
+      description: a.description,
+      isLeader: a.id === squad.leader_id,
+      managed: a.managed === true,
+    }))
+    .sort((x, y) => Number(y.isLeader) - Number(x.isLeader) || x.name.localeCompare(y.name));
 }

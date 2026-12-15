@@ -110,5 +110,15 @@
     "empty_title": "Chưa có đội nào",
     "load_failed": "Không tải được danh sách đội",
     "retry": "Thử lại"
+  },
+  "team_detail": {
+    "back": "Đội",
+    "not_found": "Không tìm thấy đội này",
+    "assistants_heading": "Trợ lý",
+    "leader": "Trưởng nhóm",
+    "managed": "Delegora quản lý",
+    "no_assistants": "Đội này chưa có trợ lý nào",
+    "recent_heading": "Việc gần đây",
+    "no_recent": "Chưa có việc nào"
   }
 }
