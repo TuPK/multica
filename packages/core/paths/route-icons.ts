@@ -58,6 +58,7 @@ export type NavLabelKey =
   | "issues"
   | "home"
   | "tasks"
+  | "team"
   | "company"
   | "projects"
   | "views"
@@ -84,6 +85,7 @@ export type WorkspacePageKey =
   | "issues"
   | "home"
   | "tasks"
+  | "team"
   | "company"
   | "pipeline"
   | "governance"
@@ -122,6 +124,7 @@ export const WORKSPACE_PAGES: Record<WorkspacePageKey, WorkspacePage> = {
   issues: { segment: "issues", icon: "ListTodo", navKey: "issues" },
   home: { segment: "home", icon: "Home", navKey: "home" },
   tasks: { segment: "tasks", icon: "ListTodo", navKey: "tasks" },
+  team: { segment: "team", icon: "Users", navKey: "team" },
   company: { segment: "company", icon: "Building2", navKey: "company" },
   pipeline: { segment: "pipeline", icon: "Workflow", navKey: "pipeline" },
   governance: { segment: "governance", icon: "Shield", navKey: "governance" },

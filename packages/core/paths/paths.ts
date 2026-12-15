@@ -128,6 +128,8 @@ function workspaceScoped(slug: string) {
     home: () => `${ws}/home`,
     tasks: () => `${ws}/tasks`,
     taskDetail: (ref: IssueRouteRef) => `${ws}/tasks/${encode(ref)}`,
+    team: () => `${ws}/team`,
+    teamDetail: (squadId: string) => `${ws}/team/${encode(squadId)}`,
     views: () => `${ws}/views`,
     runtimes: () => `${ws}/runtimes`,
     runtimeDetail: (id: string) => `${ws}/runtimes/${encode(id)}`,

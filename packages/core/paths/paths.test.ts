@@ -27,6 +27,8 @@ describe("paths.workspace(slug)", () => {
     expect(ws.myIssues()).toBe("/acme/my-issues");
     expect(ws.home()).toBe("/acme/home");
     expect(ws.tasks()).toBe("/acme/tasks");
+    expect(ws.team()).toBe("/acme/team");
+    expect(ws.teamDetail("sq-1")).toBe("/acme/team/sq-1");
     expect(ws.taskDetail("abc-123" as IssueRouteRef)).toBe("/acme/tasks/abc-123");
     expect(ws.runtimes()).toBe("/acme/runtimes");
     expect(ws.runtimeSettings("machine/runtime", "runtime one")).toBe(

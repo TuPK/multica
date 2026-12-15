@@ -103,11 +103,12 @@ beforeEach(() => {
 });
 
 describe("SimpleNav", () => {
-  it("renders only Home, My tasks, and AccountMenu in the rail", () => {
+  it("renders only Home, My tasks, Team, and AccountMenu in the rail", () => {
     renderWithNav(<SimpleNav />, "/acme/home", "vi");
 
     const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "Đội" })).toHaveAttribute("href", "/acme/team");
     expect(screen.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/acme/home");
     expect(screen.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Việc của tôi" })).toHaveAttribute("href", "/acme/tasks");
@@ -127,12 +128,13 @@ describe("SimpleNav", () => {
 });
 
 describe("SimpleBottomNav", () => {
-  it("renders the two items and AccountMenu in a mobile-only bottom bar (below md)", () => {
+  it("renders the three items and AccountMenu in a mobile-only bottom bar (below md)", () => {
     renderWithNav(<SimpleBottomNav />, "/acme/tasks", "vi");
 
     const nav = screen.getByRole("navigation");
     expect(nav).toHaveClass("md:hidden");
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "Đội" })).toHaveAttribute("href", "/acme/team");
     expect(screen.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/acme/home");
     expect(screen.getByRole("link", { name: "Việc của tôi" })).toHaveAttribute("href", "/acme/tasks");
     expect(screen.getByRole("link", { name: "Việc của tôi" })).toHaveAttribute(

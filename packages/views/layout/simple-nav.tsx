@@ -21,6 +21,7 @@ function useSimpleNavItems(): SimpleNavItem[] {
   return [
     { href: p.home(), label: t(($) => $.nav.home) },
     { href: p.tasks(), label: t(($) => $.nav.tasks) },
+    { href: p.team(), label: t(($) => $.nav.team) },
   ];
 }
 
