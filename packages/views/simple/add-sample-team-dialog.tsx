@@ -63,7 +63,7 @@ export function AddSampleTeamDialog({ open, onOpenChange }: AddSampleTeamDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85%] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t(($) => $.sample_team.title)}</DialogTitle>
           <DialogDescription>{t(($) => $.sample_team.description)}</DialogDescription>
