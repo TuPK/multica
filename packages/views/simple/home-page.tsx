@@ -53,6 +53,7 @@ import {
   VoiceStrip,
 } from "../voice";
 import { JobForm, type CatalogJobItem } from "./job-form";
+import { StarterTeamCard } from "./starter-team-card";
 import { ProfessionPicker } from "./profession-picker";
 import { RecentTasks } from "./recent-tasks";
 import { ZaloConnectSteps } from "../zalo";
@@ -207,6 +208,8 @@ export function HomePage() {
       </PageHeader>
 
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
+        {storedRole && <StarterTeamCard role={storedRole} />}
+
         {showNoMachine && !connectBannerDismissed && (
           // A banner, not a block: the jobs below work once a machine is connected.
           <Card size="sm" className="flex-row flex-wrap items-center justify-between gap-3 p-4">

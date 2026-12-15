@@ -144,5 +144,10 @@
     "added": "Added the team {{name}}",
     "failed": "Could not add the team. Try again.",
     "no_machine": "No machine is connected yet, so the team was not added. Connect a machine first."
+  },
+  "starter_team": {
+    "title": "Starter team for you",
+    "waiting_machine": "Waiting for a machine. The team is installed once your machine is connected.",
+    "install": "Install this team"
   }
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { useAuthStore } from "@delegora/core/auth";
 import { api } from "@delegora/core/api";
 import { AlertCircle } from "@delegora/ui/icons";
 import { useWorkspaceId } from "@delegora/core/hooks";
@@ -16,6 +17,7 @@ import { useT } from "../i18n";
 import { PageHeader } from "../layout/page-header";
 import { AddSampleTeamDialog } from "./add-sample-team-dialog";
 import { AssignWorkDialog } from "./assign-work-dialog";
+import { StarterTeamCard } from "./starter-team-card";
 import { useTeamIssues } from "./use-team-issues";
 
 /**
@@ -27,6 +29,8 @@ export function TeamPage() {
   const { t } = useT("simple");
   const { t: tLayout } = useT("layout");
   const wsId = useWorkspaceId();
+  const storedRole = useAuthStore((s) => s.user?.onboarding_questionnaire?.role);
+  const role = typeof storedRole === "string" ? storedRole : null;
   const [assignTo, setAssignTo] = useState<{ target: AssignWorkTarget; name: string } | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const squadsQuery = useQuery({ ...squadListOptions(wsId), enabled: Boolean(wsId) });
@@ -150,6 +154,8 @@ export function TeamPage() {
             ))}
           </section>
         )}
+
+        {!squadsQuery.isPending && !squadsQuery.isError && <StarterTeamCard role={role} />}
 
         {!squadsQuery.isPending && !squadsQuery.isError && (
           <div className="flex justify-center pt-2">

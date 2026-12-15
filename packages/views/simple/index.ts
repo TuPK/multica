@@ -6,3 +6,4 @@ export { TasksPage } from "./tasks-page";
 export { TeamPage } from "./team-page";
 export { TeamDetailPage, type TeamDetailPageProps } from "./team-detail-page";
 export { TaskDetailPage, type TaskDetailPageProps } from "./task-detail-page";
+export { StarterTeamCard } from "./starter-team-card";

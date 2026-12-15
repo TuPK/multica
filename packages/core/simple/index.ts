@@ -57,3 +57,4 @@ export {
   type GateSummary,
 } from "./gate-summary";
 export { useConnectMachineBanner } from "./connect-banner-store";
+export { starterTeamFor, starterTeamTemplate } from "./starter-team";

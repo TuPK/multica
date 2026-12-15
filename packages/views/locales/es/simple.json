@@ -144,5 +144,10 @@
     "added": "Equipo {{name}} añadido",
     "failed": "No se pudo añadir el equipo. Inténtalo de nuevo.",
     "no_machine": "No hay ninguna máquina conectada, así que el equipo no se añadió. Conecta una máquina primero."
+  },
+  "starter_team": {
+    "title": "Equipo inicial para ti",
+    "waiting_machine": "Esperando una máquina. El equipo se instala cuando conectes tu máquina.",
+    "install": "Instalar este equipo"
   }
 }
