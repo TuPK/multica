@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight, MessageCircle, MessageSquare } from "@delegora/ui/icons";
+import { ArrowRight, MessageCircle, MessageSquare } from "@delegora/ui/icons";
 import { useAuthStore } from "@delegora/core/auth";
 import { DRAFT_NEW_SESSION, useChatStore } from "@delegora/core/chat";
 import { chatSessionsOptions } from "@delegora/core/chat/queries";
@@ -18,11 +18,11 @@ import {
   isPilotProfession,
   jobsFor,
   pickRuntime,
+  useConnectMachineBanner,
   type PilotProfession,
 } from "@delegora/core/simple";
 import { agentListOptions } from "@delegora/core/workspace/queries";
 import { zaloInstallationsOptions } from "@delegora/core/zalo";
-import { Alert, AlertDescription, AlertTitle } from "@delegora/ui/components/ui/alert";
 import { Button } from "@delegora/ui/components/ui/button";
 import {
   Card,
@@ -138,6 +138,8 @@ export function HomePage() {
   const hasOnlineMachine =
     pickRuntime({ runtimes, squadRuntimeId: null, userId: user?.id ?? "" }) !== null;
   const showNoMachine = Boolean(wsId) && !runtimesPending && !hasOnlineMachine;
+  const connectBannerDismissed = useConnectMachineBanner((s) => s.dismissed);
+  const dismissConnectBanner = useConnectMachineBanner((s) => s.dismiss);
 
   const mikaAgent = useMemo(
     () => agents.find((a) => !a.archived_at && isMikaAgent(a)) ?? null,
@@ -205,14 +207,24 @@ export function HomePage() {
       </PageHeader>
 
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-        {showNoMachine && (
-          <Alert variant="destructive">
-            <AlertCircle aria-hidden="true" />
-            <AlertTitle>{t(($) => $.home.no_machine_title)}</AlertTitle>
-            <AlertDescription>
-              <AppLink href={wsPaths.runtimes()}>{t(($) => $.home.no_machine_action)}</AppLink>
-            </AlertDescription>
-          </Alert>
+        {showNoMachine && !connectBannerDismissed && (
+          // A banner, not a block: the jobs below work once a machine is connected.
+          <Card size="sm" className="flex-row flex-wrap items-center justify-between gap-3 p-4">
+            <p className="min-w-0 flex-1 text-body text-foreground">
+              {t(($) => $.home.connect_banner_title)}
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={dismissConnectBanner}>
+                {t(($) => $.home.connect_banner_dismiss)}
+              </Button>
+              <AppLink
+                href={wsPaths.runtimes()}
+                className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-caption font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                {t(($) => $.home.no_machine_action)}
+              </AppLink>
+            </div>
+          </Card>
         )}
 
         <section className="flex flex-col gap-3">

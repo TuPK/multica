@@ -43,6 +43,7 @@ export {
 export { managedMachineReadyForFastPath, simpleWorkspaceDraft } from "./onboarding";
 export { defaultUiMode, SIMPLE_DEFAULT_ROLES } from "./default-ui-mode";
 export {
+  soloAssistants,
   teamAssistants,
   teamStatus,
   type TeamAssistant,
@@ -55,3 +56,4 @@ export {
   type GateCheckState,
   type GateSummary,
 } from "./gate-summary";
+export { useConnectMachineBanner } from "./connect-banner-store";

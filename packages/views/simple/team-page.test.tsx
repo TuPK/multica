@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   listIssues: vi.fn(),
   listSquads: vi.fn(),
   listRuntimes: vi.fn(),
+  listAgents: vi.fn(),
+  listSquadMembers: vi.fn(),
 }));
 
 vi.mock("@delegora/core/api", () => ({
@@ -18,6 +20,8 @@ vi.mock("@delegora/core/api", () => ({
     listIssues: mocks.listIssues,
     listSquads: mocks.listSquads,
     listRuntimes: mocks.listRuntimes,
+    listAgents: mocks.listAgents,
+    listSquadMembers: mocks.listSquadMembers,
   },
 }));
 
@@ -95,6 +99,15 @@ describe("TeamPage", () => {
       squad("sq-old", "Đội Cũ", true),
     ]);
     mocks.listRuntimes.mockResolvedValue([]);
+    mocks.listAgents.mockResolvedValue([
+      { id: "ag-1", name: "Trợ lý Soạn", description: "Soạn đề", archived_at: null },
+      { id: "ag-2", name: "Trợ lý Riêng", description: "Việc riêng", archived_at: null },
+    ]);
+    mocks.listSquadMembers.mockImplementation(async (squadId: string) =>
+      squadId === "sq-1"
+        ? [{ id: "m-1", squad_id: "sq-1", member_type: "agent", member_id: "ag-1", role: "leader", created_at: "" }]
+        : [],
+    );
     mocks.listIssues.mockResolvedValue({
       issues: [
         issue("i-1", "in_progress", "sq-1"),
@@ -117,6 +130,14 @@ describe("TeamPage", () => {
     expect(await screen.findByText("Đang làm: 2 việc")).toBeInTheDocument();
     expect(screen.getByText("Cần bạn xem: 1 việc")).toBeInTheDocument();
     expect(screen.queryByText("Đội Cũ")).not.toBeInTheDocument();
+  });
+
+  it("lists assistants outside every team under their own heading", async () => {
+    renderTeamPage();
+
+    expect(await screen.findByText("Trợ lý riêng")).toBeInTheDocument();
+    expect(screen.getByText("Trợ lý Riêng")).toBeInTheDocument();
+    expect(screen.queryByText("Trợ lý Soạn", { exact: true })).not.toBeInTheDocument();
   });
 
   it("offers no edit, delete, or runtime controls", async () => {

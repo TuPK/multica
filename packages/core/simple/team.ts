@@ -67,3 +67,17 @@ export function teamAssistants(
     }))
     .sort((x, y) => Number(y.isLeader) - Number(x.isLeader) || x.name.localeCompare(y.name));
 }
+
+/**
+ * Assistants that belong to no team, sorted by name. `memberAgentIds` holds
+ * every agent that is a member of a team; the product's own assistant and
+ * archived agents are left out.
+ */
+export function soloAssistants(
+  agents: readonly Agent[],
+  memberAgentIds: ReadonlySet<string>,
+): Agent[] {
+  return agents
+    .filter((a) => !a.archived_at && !isMikaAgent(a) && !memberAgentIds.has(a.id))
+    .sort((x, y) => x.name.localeCompare(y.name));
+}

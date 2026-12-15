@@ -11,7 +11,9 @@
     "other_task_action": "Hỏi Mika",
     "zalo_card_title": "Kết nối Zalo",
     "zalo_card_description": "Nhận thông báo việc và trả lời ngay trên Zalo",
-    "zalo_card_action": "Kết nối Zalo"
+    "zalo_card_action": "Kết nối Zalo",
+    "connect_banner_title": "Kết nối máy để trợ lý bắt đầu làm việc",
+    "connect_banner_dismiss": "Để sau"
   },
   "profession_picker": {
     "title": "Bạn làm nghề gì?",
@@ -110,7 +112,8 @@
     "empty_title": "Chưa có đội nào",
     "load_failed": "Không tải được danh sách đội",
     "retry": "Thử lại",
-    "add_sample": "Thêm đội mẫu"
+    "add_sample": "Thêm đội mẫu",
+    "solo_heading": "Trợ lý riêng"
   },
   "team_detail": {
     "back": "Đội",

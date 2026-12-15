@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { api } from "@delegora/core/api";
 import { AlertCircle } from "@delegora/ui/icons";
 import { useWorkspaceId } from "@delegora/core/hooks";
-import { teamStatus, type TeamStatus } from "@delegora/core/simple";
-import type { Squad } from "@delegora/core/types";
-import { squadListOptions } from "@delegora/core/workspace/queries";
+import { soloAssistants, teamStatus, type AssignWorkTarget, type TeamStatus } from "@delegora/core/simple";
+import type { Agent, Squad } from "@delegora/core/types";
+import { agentListOptions, squadListOptions, workspaceKeys } from "@delegora/core/workspace/queries";
 import { Alert, AlertDescription, AlertTitle } from "@delegora/ui/components/ui/alert";
 import { Button } from "@delegora/ui/components/ui/button";
 import { Card } from "@delegora/ui/components/ui/card";
@@ -26,13 +27,32 @@ export function TeamPage() {
   const { t } = useT("simple");
   const { t: tLayout } = useT("layout");
   const wsId = useWorkspaceId();
-  const [assignTo, setAssignTo] = useState<Squad | null>(null);
+  const [assignTo, setAssignTo] = useState<{ target: AssignWorkTarget; name: string } | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const squadsQuery = useQuery({ ...squadListOptions(wsId), enabled: Boolean(wsId) });
+  const agentsQuery = useQuery({ ...agentListOptions(wsId), enabled: Boolean(wsId) });
   const issuesQuery = useTeamIssues(wsId);
 
   const squads = (squadsQuery.data ?? []).filter((s) => !s.archived_at);
   const issues = issuesQuery.data ?? [];
+
+  // Members of each team, from the same cache the team page reads. Assistants
+  // outside every team are the ones no team lists.
+  const membersQueries = useQueries({
+    queries: squads.map((squad) => ({
+      queryKey: [...workspaceKeys.squads(wsId), squad.id, "simple-members"],
+      queryFn: () => api.listSquadMembers(squad.id),
+      enabled: Boolean(wsId),
+    })),
+  });
+  const membersLoaded = membersQueries.every((q) => q.isSuccess);
+  const memberAgentIds = new Set(
+    membersQueries.flatMap((q) =>
+      (q.data ?? []).filter((m) => m.member_type === "agent").map((m) => m.member_id),
+    ),
+  );
+  const solo: Agent[] =
+    membersLoaded && agentsQuery.data ? soloAssistants(agentsQuery.data, memberAgentIds) : [];
 
   const statusText = (status: TeamStatus) => {
     if (status.kind === "working") {
@@ -89,9 +109,47 @@ export function TeamPage() {
             squad={squad}
             statusText={statusText(teamStatus(issues, squad.id))}
             assignLabel={t(($) => $.team.assign)}
-            onAssign={() => setAssignTo(squad)}
+            onAssign={() =>
+              setAssignTo({
+                target: { assignee_type: "squad", assignee_id: squad.id },
+                name: squad.name,
+              })
+            }
           />
         ))}
+
+        {solo.length > 0 && (
+          <section className="flex flex-col gap-2.5">
+            <h2 className="font-heading text-title-sm font-medium text-foreground">
+              {t(($) => $.team.solo_heading)}
+            </h2>
+            {solo.map((agent) => (
+              <Card key={agent.id} size="sm" className="flex-row items-center justify-between gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-body font-medium text-foreground">{agent.name}</p>
+                  {agent.description && (
+                    <p className="line-clamp-2 text-caption text-muted-foreground">
+                      {agent.description}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() =>
+                    setAssignTo({
+                      target: { assignee_type: "agent", assignee_id: agent.id },
+                      name: agent.name,
+                    })
+                  }
+                >
+                  {t(($) => $.team.assign)}
+                </Button>
+              </Card>
+            ))}
+          </section>
+        )}
 
         {!squadsQuery.isPending && !squadsQuery.isError && (
           <div className="flex justify-center pt-2">
@@ -109,7 +167,7 @@ export function TeamPage() {
             if (!open) setAssignTo(null);
           }}
           wsId={wsId}
-          target={{ assignee_type: "squad", assignee_id: assignTo.id }}
+          target={assignTo.target}
           targetName={assignTo.name}
         />
       )}

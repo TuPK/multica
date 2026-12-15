@@ -102,6 +102,7 @@ vi.mock("@delegora/core/paths", async () => {
 });
 
 import { HomePage } from "./home-page";
+import { useConnectMachineBanner } from "@delegora/core/simple";
 
 function makeUser(overrides: Partial<User> = {}): User {
   return {
@@ -240,15 +241,27 @@ describe("HomePage", () => {
     expect(privacyLines).toHaveLength(2);
   });
 
-  it("shows 'Chưa có máy làm việc' with link to connect machine when no runtime is online", async () => {
+  it("shows a connect-machine banner with a link when no runtime is online", async () => {
+    useConnectMachineBanner.setState({ dismissed: false });
     mocks.listRuntimes.mockResolvedValue([]);
     renderHome();
 
-    expect(await screen.findByText(/Chưa có máy làm việc/)).toBeInTheDocument();
+    expect(await screen.findByText("Kết nối máy để trợ lý bắt đầu làm việc")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Kết nối máy/i })).toHaveAttribute(
       "href",
       paths.workspace("acme").runtimes(),
     );
+  });
+
+  it("puts the connect-machine banner away without blocking the jobs", async () => {
+    useConnectMachineBanner.setState({ dismissed: false });
+    mocks.listRuntimes.mockResolvedValue([]);
+    renderHome();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Để sau" }));
+
+    expect(screen.queryByText("Kết nối máy để trợ lý bắt đầu làm việc")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Ra đề kiểm tra/i }).length).toBeGreaterThan(0);
   });
 
   it("opens existing Mika chat from 'Bạn cần việc khác?'", async () => {

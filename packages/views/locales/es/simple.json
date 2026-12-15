@@ -11,7 +11,9 @@
     "other_task_action": "Preguntar a Mika",
     "zalo_card_title": "Conectar Zalo",
     "zalo_card_description": "Recibe avisos de tareas y responde en Zalo",
-    "zalo_card_action": "Conectar Zalo"
+    "zalo_card_action": "Conectar Zalo",
+    "connect_banner_title": "Conecta una máquina para que tus asistentes empiecen a trabajar",
+    "connect_banner_dismiss": "Más tarde"
   },
   "profession_picker": {
     "title": "¿A qué te dedicas?",
@@ -110,7 +112,8 @@
     "empty_title": "Aún no hay equipos",
     "load_failed": "No se pudieron cargar los equipos",
     "retry": "Reintentar",
-    "add_sample": "Añadir un equipo de ejemplo"
+    "add_sample": "Añadir un equipo de ejemplo",
+    "solo_heading": "Asistentes sin equipo"
   },
   "team_detail": {
     "back": "Equipo",

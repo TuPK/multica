@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Agent } from "../types";
-import { teamAssistants, teamStatus, type TeamIssueInput } from "./team";
+import { soloAssistants, teamAssistants, teamStatus, type TeamIssueInput } from "./team";
 
 const TEAM = "squad-1";
 
@@ -84,5 +84,20 @@ describe("teamAssistants", () => {
       agent("a-1", { system_key: "mika" }),
     ]);
     expect(list).toEqual([]);
+  });
+});
+
+describe("soloAssistants", () => {
+  it("lists archived-free assistants that belong to no team, by name", () => {
+    const list = soloAssistants(
+      [
+        agent("a-3", { name: "Trợ lý Ba" }),
+        agent("a-1", { name: "Trợ lý An" }),
+        agent("a-2", { name: "Trợ lý Bình", archived_at: "2026-12-01T00:00:00Z" }),
+        agent("a-4", { name: "Trợ lý Mika", system_key: "mika" }),
+      ],
+      new Set(["a-3"]),
+    );
+    expect(list.map((a) => a.id)).toEqual(["a-1"]);
   });
 });

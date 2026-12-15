@@ -11,7 +11,9 @@
     "other_task_action": "Ask Mika",
     "zalo_card_title": "Connect Zalo",
     "zalo_card_description": "Get task updates and reply directly in Zalo",
-    "zalo_card_action": "Connect Zalo"
+    "zalo_card_action": "Connect Zalo",
+    "connect_banner_title": "Connect a machine so your assistants can start working",
+    "connect_banner_dismiss": "Later"
   },
   "profession_picker": {
     "title": "What do you do?",
@@ -110,7 +112,8 @@
     "empty_title": "No teams yet",
     "load_failed": "Could not load teams",
     "retry": "Try again",
-    "add_sample": "Add a sample team"
+    "add_sample": "Add a sample team",
+    "solo_heading": "Assistants outside teams"
   },
   "team_detail": {
     "back": "Team",

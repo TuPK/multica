@@ -11,7 +11,9 @@
     "other_task_action": "Mika에게 물어보기",
     "zalo_card_title": "Zalo 연결",
     "zalo_card_description": "Zalo에서 작업 알림을 받고 바로 답장하기",
-    "zalo_card_action": "Zalo 연결"
+    "zalo_card_action": "Zalo 연결",
+    "connect_banner_title": "어시스턴트가 일을 시작하도록 컴퓨터를 연결하세요",
+    "connect_banner_dismiss": "나중에"
   },
   "profession_picker": {
     "title": "어떤 일을 하시나요?",
@@ -110,7 +112,8 @@
     "empty_title": "아직 팀이 없습니다",
     "load_failed": "팀 목록을 불러올 수 없습니다",
     "retry": "다시 시도",
-    "add_sample": "예시 팀 추가"
+    "add_sample": "예시 팀 추가",
+    "solo_heading": "팀 밖의 어시스턴트"
   },
   "team_detail": {
     "back": "팀",

@@ -11,7 +11,9 @@
     "other_task_action": "Mika に相談",
     "zalo_card_title": "Zaloを接続",
     "zalo_card_description": "Zaloでタスク通知を受け取り返信する",
-    "zalo_card_action": "Zaloを接続"
+    "zalo_card_action": "Zaloを接続",
+    "connect_banner_title": "アシスタントが作業を始められるようマシンを接続してください",
+    "connect_banner_dismiss": "あとで"
   },
   "profession_picker": {
     "title": "ご職業をお選びください",
@@ -110,7 +112,8 @@
     "empty_title": "まだチームがありません",
     "load_failed": "チームを読み込めませんでした",
     "retry": "再試行",
-    "add_sample": "サンプルチームを追加"
+    "add_sample": "サンプルチームを追加",
+    "solo_heading": "チーム外のアシスタント"
   },
   "team_detail": {
     "back": "チーム",
