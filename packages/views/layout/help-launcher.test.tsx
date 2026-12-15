@@ -1,10 +1,8 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
-import { fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configStore } from "@delegora/core/config";
-import { githubStarsOptions } from "@delegora/core/github/stars";
-import { markStarPromptStarred } from "@delegora/core/star-prompt";
 import enLayout from "../locales/en/layout.json";
 import { isDesktopShell } from "../platform/local-directory";
 import { HelpLauncher } from "./help-launcher";
@@ -16,17 +14,7 @@ vi.mock("../platform/local-directory", () => ({
   isDesktopShell: vi.fn(() => false),
 }));
 
-vi.mock("@delegora/core/star-prompt", () => ({
-  markStarPromptStarred: vi.fn(() => Promise.resolve()),
-}));
-
-// The What's new entry is covered with the real menu in whats-new-menu-panel.test.tsx.
-vi.mock("../whats-new/whats-new-menu-panel", () => ({
-  useWhatsNewMenuPanel: () => ({ available: false }),
-  WhatsNewMenuPanel: () => null,
-}));
-
-// The UI language the mocked i18n instance reports; drives locale-aware links.
+// The UI language the mocked i18n instance reports.
 const i18nState = vi.hoisted(() => ({ language: "en" }));
 
 // react-i18next isn't initialised in the views test env, so resolve the
@@ -130,17 +118,13 @@ describe("HelpLauncher", () => {
     expect(link).toHaveAttribute("href", "https://delegora.io.vn/download");
   });
 
-  it.each([
-    ["en", "https://delegora.io.vn/docs"],
-    ["zh-Hans", "https://delegora.io.vn/docs/zh"],
-    ["zh-Hant", "https://delegora.io.vn/docs/zh-Hant"],
-    ["fr", "https://delegora.io.vn/docs/fr"],
-  ])("links Docs to the %s docs", (language, href) => {
+  // The guide is one fixed page, so it does not follow the UI language.
+  it.each(["en", "zh-Hans"])("links Docs to the guide page in %s", (language) => {
     i18nState.language = language;
     render(<HelpLauncher />);
     expect(screen.getByRole("link", { name: /Documentation/ })).toHaveAttribute(
       "href",
-      href,
+      "https://delegora.io.vn/huong-dan/",
     );
   });
 
@@ -154,17 +138,11 @@ describe("HelpLauncher", () => {
     expect(screen.getByText("Documentation")).toBeInTheDocument();
   });
 
-  it("links to the GitHub repo and retires the star prompt on click", () => {
+  it("does not offer the What's new, changelog, Discord or GitHub star entries", () => {
     render(<HelpLauncher />);
-    const link = screen.getByRole("link", { name: /Star on GitHub/ });
-    expect(link).toHaveAttribute("href", "https://github.com/multica-ai/multica");
-    fireEvent.click(link);
-    expect(markStarPromptStarred).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows the star count once it is known", () => {
-    qc.setQueryData(githubStarsOptions().queryKey, 37_612);
-    render(<HelpLauncher />);
-    expect(screen.getByRole("link", { name: /Star on GitHub/ })).toHaveTextContent("37.6k");
+    expect(screen.queryByText("What's new")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Changelog/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Discord/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Star on GitHub/ })).not.toBeInTheDocument();
   });
 });
