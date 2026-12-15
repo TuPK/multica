@@ -1226,6 +1226,15 @@ export class TestApiClient {
     return this.email;
   }
 
+  /** Sets the account's interface mode (PATCH /api/me). Test setup only. */
+  async setUiMode(uiMode: "simple" | "full") {
+    const res = await this.authedFetch("/api/me", {
+      method: "PATCH",
+      body: JSON.stringify({ ui_mode: uiMode }),
+    });
+    if (!res.ok) throw new Error(`setUiMode(${uiMode}) failed: ${res.status}`);
+  }
+
   private async authedFetch(path: string, init?: RequestInit) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",

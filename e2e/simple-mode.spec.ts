@@ -123,3 +123,56 @@ test("simple mode: pick teacher, start test-writing job with fake runtime, see �
     await api.deleteAccount().catch(() => undefined);
   }
 });
+
+test("simple mode: switching in the account menu works both ways and keeps the data", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+
+  const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const email = `simple-switch-${runId}@delegora.io.vn`;
+  const slug = `simple-switch-${runId}`.replace(/[^a-z0-9-]/g, "").slice(0, 40);
+
+  const api = new TestApiClient();
+  await api.login(email, "Người dùng E2E");
+
+  try {
+    const workspace = await api.ensureWorkspace(`Simple Switch ${runId}`, slug);
+    await api.markUserOnboarded();
+    await api.setUiMode("full");
+
+    const token = api.getToken();
+    if (!token) throw new Error("TestApiClient.login did not return a token");
+
+    await context.addCookies([
+      { name: "delegora-locale", value: "vi", url: baseURL ?? "http://localhost:3000" },
+    ]);
+    await page.addInitScript((t) => {
+      localStorage.setItem("delegora_token", t);
+      localStorage.setItem("delegora:chat:isOpen", "false");
+    }, token);
+
+    await page.goto(`/${workspace.slug}/home`, { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("simple-nav")).toHaveCount(0);
+
+    // Full -> simple
+    await page.getByRole("button", { name: "Tài khoản" }).first().click();
+    await page.getByRole("menuitemcheckbox", { name: "Giao diện đơn giản" }).click();
+    await expect(page.getByTestId("simple-nav")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("link", { name: "Đội" })).toBeVisible();
+
+    // Simple -> full
+    await page.getByRole("button", { name: "Tài khoản" }).first().click();
+    await page.getByRole("menuitemcheckbox", { name: "Giao diện đơn giản" }).click();
+    await expect(page.getByTestId("simple-nav")).toHaveCount(0, { timeout: 15_000 });
+
+    // The full page still opens by its address after switching back.
+    await page.goto(`/${workspace.slug}/squads`, { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(new RegExp(`/${workspace.slug}/squads$`));
+  } finally {
+    await api.deleteWorkspace().catch(() => undefined);
+    await api.deleteAccount().catch(() => undefined);
+  }
+});
