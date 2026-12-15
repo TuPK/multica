@@ -1,4 +1,5 @@
 ---
+import { getLandingUrls } from "../config/urls";
 import { getDict, type Lang } from "../i18n";
 
 interface Props {
@@ -7,6 +8,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = getDict(lang).hero;
+// The primary button starts a free trial. It is the same sign-up link as the header button.
+const urls = getLandingUrls();
+const ctaLabel = getDict(lang).nav.cta;
 // The secondary button opens the user guide page.
 const guideHref = lang === "vi" ? "/huong-dan/" : "/en/guide/";
 // The marquee repeats its group twice so the loop is seamless; the copy is hidden from assistive tech.
@@ -24,7 +28,7 @@ const groups = [false, true];
       <p class="bridge up" style="--d:.4s">{t.bridge}</p>
       <p class="lead up" style="--d:.55s">{t.lead}</p>
       <div class="btns up" style="--d:.7s">
-        <a class="btn btn-primary" href="#nganh">{t.cta1}</a>
+        <a class="btn btn-primary" href={urls.appSignup}>{ctaLabel}</a>
         <a class="btn btn-ghost" href={guideHref}>{t.cta2}</a>
       </div>
     </div>

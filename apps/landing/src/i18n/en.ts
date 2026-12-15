@@ -35,7 +35,6 @@ export const en: Dict = {
     bridge:
       "Delegora turns the AI accounts you already have into a team of industry specialists: they pick up work, hand it to each other, and stop only where your signature is needed.",
     lead: "Accounting needs the cost of goods from sales? The task moves across on its own, with documents and history attached. Individual or business, you get more done without chasing anyone.",
-    cta1: "Choose your teams",
     cta2: "Read the user guide",
     wallAria:
       "Nine AI teams of one company, where accounting receives a handover from sales and real estate is waiting for your approval",
@@ -451,9 +450,14 @@ export const en: Dict = {
     ],
   },
   daemonClient: {
-    tag: "Client",
+    tag: "For technical users",
     h2: "Install the client on your machine, and that machine becomes where your agents work.",
     p: "The client runs agents on your machine and keeps it connected to Delegora. Choose your operating system and paste one command into a terminal. The command downloads the client, checks the file and installs it. Then the client opens the sign-in step that connects this machine to Delegora.",
+    steps: [
+      "Run the command above in a terminal.",
+      "The client opens the sign-in step. Sign in to connect this machine to Delegora.",
+      "Go back to Delegora and pick this machine when you set up a team.",
+    ],
     osAria: "Operating system",
     copy: "Copy command",
     copied: "Copied",

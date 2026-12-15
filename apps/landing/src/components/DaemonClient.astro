@@ -96,6 +96,9 @@ const platforms = [
         }
       </div>
     </div>
+    <ol class="client-steps rv">
+      {t.steps.map((step) => <li>{step}</li>)}
+    </ol>
     <p class="client-checksum rv"><a href="/downloads/checksums.txt">{t.checksums}</a></p>
   </div>
 </section>

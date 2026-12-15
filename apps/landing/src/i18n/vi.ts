@@ -33,7 +33,6 @@ export const vi = {
     bridge:
       "Delegora biến tài khoản AI bạn đang có thành đội nhân viên chuyên theo ngành: tự nhận việc, chuyển việc cho nhau, và chỉ dừng lại ở bước cần chữ ký của bạn.",
     lead: "Kế toán cần giá vốn từ bán hàng? Việc tự chuyển sang, kèm chứng từ và lịch sử. Cá nhân hay doanh nghiệp, bạn làm được nhiều hơn mà không phải ngồi nhắc việc.",
-    cta1: "Chọn phòng ban",
     cta2: "Đọc hướng dẫn sử dụng",
     wallAria:
       "Chín phòng ban AI của một công ty, trong đó kế toán nhận bàn giao từ bán hàng và bất động sản đang chờ bạn duyệt",
@@ -449,9 +448,14 @@ export const vi = {
     ],
   },
   daemonClient: {
-    tag: "Client",
+    tag: "Dành cho người dùng kỹ thuật",
     h2: "Cài client lên máy, máy đó trở thành nơi agent làm việc.",
     p: "Client chạy agent trên máy của bạn và giữ kết nối với Delegora. Chọn hệ điều hành, dán một lệnh vào terminal. Lệnh tải client, kiểm tra file rồi cài. Sau đó client mở bước đăng nhập để nối máy với Delegora.",
+    steps: [
+      "Chạy lệnh ở trên trong terminal.",
+      "Client mở bước đăng nhập. Đăng nhập để nối máy với Delegora.",
+      "Quay lại Delegora và chọn máy này khi bạn tạo đội.",
+    ],
     osAria: "Hệ điều hành",
     copy: "Sao chép lệnh",
     copied: "Đã sao chép",
