@@ -3198,6 +3198,76 @@
           "path": "server/pkg/taskfailure/quota_reset_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:packages/views/durable/outcomes/agent-steps-summary.tsx",
+      "why": "Agent evolution panel: the work-step summary above the outcome totals.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/views/durable/outcomes/agent-steps-summary.tsx"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_step_fork.go",
+      "why": "delegora step verdict: the command a Reviewer or QA run uses to record its gate result.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_step_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/durable_evolution_steps_fork.go",
+      "why": "Evolution steps summary: first-attempt pass rate, loops per story, status and top reason codes.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_evolution_steps_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/durable_gate_fork.go",
+      "why": "POST /api/steps/verdict: agent-only gate result endpoint for Reviewer and QA runs.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_gate_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/durable_gate_fork.go",
+      "why": "Gate result rules: reason codes, pass/partial/fail validation and storage per task.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_gate_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/durable_step_stamp_fork.go",
+      "why": "Settlement writes derived step verdicts and lessons for failed developer steps.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_step_stamp_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/durable_step_verdict_fork.go",
+      "why": "Pure derivation of step verdicts from gate results and issue status transitions.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/durable_step_verdict_fork.go"
+        }
+      ]
     }
   ]
 }
