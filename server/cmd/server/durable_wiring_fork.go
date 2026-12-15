@@ -38,6 +38,11 @@ func registerDurableWiring(schedulerMgr *scheduler.Manager, queries *db.Queries,
 	if err := schedulerMgr.Register(scheduler.PrincipalLearningJob(durablePredictions)); err != nil {
 		slog.Error("scheduler: register principal learning", "error", err)
 	}
+	// Every minute: one work_step per completed agent task, for the evolution view (durable plan Phase 0).
+	durableSteps := &service.StepService{Queries: queries}
+	if err := schedulerMgr.Register(scheduler.DurableStepJob(durableSteps)); err != nil {
+		slog.Error("scheduler: register durable step", "error", err)
+	}
 	if err := schedulerMgr.Register(scheduler.DurableMetricJob(durableOutcomes)); err != nil {
 		slog.Error("scheduler: register durable metric", "error", err)
 	}

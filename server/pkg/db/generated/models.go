@@ -4320,6 +4320,24 @@ type WorkOutcome struct {
 	UpdatedAt              pgtype.Timestamptz `json:"updated_at"`
 }
 
+type WorkStep struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	IssueID     pgtype.UUID        `json:"issue_id"`
+	TaskID      pgtype.UUID        `json:"task_id"`
+	AgentID     pgtype.UUID        `json:"agent_id"`
+	SquadID     pgtype.UUID        `json:"squad_id"`
+	ProjectID   pgtype.UUID        `json:"project_id"`
+	Stage       string             `json:"stage"`
+	Kind        string             `json:"kind"`
+	Verdict     string             `json:"verdict"`
+	ReasonCodes []string           `json:"reason_codes"`
+	TokensIn    int64              `json:"tokens_in"`
+	TokensOut   int64              `json:"tokens_out"`
+	CompletedAt pgtype.Timestamptz `json:"completed_at"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type Workspace struct {
 	ID                      pgtype.UUID        `json:"id"`
 	Name                    string             `json:"name"`
