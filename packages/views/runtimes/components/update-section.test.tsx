@@ -49,7 +49,7 @@ describe("UpdateSection read-only status", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ tag_name: "v0.4.0" }),
+        json: async () => ({ version: "0.4.0" }),
       }),
     );
 
@@ -67,7 +67,7 @@ describe("UpdateSection read-only status", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ tag_name: "v0.4.0" }),
+        json: async () => ({ version: "0.4.0" }),
       }),
     );
 
@@ -85,7 +85,7 @@ describe("UpdateSection read-only status", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ tag_name: "v0.4.0" }),
+        json: async () => ({ version: "0.4.0" }),
       }),
     );
 
@@ -112,7 +112,7 @@ describe("UpdateSection read-only status", () => {
 describe("UpdateSection non-release versions", () => {
   const LATEST = "v0.4.20";
 
-  // fetchLatestVersion memoizes the GitHub tag in module scope for 10 minutes,
+  // fetchLatestDaemonVersion memoizes the release tag in module scope for 10 minutes,
   // so without advancing the clock every case here would silently reuse the tag
   // an earlier test cached rather than its own.
   let clock = Date.now();
@@ -124,7 +124,7 @@ describe("UpdateSection non-release versions", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ tag_name: LATEST }),
+        json: async () => ({ version: LATEST.slice(1) }),
       }),
     );
   });
@@ -197,7 +197,7 @@ describe("UpdateSection queued updates", () => {
     vi.spyOn(Date, "now").mockReturnValue(clock);
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ tag_name: "v0.5.0" }) }),
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: "0.5.0" }) }),
     );
   });
 
