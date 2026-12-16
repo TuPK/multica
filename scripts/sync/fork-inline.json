@@ -3675,6 +3675,39 @@
          "pattern": "\\bDurableCheckBatchJob\\b"
        }
      ]
+   },
+   {
+     "id": "inline:packages/views/onboarding/steps/step-platform-fork.tsx",
+     "why": "Onboarding offers the Delegora Connect installer and advances when a computer connects after it opens.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/onboarding/steps/step-platform-fork.tsx",
+         "pattern": "const\\s+\\[runtimesBeforeDownload,\\s+setRuntimesBeforeDownload\\]\\s+=\\s+useState<number\\s+\\|\\s+null>\\(null\\);"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/landing/src/components/DaemonClient.astro",
+     "why": "Landing page download button for Delegora Connect, shown only when the release lists an installer.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/landing/src/components/DaemonClient.astro",
+         "pattern": "<p\\s+class=\"client-note\"\\s+id=\"connect-download-note\"\\s+data-mac=\\{t\\.connect\\.unsignedMac\\}\\s+data-win=\\{t\\.connect\\.unsignedWin\\}\\s+hidd"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/connect/electron-builder.yml",
+     "why": "Delegora Connect packaging metadata (description of the app's contents).",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/connect/electron-builder.yml",
+         "pattern": "description:\\s+Installs\\s+and\\s+configures\\s+the\\s+Delegora\\s+daemon\\s+and\\s+the\\s+AI\\s+tools\\s+it\\s+runs\\."
+       }
+     ]
    }
  ]
 }

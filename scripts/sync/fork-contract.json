@@ -3278,6 +3278,46 @@
           "path": "server/internal/service/durable_check_batch_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:.github/workflows/connect-release-fork.yml",
+      "why": "Delegora Connect release workflow: builds the six installers and publishes them as an app-v release.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": ".github/workflows/connect-release-fork.yml"
+        }
+      ]
+    },
+    {
+      "id": "file:apps/connect/scripts/package.mjs",
+      "why": "Delegora Connect packaging: builds one platform and assembles the release files and release.json.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/connect/scripts/package.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/runtimes/connect-download.ts",
+      "why": "Delegora Connect download on the web: picks the installer for this computer from release.json.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/runtimes/connect-download.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:scripts/release/sync-app-downloads.sh",
+      "why": "Delegora Connect download sync: copies a verified release into the directory the landing server serves.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/release/sync-app-downloads.sh"
+        }
+      ]
     }
   ]
 }
