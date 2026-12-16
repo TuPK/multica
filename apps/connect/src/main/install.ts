@@ -1,10 +1,10 @@
-import { INSTALL_HOSTS, type InstallStep, type Platform, type Tool } from "../shared/tool-catalog";
+import { INSTALL_HOSTS, type InstallStep, type Tool } from "../shared/tool-catalog";
 import type { ToolState } from "../shared/ipc";
 import type { CliRun, CliRunOptions } from "./cli";
 
 /** What setUpTool needs from the system. The app wires the real versions; tests pass fakes. */
 export interface ToolDeps {
-  platform: Platform;
+  platform: NodeJS.Platform;
   /** Fetches the installer script. Rejects on a network or HTTP error. */
   download(url: string): Promise<Buffer>;
   /** Writes the installer to a temporary file and returns its path. */
@@ -43,6 +43,11 @@ export function interpreterFor(step: InstallStep, scriptPath: string): { file: s
   }
 }
 
+/** The installer for this platform, if the tool has one. */
+export function installFor(tool: Tool, platform: NodeJS.Platform): InstallStep | undefined {
+  return (tool.install as Partial<Record<NodeJS.Platform, InstallStep>>)[platform];
+}
+
 function lastLines(output: string, count = 3): string {
   return output.trim().split(/\r?\n/).slice(-count).join("\n");
 }
@@ -75,7 +80,7 @@ export async function setUpTool(
   };
 
   if (!(await deps.detect()).includes(tool.id)) {
-    const step = tool.install[deps.platform];
+    const step = installFor(tool, deps.platform);
     if (!step) return finish("failed", "no installer for this computer");
     if (!isAllowedInstall(step)) return finish("failed", "installer address is not allowed");
 
