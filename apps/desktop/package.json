@@ -5,11 +5,6 @@
   "private": true,
   "description": "Delegora Desktop — native desktop client for the Delegora platform.",
   "homepage": "https://delegora.io.vn",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/multica-ai/multica.git",
-    "directory": "apps/desktop"
-  },
   "author": {
     "name": "Delegora",
     "email": "support@delegora.io.vn"

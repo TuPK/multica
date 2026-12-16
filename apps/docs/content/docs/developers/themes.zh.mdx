@@ -9,7 +9,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 Delegora 主题是一个文件夹，包含 `manifest.json`、`theme.css`，以及 CSS 用到的字体和图片。CSS 为浅色和深色模式设置公开变量，也可以重新设计一组稳定的锚点；manifest 给主题命名，还可以声明选项，让用户在 **设置 → 外观** 里调整。主题永远不会运行 JavaScript。
 
 <Callout type="warn">
-  主题格式是 Beta API。在宣布稳定之前，变量、锚点和 manifest 都可能变化。完整的、自动生成的变量和锚点列表在 [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md)；本页讲它们怎么配合使用。
+  主题格式是 Beta API。在宣布稳定之前，变量、锚点和 manifest 都可能变化。完整的、自动生成的变量和锚点列表在 `docs/theming.md`；本页讲它们怎么配合使用。
 </Callout>
 
 ## 快速开始
@@ -34,7 +34,7 @@ Delegora 主题是一个文件夹，包含 `manifest.json`、`theme.css`，以�
 
 ### 检查
 
-分享之前，在 [Delegora 仓库](https://github.com/multica-ai/multica)的本地副本里运行检查（见[检查与预览](#检查与预览)）。
+分享之前，在 Delegora 仓库的本地副本里运行检查（见[检查与预览](#检查与预览)）。
 
 </Step>
 </Steps>
@@ -121,7 +121,7 @@ paper/
 }
 ```
 
-[变量参考](https://github.com/multica-ai/multica/blob/main/docs/theming.md#variable-reference)列出了每个变量及其浅色和深色默认值。
+变量参考列出了每个变量及其浅色和深色默认值。
 
 ## 选项
 
@@ -168,7 +168,7 @@ paper/
 - 设置背景时必须同时设置 `--backdrop-color`：加载期间显示的纯色，也是 `theme:check` 计算玻璃对比度时用的底色。
 - `--glass-opacity` 和 `--glass-blur` 决定页面自身颜色盖住背景的程度，以及背景在页面后面的模糊程度。`--frame-glass-opacity` 和 `--frame-glass-blur` 对侧栏、窗口工具栏、标签栏和底栏起同样的作用。
 
-请用这些变量，而不是把 `--app-shell` 设成透明或给 `body` 设置 `background`：这样切换背景时不会让整个窗口闪烁。[`examples/themes/night-sky`](https://github.com/multica-ai/multica/tree/main/examples/themes/night-sky) 是一个完整示例。
+请用这些变量，而不是把 `--app-shell` 设成透明或给 `body` 设置 `background`：这样切换背景时不会让整个窗口闪烁。`examples/themes/night-sky` 是一个完整示例。
 
 ## 选择器
 
@@ -183,7 +183,7 @@ paper/
 .theme-dark [data-mc="issue-row"][data-priority="urgent"] { box-shadow: inset 2px 0 var(--priority-urgent); }
 ```
 
-[选择器参考](https://github.com/multica-ai/multica/blob/main/docs/theming.md#selectors)列出了每个锚点、它的属性和每个 slot。
+选择器参考列出了每个锚点、它的属性和每个 slot。
 
 ## CSS 不能做什么
 
@@ -203,7 +203,7 @@ paper/
 
 ## 检查与预览
 
-在 [Delegora 仓库](https://github.com/multica-ai/multica)的本地副本里运行：
+在 Delegora 仓库的本地副本里运行：
 
 ```bash
 pnpm theme:check path/to/paper          # 文件夹
@@ -227,14 +227,14 @@ node delegora-themes/scripts/theme-check.mjs path/to/paper
 
 ## 发布到主题商店
 
-主题商店列出 [multica-ai/multica-themes](https://github.com/multica-ai/multica-themes) 仓库里的主题。详细说明见它的[贡献指南](https://github.com/multica-ai/multica-themes/blob/main/CONTRIBUTING.md)，简单来说：
+主题商店列出 multica-ai/multica-themes 仓库里的主题。详细说明见它的贡献指南，简单来说：
 
 <Steps>
 <Step>
 
 ### 给主题一个独立仓库
 
-把主题放在一个公开的 GitHub 仓库里。[multica-ai/multica-theme-sample](https://github.com/multica-ai/multica-theme-sample) 是一个带发布工作流的模板。
+把主题放在一个公开的 GitHub 仓库里。multica-ai/multica-theme-sample 是一个带发布工作流的模板。
 
 </Step>
 <Step>
@@ -260,4 +260,4 @@ node delegora-themes/scripts/theme-check.mjs path/to/paper
 ## 接下来
 
 - [主题与外观](/themes) — 安装、更新和移除主题。
-- [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md) — 自动生成的变量和选择器参考。
+- `docs/theming.md` — 自动生成的变量和选择器参考。

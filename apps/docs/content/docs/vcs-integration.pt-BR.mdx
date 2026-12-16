@@ -69,7 +69,7 @@ O segredo do webhook é exibido apenas uma vez. Copie-o antes de sair da página
 
 ### Instância com CA privada
 
-Se **Conectar** informar que o certificado do provedor "is signed by a certificate authority this server does not trust", o certificado HTTPS da instância vem de uma CA interna (ou é autoassinado) na qual o servidor do Delegora não confia. Um operador do servidor adiciona essa CA ao repositório de confiança do backend: com Helm, defina `backend.extraCACerts.configMap`; com Docker Compose, monte a CA e defina `SSL_CERT_DIR`. Consulte [Certificados de CA privada](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#private-ca-certificates-optional) para ver o passo a passo. O backend também repassa essa CA aos daemons, para que o Git deles consiga clonar repositórios da mesma instância.
+Se **Conectar** informar que o certificado do provedor "is signed by a certificate authority this server does not trust", o certificado HTTPS da instância vem de uma CA interna (ou é autoassinado) na qual o servidor do Delegora não confia. Um operador do servidor adiciona essa CA ao repositório de confiança do backend: com Helm, defina `backend.extraCACerts.configMap`; com Docker Compose, monte a CA e defina `SSL_CERT_DIR`. Consulte Certificados de CA privada para ver o passo a passo. O backend também repassa essa CA aos daemons, para que o Git deles consiga clonar repositórios da mesma instância.
 
 O Delegora não oferece opção para ignorar a verificação de certificado, porque a solicitação de conexão carrega seu token de acesso. Se a mensagem informar que o certificado não corresponde ao nome do host ou falhou na verificação (por exemplo, expirou), corrija o próprio certificado; confiar na CA não resolve.
 

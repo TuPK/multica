@@ -212,7 +212,7 @@ DELEGORA_PUBLIC_URL=https://api.delegora.example.com
 | `COLLAB_STORE_MAX_DEBOUNCE_MS` | collab | `30000` | 持續編輯時文件最長未寫回間隔（毫秒） |
 | `DELEGORA_COLLAB_IMAGE` | Compose | `ghcr.io/multica-ai/multica-collab` | collab 映像檔儲存庫；標籤跟隨 `DELEGORA_IMAGE_TAG` |
 
-collab 只能執行單一執行個體：每份開啟的文件狀態都存放在該程序的記憶體中。不要將 collab 服務或 `COLLAB_CALLBACK_ADDR` 暴露於公開網路，並在反向代理中與 `/ws` 並列轉發 `/collab`。Compose 與 Helm 完整設定見 [Live doc co-editing](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#live-doc-co-editing-optional)。
+collab 只能執行單一執行個體：每份開啟的文件狀態都存放在該程序的記憶體中。不要將 collab 服務或 `COLLAB_CALLBACK_ADDR` 暴露於公開網路，並在反向代理中與 `/ws` 並列轉發 `/collab`。Compose 與 Helm 完整設定見 Live doc co-editing。
 
 ## 外部整合 [#external-integrations]
 

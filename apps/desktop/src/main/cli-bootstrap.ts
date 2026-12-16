@@ -14,8 +14,8 @@ import { selectPlatformReleaseAssetName } from "./cli-release-asset";
 // same-repo builds, but it can also repair or bootstrap a managed copy in
 // userData on first launch when the bundled binary is missing or unusable.
 
-const GITHUB_LATEST_BASE =
-  "https://github.com/multica-ai/multica/releases/latest/download";
+// Delegora serves the CLI archives and checksums.txt that build-daemon-clients writes.
+const CLI_DOWNLOAD_BASE = "https://delegora.io.vn/downloads";
 
 function binaryName(): string {
   return process.platform === "win32" ? "delegora.exe" : "delegora";
@@ -45,7 +45,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
 // Fetch goreleaser's published checksums.txt and parse it into a
 // filename → sha256 lookup. Format is `<hex>  <filename>` per line.
 async function fetchChecksums(): Promise<Map<string, string>> {
-  const url = `${GITHUB_LATEST_BASE}/checksums.txt`;
+  const url = `${CLI_DOWNLOAD_BASE}/checksums.txt`;
   const res = await net.fetch(url, { redirect: "follow" });
   if (!res.ok) {
     throw new Error(
@@ -100,7 +100,7 @@ async function installFresh(): Promise<string> {
       `no checksum for ${assetName} in checksums.txt — refusing to install unverified binary`,
     );
   }
-  const url = `${GITHUB_LATEST_BASE}/${assetName}`;
+  const url = `${CLI_DOWNLOAD_BASE}/${assetName}`;
 
   const workDir = join(tmpdir(), `delegora-cli-${Date.now()}`);
   await mkdir(workDir, { recursive: true });

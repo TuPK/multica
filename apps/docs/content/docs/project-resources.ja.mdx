@@ -213,13 +213,13 @@ Delegora が実行環境をクリーンアップするとき、紐づけたロ�
 # プロジェクト作成時にリポジトリを紐づける
 delegora project create \
   --title "Agent UX" \
-  --repo https://github.com/multica-ai/multica
+  --repo https://git.example.com/acme/app
 
 # リソースの一覧表示と追加
 delegora project resource list <project-id>
 delegora project resource add <project-id> \
   --type github_repo \
-  --url https://github.com/multica-ai/multica \
+  --url https://git.example.com/acme/app \
   --ref main
 
 # 特定のデーモン上のローカルディレクトリを紐づける

@@ -17,7 +17,7 @@ Auto-hospedar o Delegora envolve duas partes:
 
 Elas podem ficar na mesma máquina ou em máquinas separadas. A auto-hospedagem substitui apenas a parte do Delegora Cloud.
 
-Este guia usa Docker Compose. Para implantações em Kubernetes, consulte o [Guia de auto-hospedagem](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) no repositório.
+Este guia usa Docker Compose. Para implantações em Kubernetes, consulte o Guia de auto-hospedagem no repositório.
 
 ## Antes de começar
 
@@ -455,7 +455,7 @@ A versão que você acaba executando é resolvida pelo `docker compose pull`, qu
 
 O Helm tem seu próprio fluxo de atualização: defina `images.backend.tag` / `images.frontend.tag` para a release desejada no seu arquivo de values e execute `helm upgrade`. Alterar a tag modifica o pod spec, fazendo o Kubernetes baixar a nova imagem e atualizar os Deployments — esse é o caminho confiável.
 
-`kubectl -n delegora rollout restart` **não** é uma atualização por si só. O chart vem com `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`), então um nó que já tem essa tag em cache reutiliza a imagem antiga e o restart não muda nada silenciosamente — o mesmo tipo de armadilha de uma `DELEGORA_IMAGE_TAG` fixada. Se quiser acompanhar uma tag flutuante dessa forma, defina primeiro `images.backend.pullPolicy` / `images.frontend.pullPolicy` como `Always`. Consulte o [Guia de auto-hospedagem](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
+`kubectl -n delegora rollout restart` **não** é uma atualização por si só. O chart vem com `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`), então um nó que já tem essa tag em cache reutiliza a imagem antiga e o restart não muda nada silenciosamente — o mesmo tipo de armadilha de uma `DELEGORA_IMAGE_TAG` fixada. Se quiser acompanhar uma tag flutuante dessa forma, defina primeiro `images.backend.pullPolicy` / `images.frontend.pullPolicy` como `Always`. Consulte o Guia de auto-hospedagem.
 
 </Accordion>
 </Accordions>
@@ -476,5 +476,5 @@ Para mais cenários, consulte [Solução de problemas](/troubleshooting).
 
 - [Configuração de autenticação](/auth-setup) — configure e-mail, login com Google e escopo de cadastro.
 - [Variáveis de ambiente](/environment-variables) — referência completa de configuração do servidor.
-- [Guia de auto-hospedagem](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes, atualizações e implantação manual.
+- Guia de auto-hospedagem — Kubernetes, atualizações e implantação manual.
 - [Aplicativo Desktop](/desktop-app) — conecte o Desktop a um serviço auto-hospedado.

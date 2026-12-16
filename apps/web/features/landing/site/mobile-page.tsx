@@ -23,7 +23,6 @@ export function MobilePage() {
         <Tabs />
         <Runs />
         <Everything />
-        <Install />
         <CtaBand title="Keep up with your agents from anywhere" lead="Build Delegora for iPhone and sign in with the account you already use." />
       </div>
     </SitePage>
@@ -37,6 +36,7 @@ function useMobileDocsHref() {
 
 function Hero() {
   const ctaHref = useDashboardCtaHref();
+  const docsHref = useMobileDocsHref();
   return (
     <SurfaceHero
       eyebrow="Delegora for iPhone"
@@ -45,7 +45,7 @@ function Hero() {
       lead="The iOS app opens the same workspace as the web and Desktop. Reply to an agent waiting on you, follow its runs, or start a chat, wherever you are."
       actions={
         <>
-          <ActionLink href="#install" size="lg">
+          <ActionLink href={docsHref} size="lg">
             Install on iPhone
           </ActionLink>
           <ActionLink href={ctaHref} size="lg" tone="secondary">
@@ -152,44 +152,6 @@ function Everything() {
             ]}
           />
         </div>
-      </Container>
-    </Section>
-  );
-}
-
-const BUILD_COMMANDS = `git clone https://github.com/multica-ai/multica.git
-cd delegora
-pnpm install
-pnpm ios:mobile:device:prod:release`;
-
-function Install() {
-  const docsHref = useMobileDocsHref();
-  return (
-    <Section id="install" className="scroll-mt-site-header">
-      <Container className="grid items-start gap-site-block lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 className="font-site-display text-site-heading text-balance">
-            <span className="block text-site-ink">Not on the App Store yet.</span>
-            <span className="block text-site-muted">Build it on your Mac today.</span>
-          </h2>
-          <p className="mt-3 max-w-[30rem] text-site-body text-site-muted text-pretty">
-            With Xcode and a free Apple ID, one command builds the app and installs it on an iPhone plugged into your
-            Mac. It connects to Delegora Cloud, or to your own server.
-          </p>
-          <CheckList
-            className="mt-6"
-            items={[
-              "A free Apple ID signs the app for 7 days. Rerun the command to renew it",
-              "Your data lives on the server, so reinstalling never loses anything",
-              "No Android app yet",
-            ]}
-          />
-          <ActionLink href={docsHref} tone="ghost" className="mt-6 -ml-3">
-            Installation guide
-            <ArrowUpRight className="size-4" aria-hidden />
-          </ActionLink>
-        </div>
-        <CodeBlock variants={[{ label: "Terminal", code: BUILD_COMMANDS }]} />
       </Container>
     </Section>
   );

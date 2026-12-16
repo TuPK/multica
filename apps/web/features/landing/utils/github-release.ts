@@ -31,7 +31,6 @@ import {
 export interface LatestRelease {
   version: string | null;
   publishedAt: string | null;
-  htmlUrl: string | null;
   assets: DownloadAssets;
   sizes: DownloadSizes;
 }
@@ -53,7 +52,6 @@ export const RELEASE_TIMEOUT_MS = 3000;
 interface GitHubReleasePayload {
   tag_name?: string;
   published_at?: string;
-  html_url?: string;
   prerelease?: boolean;
   draft?: boolean;
   assets?: GitHubAsset[];
@@ -104,7 +102,6 @@ export async function fetchLatestRelease(): Promise<LatestRelease> {
     return {
       version: chosen.release.tag_name ?? null,
       publishedAt: chosen.release.published_at ?? null,
-      htmlUrl: chosen.release.html_url ?? null,
       assets: chosen.assets,
       sizes: parseReleaseAssetSizes(chosen.release.assets ?? []),
     };
@@ -154,7 +151,6 @@ function emptyRelease(): LatestRelease {
   return {
     version: null,
     publishedAt: null,
-    htmlUrl: null,
     assets: {},
     sizes: {},
   };

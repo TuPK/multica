@@ -9,7 +9,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 Um tema do Delegora é uma pasta com `manifest.json` e `theme.css`, além de quaisquer fontes e imagens usadas pelo CSS. O CSS define variáveis públicas para os modos claro e escuro e pode reestilizar um conjunto de âncoras estáveis; o manifesto nomeia o tema e pode declarar opções que as pessoas ajustam em **Configurações → Aparência**. Temas nunca executam JavaScript.
 
 <Callout type="warn">
-  O formato de temas é uma API beta. Variáveis, âncoras e o manifesto podem mudar até que seja declarado estável. A lista completa e gerada de variáveis e âncoras está em [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md); esta página explica como tudo se encaixa.
+  O formato de temas é uma API beta. Variáveis, âncoras e o manifesto podem mudar até que seja declarado estável. A lista completa e gerada de variáveis e âncoras está em `docs/theming.md`; esta página explica como tudo se encaixa.
 </Callout>
 
 ## Início rápido
@@ -34,7 +34,7 @@ Em **Configurações → Aparência**, escolha o tema mais próximo do que você
 
 ### Verifique o tema
 
-Execute as verificações a partir de um checkout do [repositório do Delegora](https://github.com/multica-ai/multica) antes de compartilhar (veja [Verificar e pré-visualizar](#check-and-preview)).
+Execute as verificações a partir de um checkout do repositório do Delegora antes de compartilhar (veja [Verificar e pré-visualizar](#check-and-preview)).
 
 </Step>
 </Steps>
@@ -121,7 +121,7 @@ O aplicativo nunca declara uma variável de componente; os componentes a leem us
 }
 ```
 
-A [referência de variáveis](https://github.com/multica-ai/multica/blob/main/docs/theming.md#variable-reference) lista todas as variáveis com seus valores padrão para os modos claro e escuro.
+A referência de variáveis lista todas as variáveis com seus valores padrão para os modos claro e escuro.
 
 ## Opções [#options]
 
@@ -168,7 +168,7 @@ Um tema pode colocar uma imagem atrás do aplicativo — um gradiente, uma image
 - `--backdrop-color` é obrigatória quando há um plano de fundo: é a cor sólida exibida durante o carregamento e a cor sobre a qual `theme:check` mede o vidro.
 - `--glass-opacity` e `--glass-blur` definem quanto da cor própria da página cobre o plano de fundo e quanto o plano de fundo fica desfocado atrás dela. `--frame-glass-opacity` e `--frame-glass-blur` fazem o mesmo para a barra lateral estreita, a barra de ferramentas da janela, a barra de abas e a barra inferior.
 
-Use essas variáveis em vez de um `--app-shell` transparente ou de um `background` em `body`: assim o aplicativo alterna planos de fundo sem piscar a janela. [`examples/themes/night-sky`](https://github.com/multica-ai/multica/tree/main/examples/themes/night-sky) traz um exemplo completo.
+Use essas variáveis em vez de um `--app-shell` transparente ou de um `background` em `body`: assim o aplicativo alterna planos de fundo sem piscar a janela. `examples/themes/night-sky` traz um exemplo completo.
 
 ## Seletores
 
@@ -183,7 +183,7 @@ Direcione âncoras, slots e hooks de estado — não nomes de classes ou a estru
 .theme-dark [data-mc="issue-row"][data-priority="urgent"] { box-shadow: inset 2px 0 var(--priority-urgent); }
 ```
 
-A [referência de seletores](https://github.com/multica-ai/multica/blob/main/docs/theming.md#selectors) lista cada âncora, seus atributos e todos os slots.
+A referência de seletores lista cada âncora, seus atributos e todos os slots.
 
 ## O que o CSS não pode fazer
 
@@ -203,7 +203,7 @@ Escapes, diferenciação de maiúsculas/minúsculas e comentários não burlam a
 
 ## Verificar e pré-visualizar [#check-and-preview]
 
-A partir de um checkout do [repositório do Delegora](https://github.com/multica-ai/multica):
+A partir de um checkout do repositório do Delegora:
 
 ```bash
 pnpm theme:check path/to/paper          # uma pasta
@@ -227,14 +227,14 @@ node delegora-themes/scripts/theme-check.mjs path/to/paper
 
 ## Publicar na loja de temas
 
-A loja de temas lista temas do registro [multica-ai/multica-themes](https://github.com/multica-ai/multica-themes). O [guia de contribuição](https://github.com/multica-ai/multica-themes/blob/main/CONTRIBUTING.md) traz os detalhes; em resumo:
+A loja de temas lista temas do registro multica-ai/multica-themes. O guia de contribuição traz os detalhes; em resumo:
 
 <Steps>
 <Step>
 
 ### Dê ao tema um repositório próprio
 
-Mantenha o tema em um repositório público no GitHub. [multica-ai/multica-theme-sample](https://github.com/multica-ai/multica-theme-sample) é um template com workflow de release.
+Mantenha o tema em um repositório público no GitHub. multica-ai/multica-theme-sample é um template com workflow de release.
 
 </Step>
 <Step>
@@ -260,4 +260,4 @@ Cada card da loja mostra quantas vezes o tema foi baixado daquele servidor Deleg
 ## Próximos passos
 
 - [Temas e aparência](/themes) — instalando, atualizando e removendo temas.
-- [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md) — a referência gerada de variáveis e seletores.
+- `docs/theming.md` — a referência gerada de variáveis e seletores.

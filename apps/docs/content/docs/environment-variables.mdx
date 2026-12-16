@@ -216,7 +216,7 @@ Without `REDIS_URL`, auth rate limits fall back to a bounded in-memory per-IP li
 | `COLLAB_STORE_MAX_DEBOUNCE_MS` | collab | `30000` | Longest a continuously edited doc goes unsaved, in milliseconds |
 | `DELEGORA_COLLAB_IMAGE` | Compose | `ghcr.io/multica-ai/multica-collab` | Collab image repository; tag follows `DELEGORA_IMAGE_TAG` |
 
-Run exactly one collab instance: each open doc lives in that process's memory. Keep both the collab service and `COLLAB_CALLBACK_ADDR` off public networks, and route `/collab` alongside `/ws` on your reverse proxy. For Compose and Helm setup details, see [Live doc co-editing](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#live-doc-co-editing-optional).
+Run exactly one collab instance: each open doc lives in that process's memory. Keep both the collab service and `COLLAB_CALLBACK_ADDR` off public networks, and route `/collab` alongside `/ws` on your reverse proxy. For Compose and Helm setup details, see Live doc co-editing.
 
 ## External integrations [#external-integrations]
 
@@ -470,7 +470,7 @@ A few value rules:
 
 ## Company knowledge base
 
-These variables turn on the optional [knowledge base](/knowledge-base). When `KNOWLEDGE_URL` is empty, knowledge is not offered and nothing else changes. The sidecar's own variables and their defaults are in [Advanced Configuration](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#company-knowledge-base).
+These variables turn on the optional [knowledge base](/knowledge-base). When `KNOWLEDGE_URL` is empty, knowledge is not offered and nothing else changes. The sidecar's own variables and their defaults are in Advanced Configuration.
 
 | Variable | Default | Description |
 |---|---|---|

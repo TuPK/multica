@@ -125,7 +125,7 @@ TUI만 확인하지 말고 `codearts run --model provider/model "OK만 응답하
 
 Node.js 20+를 설치하고 `npm install -g @deepseek-ai/dsh`를 실행한 뒤 Delegora 런타임 프로필을 추가하세요. 이 번들이 Delegora가 사용하는 `--stdio` 프로토콜을 제공하며, `dsh`만으로는 사용할 수 없는 이유이기도 합니다. 데몬을 시작하기 전에 `DEEPSEEK_API_KEY`를 설정(또는 dsh 자체 설정에 저장)하세요.
 
-**프로필 설치.** `DELEGORA_DSH_PROFILE_BUNDLE`에 설치할 번들을 설정하면 데몬이 대신 추가합니다. 직접 하려면 `dsh plugin --profile delegora add <bundle>`을 실행하세요. `<bundle>`은 `dsh plugin`이 받아들이는 형태(npm 패키지 이름, 디렉터리, 패키징된 tarball)이면 되고, Delegora 자체 브리지는 [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime)에 있습니다. 아직 공개 npm 레지스트리에 게시되지 않았으므로([delegora#6936](https://github.com/multica-ai/multica/issues/6936)), 현재 셀프호스트 팀은 해당 저장소에서 직접 빌드한 뒤 변수를 빌드 산출물 디렉터리로 지정합니다. 데몬을 실행하는 기기와 빌드한 기기가 다르면 `npm pack`이 만든 tarball을 지정하세요. 브리지가 게시되면 패키지 이름을 쓰는 것이 가장 간단합니다.
+**프로필 설치.** `DELEGORA_DSH_PROFILE_BUNDLE`에 설치할 번들을 설정하면 데몬이 대신 추가합니다. 직접 하려면 `dsh plugin --profile delegora add <bundle>`을 실행하세요. `<bundle>`은 `dsh plugin`이 받아들이는 형태(npm 패키지 이름, 디렉터리, 패키징된 tarball)이면 되고, Delegora 자체 브리지는 multica-ai/dsh-multica-runtime에 있습니다. 아직 공개 npm 레지스트리에 게시되지 않았으므로(delegora#6936), 현재 셀프호스트 팀은 해당 저장소에서 직접 빌드한 뒤 변수를 빌드 산출물 디렉터리로 지정합니다. 데몬을 실행하는 기기와 빌드한 기기가 다르면 `npm pack`이 만든 tarball을 지정하세요. 브리지가 게시되면 패키지 이름을 쓰는 것이 가장 간단합니다.
 
 **기존 프로필 마이그레이션.** 프로필을 백업하고 브리지 저장소의 README에 따라 DSH 버전과 호환되는 번들을 빌드하세요. 해당 디렉터리나 tarball을 수동으로 설치한 뒤 `dsh.profile.bundles`에서 `@multica-ai/dsh-runtime`을 로드하도록 설정하세요. `dsh-profile-delegora`가 있으면 교체하고, 두 브리지가 모두 있으면 `dsh-profile-delegora`를 제거하세요. 의존성 목록에 선언하는 것만으로는 런타임이 로드되지 않습니다. `DELEGORA_DSH_PROFILE_BUNDLE`은 기존 브리지 설정을 마이그레이션하지 않습니다. `dsh --profile delegora --probe`로 결과를 확인하세요.
 

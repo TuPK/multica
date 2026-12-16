@@ -37,7 +37,6 @@ function releasePayload(overrides: {
   return {
     tag_name: overrides.tag,
     published_at: "2026-08-17T10:00:00Z",
-    html_url: `https://github.com/multica-ai/multica/releases/tag/${overrides.tag}`,
     prerelease: overrides.prerelease ?? false,
     draft: overrides.draft ?? false,
     assets: overrides.assets ?? [],
@@ -84,7 +83,6 @@ describe("fetchLatestRelease", () => {
 
     const result = await fetchLatestRelease();
     expect(result.version).toBe("v0.4.27");
-    expect(result.htmlUrl).toContain("v0.4.27");
     expect(result.assets.winX64Exe).toContain("0.4.27");
     expect(result.assets.linuxArm64Rpm).toContain("0.4.27");
   });
@@ -156,7 +154,6 @@ describe("fetchLatestRelease", () => {
     expect(result).toEqual({
       version: null,
       publishedAt: null,
-      htmlUrl: null,
       assets: {},
       sizes: {},
     });

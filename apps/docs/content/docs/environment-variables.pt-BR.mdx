@@ -216,7 +216,7 @@ Os [documentos do espaço de trabalho](/workspace-docs) salvam sozinhos pela API
 | `COLLAB_STORE_MAX_DEBOUNCE_MS` | collab | `30000` | Tempo máximo em milissegundos que um documento editado continuamente fica sem salvar |
 | `DELEGORA_COLLAB_IMAGE` | Compose | `ghcr.io/multica-ai/multica-collab` | Repositório da imagem do collab; a tag segue `DELEGORA_IMAGE_TAG` |
 
-Execute exatamente uma instância do collab: cada documento aberto vive na memória desse processo. Mantenha o serviço collab e `COLLAB_CALLBACK_ADDR` fora de redes públicas e encaminhe `/collab` ao lado de `/ws` no proxy reverso. Para detalhes de Compose e Helm, veja [Live doc co-editing](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#live-doc-co-editing-optional).
+Execute exatamente uma instância do collab: cada documento aberto vive na memória desse processo. Mantenha o serviço collab e `COLLAB_CALLBACK_ADDR` fora de redes públicas e encaminhe `/collab` ao lado de `/ws` no proxy reverso. Para detalhes de Compose e Helm, veja Live doc co-editing.
 
 ## Integrações externas [#external-integrations]
 

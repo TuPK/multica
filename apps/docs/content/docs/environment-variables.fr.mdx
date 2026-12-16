@@ -216,7 +216,7 @@ Les [documents de l'espace de travail](/workspace-docs) s'enregistrent d'eux-mê
 | `COLLAB_STORE_MAX_DEBOUNCE_MS` | collab | `30000` | Durée maximale (en ms) pendant laquelle un document édité en continu reste non enregistré |
 | `DELEGORA_COLLAB_IMAGE` | Compose | `ghcr.io/multica-ai/multica-collab` | Dépôt d'image collab ; le tag suit `DELEGORA_IMAGE_TAG` |
 
-Exécutez une seule instance de collab : chaque document ouvert vit dans la mémoire de ce processus. Maintenez le service collab et `COLLAB_CALLBACK_ADDR` hors des réseaux publics, et routez `/collab` aux côtés de `/ws` sur votre proxy inverse. Pour la mise en place Compose et Helm, voir [Live doc co-editing](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#live-doc-co-editing-optional).
+Exécutez une seule instance de collab : chaque document ouvert vit dans la mémoire de ce processus. Maintenez le service collab et `COLLAB_CALLBACK_ADDR` hors des réseaux publics, et routez `/collab` aux côtés de `/ws` sur votre proxy inverse. Pour la mise en place Compose et Helm, voir Live doc co-editing.
 
 ## Intégrations externes [#external-integrations]
 
@@ -461,7 +461,7 @@ Quelques règles concernant les valeurs :
 
 ## Base de connaissances de l'entreprise
 
-Ces variables activent la [base de connaissances](/knowledge-base) facultative. Lorsque `KNOWLEDGE_URL` est vide, les connaissances ne sont pas proposées et rien d'autre ne change. Les variables propres au service auxiliaire et leurs valeurs par défaut se trouvent dans la [configuration avancée](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#company-knowledge-base).
+Ces variables activent la [base de connaissances](/knowledge-base) facultative. Lorsque `KNOWLEDGE_URL` est vide, les connaissances ne sont pas proposées et rien d'autre ne change. Les variables propres au service auxiliaire et leurs valeurs par défaut se trouvent dans la configuration avancée.
 
 | Variable | Par défaut | Description |
 |---|---|---|

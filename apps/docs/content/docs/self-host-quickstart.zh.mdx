@@ -17,7 +17,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 它们可以是同一台机器，也可以分开。自托管替换的只是 Delegora Cloud 部分。
 
-这篇文档使用 Docker Compose。Kubernetes 部署见仓库中的 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
+这篇文档使用 Docker Compose。Kubernetes 部署见仓库中的 Self-hosting guide。
 
 ## 开始前
 
@@ -454,14 +454,14 @@ curl -s localhost:8080/readyz
 
 Helm 有自己的升级路径：在 values 文件里把 `images.backend.tag` / `images.frontend.tag` 设成你要的版本，然后 `helm upgrade`。改 tag 就改了 pod spec，Kubernetes 会拉新镜像并滚动更新，这是可靠的做法。
 
-`kubectl -n delegora rollout restart` 本身**不是**升级。chart 默认 `pullPolicy: IfNotPresent`（`deploy/helm/delegora/values.yaml`），节点上已经缓存过这个 tag 的话，restart 只会用回旧镜像，什么都没变，和钉死 `DELEGORA_IMAGE_TAG` 是同一类坑。真要靠浮动 tag 走这条路，得先把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always`。详见仓库的 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
+`kubectl -n delegora rollout restart` 本身**不是**升级。chart 默认 `pullPolicy: IfNotPresent`（`deploy/helm/delegora/values.yaml`），节点上已经缓存过这个 tag 的话，restart 只会用回旧镜像，什么都没变，和钉死 `DELEGORA_IMAGE_TAG` 是同一类坑。真要靠浮动 tag 走这条路，得先把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always`。详见仓库的 Self-hosting guide。
 
 </Accordion>
 </Accordions>
 
 ## 企业知识库 [#company-knowledge-base]
 
-[知识库](/knowledge-base)是可选功能。它需要 WeKnora 边车服务（使用 `knowledge` compose 配置文件启动）、几个环境变量，以及一个需要你手动注册的 WeKnora 服务账号。具体步骤、变量和备份清单见[自托管指南](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#company-knowledge-base-optional)。
+[知识库](/knowledge-base)是可选功能。它需要 WeKnora 边车服务（使用 `knowledge` compose 配置文件启动）、几个环境变量，以及一个需要你手动注册的 WeKnora 服务账号。具体步骤、变量和备份清单见自托管指南。
 
 ## 常见问题
 
@@ -479,5 +479,5 @@ Helm 有自己的升级路径：在 values 文件里把 `images.backend.tag` / `
 
 - [登录与注册配置](/auth-setup) — 配置邮件、Google 登录和注册范围。
 - [环境变量](/environment-variables) — 查看完整的服务端配置。
-- [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes、升级和手动部署。
+- Self-hosting guide — Kubernetes、升级和手动部署。
 - [桌面应用](/desktop-app) — 让 Desktop 连接自托管服务。

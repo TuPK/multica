@@ -223,13 +223,13 @@ Delegora never deletes a linked local directory when cleaning up run environment
 # Link a repository when creating a project
 delegora project create \
   --title "Agent UX" \
-  --repo https://github.com/multica-ai/multica
+  --repo https://git.example.com/acme/app
 
 # List and add resources
 delegora project resource list <project-id>
 delegora project resource add <project-id> \
   --type github_repo \
-  --url https://github.com/multica-ai/multica \
+  --url https://git.example.com/acme/app \
   --ref main
 
 # Link a local directory on a specific daemon

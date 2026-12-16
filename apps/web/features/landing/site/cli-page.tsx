@@ -21,8 +21,6 @@ export function CliPage() {
   );
 }
 
-const SKILL_URL = "https://github.com/multica-ai/multica-cli";
-
 function useCliDocsHref() {
   const { locale } = useLocale();
   return `${docsHrefForLocale(locale)}/cli`;
@@ -180,10 +178,6 @@ function AgentDriven() {
               "Acts with your login and permissions, nothing more",
             ]}
           />
-          <ActionLink href={SKILL_URL} tone="ghost" className="mt-6 -ml-3">
-            Get the CLI skill
-            <ArrowUpRight className="size-4" aria-hidden />
-          </ActionLink>
         </div>
       </Container>
     </Section>

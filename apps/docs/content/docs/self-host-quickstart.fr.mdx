@@ -17,7 +17,7 @@ L'auto-hébergement de Delegora comporte deux parties :
 
 Il peut s'agir de la même machine ou de machines distinctes. L'auto-hébergement ne remplace que la partie Delegora Cloud.
 
-Ce guide utilise Docker Compose. Pour un déploiement sur Kubernetes, consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) dans le dépôt.
+Ce guide utilise Docker Compose. Pour un déploiement sur Kubernetes, consultez le guide d'auto-hébergement dans le dépôt.
 
 ## Avant de commencer
 
@@ -455,14 +455,14 @@ La version que vous exécutez au final est déterminée par `docker compose pull
 
 Helm a son propre chemin de mise à niveau : définissez `images.backend.tag` / `images.frontend.tag` sur la version souhaitée dans votre fichier de valeurs, puis lancez `helm upgrade`. Changer le tag modifie la spécification du pod : Kubernetes télécharge donc la nouvelle image et redéploie progressivement les Deployments. C'est la méthode fiable.
 
-`kubectl -n delegora rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `DELEGORA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
+`kubectl -n delegora rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `DELEGORA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le guide d'auto-hébergement.
 
 </Accordion>
 </Accordions>
 
 ## Base de connaissances de l'entreprise [#company-knowledge-base]
 
-La [base de connaissances](/knowledge-base) est facultative. Elle nécessite le service auxiliaire WeKnora, lancé avec le profil compose `knowledge`, quelques variables d'environnement, et un compte de service WeKnora que vous enregistrez à la main. Les étapes, les variables et la liste des sauvegardes se trouvent dans le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#company-knowledge-base-optional).
+La [base de connaissances](/knowledge-base) est facultative. Elle nécessite le service auxiliaire WeKnora, lancé avec le profil compose `knowledge`, quelques variables d'environnement, et un compte de service WeKnora que vous enregistrez à la main. Les étapes, les variables et la liste des sauvegardes se trouvent dans le guide d'auto-hébergement.
 
 ## Problèmes courants
 
@@ -480,5 +480,5 @@ Pour d'autres scénarios, consultez [Dépannage](/troubleshooting).
 
 - [Configuration de l'authentification](/auth-setup) — configurer l'e-mail, la connexion Google et le périmètre d'inscription.
 - [Variables d'environnement](/environment-variables) — la référence complète de configuration du serveur.
-- [Guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes, mises à niveau et déploiement manuel.
+- Guide d'auto-hébergement — Kubernetes, mises à niveau et déploiement manuel.
 - [Application de bureau](/desktop-app) — connecter l'application de bureau à un service auto-hébergé.

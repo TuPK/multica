@@ -216,7 +216,7 @@ allowlist の正確な判定順序は[ログインとサインアップ](/auth-s
 | `COLLAB_STORE_MAX_DEBOUNCE_MS` | collab | `30000` | 継続的な編集中に未保存のままにできる最大時間（ミリ秒） |
 | `DELEGORA_COLLAB_IMAGE` | Compose | `ghcr.io/multica-ai/multica-collab` | collab イメージリポジトリ。タグは `DELEGORA_IMAGE_TAG` に追従します |
 
-collab インスタンスは必ず 1 つだけ動かしてください（開いているドキュメントの状態はそのプロセスのメモリ内に保持されます）。collab サービスと `COLLAB_CALLBACK_ADDR` を公開ネットワークに晒さず、リバースプロキシでは `/ws` と並べて `/collab` を転送してください。Compose と Helm の手順は [Live doc co-editing](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#live-doc-co-editing-optional) を参照してください。
+collab インスタンスは必ず 1 つだけ動かしてください（開いているドキュメントの状態はそのプロセスのメモリ内に保持されます）。collab サービスと `COLLAB_CALLBACK_ADDR` を公開ネットワークに晒さず、リバースプロキシでは `/ws` と並べて `/collab` を転送してください。Compose と Helm の手順は Live doc co-editing を参照してください。
 
 ## 外部連携 [#external-integrations]
 
@@ -464,7 +464,7 @@ delegora config show
 
 ## 会社のナレッジベース
 
-これらの変数は、オプションの[ナレッジベース](/knowledge-base)を有効にします。`KNOWLEDGE_URL` が空の場合、ナレッジは提供されず、ほかの部分も変わりません。サイドカー自身の変数と既定値は[高度な設定](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING_ADVANCED.md#company-knowledge-base)にあります。
+これらの変数は、オプションの[ナレッジベース](/knowledge-base)を有効にします。`KNOWLEDGE_URL` が空の場合、ナレッジは提供されず、ほかの部分も変わりません。サイドカー自身の変数と既定値は高度な設定にあります。
 
 | 変数 | 既定値 | 説明 |
 |---|---|---|

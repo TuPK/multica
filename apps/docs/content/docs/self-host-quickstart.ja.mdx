@@ -17,7 +17,7 @@ Delegora のセルフホストは 2 つの部分に分かれます。
 
 両者は同じマシンでも、別々のマシンでも構いません。セルフホストで置き換えるのは Delegora Cloud の部分だけです。
 
-このページでは Docker Compose を使います。Kubernetes でのデプロイは、リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
+このページでは Docker Compose を使います。Kubernetes でのデプロイは、リポジトリの Self-hosting guide を参照してください。
 
 ## 始める前に
 
@@ -454,14 +454,14 @@ HTTP 200 かつ両方のチェックが `ok` でない場合、新しいバー�
 
 Helm には独自のアップグレード経路があります。values ファイルで `images.backend.tag` / `images.frontend.tag` に目的のリリースを設定し、`helm upgrade` を実行してください。タグを変えると Pod スペックが変わるため、Kubernetes が新しいイメージを取得して Deployment をロールします。これが確実な経路です。
 
-`kubectl -n delegora rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/delegora/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`DELEGORA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
+`kubectl -n delegora rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/delegora/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`DELEGORA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの Self-hosting guide を参照してください。
 
 </Accordion>
 </Accordions>
 
 ## 会社のナレッジベース [#company-knowledge-base]
 
-[ナレッジベース](/knowledge-base)はオプションの機能です。WeKnora のサイドカーを `knowledge` の compose プロファイルで起動し、いくつかの環境変数を設定し、WeKnora のサービスアカウントを手動で登録する必要があります。手順、変数、バックアップの一覧は[セルフホストガイド](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#company-knowledge-base-optional)にあります。
+[ナレッジベース](/knowledge-base)はオプションの機能です。WeKnora のサイドカーを `knowledge` の compose プロファイルで起動し、いくつかの環境変数を設定し、WeKnora のサービスアカウントを手動で登録する必要があります。手順、変数、バックアップの一覧はセルフホストガイドにあります。
 
 ## よくある問題
 
@@ -479,5 +479,5 @@ Helm には独自のアップグレード経路があります。values ファ�
 
 - [ログインとサインアップ設定](/auth-setup) — メール、Google ログイン、サインアップ範囲を設定する。
 - [環境変数](/environment-variables) — サーバー設定の完全なリファレンス。
-- [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes、アップグレード、手動デプロイ。
+- Self-hosting guide — Kubernetes、アップグレード、手動デプロイ。
 - [デスクトップアプリ](/desktop-app) — デスクトップアプリをセルフホストのサービスに接続する。

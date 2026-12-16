@@ -17,7 +17,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 두 부분을 같은 컴퓨터에 둘 수도 있고 분리할 수도 있습니다. 자체 호스팅으로 대체하는 것은 Delegora Cloud 부분뿐입니다.
 
-이 문서에서는 Docker Compose를 사용합니다. Kubernetes 배포는 저장소의 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)를 참고하세요.
+이 문서에서는 Docker Compose를 사용합니다. Kubernetes 배포는 저장소의 Self-hosting guide를 참고하세요.
 
 ## 시작하기 전에
 
@@ -454,14 +454,14 @@ HTTP 200이면서 두 검사가 모두 `ok`가 아니라면 새 버전이 migrat
 
 Helm은 자체 업그레이드 경로가 있습니다. values 파일에서 `images.backend.tag` / `images.frontend.tag`를 원하는 릴리스로 설정한 뒤 `helm upgrade`를 실행하세요. 태그가 바뀌면 파드 스펙이 바뀌므로 Kubernetes가 새 이미지를 받아 Deployment를 롤아웃합니다. 이것이 확실한 경로입니다.
 
-`kubectl -n delegora rollout restart`는 그 자체로는 업그레이드가 **아닙니다**. 차트는 `pullPolicy: IfNotPresent`로 배포되므로(`deploy/helm/delegora/values.yaml`), 해당 태그를 이미 캐시한 노드는 예전 이미지를 재사용하고 restart를 해도 아무것도 바뀌지 않습니다. `DELEGORA_IMAGE_TAG` 고정과 같은 부류의 함정입니다. 부동 태그로 이 방식을 쓰려면 먼저 `images.backend.pullPolicy` / `images.frontend.pullPolicy`를 `Always`로 설정하세요. 저장소의 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)를 참고하세요.
+`kubectl -n delegora rollout restart`는 그 자체로는 업그레이드가 **아닙니다**. 차트는 `pullPolicy: IfNotPresent`로 배포되므로(`deploy/helm/delegora/values.yaml`), 해당 태그를 이미 캐시한 노드는 예전 이미지를 재사용하고 restart를 해도 아무것도 바뀌지 않습니다. `DELEGORA_IMAGE_TAG` 고정과 같은 부류의 함정입니다. 부동 태그로 이 방식을 쓰려면 먼저 `images.backend.pullPolicy` / `images.frontend.pullPolicy`를 `Always`로 설정하세요. 저장소의 Self-hosting guide를 참고하세요.
 
 </Accordion>
 </Accordions>
 
 ## 회사 지식 베이스 [#company-knowledge-base]
 
-[지식 베이스](/knowledge-base)는 선택 기능입니다. WeKnora 사이드카를 `knowledge` compose 프로필로 실행하고, 몇 가지 환경 변수를 설정하고, WeKnora 서비스 계정을 직접 등록해야 합니다. 단계, 변수, 백업 목록은 [셀프 호스팅 가이드](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#company-knowledge-base-optional)에 있습니다.
+[지식 베이스](/knowledge-base)는 선택 기능입니다. WeKnora 사이드카를 `knowledge` compose 프로필로 실행하고, 몇 가지 환경 변수를 설정하고, WeKnora 서비스 계정을 직접 등록해야 합니다. 단계, 변수, 백업 목록은 셀프 호스팅 가이드에 있습니다.
 
 ## 자주 묻는 문제
 
@@ -479,5 +479,5 @@ Helm은 자체 업그레이드 경로가 있습니다. values 파일에서 `imag
 
 - [로그인 및 가입 설정](/auth-setup) — 이메일, Google 로그인, 가입 범위를 설정합니다.
 - [환경 변수](/environment-variables) — 전체 서버 설정을 확인합니다.
-- [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes, 업그레이드, 수동 배포를 알아봅니다.
+- Self-hosting guide — Kubernetes, 업그레이드, 수동 배포를 알아봅니다.
 - [데스크톱 앱](/desktop-app) — Desktop을 자체 호스팅 서비스에 연결합니다.

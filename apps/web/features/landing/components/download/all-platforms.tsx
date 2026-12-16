@@ -8,7 +8,6 @@ import type { DownloadAssets, DownloadKey } from "../../utils/parse-release-asse
 import { DownloadLink } from "./download-link";
 import { OSIcon } from "./os-icons";
 
-export const ALL_RELEASES_URL = "https://github.com/multica-ai/multica/releases";
 
 type FormatLabel = "formatDmg" | "formatZip" | "formatExe" | "formatAppImage" | "formatDeb" | "formatRpm";
 
@@ -58,9 +57,6 @@ export function AllPlatforms({
         <h2 id="all-platforms-title" className="text-site-small text-site-ink">
           {d.title}
         </h2>
-        <SiteTextLink href={ALL_RELEASES_URL} external className="text-site-small text-site-muted hover:text-site-ink">
-          {d.allReleases}
-        </SiteTextLink>
       </div>
       <ul>
         {ROWS.map(({ platform, formats }) => {

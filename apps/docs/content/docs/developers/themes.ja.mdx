@@ -9,7 +9,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 Delegora のテーマは、`manifest.json` と `theme.css`、それに CSS が使うフォントや画像を入れたフォルダです。CSS はライトとダークのモードごとに公開変数を設定し、安定したアンカーのスタイルを変更できます。マニフェストはテーマに名前を付け、**設定 → 外観** で調整できるオプションを宣言できます。テーマが JavaScript を実行することはありません。
 
 <Callout type="warn">
-  テーマの形式はベータ版の API です。安定版と宣言されるまで、変数、アンカー、マニフェストは変わる可能性があります。自動生成された変数とアンカーの完全な一覧は [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md) にあります。このページではそれらの組み合わせ方を説明します。
+  テーマの形式はベータ版の API です。安定版と宣言されるまで、変数、アンカー、マニフェストは変わる可能性があります。自動生成された変数とアンカーの完全な一覧は `docs/theming.md` にあります。このページではそれらの組み合わせ方を説明します。
 </Callout>
 
 ## クイックスタート
@@ -34,7 +34,7 @@ Delegora のテーマは、`manifest.json` と `theme.css`、それに CSS が�
 
 ### チェックする
 
-共有する前に、[Delegora リポジトリ](https://github.com/multica-ai/multica)のクローンでチェックを実行します（[チェックとプレビュー](#チェックとプレビュー)を参照）。
+共有する前に、Delegora リポジトリのクローンでチェックを実行します（[チェックとプレビュー](#チェックとプレビュー)を参照）。
 
 </Step>
 </Steps>
@@ -121,7 +121,7 @@ paper/
 }
 ```
 
-[変数リファレンス](https://github.com/multica-ai/multica/blob/main/docs/theming.md#variable-reference)に、すべての変数とライト・ダークの既定値があります。
+変数リファレンスに、すべての変数とライト・ダークの既定値があります。
 
 ## オプション
 
@@ -168,7 +168,7 @@ paper/
 - 背景を使うときは `--backdrop-color` が必須です。読み込み中に表示される単色で、`theme:check` がガラスのコントラストを測る下地でもあります。
 - `--glass-opacity` と `--glass-blur` は、ページ自身の色が背景をどれだけ覆うかと、ページの後ろで背景をどれだけぼかすかを決めます。`--frame-glass-opacity` と `--frame-glass-blur` はレール、ウィンドウツールバー、タブバー、ボトムバーに同じことをします。
 
-`--app-shell` を透明にしたり `body` に `background` を設定したりする代わりに、これらを使ってください。そうすれば背景を変えてもウィンドウがちらつきません。[`examples/themes/night-sky`](https://github.com/multica-ai/multica/tree/main/examples/themes/night-sky) が完全な例です。
+`--app-shell` を透明にしたり `body` に `background` を設定したりする代わりに、これらを使ってください。そうすれば背景を変えてもウィンドウがちらつきません。`examples/themes/night-sky` が完全な例です。
 
 ## セレクタ
 
@@ -183,7 +183,7 @@ paper/
 .theme-dark [data-mc="issue-row"][data-priority="urgent"] { box-shadow: inset 2px 0 var(--priority-urgent); }
 ```
 
-[セレクタリファレンス](https://github.com/multica-ai/multica/blob/main/docs/theming.md#selectors)に、すべてのアンカーとその属性、すべてのスロットがあります。
+セレクタリファレンスに、すべてのアンカーとその属性、すべてのスロットがあります。
 
 ## CSS でできないこと
 
@@ -203,7 +203,7 @@ paper/
 
 ## チェックとプレビュー
 
-[Delegora リポジトリ](https://github.com/multica-ai/multica)のクローンで実行します。
+Delegora リポジトリのクローンで実行します。
 
 ```bash
 pnpm theme:check path/to/paper          # フォルダ
@@ -227,14 +227,14 @@ node delegora-themes/scripts/theme-check.mjs path/to/paper
 
 ## テーマストアに公開する
 
-テーマストアには [multica-ai/multica-themes](https://github.com/multica-ai/multica-themes) レジストリのテーマが並びます。詳しくはその[コントリビューションガイド](https://github.com/multica-ai/multica-themes/blob/main/CONTRIBUTING.md)を参照してください。要点は次のとおりです。
+テーマストアには multica-ai/multica-themes レジストリのテーマが並びます。詳しくはそのコントリビューションガイドを参照してください。要点は次のとおりです。
 
 <Steps>
 <Step>
 
 ### テーマ専用のリポジトリを用意する
 
-テーマを公開 GitHub リポジトリに置きます。[multica-ai/multica-theme-sample](https://github.com/multica-ai/multica-theme-sample) はリリース用のワークフロー付きのテンプレートです。
+テーマを公開 GitHub リポジトリに置きます。multica-ai/multica-theme-sample はリリース用のワークフロー付きのテンプレートです。
 
 </Step>
 <Step>
@@ -260,4 +260,4 @@ node delegora-themes/scripts/theme-check.mjs path/to/paper
 ## 次のステップ
 
 - [テーマと外観](/themes) — テーマのインストール、アップデート、削除。
-- [`docs/theming.md`](https://github.com/multica-ai/multica/blob/main/docs/theming.md) — 自動生成された変数とセレクタのリファレンス。
+- `docs/theming.md` — 自動生成された変数とセレクタのリファレンス。

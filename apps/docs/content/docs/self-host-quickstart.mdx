@@ -17,7 +17,7 @@ Self-hosting Delegora has two parts:
 
 They can be the same machine or separate ones. Self-hosting replaces only the Delegora Cloud part.
 
-This guide uses Docker Compose. For Kubernetes deployments, see the [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) in the repository.
+This guide uses Docker Compose. For Kubernetes deployments, see the Self-hosting guide in the repository.
 
 ## Before you start
 
@@ -455,14 +455,14 @@ The version you end up running is resolved by `docker compose pull`, which asks 
 
 Helm has its own upgrade path: set `images.backend.tag` / `images.frontend.tag` to the release you want in your values file, then `helm upgrade`. Changing the tag changes the pod spec, so Kubernetes pulls the new image and rolls the Deployments — this is the reliable route.
 
-`kubectl -n delegora rollout restart` is **not** an upgrade on its own. The chart ships `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`), so a node that already has that tag cached reuses the old image and the restart silently changes nothing — the same class of trap as a pinned `DELEGORA_IMAGE_TAG`. If you want to track a floating tag that way, set `images.backend.pullPolicy` / `images.frontend.pullPolicy` to `Always` first. See the [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
+`kubectl -n delegora rollout restart` is **not** an upgrade on its own. The chart ships `pullPolicy: IfNotPresent` (`deploy/helm/delegora/values.yaml`), so a node that already has that tag cached reuses the old image and the restart silently changes nothing — the same class of trap as a pinned `DELEGORA_IMAGE_TAG`. If you want to track a floating tag that way, set `images.backend.pullPolicy` / `images.frontend.pullPolicy` to `Always` first. See the Self-hosting guide.
 
 </Accordion>
 </Accordions>
 
 ## Company knowledge base [#company-knowledge-base]
 
-The [knowledge base](/knowledge-base) is optional. It needs the WeKnora sidecar, started with the `knowledge` compose profile, a few environment variables, and one WeKnora service account that you register by hand. The steps, the variables, and the backup list are in the [self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#company-knowledge-base-optional).
+The [knowledge base](/knowledge-base) is optional. It needs the WeKnora sidecar, started with the `knowledge` compose profile, a few environment variables, and one WeKnora service account that you register by hand. The steps, the variables, and the backup list are in the self-hosting guide.
 
 ## Common issues
 
@@ -480,5 +480,5 @@ For more scenarios, see [Troubleshooting](/troubleshooting).
 
 - [Auth setup](/auth-setup) — configure email, Google login, and signup scope.
 - [Environment variables](/environment-variables) — the full server configuration reference.
-- [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md) — Kubernetes, upgrades, and manual deployment.
+- Self-hosting guide — Kubernetes, upgrades, and manual deployment.
 - [Desktop app](/desktop-app) — connect Desktop to a self-hosted service.

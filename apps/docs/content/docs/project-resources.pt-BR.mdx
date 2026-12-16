@@ -211,13 +211,13 @@ O Delegora nunca exclui um diretório local vinculado ao limpar ambientes de exe
 # Vincular um repositório ao criar um projeto
 delegora project create \
   --title "Agent UX" \
-  --repo https://github.com/multica-ai/multica
+  --repo https://git.example.com/acme/app
 
 # Listar e adicionar recursos
 delegora project resource list <project-id>
 delegora project resource add <project-id> \
   --type github_repo \
-  --url https://github.com/multica-ai/multica \
+  --url https://git.example.com/acme/app \
   --ref main
 
 # Vincular um diretório local em um daemon específico

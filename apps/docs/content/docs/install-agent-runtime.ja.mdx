@@ -125,7 +125,7 @@ TUI だけでなく、`codearts run --model provider/model "OK とだけ返し�
 
 Node.js 20+ をインストールして `npm install -g @deepseek-ai/dsh` を実行し、Delegora ランタイムプロファイルを追加してください。このバンドルが Delegora の利用する `--stdio` プロトコルを提供しており、素の `dsh` だけでは使えない理由でもあります。デーモンを起動する前に `DEEPSEEK_API_KEY` を設定（または dsh の設定に保存）してください。
 
-**プロファイルのインストール。** `DELEGORA_DSH_PROFILE_BUNDLE` にインストールするバンドルを設定すればデーモンが追加します。手動で行う場合は `dsh plugin --profile delegora add <bundle>` を実行します。`<bundle>` は `dsh plugin` が受け付けるもの、つまり npm のパッケージ名、ディレクトリ、パック済み tarball のいずれかで、Delegora 自身のブリッジは [multica-ai/dsh-multica-runtime](https://github.com/multica-ai/dsh-multica-runtime) にあります。これはまだ公開 npm レジストリに公開されていないため（[delegora#6936](https://github.com/multica-ai/multica/issues/6936)）、現時点でセルフホストのチームはそのリポジトリからビルドし、変数をビルド出力のディレクトリに向けます。デーモンを動かすマシンとビルドしたマシンが別なら、`npm pack` が生成する tarball を指定してください。ブリッジが公開されれば、パッケージ名を指定するのが最も簡単になります。
+**プロファイルのインストール。** `DELEGORA_DSH_PROFILE_BUNDLE` にインストールするバンドルを設定すればデーモンが追加します。手動で行う場合は `dsh plugin --profile delegora add <bundle>` を実行します。`<bundle>` は `dsh plugin` が受け付けるもの、つまり npm のパッケージ名、ディレクトリ、パック済み tarball のいずれかで、Delegora 自身のブリッジは multica-ai/dsh-multica-runtime にあります。これはまだ公開 npm レジストリに公開されていないため（delegora#6936）、現時点でセルフホストのチームはそのリポジトリからビルドし、変数をビルド出力のディレクトリに向けます。デーモンを動かすマシンとビルドしたマシンが別なら、`npm pack` が生成する tarball を指定してください。ブリッジが公開されれば、パッケージ名を指定するのが最も簡単になります。
 
 **既存プロファイルの移行。** プロファイルをバックアップし、ブリッジの README に従って DSH のバージョンに対応するバンドルをビルドしてください。そのディレクトリまたは tarball を手動でインストールし、`dsh.profile.bundles` が `@multica-ai/dsh-runtime` を読み込むようにします。`dsh-profile-delegora` があれば置き換え、両方ある場合は `dsh-profile-delegora` を削除してください。依存関係に記載するだけでは読み込まれません。`DELEGORA_DSH_PROFILE_BUNDLE` は既存のブリッジ設定を移行しません。`dsh --profile delegora --probe` で結果を確認してください。
 

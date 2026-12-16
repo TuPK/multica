@@ -211,13 +211,13 @@ Delegora ne supprime jamais un répertoire local rattaché lors du nettoyage des
 # Rattacher un dépôt lors de la création d'un projet
 delegora project create \
   --title "Agent UX" \
-  --repo https://github.com/multica-ai/multica
+  --repo https://git.example.com/acme/app
 
 # Lister et ajouter des ressources
 delegora project resource list <project-id>
 delegora project resource add <project-id> \
   --type github_repo \
-  --url https://github.com/multica-ai/multica \
+  --url https://git.example.com/acme/app \
   --ref main
 
 # Rattacher un répertoire local sur un daemon précis

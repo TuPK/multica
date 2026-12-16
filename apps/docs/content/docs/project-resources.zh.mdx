@@ -214,13 +214,13 @@ Delegora 清理执行环境时不会删除关联的本地目录。智能体对�
 # 创建项目时关联仓库
 delegora project create \
  --title "Agent UX" \
- --repo https://github.com/multica-ai/multica
+ --repo https://git.example.com/acme/app
 
 # 查看和添加资源
 delegora project resource list <project-id>
 delegora project resource add <project-id> \
  --type github_repo \
- --url https://github.com/multica-ai/multica \
+ --url https://git.example.com/acme/app \
  --ref main
 
 # 关联指定守护进程上的本地目录
