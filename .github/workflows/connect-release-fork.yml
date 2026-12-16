@@ -6,6 +6,11 @@ name: Connect Release
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Create the app-v release after building. Off: the run only builds, checks and uploads the packages."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -93,6 +98,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
+    if: ${{ inputs.publish }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
