@@ -21,6 +21,7 @@ Delegora is a task management platform where people and agents collaborate on is
 | `packages/views/` | Shared web/desktop pages and business components. No store definitions, `next/*`, or `react-router-dom`; use `NavigationAdapter`, `useNavigation()`, and `<AppLink>`. Lint enforces the store rule outside tests (`packages/views/eslint.config.mjs`). |
 | `apps/web/` | Next.js routes/layouts and web-only UI. Framework APIs stay here; shared navigation adapters live in `apps/web/platform/`. |
 | `apps/desktop/` | Electron and desktop-only UI/state. Application navigation goes through `apps/desktop/src/renderer/src/platform/`. |
+| `apps/connect/` | Electron app that installs and configures the daemon and AI tools for people who do not run the CLI (Delegora Connect). Daemon actions go only through the `delegora` CLI it bundles; it has no work screens and imports nothing from workspace packages. |
 | `apps/mobile/` | Independent Expo/React Native client: owns UI, state, hooks, providers, i18n, build, and release. Shares core types and pure utilities, including platform-independent schemas; runtime imports use the pure module's own subpath, not a barrel that also re-exports hooks or stores (lint-enforced). |
 | `apps/docs/` | Fumadocs documentation site |
 | `catalog/` | Template content that changes often: skills, squads, agent instruction templates, workflows, starter company, agent packs, domains, with their translations. Source only; code is generated from it. See [catalog/README.md](catalog/README.md) |

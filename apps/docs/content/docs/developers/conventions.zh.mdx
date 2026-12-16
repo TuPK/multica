@@ -33,6 +33,7 @@ monorepo 的包边界是硬约束：
 | `packages/views` | `core/`、`ui/` | `next/*`、`react-router-dom`、store 定义 |
 | `apps/web/platform/` | `next/*` | 其他 app |
 | `apps/desktop/.../platform/` | `react-router-dom`、electron | 其他 app |
+| `apps/connect/` | 不依赖其他包 | `@delegora/core`、`@delegora/views`、`@delegora/ui`、Web 或桌面端代码 |
 | `apps/mobile/` | `@delegora/core` 的类型和纯函数，通过各模块自己的子路径导入 | Web/Desktop 的 React 页面、store 和平台实现，以及重新导出它们的 core barrel |
 
 包边界及其少数例外以根目录 `AGENTS.md` 为准，修改时两处同步。`packages/core` 这一行由 `packages/core/eslint.config.mjs` 通过 lint 强制，`packages/views` 的 store 规则由 `packages/views/eslint.config.mjs` 强制，mobile 对 core 的导入由 `apps/mobile/eslint.config.js` 强制。

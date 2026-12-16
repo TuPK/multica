@@ -35,6 +35,7 @@ O monorepo impõe fronteiras rígidas entre pacotes:
 | `packages/views` | `core/`, `ui/` | `next/*`, `react-router-dom`, definições de store |
 | `apps/web/platform/` | `next/*` | outros aplicativos |
 | `apps/desktop/.../platform/` | `react-router-dom`, electron | outros aplicativos |
+| `apps/connect/` | nenhum outro pacote | `@delegora/core`, `@delegora/views`, `@delegora/ui`, código web ou desktop |
 | `apps/mobile/` | tipos e funções puras de `@delegora/core`, por meio do subcaminho próprio de cada módulo | Páginas React de Web/Desktop, stores e implementações de plataforma, incluindo barrels do core que os reexportam |
 
 O `AGENTS.md` da raiz é a fonte para essas fronteiras e suas exceções restritas; altere ambos juntos. O lint impõe a linha de `packages/core` (`packages/core/eslint.config.mjs`), a regra de stores de `packages/views` (`packages/views/eslint.config.mjs`) e os imports do core no mobile (`apps/mobile/eslint.config.js`).
