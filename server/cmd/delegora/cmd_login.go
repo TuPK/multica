@@ -62,11 +62,15 @@ func init() {
 	loginCmd.Flags().Lookup("token").NoOptDefVal = tokenPromptSentinel
 	loginCmd.Flags().String(callbackHostFlag, "", callbackHostFlagHelp)
 	loginCmd.Flags().Bool("browser", false, "Sign in through a browser on this machine, with a local callback. By default login shows a code to enter on the web instead.")
+	loginCmd.Flags().String("output", "", "Output format. json prints sign-in events, one JSON object per line on stdout, and does not open a browser or set up workspaces.")
 }
 
 func runLogin(cmd *cobra.Command, args []string) error {
 	if err := requireHumanLocalCommand("login"); err != nil {
 		return err
+	}
+	if output, _ := cmd.Flags().GetString("output"); output != "" {
+		return runLoginWithOutput(cmd, args, output)
 	}
 	// Run the standard auth login flow.
 	if err := runAuthLogin(cmd, args); err != nil {
@@ -205,4 +209,24 @@ func waitForWorkspaceCreation(cmd *cobra.Command, client *cli.APIClient) ([]stru
 	}
 
 	return nil, fmt.Errorf("timed out waiting for workspace creation")
+}
+
+// runLoginWithOutput signs in for a program that reads the output. Only the
+// device-code flow is supported, and it stops after sign-in: the app then sets
+// up the machine itself.
+func runLoginWithOutput(cmd *cobra.Command, args []string, output string) error {
+	if output != "json" {
+		return fmt.Errorf("unsupported --output %q: use json", output)
+	}
+	if cmd.Flags().Changed("token") || cmd.Flags().Changed(callbackHostFlag) {
+		return fmt.Errorf("--output json signs in with a device code; drop --token and --callback-host")
+	}
+	if browser, _ := cmd.Flags().GetBool("browser"); browser {
+		return fmt.Errorf("--output json signs in with a device code; drop --browser")
+	}
+	if err := signInWithDeviceCode(cmd, true); err != nil {
+		emitLoginEvent(loginEvent{Event: "error", Message: err.Error()})
+		return err
+	}
+	return nil
 }

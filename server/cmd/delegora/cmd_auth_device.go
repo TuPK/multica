@@ -20,6 +20,13 @@ import (
 // until the code is approved, so no callback reaches this machine and the login
 // works over SSH.
 func runAuthLoginDevice(cmd *cobra.Command) error {
+	return signInWithDeviceCode(cmd, false)
+}
+
+// signInWithDeviceCode runs the device-code sign-in. With jsonEvents set it
+// reports progress as JSON events on stdout and never opens a browser, which
+// is how the Delegora Connect app drives it (see emitLoginEvent).
+func signInWithDeviceCode(cmd *cobra.Command, jsonEvents bool) error {
 	serverURL := resolveHumanServerURL(cmd)
 	appURL := resolveAppURL(cmd)
 
@@ -44,13 +51,17 @@ func runAuthLoginDevice(cmd *cobra.Command) error {
 
 	verifyURL := appURL + "/device"
 	completeURL := verifyURL + "?code=" + url.QueryEscape(start.UserCode)
-	fmt.Fprintf(os.Stderr, "To sign in, open this page in a browser on any device:\n  %s\nand enter this code:\n  %s\n\n", verifyURL, start.UserCode)
-	if !runningInSSHSession() {
-		if err := openBrowser(completeURL); err != nil {
-			fmt.Fprintln(os.Stderr, "Could not open the browser automatically; open the page above yourself.")
+	if jsonEvents {
+		emitLoginEvent(loginEvent{Event: "device_code", URL: completeURL, Code: start.UserCode, ExpiresIn: start.ExpiresIn})
+	} else {
+		fmt.Fprintf(os.Stderr, "To sign in, open this page in a browser on any device:\n  %s\nand enter this code:\n  %s\n\n", verifyURL, start.UserCode)
+		if !runningInSSHSession() {
+			if err := openBrowser(completeURL); err != nil {
+				fmt.Fprintln(os.Stderr, "Could not open the browser automatically; open the page above yourself.")
+			}
 		}
+		fmt.Fprintln(os.Stderr, "Waiting for approval...")
 	}
-	fmt.Fprintln(os.Stderr, "Waiting for approval...")
 
 	token, err := pollCLIDeviceToken(ctx, client, start.DeviceCode,
 		time.Duration(start.Interval)*time.Second, time.Duration(start.ExpiresIn)*time.Second)
@@ -77,8 +88,30 @@ func runAuthLoginDevice(cmd *cobra.Command) error {
 		return fmt.Errorf("failed to save config: %w", err)
 	}
 
+	if jsonEvents {
+		emitLoginEvent(loginEvent{Event: "signed_in", Name: me.Name, Email: me.Email})
+		return nil
+	}
 	fmt.Fprintf(os.Stderr, "Authenticated as %s (%s)\nToken saved to config.\n", me.Name, me.Email)
 	return nil
+}
+
+// loginEvent is one line of `delegora login --output json`. Fields are set
+// only for the events that carry them.
+type loginEvent struct {
+	Event     string `json:"event"`
+	URL       string `json:"url,omitempty"`
+	Code      string `json:"code,omitempty"`
+	ExpiresIn int    `json:"expires_in,omitempty"`
+	Name      string `json:"name,omitempty"`
+	Email     string `json:"email,omitempty"`
+	Message   string `json:"message,omitempty"`
+}
+
+// emitLoginEvent writes one event as a line on stdout. Nothing else is written
+// to stdout in JSON mode, so a reader can parse each line on its own.
+func emitLoginEvent(event loginEvent) {
+	_ = json.NewEncoder(os.Stdout).Encode(event)
 }
 
 // pollCLIDeviceToken polls the device login until the server approves it and
