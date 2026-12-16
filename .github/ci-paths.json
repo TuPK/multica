@@ -4,6 +4,8 @@
     "apps/web/**",
     "apps/desktop/**",
     "apps/connect/**",
+    "server/internal/daemon/config.go",
+    "server/pkg/agent/builtin_runtimes.go",
     "apps/collab/**",
     "packages/**",
     "catalog/**",

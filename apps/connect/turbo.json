@@ -1,0 +1,13 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        // tool-catalog.test.ts checks the catalog against the agent list the daemon probes.
+        "$TURBO_ROOT$/server/internal/daemon/config.go",
+        "$TURBO_ROOT$/server/pkg/agent/builtin_runtimes.go"
+      ]
+    }
+  }
+}
