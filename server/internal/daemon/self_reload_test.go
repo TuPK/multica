@@ -270,7 +270,7 @@ func TestAutoUpdateLoop_WatchesTheBinaryWhenAutoUpdateIsOff(t *testing.T) {
 	d, restartCalls := newSelfReloadTestDaemon(t, "0.3.7")
 	d.cfg.AutoUpdateEnabled = false
 	stubSelfVersion(t, "0.3.8", nil)
-	withStubRelease(t, &cli.GitHubRelease{TagName: "v9.9.9"}, errors.New("fetchLatestRelease must not be called"))
+	withStubRelease(t, &cli.GitHubRelease{TagName: "v9.9.9"}, nil)
 	d.runUpdateFn = func(string) (string, error) {
 		t.Fatal("runUpdateFn called with auto-update disabled")
 		return "", nil
@@ -340,7 +340,8 @@ func TestAutoUpdateLoop_SkipsBothHalvesForDesktop(t *testing.T) {
 // TestAutoUpdateLoop_ExitsWhenBothHalvesDisabled keeps the goroutine from
 // spinning a ticker nobody reads.
 func TestAutoUpdateLoop_ExitsWhenBothHalvesDisabled(t *testing.T) {
-	d, _ := newSelfReloadTestDaemon(t, "0.3.7")
+	// A dev build has no release check, and auto-reload is off: nothing to run.
+	d, _ := newSelfReloadTestDaemon(t, "v0.3.7-42-gabcdef0")
 	d.cfg.AutoUpdateEnabled = false
 	d.cfg.AutoReloadEnabled = false
 	probes := stubSelfVersion(t, "0.3.8", nil)

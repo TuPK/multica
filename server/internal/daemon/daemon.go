@@ -735,6 +735,10 @@ type Daemon struct {
 	// and cleared by trySelfReload, read by /health. Diagnostic only.
 	reloadPendingReason atomic.Pointer[string]
 
+	// waitingReleaseTag is the newer release the update check found while
+	// auto-update is off. The daemon reports it on /health and does not install it.
+	waitingReleaseTag atomic.Pointer[string]
+
 	// claimMu guards pauseClaims and claimsInFlight. It is held only for the
 	// microseconds it takes to make a decision; ClaimTask itself runs without
 	// the lock so a slow per-runtime claim cannot stall auto-update or any

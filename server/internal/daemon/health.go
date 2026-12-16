@@ -87,6 +87,11 @@ type HealthResponse struct {
 	// older consumers see no change. Diagnostic only: nothing keys off it.
 	ReloadPendingReason string            `json:"reload_pending_reason,omitempty"`
 	Workspaces          []healthWorkspace `json:"workspaces"`
+
+	// AutoUpdateEnabled mirrors the auto-update setting. When it is false, the
+	// daemon still checks and reports a newer release in UpdateAvailable.
+	AutoUpdateEnabled bool   `json:"auto_update_enabled"`
+	UpdateAvailable   string `json:"update_available,omitempty"`
 }
 
 type healthWorkspace struct {
@@ -402,6 +407,8 @@ func (d *Daemon) healthHandler(startedAt time.Time) http.HandlerFunc {
 
 			ReloadPendingReason: d.reloadPending(),
 			Workspaces:          wsList,
+			AutoUpdateEnabled:   d.cfg.AutoUpdateEnabled,
+			UpdateAvailable:     d.waitingRelease(),
 		}
 		if reporter, ok := d.repoCache.(interface{ Activity() repocache.Activity }); ok {
 			activity := reporter.Activity()

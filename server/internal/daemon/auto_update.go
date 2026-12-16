@@ -119,13 +119,15 @@ func (d *Daemon) autoUpdateLoop(ctx context.Context) {
 		return
 	}
 
-	pullEnabled := d.cfg.AutoUpdateEnabled
+	// A release build always checks for a newer release. With auto-update on the
+	// check installs it; with auto-update off the check only reports it (D14).
+	pullEnabled := true
 	switch {
-	case !pullEnabled:
-		d.logger.Info("auto-update: disabled")
 	case !isReleaseVersion(d.cfg.CLIVersion):
 		d.logger.Info("auto-update: skipped (not a release build)", "version", d.cfg.CLIVersion)
 		pullEnabled = false
+	case !d.cfg.AutoUpdateEnabled:
+		d.logger.Info("auto-update: disabled, newer releases are reported but not installed")
 	}
 	reloadEnabled := d.cfg.AutoReloadEnabled
 	if !reloadEnabled {
@@ -225,6 +227,13 @@ func (d *Daemon) tryAutoUpdate(ctx context.Context) {
 		return
 	}
 	if !isNewerVersion(release.TagName, d.cfg.CLIVersion) {
+		d.clearWaitingRelease()
+		return
+	}
+	d.setWaitingRelease(release.TagName)
+	if !d.cfg.AutoUpdateEnabled {
+		d.logger.Info("auto-update: newer release available, waiting for approval",
+			"current", d.cfg.CLIVersion, "target", release.TagName)
 		return
 	}
 
@@ -408,6 +417,24 @@ func (d *Daemon) trySelfReload(ctx context.Context) {
 	}
 	released = true
 	barrierReleased = true
+}
+
+// setWaitingRelease records a newer release found while auto-update is off.
+func (d *Daemon) setWaitingRelease(tag string) {
+	d.waitingReleaseTag.Store(&tag)
+}
+
+// clearWaitingRelease drops the note once the daemon is current again.
+func (d *Daemon) clearWaitingRelease() {
+	d.waitingReleaseTag.Store(nil)
+}
+
+// waitingRelease returns the release waiting for approval, empty when none.
+func (d *Daemon) waitingRelease() string {
+	if tag := d.waitingReleaseTag.Load(); tag != nil {
+		return *tag
+	}
+	return ""
 }
 
 // setReloadPending records that a delegora version change is confirmed but the

@@ -226,10 +226,6 @@ func TestAutoUpdateLoop_EarlyExits(t *testing.T) {
 		cfg  Config
 	}{
 		{
-			name: "disabled by config",
-			cfg:  Config{AutoUpdateEnabled: false, CLIVersion: "v0.1.13"},
-		},
-		{
 			name: "managed by desktop",
 			cfg:  Config{AutoUpdateEnabled: true, CLIVersion: "v0.1.13", LaunchedBy: "desktop"},
 		},
