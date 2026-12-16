@@ -119,63 +119,75 @@ export type CliRunner = (args: string[], options?: CliRunOptions) => Promise<Cli
  * rejecting, so callers decide what a failure means.
  */
 export function createCliRunner(cliPath: string, env: NodeJS.ProcessEnv): CliRunner {
-  return (args, options = {}) =>
-    new Promise<CliRun>((resolve) => {
-      let stdout = "";
-      let stderr = "";
-      let pending = "";
-      let child: ChildProcess;
-      try {
-        child = execFile(cliPath, args, { env, windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
-      } catch (error) {
-        resolve({ code: -1, stdout: "", stderr: String(error) });
-        return;
+  return (args, options) => runProcess(cliPath, args, env, options);
+}
+
+/**
+ * Runs `file` with `args` and no shell, the way createCliRunner does. `file`
+ * is a path, or a bare command name that the PATH in `env` resolves.
+ */
+export function runProcess(
+  file: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  options: CliRunOptions = {},
+): Promise<CliRun> {
+  return new Promise<CliRun>((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    let pending = "";
+    let child: ChildProcess;
+    try {
+      child = execFile(file, args, { env, windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+    } catch (error) {
+      resolve({ code: -1, stdout: "", stderr: String(error) });
+      return;
+    }
+
+    child.stdout?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk: string) => {
+      stdout += chunk;
+      if (!options.onLine) return;
+      pending += chunk;
+      let newline = pending.indexOf("\n");
+      while (newline !== -1) {
+        options.onLine(pending.slice(0, newline).replace(/\r$/, ""));
+        pending = pending.slice(newline + 1);
+        newline = pending.indexOf("\n");
       }
-
-      child.stdout?.setEncoding("utf8");
-      child.stdout?.on("data", (chunk: string) => {
-        stdout += chunk;
-        if (!options.onLine) return;
-        pending += chunk;
-        let newline = pending.indexOf("\n");
-        while (newline !== -1) {
-          options.onLine(pending.slice(0, newline).replace(/\r$/, ""));
-          pending = pending.slice(newline + 1);
-          newline = pending.indexOf("\n");
-        }
-      });
-      child.stderr?.setEncoding("utf8");
-      child.stderr?.on("data", (chunk: string) => {
-        stderr += chunk;
-      });
-
-      if (options.stdin !== undefined && child.stdin) {
-        child.stdin.end(options.stdin);
-      } else {
-        child.stdin?.end();
-      }
-
-      let settled = false;
-      const finish = (code: number) => {
-        if (settled) return;
-        settled = true;
-        options.signal?.removeEventListener("abort", onAbort);
-        if (pending && options.onLine) options.onLine(pending);
-        resolve({ code, stdout, stderr });
-      };
-      // An abort answers at once. A child can leave a grandchild holding its
-      // stdout open, and 'close' would then wait for that grandchild too.
-      const onAbort = () => {
-        child.kill();
-        finish(-1);
-      };
-      if (options.signal?.aborted) onAbort();
-      options.signal?.addEventListener("abort", onAbort, { once: true });
-
-      child.on("close", (code) => finish(code ?? -1));
-      child.on("error", (error) => {
-        stderr += String(error);
-        finish(-1);
-      });
     });
+    child.stderr?.setEncoding("utf8");
+    child.stderr?.on("data", (chunk: string) => {
+      stderr += chunk;
+    });
+
+    if (options.stdin !== undefined && child.stdin) {
+      child.stdin.end(options.stdin);
+    } else {
+      child.stdin?.end();
+    }
+
+    let settled = false;
+    const finish = (code: number) => {
+      if (settled) return;
+      settled = true;
+      options.signal?.removeEventListener("abort", onAbort);
+      if (pending && options.onLine) options.onLine(pending);
+      resolve({ code, stdout, stderr });
+    };
+    // An abort answers at once. A child can leave a grandchild holding its
+    // stdout open, and 'close' would then wait for that grandchild too.
+    const onAbort = () => {
+      child.kill();
+      finish(-1);
+    };
+    if (options.signal?.aborted) onAbort();
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+
+    child.on("close", (code) => finish(code ?? -1));
+    child.on("error", (error) => {
+      stderr += String(error);
+      finish(-1);
+    });
+  });
 }
