@@ -105,12 +105,10 @@ Retry.`);
   it("renders video embeds and community links as links", async () => {
     const markdown = await exportPage(`<VideoEmbed provider="bilibili" id="BV1cv7Y6gEg7" title="Intro" />
 
-<CommunityLinks discordDescription="Chat." githubDescription="Code." xDescription="News." />
+<CommunityLinks xDescription="News." />
 `);
     expect(markdown).toBe(`[Video: Intro](https://www.bilibili.com/video/BV1cv7Y6gEg7/)
 
-- [Discord](https://discord.gg/W8gYBn226t): Chat.
-- [GitHub](https://github.com/multica-ai/multica): Code.
 - [X](https://x.com/DelegoraAI): News.`);
   });
 

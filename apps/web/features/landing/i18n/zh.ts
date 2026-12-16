@@ -1,4 +1,3 @@
-import { githubUrl, discordUrl } from "../components/shared";
 import type { LandingDict } from "./types";
 import { zhSiteCopy } from "./site-zh";
 
@@ -78,8 +77,6 @@ export function createZhDict(): LandingDict {
       contacts: [
         { label: "商业授权与合作", linkLabel: "联系销售", href: "/contact-sales" },
         { label: "授权规则", linkLabel: "许可协议", href: "/licensing" },
-        { label: "社区与支持", linkLabel: "Discord", href: discordUrl },
-        { label: "源代码与问题反馈", linkLabel: "GitHub", href: githubUrl },
       ],
     },
   },
@@ -87,7 +84,7 @@ export function createZhDict(): LandingDict {
   licensing: {
     title: "许可协议",
     intro: [
-      "Delegora 采用 [Delegora License](https://github.com/multica-ai/multica/blob/main/LICENSE) 发布：在 Apache License 2.0 的基础上附加了几项条件。源代码公开，在你自己的组织内部使用 Delegora 是免费的，包括为整个团队自托管。",
+      "Delegora 采用 Delegora License 发布：在 Apache License 2.0 的基础上附加了几项条件。源代码公开，在你自己的组织内部使用 Delegora 是免费的，包括为整个团队自托管。",
       "最主要的附加条件针对托管使用：把 Delegora 提供给组织外部的人使用，需要商业授权。这一页用大家最常问的问题，说明这条线划在哪里。这是一份通俗说明，不构成法律意见；如与 LICENSE 原文不一致，以 LICENSE 为准。",
     ],
     rule: {
@@ -156,7 +153,7 @@ export function createZhDict(): LandingDict {
       {
         heading: "获取商业授权",
         paragraphs: [
-          "通过[联系销售](/contact-sales)告诉我们你的使用场景，我们会在三个工作日内回复。不确定自己的情况是否需要授权？可以在 [Discord](" + discordUrl + ") 上问我们，也可以通过同一个表单咨询。",
+          "通过[联系销售](/contact-sales)告诉我们你的使用场景，我们会在三个工作日内回复。不确定自己的情况是否需要授权？可以通过同一个表单咨询。",
         ],
       },
     ],

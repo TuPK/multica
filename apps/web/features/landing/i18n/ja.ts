@@ -1,4 +1,3 @@
-import { githubUrl, discordUrl } from "../components/shared";
 import { createEnDict } from "./en";
 import type { LandingDict } from "./types";
 import { jaSiteCopy } from "./site-ja";
@@ -3811,15 +3810,13 @@ export function createJaDict(): LandingDict {
         contacts: [
           { label: "商用ライセンス・営業", linkLabel: "営業に相談", href: "/contact-sales" },
           { label: "ライセンスの考え方", linkLabel: "ライセンス FAQ", href: "/licensing" },
-          { label: "コミュニティ・サポート", linkLabel: "Discord", href: discordUrl },
-          { label: "ソースコード・Issue", linkLabel: "GitHub", href: githubUrl },
         ],
       },
     },
     licensing: {
       title: "ライセンス",
       intro: [
-        "Delegora は [Delegora License](https://github.com/multica-ai/multica/blob/main/LICENSE) のもとで公開されています。Apache License 2.0 に、いくつかの追加条件を加えたライセンスです。ソースコードは公開されており、自社の組織内で Delegora を使うのは無料です。チーム全体のためにセルフホストする場合も同様です。",
+        "Delegora は Delegora License のもとで公開されています。Apache License 2.0 に、いくつかの追加条件を加えたライセンスです。ソースコードは公開されており、自社の組織内で Delegora を使うのは無料です。チーム全体のためにセルフホストする場合も同様です。",
         "主な追加条件は、ホスティングでの利用に関するものです。組織外の人に Delegora を提供するには、商用ライセンスが必要です。このページでは、よくいただく質問をもとに、その線引きを説明します。これはわかりやすさを優先した案内であり、法的助言ではありません。LICENSE 本文と内容が異なる場合は、LICENSE が優先されます。",
       ],
       rule: {
@@ -3888,7 +3885,7 @@ export function createJaDict(): LandingDict {
         {
           heading: "商用ライセンスの取得",
           paragraphs: [
-            "[営業に相談](/contact-sales)からユースケースをお知らせください。3営業日以内にご連絡します。ライセンスが必要かどうかわからない場合は、[Discord](" + discordUrl + ") または同じフォームからお気軽にお尋ねください。",
+            "[営業に相談](/contact-sales)からユースケースをお知らせください。3営業日以内にご連絡します。ライセンスが必要かどうかわからない場合は、同じフォームからお気軽にお尋ねください。",
           ],
         },
       ],

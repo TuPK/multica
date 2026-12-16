@@ -1,5 +1,4 @@
 import { parseInlineLinks } from "./components/inline-links";
-import { githubUrl } from "./components/shared";
 import { createEnDict } from "./i18n/en";
 import type { LandingDict, MetaPage } from "./i18n/types";
 import { isLiveRoute, siteRoutes } from "./site/sitemap";
@@ -70,7 +69,6 @@ export function buildLlmsTxt(
     `- [Docs index](${DOCS_URL}/llms.txt): Every documentation page, as Markdown.`,
     `- [Full documentation](${DOCS_URL}/llms-full.txt): All English docs in one Markdown file.`,
     `- [Supported AI coding tools](${DOCS_URL}/providers.md): The coding tools Delegora runs and what each supports.`,
-    `- [Source code](${githubUrl}): The public repository.`,
     "",
     "## FAQ",
     "",

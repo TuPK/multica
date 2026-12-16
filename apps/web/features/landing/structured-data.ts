@@ -1,5 +1,5 @@
 import { parseInlineLinks } from "./components/inline-links";
-import { discordUrl, githubUrl, twitterUrl } from "./components/shared";
+import { twitterUrl } from "./components/shared";
 import type { LandingDict } from "./i18n/types";
 
 export const SITE_ORIGIN = "https://delegora.io.vn";
@@ -12,7 +12,7 @@ export const siteJsonLd = {
       "@type": "Organization",
       name: "Delegora",
       url: SITE_ORIGIN,
-      sameAs: [githubUrl, twitterUrl, discordUrl],
+      sameAs: [twitterUrl],
     },
     {
       "@type": "SoftwareApplication",

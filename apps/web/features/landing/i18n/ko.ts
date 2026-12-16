@@ -1,4 +1,3 @@
-import { githubUrl, discordUrl } from "../components/shared";
 import { createEnDict } from "./en";
 import type { LandingDict } from "./types";
 import { koSiteCopy } from "./site-ko";
@@ -3832,15 +3831,13 @@ export function createKoDict(): LandingDict {
         contacts: [
           { label: "상용 라이선스 및 영업", linkLabel: "영업팀 문의", href: "/contact-sales" },
           { label: "라이선스 안내", linkLabel: "라이선스 FAQ", href: "/licensing" },
-          { label: "커뮤니티 및 지원", linkLabel: "Discord", href: discordUrl },
-          { label: "소스 코드 및 이슈", linkLabel: "GitHub", href: githubUrl },
         ],
       },
     },
     licensing: {
       title: "라이선스",
       intro: [
-        "Delegora는 [Delegora License](https://github.com/multica-ai/multica/blob/main/LICENSE)로 배포됩니다. Apache License 2.0에 몇 가지 추가 조건을 더한 라이선스입니다. 소스 코드는 공개되어 있으며, 조직 내부에서 Delegora를 사용하는 것은 무료입니다. 팀 전체를 위해 셀프 호스팅하는 경우도 마찬가지입니다.",
+        "Delegora는 Delegora License로 배포됩니다. Apache License 2.0에 몇 가지 추가 조건을 더한 라이선스입니다. 소스 코드는 공개되어 있으며, 조직 내부에서 Delegora를 사용하는 것은 무료입니다. 팀 전체를 위해 셀프 호스팅하는 경우도 마찬가지입니다.",
         "가장 중요한 추가 조건은 호스팅 방식의 이용에 관한 것입니다. 조직 외부 사람들에게 Delegora를 제공하려면 상용 라이선스가 필요합니다. 이 페이지에서는 자주 받는 질문을 바탕으로 그 기준을 설명합니다. 이해를 돕기 위한 안내일 뿐 법률 자문이 아니며, LICENSE 원문과 다른 부분이 있다면 LICENSE가 우선합니다.",
       ],
       rule: {
@@ -3909,7 +3906,7 @@ export function createKoDict(): LandingDict {
         {
           heading: "상용 라이선스 받기",
           paragraphs: [
-            "[영업팀 문의](/contact-sales)로 사용 사례를 알려 주시면 영업일 기준 3일 이내에 답변드립니다. 라이선스가 필요한지 잘 모르겠다면 [Discord](" + discordUrl + ")나 같은 양식으로 편하게 물어보세요.",
+            "[영업팀 문의](/contact-sales)로 사용 사례를 알려 주시면 영업일 기준 3일 이내에 답변드립니다. 라이선스가 필요한지 잘 모르겠다면 같은 양식으로 편하게 물어보세요.",
           ],
         },
       ],

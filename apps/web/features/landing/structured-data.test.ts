@@ -7,11 +7,7 @@ describe("siteJsonLd", () => {
   it("lists every platform and official profile", () => {
     const [organization, app] = siteJsonLd["@graph"];
     expect(app).toMatchObject({ operatingSystem: "Web, macOS, Windows, Linux, iOS" });
-    expect(organization?.sameAs).toEqual([
-      "https://github.com/multica-ai/multica",
-      "https://x.com/DelegoraAI",
-      "https://discord.gg/W8gYBn226t",
-    ]);
+    expect(organization?.sameAs).toEqual(["https://x.com/DelegoraAI"]);
   });
 });
 

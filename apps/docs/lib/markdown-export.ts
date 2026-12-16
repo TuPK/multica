@@ -99,8 +99,6 @@ const MARKDOWN_RENDERERS: Record<
   CommunityLinks: ({ attributes }) =>
     block(
       [
-        `- [Discord](https://discord.gg/W8gYBn226t): ${attributeText(attributes.discordDescription)}`,
-        `- [GitHub](https://github.com/multica-ai/multica): ${attributeText(attributes.githubDescription)}`,
         `- [X](https://x.com/DelegoraAI): ${attributeText(attributes.xDescription)}`,
       ].join("\n"),
     ),

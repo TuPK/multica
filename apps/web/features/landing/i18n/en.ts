@@ -1,4 +1,3 @@
-import { githubUrl, discordUrl } from "../components/shared";
 import type { LandingDict } from "./types";
 import { enSiteCopy } from "./site-en";
 
@@ -87,8 +86,6 @@ export function createEnDict(): LandingDict {
           linkLabel: "Licensing FAQ",
           href: "/licensing",
         },
-        { label: "Community & support", linkLabel: "Discord", href: discordUrl },
-        { label: "Source code & issues", linkLabel: "GitHub", href: githubUrl },
       ],
     },
   },
@@ -96,7 +93,7 @@ export function createEnDict(): LandingDict {
   licensing: {
     title: "Licensing",
     intro: [
-      "Delegora is released under the [Delegora License](https://github.com/multica-ai/multica/blob/main/LICENSE): the Apache License 2.0 with a few additional conditions. The source code is public, and using Delegora inside your own organization is free, including self-hosting it for your whole team.",
+      "Delegora is released under the Delegora License: the Apache License 2.0 with a few additional conditions. The source code is public, and using Delegora inside your own organization is free, including self-hosting it for your whole team.",
       "The main additional condition covers hosted use: offering Delegora to people outside your organization requires a commercial license. This page shows where that line falls, using the questions we hear most often. It is a plain-language guide, not legal advice. If anything here differs from the LICENSE, the LICENSE controls.",
     ],
     rule: {
@@ -173,7 +170,7 @@ export function createEnDict(): LandingDict {
       {
         heading: "Getting a commercial license",
         paragraphs: [
-          "Tell us about your use case through [Contact Sales](/contact-sales) and we\u2019ll get back to you within three business days. Not sure whether your setup needs a license? Ask us on [Discord](" + discordUrl + ") or through the same form.",
+          "Tell us about your use case through [Contact Sales](/contact-sales) and we\u2019ll get back to you within three business days. Not sure whether your setup needs a license? Ask us through the same form.",
         ],
       },
     ],

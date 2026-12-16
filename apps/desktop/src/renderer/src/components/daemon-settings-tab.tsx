@@ -175,9 +175,7 @@ export function DaemonSettingsTab() {
               variant="outline"
               size="sm"
               onClick={() =>
-                window.desktopAPI.openExternal(
-                  "https://github.com/multica-ai/multica#cli-installation",
-                )
+                window.desktopAPI.openExternal("https://delegora.io.vn/#tai-client")
               }
             >
               {t(($) => $.desktop.daemon.installation_guide)}

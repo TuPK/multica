@@ -6,22 +6,13 @@ import { Globe } from "@delegora/ui/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { cn } from "@delegora/ui/lib/utils";
 import { docsHrefForLocale, localeLabels, locales, useLocale, type Locale } from "../i18n";
-import {
-  DiscordMark,
-  GitHubMark,
-  XMark,
-  discordUrl,
-  githubUrl,
-  twitterUrl,
-} from "../components/shared";
+import { XMark, twitterUrl } from "../components/shared";
 import { DelegoraWordmark } from "@delegora/ui/components/common/delegora-wordmark";
 import { FooterWordmark } from "./footer-wordmark";
 import { Container, SiteTextLink, focusRing } from "./primitives";
 import { buildFooterGroups } from "./sitemap";
 
 const SOCIAL_LINKS = [
-  { label: "GitHub", href: githubUrl, Mark: GitHubMark },
-  { label: "Discord", href: discordUrl, Mark: DiscordMark },
   { label: "X", href: twitterUrl, Mark: XMark },
 ];
 
