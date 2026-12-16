@@ -450,6 +450,12 @@ export const en: Dict = {
     ],
   },
   daemonClient: {
+    connect: {
+      button: "Download Delegora Connect",
+      subtitle: "A setup app for this computer. It installs the AI tools you choose and keeps Delegora running in the background.",
+      unsignedMac: "This version is not yet signed by Apple. If macOS blocks it, open System Settings → Privacy & Security and choose Open Anyway.",
+      unsignedWin: "Windows may show a warning. Choose More info, then Run anyway.",
+    },
     tag: "For technical users",
     h2: "Install the client on your machine, and that machine becomes where your agents work.",
     p: "The client runs agents on your machine and keeps it connected to Delegora. Choose your operating system and paste one command into a terminal. The command downloads the client, checks the file and installs it. Then the client opens the sign-in step that connects this machine to Delegora.",

@@ -40,6 +40,11 @@ const platforms = [
 
 <section id="tai-client">
   <div class="wrap">
+    <div class="connect-download rv" id="connect-download" hidden>
+      <a class="btn btn-primary" id="connect-download-link" href="https://delegora.io.vn/downloads/app/">{t.connect.button}</a>
+      <p class="client-where">{t.connect.subtitle}</p>
+      <p class="client-note" id="connect-download-note" data-mac={t.connect.unsignedMac} data-win={t.connect.unsignedWin} hidden></p>
+    </div>
     <div class="sec-head rv">
       <div class="tag">{t.tag}</div>
       <h2 style="margin-top:18px">{t.h2}</h2>
@@ -104,6 +109,39 @@ const platforms = [
 </section>
 
 <script>
+  // Delegora Connect button. It appears only when the release file lists an installer for this
+  // computer. Otherwise the block stays hidden and the command-line steps below are the way in.
+  // The same file names and platform rules as apps/connect/scripts/package.mjs and the web app.
+  const connectBox = document.getElementById("connect-download");
+  const connectLink = document.getElementById("connect-download-link");
+  const connectNote = document.getElementById("connect-download-note");
+  const downloadsUrl = "https://delegora.io.vn/downloads/app";
+  const agent = navigator.userAgent;
+  let target: { os: string; arch: string } | null = null;
+  if (/Android|iPhone|iPad|iPod/.test(agent)) target = null;
+  else if (/Windows/.test(agent)) target = { os: "win", arch: "x64" };
+  else if (/Macintosh|Mac OS X/.test(agent)) target = { os: "mac", arch: "arm64" };
+  else if (/Linux|X11/.test(agent)) target = { os: "linux", arch: "x64" };
+  if (connectBox && connectLink && connectNote && target) {
+    const wanted = target;
+    fetch(`${downloadsUrl}/release.json`, { headers: { Accept: "application/json" } })
+      .then((resp) => (resp.ok ? resp.json() : null))
+      .then((release: { platforms?: { os?: string; arch?: string; primary?: string | null; signed?: boolean }[] } | null) => {
+        const platform = release?.platforms?.find((p) => p.os === wanted.os && p.arch === wanted.arch);
+        const file = typeof platform?.primary === "string" ? platform.primary : "";
+        if (!platform || !file || /[/\\]|\.\./.test(file)) return;
+        (connectLink as HTMLAnchorElement).href = `${downloadsUrl}/${file}`;
+        if (platform.signed !== true && wanted.os !== "linux") {
+          connectNote.textContent = wanted.os === "mac" ? connectNote.dataset.mac ?? "" : connectNote.dataset.win ?? "";
+          connectNote.hidden = false;
+        }
+        connectBox.hidden = false;
+      })
+      .catch(() => {
+        // Unreadable release file: the button stays hidden.
+      });
+  }
+
   // Copy buttons. Without the Clipboard API the button is hidden and the command stays selectable.
   const copyButtons = document.querySelectorAll<HTMLButtonElement>("#tai-client [data-copy]");
   for (const button of copyButtons) {

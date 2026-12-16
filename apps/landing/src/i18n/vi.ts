@@ -448,6 +448,12 @@ export const vi = {
     ],
   },
   daemonClient: {
+    connect: {
+      button: "Tải Delegora Connect",
+      subtitle: "Ứng dụng thiết lập cho máy này. Ứng dụng cài các công cụ AI bạn chọn và giữ Delegora chạy nền.",
+      unsignedMac: "Bản này chưa được Apple ký. Nếu macOS chặn, hãy mở Cài đặt hệ thống → Quyền riêng tư và bảo mật, rồi chọn Vẫn mở.",
+      unsignedWin: "Windows có thể hiện cảnh báo. Chọn Thêm thông tin, rồi chọn Vẫn chạy.",
+    },
     tag: "Dành cho người dùng kỹ thuật",
     h2: "Cài client lên máy, máy đó trở thành nơi agent làm việc.",
     p: "Client chạy agent trên máy của bạn và giữ kết nối với Delegora. Chọn hệ điều hành, dán một lệnh vào terminal. Lệnh tải client, kiểm tra file rồi cài. Sau đó client mở bước đăng nhập để nối máy với Delegora.",

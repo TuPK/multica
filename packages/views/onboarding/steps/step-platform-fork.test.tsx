@@ -1,6 +1,6 @@
 import { api } from "@delegora/core/api";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AgentRuntime } from "@delegora/core/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
     setSelectedId: vi.fn<(id: string) => void>(),
     hasRuntimes: false,
   },
+  connectDownload: null as ConnectDownload | null,
 }));
 
 // Swap out the runtime picker so tests can drive runtimes / selection
@@ -32,6 +33,14 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../components/use-runtime-picker", () => ({
   useRuntimePicker: () => mocks.pickerState,
 }));
+
+// The installer for this computer comes from the release file on the download server.
+vi.mock("@delegora/core/runtimes", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@delegora/core/runtimes")>()),
+  useConnectDownload: () => mocks.connectDownload,
+}));
+
+import type { ConnectDownload } from "@delegora/core/runtimes";
 
 import { StepPlatformFork } from "./step-platform-fork";
 
@@ -54,28 +63,37 @@ function makeRuntime(overrides: Partial<AgentRuntime> = {}): AgentRuntime {
   } as unknown as AgentRuntime;
 }
 
+function forkTree(
+  onNext: (runtime: AgentRuntime | null, model?: string) => void,
+  overrides: Partial<React.ComponentProps<typeof StepPlatformFork>> = {},
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
+  // The CLI dialog now renders the shared runtime+model chooser, and the model
+  // dropdown queries the runtime's model list.
+  return (
+    <QueryClientProvider client={qc}>
+      <I18nProvider locale="en" resources={TEST_RESOURCES}>
+        <StepPlatformFork
+          wsId="ws_test"
+          onNext={onNext}
+          cliInstructions={<div data-testid="cli-instructions">install me</div>}
+          {...overrides}
+        />
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}
+
 function renderFork(
   overrides: Partial<React.ComponentProps<typeof StepPlatformFork>> = {},
 ) {
   const onNext = vi.fn();
-  // The CLI dialog now renders the shared runtime+model chooser, and the model
-  // dropdown queries the runtime's model list.
-  const qc = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  render(
-    <QueryClientProvider client={qc}>
-    <I18nProvider locale="en" resources={TEST_RESOURCES}>
-      <StepPlatformFork
-        wsId="ws_test"
-        onNext={onNext}
-        cliInstructions={<div data-testid="cli-instructions">install me</div>}
-        {...overrides}
-      />
-    </I18nProvider>
-    </QueryClientProvider>,
-  );
-  return { onNext };
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(forkTree(onNext, overrides, qc));
+  return {
+    onNext,
+    rerenderFork: () => view.rerender(forkTree(onNext, overrides, qc)),
+  };
 }
 
 function resetPicker(patch: Partial<typeof mocks.pickerState> = {}) {
@@ -116,6 +134,7 @@ describe("StepPlatformFork", () => {
   beforeEach(() => {
     configStore.getState().setDaemonConfig({ daemonSetupTarget: "cloud" });
     resetPicker();
+    mocks.connectDownload = null;
     vi.restoreAllMocks();
   });
 
@@ -161,6 +180,12 @@ describe("StepPlatformFork", () => {
   });
 
   it("renders the three fork options at rest", () => {
+    mocks.connectDownload = {
+      os: "linux",
+      arch: "x64",
+      url: "https://delegora.io.vn/downloads/app/delegora-connect-1.261216.70-x64.AppImage",
+      signed: false,
+    };
     renderFork();
     expect(screen.getByText(/^use this computer$/i)).toBeInTheDocument();
     expect(screen.getByText(/^connect from the terminal$/i)).toBeInTheDocument();
@@ -197,29 +222,79 @@ describe("StepPlatformFork", () => {
     expect(onNext).toHaveBeenCalledWith(null);
   });
 
-  it("opens the download page and claims nothing about the outcome", async () => {
+  it("opens this computer's installer and claims nothing about the outcome", async () => {
     // mockReturnValue(null) is the honest simulation: with `noopener`,
     // window.open returns null by spec whether the tab opened or a popup
     // blocker ate it. The card used to flip to "Opened in a new tab." on
     // this exact path, which it had no way to know.
+    const url = "https://delegora.io.vn/downloads/app/delegora-connect-1.261216.70-x64.AppImage";
+    mocks.connectDownload = { os: "linux", arch: "x64", url, signed: true };
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
     const user = userEvent.setup();
     renderFork();
 
     await user.click(screen.getByText(/^use this computer$/i));
 
-    // Routes to the new /download page (not GitHub releases) so the
-    // user lands on the OS auto-detect surface.
-    expect(openSpy).toHaveBeenCalledWith(
-      "/download",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    expect(openSpy).toHaveBeenCalledWith(url, "_blank", "noopener,noreferrer");
     // The card states its intent up front and does not change afterwards, so
     // there is no post-click claim to be wrong and no stuck "Opening…" state.
     expect(screen.getByText(/^use this computer$/i)).toBeInTheDocument();
     expect(screen.queryByText(/opening the download page/i)).toBeNull();
     expect(screen.queryByText(/opened in a new tab/i)).toBeNull();
+  });
+
+  it("hides the download card and keeps the terminal steps when no installer is listed", () => {
+    renderFork();
+
+    expect(screen.queryByText(/^use this computer$/i)).toBeNull();
+    expect(screen.getByRole("button", { name: /show steps/i })).toBeInTheDocument();
+  });
+
+  it("warns before the macOS installer opens when it is not signed", () => {
+    mocks.connectDownload = {
+      os: "mac",
+      arch: "arm64",
+      url: "https://delegora.io.vn/downloads/app/delegora-connect-1.261216.70-arm64.dmg",
+      signed: false,
+    };
+    renderFork();
+
+    expect(screen.getByText(/not yet signed by apple/i)).toBeInTheDocument();
+  });
+
+  it("shows no warning for a signed Windows installer", () => {
+    mocks.connectDownload = {
+      os: "win",
+      arch: "x64",
+      url: "https://delegora.io.vn/downloads/app/delegora-connect-1.261216.70-x64.exe",
+      signed: true,
+    };
+    renderFork();
+
+    expect(screen.queryByText(/run anyway/i)).toBeNull();
+  });
+
+  it("waits after the download opens and advances when a new computer connects", async () => {
+    mocks.connectDownload = {
+      os: "linux",
+      arch: "x64",
+      url: "https://delegora.io.vn/downloads/app/delegora-connect-1.261216.70-x64.AppImage",
+      signed: false,
+    };
+    vi.spyOn(window, "open").mockReturnValue(null);
+    const user = userEvent.setup();
+    const { onNext, rerenderFork } = renderFork();
+
+    await user.click(screen.getByText(/^use this computer$/i));
+    expect(screen.getByText(/waiting for your computer/i)).toBeInTheDocument();
+    expect(onNext).not.toHaveBeenCalled();
+
+    const connected = makeRuntime({ id: "rt_new" });
+    resetPicker({ runtimes: [connected], selected: connected, selectedId: connected.id, hasRuntimes: true });
+    rerenderFork();
+
+    await waitFor(() => expect(onNext).toHaveBeenCalledWith(connected));
+    expect(onNext).toHaveBeenCalledTimes(1);
   });
 
   it("CLI dialog: opens with instructions + 'waiting' and a disabled Connect button", async () => {

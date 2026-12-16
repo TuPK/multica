@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Download, Loader2 } from "@delegora/ui/icons";
 import { Button } from "@delegora/ui/components/ui/button";
 import {
@@ -14,6 +14,7 @@ import { cn } from "@delegora/ui/lib/utils";
 import type { AgentRuntime } from "@delegora/core/types";
 import {
   runtimeDisplayLabel,
+  useConnectDownload,
   useDaemonSetupCommands,
 } from "@delegora/core/runtimes";
 import {
@@ -51,12 +52,6 @@ import { useT } from "../../i18n";
 
 type DialogState = "cli" | null;
 
-// Single canonical download destination — the /download page owns
-// OS + arch detection, the All-Platforms matrix, release-note links,
-// and the CLI / Cloud alternates. Kept in sync with landing-hero.tsx
-// and landing footer nav, both of which target the same path.
-const DOWNLOAD_PAGE_URL = "/download";
-
 export function StepPlatformFork({
   wsId,
   wsSlug,
@@ -80,15 +75,40 @@ export function StepPlatformFork({
   const [model, setModel] = useState("");
 
   const picker = useRuntimePicker(wsId, wsSlug);
+  const download = useConnectDownload();
 
-  const pickDesktop = () => {
+  // Runtimes already registered when the installer was opened. A runtime that
+  // appears after that is this computer, so the step advances on it.
+  const [runtimesBeforeDownload, setRuntimesBeforeDownload] = useState<number | null>(null);
+  const advancing = useRef(false);
+
+  useEffect(() => {
+    if (runtimesBeforeDownload === null || advancing.current || !picker.selected) return;
+    if (picker.runtimes.length <= runtimesBeforeDownload) return;
+    advancing.current = true;
+    Promise.resolve(onNext(picker.selected)).catch(() => {
+      advancing.current = false;
+    });
+  }, [runtimesBeforeDownload, picker.runtimes.length, picker.selected, onNext]);
+
+  const pickDesktop = (url: string) => {
     // No post-click state. `noopener` makes window.open return null by spec
     // whether it opened or was blocked, so this cannot know which happened —
     // and the copy it used to flip to ("Opened in a new tab.") was a claim we
     // had no way to stand behind. The card states the intent up front
     // instead, which is true either way.
-    window.open(DOWNLOAD_PAGE_URL, "_blank", "noopener,noreferrer");
+    setRuntimesBeforeDownload(picker.runtimes.length);
+    window.open(url, "_blank", "noopener,noreferrer");
   };
+
+  const unsignedNotice =
+    download && !download.signed
+      ? download.os === "mac"
+        ? t(($) => $.step_platform.download_unsigned_mac)
+        : download.os === "win"
+          ? t(($) => $.step_platform.download_unsigned_win)
+          : null
+      : null;
 
   const handleOpenCli = () => {
     setDialog("cli");
@@ -129,7 +149,27 @@ export function StepPlatformFork({
         />
 
         <div className="flex flex-col gap-2">
-          <ForkPrimary onClick={pickDesktop} />
+          {download && (
+            <div className="flex flex-col gap-2">
+              <ForkPrimary onClick={() => pickDesktop(download.url)} />
+              {unsignedNotice && (
+                <p className="px-1 text-caption leading-[1.55] text-muted-foreground">
+                  {unsignedNotice}
+                </p>
+              )}
+              {runtimesBeforeDownload !== null && (
+                <div className="flex items-center gap-2 px-1 text-body">
+                  <span
+                    aria-hidden
+                    className="inline-block size-2 shrink-0 rounded-full bg-success animate-pulse"
+                  />
+                  <span className="text-foreground">
+                    {t(($) => $.step_platform.live_listening)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
           <ForkAlt
             title={t(($) => $.step_platform.cli_title)}
