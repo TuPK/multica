@@ -3,6 +3,7 @@
     ".github/actions/frontend-quality/**",
     "apps/web/**",
     "apps/desktop/**",
+    "apps/connect/**",
     "apps/collab/**",
     "packages/**",
     "catalog/**",

@@ -1,0 +1,7 @@
+node_modules
+out
+dist
+# The CLI binaries packaged into the app (scripts/bundle-cli.mjs)
+resources/cli/
+.eslintcache
+*.log*

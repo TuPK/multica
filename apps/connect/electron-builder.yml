@@ -1,0 +1,17 @@
+appId: ai.delegora.connect
+productName: Delegora Connect
+directories:
+  buildResources: build
+files:
+  - "!**/.vscode/*"
+  - "!src/*"
+  - "!electron.vite.config.*"
+  - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,eslint.config.mjs,vitest.config.ts}"
+  - "!test/**"
+extraResources:
+  - from: resources/cli
+    to: cli
+  - from: ../../LICENSE
+    to: LICENSE
+asarUnpack:
+  - resources/**
