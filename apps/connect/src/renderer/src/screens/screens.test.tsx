@@ -98,10 +98,10 @@ describe("ToolsScreen", () => {
     render(<ToolsScreen t={t} state={stateWith()} />);
 
     fireEvent.click(screen.getByText("Other"));
-    const droid = screen.getByText("Factory Droid").closest(".row") as HTMLElement;
-    fireEvent.click(within(droid).getByRole("button", { name: "View guide" }));
+    const opencode = screen.getByText("OpenCode").closest(".row") as HTMLElement;
+    fireEvent.click(within(opencode).getByRole("button", { name: "View guide" }));
 
-    expect(connect.openExternal).toHaveBeenCalledWith("https://docs.factory.ai/cli/getting-started/quickstart");
+    expect(connect.openExternal).toHaveBeenCalledWith("https://opencode.ai/docs");
   });
 });
 

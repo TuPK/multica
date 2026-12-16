@@ -1,6 +1,6 @@
 # Giai đoạn 5: Delegora Connect, ứng dụng cài và cấu hình daemon
 
-Trạng thái: thiết kế đã chốt (2026-12-16); chưa có mã.
+Trạng thái: thiết kế đã chốt (2026-12-16); mã đã có trên main (giai đoạn 1–5). Chưa kiểm thử trên máy sạch Windows, macOS, Linux (plan-phase5.md, Task 15); chưa publish /downloads/app/.
 Nền: [spec-phase4.md](spec-phase4.md) (giao diện đơn giản, đội mẫu, banner kết nối máy). Kế hoạch: [plan-phase5.md](plan-phase5.md).
 
 ## 1. Mục đích

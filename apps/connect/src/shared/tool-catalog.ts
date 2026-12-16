@@ -34,6 +34,8 @@ export const INSTALL_HOSTS: readonly string[] = [
   "chatgpt.com",
   "antigravity.google",
   "cli.kiro.dev",
+  "app.factory.ai",
+  "gh.io",
 ];
 
 const sh = (url: string): InstallStep => ({ url, shell: "sh" });
@@ -76,8 +78,9 @@ const FEATURED: Tool[] = [
     name: "Antigravity",
     featured: true,
     install: {
-      darwin: sh("https://antigravity.google/cli/install.sh"),
-      linux: sh("https://antigravity.google/cli/install.sh"),
+      // The script uses bash features (set -o pipefail): dash fails on it.
+      darwin: bash("https://antigravity.google/cli/install.sh"),
+      linux: bash("https://antigravity.google/cli/install.sh"),
       win32: ps("https://antigravity.google/cli/install.ps1"),
     },
     login: ["login"],
@@ -107,8 +110,8 @@ const FEATURED: Tool[] = [
 const OTHER: Tool[] = [
   { id: "opencode", command: "opencode", name: "OpenCode", featured: false, install: {}, docsUrl: "https://opencode.ai/docs" },
   { id: "cursor", command: "cursor-agent", name: "Cursor", featured: false, install: {}, docsUrl: "https://cursor.com/docs/cli/overview" },
-  { id: "droid", command: "droid", name: "Factory Droid", featured: false, install: {}, docsUrl: "https://docs.factory.ai/cli/getting-started/quickstart" },
-  { id: "copilot", command: "copilot", name: "GitHub Copilot CLI", featured: false, install: {}, docsUrl: "https://docs.github.com/en/copilot/how-tos/copilot-cli" },
+  { id: "droid", command: "droid", name: "Factory Droid", featured: false, install: { linux: sh("https://app.factory.ai/cli") }, docsUrl: "https://docs.factory.ai/cli/getting-started/quickstart" },
+  { id: "copilot", command: "copilot", name: "GitHub Copilot CLI", featured: false, install: { linux: bash("https://gh.io/copilot-install") }, docsUrl: "https://docs.github.com/en/copilot/how-tos/copilot-cli" },
   { id: "openclaw", command: "openclaw", name: "OpenClaw", featured: false, install: {}, docsUrl: "https://openclaw.ai" },
   { id: "devin", command: "devin", name: "Devin", featured: false, install: {}, docsUrl: "https://devin.ai" },
   // Needs an API key rather than a sign-in, so its guide is the only path.

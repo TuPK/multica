@@ -67,3 +67,18 @@ describe("tool catalog", () => {
     }
   });
 });
+
+describe("installers verified on Linux", () => {
+  it("runs Antigravity's installer with bash, because it needs bash features", () => {
+    expect(toolById("antigravity")?.install.linux?.shell).toBe("bash");
+  });
+
+  it("offers an install only for the candidates verified on Linux", () => {
+    for (const id of ["droid", "copilot"]) {
+      const install = toolById(id)?.install ?? {};
+      expect(install.linux, id).toBeDefined();
+      expect(install.darwin, id).toBeUndefined();
+      expect(install.win32, id).toBeUndefined();
+    }
+  });
+});
