@@ -158,8 +158,15 @@ function buildCli({ os, arch, version }, env) {
   }
 }
 
+// An empty secret (CSC_LINK set to "") must count as unset: electron-builder resolves an
+// empty certificate path to the project directory and fails.
+export function withoutEmptyValues(env) {
+  return Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ""));
+}
+
 // Builds one target and returns the entry that assemble needs.
-export function build({ os, arch, version, out }, env = process.env) {
+export function build({ os, arch, version, out }, input = process.env) {
+  const env = withoutEmptyValues(input);
   const target = findTarget(os, arch);
   const signed = isSigned(os, env);
   const outDir = resolve(appDir, out);

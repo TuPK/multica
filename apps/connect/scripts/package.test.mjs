@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { TARGETS, assembleRelease, builderArgs, isSigned, notarizationConfigured } from "./package.mjs";
+import {
+  TARGETS,
+  assembleRelease,
+  builderArgs,
+  isSigned,
+  notarizationConfigured,
+  withoutEmptyValues,
+} from "./package.mjs";
 
 const VERSION = "1.261216.70";
 
@@ -30,6 +37,13 @@ describe("TARGETS", () => {
       "latest-linux.yml",
       "latest-linux-arm64.yml",
     ]);
+  });
+});
+
+describe("withoutEmptyValues", () => {
+  it("drops variables set to an empty string, so electron-builder treats them as unset", () => {
+    // An empty CSC_LINK secret reaches electron-builder as "", which it resolves to the project directory.
+    expect(withoutEmptyValues({ CSC_LINK: "", APPLE_ID: "x", PATH: "/bin" })).toEqual({ APPLE_ID: "x", PATH: "/bin" });
   });
 });
 
