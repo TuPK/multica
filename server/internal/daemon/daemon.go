@@ -4232,8 +4232,12 @@ func (d *Daemon) preflightAuth(ctx context.Context) error {
 	d.tryRenewToken(ctx)
 	err := d.syncWorkspacesFromAPI(ctx, false)
 	if d.startupMayProceedWithoutRuntimes(err) {
-		d.logger.Warn("starting with no runtimes registered: an automatic DSH runtime profile install is still running; " +
-			"the runtime registers when it finishes")
+		if d.dshInstallInFlight.Load() {
+			d.logger.Warn("starting with no runtimes registered: an automatic DSH runtime profile install is still running; " +
+				"the runtime registers when it finishes")
+		} else {
+			d.logger.Info("starting with no AI tool installed: runtimes register once a tool is found")
+		}
 		return nil
 	}
 	return err
@@ -4254,7 +4258,15 @@ func (d *Daemon) preflightAuth(ctx context.Context) error {
 // genuinely empty machine all still fail startup, because for those the daemon
 // has no reason to believe the answer is coming.
 func (d *Daemon) startupMayProceedWithoutRuntimes(err error) bool {
-	return errors.Is(err, errNoWorkspaceRuntimesRegistered) && d.dshInstallInFlight.Load()
+	if !errors.Is(err, errNoWorkspaceRuntimesRegistered) {
+		return false
+	}
+	// allow_no_agents: no AI tool is installed yet. The periodic discovery adds
+	// runtimes once one appears, so startup need not wait for it.
+	if d.cfg.AllowNoAgents && len(d.agents()) == 0 {
+		return true
+	}
+	return d.dshInstallInFlight.Load()
 }
 
 // trackedWorkspaceCount reports how many workspaces the daemon currently hosts.

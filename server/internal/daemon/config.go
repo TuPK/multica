@@ -114,6 +114,7 @@ type Config struct {
 	LaunchedBy                     string                // "desktop" when spawned by the Electron app, empty for standalone
 	Profile                        string                // profile name (empty = default)
 	Agents                         map[string]AgentEntry // keyed by provider: claude, codebuddy, codex, copilot, opencode, codearts, deveco, openclaw, hermes, pi, cursor, kimi, reasonix, dsh, kiro, antigravity, qoder, qoderclicn, traecli, grok, qwen, qwenpaw, droid, amp, mcode, muse, devin, dim, zeroclaw, museapp (plus built-in runtime identities from agent.BuiltinRuntimes, e.g. omp)
+	AllowNoAgents                  bool                  // startup may proceed with no agent CLI installed (allow_no_agents)
 	WorkspacesRoot                 string                // base path for execution envs (default: ~/delegora_workspaces)
 	HealthPort                     int                   // local HTTP port for health checks (default: 19514)
 	MaxConcurrentTasks             int                   // max tasks running in parallel (default: 20)
@@ -192,8 +193,9 @@ type Overrides struct {
 	RuntimeName                    string
 	Profile                        string // profile name (empty = default)
 	HealthPort                     int    // health check port (0 = use default)
-	// AllowNoAgents is reserved for read-only local configuration probes. Daemon
-	// startup keeps the default false and still refuses to run with no agent CLI.
+	// AllowNoAgents lets startup proceed with no agent CLI installed, as the
+	// `allow_no_agents` config key does. Without it startup refuses to run with
+	// no agent CLI. Read-only probes set it to true.
 	AllowNoAgents bool
 	// DisableAutoUpdate, when true, forces the auto-update poller off. There
 	// is no symmetric "force on" override because the env/default already
@@ -246,10 +248,12 @@ func LoadConfig(overrides Overrides) (Config, error) {
 	// purely from env-var configuration. We log a warning and proceed with
 	// no overrides.
 	var profileCommandOverrides map[string]string
+	allowNoAgents := overrides.AllowNoAgents
 	if cliCfg, err := cli.LoadCLIConfigForProfile(overrides.Profile); err != nil {
 		slog.Warn("could not load CLI config for backend overrides; proceeding without",
 			"profile", overrides.Profile, "err", err)
 	} else {
+		allowNoAgents = allowNoAgents || cliCfg.AllowNoAgents
 		if oc := openclawOverrideFrom(cliCfg); oc != nil {
 			applyOpenclawOverride(oc)
 		}
@@ -270,7 +274,7 @@ func LoadConfig(overrides Overrides) (Config, error) {
 	// Discover installed agent CLIs. Extracted so the periodic workspace sync
 	// can re-run the same discovery on a live daemon (MUL-5439).
 	agents := probeAgentCLIs()
-	if len(agents) == 0 && !overrides.AllowNoAgents {
+	if len(agents) == 0 && !allowNoAgents {
 		return Config{}, fmt.Errorf("no agent CLI found: install claude, codebuddy, codearts, codex, copilot, opencode, deveco, openclaw, hermes, pi, omp, cursor-agent, kimi, reasonix, dsh, kiro-cli, agy, qodercli, qoderclicn, traecli, grok, qwen, qwenpaw, droid, amp, mcode, muse, devin, dim, zeroclaw, or zcode and ensure it is on PATH")
 	}
 
@@ -655,6 +659,7 @@ func LoadConfig(overrides Overrides) (Config, error) {
 		RuntimeName:                     runtimeName,
 		Profile:                         profile,
 		Agents:                          agents,
+		AllowNoAgents:                   allowNoAgents,
 		WorkspacesRoot:                  workspacesRoot,
 		GCEnabled:                       gcEnabled,
 		GCInterval:                      gcInterval,

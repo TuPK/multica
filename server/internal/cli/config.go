@@ -159,6 +159,12 @@ type CLIConfig struct {
 	// field, default (enabled).
 	DisableAutoReload bool `json:"disable_auto_reload,omitempty"`
 
+	// AllowNoAgents lets `daemon start` run before any AI tool is installed.
+	// The daemon registers no runtime until a tool is found and keeps checking
+	// for one. The Delegora Connect app sets it; a daemon started by hand keeps
+	// refusing to start without a tool.
+	AllowNoAgents bool `json:"allow_no_agents,omitempty"`
+
 	// Backends contains per-backend overrides for users who want to point
 	// the daemon at non-default tool installations (e.g. an OpenClaw bundled
 	// inside another desktop app, or multiple isolated profiles on the same

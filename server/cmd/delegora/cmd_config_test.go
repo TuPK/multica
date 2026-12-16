@@ -184,6 +184,26 @@ func TestRunConfigCommandsFailClosedWithoutTaskRoot(t *testing.T) {
 	}
 }
 
+func TestRunConfigSetAllowNoAgentsRoundTrip(t *testing.T) {
+	redirectTestHome(t, t.TempDir())
+
+	cmd := newConfigTestCmd()
+	stderr := captureStderr(t)
+	defer stderr.restore()
+	if err := runConfigSet(cmd, []string{"allow_no_agents", "true"}); err != nil {
+		t.Fatalf("runConfigSet allow_no_agents: %v", err)
+	}
+	_ = stderr.read()
+
+	cfg, err := cli.LoadCLIConfigForProfile("")
+	if err != nil {
+		t.Fatalf("LoadCLIConfigForProfile: %v", err)
+	}
+	if !cfg.AllowNoAgents {
+		t.Fatal("allow_no_agents was not persisted")
+	}
+}
+
 func TestRunConfigSetRejectsUnknownKey(t *testing.T) {
 	redirectTestHome(t, t.TempDir())
 
