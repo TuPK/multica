@@ -23,6 +23,7 @@ func TestReleaseAssetCandidates(t *testing.T) {
 			goarch:        "arm64",
 			wantAssets: []string{
 				"delegora-cli-1.2.3-darwin-arm64.tar.gz",
+				"delegora-cli-darwin-arm64.tar.gz",
 				"delegora_darwin_arm64.tar.gz",
 			},
 		},
@@ -33,6 +34,7 @@ func TestReleaseAssetCandidates(t *testing.T) {
 			goarch:        "amd64",
 			wantAssets: []string{
 				"delegora-cli-1.2.3-linux-amd64.tar.gz",
+				"delegora-cli-linux-amd64.tar.gz",
 				"delegora_linux_amd64.tar.gz",
 			},
 		},
@@ -43,6 +45,7 @@ func TestReleaseAssetCandidates(t *testing.T) {
 			goarch:        "amd64",
 			wantAssets: []string{
 				"delegora-cli-1.2.3-windows-amd64.zip",
+				"delegora-cli-windows-amd64.zip",
 				"delegora_windows_amd64.zip",
 			},
 		},

@@ -179,6 +179,7 @@ func releaseAssetCandidates(targetVersion, goos, goarch string) []string {
 	// upstream release assets this command downloads, so they keep upstream naming.
 	return []string{
 		fmt.Sprintf("delegora-cli-%s-%s-%s.%s", version, goos, goarch, ext),
+		fmt.Sprintf("delegora-cli-%s-%s.%s", goos, goarch, ext),
 		fmt.Sprintf("delegora_%s_%s.%s", goos, goarch, ext),
 	}
 }
@@ -254,6 +255,9 @@ func verifyAssetSHA256(data []byte, expectedHex, assetName string) error {
 }
 
 func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
+	if usesDelegoraDownloads() {
+		return fetchDelegoraReleaseByTag(tag)
+	}
 	client := &http.Client{Timeout: 10 * time.Second}
 	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/tags/"+url.PathEscape(tag), nil)
 	if err != nil {
@@ -280,6 +284,9 @@ func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
 
 // FetchLatestRelease fetches the latest release tag from the delegora GitHub repo.
 func FetchLatestRelease() (*GitHubRelease, error) {
+	if usesDelegoraDownloads() {
+		return fetchDelegoraRelease()
+	}
 	client := &http.Client{Timeout: 10 * time.Second}
 	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/latest", nil)
 	if err != nil {
@@ -399,7 +406,13 @@ func UpdateViaDownloadWithTimeout(targetVersion string, downloadTimeout time.Dur
 	if err != nil {
 		return "", fmt.Errorf("resolve symlink: %w", err)
 	}
+	return updateBinaryAt(exePath, targetVersion, downloadTimeout)
+}
 
+// updateBinaryAt replaces the executable at exePath with the archive of
+// targetVersion. The archive is accepted only when its SHA-256 matches the
+// release checksums; until then exePath is not touched.
+func updateBinaryAt(exePath, targetVersion string, downloadTimeout time.Duration) (string, error) {
 	tag := normalizeReleaseTag(targetVersion)
 	release, err := fetchReleaseByTag(tag)
 	if err != nil {
