@@ -101,3 +101,5 @@ server/cmd/delegora/delegora
 
 # Daemon client archives built by scripts/build-daemon-clients.sh (not committed)
 apps/landing/public/downloads/
+# Delegora Connect release copied from the GitHub release (scripts/release/sync-app-downloads.sh)
+downloads/app/

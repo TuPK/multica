@@ -18,6 +18,9 @@ services:
         CLIENT_VERSION: ${CLIENT_VERSION:-dev}
     ports:
       - "0.0.0.0:${LANDING_PORT:-30002}:80"
+    volumes:
+      # Delegora Connect installers, copied here by scripts/release/sync-app-downloads.sh.
+      - ./downloads/app:/usr/share/nginx/html/downloads/app:ro
     restart: unless-stopped
 
   fde-landing:

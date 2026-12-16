@@ -3,5 +3,7 @@ out
 dist
 # The CLI binaries packaged into the app (scripts/bundle-cli.mjs)
 resources/cli/
+# Written by scripts/package.mjs before packaging: whether this build is signed
+resources/release.json
 .eslintcache
 *.log*

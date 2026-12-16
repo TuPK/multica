@@ -1,0 +1,138 @@
+name: Connect Release
+
+# Builds Delegora Connect for macOS, Windows and Linux and publishes one GitHub release,
+# app-v<version>. Runs by hand only. The download server copies the release into place
+# afterwards with scripts/release/sync-app-downloads.sh; nothing is served before that.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS
+            target: mac
+            arches: "arm64 x64"
+          - os: windows-latest
+            name: Windows
+            target: win
+            arches: "x64 arm64"
+          - os: ubuntu-latest
+            name: Linux
+            target: linux
+            arches: "x64 arm64"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # scripts/release/version.sh reads the commit time from git history.
+          fetch-depth: 0
+
+      - name: Release version
+        shell: bash
+        run: echo "CLIENT_VERSION=$(bash scripts/release/version.sh)" >> "$GITHUB_ENV"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          # Keep the security floor even when the setup-go manifest lags;
+          # continue accepting newer patches within Go 1.27.
+          go-version: "~1.27.4"
+          check-latest: true
+          cache-dependency-path: server/go.sum
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate catalog
+        run: pnpm catalog:build
+
+      # Without the certificate secrets the build is unsigned (macOS ad hoc, Windows
+      # unsigned). The app records which case applies in resources/release.json.
+      - name: Package ${{ matrix.name }}
+        shell: bash
+        working-directory: apps/connect
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for arch in ${{ matrix.arches }}; do
+            node scripts/package.mjs build --os "${{ matrix.target }}" --arch "$arch" \
+              --version "$CLIENT_VERSION" --out "dist/${{ matrix.target }}-$arch"
+          done
+
+      - name: Upload ${{ matrix.name }} packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-${{ matrix.target }}
+          path: apps/connect/dist
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release version
+        shell: bash
+        run: echo "CLIENT_VERSION=$(bash scripts/release/version.sh)" >> "$GITHUB_ENV"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: connect-*
+          path: packages
+
+      # Fails unless all six packages of the release are present (apps/connect/scripts/package.mjs).
+      - name: Assemble release
+        shell: bash
+        run: |
+          set -euo pipefail
+          builds=$(find packages -name release-entry.json -exec dirname {} \;)
+          node apps/connect/scripts/package.mjs assemble --version "$CLIENT_VERSION" --out release $builds
+          ls -l release
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "app-v$CLIENT_VERSION" release/* \
+            --target "$GITHUB_SHA" \
+            --title "Delegora Connect $CLIENT_VERSION" \
+            --notes "Delegora Connect installers for macOS, Windows and Linux, with SHA256SUMS."

@@ -1,6 +1,16 @@
 appId: ai.delegora.connect
 productName: Delegora Connect
+# scripts/package.mjs passes the release version with -c.extraMetadata.version, and
+# the per-architecture installer names are fixed so the download server can list them.
+artifactName: delegora-connect-${version}-${arch}.${ext}
+# electron-builder writes the update feeds (latest*.yml) only when a publish target is set.
+# The release is uploaded by the workflow, not by electron-builder (--publish never), and
+# this URL matches the feed the app sets in src/main/index.ts.
+publish:
+  provider: generic
+  url: https://delegora.io.vn/downloads/app
 directories:
+  output: dist
   buildResources: build
 files:
   - "!**/.vscode/*"
@@ -11,7 +21,34 @@ files:
 extraResources:
   - from: resources/cli
     to: cli
+  # Written by scripts/package.mjs: the app reads it to tell whether this build is signed.
+  - from: resources/release.json
+    to: release.json
   - from: ../../LICENSE
     to: LICENSE
 asarUnpack:
   - resources/**
+mac:
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  # electron-builder notarizes only when the APPLE_* credentials are set in the environment
+  # (see notarizationConfigured in scripts/package.mjs); otherwise it skips notarization.
+  target:
+    - dmg
+    - zip
+win:
+  target:
+    - nsis
+nsis:
+  # Installs for the current user only: no administrator rights are needed.
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+linux:
+  category: Utility
+  target:
+    - AppImage
+    - deb
+  maintainer: Delegora <support@delegora.io.vn>
+  synopsis: Set up Delegora on this computer
+  description: Installs and configures the Delegora daemon and the AI tools it runs.
