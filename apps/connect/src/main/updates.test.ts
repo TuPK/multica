@@ -42,13 +42,14 @@ describe("updaterChannel", () => {
   it("selects the per-architecture feed where the release publishes one", () => {
     expect(updaterChannel("win32", "arm64")).toBe("latest-arm64");
     expect(updaterChannel("darwin", "x64")).toBe("latest-x64");
-    expect(updaterChannel("linux", "arm64")).toBe("latest-linux-arm64");
   });
 
   it("uses the default feed otherwise", () => {
     expect(updaterChannel("win32", "x64")).toBeNull();
     expect(updaterChannel("darwin", "arm64")).toBeNull();
     expect(updaterChannel("linux", "x64")).toBeNull();
+    // electron-updater maps linux arm64 to latest-linux-arm64.yml on its own.
+    expect(updaterChannel("linux", "arm64")).toBeNull();
   });
 });
 

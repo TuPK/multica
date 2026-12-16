@@ -11,7 +11,7 @@ export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export function updaterChannel(platform: NodeJS.Platform, arch: string): string | null {
   if (platform === "win32" && arch === "arm64") return "latest-arm64";
   if (platform === "darwin" && arch === "x64") return "latest-x64";
-  if (platform === "linux" && arch === "arm64") return "latest-linux-arm64";
+  // Linux arm64 needs no channel: electron-updater already reads latest-linux-arm64.yml for it.
   return null;
 }
 
