@@ -7,7 +7,7 @@
 #   make deploy ENV=<server-ip> SERVICES="backend" build and deploy only the named services
 #   scripts/deploy.sh <server-ip> [service...]
 #
-# Services are backend, web, collab, landing, fde-landing and platform. With
+# Services are backend, web, collab, landing, fde-landing, docs and platform. With
 # service names, only those images are built, pushed, pulled and started; the
 # other services keep running their current image.
 #
@@ -28,7 +28,7 @@ HOST="${1:?usage: scripts/deploy.sh <server-ip> [service...]}"
 shift
 SERVICES=("$@")
 
-ALL_SERVICES="backend web collab landing fde-landing platform"
+ALL_SERVICES="backend web collab landing fde-landing docs platform"
 for name in "${SERVICES[@]+"${SERVICES[@]}"}"; do
   case " $ALL_SERVICES " in
     *" $name "*) ;;
@@ -89,6 +89,7 @@ export DELEGORA_WEB_IMAGE="$NS/delegora-web"
 export DELEGORA_COLLAB_IMAGE="$NS/delegora-collab"
 export DELEGORA_LANDING_IMAGE="$NS/delegora-landing"
 export DELEGORA_FDE_LANDING_IMAGE="$NS/delegora-fde-landing"
+export DELEGORA_DOCS_IMAGE="$NS/delegora-docs"
 export DELEGORA_PLATFORM_IMAGE="$NS/delegora-platform"
 COMPOSE="docker compose -f docker-compose.selfhost.yml --env-file .env"
 \$COMPOSE pull $COMPOSE_SERVICES

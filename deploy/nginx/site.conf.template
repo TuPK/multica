@@ -57,6 +57,21 @@ server {
   ssl_certificate_key /etc/letsencrypt/live/${TLS_DOMAIN}/privkey.pem;
   add_header Strict-Transport-Security "max-age=31536000" always;
 
+  # Pages the web app renders on the marketing host (apps/web/lib/landing-locale-path.ts
+  # lists them, with the zh, ko and ja prefixes), plus the docs under /docs. Everything
+  # else on this host is the Astro landing page.
+  location ~ ^/(about|blog|careers|changelog|contact-sales|customers|download|homepage|licensing|press|pricing|privacy|product|security|solutions|usecases|docs|llms\.txt|robots\.txt|sitemap\.xml)(/|$) {
+    set $frontend http://frontend:3000;
+    proxy_pass $frontend;
+    include /etc/nginx/deploy/proxy-headers.conf;
+  }
+
+  location ~ ^/(zh|ko|ja)(/|$) {
+    set $frontend http://frontend:3000;
+    proxy_pass $frontend;
+    include /etc/nginx/deploy/proxy-headers.conf;
+  }
+
   location / {
     set $landing http://landing:80;
     proxy_pass $landing;

@@ -9,6 +9,7 @@ const config = {
   // lives in the root AGENTS.md.
   agentRules: false,
   basePath: "/docs",
+  ...(process.env.STANDALONE === "true" ? { output: "standalone" } : {}),
   // Page URLs answer HTML or Markdown by `Accept` (see proxy.ts), so caches
   // must key on it. Hosts that serve prerendered pages from their CDN apply
   // this header there; when `next start` renders a page, Next replaces `Vary`

@@ -401,10 +401,22 @@ services:
     environment:
       HOSTNAME: "0.0.0.0"
       REMOTE_API_URL: ${REMOTE_API_URL:-http://backend:8080}
-      DOCS_URL: ${DOCS_URL:-}
+      # The docs service below. Set DOCS_URL to another origin to serve /docs elsewhere.
+      DOCS_URL: ${DOCS_URL:-http://docs:3000}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
       NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-}
       GOOGLE_ANALYTICS_ID: ${GOOGLE_ANALYTICS_ID:-}
+    restart: unless-stopped
+
+  # Docs site (apps/docs), served under /docs. The web app proxies /docs here (DOCS_URL), and
+  # the nginx proxy routes the marketing host's /docs to the web app.
+  docs:
+    image: ${DELEGORA_DOCS_IMAGE:-delegora-docs}:${DELEGORA_IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.docs
+    ports:
+      - "127.0.0.1:${DOCS_PORT:-3001}:3000"
     restart: unless-stopped
 
   # Marketing landing page (apps/landing), a static Astro build served by nginx.

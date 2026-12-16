@@ -35,15 +35,19 @@ coverage
 # Docs
 /docs/
 *.md
+# Dockerfile.docs includes this file in the docs build.
+!/SELF_HOSTING_AI.md
 # Skill and template markdown is read by the catalog generator (Dockerfile "catalog" stage, Dockerfile.web).
 !/catalog/**/*.md
 
 # Dockerfile.web and Dockerfile.collab need their workspaces and root
-# dependency patch inputs. Dockerfile.landing needs the landing workspace.
+# dependency patch inputs. Dockerfile.landing needs the landing workspace,
+# Dockerfile.docs the docs workspace.
 # Default-exclude other app files so they do not enter the build context.
 /apps/*
 !/apps/web/
 !/apps/landing/
+!/apps/docs/
 !/apps/collab/
 !/apps/fde-landing/
 !/apps/mobile

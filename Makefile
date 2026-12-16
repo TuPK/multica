@@ -207,6 +207,7 @@ stack-start: ## Start the self-hosted stack from the images make build-all built
 	DELEGORA_COLLAB_IMAGE=delegora-collab \
 	DELEGORA_LANDING_IMAGE=delegora-landing \
 	DELEGORA_FDE_LANDING_IMAGE=delegora-fde-landing \
+	DELEGORA_DOCS_IMAGE=delegora-docs \
 	DELEGORA_PLATFORM_IMAGE=delegora-platform \
 	$(COMPOSE) -f docker-compose.selfhost.yml up -d --pull missing
 	@bash scripts/selfhost-wait.sh official
