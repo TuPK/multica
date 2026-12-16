@@ -82,7 +82,7 @@ make check            # 完整本地验证流程
 make build            # 构建 server、CLI 和 migrate 二进制
 ```
 
-`make up` 将每个环境视为具名对象：在锁保护下分配 API、Web 和 Desktop renderer 端口、数据库名与 CLI profile，并记录在 `~/.multica/dev/` 中，避免两个 checkout 无提示地抢占同一槽位。它通过 `DATABASE_URL` 校验数据库，并通过返回 `pid`、`commit` 和 `started_at` 的 `GET /health` 校验后端（仅看 200 状态码无法区分同端口残留进程）。`make destroy` 会移除数据库、CLI profile、守护进程工作区、Desktop userData 与注册表记录；若删除失败会保留注册表项以便重试。临时环境到期后会在下次 `make up` 时尽力回收。
+`make up` 将每个环境视为具名对象：在锁保护下分配 API、Web 和 Desktop renderer 端口、数据库名与 CLI profile，并记录在 `~/.delegora/dev/` 中，避免两个 checkout 无提示地抢占同一槽位。它通过 `DATABASE_URL` 校验数据库，并通过返回 `pid`、`commit` 和 `started_at` 的 `GET /health` 校验后端（仅看 200 状态码无法区分同端口残留进程）。`make destroy` 会移除数据库、CLI profile、守护进程工作区、Desktop userData 与注册表记录；若删除失败会保留注册表项以便重试。临时环境到期后会在下次 `make up` 时尽力回收。
 
 ### 前端
 

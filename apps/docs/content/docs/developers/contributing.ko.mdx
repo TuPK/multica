@@ -82,7 +82,7 @@ make check            # 전체 로컬 검증 절차 실행
 make build            # server, CLI, migrate binary 빌드
 ```
 
-`make up`은 환경을 이름이 있는 객체로 다룹니다. 잠금 아래에서 API, Web, Desktop 렌더러 포트와 데이터베이스 이름, CLI 프로필을 할당해 `~/.multica/dev/`에 기록하므로 두 checkout이 모른 채 같은 슬롯을 점유하지 않습니다. 데이터베이스는 `DATABASE_URL`로 검증하고 백엔드는 `pid`, `commit`, `started_at`을 반환하는 `GET /health`로 검증합니다(200 응답만으로는 같은 포트에 남아 있던 프로세스와 구분할 수 없습니다). `make destroy`는 데이터베이스, CLI 프로필, 데몬 작업 공간, Desktop userData, 레지스트리 항목을 삭제하며, 삭제에 실패하면 재시도할 수 있도록 레지스트리 항목을 유지합니다. 임시 환경은 TTL이 지난 뒤 다음 `make up`에서 최선 노력으로 정리됩니다.
+`make up`은 환경을 이름이 있는 객체로 다룹니다. 잠금 아래에서 API, Web, Desktop 렌더러 포트와 데이터베이스 이름, CLI 프로필을 할당해 `~/.delegora/dev/`에 기록하므로 두 checkout이 모른 채 같은 슬롯을 점유하지 않습니다. 데이터베이스는 `DATABASE_URL`로 검증하고 백엔드는 `pid`, `commit`, `started_at`을 반환하는 `GET /health`로 검증합니다(200 응답만으로는 같은 포트에 남아 있던 프로세스와 구분할 수 없습니다). `make destroy`는 데이터베이스, CLI 프로필, 데몬 작업 공간, Desktop userData, 레지스트리 항목을 삭제하며, 삭제에 실패하면 재시도할 수 있도록 레지스트리 항목을 유지합니다. 임시 환경은 TTL이 지난 뒤 다음 `make up`에서 최선 노력으로 정리됩니다.
 
 ### 프런트엔드
 
