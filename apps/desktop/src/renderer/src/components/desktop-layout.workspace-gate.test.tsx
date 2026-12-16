@@ -126,9 +126,6 @@ vi.mock("@delegora/views/search", () => ({
 vi.mock("@delegora/views/chat", () => ({
   FloatingChat: () => <div data-testid="floating-chat" />,
 }));
-vi.mock("@delegora/views/star-prompt", () => ({
-  StarPrompt: () => <div data-testid="star-prompt" />,
-}));
 vi.mock("@delegora/views/whats-new", () => ({ WhatsNewDeck: () => null }));
 
 vi.mock("./tab-bar", () => ({ TabBar: () => null }));
@@ -184,7 +181,6 @@ describe("DesktopShell workspace gating", () => {
     expect(queryByTestId("global-shortcuts")).not.toBeNull();
     expect(queryByTestId("modal-registry")).not.toBeNull();
     expect(queryByTestId("floating-chat")).not.toBeNull();
-    expect(queryByTestId("star-prompt")).not.toBeNull();
     expect(queryByRole("status", { name: /loading workspace/i })).toBeNull();
   });
 

@@ -102,14 +102,10 @@ brew install delegora
 Retry.`);
   });
 
-  it("renders video embeds and community links as links", async () => {
+  it("renders video embeds as links", async () => {
     const markdown = await exportPage(`<VideoEmbed provider="bilibili" id="BV1cv7Y6gEg7" title="Intro" />
-
-<CommunityLinks xDescription="News." />
 `);
-    expect(markdown).toBe(`[Video: Intro](https://www.bilibili.com/video/BV1cv7Y6gEg7/)
-
-- [X](https://x.com/DelegoraAI): News.`);
+    expect(markdown).toBe(`[Video: Intro](https://www.bilibili.com/video/BV1cv7Y6gEg7/)`);
   });
 
   it("keeps the text of unknown components and drops expressions", async () => {

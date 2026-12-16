@@ -28,7 +28,6 @@ import {
 } from "@delegora/views/layout";
 import { SearchCommand } from "@delegora/views/search";
 import { FloatingChat } from "@delegora/views/chat";
-import { StarPrompt } from "@delegora/views/star-prompt";
 import { WhatsNewDeck } from "@delegora/views/whats-new";
 import { WorkspaceSlugProvider, useCurrentWorkspace } from "@delegora/core/paths";
 import { useUiMode } from "@delegora/core/simple";
@@ -351,7 +350,6 @@ export function DesktopShell() {
                     <NavigationProgress />
                     <TabContent />
                     {slug && <FloatingChat />}
-                    {slug && <StarPrompt />}
                     {slug && <WhatsNewDeck />}
                   </MainCanvas>
                   {slug && (isSimple ? <SimpleBottomNav /> : <AppBottomBar />)}

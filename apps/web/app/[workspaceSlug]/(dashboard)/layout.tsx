@@ -5,7 +5,6 @@ import { DashboardLayout } from "@delegora/views/layout";
 import { DelegoraIcon } from "@delegora/ui/components/common/delegora-icon";
 import { SearchCommand } from "@delegora/views/search";
 import { FloatingChat } from "@delegora/views/chat/floating-chat";
-import { StarPrompt } from "@delegora/views/star-prompt";
 import { WhatsNewDeck } from "@delegora/views/whats-new";
 import { WebNotificationBridge } from "@/components/web-notification-bridge";
 import { WorkspaceDocumentTitle } from "@/platform/workspace-document-title";
@@ -26,7 +25,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <SearchCommand />
             <WebNotificationBridge />
             <FloatingChat />
-            <StarPrompt />
             <WhatsNewDeck />
           </>
         }

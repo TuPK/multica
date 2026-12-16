@@ -5,10 +5,9 @@ import { ArrowUpRight, Check } from "@delegora/ui/icons";
 import { cn } from "@delegora/ui/lib/utils";
 import { useLocale } from "../../i18n";
 import { PROVIDER_MARKS } from "../../site/demo/mock-kit";
-import { ActionLink, Container, Eyebrow, actionClassName, focusRing } from "../../site/primitives";
+import { Container, actionClassName, focusRing } from "../../site/primitives";
 import { fileName, formatSize } from "../../utils/download-target";
 import type { DownloadKey } from "../../utils/parse-release-assets";
-import { XMark, twitterUrl } from "../shared";
 
 const AGENTS = ["Claude Code", "Codex", "OpenCode"] as const;
 
@@ -130,42 +129,6 @@ export function DownloadStarted({
           ))}
         </ol>
       </Container>
-
-      <Container className="pb-site-section">
-        <Eyebrow>{d.community.label}</Eyebrow>
-        <div className="mt-4">
-          <CommunityRow icon={XMark} title={d.community.xTitle} body={d.community.xBody} href={twitterUrl} action={d.community.follow} />
-        </div>
-      </Container>
     </>
-  );
-}
-
-function CommunityRow({
-  icon: Icon,
-  title,
-  body,
-  href,
-  action,
-}: {
-  icon: ComponentType<{ className?: string }>;
-  title: string;
-  body: string;
-  href: string;
-  action: string;
-}) {
-  return (
-    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center gap-4 rounded-site-panel border border-site-line bg-site-surface p-5">
-      <span className="flex size-9 items-center justify-center rounded-site-card bg-site-sunken text-site-ink">
-        <Icon className="size-[18px]" />
-      </span>
-      <div className="min-w-0">
-        <h2 className="text-site-body text-site-ink">{title}</h2>
-        <p className="mt-0.5 text-site-small text-site-muted text-pretty">{body}</p>
-      </div>
-      <ActionLink href={href} tone="secondary">
-        {action}
-      </ActionLink>
-    </div>
   );
 }

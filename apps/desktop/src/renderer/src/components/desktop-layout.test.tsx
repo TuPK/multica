@@ -94,7 +94,6 @@ vi.mock("@delegora/views/search", () => ({
   SearchCommand: () => null,
 }));
 vi.mock("@delegora/views/chat", () => ({ FloatingChat: () => null }));
-vi.mock("@delegora/views/star-prompt", () => ({ StarPrompt: () => null }));
 vi.mock("@delegora/views/whats-new", () => ({ WhatsNewDeck: () => null }));
 vi.mock("./tab-bar", () => ({ TabBar: () => null }));
 vi.mock("./window-overlay", () => ({ WindowOverlay: () => null }));

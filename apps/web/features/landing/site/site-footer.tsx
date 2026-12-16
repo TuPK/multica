@@ -6,15 +6,10 @@ import { Globe } from "@delegora/ui/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@delegora/ui/components/ui/select";
 import { cn } from "@delegora/ui/lib/utils";
 import { docsHrefForLocale, localeLabels, locales, useLocale, type Locale } from "../i18n";
-import { XMark, twitterUrl } from "../components/shared";
 import { DelegoraWordmark } from "@delegora/ui/components/common/delegora-wordmark";
 import { FooterWordmark } from "./footer-wordmark";
 import { Container, SiteTextLink, focusRing } from "./primitives";
 import { buildFooterGroups } from "./sitemap";
-
-const SOCIAL_LINKS = [
-  { label: "X", href: twitterUrl, Mark: XMark },
-];
 
 const LANGUAGE_ITEMS: { value: Locale; label: string }[] = locales.map((value) => ({ value, label: localeLabels[value] }));
 
@@ -36,24 +31,6 @@ export function SiteFooter() {
           <p className="mt-4 max-w-[18rem] text-site-small text-site-muted">
             {labels.tagline}
           </p>
-          <ul className="mt-6 flex items-center gap-1">
-            {SOCIAL_LINKS.map(({ label, href, Mark }) => (
-              <li key={label}>
-                <Link
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className={cn(
-                    "inline-flex size-8 items-center justify-center rounded-site-control text-site-muted transition-colors hover:bg-site-hover hover:text-site-ink",
-                    focusRing,
-                  )}
-                >
-                  <Mark className="size-4" />
-                </Link>
-              </li>
-            ))}
-          </ul>
           <Select
             items={LANGUAGE_ITEMS}
             value={locale}

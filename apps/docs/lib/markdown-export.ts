@@ -20,7 +20,6 @@ export const MARKDOWN_PLACEHOLDERS = [
   "Accordions",
   "Accordion",
   "VideoEmbed",
-  "CommunityLinks",
 ] as const;
 
 const placeholderNames: ReadonlySet<string> = new Set(MARKDOWN_PLACEHOLDERS);
@@ -96,12 +95,6 @@ const MARKDOWN_RENDERERS: Record<
     if (!watchUrl || !id) return "";
     return block(`[Video: ${attributeText(attributes.title) || id}](${watchUrl(id)})`);
   },
-  CommunityLinks: ({ attributes }) =>
-    block(
-      [
-        `- [X](https://x.com/DelegoraAI): ${attributeText(attributes.xDescription)}`,
-      ].join("\n"),
-    ),
 };
 
 const FENCE = /^(\s*)(`{3,}|~{3,})/;
