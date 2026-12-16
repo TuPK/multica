@@ -19,7 +19,7 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - os: macos-latest

@@ -130,8 +130,9 @@ export function assembleRelease(entries, version) {
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     stdio: "inherit",
-    // pnpm is a .cmd file on Windows, which only runs through the shell.
-    shell: process.platform === "win32",
+    // pnpm is a .cmd file on Windows, which only runs through the shell. The
+    // shell joins args without quoting, so other commands must not use it.
+    shell: process.platform === "win32" && command === "pnpm",
     ...options,
   });
   if (result.status !== 0) {
