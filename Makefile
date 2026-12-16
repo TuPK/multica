@@ -439,6 +439,9 @@ else
 endif
 
 VERSION ?= $(shell git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null || echo dev)
+# Release version of the daemon downloads (1.YYMMDD.M, see scripts/release/version.sh).
+CLIENT_VERSION ?= $(shell bash scripts/release/version.sh 2>/dev/null || echo dev)
+export CLIENT_VERSION
 COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 BUILD_COMMIT ?= $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 DATE    ?= $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')

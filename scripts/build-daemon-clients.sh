@@ -11,7 +11,8 @@
 #
 # Environment (set these when building without the .git directory, as the
 # Dockerfile.landing clients stage does; otherwise they come from git):
-#   CLIENT_VERSION       version string embedded in the binary (default: git describe, else "dev")
+#   CLIENT_VERSION       release version embedded in the binary and written to version.json
+#                        (default: scripts/release/version.sh for HEAD, else "dev")
 #   CLIENT_COMMIT        short revision (default: git rev-parse --short HEAD, else "unknown")
 #   CLIENT_BUILD_COMMIT  full revision (default: git rev-parse HEAD, else "unknown")
 set -euo pipefail
@@ -20,7 +21,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 OUT_DIR="${1:-$ROOT_DIR/apps/landing/public/downloads}"
-VERSION="${CLIENT_VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)}"
+VERSION="${CLIENT_VERSION:-$(bash "$ROOT_DIR/scripts/release/version.sh" 2>/dev/null || echo dev)}"
 COMMIT="${CLIENT_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 BUILD_COMMIT="${CLIENT_BUILD_COMMIT:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}"
 DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -64,4 +65,22 @@ done
   cd "$OUT_DIR"
   sha256sum delegora-cli-* > checksums.txt
 )
+
+# version.json is the download server's manifest: the apps read the version
+# from it, and the CLI and daemon use it to find the archive for their platform.
+{
+  printf '{"version":"%s","files":[' "$VERSION"
+  sep=""
+  for file in "$OUT_DIR"/delegora-cli-*; do
+    name="$(basename "$file")"
+    base="${name#delegora-cli-}"
+    base="${base%%.*}" # linux-amd64
+    sum="$(sha256sum "$file" | cut -d' ' -f1)"
+    printf '%s{"name":"%s","os":"%s","arch":"%s","sha256":"%s"}' \
+      "$sep" "$name" "${base%%-*}" "${base#*-}" "$sum"
+    sep=","
+  done
+  printf ']}\n'
+} > "$OUT_DIR/version.json"
+
 echo "client version $VERSION ($COMMIT) written to $OUT_DIR"

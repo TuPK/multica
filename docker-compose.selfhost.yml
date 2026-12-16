@@ -418,6 +418,7 @@ services:
       args:
         PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://app.delegora.io.vn}
         PUBLIC_PLATFORM_URL: ${PUBLIC_PLATFORM_URL:-https://platform.delegora.io.vn}
+        CLIENT_VERSION: ${CLIENT_VERSION:-dev}
     ports:
       - "127.0.0.1:${LANDING_PORT:-30002}:80"
     restart: unless-stopped
