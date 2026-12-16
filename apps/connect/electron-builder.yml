@@ -18,12 +18,18 @@ files:
   - "!electron.vite.config.*"
   - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,eslint.config.mjs,vitest.config.ts}"
   - "!test/**"
+  - "!build/**"
 extraResources:
   - from: resources/cli
     to: cli
   # Written by scripts/package.mjs: the app reads it to tell whether this build is signed.
   - from: resources/release.json
     to: release.json
+  # Tray icon for the app's menu bar, system tray or notification area (src/main/index.ts).
+  - from: resources/tray.png
+    to: tray.png
+  - from: resources/tray@2x.png
+    to: tray@2x.png
   - from: ../../LICENSE
     to: LICENSE
 asarUnpack:
@@ -45,10 +51,13 @@ nsis:
   perMachine: false
   allowElevation: false
 linux:
+  # Without this, the executable, the .desktop file and the icon take the scoped package name
+  # (@delegoraconnect); the leading @ breaks desktop-entry lookup. Same fix as apps/desktop.
+  executableName: delegora-connect
   category: Utility
   target:
     - AppImage
     - deb
   maintainer: Delegora <support@delegora.io.vn>
   synopsis: Set up Delegora on this computer
-  description: Installs and configures the Delegora daemon and the AI tools it runs.
+  description: Sets up Delegora on this computer and the AI tools it uses.

@@ -3318,6 +3318,64 @@
           "path": "scripts/release/sync-app-downloads.sh"
         }
       ]
+    },
+    {
+      "id": "file:apps/connect/build/icons-and-tray",
+      "why": "Delegora Connect app and tray icons: the installers and the tray read these files.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icon.icns"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icon.ico"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icon.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/128x128.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/16x16.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/24x24.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/256x256.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/32x32.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/48x48.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/512x512.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/build/icons/64x64.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/resources/tray.png"
+        },
+        {
+          "kind": "exists",
+          "path": "apps/connect/resources/tray@2x.png"
+        }
+      ]
     }
   ]
 }

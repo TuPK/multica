@@ -3700,12 +3700,12 @@
    },
    {
      "id": "inline:apps/connect/electron-builder.yml",
-     "why": "Delegora Connect packaging metadata (description of the app's contents).",
+     "why": "Delegora Connect Linux package description, shown in the app launcher.",
      "checks": [
        {
          "kind": "matches",
          "path": "apps/connect/electron-builder.yml",
-         "pattern": "description:\\s+Installs\\s+and\\s+configures\\s+the\\s+Delegora\\s+daemon\\s+and\\s+the\\s+AI\\s+tools\\s+it\\s+runs\\."
+         "pattern": "description:\\s+Sets\\s+up\\s+Delegora\\s+on\\s+this\\s+computer\\s+and\\s+the\\s+AI\\s+tools\\s+it\\s+uses\\."
        }
      ]
    }

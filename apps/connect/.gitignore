@@ -7,3 +7,5 @@ resources/cli/
 resources/release.json
 .eslintcache
 *.log*
+# Brand icons for electron-builder (the root .gitignore ignores build/ folders)
+!build/
