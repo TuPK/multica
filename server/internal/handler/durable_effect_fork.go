@@ -131,6 +131,14 @@ func (h *Handler) DeclareEffect(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, "reversibility must be reversible, compensable or irreversible")
 		return
 	}
+	// The policy table has no cell for a write that cannot be undone (effect_policy_fork.go).
+	// Without a cell the gate blocks, and a block has no intent, so no approval can lift it.
+	// Refuse the declaration so the agent declares the write as compensable (rollback is a
+	// compensating action) or declares the class that is irreversible by definition.
+	if req.Class == connectedapps.EffectWrite && rev == connectedapps.ReversibilityIrreversible {
+		writeError(w, http.StatusUnprocessableEntity, "a write cannot be irreversible: declare it as compensable, or as send, share, delete or spend if nothing can be undone")
+		return
+	}
 	target := strings.TrimSpace(req.Target)
 	if target == "" {
 		writeError(w, http.StatusUnprocessableEntity, "target is required")

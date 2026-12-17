@@ -132,6 +132,28 @@ func TestDeclareEffectValidation(t *testing.T) {
 	}
 }
 
+// TestDeclareEffectWriteIrreversibleRejected: the policy table has no cell for a write
+// that cannot be undone, so the declaration is refused with 422 instead of being
+// blocked by the table's fallback. A blocked answer is one no approval can lift, so the
+// agent would wait on a decision nobody can make. Nothing is recorded for the refusal.
+func TestDeclareEffectWriteIrreversibleRejected(t *testing.T) {
+	f := effectsOnFixture(t)
+	t.Cleanup(func() {
+		testPool.Exec(context.Background(), `DELETE FROM effect_event WHERE task_id = $1`, f.taskID)
+	})
+	w := httptest.NewRecorder()
+	f.h.DeclareEffect(w, effectAPIRequest(t, http.MethodPost, "/api/effects/declare", testUserID, f.taskID, map[string]any{
+		"class": connectedapps.EffectWrite, "reversibility": connectedapps.ReversibilityIrreversible,
+		"target": "production:host", "summary": "deploy",
+	}))
+	if w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("write+irreversible: status %d %s, want 422", w.Code, w.Body.String())
+	}
+	if n := dbfx.Count(t, `SELECT count(*) FROM effect_event WHERE task_id=$1`, f.taskID); n != 0 {
+		t.Fatalf("refused declaration left %d effect events, want 0", n)
+	}
+}
+
 // seedGmailDraftEffect writes an executed effect whose undo deletes the draft. The
 // test runs the forward call's effect directly, since the undo is what is under test.
 func seedGmailDraftEffect(t *testing.T, f *appsFixture, undoUntil time.Time, undo bool) string {

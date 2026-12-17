@@ -478,6 +478,7 @@ Quyết định cho một hành động là một trong `allow`, `confirm`, `reh
 - "Hạn mức" của `send` ở L3: `effect_send_daily_cap` (mặc định 20 hành động mỗi agent mỗi ngày).
 - Task class `shadow`: mọi thứ trừ `read` là `block` (D18). Task class `verification`: mọi thứ trừ `read` và `write_internal` lên bình luận/kiểm chứng là `block`.
 - Công ty `paused`: mọi thứ trừ `read` của task không phải `human` là `block`.
+- `write` với `irreversible` không có ô trong bảng. Khai báo như vậy bị từ chối 422 (không ghi sự kiện), vì nếu để rơi vào `block` thì không có ý định nào để duyệt. Khai báo `write` là `compensable` (có thao tác bù) hoặc dùng lớp `send`, `share`, `delete`, `spend` nếu không hoàn tác được.
 
 ```sql
 CREATE TABLE effect_policy_override (
