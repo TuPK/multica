@@ -93,14 +93,18 @@ const CRAWLER_FILES: Readonly<Record<string, AiVisitFormat>> = {
   "/robots.txt": "text",
 };
 
+// `next start` reports its own bind address as `nextUrl.hostname`, so the
+// Host header decides which public host a request was made to.
+function requestHostname(req: NextRequest): string {
+  return req.headers.get("host")?.replace(/:\d+$/, "") ?? req.nextUrl.hostname;
+}
+
 // AI visits to the public site, recorded on the official host only so
 // self-hosted instances stay quiet; retained in PostHog when configured. `/docs` is logged by the docs app.
-// `next start` reports its own bind address as `nextUrl.hostname`, so the
-// Host header decides; a spoofed one can only add a log line.
+// A spoofed Host header can only add a log line.
 function recordAiVisit(req: NextRequest, response: NextResponse, event?: NextFetchEvent) {
   const { pathname } = req.nextUrl;
-  const host = req.headers.get("host")?.replace(/:\d+$/, "") ?? req.nextUrl.hostname;
-  if (!isOfficialMarketingHost(host)) return;
+  if (!isOfficialMarketingHost(requestHostname(req))) return;
   const format = CRAWLER_FILES[pathname] ?? (isLandingPath(stripLandingLocale(pathname)) ? "html" : null);
   if (!format) return;
   reportAiVisit(
@@ -186,7 +190,7 @@ function routeRequest(req: NextRequest): NextResponse {
   // sign-in. The official host keeps its public-site navigation even with a local
   // desktop/runtime session; explicit app routes such as /acme/issues and legacy
   // /issues still route to the workspace app.
-  if (!isOfficialMarketingHost(req.nextUrl.hostname)) {
+  if (!isOfficialMarketingHost(requestHostname(req))) {
     const prefixed = splitLandingLocale(pathname);
     // A workspace whose slug looks like a language prefix keeps its own URLs.
     const isPrefixedWorkspace = hasSession && lastSlug === firstSegment;

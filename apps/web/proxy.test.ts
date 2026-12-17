@@ -437,6 +437,11 @@ describe("proxy AI visit log", () => {
     expect(loggedLines(info)).toEqual([expect.objectContaining({ path: "/llms.txt", agent: "ClaudeBot" })]);
   });
 
+  it("serves marketing pages for the Host header's public name, not the bind address", () => {
+    const res = proxy(new NextRequest("http://localhost:3000/changelog", { headers: { host: "delegora.io.vn" } }));
+    expect(res.headers.get("location")).toBeNull();
+  });
+
   it("retains visits in PostHog after the response when a key is configured", () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
     vi.stubEnv("POSTHOG_API_KEY", "phc_test");
