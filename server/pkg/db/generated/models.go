@@ -139,24 +139,25 @@ type AgentInvocationTarget struct {
 }
 
 type AgentLesson struct {
-	ID             pgtype.UUID        `json:"id"`
-	WorkspaceID    pgtype.UUID        `json:"workspace_id"`
-	AgentID        pgtype.UUID        `json:"agent_id"`
-	PatternKey     string             `json:"pattern_key"`
-	WorkClass      string             `json:"work_class"`
-	Verdict        string             `json:"verdict"`
-	FailCause      string             `json:"fail_cause"`
-	FailedChecks   []string           `json:"failed_checks"`
-	Title          string             `json:"title"`
-	Occurrences    int32              `json:"occurrences"`
-	FirstOutcomeID pgtype.UUID        `json:"first_outcome_id"`
-	LastOutcomeID  pgtype.UUID        `json:"last_outcome_id"`
-	FirstSeenAt    pgtype.Timestamptz `json:"first_seen_at"`
-	LastSeenAt     pgtype.Timestamptz `json:"last_seen_at"`
-	AgentName      string             `json:"agent_name"`
-	Situation      string             `json:"situation"`
-	Misses         string             `json:"misses"`
-	PublishedAt    pgtype.Timestamptz `json:"published_at"`
+	ID              pgtype.UUID        `json:"id"`
+	WorkspaceID     pgtype.UUID        `json:"workspace_id"`
+	AgentID         pgtype.UUID        `json:"agent_id"`
+	PatternKey      string             `json:"pattern_key"`
+	WorkClass       string             `json:"work_class"`
+	Verdict         string             `json:"verdict"`
+	FailCause       string             `json:"fail_cause"`
+	FailedChecks    []string           `json:"failed_checks"`
+	Title           string             `json:"title"`
+	Occurrences     int32              `json:"occurrences"`
+	FirstOutcomeID  pgtype.UUID        `json:"first_outcome_id"`
+	LastOutcomeID   pgtype.UUID        `json:"last_outcome_id"`
+	FirstSeenAt     pgtype.Timestamptz `json:"first_seen_at"`
+	LastSeenAt      pgtype.Timestamptz `json:"last_seen_at"`
+	AgentName       string             `json:"agent_name"`
+	Situation       string             `json:"situation"`
+	Misses          string             `json:"misses"`
+	PublishedAt     pgtype.Timestamptz `json:"published_at"`
+	PublishedWrites int32              `json:"published_writes"`
 }
 
 type AgentMcpServer struct {

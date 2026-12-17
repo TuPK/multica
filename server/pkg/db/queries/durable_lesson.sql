@@ -32,13 +32,16 @@ WHERE workspace_id = sqlc.arg('workspace_id')
 ORDER BY occurrences DESC, last_seen_at DESC
 LIMIT sqlc.arg('row_limit');
 
--- name: ListUnpublishedAgentLessons :many
--- Lessons whose base entry does not exist yet, oldest first, for the publish pass.
+-- name: ListAgentLessonsToPublish :many
+-- Lessons with no base entry yet, or whose failure recurred since the last entry was written, oldest
+-- first, for the publish pass.
 SELECT * FROM agent_lesson
-WHERE published_at IS NULL
+WHERE published_at IS NULL OR last_seen_at > published_at
 ORDER BY first_seen_at
 LIMIT sqlc.arg('row_limit');
 
 -- name: MarkAgentLessonPublished :exec
-UPDATE agent_lesson SET published_at = now()
+-- seen_at is the last_seen_at the written entry was made from, so a repeat that lands during the write
+-- still looks newer than published_at and is published on the next pass.
+UPDATE agent_lesson SET published_at = sqlc.arg('seen_at'), published_writes = published_writes + 1
 WHERE workspace_id = sqlc.arg('workspace_id') AND id = sqlc.arg('id');

@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/TuPK/multica/server/internal/util"
@@ -48,6 +50,8 @@ type AgentLesson struct {
 	FailedChecks []string
 	Misses       []LessonMiss
 	SettledAt    time.Time
+	// Occurrences is how many times this kind of failure has happened for the agent.
+	Occurrences int32
 }
 
 // LessonMiss is one acceptance criterion that was not met, with the verifier's note on why.
@@ -80,6 +84,16 @@ func LessonIdempotencyKey(patternKey string) string {
 	return "lesson:" + patternKey[:16]
 }
 
+// lessonWriteKey is the key of the nth base entry written for a kind of failure. The first keeps the
+// unsuffixed key, so an entry written before versions existed is the first one; a recurrence is written
+// under the next number and supersedes the one before.
+func lessonWriteKey(patternKey string, n int32) string {
+	if n <= 1 {
+		return LessonIdempotencyKey(patternKey)
+	}
+	return LessonIdempotencyKey(patternKey) + ":" + strconv.Itoa(int(n))
+}
+
 // Markdown renders the lesson. The first section is what to do instead, because a run reads the
 // first few hundred characters of a passage.
 func (l AgentLesson) Markdown() string {
@@ -107,6 +121,9 @@ func (l AgentLesson) Markdown() string {
 		fmt.Fprintf(&b, "- Done by: %s\n", l.AgentName)
 	}
 	fmt.Fprintf(&b, "- Settled: %s\n", l.SettledAt.UTC().Format("2006-01-02"))
+	if l.Occurrences > 1 {
+		fmt.Fprintf(&b, "- Times seen: %d\n", l.Occurrences)
+	}
 	if l.Situation != "" {
 		fmt.Fprintf(&b, "\n%s\n", l.Situation)
 	}
@@ -165,15 +182,17 @@ func recordAgentLesson(ctx context.Context, q *db.Queries, lesson AgentLesson) e
 	return nil
 }
 
-// PublishPendingLessons writes the lessons that have no base entry yet, oldest first, and marks each
-// one published. A failed write is logged and left for the next pass. It returns how many it published.
+// PublishPendingLessons writes each lesson that has no base entry yet, or whose failure recurred since
+// its entry was written, oldest first, and marks it published. A recurrence is written as the next
+// version of the entry and supersedes the one before, so the base holds one live entry per kind of
+// failure. A failed write is logged and left for the next pass. It returns how many it published.
 func (s *KnowledgeService) PublishPendingLessons(ctx context.Context, limit int32) (int, error) {
 	if s == nil {
 		return 0, nil
 	}
-	rows, err := s.Queries.ListUnpublishedAgentLessons(ctx, limit)
+	rows, err := s.Queries.ListAgentLessonsToPublish(ctx, limit)
 	if err != nil {
-		return 0, fmt.Errorf("list unpublished lessons: %w", err)
+		return 0, fmt.Errorf("list lessons to publish: %w", err)
 	}
 	published := 0
 	for _, r := range rows {
@@ -190,7 +209,9 @@ func (s *KnowledgeService) PublishPendingLessons(ctx context.Context, limit int3
 			FailedChecks: r.FailedChecks,
 			Misses:       parseLessonMisses(r.Misses),
 			SettledAt:    r.FirstSeenAt.Time,
+			Occurrences:  r.Occurrences,
 		}
+		writes := r.PublishedWrites + 1
 		in := KnowledgeDocumentInput{
 			KB:             LessonsKnowledgeKey,
 			Kind:           LessonKindKey,
@@ -199,20 +220,90 @@ func (s *KnowledgeService) PublishPendingLessons(ctx context.Context, limit int3
 			Publish:        true,
 			SourceType:     "outcome",
 			SourceID:       r.LastOutcomeID,
-			IdempotencyKey: LessonIdempotencyKey(r.PatternKey),
+			IdempotencyKey: lessonWriteKey(r.PatternKey, writes),
+		}
+		if writes > 1 {
+			prev, err := s.Queries.GetKnowledgeLinkByKey(ctx, db.GetKnowledgeLinkByKeyParams{
+				WorkspaceID: r.WorkspaceID, IdempotencyKey: lessonWriteKey(r.PatternKey, writes-1),
+			})
+			switch {
+			case err == nil:
+				in.SupersedesLinkID = prev.ID
+			case errors.Is(err, pgx.ErrNoRows):
+				// The entry it replaces is gone: publish the new one without superseding anything.
+			default:
+				slog.Warn("lesson: previous entry not loaded, retried next pass", "lesson_id", util.UUIDToString(r.ID), "error", err)
+				continue
+			}
 		}
 		if err := s.writeLessonDoc(ctx, r.WorkspaceID, in); err != nil {
 			slog.Warn("lesson: publish failed, retried next pass", "lesson_id", util.UUIDToString(r.ID), "error", err)
 			continue
 		}
 		if err := s.Queries.MarkAgentLessonPublished(ctx, db.MarkAgentLessonPublishedParams{
-			WorkspaceID: r.WorkspaceID, ID: r.ID,
+			WorkspaceID: r.WorkspaceID, ID: r.ID, SeenAt: r.LastSeenAt,
 		}); err != nil {
 			return published, fmt.Errorf("mark lesson published: %w", err)
 		}
 		published++
 	}
 	return published, nil
+}
+
+// BugFixLesson is what the developer of a fixed bug records once the fix is verified: the root cause
+// and what to do instead. It is one entry per issue, written at once, not counted with the failures of
+// the verifier.
+type BugFixLesson struct {
+	IssueID         pgtype.UUID
+	IssueTitle      string
+	AgentName       string
+	RootCause       string
+	WhatToDoInstead string
+}
+
+// bugFixKeyPrefix keys the bug-fix entries by issue, so a retry of the record returns the first write.
+const bugFixKeyPrefix = "bugfix:"
+
+// Markdown renders the bug-fix lesson with the same sections as a failure lesson, what to do instead
+// first.
+func (l BugFixLesson) Markdown() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Lesson: %s\n\n", l.IssueTitle)
+	b.WriteString("## What to do instead\n\n")
+	fmt.Fprintf(&b, "- %s\n", lessonLine(l.WhatToDoInstead))
+	b.WriteString("\n## Situation\n\n")
+	fmt.Fprintf(&b, "- Issue: %s\n", l.IssueTitle)
+	b.WriteString("- Kind of work: bug fix\n")
+	if l.AgentName != "" {
+		fmt.Fprintf(&b, "- Done by: %s\n", l.AgentName)
+	}
+	b.WriteString("\n## What failed\n\n")
+	fmt.Fprintf(&b, "- Root cause: %s\n", lessonLine(l.RootCause))
+	b.WriteString("\n## Applies to\n\n")
+	b.WriteString("Work that touches the code or behaviour this bug was in. Read this before changing it.\n")
+	return b.String()
+}
+
+// lessonLine collapses a value to one line, so a multi-line answer cannot break the markdown structure.
+func lessonLine(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
+
+// RecordBugFixLesson writes the bug-fix lesson to the lessons base, keyed by its issue.
+func (s *KnowledgeService) RecordBugFixLesson(ctx context.Context, ws pgtype.UUID, in BugFixLesson) error {
+	if s == nil {
+		return nil
+	}
+	return s.writeLessonDoc(ctx, ws, KnowledgeDocumentInput{
+		KB:             LessonsKnowledgeKey,
+		Kind:           LessonKindKey,
+		Title:          clipRunes("Lesson (bug fix): "+in.IssueTitle, knowledgeMaxTitle),
+		Content:        in.Markdown(),
+		Publish:        true,
+		SourceType:     "issue",
+		SourceID:       in.IssueID,
+		IdempotencyKey: bugFixKeyPrefix + util.UUIDToString(in.IssueID),
+	})
 }
 
 // parseLessonMisses reads the stored misses back: one line per criterion, with the verifier's note in
