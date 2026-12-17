@@ -161,7 +161,8 @@ criterion to prove next.
 
 One issue comment, in the format of sdlc-delivery-core, plus: each story's final status, the execution mode you used, the
 halt reason of any epic run, the routes checked at 1440px and 390px with their results, and the backend you added to
-unblock.
+unblock. When the work fixed a bug, also run `delegora lesson record` with the root cause and the rule, as sdlc-bug-fix
+step 10 says.
 
 ## Returned three times
 

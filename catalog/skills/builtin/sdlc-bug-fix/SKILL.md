@@ -38,6 +38,7 @@ Before the first step, search the lessons from earlier failed work of this kind:
    code before you change anything, and say which ones you did not accept, with the reason.
 8. **UI changes.** Run react-doctor on the changed files and accessibility-diff, and fix only what lies inside the fix.
 9. **Verify.** Run verification-before-completion before you report the fix.
+10. **Record the lesson.** Once the fix is verified, run `delegora lesson record --issue <issue id> --root-cause "<what caused the defect, one line>" --what-to-do-instead "<the rule that avoids it, one line>"`. Later work of the same kind reads it from the lessons base before it starts.
 
 ## Report
 

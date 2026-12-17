@@ -3376,6 +3376,26 @@
           "path": "apps/connect/resources/tray@2x.png"
         }
       ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_lesson_fork.go",
+      "why": "Fork-only CLI for recording a bug-fix lesson (delegora lesson record); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_lesson_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/durable_bugfix_lesson_fork.go",
+      "why": "Fork-only handler for recording a bug-fix lesson (POST /api/lessons/bug-fix); deleting it in a merge drops the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/durable_bugfix_lesson_fork.go"
+        }
+      ]
     }
   ]
 }
