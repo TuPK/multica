@@ -30,6 +30,11 @@ func TestBriefingDeclarationBlockFollowsEffectsFlag(t *testing.T) {
 	if !strings.Contains(on[0].Body, "delegora effect declare") || !strings.Contains(on[0].Body, "exit 3") {
 		t.Fatalf("declaration block does not name the command and the exit codes: %s", on[0].Body)
 	}
+	// The block must say which reversibility a production release takes, or agents copy the
+	// block-reason class `irreversible` into --reversibility.
+	if !strings.Contains(on[0].Body, "`write` với `compensable`") || !strings.Contains(on[0].Body, "422") {
+		t.Fatalf("declaration block does not say that a production release is write+compensable: %s", on[0].Body)
+	}
 
 	if off := DurableBriefingBlocks(context.Background(), nil, effectsBriefingFlags(false, true), task); len(off) != 0 {
 		t.Fatalf("effects off: blocks = %+v, want none", off)

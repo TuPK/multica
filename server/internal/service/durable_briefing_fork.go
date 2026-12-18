@@ -111,6 +111,11 @@ func effectDeclarationBriefing() BriefingBlock {
 		"    delegora effect declare --class <lớp> --reversibility <reversible|compensable|irreversible> " +
 		"--target \"<hệ thống:đối tượng>\" --summary \"<một dòng cho người đọc>\" " +
 		"--ref \"<mã cụ thể người duyệt sẽ đối chiếu, ví dụ commit SHA>\"\n\n" +
+		"Chọn --reversibility theo việc hành động có lấy lại được không. Đưa một bản phát hành hoặc " +
+		"thay đổi production có bước rollback trong runbook là `write` với `compensable`. Chỉ dùng " +
+		"`irreversible` cho `send`, `share`, `delete`, `spend` khi không có gì lấy lại được; khai báo " +
+		"`write` với `irreversible` bị từ chối (422). Lớp `irreversible` trong bảng lý do chặn của " +
+		"skill là lý do hỏi người, không phải giá trị của --reversibility.\n\n" +
 		"Làm theo quyết định của lệnh: exit 0 thì làm; exit 3 thì chờ người duyệt, không làm; " +
 		"exit 4 thì không làm và báo người. Khi chờ, lệnh in dòng duyệt bằng comment trên issue này; " +
 		"người duyệt cũng thấy hành động ở mục Chờ duyệt hành động trong Inbox.\n\n" +

@@ -198,6 +198,8 @@ Resume-check: <the command or check that proves this is resolved>
 | `capability` | The agent's runtime, sandbox, host, or model does not allow what the work needs |
 | `irreversible` | Deleting data, a production release, spending money, a person's credential, a risk waiver |
 
+This table gives the reason you stop. It is not the `--reversibility` value of `delegora effect declare`. A production release with a rollback step in its runbook is declared as class `write` with reversibility `compensable`. Reversibility `irreversible` is only for `send`, `share`, `delete` and `spend`, and the platform refuses `write` with `irreversible`.
+
 Before you block with class `requirement`, `design`, `ux` or `security`, run
 `node <this skill's folder>/scripts/find-ruling.mjs <2 to 4 key terms>`. Put its output under the `Searched:` line of the
 blocker report. If a hit answers the question, follow it and do not block.
