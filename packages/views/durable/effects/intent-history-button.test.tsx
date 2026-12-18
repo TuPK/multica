@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@delegora/core/api";
+import type { Proposal, ProposalState } from "@delegora/core/company";
 import { renderWithI18n } from "../../test/i18n";
 import { IntentHistoryButton } from "./intent-history-button";
 
@@ -11,12 +12,42 @@ vi.mock("@delegora/core/config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/config")>()),
   useFeatureEnabled: () => flag.on,
 }));
+vi.mock("../../company/lib/use-company-admin", () => ({ useCompanyAdmin: () => false }));
 vi.mock("@delegora/core/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@delegora/core/api")>()),
-  api: { request: vi.fn() },
+  api: { request: vi.fn(), listProposals: vi.fn(), listSquads: vi.fn() },
 }));
 
 const request = vi.mocked(api.request);
+const listProposals = vi.mocked(api.listProposals);
+
+const proposal = (id: string, state: ProposalState): Proposal => ({
+  id,
+  workspace_id: "ws-1",
+  squad_id: "sq-1",
+  issue_id: "is-1",
+  issue_identifier: "MUL-1",
+  issue_status: "done",
+  title: `Proposal ${id}`,
+  handoff_squad_id: null,
+  urgent: false,
+  urgent_reason: "",
+  state,
+  kind: "decision",
+  payload: {},
+  created_by_type: "agent",
+  created_by_id: "a-1",
+  decided_by: null,
+  decided_at: null,
+  decision_note: "",
+  created_at: "2026-11-25T08:00:00Z",
+  revision: 1,
+  expires_at: null,
+  snoozed_until: null,
+  related: [],
+  cited_issue_ids: [],
+  handoff: null,
+});
 
 const row = (id: string, state: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -49,13 +80,18 @@ function renderHistory() {
 beforeEach(() => {
   flag.on = false;
   request.mockReset();
+  listProposals.mockReset();
+  listProposals.mockResolvedValue([]);
 });
 afterEach(() => request.mockReset());
 
 describe("IntentHistoryButton", () => {
-  it("shows nothing while durable effects is off", async () => {
-    const { container } = renderHistory();
-    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  it("keeps decided proposals in the history while durable effects is off, and asks for no intents", async () => {
+    listProposals.mockResolvedValueOnce([proposal("p-1", "approved")]);
+    renderHistory();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Action history" }));
+    expect(await screen.findByRole("menuitem", { name: /Proposal p-1.*Approved/ })).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
   });
 

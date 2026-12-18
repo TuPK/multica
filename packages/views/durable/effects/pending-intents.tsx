@@ -1,52 +1,43 @@
 "use client";
 
-import {
-  decisionPopupWanted,
-  groupIntents,
-  useDecisionPopupStore,
-  useIntents,
-} from "@delegora/core/durable/intents";
-import { useWorkspaceId } from "@delegora/core/hooks";
+import { decisionPopupWanted, groupIntents, useDecisionPopupStore } from "@delegora/core/durable/intents";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@delegora/ui/components/ui/dialog";
+import { CompanyProposalApprovalCard } from "../../company/components/company-proposal-approval-card";
 import { useT } from "../../i18n";
+import { useWaitingApprovals } from "./approval-queue";
 import { IntentBatchCard } from "./intent-batch-card";
 import { IntentCard } from "./intent-card";
-import { useEffectsEnabled } from "./use-effects-enabled";
 
 /**
- * The decisions waiting for a person, in a popup over the page (durable spec 5.5). It opens when
- * a decision waits that the person has not closed the popup on. Closing it (X, a click outside,
- * Escape) leaves the decisions in the bottom bar's button, and the popup opens again only when a
- * new decision arrives. Renders nothing while durable effects is off.
+ * The approvals waiting for a person, in a popup over whatever page is open: the proposals the
+ * boss has to decide and the decisions agents asked for (durable spec 5.5). It opens when an
+ * approval waits that the person has not closed the popup on. Closing it (X, a click outside,
+ * Escape) leaves them in the bottom bar's button, and the popup opens again only when a new
+ * approval arrives.
  */
 export function PendingDecisionsDialog() {
-  const enabled = useEffectsEnabled();
-  if (!enabled) return null;
-  return <PendingDecisionsPopup />;
-}
-
-function PendingDecisionsPopup() {
   const { t } = useT("durable");
-  const wsId = useWorkspaceId();
-  const intents = useIntents(wsId, "pending");
+  const { proposals, intents } = useWaitingApprovals();
   const dismissedIds = useDecisionPopupStore((s) => s.dismissedIds);
   const dismissAll = useDecisionPopupStore((s) => s.dismissAll);
-  const pending = intents.data ?? [];
-  const pendingIds = pending.map((intent) => intent.id);
-  const groups = groupIntents(pending);
-  const open = groups.length > 0 && decisionPopupWanted(pendingIds, dismissedIds);
+  const waitingIds = [...proposals.map((proposal) => proposal.id), ...intents.map((intent) => intent.id)];
+  const groups = groupIntents(intents);
+  const open = waitingIds.length > 0 && decisionPopupWanted(waitingIds, dismissedIds);
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) dismissAll(pendingIds);
+        if (!next) dismissAll(waitingIds);
       }}
     >
       <DialogContent className="max-h-[85%] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t(($) => $.intent.title)}</DialogTitle>
         </DialogHeader>
+        {proposals.map((proposal) => (
+          <CompanyProposalApprovalCard key={`proposal-${proposal.id}`} proposal={proposal} />
+        ))}
         {groups.map((group) =>
           group.kind === "batch" ? (
             <IntentBatchCard key={`batch-${group.key}`} intents={group.intents} />

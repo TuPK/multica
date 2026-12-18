@@ -293,7 +293,7 @@ function RevisionList({ proposalId }: { proposalId: string }) {
 }
 
 /** The status wording for a state, or null for pending (which has none) and unknown states. */
-function useProposalStateLabel(): (state: ProposalState) => string | null {
+export function useProposalStateLabel(): (state: ProposalState) => string | null {
   const { t } = useT("issues");
   return (state) => {
     switch (state) {

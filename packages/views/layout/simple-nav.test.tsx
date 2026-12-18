@@ -43,6 +43,7 @@ vi.mock("./compact-nav-sheet", () => ({
 vi.mock("./space-panel", () => ({
   SpacePanel: () => <aside data-testid="space-panel" />,
 }));
+vi.mock("../durable/effects/pending-intents", () => ({ PendingDecisionsDialog: () => null }));
 vi.mock("./dashboard-guard", () => ({
   DashboardGuard: ({ children }: { children: ReactNode }) => (
     <div data-testid="dashboard-guard">{children}</div>
