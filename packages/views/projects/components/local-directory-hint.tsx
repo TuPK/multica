@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FolderOpen, GitBranch } from "@delegora/ui/icons";
+import { Eye, FolderOpen, GitBranch } from "@delegora/ui/icons";
 import { projectResourcesOptions } from "@delegora/core/projects";
 import type { Agent, LocalDirectoryResourceRef, ProjectResource } from "@delegora/core/types";
 import { useWorkspaceId } from "@delegora/core/hooks";
@@ -80,17 +80,22 @@ export function LocalDirectoryHint({
         // absent on resources created before it existed, and an unknown value
         // from a newer server must not claim isolation we cannot verify.
         const isWorktree = ref.execution_mode === "worktree";
+        const isSnapshot = ref.execution_mode === "snapshot";
         return (
           <div key={resource.id} className="space-y-0.5">
             <div className="flex items-center gap-2">
               {isWorktree ? (
                 <GitBranch className="size-3 shrink-0" />
+              ) : isSnapshot ? (
+                <Eye className="size-3 shrink-0" />
               ) : (
                 <FolderOpen className="size-3 shrink-0" />
               )}
               <span className="truncate">
                 {isWorktree
                   ? t(($) => $.resources.chat_hint_worktree_prefix)
+                  : isSnapshot
+                  ? t(($) => $.resources.chat_hint_snapshot_prefix)
                   : t(($) => $.resources.chat_hint_prefix)}
                 <span className="font-medium text-foreground"> {label} </span>
                 <span className="font-mono opacity-70">({ref.local_path})</span>

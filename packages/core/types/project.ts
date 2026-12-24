@@ -245,11 +245,13 @@ export interface GithubRepoResourceRef {
  *   `agent/<agent>/<task>`. Continuation is decided by an ownership record in
  *   the repo, not by the branch name, so a same-named branch the user made is
  *   never adopted.
+ * - `snapshot`: every task reads one read-only copy of the directory, made once per
+ *   request. Tasks run concurrently and nothing they do reaches the directory.
  *
  * Absent means `in_place`: resources created before the mode existed keep their
  * original behavior, so this is optional rather than defaulted on the server.
  */
-export type LocalDirectoryExecutionMode = "in_place" | "worktree";
+export type LocalDirectoryExecutionMode = "in_place" | "worktree" | "snapshot";
 
 export interface LocalDirectoryResourceRef {
   local_path: string;

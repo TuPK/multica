@@ -1,6 +1,7 @@
 "use client";
 
-import { GitBranch, Pencil, TriangleAlert } from "@delegora/ui/icons";
+import { Eye, GitBranch, Pencil, TriangleAlert } from "@delegora/ui/icons";
+import { useConfigStore } from "@delegora/core/config";
 import type { LocalDirectoryExecutionMode } from "@delegora/core/types";
 import { useT } from "../../i18n/use-t";
 
@@ -24,17 +25,21 @@ import { useT } from "../../i18n/use-t";
 export type WorktreeUnavailableReason = "not_git" | "server_outdated";
 
 interface LocalDirectoryModeOptionsProps {
-  value: LocalDirectoryExecutionMode;
+  /** A mode of a newer server selects no option. */
+  value: LocalDirectoryExecutionMode | (string & {});
   onChange: (mode: LocalDirectoryExecutionMode) => void;
   unavailableReason?: WorktreeUnavailableReason;
 }
 
 /**
- * The two-option choice for how runs use a local_directory resource.
+ * The choice for how runs use a local_directory resource.
  *
  * Shared by the create-project modal, the resources section's add flow and its
  * mode chip, so the same decision offers literally the same options, copy and
  * blocked states wherever it is made.
+ *
+ * Read-only mode is left out while the server does not declare it, like any other feature
+ * this server does not have.
  *
  * Deliberately does NOT surface the raw `in_place` / `worktree` identifiers as
  * the primary label. The choice a user is actually making is about how they get
@@ -49,6 +54,7 @@ export function LocalDirectoryModeOptions({
 }: LocalDirectoryModeOptionsProps) {
   const { t } = useT("projects");
   const worktreeDisabled = unavailableReason !== undefined;
+  const snapshotSupported = useConfigStore((state) => state.localSnapshotSupported);
 
   return (
     <div className="flex flex-col gap-2">
@@ -76,7 +82,38 @@ export function LocalDirectoryModeOptions({
         }
         onSelect={() => onChange("worktree")}
       />
+      {(snapshotSupported || value === "snapshot") && (
+        <ModeOption
+          icon={<Eye className="size-4" />}
+          title={t(($) => $.resources.mode_snapshot_title)}
+          description={t(($) => $.resources.mode_snapshot_description)}
+          identifier="snapshot"
+          selected={value === "snapshot"}
+          onSelect={() => onChange("snapshot")}
+        />
+      )}
     </div>
+  );
+}
+
+/** The icon and short name of a mode, for a control that is not open. */
+export function LocalDirectoryModeBadge({
+  mode,
+}: {
+  mode: LocalDirectoryExecutionMode | (string & {});
+}) {
+  const { t } = useT("projects");
+  const known: Record<string, { Icon: typeof Eye; label: string }> = {
+    in_place: { Icon: Pencil, label: t(($) => $.resources.mode_badge_in_place) },
+    worktree: { Icon: GitBranch, label: t(($) => $.resources.mode_badge_worktree) },
+    snapshot: { Icon: Eye, label: t(($) => $.resources.mode_badge_snapshot) },
+  };
+  const { Icon, label } = known[mode] ?? { Icon: TriangleAlert, label: mode };
+  return (
+    <>
+      <Icon className="size-3 shrink-0" />
+      <span className="truncate">{label}</span>
+    </>
   );
 }
 

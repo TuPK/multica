@@ -1475,6 +1475,17 @@ describe("AppConfigSchema comment_delete_keep_replies_supported drift", () => {
   });
 });
 
+describe("AppConfigSchema local_snapshot_supported drift", () => {
+  it.each([
+    [undefined, false],
+    ["yes", false],
+    [true, true],
+  ])("reads %s as %s", (sent, want) => {
+    const parsed = AppConfigSchema.parse({ cdn_domain: "cdn.example.com", local_snapshot_supported: sent });
+    expect(parsed.local_snapshot_supported).toBe(want);
+  });
+});
+
 describe("AppConfigSchema local_worktree_supported drift", () => {
   it("defaults to false when the server predates the signal", () => {
     const parsed = AppConfigSchema.parse({ cdn_domain: "cdn.example.com" });

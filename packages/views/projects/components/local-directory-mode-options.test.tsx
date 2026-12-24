@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider } from "@delegora/core/i18n/react";
+import { configStore } from "@delegora/core/config";
 import type { LocalDirectoryExecutionMode } from "@delegora/core/types";
 import enProjects from "../../locales/en/projects.json";
 import enCommon from "../../locales/en/common.json";
@@ -81,5 +82,27 @@ describe("LocalDirectoryModeOptions", () => {
     expect(option.hasAttribute("disabled")).toBe(false);
     fireEvent.click(option);
     expect(onChange).toHaveBeenCalledWith("worktree");
+  });
+
+  describe("read-only mode", () => {
+    afterEach(() => configStore.getState().setLocalSnapshotSupported(false));
+
+    it("offers snapshot for a folder that is not a git repository", () => {
+      configStore.getState().setLocalSnapshotSupported(true);
+      const { onChange } = renderOptions({ unavailableReason: "not_git" });
+
+      fireEvent.click(screen.getByRole("radio", { name: /read-only/i }));
+      expect(onChange).toHaveBeenCalledWith("snapshot");
+    });
+
+    it("hides snapshot when the server does not declare support", () => {
+      renderOptions();
+      expect(screen.getAllByRole("radio")).toHaveLength(2);
+    });
+
+    it("still shows a folder that is already read-only", () => {
+      renderOptions({ value: "snapshot" });
+      expect(screen.getByRole("radio", { name: /read-only/i }).getAttribute("aria-checked")).toBe("true");
+    });
   });
 });

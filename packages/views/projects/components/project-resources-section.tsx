@@ -11,7 +11,6 @@ import {
   Link2,
   Monitor,
   MoreHorizontal,
-  Pencil,
   Plus,
   Search,
   Trash2,
@@ -83,6 +82,7 @@ import {
   type ValidateLocalDirectoryResult,
 } from "../../platform";
 import {
+  LocalDirectoryModeBadge,
   LocalDirectoryModeOptions,
   type WorktreeUnavailableReason,
 } from "./local-directory-mode-options";
@@ -126,15 +126,14 @@ function isLocalDirectoryRef(r: ProjectResource): r is LocalDirectoryResource {
 }
 
 /**
- * Reads the execution mode off a stored ref. An absent or unrecognised value is
- * reported as in_place, matching the server: the field is optional, and a mode
- * written by a newer client must not render as anything other than the
- * conservative default here.
+ * Reads the execution mode off a stored ref. An absent value is in_place, as on
+ * the server. A mode this client does not know is kept as it is: shown as
+ * "direct", it would tell the user that runs edit a folder they may not touch.
  */
 function executionModeOf(
   ref: LocalDirectoryResourceRef,
-): LocalDirectoryExecutionMode {
-  return ref.execution_mode === "worktree" ? "worktree" : "in_place";
+): LocalDirectoryExecutionMode | (string & {}) {
+  return ref.execution_mode || "in_place";
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -1385,18 +1384,7 @@ function ExecutionModeChip({
       setSaving(false);
     }
   };
-  const badge = (
-    <>
-      {mode === "worktree" ? (
-        <GitBranch className="size-3 shrink-0" />
-      ) : (
-        <Pencil className="size-3 shrink-0" />
-      )}
-      {mode === "worktree"
-        ? t(($) => $.resources.mode_badge_worktree)
-        : t(($) => $.resources.mode_badge_in_place)}
-    </>
-  );
+  const badge = <LocalDirectoryModeBadge mode={mode} />;
 
   if (readOnly) {
     return <span className={cn(readOnlyChipClassName, "text-foreground")}>{badge}</span>;

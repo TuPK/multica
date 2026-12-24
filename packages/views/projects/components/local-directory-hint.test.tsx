@@ -228,7 +228,7 @@ describe("LocalDirectoryHint", () => {
           daemon_id: "daemon-A",
           local_path: "/Users/foo/future",
           label: "future",
-          execution_mode: "snapshot",
+          execution_mode: "mirror",
         }),
       ],
       total: 2,
@@ -238,6 +238,20 @@ describe("LocalDirectoryHint", () => {
       expect(screen.getAllByText(/in-place/i)).toHaveLength(2);
     });
     expect(screen.queryByText(/isolated worktree/i)).not.toBeInTheDocument();
+  });
+
+  it("says a snapshot folder is only read", async () => {
+    mockDaemonStatus.daemonId = "daemon-A";
+    mockDaemonStatus.running = true;
+    mockListResources.mockResolvedValue({
+      resources: [
+        makeLocalDirectoryResource({ daemon_id: "daemon-A", local_path: "/Users/foo/dossier", label: "dossier", execution_mode: "snapshot" }),
+      ],
+      total: 1,
+    });
+    renderHint("proj-1");
+    expect(await screen.findByText(/read-only snapshot/i)).toBeInTheDocument();
+    expect(screen.queryByText(/in-place/i)).not.toBeInTheDocument();
   });
 
   it("ignores other daemons when there is no agent assignee", async () => {

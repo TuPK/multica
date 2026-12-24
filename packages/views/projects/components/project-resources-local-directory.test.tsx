@@ -611,6 +611,25 @@ describe("ProjectResourcesSection — local folders", () => {
 
   // The likely failure is the server's daemon-version gate; a toast alone
   // would leave nothing to act on.
+  it("shows the audit badge for a snapshot folder", () => {
+    const ref = { ...folder("dossier", "daemon-1").resource_ref, execution_mode: "snapshot" };
+    state.resources = [folder("dossier", "daemon-1", { resource_ref: ref })];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+    expect(screen.getByRole("button", { name: strings.mode_badge_snapshot })).toBeTruthy();
+  });
+
+  it("shows an unknown mode from a newer server without changing it on save", () => {
+    const ref = { ...folder("dossier", "daemon-1").resource_ref, execution_mode: "mirror" };
+    state.resources = [folder("dossier", "daemon-1", { resource_ref: ref })];
+    renderWithI18n(<ProjectResourcesSection projectId="p1" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "mirror" }));
+    for (const option of screen.getAllByRole("radio")) {
+      expect(option.getAttribute("aria-checked")).toBe("false");
+    }
+    expect(state.updateMock).not.toHaveBeenCalled();
+  });
+
   it("shows a rejected mode change inside the picker", async () => {
     state.updateMock.mockRejectedValueOnce(new Error("daemon is too old for parallel runs"));
     state.resources = [folder("game-client", "daemon-1", {

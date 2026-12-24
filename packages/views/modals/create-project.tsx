@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { CalendarClock, CalendarDays, ChevronRight, FolderOpen, GitBranch, Maximize2, Minimize2, MoreHorizontal, Pencil, Search, X as XIcon, User, UserMinus } from "@delegora/ui/icons";
+import { CalendarClock, CalendarDays, ChevronRight, FolderOpen, GitBranch, Maximize2, Minimize2, MoreHorizontal, Search, X as XIcon, User, UserMinus } from "@delegora/ui/icons";
 
 /**
  * GitHub mark — lucide-react v1 dropped brand icons, so we inline the
@@ -82,7 +82,10 @@ import {
 } from "@delegora/core/runtimes";
 import { useConfigStore } from "@delegora/core/config";
 import type { LocalDirectoryExecutionMode } from "@delegora/core/types";
-import { LocalDirectoryModeOptions } from "../projects/components/local-directory-mode-options";
+import {
+  LocalDirectoryModeBadge,
+  LocalDirectoryModeOptions,
+} from "../projects/components/local-directory-mode-options";
 import { getProjectFoldersExtension, useProjectFolders } from "../extensions";
 
 /**
@@ -156,9 +159,6 @@ export function CreateProjectModal({
   data?: Record<string, unknown> | null;
 }) {
   const { t } = useT("modals");
-  // The execution-mode copy lives in the projects namespace alongside the
-  // resource panel's, so both entry points describe the choice identically.
-  const { t: tProjects } = useT("projects");
   const router = useNavigation();
   const workspace = useCurrentWorkspace();
   const workspaceName = workspace?.name;
@@ -281,7 +281,7 @@ export function CreateProjectModal({
   // after a mode was chosen (pick a git repo, choose worktree, then pick a
   // plain folder), and the stale choice would fail at task time.
   const effectiveLocalMode: LocalDirectoryExecutionMode =
-    worktreeUnavailableReason !== undefined
+    worktreeUnavailableReason !== undefined && localMode !== "snapshot"
       ? "in_place"
       : (localMode ?? preselectedLocalMode);
 
@@ -1058,20 +1058,11 @@ export function CreateProjectModal({
                                 // "Change folder..." beside it fits whole.
                                 className="h-6 shrink-0 text-caption"
                               >
-                                {effectiveLocalMode === "worktree" ? (
-                                  <GitBranch className="size-3 shrink-0" />
-                                ) : (
-                                  <Pencil className="size-3 shrink-0" />
-                                )}
                                 {/* Short labels: the panel is ~380px wide and
                                     two buttons share it, so the full option
                                     titles truncate to uselessness. The picker
                                     below carries the full wording. */}
-                                <span className="truncate">
-                                  {effectiveLocalMode === "worktree"
-                                    ? tProjects(($) => $.resources.mode_badge_worktree)
-                                    : tProjects(($) => $.resources.mode_badge_in_place)}
-                                </span>
+                                <LocalDirectoryModeBadge mode={effectiveLocalMode} />
                               </Button>
                             }
                           />
