@@ -203,6 +203,64 @@ The results are in screens/: <id>.json, <id>-1440.png, <id>-1024.png, <id>-390.p
 	},
 }
 
+var auditPageCmd = &cobra.Command{Use: "page", Short: "Check and run the page speed plan"}
+
+var auditPageCheckCmd = &cobra.Command{
+	Use:   "check <page-plan.yaml>",
+	Short: "Check the plan and store it for the run",
+	Long: `The plan:
+
+  device: desktop                  # or mobile
+  network: none                    # as it is; or 4g, slow-4g
+  pages:
+    - { id: orders, path: /ui/orders, mode: cold, key: true }   # empty cache, signed in
+    - { id: orders, path: /ui/orders, mode: warm }              # filled cache
+    - { id: search, path: /ui/search, mode: flow, steps: ["fill #code = DS-1001", "click #find", "wait li"] }
+
+Each page is measured 3 times, and up to 5 times while the samples disagree about the limit. The limits
+are those of the organisation; limits: { TTFB: { max: 800, required: true } } on a page adds one it does
+not have. INP needs mode flow. A key page has to pass whatever the share of good pages.
+
+` + sdlcaudit.StepHelp,
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		var plan sdlcaudit.PagePlan
+		if err := readYAML(args[0], &plan); err != nil {
+			return err
+		}
+		problems, err := run.CheckPagePlan(plan)
+		if err != nil {
+			return err
+		}
+		return printAudit(cmd, map[string]any{"pages": len(plan.Pages), "problems": problems}, problems)
+	},
+}
+
+var auditPageRunCmd = &cobra.Command{
+	Use:   "run",
+	Short: "Start the page measurements in the background",
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		o, err := webOptions(cmd)
+		if err != nil {
+			return err
+		}
+		res, err := run.StartPages(cmd.Context(), o)
+		if err != nil {
+			return err
+		}
+		return printAudit(cmd, res, nil)
+	},
+}
+
 func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
 	o.Scripts, _ = cmd.Flags().GetString("scripts")
 	o.BaseURL, _ = cmd.Flags().GetString("base-url")
@@ -213,6 +271,10 @@ func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
 }
 
 func init() {
+	auditPageCmd.AddCommand(auditPageCheckCmd, auditPageRunCmd)
+	auditCmd.AddCommand(auditPageCmd)
+	auditPageRunCmd.Flags().String("scripts", "", "Folder with login.mjs")
+	runFlags(auditPageRunCmd, 45*time.Minute)
 	auditWebCmd.AddCommand(auditWebCheckCmd, auditWebRunCmd, auditWebCaptureCmd)
 	auditWebCaptureCmd.Flags().String("scripts", "", "Folder with login.mjs")
 	runFlags(auditWebCaptureCmd, 20*time.Minute)

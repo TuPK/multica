@@ -259,7 +259,7 @@ func Supervise(ctx context.Context, r *Run, id string) error {
 		j := &Job{Run: r, Dir: dir, Spec: spec, Result: &res, Home: home}
 		do, ok := runKinds[spec.Kind]
 		if !ok {
-			do = func(ctx context.Context, j *Job) error { return j.exec(ctx, spec.Command, nil, nil) }
+			do = func(ctx context.Context, j *Job) error { return j.exec(ctx, spec.Command, nil, nil, nil) }
 		}
 		err := do(limited, j)
 		if cause := context.Cause(limited); cause != nil && err != nil {
@@ -299,7 +299,7 @@ func watchRun(ctx context.Context, stop context.CancelCauseFunc, dir string, idl
 
 // exec runs a tool to its end with everything it starts. Its output goes to stdout when
 // that is set and to output.log otherwise. env is added to the environment.
-func (j *Job) exec(ctx context.Context, command []string, env []string, stdout io.Writer) error {
+func (j *Job) exec(ctx context.Context, command []string, env []string, stdin *os.File, stdout io.Writer) error {
 	if len(command) == 0 {
 		return errors.New("the run has no command")
 	}
@@ -310,6 +310,9 @@ func (j *Job) exec(ctx context.Context, command []string, env []string, stdout i
 	defer log.Close()
 	cmd := exec.Command(command[0], command[1:]...)
 	cmd.Dir, cmd.Env, cmd.Stdout, cmd.Stderr = j.Dir, append(os.Environ(), env...), log, log
+	if stdin != nil {
+		cmd.Stdin = stdin
+	}
 	if stdout != nil {
 		cmd.Stdout = stdout
 	}

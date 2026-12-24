@@ -11,3 +11,14 @@ Data for the tests and the rehearsal of the SDLC-Audit squad (`docs/specs/sdlc-a
 Run the app with `PORT=8080 node server.mjs`; sign in as `tester` / `demo-pass`.
 
 When you change the fixture, keep `defects.json` in step and run `node --test scripts/sdlc-audit-fixture.test.mjs`.
+
+## Tests with the real tools
+
+`delegora audit doctor --install` once, then from `server/`:
+
+```bash
+go test -tags=audittools ./internal/sdlcaudit -run OnTheDemoProject -v
+```
+
+They start the demo app and use the real Playwright, Lighthouse and JMeter. Lighthouse 13.9.1 still returns
+Time to Interactive (`metrics` audit, `interactive`).

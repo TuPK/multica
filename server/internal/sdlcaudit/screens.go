@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -301,7 +302,7 @@ func runCapture(ctx context.Context, j *Job) error {
 		return err
 	}
 	job := toolJob{BaseURL: p.BaseURL, Hosts: p.Hosts, Browser: p.Browser, Out: filepath.Join(work, "screens"), Plan: p.Screens}
-	if err := j.node(ctx, work, p.Node, "audit-capture.mjs", p.Scripts, job, nil); err != nil {
+	if err := j.node(ctx, work, p.Node, "audit-capture.mjs", p.Scripts, job, nil, nil); err != nil {
 		return err
 	}
 	versions := pinnedPackages()
@@ -329,17 +330,14 @@ func runCapture(ctx context.Context, j *Job) error {
 }
 
 // node runs one of the scripts in tools/ with its job.
-func (j *Job) node(ctx context.Context, work, node, script string, files map[string]string, job toolJob, out *lineWriter) error {
+func (j *Job) node(ctx context.Context, work, node, script string, files map[string]string, job toolJob, stdin *os.File, stdout io.Writer) error {
 	j.Run.fillLogin(&job, work, files)
 	file := filepath.Join(work, "job.json")
 	if err := writeJSON(file, job); err != nil {
 		return err
 	}
 	command := []string{node, filepath.Join(work, "node_modules", "audit-web", script)}
-	if out == nil {
-		return j.exec(ctx, command, []string{"AUDIT_JOB=" + file}, nil)
-	}
-	return j.exec(ctx, command, []string{"AUDIT_JOB=" + file}, out)
+	return j.exec(ctx, command, []string{"AUDIT_JOB=" + file}, stdin, stdout)
 }
 
 // Screens returns what was captured, and the screens that could not be.

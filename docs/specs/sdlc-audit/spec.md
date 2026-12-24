@@ -573,9 +573,9 @@ Tỷ lệ tính trên danh sách chức năng chính. Danh sách do agent đề 
 - `audit_perf` viết `page-plan.yaml`: trang, đường đi từ đăng nhập, thiết bị, mạng, chế độ, ngưỡng.
 - Ba chế độ: `cold` (xóa cache, giữ phiên đăng nhập), `warm` (giữ cache), `flow` (có thao tác).
 - Chỉ số: FCP, LCP, SI, TTFB, CLS, INP, TTI. INP chỉ đo ở `flow`, dùng chế độ timespan của Lighthouse. TTI chỉ để tham khảo; bản Lighthouse đang ghim không trả về thì ghi `NOT_APPLICABLE`.
-- Mỗi ca đo ít nhất 3 lần cùng điều kiện. Độ lệch `(max − min) / trung vị` vượt 20% thì đo thêm, tối đa 5 lần; vẫn vượt thì `NEED_REVIEW`. Giá trị đại diện là trung vị, trừ khi bộ tiêu chí chọn cách khác.
+- Mỗi ca đo ít nhất 3 lần cùng điều kiện. Độ lệch `(max − min) / trung vị` vượt 20% và các lần đo nằm hai phía của ngưỡng thì đo thêm, tối đa 5 lần; vẫn vậy thì `NEED_REVIEW`. Lệch nhiều nhưng cùng một phía thì kết luận không đổi, nên không đo thêm. Giá trị đại diện là trung vị, trừ khi bộ tiêu chí chọn cách khác.
 - Mỗi ngưỡng khai `required` hay không. Chỉ số không bắt buộc vượt ngưỡng chỉ thành khuyến nghị. `page_ok_pct` là tỷ lệ trang phải đạt; trang quan trọng luôn phải đạt.
-- Lưu JSON, HTML, trace, phiên bản công cụ, vị trí máy đo, tải của máy lúc đo, vai người dùng và trạng thái cache.
+- Lưu JSON, HTML, phiên bản công cụ, vị trí máy đo, tải của máy lúc đo, vai người dùng và trạng thái cache.
 
 ### 8.4 Bắn tải
 

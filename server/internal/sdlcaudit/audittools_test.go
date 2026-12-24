@@ -175,3 +175,35 @@ func TestCaptureOnTheDemoProject(t *testing.T) {
 		}
 	}
 }
+
+func TestPageOnTheDemoProject(t *testing.T) {
+	r, home := demoApp(t, "v2")
+	plan := PagePlan{Pages: []PageCase{
+		{ID: "reports", Path: "/ui/reports", Mode: "cold", Key: true}, {ID: "orders", Path: "/ui/orders", Mode: "warm"},
+		{ID: "search", Path: "/ui/search", Mode: "flow", Steps: []string{"fill #code = DS-1001", `click role=button[name="Tìm"]`, "wait text=DS-1002"}},
+	}}
+	if p, err := r.CheckPagePlan(plan); err != nil || len(p) > 0 {
+		t.Fatal(p, err)
+	}
+	res, err := r.StartPages(t.Context(), WebOptions{Home: home})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res, err = WaitRun(r, res.ID, 4*time.Minute); err != nil || res.Status != RunDone {
+		t.Fatal(res, err)
+	}
+	for _, p := range res.Pages {
+		t.Logf("%s %s %s %s %v", p.ID, p.Mode, p.Status, p.Reason, p.Samples)
+	}
+	if p := res.Pages[0]; p.Status != StatusFail || p.Value["LCP"] < 4000 {
+		t.Errorf("%+v", p)
+	}
+	if p := res.Pages[1]; p.Status != StatusPass || p.Value["TTFB"] == 0 {
+		t.Errorf("%+v", p)
+	}
+	if p := res.Pages[2]; p.Status != StatusPass || p.Value["INP"] == 0 {
+		t.Errorf("%+v", p)
+	}
+	m, _ := r.Metrics()
+	t.Logf("%+v", m)
+}

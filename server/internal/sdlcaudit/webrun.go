@@ -588,7 +588,7 @@ func runWeb(ctx context.Context, j *Job) error {
 		if err != nil {
 			return err
 		}
-		runErr := j.exec(ctx, command, env, nil)
+		runErr := j.exec(ctx, command, env, nil, nil)
 		if ctx.Err() != nil {
 			return runErr
 		}
