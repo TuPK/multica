@@ -3516,6 +3516,1286 @@
           "path": "server/internal/handler/project_watch_fork.go"
         }
       ]
+    },
+    {
+      "id": "file:e2e/sdlc-audit/forms.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/sdlc-audit/forms.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/squads/flow-template.fork.ts",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/squads/flow-template.fork.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:packages/core/squads/sdlc-audit.ts",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "packages/core/squads/sdlc-audit.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:scripts/catalog/lib/build-flow-doc.fork.mjs",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "scripts/catalog/lib/build-flow-doc.fork.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_evidence_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_evidence_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_findings_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_findings_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_forms_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_forms_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_pack_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_pack_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/cmd/delegora/cmd_audit_runs_fork.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/cmd/delegora/cmd_audit_runs_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/daemon/snapshot_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/snapshot_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/daemon/snapshot_gc_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/snapshot_gc_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/flow_template_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/flow_template_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/handler/project_snapshot_fork.go",
+      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/handler/project_snapshot_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/answers.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/answers.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/answers_auto.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/answers_auto.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/book.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/book.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/bundle.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/bundle.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/checklist.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/checklist.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/checklist_import.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/checklist_import.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/criteria.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/criteria.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/appraisal.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/appraisal.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/devproc.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/devproc.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/install.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/install.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/lld.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/lld.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/operate.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/operate.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/perf-script.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/perf-script.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/prd.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/prd.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/rtm.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/rtm.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/sad.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/sad.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/sizing.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/sizing.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/sla.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/sla.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/srs.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/srs.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/testcase.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/testcase.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/uiux.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/uiux.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/um.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/um.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/checklists/urd.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/checklists/urd.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/criteria.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/criteria.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/documents.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/documents.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/forms.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/forms.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/items.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/items.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/defaults/thresholds.yaml",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/defaults/thresholds.yaml"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/docclassify.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/docclassify.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/docread.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/docread.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/docread_docx.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/docread_docx.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/docread_pdf.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/docread_pdf.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/docread_xlsx.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/docread_xlsx.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/dossier.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/dossier.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/envlock.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/envlock.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/evidence_import.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/evidence_import.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/evidence_sarif.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/evidence_sarif.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/evidence_series.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/evidence_series.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/evidence_sonar.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/evidence_sonar.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/filelock_unix.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/filelock_unix.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/filelock_windows.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/filelock_windows.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/finding.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/finding.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/form_builtin.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/form_builtin.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/form_checklist.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/form_checklist.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/form_docx.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/form_docx.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/form_xlsx.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/form_xlsx.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/formdata.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/formdata.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/forms_spec.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/forms_spec.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/git.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/git.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/hostload.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/hostload.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inherit.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inherit.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/init.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/init.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_config.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_config.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_diff.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_diff.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_dotnet.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_dotnet.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_java.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_java.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_node.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_node.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_openapi.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_openapi.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/inventory_sql.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/inventory_sql.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/items.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/items.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/jmx_build.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/jmx_build.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/jmx_check.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/jmx_check.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/jtl.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/jtl.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/loadauth.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/loadauth.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/loadplan.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/loadplan.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/loadrun.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/loadrun.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/notify.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/notify.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_bind.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_bind.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_changes.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_changes.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_compile.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_compile.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_guess.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_guess.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_move.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_move.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_probe.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_probe.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_rules.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_rules.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_scan.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_scan.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_store.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_store.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pack_vocab.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pack_vocab.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pageplan.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pageplan.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pagerun.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pagerun.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/pagestats.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/pagestats.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/profile.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/profile.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/report.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/report.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/report_check.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/report_check.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/report_data.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/report_data.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/report_html.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/report_html.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/report_template.html",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/report_template.html"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/results.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/results.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/results_import.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/results_import.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/run.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/run.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/runner.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/runner.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/runner_linux.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/runner_linux.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/runner_unix.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/runner_unix.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/runner_windows.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/runner_windows.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/scope.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/scope.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/score.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/score.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/screens.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/screens.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/search.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/search.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/secrets.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/secrets.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/steps.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/steps.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-capture.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-capture.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-login.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-login.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-page.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-page.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-web-fixture.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-web-fixture.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-web-setup.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-web-setup.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/tools/audit-web.config.mjs",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/tools/audit-web.config.mjs"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/trace.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/trace.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/types.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/types.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/verify.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/verify.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/webcases.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/webcases.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/webcheck.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/webcheck.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/sdlcaudit/webrun.go",
+      "why": "SDLC-Audit: the audit tool, its defaults and its squad (docs/specs/sdlc-audit/spec.md).",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/sdlcaudit/webrun.go"
+        }
+      ]
     }
   ]
 }

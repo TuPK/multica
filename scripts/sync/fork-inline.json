@@ -3729,6 +3729,28 @@
          "pattern": "\\bbugFixKeyPrefix\\b"
        }
      ]
+   },
+   {
+     "id": "inline:packages/views/projects/components/local-directory-mode-options.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/projects/components/local-directory-mode-options.tsx",
+         "pattern": "\\bLocalDirectoryModeBadge\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/core/catalog/types.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/core/catalog/types.ts",
+         "pattern": "\\bCatalogFlowDoc\\b"
+       }
+     ]
    }
  ]
 }
