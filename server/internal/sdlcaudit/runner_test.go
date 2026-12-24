@@ -37,6 +37,12 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(0)
 	}
+	if report := os.Getenv(fakePlayEnv); report != "" {
+		if err := fakePlaywright(report); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+		os.Exit(1) // as Playwright does when a test fails
+	}
 	os.Exit(m.Run())
 }
 

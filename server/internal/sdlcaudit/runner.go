@@ -42,6 +42,7 @@ type RunSpec struct {
 	MaxDuration time.Duration   `json:"max_duration"`
 	IdleLimit   time.Duration   `json:"idle_limit"`
 	Env         []string        `json:"-"`
+	Again       bool            `json:"-"` // run even when the same plan already gave a result
 }
 
 const (
@@ -130,7 +131,7 @@ func (r *Run) sameRun(spec RunSpec) string {
 
 // StartRun starts a run in the background and returns its id.
 func StartRun(r *Run, spec RunSpec) (string, error) {
-	if id := r.sameRun(spec); id != "" {
+	if id := r.sameRun(spec); id != "" && !spec.Again {
 		return id, nil
 	}
 	if spec.MaxDuration <= 0 {

@@ -113,7 +113,61 @@ var auditRunSuperviseCmd = &cobra.Command{
 	},
 }
 
+var auditWebCmd = &cobra.Command{Use: "web", Short: "Check and run the web test cases"}
+
+var auditWebCheckCmd = &cobra.Command{
+	Use:   "check <web-cases.yaml>",
+	Short: "Check the web cases and store them for the run",
+	Long: `The file is a list of cases:
+
+  - id: TC-03
+    requirement: FR-06
+    title: Search finds the order with the given code
+    functions: [Search]            # names of main functions
+    main: true
+    preconditions: [Signed in]
+    data: ["code: DS-1001"]
+    steps: [Open the search page, Enter the code, Press Search]
+    expected: [Only order DS-1001 is listed]
+    mutates: false                 # true when it changes data; such cases run one by one
+    destructive: false             # true when it deletes data, pays or sends something out
+    not_automatable: ""            # the reason, for a case that has to be done by hand
+
+--functions stores the list of main functions: {approved: false, functions: [{name, requirements,
+not_automatable}]}. The automation ratios are computed over it. Exit code 2 means there are problems
+and nothing was stored.`,
+	Args: cobra.ExactArgs(1),
+	RunE: runAuditWebCheck,
+}
+
+var auditWebRunCmd = &cobra.Command{
+	Use:   "run",
+	Short: "Start the scripts of the web cases in the background",
+	Long: `--scripts is a folder with files named *.spec.mjs:
+
+  import { test, expect } from "audit-web";
+  test("TC-03: Search finds the order", async ({ page }) => {
+    await page.goto("/ui/search");
+    await page.getByLabel("Code").fill("DS-1001");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.getByRole("listitem")).toHaveText(/DS-1001/);
+  });
+
+A title starts with the id of its case. The page is signed in with the account of the profile; a test of
+the sign-in itself calls test.use({ signedIn: false }). When the form is unusual, login.mjs beside the
+scripts exports default async ({ page, user, password, baseURL }) => {}. Only allowed hosts can be reached.
+
+Prints the id of the run; follow it with ` + "`delegora audit run wait <id>`" + `.`,
+	Args: cobra.NoArgs,
+	RunE: runAuditWebRun,
+}
+
 func init() {
+	auditWebCmd.AddCommand(auditWebCheckCmd, auditWebRunCmd)
+	auditCmd.AddCommand(auditWebCmd)
+	auditWebCheckCmd.Flags().String("functions", "", "YAML file with the main functions")
+	auditWebRunCmd.Flags().String("scripts", "", "Folder with the scripts (required)")
+	runFlags(auditWebRunCmd, 45*time.Minute)
 	auditRunCmd.AddCommand(auditRunStatusCmd, auditRunWaitCmd, auditRunCancelCmd, auditRunExcludeCmd, auditRunSuperviseCmd)
 	auditCmd.AddCommand(auditDoctorCmd, auditRunCmd)
 	auditDoctorCmd.Flags().Bool("install", false, "Install what is missing")
@@ -172,4 +226,67 @@ func runtimeTaskLimit(cmd *cobra.Command) (int, error) {
 		}
 	}
 	return 0, nil
+}
+
+// runFlags are shared by the commands that start a run.
+func runFlags(cmd *cobra.Command, limit time.Duration) {
+	cmd.Flags().String("base-url", "", "Address to test instead of the one in the profile: an allowed host, or this machine")
+	cmd.Flags().Bool("again", false, "Run even when the same plan already gave a result")
+	cmd.Flags().Duration("max", limit, "Stop the run after this time")
+}
+
+func readYAML(file string, into any) error {
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	if err := sdlcaudit.ParseYAML(raw, into); err != nil {
+		return fmt.Errorf("%s: %w", file, err)
+	}
+	return nil
+}
+
+func runAuditWebCheck(cmd *cobra.Command, args []string) error {
+	run, err := openAuditRun(cmd)
+	if err != nil {
+		return err
+	}
+	var cases []sdlcaudit.WebCase
+	if err := readYAML(args[0], &cases); err != nil {
+		return err
+	}
+	var main *sdlcaudit.MainFunctions
+	if file, _ := cmd.Flags().GetString("functions"); file != "" {
+		main = &sdlcaudit.MainFunctions{}
+		if err := readYAML(file, main); err != nil {
+			return err
+		}
+	}
+	rep, err := run.CheckWeb(cases, main)
+	if err != nil {
+		return err
+	}
+	return printAudit(cmd, rep, rep.Problems)
+}
+
+func runAuditWebRun(cmd *cobra.Command, _ []string) error {
+	run, err := openAuditRun(cmd)
+	if err != nil {
+		return err
+	}
+	var o sdlcaudit.WebOptions
+	if o.Scripts, err = requiredFlag(cmd, "scripts"); err != nil {
+		return err
+	}
+	o.BaseURL, _ = cmd.Flags().GetString("base-url")
+	o.Again, _ = cmd.Flags().GetBool("again")
+	o.MaxDuration, _ = cmd.Flags().GetDuration("max")
+	if o.Home, err = os.UserHomeDir(); err != nil {
+		return err
+	}
+	res, err := run.StartWeb(cmd.Context(), o)
+	if err != nil {
+		return err
+	}
+	return printAudit(cmd, res, nil)
 }

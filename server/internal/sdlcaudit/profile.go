@@ -130,6 +130,9 @@ func ParseProfile(raw []byte) (Profile, error) {
 	return p, nil
 }
 
+// ParseYAML reads a file of an agent and refuses unknown keys.
+func ParseYAML(raw []byte, into any) error { return decodeStrict(raw, into) }
+
 func decodeStrict(raw []byte, into any) error {
 	dec := yaml.NewDecoder(bytes.NewReader(raw))
 	dec.KnownFields(true)

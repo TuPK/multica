@@ -146,11 +146,16 @@ func (r *Run) caseResults() (map[string]CaseResult, error) {
 	out := map[string]CaseResult{}
 	for _, run := range runs {
 		for _, c := range run.Cases {
-			if old, ok := out[c.ID]; ok && c.Status == "NOT_RUN" && old.Status != "NOT_RUN" {
-				continue
-			}
-			out[c.ID] = c
+			out[c.ID] = newer(out[c.ID], c)
 		}
 	}
 	return out, err
+}
+
+// newer is the result that counts: the later one, unless the case only did not run again.
+func newer(old, c CaseResult) CaseResult {
+	if old.ID != "" && c.Status == CaseNotRun && old.Status != CaseNotRun {
+		return old
+	}
+	return c
 }

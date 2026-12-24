@@ -1,0 +1,132 @@
+//go:build audittools && !windows
+
+package sdlcaudit
+
+import (
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+// demoApp starts a version of the demo project and gives an audit of it that uses the tools
+// installed on this machine.
+func demoApp(t *testing.T, version string) (*Run, string) {
+	t.Helper()
+	_, file, _, _ := runtime.Caller(0)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := l.Addr().String()
+	l.Close()
+	cmd := exec.Command("node", filepath.Join(filepath.Dir(file), "../../../e2e/sdlc-audit/fixture", version, "server.mjs"))
+	cmd.Env = append(os.Environ(), "PORT="+addr[len("127.0.0.1:"):])
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait() })
+	base := "http://" + addr
+	for i := 0; ; i++ {
+		if res, err := http.Get(base); err == nil {
+			res.Body.Close()
+			break
+		} else if i == 100 {
+			t.Fatal(err)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Setenv("SHOP_USER", "tester")
+	t.Setenv("SHOP_PASSWORD", "demo-pass")
+	profile := fmt.Sprintf("product: { name: Demo Shop, site: test }\nenvironment:\n  base_url: %s\n  disposable: true\n  login: { user_env: SHOP_USER, password_env: SHOP_PASSWORD }\n", base)
+	r := start(t, InitOptions{DossierPath: packDir(t, map[string]string{"SRS.md": srs, ProfileFile: profile})})
+	if err := writeJSON(r.path("trace.json"), Trace{}); err != nil {
+		t.Fatal(err)
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep, err := Doctor(t.Context(), DoctorOptions{Home: home}); err != nil || !rep.Web {
+		t.Skipf("run `delegora audit doctor --install` first: %+v %v", rep, err)
+	}
+	return r, home
+}
+
+const demoScripts = `import { test, expect } from "audit-web";
+test("TC-01: orders are listed", async ({ page }) => {
+  await page.goto("/ui/orders");
+  await expect(page.locator("#state")).toHaveText("3 đơn");
+});
+test("TC-02: search finds the order", async ({ page }) => {
+  await page.goto("/ui/search");
+  await page.getByLabel("Mã đơn").fill("DS-1001");
+  await page.getByRole("button", { name: "Tìm" }).click();
+  await expect(page.getByRole("listitem")).toHaveText(/DS-1001/);
+});
+test("TC-03: a cancelled order is cancelled", async ({ page }) => {
+  await page.goto("/ui/orders/2");
+  await page.getByRole("button", { name: "Hủy đơn" }).click();
+  await expect(page.locator("#order-status")).toHaveText("cancelled");
+});
+test("TC-04: another host cannot be reached", async ({ page }) => {
+  await page.goto("/ui/orders");
+  const reached = await page.evaluate(() => fetch(["http:/", "example.org", ""].join("/")).then(() => "yes", () => "no"));
+  expect(reached).toBe("no");
+});
+test("TC-05: a button that is not there", async ({ page }) => {
+  await page.goto("/ui/orders");
+  await page.getByRole("button", { name: "Xuất kho" }).click();
+  expect(1).toBe(1);
+});
+test("TC-06: the session ends", async ({ page, context }) => {
+  await context.clearCookies();
+  await page.goto("/ui/orders");
+  await expect(page.locator("#state")).toHaveText("3 đơn");
+});
+test.describe("signed out", () => {
+  test.use({ signedIn: false });
+  test("TC-07: a wrong password is refused", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Tên đăng nhập").fill("tester");
+    await page.getByLabel("Mật khẩu").fill("wrong");
+    await page.getByRole("button", { name: "Đăng nhập" }).click();
+    await expect(page.getByRole("alert")).toHaveText(/Sai/);
+  });
+});
+`
+
+func TestWebOnTheDemoProject(t *testing.T) {
+	r, home := demoApp(t, "v2")
+	var cases []WebCase
+	want := map[string]string{"TC-01": CasePass, "TC-02": CaseFail, "TC-03": CaseFail, "TC-04": CasePass, "TC-05": CaseBlocked, "TC-06": CaseBlocked, "TC-07": CasePass}
+	for id := range want {
+		cases = append(cases, webCase(id, func(c *WebCase) { c.Mutates = id == "TC-03" }))
+	}
+	if rep, err := r.CheckWeb(cases, nil); err != nil || len(rep.Problems) > 0 {
+		t.Fatal(rep, err)
+	}
+	res, err := r.StartWeb(t.Context(), WebOptions{Scripts: packDir(t, map[string]string{"demo.spec.mjs": demoScripts}), Home: home})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res, err = WaitRun(r, res.ID, 2*time.Minute); err != nil || res.Status != RunDone {
+		t.Fatal(res, err)
+	}
+	for _, c := range res.Cases {
+		t.Logf("%s %s %s %d files", c.ID, c.Status, c.Reason, len(c.Files))
+		if c.Status != want[c.ID] || len(c.Files) == 0 {
+			t.Errorf("%+v, want %s", c, want[c.ID])
+		}
+		for _, f := range c.Files {
+			if _, err := os.Stat(r.path("runs", res.ID, f)); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+}
