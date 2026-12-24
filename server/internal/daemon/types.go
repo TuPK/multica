@@ -129,6 +129,7 @@ type Task struct {
 	ProjectDescription            string                 `json:"project_description,omitempty"`              // durable project-level context injected into the brief
 	ProjectArchived               bool                   `json:"project_archived,omitempty"`                 // project is archived; the brief says so
 	ProjectResources              []ProjectResourceData  `json:"project_resources,omitempty"`                // project-scoped resources to expose to the agent
+	SnapshotKey                   string                 `json:"snapshot_key,omitempty"`                     // runs with one key share a snapshot of a local directory
 	IsLeaderTask                  bool                   `json:"is_leader_task,omitempty"`                   // true when executing in the squad-leader coordinator role
 	LeaderRoleResolved            bool                   `json:"leader_role_resolved,omitempty"`             // server capability: IsLeaderTask/SquadID authoritatively answer "is this a leader run". Absent on servers predating it — those before #4951 never sent is_leader_task at all, later ones send it without this guarantee — so taskIsSquadLeader falls back to the briefing marker for both (MUL-5811)
 	DocsEnabled                   bool                   `json:"docs_enabled,omitempty"`                     // whether the server serves Docs; current servers always send true. Absent on servers predating it, or false where an older server's docs_v1 flag was off: the brief leaves out the `delegora doc` and mention://doc lines

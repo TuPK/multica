@@ -6405,7 +6405,7 @@ func (d *Daemon) handleTask(ctx context.Context, task Task, slot *taskSlotLease)
 			// exempt env root, so the directory would accumulate one env
 			// root per task forever — the exact cost the exemption was
 			// meant to trade away for a user's own files.
-			if assignment, _ := localDirectoryAssignmentForTask(task, d.cfg.DaemonID); assignment != nil && !assignment.UsesWorktree() {
+			if assignment, _ := localDirectoryAssignmentForTask(task, d.cfg.DaemonID); assignment != nil && !assignment.UsesWorktree() && !assignment.UsesSnapshot() {
 				meta.LocalDirectory = true
 			}
 			if err := execenv.WriteGCMeta(result.EnvRoot, meta, taskLog); err != nil {
@@ -6625,6 +6625,17 @@ func (d *Daemon) acquireLocalDirectoryLockIfNeeded(ctx context.Context, task Tas
 		}); failErr != nil {
 			taskLog.Error("fail task after local_directory validation error", "error", failErr)
 		}
+	}
+	if assignment.UsesSnapshot() {
+		// The run only reads a copy: nothing to lock, and no test file in the directory.
+		if err := validateLocalPathWith(assignment.AbsPath, func(dir string) error {
+			_, err := os.ReadDir(dir)
+			return err
+		}); err != nil {
+			reportInvalidPath(err)
+			return nil, true
+		}
+		return nil, false
 	}
 	if err := validateLocalPath(assignment.AbsPath); err != nil {
 		reportInvalidPath(err)
@@ -8553,6 +8564,12 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	stopPrepareLease := d.startTaskPrepareLeaseExtender(prepareCtx, task, taskLog)
 	defer stopPrepareLease()
 
+	task, projectSnapshot, releaseSnapshot, err := d.prepareProjectSnapshot(prepareCtx, task, taskLog)
+	if err != nil {
+		return TaskResult{}, asEnvironmentSetupFailure(err)
+	}
+	defer releaseSnapshot()
+
 	if err := d.ensureTaskSkillBundles(prepareCtx, &task); err != nil {
 		return TaskResult{}, err
 	}
@@ -8711,6 +8728,9 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// LocalWorkDir into execenv. handleTask already validated + locked the
 	// path for worker tasks; leader tasks intentionally skip the assignment.
 	localAssignment, _ := localDirectoryAssignmentForTask(task, d.cfg.DaemonID)
+	if localAssignment.UsesSnapshot() {
+		localAssignment = nil // the run works in its own directory and reads the copy
+	}
 	// Reuse intentionally skipped for local_directory tasks: the prior
 	// WorkDir is the user's own path (always present) but the reuse path
 	// loses the envRoot association the GC loop needs, and re-running
@@ -9091,6 +9111,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 			}
 		}
 	}
+	linkSnapshot(env.WorkDir, projectSnapshot, taskLog)
 	phaseRecorder.Mark(taskPhaseEnvironmentReady)
 	// Belt-and-suspenders: also mark whatever root we ended up with, in case
 	// future changes diverge from ResolveRootDir.
@@ -9368,7 +9389,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 	// so a sibling coding task may be writing to the same tree right now. That
 	// is the one thing it cannot work out from its own context — tell it.
 	// Worktree mode is excluded: there the tree is this task's private checkout.
-	var promptOptions []PromptOption
+	promptOptions := []PromptOption{WithProjectSnapshot(projectSnapshot)}
 	if localAssignment != nil && !localAssignment.UsesWorktree() && localDirectoryLockExempt(task) {
 		promptOptions = append(promptOptions, WithSharedLocalDirectory())
 	}
@@ -9407,6 +9428,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		return TaskResult{}, err
 	}
 	agentEnv := taskDelegoraEnvironment(task, provider, agentName, agentToken, env.DelegoraConfigRoot, d.cfg.WorkspacesRoot, d.cfg.ServerBaseURL, d.cfg.HealthPort, slot, taskTempDir)
+	snapshotEnvironment(agentEnv, projectSnapshot)
 	if checkoutMode := repoCheckoutModeFor(provider, runtime.GOOS); checkoutMode != "" {
 		agentEnv[repoCheckoutModeEnv] = checkoutMode
 	}

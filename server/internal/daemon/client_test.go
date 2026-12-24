@@ -43,6 +43,9 @@ func TestClient_IdentityHeaders_PostJSON(t *testing.T) {
 			// is cancelled with an upgrade prompt (MUL-5707). Pin it here so
 			// dropping it from the list can never be a silent change.
 			protocol.DaemonCapabilityLocalWorktreeV1,
+			// The same for snapshot mode: without it the server cancels every run that has
+			// to read a folder without writing to it.
+			protocol.DaemonCapabilityLocalSnapshotV1,
 			// Same shape, opposite default: this daemon's brief names the
 			// merged delegora-platform skill, and advertising that is what
 			// stops the server shipping it a redirect stub under the old name

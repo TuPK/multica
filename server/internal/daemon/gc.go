@@ -136,6 +136,7 @@ func (d *Daemon) runGC(ctx context.Context) {
 	// caches nothing needs anymore. These live outside any workspace directory
 	// and are never reclaimed by the task walk above.
 	d.pruneRepoWorktreesContext(ctx, root, stats)
+	d.gcSnapshots(ctx)
 
 	// Reclaim per-issue Codex session stores idle past their TTL. These live
 	// under the shared ~/.codex home (outside WorkspacesRoot) so resume survives

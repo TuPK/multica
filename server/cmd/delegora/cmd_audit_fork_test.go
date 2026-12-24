@@ -263,6 +263,9 @@ func TestAuditInitFindsReposUnderAParentFolder(t *testing.T) {
 	must(t, os.MkdirAll(filepath.Join(parent, "ho-so"), 0o755))
 	must(t, os.WriteFile(filepath.Join(parent, "ho-so", "SRS.md"), []byte("# SRS\n"), 0o644))
 	t.Setenv("DELEGORA_PROJECT_SNAPSHOT", parent)
+	manifest := filepath.Join(t.TempDir(), "manifest.json")
+	must(t, os.WriteFile(manifest, []byte(`{"tree":"tree","files":{},"uncommitted":["new.go"],"unreadable":["lib (submodule)"]}`), 0o644))
+	t.Setenv("DELEGORA_PROJECT_SNAPSHOT_MANIFEST", manifest)
 	var got struct {
 		State sdlcaudit.State `json:"state"`
 	}
@@ -275,6 +278,10 @@ func TestAuditInitFindsReposUnderAParentFolder(t *testing.T) {
 	must(t, err)
 	if docs, _ := run.Documents(); len(docs) != 1 || docs[0].Path != "SRS.md" {
 		t.Errorf("%+v", docs)
+	}
+	stated := fmt.Sprintf("%+v", got.State.Assumptions)
+	if !strings.Contains(stated, "new.go") || !strings.Contains(stated, "lib (submodule)") {
+		t.Errorf("the run does not say what the copy lacks: %s", stated)
 	}
 }
 

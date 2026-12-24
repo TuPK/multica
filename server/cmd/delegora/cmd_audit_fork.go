@@ -196,7 +196,7 @@ func runAuditInit(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	o := sdlcaudit.InitOptions{Dir: auditDir(cmd), Repos: repos}
+	o := sdlcaudit.InitOptions{Dir: auditDir(cmd), Repos: repos, Snapshot: os.Getenv("DELEGORA_PROJECT_SNAPSHOT_MANIFEST")}
 	o.ProfilePath, _ = cmd.Flags().GetString("profile")
 	o.DossierPath, _ = cmd.Flags().GetString("dossier")
 	o.PreviousDir, _ = cmd.Flags().GetString("previous")

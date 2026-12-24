@@ -27,6 +27,7 @@ type InitOptions struct {
 	Packs       []string          // archives of approved packs, newest first
 	PacksLost   bool              // the approved packs could not be read
 	Repos       map[string]string // name -> path
+	Snapshot    string            // the manifest of the read-only copy the sources are in
 	RunID       string            // empty: a new one
 	Now         time.Time
 }
@@ -84,6 +85,7 @@ func InitRun(o InitOptions) (*Run, error) {
 	if err := r.pinSources(o, docs); err != nil {
 		return nil, err
 	}
+	r.snapshotLimits(o.Snapshot)
 	// A dossier kept in git is audited at the pinned version, like the code.
 	if tree := r.dossierIn("target", dossier); tree != "" {
 		if docs, err = r.readDossier(tree, base); err != nil {
@@ -282,6 +284,28 @@ func (r *Run) readDossier(dir, base string) ([]Document, error) {
 		}
 	}
 	return ReadDossier(dir, skip...)
+}
+
+// snapshotLimits records what the read-only copy lacks. The copy is clean, so without this
+// the report would not say that the original had more.
+func (r *Run) snapshotLimits(manifest string) {
+	var m SnapshotManifest
+	if manifest == "" || readJSON(manifest, &m) != nil {
+		return
+	}
+	names := func(list []string) string {
+		text := strings.Join(list[:min(10, len(list))], ", ")
+		if len(list) > 10 {
+			text += ", …"
+		}
+		return text
+	}
+	if n := len(m.Uncommitted); n > 0 {
+		r.assume("source.uncommitted", "%d tệp chưa commit trong thư mục dự án không được kiểm định: %s", n, names(m.Uncommitted))
+	}
+	if n := len(m.Unreadable); n > 0 {
+		r.assume("source.unreadable", "%d mục trong thư mục dự án không chép được nên không được kiểm định: %s", n, names(m.Unreadable))
+	}
 }
 
 // pinSources resolves the refs, exports the trees and works out the change level.

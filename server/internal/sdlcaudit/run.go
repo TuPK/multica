@@ -338,9 +338,15 @@ func (all *Inventory) add(inv Inventory, s Source, which string, several bool) {
 // SnapshotManifest lists the files of a read-only copy with their hashes. The daemon
 // writes it beside the copy.
 type SnapshotManifest struct {
-	Tree   string            `json:"tree"` // the copy, relative to the manifest
+	Tree   string            `json:"tree"`             // the copy, relative to the manifest
+	Folder string            `json:"folder,omitempty"` // the project's folder inside the tree
+	Head   string            `json:"head,omitempty"`   // the copied commit; empty when the folder is not in git
 	Files  map[string]string `json:"files"`
 	Remote bool              `json:"remote"` // the original has a git remote, so other machines can fetch it
+	// Uncommitted are changes in the original that the copy does not have. Unreadable are
+	// parts of it that the copy could not take. Both lists are cut when they are long.
+	Uncommitted []string `json:"uncommitted,omitempty"`
+	Unreadable  []string `json:"unreadable,omitempty"`
 }
 
 // SnapshotRemote reports whether the copied source can be fetched on another machine.

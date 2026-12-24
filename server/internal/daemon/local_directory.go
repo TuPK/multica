@@ -93,7 +93,7 @@ func (a *localDirectoryAssignment) ValidateExecutionMode() error {
 		return nil
 	}
 	switch strings.TrimSpace(a.Ref.ExecutionMode) {
-	case "", localDirectoryModeInPlace, localDirectoryModeWorktree:
+	case "", localDirectoryModeInPlace, localDirectoryModeWorktree, localDirectoryModeSnapshot:
 		return nil
 	default:
 		return fmt.Errorf(
@@ -120,6 +120,10 @@ func (a *localDirectoryAssignment) ValidateExecutionMode() error {
 // user's directory as well.
 func localDirectoryAssignmentForTask(task Task, daemonID string) (*localDirectoryAssignment, error) {
 	if task.IsLeaderTask {
+		// A snapshot cannot be written, so a lead may read it like everyone else.
+		if a, err := findLocalDirectoryAssignment(task.ProjectResources, daemonID); err == nil && a.UsesSnapshot() {
+			return a, nil
+		}
 		return nil, nil
 	}
 	return findLocalDirectoryAssignment(task.ProjectResources, daemonID)
@@ -270,6 +274,12 @@ var errLocalDirectoryMissing = errors.New("local_directory: path does not exist"
 // Each failure returns a typed error message so the daemon can forward it
 // onto the task's fail comment verbatim.
 func validateLocalPath(absPath string) error {
+	return validateLocalPathWith(absPath, checkDirReadWrite)
+}
+
+// validateLocalPathWith is validateLocalPath with its access check, the only step that can
+// write to the directory.
+func validateLocalPathWith(absPath string, access func(string) error) error {
 	if absPath == "" {
 		return errors.New("local_directory: local_path is empty")
 	}
@@ -315,7 +325,7 @@ func validateLocalPath(absPath string) error {
 		}
 		return fmt.Errorf("local_directory: %s (canonical path %q)", reason, absPath)
 	}
-	if err := checkDirReadWrite(absPath); err != nil {
+	if err := access(absPath); err != nil {
 		return fmt.Errorf("local_directory: %w", err)
 	}
 	return nil
