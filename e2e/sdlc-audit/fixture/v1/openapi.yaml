@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info: { title: Demo Shop, version: 1.0.0 }
+paths:
+  /login:
+    post:
+      summary: Sign in
+      responses:
+        "200": { description: OK }
+        "401": { description: Error }
+  /orders:
+    get:
+      summary: List orders
+      responses:
+        "200": { description: OK }
+        "401": { description: Error }
+    post:
+      summary: Create an order
+      responses:
+        "201": { description: OK }
+        "400": { description: Error }
+        "401": { description: Error }
+  /orders/{id}:
+    get:
+      summary: Read an order
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+        "401": { description: Error }
+        "404": { description: Error }
+  /search:
+    get:
+      summary: Find an order by code
+      responses:
+        "200": { description: OK }
+        "401": { description: Error }
+  /orders/{id}/history:
+    get:
+      summary: Read the status history
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+        "401": { description: Error }
+        "404": { description: Error }

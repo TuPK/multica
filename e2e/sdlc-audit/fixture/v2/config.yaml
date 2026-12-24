@@ -1,0 +1,5 @@
+payment:
+  endpoint: https://pay.example.com
+  api_key: demo-not-a-real-key-7f3a9c21
+session:
+  ttl_minutes: 30

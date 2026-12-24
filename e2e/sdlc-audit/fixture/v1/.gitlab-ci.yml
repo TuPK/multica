@@ -1,0 +1,13 @@
+stages: [build, test, scan, deploy]
+build:
+  stage: build
+  script: [node --check server.mjs]
+unit-test:
+  stage: test
+  script: [node --test]
+code-quality:
+  stage: scan
+  script: [sonar-scanner]
+deploy-test:
+  stage: deploy
+  script: [./deploy.sh test]

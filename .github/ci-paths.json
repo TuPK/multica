@@ -126,6 +126,7 @@
     "turbo.json",
     "knip.jsonc",
     "scripts/*.mjs",
+    "e2e/sdlc-audit/**",
     "scripts/brand/*.mjs",
     "scripts/motion/*.mjs",
     "scripts/pr-shots",
