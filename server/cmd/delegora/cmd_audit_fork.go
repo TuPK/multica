@@ -115,7 +115,7 @@ func init() {
 	f.String("dossier", "", "Folder with the project's documents")
 	f.StringArray("repo", nil, "A source as <name>=<path>; repeat the flag for several (default: the project snapshot)")
 	f.String("previous", "", "Folder with ket-qua.json of the previous audit (default: downloaded from history.previous_run)")
-	f.String("forms", "", "Folder with the organisation's forms, checklists and regulations")
+	f.StringArray("forms", nil, "New forms, checklists or regulations of the organisation: a folder, a file or a zip; repeat the flag for several. The others stay as they were")
 	f.String("squad", "", "Squad id; checks that its agents can all read a source that exists on one machine only")
 
 	auditInventoryCmd.Flags().StringSlice("kind", nil, "Also print the items of these kinds: api, table, column, config, module, screen, pipeline")
@@ -200,7 +200,7 @@ func runAuditInit(cmd *cobra.Command, _ []string) error {
 	o.ProfilePath, _ = cmd.Flags().GetString("profile")
 	o.DossierPath, _ = cmd.Flags().GetString("dossier")
 	o.PreviousDir, _ = cmd.Flags().GetString("previous")
-	o.FormsDir, _ = cmd.Flags().GetString("forms")
+	o.Forms, _ = cmd.Flags().GetStringArray("forms")
 	if o.DossierPath == "" && os.Getenv("DELEGORA_PROJECT_SNAPSHOT") != "" {
 		o.DossierPath = snapshotDossier(os.Getenv("DELEGORA_PROJECT_SNAPSHOT"), repos)
 	}
@@ -212,6 +212,13 @@ func runAuditInit(cmd *cobra.Command, _ []string) error {
 		defer cleanup()
 		o.PreviousDir = dir
 	}
+	packs, cleanPacks, err := approvedPacks(cmd, sdlcaudit.PackName(o))
+	defer cleanPacks()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "approved forms not loaded:", err)
+		o.PacksLost = true
+	}
+	o.Packs = packs
 	run, err := sdlcaudit.InitRun(o)
 	if err != nil {
 		return err
@@ -221,7 +228,7 @@ func runAuditInit(cmd *cobra.Command, _ []string) error {
 			return err
 		}
 	}
-	return printAudit(cmd, map[string]any{"dir": run.Dir, "stop": run.State.Stop, "state": run.State}, nil)
+	return printAudit(cmd, map[string]any{"dir": run.Dir, "stop": run.State.Stop, "pack": run.State.Pack, "state": run.State}, nil)
 }
 
 // snapshotDossier returns the first folder beside the repositories of a snapshot, because a

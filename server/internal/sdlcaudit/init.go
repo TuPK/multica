@@ -23,7 +23,9 @@ type InitOptions struct {
 	ProfilePath string
 	DossierPath string
 	PreviousDir string            // holds the previous ket-qua.json
-	FormsDir    string            // new or changed forms of the organisation
+	Forms       []string          // new or changed forms of the organisation: folders, files or zip files
+	Packs       []string          // archives of approved packs, newest first
+	PacksLost   bool              // the approved packs could not be read
 	Repos       map[string]string // name -> path
 	RunID       string            // empty: a new one
 	Now         time.Time
@@ -89,6 +91,10 @@ func InitRun(o InitOptions) (*Run, error) {
 		}
 	}
 	if len(docs) == 0 && len(r.State.Sources) == 0 {
+		if r.State.Pack != nil && len(o.Forms) > 0 && !unreachable {
+			r.State.Pack.Only = true
+			return r, r.Save()
+		}
 		r.State.Stop = StopNoInput
 		if unreachable {
 			r.State.Stop = StopUnreachable
@@ -118,6 +124,13 @@ func PreviousRun(o InitOptions) (string, error) {
 	r := &Run{}
 	_, err := r.loadProfile(&o)
 	return r.State.Profile.History.PreviousRun, err
+}
+
+// PackName returns the name of the form pack the profile asks for.
+func PackName(o InitOptions) string {
+	r := &Run{}
+	_, _ = r.loadProfile(&o) // InitRun reports a broken profile
+	return r.State.Profile.Criteria.pack()
 }
 
 // loadProfile returns the folder that relative paths of the profile start from.
@@ -210,21 +223,25 @@ func (r *Run) findDossier(o InitOptions, base string) string {
 }
 
 func (r *Run) pinCriteria(o InitOptions, base string) error {
-	p := r.State.Profile.Criteria.Path
-	if p != "" {
+	if o.PacksLost {
+		r.assume("criteria", "không tải được gói biểu mẫu đã duyệt gần nhất nên không dùng tới nó")
+	}
+	folder := ""
+	if p := r.State.Profile.Criteria.Path; p != "" {
 		dir := resolvePath(base, p)
 		if _, err := os.Stat(dir); err != nil {
 			r.assume("criteria.path", "không đọc được thư mục biểu mẫu đã khai")
-		} else if isPack(dir) {
+		} else if !isPack(dir) {
+			folder = dir
+		} else if len(o.Forms) == 0 {
 			if _, err := copyTree(dir, r.path("pack")); err != nil {
 				return err
 			}
-		} else if o.FormsDir == "" {
-			o.FormsDir = dir
+			o.Packs = nil
 		}
 	}
-	if o.FormsDir != "" {
-		if err := r.pinForms(o.FormsDir); err != nil {
+	if len(o.Forms) > 0 || folder != "" || len(o.Packs) > 0 {
+		if err := r.pinForms(o, folder); err != nil {
 			return err
 		}
 	}

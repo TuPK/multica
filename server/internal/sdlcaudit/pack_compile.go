@@ -126,6 +126,13 @@ func (p *Pack) write(out string, c Criteria, rep CompileReport) error {
 			return err
 		}
 	}
+	if len(p.Rules)+len(p.NoLimit) > 0 {
+		t := p.thresholds()
+		t.Version = 1
+		if err := writeYAML(filepath.Join(out, "thresholds.yaml"), t); err != nil {
+			return err
+		}
+	}
 	for id, list := range c.Checklists {
 		if err := writeYAML(filepath.Join(out, "checklists", id+".yaml"), list); err != nil {
 			return err

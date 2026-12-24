@@ -5,6 +5,7 @@ package sdlcaudit
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -53,6 +54,11 @@ type CriteriaSpec struct {
 	Path string `yaml:"path" json:"path,omitempty"`
 	Pack string `yaml:"pack" json:"pack,omitempty"`
 }
+
+func (c CriteriaSpec) pack() string { return cmp.Or(c.Pack, DefaultPack) }
+
+// DefaultPack is the name of the form pack when the profile gives none.
+const DefaultPack = "default"
 
 type DataPolicy struct {
 	ExternalModels string `yaml:"external_models" json:"external_models,omitempty"` // "", "allowed" or "denied"

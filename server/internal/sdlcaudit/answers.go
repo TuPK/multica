@@ -262,17 +262,18 @@ func (r *Run) answersOf(list Checklist, subjects []string, stored, old map[strin
 func (r *Run) inheritedAnswers() (map[string]Answer, error) {
 	out := map[string]Answer{}
 	days := r.Criteria.Thresholds.InheritAnswerDays
-	if days == 0 {
-		return out, nil
-	}
 	prev, ok, err := r.Previous()
 	if !ok || err != nil || prev.Product.System != r.State.Profile.Product.System {
 		return out, err
 	}
+	again, err := r.reopened(prev)
+	if err != nil {
+		return nil, err
+	}
 	for _, a := range prev.Answers {
 		q, ok := r.Criteria.Checklists[a.Checklist].Item(a.Item)
 		since := cmp.Or(a.Since, prev.Date)
-		if !ok || !q.Inherit || a.Status != StatusPass && a.Status != StatusNotApplicable || !within(since, r.State.Date, days) {
+		if !ok || a.Status != StatusPass && a.Status != StatusNotApplicable || !again[a.Checklist+"/"+a.Item] && !(q.Inherit && within(since, r.State.Date, days)) {
 			continue
 		}
 		a.By, a.Since, a.Evidence, a.FindingID = "inherited", since, nil, ""

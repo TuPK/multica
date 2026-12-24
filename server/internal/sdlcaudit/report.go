@@ -562,7 +562,11 @@ func (w *reportWriter) evidence() error {
 }
 
 func (w *reportWriter) conclusion() error {
-	raw, err := conclusionHTML(w.public, w.files[false], len(w.files[true]) > 0, w.blanks, w.warnings)
+	pack, err := w.r.formsData()
+	if err != nil {
+		return err
+	}
+	raw, err := conclusionHTML(w.public, pack, w.files[false], len(w.files[true]) > 0, w.blanks, w.warnings)
 	if err != nil {
 		return err
 	}
@@ -573,7 +577,7 @@ func (w *reportWriter) conclusion() error {
 func (w *reportWriter) outcome() error {
 	s := w.r.State
 	o := Outcome{Version: 1, RunID: s.RunID, Date: s.Date, Product: s.Profile.Product, TargetVersion: s.TargetVersion, Round: max(s.Round, 1), PackID: s.PackID,
-		Provisional: w.d.score.Provisional, Verdict: w.d.score.Verdict, Items: []OutcomeItem{}, Documents: []OutcomeDoc{}, Totals: map[string]int{}}
+		Provisional: w.d.score.Provisional, Verdict: w.d.score.Verdict, Items: []OutcomeItem{}, Documents: []OutcomeDoc{}, Totals: map[string]int{}, Questions: map[string]string{}}
 	for n, res := range w.d.score.Items {
 		since := s.Date
 		if old, ok := s.Inherited[res.ID]; ok {
@@ -595,6 +599,11 @@ func (w *reportWriter) outcome() error {
 		o.Totals[k] = w.public["totals"].(FormData)[k].(int)
 	}
 	public := w.d.restrict()
+	for _, a := range public.answers {
+		if q, ok := w.r.Criteria.Checklists[a.Checklist].Item(a.Item); ok {
+			o.Questions[a.Checklist+"/"+a.Item] = q.fingerprint()
+		}
+	}
 	o.Answers, o.Findings, o.Files = public.answers, public.findings, w.files[false]
 	raw, err := marshal(o)
 	if err != nil {

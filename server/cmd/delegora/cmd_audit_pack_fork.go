@@ -1,12 +1,21 @@
 package main
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/TuPK/multica/server/internal/cli"
 	"github.com/TuPK/multica/server/internal/sdlcaudit"
 )
 
@@ -70,12 +79,35 @@ var auditPackVocabularyCmd = &cobra.Command{
 	},
 }
 
+var auditPackRejectCmd = &cobra.Command{
+	Use:   "reject",
+	Short: "Take back meanings, question notes or limits that are wrong",
+	Long: `Reads one JSON object: {"slots":[{"file":"minutes","slot":"<id>"}],"questions":["<list>/q3"],
+"rules":["page.LCP"],"reason":"..."}. A refused place stays empty for a person, a refused
+question is answered by an agent, and a refused limit is no limit.`,
+	Args: cobra.NoArgs,
+	RunE: runAuditPackReject,
+}
+
+var auditPackPublishCmd = &cobra.Command{
+	Use:   "publish",
+	Short: "Approve the forms and keep them for the next audits",
+	Long: `Attaches the pack to --issue and marks the issue with the metadata audit_pack, which is how
+"audit init" finds it. Guesses nobody changed are accepted. Without --issue the archive is
+only written to --out.`,
+	Args: cobra.NoArgs,
+	RunE: runAuditPackPublish,
+}
+
 func init() {
-	auditPackCmd.AddCommand(auditPackStatusCmd, auditPackDraftCmd, auditPackBindCmd, auditPackCheckCmd, auditPackVocabularyCmd)
+	auditPackCmd.AddCommand(auditPackRejectCmd, auditPackPublishCmd, auditPackStatusCmd, auditPackDraftCmd, auditPackBindCmd, auditPackCheckCmd, auditPackVocabularyCmd)
 	auditCmd.AddCommand(auditPackCmd)
 	auditPackDraftCmd.Flags().Int("part", 1, "Which part of the work")
 	auditPackDraftCmd.Flags().Int("parts", 1, "Into how many parts the work is split")
 	auditPackBindCmd.Flags().String("file", "-", `The JSON file, or "-" for stdin`)
+	auditPackRejectCmd.Flags().String("file", "-", `The JSON file, or "-" for stdin`)
+	auditPackPublishCmd.Flags().String("issue", "", "The issue that keeps the pack")
+	auditPackPublishCmd.Flags().String("out", ".", "Folder for the archive")
 }
 
 func auditForms(cmd *cobra.Command) (*sdlcaudit.Pack, *sdlcaudit.Run, error) {
@@ -145,4 +177,143 @@ func runAuditPackCheck(cmd *cobra.Command, _ []string) error {
 		}
 	}
 	return printAudit(cmd, map[string]any{"defaults": rep.Defaults, "problems": rep.Problems, "criteria": run.Criteria.Problems()}, problems)
+}
+
+func runAuditPackReject(cmd *cobra.Command, _ []string) error {
+	p, _, err := auditForms(cmd)
+	if err != nil {
+		return err
+	}
+	raw, err := auditInput(cmd)
+	if err != nil {
+		return err
+	}
+	var in sdlcaudit.PackRejects
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&in); err != nil {
+		return fmt.Errorf("rejects: %w", err)
+	}
+	rep, err := p.Reject(in)
+	if err != nil {
+		return err
+	}
+	return printAudit(cmd, rep, rep.Problems)
+}
+
+// The metadata that marks an issue with an approved pack.
+const (
+	auditPackKey   = "audit_pack"
+	auditPackIDKey = "audit_pack_id"
+)
+
+func runAuditPackPublish(cmd *cobra.Command, _ []string) error {
+	_, run, err := auditForms(cmd)
+	if err != nil {
+		return err
+	}
+	out, _ := cmd.Flags().GetString("out")
+	file, p, err := run.PublishForms(out)
+	if err != nil {
+		return err
+	}
+	res := map[string]any{"file": file, "id": p.ID, "name": p.Name}
+	issue, _ := cmd.Flags().GetString("issue")
+	if issue == "" {
+		return printAudit(cmd, res, nil)
+	}
+	client, err := newAPIClient(cmd)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(cmd.Context(), cli.AtLeastAPITimeout(5*time.Minute))
+	defer cancel()
+	ref, err := resolveIssueRef(ctx, client, issue)
+	if err != nil {
+		return fmt.Errorf("resolve issue: %w", err)
+	}
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	a, err := client.UploadIssueAttachment(ctx, raw, sdlcaudit.PackArchive, ref.ID)
+	if err != nil {
+		return fmt.Errorf("attach the pack: %w", err)
+	}
+	// The name goes last: an issue without it is not looked at.
+	for _, kv := range [][2]string{{auditPackIDKey, p.ID}, {auditPackKey, p.Name}} {
+		if err := client.PutJSON(ctx, "/api/issues/"+url.PathEscape(ref.ID)+"/metadata/"+kv[0], map[string]any{"value": kv[1]}, nil); err != nil {
+			return fmt.Errorf("set metadata: %w", err)
+		}
+	}
+	res["attachment"] = a.ID
+	return printAudit(cmd, res, nil)
+}
+
+const (
+	packIssues   = 20 // issues with the metadata that are looked at
+	packAttempts = 3  // archives fetched, so that a damaged one is not the end
+)
+
+// approvedPacks downloads the newest approved packs of that name, newest first.
+func approvedPacks(cmd *cobra.Command, name string) (files []string, cleanup func(), err error) {
+	cleanup = func() {}
+	if tryResolveServerURL(cmd) == "" {
+		return nil, cleanup, nil // an audit on a machine without a server has only its own files
+	}
+	client, err := newAPIClient(cmd)
+	if err != nil {
+		return nil, cleanup, err
+	}
+	ctx, cancel := context.WithTimeout(cmd.Context(), cli.AtLeastAPITimeout(5*time.Minute))
+	defer cancel()
+	filter, err := json.Marshal(map[string]string{auditPackKey: name})
+	if err != nil {
+		return nil, cleanup, err
+	}
+	params := url.Values{"metadata": {string(filter)}, "limit": {fmt.Sprint(packIssues)}, "sort": {"created_at"}, "direction": {"desc"}}
+	if client.WorkspaceID != "" {
+		params.Set("workspace_id", client.WorkspaceID)
+	}
+	var found struct {
+		Issues []struct {
+			ID string `json:"id"`
+		} `json:"issues"`
+	}
+	if err := client.GetJSON(ctx, "/api/issues?"+params.Encode(), &found); err != nil {
+		return nil, cleanup, err
+	}
+	var packs []auditAttachment
+	for _, i := range found.Issues {
+		var list []auditAttachment
+		if err := client.GetJSON(ctx, "/api/issues/"+url.PathEscape(i.ID)+"/attachments", &list); err != nil {
+			return nil, cleanup, err
+		}
+		for _, a := range list {
+			if a.Filename == sdlcaudit.PackArchive {
+				packs = append(packs, a)
+			}
+		}
+	}
+	slices.SortStableFunc(packs, func(a, b auditAttachment) int { return strings.Compare(b.CreatedAt, a.CreatedAt) })
+	if len(packs) == 0 {
+		return nil, cleanup, nil
+	}
+	dir, err := os.MkdirTemp("", "audit-packs")
+	if err != nil {
+		return nil, cleanup, err
+	}
+	cleanup = func() { _ = os.RemoveAll(dir) }
+	for i, a := range packs[:min(len(packs), packAttempts)] {
+		raw, err := downloadAttachment(ctx, client, a.ID)
+		if err != nil {
+			return files, cleanup, err
+		}
+		file := filepath.Join(dir, fmt.Sprintf("%d.tar.gz", i))
+		if err := os.WriteFile(file, raw, 0o600); err != nil {
+			return files, cleanup, err
+		}
+		files = append(files, file)
+	}
+	return files, cleanup, nil
 }

@@ -56,6 +56,20 @@ func tableOf(t *testing.T, p *Pack, file, label string) string {
 func demoPack(t *testing.T, prev *Pack, version string) *Pack {
 	t.Helper()
 	p := built(t, prev, formsDir(t, version), true)
+	in := demoDecisions(t, p, version)
+	if err := p.save(); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := p.Bind(in)
+	if err != nil || len(rep.Problems) > 0 {
+		t.Fatal(rep.Problems, err)
+	}
+	return p
+}
+
+// demoDecisions adds what needs the ids of the pack to demoBindings.
+func demoDecisions(t *testing.T, p *Pack, version string) PackInput {
+	t.Helper()
 	in := demoBindings(version)
 	repeat := func(file, table, list string) {
 		in.Bindings = append(in.Bindings, SlotInput{File: file, Slot: tableOf(t, p, file, table), Use: "repeat", Target: list})
@@ -76,14 +90,7 @@ func demoPack(t *testing.T, prev *Pack, version string) *Pack {
 		repeat("ket-qua-chuc-nang", "Tên chức năng", "functions")
 		repeat("bien-ban-kiem-dinh", "Hạng mục", "items")
 	}
-	if err := p.save(); err != nil {
-		t.Fatal(err)
-	}
-	rep, err := p.Bind(in)
-	if err != nil || len(rep.Problems) > 0 {
-		t.Fatal(rep.Problems, err)
-	}
-	return p
+	return in
 }
 
 func demoV2(t *testing.T) *Pack { return demoPack(t, demoPack(t, nil, "v1"), "v2") }

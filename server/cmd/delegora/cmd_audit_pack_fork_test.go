@@ -2,6 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -93,4 +96,87 @@ func TestPackCommandsPrintOnlyJSON(t *testing.T) {
 func mustJSON(t *testing.T, raw string, into any) {
 	t.Helper()
 	must(t, json.Unmarshal([]byte(raw), into))
+}
+
+// packServer keeps attachments and metadata the way the API does.
+func packServer(t *testing.T) (metadata map[string]any) {
+	t.Helper()
+	const issue = "11111111-1111-4111-8111-111111111111"
+	metadata = map[string]any{}
+	var archive []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reply := func(v any) { _ = json.NewEncoder(w).Encode(v) }
+		switch key, isMeta := strings.CutPrefix(r.URL.Path, "/api/issues/"+issue+"/metadata/"); {
+		case isMeta && r.Method == http.MethodPut:
+			var body struct{ Value any }
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			metadata[key] = body.Value
+			reply(map[string]any{"metadata": metadata})
+		case r.URL.Path == "/api/issues/DEMO-1":
+			reply(map[string]any{"id": issue, "identifier": "DEMO-1"})
+		case r.URL.Path == "/api/upload-file":
+			f, h, err := r.FormFile("file")
+			if err != nil || r.FormValue("issue_id") != issue || h.Filename != sdlcaudit.PackArchive {
+				http.Error(w, "bad upload", http.StatusBadRequest)
+				return
+			}
+			archive, _ = io.ReadAll(f)
+			reply(map[string]any{"id": "att-1"})
+		case r.URL.Path == "/api/issues":
+			var filter map[string]any
+			_ = json.Unmarshal([]byte(r.URL.Query().Get("metadata")), &filter)
+			found := []any{}
+			if len(filter) == 1 && metadata["audit_pack"] != nil && filter["audit_pack"] == metadata["audit_pack"] {
+				found = append(found, map[string]any{"id": issue})
+			}
+			reply(map[string]any{"issues": found})
+		case r.URL.Path == "/api/issues/"+issue+"/attachments":
+			reply([]any{map[string]any{"id": "att-1", "filename": sdlcaudit.PackArchive, "created_at": "2026-05-20T00:00:00Z"}})
+		case r.URL.Path == "/api/attachments/att-1":
+			reply(map[string]any{"id": "att-1", "download_url": "/files/att-1"})
+		case r.URL.Path == "/files/att-1":
+			_, _ = w.Write(archive)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("DELEGORA_SERVER_URL", srv.URL)
+	t.Setenv("DELEGORA_TOKEN", "mat_test")
+	t.Setenv("DELEGORA_WORKSPACE_ID", "ws")
+	return metadata
+}
+
+func TestPublishThenInitOnAnotherMachine(t *testing.T) {
+	metadata := packServer(t)
+	dossier := t.TempDir()
+	must(t, os.WriteFile(filepath.Join(dossier, "SRS.md"), []byte("# SRS\n\n## FR-01 Đặt hàng\nKhách đặt hàng.\n"), 0o644))
+	var state struct {
+		Pack *sdlcaudit.PackState `json:"pack"`
+	}
+	dir := filepath.Join(t.TempDir(), ".audit")
+	mustAudit(t, &state, "init", "--dir", dir, "--dossier", dossier, "--forms", auditFormsDir(t, "v1"))
+	if state.Pack == nil || !state.Pack.Changed || state.Pack.Only {
+		t.Fatalf("%+v", state.Pack)
+	}
+	id := state.Pack.ID
+	refused := filepath.Join(t.TempDir(), "reject.json")
+	must(t, os.WriteFile(refused, []byte(`{"slots":[{"file":"bien-ban-kiem-dinh","slot":"Kết luận:"}],"reason":"Người ký ghi"}`), 0o644))
+	mustAudit(t, nil, "pack", "reject", "--dir", dir, "--file", refused)
+	mustAudit(t, nil, "pack", "publish", "--dir", dir, "--issue", "DEMO-1", "--out", t.TempDir())
+	if metadata["audit_pack"] != "default" || metadata["audit_pack_id"] != id {
+		t.Errorf("%+v", metadata)
+	}
+
+	// Another machine knows nothing but the server.
+	other := filepath.Join(t.TempDir(), ".audit")
+	mustAudit(t, &state, "init", "--dir", other, "--dossier", dossier)
+	if state.Pack == nil || state.Pack.Changed || state.Pack.ID != id || state.Pack.OpenSlots != 0 {
+		t.Errorf("%+v", state.Pack)
+	}
+	forms, err := os.ReadFile(filepath.Join(other, "pack", "forms.yaml"))
+	must(t, err)
+	if !strings.Contains(string(forms), "Bien ban kiem dinh.docx") {
+		t.Errorf("the approved form is not used:\n%s", forms)
+	}
 }

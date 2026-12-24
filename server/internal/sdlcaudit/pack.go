@@ -51,6 +51,7 @@ type PackFile struct {
 	Original
 	Source   string    `json:"source"`          // the readable file, inside the pack
 	Title    string    `json:"title,omitempty"` // the first words in it
+	Since    string    `json:"since,omitempty"` // the day this version was first used
 	State    string    `json:"state"`           // of Role: "" until decided, then "guess" or "ok"
 	Name     string    `json:"name,omitempty"`
 	Output   string    `json:"output,omitempty"`   // path in the report set
@@ -92,7 +93,11 @@ type Pack struct {
 	Documents []DocumentType          `json:"documents,omitempty"`
 	Criteria  []Criterion             `json:"criteria,omitempty"`
 
-	Dir              string `json:"-"`
+	Rules   []Rule   `json:"rules,omitempty"`
+	NoLimit []string `json:"no_limit,omitempty"` // limits the organisation used to set and does not any more
+
+	Dir              string            `json:"-"`
+	texts            map[string]string // by the hash of a file
 	overrideProblems []string
 }
 
@@ -275,7 +280,7 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 	for i, o := range list {
 		now[i] = PackFile{Original: o}
 		if known := slices.IndexFunc(prev.Files, func(f PackFile) bool { return f.SHA256 == o.SHA256 && f.Unreadable == "" }); known >= 0 {
-			now[i].Slots, now[i].Title = prev.Files[known].Slots, prev.Files[known].Title
+			now[i].Slots, now[i].Title, now[i].Since = prev.Files[known].Slots, prev.Files[known].Title, prev.Files[known].Since
 			continue
 		}
 		now[i].Source, now[i].Title, now[i].Slots, err = p.read(filepath.Join(from, filepath.FromSlash(o.File)), o)
@@ -363,6 +368,7 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 		}
 	}
 	slices.SortFunc(p.Files, func(a, b PackFile) int { return strings.Compare(a.ID, b.ID) })
+	p.carryRules(prev)
 	return p, nil
 }
 

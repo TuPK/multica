@@ -99,6 +99,20 @@ a { color: inherit; }
 {{if .d.assumptions}}<h2>Giả định cần xác nhận</h2>
 <ul class="plain">{{range .d.assumptions}}<li>{{.text}}</li>{{end}}</ul>{{end}}
 
+{{if .pack}}{{if .pack.changes}}<h2>Thay đổi biểu mẫu so với lần trước</h2>
+<div class="wrap"><table>
+<thead><tr><th>Thay đổi</th><th>Ở đâu</th><th>Trước</th><th>Nay</th><th>Trích dẫn</th></tr></thead>
+<tbody>{{range .pack.changes}}
+<tr><td>{{.label}}{{if .eases}} <strong>(dễ đạt hơn)</strong>{{end}}</td><td>{{.file}}{{if .what}} · {{.what}}{{end}}</td><td>{{.before}}</td><td>{{.after}}</td><td>{{.quote}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+<h2>Biểu mẫu đã dùng</h2>
+<p class="meta">Mã gói {{.pack.id}}</p>
+<div class="wrap"><table>
+<thead><tr><th>Tệp</th><th>Dùng từ ngày</th><th>Ghi chú</th></tr></thead>
+<tbody>{{range .pack.files}}
+<tr><td>{{.name}}</td><td>{{.since}}</td><td>{{.note}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+
 {{if .blanks}}<h2>Chỗ cần người điền</h2>
 <ul class="plain">{{range .blanks}}<li>{{.what}}: {{.form}}</li>{{end}}</ul>{{end}}
 

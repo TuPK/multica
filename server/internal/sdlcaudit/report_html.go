@@ -25,7 +25,7 @@ var conclusionTemplate = template.Must(template.New("report").Funcs(template.Fun
 }).Parse(reportTemplate))
 
 // conclusionHTML renders the page a person opens first. It loads nothing from elsewhere.
-func conclusionHTML(d FormData, files []ReportFile, restricted bool, blanks []FormData, warnings []FormWarning) ([]byte, error) {
+func conclusionHTML(d, pack FormData, files []ReportFile, restricted bool, blanks []FormData, warnings []FormWarning) ([]byte, error) {
 	var shown []string
 	proof := 0
 	for _, name := range names(files) {
@@ -36,6 +36,6 @@ func conclusionHTML(d FormData, files []ReportFile, restricted bool, blanks []Fo
 		shown = append(shown, name)
 	}
 	var b bytes.Buffer
-	err := conclusionTemplate.Execute(&b, map[string]any{"d": d, "files": shown, "proof": proof, "restricted": restricted, "blanks": blanks, "warnings": warnings})
+	err := conclusionTemplate.Execute(&b, map[string]any{"d": d, "pack": pack, "files": shown, "proof": proof, "restricted": restricted, "blanks": blanks, "warnings": warnings})
 	return b.Bytes(), err
 }

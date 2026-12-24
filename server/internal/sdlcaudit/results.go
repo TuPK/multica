@@ -100,21 +100,22 @@ type Finding struct {
 
 // Outcome is ket-qua.json: the finished audit as a later audit reads it.
 type Outcome struct {
-	Version       int            `json:"version"`
-	RunID         string         `json:"run_id"`
-	Date          string         `json:"date"`
-	Product       Product        `json:"product"`
-	TargetVersion string         `json:"target_version,omitempty"`
-	Round         int            `json:"round"`
-	PackID        string         `json:"pack_id,omitempty"`
-	Provisional   bool           `json:"provisional"`
-	Verdict       string         `json:"verdict"`
-	Items         []OutcomeItem  `json:"items"`
-	Documents     []OutcomeDoc   `json:"documents"`
-	Answers       []Answer       `json:"answers"`
-	Findings      []Finding      `json:"findings"`
-	Totals        map[string]int `json:"totals,omitempty"`
-	Files         []ReportFile   `json:"files,omitempty"`
+	Version       int               `json:"version"`
+	RunID         string            `json:"run_id"`
+	Date          string            `json:"date"`
+	Product       Product           `json:"product"`
+	TargetVersion string            `json:"target_version,omitempty"`
+	Round         int               `json:"round"`
+	PackID        string            `json:"pack_id,omitempty"`
+	Provisional   bool              `json:"provisional"`
+	Verdict       string            `json:"verdict"`
+	Items         []OutcomeItem     `json:"items"`
+	Documents     []OutcomeDoc      `json:"documents"`
+	Answers       []Answer          `json:"answers"`
+	Questions     map[string]string `json:"questions,omitempty"` // "<list>/<question>" -> fingerprint of its text
+	Findings      []Finding         `json:"findings"`
+	Totals        map[string]int    `json:"totals,omitempty"`
+	Files         []ReportFile      `json:"files,omitempty"`
 }
 
 // ReportFile is one file of a report set as it was written.

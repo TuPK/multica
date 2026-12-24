@@ -140,3 +140,44 @@ func (c Criteria) fingerprint(i AuditItem) string {
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:8])
 }
+
+// fingerprint changes when a question means something else.
+func (q ChecklistItem) fingerprint() string {
+	sum := sha256.Sum256([]byte(normalize(q.Text) + "\x00" + q.Expect))
+	return hex.EncodeToString(sum[:8])
+}
+
+// reopened are the questions whose old answer still counts although their item is open
+// again: the item passed, its documents are the same, and only other questions, criteria or
+// limits of it changed.
+func (r *Run) reopened(prev Outcome) (map[string]bool, error) {
+	out := map[string]bool{}
+	c := r.Criteria
+	if r.State.Round > c.Thresholds.RoundsMax || prev.Product.System != r.State.Profile.Product.System || !sameMajor(prev.TargetVersion, r.State.TargetVersion) {
+		return out, nil
+	}
+	docs, err := r.Documents()
+	if err != nil {
+		return nil, err
+	}
+	items, _ := c.ApplicableItems(r.State.Profile)
+	for _, i := range items {
+		at := slices.IndexFunc(prev.Items, func(o OutcomeItem) bool { return o.ID == i.ID })
+		if _, whole := r.State.Inherited[i.ID]; whole || at < 0 || !i.Inherit || i.Kind != "document" {
+			continue
+		}
+		old := prev.Items[at]
+		if old.Status != StatusPass && old.Status != StatusInherited || !within(old.Since, r.State.Date, c.Thresholds.InheritDays) || !sameDocuments(i, prev.Documents, docs) {
+			continue
+		}
+		for _, ref := range i.Checklists {
+			list, questions, _ := c.Questions(ref)
+			for _, q := range questions {
+				if prev.Questions[list.ID+"/"+q.ID] == q.fingerprint() {
+					out[list.ID+"/"+q.ID] = true
+				}
+			}
+		}
+	}
+	return out, nil
+}

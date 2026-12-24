@@ -24,6 +24,7 @@ type PackInput struct {
 	Items     []AuditItem    `yaml:"items" json:"items,omitempty"`
 	Documents []DocumentType `yaml:"documents" json:"documents,omitempty"`
 	Criteria  []Criterion    `yaml:"criteria" json:"criteria,omitempty"`
+	Rules     []Rule         `yaml:"rules" json:"rules,omitempty"`
 }
 
 // FileInput describes a file. An empty field leaves what is known.
@@ -264,6 +265,9 @@ func (p *Pack) apply(in PackInput, by string) applied {
 	for _, q := range in.Questions {
 		try("question "+q.Question, p.setQuestion(q), func() { rep.kept.Questions = append(rep.kept.Questions, q) })
 	}
+	for _, r := range in.Rules {
+		try("limit "+r.Target, p.setRule(r), func() { rep.kept.Rules = append(rep.kept.Rules, r) })
+	}
 	return rep
 }
 
@@ -289,6 +293,13 @@ func (p *Pack) refuse(in PackRejects) BindReport {
 			continue
 		}
 		delete(p.Questions, id)
+		rep.Saved++
+	}
+	for _, target := range in.Rules {
+		if !p.forgetRule(target) {
+			rep.Problems = append(rep.Problems, fmt.Sprintf("no limit was set for %q", target))
+			continue
+		}
 		rep.Saved++
 	}
 	return rep
@@ -625,7 +636,8 @@ type OpenFile struct {
 	Similar      []string       `json:"similar,omitempty"` // files that may be another version of it
 	Lists        []OpenList     `json:"lists,omitempty"`
 	Slots        []OpenSlot     `json:"slots"`
-	Questions    []OpenQuestion `json:"questions"` // new and reworded ones
+	Questions    []OpenQuestion `json:"questions"`       // new and reworded ones
+	Rules        []Rule         `json:"rules,omitempty"` // limits already taken from it
 }
 
 type OpenList struct {
@@ -672,6 +684,9 @@ type PackStatus struct {
 	Open      int          `json:"open"` // slots, roles and questions together
 	Parts     int          `json:"parts"`
 	Files     []FileStatus `json:"files"`
+	Rules     []Rule       `json:"rules"`
+	NoLimit   []string     `json:"no_limit"` // limits that were dropped; look for new ones in the regulations
+	Changes   []PackChange `json:"changes"`  // since the approved pack
 	Problems  []string     `json:"problems"` // of overrides.yaml
 }
 
@@ -687,13 +702,16 @@ type FileStatus struct {
 }
 
 func (p *Pack) Status() PackStatus {
-	out := PackStatus{ID: p.ID, Parts: p.Parts(), Files: []FileStatus{}, Problems: append([]string{}, p.overrideProblems...)}
+	out := PackStatus{ID: p.ID, Parts: p.Parts(), Files: []FileStatus{}, Rules: append([]Rule{}, p.Rules...), NoLimit: append([]string{}, p.NoLimit...), Changes: []PackChange{}, Problems: append([]string{}, p.overrideProblems...)}
 	for i := range p.Files {
 		f := &p.Files[i]
 		n := p.work(f)
 		out.Open += n
 		out.OpenSlots += f.openSlots()
 		out.Files = append(out.Files, FileStatus{File: f.ID, Name: f.File, Role: f.Role, RoleState: f.State, Replaces: f.Replaces, SupersededBy: f.SupersededBy, Open: n, Unreadable: f.Unreadable})
+	}
+	if prev, err := p.before(); err == nil {
+		out.Changes = PackChanges(prev, p)
 	}
 	return out
 }
@@ -811,6 +829,11 @@ func (p *Pack) openFile(f *PackFile) OpenFile {
 	for i := range p.Files {
 		if g := &p.Files[i]; g.ID != f.ID && g.SupersededBy == "" && (sharedSlots(f.Slots, g.Slots) >= sameFileSlots || slices.ContainsFunc(f.Replaces, func(id string) bool { return slices.Contains(g.Replaces, id) })) {
 			o.Similar = append(o.Similar, g.ID)
+		}
+	}
+	for _, r := range p.Rules {
+		if r.File == f.ID {
+			o.Rules = append(o.Rules, r)
 		}
 	}
 	for _, id := range p.listsOf(f) {

@@ -51,6 +51,7 @@ type State struct {
 	Round           int                      `json:"round"`
 	Inherited       map[string]InheritedItem `json:"inherited,omitempty"`
 	PackID          string                   `json:"pack_id,omitempty"`
+	Pack            *PackState               `json:"pack,omitempty"`
 	Stop            string                   `json:"stop,omitempty"`
 }
 
@@ -127,16 +128,42 @@ func (r *Run) CompileForms() (CompileReport, error) {
 	return rep, r.loadCriteria()
 }
 
-func (r *Run) pinForms(dir string) error {
-	p, err := buildPack(nil, dir, true, r.path(formsFolder))
+func (r *Run) pinForms(o InitOptions, folder string) error {
+	scratch, err := os.MkdirTemp("", "audit-forms")
 	if err != nil {
 		return err
 	}
-	if err := p.save(); err != nil {
+	defer os.RemoveAll(scratch)
+	src := PackSources{Folder: folder, Latest: o.Packs, Name: r.State.Profile.Criteria.pack(), Date: r.State.Date, Dir: r.path(formsFolder), Scratch: scratch}
+	if len(o.Forms) > 0 {
+		src.Forms = filepath.Join(scratch, "attached")
+		if err := CollectForms(o.Forms, src.Forms); err != nil {
+			return err
+		}
+	}
+	p, st, err := ResolvePack(src)
+	for _, note := range st.Notes {
+		r.assume("criteria", "%s", note)
+	}
+	if err != nil || p == nil {
 		return err
 	}
-	_, err = r.CompileForms()
-	return err
+	r.State.PackID, r.State.Pack = p.ID, &st
+	rep, err := r.CompileForms()
+	if err != nil {
+		return err
+	}
+	for _, f := range p.Files {
+		if newer := p.file(f.SupersededBy); newer != nil {
+			r.assume("criteria", "biểu mẫu %s được coi là bản cũ của %s", f.File, newer.File)
+		}
+	}
+	for _, x := range rep.Problems {
+		if !x.Warning {
+			r.assume("criteria", "biểu mẫu %s chưa điền tự động được, dùng mẫu mặc định và gửi kèm bản trống", p.file(x.File).File)
+		}
+	}
+	return nil
 }
 
 func (r *Run) path(parts ...string) string {
