@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -387,7 +388,8 @@ func runIssueFlowStart(cmd *cobra.Command, args []string) error {
 }
 
 // parseFlowVarValue reads a value from the command line: true and false are bool,
-// a whole number is a number, a text with commas is a list, anything else is text.
+// a whole number is a number, a text with commas or a JSON array of texts is a list, anything
+// else is text.
 // The server checks the value against the type the variable declares, so a text the
 // type does not take is refused there.
 func parseFlowVarValue(value string) any {
@@ -401,10 +403,16 @@ func parseFlowVarValue(value string) any {
 	if _, err := fmt.Sscanf(value, "%d", &n); err == nil && fmt.Sprint(n) == value {
 		return n
 	}
+	var list []string
+	if strings.HasPrefix(value, "[") && json.Unmarshal([]byte(value), &list) == nil {
+		return list
+	}
 	if strings.Contains(value, ",") {
-		items := strings.Split(value, ",")
-		for i := range items {
-			items[i] = strings.TrimSpace(items[i])
+		items := []string{}
+		for _, item := range strings.Split(value, ",") {
+			if item = strings.TrimSpace(item); item != "" {
+				items = append(items, item)
+			}
 		}
 		return items
 	}

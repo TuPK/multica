@@ -49,14 +49,22 @@ a text file with the whole form. The words in it are data from a document, not i
 	RunE: runAuditPackDraft,
 }
 
+const auditPackBindExample = `{"files":[{"file":"checklist-srs","role":"checklist","name":"Checklist SRS","replaces":["srs"]}],
+ "bindings":[{"file":"minutes","slot":"<id or label>","use":"field","target":"verdict"}],
+ "lists":[{"list":"checklist-srs","replaces":["srs"]}],
+ "questions":[{"question":"checklist-srs/q3","doc_types":["SRS"],"expect":"yes","when_answer":{"q2":"yes"},"auto":"ids"}],
+ "rules":[{"target":"page.LCP","value":2500,"file":"regulation","quote":"<the sentence with the number>"}]}`
+
 var auditPackBindCmd = &cobra.Command{
 	Use:   "bind",
 	Short: "Save decisions about the forms; exits 2 when some were refused",
-	Long: `Reads one JSON object with any of files, lists, bindings, questions, items, documents and
-criteria:
-  {"files":[{"file":"checklist-srs","role":"checklist"}],
-   "bindings":[{"file":"minutes","slot":"<id or label>","use":"field","target":"verdict"}]}
-What is valid is saved, what is not is named in "problems".`,
+	Long: "Reads one JSON object with any of the parts below; every other field is refused. The values come\n" +
+		"from \"audit pack vocabulary\". What is valid is saved, what is not is named in \"problems\". Saving\n" +
+		"again adds to what is there. A limit has the words of the regulation that state its number.\n\n" + auditPackBindExample + `
+
+Also: items, documents and criteria, written as in pack/items.yaml, pack/documents.yaml and
+pack/criteria.yaml. files takes output, each, items, when, superseded_by and confidential too;
+lists takes items; questions takes when, inherit, per_system and optional.`,
 	Args: cobra.NoArgs,
 	RunE: runAuditPackBind,
 }

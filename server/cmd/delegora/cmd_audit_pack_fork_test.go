@@ -180,3 +180,10 @@ func TestPublishThenInitOnAnotherMachine(t *testing.T) {
 		t.Errorf("the approved form is not used:\n%s", forms)
 	}
 }
+
+func TestTheExampleOfPackBindIsValid(t *testing.T) {
+	in, err := sdlcaudit.ParsePackInput([]byte(auditPackBindExample))
+	if err != nil || len(in.Files)*len(in.Bindings)*len(in.Lists)*len(in.Questions)*len(in.Rules) != 1 {
+		t.Fatalf("%+v, %v", in, err)
+	}
+}

@@ -26,6 +26,9 @@ func TestCheckVarValue(t *testing.T) {
 		{"string too long", Var{Key: "k", Type: VarTypeString, MaxLen: 3}, "abcd", nil, "at most 3 characters"},
 		{"list", Var{Key: "k", Type: VarTypeListString, MaxItems: 2}, []any{"a", "b"}, []string{"a", "b"}, ""},
 		{"list too long", Var{Key: "k", Type: VarTypeListString, MaxItems: 2}, []any{"a", "b", "c"}, nil, "at most 2 items"},
+		{"list given one text", Var{Key: "k", Type: VarTypeListString}, "a", []string{"a"}, ""},
+		{"list given one number", Var{Key: "k", Type: VarTypeListString}, float64(1), []string{"1"}, ""},
+		{"list given a bool", Var{Key: "k", Type: VarTypeListString}, true, nil, "list of texts"},
 		{"list of numbers", Var{Key: "k", Type: VarTypeListString}, []any{1}, nil, "list of texts"},
 		{"list item too long", Var{Key: "k", Type: VarTypeListString, MaxLen: 2}, []any{"abc"}, nil, "item of k"},
 	}

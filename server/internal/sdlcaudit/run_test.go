@@ -241,3 +241,12 @@ func emptyRun(t *testing.T) *Run {
 	t.Setenv("HOME", t.TempDir())
 	return start(t, InitOptions{DossierPath: packDir(t, map[string]string{"SRS.md": srs})})
 }
+
+func TestAnAttachedProfileReadsTheEvidenceOfTheDossier(t *testing.T) {
+	dossier := packDir(t, map[string]string{"SRS.md": "# SRS\n\nREQ-01 Đặt hàng.\n", "evidence/scan.json": "{}"})
+	attached := packDir(t, map[string]string{ProfileFile: "version: 1\nproduct: { name: Demo Shop }\ndocuments: { path: ., evidence_path: ./evidence }\n"})
+	r := start(t, InitOptions{DossierPath: dossier, ProfilePath: filepath.Join(attached, ProfileFile)})
+	if _, err := os.Stat(r.path("inputs", "evidence", "scan.json")); err != nil || assumed(r, "inputs.evidence") {
+		t.Fatalf("the evidence was not read: %v, %v", err, r.State.Assumptions)
+	}
+}

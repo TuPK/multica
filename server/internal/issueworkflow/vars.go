@@ -67,6 +67,13 @@ func CheckVarValue(v Var, raw any) (any, error) {
 		}
 		return s, nil
 	case VarTypeListString:
+		// A command line cannot tell one item from a list of one.
+		switch one := raw.(type) {
+		case string:
+			raw = []string{one}
+		case int, float64:
+			raw = []string{fmt.Sprint(one)}
+		}
 		fv, ok := varFactValue(v, raw)
 		if !ok {
 			return nil, fmt.Errorf("%s takes a list of texts", v.Key)

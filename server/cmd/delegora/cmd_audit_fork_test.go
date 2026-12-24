@@ -242,8 +242,10 @@ func TestAuditInitStopsWhenTheSquadSpansMachines(t *testing.T) {
 		"/api/agents":            []any{anyMap{"id": "a1", "runtime_id": "r1"}, anyMap{"id": "a2", "runtime_id": "r2"}, anyMap{"id": "a3", "runtime_id": "r3"}},
 		"/api/runtimes":          []any{anyMap{"id": "r1", "daemon_id": "d1"}, anyMap{"id": "r2", "daemon_id": "d2"}, anyMap{"id": "r3", "daemon_id": "d3"}},
 	}, nil)
-	for remote, want := range map[bool]string{false: sdlcaudit.StopSingleMachine, true: ""} {
+	for _, remote := range []bool{false, true} {
+		want := sdlcaudit.StopSingleMachine
 		if remote {
+			want = ""
 			must(t, exec.Command("git", "-C", src, "remote", "add", "origin", "https://git.example.com/shop.git").Run())
 		}
 		var got struct {

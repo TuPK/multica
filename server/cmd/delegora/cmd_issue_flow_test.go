@@ -490,3 +490,14 @@ func TestFlowIssuePathGivesTheFlowCallItsOwnBudget(t *testing.T) {
 		t.Fatalf("the flow call has %v left after a %v resolve, want its whole budget (about 8s)", left, resolveDelay)
 	}
 }
+
+func TestParseFlowVarValue(t *testing.T) {
+	for in, want := range map[string]any{
+		"true": true, "3": 3, "orders": "orders",
+		"1,2": []string{"1", "2"}, "1,": []string{"1"}, `["1"]`: []string{"1"}, "[draft]": "[draft]",
+	} {
+		if got := parseFlowVarValue(in); !reflect.DeepEqual(got, want) {
+			t.Errorf("parseFlowVarValue(%q) = %#v, want %#v", in, got, want)
+		}
+	}
+}

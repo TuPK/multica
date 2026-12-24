@@ -165,6 +165,9 @@ func (r *Run) loadProfile(o *InitOptions) (string, error) {
 		return "", err
 	}
 	r.State.Profile, err = ParseProfile(raw)
+	if o.ProfilePath != "" && o.DossierPath != "" {
+		return o.DossierPath, err // a profile attached to the request sits apart from what it describes
+	}
 	return filepath.Dir(file), err
 }
 
@@ -200,8 +203,10 @@ func (r *Run) findSources(o *InitOptions, base string) (unreachable bool) {
 }
 
 func (r *Run) findDossier(o InitOptions, base string) string {
-	if p := r.State.Profile.Documents.Path; p != "" {
-		return resolvePath(base, p)
+	if p := resolvePath(base, r.State.Profile.Documents.Path); p != "" {
+		if _, err := os.Stat(p); err == nil || o.DossierPath == "" {
+			return p
+		}
 	}
 	if o.DossierPath != "" {
 		return o.DossierPath
