@@ -468,7 +468,7 @@ Ces variables activent la [base de connaissances](/knowledge-base) facultative. 
 | `KNOWLEDGE_URL` | vide | Adresse que le backend utilise pour joindre WeKnora, par exemple `http://knowledge-app:8080` |
 | `DELEGORA_KNOWLEDGE_SECRET_KEY` | vide | Clé de 32 octets encodée en Base64 qui chiffre la clé WeKnora de chaque espace de travail. Sans elle, les connaissances ne sont pas proposées. |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | vide | Le compte de service WeKnora qui provisionne chaque espace de travail |
-| `KNOWLEDGE_PUBLIC_URL` | identique à `KNOWLEDGE_URL` | Adresse que les démons des agents utilisent pour le point de terminaison MCP en lecture seule |
+| `KNOWLEDGE_PUBLIC_URL` | obligatoire | Adresse que les démons des agents utilisent pour le point de terminaison MCP en lecture seule. Pas de valeur par défaut : l'adresse interne `KNOWLEDGE_URL` n'est pas joignable depuis les démons, donc la base de connaissances n'est pas proposée sans elle |
 | `KNOWLEDGE_UI_URL` | vide | Interface web de WeKnora, pour le lien **Ouvrir dans WeKnora** |
 
 ## Étapes suivantes

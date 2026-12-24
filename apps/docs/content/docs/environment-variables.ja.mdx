@@ -471,7 +471,7 @@ delegora config show
 | `KNOWLEDGE_URL` | 空 | バックエンドが WeKnora に接続するアドレス（例：`http://knowledge-app:8080`） |
 | `DELEGORA_KNOWLEDGE_SECRET_KEY` | 空 | 各ワークスペースの WeKnora キーを暗号化する Base64 の 32 バイトのキー。ないとナレッジは提供されません。 |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | 空 | 各ワークスペースを作成する WeKnora のサービスアカウント |
-| `KNOWLEDGE_PUBLIC_URL` | `KNOWLEDGE_URL` と同じ | エージェントのデーモンが読み取り専用の MCP エンドポイントに接続するアドレス |
+| `KNOWLEDGE_PUBLIC_URL` | 必須 | エージェントのデーモンが読み取り専用の MCP エンドポイントに接続するアドレス。既定値はありません。内部アドレスの `KNOWLEDGE_URL` はデーモンから到達できないため、未設定の場合はナレッジベースを提供しません |
 | `KNOWLEDGE_UI_URL` | 空 | **WeKnora で開く** リンクに使う WeKnora の Web インターフェース |
 
 ## 次のステップ

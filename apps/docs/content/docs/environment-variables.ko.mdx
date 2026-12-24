@@ -471,7 +471,7 @@ delegora config show
 | `KNOWLEDGE_URL` | 비어 있음 | 백엔드가 WeKnora에 접속하는 주소(예: `http://knowledge-app:8080`) |
 | `DELEGORA_KNOWLEDGE_SECRET_KEY` | 비어 있음 | 워크스페이스별 WeKnora 키를 암호화하는 Base64 32바이트 키. 없으면 지식이 제공되지 않습니다. |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | 비어 있음 | 워크스페이스마다 리소스를 만드는 WeKnora 서비스 계정 |
-| `KNOWLEDGE_PUBLIC_URL` | `KNOWLEDGE_URL`과 같음 | 에이전트의 데몬이 읽기 전용 MCP 엔드포인트에 접속하는 주소 |
+| `KNOWLEDGE_PUBLIC_URL` | 필수 | 에이전트의 데몬이 읽기 전용 MCP 엔드포인트에 접속하는 주소. 기본값이 없습니다. 내부 주소인 `KNOWLEDGE_URL`은 데몬에서 접속할 수 없으므로, 설정하지 않으면 지식 베이스를 제공하지 않습니다 |
 | `KNOWLEDGE_UI_URL` | 비어 있음 | **WeKnora에서 열기** 링크에 쓰는 WeKnora 웹 인터페이스 |
 
 ## 다음 단계

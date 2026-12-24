@@ -277,9 +277,9 @@ services:
       # Company knowledge base (optional sidecar, `knowledge` compose profile).
       # KNOWLEDGE_URL unset = the feature is not offered. KNOWLEDGE_URL is the
       # address the backend uses to reach WeKnora; KNOWLEDGE_PUBLIC_URL is the
-      # address agents' daemons use to reach it for read-only MCP (defaults to
-      # KNOWLEDGE_URL, which only works when the daemon shares the compose
-      # network). DELEGORA_KNOWLEDGE_SECRET_KEY encrypts each workspace's
+      # address agents' daemons use to reach it for read-only MCP. It is required
+      # (no default: the internal KNOWLEDGE_URL is not reachable from daemons).
+      # DELEGORA_KNOWLEDGE_SECRET_KEY encrypts each workspace's
       # WeKnora API key at rest. See SELF_HOSTING.md, "Company knowledge base".
       KNOWLEDGE_URL: ${KNOWLEDGE_URL:-}
       KNOWLEDGE_PUBLIC_URL: ${KNOWLEDGE_PUBLIC_URL:-}

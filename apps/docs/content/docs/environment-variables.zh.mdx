@@ -471,7 +471,7 @@ delegora config show
 | `KNOWLEDGE_URL` | 空 | 后端访问 WeKnora 的地址，例如 `http://knowledge-app:8080` |
 | `DELEGORA_KNOWLEDGE_SECRET_KEY` | 空 | Base64 编码的 32 字节密钥，用于加密每个工作区的 WeKnora 密钥。没有它就不会提供知识库。 |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | 空 | 为每个工作区创建资源的 WeKnora 服务账号 |
-| `KNOWLEDGE_PUBLIC_URL` | 与 `KNOWLEDGE_URL` 相同 | 智能体的守护进程访问只读 MCP 端点所用的地址 |
+| `KNOWLEDGE_PUBLIC_URL` | 必填 | 智能体的守护进程访问只读 MCP 端点所用的地址。没有默认值：内部地址 `KNOWLEDGE_URL` 守护进程无法访问，因此未设置时不提供知识库 |
 | `KNOWLEDGE_UI_URL` | 空 | WeKnora 网页界面的地址，用于 **在 WeKnora 中打开** 链接 |
 
 ## 接下来

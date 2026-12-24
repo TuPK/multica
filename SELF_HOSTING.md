@@ -490,6 +490,7 @@ KNOWLEDGE_SYSTEM_AES_KEY=$(openssl rand -hex 16)   # required, keep it stable
 KNOWLEDGE_JWT_SECRET=$(openssl rand -hex 32)
 DELEGORA_KNOWLEDGE_SECRET_KEY=$(openssl rand -base64 32)
 KNOWLEDGE_URL=http://knowledge-app:8080
+KNOWLEDGE_PUBLIC_URL=https://kb.<TLS_DOMAIN>
 KNOWLEDGE_SERVICE_EMAIL=delegora-service@example.com
 KNOWLEDGE_SERVICE_PASSWORD=<8-32 characters, letters and digits>
 ```
@@ -532,7 +533,7 @@ When a workspace is deleted, its WeKnora tenant is kept for seven days and then 
 
 ### 3. Make it reachable by agents
 
-Agents run on your daemons, usually outside Docker, and talk to WeKnora's MCP endpoint (`<KNOWLEDGE_PUBLIC_URL>/mcp/<id>`) with a bearer token. Set `KNOWLEDGE_PUBLIC_URL` to an address those machines can open and put a TLS reverse proxy in front of the loopback port (`KNOWLEDGE_API_PORT`, default `8090`). If you skip it, the MCP URL falls back to `KNOWLEDGE_URL`, which works only for daemons on the compose network. Set `KNOWLEDGE_UI_URL` to the proxied WeKnora UI (`KNOWLEDGE_UI_PORT`, default `8085`) for the "Open in WeKnora" link.
+Agents run on your daemons, usually outside Docker, and talk to WeKnora's MCP endpoint (`<KNOWLEDGE_PUBLIC_URL>/mcp/<id>`) with a bearer token. `KNOWLEDGE_PUBLIC_URL` is required and has no default: Delegora does not start knowledge without it, because agents would otherwise receive the internal `KNOWLEDGE_URL`, which their machines cannot resolve. Set it to `https://kb.<TLS_DOMAIN>`. The proxy's `kb.` host serves only `/mcp/` and returns 404 for everything else, so WeKnora's API and UI stay internal. Add a DNS record for `kb.` and certificate names as described in [deploy/nginx/README.md](deploy/nginx/README.md). Set `KNOWLEDGE_UI_URL` to the proxied WeKnora UI (`KNOWLEDGE_UI_PORT`, default `8085`) for the "Open in WeKnora" link.
 
 ### Ports
 

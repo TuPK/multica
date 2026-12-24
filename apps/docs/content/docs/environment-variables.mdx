@@ -477,7 +477,7 @@ These variables turn on the optional [knowledge base](/knowledge-base). When `KN
 | `KNOWLEDGE_URL` | empty | Address the backend uses to reach WeKnora, for example `http://knowledge-app:8080` |
 | `DELEGORA_KNOWLEDGE_SECRET_KEY` | empty | Base64 32-byte key that encrypts each workspace's WeKnora key. Knowledge is not offered without it. |
 | `KNOWLEDGE_SERVICE_EMAIL` / `KNOWLEDGE_SERVICE_PASSWORD` | empty | The WeKnora service account that provisions each workspace |
-| `KNOWLEDGE_PUBLIC_URL` | same as `KNOWLEDGE_URL` | Address agents' daemons use for the read-only MCP endpoint |
+| `KNOWLEDGE_PUBLIC_URL` | required | Address agents' daemons use for the read-only MCP endpoint. No default: the internal `KNOWLEDGE_URL` is not reachable from daemons, so the knowledge base is not offered without it |
 | `KNOWLEDGE_UI_URL` | empty | WeKnora web interface, for the **Open in WeKnora** link |
 
 ## Next steps
