@@ -1,6 +1,7 @@
 # TLS site, rendered by entrypoint.sh once certbot has written the certificate.
 # ${TLS_DOMAIN}           -> landing page
 # fde.${TLS_DOMAIN}       -> FDE landing page
+# kb.${TLS_DOMAIN}        -> read-only knowledge MCP endpoints for agents' daemons (/mcp/ only)
 # app.${TLS_DOMAIN}       -> web app, with the backend's API and WebSocket paths sent to the backend
 # platform.${TLS_DOMAIN}  -> platform management console
 # See deploy/nginx/README.md for the design.
@@ -25,7 +26,7 @@ ssl_session_tickets off;
 server {
   listen 80;
   listen [::]:80;
-  server_name ${TLS_DOMAIN} app.${TLS_DOMAIN} platform.${TLS_DOMAIN} fde.${TLS_DOMAIN};
+  server_name ${TLS_DOMAIN} app.${TLS_DOMAIN} platform.${TLS_DOMAIN} fde.${TLS_DOMAIN} kb.${TLS_DOMAIN};
 
   location ^~ /.well-known/acme-challenge/ {
     root /var/www/certbot;
@@ -156,5 +157,33 @@ server {
     set $fde_landing http://fde-landing:80;
     proxy_pass $fde_landing;
     include /etc/nginx/deploy/proxy-headers.conf;
+  }
+}
+
+# Agents' daemons reach the read-only knowledge MCP endpoints here (KNOWLEDGE_PUBLIC_URL).
+# Only /mcp/ is public: WeKnora's API and web UI stay on the internal network.
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name kb.${TLS_DOMAIN};
+
+  ssl_certificate /etc/letsencrypt/live/${TLS_DOMAIN}/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/${TLS_DOMAIN}/privkey.pem;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+
+  location ^~ /mcp/ {
+    set $knowledge http://knowledge-app:8080;
+    proxy_pass $knowledge;
+    proxy_http_version 1.1;
+    # MCP streams its responses; buffering would hold each one until the call ends.
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+    include /etc/nginx/deploy/proxy-headers.conf;
+  }
+
+  location / {
+    return 404;
   }
 }

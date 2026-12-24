@@ -14,6 +14,7 @@ rest of the stack when `.env` has `COMPOSE_PROFILES=proxy`.
 | `app.delegora.io.vn` | `frontend:3000`, plus `backend:8080` for `/api`, `/v1`, `/ws`, `/collab`, `/health`, `/auth` (not the OAuth callbacks) | The web app uses root-relative paths and `/ws` at the root. A path prefix would need a rewrite for every route and asset. |
 | `platform.delegora.io.vn` | `platform:30001` | The console is a root-mounted SPA with `/api/platform/*` on the same origin. |
 | `fde.delegora.io.vn` | `fde-landing:80` | The FDE landing page, a separate static site from the marketing landing. |
+| `kb.delegora.io.vn` | `knowledge-app:8080`, `/mcp/` only (other paths return 404) | The read-only knowledge MCP endpoints that agents' daemons call (`KNOWLEDGE_PUBLIC_URL`). WeKnora's API and UI stay internal. |
 
 Cookies stay host-only on `app.`, so `COOKIE_DOMAIN` stays empty. Splitting the
 hosts also keeps the marketing and admin surfaces out of the app's origin.
@@ -38,8 +39,8 @@ this matters.
   requires an account and token.
 
 HTTP-01 is the simplest fit. It needs port 80 reachable from the internet, and a
-certificate covers all four names (`delegora.io.vn`, `app.`, `platform.` and `fde.`), so
-one renewal covers them.
+certificate covers all five names (`delegora.io.vn`, `app.`, `platform.`, `fde.` and `kb.`),
+so one renewal covers them.
 
 - `certbot` writes certificates to the `certbot-conf` volume and the challenge files
   to the `certbot-www` volume. `nginx` mounts both (certificates read-only).
@@ -70,17 +71,18 @@ bypasses UFW for published ports, so the firewall must allow only what you inten
    | A | `app` | `157.10.52.181` | 300 |
    | A | `platform` | `157.10.52.181` | 300 |
    | A | `fde` | `157.10.52.181` | 300 |
+   | A | `kb` | `157.10.52.181` | 300 |
 
    Leave `@` and `www` as they are. Check also for existing `AAAA` records: if they
    point elsewhere, Let's Encrypt may validate over IPv6 and fail.
 
-   Add the `fde` record before the first start of the proxy. A certificate request
-   covers every name at once, so a missing `fde` record fails the whole request.
-   On a production host that already has a certificate, certbot adds `fde.` on its
-   next renewal pass (within 12 hours), or right away after
-   `docker compose restart certbot`. Until the record exists, the old certificate
-   keeps serving `delegora.io.vn`, `app.` and `platform.`, but `fde.` fails its TLS
-   handshake.
+   Add the `fde` and `kb` records before the first start of the proxy. A certificate
+   request covers every name at once, so a missing record fails the whole request.
+   On a production host that already has a certificate, certbot adds `fde.` and `kb.`
+   on its next renewal pass (within 12 hours), or right away after
+   `docker compose restart certbot`. Until the records exist, the old certificate
+   keeps serving `delegora.io.vn`, `app.` and `platform.`, but `fde.` and `kb.` fail
+   their TLS handshake.
 
 2. **Host firewall and router.** Ports `80` and `443` on `157.10.52.181` must be
    reachable from the internet, through the firewall and any NAT in front of it.
