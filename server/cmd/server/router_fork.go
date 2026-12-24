@@ -30,6 +30,9 @@ func registerForkWorkspaceRoutes(r chi.Router, h *handler.Handler, queries *db.Q
 	// person, not an agent. Answers 404 while the managed_machine flag is off.
 	r.With(handler.RequireHumanActor).Post("/api/managed-machine/ensure", h.EnsureManagedMachine)
 
+	// Installs a schema 2 flow of the catalog on a squad.
+	r.Post("/api/squads/{id}/workflow/from-template", h.InstallFlowTemplate)
+
 	// The plan's agent limit and the agents in use, read before installing a team.
 	r.Get("/api/agent-quota", h.GetAgentQuota)
 

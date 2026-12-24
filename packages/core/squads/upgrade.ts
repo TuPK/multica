@@ -9,6 +9,7 @@ import type {
 } from "../types";
 import { flowForSquad, flowTemplateRef } from "../catalog/flows";
 import type { CatalogFlow } from "../catalog/types";
+import { installFlowTemplate } from "./flow-template.fork";
 import { errorCode, findFlowWorkflow, flowWorkflowRequest } from "./flow-workflow";
 import { kitvietPackOf } from "./kitviet-packs";
 import {
@@ -251,6 +252,12 @@ async function upgradeSquadFlow(
     if (active?.template_ref === flowTemplateRef(flow)) return { status: "current" };
     if (active && !active.template_ref?.startsWith(`${flow.id}@`)) {
       return { status: "kept", detail: "the squad runs a workflow that is not made from this template; kept" };
+    }
+    if (flow.doc) {
+      if (dry) return { status: "upgraded" };
+      const { workflowId } = await installFlowTemplate(client, { flow, squadId: squad.id, agentIds, workflows });
+      await client.setSquadActiveWorkflow(squad.id, { workflow_id: workflowId });
+      return { status: "upgraded" };
     }
     let row = findFlowWorkflow(workflows, flow);
     if (!row) {

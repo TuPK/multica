@@ -61,6 +61,12 @@ export interface SquadWorkflowsResponse {
   total: number;
 }
 
+/** Which flow of the catalog (`<flow id>@<rev>`) to put on a squad, and the agent that has each role. */
+export interface InstallFlowTemplateRequest {
+  template_ref: string;
+  agents: Record<string, string>;
+}
+
 /**
  * POST /api/squads/{id}/workflow. A dry run answers `{ dry_run: true, plan }`; a
  * real switch answers the ids and how many issues moved.

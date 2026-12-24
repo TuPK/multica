@@ -43,6 +43,7 @@ import type {
   CompanySeatsResponse,
 } from "../company/types";
 import { flowForSquad } from "../catalog/flows";
+import type { FlowTemplateClient } from "./flow-template.fork";
 import { ensureSquadFlow, errorCode } from "./flow-workflow";
 import { kitvietPackOf, loadKitvietRoleInstructions, loadKitvietSkillPacks } from "./kitviet-packs";
 import { PLANNING_ROLE_AGENT_INSTRUCTIONS, type PlanningRoleKey } from "./planning-agent-instructions";
@@ -63,7 +64,7 @@ import {
 } from "./templates";
 
 /** The API calls the quickstart makes; the web client satisfies it as is. */
-export interface SquadQuickstartClient {
+export interface SquadQuickstartClient extends FlowTemplateClient {
   listAgents(params?: { include_archived?: boolean }): Promise<Agent[]>;
   createAgent(data: CreateAgentRequest): Promise<Agent>;
   listSquads(): Promise<Squad[]>;

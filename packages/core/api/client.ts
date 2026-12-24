@@ -244,6 +244,7 @@ import type {
   StartFlowRequest,
   DetachFlowRequest,
   DetachFlowResponse,
+  InstallFlowTemplateRequest,
   SetSquadActiveWorkflowRequest,
   SetSquadActiveWorkflowResponse,
   SquadBriefsResponse,
@@ -6290,6 +6291,17 @@ export class ApiClient extends ForkApiMethods {
     });
     return parseWithFallback(raw, SetSquadActiveWorkflowResponseSchema, EMPTY_SET_SQUAD_ACTIVE_WORKFLOW_RESPONSE, {
       endpoint: "POST /api/squads/:id/workflow",
+    });
+  }
+
+  /** Puts a schema 2 flow of the catalog on a squad; the server reads the flow from its own catalog. */
+  async installSquadFlowTemplate(squadId: string, data: InstallFlowTemplateRequest): Promise<IssueWorkflow> {
+    const raw = await this.fetch<unknown>(`/api/squads/${squadId}/workflow/from-template`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    return parseWithFallback(raw, IssueWorkflowSchema, EMPTY_ISSUE_WORKFLOW, {
+      endpoint: "POST /api/squads/:id/workflow/from-template",
     });
   }
 

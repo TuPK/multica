@@ -849,6 +849,7 @@ POST /api/squads/{id}/routines mw=16 github.com/TuPK/multica/server/internal/han
 POST /api/squads/{id}/shares mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CreateSquadShare-fm
 POST /api/squads/{id}/sources mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CreateSquadSource-fm
 POST /api/squads/{id}/workflow mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).SetSquadActiveWorkflow-fm
+POST /api/squads/{id}/workflow/from-template mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).InstallFlowTemplate-fm
 POST /api/squads/{id}/workflows mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CreateSquadWorkflow-fm
 POST /api/tasks/{taskId}/cancel mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).CancelTaskByUser-fm
 POST /api/tasks/{taskId}/rerun mw=16 github.com/TuPK/multica/server/internal/handler.(*Handler).RerunTaskByUser-fm

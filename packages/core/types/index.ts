@@ -443,6 +443,7 @@ export type {
 export type {
   Squad,
   SquadWorkflowsResponse,
+  InstallFlowTemplateRequest,
   SetSquadActiveWorkflowRequest,
   SetSquadActiveWorkflowResponse,
   SquadMember,

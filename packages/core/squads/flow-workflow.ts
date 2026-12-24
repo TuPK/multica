@@ -9,10 +9,11 @@ import type {
   ListIssueWorkflowsResponse,
   SetSquadActiveWorkflowRequest,
 } from "../types";
+import { installFlowTemplate, type FlowTemplateClient } from "./flow-template.fork";
 import type { SquadRoleKey } from "./templates";
 
 /** The API calls that put a catalog flow on a squad; the web client satisfies it as is. */
-export interface FlowWorkflowClient {
+export interface FlowWorkflowClient extends FlowTemplateClient {
   listIssueWorkflows(): Promise<ListIssueWorkflowsResponse>;
   createIssueWorkflow(data: IssueWorkflowWriteRequest): Promise<IssueWorkflow>;
   setSquadActiveWorkflow(squadId: string, data: SetSquadActiveWorkflowRequest): Promise<unknown>;
@@ -129,6 +130,11 @@ export async function ensureSquadFlow(
 ): Promise<{ status: "created" | "existing"; workflowId: string }> {
   const { flow, squadId, squadName, activeWorkflowId, agentIds } = args;
   const { workflows } = await client.listIssueWorkflows();
+  if (flow.doc) {
+    const installed = await installFlowTemplate(client, { flow, squadId, agentIds, workflows });
+    if (!activeWorkflowId) await client.setSquadActiveWorkflow(squadId, { workflow_id: installed.workflowId });
+    return installed;
+  }
   let row = findFlowWorkflow(workflows, flow);
   let status: "created" | "existing" = "existing";
   if (!row) {
