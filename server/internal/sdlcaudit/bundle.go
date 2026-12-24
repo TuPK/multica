@@ -39,6 +39,10 @@ var notBundled = []string{"src", "clone", "tools"}
 
 func (r *Run) files() (map[string]string, error) {
 	out := map[string]string{}
+	skip := notBundled
+	if r.hasForms() {
+		skip = append(slices.Clone(skip), "pack") // compiled again from forms/
+	}
 	err := filepath.WalkDir(r.Dir, func(p string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -48,7 +52,7 @@ func (r *Run) files() (map[string]string, error) {
 			return err
 		}
 		if e.IsDir() {
-			if slices.Contains(notBundled, rel) {
+			if slices.Contains(skip, rel) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -238,6 +242,11 @@ func Restore(files []string, repos map[string]string, dir string) (*Run, error) 
 	r, err := OpenRun(dir)
 	if err != nil {
 		return nil, err
+	}
+	if r.hasForms() {
+		if _, err := r.CompileForms(); err != nil {
+			return nil, err
+		}
 	}
 	if len(repos) > 0 {
 		if err := r.exportSources(repos); err != nil {

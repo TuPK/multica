@@ -49,39 +49,51 @@ type Slot struct {
 // PackFile is an original with what is known about it.
 type PackFile struct {
 	Original
-	Source   string    `json:"source"` // the readable file, inside the pack
-	State    string    `json:"state"`  // of Role: "" until decided, then "guess" or "ok"
+	Source   string    `json:"source"`          // the readable file, inside the pack
+	Title    string    `json:"title,omitempty"` // the first words in it
+	State    string    `json:"state"`           // of Role: "" until decided, then "guess" or "ok"
 	Name     string    `json:"name,omitempty"`
-	Output   string    `json:"output,omitempty"` // path in the report set
-	Each     string    `json:"each,omitempty"`   // see FormSpec
-	Items    []string  `json:"items,omitempty"`  // audit items a form reports
+	Output   string    `json:"output,omitempty"`   // path in the report set
+	Each     string    `json:"each,omitempty"`     // see FormSpec
+	Replaces []string  `json:"replaces,omitempty"` // built-in forms it takes the place of
+	Items    []string  `json:"items,omitempty"`    // audit items a form reports
 	When     []string  `json:"when,omitempty"`
 	Secret   bool      `json:"confidential,omitempty"`
 	Slots    []Slot    `json:"slots"`
 	Bindings []Binding `json:"bindings"`
+	New      []string  `json:"new,omitempty"`  // questions that were not in the version before
+	Left     []string  `json:"left,omitempty"` // "<slot>@<vocabulary>": judged with that vocabulary and left empty
+
+	unknown map[string]bool // slots whose mark names something this pack does not have
 }
 
 // PackList is a checklist of a pack. Next only grows, so the number of a question that is
 // gone is never given to another one.
 type PackList struct {
-	Name string `json:"name"`
-	Next int    `json:"next"`
+	Name     string   `json:"name"`
+	Next     int      `json:"next"`
+	Replaces []string `json:"replaces,omitempty"` // built-in checklists it takes the place of
+	Items    []string `json:"items,omitempty"`    // audit items it belongs to
+	State    string   `json:"state,omitempty"`    // as in PackFile
 }
 
 // Pack is everything known about the organisation's files. It lives in the folder "forms"
 // of a run and the folder "pack" is made from it.
 type Pack struct {
-	Version    int                      `json:"version"`
-	ID         string                   `json:"id"`
-	Name       string                   `json:"name,omitempty"`
-	Previous   string                   `json:"previous,omitempty"` // id of the pack this one follows
-	Date       string                   `json:"date"`
-	Vocabulary int                      `json:"vocabulary"` // version of the vocabulary its open slots were judged by
-	Files      []PackFile               `json:"files"`
-	Lists      map[string]PackList      `json:"lists"`
-	Questions  map[string]ChecklistItem `json:"questions"` // "list/question" -> what was said about it beyond its text
+	Version   int                     `json:"version"`
+	ID        string                  `json:"id"`
+	Name      string                  `json:"name,omitempty"`
+	Previous  string                  `json:"previous,omitempty"` // id of the pack this one follows
+	Date      string                  `json:"date"`
+	Files     []PackFile              `json:"files"`
+	Lists     map[string]PackList     `json:"lists"`
+	Questions map[string]QuestionNote `json:"questions"`       // by "list/question"
+	Items     []AuditItem             `json:"items,omitempty"` // added to the built-in ones, or in their place
+	Documents []DocumentType          `json:"documents,omitempty"`
+	Criteria  []Criterion             `json:"criteria,omitempty"`
 
-	Dir string `json:"-"`
+	Dir              string `json:"-"`
+	overrideProblems []string
 }
 
 const (
@@ -239,7 +251,7 @@ func readPack(dir string) (*Pack, error) {
 		p.Lists = map[string]PackList{}
 	}
 	if p.Questions == nil {
-		p.Questions = map[string]ChecklistItem{}
+		p.Questions = map[string]QuestionNote{}
 	}
 	return p, nil
 }
@@ -247,11 +259,12 @@ func readPack(dir string) (*Pack, error) {
 // buildPack reads the files in from and carries over what prev knew about them. With whole
 // set, from is the complete set and files that are not in it are gone; otherwise they stay.
 func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
-	p := &Pack{Version: 1, Dir: dir, Lists: map[string]PackList{}, Questions: map[string]ChecklistItem{}}
+	p := &Pack{Version: 1, Dir: dir, Lists: map[string]PackList{}, Questions: map[string]QuestionNote{}}
 	if prev == nil {
 		prev = &Pack{}
 	}
 	p.Name, p.Previous = prev.Name, prev.ID
+	p.Items, p.Documents, p.Criteria = slices.Clone(prev.Items), slices.Clone(prev.Documents), slices.Clone(prev.Criteria)
 	maps.Copy(p.Lists, prev.Lists)
 	maps.Copy(p.Questions, prev.Questions)
 	list, err := ScanOriginals(from)
@@ -262,10 +275,10 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 	for i, o := range list {
 		now[i] = PackFile{Original: o}
 		if known := slices.IndexFunc(prev.Files, func(f PackFile) bool { return f.SHA256 == o.SHA256 && f.Unreadable == "" }); known >= 0 {
-			now[i].Slots = prev.Files[known].Slots
+			now[i].Slots, now[i].Title = prev.Files[known].Slots, prev.Files[known].Title
 			continue
 		}
-		now[i].Source, now[i].Slots, err = p.read(filepath.Join(from, filepath.FromSlash(o.File)), o)
+		now[i].Source, now[i].Title, now[i].Slots, err = p.read(filepath.Join(from, filepath.FromSlash(o.File)), o)
 		if err != nil {
 			now[i].Unreadable, now[i].Slots = err.Error(), nil
 		}
@@ -285,6 +298,7 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 		if !known {
 			f.ID = fileID(f.File, taken)
 			p.numberQuestions(f, nil)
+			p.guess(f)
 		} else {
 			kept[before] = true
 			old := prev.Files[before]
@@ -299,11 +313,16 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 				}
 			} else {
 				f.Role, f.State, f.SupersededBy = old.Role, old.State, old.SupersededBy
-				f.Name, f.Output, f.Each, f.Items, f.When, f.Secret = old.Name, old.Output, old.Each, old.Items, old.When, old.Secret
+				f.Name, f.Output, f.Each, f.Replaces, f.Items, f.When, f.Secret = old.Name, old.Output, old.Each, old.Replaces, old.Items, old.When, old.Secret
+				if f.Role == "rules" { // its limits have to be read again
+					f.State = "guess"
+				}
 				if f.Unreadable == "" {
 					moved := MoveBindings(old.Bindings, old.Slots, f.Slots)
 					f.Bindings = moved.Kept
+					f.Left = carryLeft(old, moved)
 					p.numberQuestions(f, moved.Kept)
+					p.guess(f)
 				}
 			}
 			if strings.HasPrefix(f.Source, convertedFolder+"/") && same {
@@ -347,21 +366,54 @@ func buildPack(prev *Pack, from string, whole bool, dir string) (*Pack, error) {
 	return p, nil
 }
 
+// carryLeft keeps the decision to leave a slot empty when its text did not change.
+func carryLeft(old PackFile, moved MoveReport) []string {
+	var out []string
+	for _, pair := range moved.Pairs {
+		for _, l := range old.Left {
+			if id, version, _ := strings.Cut(l, "@"); pair.Similarity == 1 && id == pair.Before.ID {
+				out = append(out, pair.After.ID+"@"+version)
+			}
+		}
+	}
+	return out
+}
+
 // read finds the slots of a file. An old format is converted first; source is then the
 // converted copy.
-func (p *Pack) read(file string, o Original) (source string, slots []Slot, err error) {
+func (p *Pack) read(file string, o Original) (source, title string, slots []Slot, err error) {
 	if hasExt(file, ".xls", ".doc", ".xlsb") {
 		out := path.Join(convertedFolder, o.SHA256[:signatureKinds])
 		if err := os.MkdirAll(p.path(filepath.FromSlash(out)), 0o755); err != nil {
-			return "", nil, err
+			return "", "", nil, err
 		}
 		if file, err = convertOld(file, p.path(filepath.FromSlash(out))); err != nil {
-			return "", nil, err
+			return "", "", nil, err
 		}
 		source = path.Join(out, filepath.Base(file))
 	}
 	slots, err = ScanSlots(file)
-	return source, slots, err
+	return source, firstWords(file), slots, err
+}
+
+// firstWords returns what a file says it is.
+func firstWords(file string) string {
+	d, err := ReadDocument(file)
+	if err != nil {
+		return ""
+	}
+	var out []string
+	for _, s := range d.Sections {
+		for line := range strings.Lines(s.Heading + "\n" + s.Text) {
+			if line = label(line); len([]rune(line)) > 3 {
+				out = append(out, line)
+			}
+			if len(out) == 6 {
+				return clip(strings.Join(out, " / "), maxLabel)
+			}
+		}
+	}
+	return clip(strings.Join(out, " / "), maxLabel)
 }
 
 const (
@@ -495,6 +547,7 @@ func (p *Pack) numberQuestions(f *PackFile, kept []Binding) {
 				f.Bindings = slices.Delete(f.Bindings, i, i+1)
 			}
 			f.Bindings = append(f.Bindings, Binding{Slot: q.ID, Use: "question", Target: fmt.Sprintf("%s/q%d", id, l.Next), By: "tool", State: "ok"})
+			f.New = append(f.New, fmt.Sprintf("%s/q%d", id, l.Next))
 			l.Next++
 		}
 		p.Lists[id] = l

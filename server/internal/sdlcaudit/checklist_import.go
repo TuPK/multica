@@ -77,6 +77,7 @@ func headerRole(title string) string {
 
 var (
 	summaryRow     = regexp.MustCompile(`^(tổng kết|tổng cộng|kết luận|tổng số|số mục|total|summary|conclusion)`)
+	bulletRow      = regexp.MustCompile(`^\s*[-+•*–]\s*\S`) // a part of the question above it
 	romanNumber    = regexp.MustCompile(`^[IVXLC]+[.)]?$`)
 	addMoreRow     = regexp.MustCompile(`^<\s*(add|thêm)`)
 	conditionalRow = regexp.MustCompile(`nếu (?:mục|câu|ý|tiêu chí)?.{0,60}(?:trả lời|là) .{0,5}có|if .{0,60} (?:is|answered) yes`)
@@ -319,7 +320,7 @@ func (g grid) questions(id string, header int, columns map[string]string) (Check
 			}
 			continue
 		}
-		if merged(r) || romanNumber.MatchString(no) || (number >= 0 && no == "" && !answered(r)) {
+		if merged(r) || romanNumber.MatchString(no) || (number >= 0 && no == "" && !answered(r) && !bulletRow.MatchString(text)) {
 			section = strings.TrimSpace(strings.TrimRight(no, ".)") + ". " + text)
 			if no == "" {
 				section = text

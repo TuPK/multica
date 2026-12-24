@@ -165,6 +165,7 @@ func repeatRow(f *excelize.File, sheet string, r int, texts []string, list strin
 		}
 	}
 	for i, e := range elements {
+		e = numbered(e, i)
 		at := r + i
 		if i > 0 {
 			if height != plainRowHeight {

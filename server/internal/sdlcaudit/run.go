@@ -99,6 +99,46 @@ func (r *Run) loadCriteria() error {
 	return r.Criteria.sectionsFromTemplates()
 }
 
+// Forms are the organisation's forms of this run.
+func (r *Run) Forms() (*Pack, error) {
+	if !r.hasForms() {
+		return nil, errors.New("this audit has no forms of the organisation; give them to `delegora audit init --forms` or name their folder in criteria.path")
+	}
+	return openPack(r.path(formsFolder))
+}
+
+const formsFolder = "forms"
+
+func (r *Run) hasForms() bool {
+	_, err := os.Stat(r.path(formsFolder, packFile))
+	return err == nil
+}
+
+// CompileForms turns the forms and the decisions about them into the criteria of the run.
+func (r *Run) CompileForms() (CompileReport, error) {
+	p, err := r.Forms()
+	if err != nil {
+		return CompileReport{}, err
+	}
+	rep, err := p.Compile(r.path("pack"))
+	if err != nil {
+		return rep, err
+	}
+	return rep, r.loadCriteria()
+}
+
+func (r *Run) pinForms(dir string) error {
+	p, err := buildPack(nil, dir, true, r.path(formsFolder))
+	if err != nil {
+		return err
+	}
+	if err := p.save(); err != nil {
+		return err
+	}
+	_, err = r.CompileForms()
+	return err
+}
+
 func (r *Run) path(parts ...string) string {
 	return filepath.Join(append([]string{r.Dir}, parts...)...)
 }

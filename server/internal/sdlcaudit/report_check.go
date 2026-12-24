@@ -81,6 +81,7 @@ func sampleData(c Criteria) FormData {
 	d.evidence = EvidenceReport{Accepted: []EvidenceFile{{File: "e", Weaknesses: []Weakness{{Name: "w"}}}}, Refused: []RefusedEvidence{{File: "x"}}}
 	out := d.formData()
 	out["restricted"] = d.restrictedData(out)
+	out["excluded"], out["restricted"].(FormData)["findings"] = out.list("items")[:1], out.list("findings")
 	return out
 }
 

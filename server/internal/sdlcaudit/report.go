@@ -258,6 +258,9 @@ func (w *reportWriter) fill(f FormSpec, subject string) ([]byte, error) {
 	for _, id := range f.Checklists {
 		lists = append(lists, w.r.Criteria.Checklists[id])
 	}
+	if f.Kind == "blank" {
+		return os.ReadFile(filepath.Join(w.r.Criteria.Dir, filepath.FromSlash(path.Clean("/"+f.File))))
+	}
 	try := func(tpl []byte) ([]byte, []FormWarning, error) {
 		switch f.Kind {
 		case "checklist":

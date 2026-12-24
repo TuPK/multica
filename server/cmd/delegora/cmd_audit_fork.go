@@ -115,6 +115,7 @@ func init() {
 	f.String("dossier", "", "Folder with the project's documents")
 	f.StringArray("repo", nil, "A source as <name>=<path>; repeat the flag for several (default: the project snapshot)")
 	f.String("previous", "", "Folder with ket-qua.json of the previous audit (default: downloaded from history.previous_run)")
+	f.String("forms", "", "Folder with the organisation's forms, checklists and regulations")
 	f.String("squad", "", "Squad id; checks that its agents can all read a source that exists on one machine only")
 
 	auditInventoryCmd.Flags().StringSlice("kind", nil, "Also print the items of these kinds: api, table, column, config, module, screen, pipeline")
@@ -199,6 +200,7 @@ func runAuditInit(cmd *cobra.Command, _ []string) error {
 	o.ProfilePath, _ = cmd.Flags().GetString("profile")
 	o.DossierPath, _ = cmd.Flags().GetString("dossier")
 	o.PreviousDir, _ = cmd.Flags().GetString("previous")
+	o.FormsDir, _ = cmd.Flags().GetString("forms")
 	if o.DossierPath == "" && os.Getenv("DELEGORA_PROJECT_SNAPSHOT") != "" {
 		o.DossierPath = snapshotDossier(os.Getenv("DELEGORA_PROJECT_SNAPSHOT"), repos)
 	}

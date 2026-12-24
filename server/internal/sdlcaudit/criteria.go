@@ -2,6 +2,7 @@ package sdlcaudit
 
 import (
 	"embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -93,6 +94,7 @@ type Criteria struct {
 	Checklists  map[string]Checklist `json:"checklists"`
 	Forms       []FormSpec           `json:"forms"`
 	Provisional bool                 `json:"provisional"` // at least one part is the built-in default
+	Compiled    CompileReport        `json:"-"`
 	Dir         string               `json:"-"`
 }
 
@@ -169,6 +171,14 @@ func LoadCriteria(dir string) (Criteria, error) {
 			list.ID = strings.TrimSuffix(path.Base(f), ".yaml")
 		}
 		c.Checklists[list.ID] = list
+	}
+	if own != nil {
+		if raw, err := fs.ReadFile(own, compiledFile); err == nil {
+			if err := json.Unmarshal(raw, &c.Compiled); err != nil {
+				return c, fmt.Errorf("%s: %w", compiledFile, err)
+			}
+			c.Provisional = c.Provisional || len(c.Compiled.Defaults) > 0
+		}
 	}
 	c.Thresholds.fill()
 	return c, nil

@@ -4,7 +4,7 @@ package sdlcaudit
 type FormSpec struct {
 	ID           string            `yaml:"id" json:"id"`
 	Name         string            `yaml:"name,omitempty" json:"name,omitempty"`
-	Kind         string            `yaml:"kind" json:"kind"`                     // "checklist", "xlsx" or "docx"
+	Kind         string            `yaml:"kind" json:"kind"`                     // "checklist", "xlsx", "docx", or "blank" for a form that goes out unfilled
 	File         string            `yaml:"file,omitempty" json:"file,omitempty"` // empty: the tool builds the form
 	Output       string            `yaml:"output" json:"output"`
 	Each         string            `yaml:"each,omitempty" json:"each,omitempty"` // "" and "run" are the same; or "subject"

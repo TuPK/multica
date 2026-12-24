@@ -335,6 +335,10 @@ func (s *sheetScan) free(from, to int, title string) {
 				if strings.HasSuffix(value, ":") {
 					continue
 				}
+				if fx := g.formulas[cellName(at, r)]; fx != "" {
+					s.add(Slot{Kind: "formula", Label: label(t), Context: title, Place: s.place(at, r), Value: fx})
+					continue
+				}
 				s.addLabel(Slot{Kind: "label", Label: label(t), Context: title, Place: s.place(at, r), Value: label(value), Prefilled: value != "" && !sampleText.MatchString(value), Options: s.choices(at, r)})
 			case sampleText.MatchString(t) && !g.labelled(c, r):
 				s.add(Slot{Kind: "placeholder", Label: label(t), Context: title, Place: s.place(c, r), Value: label(t)})

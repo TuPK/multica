@@ -128,8 +128,8 @@ func (c Criteria) itemProblems(criteria, docs map[string]bool) []string {
 			say("form %q is missing an id or listed twice", f.ID)
 		}
 		forms[f.ID] = true
-		if !slices.Contains([]string{"checklist", "xlsx", "docx"}, f.Kind) {
-			say("form %s: kind is %q; use checklist, xlsx or docx", f.ID, f.Kind)
+		if !slices.Contains([]string{"checklist", "xlsx", "docx", "blank"}, f.Kind) {
+			say("form %s: kind is %q; use checklist, xlsx, docx or blank", f.ID, f.Kind)
 		}
 		if f.Output == "" || strings.Contains(f.Output, "..") || strings.HasPrefix(f.Output, "/") {
 			say("form %s: output %q must be a path inside the report", f.ID, f.Output)

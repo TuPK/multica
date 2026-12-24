@@ -23,6 +23,7 @@ type InitOptions struct {
 	ProfilePath string
 	DossierPath string
 	PreviousDir string            // holds the previous ket-qua.json
+	FormsDir    string            // new or changed forms of the organisation
 	Repos       map[string]string // name -> path
 	RunID       string            // empty: a new one
 	Now         time.Time
@@ -63,7 +64,7 @@ func InitRun(o InitOptions) (*Run, error) {
 	unreachable := r.findSources(&o, base)
 	dossier := r.findDossier(o, base)
 
-	if err := r.pinCriteria(base); err != nil {
+	if err := r.pinCriteria(o, base); err != nil {
 		return nil, err
 	}
 	if p.DataPolicy.ExternalModels == "denied" {
@@ -208,7 +209,7 @@ func (r *Run) findDossier(o InitOptions, base string) string {
 	return ""
 }
 
-func (r *Run) pinCriteria(base string) error {
+func (r *Run) pinCriteria(o InitOptions, base string) error {
 	p := r.State.Profile.Criteria.Path
 	if p != "" {
 		dir := resolvePath(base, p)
@@ -218,6 +219,13 @@ func (r *Run) pinCriteria(base string) error {
 			if _, err := copyTree(dir, r.path("pack")); err != nil {
 				return err
 			}
+		} else if o.FormsDir == "" {
+			o.FormsDir = dir
+		}
+	}
+	if o.FormsDir != "" {
+		if err := r.pinForms(o.FormsDir); err != nil {
+			return err
 		}
 	}
 	if err := r.loadCriteria(); err != nil {

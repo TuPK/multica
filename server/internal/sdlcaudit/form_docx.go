@@ -230,9 +230,9 @@ func (n *xmlNode) expand(d FormData) error {
 			kids = append(kids, k)
 			continue
 		}
-		for _, e := range elements {
+		for i, e := range elements {
 			c := k.clone()
-			if err := c.fill(d, e); err != nil {
+			if err := c.fill(d, numbered(e, i)); err != nil {
 				return err
 			}
 			kids = append(kids, c)

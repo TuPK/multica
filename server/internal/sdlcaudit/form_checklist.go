@@ -196,6 +196,9 @@ func addAnswerColumns(f *excelize.File, g grid, list Checklist) (map[string]stri
 				if err != nil {
 					return nil, err
 				}
+				if style == 0 { // a workbook without styles refuses even the default one
+					continue
+				}
 				if err := f.SetCellStyle(g.sheet, cellName(at, r), cellName(at, r), style); err != nil {
 					return nil, err
 				}

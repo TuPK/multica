@@ -2,6 +2,7 @@ package sdlcaudit
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -99,6 +100,16 @@ func (d FormData) valueOf(mark string, row FormData) (any, error) {
 		return "", nil
 	}
 	return nil, fmt.Errorf("the mark {{%s}} is not understood", mark)
+}
+
+// numbered adds the row number, {{.no}}, to an element of a list.
+func numbered(e FormData, i int) FormData {
+	out := maps.Clone(e)
+	if out == nil {
+		out = FormData{}
+	}
+	out["no"] = i + 1
+	return out
 }
 
 func (d FormData) list(name string) []FormData {
