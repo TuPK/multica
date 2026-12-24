@@ -1,0 +1,1283 @@
+{
+ "version": 2,
+ "start": "plan",
+ "roles": [
+  {
+   "key": "audit_code",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_docs",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_trace",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_test",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_perf",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_ops",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_runner",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_gate",
+   "kind": "agent"
+  },
+  {
+   "key": "audit_reporter",
+   "kind": "agent"
+  }
+ ],
+ "vars": [
+  {
+   "key": "web_test",
+   "type": "bool",
+   "default": true,
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "page_test",
+   "type": "bool",
+   "default": true,
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "load_test",
+   "type": "bool",
+   "default": true,
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "pack_changed",
+   "type": "bool",
+   "default": true,
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "pack_only",
+   "type": "bool",
+   "default": false,
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "pack_parts",
+   "type": "list_string",
+   "max_items": 4,
+   "default": [
+    "all"
+   ],
+   "set_by": [
+    "lead"
+   ],
+   "set_at": [
+    "plan"
+   ]
+  },
+  {
+   "key": "code_parts",
+   "type": "list_string",
+   "max_items": 4,
+   "default": [
+    "all"
+   ],
+   "set_by": [
+    "audit_code"
+   ],
+   "set_at": [
+    "inventory"
+   ]
+  },
+  {
+   "key": "ux_parts",
+   "type": "list_string",
+   "max_items": 3,
+   "default": [
+    "all"
+   ],
+   "set_by": [
+    "audit_code"
+   ],
+   "set_at": [
+    "inventory"
+   ]
+  },
+  {
+   "key": "doc_parts",
+   "type": "list_string",
+   "max_items": 3,
+   "default": [
+    "all"
+   ],
+   "set_by": [
+    "audit_docs"
+   ],
+   "set_at": [
+    "inventory"
+   ]
+  },
+  {
+   "key": "ops_parts",
+   "type": "list_string",
+   "max_items": 3,
+   "default": [
+    "all"
+   ],
+   "set_by": [
+    "audit_docs"
+   ],
+   "set_at": [
+    "inventory"
+   ]
+  }
+ ],
+ "verdicts": [
+  {
+   "key": "review",
+   "verdicts": [
+    {
+     "key": "approved",
+     "class": "pass"
+    },
+    {
+     "key": "rejected",
+     "class": "fail"
+    }
+   ]
+  }
+ ],
+ "loops": [
+  {
+   "key": "evidence",
+   "header": "assess",
+   "max": 2
+  },
+  {
+   "key": "report",
+   "header": "report",
+   "max": 2
+  }
+ ],
+ "stops": [
+  {
+   "code": "no_input",
+   "class": "missing_grounds",
+   "message": "stop1",
+   "legacy_no": 1
+  },
+  {
+   "code": "loop_exhausted",
+   "class": "loop_exhausted",
+   "message": "stop3",
+   "legacy_no": 3
+  }
+ ],
+ "terminals": [
+  {
+   "key": "done",
+   "status": "done"
+  },
+  {
+   "key": "cancelled",
+   "status": "cancelled"
+  }
+ ],
+ "steps": [
+  {
+   "key": "plan",
+   "kind": "lead",
+   "title": "Plan",
+   "status": {
+    "key": "todo"
+   },
+   "lead": {
+    "sets": [
+     "web_test",
+     "page_test",
+     "load_test",
+     "pack_changed",
+     "pack_only",
+     "pack_parts"
+    ]
+   },
+   "edges": [
+    {
+     "id": "plan_blocked",
+     "label": "b",
+     "stop": "no_input",
+     "when": {
+      "field": "lead.verdict",
+      "op": "eq",
+      "value": "blocked"
+     }
+    },
+    {
+     "id": "plan_ok",
+     "label": "ok",
+     "to": "inventory"
+    }
+   ]
+  },
+  {
+   "key": "inventory",
+   "kind": "tasks",
+   "title": "inventory",
+   "status": {
+    "name": "Inventory",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "pack",
+     "title": "pack",
+     "kind": "work",
+     "role": "audit_reporter",
+     "instructions": "x",
+     "when": {
+      "field": "var.pack_changed",
+      "op": "eq",
+      "value": true
+     },
+     "instances": {
+      "from_var": "pack_parts",
+      "min": 1,
+      "max": 4,
+      "distinct": false
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "pack_check",
+     "title": "pack_check",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "after": [
+      "pack"
+     ],
+     "when": {
+      "field": "var.pack_changed",
+      "op": "eq",
+      "value": true
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "code_inventory",
+     "title": "code_inventory",
+     "kind": "work",
+     "role": "audit_code",
+     "instructions": "x",
+     "when": {
+      "field": "var.pack_only",
+      "op": "eq",
+      "value": false
+     },
+     "sets": [
+      "code_parts",
+      "ux_parts"
+     ],
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "doc_inventory",
+     "title": "doc_inventory",
+     "kind": "work",
+     "role": "audit_docs",
+     "instructions": "x",
+     "when": {
+      "field": "var.pack_only",
+      "op": "eq",
+      "value": false
+     },
+     "sets": [
+      "doc_parts",
+      "ops_parts"
+     ],
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "inv_pack",
+     "label": "k",
+     "to": "review",
+     "when": {
+      "field": "var.pack_only",
+      "op": "eq",
+      "value": true
+     }
+    },
+    {
+     "id": "inv_part",
+     "label": "p",
+     "to": "audit",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "block"
+     }
+    },
+    {
+     "id": "inv",
+     "label": "n",
+     "to": "audit"
+    }
+   ],
+   "join": {
+    "over": "all",
+    "mode": "all",
+    "block": "at_close"
+   }
+  },
+  {
+   "key": "audit",
+   "kind": "tasks",
+   "title": "audit",
+   "status": {
+    "name": "Audit",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "code",
+     "title": "code",
+     "kind": "work",
+     "role": "audit_code",
+     "instructions": "x",
+     "instances": {
+      "from_var": "code_parts",
+      "min": 1,
+      "max": 4,
+      "distinct": false
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "docs",
+     "title": "docs",
+     "kind": "work",
+     "role": "audit_docs",
+     "instructions": "x",
+     "instances": {
+      "from_var": "doc_parts",
+      "min": 1,
+      "max": 3,
+      "distinct": false
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "trace",
+     "title": "trace",
+     "kind": "work",
+     "role": "audit_trace",
+     "instructions": "x",
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "ops",
+     "title": "ops",
+     "kind": "work",
+     "role": "audit_ops",
+     "instructions": "x",
+     "instances": {
+      "from_var": "ops_parts",
+      "min": 1,
+      "max": 3,
+      "distinct": false
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "test_static",
+     "title": "test_static",
+     "kind": "work",
+     "role": "audit_test",
+     "instructions": "x",
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "perf_static",
+     "title": "perf_static",
+     "kind": "work",
+     "role": "audit_perf",
+     "instructions": "x",
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "test_design",
+     "title": "test_design",
+     "kind": "work",
+     "role": "audit_test",
+     "instructions": "x",
+     "when": {
+      "field": "var.web_test",
+      "op": "eq",
+      "value": true
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "perf_design",
+     "title": "perf_design",
+     "kind": "work",
+     "role": "audit_perf",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "var.page_test",
+        "op": "eq",
+        "value": true
+       },
+       {
+        "field": "var.load_test",
+        "op": "eq",
+        "value": true
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "web",
+     "title": "web",
+     "kind": "work",
+     "role": "audit_runner",
+     "instructions": "x",
+     "after": [
+      "test_design"
+     ],
+     "when": {
+      "field": "var.web_test",
+      "op": "eq",
+      "value": true
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "ux",
+     "title": "ux",
+     "kind": "work",
+     "role": "audit_test",
+     "instructions": "x",
+     "after": [
+      "web"
+     ],
+     "when": {
+      "field": "var.web_test",
+      "op": "eq",
+      "value": true
+     },
+     "instances": {
+      "from_var": "ux_parts",
+      "min": 1,
+      "max": 3,
+      "distinct": false
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "page",
+     "title": "page",
+     "kind": "work",
+     "role": "audit_runner",
+     "instructions": "x",
+     "after": [
+      "perf_design",
+      "web"
+     ],
+     "when": {
+      "field": "var.page_test",
+      "op": "eq",
+      "value": true
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "load",
+     "title": "load",
+     "kind": "work",
+     "role": "audit_runner",
+     "instructions": "x",
+     "after": [
+      "perf_design",
+      "web",
+      "page"
+     ],
+     "when": {
+      "field": "var.load_test",
+      "op": "eq",
+      "value": true
+     },
+     "deadline": {
+      "hard_cap_minutes": 360
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "aud_part",
+     "label": "p",
+     "to": "assess",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "block"
+     }
+    },
+    {
+     "id": "aud",
+     "label": "n",
+     "to": "assess"
+    }
+   ],
+   "join": {
+    "over": "all",
+    "mode": "all",
+    "block": "at_close"
+   }
+  },
+  {
+   "key": "assess",
+   "kind": "tasks",
+   "title": "assess",
+   "status": {
+    "name": "Assess",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "final_code",
+     "title": "final_code",
+     "kind": "work",
+     "role": "audit_code",
+     "instructions": "x",
+     "when": {
+      "all": [
+       {
+        "field": "loop.evidence.count",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.check_code.verdict",
+        "op": "eq",
+        "value": "rejected"
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "final_docs",
+     "title": "final_docs",
+     "kind": "work",
+     "role": "audit_docs",
+     "instructions": "x",
+     "when": {
+      "all": [
+       {
+        "field": "loop.evidence.count",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.check_docs.verdict",
+        "op": "eq",
+        "value": "rejected"
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "final_trace",
+     "title": "final_trace",
+     "kind": "work",
+     "role": "audit_trace",
+     "instructions": "x",
+     "when": {
+      "all": [
+       {
+        "field": "loop.evidence.count",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.check_trace.verdict",
+        "op": "eq",
+        "value": "rejected"
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "final_test",
+     "title": "final_test",
+     "kind": "work",
+     "role": "audit_test",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "all": [
+         {
+          "field": "loop.evidence.count",
+          "op": "eq",
+          "value": 0
+         },
+         {
+          "field": "var.web_test",
+          "op": "eq",
+          "value": true
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "field": "loop.evidence.count",
+          "op": "gt",
+          "value": 0
+         },
+         {
+          "field": "task.check_test.verdict",
+          "op": "eq",
+          "value": "rejected"
+         }
+        ]
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "final_perf",
+     "title": "final_perf",
+     "kind": "work",
+     "role": "audit_perf",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "all": [
+         {
+          "field": "loop.evidence.count",
+          "op": "eq",
+          "value": 0
+         },
+         {
+          "any": [
+           {
+            "field": "var.page_test",
+            "op": "eq",
+            "value": true
+           },
+           {
+            "field": "var.load_test",
+            "op": "eq",
+            "value": true
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "field": "loop.evidence.count",
+          "op": "gt",
+          "value": 0
+         },
+         {
+          "field": "task.check_perf.verdict",
+          "op": "eq",
+          "value": "rejected"
+         }
+        ]
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "final_ops",
+     "title": "final_ops",
+     "kind": "work",
+     "role": "audit_ops",
+     "instructions": "x",
+     "when": {
+      "all": [
+       {
+        "field": "loop.evidence.count",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.check_ops.verdict",
+        "op": "eq",
+        "value": "rejected"
+       }
+      ]
+     },
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "ass_part",
+     "label": "p",
+     "to": "evidence",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "block"
+     }
+    },
+    {
+     "id": "ass",
+     "label": "n",
+     "to": "evidence"
+    }
+   ],
+   "join": {
+    "over": "all",
+    "mode": "all",
+    "block": "at_close"
+   }
+  },
+  {
+   "key": "evidence",
+   "kind": "tasks",
+   "title": "evidence",
+   "status": {
+    "name": "Evidence",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "check_code",
+     "title": "check_code",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_code.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    },
+    {
+     "key": "check_docs",
+     "title": "check_docs",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_docs.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    },
+    {
+     "key": "check_trace",
+     "title": "check_trace",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_trace.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    },
+    {
+     "key": "check_test",
+     "title": "check_test",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_test.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    },
+    {
+     "key": "check_perf",
+     "title": "check_perf",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_perf.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    },
+    {
+     "key": "check_ops",
+     "title": "check_ops",
+     "kind": "work",
+     "role": "audit_gate",
+     "instructions": "x",
+     "when": {
+      "any": [
+       {
+        "field": "loop.evidence.count",
+        "op": "eq",
+        "value": 0
+       },
+       {
+        "field": "task.final_ops.verdict",
+        "op": "exists"
+       }
+      ]
+     },
+     "requires": {
+      "verdict": true
+     },
+     "verdicts": "review"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ev_ok",
+     "label": "ok",
+     "to": "report",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "pass"
+     }
+    },
+    {
+     "id": "ev_redo",
+     "label": "redo",
+     "to": "assess",
+     "loop": "evidence",
+     "when": {
+      "all": [
+       {
+        "field": "join.result",
+        "op": "eq",
+        "value": "fail"
+       },
+       {
+        "field": "loop.evidence.count",
+        "op": "lt",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "ev_part",
+     "label": "p",
+     "to": "report",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "block"
+     }
+    },
+    {
+     "id": "ev_on",
+     "label": "on",
+     "to": "report"
+    }
+   ],
+   "join": {
+    "over": "all",
+    "mode": "all",
+    "block": "at_close"
+   }
+  },
+  {
+   "key": "report",
+   "kind": "tasks",
+   "title": "report",
+   "status": {
+    "name": "Report",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "report",
+     "title": "report",
+     "kind": "work",
+     "role": "audit_reporter",
+     "instructions": "x",
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    },
+    {
+     "key": "doc_updates",
+     "title": "doc_updates",
+     "kind": "work",
+     "role": "audit_reporter",
+     "instructions": "x",
+     "requires": {
+      "files": [
+       {
+        "slot": "out",
+        "min": 1
+       }
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "rep",
+     "label": "n",
+     "to": "release"
+    }
+   ],
+   "join": {
+    "over": "all",
+    "mode": "all",
+    "block": "at_close"
+   }
+  },
+  {
+   "key": "release",
+   "kind": "tasks",
+   "title": "release",
+   "status": {
+    "name": "Release",
+    "category": "started"
+   },
+   "tasks": [
+    {
+     "key": "release_check",
+     "title": "release_check",
+     "kind": "gate",
+     "role": "audit_gate",
+     "instructions": "x"
+    }
+   ],
+   "edges": [
+    {
+     "id": "rel_ok",
+     "label": "ok",
+     "to": "review",
+     "when": {
+      "field": "join.result",
+      "op": "eq",
+      "value": "pass"
+     }
+    },
+    {
+     "id": "rel_redo",
+     "label": "redo",
+     "to": "report",
+     "loop": "report",
+     "when": {
+      "all": [
+       {
+        "field": "join.result",
+        "op": "eq",
+        "value": "fail"
+       },
+       {
+        "field": "loop.report.count",
+        "op": "lt",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "rel_stop",
+     "label": "stop",
+     "stop": "loop_exhausted"
+    }
+   ]
+  },
+  {
+   "key": "review",
+   "kind": "manual",
+   "notice": "human",
+   "title": "Review",
+   "status": {
+    "key": "in_review"
+   },
+   "exit_role": "managers",
+   "edges": [
+    {
+     "id": "accept",
+     "label": "Accept",
+     "to": "done",
+     "trigger": "manual"
+    }
+   ]
+  }
+ ],
+ "messages": {
+  "human": "review {request}",
+  "stop1": "BLOCKED stop 1 {step}",
+  "stop3": "BLOCKED stop 3 {step}",
+  "stalled": "BLOCKED stalled {step}"
+ },
+ "policy": {}
+}
