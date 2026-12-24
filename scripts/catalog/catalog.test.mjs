@@ -786,6 +786,56 @@ describe("flow workflow validation", () => {
     assert.match(leadErrors, /role demo_reader is never used by a task/);
   });
 
+  describe("schema 2", () => {
+    const docFlow = () => ({
+      squad: "demo_squad",
+      name: "Demo-Auto",
+      auto: true,
+      doc: {
+        version: 2,
+        start: "plan",
+        roles: [{ key: "demo_reader", kind: "agent" }, { key: "demo_gate", kind: "agent" }],
+        terminals: [{ key: "done", status: "done" }],
+        steps: [
+          { key: "plan", kind: "lead", title: "Plan", status: { key: "todo" }, edges: [{ id: "ok", label: "ok", to: "work" }] },
+          { key: "work", kind: "tasks", title: "Work", status: { name: "Work", category: "started" }, tasks: [{ key: "read", role: "demo_reader" }, { key: "check", role: "demo_gate" }], edges: [{ id: "end", label: "ok", to: "done" }] },
+        ],
+        policy: {},
+      },
+    });
+
+    it("accepts a schema 2 flow and keeps the revision of schema 1 flows unchanged", () => {
+      const flow = docFlow();
+      const root = withFlow(flow);
+      assert.deepEqual(check(root).errors, []);
+      const { flow_demo_squad: built } = flowsById(check(root).entries);
+      assert.deepEqual(built, { id: "flow_demo_squad", version: "1.0.0", rev: flowRev(flow), squad: "demo_squad", config: { version: 2 }, steps: [], name: "Demo-Auto", auto: true, doc: flow.doc });
+      // A changed revision would move every squad to a new workflow row.
+      assert.equal(flowRev(validFlow()), "8b6311ca");
+      const { flow_demo_squad: old } = flowsById(check(withFlow(validFlow())).entries);
+      assert.deepEqual(Object.keys(old), ["id", "version", "rev", "squad", "config", "steps"]);
+    });
+
+    it("refuses a flow with both steps and doc", () => {
+      assert.match(errorsOf({ ...docFlow(), steps: validFlow().steps }), /either steps and config, or a doc, not both/);
+    });
+
+    it("refuses a doc role that is not a squad role, and a squad role no task uses", () => {
+      const flow = docFlow();
+      flow.doc.roles[0].key = "ghost";
+      flow.doc.steps[1].tasks[0].role = "ghost";
+      const errors = errorsOf(flow);
+      assert.match(errors, /doc role "ghost" is not a role of squad demo_squad/);
+      assert.match(errors, /role demo_reader is never used by a task/);
+    });
+
+    it("refuses a doc with a role already bound to agents", () => {
+      const flow = docFlow();
+      flow.doc.roles[0].bind = { agent_ids: ["a"] };
+      assert.match(errorsOf(flow), /doc role demo_reader is bound to agents/);
+    });
+  });
+
   it("allows one flow per squad", () => {
     const root = withFlow(validFlow());
     write(root, "workflows/flow_other/template.json", manifest(validFlow(), { id: "flow_other" }));

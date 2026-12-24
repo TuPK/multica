@@ -3,6 +3,7 @@ package issueworkflow
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,7 @@ type catalogFlow struct {
 	Squad  string            `json:"squad"`
 	Config json.RawMessage   `json:"config"`
 	Steps  []catalogFlowStep `json:"steps"`
+	Doc    json.RawMessage   `json:"doc"`
 }
 
 type catalogFlowStep struct {
@@ -85,7 +87,16 @@ func (f catalogFlow) definition() (Definition, map[string]CatalogEntry, error) {
 	return def, catalogEntries, nil
 }
 
+// loadCatalogFlows returns the schema 1 flows; loadCatalogFlowDocs the others.
 func loadCatalogFlows(t *testing.T) map[string]catalogFlow {
+	return catalogFlowsWhere(t, func(f catalogFlow) bool { return f.Doc == nil })
+}
+
+func loadCatalogFlowDocs(t *testing.T) map[string]catalogFlow {
+	return catalogFlowsWhere(t, func(f catalogFlow) bool { return f.Doc != nil })
+}
+
+func catalogFlowsWhere(t *testing.T, keep func(catalogFlow) bool) map[string]catalogFlow {
 	t.Helper()
 	raw := catalog.FlowsJSON()
 	if len(raw) == 0 {
@@ -95,7 +106,26 @@ func loadCatalogFlows(t *testing.T) map[string]catalogFlow {
 	if err := json.Unmarshal(raw, &flows); err != nil {
 		t.Fatalf("decode flows.json: %v", err)
 	}
+	maps.DeleteFunc(flows, func(_ string, f catalogFlow) bool { return !keep(f) })
 	return flows
+}
+
+// Every schema 2 flow of the catalog passes the validation the server runs when a squad installs it.
+func TestCatalogSchema2FlowsPassValidateFlowDoc(t *testing.T) {
+	for id, f := range loadCatalogFlowDocs(t) {
+		t.Run(id, func(t *testing.T) {
+			doc, issues := ParseFlowDoc(f.Doc)
+			if HasErrors(issues) {
+				t.Fatalf("ParseFlowDoc:%s", describeIssues(issues))
+			}
+			if issues := ValidateFlowDoc(doc, ValidateContext{CanCreateStatuses: true, Statuses: DefaultStatusCatalog()}); HasErrors(issues) {
+				t.Fatalf("ValidateFlowDoc:%s", describeIssues(issues))
+			}
+			if f.ID != "flow_"+f.Squad {
+				t.Fatalf("id must be flow_%s", f.Squad)
+			}
+		})
+	}
 }
 
 // A19: every flow the catalog ships passes the server's own validation. With no flows (or a catalog

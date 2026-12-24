@@ -123,5 +123,19 @@ export interface CatalogFlow {
   /** The id of the squad template the flow belongs to. */
   squad: string;
   config: CatalogFlowConfig;
+  /** Empty for a schema 2 flow, whose steps are in `doc`. */
   steps: CatalogFlowStep[];
+  /** The start of the workflow row's name; without it the squad's name is used. Schema 2 only. */
+  name?: string;
+  /** The row starts on its own when the squad gets a request. Schema 2 only. */
+  auto?: boolean;
+  /** A schema 2 flow: the document the server stores, with no agent bound to a role. */
+  doc?: CatalogFlowDoc;
+}
+
+/** The part of a schema 2 document the client reads; the server owns the rest. */
+export interface CatalogFlowDoc {
+  version: number;
+  roles?: Array<{ key: string; kind: string }>;
+  steps: Array<{ key: string; status?: { key?: string; name?: string }; tasks?: Array<{ key: string; role?: string }> }>;
 }
