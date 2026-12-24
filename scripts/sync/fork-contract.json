@@ -3488,16 +3488,6 @@
       ]
     },
     {
-      "id": "file:packages/core/squads/sdlc-audit.ts",
-      "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
-      "checks": [
-        {
-          "kind": "exists",
-          "path": "packages/core/squads/sdlc-audit.ts"
-        }
-      ]
-    },
-    {
       "id": "file:packages/views/projects/components/project-watch-status.tsx",
       "why": "Fork-only file registered by sync:register; deleting it in a merge drops the feature. Edit this reason to name the feature.",
       "checks": [
