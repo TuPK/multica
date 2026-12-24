@@ -40,6 +40,7 @@ type Answer struct {
 	Where     string     `json:"where,omitempty"`
 	By        string     `json:"by,omitempty"` // "tool", "agent" or "inherited"
 	FindingID string     `json:"finding_id,omitempty"`
+	Since     string     `json:"since,omitempty"` // when an inherited answer was first given
 	Revision  int        `json:"revision,omitempty"`
 	Evidence  []Evidence `json:"evidence,omitempty"`
 }

@@ -82,13 +82,14 @@ type ItemResult struct {
 // Finding is one defect with the evidence for it.
 type Finding struct {
 	ID             string     `json:"id"`
-	Criterion      string     `json:"criterion"`
+	Criterion      string     `json:"criterion"` // a criterion id or a question as "<checklist>/<question id>"
 	DocumentType   string     `json:"document_type,omitempty"`
 	Kind           string     `json:"kind"`
 	Severity       string     `json:"severity"`
 	Statement      string     `json:"statement"`
 	Recommendation string     `json:"recommendation,omitempty"`
 	Status         string     `json:"status"`
+	Note           string     `json:"note,omitempty"` // why it was withdrawn or changed
 	Revision       int        `json:"revision,omitempty"`
 	Evidence       []Evidence `json:"evidence"`
 }

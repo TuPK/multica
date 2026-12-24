@@ -64,6 +64,12 @@ type Run struct {
 	Dir      string
 	State    State
 	Criteria Criteria
+
+	cache struct { // of files this process read; writeDocuments empties it
+		docs  map[string][]Document
+		facts map[string]DocFacts
+		trace *Trace
+	}
 }
 
 const stateFile = "state.json"
@@ -117,6 +123,9 @@ func (r *Run) Documents() ([]Document, error) { return r.readDocuments("docs") }
 func (r *Run) BaselineDocuments() ([]Document, error) { return r.readDocuments("docs-baseline") }
 
 func (r *Run) readDocuments(folder string) ([]Document, error) {
+	if docs, ok := r.cache.docs[folder]; ok {
+		return slices.Clone(docs), nil
+	}
 	files, err := filepath.Glob(r.path(folder, "*.json"))
 	if err != nil {
 		return nil, err
@@ -127,10 +136,15 @@ func (r *Run) readDocuments(folder string) ([]Document, error) {
 			return nil, err
 		}
 	}
-	return out, nil
+	if r.cache.docs == nil {
+		r.cache.docs = map[string][]Document{}
+	}
+	r.cache.docs[folder] = out
+	return slices.Clone(out), nil
 }
 
 func (r *Run) writeDocuments(folder string, docs []Document) error {
+	r.cache.docs, r.cache.facts, r.cache.trace = nil, nil, nil
 	if err := os.RemoveAll(r.path(folder)); err != nil {
 		return err
 	}

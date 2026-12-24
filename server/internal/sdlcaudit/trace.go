@@ -178,6 +178,17 @@ func compareIDs(a, b string) int {
 
 // Trace builds and stores the trace of this run.
 func (r *Run) Trace() (Trace, error) {
+	t, err := r.trace()
+	if err != nil {
+		return t, err
+	}
+	return t, writeJSON(r.path("trace.json"), t)
+}
+
+func (r *Run) trace() (Trace, error) {
+	if r.cache.trace != nil {
+		return *r.cache.trace, nil
+	}
 	docs, err := r.Documents()
 	if err != nil {
 		return Trace{}, err
@@ -189,5 +200,6 @@ func (r *Run) Trace() (Trace, error) {
 		}
 	}
 	t := BuildTrace(docs, r.Criteria.Documents, pattern)
-	return t, writeJSON(r.path("trace.json"), t)
+	r.cache.trace = &t
+	return t, nil
 }
