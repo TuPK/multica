@@ -41,6 +41,7 @@ var WatchedJobs = []ScheduledJob{
 	{Name: "proposal_expiry", Label: "Proposal expiry", Cadence: 24 * time.Hour},
 	{Name: "metric_nightly", Label: "Metric readings and goal confidence", Cadence: 24 * time.Hour},
 	{Name: "planning_cycle", Label: "Planning cycle", Cadence: 24 * time.Hour},
+	{Name: "project_watch", Label: "Project watch", Cadence: time.Minute},
 }
 
 // JobStatus is one watched job's state.

@@ -938,6 +938,7 @@ func main() {
 		slog.Error("scheduler: register issue queue sweep", "error", err)
 	}
 	registerDurableWiring(schedulerMgr, queries, pool, taskSvc, h, flags)
+	registerProjectWatch(schedulerMgr, taskSvc)
 	if err := schedulerMgr.Register(scheduler.FlowSweepJob(h)); err != nil {
 		slog.Error("scheduler: register flow sweep", "error", err)
 	}

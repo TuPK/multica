@@ -64,6 +64,7 @@ type BusinessMetrics struct {
 	chatClaimSessionFallbackNeeded prometheus.Counter
 	chatClaimSessionFallbackResult *prometheus.CounterVec
 	chatClaimResumeQueryDuration   *prometheus.HistogramVec
+	projectWatch                   projectWatchMetrics // project_watch_fork.go
 	runtimeSweepStageDuration      *prometheus.HistogramVec
 	runtimeSweepCandidateRows      *prometheus.CounterVec
 	runtimeSweepRowsChanged        *prometheus.CounterVec
@@ -240,6 +241,7 @@ func NewBusinessMetrics() *BusinessMetrics {
 			Help:      "Duration of chat-claim resume-history queries by fixed query name.",
 			Buckets:   chatClaimResumeQueryDurationBuckets,
 		}, metricLabels("delegora_chat_claim_resume_query_duration_seconds")),
+		projectWatch: newProjectWatchMetrics(),
 		runtimeSweepStageDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
 			Namespace: "delegora",
 			Subsystem: "runtime_sweeper",
@@ -392,7 +394,7 @@ func (m *BusinessMetrics) Collectors() []prometheus.Collector {
 		m.agentRuntimeLookup,
 		m.issueMetadataMutation,
 		m.issueMetadataMutationDuration,
-	}, append(m.events.collectors(), m.hub.collectors()...)...)
+	}, append(append(m.events.collectors(), m.hub.collectors()...), m.projectWatch.collectors()...)...)
 }
 
 // RecordIssueMetadataMutation records the UPDATE and, for a no-row result, its
