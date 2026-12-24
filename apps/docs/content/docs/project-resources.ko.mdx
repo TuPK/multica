@@ -89,11 +89,11 @@ Desktop에서는 **직접 수정** 또는 **병렬 실행**을 선택한 뒤 **�
 
 ## 실행이 디렉터리를 공유하는 방식
 
-로컬 디렉터리에는 두 가지 실행 모드가 있으며 리소스별로 설정합니다. 리소스 패널에서 전환할 수 있고, CLI에서는 `--execution-mode`를 사용합니다. Desktop에서는 폴더를 추가할 때 **직접 수정**과 **병렬 실행**으로, 폴더의 모드 라벨에서는 **직접**과 **병렬**로 표시하며, API와 CLI, 이 문서의 나머지 부분에서는 식별자를 사용합니다.
+로컬 디렉터리에는 세 가지 실행 모드가 있으며 리소스별로 설정합니다. 리소스 패널에서 전환할 수 있고, CLI에서는 `--execution-mode`를 사용합니다. Desktop에서는 폴더를 추가할 때 **직접 수정**과 **병렬 실행**으로, 폴더의 모드 라벨에서는 **직접**과 **병렬**로 표시하며, API와 CLI, 이 문서의 나머지 부분에서는 식별자를 사용합니다.
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place(직접, 기본값)", "worktree(병렬)"]}>
+<Tabs items={["in_place(직접, 기본값)", "worktree(병렬)", "snapshot(감사)"]}>
 <Tab value="in_place(직접, 기본값)" id="in-place">
 
 에이전트가 사용자의 디렉터리에서 직접 작업합니다. 같은 팀의 실행은 디렉터리를 한 번에 하나씩 사용하고, 다른 팀의 실행은 같은 디렉터리에서 동시에 작업할 수 있습니다. 디렉터리를 사용 중인 실행이 있으면 대기 실행은 `waiting_local_directory` 상태로 들어가 점유자가 해제할 때까지 기다립니다. 서로 다른 심볼릭 링크 경로가 같은 디렉터리를 가리키면 같은 잠금을 공유합니다.
@@ -199,6 +199,17 @@ git으로 관리되지 않는 일반 디렉터리는 이 모드만 사용할 수
 </Callout>
 
 </Tab>
+<Tab value="snapshot(감사)" id="snapshot">
+
+Desktop에서는 **감사(읽기 전용, 병렬)**, 모드 라벨에서는 **감사**로 표시합니다. 한 요청에 속한 모든 실행(해당 이슈와 그 워크플로의 모든 단계)은 첫 실행이 시작될 때 만든 동일한 읽기 전용 사본을 읽습니다. 어떤 스쿼드의 실행이든 기다리지 않고 동시에 진행되며, 디렉터리에는 아무것도 기록되지 않습니다. 프로젝트를 변경하지 않고 검토하게 할 때 사용하세요.
+
+git 저장소에서는 체크아웃된 커밋의 클론이 사본이 되며, 기록과 브랜치는 포함하고 원격은 포함하지 않습니다. 커밋하지 않은 파일과 추적하지 않는 파일은 들어 있지 않습니다. git 저장소가 아닌 디렉터리는 그대로 복사하며 한도는 2 GiB입니다. 한도를 넘으면 실행이 실패하고 가장 큰 부분의 이름을 알려 줍니다. 해당 컴퓨터의 `DELEGORA_SNAPSHOT_MAX_BYTES`로 한도를 바꿀 수 있습니다.
+
+사본은 이후의 디렉터리 변경을 반영하지 않습니다. 새 상태를 검토하려면 새 이슈를 만드세요. 이슈가 닫히면 다음 정리 때 사본이 삭제됩니다.
+
+해당 컴퓨터의 런타임이 이 모드를 구현해야 하며, `worktree`와 마찬가지로 리소스를 저장할 때와 각 실행 때 확인합니다. `auto_merge`는 적용되지 않습니다.
+
+</Tab>
 </Tabs>
 
 ## 실행 중 기록되는 내용
@@ -238,6 +249,9 @@ delegora project resource add <project-id> \
 # 기존 로컬 디렉터리의 모드 전환
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# 에이전트가 디렉터리의 고정된 읽기 전용 사본을 읽게 하기
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 
 # 리소스 제거

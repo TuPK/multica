@@ -89,11 +89,11 @@ En mode `in_place` (par défaut), un répertoire local n'est pas un environnemen
 
 ## Comment les exécutions partagent le répertoire
 
-Un répertoire local dispose de deux modes d'exécution, définis par ressource avec `execution_mode`. L'application de bureau les nomme **Modifier directement** et **Exécuter en parallèle** lors de l'ajout d'un dossier, puis **Direct** et **Parallèle** sur l'étiquette du mode du dossier ; l'API, le CLI et le reste de cette page utilisent les identifiants.
+Un répertoire local dispose de trois modes d'exécution, définis par ressource avec `execution_mode`. L'application de bureau les nomme **Modifier directement** et **Exécuter en parallèle** lors de l'ajout d'un dossier, puis **Direct** et **Parallèle** sur l'étiquette du mode du dossier ; l'API, le CLI et le reste de cette page utilisent les identifiants.
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place (Direct, par défaut)", "worktree (Parallèle)"]}>
+<Tabs items={["in_place (Direct, par défaut)", "worktree (Parallèle)", "snapshot (Audit)"]}>
 <Tab value="in_place (Direct, par défaut)" id="in-place">
 
 L'agent travaille directement dans votre répertoire, et les exécutions ont lieu une à la fois. Lorsque deux exécutions utilisent le même répertoire réel, la seconde passe en `waiting_local_directory` et reprend une fois que la première a libéré le répertoire. Deux chemins qui mènent au même répertoire via des liens symboliques différents sont sérialisés de la même manière.
@@ -197,6 +197,17 @@ Les refs cachées n'apparaissent jamais dans `git branch` ; listez-les avec `git
 </Callout>
 
 </Tab>
+<Tab value="snapshot (Audit)" id="snapshot">
+
+Affiché comme **Audit (lecture seule, en parallèle)** et **Audit**. Toutes les exécutions d'une même demande, l'issue et chaque étape de son workflow, lisent la même copie en lecture seule de votre répertoire, créée au démarrage de la première. Elles avancent en même temps sans attendre, quel que soit leur squad, et rien de ce qu'elles font n'atteint votre répertoire. Utilisez ce mode pour faire examiner un projet plutôt que le modifier.
+
+Dans un dépôt git, la copie est un clone du commit extrait, avec son historique et ses branches, sans ses dépôts distants. Les fichiers non commités et non suivis n'y figurent pas. Un répertoire qui n'est pas un dépôt git est copié tel quel, jusqu'à 2 Gio ; au-delà, l'exécution échoue en nommant ses parties les plus volumineuses. `DELEGORA_SNAPSHOT_MAX_BYTES` sur cette machine modifie la limite.
+
+La copie ne suit pas les modifications ultérieures de votre répertoire. Pour examiner un état plus récent, ouvrez une nouvelle issue. Delegora supprime la copie au premier nettoyage qui suit la fermeture de l'issue.
+
+Le runtime de cette machine doit implémenter ce mode, ce qui est vérifié à l'enregistrement de la ressource puis à chaque exécution, comme pour `worktree`. `auto_merge` ne s'applique pas.
+
+</Tab>
 </Tabs>
 
 ## Ce qui est écrit pendant une exécution
@@ -236,6 +247,9 @@ delegora project resource add <project-id> \
 # Faire passer un répertoire local existant d'un mode à l'autre
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# Faire lire aux agents une copie figée du répertoire, en lecture seule
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 # Retirer une ressource
 delegora project resource remove <project-id> <resource-id>

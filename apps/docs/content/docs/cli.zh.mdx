@@ -521,7 +521,7 @@ CLI 配置文件包含可代表你访问 Delegora 的令牌。不要提交到仓
 | | `activity <id>` | 按时间倒序列出项目内任务的近期变更 | `--limit`、`--before`（JSON 输出的 `next_cursor`）、`--output`（`table` 或 `json`） |
 | | `status <id> <status>` | 修改项目状态 | |
 | | `archive/restore <id>` | 归档或恢复项目。已归档的项目不出现在 `list` 中、不再接受新任务，向它创建任务的自动化会被暂停 | `list --archived` 只列出已归档的项目 |
-| | `resource list/add/update/remove` | 管理项目附加资源 | `--type`、`--url`、`--default-branch-hint`、`--ref`、`--local-path`、`--daemon-id`、`--execution-mode`（本地目录的 `in_place` / `worktree`） |
+| | `resource list/add/update/remove` | 管理项目附加资源 | `--type`、`--url`、`--default-branch-hint`、`--ref`、`--local-path`、`--daemon-id`、`--execution-mode`（本地目录的 `in_place` / `worktree` / `snapshot`） |
 | | `member list/add/remove` | 查看、添加或移除私有项目的成员。只有名单里的 `owner`/`admin` 和项目的访问管理者能添加或移除；智能体不能修改访问权限 | `add <project-id> <member>...`、`remove <project-id> <member>`；成员可以是名称、邮箱或用户 ID |
 | `workflow` | `list/get/create/update/delete`、`config get/set` | 管理工作流；`get` 等命令接受 ID、ID 前缀、完整名称或 `default`。工作流声明的状态属于工作区状态目录，用 `issue-status` 修改 | `create` / `update`：`--name`、`--description`、`--steps-file`（步骤的 JSON 数组，整体替换）；`update`：`--map old=new`（可重复）、`--dry-run`。编辑和删除仅限工作流所有者和工作区管理员；仍被小队使用的工作流不能删除 |
 | | `config get` / `config set <no-action\|default\|workflow> [workflow]` | 查看或设置非流程型小队请求的任务所用的工作区选择 | 仅管理员 |

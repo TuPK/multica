@@ -89,11 +89,11 @@ In the default `in_place` mode a local directory is not an isolated environment:
 
 ## How runs share the directory
 
-A local directory has two execution modes, set per resource with `execution_mode`. Desktop shows them as **Edit directly** and **Run in parallel** when you add a folder, and as **Direct** and **Parallel** on the folder's mode label; the API, the CLI and the rest of this page use the identifiers.
+A local directory has three execution modes, set per resource with `execution_mode`. Desktop shows them as **Edit directly** and **Run in parallel** when you add a folder, and as **Direct** and **Parallel** on the folder's mode label; the API, the CLI and the rest of this page use the identifiers.
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place (Direct, default)", "worktree (Parallel)"]}>
+<Tabs items={["in_place (Direct, default)", "worktree (Parallel)", "snapshot (Audit)"]}>
 <Tab value="in_place (Direct, default)" id="in-place">
 
 The agent works directly in your directory. Runs of the same squad take the directory one at a time, and runs of different squads can work in it at the same time. A run that finds the directory held enters `waiting_local_directory` and continues when the holder releases it. Two paths that reach the same directory through different symlinks share one lock.
@@ -209,6 +209,17 @@ The hidden refs never appear in `git branch`; list them with `git for-each-ref r
 </Callout>
 
 </Tab>
+<Tab value="snapshot (Audit)" id="snapshot">
+
+Shown as **Audit (read-only, parallel)** and **Audit**. Every run of one request, the issue and all the steps of its workflow, reads the same read-only copy of your directory, made when the first of them starts. Runs work at the same time without waiting, whatever squads they belong to, and nothing they do reaches your directory. Use it when agents should examine a project rather than change it.
+
+In a git repository the copy is a clone of the checked-out commit with its history and branches and without its remotes. Uncommitted and untracked files are not in it. A directory that is not a git repository is copied as it is, up to 2 GiB; a larger one fails the run with the names of its largest parts. `DELEGORA_SNAPSHOT_MAX_BYTES` on that machine changes the limit.
+
+The copy does not follow later changes to your directory. To examine a newer state, open a new issue. Delegora removes the copy at the first cleanup after the issue is closed.
+
+The runtime on that machine must implement the mode, checked when you save the resource and again at each run, as for `worktree`. `auto_merge` does not apply.
+
+</Tab>
 </Tabs>
 
 ## What gets written during a run
@@ -248,6 +259,9 @@ delegora project resource add <project-id> \
 # Switch an existing local directory between modes
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# Let agents read a frozen, read-only copy of the directory
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 # Remove a resource
 delegora project resource remove <project-id> <resource-id>

@@ -300,6 +300,7 @@ As variáveis abaixo são lidas no computador que executa seus agentes, e não n
 | `DELEGORA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | Intervalo de verificação de atualizações |
 | `DELEGORA_DAEMON_AUTO_RELOAD` | `true` | Define se o daemon reinicia ao detectar um binário `delegora` substituído em disco fora de banda (`brew upgrade`, novo download, build local). Independente de `DELEGORA_DAEMON_AUTO_UPDATE` |
 | `DELEGORA_WORKSPACES_ROOT` | `~/delegora_workspaces` | Diretório raiz para os diretórios de trabalho das execuções |
+| `DELEGORA_SNAPSHOT_MAX_BYTES` | `2147483648` | Maior diretório local, em bytes, copiado no modo `snapshot`; não se aplica a repositórios git |
 | `DELEGORA_AGENT_TEMP_BASE` | `/tmp` (Linux/macOS) | Somente Linux/macOS. Diretório pai para diretórios temporários privados por execução; deve ser um diretório absoluto existente e gravável, e um valor inválido faz o início da execução falhar em vez de recair em `/tmp`. Escolha um caminho curto — ferramentas filhas podem criar sockets AF_UNIX ali, e `sun_path` é limitado a 108 bytes no Linux e 104 no macOS |
 
 Para o contexto interno que o daemon injeta nas execuções dos agentes, veja [Ambiente de execução de tarefas](/daemon-runtimes#task-runtime-environment). `DELEGORA_REPO_CHECKOUT_MODE` é uma dessas variáveis: o daemon a define como `isolated` apenas para execuções do Codex no Linux e no Windows, e ela não pode ser configurada manualmente. Variáveis `DELEGORA_*` no próprio ambiente do daemon não são repassadas às execuções.

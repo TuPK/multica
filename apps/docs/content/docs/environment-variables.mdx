@@ -300,6 +300,7 @@ The variables below are read on the computer that runs your agents, not in the A
 | `DELEGORA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | Update check interval |
 | `DELEGORA_DAEMON_AUTO_RELOAD` | `true` | Whether to restart into a `delegora` binary replaced on disk out of band (`brew upgrade`, a re-download, a local build). Independent of `DELEGORA_DAEMON_AUTO_UPDATE` |
 | `DELEGORA_WORKSPACES_ROOT` | `~/delegora_workspaces` | Root directory for run working directories |
+| `DELEGORA_SNAPSHOT_MAX_BYTES` | `2147483648` | Largest directory, in bytes, that is copied for a local directory in `snapshot` mode; does not apply to git repositories |
 | `DELEGORA_AGENT_TEMP_BASE` | `/tmp` (Linux/macOS) | Linux/macOS only. Parent directory for private per-run temp dirs; must be an existing, writable absolute directory, and an invalid value fails run startup instead of falling back to `/tmp`. Pick a short path — child tools may bind AF_UNIX sockets under it, and `sun_path` is limited to 108 bytes on Linux and 104 on macOS |
 
 For the internal context that the daemon injects into agent tasks, see [Task runtime environment](/daemon-runtimes#task-runtime-environment). `DELEGORA_REPO_CHECKOUT_MODE` is one of these: the daemon sets it to `isolated` only for Codex runs on Linux and Windows, and it cannot be configured by hand. `DELEGORA_*` variables in the daemon's own environment are not passed into runs.

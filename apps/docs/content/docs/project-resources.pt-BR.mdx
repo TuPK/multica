@@ -89,11 +89,11 @@ No modo padrão `in_place`, um diretório local não é um ambiente isolado: o a
 
 ## Como as execuções compartilham o diretório [#how-runs-share-the-directory]
 
-Um diretório local tem dois modos de execução, configurados por recurso com `execution_mode`. O Desktop os exibe como **Editar diretamente** e **Executar em paralelo** ao adicionar uma pasta, e como **Direto** e **Paralelo** no rótulo de modo da pasta; a API, a CLI e o restante desta página usam os identificadores.
+Um diretório local tem três modos de execução, configurados por recurso com `execution_mode`. O Desktop os exibe como **Editar diretamente** e **Executar em paralelo** ao adicionar uma pasta, e como **Direto** e **Paralelo** no rótulo de modo da pasta; a API, a CLI e o restante desta página usam os identificadores.
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place (Direto, padrão)", "worktree (Paralelo)"]}>
+<Tabs items={["in_place (Direto, padrão)", "worktree (Paralelo)", "snapshot (Auditoria)"]}>
 <Tab value="in_place (Direto, padrão)" id="in-place">
 
 O agente trabalha diretamente no seu diretório, e as execuções rodam uma por vez. Quando duas execuções usam o mesmo diretório real, a segunda entra em `waiting_local_directory` e continua depois que a primeira libera o diretório. Dois caminhos que apontam para o mesmo diretório por meio de links simbólicos diferentes são serializados da mesma forma.
@@ -197,6 +197,17 @@ As refs ocultas nunca aparecem em `git branch`; liste-as com `git for-each-ref r
 </Callout>
 
 </Tab>
+<Tab value="snapshot (Auditoria)" id="snapshot">
+
+Exibido como **Auditoria (somente leitura, em paralelo)** e **Auditoria**. Todas as execuções de uma mesma solicitação, a issue e cada etapa do seu workflow, leem a mesma cópia somente leitura do seu diretório, criada quando a primeira delas começa. Elas avançam ao mesmo tempo sem esperar, qualquer que seja o squad, e nada do que fazem chega ao seu diretório. Use este modo para que agentes examinem um projeto em vez de alterá-lo.
+
+Em um repositório git, a cópia é um clone do commit em uso, com histórico e branches e sem os remotos. Arquivos não commitados e não rastreados ficam de fora. Um diretório que não é um repositório git é copiado como está, até 2 GiB; acima disso, a execução falha e informa as partes maiores. `DELEGORA_SNAPSHOT_MAX_BYTES` nessa máquina altera o limite.
+
+A cópia não acompanha mudanças posteriores no diretório. Para examinar um estado mais novo, abra uma nova issue. O Delegora remove a cópia na primeira limpeza depois que a issue é fechada.
+
+O runtime dessa máquina precisa implementar o modo, o que é verificado ao salvar o recurso e em cada execução, como no `worktree`. `auto_merge` não se aplica.
+
+</Tab>
 </Tabs>
 
 ## O que é gravado durante uma execução
@@ -236,6 +247,9 @@ delegora project resource add <project-id> \
 # Alternar um diretório local existente entre os modos
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# Fazer os agentes lerem uma cópia fixa e somente leitura do diretório
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 # Remover um recurso
 delegora project resource remove <project-id> <resource-id>

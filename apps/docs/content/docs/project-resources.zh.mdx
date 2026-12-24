@@ -90,11 +90,11 @@ import { LocalDirModeDemo } from "@/components/demos/local-dir-mode-demo";
 
 ## 运行如何共享这个目录
 
-本地目录有两种执行模式，按资源逐个设置。在资源面板里可以直接切换，CLI 用 `--execution-mode`。Desktop 里这两种模式显示为 **直接修改** 和 **并行运行**；API、CLI 和本页其余部分都使用标识符。
+本地目录有三种执行模式，按资源逐个设置。在资源面板里可以直接切换，CLI 用 `--execution-mode`。Desktop 里这两种模式显示为 **直接修改** 和 **并行运行**；API、CLI 和本页其余部分都使用标识符。
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place（直接修改，默认）", "worktree（并行运行）"]}>
+<Tabs items={["in_place（直接修改，默认）", "worktree（并行运行）", "snapshot（审查）"]}>
 <Tab value="in_place（直接修改，默认）" id="in-place">
 
 智能体直接在你的目录里工作。同一小组的运行依次占用目录，不同小组的运行可以同时在其中工作。运行发现目录被占用时进入 `waiting_local_directory`，等占用者释放后继续。两个路径经不同符号链接指向同一目录时，共用同一把锁。
@@ -200,6 +200,17 @@ worktree 位于运行时的工作区目录内，会按[正常的清理周期](/d
 </Callout>
 
 </Tab>
+<Tab value="snapshot（审查）" id="snapshot">
+
+Desktop 中显示为**审查（只读，并行）**，模式标签为**审查**。同一个请求的所有运行（该 issue 及其工作流的每个步骤）都读取目录的同一份只读副本，副本在第一个运行启动时创建。无论属于哪个小队，这些运行都可以同时进行而不必等待，且不会改动你的目录。适合让智能体检查项目而不是修改项目。
+
+对于 git 仓库，副本是当前检出提交的克隆，包含历史和分支，不包含远端。未提交和未跟踪的文件不在其中。非 git 目录会按原样复制，上限为 2 GiB；超过时运行失败，并列出占用最大的部分。可在该电脑上用 `DELEGORA_SNAPSHOT_MAX_BYTES` 调整上限。
+
+副本不会跟随目录之后的变化。要检查更新后的状态，请新建一个 issue。issue 关闭后，Delegora 会在下一次清理时删除副本。
+
+该电脑上的运行时必须实现此模式；与 `worktree` 一样，保存资源时和每次运行时都会检查。`auto_merge` 不适用。
+
+</Tab>
 </Tabs>
 
 ## 执行期间写入的内容
@@ -239,6 +250,9 @@ delegora project resource add <project-id> \
 # 为已有的本地目录切换模式
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# 让智能体读取目录的一份固定的只读副本
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 # 移除资源
 delegora project resource remove <project-id> <resource-id>

@@ -90,11 +90,11 @@ import { LocalDirModeDemo } from "@/components/demos/local-dir-mode-demo";
 
 ## 執行如何共享這個目錄
 
-本地目錄有兩種執行模式，按資源逐個設定。在資源面板裡可以直接切換，CLI 用 `--execution-mode`。Desktop 裡這兩種模式顯示為 **直接修改** 和 **並行執行**；API、CLI 和本頁其餘部分都使用識別符號。
+本地目錄有三種執行模式，按資源逐個設定。在資源面板裡可以直接切換，CLI 用 `--execution-mode`。Desktop 裡這兩種模式顯示為 **直接修改** 和 **並行執行**；API、CLI 和本頁其餘部分都使用識別符號。
 
 <LocalDirModeDemo />
 
-<Tabs items={["in_place（直接修改，預設）", "worktree（並行執行）"]}>
+<Tabs items={["in_place（直接修改，預設）", "worktree（並行執行）", "snapshot（稽核）"]}>
 <Tab value="in_place（直接修改，預設）" id="in-place">
 
 AI 代理直接在你的目錄裡工作。同一小組的執行依次佔用目錄，不同小組的執行可以同時在其中工作。執行發現目錄被佔用時進入 `waiting_local_directory`，等佔用者釋放後繼續。兩個路徑經不同符號連結指向同一目錄時，共用同一把鎖。
@@ -200,6 +200,17 @@ worktree 位於執行時的工作區目錄內，會按[正常的清理週期](/d
 </Callout>
 
 </Tab>
+<Tab value="snapshot（稽核）" id="snapshot">
+
+Desktop 中顯示為**稽核（唯讀，並行）**，模式標籤為**稽核**。同一個請求的所有執行（該 issue 及其工作流程的每個步驟）都讀取目錄的同一份唯讀副本，副本在第一個執行啟動時建立。無論屬於哪個小隊，這些執行都可以同時進行而不必等待，且不會改動你的目錄。適合讓 AI 代理檢查專案而不是修改專案。
+
+對於 git 倉庫，副本是目前檢出提交的複製，包含歷史和分支，不包含遠端。未提交和未追蹤的檔案不在其中。非 git 目錄會照原樣複製，上限為 2 GiB；超過時執行失敗，並列出佔用最大的部分。可在該電腦上用 `DELEGORA_SNAPSHOT_MAX_BYTES` 調整上限。
+
+副本不會跟隨目錄之後的變化。要檢查更新後的狀態，請新建一個 issue。issue 關閉後，Delegora 會在下一次清理時刪除副本。
+
+該電腦上的執行時必須實作此模式；與 `worktree` 一樣，儲存資源時和每次執行時都會檢查。`auto_merge` 不適用。
+
+</Tab>
 </Tabs>
 
 ## 執行期間寫入的內容
@@ -239,6 +250,9 @@ delegora project resource add <project-id> \
 # 為已有的本地目錄切換模式
 delegora project resource update <project-id> <resource-id> --execution-mode worktree
 delegora project resource update <project-id> <resource-id> --execution-mode in_place
+
+# 讓 AI 代理讀取目錄的一份固定的唯讀副本
+delegora project resource update <project-id> <resource-id> --execution-mode snapshot
 
 # 移除資源
 delegora project resource remove <project-id> <resource-id>
