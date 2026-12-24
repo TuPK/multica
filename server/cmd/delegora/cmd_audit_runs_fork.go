@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -261,6 +262,102 @@ var auditPageRunCmd = &cobra.Command{
 	},
 }
 
+var auditLoadCmd = &cobra.Command{Use: "load", Short: "Build, check and run load tests"}
+
+var auditLoadBuildCmd = &cobra.Command{
+	Use:   "build <load-plan.yaml>",
+	Short: "Check a load plan and write a JMeter script for each of its tests",
+	Long: `The plan:
+
+  target_users: 100                # 0 when nobody knows: the load then grows step by step
+  previous_users: 0                # an upgrade: users of the last release's test
+  data_file: orders.csv            # beside the plan; the first line names the columns
+  tests:
+    - { kind: load }               # smoke, baseline, step, load, peak, stress, spike, stability
+  transactions:
+    - name: Sign in
+      once: true                   # once for each user, before the others
+      method: POST
+      path: /login
+      body: '{"username":"{{user}}","password":"{{password}}"}'
+      extract: [{ var: token, json_path: $.token }]
+    - name: List orders
+      class: simple                # limits can be given for a class
+      method: GET
+      path: /orders
+      weight: 3
+      headers: { Authorization: "Bearer {{token}}" }
+      assert: { status: 200, contains: DS- }
+
+Users, ramp-up, duration and think time are filled in where a test gives none. A load test without
+users runs at each level of the organisation around target_users.`,
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		var plan sdlcaudit.LoadPlan
+		if err := readYAML(args[0], &plan); err != nil {
+			return err
+		}
+		out, err := run.BuildLoad(plan, filepath.Dir(args[0]))
+		if err != nil {
+			return err
+		}
+		return printAudit(cmd, out, out.Problems)
+	},
+}
+
+var auditLoadCheckCmd = &cobra.Command{
+	Use:   "check <script.jmx>...",
+	Short: "Check JMeter scripts of the project",
+	Long: `Names hard-coded data and credentials, missing assertions, correlation, think time, ramp-up, timeouts
+and limits, heavy listeners and hosts that are not allowed. The result answers the matching questions of
+the script checklist, so give only scripts the project handed in.`,
+	Args: cobra.MinimumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		list, err := run.CheckLoadScripts(args)
+		if err != nil {
+			return err
+		}
+		var problems []string
+		for _, c := range list {
+			for _, p := range c.Problems {
+				problems = append(problems, p.Code)
+			}
+		}
+		return printAudit(cmd, map[string]any{"scripts": list}, problems)
+	},
+}
+
+var auditResultsCmd = &cobra.Command{Use: "results", Short: "Take over test results of the project"}
+
+var auditResultsImportCmd = &cobra.Command{
+	Use:   "import <file>...",
+	Short: "Import JUnit XML, Playwright JSON, JMeter CSV or Lighthouse JSON",
+	Args:  cobra.MinimumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		var list []sdlcaudit.RunResult
+		for _, f := range args {
+			res, err := sdlcaudit.ImportResults(run, f)
+			if err != nil {
+				return err
+			}
+			list = append(list, res)
+		}
+		return printAudit(cmd, map[string]any{"runs": list}, nil)
+	},
+}
+
 func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
 	o.Scripts, _ = cmd.Flags().GetString("scripts")
 	o.BaseURL, _ = cmd.Flags().GetString("base-url")
@@ -271,6 +368,9 @@ func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
 }
 
 func init() {
+	auditLoadCmd.AddCommand(auditLoadBuildCmd, auditLoadCheckCmd)
+	auditResultsCmd.AddCommand(auditResultsImportCmd)
+	auditCmd.AddCommand(auditLoadCmd, auditResultsCmd)
 	auditPageCmd.AddCommand(auditPageCheckCmd, auditPageRunCmd)
 	auditCmd.AddCommand(auditPageCmd)
 	auditPageRunCmd.Flags().String("scripts", "", "Folder with login.mjs")

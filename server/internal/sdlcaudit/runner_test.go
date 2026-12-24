@@ -46,12 +46,6 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-func emptyRun(t *testing.T) *Run {
-	t.Helper()
-	t.Setenv("HOME", t.TempDir())
-	return start(t, InitOptions{DossierPath: packDir(t, map[string]string{"SRS.md": srs})})
-}
-
 func shell(script string) []string { return []string{"/bin/sh", "-c", script} }
 
 func started(t *testing.T, r *Run, s RunSpec) string {

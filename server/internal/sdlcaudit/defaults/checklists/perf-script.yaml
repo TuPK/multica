@@ -7,11 +7,11 @@ items:
   - { id: PERF-SCRIPT-004, section: "Kịch bản", text: "Nêu thời gian tăng tải và thời gian duy trì?" }
   - { id: PERF-SCRIPT-005, section: "Kịch bản", text: "Nêu tỷ lệ giữa các giao dịch?" }
   - { id: PERF-SCRIPT-006, section: "Kịch bản", text: "Nêu dữ liệu kiểm thử và cách chuẩn bị?" }
-  - { id: PERF-SCRIPT-007, section: "Script", text: "Có thời gian nghỉ giữa các thao tác?", auto: "jmx:think_time" }
-  - { id: PERF-SCRIPT-008, section: "Script", text: "Có kiểm tra nội dung trả về?", auto: "jmx:assertions" }
-  - { id: PERF-SCRIPT-009, section: "Script", text: "Dữ liệu vào thay đổi theo người dùng?", auto: "jmx:csv" }
-  - { id: PERF-SCRIPT-010, section: "Script", text: "Có giới hạn thời gian chờ?", auto: "jmx:timeouts" }
-  - { id: PERF-SCRIPT-011, section: "Script", text: "Có tăng tải dần?", auto: "jmx:ramp_up" }
+  - { id: PERF-SCRIPT-007, section: "Script", text: "Có thời gian nghỉ giữa các thao tác?", auto: "jmx:no_think_time" }
+  - { id: PERF-SCRIPT-008, section: "Script", text: "Có kiểm tra nội dung trả về?", auto: "jmx:no_assertion" }
+  - { id: PERF-SCRIPT-009, section: "Script", text: "Dữ liệu vào thay đổi theo người dùng?", auto: "jmx:hardcoded_data" }
+  - { id: PERF-SCRIPT-010, section: "Script", text: "Có giới hạn thời gian chờ?", auto: "jmx:no_timeout" }
+  - { id: PERF-SCRIPT-011, section: "Script", text: "Có tăng tải dần?", auto: "jmx:bad_ramp_up" }
   - { id: PERF-SCRIPT-012, section: "Script", text: "Đăng nhập được mô phỏng đúng?" }
   - { id: PERF-SCRIPT-013, section: "Môi trường", text: "Nêu cấu hình môi trường đo?" }
   - { id: PERF-SCRIPT-014, section: "Môi trường", text: "Môi trường đo tương đương môi trường thật hoặc nêu tỷ lệ?" }

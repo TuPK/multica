@@ -235,3 +235,9 @@ func TestSourceChangeIsReported(t *testing.T) {
 		t.Errorf("%v %v", got, err)
 	}
 }
+
+func emptyRun(t *testing.T) *Run {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	return start(t, InitOptions{DossierPath: packDir(t, map[string]string{"SRS.md": srs})})
+}

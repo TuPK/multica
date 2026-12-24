@@ -407,10 +407,14 @@ func ParsePlaywrightJSON(raw []byte, cases []WebCase) ([]CaseResult, error) {
 	if err := json.Unmarshal(raw, &rep); err != nil {
 		return nil, fmt.Errorf("Playwright report: %w", err)
 	}
+	return parseSpecs(rep, cases, func(title string) int { return caseOf(cases, title) })
+}
+
+func parseSpecs(rep playReport, cases []WebCase, find func(title string) int) ([]CaseResult, error) {
 	found := map[int]CaseResult{}
 	var err error
 	rep.each(func(s playSpec) {
-		i := caseOf(cases, s.Title)
+		i := find(s.Title)
 		if i < 0 {
 			err = cmp.Or(err, fmt.Errorf("script %q names no case", s.Title))
 			return
