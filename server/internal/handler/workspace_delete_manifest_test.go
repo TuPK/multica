@@ -229,6 +229,8 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"project_folder":                     workspaceDelete,
 	"project_member":                     workspaceDelete,
 	"project_subscriber":                 workspaceDelete,
+	"project_watch":                      workspaceDelete,
+	"project_watch_finding":              workspaceDelete,
 	"project_resource":                   workspaceDelete,
 	"quick_action":                       workspaceDelete,
 	"runtime_profile":                    workspaceDelete,

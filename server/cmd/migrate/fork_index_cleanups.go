@@ -203,6 +203,8 @@ var forkConcurrentIndexCleanups = map[string]string{
 	"888_metric_webhook_token_workspace_idx":          "metric_webhook_token_workspace_idx",
 	"900_agent_task_inflight_index":                   "agent_task_queue_inflight_agent_idx",
 	"1133_shadow_config_running_agent_uidx":           "shadow_config_running_agent_uidx",
+	"1214_project_watch_finding_open_uidx":            "project_watch_finding_open_uidx",
+	"1215_project_watch_finding_project_idx":          "project_watch_finding_project_idx",
 }
 
 // mergeForkIndexCleanups runs during package variable initialization, not in init():

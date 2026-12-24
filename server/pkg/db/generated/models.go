@@ -3299,6 +3299,36 @@ type ProjectSubscriber struct {
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
+type ProjectWatch struct {
+	ProjectID   pgtype.UUID        `json:"project_id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	State       string             `json:"state"`
+	EvaluatedAt pgtype.Timestamptz `json:"evaluated_at"`
+	LastError   pgtype.Text        `json:"last_error"`
+	ErrorSince  pgtype.Timestamptz `json:"error_since"`
+	NoLiveSince pgtype.Timestamptz `json:"no_live_since"`
+	ActSince    pgtype.Timestamptz `json:"act_since"`
+	NotifiedAt  pgtype.Timestamptz `json:"notified_at"`
+	NotifyCount int32              `json:"notify_count"`
+}
+
+type ProjectWatchFinding struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	ProjectID   pgtype.UUID        `json:"project_id"`
+	IssueID     pgtype.UUID        `json:"issue_id"`
+	Kind        string             `json:"kind"`
+	Detail      []byte             `json:"detail"`
+	FirstSeenAt pgtype.Timestamptz `json:"first_seen_at"`
+	ConfirmedAt pgtype.Timestamptz `json:"confirmed_at"`
+	ResolvedAt  pgtype.Timestamptz `json:"resolved_at"`
+	HealCount   int32              `json:"heal_count"`
+	LastHealAt  pgtype.Timestamptz `json:"last_heal_at"`
+	LeadWakes   int32              `json:"lead_wakes"`
+	LastWakeAt  pgtype.Timestamptz `json:"last_wake_at"`
+	LastTaskID  pgtype.UUID        `json:"last_task_id"`
+}
+
 type Proposal struct {
 	ID                  pgtype.UUID        `json:"id"`
 	WorkspaceID         pgtype.UUID        `json:"workspace_id"`

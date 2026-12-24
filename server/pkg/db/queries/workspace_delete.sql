@@ -659,6 +659,12 @@ WITH deleted_wakeup_receipts AS (
 ), deleted_wakeups AS (
  DELETE FROM issue_wakeup WHERE workspace_id=$1
 ),
+deleted_watch_findings AS (
+ DELETE FROM project_watch_finding WHERE workspace_id=$1
+),
+deleted_project_watch AS (
+ DELETE FROM project_watch WHERE workspace_id=$1
+),
 deleted_child_events AS (
  DELETE FROM issue_child_event WHERE workspace_id=$1
 ),
