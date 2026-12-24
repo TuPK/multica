@@ -21,6 +21,7 @@ import { TitleEditor, ContentEditor, ReadonlyContent } from "../../editor";
 import { useT } from "../../i18n";
 import { ProjectIcon } from "./project-icon";
 import { ProjectResourcesSection } from "./project-resources-section";
+import { ProjectWatchStatus } from "./project-watch-status";
 
 const TAB_TRIGGER_CLASS = "h-full rounded-none px-2.5";
 
@@ -250,6 +251,8 @@ export function ProjectOverviewBody({
           />
           <ProjectRunControl project={project} onUpdate={onUpdate} />
         </div>
+
+        <ProjectWatchStatus projectId={project.id} />
 
         <ObjectSection
           collapsible

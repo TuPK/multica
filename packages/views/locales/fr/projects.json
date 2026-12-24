@@ -350,5 +350,43 @@
     "toast_completed": "« {{name}} » est terminé",
     "notice": "Ce projet est archivé. Il n'apparaît plus dans les listes ni les sélecteurs de projets et n'accepte plus de nouvelles tâches ; ses tâches restent consultables et modifiables.",
     "prop_label": "Archivé"
+  },
+  "watch": {
+    "healthy": "Le travail avance",
+    "waiting_person": "En attente d'un membre",
+    "stalled": "Bloqué",
+    "warnings": "À vérifier",
+    "stopped": "La surveillance est arrêtée",
+    "behind": "Tâches retenues : {{count}}",
+    "retry": "Relancer l'exécution",
+    "run_now": "Exécuter maintenant",
+    "retry_failed": "Impossible de démarrer l'exécution",
+    "next_platform": "Prochaine étape : Delegora",
+    "next_lead": "Prochaine étape : responsable du projet",
+    "next_person": "Prochaine étape : un membre",
+    "kinds": {
+      "run_failed_infra": "L'exécution a échoué pour une raison extérieure au travail",
+      "release_missed": "Ce qu'elle attendait est terminé, mais aucune exécution n'a démarré",
+      "run_failed": "La dernière exécution a échoué",
+      "run_ended_open": "La dernière exécution est terminée, mais la tâche est toujours ouverte",
+      "head_not_started": "D'autres tâches l'attendent, mais elle n'a jamais démarré",
+      "wait_cycle": "Ces tâches s'attendent mutuellement",
+      "wake_dead": "Le réveil attendu ne se déclenchera jamais",
+      "no_runner": "L'agent assigné ne peut pas s'exécuter",
+      "request_open": "Le travail est terminé, mais la demande est toujours ouverte",
+      "unknown": "Cause inconnue",
+      "budget_hold": "Le budget est épuisé",
+      "runtime_offline": "La machine de l'agent est hors ligne",
+      "run_too_long": "L'exécution dure depuis très longtemps",
+      "queue_not_claimed": "L'exécution est en file d'attente et aucune machine ne la prend",
+      "long_deferral": "La prochaine exécution ne démarre que dans plusieurs heures",
+      "churn": "Beaucoup d'exécutions sans changement de statut",
+      "person_assigned": "Assignée à un membre",
+      "proposal_pending": "Une proposition attend une décision",
+      "app_action_pending": "Une action d'application attend une approbation",
+      "request_review": "Le résultat attend une revue",
+      "cancelled_by_person": "Un membre a arrêté l'exécution",
+      "waits_on_held_project": "Attend une tâche d'un projet en pause ou non démarré"
+    }
   }
 }

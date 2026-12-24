@@ -341,5 +341,43 @@
     "toast_completed": "“{{name}}” 프로젝트를 완료했습니다",
     "notice": "보관된 프로젝트입니다. 프로젝트 목록과 선택 메뉴에 표시되지 않고 새 태스크를 받지 않습니다. 기존 태스크는 계속 보고 편집할 수 있습니다.",
     "prop_label": "보관"
+  },
+  "watch": {
+    "healthy": "작업이 진행 중입니다",
+    "waiting_person": "멤버를 기다리는 중",
+    "stalled": "정체됨",
+    "warnings": "확인 필요",
+    "stopped": "모니터링이 중지되었습니다",
+    "behind": "기다리는 태스크: {{count}}",
+    "retry": "실행 다시 시도",
+    "run_now": "지금 실행",
+    "retry_failed": "실행을 시작하지 못했습니다",
+    "next_platform": "다음 단계: Delegora",
+    "next_lead": "다음 단계: 프로젝트 리드",
+    "next_person": "다음 단계: 멤버",
+    "kinds": {
+      "run_failed_infra": "작업과 무관한 이유로 실행이 실패했습니다",
+      "release_missed": "기다리던 작업이 끝났지만 실행이 시작되지 않았습니다",
+      "run_failed": "마지막 실행이 실패했습니다",
+      "run_ended_open": "마지막 실행이 끝났지만 태스크가 아직 열려 있습니다",
+      "head_not_started": "다른 태스크가 기다리고 있지만 시작된 적이 없습니다",
+      "wait_cycle": "이 태스크들이 서로를 기다리고 있습니다",
+      "wake_dead": "기다리는 깨우기가 더 이상 실행되지 않습니다",
+      "no_runner": "지정된 에이전트를 실행할 수 없습니다",
+      "request_open": "작업은 끝났지만 요청이 아직 열려 있습니다",
+      "unknown": "원인을 알 수 없음",
+      "budget_hold": "예산을 모두 사용했습니다",
+      "runtime_offline": "에이전트의 컴퓨터가 오프라인입니다",
+      "run_too_long": "실행이 너무 오래 계속되고 있습니다",
+      "queue_not_claimed": "실행이 대기 중이지만 가져가는 컴퓨터가 없습니다",
+      "long_deferral": "다음 실행은 몇 시간 뒤에 시작됩니다",
+      "churn": "여러 번 실행했지만 상태가 바뀌지 않았습니다",
+      "person_assigned": "멤버에게 지정됨",
+      "proposal_pending": "제안이 결정을 기다리고 있습니다",
+      "app_action_pending": "앱 작업이 승인을 기다리고 있습니다",
+      "request_review": "결과가 검토를 기다리고 있습니다",
+      "cancelled_by_person": "멤버가 실행을 중지했습니다",
+      "waits_on_held_project": "일시 중지되었거나 시작되지 않은 프로젝트의 태스크를 기다립니다"
+    }
   }
 }

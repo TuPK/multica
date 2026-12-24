@@ -15,6 +15,7 @@ export const projectKeys = {
   // Under detail so the issue mutations that invalidate projectKeys.all also
   // refresh the trend and breakdown.
   progress: (wsId: string, id: string) => [...projectKeys.detail(wsId, id), "progress"] as const,
+  watch: (wsId: string, id: string) => [...projectKeys.detail(wsId, id), "watch"] as const,
   activity: (wsId: string, id: string) => [...projectKeys.detail(wsId, id), "activity"] as const,
 };
 
@@ -41,6 +42,15 @@ export function projectProgressOptions(wsId: string, id: string) {
   return queryOptions({
     queryKey: projectKeys.progress(wsId, id),
     queryFn: () => api.getProjectProgress(id),
+  });
+}
+
+// The server looks every minute, and no event announces what it found.
+export function projectWatchOptions(wsId: string, id: string) {
+  return queryOptions({
+    queryKey: projectKeys.watch(wsId, id),
+    queryFn: () => api.getProjectWatch(id),
+    refetchInterval: 60_000,
   });
 }
 

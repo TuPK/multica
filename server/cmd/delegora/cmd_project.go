@@ -221,6 +221,7 @@ func init() {
 	projectCmd.AddCommand(projectGetCmd)
 	projectCmd.AddCommand(projectProgressCmd)
 	projectCmd.AddCommand(projectOverviewCmd)
+	projectCmd.AddCommand(projectWatchCmd)
 	projectCmd.AddCommand(projectActivityCmd)
 	projectCmd.AddCommand(projectCreateCmd)
 	projectCmd.AddCommand(projectUpdateCmd)

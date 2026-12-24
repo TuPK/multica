@@ -341,5 +341,43 @@
     "toast_completed": "“{{name}}” đã hoàn thành",
     "notice": "Dự án này đã được lưu trữ. Nó bị ẩn khỏi danh sách và bộ chọn dự án, không nhận nhiệm vụ mới; các nhiệm vụ của nó vẫn đọc và chỉnh sửa được.",
     "prop_label": "Đã lưu trữ"
+  },
+  "watch": {
+    "healthy": "Công việc đang chạy",
+    "waiting_person": "Đang chờ thành viên",
+    "stalled": "Bị kẹt",
+    "warnings": "Cần để ý",
+    "stopped": "Giám sát đang ngừng",
+    "behind": "Đang chặn: {{count}}",
+    "retry": "Thử lại lần chạy",
+    "run_now": "Chạy ngay",
+    "retry_failed": "Không thể bắt đầu lần chạy",
+    "next_platform": "Bước tiếp: Delegora",
+    "next_lead": "Bước tiếp: người phụ trách dự án",
+    "next_person": "Bước tiếp: một thành viên",
+    "kinds": {
+      "run_failed_infra": "Lần chạy lỗi vì lý do ngoài công việc",
+      "release_missed": "Việc cần chờ đã xong nhưng chưa có lần chạy nào bắt đầu",
+      "run_failed": "Lần chạy gần nhất bị lỗi",
+      "run_ended_open": "Lần chạy gần nhất đã kết thúc nhưng nhiệm vụ vẫn mở",
+      "head_not_started": "Nhiệm vụ khác đang chờ nhưng nhiệm vụ này chưa từng được bắt đầu",
+      "wait_cycle": "Các nhiệm vụ này chờ lẫn nhau",
+      "wake_dead": "Lịch đánh thức mà nhiệm vụ đang chờ sẽ không bao giờ chạy",
+      "no_runner": "Agent được giao không chạy được",
+      "request_open": "Công việc đã xong nhưng yêu cầu vẫn mở",
+      "unknown": "Chưa rõ nguyên nhân",
+      "budget_hold": "Đã hết ngân sách",
+      "runtime_offline": "Máy của agent đang ngoại tuyến",
+      "run_too_long": "Lần chạy kéo dài quá lâu",
+      "queue_not_claimed": "Lần chạy đang xếp hàng nhưng không máy nào nhận",
+      "long_deferral": "Nhiều giờ nữa lần chạy tiếp theo mới bắt đầu",
+      "churn": "Chạy nhiều lần mà trạng thái không đổi",
+      "person_assigned": "Được giao cho một thành viên",
+      "proposal_pending": "Một đề xuất đang chờ quyết định",
+      "app_action_pending": "Một thao tác ứng dụng đang chờ phê duyệt",
+      "request_review": "Kết quả đang chờ xem xét",
+      "cancelled_by_person": "Một thành viên đã dừng lần chạy",
+      "waits_on_held_project": "Chờ nhiệm vụ thuộc dự án đang tạm dừng hoặc chưa bắt đầu"
+    }
   }
 }

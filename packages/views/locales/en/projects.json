@@ -350,5 +350,43 @@
     "toast_completed": "“{{name}}” is completed",
     "notice": "This project is archived. It's hidden from project lists and pickers and accepts no new issues; its issues stay readable and editable.",
     "prop_label": "Archived"
+  },
+  "watch": {
+    "healthy": "Work is moving",
+    "waiting_person": "Waiting for a member",
+    "stalled": "Stalled",
+    "warnings": "Worth a look",
+    "stopped": "Monitoring has stopped",
+    "behind": "Holding up: {{count}}",
+    "retry": "Retry run",
+    "run_now": "Run now",
+    "retry_failed": "Failed to start the run",
+    "next_platform": "Next: Delegora",
+    "next_lead": "Next: project lead",
+    "next_person": "Next: a member",
+    "kinds": {
+      "run_failed_infra": "The run failed for a reason outside the work",
+      "release_missed": "What it waited for is done, but no run started",
+      "run_failed": "The last run failed",
+      "run_ended_open": "The last run ended but the issue is still open",
+      "head_not_started": "Other issues wait for it, but it was never started",
+      "wait_cycle": "These issues wait for each other",
+      "wake_dead": "The wakeup it waits for will never fire",
+      "no_runner": "The assigned agent can't run",
+      "request_open": "The work is done but the request is still open",
+      "unknown": "Unknown cause",
+      "budget_hold": "The budget is used up",
+      "runtime_offline": "The agent's machine is offline",
+      "run_too_long": "The run has gone on for a very long time",
+      "queue_not_claimed": "The run is queued and no machine takes it",
+      "long_deferral": "The next run starts only in several hours",
+      "churn": "Many runs without a change of status",
+      "person_assigned": "Assigned to a member",
+      "proposal_pending": "A proposal waits for a decision",
+      "app_action_pending": "An app action waits for approval",
+      "request_review": "The result waits for review",
+      "cancelled_by_person": "A member stopped the run",
+      "waits_on_held_project": "Waits for an issue in a project that is paused or not started"
+    }
   }
 }

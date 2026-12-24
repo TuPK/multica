@@ -2,6 +2,7 @@
 // client.ts never conflict with them (docs/specs/upstream-sync/spec.md section 3.9). They
 // reach the transport through the protected members declared below, which ApiClient provides.
 import type { WeixinLogin } from "../types/weixin";
+import { parseProjectWatch, type ProjectWatch } from "../projects/watch";
 import { WeixinLoginSchema, INVALID_WEIXIN_LOGIN } from "../weixin/schema";
 import {
   EMPTY_LIST_ZALO_INSTALLATIONS_RESPONSE,
@@ -2579,6 +2580,11 @@ export abstract class ForkApiMethods {
       }
       throw err;
     }
+  }
+
+  /** Why the open work of a project does not move. */
+  async getProjectWatch(id: string): Promise<ProjectWatch> {
+    return parseProjectWatch(await this.fetch<unknown>(`/api/projects/${id}/watch`));
   }
 
   /** The professional credentials of the workspace's members (profession packs, spec 7.1). */

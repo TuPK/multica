@@ -341,5 +341,43 @@
     "toast_completed": "「{{name}}」を完了にしました",
     "notice": "このプロジェクトはアーカイブ済みです。一覧や選択肢に表示されず、新しいタスクは作成できません。既存のタスクは閲覧・編集できます。",
     "prop_label": "アーカイブ"
+  },
+  "watch": {
+    "healthy": "作業は進行中です",
+    "waiting_person": "メンバーの対応待ち",
+    "stalled": "停滞中",
+    "warnings": "要確認",
+    "stopped": "監視が停止しています",
+    "behind": "待たせているタスク: {{count}}",
+    "retry": "実行を再試行",
+    "run_now": "今すぐ実行",
+    "retry_failed": "実行を開始できませんでした",
+    "next_platform": "次の対応: Delegora",
+    "next_lead": "次の対応: プロジェクトリード",
+    "next_person": "次の対応: メンバー",
+    "kinds": {
+      "run_failed_infra": "作業以外の原因で実行が失敗しました",
+      "release_missed": "待っていた作業は完了しましたが、実行が始まっていません",
+      "run_failed": "前回の実行が失敗しました",
+      "run_ended_open": "前回の実行は終了しましたが、タスクは未完了です",
+      "head_not_started": "ほかのタスクが待っていますが、一度も開始されていません",
+      "wait_cycle": "これらのタスクは互いを待っています",
+      "wake_dead": "待っているウェイクアップは今後発生しません",
+      "no_runner": "割り当てられたエージェントは実行できません",
+      "request_open": "作業は完了していますが、リクエストは未完了です",
+      "unknown": "原因不明",
+      "budget_hold": "予算を使い切りました",
+      "runtime_offline": "エージェントのマシンがオフラインです",
+      "run_too_long": "実行が長時間続いています",
+      "queue_not_claimed": "実行は待機中ですが、引き受けるマシンがありません",
+      "long_deferral": "次の実行は数時間後に始まります",
+      "churn": "何度も実行されましたが、ステータスが変わっていません",
+      "person_assigned": "メンバーに割り当てられています",
+      "proposal_pending": "提案が決定待ちです",
+      "app_action_pending": "アプリの操作が承認待ちです",
+      "request_review": "結果がレビュー待ちです",
+      "cancelled_by_person": "メンバーが実行を停止しました",
+      "waits_on_held_project": "一時停止中または未開始のプロジェクトのタスクを待っています"
+    }
   }
 }

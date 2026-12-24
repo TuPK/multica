@@ -341,5 +341,43 @@
     "toast_completed": "\"{{name}}\"已完成",
     "notice": "该项目已归档：不会出现在项目列表和选择器中，也不能新建任务；已有任务仍可查看和编辑。",
     "prop_label": "归档于"
+  },
+  "watch": {
+    "healthy": "工作正在推进",
+    "waiting_person": "等待成员处理",
+    "stalled": "已停滞",
+    "warnings": "需要留意",
+    "stopped": "监控已停止",
+    "behind": "阻塞任务：{{count}}",
+    "retry": "重试运行",
+    "run_now": "立即运行",
+    "retry_failed": "启动运行失败",
+    "next_platform": "下一步：Delegora",
+    "next_lead": "下一步：项目负责人",
+    "next_person": "下一步：成员",
+    "kinds": {
+      "run_failed_infra": "运行因任务之外的原因失败",
+      "release_missed": "等待的事项已完成，但没有启动运行",
+      "run_failed": "上次运行失败",
+      "run_ended_open": "上次运行已结束，但任务仍未关闭",
+      "head_not_started": "其他任务在等待它，但它从未启动",
+      "wait_cycle": "这些任务互相等待",
+      "wake_dead": "它等待的唤醒不会再触发",
+      "no_runner": "被指派的智能体无法运行",
+      "request_open": "工作已完成，但请求仍未关闭",
+      "unknown": "原因不明",
+      "budget_hold": "预算已用完",
+      "runtime_offline": "智能体所在的机器离线",
+      "run_too_long": "运行时间过长",
+      "queue_not_claimed": "运行在排队，但没有机器领取",
+      "long_deferral": "下次运行要在数小时后才开始",
+      "churn": "多次运行后状态没有变化",
+      "person_assigned": "已指派给成员",
+      "proposal_pending": "有提案等待决定",
+      "app_action_pending": "有应用操作等待批准",
+      "request_review": "结果等待审核",
+      "cancelled_by_person": "成员停止了运行",
+      "waits_on_held_project": "等待的任务所在项目已暂停或未启动"
+    }
   }
 }

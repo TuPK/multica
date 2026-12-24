@@ -350,5 +350,43 @@
     "toast_completed": "«{{name}}» está completado",
     "notice": "Este proyecto está archivado. No aparece en las listas ni en los selectores de proyectos y no acepta tareas nuevas; sus tareas se pueden seguir viendo y editando.",
     "prop_label": "Archivado"
+  },
+  "watch": {
+    "healthy": "El trabajo avanza",
+    "waiting_person": "A la espera de un miembro",
+    "stalled": "Atascado",
+    "warnings": "Conviene revisar",
+    "stopped": "La supervisión se ha detenido",
+    "behind": "Tareas retenidas: {{count}}",
+    "retry": "Reintentar ejecución",
+    "run_now": "Ejecutar ahora",
+    "retry_failed": "No se ha podido iniciar la ejecución",
+    "next_platform": "Siguiente paso: Delegora",
+    "next_lead": "Siguiente paso: responsable del proyecto",
+    "next_person": "Siguiente paso: un miembro",
+    "kinds": {
+      "run_failed_infra": "La ejecución falló por un motivo ajeno al trabajo",
+      "release_missed": "Lo que esperaba ha terminado, pero no se inició ninguna ejecución",
+      "run_failed": "La última ejecución falló",
+      "run_ended_open": "La última ejecución terminó, pero la tarea sigue abierta",
+      "head_not_started": "Otras tareas la esperan, pero nunca se inició",
+      "wait_cycle": "Estas tareas se esperan entre sí",
+      "wake_dead": "La activación que espera nunca se producirá",
+      "no_runner": "El agente asignado no puede ejecutarse",
+      "request_open": "El trabajo ha terminado, pero la solicitud sigue abierta",
+      "unknown": "Causa desconocida",
+      "budget_hold": "El presupuesto se ha agotado",
+      "runtime_offline": "La máquina del agente está desconectada",
+      "run_too_long": "La ejecución dura demasiado",
+      "queue_not_claimed": "La ejecución está en cola y ninguna máquina la toma",
+      "long_deferral": "La próxima ejecución empieza dentro de varias horas",
+      "churn": "Muchas ejecuciones sin cambio de estado",
+      "person_assigned": "Asignada a un miembro",
+      "proposal_pending": "Una propuesta espera una decisión",
+      "app_action_pending": "Una acción de aplicación espera aprobación",
+      "request_review": "El resultado espera revisión",
+      "cancelled_by_person": "Un miembro detuvo la ejecución",
+      "waits_on_held_project": "Espera una tarea de un proyecto en pausa o sin iniciar"
+    }
   }
 }
