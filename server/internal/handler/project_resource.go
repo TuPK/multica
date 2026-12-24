@@ -178,7 +178,11 @@ func requireWorktreeCapableDaemon(w http.ResponseWriter, r *http.Request, q *db.
 		return true
 	}
 	var ref localDirectoryRef
-	if err := json.Unmarshal(normalizedRef, &ref); err != nil || ref.ExecutionMode != localDirectoryModeWorktree {
+	err := json.Unmarshal(normalizedRef, &ref)
+	if err == nil && ref.ExecutionMode == localDirectoryModeSnapshot {
+		return requireSnapshotCapableDaemon(w, r, q, workspaceID, ref)
+	}
+	if err != nil || ref.ExecutionMode != localDirectoryModeWorktree {
 		return true
 	}
 
@@ -300,10 +304,10 @@ func validateLocalDirectoryRef(ref json.RawMessage) (json.RawMessage, error) {
 	payload.Label = strings.TrimSpace(payload.Label)
 	payload.ExecutionMode = strings.TrimSpace(payload.ExecutionMode)
 	switch payload.ExecutionMode {
-	case "", localDirectoryModeInPlace, localDirectoryModeWorktree:
+	case "", localDirectoryModeInPlace, localDirectoryModeWorktree, localDirectoryModeSnapshot:
 	default:
-		return nil, fmt.Errorf("local_directory: execution_mode must be %q or %q, got %q",
-			localDirectoryModeInPlace, localDirectoryModeWorktree, payload.ExecutionMode)
+		return nil, fmt.Errorf("local_directory: execution_mode must be %q, %q or %q, got %q",
+			localDirectoryModeInPlace, localDirectoryModeWorktree, localDirectoryModeSnapshot, payload.ExecutionMode)
 	}
 	if payload.AutoMerge && payload.ExecutionMode != localDirectoryModeWorktree {
 		return nil, fmt.Errorf("local_directory: auto_merge requires execution_mode %q", localDirectoryModeWorktree)

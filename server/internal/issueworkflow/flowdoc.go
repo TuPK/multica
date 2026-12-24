@@ -483,7 +483,13 @@ type Policy struct {
 	LeadMayWork            bool  `json:"lead_may_work,omitempty"`
 	AllowUnattendedRelease bool  `json:"allow_unattended_release,omitempty"`
 	Acks                   []Ack `json:"acks,omitempty"`
+	// WorkspaceAccess "snapshot" gives every run of the flow a read-only copy of the
+	// project's local folders. Empty keeps the mode of the project.
+	WorkspaceAccess string `json:"workspace_access,omitempty"`
 }
+
+// WorkspaceAccessSnapshot is the only value of Policy.WorkspaceAccess.
+const WorkspaceAccessSnapshot = "snapshot"
 
 // Ack is an admin's acknowledgement of a warning, recorded at publish.
 type Ack struct {

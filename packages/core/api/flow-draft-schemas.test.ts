@@ -73,6 +73,11 @@ describe("flow draft (detail)", () => {
     expect(doc.steps[0]?.tasks?.[0]).toMatchObject({ key: "t", kind: "robot" });
   });
 
+  it("keeps the workspace access of the policy", () => {
+    const doc = { version: 2, start: "a", steps: [], terminals: [], policy: { workspace_access: "snapshot" } };
+    expect(FlowDraftSchema.parse({ ...good, doc }).doc.policy?.workspace_access).toBe("snapshot");
+  });
+
   it("keeps a field it does not know on the draft, so a newer server's answer is not cut", () => {
     expect(FlowDraftSchema.parse({ ...good, future_field: { a: 1 } })).toMatchObject({ future_field: { a: 1 } });
   });

@@ -17,6 +17,9 @@ const (
 	// unblocked, which let exactly such a daemon through (MUL-5707). A daemon
 	// that implements the mode says so; one that does not, cannot.
 	DaemonCapabilityLocalWorktreeV1 = "local-worktree-v1"
+	// DaemonCapabilityLocalSnapshotV1 advertises execution_mode=snapshot for
+	// local_directory resources. A daemon without it would run in the directory.
+	DaemonCapabilityLocalSnapshotV1 = "local-snapshot-v1"
 	// DaemonCapabilitySourceContextQuickCreateV1 advertises support for the
 	// two-section quick-create prompt that keeps a new instruction separate
 	// from immutable historical source context.

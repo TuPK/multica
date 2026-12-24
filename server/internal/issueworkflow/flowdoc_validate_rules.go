@@ -1176,6 +1176,11 @@ func (v *validator) checkMessagesAndPolicy() {
 		v.errp("Y04", "ack_required", "policy.allow_unattended_release", map[string]any{"ack": AckUnattendedRelease}, "allow_unattended_release needs an admin acknowledgement")
 	}
 
+	// Y06
+	if a := d.Policy.WorkspaceAccess; a != "" && a != WorkspaceAccessSnapshot {
+		v.errp("Y06", "workspace_access_invalid", "policy.workspace_access", map[string]any{"value": a}, "workspace_access is %q; leave it out or use %q", a, WorkspaceAccessSnapshot)
+	}
+
 	for i, s := range d.Steps {
 		// Y05
 		if s.Kind == StepKindManual && s.Notice == "" {

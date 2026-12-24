@@ -18,7 +18,7 @@ import (
 //
 // Each issue has a Code, a Severity, a Path made of keys and not positions
 // (steps[gate].tasks[docs_gate].role), and Params with stable identifiers.
-// Params["rule"] holds the code of the spec table (S01 to Y05). The Code is the
+// Params["rule"] holds the code of the spec table (S01 to Y06). The Code is the
 // snake_case name the table gives the rule, or the name chosen here where the
 // table has none.
 

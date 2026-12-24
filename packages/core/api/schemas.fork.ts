@@ -1281,6 +1281,7 @@ export const FlowDocSchema = z.object({
       by: z.string().optional().catch(undefined),
       at: z.string().optional().catch(undefined),
     }).loose()).optional().catch(undefined),
+    workspace_access: z.string().optional().catch(undefined),
   }).optional().catch(undefined),
 }).loose();
 

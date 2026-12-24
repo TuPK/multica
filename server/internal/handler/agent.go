@@ -502,6 +502,7 @@ type AgentTaskResponse struct {
 	ProjectDescription string                   `json:"project_description,omitempty"` // durable project-level context injected into the brief
 	ProjectArchived    bool                     `json:"project_archived,omitempty"`    // project is archived: the brief tells the agent not to file new issues into it
 	ProjectResources   []ProjectResourceData    `json:"project_resources,omitempty"`   // resources attached to the project
+	SnapshotKey        string                   `json:"snapshot_key,omitempty"`        // claim-only: runs with one key share a snapshot of a local directory. Mirror field: internal/daemon/types.go
 	CreatedAt          string                   `json:"created_at"`
 	PriorSessionID     string                   `json:"prior_session_id,omitempty"` // session ID from a previous task on same issue
 	PriorWorkDir       string                   `json:"prior_work_dir,omitempty"`   // work_dir from a previous task on same issue

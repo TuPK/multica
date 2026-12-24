@@ -278,6 +278,14 @@ func ruleCases() []ruleCase {
 		{rule: "Y04", code: "ack_required", severity: "error", path: "policy.allow_unattended_release", edit: func(d *FlowDoc) { d.Policy.AllowUnattendedRelease = true }},
 		{rule: "Y04", code: "ack_required", severity: "error", path: "policy.lead_may_work", edit: func(d *FlowDoc) { d.Policy.LeadMayWork = true }},
 		{rule: "Y05", code: "manual_without_notice", severity: "warning", path: "steps[release]", edit: func(d *FlowDoc) { stepIdx(d, "release").Notice = "" }},
+		{rule: "Y06", code: "workspace_access_invalid", severity: "error", path: "policy.workspace_access", edit: func(d *FlowDoc) { d.Policy.WorkspaceAccess = "x" }},
+	}
+}
+
+func TestPolicyWorkspaceAccessAcceptsSnapshot(t *testing.T) {
+	doc := tradeDoc(t, func(d *FlowDoc) { d.Policy.WorkspaceAccess = WorkspaceAccessSnapshot })
+	if issues := issuesOfRule(ValidateFlowDoc(doc, vctx()), "Y06"); len(issues) > 0 {
+		t.Fatal(describeIssues(issues))
 	}
 }
 
@@ -292,7 +300,7 @@ func TestValidate_EveryRulePositiveAndNegative(t *testing.T) {
 	}
 	all := []string{"S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G09", "G10", "G11",
 		"R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "J01", "J02", "J03",
-		"F01", "F02", "F03", "F04", "F05", "F06", "P01", "P02", "Y01", "Y02", "Y03", "Y04", "Y05"}
+		"F01", "F02", "F03", "F04", "F05", "F06", "P01", "P02", "Y01", "Y02", "Y03", "Y04", "Y05", "Y06"}
 	for _, rule := range all {
 		t.Run(rule, func(t *testing.T) {
 			if len(byRule[rule]) == 0 {

@@ -1368,7 +1368,7 @@ func TestValidateLocalDirectoryRefExecutionMode(t *testing.T) {
 		})
 	}
 
-	rejected := []string{"snapshot", "WORKTREE", "in-place", "true"}
+	rejected := []string{"mirror", "WORKTREE", "in-place", "true"}
 	for _, mode := range rejected {
 		t.Run("rejects "+mode, func(t *testing.T) {
 			raw, err := json.Marshal(map[string]any{

@@ -260,6 +260,8 @@ export interface FlowDocPolicy {
   lead_may_work?: boolean;
   allow_unattended_release?: boolean;
   acks?: FlowDocAck[];
+  /** "snapshot": every run of the flow reads a read-only copy of the project's local folders. */
+  workspace_access?: string;
 }
 
 export type FlowIssueSeverity = "error" | "warning" | "info" | (string & {});
