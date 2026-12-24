@@ -4796,6 +4796,16 @@
           "path": "server/internal/sdlcaudit/webrun.go"
         }
       ]
+    },
+    {
+      "id": "file:e2e/project-watch.spec.ts",
+      "why": "Project watch: the end-to-end test of the status on the project page.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/project-watch.spec.ts"
+        }
+      ]
     }
   ]
 }
