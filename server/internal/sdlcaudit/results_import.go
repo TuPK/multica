@@ -21,7 +21,7 @@ func ImportResults(r *Run, path string) (RunResult, error) {
 	if err != nil {
 		return RunResult{}, err
 	}
-	res := RunResult{Kind: "import", Status: RunDone, Conditions: map[string]string{"file": filepath.Base(path), "measured_by": "project"}}
+	res := RunResult{Kind: "import", Status: RunDone, Conditions: map[string]string{"file": filepath.Base(path), "measured_by": "project", "file_sha256": fileSum(raw)}}
 	if err := r.readResults(&res, raw); err != nil {
 		return RunResult{}, fmt.Errorf("%s: %w", filepath.Base(path), err)
 	}
@@ -29,8 +29,11 @@ func ImportResults(r *Run, path string) (RunResult, error) {
 	if err != nil {
 		return RunResult{}, err
 	}
-	res.ID, res.StartedAt = id, time.Now().UTC()
-	res.EndedAt = res.StartedAt
+	res.ID = id
+	if res.StartedAt.IsZero() {
+		res.StartedAt = time.Now().UTC()
+		res.EndedAt = res.StartedAt
+	}
 	if err := writeFile(filepath.Join(dir, "source"+strings.ToLower(filepath.Ext(path))), raw); err != nil {
 		return RunResult{}, err
 	}
@@ -85,7 +88,9 @@ func (r *Run) readResults(res *RunResult, raw []byte) error {
 	case bytes.Contains(text[:min(len(text), 2000)], []byte("elapsed")) && bytes.Contains(text[:min(len(text), 2000)], []byte("timeStamp")):
 		res.Conditions["format"] = "jtl"
 		var list []TransactionResult
-		if list, err = ReadJTL(bytes.NewReader(text)); err == nil {
+		var during window
+		if list, during, err = readJTL(bytes.NewReader(text)); err == nil {
+			res.StartedAt, res.EndedAt = during.from, during.to
 			r.classify(list)
 			res.Transactions = JudgeLoad(list, nil, r.Criteria.Thresholds)
 		}

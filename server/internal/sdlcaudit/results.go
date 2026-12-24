@@ -143,10 +143,11 @@ const OutcomeFile = "ket-qua.json"
 
 // EvidenceReport is evidence.json: what the project handed in and what was made of it.
 type EvidenceReport struct {
-	Accepted   []EvidenceFile    `json:"accepted"`
-	Refused    []RefusedEvidence `json:"refused"`
-	Mismatches []Mismatch        `json:"mismatches"` // declared numbers the file does not state
-	Metrics    int               `json:"metrics"`
+	Accepted    []EvidenceFile    `json:"accepted"`
+	Refused     []RefusedEvidence `json:"refused"`
+	Mismatches  []Mismatch        `json:"mismatches"` // declared numbers the file does not state
+	Metrics     int               `json:"metrics"`
+	Assumptions []string          `json:"assumptions,omitempty"`
 }
 
 type EvidenceFile struct {

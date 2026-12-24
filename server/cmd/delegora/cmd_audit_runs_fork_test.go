@@ -36,3 +36,21 @@ func TestAuditWebWithoutAnEnvironment(t *testing.T) {
 		t.Error("a file was left out without a reason")
 	}
 }
+
+func TestAuditEvidence(t *testing.T) {
+	dir, files := smallAudit(t), t.TempDir()
+	must(t, os.WriteFile(filepath.Join(files, "sonar.json"), []byte(`{"component":{"key":"s","measures":[{"metric":"blocker_violations","value":"1"}]}}`), 0o644))
+	var rep struct {
+		Accepted []struct{ File string }
+		Metrics  int
+	}
+	mustAudit(t, &rep, "evidence", "import", "--dir", dir)
+	if len(rep.Accepted) != 0 {
+		t.Errorf("%+v", rep)
+	}
+	mustAudit(t, &rep, "evidence", "import", files, "--dir", dir)
+	mustAudit(t, &rep, "evidence", "status", "--dir", dir)
+	if len(rep.Accepted) != 1 || rep.Metrics != 1 {
+		t.Errorf("%+v", rep)
+	}
+}

@@ -14,7 +14,7 @@ func jtlRow(at, took int, label, code, message string, ok bool, first int) strin
 	return fmt.Sprintf("%d,%d,%s,%s,\"%s\",g 1-1,text,%v,,1,1,5,5,http://shop.test/,%d,0,1\n", at, took, label, code, message, ok, first)
 }
 
-func readJTL(t *testing.T, rows string) []TransactionResult {
+func jtlOf(t *testing.T, rows string) []TransactionResult {
 	t.Helper()
 	res, err := ReadJTL(strings.NewReader(jtlHead + rows))
 	if err != nil {
@@ -28,7 +28,7 @@ func TestReadJTLPercentiles(t *testing.T) {
 	for i := 100; i >= 1; i-- {
 		b.WriteString(jtlRow(1000*i, i, "List", "200", "OK", true, i/2))
 	}
-	r := readJTL(t, b.String())[0]
+	r := jtlOf(t, b.String())[0]
 	if r.P90Ms != 90 || r.P95Ms != 95 || r.P99Ms != 99 || r.AvgMs != 50.5 || r.Samples != 100 || r.Users != 5 || r.TPS < 1 || r.TPS > 1.02 {
 		t.Errorf("%+v", r)
 	}
@@ -83,7 +83,7 @@ func TestReadJTLEmptyFileIsNotAPass(t *testing.T) {
 }
 
 func TestReadJTLKeepsACutLastLine(t *testing.T) {
-	if r := readJTL(t, jtlRow(1, 5, "List", "200", "OK", true, 1)+"173"); r[0].Samples != 1 {
+	if r := jtlOf(t, jtlRow(1, 5, "List", "200", "OK", true, 1)+"173"); r[0].Samples != 1 {
 		t.Errorf("%+v", r)
 	}
 }
@@ -167,7 +167,7 @@ func TestExpandLevelsTable(t *testing.T) {
 }
 
 func TestFirstByteComesFromTheLatencyColumn(t *testing.T) {
-	r := readJTL(t, jtlRow(1, 9000, "Ask", "200", "OK", true, 700))
+	r := jtlOf(t, jtlRow(1, 9000, "Ask", "200", "OK", true, 700))
 	if r[0].FirstByteP95Ms != 700 || r[0].P95Ms != 9000 {
 		t.Errorf("%+v", r)
 	}
@@ -178,7 +178,7 @@ func TestFirstByteComesFromTheLatencyColumn(t *testing.T) {
 }
 
 func TestTimeoutsAreCountedApartFromErrors(t *testing.T) {
-	r := readJTL(t, jtlRow(1, 1, "a", "200", "OK", true, 1)+jtlRow(2, 1, "a", "500", "Server Error", false, 1)+
+	r := jtlOf(t, jtlRow(1, 1, "a", "200", "OK", true, 1)+jtlRow(2, 1, "a", "500", "Server Error", false, 1)+
 		jtlRow(3, 1, "a", "Non HTTP response code: java.net.SocketTimeoutException", "Non HTTP response message: Read timed out", false, 0)+jtlRow(4, 1, "a", "504", "Gateway Timeout", false, 1))
 	if r[0].ErrorPct != 25 || r[0].TimeoutPct != 50 {
 		t.Errorf("%+v", r)

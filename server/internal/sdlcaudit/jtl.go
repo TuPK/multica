@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var timeoutText = regexp.MustCompile(`(?i)time[d]?[ -]?out|\b504\b|\b408\b`)
@@ -30,14 +31,20 @@ type jtlLabel struct {
 // timeouts, which TimeoutPct counts. FirstByte* come from the Latency column: the time to the
 // first byte, which for a streamed answer need not be the first word. Reason is the first failure.
 func ReadJTL(r io.Reader) ([]TransactionResult, error) {
+	list, _, err := readJTL(r)
+	return list, err
+}
+
+func readJTL(r io.Reader) ([]TransactionResult, window, error) {
+	var during window
 	in := csv.NewReader(bufio.NewReaderSize(r, 1<<20))
 	in.ReuseRecord, in.FieldsPerRecord, in.LazyQuotes = true, -1, true
 	head, err := in.Read()
 	if errors.Is(err, io.EOF) {
-		return nil, errNoSamples
+		return nil, during, errNoSamples
 	}
 	if err != nil {
-		return nil, err
+		return nil, during, err
 	}
 	col := map[string]int{}
 	for i, name := range head {
@@ -45,7 +52,7 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 	}
 	for _, need := range []string{"timeStamp", "elapsed", "label", "success"} {
 		if _, ok := col[need]; !ok {
-			return nil, fmt.Errorf("not a JMeter result file in CSV format: column %s is missing", need)
+			return nil, during, fmt.Errorf("not a JMeter result file in CSV format: column %s is missing", need)
 		}
 	}
 	by := map[string]*jtlLabel{}
@@ -56,7 +63,7 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 			break
 		}
 		if err != nil {
-			return nil, err
+			return nil, during, err
 		}
 		get := func(name string) string {
 			if i, ok := col[name]; ok && i < len(rec) {
@@ -70,7 +77,7 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 			if len(rec) < len(head) { // the last line of a test that was killed
 				continue
 			}
-			return nil, fmt.Errorf("line %d: timeStamp and elapsed must be numbers in milliseconds", line)
+			return nil, during, fmt.Errorf("line %d: timeStamp and elapsed must be numbers in milliseconds", line)
 		}
 		l := by[get("label")]
 		if l == nil {
@@ -99,10 +106,12 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 		}
 	}
 	if len(order) == 0 {
-		return nil, errNoSamples
+		return nil, during, errNoSamples
 	}
 	out := make([]TransactionResult, len(order))
+	from, to := order[0].first, order[0].last
 	for i, l := range order {
+		from, to = min(from, l.first), max(to, l.last)
 		n := float64(len(l.elapsed))
 		sum := 0.0
 		for _, v := range l.elapsed {
@@ -115,7 +124,8 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 			FirstByteP90Ms: percentile(l.latency, 90), FirstByteP95Ms: percentile(l.latency, 95), FirstByteP99Ms: percentile(l.latency, 99),
 			TPS: 1000 * n / float64(max(1, l.last-l.first)), ErrorPct: 100 * float64(l.failed) / n, TimeoutPct: 100 * float64(l.timedOut) / n}
 	}
-	return out, nil
+	during = window{time.UnixMilli(from).UTC(), time.UnixMilli(to).UTC()}
+	return out, during, nil
 }
 
 func failureText(code, message string) string {

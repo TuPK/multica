@@ -317,7 +317,7 @@ const monitoring = () => {
 };
 
 const evidence = () => `version: 1
-items:
+files:
   - kind: pentest
     system: shop-main
     version: "0.9"
@@ -325,6 +325,7 @@ items:
     by: Nhóm an toàn
     file: pentest.md
     metrics: { pentest.open_high: 0, pentest.open_medium: 1 }
+    quotes: { pentest.open_high: "0 mức cao", pentest.open_medium: "1 mức trung bình" }
   - kind: backup
     system: shop-main
     version: "1.1.0"
@@ -332,6 +333,7 @@ items:
     by: Trần An
     file: backup.md
     metrics: { backup.restore_ok: 1 }
+    quotes: { backup.restore_ok: "Phục hồi thành công: 1" }
 `;
 
 export function dossier(version) {

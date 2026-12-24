@@ -298,7 +298,7 @@ func (d reportData) formData() FormData {
 			return FormData{"id": i.ID, "title": i.Title, "case": strs(i.Cases), "status": i.Status, "result": map[string]string{StatusPass: "Đã khắc phục", StatusFail: "Còn tồn tại"}[i.Status], "note": i.Note}
 		}),
 		"open":            d.openRows(),
-		"assumptions":     rows(s.Assumptions, func(a string) FormData { _, text, _ := strings.Cut(a, ": "); return FormData{"text": text} }),
+		"assumptions":     append(rows(s.Assumptions, func(a string) FormData { _, text, _ := strings.Cut(a, ": "); return FormData{"text": text} }), rows(d.evidence.Assumptions, func(a string) FormData { return FormData{"text": a} })...),
 		"recommendations": rows(d.recommendations(), func(t string) FormData { return FormData{"text": t} }),
 		"root_causes": rows(d.text.RootCauses, func(h Hypothesis) FormData {
 			return FormData{"area": h.Area, "cause": h.Cause, "evidence": h.Evidence, "refuted_by": h.Refuted, "retest": h.Retest}
