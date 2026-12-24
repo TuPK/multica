@@ -249,7 +249,8 @@ tăng trong cùng transaction tạo lượt chạy, nên không cần thêm khó
 ## 9. Ai canh người canh
 
 - Thêm `project_watch` vào `WatchedJobs`, nên job ngừng sẽ hiện ở báo cáo sức khỏe hệ thống.
-- Trang dự án tự tính từ `evaluated_at`: quá 10 phút chưa kiểm tra thì hiện "Giám sát đang ngừng". Phép tính này chạy khi mở trang, không phụ thuộc job.
+- Trang dự án tự tính từ `evaluated_at`: quá 10 phút chưa kiểm tra thì hiện "Giám sát đang ngừng". Phép tính này chạy khi mở trang, không phụ thuộc job. Nếu lần kiểm tra nào cũng lỗi thì tính từ `error_since`, vì `evaluated_at` vẫn nhích theo lần lỗi.
+- Khi giám sát ngừng quá 10 phút, luật `stalled` quay về câu truy vấn cũ của nó, nên dự án vẫn có người trông. Riêng 10 phút đầu sau khi máy chủ khởi động, luật giữ nguyên trạng thái và chờ lần kiểm tra mới, để không đánh thức hàng loạt trưởng nhóm vì dữ liệu cũ. Đổi qua lại giữa hai cách chỉ đánh thức agent khi có issue mới đứng yên.
 - Một dự án lỗi kiểm tra liên tục 30 phút thì báo chủ và quản trị workspace.
 - Metric: số dự án theo trạng thái, số phát hiện theo mã, số lần tự sửa, số lượt Lead, thời gian từ lúc kẹt tới lúc hết kẹt.
 

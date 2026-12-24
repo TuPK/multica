@@ -22,6 +22,9 @@ const (
 	stalledReminders      = 2 // after the first wake
 )
 
+// watchProcessStart is when this server started. Tests move it.
+var watchProcessStart = time.Now()
+
 // stalledFromWatch answers a stalled condition from the findings of the project watch.
 // handled is false when the watch does not cover the project, so the rule looks itself.
 func (s *IssueWakeupService) stalledFromWatch(ctx context.Context, tx pgx.Tx, w db.IssueWakeup, idleMinutes int) (met bool, fingerprint string, observed map[string]any, handled bool, err error) {
@@ -41,6 +44,11 @@ func (s *IssueWakeupService) stalledFromWatch(ctx context.Context, tx pgx.Tx, w 
 		return false, "", nil, false, err
 	}
 	if ProjectWatchStopped(watch, now) {
+		if now.Sub(watchProcessStart) <= watchDowntime {
+			// The server just came back. The first reading is due within minutes, and what
+			// was overdue needs a moment to start.
+			return w.ConditionState != "", w.ConditionState, nil, true, nil
+		}
 		return false, "", nil, false, nil
 	}
 	if featureflags.ProjectWatchActEnabled(ctx, s.Tasks.FeatureFlags) {
@@ -87,6 +95,7 @@ func (s *IssueWakeupService) stalledFromWatch(ctx context.Context, tx pgx.Tx, w 
 
 // stalledWatchNews reports whether an issue stands still that the rule has not woken its
 // agent for, or a reminder is due. An issue that moves again is no reason to wake it.
+// A state without the prefix comes from the rule's own query, which holds the same ids.
 func stalledWatchNews(previous, current string) bool {
 	seen := strings.Split(strings.TrimPrefix(previous, stalledWatchPrefix), ",")
 	for _, key := range strings.Split(strings.TrimPrefix(current, stalledWatchPrefix), ",") {

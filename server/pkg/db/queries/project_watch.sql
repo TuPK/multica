@@ -57,10 +57,11 @@ WHERE project_id = $1 AND workspace_id = $2 AND resolved_at IS NULL
 ORDER BY first_seen_at, id;
 
 -- name: ListConfirmedWatchFindings :many
--- What the project page, the CLI and the stalled wakeup show, oldest first.
+-- What the project page, the CLI and the stalled wakeup show, oldest first. An issue that
+-- moved to another project is left out at once, before the next reading resolves its finding.
 SELECT f.*, i.number, i.title, i.status, ws.issue_prefix
 FROM project_watch_finding f
-JOIN issue i ON i.id = f.issue_id AND i.workspace_id = f.workspace_id
+JOIN issue i ON i.id = f.issue_id AND i.workspace_id = f.workspace_id AND i.project_id = f.project_id
 JOIN workspace ws ON ws.id = f.workspace_id
 WHERE f.project_id = $1 AND f.workspace_id = $2 AND f.resolved_at IS NULL AND f.confirmed_at IS NOT NULL
 ORDER BY f.first_seen_at, f.id;

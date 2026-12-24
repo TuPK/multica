@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -44,6 +45,26 @@ type ProjectWatchService struct {
 	Tasks *TaskService
 	Now   func() time.Time // nil: time.Now
 	Limit int32            // projects per tick; 0: watchPageLimit
+
+	mu       sync.Mutex
+	lastRead time.Time // the last reading of any project
+	upSince  time.Time // when readings began after the last downtime
+}
+
+// resume returns since when the watch has read projects without a longer gap.
+func (s *ProjectWatchService) resume(now time.Time) time.Time {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if now.Sub(s.lastRead) > watchDowntime {
+		s.upSince = now.Truncate(time.Microsecond) // as precise as evaluated_at
+	}
+	return s.upSince
+}
+
+func (s *ProjectWatchService) markRead(now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lastRead = now
 }
 
 func (s *ProjectWatchService) now() time.Time {
@@ -143,6 +164,7 @@ func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToW
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
 	q, now := db.New(tx), s.now()
+	upSince := s.resume(now)
 
 	watch := db.UpsertProjectWatchParams{ProjectID: p.ID, WorkspaceID: p.WorkspaceID, State: ProjectWatchFinished, EvaluatedAt: watchTime(now)}
 	var changes watchChanges
@@ -166,7 +188,8 @@ func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToW
 			return err
 		}
 		results := classifyProject(snap, now)
-		wasDown := previous.EvaluatedAt.Valid && now.Sub(previous.EvaluatedAt.Time) > watchDowntime
+		// With many projects a reading can be old because the others came first.
+		wasDown := previous.EvaluatedAt.Valid && ProjectWatchStopped(previous, now) && watchLastRead(previous).Before(upSince)
 		if changes, err = s.record(ctx, q, p, snap, results, wasDown, now); err != nil {
 			return err
 		}
@@ -187,6 +210,7 @@ func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToW
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit: %w", err)
 	}
+	s.markRead(now)
 	for _, kind := range changes.confirmed {
 		s.Tasks.Metrics.RecordProjectWatchConfirmed(kind)
 	}
@@ -356,5 +380,13 @@ func watchTime(t time.Time) pgtype.Timestamptz {
 // ProjectWatchStopped reports that the watch has not read the project for a while, so its
 // findings say nothing about now.
 func ProjectWatchStopped(w db.ProjectWatch, now time.Time) bool {
-	return now.Sub(w.EvaluatedAt.Time) > watchDowntime
+	return now.Sub(watchLastRead(w)) > watchDowntime
+}
+
+// watchLastRead is about when the last reading succeeded: a failed one moves evaluated_at too.
+func watchLastRead(w db.ProjectWatch) time.Time {
+	if w.ErrorSince.Valid {
+		return w.ErrorSince.Time
+	}
+	return w.EvaluatedAt.Time
 }

@@ -153,7 +153,7 @@ func (q *Queries) InsertWatchFinding(ctx context.Context, arg InsertWatchFinding
 const listConfirmedWatchFindings = `-- name: ListConfirmedWatchFindings :many
 SELECT f.id, f.workspace_id, f.project_id, f.issue_id, f.kind, f.detail, f.first_seen_at, f.confirmed_at, f.resolved_at, f.heal_count, f.last_heal_at, f.lead_wakes, f.last_wake_at, f.last_task_id, i.number, i.title, i.status, ws.issue_prefix
 FROM project_watch_finding f
-JOIN issue i ON i.id = f.issue_id AND i.workspace_id = f.workspace_id
+JOIN issue i ON i.id = f.issue_id AND i.workspace_id = f.workspace_id AND i.project_id = f.project_id
 JOIN workspace ws ON ws.id = f.workspace_id
 WHERE f.project_id = $1 AND f.workspace_id = $2 AND f.resolved_at IS NULL AND f.confirmed_at IS NOT NULL
 ORDER BY f.first_seen_at, f.id
@@ -185,7 +185,8 @@ type ListConfirmedWatchFindingsRow struct {
 	IssuePrefix string             `json:"issue_prefix"`
 }
 
-// What the project page, the CLI and the stalled wakeup show, oldest first.
+// What the project page, the CLI and the stalled wakeup show, oldest first. An issue that
+// moved to another project is left out at once, before the next reading resolves its finding.
 func (q *Queries) ListConfirmedWatchFindings(ctx context.Context, arg ListConfirmedWatchFindingsParams) ([]ListConfirmedWatchFindingsRow, error) {
 	rows, err := q.db.Query(ctx, listConfirmedWatchFindings, arg.ProjectID, arg.WorkspaceID)
 	if err != nil {

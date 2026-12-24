@@ -97,7 +97,16 @@ func TestStalledRuleIgnoresPersonWaits(t *testing.T) {
 	f.wantQuiet(t)
 }
 
+// serverUp makes the rule see a server that started ago.
+func serverUp(t *testing.T, ago time.Duration) {
+	t.Helper()
+	before := watchProcessStart
+	watchProcessStart = time.Now().Add(-ago)
+	t.Cleanup(func() { watchProcessStart = before })
+}
+
 func TestStalledRuleFallsBackWhenWatchIsStale(t *testing.T) {
+	serverUp(t, time.Hour)
 	f := newStalledWatchFixture(t, false)
 	f.idle(t, "in_progress")
 	f.Exec(t, "UPDATE project_watch SET evaluated_at=now()-interval '11 minutes' WHERE project_id=$1", f.project)
@@ -109,5 +118,51 @@ func TestStalledRuleFallsBackWhenWatchIsStale(t *testing.T) {
 func TestStalledRuleSilentWhenPlatformActs(t *testing.T) {
 	f := newStalledWatchFixture(t, true)
 	f.finding(t, f.idle(t, "in_progress"), "run_failed", "stalled", time.Hour)
+	f.wantQuiet(t)
+}
+
+// A server that comes back reads old findings first. The leads wait for a fresh reading.
+func TestStalledRuleQuietUntilTheWatchReadsAfterRestart(t *testing.T) {
+	f := newStalledWatchFixture(t, false)
+	issue := f.idle(t, "in_progress")
+	f.finding(t, issue, "run_failed", "stalled", 0)
+	_, tick := f.watchRule(t)
+	tick(1, "the issue stands still")
+	serverUp(t, time.Minute)
+	f.idle(t, "in_progress")
+	f.Exec(t, "UPDATE project_watch SET evaluated_at=now()-interval '3 hours' WHERE project_id=$1", f.project)
+	tick(1, "right after the restart")
+	f.Exec(t, "UPDATE project_watch SET evaluated_at=now() WHERE project_id=$1", f.project)
+	tick(1, "the watch reads the same stall again")
+}
+
+// Changing between the watch and the old query is no news about the same issue.
+func TestStalledRuleKeepsStateAcrossFallback(t *testing.T) {
+	serverUp(t, time.Hour)
+	f := newStalledWatchFixture(t, false)
+	f.finding(t, f.idle(t, "in_progress"), "run_failed", "stalled", 0)
+	_, tick := f.watchRule(t)
+	tick(1, "the watch finds it")
+	f.Exec(t, "UPDATE project_watch SET evaluated_at=now()-interval '11 minutes' WHERE project_id=$1", f.project)
+	tick(1, "the old query finds it")
+	f.Exec(t, "UPDATE project_watch SET evaluated_at=now() WHERE project_id=$1", f.project)
+	tick(1, "the watch finds it again")
+}
+
+func TestStalledRuleFallsBackWhenEveryReadFails(t *testing.T) {
+	serverUp(t, time.Hour)
+	f := newStalledWatchFixture(t, false)
+	f.idle(t, "in_progress")
+	f.Exec(t, "UPDATE project_watch SET last_error='x', error_since=now()-interval '11 minutes' WHERE project_id=$1", f.project)
+	if met, _, _ := f.evaluate(t); !met {
+		t.Fatal("the watch has failed for 11 minutes and nothing looks at the project")
+	}
+}
+
+func TestStalledRuleForgetsIssueThatLeftTheProject(t *testing.T) {
+	f := newStalledWatchFixture(t, false)
+	issue := f.idle(t, "in_progress")
+	f.finding(t, issue, "run_failed", "stalled", 0)
+	f.Exec(t, "UPDATE issue SET project_id=$2 WHERE id=$1", issue, f.Project(t, "other"))
 	f.wantQuiet(t)
 }

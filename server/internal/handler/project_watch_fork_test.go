@@ -100,3 +100,21 @@ func TestProjectWatchHidesPrivateProject(t *testing.T) {
 		t.Errorf("status = %d, want 404", w.Code)
 	}
 }
+
+func TestProjectWatchReportsFailingMonitoring(t *testing.T) {
+	project := dbfx.Project(t, "watched")
+	watchRow(t, project, testutil.Cols{"state": "healthy", "last_error": "x", "error_since": testutil.Raw("now()-interval '11 minutes'")})
+	if got := readWatch(t, watchHandler(true), project); !got.MonitoringStopped {
+		t.Error("every read failed for 11 minutes and the page calls the project healthy")
+	}
+}
+
+func TestProjectWatchHidesIssueThatLeftTheProject(t *testing.T) {
+	project := dbfx.Project(t, "watched")
+	watchRow(t, project, testutil.Cols{"state": "stalled"})
+	issue := dbfx.Issue(t, "moved away", testutil.Cols{"project_id": dbfx.Project(t, "private", testutil.Cols{"visibility": "private"})})
+	watchFindingRow(t, project, issue, testutil.Cols{"detail": testutil.Raw(`'{"state":"stalled"}'::jsonb`), "confirmed_at": testutil.Raw("now()")})
+	if got := readWatch(t, watchHandler(true), project); len(got.Findings) != 0 {
+		t.Errorf("the project shows an issue of another project: %+v", got.Findings)
+	}
+}

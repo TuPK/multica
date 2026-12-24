@@ -598,7 +598,7 @@ func prConditionKeys(fingerprint string) map[string]int {
 // occurs more often than the rule has seen is news: one PR leaving the set
 // (resolved, closed, unlinked) must not wake the agent again for the others.
 func conditionNewlyMet(previous, current string) bool {
-	if strings.HasPrefix(current, stalledWatchPrefix) {
+	if strings.HasPrefix(current, stalledWatchPrefix) || strings.HasPrefix(previous, stalledWatchPrefix) {
 		return stalledWatchNews(previous, current) // issue_wakeup_stalled_watch_fork.go
 	}
 	if !strings.HasPrefix(current, "pr:") {

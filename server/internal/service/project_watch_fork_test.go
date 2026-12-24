@@ -316,3 +316,22 @@ func TestWatchPurgesOldFindings(t *testing.T) {
 		}
 	}
 }
+
+// With many projects each one waits long for its turn. That is not downtime.
+func TestWatchConfirmsWhenEachTurnComesLate(t *testing.T) {
+	c := newWatchClock(t)
+	c.stall(t)
+	other := c.Project(t, "other")
+	c.watchFixture.run(t, c.issue(t, "work", testutil.Cols{"project_id": other}), "completed")
+	c.look(t)
+	for range 2 {
+		for range 12 {
+			c.now = c.now.Add(time.Minute)
+			if err := c.s.EvaluateProject(context.Background(), parseTestUUID(t, other)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c.look(t)
+	}
+	c.one(t, watchRunEndedOpen, true)
+}
