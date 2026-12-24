@@ -1,0 +1,19 @@
+# A form without file is built by the tool.
+version: 1
+forms:
+  - { id: appraisal, kind: checklist, checklists: [appraisal], output: "03-tham-dinh-ho-so.xlsx" }
+  - { id: urd, kind: checklist, checklists: [urd], output: "04-checklist/urd.xlsx" }
+  - { id: srs, kind: checklist, checklists: [srs], output: "04-checklist/srs.xlsx" }
+  - { id: prd, kind: checklist, checklists: [prd], output: "04-checklist/prd.xlsx" }
+  - { id: sad, kind: checklist, checklists: [sad], output: "04-checklist/sad.xlsx" }
+  - { id: lld, kind: checklist, checklists: [lld], output: "04-checklist/lld.xlsx" }
+  - { id: um, kind: checklist, checklists: [um], output: "04-checklist/um.xlsx" }
+  - { id: rtm, kind: checklist, checklists: [rtm], output: "04-checklist/rtm.xlsx" }
+  - { id: install, kind: checklist, checklists: [install], output: "04-checklist/cai-dat.xlsx" }
+  - { id: operate, kind: checklist, checklists: [operate], output: "04-checklist/van-hanh.xlsx" }
+  - { id: testcase, kind: checklist, checklists: [testcase], output: "05-chuc-nang/ra-soat-kich-ban.xlsx" }
+  - { id: perf-script, kind: checklist, checklists: [perf-script], output: "06-hieu-nang/ra-soat-kich-ban.xlsx" }
+  - { id: uiux, kind: checklist, checklists: [uiux], output: "07-giao-dien/{subject}.xlsx", each: subject }
+  - { id: devproc, kind: checklist, checklists: [devproc], output: "08-van-hanh/quy-trinh-phat-trien.xlsx" }
+  - { id: sla, kind: checklist, checklists: [sla], output: "08-van-hanh/cam-ket-dich-vu.xlsx" }
+  - { id: sizing, kind: checklist, checklists: [sizing], output: "08-van-hanh/dinh-co.xlsx" }

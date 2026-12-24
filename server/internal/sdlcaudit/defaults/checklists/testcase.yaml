@@ -1,0 +1,16 @@
+id: testcase
+name: Rà soát ca kiểm thử
+items:
+  - { id: TESTCASE-001, section: "Hình thức", text: "Mỗi ca có mã riêng?" }
+  - { id: TESTCASE-002, section: "Hình thức", text: "Mỗi ca nối tới một yêu cầu có thật?" }
+  - { id: TESTCASE-003, section: "Hình thức", text: "Mỗi ca có điều kiện trước, bước và kết quả mong đợi?" }
+  - { id: TESTCASE-004, section: "Hình thức", text: "Không có ca trùng nhau?" }
+  - { id: TESTCASE-005, section: "Bao phủ", text: "Mọi yêu cầu có ít nhất một ca?", auto: "ids" }
+  - { id: TESTCASE-006, section: "Bao phủ", text: "Có ca cho luồng chính của mọi chức năng?" }
+  - { id: TESTCASE-007, section: "Bao phủ", text: "Có ca cho dữ liệu sai và giá trị biên?" }
+  - { id: TESTCASE-008, section: "Bao phủ", text: "Có ca cho phân quyền từng vai trò?" }
+  - { id: TESTCASE-009, section: "Bao phủ", text: "Có ca cho các tồn tại của lần trước?" }
+  - { id: TESTCASE-010, section: "Bao phủ", text: "Có ca cho phần thay đổi ở phiên bản này?" }
+  - { id: TESTCASE-011, section: "Script", text: "Script tự động khớp với ca kiểm thử?" }
+  - { id: TESTCASE-012, section: "Script", text: "Script có kiểm tra kết quả, không chỉ thao tác?" }
+  - { id: TESTCASE-013, section: "Script", text: "Script không chứa mật khẩu thật?" }

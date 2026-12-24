@@ -1,0 +1,16 @@
+id: sad
+name: Thiết kế tổng thể
+items:
+  - { id: SAD-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: SAD-002, section: "Hình thức", text: "Có người phê duyệt?", auto: "approvals" }
+  - { id: SAD-003, section: "Kiến trúc", text: "Có sơ đồ thành phần và quan hệ giữa chúng?" }
+  - { id: SAD-004, section: "Kiến trúc", text: "Có sơ đồ triển khai?" }
+  - { id: SAD-005, section: "Kiến trúc", text: "Nêu công nghệ và phiên bản của từng thành phần?" }
+  - { id: SAD-006, section: "Kiến trúc", text: "Mọi yêu cầu chức năng được một thành phần đảm nhiệm?" }
+  - { id: SAD-007, section: "Kiến trúc", text: "Nêu cách tích hợp với hệ thống ngoài?" }
+  - { id: SAD-008, section: "Chất lượng", text: "Có phương án dự phòng cho từng thành phần?" }
+  - { id: SAD-009, section: "Chất lượng", text: "Có phương án mở rộng khi tải tăng?" }
+  - { id: SAD-010, section: "Chất lượng", text: "Nêu cách xác thực, phân quyền và bảo vệ dữ liệu?" }
+  - { id: SAD-011, section: "Chất lượng", text: "Nêu cách ghi nhật ký và giám sát?" }
+  - { id: SAD-012, section: "Chất lượng", text: "Nêu cách sao lưu và phục hồi?" }
+  - { id: SAD-013, section: "Chất lượng", text: "Kiến trúc khớp với cấu trúc mã nguồn?" }

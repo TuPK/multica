@@ -1,0 +1,15 @@
+id: urd
+name: Yêu cầu người dùng
+items:
+  - { id: URD-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: URD-002, section: "Hình thức", text: "Có lịch sử thay đổi?", auto: "history" }
+  - { id: URD-003, section: "Hình thức", text: "Có người phê duyệt?", auto: "approvals" }
+  - { id: URD-004, section: "Hình thức", text: "Có bảng thuật ngữ?", auto: "glossary" }
+  - { id: URD-005, section: "Hình thức", text: "Có tài liệu tham khảo?", auto: "references" }
+  - { id: URD-006, section: "Nội dung", text: "Nêu mục đích và phạm vi của sản phẩm?" }
+  - { id: URD-007, section: "Nội dung", text: "Liệt kê đủ nhóm người dùng và nhu cầu của từng nhóm?" }
+  - { id: URD-008, section: "Nội dung", text: "Mỗi yêu cầu có mã riêng?" }
+  - { id: URD-009, section: "Nội dung", text: "Mỗi yêu cầu kiểm chứng được, không mơ hồ?" }
+  - { id: URD-010, section: "Nội dung", text: "Có yêu cầu phi chức năng về hiệu năng, bảo mật, sẵn sàng?" }
+  - { id: URD-011, section: "Nội dung", text: "Nêu số người dùng và khối lượng dữ liệu dự kiến?" }
+  - { id: URD-012, section: "Nội dung", text: "Các yêu cầu không mâu thuẫn nhau?" }

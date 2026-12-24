@@ -1,0 +1,13 @@
+# Page limits are the "good" level of Core Web Vitals. There is no default limit for load,
+# servers or code quality: a measured value without a limit needs a person's review.
+version: 1
+pass_score: 3
+page_statistic: median
+page_ok_pct: 75
+page:
+  LCP: { max: 2500, required: true }
+  INP: { max: 200, required: true }
+  CLS: { max: 0.1, required: true }
+load_levels_pct: [90, 100, 120]
+inherit_days: 90
+rounds_max: 2

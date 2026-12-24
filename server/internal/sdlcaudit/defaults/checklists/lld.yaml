@@ -1,0 +1,13 @@
+id: lld
+name: Thiết kế chi tiết
+items:
+  - { id: LLD-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: LLD-002, section: "Hình thức", text: "Có người phê duyệt?", auto: "approvals" }
+  - { id: LLD-003, section: "Hình thức", text: "Đủ các mục bắt buộc?", auto: "sections" }
+  - { id: LLD-004, section: "Nội dung", text: "Mỗi ca sử dụng có luồng xử lý?" }
+  - { id: LLD-005, section: "Nội dung", text: "Mô tả từng giao diện lập trình với tham số và kết quả?" }
+  - { id: LLD-006, section: "Nội dung", text: "Mô hình dữ liệu đủ bảng, cột, kiểu, ràng buộc?" }
+  - { id: LLD-007, section: "Nội dung", text: "Mô hình dữ liệu khớp với cơ sở dữ liệu trong mã nguồn?" }
+  - { id: LLD-008, section: "Nội dung", text: "Nêu cách xử lý lỗi và giao dịch?" }
+  - { id: LLD-009, section: "Nội dung", text: "Nêu quy tắc nghiệp vụ và công thức tính?" }
+  - { id: LLD-010, section: "Nội dung", text: "Quy tắc nghiệp vụ khớp với mã nguồn?" }

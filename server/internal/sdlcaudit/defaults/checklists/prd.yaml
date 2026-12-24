@@ -1,0 +1,11 @@
+id: prd
+name: Mô tả sản phẩm
+items:
+  - { id: PRD-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: PRD-002, section: "Hình thức", text: "Có người phê duyệt?", auto: "approvals" }
+  - { id: PRD-003, section: "Nội dung", text: "Nêu đối tượng khách hàng và vấn đề cần giải quyết?" }
+  - { id: PRD-004, section: "Nội dung", text: "Liệt kê các tính năng chính?" }
+  - { id: PRD-005, section: "Nội dung", text: "Nêu điều kiện sử dụng và giới hạn của sản phẩm?" }
+  - { id: PRD-006, section: "Nội dung", text: "Nêu các gói hoặc phiên bản nếu có?" }
+  - { id: PRD-007, section: "Nội dung", text: "Mô tả khớp với yêu cầu người dùng?" }
+  - { id: PRD-008, section: "Nội dung", text: "Mô tả khớp với chức năng thật của sản phẩm?" }

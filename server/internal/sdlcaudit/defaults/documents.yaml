@@ -1,0 +1,103 @@
+version: 1
+documents:
+  - id: URD
+    name: Yêu cầu người dùng
+    match: ["(?i)\\burd\\b|yêu cầu người dùng|user requirement"]
+    required: true
+    sections: [Yêu cầu]
+    update_when: { major: always, minor: always }
+  - id: SRS
+    name: Đặc tả yêu cầu phần mềm
+    match: ["(?i)\\bsrs\\b|đặc tả yêu cầu|software requirement"]
+    required: true
+    sections: [Yêu cầu chức năng]
+    links_to: [URD]
+    update_when: { major: always, minor: always }
+  - id: PRD
+    name: Mô tả sản phẩm
+    match: ["(?i)\\bprd\\b|mô tả sản phẩm|product (requirement|description)"]
+    links_to: [URD]
+    update_when: { major: always, minor: always }
+  - id: SLA
+    name: Cam kết dịch vụ
+    match: ["(?i)\\bsla\\b|cam kết (chất lượng )?dịch vụ|service level"]
+    links_to: [SAD]
+    update_when: { major: always }
+  - id: SAD
+    name: Thiết kế tổng thể
+    match: ["(?i)\\bsad\\b|\\bhld\\b|thiết kế (tổng thể|kiến trúc)|architecture (document|design)"]
+    required: true
+    links_to: [SRS]
+    update_when: { major: always }
+  - id: LLD
+    name: Thiết kế chi tiết
+    match: ["(?i)\\blld\\b|thiết kế chi tiết|(low[- ]level|detailed) design"]
+    sections: [Data model, Error handling]
+    links_to: [SRS, SAD]
+    update_when: { major: always, minor: always }
+  - id: SIZING
+    name: Định cỡ hệ thống
+    match: ["(?i)\\bsizing\\b|định cỡ|capacity plan"]
+    links_to: [URD, SAD]
+    update_when: { major: always, minor: always }
+  - id: SECURITY
+    name: Hồ sơ an toàn thông tin
+    match: ["(?i)an toàn thông tin|hồ sơ cấp độ|security (plan|dossier)"]
+    links_to: [SAD]
+    update_when: { major: always }
+  - id: UIUX
+    name: Thiết kế giao diện
+    match: ["(?i)ui[-/ _]?ux|thiết kế giao diện|wireframe"]
+    links_to: [SRS]
+    update_when: { major: always, minor: always }
+  - id: RTM
+    name: Ma trận truy vết yêu cầu
+    match: ["(?i)\\brtm\\b|ma trận truy vết|traceability"]
+    links_to: [URD, SRS, TESTCASE]
+    update_when: { major: always, minor: always, patch: always }
+  - id: TESTPLAN
+    name: Kế hoạch kiểm thử
+    match: ["(?i)test[-_ ]?plan|kế hoạch kiểm thử"]
+    links_to: [SRS]
+    update_when: { major: always, minor: always }
+  - id: TESTCASE
+    name: Ca kiểm thử
+    match: ["(?i)test[-_ ]?cases?|ca kiểm thử|kịch bản kiểm thử chức năng"]
+    required: true
+    links_to: [SRS]
+    update_when: { major: always, minor: always, patch: always }
+  - id: TESTSCRIPT
+    name: Script kiểm thử
+    match: ["(?i)test[-_ ]?script|script kiểm thử"]
+    links_to: [TESTCASE]
+    update_when: { major: always, minor: always }
+  - id: PERF
+    name: Kịch bản và kết quả hiệu năng
+    match: ["(?i)performance|hiệu năng|load[-_ ]?test"]
+    sections: [Kịch bản]
+    links_to: [URD, SIZING]
+    update_when: { major: always, minor: always }
+  - id: PAGELOAD
+    name: Kết quả tải trang
+    match: ["(?i)tải trang|page[-_ ]?load|lighthouse"]
+    links_to: [PERF]
+    update_when: { major: always, minor: always }
+  - id: UM
+    name: Hướng dẫn sử dụng
+    match: ["(?i)\\bum\\b|\\bhdsd\\b|hướng dẫn sử dụng|user (manual|guide)"]
+    required: true
+    links_to: [SRS]
+    update_when: { major: always, minor: always }
+  - id: IG
+    name: Hướng dẫn cài đặt
+    match: ["(?i)\\big\\b|hướng dẫn cài đặt|install(ation)? guide"]
+    required: true
+    sections: [Cấu hình]
+    links_to: [SAD]
+    update_when: { major: always }
+  - id: OA
+    name: Hướng dẫn vận hành
+    match: ["(?i)\\boa\\b|hướng dẫn vận hành|operations? (guide|manual)"]
+    required: true
+    links_to: [SAD, IG]
+    update_when: { major: always }

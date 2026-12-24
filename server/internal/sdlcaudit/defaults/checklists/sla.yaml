@@ -1,0 +1,11 @@
+id: sla
+name: Cam kết dịch vụ
+items:
+  - { id: SLA-001, text: "Nêu tỷ lệ sẵn sàng?" }
+  - { id: SLA-002, text: "Nêu thời gian phản hồi và xử lý sự cố theo mức?" }
+  - { id: SLA-003, text: "Nêu cách đo từng chỉ tiêu?" }
+  - { id: SLA-004, text: "Cam kết khớp với phương án dự phòng trong thiết kế?" }
+  - { id: SLA-005, text: "Cam kết khớp với số đo hiệu năng?" }
+  - { id: SLA-006, text: "Nêu giờ hỗ trợ và kênh liên hệ?" }
+  - { id: SLA-007, text: "Nêu thời gian bảo trì định kỳ?" }
+  - { id: SLA-008, text: "Có chỉ tiêu phục hồi sau thảm họa?" }

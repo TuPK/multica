@@ -1,0 +1,11 @@
+id: sizing
+name: Định cỡ hệ thống
+items:
+  - { id: SIZING-001, text: "Nêu số người dùng, số người dùng đồng thời và khối lượng dữ liệu?" }
+  - { id: SIZING-002, text: "Số liệu đầu vào khớp với yêu cầu người dùng?" }
+  - { id: SIZING-003, text: "Có cách tính CPU, bộ nhớ, lưu trữ, băng thông?" }
+  - { id: SIZING-004, text: "Có dự phòng tăng trưởng?" }
+  - { id: SIZING-005, text: "Có đủ mọi thành phần trong thiết kế tổng thể?" }
+  - { id: SIZING-006, text: "Kết quả phù hợp với số đo khi thử tải?" }
+  - { id: SIZING-007, text: "Nêu cấu hình cho cả môi trường chính và dự phòng?" }
+  - { id: SIZING-008, text: "Phép tính đúng khi tính lại?" }

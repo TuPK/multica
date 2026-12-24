@@ -1,0 +1,11 @@
+id: devproc
+name: Quy trình phát triển
+items:
+  - { id: DEVPROC-001, text: "Có dựng sản phẩm tự động?" }
+  - { id: DEVPROC-002, text: "Có chạy kiểm thử đơn vị tự động?" }
+  - { id: DEVPROC-003, text: "Có quét chất lượng mã tự động?" }
+  - { id: DEVPROC-004, text: "Có quét lỗ hổng mã và thư viện?" }
+  - { id: DEVPROC-005, text: "Có triển khai tự động lên môi trường kiểm thử?" }
+  - { id: DEVPROC-006, text: "Có rà soát mã trước khi hợp nhất?" }
+  - { id: DEVPROC-007, text: "Số liệu khai khớp với báo cáo gốc?" }
+  - { id: DEVPROC-008, text: "Phiên bản được quét đúng là phiên bản kiểm định?" }

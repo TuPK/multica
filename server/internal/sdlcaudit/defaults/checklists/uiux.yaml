@@ -1,0 +1,22 @@
+id: uiux
+name: Đánh giá giao diện
+items:
+  - { id: UIUX-001, section: "Máy kiểm", text: "Chữ đủ tương phản với nền?", auto: "axe:color-contrast" }
+  - { id: UIUX-002, section: "Máy kiểm", text: "Mọi ô nhập có nhãn?", auto: "axe:label" }
+  - { id: UIUX-003, section: "Máy kiểm", text: "Mọi nút có tên đọc được?", auto: "axe:button-name" }
+  - { id: UIUX-004, section: "Máy kiểm", text: "Mọi ảnh có mô tả thay thế?", auto: "axe:image-alt" }
+  - { id: UIUX-005, section: "Máy kiểm", text: "Trang khai ngôn ngữ?", auto: "axe:html-has-lang" }
+  - { id: UIUX-006, section: "Máy kiểm", text: "Mọi điều khiển tới được bằng bàn phím?", auto: "dom:keyboard" }
+  - { id: UIUX-007, section: "Máy kiểm", text: "Không tràn ngang ở màn hình nhỏ?", auto: "dom:overflow" }
+  - { id: UIUX-008, section: "Máy kiểm", text: "Không có lỗi trong bảng điều khiển trình duyệt?", auto: "dom:console" }
+  - { id: UIUX-009, section: "Bố cục", text: "Tiêu đề nói đúng nội dung màn hình?" }
+  - { id: UIUX-010, section: "Bố cục", text: "Hành động chính nổi bật hơn hành động phụ?" }
+  - { id: UIUX-011, section: "Bố cục", text: "Các thành phần cùng loại trông giống nhau?" }
+  - { id: UIUX-012, section: "Bố cục", text: "Khoảng cách và căn lề nhất quán?" }
+  - { id: UIUX-013, section: "Phản hồi", text: "Có trạng thái đang tải?" }
+  - { id: UIUX-014, section: "Phản hồi", text: "Thông báo lỗi nói rõ nguyên nhân và cách sửa?" }
+  - { id: UIUX-015, section: "Phản hồi", text: "Có trạng thái khi không có dữ liệu?" }
+  - { id: UIUX-016, section: "Phản hồi", text: "Hành động khó hoàn tác có bước xác nhận?" }
+  - { id: UIUX-017, section: "Ngôn ngữ", text: "Từ ngữ nhất quán giữa các màn hình?" }
+  - { id: UIUX-018, section: "Ngôn ngữ", text: "Không có lỗi chính tả?" }
+  - { id: UIUX-019, section: "Ngôn ngữ", text: "Có đổi ngôn ngữ khi sản phẩm hỗ trợ nhiều ngôn ngữ?", per_system: true }

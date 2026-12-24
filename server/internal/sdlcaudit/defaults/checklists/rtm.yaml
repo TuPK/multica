@@ -1,0 +1,11 @@
+id: rtm
+name: Ma trận truy vết
+items:
+  - { id: RTM-001, text: "Mọi yêu cầu có mặt trong ma trận?", auto: "ids" }
+  - { id: RTM-002, text: "Mỗi yêu cầu nối tới đặc tả?" }
+  - { id: RTM-003, text: "Mỗi yêu cầu nối tới thiết kế?" }
+  - { id: RTM-004, text: "Mỗi yêu cầu nối tới ca kiểm thử?" }
+  - { id: RTM-005, text: "Mỗi yêu cầu nối tới hướng dẫn sử dụng?" }
+  - { id: RTM-006, text: "Không có dòng trỏ tới mã không tồn tại?" }
+  - { id: RTM-007, text: "Ma trận khớp với phiên bản đang kiểm định?" }
+  - { id: RTM-008, text: "Không còn dòng của yêu cầu đã bỏ?" }

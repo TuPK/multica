@@ -1,0 +1,12 @@
+id: um
+name: Hướng dẫn sử dụng
+items:
+  - { id: UM-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: UM-002, section: "Hình thức", text: "Không còn chữ mẫu?", auto: "placeholders" }
+  - { id: UM-003, section: "Nội dung", text: "Có hướng dẫn cho mọi chức năng?" }
+  - { id: UM-004, section: "Nội dung", text: "Có hướng dẫn theo từng vai trò?" }
+  - { id: UM-005, section: "Nội dung", text: "Các bước đủ chi tiết để người mới làm theo?" }
+  - { id: UM-006, section: "Nội dung", text: "Tên màn hình và nút đúng với sản phẩm?" }
+  - { id: UM-007, section: "Nội dung", text: "Không mô tả chức năng không có thật?" }
+  - { id: UM-008, section: "Nội dung", text: "Giải thích các thông báo lỗi thường gặp?" }
+  - { id: UM-009, section: "Nội dung", text: "Có thông tin hỗ trợ?" }

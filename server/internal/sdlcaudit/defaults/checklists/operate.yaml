@@ -1,0 +1,16 @@
+id: operate
+name: Vận hành
+items:
+  - { id: OPERATE-001, section: "I. Ứng dụng", text: "Có hướng dẫn khởi động và dừng?" }
+  - { id: OPERATE-002, section: "I. Ứng dụng", text: "Nêu vị trí và cách đọc nhật ký?" }
+  - { id: OPERATE-003, section: "I. Ứng dụng", text: "Có hướng dẫn xử lý sự cố thường gặp?" }
+  - { id: OPERATE-004, section: "I. Ứng dụng", text: "Nêu công việc định kỳ?" }
+  - { id: OPERATE-005, section: "II. Cơ sở dữ liệu", text: "Có lịch sao lưu?" }
+  - { id: OPERATE-006, section: "II. Cơ sở dữ liệu", text: "Có hướng dẫn phục hồi?" }
+  - { id: OPERATE-007, section: "II. Cơ sở dữ liệu", text: "Nêu cách theo dõi dung lượng và truy vấn chậm?" }
+  - { id: OPERATE-008, section: "III. Giám sát", text: "Liệt kê chỉ số cần giám sát?" }
+  - { id: OPERATE-009, section: "III. Giám sát", text: "Nêu ngưỡng cảnh báo và người nhận?" }
+  - { id: OPERATE-010, section: "III. Giám sát", text: "Có giám sát trạng thái dịch vụ?" }
+  - { id: OPERATE-011, section: "IV. Dự phòng", text: "Có quy trình chuyển đổi khi hỏng máy chủ?" }
+  - { id: OPERATE-012, section: "IV. Dự phòng", text: "Nêu thời gian phục hồi và lượng dữ liệu có thể mất?" }
+  - { id: OPERATE-013, section: "IV. Dự phòng", text: "Quy trình chuyển đổi đã được diễn tập?" }

@@ -1,0 +1,17 @@
+id: install
+name: Cài đặt
+items:
+  - { id: INSTALL-001, section: "I. Ứng dụng", text: "Nêu yêu cầu phần cứng, hệ điều hành, phần mềm nền?" }
+  - { id: INSTALL-002, section: "I. Ứng dụng", text: "Có các bước cài đặt theo thứ tự?" }
+  - { id: INSTALL-003, section: "I. Ứng dụng", text: "Liệt kê mọi khóa cấu hình và ý nghĩa?" }
+  - { id: INSTALL-004, section: "I. Ứng dụng", text: "Nêu cách kiểm tra sau khi cài?" }
+  - { id: INSTALL-005, section: "I. Ứng dụng", text: "Nêu cách quay lại phiên bản trước?" }
+  - { id: INSTALL-006, section: "I. Ứng dụng", text: "Không ghi mật khẩu thật trong tài liệu?" }
+  - { id: INSTALL-007, section: "II. Cơ sở dữ liệu", text: "Nêu phiên bản và tham số cơ sở dữ liệu?" }
+  - { id: INSTALL-008, section: "II. Cơ sở dữ liệu", text: "Có các bước khởi tạo và nâng cấp cấu trúc dữ liệu?" }
+  - { id: INSTALL-009, section: "II. Cơ sở dữ liệu", text: "Nêu tài khoản và quyền tối thiểu cần cấp?" }
+  - { id: INSTALL-010, section: "III. Mạng và an toàn", text: "Có mô hình mạng và danh sách cổng cần mở?" }
+  - { id: INSTALL-011, section: "III. Mạng và an toàn", text: "Hệ thống có dùng cân bằng tải không?", expect: mentioned }
+  - { id: INSTALL-012, section: "III. Mạng và an toàn", text: "Có nêu cấu hình cân bằng tải?", when_answer: { INSTALL-011: "yes" } }
+  - { id: INSTALL-013, section: "III. Mạng và an toàn", text: "Kết nối ra ngoài được mã hóa?" }
+  - { id: INSTALL-014, section: "III. Mạng và an toàn", text: "Nêu cách giới hạn truy cập quản trị?" }

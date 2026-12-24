@@ -1,0 +1,13 @@
+id: appraisal
+name: Thẩm định hồ sơ
+items:
+  - { id: APPRAISAL-001, text: "Bộ hồ sơ có đủ các loại tài liệu bắt buộc?" }
+  - { id: APPRAISAL-002, text: "Mỗi loại tài liệu chỉ có một bản hiện hành?" }
+  - { id: APPRAISAL-003, text: "Tên và mã sản phẩm thống nhất giữa các tài liệu?", auto: "name_version" }
+  - { id: APPRAISAL-004, text: "Mọi tài liệu có trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: APPRAISAL-005, text: "Mọi tài liệu có lịch sử thay đổi?", auto: "history" }
+  - { id: APPRAISAL-006, text: "Mọi tài liệu có người phê duyệt?", auto: "approvals" }
+  - { id: APPRAISAL-007, text: "Không còn chữ mẫu chưa thay trong tài liệu?", auto: "placeholders" }
+  - { id: APPRAISAL-008, text: "Tài liệu cần cập nhật ở phiên bản này đều đã cập nhật?" }
+  - { id: APPRAISAL-009, text: "Báo cáo kiểm thử chức năng có kết luận rõ ràng?" }
+  - { id: APPRAISAL-010, text: "Báo cáo hiệu năng có số liệu và kết luận rõ ràng?" }

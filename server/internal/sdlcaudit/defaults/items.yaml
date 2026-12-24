@@ -1,0 +1,196 @@
+version: 1
+items:
+  - id: CODE
+    name: Mã nguồn so với tài liệu
+    kind: document
+    area: code
+    required: true
+    criteria: [COD-1, COD-2, COD-3, COD-4, COD-5, COD-6, OPS-1, OPS-2]
+  - id: APPRAISAL
+    name: Thẩm định hồ sơ
+    kind: document
+    area: docs
+    required: true
+    criteria: [DOC-1, DOC-2, DOC-3, DOC-4, DOC-5]
+    checklists: [appraisal]
+  - id: URD
+    name: Yêu cầu người dùng
+    kind: document
+    area: docs
+    required: true
+    doc_types: [URD]
+    checklists: [urd]
+  - id: SRS
+    name: Đặc tả yêu cầu
+    kind: document
+    area: docs
+    required: true
+    doc_types: [SRS]
+    checklists: [srs]
+  - id: PRD
+    name: Mô tả sản phẩm
+    kind: document
+    area: docs
+    doc_types: [PRD]
+    checklists: [prd]
+  - id: SAD
+    name: Thiết kế tổng thể
+    kind: document
+    area: docs
+    required: true
+    doc_types: [SAD]
+    checklists: [sad]
+  - id: LLD
+    name: Thiết kế chi tiết
+    kind: document
+    area: docs
+    doc_types: [LLD]
+    checklists: [lld]
+  - id: UM
+    name: Hướng dẫn sử dụng
+    kind: document
+    area: docs
+    required: true
+    doc_types: [UM]
+    checklists: [um]
+  - id: RTM
+    name: Ma trận truy vết
+    kind: document
+    area: trace
+    required: true
+    doc_types: [RTM]
+    checklists: [rtm]
+    criteria: [TRC-1, TRC-2, TRC-3, TRC-4]
+  - id: SIZING
+    name: Định cỡ hệ thống
+    kind: document
+    area: ops
+    doc_types: [SIZING]
+    checklists: [sizing]
+    criteria: [OPS-3]
+  - id: OPS-APP
+    name: Cài đặt và vận hành ứng dụng
+    kind: document
+    area: ops
+    required: true
+    inherit: true
+    doc_types: [IG, OA]
+    checklists: ["install#I", "operate#I"]
+  - id: OPS-DB
+    name: Cài đặt và vận hành CSDL
+    kind: document
+    area: ops
+    inherit: true
+    doc_types: [IG, OA]
+    checklists: ["install#II", "operate#II"]
+  - id: OPS-NET
+    name: Mạng và an toàn hạ tầng
+    kind: document
+    area: ops
+    inherit: true
+    doc_types: [IG, OA]
+    checklists: ["install#III"]
+  - id: OPS-MON
+    name: Tài liệu giám sát
+    kind: document
+    area: ops
+    inherit: true
+    doc_types: [IG, OA]
+    checklists: ["operate#III"]
+  - id: OPS-HA
+    name: Dự phòng và chuyển đổi
+    kind: document
+    area: ops
+    inherit: true
+    doc_types: [IG, OA]
+    checklists: ["operate#IV"]
+  - id: SLA
+    name: Cam kết dịch vụ
+    kind: document
+    area: ops
+    doc_types: [SLA]
+    checklists: [sla]
+  - id: FUNC-SCRIPT
+    name: Kịch bản và script chức năng
+    kind: document
+    area: test
+    required: true
+    doc_types: [TESTCASE]
+    checklists: [testcase]
+    criteria: [TST-1]
+  - id: FUNC
+    name: Chức năng
+    kind: execution
+    area: test
+    required: true
+    criteria: [TST-2, TST-3, TST-4, TST-5]
+    metrics: ["automation."]
+  - id: UIUX
+    name: Giao diện và trải nghiệm
+    kind: execution
+    area: test
+    checklists: [uiux]
+  - id: PERF-SCRIPT
+    name: Kịch bản và script hiệu năng
+    kind: document
+    area: perf
+    doc_types: [PERF]
+    checklists: [perf-script]
+    criteria: [PRF-1]
+  - id: PAGE
+    name: Hiệu năng giao diện web
+    kind: execution
+    area: perf
+    inherit: true
+    criteria: [PRF-3]
+    metrics: ["page."]
+  - id: PERF
+    name: Hiệu năng hệ thống
+    kind: execution
+    area: perf
+    inherit: true
+    criteria: [PRF-2]
+    metrics: ["load.", "server."]
+  - id: DEVPROC
+    name: Quy trình phát triển và chất lượng mã
+    kind: supplied
+    area: ops
+    checklists: [devproc]
+    criteria: [OPS-4]
+    metrics: ["quality.", "security_scan."]
+  - id: PENTEST
+    name: Kiểm thử xâm nhập
+    kind: supplied
+    area: ops
+    inherit: true
+    confidential: true
+    metrics: ["pentest."]
+  - id: OS
+    name: Cấu hình hệ điều hành
+    kind: supplied
+    area: ops
+    inherit: true
+    confidential: true
+    metrics: ["os."]
+  - id: LEVEL
+    name: Hồ sơ cấp độ an toàn
+    kind: supplied
+    area: ops
+    confidential: true
+    doc_types: [SECURITY]
+    metrics: ["level."]
+  - id: ALERT
+    name: Cảnh báo giám sát
+    kind: supplied
+    area: ops
+    metrics: ["alert."]
+  - id: APM
+    name: Giám sát ứng dụng
+    kind: supplied
+    area: ops
+    metrics: ["apm."]
+  - id: BACKUP
+    name: Sao lưu và phục hồi
+    kind: supplied
+    area: ops
+    metrics: ["backup."]

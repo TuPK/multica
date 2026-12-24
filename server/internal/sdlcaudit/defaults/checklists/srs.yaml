@@ -1,0 +1,17 @@
+id: srs
+name: Đặc tả yêu cầu phần mềm
+items:
+  - { id: SRS-001, section: "Hình thức", text: "Trang bìa đủ tên, phiên bản, ngày?", auto: "cover" }
+  - { id: SRS-002, section: "Hình thức", text: "Có lịch sử thay đổi?", auto: "history" }
+  - { id: SRS-003, section: "Hình thức", text: "Có người phê duyệt?", auto: "approvals" }
+  - { id: SRS-004, section: "Hình thức", text: "Đủ các mục bắt buộc?", auto: "sections" }
+  - { id: SRS-005, section: "Hình thức", text: "Không còn chữ mẫu?", auto: "placeholders" }
+  - { id: SRS-006, section: "Nội dung", text: "Mọi yêu cầu người dùng có mặt trong đặc tả?", auto: "ids" }
+  - { id: SRS-007, section: "Nội dung", text: "Mỗi chức năng có đầu vào, xử lý, đầu ra?" }
+  - { id: SRS-008, section: "Nội dung", text: "Mỗi chức năng có điều kiện lỗi và cách phản hồi?" }
+  - { id: SRS-009, section: "Nội dung", text: "Mô tả đủ vai trò và quyền của từng vai trò?" }
+  - { id: SRS-010, section: "Nội dung", text: "Liệt kê đủ giao diện lập trình và mã lỗi?" }
+  - { id: SRS-011, section: "Nội dung", text: "Mô tả ràng buộc dữ liệu đầu vào?" }
+  - { id: SRS-012, section: "Nội dung", text: "Yêu cầu phi chức năng có con số cụ thể?" }
+  - { id: SRS-013, section: "Nội dung", text: "Nội dung khớp với tài liệu yêu cầu người dùng?" }
+  - { id: SRS-014, section: "Nội dung", text: "Nội dung khớp với chức năng đang có trong mã nguồn?" }
