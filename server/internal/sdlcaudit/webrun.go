@@ -182,15 +182,8 @@ func readScripts(dir string, hosts []string) (map[string]string, error) {
 		if !hasExt(p, ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts") {
 			return nil
 		}
-		for _, m := range scriptImport.FindAllStringSubmatch(out[rel], -1) {
-			if m[1] != "audit-web" && !strings.HasPrefix(m[1], "./") && !strings.HasPrefix(m[1], "../") {
-				return fmt.Errorf("%s imports %q; a script may import only \"audit-web\" and its own files", rel, m[1])
-			}
-		}
-		for _, m := range scriptURL.FindAllString(out[rel], -1) {
-			if u, err := url.Parse(m); err != nil || !slices.Contains(hosts, strings.ToLower(u.Host)) {
-				return fmt.Errorf("%s calls %s, which is not an allowed host; use a path such as page.goto(\"/orders\")", rel, m)
-			}
+		if err := checkScript(rel, out[rel], hosts); err != nil {
+			return err
 		}
 		if specFileName.MatchString(rel) {
 			specs++
@@ -204,6 +197,20 @@ func readScripts(dir string, hosts []string) (map[string]string, error) {
 		err = fmt.Errorf("%s has no script named *.spec.mjs", dir)
 	}
 	return out, err
+}
+
+func checkScript(name, text string, hosts []string) error {
+	for _, m := range scriptImport.FindAllStringSubmatch(text, -1) {
+		if m[1] != "audit-web" && !strings.HasPrefix(m[1], "./") && !strings.HasPrefix(m[1], "../") {
+			return fmt.Errorf("%s imports %q; a script may import only \"audit-web\" and its own files", name, m[1])
+		}
+	}
+	for _, m := range scriptURL.FindAllString(text, -1) {
+		if u, err := url.Parse(m); err != nil || !slices.Contains(hosts, strings.ToLower(u.Host)) {
+			return fmt.Errorf("%s calls %s, which is not an allowed host; use a path such as page.goto(\"/orders\")", name, m)
+		}
+	}
+	return nil
 }
 
 // linkScripts finds the case each script runs by the start of its title.
@@ -660,7 +667,9 @@ func (j *Job) hide(s string) string {
 
 // scrub takes the password of the test account out of every file of the run. A trace that
 // holds it is removed, because it cannot be changed; the paths of such files are returned.
-func (j *Job) scrub() (map[string]bool, error) {
+func (j *Job) scrub() (map[string]bool, error) { return j.scrubIn(j.Dir) }
+
+func (j *Job) scrubIn(dir string) (map[string]bool, error) {
 	gone := map[string]bool{}
 	secrets := j.secrets()
 	if len(secrets) == 0 {
@@ -669,7 +678,7 @@ func (j *Job) scrub() (map[string]bool, error) {
 	holds := func(raw []byte) bool {
 		return slices.ContainsFunc(secrets, func(v string) bool { return bytes.Contains(raw, []byte(v)) })
 	}
-	err := filepath.WalkDir(j.Dir, func(p string, e fs.DirEntry, err error) error {
+	err := filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || !e.Type().IsRegular() || e.Name() == aliveFile {
 			return err
 		}
@@ -693,7 +702,7 @@ func (j *Job) scrub() (map[string]bool, error) {
 					return err
 				}
 				if holds(body) {
-					rel, _ := filepath.Rel(j.Dir, p)
+					rel, _ := filepath.Rel(dir, p)
 					gone[filepath.ToSlash(rel)] = true
 					return os.Remove(p)
 				}

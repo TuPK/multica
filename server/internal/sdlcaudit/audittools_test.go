@@ -130,3 +130,48 @@ func TestWebOnTheDemoProject(t *testing.T) {
 		}
 	}
 }
+
+func TestCaptureOnTheDemoProject(t *testing.T) {
+	r, home := demoApp(t, "v2")
+	hang := []ScreenState{{Name: "loading", Steps: []string{"hang **/orders"}}, {Name: "gone", Steps: []string{"click #nothing"}}}
+	plan, err := r.StartCapture(t.Context(), []Screen{
+		{ID: "orders", Title: "Orders", Path: "/ui/orders", States: hang}, screen("search", "/ui/search"), screen("missing", "/ui/nothing"),
+		{ID: "login", Title: "Login", Path: "/", Role: "anonymous", States: []ScreenState{{Name: "typed", Steps: []string{"fill [name=username] = demo-pass", "fill [name=password] = demo-pass"}}}},
+	}, WebOptions{Home: home})
+	if err != nil || len(plan.Problems) > 0 {
+		t.Fatal(plan, err)
+	}
+	res, err := WaitRun(r, plan.Run.ID, 2*time.Minute)
+	if err != nil || res.Status != RunDone {
+		t.Fatal(res, err)
+	}
+	for key, want := range map[[2]string]string{
+		{"axe:color-contrast", "orders"}: "no", {"dom:unreachable", "orders"}: "yes", {"dom:unreachable", "search"}: "no", {"axe:label", "search"}: "yes", {"dom:title", ""}: "yes",
+	} {
+		a, _ := auto(t, r, key[0], key[1])
+		t.Logf("%v %s %s", key, a.Value, a.Reason)
+		if a.Value != want {
+			t.Errorf("%v: %q, want %q", key, a.Value, want)
+		}
+	}
+	list, err := r.Screens()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range list {
+		t.Logf("%s %s %s %v %v", s.ID, s.Status, s.Reason, s.Shots, s.States)
+		if s.ID == "missing" && s.Status != CaseBlocked || s.ID == "orders" && (len(s.Shots) != 4 || s.States[1].Status != CaseNotRun) {
+			t.Errorf("%+v", s)
+		}
+		for _, shot := range s.Shots {
+			if _, err := os.Stat(r.path("screens", shot.File)); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	if dir := os.Getenv("AUDIT_KEEP"); dir != "" {
+		if err := copyAll(r.path("screens"), dir); err != nil {
+			t.Error(err)
+		}
+	}
+}

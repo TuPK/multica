@@ -145,6 +145,9 @@ func (r *Run) caseResults() (map[string]CaseResult, error) {
 	runs, err := r.runResults()
 	out := map[string]CaseResult{}
 	for _, run := range runs {
+		if run.Kind == "capture" { // its cases are screens
+			continue
+		}
 		for _, c := range run.Cases {
 			out[c.ID] = newer(out[c.ID], c)
 		}

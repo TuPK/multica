@@ -147,7 +147,9 @@ func (r *Run) Subjects(checklist string) ([]string, error) {
 				return nil, err
 			}
 			for _, f := range files {
-				seen[strings.TrimSuffix(filepath.Base(f), ".json")] = true
+				if filepath.Base(f) != excludedFile {
+					seen[strings.TrimSuffix(filepath.Base(f), ".json")] = true
+				}
 			}
 		}
 		stored, err := r.storedAnswers()

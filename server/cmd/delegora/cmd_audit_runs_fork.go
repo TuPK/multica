@@ -162,8 +162,60 @@ Prints the id of the run; follow it with ` + "`delegora audit run wait <id>`" + 
 	RunE: runAuditWebRun,
 }
 
+var auditWebCaptureCmd = &cobra.Command{
+	Use:   "capture <screens.yaml>",
+	Short: "Photograph and measure the screens for the interface review, in the background",
+	Long: `The file is a list of screens; the first 30 are captured, those of main functions first:
+
+  - id: orders
+    title: Order list
+    path: /ui/orders
+    main: true
+    role: ""                       # anonymous: without signing in
+    states:                        # optional; other things the screen can show
+      - { name: loading, steps: ["hang **/orders"] }
+      - { name: error, steps: ["fail **/orders"] }
+
+` + sdlcaudit.StepHelp + `
+"fail <url pattern>" and "hang <url pattern>" make requests of the page fail or never answer.
+
+The results are in screens/: <id>.json, <id>-1440.png, <id>-1024.png, <id>-390.png and <id>-<state>.png.
+--scripts is the folder of the web tests when it holds a login.mjs.`,
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		var list []sdlcaudit.Screen
+		if err := readYAML(args[0], &list); err != nil {
+			return err
+		}
+		o, err := webOptions(cmd)
+		if err != nil {
+			return err
+		}
+		plan, err := run.StartCapture(cmd.Context(), list, o)
+		if err != nil {
+			return err
+		}
+		return printAudit(cmd, plan, plan.Problems)
+	},
+}
+
+func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
+	o.Scripts, _ = cmd.Flags().GetString("scripts")
+	o.BaseURL, _ = cmd.Flags().GetString("base-url")
+	o.Again, _ = cmd.Flags().GetBool("again")
+	o.MaxDuration, _ = cmd.Flags().GetDuration("max")
+	o.Home, err = os.UserHomeDir()
+	return o, err
+}
+
 func init() {
-	auditWebCmd.AddCommand(auditWebCheckCmd, auditWebRunCmd)
+	auditWebCmd.AddCommand(auditWebCheckCmd, auditWebRunCmd, auditWebCaptureCmd)
+	auditWebCaptureCmd.Flags().String("scripts", "", "Folder with login.mjs")
+	runFlags(auditWebCaptureCmd, 20*time.Minute)
 	auditCmd.AddCommand(auditWebCmd)
 	auditWebCheckCmd.Flags().String("functions", "", "YAML file with the main functions")
 	auditWebRunCmd.Flags().String("scripts", "", "Folder with the scripts (required)")
@@ -274,14 +326,11 @@ func runAuditWebRun(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	var o sdlcaudit.WebOptions
-	if o.Scripts, err = requiredFlag(cmd, "scripts"); err != nil {
+	if _, err := requiredFlag(cmd, "scripts"); err != nil {
 		return err
 	}
-	o.BaseURL, _ = cmd.Flags().GetString("base-url")
-	o.Again, _ = cmd.Flags().GetBool("again")
-	o.MaxDuration, _ = cmd.Flags().GetDuration("max")
-	if o.Home, err = os.UserHomeDir(); err != nil {
+	o, err := webOptions(cmd)
+	if err != nil {
 		return err
 	}
 	res, err := run.StartWeb(cmd.Context(), o)

@@ -1,6 +1,7 @@
 package sdlcaudit
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -440,4 +441,22 @@ func (r *Run) ExcludeFile(id, file, reason string) ([]Exclusion, error) {
 	list = slices.DeleteFunc(list, func(e Exclusion) bool { return e.File == filepath.ToSlash(local) })
 	list = append(list, Exclusion{File: filepath.ToSlash(local), Reason: reason})
 	return list, writeJSON(at, list)
+}
+
+// lineWriter hands over whole lines of a tool's output.
+type lineWriter struct {
+	line func([]byte)
+	rest []byte
+}
+
+func (w *lineWriter) Write(b []byte) (int, error) {
+	w.rest = append(w.rest, b...)
+	for {
+		i := bytes.IndexByte(w.rest, '\n')
+		if i < 0 {
+			return len(b), nil
+		}
+		w.line(w.rest[:i])
+		w.rest = w.rest[i+1:]
+	}
 }
