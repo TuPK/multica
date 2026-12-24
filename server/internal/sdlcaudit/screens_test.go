@@ -3,7 +3,9 @@
 package sdlcaudit
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -184,5 +186,18 @@ func TestCaptureWaitsForTheEnvironmentLock(t *testing.T) {
 	waited(t, r, plan.Run.ID)
 	if calls, _ := filepath.Glob(r.path("runs", plan.Run.ID, outputFile)); len(calls) != 1 {
 		t.Error("the capture never started")
+	}
+}
+
+func TestPictureOfAScreenIsEvidence(t *testing.T) {
+	r := auditRun(t)
+	if err := errors.Join(writeJSON(r.path("runs", "capture-1", "result.json"), RunResult{ID: "capture-1", Kind: "capture", Cases: []CaseResult{{ID: "orders"}}}),
+		os.MkdirAll(r.path("screens"), 0o755), os.WriteFile(r.path("screens", "orders-error.png"), []byte("x"), 0o644)); err != nil {
+		t.Fatal(err)
+	}
+	for file, ok := range map[string]bool{"orders-error.png": true, "orders-loading.png": false} {
+		if err := r.runHolds(Evidence{Type: "run", RunID: "capture-1", CaseID: "orders", Path: file}); (err == nil) != ok {
+			t.Errorf("%s: %v", file, err)
+		}
 	}
 }

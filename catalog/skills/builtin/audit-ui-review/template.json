@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "kind": "skill",
+  "id": "audit-ui-review",
+  "version": "1.0.0",
+  "sets": [
+    "sdlc_audit"
+  ],
+  "source": {
+    "type": "authored"
+  }
+}

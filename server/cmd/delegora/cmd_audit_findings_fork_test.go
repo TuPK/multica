@@ -38,6 +38,11 @@ func TestAuditFindingBatch(t *testing.T) {
 		t.Errorf("%d %v", code, err)
 	}
 	mustAudit(t, nil, "gate", "reject", "CODE-001", "--dir", dir, "--area", "code", "--reason", "x")
+	var own struct{ Criteria []sdlcaudit.CriterionState }
+	mustAudit(t, &own, "criteria", "list", "--dir", dir, "--area", "code")
+	if len(own.Criteria) == 0 || own.Criteria[0].PassWhen == "" || len(own.Criteria[0].Findings) != 1 {
+		t.Errorf("%+v", own)
+	}
 	mustAudit(t, nil, "gate", "accept", "--dir", dir, "--area", "code")
 	mustAudit(t, nil, "finding", "withdraw", "CODE-001", "--dir", dir, "--area", "code", "--reason", "x")
 	if out := mustAudit(t, nil, "finding", "list", "--dir", dir, "--area", "code"); !strings.Contains(out, `"withdrawn"`) {

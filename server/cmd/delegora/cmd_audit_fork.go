@@ -53,6 +53,24 @@ var auditCriteriaCheckCmd = &cobra.Command{
 	RunE:  runAuditCriteriaCheck,
 }
 
+var auditCriteriaListCmd = &cobra.Command{
+	Use:   "list",
+	Short: "Print the criteria of an area with what was concluded about each",
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		area, _ := cmd.Flags().GetString("area")
+		list, err := run.CriteriaOf(sdlcaudit.Area(area))
+		if err != nil {
+			return err
+		}
+		return printAudit(cmd, map[string]any{"criteria": list}, nil)
+	},
+}
+
 var auditIngestCmd = &cobra.Command{
 	Use:   "ingest",
 	Short: "Classify the dossier and print the state of every document",
@@ -106,7 +124,8 @@ var auditRestoreCmd = &cobra.Command{
 }
 
 func init() {
-	auditCriteriaCmd.AddCommand(auditCriteriaCheckCmd)
+	auditCriteriaCmd.AddCommand(auditCriteriaCheckCmd, auditCriteriaListCmd)
+	auditCriteriaListCmd.Flags().String("area", "", "code, docs, trace, test, perf or ops")
 	auditCmd.PersistentFlags().String("dir", ".audit", "The audit directory")
 	auditCmd.AddCommand(auditInitCmd, auditCriteriaCmd, auditIngestCmd, auditInventoryCmd, auditDiffCmd, auditTraceCmd, auditSearchCmd, auditBundleCmd, auditRestoreCmd)
 

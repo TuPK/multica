@@ -4,7 +4,8 @@
   "id": "automation-policy",
   "version": "1.0.0",
   "sets": [
-    "planning"
+    "planning",
+    "sdlc_audit"
   ],
   "source": {
     "type": "authored"

@@ -222,7 +222,11 @@ func (r *Run) runHolds(e Evidence) error {
 		return fmt.Errorf("run %s has no case %s", e.RunID, e.CaseID)
 	}
 	if e.Path != "" {
-		if _, err := os.Stat(r.path("runs", e.RunID, filepath.FromSlash(path.Clean("/"+e.Path)))); err != nil {
+		file := r.path("runs", e.RunID, filepath.FromSlash(path.Clean("/"+e.Path)))
+		if res.Kind == "capture" { // its pictures are kept in one folder, whichever run took them
+			file = r.path("screens", filepath.Base(e.Path))
+		}
+		if _, err := os.Stat(file); err != nil {
 			return fmt.Errorf("run %s has no file %s", e.RunID, e.Path)
 		}
 	}

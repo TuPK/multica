@@ -264,6 +264,52 @@ func (r *Run) Checks() ([]Check, error) {
 	return out, nil
 }
 
+// CriterionState is a criterion with what was concluded about it so far.
+type CriterionState struct {
+	Criterion
+	Checks   []Check  `json:"checks"`
+	Findings []string `json:"findings"`           // ids of those that count
+	Rejected string   `json:"rejected,omitempty"` // why the evidence gate did not accept the check
+}
+
+// CriteriaOf lists the criteria of an area, or all without one.
+func (r *Run) CriteriaOf(area Area) ([]CriterionState, error) {
+	if area != "" && !slices.Contains(Areas, area) {
+		return nil, fmt.Errorf("unknown area %q", area)
+	}
+	checks, err := r.Checks()
+	if err != nil {
+		return nil, err
+	}
+	findings, err := r.Findings()
+	if err != nil {
+		return nil, err
+	}
+	rejected, err := r.Rejected()
+	if err != nil {
+		return nil, err
+	}
+	out := []CriterionState{}
+	for _, k := range r.Criteria.Criteria {
+		if area != "" && k.Area != area {
+			continue
+		}
+		s := CriterionState{Criterion: k, Checks: []Check{}, Findings: []string{}, Rejected: rejected[k.ID]}
+		for _, c := range checks {
+			if c.Criterion == k.ID {
+				s.Checks = append(s.Checks, c)
+			}
+		}
+		for _, f := range findings {
+			if f.Criterion == k.ID && f.Status != "withdrawn" {
+				s.Findings = append(s.Findings, f.ID)
+			}
+		}
+		out = append(out, s)
+	}
+	return out, nil
+}
+
 // GateEntry is one decision of the evidence gate about a finding id, a criterion or an answer.
 type GateEntry struct {
 	Ref      string `json:"ref"`
