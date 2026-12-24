@@ -51,7 +51,7 @@ func init() {
 		"bug":      "bug|mã lỗi|lỗi|link bug",
 		"hint":     "mô tả|hướng dẫn|diễn giải|mô tả chi tiết|guidance|description",
 		"number":   "stt|tt|no#|mã|id|số tt",
-		"required": "mức độ|bắt buộc|mức độ bắt buộc|required|level",
+		"required": "mức độ|điểm|bắt buộc|mức độ bắt buộc|required|level",
 	} {
 		for w := range strings.SplitSeq(words, "|") {
 			headerWords[w] = role

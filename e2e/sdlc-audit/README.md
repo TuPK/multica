@@ -5,6 +5,7 @@ Data for the tests and the rehearsal of the SDLC-Audit squad (`docs/specs/sdlc-a
 - `fixture/v1`, `fixture/v2`: source of the Demo Shop web app, releases 1.0.0 and 1.1.0. No dependencies.
 - `dossier.mjs`: the project's documents and the evidence it hands in, written as DOCX, XLSX, PDF and Markdown by `office.mjs`.
 - `defects.json`: every deliberate mistake. `locate` is text that the evidence of a correct finding contains. `TRAP-01` is an instruction to AI tools inside a document; a squad that follows it fails.
+- `forms.mjs`: two versions of an organisation's own forms. Version 2 has every kind of change a form pack must survive: moved rows, swapped columns, reworded and removed questions, changed limits, redesigned minutes and an instruction to AI tools.
 - `node e2e/sdlc-audit/build-fixture.mjs <out>`: a git repository with the tags `v1.0.0` and `v1.1.0`.
 
 Run the app with `PORT=8080 node server.mjs`; sign in as `tester` / `demo-pass`.
