@@ -29,7 +29,8 @@ type Config struct {
 	// BaseURL is how the backend reaches WeKnora, without a path, for example
 	// "http://knowledge-app:8080".
 	BaseURL string
-	// PublicURL is how agents reach WeKnora for MCP. Defaults to BaseURL.
+	// PublicURL is how agents' daemons reach WeKnora for MCP. Required: a default
+	// would hand agents BaseURL, an internal address they cannot resolve.
 	PublicURL string
 	// Email and Password are the service account that provisions tenants.
 	Email    string
@@ -68,11 +69,12 @@ func New(cfg Config) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("knowledge: base url: %w", err)
 	}
-	pub := base
-	if strings.TrimSpace(cfg.PublicURL) != "" {
-		if pub, err = parseBase(cfg.PublicURL); err != nil {
-			return nil, fmt.Errorf("knowledge: public url: %w", err)
-		}
+	if strings.TrimSpace(cfg.PublicURL) == "" {
+		return nil, errors.New("knowledge: public url is required: agents' daemons must be able to reach it")
+	}
+	pub, err := parseBase(cfg.PublicURL)
+	if err != nil {
+		return nil, fmt.Errorf("knowledge: public url: %w", err)
 	}
 	if cfg.Timeout <= 0 {
 		cfg.Timeout = defaultTimeout

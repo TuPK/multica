@@ -420,6 +420,35 @@ func (s *KnowledgeService) workspaceVisibleKBIDs(ctx context.Context, workspaceI
 
 // libraryConfig is the MCP library entry for the endpoint: the remote shape
 // every runtime already understands, with the token as a bearer header.
+// refreshLibraryURL rewrites an existing library entry whose URL is no longer the
+// one agents should use, such as an entry written before KNOWLEDGE_PUBLIC_URL was
+// set. The new config needs the endpoint token, which WeKnora shows only when an
+// endpoint is created or rotated, so the token is rotated as well.
+func (s *KnowledgeService) refreshLibraryURL(ctx context.Context, workspaceID, entryID pgtype.UUID, name string, ws knowledge.Workspace, endpoint knowledge.MCPEndpoint) error {
+	if s.McpLibrary == nil {
+		return errors.New("mcp library entry writer is not configured")
+	}
+	current, err := s.McpLibrary.McpLibraryEntryURL(ctx, workspaceID, name)
+	if err != nil {
+		return fmt.Errorf("read mcp library entry: %w", err)
+	}
+	if current == s.Client.MCPURL(endpoint.ID) {
+		return nil
+	}
+	rotated, err := ws.RotateMCPEndpointToken(ctx, endpoint.ID)
+	if err != nil {
+		return fmt.Errorf("rotate mcp endpoint token: %w", err)
+	}
+	cfg, err := s.libraryConfig(endpoint.ID, rotated.Token)
+	if err != nil {
+		return fmt.Errorf("encode mcp library entry: %w", err)
+	}
+	if err := s.McpLibrary.ReplaceMcpLibraryConfig(ctx, workspaceID, entryID, cfg); err != nil {
+		return fmt.Errorf("replace mcp library entry: %w", err)
+	}
+	return nil
+}
+
 func (s *KnowledgeService) libraryConfig(endpointID, token string) ([]byte, error) {
 	return json.Marshal(map[string]any{
 		"type":    "http",
@@ -507,6 +536,9 @@ func (s *KnowledgeService) ensureReadEndpoint(ctx context.Context, workspaceID, 
 		}
 	}
 	if haveEntry {
+		if err := s.refreshLibraryURL(ctx, workspaceID, entry.ID, name, ws, *endpoint); err != nil {
+			return pgtype.UUID{}, err
+		}
 		return entry.ID, nil
 	}
 
@@ -537,6 +569,10 @@ func (s *KnowledgeService) ensureReadEndpoint(ctx context.Context, workspaceID, 
 // workspace MCP configs; the service never writes the column itself.
 type McpLibraryWriter interface {
 	CreateMcpLibraryEntry(ctx context.Context, workspaceID, actorID pgtype.UUID, name string, config []byte) (pgtype.UUID, error)
+	// McpLibraryEntryURL returns the endpoint URL the named entry holds.
+	McpLibraryEntryURL(ctx context.Context, workspaceID pgtype.UUID, name string) (string, error)
+	// ReplaceMcpLibraryConfig rewrites an entry's config, sealed like CreateMcpLibraryEntry.
+	ReplaceMcpLibraryConfig(ctx context.Context, workspaceID, serverID pgtype.UUID, config []byte) error
 }
 
 // assignToLiveAgents binds the library entry to every live agent. It follows

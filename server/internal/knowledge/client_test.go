@@ -163,16 +163,16 @@ func TestNewValidatesURLs(t *testing.T) {
 	if _, err := New(Config{BaseURL: "http://a", PublicURL: "nope"}); err == nil {
 		t.Error("invalid public url accepted")
 	}
+	// Without a public URL agents would get the internal base URL, so it is refused.
+	if _, err := New(Config{BaseURL: "http://knowledge-app:8080"}); err == nil {
+		t.Error("missing public url accepted")
+	}
 }
 
 func TestMCPURLUsesPublicBase(t *testing.T) {
 	c, _ := New(Config{BaseURL: "http://knowledge-app:8080", PublicURL: "https://knowledge.example.com/"})
 	if got, want := c.MCPURL("abc"), "https://knowledge.example.com/mcp/abc"; got != want {
 		t.Fatalf("MCPURL = %q, want %q", got, want)
-	}
-	c, _ = New(Config{BaseURL: "http://knowledge-app:8080/"})
-	if got, want := c.MCPURL("abc"), "http://knowledge-app:8080/mcp/abc"; got != want {
-		t.Fatalf("MCPURL without public url = %q, want %q", got, want)
 	}
 }
 
@@ -757,7 +757,7 @@ func TestSlowSidecarIsErrUnavailable(t *testing.T) {
 	}))
 	defer slow.Close()
 	defer close(release)
-	c, err := New(Config{BaseURL: slow.URL, Timeout: 30 * time.Millisecond})
+	c, err := New(Config{BaseURL: slow.URL, PublicURL: slow.URL, Timeout: 30 * time.Millisecond})
 	if err != nil {
 		t.Fatal(err)
 	}

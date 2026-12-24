@@ -43,7 +43,7 @@ func TestLiveWeKnora(t *testing.T) {
 		t.Fatalf("EMBEDDING_DIMENSION: %v", err)
 	}
 
-	c, err := New(Config{BaseURL: base, Email: email, Password: password})
+	c, err := New(Config{BaseURL: base, PublicURL: base, Email: email, Password: password})
 	if err != nil {
 		t.Fatal(err)
 	}

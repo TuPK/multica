@@ -11,6 +11,7 @@ import (
 	"github.com/TuPK/multica/server/internal/knowledge"
 	"github.com/TuPK/multica/server/internal/service"
 	"github.com/TuPK/multica/server/internal/util/secretbox"
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 // useKnowledge installs a knowledge service backed by a fake on the shared test
@@ -140,6 +141,48 @@ func TestKnowledgeEnableAndStatus(t *testing.T) {
 	code, status, body = callKnowledge(t, testUserID, http.MethodGet)
 	if code != http.StatusOK || status.State != "offline" || !status.Enabled {
 		t.Fatalf("offline GET = %d %s", code, body)
+	}
+}
+
+// An entry written with an internal URL, from before KNOWLEDGE_PUBLIC_URL was set,
+// is rewritten by the hourly pass. A second pass rotates nothing.
+func TestKnowledgeRefreshesLibraryEntryWithInternalURL(t *testing.T) {
+	fake := useKnowledge(t)
+	if code, _, body := callKnowledge(t, testUserID, http.MethodPost); code != http.StatusOK {
+		t.Fatalf("enable = %d %s", code, body)
+	}
+	ctx := context.Background()
+	wsID := parseUUID(testWorkspaceID)
+	server, err := testHandler.Queries.GetWorkspaceMcpServerByName(ctx, db.GetWorkspaceMcpServerByNameParams{WorkspaceID: wsID, Name: "company-read"})
+	if err != nil {
+		t.Fatalf("load entry: %v", err)
+	}
+	const internal = "http://knowledge-app:8080/mcp/stale"
+	stale, _ := json.Marshal(map[string]any{"type": "http", "url": internal, "headers": map[string]string{"Authorization": "Bearer old"}})
+	if err := testHandler.ReplaceMcpLibraryConfig(ctx, wsID, server.ID, stale); err != nil {
+		t.Fatalf("store stale entry: %v", err)
+	}
+
+	rotations := fake.Calls(knowledge.OpRotateMCPToken)
+	if _, err := testHandler.Knowledge.RunAutoEnable(ctx); err != nil {
+		t.Fatalf("auto-enable pass: %v", err)
+	}
+	got, err := testHandler.McpLibraryEntryURL(ctx, wsID, "company-read")
+	if err != nil {
+		t.Fatalf("read entry: %v", err)
+	}
+	if got == internal || !strings.HasPrefix(got, "http://knowledge.test/mcp/") {
+		t.Fatalf("entry URL = %q, want the public endpoint", got)
+	}
+	if n := fake.Calls(knowledge.OpRotateMCPToken); n != rotations+1 {
+		t.Fatalf("token rotations = %d, want %d", n, rotations+1)
+	}
+
+	if _, err := testHandler.Knowledge.RunAutoEnable(ctx); err != nil {
+		t.Fatalf("second pass: %v", err)
+	}
+	if n := fake.Calls(knowledge.OpRotateMCPToken); n != rotations+1 {
+		t.Fatalf("a current entry was rotated again: %d", n)
 	}
 }
 

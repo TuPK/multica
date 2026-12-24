@@ -230,6 +230,8 @@ resolve_knowledge_urls() {
       fail "KNOWLEDGE_URL=$url uses the Docker network name. make dev runs Delegora on this machine, so set KNOWLEDGE_URL=http://localhost:${api_port:-8090} in $ENV_FILE and run make dev-full again."
       ;;
   esac
+  # The agent daemon runs on this machine too, so the published port serves MCP as well.
+  set_if_empty KNOWLEDGE_PUBLIC_URL "$url"
 }
 
 load_env() {

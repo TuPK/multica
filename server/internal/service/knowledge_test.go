@@ -450,3 +450,24 @@ func (w plainMcpLibrary) CreateMcpLibraryEntry(ctx context.Context, workspaceID,
 	})
 	return row.ID, err
 }
+
+func (w plainMcpLibrary) McpLibraryEntryURL(ctx context.Context, workspaceID pgtype.UUID, name string) (string, error) {
+	row, err := w.q.GetWorkspaceMcpServerByName(ctx, db.GetWorkspaceMcpServerByNameParams{WorkspaceID: workspaceID, Name: name})
+	if err != nil {
+		return "", err
+	}
+	var entry struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(row.Config, &entry); err != nil {
+		return "", err
+	}
+	return entry.URL, nil
+}
+
+func (w plainMcpLibrary) ReplaceMcpLibraryConfig(ctx context.Context, workspaceID, serverID pgtype.UUID, config []byte) error {
+	_, err := w.q.UpdateWorkspaceMcpServer(ctx, db.UpdateWorkspaceMcpServerParams{
+		ID: serverID, WorkspaceID: workspaceID, SetConfig: pgtype.Bool{Bool: true, Valid: true}, Config: config,
+	})
+	return err
+}

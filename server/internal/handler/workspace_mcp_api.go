@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/TuPK/multica/platform-management/audit"
+	"github.com/TuPK/multica/server/internal/agentsecret"
 	"github.com/TuPK/multica/server/internal/logger"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
@@ -639,4 +640,37 @@ func (h *Handler) CreateMcpLibraryEntry(ctx context.Context, workspaceID, actorI
 		return pgtype.UUID{}, err
 	}
 	return created.ID, nil
+}
+
+// McpLibraryEntryURL returns the endpoint URL held by the named library entry.
+func (h *Handler) McpLibraryEntryURL(ctx context.Context, workspaceID pgtype.UUID, name string) (string, error) {
+	server, err := h.Queries.GetWorkspaceMcpServerByName(ctx, db.GetWorkspaceMcpServerByNameParams{WorkspaceID: workspaceID, Name: name})
+	if err != nil {
+		return "", err
+	}
+	raw, err := h.AgentSecrets.Read(agentsecret.FieldWorkspaceMcpServerConfig, workspaceID, server.Config, server.ConfigSealed)
+	if err != nil {
+		return "", err
+	}
+	var entry struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(raw, &entry); err != nil {
+		return "", err
+	}
+	return entry.URL, nil
+}
+
+// ReplaceMcpLibraryConfig rewrites a library entry's config, sealed like every
+// other library config.
+func (h *Handler) ReplaceMcpLibraryConfig(ctx context.Context, workspaceID, serverID pgtype.UUID, config []byte) error {
+	sealed, sealedFlag, err := h.sealWorkspaceMcpServerConfig(workspaceID, config)
+	if err != nil {
+		return err
+	}
+	_, err = h.Queries.UpdateWorkspaceMcpServer(ctx, db.UpdateWorkspaceMcpServerParams{
+		ID: serverID, WorkspaceID: workspaceID,
+		SetConfig: pgtype.Bool{Bool: true, Valid: true}, Config: sealed, ConfigSealed: sealedFlag,
+	})
+	return err
 }
