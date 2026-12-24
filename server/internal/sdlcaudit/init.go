@@ -112,6 +112,13 @@ func InitRun(o InitOptions) (*Run, error) {
 	return r, r.Save()
 }
 
+// PreviousRun returns the issue of the previous audit that the profile names, before a run exists.
+func PreviousRun(o InitOptions) (string, error) {
+	r := &Run{}
+	_, err := r.loadProfile(&o)
+	return r.State.Profile.History.PreviousRun, err
+}
+
 // loadProfile returns the folder that relative paths of the profile start from.
 func (r *Run) loadProfile(o *InitOptions) (string, error) {
 	file := o.ProfilePath

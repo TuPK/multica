@@ -58,6 +58,8 @@
   "backend": [
     "server/**",
     "docs/engineering/r4-currency-inventory.md",
+    "e2e/sdlc-audit/**",
+    "e2e/sdlc-audit/**/.*",
     "docs/specs/durable-platform/ocf/v1.schema.json",
     "platform-management/contract/testdata/**",
     "catalog/**",

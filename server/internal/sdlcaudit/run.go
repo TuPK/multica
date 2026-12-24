@@ -181,6 +181,52 @@ func (r *Run) BuildInventories() (map[string]Inventory, error) {
 	return out, nil
 }
 
+// Diff is diff.json: what changed between the two pinned versions.
+type Diff struct {
+	ChangeLevel string        `json:"change_level"`
+	Code        InventoryDiff `json:"code"`
+	Documents   DocDiff       `json:"documents"`
+	Reason      string        `json:"reason,omitempty"` // why a part could not be compared
+}
+
+// Diff compares the inventories and the dossiers. Nothing to compare with is a reason, not
+// an error.
+func (r *Run) Diff() (Diff, error) {
+	d := Diff{ChangeLevel: r.State.ChangeLevel, Code: InventoryDiff{Added: []Item{}, Removed: []Item{}, Changed: []ItemChange{}}, Documents: DocDiff{Added: []DocRef{}, Removed: []DocRef{}, Changed: []DocRef{}}}
+	target, ok, err := r.Inventory("target")
+	if err != nil {
+		return d, err
+	}
+	if !ok && len(r.State.Sources) > 0 {
+		return d, errors.New("run `delegora audit inventory` first")
+	}
+	var reasons []string
+	base, ok, err := r.Inventory("baseline")
+	if err != nil {
+		return d, err
+	}
+	if ok {
+		d.Code = DiffInventories(base, target)
+	} else {
+		reasons = append(reasons, "there is no baseline version of the code")
+	}
+	docs, err := r.Documents()
+	if err != nil {
+		return d, err
+	}
+	old, err := r.BaselineDocuments()
+	if err != nil {
+		return d, err
+	}
+	if len(old) > 0 {
+		d.Documents = DiffDocuments(old, docs)
+	} else {
+		reasons = append(reasons, "there is no older dossier")
+	}
+	d.Reason = strings.Join(reasons, "; ")
+	return d, writeJSON(r.path("diff.json"), d)
+}
+
 func (all *Inventory) add(inv Inventory, s Source, which string, several bool) {
 	sha := s.TargetSHA
 	if which == "baseline" {
@@ -211,8 +257,16 @@ func (all *Inventory) add(inv Inventory, s Source, which string, several bool) {
 // SnapshotManifest lists the files of a read-only copy with their hashes. The daemon
 // writes it beside the copy.
 type SnapshotManifest struct {
-	Tree  string            `json:"tree"` // the copy, relative to the manifest
-	Files map[string]string `json:"files"`
+	Tree   string            `json:"tree"` // the copy, relative to the manifest
+	Files  map[string]string `json:"files"`
+	Remote bool              `json:"remote"` // the original has a git remote, so other machines can fetch it
+}
+
+// SnapshotRemote reports whether the copied source can be fetched on another machine.
+func SnapshotRemote(manifestPath string) (bool, error) {
+	var m SnapshotManifest
+	err := readJSON(manifestPath, &m)
+	return m.Remote, err
 }
 
 // CheckSourceUntouched returns the source paths that changed since the copy was made or,

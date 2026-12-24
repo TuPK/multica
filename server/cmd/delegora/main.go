@@ -71,6 +71,7 @@ func init() {
 	chatCmd.GroupID = groupCore
 	attestationCmd.GroupID = groupCore
 	regulationCmd.GroupID = groupCore
+	auditCmd.GroupID = groupCore
 	companyCmd.GroupID = groupCore
 	effectCmd.GroupID = groupCore
 	initiativeCmd.GroupID = groupCore
