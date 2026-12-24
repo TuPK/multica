@@ -1,0 +1,13 @@
+{
+  "name": "delegora-audit-tools",
+  "private": true,
+  "description": "Test tools that `delegora audit doctor --install` puts on a machine. Versions are pinned.",
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0"
+  }
+}
