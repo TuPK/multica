@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -59,18 +60,46 @@ func property(name, value string) string {
 	return "${__P(" + name + "," + strings.ReplaceAll(value, ",", `\,`) + ")}"
 }
 
-func jmeterText(s string) string {
+// Forms of the test account for places that need an escaped value.
+const (
+	inJSON = ".json"
+	inForm = ".form"
+)
+
+// jmeterText turns {{name}} into what JMeter reads. form is how the account is escaped.
+func jmeterText(s, form string) string {
 	return planPlaceholder.ReplaceAllStringFunc(s, func(m string) string {
 		switch name := planPlaceholder.FindStringSubmatch(m)[1]; name {
 		case "user":
-			return "${__P(" + propUser + ",)}"
+			return "${__P(" + propUser + form + ",)}"
 		case "password":
-			return "${__P(" + propPassword + ",)}"
+			return "${__P(" + propPassword + form + ",)}"
 		default:
 			return "${" + name + "}"
 		}
 	})
 }
+
+// contentType is the type of the body when the plan gives none.
+func (t Transaction) contentType() (given bool, kind string) {
+	for k, v := range t.Headers {
+		if strings.EqualFold(k, "Content-Type") {
+			return true, v
+		}
+	}
+	body := strings.TrimSpace(t.Body)
+	switch {
+	case body == "":
+		return false, ""
+	case strings.HasPrefix(body, "{") && !strings.HasPrefix(body, "{{"), strings.HasPrefix(body, "["):
+		return false, "application/json"
+	case formBody.MatchString(body):
+		return false, "application/x-www-form-urlencoded"
+	}
+	return false, ""
+}
+
+var formBody = regexp.MustCompile(`^[\w.\[\]-]+=[^\s]*$`)
 
 // BuildJMX writes the JMeter 5.6 script of one test. The same plan gives the same bytes.
 func BuildJMX(p LoadPlan, t LoadTest, base *url.URL) ([]byte, error) {
@@ -159,13 +188,20 @@ func BuildJMX(p LoadPlan, t LoadTest, base *url.URL) ([]byte, error) {
 }
 
 func (b *jmx) sampler(t Transaction, base *url.URL) {
+	given, kind := t.contentType()
+	form := ""
+	if strings.Contains(kind, "json") {
+		form = inJSON
+	} else if strings.Contains(kind, "urlencoded") {
+		form = inForm
+	}
 	b.element("HttpTestSampleGui", "HTTPSamplerProxy", t.Name, func() {
 		b.flag("HTTPSampler.postBodyRaw", t.Body != "")
 		b.line(`<elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments">`)
 		if t.Body != "" {
 			b.line(`<elementProp name="" elementType="HTTPArgument">`)
 			b.flag("HTTPArgument.always_encode", false)
-			b.str("Argument.value", jmeterText(t.Body))
+			b.str("Argument.value", jmeterText(t.Body, form))
 			b.str("Argument.metadata", "=")
 			b.line(`</elementProp>`)
 		}
@@ -174,7 +210,7 @@ func (b *jmx) sampler(t Transaction, base *url.URL) {
 		b.str("HTTPSampler.port", property(propPort, base.Port()))
 		b.str("HTTPSampler.protocol", property(propScheme, base.Scheme))
 		b.str("HTTPSampler.contentEncoding", "UTF-8")
-		b.str("HTTPSampler.path", strings.TrimRight(base.Path, "/")+jmeterText(t.Path))
+		b.str("HTTPSampler.path", strings.TrimRight(base.Path, "/")+jmeterText(t.Path, inForm))
 		b.str("HTTPSampler.method", t.Method)
 		b.flag("HTTPSampler.follow_redirects", true)
 		b.flag("HTTPSampler.auto_redirects", false)
@@ -186,9 +222,8 @@ func (b *jmx) sampler(t Transaction, base *url.URL) {
 		if headers == nil {
 			headers = map[string]string{}
 		}
-		if body := strings.TrimSpace(t.Body); (strings.HasPrefix(body, "{") && !strings.HasPrefix(body, "{{") || strings.HasPrefix(body, "[")) &&
-			!slices.ContainsFunc(slices.Collect(maps.Keys(headers)), func(k string) bool { return strings.EqualFold(k, "Content-Type") }) {
-			headers["Content-Type"] = "application/json"
+		if !given && kind != "" {
+			headers["Content-Type"] = kind
 		}
 		if len(headers) > 0 {
 			b.element("HeaderPanel", "HeaderManager", "Headers", func() {
@@ -196,7 +231,7 @@ func (b *jmx) sampler(t Transaction, base *url.URL) {
 				for _, k := range slices.Sorted(maps.Keys(headers)) {
 					b.line(`<elementProp name="" elementType="Header">`)
 					b.str("Header.name", k)
-					b.str("Header.value", jmeterText(headers[k]))
+					b.str("Header.value", jmeterText(headers[k], ""))
 					b.line(`</elementProp>`)
 				}
 				b.line(`</collectionProp>`)
@@ -204,7 +239,7 @@ func (b *jmx) sampler(t Transaction, base *url.URL) {
 		}
 		b.assertion("Status", "Assertion.response_code", 8, strconv.Itoa(cmp.Or(t.Assert.Status, 200)))
 		if t.Assert.Contains != "" {
-			b.assertion("Content", "Assertion.response_data", 16, jmeterText(t.Assert.Contains))
+			b.assertion("Content", "Assertion.response_data", 16, jmeterText(t.Assert.Contains, ""))
 		}
 		for _, e := range t.Extract {
 			b.element("JSONPostProcessorGui", "JSONPostProcessor", "Extract "+e.Var, func() {

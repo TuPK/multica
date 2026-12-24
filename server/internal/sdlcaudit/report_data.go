@@ -614,7 +614,7 @@ func (d reportData) loadRows() []FormData {
 		if t.Previous != nil {
 			before = round(t.Previous.P95Ms)
 		}
-		return FormData{"name": t.Name, "class": t.Class, "level": level, "users": users, "samples": t.Samples, "tps": round(t.TPS), "avg": round(t.AvgMs), "p90": round(t.P90Ms), "p95": round(t.P95Ms), "p99": round(t.P99Ms),
+		return FormData{"name": t.Name, "class": t.Class, "test": t.Test, "level": level, "users": users, "samples": t.Samples, "tps": round(t.TPS), "avg": round(t.AvgMs), "p90": round(t.P90Ms), "p95": round(t.P95Ms), "p99": round(t.P99Ms),
 			"error_pct": round(t.ErrorPct), "timeout_pct": round(t.TimeoutPct), "first_byte_p95": round(t.FirstByteP95Ms), "previous_p95": before, "limit": strings.Join(limits, "; "), "status": t.Status, "result": caseLabels[t.Status], "note": t.Reason}
 	})
 }

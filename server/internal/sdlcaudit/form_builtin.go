@@ -120,7 +120,7 @@ var builtinSheets = map[string][]formSheet{
 
 var metricColumns = []column{{"Số đo", 34, "{{.name}}"}, {"Đối tượng", 24, "{{.subject}}"}, {"Giá trị", 12, "{{.value}}"}, {"Ngưỡng", 16, "{{.limit}}"}, {"Kết quả", 14, "{{.result}}"}, {"Ghi chú", 44, "{{.note}}"}, {"Nguồn", 30, "{{.source}}"}}
 
-var loadColumns = []column{{"Giao dịch", 20, "{{.name}}"}, {"Mức tải (%)", 8, "{{.level}}"}, {"Người dùng", 8, "{{.users}}"}, {"TPS", 8, "{{.tps}}"}, {"TB (ms)", 8, "{{.avg}}"}, {"P90 (ms)", 8, "{{.p90}}"}, {"P95 (ms)", 8, "{{.p95}}"}, {"P99 (ms)", 8, "{{.p99}}"}, {"Lỗi (%)", 7, "{{.error_pct}}"}, {"P95 bản trước", 8, "{{.previous_p95}}"}, {"Ngưỡng", 14, "{{.limit}}"}, {"Kết quả", 10, "{{.result}}"}}
+var loadColumns = []column{{"Giao dịch", 20, "{{.name}}"}, {"Mức tải (%)", 8, "{{.level}}"}, {"Người dùng", 8, "{{.users}}"}, {"TPS", 8, "{{.tps}}"}, {"TB (ms)", 8, "{{.avg}}"}, {"P90 (ms)", 8, "{{.p90}}"}, {"P95 (ms)", 8, "{{.p95}}"}, {"P99 (ms)", 8, "{{.p99}}"}, {"Lỗi (%)", 7, "{{.error_pct}}"}, {"P95 bản trước", 8, "{{.previous_p95}}"}, {"Ngưỡng", 14, "{{.limit}}"}, {"Kết quả", 10, "{{.result}}"}, {"Ghi chú", 24, "{{.note}}"}}
 
 var builtinDocs = map[string]func(*word){
 	"minutes": func(w *word) {

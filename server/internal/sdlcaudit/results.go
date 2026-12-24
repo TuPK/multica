@@ -40,6 +40,7 @@ type PageResult struct {
 type TransactionResult struct {
 	Name           string             `json:"name"`
 	Class          string             `json:"class,omitempty"`
+	Test           string             `json:"test,omitempty"`      // the load test, such as "load-100"
 	LevelPct       int                `json:"level_pct,omitempty"` // 0 when the run has no load levels
 	Users          int                `json:"users,omitempty"`
 	Samples        int                `json:"samples"`

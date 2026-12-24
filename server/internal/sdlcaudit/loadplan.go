@@ -268,6 +268,15 @@ func (r *Run) BuildLoad(p LoadPlan, dir string) (LoadBuild, error) {
 	if out.Problems = CheckLoadPlan(p, columns); len(out.Problems) > 0 {
 		return out, nil
 	}
+	levels := ExpandLevels(p, r.Criteria.Thresholds, p.situation())
+	for i, t := range levels {
+		if slices.ContainsFunc(levels[:i], func(o LoadTest) bool { return o.ID() == t.ID() }) {
+			out.Problems = append(out.Problems, fmt.Sprintf("two tests are named %s; give them different users", t.ID()))
+		}
+	}
+	if len(out.Problems) > 0 {
+		return out, nil
+	}
 	base, _, _ := r.target("")
 	if base == nil { // the scripts take the real address when they run
 		base = &url.URL{Scheme: "http", Host: "localhost"}
@@ -281,7 +290,7 @@ func (r *Run) BuildLoad(p LoadPlan, dir string) (LoadBuild, error) {
 	if err := os.RemoveAll(r.path("plans", "jmx")); err != nil {
 		return out, err
 	}
-	for _, t := range ExpandLevels(p, r.Criteria.Thresholds, p.situation()) {
+	for _, t := range levels {
 		raw, err := BuildJMX(p, t, base)
 		if err != nil {
 			return out, err

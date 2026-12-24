@@ -23,11 +23,12 @@ type jtlLabel struct {
 	elapsed, latency       []int32
 	first, last            int64 // ms
 	failed, timedOut, most int
+	why                    string // the first failure
 }
 
 // ReadJTL sums a JMeter result file in CSV format up by transaction. ErrorPct leaves out the
 // timeouts, which TimeoutPct counts. FirstByte* come from the Latency column: the time to the
-// first byte, which for a streamed answer need not be the first word.
+// first byte, which for a streamed answer need not be the first word. Reason is the first failure.
 func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 	in := csv.NewReader(bufio.NewReaderSize(r, 1<<20))
 	in.ReuseRecord, in.FieldsPerRecord, in.LazyQuotes = true, -1, true
@@ -87,6 +88,9 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 			l.most = max(l.most, threads)
 		}
 		if get("success") != "true" {
+			if l.why == "" {
+				l.why = failureText(get("responseCode"), get("responseMessage"))
+			}
 			if timeoutText.MatchString(get("responseCode") + " " + get("responseMessage")) {
 				l.timedOut++
 			} else {
@@ -106,12 +110,23 @@ func ReadJTL(r io.Reader) ([]TransactionResult, error) {
 		}
 		slices.Sort(l.elapsed)
 		slices.Sort(l.latency)
-		out[i] = TransactionResult{Name: l.name, Users: l.most, Samples: len(l.elapsed), AvgMs: sum / n,
+		out[i] = TransactionResult{Name: l.name, Reason: l.why, Users: l.most, Samples: len(l.elapsed), AvgMs: sum / n,
 			P90Ms: percentile(l.elapsed, 90), P95Ms: percentile(l.elapsed, 95), P99Ms: percentile(l.elapsed, 99),
 			FirstByteP90Ms: percentile(l.latency, 90), FirstByteP95Ms: percentile(l.latency, 95), FirstByteP99Ms: percentile(l.latency, 99),
 			TPS: 1000 * n / float64(max(1, l.last-l.first)), ErrorPct: 100 * float64(l.failed) / n, TimeoutPct: 100 * float64(l.timedOut) / n}
 	}
 	return out, nil
+}
+
+func failureText(code, message string) string {
+	if strings.HasPrefix(code, "2") && len(code) == 3 {
+		return "nội dung trả về không đúng"
+	}
+	const plain = "Non HTTP response "
+	if strings.HasPrefix(code, plain) {
+		code = ""
+	}
+	return clip(strings.TrimSpace(code+" "+strings.TrimPrefix(message, plain+"message: ")), 120)
 }
 
 // percentile is the nearest rank of a sorted list.
@@ -144,6 +159,7 @@ func JudgeLoad(cur, prev []TransactionResult, t Thresholds) []TransactionResult 
 		}
 		limit, known := t.LoadLimitFor(r.Name, r.Class)
 		var bad []string
+		first := r.Reason
 		over := func(what string, v float64, l *float64, unit string) {
 			if l != nil && v > *l {
 				bad = append(bad, fmt.Sprintf("%s %s%s vượt %s%s", what, number(round(v)), unit, number(*l), unit))
@@ -161,6 +177,9 @@ func JudgeLoad(cur, prev []TransactionResult, t Thresholds) []TransactionResult 
 			over("lỗi", r.ErrorPct+r.TimeoutPct, limit.MaxErrorPct, "%")
 		} else {
 			over("lỗi", r.ErrorPct, limit.MaxErrorPct, "%")
+		}
+		if n := len(bad); first != "" && n > 0 && (strings.HasPrefix(bad[n-1], "lỗi") || strings.HasPrefix(bad[n-1], "quá thời gian")) {
+			bad[n-1] += " (" + first + ")"
 		}
 		if l := limit.MinTPS; l != nil && r.TPS < *l {
 			bad = append(bad, fmt.Sprintf("thông lượng %s/giây dưới %s/giây", number(round(r.TPS)), number(*l)))

@@ -83,15 +83,6 @@ func screens(t *testing.T, r *Run, list ...ScreenResult) {
 	}
 }
 
-func auto(t *testing.T, r *Run, key, subject string) (Answer, bool) {
-	t.Helper()
-	source, ok := autoSource(key)
-	if !ok {
-		t.Fatalf("nothing answers %s", key)
-	}
-	return source(r, ChecklistItem{Auto: key}, subject)
-}
-
 func TestAxeViolationAnswersTheItemNo(t *testing.T) {
 	r := emptyRun(t)
 	screens(t, r,

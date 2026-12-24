@@ -3,6 +3,7 @@
 package sdlcaudit
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"net/http"
@@ -206,4 +207,48 @@ func TestPageOnTheDemoProject(t *testing.T) {
 	}
 	m, _ := r.Metrics()
 	t.Logf("%+v", m)
+}
+
+func TestLoadOnTheDemoProject(t *testing.T) {
+	r, home := demoApp(t, "v2")
+	limit := 500.0
+	r.Criteria.Thresholds.Load = map[string]LoadLimit{"*": {P95Ms: &limit}}
+	b, err := r.BuildLoad(LoadPlan{Tests: []LoadTest{{Kind: "load", Users: 5, RampUpSec: 2, HoldSec: 18, ThinkTimeMs: 300}}, Transactions: []Transaction{
+		{Name: "Sign in", Method: "POST", Path: "/login", Once: true, Body: `{"username":"{{user}}","password":"{{password}}"}`},
+		{Name: "List orders", Method: "GET", Path: "/orders", Assert: Assertion{Contains: "DS-1001"}},
+		{Name: "Order", Method: "GET", Path: "/orders/1", Weight: 1},
+	}}, t.TempDir())
+	if err != nil || len(b.Problems) > 0 {
+		t.Fatal(b.Problems, err)
+	}
+	host, _, _ := r.target("")
+	g := LoadGrant{Hosts: []string{host.Host}, MaxUsers: 5, MaxMinutes: 5, Window: "00:00-24:00", Zone: "UTC", Expires: time.Now().Add(time.Hour)}
+	p, _, limitTime, reason, err := r.loadJob(LoadOptions{Grant: &g}, func() (string, string, error) {
+		doc, err := Doctor(t.Context(), DoctorOptions{Home: home})
+		return doc.tool("jmeter").Path, doc.lacks("java", "jmeter"), err
+	})
+	if err != nil || reason != "" {
+		t.Skip(reason, err)
+	}
+	id, dir, err := r.newRunDir("load")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), limitTime)
+	defer cancel()
+	res := RunResult{ID: id, Kind: "load", Status: RunDone}
+	if err := (&Job{Run: r, Dir: dir, Result: &res, Home: home}).load(ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]TransactionResult{}
+	for _, tr := range res.Transactions {
+		got[tr.Name] = tr
+		t.Logf("%+v", tr)
+	}
+	if res.Conditions["smoke"] != "đạt" || got["Sign in"].Samples != 5 || got["Order"].Status != StatusPass || got["Order"].ErrorPct != 0 {
+		t.Errorf("%+v", res)
+	}
+	if l := got["List orders"]; l.Status != StatusFail || l.P95Ms < 800 || l.ErrorPct != 0 { // DEF-25
+		t.Errorf("%+v", l)
+	}
 }

@@ -155,3 +155,5 @@ func TestBlockedHostIsNamed(t *testing.T) {
 		t.Errorf("%+v", res)
 	}
 }
+
+func passes(id string) map[string]any { return spec(id+": x", "expected", attempt("passed", "")) }

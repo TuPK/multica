@@ -93,8 +93,6 @@ func ranWeb(t *testing.T, r *Run, o WebOptions) (RunResult, map[string]CaseResul
 	return res, out
 }
 
-func passes(id string) map[string]any { return spec(id+": x", "expected", attempt("passed", "")) }
-
 func mutating(c *WebCase)    { c.Mutates = true }
 func destructive(c *WebCase) { c.Destructive = true }
 

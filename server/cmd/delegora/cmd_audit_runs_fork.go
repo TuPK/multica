@@ -335,6 +335,74 @@ the script checklist, so give only scripts the project handed in.`,
 	},
 }
 
+var auditLoadRunCmd = &cobra.Command{
+	Use:   "run",
+	Short: "Start the stored load tests in the background",
+	Long: `One user first calls every transaction once. The load tests themselves run only when a member allowed
+them in a comment on load.authorization_issue or on the audit request, for example:
+
+` + sdlcaudit.GrantTemplate + `
+
+The newest such comment counts; one with the line "revoked" below the title ends the permission. Comments
+of agents have no effect. Tests that may not run are stored as NOT_RUN with the reason and their script.`,
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error {
+		run, err := openAuditRun(cmd)
+		if err != nil {
+			return err
+		}
+		o := sdlcaudit.LoadOptions{}
+		if o.Home, err = os.UserHomeDir(); err != nil {
+			return err
+		}
+		o.BaseURL, _ = cmd.Flags().GetString("base-url")
+		o.Again, _ = cmd.Flags().GetBool("again")
+		o.Grant, o.Refused = auditLoadGrant(cmd, run.State.Profile.Load.AuthorizationIssue)
+		res, err := run.StartLoad(cmd.Context(), o)
+		if err != nil {
+			return err
+		}
+		if o.Grant == nil {
+			fmt.Fprintf(os.Stderr, "no load tests: %s\nA member can allow them with this comment:\n\n%s\n", o.Refused, sdlcaudit.GrantTemplate)
+		}
+		return printAudit(cmd, res, nil)
+	},
+}
+
+// auditLoadGrant reads the permission from the issues on the server, never from a file, or
+// says why there is none.
+func auditLoadGrant(cmd *cobra.Command, authorization string) (*sdlcaudit.LoadGrant, string) {
+	request, _ := cmd.Flags().GetString("issue")
+	var comments []sdlcaudit.GrantComment
+	if authorization != "" || request != "" {
+		if tryResolveServerURL(cmd) == "" {
+			return nil, "chưa kết nối máy chủ Delegora nên không đọc được cho phép bắn tải"
+		}
+		client, err := newAPIClient(cmd)
+		if err != nil {
+			return nil, "không đọc được cho phép bắn tải: " + err.Error()
+		}
+		for _, issue := range []string{authorization, request} {
+			if issue == "" {
+				continue
+			}
+			ctx, cancel := cli.APIContext(cmd.Context())
+			var list []sdlcaudit.GrantComment
+			err := client.GetJSON(ctx, "/api/issues/"+url.PathEscape(issue)+"/comments", &list)
+			cancel()
+			if err != nil {
+				return nil, fmt.Sprintf("không đọc được cho phép bắn tải trên %s: %v", issue, err)
+			}
+			comments = append(comments, list...)
+		}
+	}
+	g, err := sdlcaudit.FindGrant(comments)
+	if err != nil {
+		return nil, err.Error()
+	}
+	return &g, ""
+}
+
 var auditResultsCmd = &cobra.Command{Use: "results", Short: "Take over test results of the project"}
 
 var auditResultsImportCmd = &cobra.Command{
@@ -368,7 +436,10 @@ func webOptions(cmd *cobra.Command) (o sdlcaudit.WebOptions, err error) {
 }
 
 func init() {
-	auditLoadCmd.AddCommand(auditLoadBuildCmd, auditLoadCheckCmd)
+	auditLoadCmd.AddCommand(auditLoadBuildCmd, auditLoadCheckCmd, auditLoadRunCmd)
+	auditLoadRunCmd.Flags().String("issue", "", "The audit request, whose comments may hold the permission")
+	auditLoadRunCmd.Flags().String("base-url", "", "Address to test instead of the one in the profile: an allowed host, or this machine")
+	auditLoadRunCmd.Flags().Bool("again", false, "Run even when the same plan already gave a result")
 	auditResultsCmd.AddCommand(auditResultsImportCmd)
 	auditCmd.AddCommand(auditLoadCmd, auditResultsCmd)
 	auditPageCmd.AddCommand(auditPageCheckCmd, auditPageRunCmd)
