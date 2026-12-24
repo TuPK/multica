@@ -50,6 +50,7 @@ import { PLANNING_ROLE_AGENT_INSTRUCTIONS, type PlanningRoleKey } from "./planni
 import { CONTENT_STUDIO_ROLE_AGENT_INSTRUCTIONS, type CsRoleKey } from "./content-studio";
 import { RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS, type RlRoleKey } from "./research-lab";
 import { SDLC_ROLE_AGENT_INSTRUCTIONS, type SdlcRoleKey } from "./sdlc-agent-instructions";
+import { SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS, type SaRoleKey } from "./sdlc-audit";
 import type { BuiltinSkill } from "../catalog/generated/skills-builtin";
 import { SKILLSET_CHUNK_LOADERS } from "../catalog/generated/skillsets";
 import { skillsetMembers } from "../catalog/skillsets";
@@ -223,6 +224,9 @@ export async function instructionsFor(role: SquadRoleKey): Promise<string> {
   }
   if (role in RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS) {
     return RESEARCH_LAB_ROLE_AGENT_INSTRUCTIONS[role as RlRoleKey];
+  }
+  if (role in SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS) {
+    return SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS[role as SaRoleKey];
   }
   const kitviet = await loadKitvietRoleInstructions(role);
   if (kitviet !== undefined) return kitviet;

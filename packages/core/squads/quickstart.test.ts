@@ -1609,3 +1609,24 @@ describe("KWP roleSkills and data_insights in quickstart", () => {
     ]);
   });
 });
+
+describe("runSquadQuickstart for SDLC-Audit", () => {
+  const audit = SQUAD_TEMPLATES.find((t) => t.id === "sdlc_audit")!;
+
+  it("shares the skills before it installs the flow, and gives every flow role its agent", async () => {
+    const installSquadFlowTemplate = vi.fn(async () => ({ id: "wf-audit" }) as IssueWorkflow);
+    const client = fakeClient({ installSquadFlowTemplate, setSquadActiveWorkflow: vi.fn(async () => ({})) as never });
+
+    const out = await runSquadQuickstart(client, audit, options);
+
+    expect(out.workflow.status).toBe("created");
+    const agents = Object.fromEntries(audit.roles.slice(1).map((role, i) => [role, `agent-${i + 2}`]));
+    expect(installSquadFlowTemplate).toHaveBeenCalledWith("squad-1", { template_ref: expect.stringMatching(/^flow_sdlc_audit@/), agents });
+    // The server refuses a flow whose agents lack the skills its tasks name.
+    expect(vi.mocked(client.setSquadSkills).mock.invocationCallOrder[0]).toBeLessThan(installSquadFlowTemplate.mock.invocationCallOrder[0]!);
+    expect(client.createIssueWorkflow).not.toHaveBeenCalled();
+    const created = vi.mocked(client.createAgent).mock.calls.map((c) => c[0].instructions!);
+    expect(created).toHaveLength(10);
+    expect(created.every((text) => text.includes("audit-core"))).toBe(true);
+  });
+});

@@ -5,6 +5,9 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/server/internal/handler/testdata/quick_action_bodies.json",
+        // squads/sdlc-audit.test.ts checks the audit skills against the CLI and its built-in lists.
+        "$TURBO_ROOT$/server/cmd/delegora/cmd_audit*_fork.go",
+        "$TURBO_ROOT$/server/internal/sdlcaudit/**",
         // appearance/theme-check.test.ts checks themes against the shipped palette.
         "$TURBO_ROOT$/packages/ui/styles/tokens.css"
       ]

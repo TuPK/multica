@@ -89,6 +89,12 @@ describe("the flows of the Kit Viet squads", () => {
 
   it("has a human-only in_review step as the end of every flow", () => {
     for (const flow of Object.values(CATALOG_FLOWS)) {
+      if (flow.doc) {
+        const last = flow.doc.steps.find((s) => s.status?.key === "in_review");
+        expect(last?.kind, flow.id).toBe("manual");
+        expect(last?.tasks ?? [], flow.id).toEqual([]);
+        continue;
+      }
       const review = flow.steps.find((s) => s.statusKey === "in_review");
       expect(review?.humanOnly, flow.id).toBe(true);
       for (const task of review?.tasks ?? []) expect(task.key, flow.id).toBe("export");

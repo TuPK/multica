@@ -136,6 +136,12 @@ export interface CatalogFlow {
 /** The part of a schema 2 document the client reads; the server owns the rest. */
 export interface CatalogFlowDoc {
   version: number;
-  roles?: Array<{ key: string; kind: string }>;
-  steps: Array<{ key: string; status?: { key?: string; name?: string }; tasks?: Array<{ key: string; role?: string }> }>;
+  roles?: Array<{ key: string; kind: string; [more: string]: unknown }>;
+  steps: Array<{
+    key: string;
+    status?: { key?: string; name?: string; category?: string };
+    tasks?: Array<{ key: string; role?: string; [more: string]: unknown }>;
+    [more: string]: unknown;
+  }>;
+  [more: string]: unknown;
 }

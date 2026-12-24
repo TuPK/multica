@@ -1,0 +1,1473 @@
+{
+  "schemaVersion": 1,
+  "kind": "workflow",
+  "id": "flow_sdlc_audit",
+  "version": "1.0.0",
+  "ui": false,
+  "requires": [
+    {
+      "kind": "squad",
+      "id": "sdlc_audit"
+    }
+  ],
+  "flow": {
+    "squad": "sdlc_audit",
+    "name": "SDLC-Audit-Auto",
+    "auto": true,
+    "doc": {
+      "version": 2,
+      "start": "plan",
+      "roles": [
+        {
+          "key": "audit_code",
+          "kind": "agent",
+          "label": "Audit Code Analyst"
+        },
+        {
+          "key": "audit_docs",
+          "kind": "agent",
+          "label": "Audit Document Auditor"
+        },
+        {
+          "key": "audit_trace",
+          "kind": "agent",
+          "label": "Audit Traceability Auditor"
+        },
+        {
+          "key": "audit_test",
+          "kind": "agent",
+          "label": "Audit Test Auditor"
+        },
+        {
+          "key": "audit_perf",
+          "kind": "agent",
+          "label": "Audit Performance Auditor"
+        },
+        {
+          "key": "audit_ops",
+          "kind": "agent",
+          "label": "Audit Ops & Security Auditor"
+        },
+        {
+          "key": "audit_runner",
+          "kind": "agent",
+          "label": "Audit Test Runner"
+        },
+        {
+          "key": "audit_gate",
+          "kind": "agent",
+          "label": "Audit Evidence Gate"
+        },
+        {
+          "key": "audit_reporter",
+          "kind": "agent",
+          "label": "Audit Report Writer"
+        }
+      ],
+      "vars": [
+        {
+          "key": "web_test",
+          "type": "bool",
+          "default": true,
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "page_test",
+          "type": "bool",
+          "default": true,
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "load_test",
+          "type": "bool",
+          "default": true,
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "pack_changed",
+          "type": "bool",
+          "default": true,
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "pack_only",
+          "type": "bool",
+          "default": false,
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "pack_parts",
+          "type": "list_string",
+          "max_items": 4,
+          "default": [
+            "all"
+          ],
+          "set_by": [
+            "lead"
+          ],
+          "set_at": [
+            "plan"
+          ]
+        },
+        {
+          "key": "code_parts",
+          "type": "list_string",
+          "max_items": 4,
+          "default": [
+            "all"
+          ],
+          "set_by": [
+            "audit_code"
+          ],
+          "set_at": [
+            "inventory"
+          ]
+        },
+        {
+          "key": "ux_parts",
+          "type": "list_string",
+          "max_items": 3,
+          "default": [
+            "all"
+          ],
+          "set_by": [
+            "audit_code"
+          ],
+          "set_at": [
+            "inventory"
+          ]
+        },
+        {
+          "key": "doc_parts",
+          "type": "list_string",
+          "max_items": 3,
+          "default": [
+            "all"
+          ],
+          "set_by": [
+            "audit_docs"
+          ],
+          "set_at": [
+            "inventory"
+          ]
+        },
+        {
+          "key": "ops_parts",
+          "type": "list_string",
+          "max_items": 3,
+          "default": [
+            "all"
+          ],
+          "set_by": [
+            "audit_docs"
+          ],
+          "set_at": [
+            "inventory"
+          ]
+        }
+      ],
+      "verdicts": [
+        {
+          "key": "review",
+          "verdicts": [
+            {
+              "key": "approved",
+              "class": "pass"
+            },
+            {
+              "key": "rejected",
+              "class": "fail"
+            }
+          ]
+        }
+      ],
+      "loops": [
+        {
+          "key": "evidence",
+          "header": "assess",
+          "max": 2
+        },
+        {
+          "key": "report",
+          "header": "report",
+          "max": 2
+        }
+      ],
+      "stops": [
+        {
+          "code": "no_input",
+          "class": "missing_grounds",
+          "message": "stop1",
+          "legacy_no": 1
+        },
+        {
+          "code": "loop_exhausted",
+          "class": "loop_exhausted",
+          "message": "stop3",
+          "legacy_no": 3
+        }
+      ],
+      "terminals": [
+        {
+          "key": "done",
+          "status": "done"
+        },
+        {
+          "key": "cancelled",
+          "status": "cancelled"
+        }
+      ],
+      "steps": [
+        {
+          "key": "plan",
+          "kind": "lead",
+          "title": "Tiếp nhận yêu cầu",
+          "status": {
+            "key": "todo"
+          },
+          "lead": {
+            "sets": [
+              "web_test",
+              "page_test",
+              "load_test",
+              "pack_changed",
+              "pack_only",
+              "pack_parts"
+            ]
+          },
+          "edges": [
+            {
+              "id": "plan_blocked",
+              "label": "Thiếu căn cứ (dừng 1)",
+              "stop": "no_input",
+              "when": {
+                "field": "lead.verdict",
+                "op": "eq",
+                "value": "blocked"
+              }
+            },
+            {
+              "id": "plan_ok",
+              "label": "Đã có hồ sơ chạy",
+              "to": "inventory"
+            }
+          ]
+        },
+        {
+          "key": "inventory",
+          "kind": "tasks",
+          "title": "Kiểm kê",
+          "status": {
+            "name": "Audit inventory",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "pack",
+              "title": "Đọc biểu mẫu mới của tổ chức",
+              "kind": "work",
+              "role": "audit_reporter",
+              "instructions": "The organisation's forms are new or have changed. Decide what the open places, questions and limits of your part mean, choosing only from `delegora audit pack vocabulary`. Your item is the number of your part. Leave a place you are not sure about to a person. Bundle as `pack-<item>`. Attach the bundle files.",
+              "when": {
+                "field": "var.pack_changed",
+                "op": "eq",
+                "value": true
+              },
+              "instances": {
+                "from_var": "pack_parts",
+                "min": 1,
+                "max": 4,
+                "distinct": false
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-form-pack"
+              ]
+            },
+            {
+              "key": "pack_check",
+              "title": "Soát gói biểu mẫu",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the changes of the form pack against the original files: every changed limit with its quote, every reworded question, every place that decides a conclusion, and a tenth of the rest. Take back what is wrong, then publish the pack. Bundle as `pack_check`. Attach the bundle files.",
+              "after": [
+                "pack"
+              ],
+              "when": {
+                "field": "var.pack_changed",
+                "op": "eq",
+                "value": true
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "code_inventory",
+              "title": "Kiểm kê mã nguồn và chia phần",
+              "kind": "work",
+              "role": "audit_code",
+              "instructions": "Extract what the code has, compare it with the older version, and divide the work: set `code_parts` for the code audit and `ux_parts` for the interface review. Judge nothing yet. Bundle as `code_inventory`. Attach the bundle files.",
+              "when": {
+                "field": "var.pack_only",
+                "op": "eq",
+                "value": false
+              },
+              "sets": [
+                "code_parts",
+                "ux_parts"
+              ],
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-code-docs"
+              ]
+            },
+            {
+              "key": "doc_inventory",
+              "title": "Kiểm kê hồ sơ và chia phần",
+              "kind": "work",
+              "role": "audit_docs",
+              "instructions": "Read and classify every document, link them by requirement id, and divide the work: set `doc_parts` for the document audit and `ops_parts` for operations and security. Judge nothing yet. Bundle as `doc_inventory`. Attach the bundle files.",
+              "when": {
+                "field": "var.pack_only",
+                "op": "eq",
+                "value": false
+              },
+              "sets": [
+                "doc_parts",
+                "ops_parts"
+              ],
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-documents"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "inv_pack",
+              "label": "Chỉ cập nhật biểu mẫu",
+              "to": "review",
+              "when": {
+                "field": "var.pack_only",
+                "op": "eq",
+                "value": true
+              }
+            },
+            {
+              "id": "inv_part",
+              "label": "Có phần không làm được, đi tiếp",
+              "to": "audit",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "block"
+              }
+            },
+            {
+              "id": "inv",
+              "label": "Đã kiểm kê",
+              "to": "audit"
+            }
+          ],
+          "join": {
+            "over": "all",
+            "mode": "all",
+            "block": "at_close"
+          }
+        },
+        {
+          "key": "audit",
+          "kind": "tasks",
+          "title": "Kiểm định và chạy thử",
+          "status": {
+            "name": "Auditing",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "code",
+              "title": "Đối chiếu mã nguồn với tài liệu",
+              "kind": "work",
+              "role": "audit_code",
+              "instructions": "Compare your part of the code with the documents in both directions: APIs, data model, business rules, errors, changes between versions. Bundle as `code-<item>`. Attach the bundle files.",
+              "instances": {
+                "from_var": "code_parts",
+                "min": 1,
+                "max": 4,
+                "distinct": false
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-code-docs"
+              ]
+            },
+            {
+              "key": "docs",
+              "title": "Thẩm định hồ sơ và tài liệu",
+              "kind": "work",
+              "role": "audit_docs",
+              "instructions": "Appraise the dossier, then answer the checklists of the document types of your part. Bundle as `docs-<item>`. Attach the bundle files.",
+              "instances": {
+                "from_var": "doc_parts",
+                "min": 1,
+                "max": 3,
+                "distinct": false
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-documents"
+              ]
+            },
+            {
+              "key": "trace",
+              "title": "Truy vết yêu cầu hai chiều",
+              "kind": "work",
+              "role": "audit_trace",
+              "instructions": "Follow each requirement to design, code, test and user guide and back, and find contradictions between documents. Bundle as `trace`. Attach the bundle files.",
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-traceability"
+              ]
+            },
+            {
+              "key": "ops",
+              "title": "Kiểm vận hành và an toàn thông tin",
+              "kind": "work",
+              "role": "audit_ops",
+              "instructions": "Import the evidence the project handed in, then check your part of installation, operation, sizing, service commitments, settings, security and development process. No scanning and no sign-in to any server. Bundle as `ops-<item>`. Attach the bundle files.",
+              "instances": {
+                "from_var": "ops_parts",
+                "min": 1,
+                "max": 3,
+                "distinct": false
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-ops-security"
+              ]
+            },
+            {
+              "key": "test_static",
+              "title": "Đánh giá test case và kết quả test đã có",
+              "kind": "work",
+              "role": "audit_test",
+              "instructions": "Review the test cases, scripts and results the project handed in, the automation ratio, and whether old issues are covered. Do not wait for the audit's own test runs. Bundle as `test_static`. Attach the bundle files.",
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-test-quality"
+              ]
+            },
+            {
+              "key": "perf_static",
+              "title": "Đánh giá tài liệu và kết quả hiệu năng đã có",
+              "kind": "work",
+              "role": "audit_perf",
+              "instructions": "Review the performance scenario, scripts and results the project handed in, and compare the numbers between documents. Do not wait for the audit's own measurements. Bundle as `perf_static`. Attach the bundle files.",
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-performance"
+              ]
+            },
+            {
+              "key": "test_design",
+              "title": "Thiết kế test case web và danh sách màn hình",
+              "kind": "work",
+              "role": "audit_test",
+              "instructions": "Write the web test cases, the main functions and the list of screens with their states, from the requirements. Write them also when there is no test environment. Bundle as `test_design`. Attach the bundle files.",
+              "when": {
+                "field": "var.web_test",
+                "op": "eq",
+                "value": true
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-test-design"
+              ]
+            },
+            {
+              "key": "perf_design",
+              "title": "Thiết kế kịch bản đo trang và bắn tải",
+              "kind": "work",
+              "role": "audit_perf",
+              "instructions": "Write the page plan and the load plan that fit the situation of the product. Write them also when there is no test environment or permission. Bundle as `perf_design`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "var.page_test",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "field": "var.load_test",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-performance"
+              ]
+            },
+            {
+              "key": "web",
+              "title": "Chạy test web và chụp màn hình",
+              "kind": "work",
+              "role": "audit_runner",
+              "instructions": "Script the designed cases, run them through `delegora audit web run`, and at the end capture the screens. A missing condition gives `NOT_RUN` with the reason, and the task is still done. Bundle as `web`. Attach the bundle files.",
+              "after": [
+                "test_design"
+              ],
+              "when": {
+                "field": "var.web_test",
+                "op": "eq",
+                "value": true
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-execution",
+                "ui-e2e"
+              ]
+            },
+            {
+              "key": "ux",
+              "title": "Đánh giá giao diện từng màn hình",
+              "kind": "work",
+              "role": "audit_test",
+              "instructions": "Answer the open interface questions for the screens of your group from the captured pictures. Do not open the product. Bundle as `ux-<item>`. Attach the bundle files.",
+              "after": [
+                "web"
+              ],
+              "when": {
+                "field": "var.web_test",
+                "op": "eq",
+                "value": true
+              },
+              "instances": {
+                "from_var": "ux_parts",
+                "min": 1,
+                "max": 3,
+                "distinct": false
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-ui-review"
+              ]
+            },
+            {
+              "key": "page",
+              "title": "Đo tốc độ tải trang",
+              "kind": "work",
+              "role": "audit_runner",
+              "instructions": "Run the page plan with `delegora audit page run` and wait for it. A missing condition gives `NOT_RUN` with the reason, and the task is still done. Bundle as `page`. Attach the bundle files.",
+              "after": [
+                "perf_design",
+                "web"
+              ],
+              "when": {
+                "field": "var.page_test",
+                "op": "eq",
+                "value": true
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-execution"
+              ]
+            },
+            {
+              "key": "load",
+              "title": "Chạy kiểm thử tải",
+              "kind": "work",
+              "role": "audit_runner",
+              "instructions": "Run the load plan with `delegora audit load run`. The tool looks for the permission itself; without one the result is `NOT_RUN`, and the task is still done. Keep waiting while it runs. Bundle as `load`. Attach the bundle files.",
+              "after": [
+                "perf_design",
+                "web",
+                "page"
+              ],
+              "when": {
+                "field": "var.load_test",
+                "op": "eq",
+                "value": true
+              },
+              "deadline": {
+                "hard_cap_minutes": 360
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-execution"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "aud_part",
+              "label": "Có phần không làm được, đi tiếp",
+              "to": "assess",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "block"
+              }
+            },
+            {
+              "id": "aud",
+              "label": "Đã kiểm định",
+              "to": "assess"
+            }
+          ],
+          "join": {
+            "over": "all",
+            "mode": "all",
+            "block": "at_close"
+          }
+        },
+        {
+          "key": "assess",
+          "kind": "tasks",
+          "title": "Kết luận theo mảng",
+          "status": {
+            "name": "Audit assessment",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "final_code",
+              "title": "Kết luận lại: mã nguồn",
+              "kind": "work",
+              "role": "audit_code",
+              "instructions": "The evidence gate rejected something in the area code. Read its reasons, then revise, withdraw or answer again, and nothing else. Bundle as `final_code`. Attach the bundle files.",
+              "when": {
+                "all": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.check_code.verdict",
+                    "op": "eq",
+                    "value": "rejected"
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-code-docs"
+              ]
+            },
+            {
+              "key": "final_docs",
+              "title": "Kết luận lại: hồ sơ",
+              "kind": "work",
+              "role": "audit_docs",
+              "instructions": "The evidence gate rejected something in the area docs. Read its reasons, then revise, withdraw or answer again, and nothing else. Bundle as `final_docs`. Attach the bundle files.",
+              "when": {
+                "all": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.check_docs.verdict",
+                    "op": "eq",
+                    "value": "rejected"
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-documents"
+              ]
+            },
+            {
+              "key": "final_trace",
+              "title": "Kết luận lại: truy vết",
+              "kind": "work",
+              "role": "audit_trace",
+              "instructions": "The evidence gate rejected something in the area trace. Read its reasons, then revise, withdraw or answer again, and nothing else. Bundle as `final_trace`. Attach the bundle files.",
+              "when": {
+                "all": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.check_trace.verdict",
+                    "op": "eq",
+                    "value": "rejected"
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-traceability"
+              ]
+            },
+            {
+              "key": "final_test",
+              "title": "Kết luận lại: kiểm thử",
+              "kind": "work",
+              "role": "audit_test",
+              "instructions": "First round: judge the results of the web tests and conclude the criteria about them. Later rounds: repair only what the evidence gate rejected in the area test. Bundle as `final_test`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "field": "loop.evidence.count",
+                        "op": "eq",
+                        "value": 0
+                      },
+                      {
+                        "field": "var.web_test",
+                        "op": "eq",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "loop.evidence.count",
+                        "op": "gt",
+                        "value": 0
+                      },
+                      {
+                        "field": "task.check_test.verdict",
+                        "op": "eq",
+                        "value": "rejected"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-test-quality"
+              ]
+            },
+            {
+              "key": "final_perf",
+              "title": "Kết luận lại: hiệu năng",
+              "kind": "work",
+              "role": "audit_perf",
+              "instructions": "First round: judge the results of the page and load runs, write the causes as hypotheses, and conclude the criteria. Later rounds: repair only what the evidence gate rejected in the area perf. Bundle as `final_perf`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "field": "loop.evidence.count",
+                        "op": "eq",
+                        "value": 0
+                      },
+                      {
+                        "any": [
+                          {
+                            "field": "var.page_test",
+                            "op": "eq",
+                            "value": true
+                          },
+                          {
+                            "field": "var.load_test",
+                            "op": "eq",
+                            "value": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "loop.evidence.count",
+                        "op": "gt",
+                        "value": 0
+                      },
+                      {
+                        "field": "task.check_perf.verdict",
+                        "op": "eq",
+                        "value": "rejected"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-performance"
+              ]
+            },
+            {
+              "key": "final_ops",
+              "title": "Kết luận lại: vận hành",
+              "kind": "work",
+              "role": "audit_ops",
+              "instructions": "The evidence gate rejected something in the area ops. Read its reasons, then revise, withdraw or answer again, and nothing else. Bundle as `final_ops`. Attach the bundle files.",
+              "when": {
+                "all": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.check_ops.verdict",
+                    "op": "eq",
+                    "value": "rejected"
+                  }
+                ]
+              },
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-ops-security"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "ass_part",
+              "label": "Có phần không làm được, đi tiếp",
+              "to": "evidence",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "block"
+              }
+            },
+            {
+              "id": "ass",
+              "label": "Đã kết luận",
+              "to": "evidence"
+            }
+          ],
+          "join": {
+            "over": "all",
+            "mode": "all",
+            "block": "at_close"
+          }
+        },
+        {
+          "key": "evidence",
+          "kind": "tasks",
+          "title": "Kiểm bằng chứng",
+          "status": {
+            "name": "Audit evidence check",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "check_code",
+              "title": "Kiểm bằng chứng: mã nguồn",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area code against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_code`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_code.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_code.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "check_docs",
+              "title": "Kiểm bằng chứng: hồ sơ",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area docs against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_docs`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_docs.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_docs.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "check_trace",
+              "title": "Kiểm bằng chứng: truy vết",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area trace against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_trace`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_trace.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_trace.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "check_test",
+              "title": "Kiểm bằng chứng: kiểm thử",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area test against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_test`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_test.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_test.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "check_perf",
+              "title": "Kiểm bằng chứng: hiệu năng",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area perf against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_perf`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_perf.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_perf.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            },
+            {
+              "key": "check_ops",
+              "title": "Kiểm bằng chứng: vận hành",
+              "kind": "work",
+              "role": "audit_gate",
+              "instructions": "Read the sample of the area ops against its sources. Reject an entry only for a reason its author can act on, with `delegora audit gate reject`. Close `approved` when nothing was rejected, else `rejected`. A project that does badly is no reason to reject. Bundle as `check_ops`. Attach the bundle files.",
+              "when": {
+                "any": [
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "eq",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_ops.pass",
+                    "op": "gt",
+                    "value": 0
+                  },
+                  {
+                    "field": "task.final_ops.block",
+                    "op": "gt",
+                    "value": 0
+                  }
+                ]
+              },
+              "requires": {
+                "verdict": true
+              },
+              "verdicts": "review",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "ev_ok",
+              "label": "Bằng chứng đạt",
+              "to": "report",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "pass"
+              }
+            },
+            {
+              "id": "ev_redo",
+              "label": "Làm lại mảng bị bác",
+              "to": "assess",
+              "loop": "evidence",
+              "when": {
+                "all": [
+                  {
+                    "field": "join.result",
+                    "op": "eq",
+                    "value": "fail"
+                  },
+                  {
+                    "field": "loop.evidence.count",
+                    "op": "lt",
+                    "value": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "ev_part",
+              "label": "Có phần không kiểm được, đi tiếp",
+              "to": "report",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "block"
+              }
+            },
+            {
+              "id": "ev_on",
+              "label": "Hết 2 lượt, ghi là còn tranh chấp",
+              "to": "report"
+            }
+          ],
+          "join": {
+            "over": "all",
+            "mode": "all",
+            "block": "at_close"
+          }
+        },
+        {
+          "key": "report",
+          "kind": "tasks",
+          "title": "Lập báo cáo",
+          "status": {
+            "name": "Audit report",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "report",
+              "title": "Lập bộ báo cáo theo biểu mẫu",
+              "kind": "work",
+              "role": "audit_reporter",
+              "instructions": "Write the remarks, let the tool fill the forms, and run `delegora audit report check` until it is clean. Attach the report archives and the quick-reading files here, and post the closing comment here and on the request. Bundle as `report`. Attach the bundle files.",
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-report"
+              ]
+            },
+            {
+              "key": "doc_updates",
+              "title": "Đề xuất nội dung cập nhật tài liệu",
+              "kind": "work",
+              "role": "audit_reporter",
+              "instructions": "Draft the text the documents of the project need, only the missing or wrong parts, one Markdown file for each document. Attach them. Bundle as `doc_updates`. Attach the bundle files.",
+              "requires": {
+                "files": [
+                  {
+                    "slot": "result",
+                    "min": 1
+                  }
+                ]
+              },
+              "skills": [
+                "audit-core",
+                "audit-report"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "rep",
+              "label": "Đã lập báo cáo",
+              "to": "release"
+            }
+          ],
+          "join": {
+            "over": "all",
+            "mode": "all",
+            "block": "at_close"
+          }
+        },
+        {
+          "key": "release",
+          "kind": "tasks",
+          "title": "Soát báo cáo",
+          "status": {
+            "name": "Audit report check",
+            "category": "started"
+          },
+          "tasks": [
+            {
+              "key": "release_check",
+              "title": "Soát bộ báo cáo trước khi trình",
+              "kind": "gate",
+              "role": "audit_gate",
+              "instructions": "Check the attached report set with `delegora audit report check` and against the score. Close `approved`, or `rejected` with the list of what to repair. Attach the bundle files.",
+              "skills": [
+                "audit-core",
+                "audit-evidence-gate"
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "rel_ok",
+              "label": "Báo cáo đạt",
+              "to": "review",
+              "when": {
+                "field": "join.result",
+                "op": "eq",
+                "value": "pass"
+              }
+            },
+            {
+              "id": "rel_redo",
+              "label": "Sửa báo cáo",
+              "to": "report",
+              "loop": "report",
+              "when": {
+                "all": [
+                  {
+                    "field": "join.result",
+                    "op": "eq",
+                    "value": "fail"
+                  },
+                  {
+                    "field": "loop.report.count",
+                    "op": "lt",
+                    "value": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "rel_stop",
+              "label": "Hết 2 lượt sửa (dừng 3)",
+              "stop": "loop_exhausted"
+            }
+          ]
+        },
+        {
+          "key": "review",
+          "kind": "manual",
+          "notice": "human",
+          "title": "Chờ duyệt",
+          "status": {
+            "key": "in_review"
+          },
+          "exit_role": "managers",
+          "edges": [
+            {
+              "id": "accept",
+              "label": "Duyệt kết quả audit",
+              "to": "done",
+              "trigger": "manual"
+            }
+          ]
+        }
+      ],
+      "messages": {
+        "human": "WAITING · chờ duyệt kết quả audit\nBộ báo cáo đã xong và đã qua bước soát. Chưa có gì được gửi ra ngoài và dự án không bị thay đổi.\nCác task:\n{tasks}\nViệc bạn cần làm: đọc comment kết luận và bộ báo cáo đính kèm ở task lập báo cáo, xác nhận các giả định, ký phần dành cho người, rồi chuyển request sang done.\n{requester}",
+        "stop1": "BLOCKED · stop 1 · chưa thể bắt đầu audit\nThiếu:\n{missing}\nLý do: {reason}\nCần từ bạn: gửi đúng các mục trên rồi cho request chạy tiếp.\n{requester}",
+        "stop3": "BLOCKED · stop 3 · báo cáo còn lỗi sau 2 lượt sửa\nLượt sửa đã dùng: {rework}/2\nCác task của bước cuối:\n{tasks}\nKết quả audit vẫn còn nguyên trong các task. Cần từ bạn: đọc danh sách lỗi ở task soát báo cáo, sửa nguyên nhân rồi cho request chạy tiếp.\n{requester}",
+        "stalled": "BLOCKED · stalled · đợt audit không tiến thêm được\n{request} dừng ở bước {step}.\n{reason}\nCác task:\n{tasks}\n{requester}"
+      },
+      "policy": {
+        "workspace_access": "snapshot"
+      }
+    }
+  }
+}

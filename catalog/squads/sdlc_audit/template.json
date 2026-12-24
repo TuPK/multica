@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "kind": "squad",
+  "id": "sdlc_audit",
+  "version": "1.0.0",
+  "collection": "core",
+  "order": 25,
+  "squad": {
+    "name": "SDLC-Audit",
+    "description": "Audits a finished project from one request: documents, code, traceability, tests, performance, operations and security, and reports on your organisation's own forms.",
+    "floorName": null,
+    "leader": "audit_lead",
+    "operatingReview": false,
+    "workflow": null,
+    "roles": [
+      {
+        "key": "audit_lead",
+        "agentTemplate": "planning_lead",
+        "name": "Audit Lead",
+        "description": "Starts the audit from one request, pins what is audited, and chooses defaults for everything the requester did not say.",
+        "role": "Squad leader"
+      },
+      {
+        "key": "audit_code",
+        "agentTemplate": "code_reviewer",
+        "name": "Audit Code Analyst",
+        "description": "Extracts what the code has, compares two versions, and checks code and documents against each other in both directions.",
+        "role": "Code inventory, code against documents"
+      },
+      {
+        "key": "audit_docs",
+        "agentTemplate": "prd_writer",
+        "name": "Audit Document Auditor",
+        "description": "Identifies the documents of the dossier and appraises completeness, versions, approvals and content against the checklists.",
+        "role": "Dossier appraisal, document checklists"
+      },
+      {
+        "key": "audit_trace",
+        "agentTemplate": "feasibility_analyst",
+        "name": "Audit Traceability Auditor",
+        "description": "Rebuilds the traceability matrix from requirement to test, checks it both ways, and finds contradictions between documents.",
+        "role": "Traceability, consistency between documents"
+      },
+      {
+        "key": "audit_test",
+        "agentTemplate": "qa_tester",
+        "name": "Audit Test Auditor",
+        "description": "Reviews the project's test cases and reports, designs the audit's own web tests, and judges the interface from the captured screens.",
+        "role": "Test quality, test design, interface review"
+      },
+      {
+        "key": "audit_perf",
+        "agentTemplate": "data_analyst",
+        "name": "Audit Performance Auditor",
+        "description": "Reviews performance documents and scripts, plans page and load measurements, and judges the results against stated limits.",
+        "role": "Performance review, measurement plans"
+      },
+      {
+        "key": "audit_ops",
+        "agentTemplate": "security_reviewer",
+        "name": "Audit Ops & Security Auditor",
+        "description": "Checks installation, operation, sizing, service commitments, settings and access control, and weighs the evidence the project hands in.",
+        "role": "Operations, security, supplied evidence"
+      },
+      {
+        "key": "audit_runner",
+        "agentTemplate": "devops_engineer",
+        "name": "Audit Test Runner",
+        "description": "Runs the web tests, page measurements and load tests through the audit tool and reports honestly what could not run.",
+        "role": "Web, page and load test runs"
+      },
+      {
+        "key": "audit_gate",
+        "agentTemplate": "validation_analyst",
+        "name": "Audit Evidence Gate",
+        "description": "Opens the evidence again, rejects what does not hold with a reason, and checks the form pack and the report set.",
+        "role": "Independent check of evidence, forms and report"
+      },
+      {
+        "key": "audit_reporter",
+        "agentTemplate": "product_analyst",
+        "name": "Audit Report Writer",
+        "description": "Reads the organisation's new forms, produces the report set on them, and drafts the document updates.",
+        "role": "Form pack, report set, document updates"
+      }
+    ],
+    "routines": [],
+    "charter": {
+      "mission": "Tell the owner of a finished project, with evidence, whether its documents, code and running product fit together and meet the organisation's own criteria.",
+      "responsibilities": [
+        {
+          "key": "intake",
+          "text": "Start a complete audit from one sentence, and write down every assumption made on the way."
+        },
+        {
+          "key": "audit",
+          "text": "Compare documents, code, tests and supplied evidence with each other and with the checklists, in both directions."
+        },
+        {
+          "key": "testing",
+          "text": "Run the audit's own web, page and load tests where the environment and the permission allow it, and report the rest as not tested."
+        },
+        {
+          "key": "evidence",
+          "text": "Have every serious statement checked against its source by someone who did not write it."
+        },
+        {
+          "key": "reporting",
+          "text": "Fill the organisation's own forms from the results and draft the document updates."
+        }
+      ],
+      "outputs": [
+        {
+          "key": "audit_report_set",
+          "kind": "report",
+          "cadenceHint": "per audit"
+        },
+        {
+          "key": "document_updates",
+          "kind": "report",
+          "cadenceHint": "per audit"
+        }
+      ],
+      "boundaries": "Reads the project and never changes it. No attack or scan, no sign-in to servers, no load test without the permission of a member. Never signs or approves anything. Spending money needs the boss.",
+      "escalation": "A request with neither code nor documents, or a report that still fails its check after two repairs, goes to the requester with what is needed.",
+      "intake": "Audit requests arrive as issues assigned to this squad."
+    },
+    "skills": {
+      "sets": [
+        "sdlc_audit"
+      ]
+    }
+  }
+}

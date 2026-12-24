@@ -155,7 +155,7 @@ describe("market research template", () => {
     for (const t of SQUAD_TEMPLATES.filter((x) => x.id.startsWith("sdlc_"))) {
       expect(t.routines, t.id).toEqual([]);
       expect(t.floorName, t.id).toBeNull();
-      expect(t.leader, t.id).toBe("lead");
+      if (t.id !== "sdlc_audit") expect(t.leader, t.id).toBe("lead"); // it audits; it shares no agent with the squads that build
     }
   });
 });

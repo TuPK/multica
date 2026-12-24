@@ -11,6 +11,8 @@
     "catalog/**",
     "scripts/catalog/**",
     "server/internal/handler/testdata/quick_action_bodies.json",
+    "server/cmd/delegora/cmd_audit*_fork.go",
+    "server/internal/sdlcaudit/**",
     "docs/theming.md",
     "apps/*/package.json",
     "package.json",

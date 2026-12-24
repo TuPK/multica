@@ -2,11 +2,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { flowForSquad } from "../catalog/flows";
 import { SDLC_BUILTIN_SKILLS } from "../catalog/generated/skills-builtin";
-import { skillsetMembers } from "../catalog/skillsets";
+import { catalogText } from "../catalog/i18n";
+import { SUPPORTED_LOCALES } from "../i18n/types";
+import { SA_ROLE_KEYS, SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS, SDLC_AUDIT_SKILL_NAMES } from "./sdlc-audit";
+import { SQUAD_TEMPLATES } from "./templates";
 
 const server = resolve(__dirname, "../../../server");
-const SKILLS = skillsetMembers("sdlc_audit");
+const SKILLS = SDLC_AUDIT_SKILL_NAMES;
+const SQUAD = SQUAD_TEMPLATES.find((t) => t.id === "sdlc_audit")!;
+const FLOW = flowForSquad("sdlc_audit")!;
 const AUDIT_SKILLS = SKILLS.filter((name) => name.startsWith("audit-"));
 const contentOf = (name: string) => {
   const found = SDLC_BUILTIN_SKILLS.find((s) => s.name === name);
@@ -15,7 +21,13 @@ const contentOf = (name: string) => {
 };
 
 /** Everything an agent of the squad reads that this repository writes. */
-const TEXTS: Record<string, string> = Object.fromEntries(AUDIT_SKILLS.map((name) => [name, contentOf(name)]));
+const SKILL_TEXTS: Record<string, string> = Object.fromEntries(AUDIT_SKILLS.map((name) => [name, contentOf(name)]));
+const TEXTS: Record<string, string> = {
+  ...SKILL_TEXTS,
+  ...SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS,
+  squad: SQUAD.instructions,
+  flow: JSON.stringify(FLOW.doc),
+};
 
 /** The commands and their flags, read from the CLI source: "audit web run" -> ["scripts", …]. */
 const cli = (() => {
@@ -43,6 +55,41 @@ const mentioned = (text: string) =>
     words: m[1]!.trim().split(" "),
     flags: [...m[2]!.matchAll(/(?<![\w-])--([a-z][a-z-]*)/g)].map((f) => f[1]!),
   }));
+
+describe("sdlc-audit squad", () => {
+  it("has ten roles led by audit_lead and no routine", () => {
+    expect(SQUAD.roles).toEqual([...SA_ROLE_KEYS]);
+    expect(SQUAD.roles).toHaveLength(10);
+    expect(SQUAD.leader).toBe("audit_lead");
+    expect(SQUAD.routines).toEqual([]);
+    expect(SQUAD.category).toBe("core");
+  });
+
+  it("has text in every locale", () => {
+    const english = catalogText("squad", "sdlc_audit", "en").description;
+    for (const locale of SUPPORTED_LOCALES) {
+      const { title, description } = catalogText("squad", "sdlc_audit", locale);
+      expect(title, locale).toBe("SDLC-Audit");
+      if (locale !== "en") expect(description, locale).not.toBe(english);
+    }
+  });
+
+  it("has a flow that reads the project through a snapshot and gives every other role work", () => {
+    expect(FLOW).toMatchObject({ name: "SDLC-Audit-Auto", auto: true, doc: { version: 2, policy: { workspace_access: "snapshot" } } });
+    expect(FLOW.doc!.roles!.map((r) => r.key)).toEqual(SA_ROLE_KEYS.filter((k) => k !== "audit_lead"));
+  });
+
+  it("names in each task only skills the squad has, and in each role the skills of its tasks", () => {
+    const doc = FLOW.doc as unknown as { steps: { tasks?: { key: string; role: string; skills: string[] }[] }[] };
+    for (const task of doc.steps.flatMap((s) => s.tasks ?? [])) {
+      expect(task.skills[0], task.key).toBe("audit-core");
+      for (const name of task.skills) {
+        expect(SKILLS, task.key).toContain(name);
+        expect(SDLC_AUDIT_ROLE_AGENT_INSTRUCTIONS[task.role as (typeof SA_ROLE_KEYS)[number]], `${task.key} ${name}`).toContain(name);
+      }
+    }
+  });
+});
 
 describe("sdlc-audit skills", () => {
   it("ships the fourteen audit skills and shares two others", () => {
@@ -81,7 +128,7 @@ describe("sdlc-audit skills", () => {
   });
 
   it("keeps every skill under 500 lines", () => {
-    for (const [name, text] of Object.entries(TEXTS)) expect(text.split("\n").length, name).toBeLessThan(500);
+    for (const [name, text] of Object.entries(SKILL_TEXTS)) expect(text.split("\n").length, name).toBeLessThan(500);
   });
 
   // The organisation's forms change without this repository, so nothing here may depend on one of them.
@@ -93,9 +140,12 @@ describe("sdlc-audit skills", () => {
       ...ids("criteria.yaml"),
       ...lists.flatMap((f) => ids(`checklists/${f}`)),
       ...[...readFileSync(resolve(defaults, "forms.yaml"), "utf8").matchAll(/output: "([^"]+)"/g)].map((m) => m[1]!),
-    ].filter((id) => /[-.]/.test(id));
+    ].filter((id) => /[A-Z].*-|\./.test(id)); // the names of the built-in checklists are the tool's own
     expect(specific.length).toBeGreaterThan(200);
-    for (const [name, text] of Object.entries(TEXTS)) {
+    const engine = resolve(server, "internal/sdlcaudit");
+    const code = readdirSync(engine).filter((f) => f.endsWith(".go") && !f.endsWith("_test.go"));
+    const all = [...Object.entries(TEXTS), ...code.map((f) => [f, readFileSync(resolve(engine, f), "utf8")] as const)];
+    for (const [name, text] of all) {
       const words = new Set(text.split(/[^A-Za-z0-9./{}-]+/));
       expect(specific.filter((id) => words.has(id)), name).toEqual([]);
     }

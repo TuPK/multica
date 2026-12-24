@@ -962,8 +962,14 @@
         "value": 0
        },
        {
-        "field": "task.final_code.verdict",
-        "op": "exists"
+        "field": "task.final_code.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_code.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
@@ -986,8 +992,14 @@
         "value": 0
        },
        {
-        "field": "task.final_docs.verdict",
-        "op": "exists"
+        "field": "task.final_docs.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_docs.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
@@ -1010,8 +1022,14 @@
         "value": 0
        },
        {
-        "field": "task.final_trace.verdict",
-        "op": "exists"
+        "field": "task.final_trace.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_trace.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
@@ -1034,8 +1052,14 @@
         "value": 0
        },
        {
-        "field": "task.final_test.verdict",
-        "op": "exists"
+        "field": "task.final_test.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_test.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
@@ -1058,8 +1082,14 @@
         "value": 0
        },
        {
-        "field": "task.final_perf.verdict",
-        "op": "exists"
+        "field": "task.final_perf.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_perf.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
@@ -1082,8 +1112,14 @@
         "value": 0
        },
        {
-        "field": "task.final_ops.verdict",
-        "op": "exists"
+        "field": "task.final_ops.pass",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "task.final_ops.block",
+        "op": "gt",
+        "value": 0
        }
       ]
      },
