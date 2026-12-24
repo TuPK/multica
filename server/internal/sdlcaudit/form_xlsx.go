@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -166,8 +167,10 @@ func repeatRow(f *excelize.File, sheet string, r int, texts []string, list strin
 	for i, e := range elements {
 		at := r + i
 		if i > 0 {
-			if err := f.SetRowHeight(sheet, at, height); err != nil {
-				return err
+			if height != plainRowHeight {
+				if err := f.SetRowHeight(sheet, at, height); err != nil {
+					return err
+				}
 			}
 			for c, s := range styles {
 				if s != 0 {
@@ -206,8 +209,65 @@ func repeatRow(f *excelize.File, sheet string, r int, texts []string, list strin
 				return err
 			}
 		}
+		if err := fitRow(f, sheet, at, width); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+const (
+	plainRowHeight = 15.0
+	maxRowHeight   = 400.0
+)
+
+// fitRow makes a row high enough for its wrapped text. Spreadsheet programs keep the
+// height stored in the file, so a longer answer would be cut off.
+func fitRow(f *excelize.File, sheet string, row, width int) error {
+	have, err := f.GetRowHeight(sheet, row)
+	if err != nil {
+		return err
+	}
+	need := 0.0
+	for c := range width {
+		cell := cellName(c, row)
+		text, err := f.GetCellValue(sheet, cell)
+		if err != nil {
+			return err
+		}
+		if len(text) < 8 && !strings.Contains(text, "\n") {
+			continue
+		}
+		id, err := f.GetCellStyle(sheet, cell)
+		if err != nil {
+			return err
+		}
+		style, err := f.GetStyle(id)
+		if err != nil || style.Alignment == nil || !style.Alignment.WrapText {
+			continue
+		}
+		cols, err := f.GetColWidth(sheet, columnName(c))
+		if err != nil {
+			return err
+		}
+		size := 11.0
+		if style.Font != nil && style.Font.Size > 0 {
+			size = style.Font.Size
+		}
+		need = max(need, textHeight(text, cols*11/size, size))
+	}
+	if need = min(need, maxRowHeight); need > have {
+		return f.SetRowHeight(sheet, row, need)
+	}
+	return nil
+}
+
+func textHeight(text string, columns, size float64) float64 {
+	lines := 0
+	for l := range strings.SplitSeq(text, "\n") {
+		lines += 1 + int(float64(utf8.RuneCountInString(l))/max(columns*1.05, 1))
+	}
+	return float64(lines)*size*1.36 + 3
 }
 
 var (

@@ -35,13 +35,15 @@ type ScoreInput struct {
 }
 
 type ScoreReport struct {
-	Verdict     string       `json:"verdict"`
-	Provisional bool         `json:"provisional"`
-	Items       []ItemResult `json:"items"`
-	Rows        []ScoreRow   `json:"rows"`
-	Metrics     []MetricRow  `json:"metrics"`
-	Disputed    []string     `json:"disputed"` // findings that did not survive the evidence gate or verify
-	ReasonCodes []string     `json:"reason_codes"`
+	Verdict     string            `json:"verdict"`
+	Provisional bool              `json:"provisional"`
+	Items       []ItemResult      `json:"items"`
+	Checklists  []ItemResult      `json:"checklists"` // the same conclusion for each checklist as a whole
+	Rows        []ScoreRow        `json:"rows"`
+	Metrics     []MetricRow       `json:"metrics"`
+	Disputed    []string          `json:"disputed"` // findings that did not survive the evidence gate or verify
+	Doubts      map[string]string `json:"doubts"`   // answer -> why it does not count yet
+	ReasonCodes []string          `json:"reason_codes"`
 }
 
 type ScoreRow struct {
@@ -75,12 +77,13 @@ type scorer struct {
 	findings map[string]Finding
 	rules    map[string]MetricRule
 	rows     map[string]ScoreRow
+	doubts   map[string]string
 }
 
 // Score derives the state of every criterion and item, and the verdict. The same input
 // gives the same report in any order.
 func Score(in ScoreInput) ScoreReport {
-	s := scorer{in: in, disputed: map[string]string{}, broken: map[string]string{}, byRef: map[string][]Finding{}, findings: map[string]Finding{}, rules: metricRules(in.Criteria.Thresholds), rows: map[string]ScoreRow{}}
+	s := scorer{in: in, disputed: map[string]string{}, broken: map[string]string{}, byRef: map[string][]Finding{}, findings: map[string]Finding{}, rules: metricRules(in.Criteria.Thresholds), rows: map[string]ScoreRow{}, doubts: map[string]string{}}
 	s.in.Findings = slices.SortedFunc(slices.Values(in.Findings), func(a, b Finding) int { return cmp.Compare(a.ID, b.ID) })
 	for _, b := range slices.SortedFunc(slices.Values(in.Broken), func(a, b BrokenEvidence) int {
 		return cmp.Or(cmp.Compare(a.FindingID, b.FindingID), cmp.Compare(a.Index, b.Index), cmp.Compare(a.Reason, b.Reason))
@@ -131,6 +134,8 @@ func Score(in ScoreInput) ScoreReport {
 			rep.ReasonCodes = append(rep.ReasonCodes, i.ID+":"+res.Status)
 		}
 	}
+	rep.Checklists = s.checklists(rep.Items)
+	rep.Doubts = s.doubts
 	if required == 0 {
 		verdict = VerdictIncomplete
 		rep.ReasonCodes = append(rep.ReasonCodes, "NO_REQUIRED_ITEM")
@@ -418,6 +423,29 @@ func (s *scorer) item(i AuditItem, metrics []MetricRow) ItemResult {
 	return res
 }
 
+// checklists concludes every checklist as if it were an item of its own. A list whose items
+// are all out of scope or inherited is too.
+func (s *scorer) checklists(items []ItemResult) []ItemResult {
+	out := []ItemResult{}
+	for _, id := range slices.Sorted(maps.Keys(s.in.Criteria.Checklists)) {
+		res := s.item(AuditItem{ID: id, Kind: "document", Checklists: []string{id}}, nil)
+		same := map[string]ItemResult{}
+		for n, i := range s.in.Criteria.Items {
+			if slices.ContainsFunc(i.Checklists, func(ref string) bool { l, _, _ := strings.Cut(ref, "#"); return l == id }) {
+				same[items[n].Status] = items[n]
+			}
+		}
+		delete(same, StatusNotApplicable)
+		if old, ok := same[StatusInherited]; ok && len(same) == 1 {
+			res.Status, res.Reason = old.Status, old.Reason
+		} else if len(same) == 0 {
+			res.Status, res.Reason = StatusNotApplicable, "không thuộc phạm vi"
+		}
+		out = append(out, res)
+	}
+	return out
+}
+
 func summarize(list []string) string {
 	const most = 5
 	if len(list) > most {
@@ -466,6 +494,7 @@ func (s *scorer) answers(i AuditItem, res *ItemResult, add func(status, format s
 			}
 		case doubt != "":
 			res.Open++
+			s.doubts[a.Ref()] = doubt
 			if !q.Optional {
 				review = append(review, a.Ref())
 			}

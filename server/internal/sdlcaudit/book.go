@@ -3,7 +3,6 @@ package sdlcaudit
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -15,7 +14,6 @@ type book struct {
 	name   string
 	line   int
 	styles map[string]int
-	widths []float64
 	used   map[string]bool
 	err    error
 }
@@ -105,7 +103,6 @@ func (b *book) title(title, sub string) {
 
 func (b *book) header(names []string, widths []float64) {
 	b.line++
-	b.widths = widths
 	for i, n := range names {
 		b.put(i, "head", n)
 		b.check(b.f.SetColWidth(b.name, columnName(i), columnName(i), widths[i]))
@@ -126,23 +123,16 @@ func (b *book) band(text string, width int) {
 
 func (b *book) row(cells ...any) {
 	b.line++
-	lines := 1
 	for i, v := range cells {
 		style := "cell"
 		if v == "x" {
 			style = "tick"
 		}
 		b.put(i, style, v)
-		if s, ok := v.(string); ok && i < len(b.widths) {
-			n := 0
-			for l := range strings.SplitSeq(s, "\n") {
-				n += 1 + int(float64(utf8.RuneCountInString(l))/(b.widths[i]*1.05))
-			}
-			lines = max(lines, n)
-		}
 	}
-	// Excel fits the height of a wrapped row only when a person edits it.
-	b.check(b.f.SetRowHeight(b.name, b.line, min(float64(lines)*15+3, 400)))
+	if b.err == nil {
+		b.err = fitRow(b.f, b.name, b.line, len(cells))
+	}
 }
 
 func (b *book) bytes() ([]byte, error) {

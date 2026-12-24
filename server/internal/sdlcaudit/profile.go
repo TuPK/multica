@@ -64,6 +64,17 @@ type Environment struct {
 	Login        Login    `yaml:"login" json:"login"`
 	TestData     string   `yaml:"test_data" json:"test_data,omitempty"`
 	Disposable   bool     `yaml:"disposable" json:"disposable,omitempty"`
+	Network      string   `yaml:"network" json:"network,omitempty"`
+	Servers      []Server `yaml:"servers" json:"servers,omitempty"`
+}
+
+// Server describes a machine of the test environment, for the report only.
+type Server struct {
+	Name     string `yaml:"name" json:"name"`
+	Count    int    `yaml:"count" json:"count,omitempty"`
+	CPU      string `yaml:"cpu" json:"cpu,omitempty"`
+	RAM      string `yaml:"ram" json:"ram,omitempty"`
+	Software string `yaml:"software" json:"software,omitempty"`
 }
 
 // Login names environment variables. The values never appear in a profile.

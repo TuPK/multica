@@ -437,7 +437,7 @@ func runAuditCriteriaCheck(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
-	problems := append([]string{}, c.Problems()...)
+	problems := append(append([]string{}, c.Problems()...), sdlcaudit.CheckForms(c, dir)...)
 	return printAudit(cmd, map[string]any{
 		"ok": len(problems) == 0, "problems": problems, "provisional": c.Provisional,
 		"criteria": len(c.Criteria), "items": len(c.Items), "documents": len(c.Documents), "checklists": len(c.Checklists), "forms": len(c.Forms),

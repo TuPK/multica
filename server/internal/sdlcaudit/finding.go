@@ -147,6 +147,7 @@ func (r *Run) ReviseFinding(area Area, f Finding) (Finding, error) {
 	next.Recommendation = cmp.Or(f.Recommendation, old.Recommendation)
 	next.Status = cmp.Or(f.Status, old.Status)
 	next.Note = cmp.Or(f.Note, old.Note)
+	next.Restricted = f.Restricted || old.Restricted
 	if len(f.Evidence) > 0 {
 		next.Evidence = f.Evidence
 	}

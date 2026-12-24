@@ -41,6 +41,12 @@ func (d FormData) valueOf(mark string, row FormData) (any, error) {
 		return nil, fmt.Errorf("the mark {{%s}} is empty", mark)
 	}
 	if len(words) == 1 {
+		switch words[0] {
+		case "blank":
+			return "", nil
+		case "masked": // a field for a password of a test account
+			return "Không ghi vào báo cáo", nil
+		}
 		v, err := d.field(words[0], row)
 		if v == "" {
 			v = nil
@@ -169,11 +175,15 @@ func (d FormData) subject(refs string, row FormData) (status, note string, err e
 			if !ok {
 				return "", "", fmt.Errorf("%q is not an item, a checklist or a criterion", ref)
 			}
-			i := slices.IndexFunc(d.list(list), func(e FormData) bool { return e["id"] == id })
+			known := d.list(list)
+			if kind == "item" {
+				known = append(slices.Clone(known), d.list("excluded")...)
+			}
+			i := slices.IndexFunc(known, func(e FormData) bool { return e["id"] == id })
 			if i < 0 {
 				return "", "", fmt.Errorf("there is no %s %q", kind, id)
 			}
-			e := d.list(list)[i]
+			e := known[i]
 			s, n = fmt.Sprint(e["status"]), fmt.Sprint(e["note"])
 		}
 		at := slices.Index(worstFirst, s)

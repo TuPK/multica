@@ -1,6 +1,8 @@
 # A form without file is built by the tool.
 version: 1
 forms:
+  - { id: minutes, kind: docx, output: "01-bien-ban-kiem-dinh.docx", blank: [members, signatures] }
+  - { id: plan, kind: docx, output: "02-phuong-an-kiem-dinh.docx", blank: [signatures] }
   - { id: appraisal, kind: checklist, checklists: [appraisal], output: "03-tham-dinh-ho-so.xlsx" }
   - { id: urd, kind: checklist, checklists: [urd], output: "04-checklist/urd.xlsx" }
   - { id: srs, kind: checklist, checklists: [srs], output: "04-checklist/srs.xlsx" }
@@ -17,3 +19,12 @@ forms:
   - { id: devproc, kind: checklist, checklists: [devproc], output: "08-van-hanh/quy-trinh-phat-trien.xlsx" }
   - { id: sla, kind: checklist, checklists: [sla], output: "08-van-hanh/cam-ket-dich-vu.xlsx" }
   - { id: sizing, kind: checklist, checklists: [sizing], output: "08-van-hanh/dinh-co.xlsx" }
+  - { id: code, kind: xlsx, items: [CODE], output: "04-checklist/doi-chieu-ma-nguon.xlsx", blank: [confirmation] }
+  - { id: functional, kind: xlsx, items: [FUNC], output: "05-chuc-nang/ket-qua-chuc-nang.xlsx" }
+  - { id: automation, kind: xlsx, items: [FUNC], output: "05-chuc-nang/tu-dong-hoa.xlsx" }
+  - { id: performance, kind: docx, items: [PERF], output: "06-hieu-nang/bao-cao-hieu-nang.docx" }
+  - { id: pages, kind: xlsx, items: [PAGE], output: "06-hieu-nang/tai-trang.xlsx" }
+  - { id: monitoring, kind: xlsx, items: [PERF], output: "06-hieu-nang/giam-sat.xlsx" }
+  - { id: evidence, kind: xlsx, items: [ALERT, APM, BACKUP, DEVPROC], output: "08-van-hanh/bang-chung-nop.xlsx" }
+  - { id: findings, kind: xlsx, output: "09-phat-hien.xlsx", blank: [confirmation] }
+  - { id: weaknesses, kind: xlsx, items: [PENTEST, OS, LEVEL], output: "an-toan-thong-tin.xlsx", confidential: true }

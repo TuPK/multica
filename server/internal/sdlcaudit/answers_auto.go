@@ -307,7 +307,11 @@ func (r *Run) toolFindings() (map[string]Finding, error) {
 			out[id] = f
 		}
 	}
-	return out, nil
+	prior, err := r.priorFindings()
+	for _, f := range prior {
+		out[f.ID] = f
+	}
+	return out, err
 }
 
 // unmark writes Vietnamese text without marks, for ids and file names.

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết luận kiểm định {{.d.product.title}}</title>
+<style>
+:root { --ink: #1d2733; --soft: #566474; --line: #d5dbe1; --paper: #fff; --band: #f2f5f7; --ok: #17663a; --bad: #a3231b; --open: #7a5200; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 40px 32px 72px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 44px 0 12px; }
+p { margin: 0 0 12px; max-width: 76ch; }
+.meta { color: var(--soft); }
+.verdict { margin: 28px 0 24px; padding: 20px 24px; border: 2px solid currentColor; border-radius: 4px; }
+.verdict strong { display: block; font-size: 32px; line-height: 1.2; }
+.verdict span { color: var(--ink); }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .open { color: var(--open); }
+.counts { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; padding: 0; list-style: none; }
+.counts b { font-size: 22px; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 9px 12px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.r { font-weight: 600; white-space: nowrap; }
+td.id { white-space: nowrap; }
+td.name { width: 24%; }
+small { color: var(--soft); display: block; font-size: 14px; }
+ul.plain { padding-left: 20px; margin: 0; } ul.plain li { margin: 4px 0; }
+.files { columns: 2; column-gap: 40px; }
+a { color: inherit; }
+.pre { white-space: pre-line; }
+@media (max-width: 720px) { main { padding: 24px 16px 48px; } .files { columns: 1; } h1 { font-size: 24px; } table { min-width: 620px; } }
+@media print { @page { size: A4; margin: 16mm 14mm; } body { font-size: 11pt; } main { max-width: none; padding: 0; } h2 { break-after: avoid; } tr { break-inside: avoid; } table { font-size: 9.5pt; min-width: 0; } .wrap { overflow: visible; } thead { display: table-header-group; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Kết luận kiểm định {{.d.product.title}}</h1>
+<p class="meta">Đợt {{.d.run.id}}, lần {{.d.run.round}}, ngày {{.d.run.date}}. Dự thảo do SDLC-Audit lập, người kiểm định rà soát trước khi dùng.</p>
+
+<div class="verdict {{tone .d.verdict_code}}" data-verdict="{{.d.verdict_code}}">
+<strong>{{.d.verdict}}{{if .d.run.provisional}} (tạm tính){{end}}</strong>
+<span class="pre">{{text .d.text.conclusion}}</span>
+</div>
+
+<ul class="counts">
+<li><b>{{.d.count.items_pass}}</b>hạng mục đạt</li>
+<li><b>{{.d.count.items_fail}}</b>không đạt</li>
+<li><b>{{.d.count.items_open}}</b>chưa đủ căn cứ</li>
+<li><b>{{.d.count.findings}}</b>phát hiện, {{.d.count.critical}} nghiêm trọng, {{.d.count.high}} cao</li>
+</ul>
+
+{{if ne .d.text.summary .d.text.conclusion}}<h2>Tóm tắt</h2>
+<p class="pre">{{.d.text.summary}}</p>{{end}}
+
+<h2>Kết quả từng hạng mục</h2>
+<div class="wrap"><table>
+<thead><tr><th>Hạng mục</th><th>Kết quả</th><th>Câu: đạt / hỏng / chưa xét</th><th>Căn cứ và nhận xét</th></tr></thead>
+<tbody>{{range .d.items}}
+<tr data-item="{{.id}}" data-status="{{.status}}"><td class="name">{{.name}}{{if .required}}<small>Bắt buộc</small>{{end}}</td><td class="r {{tone .status}}">{{.result}}</td><td class="n">{{if or .pass .fail .open}}{{.pass}} / {{.fail}} / {{.open}}{{end}}</td><td>{{.note}}{{if .remark}}<small>{{.remark}}</small>{{end}}</td></tr>{{end}}
+</tbody></table></div>
+{{if .d.excluded}}<p class="meta" style="margin-top:12px">Không áp dụng: {{range $i, $e := .d.excluded}}{{if $i}}; {{end}}{{$e.name}} ({{$e.note}}){{end}}.</p>{{end}}
+
+{{if .d.top_findings}}<h2>Tồn tại lớn nhất</h2>
+<div class="wrap"><table>
+<thead><tr><th>Mã</th><th>Mức độ</th><th>Nội dung</th><th>Kiến nghị</th></tr></thead>
+<tbody>{{range .d.top_findings}}
+<tr><td class="id">{{.id}}{{if .change}}<small>{{.change}}</small>{{end}}</td><td>{{.severity}}</td><td>{{.statement}}{{if .where}}<small>{{.where}}</small>{{end}}</td><td>{{.recommendation}}</td></tr>{{end}}
+</tbody></table></div>
+<p class="meta" style="margin-top:12px">Danh sách đầy đủ ở 09-phat-hien.xlsx.</p>{{end}}
+
+{{if .d.fixed}}<h2>Phát hiện của đợt trước</h2>
+<div class="wrap"><table>
+<thead><tr><th>Mã</th><th>Nội dung</th><th>Hiện trạng</th></tr></thead>
+<tbody>{{range .d.fixed}}
+<tr><td class="id">{{.id}}</td><td>{{.statement}}</td><td>{{.state}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+
+{{if .d.open}}<h2>Phần chưa kiểm</h2>
+<div class="wrap"><table>
+<thead><tr><th>Nội dung</th><th>Lý do</th></tr></thead>
+<tbody>{{range .d.open}}
+<tr><td>{{.name}}</td><td>{{.reason}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+
+{{if .d.recommendations}}<h2>Khuyến nghị</h2>
+<ul class="plain">{{range .d.recommendations}}<li>{{.text}}</li>{{end}}</ul>{{end}}
+
+{{if .d.root_causes}}<h2>Giả thuyết nguyên nhân</h2>
+<div class="wrap"><table>
+<thead><tr><th>Khu vực</th><th>Nguyên nhân nghi ngờ</th><th>Bằng chứng</th><th>Điều sẽ bác bỏ</th></tr></thead>
+<tbody>{{range .d.root_causes}}
+<tr><td>{{.area}}</td><td>{{.cause}}</td><td>{{.evidence}}</td><td>{{.refuted_by}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+
+{{if .d.assumptions}}<h2>Giả định cần xác nhận</h2>
+<ul class="plain">{{range .d.assumptions}}<li>{{.text}}</li>{{end}}</ul>{{end}}
+
+{{if .blanks}}<h2>Chỗ cần người điền</h2>
+<ul class="plain">{{range .blanks}}<li>{{.what}}: {{.form}}</li>{{end}}</ul>{{end}}
+
+{{if .warnings}}<h2>Lưu ý về biểu mẫu</h2>
+<ul class="plain">{{range .warnings}}<li>{{.Form}}{{if .Place}} ({{.Place}}){{end}}: {{.Message}}</li>{{end}}</ul>{{end}}
+
+<h2>Tệp trong bộ báo cáo</h2>
+<ul class="plain files">{{range .files}}<li><a href="{{.}}">{{.}}</a></li>{{end}}</ul>
+{{if .proof}}<p class="meta" style="margin-top:12px">Kèm {{.proof}} tệp bằng chứng trong thư mục 11-bang-chung.</p>{{end}}
+{{if .restricted}}<p class="meta" style="margin-top:12px">Chi tiết về an toàn thông tin nằm ở gói riêng bo-bao-cao-attt.zip.</p>{{end}}
+</main>
+</body>
+</html>

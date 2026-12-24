@@ -41,6 +41,7 @@ type TransactionResult struct {
 	Name           string             `json:"name"`
 	Class          string             `json:"class,omitempty"`
 	LevelPct       int                `json:"level_pct,omitempty"` // 0 when the run has no load levels
+	Users          int                `json:"users,omitempty"`
 	Samples        int                `json:"samples"`
 	AvgMs          float64            `json:"avg_ms"`
 	P90Ms          float64            `json:"p90_ms"`
@@ -92,6 +93,8 @@ type Finding struct {
 	Status         string     `json:"status"`
 	Note           string     `json:"note,omitempty"` // why it was withdrawn or changed
 	Revision       int        `json:"revision,omitempty"`
+	Restricted     bool       `json:"restricted,omitempty"` // how to exploit it stays out of the main report
+	Key            string     `json:"key,omitempty"`        // only in an outcome: names the same defect in a later audit
 	Evidence       []Evidence `json:"evidence"`
 }
 
@@ -111,6 +114,14 @@ type Outcome struct {
 	Answers       []Answer       `json:"answers"`
 	Findings      []Finding      `json:"findings"`
 	Totals        map[string]int `json:"totals,omitempty"`
+	Files         []ReportFile   `json:"files,omitempty"`
+}
+
+// ReportFile is one file of a report set as it was written.
+type ReportFile struct {
+	Path   string   `json:"path"`
+	SHA256 string   `json:"sha256"`
+	Items  []string `json:"items,omitempty"` // the audit items it reports
 }
 
 type OutcomeItem struct {
@@ -127,3 +138,43 @@ type OutcomeDoc struct {
 
 // OutcomeFile is the name of the outcome inside a report set.
 const OutcomeFile = "ket-qua.json"
+
+// EvidenceReport is evidence.json: what the project handed in and what was made of it.
+type EvidenceReport struct {
+	Accepted   []EvidenceFile    `json:"accepted"`
+	Refused    []RefusedEvidence `json:"refused"`
+	Mismatches []Mismatch        `json:"mismatches"` // declared numbers the file does not state
+	Metrics    int               `json:"metrics"`
+}
+
+type EvidenceFile struct {
+	File       string     `json:"file"`
+	SHA256     string     `json:"sha256"`
+	Kind       string     `json:"kind"`
+	System     string     `json:"system,omitempty"`
+	Version    string     `json:"version,omitempty"`
+	Date       string     `json:"date,omitempty"`
+	By         string     `json:"by,omitempty"`
+	Items      []string   `json:"items,omitempty"`
+	Weaknesses []Weakness `json:"weaknesses,omitempty"`
+}
+
+type RefusedEvidence struct {
+	File   string `json:"file"`
+	Reason string `json:"reason"`
+}
+
+type Mismatch struct {
+	File     string `json:"file"`
+	Metric   string `json:"metric"`
+	Declared string `json:"declared"`
+	Reason   string `json:"reason"`
+}
+
+// Weakness is one security weakness a supplied report names.
+type Weakness struct {
+	Name     string `json:"name" yaml:"name"`
+	Severity string `json:"severity" yaml:"severity"`
+	State    string `json:"state" yaml:"state"` // "open", "fixed" or "accepted"
+	Detail   string `json:"detail,omitempty" yaml:"detail"`
+}

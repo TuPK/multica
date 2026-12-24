@@ -151,6 +151,9 @@ func fillSheet(f *excelize.File, sheet string, list Checklist, answers []Answer)
 		if err := setText(f, sheet, c, strings.Join(notes, "\n")); err != nil {
 			return nil, err
 		}
+		if err := fitRow(f, sheet, q.Row, columnIndex(strings.TrimRight(c, "0123456789"))+1); err != nil {
+			return nil, err
+		}
 	}
 	return append(warnings, shortFormulas(sheet, g.formulas, list)...), nil
 }
