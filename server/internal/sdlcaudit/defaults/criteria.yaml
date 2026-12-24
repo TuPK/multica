@@ -18,12 +18,12 @@ criteria:
   - { id: TST-1, area: test, stage: baseline, required: true, title: "Ca kiểm thử đủ và không trùng", pass_when: "Mỗi ca có bước, dữ liệu, kết quả mong đợi và không lặp ca khác" }
   - { id: TST-2, area: test, stage: baseline, required: true, title: "Kết quả khớp báo cáo", pass_when: "Số liệu trong báo cáo đúng với tệp kết quả gốc" }
   - { id: TST-3, area: test, stage: baseline, required: false, title: "Tỷ lệ tự động hóa", pass_when: "Tỷ lệ tính lại đạt mức yêu cầu và khớp số đã khai" }
-  - { id: TST-4, area: test, stage: baseline, required: false, title: "Ca kiểm thử web đạt", pass_when: "Mọi ca chạy trên web cho kết quả đúng" }
+  - { id: TST-4, area: test, stage: baseline, required: true, title: "Ca kiểm thử web đạt", pass_when: "Mọi ca chạy trên web cho kết quả đúng" }
   - { id: TST-5, area: test, stage: change, required: true, title: "Tồn tại cũ đã khắc phục", pass_when: "Mỗi tồn tại lần trước có ca kiểm thử đạt" }
   - { id: PRF-1, area: perf, stage: baseline, required: true, title: "Kịch bản hiệu năng đủ thông số", pass_when: "Có giao dịch, số người dùng, tăng tải, thời gian, ngưỡng; kết luận đúng với số liệu" }
-  - { id: PRF-2, area: perf, stage: baseline, required: false, title: "Tải đạt ngưỡng", pass_when: "Mọi giao dịch trong ngưỡng ở mọi mức tải yêu cầu" }
-  - { id: PRF-3, area: perf, stage: baseline, required: false, title: "Trang đạt ngưỡng", pass_when: "Tỷ lệ trang đạt ngưỡng tải trang không dưới mức yêu cầu" }
+  - { id: PRF-2, area: perf, stage: baseline, required: true, title: "Tải đạt ngưỡng", pass_when: "Mọi giao dịch trong ngưỡng ở mọi mức tải yêu cầu" }
+  - { id: PRF-3, area: perf, stage: baseline, required: true, title: "Trang đạt ngưỡng", pass_when: "Tỷ lệ trang đạt ngưỡng tải trang không dưới mức yêu cầu" }
   - { id: OPS-1, area: ops, stage: baseline, required: true, title: "Bí mật và cấu hình", pass_when: "Không có bí mật trong mã; mọi khóa cấu hình có trong tài liệu cài đặt" }
   - { id: OPS-2, area: ops, stage: baseline, required: true, title: "Xác thực và phân quyền", pass_when: "Mọi chức năng hạn chế kiểm vai trò ở phía máy chủ" }
   - { id: OPS-3, area: ops, stage: baseline, required: true, title: "Định cỡ, cam kết, cài đặt khớp yêu cầu", pass_when: "Số người dùng, tài nguyên, cam kết dịch vụ nhất quán với yêu cầu" }
-  - { id: OPS-4, area: ops, stage: baseline, required: false, title: "Quy trình phát triển", pass_when: "Có bước kiểm tự động; số liệu nộp khớp tệp gốc" }
+  - { id: OPS-4, area: ops, stage: baseline, required: true, title: "Quy trình phát triển", pass_when: "Có bước kiểm tự động; số liệu nộp khớp tệp gốc" }

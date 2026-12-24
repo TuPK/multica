@@ -71,3 +71,13 @@ func TestAuditChecklistBatch(t *testing.T) {
 	}
 	t.Errorf("%+v", s)
 }
+
+func TestAuditScore(t *testing.T) {
+	dir := smallAudit(t)
+	mustAudit(t, nil, "parts", "a", "b", "--dir", dir, "--area", "code")
+	var rep sdlcaudit.ScoreReport
+	mustAudit(t, &rep, "score", "--dir", dir)
+	if rep.Verdict != sdlcaudit.VerdictFail || len(rep.Items) == 0 || len(rep.Rows) == 0 {
+		t.Errorf("%+v", rep)
+	}
+}

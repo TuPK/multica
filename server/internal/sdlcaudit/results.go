@@ -64,6 +64,7 @@ type Metric struct {
 	Source  string    `json:"source"` // "run:<id>" or "evidence:<file>"
 	Value   float64   `json:"value"`
 	At      time.Time `json:"at"`
+	Unsure  string    `json:"unsure,omitempty"` // why the number cannot decide anything, for example an unstable measurement
 }
 
 // ItemResult is the conclusion for one audit item.

@@ -116,12 +116,28 @@ var auditChecklistStatusCmd = &cobra.Command{
 	RunE:  runAuditChecklistStatus,
 }
 
+var auditPartsCmd = &cobra.Command{
+	Use:   "parts <name>...",
+	Short: "Record how an area's work is divided, so a part that hands in nothing is noticed",
+	Args:  cobra.MinimumNArgs(1),
+	RunE:  runAuditParts,
+}
+
+var auditScoreCmd = &cobra.Command{
+	Use:   "score",
+	Short: "Score the criteria, conclude every item and derive the verdict",
+	Long: `Reads all findings, checks, answers and numbers, opens the evidence again and writes score.json.
+The verdict is FAIL, INCOMPLETE or PASS; no command and no agent can set it.`,
+	Args: cobra.NoArgs,
+	RunE: runAuditScore,
+}
+
 func init() {
 	auditFindingCmd.AddCommand(auditFindingAddCmd, auditFindingReviseCmd, auditFindingWithdrawCmd, auditFindingListCmd)
 	auditCheckCmd.AddCommand(auditCheckAddCmd)
 	auditGateCmd.AddCommand(auditGateSampleCmd, auditGateRejectCmd, auditGateAcceptCmd)
 	auditChecklistCmd.AddCommand(auditChecklistDraftCmd, auditChecklistFillCmd, auditChecklistStatusCmd)
-	auditCmd.AddCommand(auditFindingCmd, auditCheckCmd, auditVerifyCmd, auditGateCmd, auditChecklistCmd)
+	auditCmd.AddCommand(auditFindingCmd, auditCheckCmd, auditVerifyCmd, auditGateCmd, auditChecklistCmd, auditPartsCmd, auditScoreCmd)
 
 	for _, c := range []*cobra.Command{auditFindingAddCmd, auditCheckAddCmd, auditChecklistFillCmd} {
 		c.Flags().String("part", "", "Your part, for example code, code-2, ops-install or final-code (required)")
@@ -129,7 +145,7 @@ func init() {
 	for _, c := range []*cobra.Command{auditFindingAddCmd, auditFindingReviseCmd, auditCheckAddCmd, auditChecklistFillCmd} {
 		c.Flags().String("file", "", `JSON file, or "-" for stdin (required)`)
 	}
-	for _, c := range []*cobra.Command{auditFindingReviseCmd, auditFindingWithdrawCmd, auditGateSampleCmd, auditGateRejectCmd, auditGateAcceptCmd} {
+	for _, c := range []*cobra.Command{auditFindingReviseCmd, auditFindingWithdrawCmd, auditGateSampleCmd, auditGateRejectCmd, auditGateAcceptCmd, auditPartsCmd} {
 		c.Flags().String("area", "", "code, docs, trace, test, perf or ops (required)")
 	}
 	auditFindingListCmd.Flags().String("area", "", "Only this area")
@@ -396,4 +412,27 @@ func runAuditChecklistStatus(cmd *cobra.Command, _ []string) error {
 		all = slices.DeleteFunc(all, func(s sdlcaudit.ChecklistStatus) bool { return string(s.Area) != strings.TrimSpace(area) })
 	}
 	return printAudit(cmd, map[string]any{"checklists": all}, nil)
+}
+
+func runAuditParts(cmd *cobra.Command, args []string) error {
+	run, area, err := auditRunAndArea(cmd)
+	if err != nil {
+		return err
+	}
+	if err := run.SetParts(area, args); err != nil {
+		return err
+	}
+	return printAudit(cmd, map[string]any{"area": area, "parts": args}, nil)
+}
+
+func runAuditScore(cmd *cobra.Command, _ []string) error {
+	run, err := openAuditRun(cmd)
+	if err != nil {
+		return err
+	}
+	rep, err := run.Score()
+	if err != nil {
+		return err
+	}
+	return printAudit(cmd, rep, nil)
 }

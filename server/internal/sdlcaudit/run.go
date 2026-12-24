@@ -359,6 +359,11 @@ func writeJSON(file string, v any) error {
 	if err != nil {
 		return err
 	}
+	return writeFile(file, raw)
+}
+
+// writeFile never leaves half a file behind.
+func writeFile(file string, raw []byte) error {
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		return err
 	}
@@ -381,15 +386,23 @@ func marshal(v any) ([]byte, error) {
 	return []byte(b.String()), nil
 }
 
-// appendJSONL adds one line in a single write, so parallel commands do not mix lines.
-func appendJSONL(file string, values ...any) error {
+func marshalLine(v any) ([]byte, error) {
 	var b strings.Builder
 	enc := json.NewEncoder(&b)
 	enc.SetEscapeHTML(false)
+	err := enc.Encode(v)
+	return []byte(b.String()), err
+}
+
+// appendJSONL adds one line in a single write, so parallel commands do not mix lines.
+func appendJSONL(file string, values ...any) error {
+	var b strings.Builder
 	for _, v := range values {
-		if err := enc.Encode(v); err != nil {
+		raw, err := marshalLine(v)
+		if err != nil {
 			return err
 		}
+		b.Write(raw)
 	}
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		return err
