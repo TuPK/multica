@@ -3,6 +3,7 @@ package sdlcaudit
 import (
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -33,50 +34,70 @@ func realSecret(value string) bool {
 // MaskSecrets hides values that look like credentials and says where they were. The hits
 // never hold the value.
 func MaskSecrets(text string) (masked string, found []SecretHit) {
-	note := func(name, before string) {
-		found = append(found, SecretHit{Line: strings.Count(before, "\n") + 1, Name: name})
+	if strings.Contains(text, "PRIVATE KEY-----") {
+		text = privateKey.ReplaceAllStringFunc(text, func(key string) string {
+			at := strings.Index(text, key)
+			found = append(found, SecretHit{Line: strings.Count(text[:at], "\n") + 1, Name: "private key"})
+			// Keep the line count, so later hits and quotes stay on their lines.
+			return "****" + strings.Repeat("\n", strings.Count(key, "\n"))
+		})
 	}
-	replace := func(s string, re *regexp.Regexp, one func(m []int, src string) (string, bool)) string {
-		var b strings.Builder
-		last := 0
-		for _, m := range re.FindAllStringSubmatchIndex(s, -1) {
-			with, ok := one(m, s)
-			if !ok {
-				continue
-			}
-			b.WriteString(s[last:m[0]])
-			b.WriteString(with)
-			last = m[1]
+	var b strings.Builder
+	line := 0
+	for l := range strings.Lines(text) {
+		line++
+		if mayHoldSecret(l) {
+			l = maskLine(l, func(name string) { found = append(found, SecretHit{Line: line, Name: name}) })
 		}
-		b.WriteString(s[last:])
-		return b.String()
+		b.WriteString(l)
 	}
-	masked = replace(text, privateKey, func(m []int, s string) (string, bool) {
-		note("private key", s[:m[0]])
-		// Keep the line count, so later hits and quotes stay on their lines.
-		return "****" + strings.Repeat("\n", strings.Count(s[m[0]:m[1]], "\n")), true
-	})
-	masked = replace(masked, secretAssign, func(m []int, s string) (string, bool) {
-		value := s[m[6]:m[7]]
+	return b.String(), found
+}
+
+var secretHints = []string{"pass", "secret", "token", "key", "://", "akia", "gh", "glpat-", "xox", "sk-", "eyj"}
+
+// mayHoldSecret is a cheap test that lets almost every line skip the exact patterns.
+func mayHoldSecret(line string) bool {
+	line = strings.ToLower(line)
+	return slices.ContainsFunc(secretHints, func(h string) bool { return strings.Contains(line, h) })
+}
+
+func maskLine(l string, note func(name string)) string {
+	l = replaceMatches(l, secretAssign, func(m []int) (string, bool) {
+		value, quote := l[m[6]:m[7]], l[m[4]:m[5]]
 		// In code, a bare word is a variable. A quoted or config value is the secret itself.
-		if !realSecret(value) || (s[m[4]:m[5]] == "" && !looksLikeVal.MatchString(value)) || strings.Contains(value, ".") && s[m[4]:m[5]] == "" {
+		if !realSecret(value) || quote == "" && (!looksLikeVal.MatchString(value) || strings.Contains(value, ".")) {
 			return "", false
 		}
-		note(strings.Trim(strings.TrimRight(s[m[2]:m[3]], ":= \t"), `"'`), s[:m[0]])
-		return s[m[2]:m[3]] + s[m[4]:m[5]] + "****", true
+		note(strings.Trim(strings.TrimRight(l[m[2]:m[3]], ":= \t"), `"'`))
+		return l[m[2]:m[3]] + quote + "****", true
 	})
-	masked = replace(masked, knownSecret, func(m []int, s string) (string, bool) {
-		note("token", s[:m[0]])
+	l = replaceMatches(l, knownSecret, func([]int) (string, bool) {
+		note("token")
 		return "****", true
 	})
-	masked = replace(masked, urlPassword, func(m []int, s string) (string, bool) {
-		if notASecret.MatchString(s[m[4]:m[5]]) {
+	return replaceMatches(l, urlPassword, func(m []int) (string, bool) {
+		if notASecret.MatchString(l[m[4]:m[5]]) {
 			return "", false
 		}
-		note("password in a URL", s[:m[0]])
-		return s[m[2]:m[3]] + "****@", true
+		note("password in a URL")
+		return l[m[2]:m[3]] + "****@", true
 	})
-	return masked, found
+}
+
+func replaceMatches(s string, re *regexp.Regexp, one func(m []int) (string, bool)) string {
+	var b strings.Builder
+	last := 0
+	for _, m := range re.FindAllStringSubmatchIndex(s, -1) {
+		with, ok := one(m)
+		if !ok {
+			continue
+		}
+		b.WriteString(s[last:m[0]])
+		b.WriteString(with)
+		last = m[1]
+	}
+	return b.String() + s[last:]
 }
 
 func mayHoldSecrets(rel string) bool {

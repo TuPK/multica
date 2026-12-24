@@ -18,10 +18,10 @@ func DiffInventories(base, target Inventory) InventoryDiff {
 	d := InventoryDiff{Added: []Item{}, Removed: []Item{}, Changed: []ItemChange{}}
 	old := map[string]Item{}
 	for _, i := range base.Items {
-		old[i.Kind+"\x00"+i.Key] = i
+		old[i.identity()] = i
 	}
 	for _, i := range target.Items {
-		k := i.Kind + "\x00" + i.Key
+		k := i.identity()
 		before, ok := old[k]
 		delete(old, k)
 		switch {
@@ -32,7 +32,7 @@ func DiffInventories(base, target Inventory) InventoryDiff {
 		}
 	}
 	for _, i := range base.Items {
-		if _, gone := old[i.Kind+"\x00"+i.Key]; gone {
+		if _, gone := old[i.identity()]; gone {
 			d.Removed = append(d.Removed, i)
 		}
 	}

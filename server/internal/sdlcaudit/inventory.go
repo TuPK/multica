@@ -14,6 +14,7 @@ import (
 type Item struct {
 	Kind   string            `json:"kind"` // "api", "table", "column", "config", "module", "screen" or "pipeline"
 	Key    string            `json:"key"`
+	Source string            `json:"source,omitempty"` // set when the audit has several sources
 	File   string            `json:"file"`
 	Line   int               `json:"line"`
 	Detail map[string]string `json:"detail,omitempty"`
@@ -161,7 +162,7 @@ func mergeItems(items []Item) []Item {
 	at := map[string]int{}
 	out := []Item{}
 	for _, i := range items {
-		k := i.Kind + "\x00" + i.Key
+		k := i.identity()
 		n, seen := at[k]
 		if !seen {
 			at[k] = len(out)
@@ -229,3 +230,5 @@ func lineOf(text string, offset int) int { return strings.Count(text[:offset], "
 func hasExt(rel string, exts ...string) bool {
 	return slices.Contains(exts, strings.ToLower(filepath.Ext(rel)))
 }
+
+func (i Item) identity() string { return i.Source + "\x00" + i.Kind + "\x00" + i.Key }

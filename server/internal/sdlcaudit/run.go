@@ -1,11 +1,24 @@
 package sdlcaudit
 
-// Source is one repository under audit, pinned to commits.
+import (
+	"bufio"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+// Source is one repository or folder under audit, pinned to commits.
 type Source struct {
-	Name        string `json:"name"`
-	Path        string `json:"path,omitempty"`
-	TargetSHA   string `json:"target_sha,omitempty"`
-	BaselineSHA string `json:"baseline_sha,omitempty"`
+	Name        string   `json:"name"`
+	Path        string   `json:"path,omitempty"`       // on the machine that ran init
+	TargetSHA   string   `json:"target_sha,omitempty"` // a commit, or "dir:<hash>" for a folder without git
+	BaselineSHA string   `json:"baseline_sha,omitempty"`
+	Dirty       []string `json:"dirty,omitempty"` // paths that were already uncommitted, so not audited
 }
 
 type InheritedItem struct {
@@ -14,21 +27,36 @@ type InheritedItem struct {
 	Status string `json:"status"`
 }
 
+// Reasons to stop at intake. They are the only ones (spec 5.2).
+const (
+	StopNoInput       = "no_input"
+	StopUnreachable   = "source_unreachable"
+	StopSingleMachine = "single_machine_source"
+	StopModelsDenied  = "external_models_denied"
+)
+
 // State is state.json: what every task of one audit agrees on.
 type State struct {
-	Version     int                      `json:"version"`
-	RunID       string                   `json:"run_id"`
-	Seed        int64                    `json:"seed"`
-	Date        string                   `json:"date"`
-	Sources     []Source                 `json:"sources"`
-	Provisional bool                     `json:"provisional"`
-	Assumptions []string                 `json:"assumptions"`
-	Profile     Profile                  `json:"profile"`
-	ChangeLevel string                   `json:"change_level"`
-	Round       int                      `json:"round"`
-	Inherited   map[string]InheritedItem `json:"inherited,omitempty"`
-	PackID      string                   `json:"pack_id,omitempty"`
-	Stop        string                   `json:"stop,omitempty"` // "", "no_input", "source_unreachable", "single_machine_source" or "external_models_denied"
+	Version         int                      `json:"version"`
+	RunID           string                   `json:"run_id"`
+	Seed            int64                    `json:"seed"`
+	Date            string                   `json:"date"`
+	Sources         []Source                 `json:"sources"`
+	Provisional     bool                     `json:"provisional"`
+	Assumptions     []string                 `json:"assumptions"` // "<key>: <sentence>"
+	Profile         Profile                  `json:"profile"`
+	BaselineVersion string                   `json:"baseline_version,omitempty"`
+	TargetVersion   string                   `json:"target_version,omitempty"`
+	ChangeLevel     string                   `json:"change_level"`
+	Round           int                      `json:"round"`
+	Inherited       map[string]InheritedItem `json:"inherited,omitempty"`
+	PackID          string                   `json:"pack_id,omitempty"`
+	Stop            string                   `json:"stop,omitempty"`
+}
+
+// HasBaseline reports whether there is an older version of the code to compare with.
+func (s State) HasBaseline() bool {
+	return slices.ContainsFunc(s.Sources, func(s Source) bool { return s.BaselineSHA != "" })
 }
 
 // Run is one audit on disk.
@@ -36,4 +64,309 @@ type Run struct {
 	Dir      string
 	State    State
 	Criteria Criteria
+}
+
+const stateFile = "state.json"
+
+// OpenRun loads the run in dir.
+func OpenRun(dir string) (*Run, error) {
+	r := &Run{Dir: dir}
+	if err := readJSON(filepath.Join(dir, stateFile), &r.State); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf("%s holds no audit; run `delegora audit init` or `delegora audit restore`", dir)
+		}
+		return nil, err
+	}
+	return r, r.loadCriteria()
+}
+
+func (r *Run) loadCriteria() error {
+	pack := r.path("pack")
+	if _, err := os.Stat(pack); err != nil {
+		pack = ""
+	}
+	c, err := LoadCriteria(pack)
+	if err != nil {
+		return err
+	}
+	r.Criteria = c
+	return r.Criteria.sectionsFromTemplates()
+}
+
+func (r *Run) path(parts ...string) string {
+	return filepath.Join(append([]string{r.Dir}, parts...)...)
+}
+
+// Save writes state.json.
+func (r *Run) Save() error { return writeJSON(r.path(stateFile), r.State) }
+
+func (r *Run) assume(key, format string, args ...any) {
+	line := key + ": " + fmt.Sprintf(format, args...)
+	if !slices.Contains(r.State.Assumptions, line) {
+		r.State.Assumptions = append(r.State.Assumptions, line)
+	}
+}
+
+// SourceDir is the exported tree of a source; which is "target" or "baseline".
+func (r *Run) SourceDir(name, which string) string { return r.path("src", name, which) }
+
+// Documents returns the dossier as ingest stored it.
+func (r *Run) Documents() ([]Document, error) { return r.readDocuments("docs") }
+
+// BaselineDocuments returns the older dossier, or nothing when there is none.
+func (r *Run) BaselineDocuments() ([]Document, error) { return r.readDocuments("docs-baseline") }
+
+func (r *Run) readDocuments(folder string) ([]Document, error) {
+	files, err := filepath.Glob(r.path(folder, "*.json"))
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Document, len(files))
+	for i, f := range files {
+		if err := readJSON(f, &out[i]); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+func (r *Run) writeDocuments(folder string, docs []Document) error {
+	if err := os.RemoveAll(r.path(folder)); err != nil {
+		return err
+	}
+	for i, d := range docs {
+		if err := writeJSON(r.path(folder, fmt.Sprintf("%04d.json", i+1)), d); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Inventory returns the stored inventory of "target" or "baseline"; ok is false when that
+// version was not inventoried.
+func (r *Run) Inventory(which string) (inv Inventory, ok bool, err error) {
+	err = readJSON(r.path("inventory-"+which+".json"), &inv)
+	if errors.Is(err, fs.ErrNotExist) {
+		return inv, false, nil
+	}
+	return inv, err == nil, err
+}
+
+// BuildInventories reads the exported trees of every source and stores the result.
+func (r *Run) BuildInventories() (map[string]Inventory, error) {
+	out := map[string]Inventory{}
+	for _, which := range []string{"target", "baseline"} {
+		all := Inventory{Items: []Item{}, Coverage: Coverage{ByLanguage: map[string][2]int{}}}
+		found := false
+		for _, s := range r.State.Sources {
+			dir := r.SourceDir(s.Name, which)
+			if _, err := os.Stat(dir); err != nil {
+				continue
+			}
+			found = true
+			inv, err := BuildInventory(dir)
+			if err != nil {
+				return nil, err
+			}
+			all.add(inv, s, which, len(r.State.Sources) > 1)
+		}
+		if !found {
+			continue
+		}
+		out[which] = all
+		if err := writeJSON(r.path("inventory-"+which+".json"), all); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+func (all *Inventory) add(inv Inventory, s Source, which string, several bool) {
+	sha := s.TargetSHA
+	if which == "baseline" {
+		sha = s.BaselineSHA
+	}
+	all.SHA = strings.TrimPrefix(all.SHA+" "+sha, " ")
+	for i := range inv.Items {
+		if several {
+			inv.Items[i].Source = s.Name
+		}
+	}
+	for _, h := range inv.Secrets {
+		if several {
+			h.File = s.Name + "/" + h.File
+		}
+		all.Secrets = append(all.Secrets, h)
+	}
+	all.Items = append(all.Items, inv.Items...)
+	all.Skipped = append(all.Skipped, inv.Skipped...)
+	all.Coverage.Files += inv.Coverage.Files
+	all.Coverage.Understood += inv.Coverage.Understood
+	for lang, n := range inv.Coverage.ByLanguage {
+		m := all.Coverage.ByLanguage[lang]
+		all.Coverage.ByLanguage[lang] = [2]int{m[0] + n[0], m[1] + n[1]}
+	}
+}
+
+// SnapshotManifest lists the files of a read-only copy with their hashes. The daemon
+// writes it beside the copy.
+type SnapshotManifest struct {
+	Tree  string            `json:"tree"` // the copy, relative to the manifest
+	Files map[string]string `json:"files"`
+}
+
+// CheckSourceUntouched returns the source paths that changed since the copy was made or,
+// without a manifest, since init.
+func (r *Run) CheckSourceUntouched(manifestPath string) ([]string, error) {
+	changed := []string{}
+	if manifestPath != "" {
+		var m SnapshotManifest
+		if err := readJSON(manifestPath, &m); err != nil {
+			return nil, err
+		}
+		tree := filepath.Join(filepath.Dir(manifestPath), m.Tree)
+		seen := map[string]bool{}
+		err := filepath.WalkDir(tree, func(p string, e fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if e.IsDir() && e.Name() == ".git" {
+				return filepath.SkipDir
+			}
+			if !e.Type().IsRegular() {
+				return nil
+			}
+			rel, err := filepath.Rel(tree, p)
+			if err != nil {
+				return err
+			}
+			rel = filepath.ToSlash(rel)
+			seen[rel] = true
+			sum, err := fileSHA(p)
+			if err != nil {
+				return err
+			}
+			if m.Files[rel] != sum {
+				changed = append(changed, rel)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		for rel := range m.Files {
+			if !seen[rel] {
+				changed = append(changed, rel)
+			}
+		}
+		slices.Sort(changed)
+		return changed, nil
+	}
+	for _, s := range r.State.Sources {
+		if s.Path == "" || !isGit(s.Path) {
+			continue
+		}
+		for _, p := range changedPaths(s.Path) {
+			if !slices.Contains(s.Dirty, p) {
+				changed = append(changed, s.Name+"/"+p)
+			}
+		}
+	}
+	return changed, nil
+}
+
+func readJSON(file string, into any) error {
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(raw, into); err != nil {
+		return fmt.Errorf("%s: %w", file, err)
+	}
+	return nil
+}
+
+func writeJSON(file string, v any) error {
+	raw, err := marshal(v)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		return err
+	}
+	tmp := file + ".tmp"
+	if err := os.WriteFile(tmp, raw, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, file)
+}
+
+// marshal keeps <, > and & readable, because people and agents read these files.
+func marshal(v any) ([]byte, error) {
+	var b strings.Builder
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", " ")
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return []byte(b.String()), nil
+}
+
+// appendJSONL adds one line in a single write, so parallel commands do not mix lines.
+func appendJSONL(file string, values ...any) error {
+	var b strings.Builder
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	for _, v := range values {
+		if err := enc.Encode(v); err != nil {
+			return err
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(b.String()); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
+}
+
+// readJSONL reads every line of every file that matches the pattern, in file-name order.
+func readJSONL[T any](pattern string) ([]T, error) {
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		return nil, err
+	}
+	var out []T
+	for _, file := range files {
+		f, err := os.Open(file)
+		if err != nil {
+			return nil, err
+		}
+		sc := bufio.NewScanner(f)
+		sc.Buffer(nil, 16<<20)
+		for n := 1; sc.Scan(); n++ {
+			if strings.TrimSpace(sc.Text()) == "" {
+				continue
+			}
+			var v T
+			if err := json.Unmarshal(sc.Bytes(), &v); err != nil {
+				f.Close()
+				return nil, fmt.Errorf("%s line %d: %w", file, n, err)
+			}
+			out = append(out, v)
+		}
+		err = sc.Err()
+		f.Close()
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
