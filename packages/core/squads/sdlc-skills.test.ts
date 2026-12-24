@@ -185,6 +185,9 @@ describe("built-in SDLC skills", () => {
     expect(lead).toContain("--until-stalled");
     expect(lead).not.toMatch(/--kind every --every 2h/);
     expect(lead).not.toMatch(/Watchdog: read the unblock issue/);
+    expect(lead).toContain("delegora project watch <project>");
+    expect(lead).not.toMatch(/Retry the runs that failed on the provider limit/);
+    expect(lead).toContain("The platform resumes it when the limit reopens");
   });
 
   it("keeps project-wide rules out of issue descriptions and records acceptance criteria on the issue", () => {

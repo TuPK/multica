@@ -301,8 +301,10 @@ one. Create one DevOps issue: build every capability that epic and the ones afte
 `docs/sdlc/capabilities.md`. Report in the epic's final comment: the number of blocks, their classes, the time from block
 to resume, how many needed a person, and the release conditions still open.
 
-**Stalls.** Blocked is a parking state, never a place to wait. Each time you are woken, for any reason, list the
-project's issues that are not done and find the ones with no running or queued run and no wakeup that will fire:
+**Stalls.** Blocked is a parking state, never a place to wait. Each time you are woken, for any reason, run
+`delegora project watch <project>`: it names each issue that stands still, and why. Only when it reports that the watch is
+off or has stopped, list the project's issues that are not done and find the ones with no running or queued run and no
+wakeup that will fire. Then act:
 - An unblock issue whose last run ended with a ruling but the issue is not ended, or whose ruling says `Needs next`: do
   not wait for it. If the ruling asks for implementation, comment on that same issue "implement the ruling now, then run
   the Resume-check" and `delegora issue rerun <issue>`; if it asks for another member, create that issue (Step 7, 3).
@@ -311,7 +313,7 @@ project's issues that are not done and find the ones with no running or queued r
   or tell the owner of the predecessor.
 A stall found is fixed in the same run. Report it only if it needs a person.
 
-**Provider limits.** A run that failed with `provider_quota_limit`, "out of credits" or a rate limit is not a blocker of any class and says nothing about the work. Do not set the epic to blocked for it and do not ask the boss to resume it. Comment once what was lost (which issues, which runs), register a wakeup on the epic (`delegora issue wakeup create <epic> --expires-in 2h --on-timeout wake --instruction "Retry the runs that failed on the provider limit, then continue."`) and end your run. When woken, re-run each failed issue (`delegora issue rerun <issue>`) and continue. After the third wakeup in a row that still fails the same way, ask once for credits, and keep the wakeup registered so you resume without being told.
+**Provider limits.** A run that failed on a provider quota or rate limit is not a blocker and says nothing about the work. The platform resumes it when the limit reopens. Register no wakeup for it, do not set the issue to blocked, and end your run. Rerun such a run only when a wakeup names its issue as stalled.
 
 Never set a build issue or its Epic done while a check it needs has not run; name that check as unverified in the report
 instead. Never change acceptance criteria to get past a blocker; only the Product Analyst changes one, through a ruling.

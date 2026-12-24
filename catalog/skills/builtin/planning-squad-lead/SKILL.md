@@ -93,17 +93,18 @@ Rules for the plan:
 - Create no other unqueued issue in the project while the queue runs, except an unblock issue.
 - Post one short comment per turn that links the issues you created. Do not @mention a member in it.
 
-Then register the wakeups that bring you back: when the review has finished, and a check every two hours.
+Then register the wakeups that bring you back: when the review has finished, and when work stands still.
 `delegora issue wakeup create <request> --until-issue <review issue> --until-issue-state ended --expires-in 336h --on-timeout wake --instruction "The readiness review has finished. Read its verdict. On PASS, write the planning handoff packet and move the request to Plan ready. On CONCERNS or FAIL, create the gap issues it names, queue a new review behind them, and wait again."`
-and `delegora issue wakeup create <request> --kind every --every 2h --expires-in 336h --instruction "Check the planning issues. Act on any that is stalled."`
+and `delegora issue wakeup create <request> --until-stalled --mode continuous --expires-in 336h --instruction "Some work in the project has no run and no wait. The evidence names each issue and its cause. Act on those issues only."`
 
 ## Step 4: Follow the work
 
 You are woken when the platform hands you a blocked issue, when a wakeup fires, or when someone comments. The queue runs the
 rest. At each check, list the project (`delegora issue list --project <project> --output json`). An issue whose run failed:
 `delegora issue rerun` once, then comment; if it is still stuck, treat it as blocked (Step 7). End a check with nothing to
-report using `delegora issue wakeup checkin`. A provider quota limit is not a block: comment once what was lost, register a
-wakeup on the request for two hours later, and retry the failed runs when it fires.
+report using `delegora issue wakeup checkin`.
+
+**Provider limits.** A run that failed on a provider quota or rate limit is not a blocker and says nothing about the work. The platform resumes it when the limit reopens. Register no wakeup for it, do not set the issue to blocked, and end your run. Rerun such a run only when a wakeup names its issue as stalled.
 
 ## Step 5: Verify every report
 

@@ -25,6 +25,15 @@ describe("built-in planning skills", () => {
     }
   });
 
+  it("lets the platform find stalled work and resume runs a provider limit stopped", () => {
+    const lead = get("planning-squad-lead").content;
+    expect(lead).toContain("--until-stalled --mode continuous");
+    expect(lead).not.toMatch(/--kind every --every 2h/);
+    expect(lead).not.toMatch(/wakeup on the request for two hours later/);
+    expect(lead).toContain("The platform resumes it when the limit reopens");
+    expect(get("planning-delivery-core").content).not.toMatch(/let the lead retry/);
+  });
+
   it("keeps the unattended rules and the in-place editing rules in the shared core", () => {
     const core = get("planning-delivery-core").content;
     expect(core).toContain("Do not wait for an approval");

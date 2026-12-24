@@ -119,7 +119,7 @@ Resume-check: <how to prove this is resolved>
 | `irreversible` | Money, a contract, a person's credential, or deleting data |
 | `capability` | The runtime or host does not allow what the work needs |
 
-Provider quota limits and rate limits are not blockers of any class: say once what was lost and let the lead retry.
+Provider quota limits and rate limits are not blockers of any class: the platform resumes the run when the limit reopens.
 
 ## Comments and handoffs
 
