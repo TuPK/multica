@@ -46,6 +46,9 @@ func (s *IssueWakeupService) evaluateStalled(ctx context.Context, tx pgx.Tx, w d
 	if idle == 0 {
 		idle = stalledIdleDefault
 	}
+	if met, fingerprint, observed, handled, err := s.stalledFromWatch(ctx, tx, w, int(idle)); handled || err != nil {
+		return met, fingerprint, observed, err
+	}
 	q := db.New(tx)
 	started, err := issuestatus.ExpandCategories(ctx, q, w.WorkspaceID, []string{issuestatus.CategoryStarted})
 	if err != nil {
