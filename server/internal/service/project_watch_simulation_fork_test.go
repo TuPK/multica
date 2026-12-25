@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/TuPK/multica/server/internal/featureflags"
 	"github.com/TuPK/multica/server/internal/testutil"
+	"github.com/TuPK/multica/server/internal/util"
 	db "github.com/TuPK/multica/server/pkg/db/generated"
 	"github.com/TuPK/multica/server/pkg/featureflag"
 )
@@ -409,7 +411,9 @@ func TestActionRacingIssueDeletion(t *testing.T) {
 	s.Exec(t, "DELETE FROM agent_task_queue WHERE issue_id=$1", issue)
 	s.Exec(t, "DELETE FROM project_watch_finding WHERE issue_id=$1", issue)
 	s.Exec(t, "DELETE FROM issue WHERE id=$1", issue)
-	_ = s.s.act(context.Background(), reading) // it may report the missing issue
+	if err := s.s.act(context.Background(), reading); err != nil {
+		t.Error(err)
+	}
 	s.none(t, "the issue is gone")
 }
 
@@ -466,5 +470,56 @@ func TestWakeLeadDoesNotDeadlockWithEnqueue(t *testing.T) {
 	s.play(t, time.Minute, time.Minute)
 	if n := s.leadRuns(t); n != 1 {
 		t.Errorf("%d lead runs at the next reading, want 1", n)
+	}
+}
+
+// A run of the watch on the stalled issue does not make it the request, which would be fine
+// while other work of the project moves.
+func TestLeadRunDoesNotHideTheStallBehindOtherWork(t *testing.T) {
+	s := newSimulation(t)
+	stuck := s.work(t, "completed")
+	other := s.issue(t, "other work")
+	run := s.watchFixture.run(t, other, "running", testutil.Cols{"created_at": s.now, "started_at": s.now})
+	s.seen[run] = true
+	s.ends = func(task db.AgentTaskQueue) string {
+		if util.UUIDToString(task.ID) == run {
+			return ""
+		}
+		return "completed"
+	}
+	s.play(t, 7*time.Hour, 5*time.Minute)
+	if got := s.times("lead"); len(got) != 2 {
+		t.Errorf("lead woken at %v, want twice; the stall of %s is hidden", got, stuck)
+	}
+	if got := s.times("notice"); len(got) == 0 {
+		t.Error("nobody was told after the second run of the lead")
+	}
+}
+
+// An action that never succeeds is a stall nobody works on, so it is reported like a
+// project that cannot be read.
+func TestFailingActionsAreReported(t *testing.T) {
+	s := newSimulation(t)
+	s.work(t, "completed")
+	s.play(t, 5*time.Minute, time.Minute)
+	name := "watch_test_" + strings.ReplaceAll(s.project, "-", "")
+	s.Exec(t, "CREATE FUNCTION "+name+"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'no run today'; END $$")
+	s.Cleanup(t, "DROP FUNCTION IF EXISTS "+name+"() CASCADE")
+	s.Exec(t, "CREATE TRIGGER "+name+" BEFORE INSERT ON agent_task_queue FOR EACH ROW WHEN (NEW.agent_id = '"+s.lead+"') EXECUTE FUNCTION "+name+"()")
+	for range 50 {
+		s.now = s.now.Add(time.Minute)
+		s.s.read(context.Background(), s.toWatch(t))
+	}
+	if w := s.state(t); !w.ErrorSince.Valid || !ProjectWatchStopped(w, s.now) {
+		t.Errorf("error_since set %v: the project reads as watched", w.ErrorSince.Valid)
+	}
+	if rows := s.notices(t); len(rows) != 1 || rows[0].Details.Reason != watchReasonFailing {
+		t.Errorf("notices = %+v, want one about the watch", rows)
+	}
+	s.Exec(t, "DROP TRIGGER "+name+" ON agent_task_queue")
+	s.now = s.now.Add(time.Minute)
+	s.s.read(context.Background(), s.toWatch(t))
+	if w := s.state(t); w.ErrorSince.Valid || s.leadRuns(t) != 1 {
+		t.Errorf("error_since set %v, %d lead runs after the failure ended", w.ErrorSince.Valid, s.leadRuns(t))
 	}
 }

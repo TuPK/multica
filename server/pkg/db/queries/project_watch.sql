@@ -36,14 +36,20 @@ LIMIT @page_limit;
 SELECT * FROM project_watch WHERE project_id = $1 AND workspace_id = $2;
 
 -- name: UpsertProjectWatch :one
--- A successful read of a project. It clears the error of an earlier read. act_since is set
--- once: turning the actions off and on again does not make work old.
+-- A successful read of a project. It clears the error of an earlier read, unless the server
+-- acts: then the actions must succeed first (ClearProjectWatchError). act_since is set once:
+-- turning the actions off and on again does not make work old.
 INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_live_since, act_since)
 VALUES (@project_id, @workspace_id, @state, @evaluated_at::timestamptz, sqlc.narg('no_live_since'), CASE WHEN @acting::bool THEN @evaluated_at::timestamptz END)
 ON CONFLICT (project_id) DO UPDATE SET
     state = EXCLUDED.state, evaluated_at = EXCLUDED.evaluated_at, no_live_since = EXCLUDED.no_live_since,
-    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since), last_error = NULL, error_since = NULL
+    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since),
+    last_error = CASE WHEN @acting::bool THEN project_watch.last_error END,
+    error_since = CASE WHEN @acting::bool THEN project_watch.error_since END
 RETURNING *;
+
+-- name: ClearProjectWatchError :exec
+UPDATE project_watch SET last_error = NULL, error_since = NULL WHERE project_id = @project_id;
 
 -- name: RecordProjectWatchError :exec
 -- evaluated_at moves too, so a failing project does not take the front of every tick.
@@ -224,12 +230,14 @@ WHERE w.workspace_id = @workspace_id AND w.issue_id = ANY(@ids::uuid[]) AND w.sy
       SELECT max(t.created_at) FROM agent_task_queue t WHERE t.issue_id = w.issue_id AND t.completed_at IS NOT NULL));
 
 -- name: ListWatchRequests :many
--- The request of each squad: the open issue its leader ran on last.
+-- The request of each squad: the open issue its leader ran on last. The watch may put its
+-- run on any stalled issue, which does not make that issue a request.
 SELECT DISTINCT ON (COALESCE(t.squad_id, t.usage_squad_id, a.home_squad_id, a.id)) t.issue_id::uuid AS issue_id
 FROM agent_task_queue t
 JOIN agent a ON a.id = t.agent_id
 WHERE t.issue_id = ANY(@ids::uuid[]) AND t.is_leader_task
   AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
+  AND t.context->>'wakeup_system' IS DISTINCT FROM 'project_watch'
 ORDER BY COALESCE(t.squad_id, t.usage_squad_id, a.home_squad_id, a.id), t.created_at DESC;
 
 -- name: ListWatchPendingProposals :many

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -14,8 +15,8 @@ import (
 )
 
 // evaluateAndAct reads a project and, when the server may act, takes the next step for
-// what stands still. An action that fails is tried again at the next reading; it does not
-// make the reading fail.
+// what stands still. A failed action is a failure of the reading: nobody else would notice
+// that the stall it is for goes on.
 func (s *ProjectWatchService) evaluateAndAct(ctx context.Context, p db.ListProjectsToWatchRow) error {
 	acting := featureflags.ProjectWatchActEnabled(ctx, s.Tasks.FeatureFlags)
 	reading, err := s.evaluate(ctx, p, acting)
@@ -23,7 +24,12 @@ func (s *ProjectWatchService) evaluateAndAct(ctx context.Context, p db.ListProje
 		return err
 	}
 	if err := s.act(ctx, reading); err != nil {
-		slog.Warn("project watch: could not act", "project_id", util.UUIDToString(p.ID), "error", err)
+		return fmt.Errorf("act: %w", err)
+	}
+	if reading.watch.ErrorSince.Valid {
+		if err := s.Tasks.Queries.ClearProjectWatchError(ctx, p.ID); err != nil {
+			return fmt.Errorf("clear the last failure: %w", err)
+		}
 	}
 	return nil
 }
@@ -51,17 +57,18 @@ func (s *ProjectWatchService) act(ctx context.Context, r watchReading) error {
 	if err != nil {
 		return err
 	}
+	var failed []error
 	for _, action := range planWatchActions(input, s.now()) {
 		did, err := s.take(ctx, project, action, findings)
 		if err != nil {
-			slog.Warn("project watch: action failed", "action", action.Kind, "project_id", util.UUIDToString(project.ID), "error", err)
+			failed = append(failed, fmt.Errorf("%s: %w", action.Kind, err)) // the others still count
 			continue
 		}
 		if did {
 			s.Tasks.Metrics.RecordProjectWatchAction(string(action.Kind), action.Reason)
 		}
 	}
-	return nil
+	return errors.Join(failed...)
 }
 
 // watchLeadAtWork reports a run of the watch that has not ended. Whether it freed the

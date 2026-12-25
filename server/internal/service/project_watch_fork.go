@@ -103,21 +103,26 @@ func (s *ProjectWatchService) Tick(ctx context.Context) (int, error) {
 			break
 		}
 		read++
-		if err := s.evaluateAndAct(ctx, p); err != nil {
-			slog.Warn("project watch: read failed", "project_id", util.UUIDToString(p.ID), "error", err)
-			if err := s.Tasks.Queries.RecordProjectWatchError(ctx, db.RecordProjectWatchErrorParams{
-				ProjectID: p.ID, WorkspaceID: p.WorkspaceID, LastError: err.Error(), EvaluatedAt: watchTime(s.now()),
-			}); err != nil {
-				slog.Warn("project watch: could not record the failure", "error", err)
-			}
-			s.reportFailing(ctx, p)
-		}
+		s.read(ctx, p)
 	}
 	if err := s.purge(ctx); err != nil {
 		slog.Warn("project watch: purge failed", "error", err)
 	}
 	s.observe(ctx, time.Since(started))
 	return read, ctx.Err()
+}
+
+// read reads one project and records a failure on it.
+func (s *ProjectWatchService) read(ctx context.Context, p db.ListProjectsToWatchRow) {
+	if err := s.evaluateAndAct(ctx, p); err != nil {
+		slog.Warn("project watch: read failed", "project_id", util.UUIDToString(p.ID), "error", err)
+		if err := s.Tasks.Queries.RecordProjectWatchError(ctx, db.RecordProjectWatchErrorParams{
+			ProjectID: p.ID, WorkspaceID: p.WorkspaceID, LastError: err.Error(), EvaluatedAt: watchTime(s.now()),
+		}); err != nil {
+			slog.Warn("project watch: could not record the failure", "error", err)
+		}
+		s.reportFailing(ctx, p)
+	}
 }
 
 func (s *ProjectWatchService) observe(ctx context.Context, took time.Duration) {
@@ -392,7 +397,8 @@ func ProjectWatchStopped(w db.ProjectWatch, now time.Time) bool {
 	return now.Sub(watchLastRead(w)) > watchDowntime
 }
 
-// watchLastRead is about when the last reading succeeded: a failed one moves evaluated_at too.
+// watchLastRead is about when the last reading succeeded: a failed one moves evaluated_at
+// too, and so does one whose actions failed.
 func watchLastRead(w db.ProjectWatch) time.Time {
 	if w.ErrorSince.Valid {
 		return w.ErrorSince.Time

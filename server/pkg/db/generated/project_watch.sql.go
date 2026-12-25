@@ -11,6 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const clearProjectWatchError = `-- name: ClearProjectWatchError :exec
+UPDATE project_watch SET last_error = NULL, error_since = NULL WHERE project_id = $1
+`
+
+func (q *Queries) ClearProjectWatchError(ctx context.Context, projectID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, clearProjectWatchError, projectID)
+	return err
+}
+
 const countProjectWatchStates = `-- name: CountProjectWatchStates :many
 SELECT state, count(*) AS projects FROM project_watch GROUP BY state
 `
@@ -516,10 +525,12 @@ FROM agent_task_queue t
 JOIN agent a ON a.id = t.agent_id
 WHERE t.issue_id = ANY($1::uuid[]) AND t.is_leader_task
   AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
+  AND t.context->>'wakeup_system' IS DISTINCT FROM 'project_watch'
 ORDER BY COALESCE(t.squad_id, t.usage_squad_id, a.home_squad_id, a.id), t.created_at DESC
 `
 
-// The request of each squad: the open issue its leader ran on last.
+// The request of each squad: the open issue its leader ran on last. The watch may put its
+// run on any stalled issue, which does not make that issue a request.
 func (q *Queries) ListWatchRequests(ctx context.Context, ids []pgtype.UUID) ([]pgtype.UUID, error) {
 	rows, err := q.db.Query(ctx, listWatchRequests, ids)
 	if err != nil {
@@ -881,7 +892,9 @@ INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_liv
 VALUES ($1, $2, $3, $4::timestamptz, $5, CASE WHEN $6::bool THEN $4::timestamptz END)
 ON CONFLICT (project_id) DO UPDATE SET
     state = EXCLUDED.state, evaluated_at = EXCLUDED.evaluated_at, no_live_since = EXCLUDED.no_live_since,
-    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since), last_error = NULL, error_since = NULL
+    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since),
+    last_error = CASE WHEN $6::bool THEN project_watch.last_error END,
+    error_since = CASE WHEN $6::bool THEN project_watch.error_since END
 RETURNING project_id, workspace_id, state, evaluated_at, last_error, error_since, no_live_since, act_since, notified_at, notify_count
 `
 
@@ -894,8 +907,9 @@ type UpsertProjectWatchParams struct {
 	Acting      bool               `json:"acting"`
 }
 
-// A successful read of a project. It clears the error of an earlier read. act_since is set
-// once: turning the actions off and on again does not make work old.
+// A successful read of a project. It clears the error of an earlier read, unless the server
+// acts: then the actions must succeed first (ClearProjectWatchError). act_since is set once:
+// turning the actions off and on again does not make work old.
 func (q *Queries) UpsertProjectWatch(ctx context.Context, arg UpsertProjectWatchParams) (ProjectWatch, error) {
 	row := q.db.QueryRow(ctx, upsertProjectWatch,
 		arg.ProjectID,

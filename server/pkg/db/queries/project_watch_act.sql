@@ -73,6 +73,7 @@ FROM agent_task_queue t
 JOIN agent a ON a.id = t.agent_id
 WHERE t.issue_id = ANY(@ids::uuid[]) AND t.is_leader_task
   AND COALESCE(t.context->>'durable_kind', '') NOT IN ('verification', 'shadow')
+  AND t.context->>'wakeup_system' IS DISTINCT FROM 'project_watch'
 ORDER BY COALESCE(t.squad_id, t.usage_squad_id, a.home_squad_id, a.id), t.created_at DESC;
 
 -- name: ListWatchLeadRuns :many
