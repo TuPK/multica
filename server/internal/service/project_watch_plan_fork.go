@@ -9,6 +9,7 @@ import (
 const (
 	watchMaxHeals       = 2 // reruns by the platform before a lead looks
 	watchHealGap        = time.Hour
+	watchMaxRefusals    = 10              // tries to repair a finding, a minute apart, before a lead or a person hears of it
 	watchReleaseWait    = 5 * time.Minute // from a released wait to the run it starts
 	watchMaxLeadWakes   = 3               // per finding
 	watchMaxLeadPerDay  = 6               // per squad and project
@@ -60,6 +61,7 @@ type watchFinding struct {
 	LastHeal, LastWake, LastActivity        time.Time
 	Told                                    time.Time // when a notice last named it
 	RuntimeOnline, QuotaReopened, Rearmable bool
+	HealRefused                             bool // the last tries to repair it did not go through
 	Reminded                                bool // other work waits for this person's issue, or it is the last one
 }
 
@@ -149,7 +151,7 @@ func (p *watchPlanner) place(f watchFinding) {
 			p.tell(watchReasonPersonWait, f)
 		}
 		return
-	case f.Kind == watchLongDeferral && f.QuotaReopened:
+	case f.Kind == watchLongDeferral && f.QuotaReopened && !f.HealRefused:
 		p.heal(actPromote, f)
 		return
 	case watchKindNeedsPerson(f.Kind):
@@ -163,7 +165,7 @@ func (p *watchPlanner) place(f watchFinding) {
 		case !f.RuntimeOnline:
 			p.tell(watchReasonPersonNeeded, f)
 			return
-		case f.HealCount < watchMaxHeals:
+		case f.HealCount < watchMaxHeals && !f.HealRefused:
 			if f.HealCount == 0 || p.now.Sub(f.LastHeal) >= watchHealGap {
 				p.heal(actRetry, f)
 			}
@@ -173,7 +175,7 @@ func (p *watchPlanner) place(f watchFinding) {
 		since := f.Confirmed
 		if f.HealCount > 0 {
 			since = f.LastHeal
-		} else if f.Rearmable {
+		} else if f.Rearmable && !f.HealRefused {
 			p.heal(actRearm, f)
 			return
 		}

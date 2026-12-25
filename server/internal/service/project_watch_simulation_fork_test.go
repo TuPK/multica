@@ -68,6 +68,9 @@ func (s *simulation) play(t *testing.T, d, step time.Duration) {
 	ctx := context.Background()
 	for end := s.now.Add(d); s.now.Before(end); {
 		s.now = s.now.Add(step)
+		if step > watchDowntime {
+			s.s.markRead(s.now) // the job read every minute; the clock only skips over it
+		}
 		s.look(t)
 		rows, err := s.Pool.Query(ctx, `SELECT t.id::text, t.status, COALESCE(t.context->>'wakeup_system',''), COALESCE(t.retry_of_task_id::text,'')
 			FROM agent_task_queue t JOIN issue i ON i.id=t.issue_id WHERE i.project_id=$1 AND t.status IN ('queued','running')`, s.project)

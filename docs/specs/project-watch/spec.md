@@ -156,6 +156,7 @@ P3, P5 và P6 là cảnh báo đi kèm: issue vẫn đang chạy hoặc đang ch
 - **S2:** phát lại tín hiệu mở khóa một lần. Sau 5 phút chưa có lượt chạy thì chuyển Lead.
 - **P5, quota mở sớm:** nếu sau lúc hoãn có một lượt khác thành công trên cùng runtime và cùng model, quota đã mở. Server chuyển lượt đang hoãn sang chạy
   ngay, một lần cho mỗi lượt hoãn. Nếu đoán sai, lượt đó lại bị hoãn như cũ.
+- Việc tự sửa không chạy được (lỗi, hoặc bị từ chối vì hàng đợi của issue đã có một lượt khác, ví dụ lượt `shadow`) thì thử lại mỗi phút. Sau 10 lần không được thì đi tiếp bậc sau: S1 và S2 chuyển Lead, P5 báo người.
 
 ### 6.2 Đánh thức Lead
 
@@ -254,6 +255,7 @@ tăng trong cùng transaction tạo lượt chạy, nên không cần thêm khó
 - Thêm `project_watch` vào `WatchedJobs`, nên job ngừng sẽ hiện ở báo cáo sức khỏe hệ thống.
 - Trang dự án tự tính từ `evaluated_at`: quá 10 phút chưa kiểm tra thì hiện "Giám sát đang ngừng". Phép tính này chạy khi mở trang, không phụ thuộc job. Nếu lần kiểm tra nào cũng lỗi thì tính từ `error_since`, vì `evaluated_at` vẫn nhích theo lần lỗi.
 - Khi giám sát ngừng quá 10 phút, luật `stalled` quay về câu truy vấn cũ của nó, nên dự án vẫn có người trông. Riêng 10 phút đầu sau khi máy chủ khởi động, luật giữ nguyên trạng thái và chờ lần kiểm tra mới, để không đánh thức hàng loạt trưởng nhóm vì dữ liệu cũ. Đổi qua lại giữa hai cách chỉ đánh thức agent khi có issue mới đứng yên.
+- Server không tự hành động trong 5 phút đầu sau khi khởi động hoặc sau khi giám sát ngừng quá 10 phút: lúc đó các runtime chưa kịp báo lại nên trông như mất kết nối, còn các lượt và wakeup quá giờ chưa kịp chạy. Việc đã xác nhận kẹt vẫn được giữ nguyên.
 - Một dự án lỗi kiểm tra liên tục 30 phút thì báo chủ và quản trị workspace. Hành động (chạy lại, gọi Lead, báo người) lỗi liên tục cũng tính là lỗi kiểm tra: nếu không, việc kẹt mà server không xử lý được sẽ không tới ai.
 - Metric: số dự án theo trạng thái, số phát hiện theo mã, số lần tự sửa, số lượt Lead, thời gian từ lúc kẹt tới lúc hết kẹt.
 

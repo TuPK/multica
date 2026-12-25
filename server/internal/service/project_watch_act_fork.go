@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -20,7 +22,7 @@ import (
 func (s *ProjectWatchService) evaluateAndAct(ctx context.Context, p db.ListProjectsToWatchRow) error {
 	acting := featureflags.ProjectWatchActEnabled(ctx, s.Tasks.FeatureFlags)
 	reading, err := s.evaluate(ctx, p, acting)
-	if err != nil || !acting {
+	if err != nil || !acting || !s.settled() {
 		return err
 	}
 	if err := s.act(ctx, reading); err != nil {
@@ -34,12 +36,53 @@ func (s *ProjectWatchService) evaluateAndAct(ctx context.Context, p db.ListProje
 	return nil
 }
 
+// settled reports whether the server has run long enough to act. Until the runtimes have
+// reported again they look offline, and overdue runs and wakeups may still start.
+func (s *ProjectWatchService) settled() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.now().Sub(s.upSince) >= watchSettle
+}
+
+// repaired counts a repair that did not go through. A run that already waits in the queue
+// of the issue, for example, turns every retry away without an error.
+func (s *ProjectWatchService) repaired(project, finding pgtype.UUID, did bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if did {
+		delete(s.refused[project], finding)
+		return
+	}
+	if s.refused == nil {
+		s.refused = map[pgtype.UUID]map[pgtype.UUID]int{}
+	}
+	if s.refused[project] == nil {
+		s.refused[project] = map[pgtype.UUID]int{}
+	}
+	s.refused[project][finding]++
+}
+
+// refusals returns how often a repair of each open finding did not go through, and forgets
+// the findings that are closed.
+func (s *ProjectWatchService) refusals(project pgtype.UUID, open []db.ProjectWatchFinding) map[pgtype.UUID]int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	maps.DeleteFunc(s.refused[project], func(id pgtype.UUID, _ int) bool {
+		return !slices.ContainsFunc(open, func(f db.ProjectWatchFinding) bool { return f.ID == id })
+	})
+	if len(s.refused[project]) == 0 {
+		delete(s.refused, project)
+	}
+	return maps.Clone(s.refused[project])
+}
+
 func (s *ProjectWatchService) act(ctx context.Context, r watchReading) error {
 	q, watch := s.Tasks.Queries, r.watch
 	open, err := q.ListOpenWatchFindings(ctx, db.ListOpenWatchFindingsParams{ProjectID: watch.ProjectID, WorkspaceID: watch.WorkspaceID})
 	if err != nil {
 		return fmt.Errorf("load findings: %w", err)
 	}
+	refused := s.refusals(watch.ProjectID, open)
 	if len(open) == 0 && !watch.NoLiveSince.Valid && watch.NotifyCount == 0 {
 		return nil
 	}
@@ -57,9 +100,15 @@ func (s *ProjectWatchService) act(ctx context.Context, r watchReading) error {
 	if err != nil {
 		return err
 	}
+	for i, f := range input.Findings {
+		input.Findings[i].HealRefused = refused[f.ID] >= watchMaxRefusals
+	}
 	var failed []error
 	for _, action := range planWatchActions(input, s.now()) {
 		did, err := s.take(ctx, project, action, findings)
+		if action.Kind != actWakeLead && action.Kind != actNotify {
+			s.repaired(project.ID, action.Findings[0], did)
+		}
 		if err != nil {
 			failed = append(failed, fmt.Errorf("%s: %w", action.Kind, err)) // the others still count
 			continue

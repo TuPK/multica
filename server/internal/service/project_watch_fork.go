@@ -23,6 +23,7 @@ const (
 	watchGrace         = 20 * time.Minute // from the last reason to stand still to a confirmed finding
 	watchReopenWithin  = 24 * time.Hour
 	watchDowntime      = 10 * time.Minute // a longer gap between two reads means the watch was off
+	watchSettle        = 5 * time.Minute  // after a start, before the server acts
 	watchTickBudget    = 10 * time.Second // the scheduler runs its jobs one after another
 	watchProjectBudget = 5 * time.Second
 	watchPageLimit     = 200
@@ -49,6 +50,9 @@ type ProjectWatchService struct {
 	mu       sync.Mutex
 	lastRead time.Time // the last reading of any project
 	upSince  time.Time // when readings began after the last downtime
+	// How often a repair did not go through, by project and finding. It is lost with the
+	// server, which only gives the repair some more tries.
+	refused map[pgtype.UUID]map[pgtype.UUID]int
 }
 
 // resume returns since when the watch has read projects without a longer gap.
