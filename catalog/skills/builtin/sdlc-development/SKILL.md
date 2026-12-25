@@ -46,11 +46,24 @@ A missing execution capability is never a blocker. If subagents or agent teams a
 run that step inline, one story at a time. Name the mode you used in your report. This overrides such a requirement in
 any skill, as it overrides approval steps.
 
+## Visual reference (UI work)
+
+A visual reference is a mockup, prototype, or design file in the project repo or attached to the request (for example
+`docs/mockup/`). When one exists, you build from it, whether or not the issue names it. Find it before you write any UI
+code, open it in a browser, and keep it open while you build.
+
+- It decides how the screen looks: layout, navigation, brand mark and icons, headings and subtitles, cards, badges,
+  tabs, tables, charts, and typeface. The screen spec, the design system, and accessibility rules win where they
+  differ; cite the line. It does not decide data: never copy its hard-coded numbers or names into product code.
+- Components that two or more screens share are built first, in the shared UI package, from the reference's own styles.
+  Screens use them and do not restyle them locally.
+- With no reference, the screen spec and the existing screens of the app are the reference.
+
 ## Workflow for each story
 
 Before the first step, search the lessons from earlier failed work of this kind: `delegora knowledge search "<the issue's topic>" --kind agent_lesson`. Follow the first section, "What to do instead", of each lesson that bears on this issue, and cite it.
 
-1. **Read.** The story, its acceptance criteria, the spec, the linked decisions (ADRs), the screen registry for UI,
+1. **Read.** The story, its acceptance criteria, the spec, the linked decisions (ADRs), the screen registry and the visual reference for UI,
    and the repo's agent instructions (AGENTS.md, CLAUDE.md) and the skills they name. Search the existing app for a
    page or component that already serves the job, and extend it. Run `check-harness --quick` (sdlc-harness) first. If a
    `gate` check fails, do not repair the harness in this issue: block with class `tooling`, naming the check ids. A `cert` or `warning`
@@ -66,7 +79,7 @@ Before the first step, search the lessons from earlier failed work of this kind:
    cannot create here (a paid service, credentials you do not have, hardware) is `irreversible` or `capability`; an environment you
    cannot bring up after three different approaches is `environment`. Block with the Blocker report, with the exact error and
    the command that reproduces it.
-4. **Build.** Make the smallest change that meets the acceptance criteria. Reuse the existing patterns. Write tests beside the
+4. **Build.** Make the smallest change that meets the acceptance criteria and, for UI, matches the visual reference. Reuse the existing patterns. Write tests beside the
    code. Where an AC names an invariant, a round trip, an idempotent operation, or equivalence with a simpler reference, write a
    property-based test beside the unit tests, with the property in its name. Use the property library the repo already has
    (fast-check for JS/TS, Hypothesis for Python, proptest for Rust). If the repo has none, do not add one (a new dependency is
@@ -79,7 +92,11 @@ Before the first step, search the lessons from earlier failed work of this kind:
    browser at 1440px and 390px wide, and check: no console errors; no failed or 4xx/5xx backend calls; the data comes from
    the backend, not fixtures or demo text; no horizontal scrolling at 390px; no developer copy (DEMO, fixture, TODO,
    placeholder, internal labels); empty and error states show a clear message to the user.
-8. **Evidence.** Record in the spec each route, viewport, result, and screenshot path. A check you have not run yet is work to do, not a result: run it or make it runnable (see "Making a hard criterion verifiable").
+   For UI with a visual reference, first load realistic synthetic data into your own stack, then capture each screen and
+   its reference view side by side at 1440px (and 390px where the reference has a small layout). List every element the
+   reference has and the screen lacks. Fix each, or cite the spec line that removes it. An empty screen proves nothing
+   about a populated one.
+8. **Evidence.** Record in the spec each route, viewport, result, and screenshot path, with the side-by-side paths and the difference list for UI. A check you have not run yet is work to do, not a result: run it or make it runnable (see "Making a hard criterion verifiable").
 9. **Acceptance.** Check each acceptance criterion against that evidence. A criterion with no evidence means you are not
    done: produce the evidence in this run (see "Making a hard criterion verifiable"). Mark the story as in review only when
    every criterion has evidence.

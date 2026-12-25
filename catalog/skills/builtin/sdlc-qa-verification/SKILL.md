@@ -52,6 +52,10 @@ Before the first step, search the lessons from earlier failed work of this kind:
 5. Before you run the system, run `docs/sdlc/environment.md`'s `env-ensure` command when it exists, and run an isolated suite on the QA stack, never by stopping the shared one. If the environment is not there, build or ask for what is missing in this order before you block: the local production-like level (sdlc-delivery-core, "Evidence ladder"), then a contract level. Block with class `environment` only when the evidence would fall below the minimum the criterion states.
 6. For UI, run accessibility-scan and accessibility-inspect on the changed pages when the app and Chrome are available. Otherwise record
    the gap as not verified.
+6b. For UI with a visual reference (a mockup or design file in the repo), take your own side-by-side captures of each
+   changed screen and its reference view, with realistic synthetic data loaded. A missing reference element with no
+   cited spec line is a High defect for the developer: NO GO. An empty screen is not evidence for a populated one.
+   Colors and sizes a spec or accessibility rule changes, and data values, are not defects.
 6a. For UI, run the `ui-e2e` workflow on the changed screens: bootstrap the stack (its phase 0) on the QA stack, build the coverage matrix,
    pass its completeness gate (its phase 7), write the UI tests that act as a user (its phase 4), run them, and classify each failure
    (test bug, environment, product). Its test titles name the flow ids, so each case keeps its ITC id. Rules that stay with this skill:

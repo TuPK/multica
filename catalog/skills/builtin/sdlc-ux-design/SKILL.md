@@ -33,7 +33,9 @@ Before the first step, search the lessons from earlier failed work of this kind:
    requirement with a user path has a screen, and every screen traces to a requirement.
 5. **Tokens and components.** Use only tokens and components from the design system. If something is missing, propose the
    smallest addition and say why.
-6. **Mockups.** A mid-fidelity mockup per screen that a person can open (HTML, using tokens only). When Chrome is available,
+6. **Mockups.** A mockup that came with the request is the visual reference: each screen spec links its view, the design
+   system lists each shared component with all its visible parts (icon, accent, badge, subtitle), not only tokens, and you
+   write new mockups only for the screens it lacks, in its style. A mid-fidelity mockup per screen that a person can open (HTML, using tokens only). When Chrome is available,
    run accessibility-scan on each mockup and fix what lies inside the design. Otherwise record the gap as not verified.
 7. **Challenge the design once.** What a first-time user would miss. What breaks with long text, no data, a slow network,
    or a small screen. Fix what the challenge finds.

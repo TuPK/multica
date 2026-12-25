@@ -141,6 +141,9 @@ Queue a Developer issue at `in_progress`, never at `todo`. In the SDLC Auto work
 an issue that enters it is handed to you as a request, and you plan it again. `in_progress` is the status the workflow hands
 to the Developer, so the epic goes straight to the build.
 
+When the repo or the request holds a mockup or design file, each issue with UI work names it and the view it covers
+among its input paths, and when two or more screens share components, the issue that builds them is queued first.
+
 Each issue's description holds: the goal; the input paths or links; the output paths; the skill its owner runs
 (for example sdlc-product-analysis, or bmad-build-auto for an epic); the acceptance check; and the sentence "This run is
 unattended. Do not wait for approval; take the recommended default and record it as an assumption."

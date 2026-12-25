@@ -52,6 +52,8 @@ Before the first step, search the lessons from earlier failed work of this kind:
    happy path, one alternative, and one error case. Each non-functional need has a measure, a target, and a test method.
 6. **Traceability.** Give every requirement a stable id (FR-, NFR-) and a priority (Must, Should, Could, Won't). Link
    goal, epic, story, requirement, and acceptance criterion in one table.
+   A story with a user interface names its visual reference when the sources hold one:
+   `UI reference: <mockup file and view>`.
 7. **Publish.** Commit the spec documents to the repo. Post one issue comment with: source readiness, coverage, the
    blocking open questions, the assumptions, and what is out of scope.
 
