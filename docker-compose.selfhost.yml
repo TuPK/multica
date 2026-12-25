@@ -319,6 +319,8 @@ services:
       FF_DURABLE_OPEN:
       FF_DURABLE_BATCH_CHECKS:
       FF_FLOW_RUNNER:
+      FF_PROJECT_WATCH:
+      FF_PROJECT_WATCH_ACT:
       # Live co-editing for Workspace Docs, served by the optional collab
       # service below. Setting COLLAB_SECRET turns it on and points the API at
       # that service; enable the service with COMPOSE_PROFILES=collab.
