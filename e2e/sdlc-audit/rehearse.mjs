@@ -179,7 +179,9 @@ if (!log.options["pack-only"]) {
     if (!last) { console.log(`no ${name} was attached`); continue; }
     const env = { ...process.env, DELEGORA_WORKSPACE_ID: workspace.id };
     execFileSync(opt.cli, ["attachment", "download", last.id, "-o", dir], { stdio: ["ignore", "ignore", "inherit"], env });
-    execFileSync("unzip", ["-qo", join(dir, name), "-d", join(dir, "report", basename(name, ".zip"))], { stdio: "inherit" });
+    const into = join(dir, "report", basename(name, ".zip"));
+    mkdirSync(into, { recursive: true });
+    execFileSync("unzip", ["-qo", join(dir, name), "-d", into], { stdio: "inherit" });
   }
   execFileSync(opt.cli, ["audit", "restore", "--no-code", "--issue", log.request.identifier, "--dir", join(dir, ".audit")], {
     stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, DELEGORA_WORKSPACE_ID: workspace.id },
