@@ -373,6 +373,7 @@
       "long_deferral": "Nhiều giờ nữa lần chạy tiếp theo mới bắt đầu",
       "churn": "Chạy nhiều lần mà trạng thái không đổi",
       "person_assigned": "Được giao cho một thành viên",
+      "unassigned": "Chưa giao cho ai",
       "proposal_pending": "Một đề xuất đang chờ quyết định",
       "app_action_pending": "Một thao tác ứng dụng đang chờ phê duyệt",
       "request_review": "Kết quả đang chờ xem xét",

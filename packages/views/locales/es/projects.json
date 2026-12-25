@@ -382,6 +382,7 @@
       "long_deferral": "La próxima ejecución empieza dentro de varias horas",
       "churn": "Muchas ejecuciones sin cambio de estado",
       "person_assigned": "Asignada a un miembro",
+      "unassigned": "Sin asignar a nadie",
       "proposal_pending": "Una propuesta espera una decisión",
       "app_action_pending": "Una acción de aplicación espera aprobación",
       "request_review": "El resultado espera revisión",

@@ -92,7 +92,7 @@ type watchAction struct {
 
 func watchKindWaitsForDecision(k watchKind) bool {
 	switch k {
-	case watchPersonAssigned, watchProposalPending, watchAppActionPending, watchRequestReview, watchCancelledByPerson:
+	case watchPersonAssigned, watchUnassigned, watchProposalPending, watchAppActionPending, watchRequestReview, watchCancelledByPerson:
 		return true
 	}
 	return false

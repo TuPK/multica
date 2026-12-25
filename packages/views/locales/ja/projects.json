@@ -373,6 +373,7 @@
       "long_deferral": "次の実行は数時間後に始まります",
       "churn": "何度も実行されましたが、ステータスが変わっていません",
       "person_assigned": "メンバーに割り当てられています",
+      "unassigned": "誰にも割り当てられていません",
       "proposal_pending": "提案が決定待ちです",
       "app_action_pending": "アプリの操作が承認待ちです",
       "request_review": "結果がレビュー待ちです",

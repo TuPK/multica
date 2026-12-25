@@ -160,6 +160,8 @@ func TestPlanWatchActions(t *testing.T) {
 		{"a decision open for 23 hours", "", waits(watchProposalPending, 23*time.Hour, false)},
 		{"a decision open for 25 hours", "notify person_wait x1", waits(watchProposalPending, 25*time.Hour, false)},
 		{"a review open for 25 hours", "notify person_wait x1", waits(watchRequestReview, 25*time.Hour, false)},
+		{"work nobody was given", "notify person_wait x1", waits(watchUnassigned, 25*time.Hour, false)},
+		{"work nobody was given yet", "", waits(watchUnassigned, 23*time.Hour, false)},
 		{"a person's own work", "", waits(watchPersonAssigned, 99*time.Hour, false)},
 		{"a person's work that others wait for", "notify person_wait x1", waits(watchPersonAssigned, 25*time.Hour, true)},
 		{"an app action has its own reminder", "", waits(watchAppActionPending, 99*time.Hour, true)},

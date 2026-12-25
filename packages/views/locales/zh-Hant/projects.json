@@ -373,6 +373,7 @@
       "long_deferral": "下次執行要在數小時後才開始",
       "churn": "多次執行後狀態沒有變化",
       "person_assigned": "已指派給成員",
+      "unassigned": "尚未指派給任何人",
       "proposal_pending": "有提案等待決定",
       "app_action_pending": "有應用程式操作等待核准",
       "request_review": "結果等待審核",

@@ -44,6 +44,7 @@ const (
 	watchLongDeferral       watchKind = "long_deferral"
 	watchChurn              watchKind = "churn"
 	watchPersonAssigned     watchKind = "person_assigned"
+	watchUnassigned         watchKind = "unassigned"
 	watchProposalPending    watchKind = "proposal_pending"
 	watchAppActionPending   watchKind = "app_action_pending"
 	watchRequestReview      watchKind = "request_review"
@@ -413,6 +414,9 @@ func (c *watchClassifier) alone(i watchIssue) watchResult {
 	switch {
 	case i.AssigneeType == "member":
 		return watchResult{State: watchPerson, Kind: watchPersonAssigned}
+	case i.AssigneeType == "" && i.Last == nil:
+		// A person may keep it for later. Work that ran and lost its assignee is stalled.
+		return watchResult{State: watchPerson, Kind: watchUnassigned}
 	case i.Last != nil && i.Last.CancelledByPerson:
 		return watchResult{State: watchPerson, Kind: watchCancelledByPerson}
 	case c.snap.Requests[i.ID]:

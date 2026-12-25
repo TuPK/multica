@@ -40,6 +40,7 @@ var projectWatchCauses = map[string]string{
 	"long_deferral":         "The next run starts only in several hours",
 	"churn":                 "Many runs without a change of status",
 	"person_assigned":       "It is assigned to a member",
+	"unassigned":            "Nobody has been given it",
 	"proposal_pending":      "A proposal waits for a decision",
 	"app_action_pending":    "An app action waits for approval",
 	"request_review":        "The result waits for review",

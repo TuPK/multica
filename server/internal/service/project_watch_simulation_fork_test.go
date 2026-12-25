@@ -526,3 +526,21 @@ func TestFailingActionsAreReported(t *testing.T) {
 		t.Errorf("error_since set %v, %d lead runs after the failure ended", w.ErrorSince.Valid, s.leadRuns(t))
 	}
 }
+
+// Work that nobody was given waits for a person. The lead does not hear of it, and the
+// person only now and then.
+func TestUnassignedWorkOnlyRemindsAPerson(t *testing.T) {
+	s := newSimulation(t)
+	s.work(t, "completed", testutil.Cols{"is_leader_task": true, "squad_id": s.squad})
+	for range 5 {
+		s.issue(t, "later", testutil.Cols{"status": "todo", "assignee_type": nil, "assignee_id": nil})
+	}
+	s.play(t, 30*24*time.Hour, 30*time.Minute)
+	if got := s.times("lead"); len(got) != 0 {
+		t.Errorf("lead woken at %v for work nobody was given", got)
+	}
+	got := s.times("notice person_wait")
+	if len(got) != len(s.log) || len(got) < 4 || len(got) > 8 || got[0] < 24*time.Hour || got[1]-got[0] < watchNoticePerson {
+		t.Errorf("log = %v, want only sparse reminders from the second day", s.log)
+	}
+}

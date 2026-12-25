@@ -81,7 +81,7 @@ Dự án chỉ còn issue để dành thì coi như đã xong.
 
 Một hàm Go thuần (mới, `server/internal/service/project_watch_classify_fork.go`) nhận ảnh chụp dự án và trả về đúng một kết quả cho mỗi
 issue chưa xong. Hàm không gọi database nên kiểm thử được mọi tổ hợp. Xét theo thứ tự: **đang chạy → chờ người → chờ việc khác → kẹt**.
-Riêng H1 và H5 xét sau "chờ việc khác": việc giao cho người mà còn bị việc khác chặn thì chưa cần nhắc người đó.
+Riêng H1, H5 và H6 xét sau "chờ việc khác": việc giao cho người mà còn bị việc khác chặn thì chưa cần nhắc người đó.
 
 Lượt `shadow` và `verification` không được tính là lượt chạy. Rule hệ thống (`child_done`, `blockers_done`, `project_watch`) và rule `stalled`
 không bao giờ tự nó là lý do sống.
@@ -118,8 +118,10 @@ L10 dùng thời điểm lưu trong database, không dùng `updated_at`. Nhờ v
 | H3 | Có yêu cầu thao tác ứng dụng đang chờ duyệt |
 | H4 | Request ở `plan_ready`, hoặc ở `in_review` khi mọi việc khác trong dự án đã xong |
 | H5 | Lượt chạy gần nhất do người hủy |
+| H6 | Chưa giao cho ai và chưa từng chạy |
 
 Không bao giờ đánh thức agent cho nhóm này. H1 chỉ được nhắc khi có việc khác chờ nó, hoặc khi nó là việc cuối còn lại; việc riêng của người thì không nhắc.
+H6 có thể là việc người dùng để dành ở Todo, nên không gọi Lead để giao; người được nhắc theo nhịp của nhóm H (người dùng chọn ngày 2026-12-25).
 H3 đã có thông báo nhắc riêng nên không nhắc thêm. Khi người đã quyết định (đề xuất được duyệt, đổi người nhận…), lý do biến mất và issue được xét lại ngay.
 
 ### 5.3 Kẹt
@@ -133,7 +135,7 @@ H3 đã có thông báo nhắc riêng nên không nhắc thêm. Khi người đ�
 | S5 | Issue đầu chuỗi chưa bao giờ được khởi động | Lead |
 | S6 | Các issue chờ vòng quanh nhau | Lead |
 | S7 | Wakeup duy nhất không thể kích hoạt (tắt, hết hạn, quá giới hạn, quá 24 giờ không có hạn) | Lead |
-| S8 | Không có người nhận, hoặc agent nhận đã lưu trữ/không có runtime | Lead |
+| S8 | Từng chạy nhưng không còn người nhận, hoặc agent nhận đã lưu trữ/không có runtime | Lead |
 | S9 | Không còn việc nào khác đang mở (không tính issue để dành) nhưng request chưa đóng | Lead, để viết báo cáo cuối hoặc khởi động issue còn để dành; nội dung nêu số issue đó |
 | S10 | Không khớp dòng nào ở trên | Lead |
 | P1 | Lượt chạy bị giữ vì hết ngân sách | Người |
