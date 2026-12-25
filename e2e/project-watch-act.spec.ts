@@ -6,13 +6,14 @@ import { WatchedProject, type DaemonTask, type RunResult } from "./project-watch
 // Needs a server that runs its scheduler with both flags on:
 //   FF_PROJECT_WATCH=true FF_PROJECT_WATCH_ACT=true bash e2e/profession-packs-stack.sh up
 //   bash e2e/profession-packs-stack.sh test e2e/project-watch-act.spec.ts
-// The job reads a project once a minute, so each test takes several minutes.
+// The job reads a project once a minute, so each test takes several minutes. The server acts
+// only five minutes after its first reading, which the setup waits for.
 // PROJECT_WATCH_SHOTS=<folder> also saves pictures.
 
 const SHOTS = process.env.PROJECT_WATCH_SHOTS;
 
 async function setup(name: string) {
-  const stamp = Date.now().toString(36);
+  const stamp = `${Date.now().toString(36)}${test.info().workerIndex}`; // workers may start at once
   const api = new TestApiClient();
   await api.login(`watch-${name}-${stamp}@delegora.io.vn`, "Watch");
   const workspace = await api.ensureWorkspace("Watch", `watch-${name}-${stamp}`);
@@ -33,6 +34,19 @@ async function setup(name: string) {
   };
   return { api, workspace, session, issue, machines: [leadMachine, workMachine, laptop], laptop, lead, worker, traveller, project };
 }
+
+test.beforeAll(async () => {
+  test.setTimeout(600_000);
+  const s = await setup("settle");
+  try {
+    await s.issue("Work", { assignee_type: "agent", assignee_id: s.worker.id });
+    await new WatchedProject(s.api, s.session, s.project.id, s.machines, async () => undefined).read();
+    await new Promise((resolve) => setTimeout(resolve, 310_000));
+  } finally {
+    await s.api.deleteWorkspace();
+    await s.api.deleteAccount();
+  }
+});
 
 test("a project that meets every stall still reaches its end", async () => {
   test.setTimeout(1_500_000);
