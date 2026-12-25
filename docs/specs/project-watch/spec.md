@@ -184,6 +184,8 @@ Thông báo vào inbox (loại mới `project_stalled`), không tạo lượt ag
 
 - Mỗi dự án một thông báo gộp: tên việc, nguyên nhân bằng lời thường, việc cần làm.
 - Nhắc lại mỗi ngày trong 3 ngày, sau đó mỗi tuần, **cho tới khi hết kẹt**. Nhóm H nhắc mỗi 3 ngày, sau 3 lần thì mỗi tuần. Hoãn thông báo trong inbox vẫn dùng được.
+- Việc kẹt chưa từng được báo thì báo ngay, không đợi nhịp nhắc của các việc cũ: mỗi phát hiện ghi lúc nó được báo (`told_at`). Các việc kẹt nối nhau được gộp, cách nhau ít nhất một giờ; việc nhóm H mới thì cách nhau ít nhất một ngày.
+- Việc cũ ở mục 11 nhắc mỗi tuần, ngay từ lần đầu.
 - Hết kẹt thì thông báo tự lưu trữ.
 - Người nhận, lấy người đầu tiên còn trong workspace và xem được dự án: người được giao hoặc người duyệt (nhóm H); người yêu cầu của request; trưởng dự án;
   người tạo dự án; chủ và quản trị workspace.
@@ -235,6 +237,7 @@ Mỗi lượt lấy tối đa 200 dự án, lâu chưa kiểm tra nhất trướ
 | `kind`, `detail` (jsonb) | Mã ở mục 5 và chi tiết: lượt chạy, issue đứng sau, thời điểm |
 | `first_seen_at`, `confirmed_at`, `resolved_at` | Mốc 20 phút tính từ `first_seen_at` |
 | `heal_count`, `last_heal_at`, `lead_wakes`, `last_wake_at`, `last_task_id` | Giới hạn ở mục 6 |
+| `told_at` | Lúc một thông báo nêu tên nó gần nhất |
 
 Index duy nhất trên `issue_id` với `resolved_at IS NULL`; index trên `project_id`. Mỗi index `CONCURRENTLY` một file migration và đăng ký trong
 `fork_index_cleanups.go`. Đổi nguyên nhân trong lúc vẫn kẹt thì cập nhật dòng cũ và giữ bộ đếm, để việc kẹt đổi tên không được tính lại từ đầu.
