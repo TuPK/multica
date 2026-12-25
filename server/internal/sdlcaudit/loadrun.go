@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -215,7 +216,10 @@ func (j *Job) load(ctx context.Context, p loadRunPlan) error {
 	defer func() { _, _ = j.scrub() }()
 
 	smoke := ExpandLevels(LoadPlan{Tests: []LoadTest{{Kind: "smoke", ThinkTimeMs: 100}}}, Thresholds{}, LoadSituation{})[0]
-	for _, t := range append([]LoadTest{smoke}, p.Levels...) { // so that a project can run every script itself
+	// The trial is the tool's own, whatever smoke test the plan asks for: with long pauses it
+	// would not reach every transaction.
+	tests := append([]LoadTest{smoke}, slices.DeleteFunc(slices.Clone(p.Levels), func(t LoadTest) bool { return t.Kind == "smoke" })...)
+	for _, t := range tests { // so that a project can run every script itself
 		raw, err := BuildJMX(p.LoadPlan, t, base)
 		if err != nil {
 			return err

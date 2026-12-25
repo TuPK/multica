@@ -509,8 +509,9 @@ func (w *reportWriter) updates() error {
 	return nil
 }
 
-// evidenceTypes are the files of a run that go into the report. Raw samples and logs stay out.
-var evidenceTypes = []string{".png", ".jpg", ".jpeg", ".webp", ".json", ".html", ".jmx", ".zip"}
+// evidenceTypes are the files of a run that go into the report. Raw samples and logs stay out,
+// and so do the traces of a browser: they hold the session of the test account.
+var evidenceTypes = []string{".png", ".jpg", ".jpeg", ".webp", ".json", ".html", ".jmx"}
 
 const excludedFile = "excluded.json"
 

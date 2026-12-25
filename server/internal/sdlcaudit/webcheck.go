@@ -136,8 +136,11 @@ func (r *Run) target(given string) (base *url.URL, hosts []string, reason string
 	for _, h := range env.AllowedHosts {
 		hosts = append(hosts, strings.ToLower(strings.TrimSpace(h)))
 	}
+	own, _ := url.Parse(strings.ToLower(env.BaseURL))
 	if len(hosts) == 0 && given == "" {
 		hosts = []string{base.Host}
+	} else if own != nil && own.Host == base.Host && slices.Contains(hosts, own.Hostname()) {
+		hosts = append(hosts, own.Host) // the profile names the host without its port
 	}
 	if slices.Contains(hosts, base.Host) {
 		return base, hosts, ""

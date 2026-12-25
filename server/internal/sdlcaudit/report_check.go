@@ -186,10 +186,14 @@ func CheckReport(dir string, score ScoreReport) []string {
 	if raw, err := os.ReadFile(filepath.Join(main, OutcomeFile)); err == nil {
 		text[OutcomeFile] = plain(string(raw))
 	}
+	// A sentence of the project that open findings quote as well gives nothing away.
+	open := plain(quotedText(Outcome{Findings: slices.DeleteFunc(slices.Clone(o.Findings), func(f Finding) bool { return f.Restricted }), Answers: o.Answers}))
 	for _, f := range secret.Findings {
 		detail := []string{f.Statement}
 		for _, e := range f.Evidence {
-			detail = append(detail, e.Quote)
+			if !strings.Contains(open, plain(e.Quote)) {
+				detail = append(detail, e.Quote)
+			}
 		}
 		for name, body := range text {
 			if slices.ContainsFunc(detail, func(s string) bool { return len([]rune(s)) >= 12 && strings.Contains(body, plain(s)) }) {
@@ -214,6 +218,9 @@ func quotedText(list ...Outcome) string {
 		}
 		for _, a := range o.Answers {
 			b.WriteString(a.Reason + "\n" + a.Where + "\n")
+			for _, e := range a.Evidence {
+				b.WriteString(e.Quote + "\n")
+			}
 		}
 	}
 	return b.String()

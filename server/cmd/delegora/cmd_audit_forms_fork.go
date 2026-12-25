@@ -11,13 +11,19 @@ import (
 	"github.com/TuPK/multica/server/internal/sdlcaudit"
 )
 
+const auditReportExample = `{"summary":"...","conclusion":"...","items":{"<item id>":"<remark>"},"recommendations":["..."],
+ "root_causes":[{"area":"perf","cause":"...","evidence":"...","refuted_by":"...","retest":"..."}],
+ "retest":["..."],
+ "updates":[{"document_type":"SRS","section":"<heading>","change":"add","text":"...","finding_ids":["CODE-001"]}]}`
+
 var auditReportCmd = &cobra.Command{
 	Use:   "report",
 	Short: "Fill the report forms and pack the report set",
 	Long: `Scores the audit and writes the whole report set into --out: every form, the findings, the
-evidence and ket-qua.json, plus the archives to attach. --text names report.json with summary,
-conclusion, items (remark by item id), recommendations, root_causes, retest and updates. The
-verdict comes from the score; report.json cannot change it.`,
+evidence and ket-qua.json, plus the archives to attach. The verdict comes from the score;
+report.json, named by --text, cannot change it. All its fields, each optional:
+
+` + auditReportExample,
 	Args: cobra.NoArgs,
 	RunE: runAuditReport,
 }

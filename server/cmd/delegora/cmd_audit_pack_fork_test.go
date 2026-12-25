@@ -187,3 +187,10 @@ func TestTheExampleOfPackBindIsValid(t *testing.T) {
 		t.Fatalf("%+v, %v", in, err)
 	}
 }
+
+func TestTheExampleOfReportIsValid(t *testing.T) {
+	text, err := sdlcaudit.ParseReportText([]byte(auditReportExample))
+	if err != nil || len(text.RootCauses)*len(text.Updates)*len(text.Items) != 1 {
+		t.Fatalf("%+v, %v", text, err)
+	}
+}

@@ -218,3 +218,14 @@ func TestCredentialsNeverReachTheResultFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTheAddressOfTheProfileNeedsNoPortAmongTheAllowedHosts(t *testing.T) {
+	r := &Run{}
+	r.State.Profile.Environment = Environment{BaseURL: "http://test.shop.example.com:8080", AllowedHosts: []string{"test.shop.example.com"}}
+	if _, hosts, why := r.target(""); why != "" || !slices.Contains(hosts, "test.shop.example.com:8080") {
+		t.Errorf("%v %s", hosts, why)
+	}
+	if _, _, why := r.target("http://test.shop.example.com:9090"); why == "" {
+		t.Error("another port of the host is allowed")
+	}
+}

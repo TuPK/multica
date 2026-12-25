@@ -130,6 +130,15 @@ func TestLoadRunWithoutGrantRunsSmokeOnly(t *testing.T) {
 	}
 }
 
+func TestTheTrialOfAPlanDoesNotReplaceTheTrialOfTheTool(t *testing.T) {
+	stubLoad(t, evening, 5)
+	r, _ := ranLoad(t, loadCase{profile: shop(), plan: oneList(LoadTest{Kind: "smoke", ThinkTimeMs: 43210}), options: granted(t)})
+	raw, err := os.ReadFile(r.path("runs", "load-1", "files", "smoke-1.jmx"))
+	if err != nil || strings.Contains(string(raw), "43210") {
+		t.Errorf("the trial waits as long as the plan says: %v", err)
+	}
+}
+
 func TestLoadRunOnProductionRunsNothing(t *testing.T) {
 	stubLoad(t, evening, 5)
 	r, res := ranLoad(t, loadCase{profile: profileFor("production", "http://shop.test", true), plan: oneList(LoadTest{Kind: "load", Users: 20}), options: granted(t)})

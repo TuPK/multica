@@ -65,7 +65,8 @@ what the reader of the report has to know. Keep `load_test` on without a permiss
 Short, in the language of the request: what is audited (system, version, commit), what it is compared with, which forms
 are used and what changed in them, which tests will run, and the list of assumptions, each starting with "Giả định:".
 Say what the requester can still add while the audit runs without stopping it: the permission for load tests as a
-comment on the request. Give the template that `delegora audit load run --help` prints.
+comment on the request. Give the template that `delegora audit load run --help` prints. When a permission is there
+already, compare it with that template and name the lines it lacks: without them the tests do not run.
 
 ## Later wake-ups
 

@@ -257,6 +257,20 @@ func TestRestrictedDetailStaysOutOfTheMainArchive(t *testing.T) {
 	}
 }
 
+func TestAQuoteSharedWithAnOpenFindingIsNoLeak(t *testing.T) {
+	r := reportRun(t)
+	hidden, open := goodFinding(), goodFinding()
+	hidden.Evidence = []Evidence{codeEvidence(3, "app.post('/orders/:id/cancel', cancel)")}
+	hidden.Statement, hidden.Restricted = "Đổi id trên URL là hủy được đơn của người khác", true
+	open.Evidence, open.Statement = hidden.Evidence, "API hủy đơn chưa có trong đặc tả"
+	addFinding(t, r, "code", hidden)
+	addFinding(t, r, "code", open)
+	dir, _ := writeReport(t, r, ReportText{})
+	if p := checked(t, r, dir); len(p) > 0 {
+		t.Error(strings.Join(p, "\n"))
+	}
+}
+
 func TestReportCheckFindsEachDefect(t *testing.T) {
 	r := reportRun(t)
 	path := func(dir, name string) string { return filepath.Join(dir, reportFolder, filepath.FromSlash(name)) }
