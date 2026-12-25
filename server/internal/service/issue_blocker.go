@@ -129,6 +129,9 @@ func systemTriggerSummary(w db.IssueWakeup) string {
 	if w.SystemRule.String == SystemRuleBlockersDone {
 		return "Wakeup: blockers ended"
 	}
+	if w.SystemRule.String == SystemRuleProjectWatch {
+		return "Wakeup: stalled work" // project_watch_lead_fork.go
+	}
 	return "Wakeup: sub-issues closed"
 }
 func systemWakeupFacts(w db.IssueWakeup, receipts []db.IssueWakeupReceipt) map[string]any {

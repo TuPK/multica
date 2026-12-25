@@ -699,6 +699,7 @@
     "wakeup_checkin_coalesced_other": "{{count}} comprobaciones silenciosas · última: {{note}}",
     "wakeup_chip_created_by": "activación de {{name}}",
     "wakeup_chip_system": "Regla del sistema",
+    "wakeup_project_watch": "Incidencias detenidas detectadas: {{count}}",
     "flow_transition": "avanzó al paso {{step}}",
     "flow_var_set": "estableció la variable {{key}} en {{value}}",
     "flow_human_reminded": "recordó al responsable de la aprobación",

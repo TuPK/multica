@@ -707,6 +707,7 @@
     "wakeup_checkin_coalesced_other": "{{count}} verificações silenciosas · última: {{note}}",
     "wakeup_chip_created_by": "Retomada de {{name}}",
     "wakeup_chip_system": "Regra do sistema",
+    "wakeup_project_watch": "Tarefas paradas encontradas: {{count}}",
     "environment_stopped": "parou o ambiente {{name}}",
     "environment_restarted": "reiniciou o ambiente {{name}}",
     "environment_started": "iniciou o ambiente {{name}}",

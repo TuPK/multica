@@ -699,6 +699,7 @@
     "wakeup_checkin_coalesced_other": "{{count}} silent checks · latest: {{note}}",
     "wakeup_chip_created_by": "{{name}}'s wakeup",
     "wakeup_chip_system": "System rule",
+    "wakeup_project_watch": "Stalled issues found: {{count}}",
     "flow_transition": "advanced to step {{step}}",
     "flow_var_set": "set variable {{key}} to {{value}}",
     "flow_human_reminded": "reminded assignee for approval",

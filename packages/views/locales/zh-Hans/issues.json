@@ -678,6 +678,7 @@
     "wakeup_checkin_coalesced_other": "静默检查 {{count}} 次 · 最近一次：{{note}}",
     "wakeup_chip_created_by": "{{name}} 创建",
     "wakeup_chip_system": "系统规则",
+    "wakeup_project_watch": "发现停滞的任务：{{count}}",
     "flow_transition": "推进至步骤 {{step}}",
     "flow_var_set": "将变量 {{key}} 设为 {{value}}",
     "flow_human_reminded": "已提醒经办人审核",

@@ -699,6 +699,7 @@
     "wakeup_checkin_coalesced_other": "{{count}} vérifications silencieuses · dernière : {{note}}",
     "wakeup_chip_created_by": "Réveil de {{name}}",
     "wakeup_chip_system": "Règle système",
+    "wakeup_project_watch": "Tâches bloquées détectées : {{count}}",
     "flow_transition": "a progressé vers l'étape {{step}}",
     "flow_var_set": "a défini la variable {{key}} à {{value}}",
     "flow_human_reminded": "a rappelé l'approbateur assigné",

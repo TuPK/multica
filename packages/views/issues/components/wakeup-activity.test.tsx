@@ -48,6 +48,9 @@ describe("wakeup timeline entries", () => {
     expect(read(entry("wakeup_triggered", { rule: "blockers_done", target_type: "agent", target_id: "a", outcome: "woke" }))).toBe(
       "等待的任务已结束，唤醒了 Emacs",
     );
+    expect(read(entry("wakeup_triggered", { rule: "project_watch", total: 3, target_type: "agent", target_id: "a", outcome: "woke" }))).toBe(
+      "发现停滞的任务：3，唤醒了 Emacs",
+    );
     expect(read(entry("wakeup_triggered", { rule: "child_done", stage: 1, total: 2, target_type: "agent", target_id: "a", outcome: "woke" }))).toBe(
       "第 1 阶段的 2 个子任务已全部结束，唤醒了 Emacs",
     );

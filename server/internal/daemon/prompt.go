@@ -408,7 +408,9 @@ func buildPromptBodyWithOptions(task Task, provider string, opts promptOpts) str
 		fmt.Fprintf(&b, "You are running as a local coding agent for a Delegora workspace.\n\nYour assigned issue ID is: %s\n\n[WAKEUP]\n%s\n\n", task.IssueID, task.HandoffNote)
 		fmt.Fprintf(&b, "Read the issue (`delegora issue get %s --output json`) and current run/comment state together in one turn. Decide whether the instruction's goal is met; the trigger reports a fact, not business completion. This is an ordinary run with normal result delivery, except where the [WAKEUP] block offers a check-in.\n", task.IssueID)
 		fmt.Fprintf(&b, "Scan comment threads with `delegora issue comment list %s --roots-only --summary --compact --output json`, then expand relevant threads with `--thread <id> --tail 30 --compact`.\n", task.IssueID)
-		if task.WakeupSystemRule != "" {
+		if task.WakeupSystemRule == "project_watch" {
+			b.WriteString(projectWatchWakeupNote) // prompt_project_watch_fork.go
+		} else if task.WakeupSystemRule != "" {
 			// Platform rules belong to the issue, not to a run; members manage them.
 			fmt.Fprintf(&b, "This wakeup is the platform's sub-issue rule for this issue. Do not try to change or disable it; members manage it on the issue.\n")
 		} else {

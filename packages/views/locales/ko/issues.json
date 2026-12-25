@@ -678,6 +678,7 @@
     "wakeup_checkin_coalesced_other": "조용한 확인 {{count}}회 · 최근: {{note}}",
     "wakeup_chip_created_by": "{{name}} 생성",
     "wakeup_chip_system": "시스템 규칙",
+    "wakeup_project_watch": "멈춘 이슈 발견: {{count}}",
     "flow_transition": "{{step}} 단계로 진행됨",
     "flow_var_set": "변수 {{key}}을(를) {{value}}(으)로 설정함",
     "flow_human_reminded": "승인 담당자에게 알림을 보냄",

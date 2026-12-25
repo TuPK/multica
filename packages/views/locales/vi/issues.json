@@ -678,6 +678,7 @@
     "wakeup_checkin_coalesced_other": "{{count}} lần kiểm tra âm thầm · mới nhất: {{note}}",
     "wakeup_chip_created_by": "Lần đánh thức của {{name}}",
     "wakeup_chip_system": "Quy tắc hệ thống",
+    "wakeup_project_watch": "Phát hiện nhiệm vụ bị kẹt: {{count}}",
     "flow_transition": "đã chuyển sang bước {{step}}",
     "flow_var_set": "đã đặt biến {{key}} thành {{value}}",
     "flow_human_reminded": "đã nhắc người được giao phê duyệt",
