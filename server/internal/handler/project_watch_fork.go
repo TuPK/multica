@@ -97,17 +97,14 @@ func (h *Handler) GetProjectWatch(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusInternalServerError, "failed to load project watch")
 			return
 		}
-		group, next := "warning", "person"
-		switch detail.State {
-		case "stalled":
-			group, next = "stalled", "lead"
-		case "person":
-			group = "person"
+		group := "warning"
+		if detail.State == "stalled" || detail.State == "person" {
+			group = detail.State
 		}
 		resp.Findings = append(resp.Findings, ProjectWatchFindingResponse{
 			ID: uuidToString(f.ID), IssueID: uuidToString(f.IssueID), Identifier: f.IssuePrefix + "-" + strconv.Itoa(int(f.Number)), Title: f.Title,
 			Kind: f.Kind, Group: group, Since: f.FirstSeenAt.Time.UTC().Format(time.RFC3339), Behind: detail.Behind,
-			HealCount: f.HealCount, LeadWakes: f.LeadWakes, NextStep: next,
+			HealCount: f.HealCount, LeadWakes: f.LeadWakes, NextStep: service.ProjectWatchNextStep(f, resp.Acting),
 		})
 	}
 	writeJSON(w, http.StatusOK, resp)

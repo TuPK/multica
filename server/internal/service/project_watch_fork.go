@@ -103,13 +103,14 @@ func (s *ProjectWatchService) Tick(ctx context.Context) (int, error) {
 			break
 		}
 		read++
-		if err := s.evaluate(ctx, p); err != nil {
+		if err := s.evaluateAndAct(ctx, p); err != nil {
 			slog.Warn("project watch: read failed", "project_id", util.UUIDToString(p.ID), "error", err)
 			if err := s.Tasks.Queries.RecordProjectWatchError(ctx, db.RecordProjectWatchErrorParams{
 				ProjectID: p.ID, WorkspaceID: p.WorkspaceID, LastError: err.Error(), EvaluatedAt: watchTime(s.now()),
 			}); err != nil {
 				slog.Warn("project watch: could not record the failure", "error", err)
 			}
+			s.reportFailing(ctx, p)
 		}
 	}
 	if err := s.purge(ctx); err != nil {
@@ -152,46 +153,54 @@ func (s *ProjectWatchService) EvaluateProject(ctx context.Context, projectID pgt
 	if len(rows) == 0 {
 		return nil
 	}
-	return s.evaluate(ctx, rows[0])
+	return s.evaluateAndAct(ctx, rows[0])
 }
 
-func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToWatchRow) error {
+// watchReading is what one reading of a project found.
+type watchReading struct {
+	watch   db.ProjectWatch
+	snap    watchSnapshot
+	results map[pgtype.UUID]watchResult
+}
+
+func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToWatchRow, acting bool) (reading watchReading, err error) {
 	ctx, cancel := context.WithTimeout(ctx, watchProjectBudget)
 	defer cancel()
 	tx, err := s.Tasks.TxStarter.Begin(ctx)
 	if err != nil {
-		return fmt.Errorf("begin: %w", err)
+		return reading, fmt.Errorf("begin: %w", err)
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
 	q, now := db.New(tx), s.now()
 	upSince := s.resume(now)
 
-	watch := db.UpsertProjectWatchParams{ProjectID: p.ID, WorkspaceID: p.WorkspaceID, State: ProjectWatchFinished, EvaluatedAt: watchTime(now)}
+	watch := db.UpsertProjectWatchParams{ProjectID: p.ID, WorkspaceID: p.WorkspaceID, State: ProjectWatchFinished, EvaluatedAt: watchTime(now), Acting: acting}
 	var changes watchChanges
 	switch {
 	case p.Paused:
 		watch.State = ProjectWatchHeld
 		if err := q.DeleteOpenWatchFindings(ctx, db.DeleteOpenWatchFindingsParams{ProjectID: p.ID, WorkspaceID: p.WorkspaceID}); err != nil {
-			return fmt.Errorf("clear findings: %w", err)
+			return reading, fmt.Errorf("clear findings: %w", err)
 		}
 	case !p.Active || !p.HasWork:
 		if changes, err = s.record(ctx, q, p, watchSnapshot{}, nil, false, now); err != nil {
-			return err
+			return reading, err
 		}
 	default:
 		previous, err := q.GetProjectWatch(ctx, db.GetProjectWatchParams{ProjectID: p.ID, WorkspaceID: p.WorkspaceID})
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return fmt.Errorf("load the last reading: %w", err)
+			return reading, fmt.Errorf("load the last reading: %w", err)
 		}
 		snap, err := loadWatchSnapshot(ctx, tx, p.WorkspaceID, p.ID, now)
 		if err != nil {
-			return err
+			return reading, err
 		}
 		results := classifyProject(snap, now)
+		reading.snap, reading.results = snap, results
 		// With many projects a reading can be old because the others came first.
 		wasDown := previous.EvaluatedAt.Valid && ProjectWatchStopped(previous, now) && watchLastRead(previous).Before(upSince)
 		if changes, err = s.record(ctx, q, p, snap, results, wasDown, now); err != nil {
-			return err
+			return reading, err
 		}
 		if !watchMoves(snap, classifyProject(withoutWatchRuns(snap), now)) {
 			watch.NoLiveSince = previous.NoLiveSince
@@ -204,11 +213,11 @@ func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToW
 			watch.NoLiveSince = pgtype.Timestamptz{}
 		}
 	}
-	if err := q.UpsertProjectWatch(ctx, watch); err != nil {
-		return fmt.Errorf("save the reading: %w", err)
+	if reading.watch, err = q.UpsertProjectWatch(ctx, watch); err != nil {
+		return reading, fmt.Errorf("save the reading: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return fmt.Errorf("commit: %w", err)
+		return reading, fmt.Errorf("commit: %w", err)
 	}
 	s.markRead(now)
 	for _, kind := range changes.confirmed {
@@ -217,7 +226,7 @@ func (s *ProjectWatchService) evaluate(ctx context.Context, p db.ListProjectsToW
 	for _, f := range changes.resolved {
 		s.Tasks.Metrics.RecordProjectWatchResolved(f.Kind, now.Sub(f.ConfirmedAt.Time))
 	}
-	return nil
+	return reading, nil
 }
 
 type watchChanges struct {

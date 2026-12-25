@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
+
+	db "github.com/TuPK/multica/server/pkg/db/generated"
 )
 
 func planID(n byte) pgtype.UUID { return pgtype.UUID{Bytes: [16]byte{15: n}, Valid: true} }
@@ -276,5 +278,29 @@ func TestPlanTellsAboutANewStallAtOnce(t *testing.T) {
 	c.in.NotifiedAt, c.in.NotifyCount = c.now.Add(-59*time.Minute), 1
 	if got := c.got(); got != "" {
 		t.Errorf("got %q 59 minutes after the last notice", got)
+	}
+}
+
+func TestProjectWatchNextStep(t *testing.T) {
+	for _, tc := range []struct {
+		kind        watchKind
+		heals, lead int32
+		acting      bool
+		want        string
+	}{
+		{watchRunFailedInfra, 0, 0, true, "platform"},
+		{watchRunFailedInfra, 2, 0, true, "lead"},
+		{watchRunFailedInfra, 0, 0, false, "lead"},
+		{watchReleaseMissed, 0, 0, true, "platform"},
+		{watchReleaseMissed, 1, 0, true, "lead"},
+		{watchRunFailed, 0, 2, true, "lead"},
+		{watchRunFailed, 0, 3, true, "person"},
+		{watchRuntimeOffline, 0, 0, true, "person"},
+		{watchProposalPending, 0, 0, false, "person"},
+	} {
+		got := ProjectWatchNextStep(db.ListConfirmedWatchFindingsRow{Kind: string(tc.kind), HealCount: tc.heals, LeadWakes: tc.lead}, tc.acting)
+		if got != tc.want {
+			t.Errorf("%+v: got %s", tc, got)
+		}
 	}
 }
