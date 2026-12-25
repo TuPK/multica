@@ -4826,6 +4826,86 @@
           "path": "e2e/sdlc-audit/rehearse.mjs"
         }
       ]
+    },
+    {
+      "id": "file:e2e/project-watch-act.spec.ts",
+      "why": "Project watch: the end-to-end test in which the server repairs, wakes the lead and tells a person.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/project-watch-act.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:e2e/project-watch-helpers.ts",
+      "why": "Project watch: the fake daemon and the clock of its end-to-end tests.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "e2e/project-watch-helpers.ts"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/daemon/prompt_project_watch_fork.go",
+      "why": "Project watch: the sentence a lead reads when the watch wakes it.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/daemon/prompt_project_watch_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/project_watch_act_fork.go",
+      "why": "Project watch: takes the next step after each reading.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/project_watch_act_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/project_watch_heal_fork.go",
+      "why": "Project watch: the repairs the server makes by itself.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/project_watch_heal_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/project_watch_lead_fork.go",
+      "why": "Project watch: finds and wakes the lead.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/project_watch_lead_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/project_watch_notify_fork.go",
+      "why": "Project watch: tells a person.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/project_watch_notify_fork.go"
+        }
+      ]
+    },
+    {
+      "id": "file:server/internal/service/project_watch_plan_fork.go",
+      "why": "Project watch: picks the next step for stalled work.",
+      "checks": [
+        {
+          "kind": "exists",
+          "path": "server/internal/service/project_watch_plan_fork.go"
+        }
+      ]
     }
   ]
 }

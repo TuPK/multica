@@ -3751,6 +3751,50 @@
          "pattern": "\\bCatalogFlowDoc\\b"
        }
      ]
+   },
+   {
+     "id": "inline:packages/views/issues/components/wakeup-activity.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/issues/components/wakeup-activity.tsx",
+         "pattern": "\\bSYSTEM_RULES\\b"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/inbox/components/inbox-page.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/inbox/components/inbox-page.tsx",
+         "pattern": "\\{\\(detailItem\\.type\\s+===\\s+\"project_owner_joined\"\\s+\\|\\|\\s+detailItem\\.type\\s+===\\s+\"project_stalled\"\\)\\s+&&\\s+detailItem\\.details\\?\\.project_id"
+       }
+     ]
+   },
+   {
+     "id": "inline:apps/mobile/lib/inbox-display.ts",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "apps/mobile/lib/inbox-display.ts",
+         "pattern": "return\\s+i18n\\.t\\(`inbox:project_stalled\\.\\$\\{item\\.details\\?\\.reason\\}`,\\s+\\{\\s+defaultValue:\\s+i18n\\.t\\(\"inbox:type\\.project_stalled\"\\)\\s+\\}\\);"
+       }
+     ]
+   },
+   {
+     "id": "inline:packages/views/inbox/components/inbox-detail-label.tsx",
+     "why": "Fork edits inside an upstream file (registered by sync:register); a failure means a merge dropped them.",
+     "checks": [
+       {
+         "kind": "matches",
+         "path": "packages/views/inbox/components/inbox-detail-label.tsx",
+         "pattern": "<span>\\{t\\(\\(\\$\\)\\s+=>\\s+\\$\\.project_stalled\\[details\\.reason\\s+as\\s+\"no_lead\"\\],\\s+\\{\\s+defaultValue:\\s+typeLabels\\[item\\.type\\]\\s+\\}\\)\\}</span>"
+       }
+     ]
    }
  ]
 }

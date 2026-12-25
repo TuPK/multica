@@ -790,6 +790,7 @@ func TestEveryWriterSetsActorSession(t *testing.T) {
 		"internal/service/durable_initiative_actor_fork.go:setInitiativeActorSession",
 		"internal/service/durable_qoder_actor_fork.go:updateQoderIssueStatus",
 		"internal/service/durable_failed_task_actor_fork.go:updateFailedTaskIssueStatus",
+		"internal/service/project_watch_heal_fork.go:restoreStatus",
 	}
 	for _, key := range actorHelpers {
 		fi, ok := funcsByKey[key]
@@ -837,6 +838,7 @@ func TestEveryWriterSetsActorSession(t *testing.T) {
 		"internal/service/durable_failed_task_actor_fork.go:updateFailedTaskIssueStatus": kindActorDirect,
 		"internal/service/durable_proposal_actor_fork.go:resumeWaitingIssueStatus":       kindActorDirect,
 		"internal/service/durable_delegation_fork.go:revertDelegatedProposal":            kindActorDirect,
+		"internal/service/project_watch_heal_fork.go:restoreStatus":                      kindActorDirect,
 		"internal/service/proposal.go:settleInTx":                                        kindActorDirect,
 		"internal/service/initiative.go:moveTo":                                          kindActorDirect,
 		"internal/service/initiative.go:closeLocked":                                     kindActorDirect,
