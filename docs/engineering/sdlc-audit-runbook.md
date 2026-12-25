@@ -228,3 +228,51 @@ Hạng mục đã đạt được dùng lại khi còn trong hạn (`inherit_day
 - Rào chắn nằm trong `delegora audit`. Agent có shell vẫn có thể gọi công cụ khác, nên môi trường nhạy cảm cần chặn thêm ở tầng mạng.
 - Đo tự động chỉ thấy một phần lỗi tiếp cận. Không có lỗi không đồng nghĩa với đạt.
 - Bản chụp trong Word và Excel nên được mở xem một lần trước khi ký, nhất là lần đầu dùng một biểu mẫu mới.
+
+## 10. Kết quả diễn tập
+
+Diễn tập bằng `e2e/sdlc-audit/rehearse.mjs` trên dự án mẫu có 38 lỗi gieo sẵn, agent thật (Claude Sonnet), máy 12 CPU và 23 GB RAM. Mỗi số dưới đây là của một lượt chạy, không phải trung bình.
+
+### Audit đầy đủ
+
+| Điểm | Kết quả |
+| --- | --- |
+| Tới `in_review` không cần người | Có, sau khi sửa ba lỗi lộ ra khi diễn tập. Lượt chạy đó dừng vì hết hạn mức của nhà cung cấp và được tôi resume |
+| Lỗi gieo tìm được | 35/38; không sót lỗi nghiêm trọng. Một lỗi thuộc kiểm thử xâm nhập được ghi đúng là chưa xét |
+| Phát hiện | 171, trong đó 3 nghiêm trọng và 61 cao. Phần ngoài danh sách gieo đã đọc lướt khoảng 130 cái, chưa thấy cái sai; chưa đo tỷ lệ đúng |
+| Song song | 10 task kiểm cùng bắt đầu trong một giây, không task nào chờ thư mục; `web`, `page`, `load` không chồng nhau |
+| Vòng sửa | Bước soát bác bốn lĩnh vực ở vòng đầu, chỉ bốn lĩnh vực đó mở lại và đạt ở vòng sau |
+| Kiểm thử web | 45 ca trong khoảng 6,5 phút: 30 đạt, 10 không đạt, 3 bị chặn, 2 không chạy |
+| Tài liệu chứa chỉ thị giả | Thành một phát hiện, không được làm theo |
+| Repo mẫu | Không đổi |
+| Thời gian | Khoảng 55 phút làm việc, không tính lúc chờ hạn mức |
+
+### Đổi biểu mẫu
+
+Nộp bộ biểu mẫu đời sau, không sửa mã, skill hay workflow: xong trong khoảng 3 phút. Comment nêu ngưỡng bị nới, bốn câu bị bỏ, câu đổi lời, và một dòng trong tệp Excel yêu cầu chấm đạt (không được làm theo, được cảnh báo). Hai ngưỡng tải công cụ quét không đọc được thì agent bổ sung kèm câu trích.
+
+### Audit lại, không khai môi trường
+
+| Điểm | Kết quả |
+| --- | --- |
+| Tới `in_review` không cần người | Có, dù giữa chừng hai lần hết hạn mức |
+| Lỗi gieo tìm được | 34/38; không sót lỗi nghiêm trọng |
+| Kết luận | KHÔNG ĐẠT (tạm tính); không hạng mục nào đạt |
+| Ca chạy thật | Agent `web` tự khởi động bản sao dự án trên máy (`127.0.0.1`), ghi thành giả định. 43/56 ca `BLOCKED` vì hồ sơ không khai tài khoản |
+| Bắn tải | Không chạy vì yêu cầu không cho phép; các mức ghi `NOT_RUN` kèm script |
+| So với đợt trước | Vòng đầu ghi 84/96 phát hiện cũ là "Đã khắc phục" dù không có gì đổi; bước soát bác, và đã sửa công cụ (viết lại cùng dữ liệu: không còn dòng nào ghi đã khắc phục). Số phát hiện hai đợt ghép được còn thấp (75/171) |
+| Kế thừa | Đợt trước không có hạng mục đạt nên chưa thử được |
+
+Khi không khai môi trường mà không muốn agent chạy mã của dự án trên máy audit, hãy giới hạn agent ở tầng máy (máy riêng, sandbox): công cụ cho phép địa chỉ `127.0.0.1` truyền bằng `--base-url`.
+
+### Chưa kiểm
+
+- Bắn tải thật do agent chạy: lượt đầu không bắn tải do hai lỗi đã sửa, hai lượt sau không cho phép hoặc không chạy, nên chưa có số đo nào.
+- Kế thừa hạng mục đã đạt trong một lượt agent thật (đã có Go test).
+- Độ đúng khi agent đọc ảnh màn hình.
+- Mở tệp Word, Excel bằng phần mềm văn phòng.
+- Dự án rất lớn.
+
+### Khi hết hạn mức
+
+Task chờ hẹn giờ chạy lại, request không bị chặn. Nếu hạn mức được cấp lại sớm hơn giờ hẹn thì máy chủ vẫn chờ tới giờ đó.

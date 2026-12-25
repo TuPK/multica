@@ -801,8 +801,8 @@ Các lát dưới đây là thứ tự làm việc. **Bản đầu chỉ phát h
 
 | Điều | Việc cần làm trước |
 | --- | --- |
-| Tốc độ thật so với chạy nối tiếp. Chưa đo, nên spec không đưa con số | Ghi mốc thời gian từng task khi diễn tập |
-| Máy chạy agent chịu được 8–15 agent cùng lúc không | Đo RAM, CPU khi diễn tập; nếu không, đặt giới hạn runtime |
+| Tốc độ thật so với chạy nối tiếp. Chưa đo, nên spec không đưa con số; diễn tập chỉ đo được thời gian chạy song song | Chạy một lượt nối tiếp để so |
+| Máy chạy agent chịu được 8–15 agent cùng lúc không | Một lượt trên máy 12 CPU, 23 GB: tải cao nhất 134, RAM trống ít nhất 6,5 GB, không task nào lỗi vì máy |
 | `FF_FLOW_RUNNER` có bật ở nơi triển khai không; mặc định là tắt | Kiểm khi triển khai |
 | Độ chính xác khi đọc PDF nhiều cột và bảng phức tạp trong DOCX | Đo ở lát 1. Trang không đọc được phải bị liệt kê, không bỏ qua im lặng |
 | Điền biểu mẫu Word phức tạp: dấu bị Word cắt thành nhiều đoạn chữ, ô gộp, bảng lồng | Thử ở lát 2 với tệp do Word và LibreOffice ghi ra |
@@ -828,6 +828,8 @@ Các lát dưới đây là thứ tự làm việc. **Bản đầu chỉ phát h
 | Bắn tải | Lượt thử một người dùng hỏng thì không chạy mức nào; lượt `step`, `stress`, `spike` vượt ngưỡng là `NEED_REVIEW` | Các bài đó cố ý đi quá ngưỡng |
 | Giám sát máy chủ | Chỉ tính trong khung giờ có bắn tải | Số ngoài khung giờ không nói lên điều gì |
 | Bản chụp | Lượt chạy không thuộc request nào có bản riêng, xóa khi xong; thay đổi chưa commit và tệp không đọc được ghi vào manifest và `init` nêu lại | Không để người đọc tưởng đã audit phần đó |
+| Thiếu môi trường (A6) | Agent có thể khởi động bản sao dự án trên máy và test qua `127.0.0.1`, ghi thành giả định; không khởi động được thì `NOT_RUN` | Theo quy tắc tự động trước, hỏi sau |
+| Phát hiện của đợt trước | "Đã khắc phục" chỉ khi bằng chứng cũ không còn; còn lại "Chưa xác nhận đã sửa" | Hai lượt agent trích hai chỗ khác nhau cho cùng một lỗi |
 
 ## 15. Các quyết định đã chốt
 
