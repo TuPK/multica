@@ -1,8 +1,8 @@
 # SDLC-Audit: squad kiểm định hồ sơ, mã nguồn và chất lượng của một dự án
 
-Trạng thái: đã duyệt, đang triển khai; kế hoạch ở [plan.md](plan.md). Ngày: 2026-12-24, trên HEAD `9daeaff2ae`. Bản 4: biểu mẫu, checklist, ngưỡng của tổ chức đổi thì chỉ cần thay tệp gốc; không sửa agent, workflow hay Delegora (mục 5.3, 5.7).
+Trạng thái: đã duyệt, đã dựng xong lát 1–5, đang diễn tập (lát 6); cách dùng ở [sổ tay](../../engineering/sdlc-audit-runbook.md), kế hoạch ở [plan.md](plan.md). Ngày: 2026-12-24, trên HEAD `9daeaff2ae`. Bản 4: biểu mẫu, checklist, ngưỡng của tổ chức đổi thì chỉ cần thay tệp gốc; không sửa agent, workflow hay Delegora (mục 5.3, 5.7).
 
-Ngôn ngữ: tiếng Việt; định danh, đường dẫn, lệnh giữ nguyên tiếng Anh. Đường dẫn kèm "(mới)" chưa tồn tại. Mục 14 liệt kê những điều chưa kiểm chứng.
+Ngôn ngữ: tiếng Việt; định danh, đường dẫn, lệnh giữ nguyên tiếng Anh. Đường dẫn kèm "(mới)" là phần thêm bởi tính năng này. Mục 14 liệt kê những điều chưa kiểm chứng.
 
 ## 1. Mục đích
 
@@ -299,7 +299,7 @@ Với câu hỏi, agent khai thêm loại tài liệu, lĩnh vực và các trư
 
 ## 6. Workflow SDLC-Audit-Auto
 
-Manifest `flow_sdlc_audit`, chạy trên flow engine **schema 2**. Bản mẫu đã qua validator và bộ mô phỏng: [flow-prototype.json](flow-prototype.json). Bản mẫu chỉ có đồ thị; chỉ dẫn từng task viết khi dựng, và `policy.workspace_access` (6.2) thêm khi engine hiểu trường này.
+Manifest `flow_sdlc_audit`, chạy trên flow engine **schema 2**. Bản mẫu đã qua validator và bộ mô phỏng: [flow-prototype.json](flow-prototype.json). Bản chạy thật nằm ở `catalog/workflows/flow_sdlc_audit/`, cùng đồ thị, thêm chỉ dẫn từng task và `policy.workspace_access` (6.2).
 
 ### 6.1 Hai chế độ hiện có của dự án có đủ không
 
@@ -319,7 +319,7 @@ Vì vậy cần hai cơ chế tách biệt: **bản chụp chỉ đọc** cho ng
 Tên hiển thị: **Kiểm định (chỉ đọc, song song)**. Là giá trị thứ ba của `execution_mode`.
 
 - **Một bản chụp cho cả đợt audit.** Lượt chạy đầu tiên trên máy tạo bản chụp theo khóa (request, tài nguyên). Mọi lượt chạy sau của đợt đó dùng lại. Các agent luôn đọc cùng một phiên bản, kể cả khi đội phát triển vẫn sửa thư mục gốc.
-- **Nguồn git**: `git clone --local` tại HEAD, bỏ remote. Giữ lịch sử để so được với `baseline_ref`, không đụng tới bản làm việc, không cần khóa. Thay đổi chưa commit không được audit và được nêu trong báo cáo.
+- **Nguồn git**: `git clone --mirror` tại HEAD, bỏ remote. Giữ lịch sử để so được với `baseline_ref`, không đụng tới bản làm việc, không cần khóa. Thay đổi chưa commit không được audit và được nêu trong báo cáo.
 - **Thư mục không phải git** (thường là hồ sơ): sao chép một lần, chỉ giữ khóa thư mục trong lúc sao chép. Mặc định tối đa 2 GiB; vượt thì báo rõ thư mục cần thu hẹp.
 - **Lead cũng đọc bản chụp.** Hiện daemon không cấp thư mục trên máy cho lượt chạy của lead; ở chế độ này thì có, vì lead là người ghim phiên bản và bản chụp không thể bị ghi.
 - **Không khóa khi chạy**: số lượt chạy đồng thời chỉ còn bị giới hạn bởi agent, runtime và máy.
@@ -380,7 +380,8 @@ flowchart LR
 - **Kiểm thử chạy cùng lúc với audit tĩnh.** Thời gian của bước Audit là giá trị lớn hơn trong hai nhánh, không phải tổng: `max(phần tĩnh lâu nhất, thiết kế + web + page + load)`.
 - **Dự án lớn được chia phần.** `code_inventory` đặt biến `code_parts` (tối đa 4, theo module hoặc repo), `ux_parts` (tối đa 3, theo nhóm màn hình); `doc_inventory` đặt `doc_parts` (tối đa 3) và `ops_parts` (tối đa 3: cài đặt, vận hành, an toàn). Dự án nhỏ giữ một phần.
 - **Cập nhật biểu mẫu chạy song song với hai kiểm kê** và không task kiểm kê nào chờ nó. Biểu mẫu không đổi thì hai task này không mở, đợt audit không chậm thêm. Lead chia phần theo số ô chưa rõ nghĩa, không theo số tệp.
-- **Vòng sửa chỉ làm lại lĩnh vực bị bác.** Không mở lại test web, đo trang, bắn tải.
+- **Vòng sửa chỉ làm lại lĩnh vực bị bác.** Không mở lại test web, đo trang, bắn tải. Phần kiểm của lĩnh vực mở lại khi task sửa của nó đã đóng, dù đóng xong hay bị chặn.
+- **Ghi chú giữa các task** nằm ở `.audit/notes/<task>.md` và đi theo gói của task (7.1).
 - **Rà soát kịch bản có trước khi chạy.** Kịch bản và script dự án nộp được rà ở `test_static`, `perf_static`. Script nộp không qua `web check` hay `load check` thì không được chạy; squad chạy kịch bản tự soạn và hạng mục kịch bản vẫn ghi Không đạt. Không trả hồ sơ về giữa chừng.
 - **Bên trong `web`**, các ca chỉ đọc chạy 4 luồng; ca có ghi dữ liệu chạy tuần tự.
 
@@ -408,7 +409,7 @@ Bước Audit mở 8 lượt chạy cùng lúc với dự án nhỏ, 15 khi chia
 - **Vòng `report`**: 2 lượt sửa, bộ đếm riêng. Hết lượt thì dừng 3.
 - **Đóng task**: thiếu môi trường, đăng nhập lỗi, không có quyền bắn tải đều đóng `done` với kết quả `NOT_RUN`. `blocked` chỉ dùng khi chính công cụ audit không chạy được.
 - **Thời hạn**: mỗi task 120 phút không hoạt động, trần 240 phút; riêng `load` trần 360 phút. Tổng thời gian tải mặc định tối đa 120 phút, trần cứng 300 phút.
-- **Số task** theo mô phỏng: 25 khi biểu mẫu không đổi và không bị trả lại, 27 khi biểu mẫu có đổi, 39 khi chia hết phần, 19 khi chỉ audit tĩnh, tối đa 5 khi chỉ cập nhật biểu mẫu. Mọi lĩnh vực bị bác cả hai vòng: 51.
+- **Số task** theo mô phỏng: 25 khi biểu mẫu không đổi và không bị trả lại, 27 khi biểu mẫu có đổi, 39 khi chia hết phần, 17 khi chỉ audit tĩnh và biểu mẫu không đổi (19 khi có đổi), tối đa 5 khi chỉ cập nhật biểu mẫu. Mọi lĩnh vực bị bác cả hai vòng: 51.
 
 ### 6.7 Đưa schema 2 vào catalog
 
@@ -448,6 +449,7 @@ Phần tất định, viết bằng Go, theo tiền lệ `delegora research`: in
 | `load build`, `load check`, `load run` | Sinh JMX từ kịch bản; soát JMX; chạy |
 | `run status`, `run wait`, `run cancel`, `run exclude` | Theo dõi, dừng một lượt chạy nền; loại ảnh có dữ liệu cá nhân |
 | `finding add`, `finding check`, `finding revise`, `finding withdraw` | Ghi, kiểm schema, sửa và rút phát hiện |
+| `criteria list` | Tiêu chí của một lĩnh vực và kết luận đến lúc này |
 | `check add` | Ghi trạng thái một tiêu chí kèm bằng chứng |
 | `gate sample`, `gate reject`, `gate accept` | Mẫu cần đọc và quyết định của Evidence Gate |
 | `verify` | Mở lại bằng chứng của mọi phát hiện |
@@ -661,10 +663,11 @@ axe-core chỉ phát hiện một phần lỗi tiếp cận, nên không có l�
 07-giao-dien/                 # mỗi màn hình một bảng tiêu chí
 08-van-hanh/                  # phiếu quy trình phát triển, cam kết dịch vụ, định cỡ
 09-phat-hien.xlsx             # mọi phát hiện, vị trí, kiến nghị; cột xác nhận để trống
-10-de-xuat-cap-nhat/          # Markdown theo đề mục biểu mẫu, chỉ phần cần thêm hoặc sửa
 11-bang-chung/                # ảnh, trace, JSON Lighthouse, tóm tắt JTL, JMX
 ket-qua.json                  # dữ liệu máy đọc, dùng cho kế thừa và kiểm định lại
 ```
+
+Đề xuất cập nhật tài liệu (Markdown theo đề mục của tài liệu, chỉ phần cần thêm hoặc sửa) đính kèm riêng ở task `doc_updates`, vì task đó chạy song song với `report`.
 
 Hạng mục không áp dụng thì không sinh tệp. Hạng mục chưa kiểm vẫn có tệp, với các câu ghi "Chưa xét", để người kiểm làm tiếp trên đúng biểu mẫu đó. Tệp zip chia nhỏ khi quá 95 MiB; bằng chứng tách ra trước.
 
@@ -798,11 +801,9 @@ Các lát dưới đây là thứ tự làm việc. **Bản đầu chỉ phát h
 
 | Điều | Việc cần làm trước |
 | --- | --- |
-| Đồ thị 6.3 trên máy chủ thật. Mới chạy qua validator (không lỗi, 8 cảnh báo dự kiến) và bộ mô phỏng, gồm các ca chia phần, bác, bị chặn và tắt công tắc | Test engine có CSDL ở lát 5 |
 | Tốc độ thật so với chạy nối tiếp. Chưa đo, nên spec không đưa con số | Ghi mốc thời gian từng task khi diễn tập |
 | Máy chạy agent chịu được 8–15 agent cùng lúc không | Đo RAM, CPU khi diễn tập; nếu không, đặt giới hạn runtime |
 | `FF_FLOW_RUNNER` có bật ở nơi triển khai không; mặc định là tắt | Kiểm khi triển khai |
-| Phiên bản Lighthouse nào còn trả TTI, và giới hạn của chế độ timespan sau đăng nhập | Thử ở lát 3 |
 | Độ chính xác khi đọc PDF nhiều cột và bảng phức tạp trong DOCX | Đo ở lát 1. Trang không đọc được phải bị liệt kê, không bỏ qua im lặng |
 | Điền biểu mẫu Word phức tạp: dấu bị Word cắt thành nhiều đoạn chữ, ô gộp, bảng lồng | Thử ở lát 2 với tệp do Word và LibreOffice ghi ra |
 | Agent hiểu đúng ý nghĩa ô của biểu mẫu mới tới đâu. Phần quét, chuyển, điền checklist đã thử trên biểu mẫu thật: 14 checklist có cột trả lời, 887 câu, đọc lại không sai ô nào; phần agent chọn ý nghĩa và phần Word thì chưa | So gói squad tự dựng với một gói dựng tay trên cùng bộ tệp gốc |
@@ -812,6 +813,21 @@ Các lát dưới đây là thứ tự làm việc. **Bản đầu chỉ phát h
 | Bản JSON số đo SonarQube của phiên bản tổ chức đang dùng có đúng khuôn không | Thử với tệp xuất thật khi hiệu chuẩn |
 | Agent đọc ảnh màn hình đánh giá giao diện chính xác tới đâu | Đo khi diễn tập; dưới mức chấp nhận thì câu cần nhìn chuyển sang `NEED_REVIEW` |
 | Dự án rất lớn có vượt thời hạn một task không | Đã có chia phần (6.3). Đo khi hiệu chuẩn; nếu vẫn vượt thì tăng số phần |
+
+### 14.1 Bản dựng khác thiết kế ban đầu ở đâu
+
+| Điểm | Bản dựng | Vì sao |
+| --- | --- | --- |
+| Dữ liệu gói biểu mẫu | Các tệp dòng JSON trong `forms/`; `pack/` được dựng lại từ đó | Gộp được phần việc của các task song song |
+| Biểu mẫu mặc định | Do mã sinh ra, không phải tệp Word, Excel có sẵn | Không có tệp nhị phân trong repo |
+| Ngưỡng bị bác hoặc mất câu trích | Không có ngưỡng, không lùi về số mặc định | Số cũ có thể đã hết hiệu lực |
+| `--forms` | Nhận thư mục, một tệp hoặc zip | Khớp cách người dùng đính kèm |
+| Phát hiện nhạy cảm | Trường `restricted` trên phát hiện, không suy từ lĩnh vực | Có điểm yếu nằm ngoài lĩnh vực vận hành |
+| Vai người dùng khi test | Một tài khoản; `role` chỉ là `anonymous` hoặc ghi chú | Hồ sơ chỉ khai một cặp tài khoản |
+| Đo trang | Không lưu trace; ngưỡng của tổ chức thắng ngưỡng trong kịch bản | Trace làm lệch số đo và rất lớn |
+| Bắn tải | Lượt thử một người dùng hỏng thì không chạy mức nào; lượt `step`, `stress`, `spike` vượt ngưỡng là `NEED_REVIEW` | Các bài đó cố ý đi quá ngưỡng |
+| Giám sát máy chủ | Chỉ tính trong khung giờ có bắn tải | Số ngoài khung giờ không nói lên điều gì |
+| Bản chụp | Lượt chạy không thuộc request nào có bản riêng, xóa khi xong; thay đổi chưa commit và tệp không đọc được ghi vào manifest và `init` nêu lại | Không để người đọc tưởng đã audit phần đó |
 
 ## 15. Các quyết định đã chốt
 
