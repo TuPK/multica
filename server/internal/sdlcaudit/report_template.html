@@ -42,7 +42,7 @@ a { color: inherit; }
 <p class="meta">Đợt {{.d.run.id}}, lần {{.d.run.round}}, ngày {{.d.run.date}}. Dự thảo do SDLC-Audit lập, người kiểm định rà soát trước khi dùng.</p>
 
 <div class="verdict {{tone .d.verdict_code}}" data-verdict="{{.d.verdict_code}}">
-<strong>{{.d.verdict}}{{if .d.run.provisional}} (tạm tính){{end}}</strong>
+<strong>{{.d.verdict}}</strong>
 <span class="pre">{{text .d.text.conclusion}}</span>
 </div>
 

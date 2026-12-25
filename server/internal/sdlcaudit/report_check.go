@@ -188,9 +188,26 @@ func CheckReport(dir string, score ScoreReport) []string {
 	}
 	// A sentence of the project that open findings quote as well gives nothing away.
 	open := plain(quotedText(Outcome{Findings: slices.DeleteFunc(slices.Clone(o.Findings), func(f Finding) bool { return f.Restricted }), Answers: o.Answers}))
+	shown := map[string]bool{} // the cases whose files open findings and answers point to
+	for _, f := range o.Findings {
+		for _, e := range f.Evidence {
+			shown[e.CaseID] = true
+		}
+	}
+	for _, a := range o.Answers {
+		for _, e := range a.Evidence {
+			shown[e.CaseID] = true
+		}
+	}
 	for _, f := range secret.Findings {
 		detail := []string{f.Statement}
 		for _, e := range f.Evidence {
+			if e.CaseID != "" && shown[e.CaseID] {
+				say("%s points to case %s, which proves the restricted finding %s", OutcomeFile, e.CaseID, f.ID)
+			}
+			if name := evidenceFolder + "/" + e.RunID + "/" + e.Path; e.RunID != "" && e.Path != "" && path.Base(e.Path) != "result.json" && slices.ContainsFunc(o.Files, func(r ReportFile) bool { return r.Path == name }) {
+				say("%s is evidence of the restricted finding %s", name, f.ID)
+			}
 			if !strings.Contains(open, plain(e.Quote)) {
 				detail = append(detail, e.Quote)
 			}

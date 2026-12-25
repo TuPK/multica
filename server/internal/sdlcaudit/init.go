@@ -620,10 +620,14 @@ func (r *Run) scopeDefaults() {
 	if p.Scope == nil {
 		p.Scope = map[string]string{}
 	}
-	for _, d := range [][2]string{{"deployment", "shared"}, {"supplier", "in_house"}, {"core", "false"}} {
+	for _, d := range [][3]string{
+		{"deployment", "shared", "không khai hình thức triển khai, coi là dùng chung (shared)"},
+		{"supplier", "in_house", "không khai nguồn cung cấp, coi là tự phát triển (in_house)"},
+		{"core", "false", "không khai có phải hệ thống lõi hay không, coi là không"},
+	} {
 		if _, ok := p.Scope[d[0]]; !ok {
 			p.Scope[d[0]] = d[1]
-			r.assume("scope."+d[0], "không khai, lấy %s", d[1])
+			r.assume("scope."+d[0], "%s", d[2])
 		}
 	}
 	if _, ok := p.Scope["security_level"]; !ok {

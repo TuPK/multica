@@ -82,6 +82,7 @@ type reportData struct {
 	metrics   []MetricRow
 	runs      []RunResult
 	cases     []WebCase
+	masked    map[string]bool // cases that prove a restricted finding; set by restrict
 	functions MainFunctions
 	results   map[string]CaseResult
 	evidence  EvidenceReport
@@ -161,10 +162,21 @@ func findingKey(f Finding) string {
 // holds the full text.
 func (d reportData) restrict() reportData {
 	hidden := d.hiddenFindings()
+	d.masked = d.hiddenCases()
 	d.findings = slices.Clone(d.findings)
 	for i, f := range d.findings {
 		if hidden[f.ID] {
 			d.findings[i].Statement, d.findings[i].Recommendation, d.findings[i].Note, d.findings[i].Evidence = restrictedNote, "", "", nil
+		}
+	}
+	masked := func(e Evidence) bool { return d.masked[e.CaseID] }
+	for i := range d.findings {
+		d.findings[i].Evidence = slices.DeleteFunc(slices.Clone(d.findings[i].Evidence), masked)
+	}
+	d.results = maps.Clone(d.results)
+	for id := range d.masked {
+		if res, ok := d.results[id]; ok {
+			d.results[id] = res.mask()
 		}
 	}
 	lists := d.hiddenChecklists()
@@ -176,6 +188,7 @@ func (d reportData) restrict() reportData {
 		if hidden[a.FindingID] || lists[a.Checklist] {
 			d.answers[i].Where, d.answers[i].Evidence = "", nil
 		}
+		d.answers[i].Evidence = slices.DeleteFunc(slices.Clone(d.answers[i].Evidence), masked)
 	}
 	d.evidence.Accepted = slices.Clone(d.evidence.Accepted)
 	for i, e := range d.evidence.Accepted {
@@ -201,6 +214,26 @@ func (d reportData) hiddenFindings() map[string]bool {
 		}
 	}
 	return out
+}
+
+// hiddenCases are the test cases that prove a restricted finding. What such a case does and
+// what it saw is a way to repeat the attack.
+func (d reportData) hiddenCases() map[string]bool {
+	hidden, out := d.hiddenFindings(), map[string]bool{}
+	for _, f := range d.findings {
+		for _, e := range f.Evidence {
+			if hidden[f.ID] && e.CaseID != "" {
+				out[e.CaseID] = true
+			}
+		}
+	}
+	return out
+}
+
+// mask keeps the result of a case, which the totals count, and drops what it saw.
+func (c CaseResult) mask() CaseResult {
+	c.Reason, c.Files = restrictedNote, nil
+	return c
 }
 
 func (d reportData) hiddenChecklists() map[string]bool {
@@ -307,7 +340,7 @@ func (d reportData) formData() FormData {
 		"updates": rows(d.text.Updates, func(u DocUpdate) FormData {
 			return FormData{"document": u.DocumentType, "section": u.Section, "text": u.Text, "findings": strs(u.FindingIDs)}
 		}),
-		"verdict":      verdictLabels[d.score.Verdict],
+		"verdict":      d.verdict(),
 		"verdict_code": d.score.Verdict,
 		"count":        d.counts(),
 		"text":         FormData{"summary": cmp.Or(d.text.Summary, d.standardConclusion()), "conclusion": conclusion, "recommendations": strings.Join(d.recommendations(), "\n")},
@@ -343,6 +376,14 @@ func (d reportData) counts() FormData {
 	out["items_pass"], out["items_fail"], out["items_open"] = n[StatusPass]+n[StatusInherited], n[StatusFail], n[StatusNeedReview]+n[StatusNotAssessed]
 	out["items_total"] = len(d.score.Items) - n[StatusNotApplicable]
 	return out
+}
+
+// verdict is the conclusion in words. A form shows it alone, so it says itself when it is not final.
+func (d reportData) verdict() string {
+	if d.score.Provisional {
+		return verdictLabels[d.score.Verdict] + " (tạm tính)"
+	}
+	return verdictLabels[d.score.Verdict]
 }
 
 func (d reportData) standardConclusion() string {
@@ -550,6 +591,9 @@ func (d reportData) caseRows() []FormData {
 			if f.has(c) {
 				fns = append(fns, f.Name)
 			}
+		}
+		if d.masked[c.ID] {
+			c.Title, c.Steps, c.Expected = restrictedNote, nil, nil
 		}
 		return FormData{"id": c.ID, "auto_id": c.AutoID, "title": c.Title, "requirement": c.Requirement, "function": strs(fns), "main": c.Main || len(fns) > 0, "status": status, "result": caseLabels[status], "note": reason,
 			"steps": strings.Join(c.Steps, "\n"), "expected": strings.Join(c.Expected, "\n")}
@@ -771,8 +815,9 @@ func (d reportData) openRows() []FormData {
 		}
 	}
 	kinds := map[string]string{"web": "Test web", "page": "Đo tải trang", "load": "Bắn tải", "import": "Kết quả nộp"}
-	for _, run := range d.runs {
-		if run.Status != "DONE" {
+	for n, run := range d.runs {
+		later := slices.ContainsFunc(d.runs[n+1:], func(next RunResult) bool { return next.Kind == run.Kind && next.Status == "DONE" })
+		if run.Status != "DONE" && !later {
 			add(cmp.Or(kinds[run.Kind], run.Kind)+" "+run.ID, cmp.Or(run.Reason, run.Status))
 		}
 	}

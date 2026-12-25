@@ -257,6 +257,98 @@ func TestRestrictedDetailStaysOutOfTheMainArchive(t *testing.T) {
 	}
 }
 
+// A case that proves a restricted finding shows how to repeat the attack: its picture, its steps and
+// what it saw belong to the restricted archive. That it failed stays in the totals of the main one.
+func TestACaseThatProvesARestrictedFindingStaysOut(t *testing.T) {
+	r := reportRun(t)
+	picture := "files-read/TC-02/test-failed-1.png"
+	at := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	store(t, r, "runs/web-1/result.json", RunResult{ID: "web-1", Kind: "web", Status: "DONE", StartedAt: at, EndedAt: at, Cases: []CaseResult{
+		{ID: "TC-01", Status: StatusFail, Reason: "sai tiêu đề"}, {ID: "TC-02", Status: StatusFail, Reason: "khách mở được trang quản trị", Files: []string{picture}}}})
+	store(t, r, "runs/web-1/spec.json", map[string]string{"plan": "khách mở trang quản trị"})
+	store(t, r, "runs/web-1/"+picture, "picture")
+	proof := func(id string) Evidence { return Evidence{Type: "run", RunID: "web-1", CaseID: id} }
+	hidden := goodFinding()
+	hidden.Statement, hidden.Restricted = "Khách mở được trang quản trị bằng địa chỉ trực tiếp", true
+	hidden.Evidence = []Evidence{{Type: "run", RunID: "web-1", CaseID: "TC-02", Path: picture}}
+	addFinding(t, r, "code", hidden)
+	open := goodFinding()
+	open.Statement, open.Evidence = "Bảng tổng hợp ghi mọi ca đều đạt", []Evidence{proof("TC-01"), proof("TC-02")}
+	addFinding(t, r, "test", open)
+
+	dir, files := writeReport(t, r, ReportText{})
+	if p := checked(t, r, dir); len(p) > 0 {
+		t.Error(strings.Join(p, "\n"))
+	}
+	at1 := evidenceFolder + "/web-1/"
+	for _, name := range []string{at1 + picture, at1 + "spec.json", at1 + "result.json"} {
+		if !slices.Contains(files.Restricted, name) {
+			t.Errorf("the restricted archive lacks %s", name)
+		}
+	}
+	if slices.Contains(files.Files, at1+picture) || slices.Contains(files.Files, at1+"spec.json") {
+		t.Errorf("the main archive holds the proof: %v", files.Files)
+	}
+	for _, name := range files.Files {
+		if body := reportFile(t, dir, name); strings.Contains(body, "trang quản trị") || strings.Contains(body, "Sai mật khẩu") {
+			t.Errorf("%s tells what case TC-02 does", name)
+		}
+	}
+	var run RunResult
+	if err := json.Unmarshal([]byte(reportFile(t, dir, at1+"result.json")), &run); err != nil {
+		t.Fatal(err)
+	}
+	if run.Cases[0].Reason != "sai tiêu đề" || run.Cases[1].Status != StatusFail || run.Cases[1].Reason != restrictedNote || len(run.Cases[1].Files) > 0 {
+		t.Errorf("cases = %+v", run.Cases)
+	}
+	o, err := readOutcome(filepath.Join(dir, reportFolder, OutcomeFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range o.Findings {
+		if slices.ContainsFunc(f.Evidence, func(e Evidence) bool { return e.CaseID == "TC-02" }) {
+			t.Errorf("%s still points to TC-02", f.ID)
+		}
+	}
+	// The check sees it when an open finding points there after all.
+	for i := range o.Findings {
+		o.Findings[i].Evidence = append(o.Findings[i].Evidence, proof("TC-02"))
+	}
+	raw, err := marshal(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, reportFolder, OutcomeFile), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if p := checked(t, r, dir); !hasProblem(p, "TC-02", "restricted finding") {
+		t.Error(p)
+	}
+}
+
+// A form shows only the verdict, so the verdict itself says that it is not final.
+func TestAProvisionalVerdictSaysSoEverywhere(t *testing.T) {
+	r := reportRun(t)
+	if !r.State.Provisional {
+		t.Fatal("the audit has its own criteria")
+	}
+	score, err := r.Score()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := r.FormData(score, ReportText{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := data["verdict"].(string); !strings.HasSuffix(v, " (tạm tính)") {
+		t.Errorf("verdict = %q", v)
+	}
+	dir, _ := writeReport(t, r, ReportText{})
+	if page := reportFile(t, dir, conclusionFile); strings.Contains(page, "(tạm tính) (tạm tính)") || !strings.Contains(page, "(tạm tính)") {
+		t.Error("the first page repeats the mark or lacks it")
+	}
+}
+
 func TestAQuoteSharedWithAnOpenFindingIsNoLeak(t *testing.T) {
 	r := reportRun(t)
 	hidden, open := goodFinding(), goodFinding()

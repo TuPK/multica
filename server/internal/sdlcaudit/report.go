@@ -521,7 +521,35 @@ type Exclusion struct {
 	Reason string `json:"reason"`
 }
 
+// evidence copies the files of the runs. What a case that proves a restricted finding left
+// behind goes into the restricted archive, and so does the plan of its run, which holds its steps.
 func (w *reportWriter) evidence() error {
+	secret, masked, runs := map[string]bool{}, w.d.hiddenCases(), map[string]RunResult{}
+	for _, run := range w.d.runs {
+		folder := w.r.path("runs", run.ID)
+		for n, c := range run.Cases {
+			if !masked[c.ID] {
+				continue
+			}
+			for _, f := range c.Files {
+				secret[filepath.Join(folder, filepath.FromSlash(f))] = true
+			}
+			if _, ok := runs[folder]; !ok {
+				run.Cases = slices.Clone(run.Cases)
+			}
+			run.Cases[n] = c.mask()
+			runs[folder] = run
+			secret[filepath.Join(folder, "spec.json")], secret[filepath.Join(folder, "result.json")] = true, true
+		}
+	}
+	hidden := w.d.hiddenFindings()
+	for _, f := range w.d.findings {
+		for _, e := range f.Evidence {
+			if hidden[f.ID] && e.RunID != "" && e.Path != "" {
+				secret[w.r.path("runs", e.RunID, filepath.FromSlash(e.Path))] = true
+			}
+		}
+	}
 	for _, folder := range []string{"runs", "screens"} {
 		root := w.r.path(folder)
 		out := map[string]bool{}
@@ -553,7 +581,17 @@ func (w *reportWriter) evidence() error {
 			if err != nil {
 				return err
 			}
-			return w.write(false, evidenceFolder+"/"+strings.TrimPrefix(filepath.ToSlash(rel), "runs/"), raw)
+			name := evidenceFolder + "/" + strings.TrimPrefix(filepath.ToSlash(rel), "runs/")
+			if err := w.write(secret[p], name, raw); err != nil || !secret[p] {
+				return err
+			}
+			if run, ok := runs[filepath.Dir(p)]; ok && e.Name() == "result.json" {
+				if raw, err = marshal(run); err != nil {
+					return err
+				}
+				return w.write(false, name, raw)
+			}
+			return nil
 		})
 		if err != nil {
 			return err
