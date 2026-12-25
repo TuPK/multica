@@ -1,6 +1,6 @@
 # Giám sát dự án không tốn token: đặc tả
 
-Trạng thái: đã duyệt cả hai bước (2026-12-24), chưa triển khai. Kế hoạch: [plan.md](plan.md).
+Trạng thái: đã duyệt cả hai bước (2026-12-24). Code của hai bước đã xong, hai flag mặc định tắt, chưa đưa lên production. Kế hoạch: [plan.md](plan.md).
 Ngày: 2026-12-24, trên HEAD `c1bce859a9`.
 Ngôn ngữ: tiếng Việt. Định danh, đường dẫn, lệnh, tên bảng và tên trường giữ nguyên tiếng Anh.
 Quy ước: "(mới)" là đề xuất, chưa tồn tại. "Người" là thành viên workspace; "Lead" là agent trưởng squad.
@@ -101,7 +101,7 @@ không bao giờ tự nó là lý do sống.
 | L9 | Là request, còn việc khác trong dự án | Có việc khác đang sống. Việc khác kẹt hoặc chờ người thì request đứng sau việc đó, không phải một phát hiện riêng |
 | L10 | Vừa hết lý do sống | Chưa quá 20 phút |
 
-**Request** là issue đang mở có lượt chạy Lead gần nhất trong dự án, tính riêng cho mỗi squad. Nhờ L9, Lead không bị gọi chỉ vì quên đặt wakeup trong khi
+**Request** là issue đang mở có lượt chạy Lead gần nhất trong dự án, tính riêng cho mỗi squad. Lượt do chính giám sát tạo không tính: nó có thể gắn vào issue kẹt, và issue đó không vì vậy mà thành request. Nhờ L9, Lead không bị gọi chỉ vì quên đặt wakeup trong khi
 hàng đợi vẫn chạy tốt.
 
 Xét đệ quy (L5, L6, L8, L9) đi tới **gốc**. Gốc kẹt thì chỉ báo gốc, kèm số issue đứng sau nó; mười issue chờ một issue hỏng là một phát hiện.
@@ -254,7 +254,7 @@ tăng trong cùng transaction tạo lượt chạy, nên không cần thêm khó
 - Thêm `project_watch` vào `WatchedJobs`, nên job ngừng sẽ hiện ở báo cáo sức khỏe hệ thống.
 - Trang dự án tự tính từ `evaluated_at`: quá 10 phút chưa kiểm tra thì hiện "Giám sát đang ngừng". Phép tính này chạy khi mở trang, không phụ thuộc job. Nếu lần kiểm tra nào cũng lỗi thì tính từ `error_since`, vì `evaluated_at` vẫn nhích theo lần lỗi.
 - Khi giám sát ngừng quá 10 phút, luật `stalled` quay về câu truy vấn cũ của nó, nên dự án vẫn có người trông. Riêng 10 phút đầu sau khi máy chủ khởi động, luật giữ nguyên trạng thái và chờ lần kiểm tra mới, để không đánh thức hàng loạt trưởng nhóm vì dữ liệu cũ. Đổi qua lại giữa hai cách chỉ đánh thức agent khi có issue mới đứng yên.
-- Một dự án lỗi kiểm tra liên tục 30 phút thì báo chủ và quản trị workspace.
+- Một dự án lỗi kiểm tra liên tục 30 phút thì báo chủ và quản trị workspace. Hành động (chạy lại, gọi Lead, báo người) lỗi liên tục cũng tính là lỗi kiểm tra: nếu không, việc kẹt mà server không xử lý được sẽ không tới ai.
 - Metric: số dự án theo trạng thái, số phát hiện theo mã, số lần tự sửa, số lượt Lead, thời gian từ lúc kẹt tới lúc hết kẹt.
 
 ## 10. Giao diện, API và skill
