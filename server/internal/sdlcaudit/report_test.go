@@ -545,24 +545,38 @@ func TestReauditMarksFindingsFixedOpenOrNew(t *testing.T) {
 	gone := goodFinding()
 	gone.Evidence = []Evidence{codeEvidence(1, "// shop")}
 	gone.Statement = "Chú thích sai"
+	kept := goodFinding()
+	kept.Criterion, kept.Statement = "COD-1", "Lỗi vẫn còn nguyên"
+	kept.Evidence = []Evidence{codeEvidence(3, "app.post('/orders/:id/cancel', cancel)")}
 	unknown := Finding{ID: "DOCS-9", Criterion: "DOC-2", Kind: "missing", Severity: "low", Statement: "Thiếu mục phạm vi"}
 	first := addFinding(t, r, "code", gone)
+	second := addFinding(t, r, "code", kept)
 	dir, _ := writeReport(t, r, ReportText{})
 	before, err := readOutcome(filepath.Join(dir, reportFolder, OutcomeFile))
 	if err != nil {
 		t.Fatal(err)
 	}
 	before.Findings = append(before.Findings, unknown)
+	// The comment the first finding quoted is not in the source any more; the second line still is.
+	for i := range before.Findings {
+		if before.Findings[i].ID == first.ID {
+			before.Findings[i].Evidence[0].Quote = "// shop, giá chưa giảm"
+		}
+	}
 	store(t, r, "inputs/previous/"+OutcomeFile, before)
-	if _, err := r.ReviseFinding("code", Finding{ID: first.ID, Status: "withdrawn", Note: "đã sửa"}); err != nil {
-		t.Fatal(err)
+	for _, id := range []string{first.ID, second.ID} {
+		if _, err := r.ReviseFinding("code", Finding{ID: id, Status: "withdrawn", Note: "không ghi lại"}); err != nil {
+			t.Fatal(err)
+		}
 	}
 	fresh := goodFinding()
-	fresh.Evidence = []Evidence{codeEvidence(3, "app.post('/orders/:id/cancel', cancel)")}
+	fresh.Evidence = []Evidence{{Type: "document", Document: "SRS.md", Quote: "Người phê duyệt: Trần B"}}
+	fresh.Severity = "low"
 	addFinding(t, r, "code", fresh)
 	dir, _ = writeReport(t, r, ReportText{})
 	text := reportFile(t, dir, "09-phat-hien.xlsx")
-	for _, want := range []string{`CODE-001\t.*\tCòn tồn tại`, `CODE-003\t.*\tMới`, `CODE-002\tCao\tChú thích sai\tĐã khắc phục`, `DOCS-9\tThấp\tThiếu mục phạm vi\tChưa kiểm lại`} {
+	for _, want := range []string{`CODE-001\t.*\tCòn tồn tại`, `CODE-004\t.*\tMới`, `CODE-002\tCao\tChú thích sai\tĐã khắc phục`,
+		`CODE-003\tCao\tLỗi vẫn còn nguyên\tChưa xác nhận đã sửa`, `DOCS-9\tThấp\tThiếu mục phạm vi\tChưa kiểm lại`} {
 		if !regexp.MustCompile(want).MatchString(text) {
 			t.Errorf("no %q in\n%s", want, text)
 		}

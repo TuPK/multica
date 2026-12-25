@@ -83,6 +83,7 @@ type reportData struct {
 	runs      []RunResult
 	cases     []WebCase
 	masked    map[string]bool // cases that prove a restricted finding; set by restrict
+	gone      map[string]bool // earlier findings whose proof is no longer there
 	functions MainFunctions
 	results   map[string]CaseResult
 	evidence  EvidenceReport
@@ -115,6 +116,12 @@ func (r *Run) reportData(score ScoreReport, text ReportText) (reportData, error)
 	})
 	if err != nil {
 		return d, err
+	}
+	if d.previous != nil {
+		d.gone = map[string]bool{}
+		for _, f := range d.previous.Findings {
+			d.gone[f.ID] = r.proofGone(f, d.results)
+		}
 	}
 	d.findings = slices.DeleteFunc(d.findings, func(f Finding) bool { return f.Status == "withdrawn" })
 	for i := range d.findings {
@@ -772,8 +779,9 @@ func (d reportData) findingRows() []FormData {
 	})
 }
 
-// fixedRows lists the earlier findings that are gone. A finding whose criterion was not
-// assessed this time is not known to be fixed.
+// fixedRows lists the earlier findings that were not reported again. Two audits of the same
+// product quote different places, so that alone fixes nothing: "fixed" needs the old proof to be
+// gone, and a criterion that was not assessed this time says nothing.
 func (d reportData) fixedRows() []FormData {
 	out := []FormData{}
 	if d.previous == nil {
@@ -797,8 +805,11 @@ func (d reportData) fixedRows() []FormData {
 			continue
 		}
 		state := "Đã khắc phục"
-		if !assessed[f.Criterion] {
+		switch {
+		case !assessed[f.Criterion]:
 			state = "Chưa kiểm lại"
+		case !d.gone[f.ID]:
+			state = "Chưa xác nhận đã sửa"
 		}
 		out = append(out, FormData{"id": f.ID, "statement": f.Statement, "severity": severityLabels[f.Severity], "state": state})
 	}

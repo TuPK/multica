@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io/fs"
+	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -32,6 +34,43 @@ func (r *Run) inherit(previousDir string) error {
 		return err
 	}
 	return r.applyPrevious(prev)
+}
+
+// proofGone reports whether something an earlier finding rested on is no longer there: a quote
+// left a file that still exists, a search for a missing thing now finds it, or its case passes.
+// Whatever cannot be looked at, a renamed file for one, proves nothing.
+func (r *Run) proofGone(f Finding, results map[string]CaseResult) bool {
+	for _, e := range f.Evidence {
+		switch e.Type {
+		case "code":
+			s, err := r.sourceOf(e.Source)
+			if err != nil {
+				continue
+			}
+			raw, err := os.ReadFile(filepath.Join(r.SourceDir(s.Name, "target"), filepath.FromSlash(path.Clean("/"+e.Path))))
+			if err != nil || longEnough(e.Quote) != nil {
+				continue
+			}
+			masked, _ := MaskSecrets(string(raw))
+			if len(quoteLines(string(raw), e.Quote)) == 0 && len(quoteLines(masked, e.Quote)) == 0 {
+				return true
+			}
+		case "document":
+			d, err := r.document(e.Document)
+			if err == nil && d.Unreadable == "" && longEnough(e.Quote) == nil && len(sectionsWith(d, e.Quote)) == 0 {
+				return true
+			}
+		case "absence":
+			if rec, err := r.search(e.Scope, e.Queries); err == nil && rec.proves(e) != nil {
+				return true
+			}
+		case "run":
+			if results[e.CaseID].Status == StatusPass {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Previous returns the outcome of the audit this one follows.
