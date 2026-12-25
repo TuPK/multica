@@ -45,6 +45,17 @@
     "buy_runs": "Buy more runs",
     "buy_runs_web": "Open Delegora on the web to buy more runs."
   },
+  "project_stalled": {
+    "lead_limit": "The lead tried several times and work is still stalled",
+    "no_lead": "Work is stalled and nobody leads it",
+    "lead_blocked": "Work is stalled and its lead cannot run",
+    "person_needed": "Work cannot go on without you",
+    "project_idle": "Nothing in the project is moving",
+    "lead_reminded": "Work is still stalled after the lead looked at it",
+    "person_wait": "A decision is waiting for you",
+    "dormant": "Old work stands still. Pause the project if it is over",
+    "watch_failing": "This project cannot be checked for stalled work"
+  },
   "type": {
     "assigned": "Assigned",
     "subscribed": "Subscribed",
@@ -67,6 +78,7 @@
     "quick_create_unconfirmed": "Create with agent unconfirmed",
     "autopilot_paused": "Autopilot paused",
     "children_done": "Sub-issues finished",
+    "project_stalled": "Project needs you",
     "blockers_done": "Waiting tasks ended",
     "brief_ready": "Brief ready",
     "autopilot_quota_exceeded": "Autopilot run limit reached",

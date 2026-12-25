@@ -63,6 +63,7 @@ var typeGroups = map[string]string{
 	"children_done":                 "",
 	"blockers_done":                 "",
 	"project_owner_joined":          "",
+	"project_stalled":               "", // service/project_watch_notify_fork.go
 	// The agent is stopped until the person answers these.
 	"app_action_requested":  "",
 	"app_action_reminder":   "",

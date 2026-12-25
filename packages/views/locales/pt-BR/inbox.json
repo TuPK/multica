@@ -87,6 +87,17 @@
     "autopilot_quota_contact_addon": "Peça a um proprietário ou administrador do espaço de trabalho para comprar mais execuções.",
     "autopilot_quota_contact_addon_or_upgrade": "Peça a um proprietário ou administrador do espaço de trabalho para comprar mais execuções ou atualizar o plano."
   },
+  "project_stalled": {
+    "lead_limit": "O líder tentou várias vezes e o trabalho continua parado",
+    "no_lead": "O trabalho está parado e ninguém o lidera",
+    "lead_blocked": "O trabalho está parado e o líder não pode ser executado",
+    "person_needed": "O trabalho não pode continuar sem você",
+    "project_idle": "Nada está avançando no projeto",
+    "lead_reminded": "O trabalho continua parado depois que o líder analisou",
+    "person_wait": "Uma decisão aguarda você",
+    "dormant": "Há trabalho antigo parado. Pause o projeto se ele terminou",
+    "watch_failing": "Não é possível verificar se este projeto tem trabalho parado"
+  },
   "types": {
     "issue_assigned": "Atribuída",
     "issue_subscribed": "Inscrito",
@@ -119,6 +130,7 @@
     "app_action_result": "Resultado da ação do app",
     "doc_comment": "Novo comentário em um documento",
     "doc_mentioned": "Mencionado em um documento",
+    "project_stalled": "Um projeto precisa de você",
     "blockers_done": "Tarefas aguardadas concluídas",
     "brief_ready": "Resumo pronto"
   },

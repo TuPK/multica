@@ -87,6 +87,17 @@
     "autopilot_quota_contact_addon": "Demandez à un propriétaire ou administrateur de l'espace de travail d'acheter des exécutions.",
     "autopilot_quota_contact_addon_or_upgrade": "Demandez à un propriétaire ou administrateur de l'espace de travail d'acheter des exécutions ou de changer de forfait."
   },
+  "project_stalled": {
+    "lead_limit": "Le responsable a essayé plusieurs fois et le travail reste bloqué",
+    "no_lead": "Le travail est bloqué et personne ne le dirige",
+    "lead_blocked": "Le travail est bloqué et son responsable ne peut pas s'exécuter",
+    "person_needed": "Le travail ne peut pas continuer sans vous",
+    "project_idle": "Rien n'avance dans le projet",
+    "lead_reminded": "Le travail reste bloqué après le passage du responsable",
+    "person_wait": "Une décision vous attend",
+    "dormant": "D'anciennes tâches n'avancent plus. Mettez le projet en pause s'il est terminé",
+    "watch_failing": "Impossible de vérifier si ce projet contient du travail bloqué"
+  },
   "types": {
     "issue_assigned": "Assigné",
     "issue_subscribed": "Abonné",
@@ -120,6 +131,7 @@
     "app_action_result": "Résultat d'action d'app",
     "doc_comment": "Nouveau commentaire sur un document",
     "doc_mentioned": "Mentionné dans un document",
+    "project_stalled": "Un projet a besoin de vous",
     "blockers_done": "Les tâches attendues sont terminées"
   },
   "labels": {

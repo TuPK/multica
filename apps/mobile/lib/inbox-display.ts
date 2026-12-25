@@ -49,6 +49,9 @@ export function getInboxNoticeBody(item: InboxItem): string | null {
       name: item.details.joined_by,
     });
   }
+  if (item.type === "project_stalled") {
+    return i18n.t(`inbox:project_stalled.${item.details?.reason}`, { defaultValue: i18n.t("inbox:type.project_stalled") });
+  }
   if (item.type === "app_tool_calls_quota_exceeded") {
     const resetAt = formatResetAt(item.details?.reset_at);
     if (!item.details?.limit || !resetAt) return item.body;
@@ -120,7 +123,8 @@ export function isInboxNotice(type: InboxItem["type"]): boolean {
     type === "autopilot_quota_exceeded" ||
     type === "app_tool_calls_quota_exceeded" ||
     type === "autopilot_paused" ||
-    type === "project_owner_joined"
+    type === "project_owner_joined" ||
+    type === "project_stalled"
   );
 }
 

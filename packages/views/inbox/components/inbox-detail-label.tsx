@@ -46,6 +46,7 @@ export function useTypeLabels(): Record<InboxItemType, string> {
     brief_ready: t(($) => $.types.brief_ready),
     blockers_done: t(($) => $.types.blockers_done),
     project_owner_joined: t(($) => $.types.project_owner_joined),
+    project_stalled: t(($) => $.types.project_stalled),
     app_action_requested: t(($) => $.types.app_action_requested),
     app_action_reminder: t(($) => $.types.app_action_reminder),
     app_connect_requested: t(($) => $.types.app_connect_requested),
@@ -157,6 +158,10 @@ export function InboxDetailLabel({ item }: { item: InboxItem }) {
       return <span>{t(($) => $.labels.autopilot_quota_blocked)}</span>;
     case "app_tool_calls_quota_exceeded":
       return <span>{t(($) => $.labels.app_tool_calls_quota_blocked)}</span>;
+    case "project_stalled":
+      return (
+        <span>{t(($) => $.project_stalled[details.reason as "no_lead"], { defaultValue: typeLabels[item.type] })}</span>
+      );
     case "children_done": {
       // The stage arrives as a JSON number; details are typed as strings.
       const stage = details.stage != null ? String(details.stage) : "";

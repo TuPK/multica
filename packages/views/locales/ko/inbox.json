@@ -85,6 +85,17 @@
     "autopilot_quota_contact_addon": "워크스페이스 소유자나 관리자에게 실행 횟수 추가 구매를 요청하세요.",
     "autopilot_quota_contact_addon_or_upgrade": "워크스페이스 소유자나 관리자에게 실행 횟수 추가 구매나 플랜 업그레이드를 요청하세요."
   },
+  "project_stalled": {
+    "lead_limit": "리더가 여러 번 시도했지만 작업이 여전히 멈춰 있습니다",
+    "no_lead": "작업이 멈췄고 담당 리더가 없습니다",
+    "lead_blocked": "작업이 멈췄고 리더를 실행할 수 없습니다",
+    "person_needed": "회원님의 조치 없이는 작업을 계속할 수 없습니다",
+    "project_idle": "프로젝트에서 진행 중인 작업이 없습니다",
+    "lead_reminded": "리더가 확인한 뒤에도 작업이 멈춰 있습니다",
+    "person_wait": "회원님의 결정을 기다리는 항목이 있습니다",
+    "dormant": "오래된 작업이 멈춰 있습니다. 끝난 프로젝트라면 일시 중지하세요",
+    "watch_failing": "이 프로젝트에 멈춘 작업이 있는지 확인할 수 없습니다"
+  },
   "types": {
     "issue_assigned": "할당됨",
     "issue_subscribed": "구독됨",
@@ -118,6 +129,7 @@
     "app_action_result": "앱 작업 결과",
     "doc_comment": "문서에 새 댓글",
     "doc_mentioned": "문서에서 멘션됨",
+    "project_stalled": "프로젝트 확인이 필요합니다",
     "blockers_done": "대기 중인 작업 종료"
   },
   "labels": {

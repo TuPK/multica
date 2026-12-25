@@ -64,6 +64,7 @@ const TYPE_KEY: Record<InboxItemType, string> = {
   brief_ready: "type.brief_ready",
   blockers_done: "type.blockers_done",
   project_owner_joined: "type.project_owner_joined",
+  project_stalled: "type.project_stalled",
   app_action_requested: "type.app_action_requested",
   app_action_reminder: "type.app_action_reminder",
   app_connect_requested: "type.app_connect_requested",
@@ -177,6 +178,8 @@ export function InboxDetailLabel({
         return t("type.run_limit_blocked");
       case "app_tool_calls_quota_exceeded":
         return t("type.app_tool_calls_limit_blocked");
+      case "project_stalled":
+        return t(`project_stalled.${details.reason}`, { defaultValue: t(TYPE_KEY[item.type]) });
       default:
         return t(TYPE_KEY[item.type]) ?? item.type;
     }

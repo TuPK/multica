@@ -164,3 +164,10 @@ describe("InboxDetailLabel in a truncated row", () => {
     expect(label.textContent).toMatch(/\S\s+\S/);
   });
 });
+
+describe("InboxDetailLabel stalled projects", () => {
+  it.each(Object.entries(en.project_stalled))("says why the project needs a person: %s", (reason, text) => {
+    const { container } = render(<InboxDetailLabel item={item({ type: "project_stalled", details: { reason } })} />);
+    expect(container.textContent).toBe(text);
+  });
+});

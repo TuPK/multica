@@ -85,6 +85,17 @@
     "autopilot_quota_contact_addon": "ワークスペースの所有者または管理者に実行回数の追加購入を依頼してください。",
     "autopilot_quota_contact_addon_or_upgrade": "ワークスペースの所有者または管理者に実行回数の追加購入かプランのアップグレードを依頼してください。"
   },
+  "project_stalled": {
+    "lead_limit": "リーダーが何度か試しましたが、作業はまだ停滞しています",
+    "no_lead": "作業が停滞していて、担当するリーダーがいません",
+    "lead_blocked": "作業が停滞していて、リーダーを実行できません",
+    "person_needed": "あなたの対応がないと作業を続けられません",
+    "project_idle": "プロジェクト内で進んでいる作業がありません",
+    "lead_reminded": "リーダーが確認した後も作業が停滞しています",
+    "person_wait": "あなたの判断を待っている項目があります",
+    "dormant": "以前の作業が止まったままです。終了している場合はプロジェクトを一時停止してください",
+    "watch_failing": "このプロジェクトに停滞した作業があるか確認できません"
+  },
   "types": {
     "issue_assigned": "割り当て済み",
     "issue_subscribed": "購読済み",
@@ -118,6 +129,7 @@
     "app_action_result": "アプリ操作の結果",
     "doc_comment": "ドキュメントへの新しいコメント",
     "doc_mentioned": "ドキュメントでメンションされました",
+    "project_stalled": "プロジェクトの確認が必要です",
     "blockers_done": "待機中のタスクが終了しました"
   },
   "labels": {

@@ -87,6 +87,17 @@
     "autopilot_quota_contact_addon": "Pide a un propietario o administrador del espacio de trabajo que compre más ejecuciones.",
     "autopilot_quota_contact_addon_or_upgrade": "Pide a un propietario o administrador del espacio de trabajo que compre más ejecuciones o mejore el plan."
   },
+  "project_stalled": {
+    "lead_limit": "El líder lo intentó varias veces y el trabajo sigue detenido",
+    "no_lead": "El trabajo está detenido y nadie lo lidera",
+    "lead_blocked": "El trabajo está detenido y su líder no puede ejecutarse",
+    "person_needed": "El trabajo no puede continuar sin ti",
+    "project_idle": "Nada avanza en el proyecto",
+    "lead_reminded": "El trabajo sigue detenido después de que el líder lo revisara",
+    "person_wait": "Hay una decisión pendiente de ti",
+    "dormant": "Hay trabajo antiguo detenido. Pausa el proyecto si ya terminó",
+    "watch_failing": "No se puede comprobar si este proyecto tiene trabajo detenido"
+  },
   "types": {
     "issue_assigned": "Asignada",
     "issue_subscribed": "Suscrito",
@@ -120,6 +131,7 @@
     "app_action_result": "Resultado de la acción de la aplicación",
     "doc_comment": "Nuevo comentario en un documento",
     "doc_mentioned": "Te mencionaron en un documento",
+    "project_stalled": "Un proyecto te necesita",
     "blockers_done": "Las tareas en espera terminaron"
   },
   "labels": {

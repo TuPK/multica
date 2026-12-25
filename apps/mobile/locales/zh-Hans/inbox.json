@@ -45,6 +45,17 @@
     "buy_runs": "加购执行次数",
     "buy_runs_web": "在网页端打开 Delegora 加购执行次数。"
   },
+  "project_stalled": {
+    "lead_limit": "负责人多次尝试后，任务仍然停滞",
+    "no_lead": "任务停滞，且没有负责人",
+    "lead_blocked": "任务停滞，且负责人无法运行",
+    "person_needed": "没有你的处理，任务无法继续",
+    "project_idle": "项目中没有任何任务在推进",
+    "lead_reminded": "负责人查看后，任务仍然停滞",
+    "person_wait": "有事项等待你决定",
+    "dormant": "旧任务停滞不前。如果项目已结束，请暂停项目",
+    "watch_failing": "无法检查此项目是否有停滞的任务"
+  },
   "type": {
     "assigned": "已分配",
     "subscribed": "已订阅",
@@ -67,6 +78,7 @@
     "quick_create_unconfirmed": "通过智能体创建待确认",
     "autopilot_paused": "自动化已暂停",
     "children_done": "子任务已全部结束",
+    "project_stalled": "项目需要你查看",
     "blockers_done": "等待的任务已结束",
     "brief_ready": "简报已生成",
     "autopilot_quota_exceeded": "自动化运行次数已达上限",

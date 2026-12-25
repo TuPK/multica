@@ -85,6 +85,17 @@
     "autopilot_quota_contact_addon": "Hãy nhờ chủ sở hữu hoặc quản trị viên không gian làm việc mua thêm lần chạy.",
     "autopilot_quota_contact_addon_or_upgrade": "Hãy nhờ chủ sở hữu hoặc quản trị viên không gian làm việc mua thêm lần chạy hoặc nâng cấp gói."
   },
+  "project_stalled": {
+    "lead_limit": "Trưởng nhóm đã thử nhiều lần nhưng việc vẫn kẹt",
+    "no_lead": "Việc bị kẹt và chưa có ai phụ trách",
+    "lead_blocked": "Việc bị kẹt và trưởng nhóm không chạy được",
+    "person_needed": "Việc không thể tiếp tục nếu thiếu bạn",
+    "project_idle": "Không có việc nào trong dự án đang chạy",
+    "lead_reminded": "Trưởng nhóm đã xem nhưng việc vẫn kẹt",
+    "person_wait": "Có việc đang chờ bạn quyết định",
+    "dormant": "Việc cũ đang đứng yên. Hãy tạm dừng dự án nếu đã xong",
+    "watch_failing": "Không kiểm tra được dự án này có việc kẹt hay không"
+  },
   "types": {
     "issue_assigned": "Được giao",
     "issue_subscribed": "Đã theo dõi",
@@ -118,6 +129,7 @@
     "app_action_result": "Kết quả thao tác ứng dụng",
     "doc_comment": "Bình luận mới trong tài liệu",
     "doc_mentioned": "Được nhắc đến trong tài liệu",
+    "project_stalled": "Dự án cần bạn xem",
     "blockers_done": "Các tác vụ đang chờ đã kết thúc"
   },
   "labels": {

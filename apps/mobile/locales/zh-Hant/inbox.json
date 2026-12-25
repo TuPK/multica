@@ -45,6 +45,17 @@
     "buy_runs": "加購執行次數",
     "buy_runs_web": "在網頁端開啟 Delegora 加購執行次數。"
   },
+  "project_stalled": {
+    "lead_limit": "負責人多次嘗試後，任務仍然停滯",
+    "no_lead": "任務停滯，且沒有負責人",
+    "lead_blocked": "任務停滯，且負責人無法執行",
+    "person_needed": "沒有你的處理，任務無法繼續",
+    "project_idle": "專案中沒有任何任務在推進",
+    "lead_reminded": "負責人查看後，任務仍然停滯",
+    "person_wait": "有事項等待你決定",
+    "dormant": "舊任務停滯不前。如果專案已結束，請暫停專案",
+    "watch_failing": "無法檢查此專案是否有停滯的任務"
+  },
   "type": {
     "assigned": "已分配",
     "subscribed": "已訂閱",
@@ -67,6 +78,7 @@
     "quick_create_unconfirmed": "透過 AI 代理建立待確認",
     "autopilot_paused": "自動化已暫停",
     "children_done": "子任務已全部結束",
+    "project_stalled": "專案需要你查看",
     "blockers_done": "等待的任務已結束",
     "brief_ready": "簡報已產生",
     "autopilot_quota_exceeded": "自動化執行次數已達上限",

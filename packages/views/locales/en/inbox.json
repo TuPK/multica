@@ -87,6 +87,17 @@
     "autopilot_quota_contact_addon": "Ask a workspace owner or admin to buy more runs.",
     "autopilot_quota_contact_addon_or_upgrade": "Ask a workspace owner or admin to buy more runs or upgrade the plan."
   },
+  "project_stalled": {
+    "lead_limit": "The lead tried several times and work is still stalled",
+    "no_lead": "Work is stalled and nobody leads it",
+    "lead_blocked": "Work is stalled and its lead cannot run",
+    "person_needed": "Work cannot go on without you",
+    "project_idle": "Nothing in the project is moving",
+    "lead_reminded": "Work is still stalled after the lead looked at it",
+    "person_wait": "A decision is waiting for you",
+    "dormant": "Old work stands still. Pause the project if it is over",
+    "watch_failing": "This project cannot be checked for stalled work"
+  },
   "types": {
     "issue_assigned": "Assigned",
     "issue_subscribed": "Subscribed",
@@ -120,6 +131,7 @@
     "app_action_result": "App action result",
     "doc_comment": "New comment on a doc",
     "doc_mentioned": "Mentioned in a doc",
+    "project_stalled": "Project needs you",
     "blockers_done": "Waiting tasks ended"
   },
   "labels": {

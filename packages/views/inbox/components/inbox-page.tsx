@@ -103,7 +103,7 @@ import { InboxTabs } from "./inbox-tabs";
 import { InboxArchivedBar, InboxBarVisibility } from "./inbox-bar";
 import { SnoozedInboxList } from "./snoozed-inbox-list";
 import { useArchivedInboxRows, useInboxTabPrefetch, useSnoozedInboxRows } from "./use-inbox-tab-rows";
-import { useTypeLabels } from "./inbox-detail-label";
+import { InboxDetailLabel, useTypeLabels } from "./inbox-detail-label";
 import {
   getInboxDisplayTitle,
   inboxRowHref,
@@ -1197,6 +1197,10 @@ export function InboxPage() {
         <div className="mt-4 text-body leading-relaxed text-foreground">
           {t(($) => $.detail.project_owner_joined_body, { name: detailItem.details.joined_by })}
         </div>
+      ) : detailItem.type === "project_stalled" ? (
+        <div className="mt-4 text-body leading-relaxed text-foreground">
+          <InboxDetailLabel item={detailItem} />
+        </div>
       ) : detailItem.body ? (
         <div className="mt-4 whitespace-pre-wrap text-body leading-relaxed text-foreground">
           {detailItem.body}
@@ -1236,7 +1240,7 @@ export function InboxPage() {
               {t(($) => $.detail.open_doc)}
             </Button>
           )}
-        {detailItem.type === "project_owner_joined" && detailItem.details?.project_id && (
+        {(detailItem.type === "project_owner_joined" || detailItem.type === "project_stalled") && detailItem.details?.project_id && (
           <Button
             size="sm"
             variant="outline"

@@ -85,6 +85,17 @@
     "autopilot_quota_contact_addon": "请联系工作区所有者或管理员加购执行次数。",
     "autopilot_quota_contact_addon_or_upgrade": "请联系工作区所有者或管理员加购执行次数或升级套餐。"
   },
+  "project_stalled": {
+    "lead_limit": "负责人多次尝试后，任务仍然停滞",
+    "no_lead": "任务停滞，且没有负责人",
+    "lead_blocked": "任务停滞，且负责人无法运行",
+    "person_needed": "没有你的处理，任务无法继续",
+    "project_idle": "项目中没有任何任务在推进",
+    "lead_reminded": "负责人查看后，任务仍然停滞",
+    "person_wait": "有事项等待你决定",
+    "dormant": "旧任务停滞不前。如果项目已结束，请暂停项目",
+    "watch_failing": "无法检查此项目是否有停滞的任务"
+  },
   "types": {
     "issue_assigned": "已分配",
     "issue_subscribed": "已订阅",
@@ -118,6 +129,7 @@
     "app_action_result": "应用操作结果",
     "doc_comment": "文档有新评论",
     "doc_mentioned": "在文档中提到了你",
+    "project_stalled": "项目需要你查看",
     "blockers_done": "等待的任务已结束"
   },
   "labels": {

@@ -50,6 +50,10 @@ export type InboxItemType =
   // a member of. Issue-less: details carry project_id, project_title and
   // joined_by (the owner's name).
   | "project_owner_joined"
+  // Agents cannot move a project on. details: reason, project_id, total and up
+  // to five issues ({identifier, kind}). Issue-less when nobody who may see the
+  // project is left to tell, or when the project cannot be checked.
+  | "project_stalled"
   // Connected Apps (MUL-8516): an agent waits on the recipient to confirm an
   // app call, or to connect their account.
   | "app_action_requested"

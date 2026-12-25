@@ -225,3 +225,11 @@ describe("getInboxNoticeBody", () => {
     ).toBe("Paused");
   });
 });
+
+describe("project_stalled", () => {
+  it("names the reason, and stays readable for a reason this build does not know", () => {
+    const notice = (reason: string) => getInboxNoticeBody(item({ type: "project_stalled", issue_id: null, details: { reason } }));
+    expect(notice("watch_failing")).toBe("This project cannot be checked for stalled work");
+    expect(notice("new_reason")).toBe("Project needs you");
+  });
+});
