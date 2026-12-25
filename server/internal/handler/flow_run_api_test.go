@@ -890,6 +890,37 @@ func TestResume_AckIsNotAskedWhenNothingIsUnseen(t *testing.T) {
 	testutil.Call(t, testHandler.ResumeIssueFlow, withURLParam(newRequest("POST", "/api/issues/"+id+"/flow/resume", map[string]any{}), "id", id)).Want(200)
 }
 
+// The blocked task of the attempt a resume replaces must not hold the tasks of a later step: tasks of a
+// later stage wait for every open one of an earlier stage.
+func TestResume_ReplacedBlockedTaskDoesNotHoldTheNextStep(t *testing.T) {
+	doc := baseDoc([]any{docRole("writer", "agent"), docRole("checker", "agent")},
+		docLead("write"),
+		docStep("write", []any{docTask("draft", "work", "writer", nil)}, docEdge("w_ok", "check", nil)),
+		docStep("check", []any{docTask("judge", "gate", "checker", nil)}, docEdge("c_ok", "done", nil)))
+	rig := newGraphRigDoc(t, "replaced", doc, graphRigOpts{})
+	request := rig.newRequest()
+	rig.complete(request, nil)
+	first := firstRow(t, rig, request, "write", "draft")
+	endRuns(t, first)
+	dbfx.Exec(t, `UPDATE issue SET status = 'blocked', outcome = 'blocked' WHERE id = $1`, first)
+	if st := rig.advance(request); st.Stop == nil {
+		t.Fatalf("step %q, want the request stopped by its blocked task", st.Step)
+	}
+
+	id := uuidToString(request.ID)
+	testutil.Call(t, testHandler.ResumeIssueFlow, withURLParam(newRequest("POST", "/api/issues/"+id+"/flow/resume", map[string]any{"acknowledge_skip_checkpoint": true}), "id", id)).Want(200)
+	if status, _, _ := issueStatusAndAssignee(t, first); status != "cancelled" || issueOutcome(t, first) != issueworkflow.OutcomeSuperseded {
+		t.Fatalf("the replaced task is %q with outcome %q, want it superseded", status, issueOutcome(t, first))
+	}
+	rig.finishAll(request, "write", 1, always(""))
+	if st := rig.advance(request); st.Step != "check" || st.Stop != nil {
+		t.Fatalf("step %q, stop %+v; want check", st.Step, st.Stop)
+	}
+	if n := queuedRuns(t, firstRow(t, rig, request, "check", "judge")); n != 1 {
+		t.Fatalf("runs of the next step's task = %d, want 1", n)
+	}
+}
+
 // Decision of the integration round: the state tells each task which verdicts it closes with, so a
 // screen offers the buttons of the task's own set and not two fixed ones.
 func TestStatePayload_TaskCarriesItsVerdictSet(t *testing.T) {

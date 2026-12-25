@@ -495,6 +495,7 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 			}
 		}
 	}
+	stoppedAt := run.state.Stop.From
 	var next issueworkflow.State
 	stop3 := run.state.Stop.Code == issueworkflow.StopLoopExhausted
 	freshRound := true
@@ -557,6 +558,19 @@ func (h *Handler) ResumeFlow(ctx context.Context, request db.Issue, in FlowResum
 	var effects flowEffects
 	if err := h.flowSignoffGate(ctx, run.issue, run.stepStatus()); err != nil { // fork: flow_signoff_fork.go
 		return IssueFlowStateResponse{}, err
+	}
+	if !run.compat() {
+		// The step runs again with new tasks. An open task of the attempt they replace, the blocked one
+		// above all, would hold every task of a later stage (issue_has_open_blockers).
+		var replaced []string
+		for _, r := range rows {
+			if !r.state.Closed && (r.state.Step == target || r.state.Step == stoppedAt) {
+				replaced = append(replaced, issueworkflow.RowRef(r.state.Step, r.state.Key))
+			}
+		}
+		if err := supersedeFlowTasks(ctx, qtx, rows, replaced, &effects); err != nil {
+			return IssueFlowStateResponse{}, err
+		}
 	}
 	if err := moveFlowRequest(ctx, qtx, run, run.stepStatus(), &effects); err != nil {
 		return IssueFlowStateResponse{}, err
