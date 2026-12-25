@@ -22,3 +22,17 @@ go test -tags=audittools ./internal/sdlcaudit -run OnTheDemoProject -v
 
 They start the demo app and use the real Playwright, Lighthouse and JMeter. Lighthouse 13.9.1 still returns
 Time to Interactive (`metrics` audit, `interactive`).
+
+## Rehearsal with real agents
+
+`rehearse.mjs` installs the squad in a workspace, asks it to audit the demo project and waits for the end; the
+options are at the head of the file. It spends tokens, so use a cheap model, and an environment of its own
+(`make up C=api,daemon` in a worktree, with `FF_FLOW_RUNNER`, `FF_FLOW_AUTHORING` and `FF_FLOW_GRAPH_V2` on).
+
+```bash
+node e2e/sdlc-audit/forms.mjs /tmp/forms
+node e2e/sdlc-audit/rehearse.mjs --workspace dev --out /tmp/audit-1 --forms /tmp/forms/v1 --model claude-sonnet-5-6
+node e2e/sdlc-audit/grade.mjs /tmp/audit-1
+```
+
+`grade.mjs` pairs the findings with `defects.json`. A finding it lists as `unmatched` is not wrong by itself: read it.
