@@ -283,6 +283,24 @@ func TestFlowSweep_IdleTaskRetriesThenStalls(t *testing.T) {
 	}
 }
 
+// A run that waits out a usage limit is still a run of the task, however long the wait is.
+func TestFlowSweep_WaitsForAScheduledRetry(t *testing.T) {
+	_, request := autoFixture(t)
+	docs := tasksAt(t, request, "collect", 0)["docs"]
+	dbfx.Exec(t, `UPDATE agent_task_queue SET status = 'deferred', fire_at = now() + interval '1 hour', attempt = 3 WHERE issue_id = $1`, docs)
+	backdateStep(t, request, 5*time.Hour)
+	backdateRuns(t, docs, 3*time.Hour)
+
+	sweep(t)
+
+	if n := dbfx.Count(t, `SELECT count(*) FROM agent_task_queue WHERE issue_id = $1`, docs); n != 1 {
+		t.Fatalf("runs of the task = %d, want only the scheduled one", n)
+	}
+	if got := requestStatus(t, request); got != "collect" {
+		t.Fatalf("status = %q, want collect", got)
+	}
+}
+
 // The brief of a retried run says what that run must do. A task is closed with the commands in its
 // description; the lead of a request has no task to close, it plans.
 func TestFlowSweep_RetryBriefNamesTheJobOfTheRun(t *testing.T) {

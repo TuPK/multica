@@ -185,10 +185,11 @@ LIMIT sqlc.arg('page_limit')::int;
 -- The runs of an issue since a moment: how many were made and when the issue last had activity. The
 -- active runs and the one running longest are counted whenever they began: a run that started before
 -- the step's entered_at (a person's answer woke the lead, then Resume moved the step) is still the
--- issue's run. The sweep uses it to retry a task nobody works on and to cap a run that never ends.
+-- issue's run. A run scheduled for later, as after a usage limit, is active too. The sweep uses it to
+-- retry a task nobody works on and to cap a run that never ends.
 SELECT
   (COUNT(*) FILTER (WHERE created_at >= sqlc.arg('since')::timestamptz))::int AS attempts,
-  (COUNT(*) FILTER (WHERE status IN ('queued', 'dispatched', 'running', 'waiting_local_directory')))::int AS active,
+  (COUNT(*) FILTER (WHERE status IN ('queued', 'dispatched', 'running', 'waiting_local_directory', 'deferred')))::int AS active,
   (MIN(started_at) FILTER (WHERE status = 'running'))::timestamptz AS running_since,
   (MAX(COALESCE(completed_at, started_at, created_at)) FILTER (WHERE created_at >= sqlc.arg('since')::timestamptz))::timestamptz AS last_activity
 FROM agent_task_queue
