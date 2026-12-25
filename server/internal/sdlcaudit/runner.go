@@ -241,6 +241,11 @@ func Supervise(ctx context.Context, r *Run, id string) error {
 	if err != nil {
 		return err
 	}
+	if clean, err := shortenTemp(); err != nil {
+		return err
+	} else if clean != nil {
+		defer clean()
+	}
 	ctx, stop := context.WithCancelCause(ctx)
 	defer stop(nil)
 	go watchRun(ctx, stop, dir, spec.IdleLimit)
@@ -275,6 +280,23 @@ func Supervise(ctx context.Context, r *Run, id string) error {
 }
 
 // stopped is the reason a run ended before its tool did.
+// longestTemp leaves room for the socket Chromium makes in its temporary folder: a path of
+// a Unix socket has at most 103 characters on macOS and 107 on Linux.
+const longestTemp = 55
+
+// shortenTemp moves the temporary folder of this process and its tools when its path is too
+// long for a browser, as that of an agent's task can be.
+func shortenTemp() (clean func(), err error) {
+	if runtime.GOOS == "windows" || len(os.TempDir()) <= longestTemp {
+		return nil, nil
+	}
+	dir, err := os.MkdirTemp("/tmp", "audit-")
+	if err != nil {
+		return nil, err
+	}
+	return func() { _ = os.RemoveAll(dir) }, os.Setenv("TMPDIR", dir)
+}
+
 type stopped string
 
 func (s stopped) Error() string { return string(s) }

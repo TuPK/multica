@@ -227,3 +227,21 @@ func TestExcludedFileNeedsAReason(t *testing.T) {
 		}
 	}
 }
+
+func TestARunHasATemporaryFolderShortEnoughForABrowser(t *testing.T) {
+	r := start(t, InitOptions{DossierPath: packDir(t, map[string]string{"SRS.md": "# SRS"})})
+	long := filepath.Join(t.TempDir(), strings.Repeat("x", longestTemp))
+	if err := os.MkdirAll(long, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TMPDIR", long)
+	id := started(t, r, RunSpec{Command: shell(`printf %s "$TMPDIR" > tmp.txt; test -d "$TMPDIR"`)})
+	res := waited(t, r, id)
+	raw, _ := os.ReadFile(r.path("runs", id, "tmp.txt"))
+	if res.Status != RunDone || len(raw) == 0 || len(raw) > longestTemp {
+		t.Fatalf("%q, %+v", raw, res)
+	}
+	if _, err := os.Stat(string(raw)); !os.IsNotExist(err) {
+		t.Errorf("%s was left behind: %v", raw, err)
+	}
+}
