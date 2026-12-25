@@ -151,7 +151,7 @@ func (q *Queries) InsertWatchFinding(ctx context.Context, arg InsertWatchFinding
 }
 
 const listConfirmedWatchFindings = `-- name: ListConfirmedWatchFindings :many
-SELECT f.id, f.workspace_id, f.project_id, f.issue_id, f.kind, f.detail, f.first_seen_at, f.confirmed_at, f.resolved_at, f.heal_count, f.last_heal_at, f.lead_wakes, f.last_wake_at, f.last_task_id, i.number, i.title, i.status, ws.issue_prefix
+SELECT f.id, f.workspace_id, f.project_id, f.issue_id, f.kind, f.detail, f.first_seen_at, f.confirmed_at, f.resolved_at, f.heal_count, f.last_heal_at, f.lead_wakes, f.last_wake_at, f.last_task_id, f.told_at, i.number, i.title, i.status, ws.issue_prefix
 FROM project_watch_finding f
 JOIN issue i ON i.id = f.issue_id AND i.workspace_id = f.workspace_id AND i.project_id = f.project_id
 JOIN workspace ws ON ws.id = f.workspace_id
@@ -179,6 +179,7 @@ type ListConfirmedWatchFindingsRow struct {
 	LeadWakes   int32              `json:"lead_wakes"`
 	LastWakeAt  pgtype.Timestamptz `json:"last_wake_at"`
 	LastTaskID  pgtype.UUID        `json:"last_task_id"`
+	ToldAt      pgtype.Timestamptz `json:"told_at"`
 	Number      int32              `json:"number"`
 	Title       string             `json:"title"`
 	Status      string             `json:"status"`
@@ -211,6 +212,7 @@ func (q *Queries) ListConfirmedWatchFindings(ctx context.Context, arg ListConfir
 			&i.LeadWakes,
 			&i.LastWakeAt,
 			&i.LastTaskID,
+			&i.ToldAt,
 			&i.Number,
 			&i.Title,
 			&i.Status,
@@ -227,7 +229,7 @@ func (q *Queries) ListConfirmedWatchFindings(ctx context.Context, arg ListConfir
 }
 
 const listOpenWatchFindings = `-- name: ListOpenWatchFindings :many
-SELECT id, workspace_id, project_id, issue_id, kind, detail, first_seen_at, confirmed_at, resolved_at, heal_count, last_heal_at, lead_wakes, last_wake_at, last_task_id FROM project_watch_finding
+SELECT id, workspace_id, project_id, issue_id, kind, detail, first_seen_at, confirmed_at, resolved_at, heal_count, last_heal_at, lead_wakes, last_wake_at, last_task_id, told_at FROM project_watch_finding
 WHERE project_id = $1 AND workspace_id = $2 AND resolved_at IS NULL
 ORDER BY first_seen_at, id
 `
@@ -261,6 +263,7 @@ func (q *Queries) ListOpenWatchFindings(ctx context.Context, arg ListOpenWatchFi
 			&i.LeadWakes,
 			&i.LastWakeAt,
 			&i.LastTaskID,
+			&i.ToldAt,
 		); err != nil {
 			return nil, err
 		}
@@ -873,12 +876,13 @@ func (q *Queries) UpdateWatchFinding(ctx context.Context, arg UpdateWatchFinding
 	return err
 }
 
-const upsertProjectWatch = `-- name: UpsertProjectWatch :exec
-INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_live_since)
-VALUES ($1, $2, $3, $4::timestamptz, $5)
+const upsertProjectWatch = `-- name: UpsertProjectWatch :one
+INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_live_since, act_since)
+VALUES ($1, $2, $3, $4::timestamptz, $5, CASE WHEN $6::bool THEN $4::timestamptz END)
 ON CONFLICT (project_id) DO UPDATE SET
     state = EXCLUDED.state, evaluated_at = EXCLUDED.evaluated_at, no_live_since = EXCLUDED.no_live_since,
-    last_error = NULL, error_since = NULL
+    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since), last_error = NULL, error_since = NULL
+RETURNING project_id, workspace_id, state, evaluated_at, last_error, error_since, no_live_since, act_since, notified_at, notify_count
 `
 
 type UpsertProjectWatchParams struct {
@@ -887,16 +891,32 @@ type UpsertProjectWatchParams struct {
 	State       string             `json:"state"`
 	EvaluatedAt pgtype.Timestamptz `json:"evaluated_at"`
 	NoLiveSince pgtype.Timestamptz `json:"no_live_since"`
+	Acting      bool               `json:"acting"`
 }
 
-// A successful read of a project. It clears the error of an earlier read.
-func (q *Queries) UpsertProjectWatch(ctx context.Context, arg UpsertProjectWatchParams) error {
-	_, err := q.db.Exec(ctx, upsertProjectWatch,
+// A successful read of a project. It clears the error of an earlier read. act_since is set
+// once: turning the actions off and on again does not make work old.
+func (q *Queries) UpsertProjectWatch(ctx context.Context, arg UpsertProjectWatchParams) (ProjectWatch, error) {
+	row := q.db.QueryRow(ctx, upsertProjectWatch,
 		arg.ProjectID,
 		arg.WorkspaceID,
 		arg.State,
 		arg.EvaluatedAt,
 		arg.NoLiveSince,
+		arg.Acting,
 	)
-	return err
+	var i ProjectWatch
+	err := row.Scan(
+		&i.ProjectID,
+		&i.WorkspaceID,
+		&i.State,
+		&i.EvaluatedAt,
+		&i.LastError,
+		&i.ErrorSince,
+		&i.NoLiveSince,
+		&i.ActSince,
+		&i.NotifiedAt,
+		&i.NotifyCount,
+	)
+	return i, err
 }

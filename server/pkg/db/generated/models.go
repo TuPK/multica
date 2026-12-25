@@ -3327,6 +3327,7 @@ type ProjectWatchFinding struct {
 	LeadWakes   int32              `json:"lead_wakes"`
 	LastWakeAt  pgtype.Timestamptz `json:"last_wake_at"`
 	LastTaskID  pgtype.UUID        `json:"last_task_id"`
+	ToldAt      pgtype.Timestamptz `json:"told_at"`
 }
 
 type Proposal struct {

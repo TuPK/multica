@@ -35,13 +35,15 @@ LIMIT @page_limit;
 -- name: GetProjectWatch :one
 SELECT * FROM project_watch WHERE project_id = $1 AND workspace_id = $2;
 
--- name: UpsertProjectWatch :exec
--- A successful read of a project. It clears the error of an earlier read.
-INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_live_since)
-VALUES (@project_id, @workspace_id, @state, @evaluated_at::timestamptz, sqlc.narg('no_live_since'))
+-- name: UpsertProjectWatch :one
+-- A successful read of a project. It clears the error of an earlier read. act_since is set
+-- once: turning the actions off and on again does not make work old.
+INSERT INTO project_watch (project_id, workspace_id, state, evaluated_at, no_live_since, act_since)
+VALUES (@project_id, @workspace_id, @state, @evaluated_at::timestamptz, sqlc.narg('no_live_since'), CASE WHEN @acting::bool THEN @evaluated_at::timestamptz END)
 ON CONFLICT (project_id) DO UPDATE SET
     state = EXCLUDED.state, evaluated_at = EXCLUDED.evaluated_at, no_live_since = EXCLUDED.no_live_since,
-    last_error = NULL, error_since = NULL;
+    act_since = COALESCE(project_watch.act_since, EXCLUDED.act_since), last_error = NULL, error_since = NULL
+RETURNING *;
 
 -- name: RecordProjectWatchError :exec
 -- evaluated_at moves too, so a failing project does not take the front of every tick.
