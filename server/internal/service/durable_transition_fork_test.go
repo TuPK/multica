@@ -839,6 +839,7 @@ func TestEveryWriterSetsActorSession(t *testing.T) {
 		"internal/service/durable_proposal_actor_fork.go:resumeWaitingIssueStatus":       kindActorDirect,
 		"internal/service/durable_delegation_fork.go:revertDelegatedProposal":            kindActorDirect,
 		"internal/service/project_watch_heal_fork.go:restoreStatus":                      kindActorDirect,
+		"internal/handler/issue_unmoved_block_fork.go:blockUnmovedIssue":                 kindActorDirect,
 		"internal/service/proposal.go:settleInTx":                                        kindActorDirect,
 		"internal/service/initiative.go:moveTo":                                          kindActorDirect,
 		"internal/service/initiative.go:closeLocked":                                     kindActorDirect,

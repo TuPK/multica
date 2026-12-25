@@ -112,7 +112,10 @@ func TestCompanyDay(t *testing.T) {
 
 	t.Run("1 morning: the 08:00 brief", func(t *testing.T) {
 		// The Secretary's daily autopilot is 08:00 in the boss's timezone.
-		at := time.Date(2026, 11, 4, 8, 0, 0, 0, d.Loc)
+		// Today, not a fixed date: the claim gate reads the real clock, so the spend of
+		// scenario 5 must fall in the current budget period.
+		today := time.Now().UTC()
+		at := time.Date(today.Year(), today.Month(), today.Day(), 8, 0, 0, 0, d.Loc)
 		next, err := service.NextOccurrenceAfterUTC("0 8 * * *", d.Loc.String(), at.Add(-time.Minute))
 		if err != nil || !next.Equal(at) {
 			t.Fatalf("the 08:00 schedule fires at %v (err %v), want %v", next, err, at)
@@ -161,21 +164,18 @@ func TestCompanyDay(t *testing.T) {
 		}
 	})
 
-	t.Run("2 discovery: opportunities are capped and one is approved", func(t *testing.T) {
+	t.Run("2 discovery: opportunities are filed and one is approved", func(t *testing.T) {
 		evidence := []string{uuid.NewString()}
 		var filed []ProposalResponse
+		// A squad's caps are references, not limits: the fourth is filed too.
 		for i := 1; i <= 4; i++ {
 			req := d.asAgent(newRequest("POST", "/api/proposals", proposalBody(d.Research, fmt.Sprintf("Opportunity %d", i),
 				map[string]any{"kind": "opportunity", "payload": map[string]any{
 					"thesis": "SMBs pay late.", "market": "SMB", "target_stage": "validate", "evidence_doc_ids": evidence,
 				}})), d.ResearchLead, d.ResearchTask)
-			if i <= 3 {
-				var p ProposalResponse
-				testutil.Call(t, testHandler.CreateProposal, req).Want(http.StatusCreated).JSON(&p)
-				filed = append(filed, p)
-			} else {
-				testutil.Call(t, testHandler.CreateProposal, req).Want(http.StatusConflict)
-			}
+			var p ProposalResponse
+			testutil.Call(t, testHandler.CreateProposal, req).Want(http.StatusCreated).JSON(&p)
+			filed = append(filed, p)
 		}
 		// The boss approves one opportunity from the brief.
 		testutil.Call(t, testHandler.DecideProposal,
